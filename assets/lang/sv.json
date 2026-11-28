@@ -5298,12 +5298,12 @@
   "Generate previews": "Skapa ljudprov",
   "Preview {n}": "Ljudprov {n}",
   "Voice description": "Röstbeskrivning",
-  "CPU": "CPU",
   "Library drive": "Bibliotekets disk",
   "Onion Board RAM": "Onion Boards RAM",
-  "RAM": "RAM",
   "Release RAM": "Frigör RAM",
   "Releasing RAM…": "Frigör RAM…",
   "Resource monitor": "Resursövervakning",
-  "Auto-release RAM": "Frigör RAM automatiskt"
+  "Auto-release RAM": "Frigör RAM automatiskt",
+  "System CPU": "Systemets CPU",
+  "System RAM": "Systemets RAM"
 }

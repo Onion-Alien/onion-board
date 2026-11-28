@@ -5298,12 +5298,12 @@
   "Generate previews": "Örnek oluştur",
   "Preview {n}": "Örnek {n}",
   "Voice description": "Ses açıklaması",
-  "CPU": "İşlemci",
   "Library drive": "Kitaplık sürücüsü",
   "Onion Board RAM": "Onion Board RAM kullanımı",
-  "RAM": "RAM",
   "Release RAM": "RAM boşalt",
   "Releasing RAM…": "RAM boşaltılıyor…",
   "Resource monitor": "Kaynak izleyicisi",
-  "Auto-release RAM": "RAM’i otomatik boşalt"
+  "Auto-release RAM": "RAM’i otomatik boşalt",
+  "System CPU": "Sistem CPU’su",
+  "System RAM": "Sistem RAM’i"
 }

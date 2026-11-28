@@ -1,0 +1,2 @@
+- Resource Monitor opens beside its toolbar button or Bun's menu, with clearer system readings and a shortcut for reporting a problem with a resource snapshot.
+- Release RAM from the Sounds toolbar or Bun's menu without opening the monitor.

@@ -7,18 +7,18 @@ import sys
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QLocale, QTimer, Qt, Signal
-from PySide6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLabel, QProgressBar,
-                               QSizePolicy, QWidget)
+from PySide6.QtCore import QPoint, QLocale, QRect, QTimer, Qt, Signal
+from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout, QLabel,
+                               QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.core import hangwatch
+from soundboard import __version__
+from soundboard.core import feedback, hangwatch
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
 from soundboard.sounds.paths import SOUNDS_DIR
-from soundboard.ui.kit import busy, worker
-from soundboard.ui.kit.modalframe import ModalDialog
-from soundboard.ui.kit.panel import steady_number
-from soundboard.ui.kit.wheelguard import no_wheel, snug_combo
+from soundboard.ui.kit import busy, icons, worker
+from soundboard.ui.kit.panel import card, steady_number
+from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:
@@ -59,11 +59,14 @@ class ResourceControl(Controller):
         self._timer.timeout.connect(self._auto_release)
         self.released.connect(self._finished)
 
-    def show_monitor(self):
+    def show_monitor(self, anchor: QWidget, *, above: bool = False):
         if self._monitor is None:
             self._monitor = ResourceMonitor(self)
+        if self._monitor.isVisible():
+            self._monitor.close()
+            return
         self._monitor.sync_interval()
-        self._monitor.open()
+        self._monitor.popup(anchor, above=above)
 
     @property
     def interval(self) -> int:
@@ -119,25 +122,48 @@ class ResourceControl(Controller):
         if not self.mw._shut_down:
             self.schedule()
 
+    def quick_release(self):
+        if self.releasing or self.mw._shut_down:
+            return
+        key = "release-ram"
+        busy.toast(self.mw, _("Releasing RAM…"), "busy", key=key)
 
-class ResourceMonitor(ModalDialog):
+        def done(ok: bool):
+            self.released.disconnect(done)
+            if not self.mw._shut_down:
+                busy.toast(self.mw, _("Done") if ok else _("Didn't work, try again"),
+                           "ok" if ok else "warn", key=key)
+
+        self.released.connect(done)
+        self.release_ram()
+
+
+class ResourceMonitor(QWidget):
     sampled = Signal(object, object, object, object)
 
     def __init__(self, control: ResourceControl):
-        super().__init__(control.mw, _("Resource monitor"), icon="wave", width=376)
+        super().__init__(control.mw, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay)
+        self.setAccessibleName(_("Resource monitor"))
         self._control = control
+        self._anchor: QWidget | None = None
         self._previous = None
         self._sampling = False
+        self._snapshot = (None,) * 4
         self._rows = []
-        grid_box = QWidget()
-        grid_box.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        grid = QGridLayout(grid_box)
-        grid.setContentsMargins(0, 0, 0, 0)
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(8)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        panel, body = card(_("Resource monitor"), icon="wave")
+        panel.setProperty("popup", True)
+        outer.addWidget(panel)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(5)
         grid.setColumnStretch(1, 1)
-        for row, name in enumerate((_("CPU"), _("RAM"), _("Library drive"))):
-            grid.addWidget(QLabel(name), row, 0)
+        for row, name in enumerate((_("System CPU"), _("System RAM"), _("Library drive"))):
+            line = 2 * row
+            grid.addWidget(QLabel(name), line, 0)
             bar = QProgressBar()
             bar.setObjectName("downloadprogress")
             bar.setAccessibleName(name)
@@ -145,15 +171,21 @@ class ResourceMonitor(ModalDialog):
             bar.setFixedHeight(6)
             bar.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
             bar.setMinimumWidth(36)
-            grid.addWidget(bar, row, 1)
+            grid.addWidget(bar, line, 1)
             value = QLabel("—")
             steady_number(value, QLocale().toString(100) + QLocale().percent())
-            grid.addWidget(value, row, 2, Qt.AlignmentFlag.AlignTrailing)
+            grid.addWidget(value, line, 2, Qt.AlignmentFlag.AlignTrailing)
             self._rows.append((bar, value))
-        grid.addWidget(QLabel(_("Onion Board RAM")), 3, 0)
+        self._sizes = []
+        for line in (3, 5):
+            size = QLabel("—")
+            size.setObjectName("muted")
+            grid.addWidget(size, line, 0, 1, 3, Qt.AlignmentFlag.AlignTrailing)
+            self._sizes.append(size)
+        grid.addWidget(QLabel(_("Onion Board RAM")), 6, 0)
         self._app_ram = QLabel("—")
-        grid.addWidget(self._app_ram, 3, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
-        self.frame.add_widget(grid_box)
+        grid.addWidget(self._app_ram, 6, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
+        body.addLayout(grid)
 
         interval_label = QLabel(_("Auto-release RAM"))
         interval_label.setWordWrap(True)
@@ -171,14 +203,23 @@ class ResourceMonitor(ModalDialog):
         interval_row.setSpacing(12)
         interval_row.addWidget(interval_label, 1)
         interval_row.addWidget(self._interval, 0, Qt.AlignmentFlag.AlignVCenter)
-        grid.addLayout(interval_row, 4, 0, 1, 3)
+        body.addSpacing(4)
+        body.addLayout(interval_row)
         self._interval.activated.connect(lambda i: control.set_interval(self._interval.itemData(i)))
 
-        self._release = self.frame.add_button(_("Release RAM"), primary=True)
+        actions = QHBoxLayout()
+        actions.setSpacing(8)
+        self._report = QPushButton(_("Report a problem"))
+        self._report.setProperty("quiet", True)
+        icons.set_icon(self._report, "warn", size=14)
+        self._report.clicked.connect(self._report_problem)
+        self._release = QPushButton(_("Release RAM"))
+        self._release.setObjectName("primary")
         self._release.clicked.connect(control.release_ram)
-        self.frame.close_btn.setAutoDefault(False)
-        self._release.setAutoDefault(False)
-        self.focus_first(self.frame.close_btn)
+        actions.addWidget(self._report)
+        actions.addStretch()
+        actions.addWidget(self._release)
+        body.addLayout(actions)
         self.sampled.connect(self._show_sample)
         control.started.connect(self._release_started)
         control.released.connect(self._release_done)
@@ -190,6 +231,40 @@ class ResourceMonitor(ModalDialog):
     def sync_interval(self):
         self._interval.setCurrentIndex(self._interval.findData(self._control.interval))
 
+    def popup(self, anchor: QWidget, *, above: bool):
+        self._anchor = anchor
+        screen = anchor.screen().availableGeometry()
+        room = self._control.mw.geometry().intersected(screen)
+        self.ensurePolished()
+        if room.width() < self.minimumSizeHint().width():
+            room = screen
+        self.setFixedWidth(max(self.minimumSizeHint().width(), min(340, room.width())))
+        self.adjustSize()
+        self._place(anchor, room, above)
+        self.show()
+        self._place(anchor, room, above)
+        self.setFocus(Qt.FocusReason.PopupFocusReason)
+
+    def _place(self, anchor: QWidget, room: QRect, above: bool):
+        edge = anchor.mapToGlobal(QPoint(0, 0))
+        x = edge.x() + anchor.width() - self.width() if anchor.isRightToLeft() else edge.x()
+        upper = edge.y() - self.height() - DROP_GAP
+        lower = edge.y() + anchor.height() + DROP_GAP
+        if above:
+            y = upper if upper >= room.top() else lower
+        else:
+            y = lower if lower + self.height() <= room.bottom() + 1 else upper
+        self.move(max(room.left(), min(x, room.right() + 1 - self.width())),
+                  max(room.top(), min(y, room.bottom() + 1 - self.height())))
+
+    def keyPressEvent(self, event):   # noqa: N802 - Qt API
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+            if self._anchor is not None:
+                self._anchor.setFocus(Qt.FocusReason.PopupFocusReason)
+            return
+        super().keyPressEvent(event)
+
     def showEvent(self, event):  # noqa: N802 - Qt API
         super().showEvent(event)
         self._timer.start()
@@ -198,6 +273,12 @@ class ResourceMonitor(ModalDialog):
     def hideEvent(self, event):  # noqa: N802 - Qt API
         self._timer.stop()
         self._previous = None
+        self._snapshot = (None,) * 4
+        for bar, label in self._rows:
+            bar.setValue(0)
+            label.setText("—")
+        for label in (*self._sizes, self._app_ram):
+            label.setText("—")
         super().hideEvent(event)
 
     def _sample(self):
@@ -210,11 +291,11 @@ class ResourceMonitor(ModalDialog):
                 times = _cpu_times()
             except (OSError, AttributeError):
                 times = None
-            ram = hangwatch.memory_load()
+            ram = hangwatch.physical_memory()
             app_ram = hangwatch.working_set()
             try:
                 disk = shutil.disk_usage(SOUNDS_DIR)
-                used = round(100 * disk.used / disk.total) if disk.total else None
+                used = (disk.used, disk.total) if disk.total else None
             except OSError:
                 used = None
             return times, ram, used, app_ram
@@ -232,7 +313,10 @@ class ResourceMonitor(ModalDialog):
             if total > 0:
                 cpu = round(100 * (1 - idle / total))
         locale = QLocale()
-        for (bar, label), percent in zip(self._rows, (cpu, ram, disk)):
+        self._snapshot = cpu, ram, disk, app_ram
+        percentages = (cpu, *(round(100 * pair[0] / pair[1]) if pair else None
+                              for pair in (ram, disk)))
+        for (bar, label), percent in zip(self._rows, percentages):
             if percent is None:
                 bar.setValue(0)
                 label.setText("—")
@@ -240,8 +324,31 @@ class ResourceMonitor(ModalDialog):
                 percent = min(100, max(0, percent))
                 bar.setValue(percent)
                 label.setText(locale.toString(percent) + locale.percent())
-        self._app_ram.setText(locale.formattedDataSize(app_ram) if app_ram is not None
+        for label, pair in zip(self._sizes, (ram, disk)):
+            label.setText(_("{done} of {total}", done=locale.formattedDataSize(pair[0], 1),
+                            total=locale.formattedDataSize(pair[1], 1)) if pair else "—")
+        self._app_ram.setText(locale.formattedDataSize(app_ram, 1) if app_ram is not None
                               else "—")
+
+    def _report_problem(self):
+        cpu, ram, disk, app_ram = self._snapshot
+        lines = ["### Resource snapshot"]
+        if cpu is not None:
+            lines.append(f"- System CPU: {cpu}%")
+        for title, pair in (("System RAM", ram), ("Library drive", disk)):
+            if pair is not None:
+                used, total = pair
+                lines.append(f"- {title}: {used / 2**30:.1f} of {total / 2**30:.1f} GiB used")
+        if app_ram is not None:
+            lines.append(f"- Onion Board main process RAM: {app_ram / 2**20:.1f} MiB")
+        self.close()
+        mw = self._control.mw
+        if len(lines) > 1:
+            QApplication.clipboard().setText("\n".join(lines))
+        if busy.open_url(feedback.problem_url(__version__), window=mw,
+                         failed=_("Couldn't open your browser. The page is")) and len(lines) > 1:
+            busy.toast(mw, _("Report copied. Paste it into the issue that just opened in your "
+                             "browser (Ctrl+V)."), "ok", 8000)
 
     def _release_started(self):
         self._finish_release = busy.hold(self._release, _("Releasing RAM…"))

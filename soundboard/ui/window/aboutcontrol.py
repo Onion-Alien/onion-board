@@ -47,11 +47,12 @@ class AboutControl(Controller):
         icons.set_icon(m.addAction(_("Report a problem"), lambda: self._open_page(
             feedback.problem_url(__version__))), "warn")
         icons.set_icon(m.addAction(_("Resource monitor"), self.show_resources), "wave")
+        icons.set_icon(m.addAction(_("Release RAM"), mw.resourcectl.quick_release), "reload")
         m.addSeparator()
         icons.set_icon(m.addAction(_("Turn into Bun"), mw.bunctl.enter_bun_mode), "bun")
 
     def show_resources(self):
-        self.mw.resourcectl.show_monitor()
+        self.mw.resourcectl.show_monitor(self.mw.btn_about, above=True)
 
     def ask_feedback(self):
         """*Send feedback*: "What would you improve?" (ui/kit/feedbackdialog.py)."""

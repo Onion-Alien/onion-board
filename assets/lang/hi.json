@@ -5298,12 +5298,12 @@
   "Generate previews": "नमूने बनाएँ",
   "Preview {n}": "नमूना {n}",
   "Voice description": "आवाज़ का वर्णन",
-  "CPU": "CPU",
   "Library drive": "लाइब्रेरी ड्राइव",
   "Onion Board RAM": "Onion Board की RAM",
-  "RAM": "RAM",
   "Release RAM": "RAM खाली करें",
   "Releasing RAM…": "RAM खाली हो रही है…",
   "Resource monitor": "संसाधन मॉनिटर",
-  "Auto-release RAM": "अपने आप RAM खाली करें"
+  "Auto-release RAM": "अपने आप RAM खाली करें",
+  "System CPU": "सिस्टम का CPU",
+  "System RAM": "सिस्टम की RAM"
 }

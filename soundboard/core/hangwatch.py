@@ -261,7 +261,21 @@ _memory_status = None   # (GlobalMemoryStatusEx, its struct), looked up once
 
 
 def memory_load() -> int | None:
-    """Percent of the PC's memory in use (Windows' own figure); None where unknown.
+    """Percent of the PC's physical memory in use (Windows' own figure)."""
+    status = _read_memory_status()
+    return int(status.dwMemoryLoad) if status is not None else None
+
+
+def physical_memory() -> tuple[int, int] | None:
+    """Used and total physical memory in bytes."""
+    status = _read_memory_status()
+    if status is None or not status.total or status.avail > status.total:
+        return None
+    return status.total - status.avail, status.total
+
+
+def _read_memory_status():
+    """Read Windows' physical memory counters without repeating the DLL lookup.
     The UI thread asks (uigc.warm), so the DLL is looked up once: the frozen app's
     ctypes.WinDLL checks the disk for the file, and with the drive stalled that held
     the window for 30 s."""
@@ -284,7 +298,7 @@ def memory_load() -> int | None:
         s.dwLength = ctypes.sizeof(Status)
         if not status(ctypes.byref(s)):
             return None
-        return int(s.dwMemoryLoad)
+        return s
     except (OSError, AttributeError, ValueError):
         return None
 
