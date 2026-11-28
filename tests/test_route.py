@@ -117,6 +117,7 @@ def test_the_headphones_are_never_what_others_hear(win, opened):
 
 def test_nowhere_closes_the_send_and_frees_the_cable_for_the_stream_output(win, opened):
     win.routectl.set_obs_device(CABLE)            # the cable is what others hear: not for OBS too
+    devices_done(win)
     assert opened["obs"][-1] is None
     win.routectl.set_route("off")
     assert opened["main"][-1] is None and opened["obs"][-1] == CABLE

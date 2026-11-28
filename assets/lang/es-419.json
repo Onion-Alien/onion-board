@@ -5287,5 +5287,15 @@
   "Remove effect": "Quitar efecto",
   "Remove voice": "Quitar voz",
   "Signal flow": "Flujo de señal",
-  "Add to": "Agregar a"
+  "Add to": "Agregar a",
+  "AI": "IA",
+  "Check your API key.": "Revisa tu clave de API.",
+  "Choose a different name.": "Elige otro nombre.",
+  "Couldn't connect to {name}.": "No se pudo conectar con {name}.",
+  "Couldn't load the voice.": "No se pudo cargar la voz.",
+  "Create a voice": "Crear una voz",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Describe la voz de un personaje. ElevenLabs usa tus créditos para generar muestras y leer lo que escribes.",
+  "Generate previews": "Generar muestras",
+  "Preview {n}": "Muestra {n}",
+  "Voice description": "Descripción de la voz"
 }

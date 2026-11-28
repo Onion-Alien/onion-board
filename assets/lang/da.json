@@ -5287,5 +5287,15 @@
   "Remove effect": "Fjern effekt",
   "Remove voice": "Fjern stemme",
   "Signal flow": "Signalvej",
-  "Add to": "Føj til"
+  "Add to": "Føj til",
+  "AI": "AI",
+  "Check your API key.": "Tjek din API-nøgle.",
+  "Choose a different name.": "Vælg et andet navn.",
+  "Couldn't connect to {name}.": "Kunne ikke oprette forbindelse til {name}.",
+  "Couldn't load the voice.": "Stemmen kunne ikke indlæses.",
+  "Create a voice": "Skab en stemme",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beskriv en figurs stemme. ElevenLabs bruger dine kreditter på at lave prøver og læse det, du skriver, op.",
+  "Generate previews": "Lav prøver",
+  "Preview {n}": "Prøve {n}",
+  "Voice description": "Stemmebeskrivelse"
 }

@@ -5679,5 +5679,15 @@
   "Remove effect": "إزالة المؤثر",
   "Remove voice": "إزالة الصوت",
   "Signal flow": "مسار الصوت",
-  "Add to": "إضافة إلى"
+  "Add to": "إضافة إلى",
+  "AI": "ذكاء اصطناعي",
+  "Check your API key.": "تحقّق من مفتاح API.",
+  "Choose a different name.": "اختر اسمًا آخر.",
+  "Couldn't connect to {name}.": "تعذّر الاتصال بـ {name}.",
+  "Couldn't load the voice.": "تعذّر تحميل الصوت.",
+  "Create a voice": "إنشاء صوت",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "صِف صوت شخصية. يستخدم ElevenLabs رصيدك لإنشاء معاينات وقراءة ما تكتبه.",
+  "Generate previews": "إنشاء معاينات",
+  "Preview {n}": "معاينة {n}",
+  "Voice description": "وصف الصوت"
 }

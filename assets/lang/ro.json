@@ -5385,5 +5385,15 @@
   "Remove effect": "Elimină efectul",
   "Remove voice": "Elimină vocea",
   "Signal flow": "Fluxul semnalului",
-  "Add to": "Adaugă la"
+  "Add to": "Adaugă la",
+  "AI": "IA",
+  "Check your API key.": "Verifică cheia API.",
+  "Choose a different name.": "Alege alt nume.",
+  "Couldn't connect to {name}.": "Nu s-a putut conecta la {name}.",
+  "Couldn't load the voice.": "Vocea nu a putut fi încărcată.",
+  "Create a voice": "Creează o voce",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Descrie vocea unui personaj. ElevenLabs îți folosește creditele pentru a genera mostre și a citi ce scrii.",
+  "Generate previews": "Generează mostre",
+  "Preview {n}": "Mostra {n}",
+  "Voice description": "Descrierea vocii"
 }

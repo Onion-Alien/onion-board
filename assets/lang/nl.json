@@ -5287,5 +5287,15 @@
   "Remove effect": "Effect verwijderen",
   "Remove voice": "Stem verwijderen",
   "Signal flow": "Signaalstroom",
-  "Add to": "Toevoegen aan"
+  "Add to": "Toevoegen aan",
+  "AI": "AI",
+  "Check your API key.": "Controleer je API-sleutel.",
+  "Choose a different name.": "Kies een andere naam.",
+  "Couldn't connect to {name}.": "Kon geen verbinding maken met {name}.",
+  "Couldn't load the voice.": "Kon de stem niet laden.",
+  "Create a voice": "Maak een stem",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beschrijf de stem van een personage. ElevenLabs gebruikt je tegoed om voorbeelden te maken en voor te lezen wat je typt.",
+  "Generate previews": "Maak luistervoorbeelden",
+  "Preview {n}": "Voorbeeld {n}",
+  "Voice description": "Stembeschrijving"
 }

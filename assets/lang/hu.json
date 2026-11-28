@@ -5287,5 +5287,15 @@
   "Remove effect": "Effektus eltávolítása",
   "Remove voice": "Hang eltávolítása",
   "Signal flow": "Jelút",
-  "Add to": "Hozzáadás ehhez"
+  "Add to": "Hozzáadás ehhez",
+  "AI": "MI",
+  "Check your API key.": "Ellenőrizd az API-kulcsodat.",
+  "Choose a different name.": "Válassz másik nevet.",
+  "Couldn't connect to {name}.": "Nem sikerült csatlakozni ehhez: {name}.",
+  "Couldn't load the voice.": "Nem sikerült betölteni a hangot.",
+  "Create a voice": "Hang létrehozása",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Írd le egy karakter hangját. Az ElevenLabs a kreditjeidből készít mintákat és olvassa fel a beírt szöveget.",
+  "Generate previews": "Minták készítése",
+  "Preview {n}": "{n}. minta",
+  "Voice description": "A hang leírása"
 }

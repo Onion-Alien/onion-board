@@ -58,6 +58,21 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     room_changed = Signal()   # the voices' minimum height changed: the window fits again
     live_tabs_changed = Signal()   # a tab's "on" dot came or went (live_tabs)
 
+    def _create_voice(self):
+        from soundboard.ui.voice.voicedesigndialog import VoiceDesignDialog
+
+        dialog = VoiceDesignDialog(self, self.engine)
+
+        def use_voice():
+            self.speech.s["voice"] = dialog.saved_voice
+            self.speech.changed.emit(dict(self.speech.s))
+            self.speech.installs._recheck_voices_asked()
+            if self._tabs["ai"].isVisibleTo(self):
+                self.show_tab("ai", asked=True)
+
+        dialog.accepted.connect(use_voice)
+        dialog.open()
+
     def _show_custom(self):
         """Custom voices: AI voices shown (their button is on its head), then the dialog
         under that button."""
@@ -326,7 +341,12 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                                           "paste to a friend"))
         self.btn_export_code.clicked.connect(self.export_code)
         self.btn_export_code.hide()   # until a voice is on (_update_bar)
-        for b in (self.btn_import_code, self.btn_export_code):
+        self.btn_voice_design = QPushButton(_("AI"))
+        icons.set_icon(self.btn_voice_design, "speech", "muted")
+        self.btn_voice_design.setToolTip(_("Create a voice"))
+        self.btn_voice_design.setAccessibleName(_("Create a voice"))
+        self.btn_voice_design.clicked.connect(self._create_voice)
+        for b in (self.btn_voice_design, self.btn_import_code, self.btn_export_code):
             self._tab_flow.addWidget(b)   # (centred on the tabs' line)
         self.fx.take_code = self.take_code   # a code with an AI voice or a setup in it
         from soundboard.ui.store.storevoices import kind_name

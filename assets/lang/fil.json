@@ -5287,5 +5287,15 @@
   "Remove effect": "Alisin ang epekto",
   "Remove voice": "Alisin ang boses",
   "Signal flow": "Daloy ng signal",
-  "Add to": "Idagdag sa"
+  "Add to": "Idagdag sa",
+  "AI": "AI",
+  "Check your API key.": "Suriin ang iyong API key.",
+  "Choose a different name.": "Pumili ng ibang pangalan.",
+  "Couldn't connect to {name}.": "Hindi makakonekta sa {name}.",
+  "Couldn't load the voice.": "Hindi ma-load ang boses.",
+  "Create a voice": "Gumawa ng boses",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Ilarawan ang boses ng karakter. Gumagamit ang ElevenLabs ng credits mo para gumawa ng mga sample at basahin ang tina-type mo.",
+  "Generate previews": "Gumawa ng mga sample",
+  "Preview {n}": "Sample {n}",
+  "Voice description": "Paglalarawan ng boses"
 }

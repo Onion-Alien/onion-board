@@ -5287,5 +5287,15 @@
   "Remove effect": "Efekti kaldır",
   "Remove voice": "Sesi kaldır",
   "Signal flow": "Sinyal akışı",
-  "Add to": "Şuraya ekle"
+  "Add to": "Şuraya ekle",
+  "AI": "YZ",
+  "Check your API key.": "API anahtarını kontrol et.",
+  "Choose a different name.": "Başka bir ad seç.",
+  "Couldn't connect to {name}.": "{name} hizmetine bağlanılamadı.",
+  "Couldn't load the voice.": "Ses yüklenemedi.",
+  "Create a voice": "Ses oluştur",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Bir karakterin sesini tarif et. ElevenLabs örnek oluşturmak ve yazdıklarını okumak için kredilerini kullanır.",
+  "Generate previews": "Örnek oluştur",
+  "Preview {n}": "Örnek {n}",
+  "Voice description": "Ses açıklaması"
 }

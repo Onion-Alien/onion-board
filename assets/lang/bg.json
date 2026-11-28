@@ -5287,5 +5287,15 @@
   "Remove effect": "Премахни ефекта",
   "Remove voice": "Премахни гласа",
   "Signal flow": "Път на сигнала",
-  "Add to": "Добави към"
+  "Add to": "Добави към",
+  "AI": "ИИ",
+  "Check your API key.": "Провери ключа за API.",
+  "Choose a different name.": "Избери друго име.",
+  "Couldn't connect to {name}.": "Неуспешно свързване с {name}.",
+  "Couldn't load the voice.": "Гласът не можа да се зареди.",
+  "Create a voice": "Създай глас",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Опиши гласа на герой. ElevenLabs използва кредитите ти, за да създаде проби и да прочете написаното от теб.",
+  "Generate previews": "Създай проби",
+  "Preview {n}": "Проба {n}",
+  "Voice description": "Описание на гласа"
 }

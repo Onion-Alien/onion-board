@@ -5385,5 +5385,15 @@
   "Remove effect": "Удалить эффект",
   "Remove voice": "Удалить голос",
   "Signal flow": "Путь сигнала",
-  "Add to": "Добавить в"
+  "Add to": "Добавить в",
+  "AI": "ИИ",
+  "Check your API key.": "Проверь ключ API.",
+  "Choose a different name.": "Выбери другое имя.",
+  "Couldn't connect to {name}.": "Не удалось подключиться к {name}.",
+  "Couldn't load the voice.": "Не удалось загрузить голос.",
+  "Create a voice": "Создать голос",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Опиши голос персонажа. ElevenLabs использует твои кредиты, чтобы создать образцы и озвучить введённый текст.",
+  "Generate previews": "Создать образцы",
+  "Preview {n}": "Образец {n}",
+  "Voice description": "Описание голоса"
 }
