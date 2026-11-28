@@ -133,7 +133,7 @@ class _SignalFlow(QScrollArea):
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(_("Signal flow"))
 
     def sizeHint(self):
@@ -214,7 +214,13 @@ class VoiceAdvanced(QWidget):
         cols = QHBoxLayout(self.columns)
         cols.setContentsMargins(0, 0, 0, 0)
         cols.setSpacing(12)
-        root.addWidget(self.columns, 1)
+        self.columns_scroll = QScrollArea()
+        self.columns_scroll.setWidgetResizable(True)
+        self.columns_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.columns_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.columns_scroll.setWidget(self.columns)
+        self.columns_scroll.verticalScrollBar().rangeChanged.connect(self._space_columns_scrollbar)
+        root.addWidget(self.columns_scroll, 1)
         self.cards, boxes = [], []
         for title, stretch in zip(titles, (10, 10, 17)):
             c, box = card(title)
@@ -222,7 +228,7 @@ class VoiceAdvanced(QWidget):
             cols.addWidget(c, stretch)
             self.cards.append(c)
             boxes.append(box)
-        self.wide = True
+        self.wide = False
 
         self.search = QLineEdit()
         self.search.setPlaceholderText(_("Search effects"))
@@ -298,6 +304,7 @@ class VoiceAdvanced(QWidget):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.sync)
         panel.changed.connect(self.schedule)
+        self._show_columns()
         self.sync()
 
     def _new_settings(self):
@@ -315,6 +322,11 @@ class VoiceAdvanced(QWidget):
     def _space_settings_scrollbar(self):
         rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
         self.settings.setContentsMargins(8 if rtl else 0, 4, 0 if rtl else 8, 8)
+
+    def _space_columns_scrollbar(self):
+        gap = 8 if self.columns_scroll.verticalScrollBar().maximum() else 0
+        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        self.columns_scroll.setViewportMargins(gap if rtl else 0, 0, 0 if rtl else gap, 0)
 
     @property
     def rows(self):
@@ -751,11 +763,11 @@ class VoiceAdvanced(QWidget):
         self.settings.addLayout(row)
 
     def _settings_remove(self, actions, text):
-        button = QPushButton(text)
+        button = QPushButton(text, self.settings_scroll.widget())
         icons.set_icon(button, "trash")
         button.clicked.connect(self._remove)
-        button.setVisible(not self.wide)
         actions.addWidget(button)
+        button.setVisible(not self.wide)
         self.settings_remove = button
 
     def _build_layer(self, d: dict):
@@ -960,6 +972,7 @@ class VoiceAdvanced(QWidget):
         super().changeEvent(event)
         if event.type() == QEvent.Type.LayoutDirectionChange and hasattr(self, "settings"):
             self._space_settings_scrollbar()
+            self._space_columns_scrollbar()
             self.schedule()
         if (event.type() in (QEvent.Type.StyleChange, QEvent.Type.PaletteChange,
                              QEvent.Type.ApplicationPaletteChange) and hasattr(self, "timer")):
