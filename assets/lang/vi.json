@@ -5186,5 +5186,15 @@
   "Switches in the overlay": "Công tắc trong lớp phủ",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Giờ toàn bộ giọng được chồng lên giọng bạn. Giảm nhỏ hoặc bỏ ra bất cứ lúc nào.",
   "Voices you can layer": "Giọng xếp lớp",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Tai nghe ít bị ngắt tiếng hơn, và ứng dụng vẫn mở khi màn hình tắt."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Tai nghe ít bị ngắt tiếng hơn, và ứng dụng vẫn mở khi màn hình tắt.",
+  "AI": "AI",
+  "Check your API key.": "Hãy kiểm tra khóa API của bạn.",
+  "Choose a different name.": "Chọn tên khác.",
+  "Couldn't connect to {name}.": "Không thể kết nối với {name}.",
+  "Couldn't load the voice.": "Không thể tải giọng nói.",
+  "Create a voice": "Tạo giọng nói",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Mô tả giọng của nhân vật. ElevenLabs dùng tín dụng của bạn để tạo mẫu và đọc những gì bạn nhập.",
+  "Generate previews": "Tạo mẫu",
+  "Preview {n}": "Mẫu {n}",
+  "Voice description": "Mô tả giọng nói"
 }

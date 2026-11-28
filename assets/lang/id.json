@@ -5186,5 +5186,15 @@
   "Switches in the overlay": "Sakelar di overlay",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Sekarang seluruh suara itu ditambahkan di atas suaramu. Kecilkan atau lepas kapan saja.",
   "Voices you can layer": "Suara yang bisa ditumpuk",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Headphone-mu lebih jarang terputus, dan aplikasi tetap terbuka saat monitor mati."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Headphone-mu lebih jarang terputus, dan aplikasi tetap terbuka saat monitor mati.",
+  "AI": "AI",
+  "Check your API key.": "Periksa kunci API kamu.",
+  "Choose a different name.": "Pilih nama lain.",
+  "Couldn't connect to {name}.": "Tidak bisa terhubung ke {name}.",
+  "Couldn't load the voice.": "Suara tidak bisa dimuat.",
+  "Create a voice": "Buat suara",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Jelaskan suara karakter. ElevenLabs menggunakan kreditmu untuk membuat sampel dan membacakan teks yang kamu ketik.",
+  "Generate previews": "Buat sampel",
+  "Preview {n}": "Sampel {n}",
+  "Voice description": "Deskripsi suara"
 }

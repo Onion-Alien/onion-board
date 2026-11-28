@@ -5284,5 +5284,15 @@
   "Switches in the overlay": "Διακόπτες στην επικάλυψη",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Ολόκληρη η φωνή μπαίνει τώρα πάνω στη δική σου. Χαμήλωσέ την ή βγάλ' την όποτε θες.",
   "Voices you can layer": "Φωνές σε στρώσεις",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Τα ακουστικά σου κόβονται λιγότερο και η εφαρμογή μένει ανοιχτή όταν σβήνουν οι οθόνες σου."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Τα ακουστικά σου κόβονται λιγότερο και η εφαρμογή μένει ανοιχτή όταν σβήνουν οι οθόνες σου.",
+  "AI": "ΤΝ",
+  "Check your API key.": "Έλεγξε το κλειδί API σου.",
+  "Choose a different name.": "Διάλεξε άλλο όνομα.",
+  "Couldn't connect to {name}.": "Αδυναμία σύνδεσης στο {name}.",
+  "Couldn't load the voice.": "Δεν ήταν δυνατή η φόρτωση της φωνής.",
+  "Create a voice": "Δημιουργία φωνής",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Περίγραψε τη φωνή ενός χαρακτήρα. Το ElevenLabs χρησιμοποιεί τις πιστώσεις σου για να φτιάξει δείγματα και να διαβάσει όσα γράφεις.",
+  "Generate previews": "Δημιουργία δειγμάτων",
+  "Preview {n}": "Δείγμα {n}",
+  "Voice description": "Περιγραφή φωνής"
 }

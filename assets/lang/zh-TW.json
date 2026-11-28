@@ -5186,5 +5186,15 @@
   "Switches in the overlay": "覆蓋層裡的開關",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "現在整個聲音會疊加在你的聲音上，隨時可以調小或移除。",
   "Voices you can layer": "可疊加的聲音",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "耳機斷音更少，螢幕關閉時應用程式也會保持開啟。"
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "耳機斷音更少，螢幕關閉時應用程式也會保持開啟。",
+  "AI": "AI",
+  "Check your API key.": "請檢查你的 API 金鑰。",
+  "Choose a different name.": "請選擇其他名稱。",
+  "Couldn't connect to {name}.": "無法連線至 {name}。",
+  "Couldn't load the voice.": "無法載入語音。",
+  "Create a voice": "建立語音",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "描述角色的聲音。ElevenLabs 會使用你的點數產生試聽音訊並朗讀你輸入的文字。",
+  "Generate previews": "產生試聽音訊",
+  "Preview {n}": "試聽 {n}",
+  "Voice description": "聲音描述"
 }

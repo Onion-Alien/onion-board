@@ -5284,5 +5284,15 @@
   "only humming": "bara hummande",
   "only synth": "bara synt",
   "sharp": "skarp",
-  "smooth": "mjuk"
+  "smooth": "mjuk",
+  "AI": "AI",
+  "Check your API key.": "Kontrollera din API-nyckel.",
+  "Choose a different name.": "Välj ett annat namn.",
+  "Couldn't connect to {name}.": "Kunde inte ansluta till {name}.",
+  "Couldn't load the voice.": "Kunde inte läsa in rösten.",
+  "Create a voice": "Skapa en röst",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beskriv en karaktärs röst. ElevenLabs använder dina krediter för att skapa ljudprov och läsa upp det du skriver.",
+  "Generate previews": "Skapa ljudprov",
+  "Preview {n}": "Ljudprov {n}",
+  "Voice description": "Röstbeskrivning"
 }

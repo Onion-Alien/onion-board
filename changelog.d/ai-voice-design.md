@@ -1,0 +1,1 @@
+- Use the **AI** button at the top of Voice to describe a character, hear ElevenLabs previews, and save a voice for typed lines. Bring your own ElevenLabs API key.
