@@ -252,7 +252,7 @@ class SoundsPageBuild:
         tb.addStretch(0)   # past SEARCH_MAX_W: the room goes here, the library tools stay right
         spare = tb.itemAt(tb.count() - 1)
         assert spare is not None
-        resources = mw.btn_resources = QPushButton(mw.sounds_toolbar)
+        resources = mw.btn_resources = QPushButton(parent=mw.sounds_toolbar)
         resources.setObjectName("iconbutton")
         resources.setProperty("quiet", True)
         resources.setFixedSize(CONTROL_H, CONTROL_H)
