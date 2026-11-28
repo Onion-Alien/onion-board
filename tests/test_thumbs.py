@@ -231,6 +231,8 @@ def test_download_asks_for_the_thumbnail_and_never_returns_it(monkeypatch, tmp_p
 
 
 def test_link_add_uses_the_video_thumbnail(qapp, window, monkeypatch, tmp_path):  # noqa: F811
+    from PySide6.QtWidgets import QApplication
+
     from soundboard.online import ytdl
     fake_link_download(monkeypatch, tmp_path)
     real = ytdl.download_audio
@@ -240,8 +242,8 @@ def test_link_add_uses_the_video_thumbnail(qapp, window, monkeypatch, tmp_path):
         make_image(path.parent / "vid.webp", 1280, 720)
         return path, title
     monkeypatch.setattr(ytdl, "download_audio", with_thumb)
-    window.search.setText("https://youtu.be/abc")
-    window.search.returnPressed.emit()                   # its card; then its Add
+    QApplication.clipboard().setText("https://youtu.be/abc")
+    window.impctl.add_from_link()
     assert process_events(qapp, lambda: window.ytresults._rows, 5)
     window.ytresults._rows[0].btn_add.click()
     assert process_events(qapp, lambda: len(window.cfg.sounds) == 3, 5)
