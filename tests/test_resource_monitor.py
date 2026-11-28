@@ -29,9 +29,10 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     monkeypatch.setattr(window.voice.controller, "release_idle_helpers",
                         lambda: helpers_called.append("speech"))
 
+    window.resize(1920, 860)
     window.show()
     window.tabctl._open_tab("sounds")
-    assert window.btn_resources.isVisible()
+    assert wait_for(qapp, window.btn_resources.isVisible)
     QTest.mouseClick(window.btn_resources, Qt.MouseButton.LeftButton)
     monitor = window.resourcectl._monitor
     assert monitor.isVisible()
@@ -58,6 +59,17 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     assert helpers_called == ["downloads", "speech"]
     monitor.frame.close_btn.click()
     assert not monitor.isVisible()
+
+    window.resize(600, 680)
+    window.fitctl._refit()
+    assert wait_for(qapp, lambda: not window.btn_resources.isVisible())
+    library_menu = window.btn_more.menu()
+    QTest.mouseClick(window.btn_more, Qt.MouseButton.LeftButton)
+    action = next(a for a in library_menu.actions() if a.text() == "Resource monitor")
+    QTest.mouseClick(library_menu, Qt.MouseButton.LeftButton,
+                     pos=library_menu.actionGeometry(action).center())
+    assert monitor.isVisible()
+    monitor.reject()
 
 
 def test_auto_release_waits_for_audio_to_finish_with_the_monitor_closed(

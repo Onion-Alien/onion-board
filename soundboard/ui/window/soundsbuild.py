@@ -69,13 +69,15 @@ class _Moved(QObject):
     """Calls `fn` (once, after the layout settles) when the watched widget moves or
     changes size."""
 
-    def __init__(self, widget: QWidget, fn):
+    def __init__(self, widget: QWidget, fn, *, layout: bool = False):
         super().__init__(widget)
         self._fn = fn
+        self._layout = layout
         widget.installEventFilter(self)
 
     def eventFilter(self, obj, e):
-        if e.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show):
+        if (e.type() in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show)
+                or (self._layout and e.type() == QEvent.Type.LayoutRequest)):
             QTimer.singleShot(0, self, self._fn)
         return False
 
@@ -211,6 +213,9 @@ class SoundsPageBuild:
         mm.aboutToShow.connect(lambda: (
             mw._act_export_cat.setEnabled(bool(mw.cfg.category)),
             pm.menuAction().setVisible(bool(backup.packs()))))
+        mm.addSeparator()
+        monitor_action = mm.addAction(_("Resource monitor"), mw.aboutctl.show_resources)
+        icons.set_icon(monitor_action, "wave")
         more.setMenu(mm)
         more.setProperty("toolbarMenu", True)
         mw.btn_bin = QPushButton()
@@ -245,6 +250,29 @@ class SoundsPageBuild:
         tb.addWidget(mw.search, 1)
         tb.addWidget(mw.btn_yt)
         tb.addStretch(0)   # past SEARCH_MAX_W: the room goes here, the library tools stay right
+        spare = tb.itemAt(tb.count() - 1)
+        assert spare is not None
+        resources = mw.btn_resources = QPushButton(mw.sounds_toolbar)
+        resources.setObjectName("iconbutton")
+        resources.setProperty("quiet", True)
+        resources.setFixedSize(CONTROL_H, CONTROL_H)
+        resources.setAccessibleName(_("Resource monitor"))
+        resources.setToolTip(_("Resource monitor"))
+        icons.set_icon(resources, "wave", size=18, gap=False)
+        resources.clicked.connect(mw.aboutctl.show_resources)
+        resources.hide()
+
+        def place_resources():
+            # Use the spare space without shrinking Search or the library tools.
+            room = spare.geometry().adjusted(4, 0, -4, 0)
+            if room.width() < CONTROL_H:
+                resources.hide()
+                return
+            x = room.left() if mw.isRightToLeft() else room.right() - CONTROL_H + 1
+            resources.move(x, room.center().y() - CONTROL_H // 2 + 1)
+            resources.show()
+
+        _Moved(mw.sounds_toolbar, place_resources, layout=True)
         gaps: list[QSpacerItem] = []
 
         def gap():   # more room here when the bar is wide (_WideGaps)
@@ -254,13 +282,6 @@ class SoundsPageBuild:
         tb.addWidget(vsep())
         gap()
         tb.addWidget(more)
-        gap()
-        resources = mw.btn_resources = QPushButton(_("Resource monitor"))
-        resources.setAccessibleName(_("Resource monitor"))
-        resources.setToolTip(_("Resource monitor"))
-        icons.set_icon(resources, "wave", size=18)
-        resources.clicked.connect(mw.aboutctl.show_resources)
-        tb.addWidget(resources)
         gap()
         tb.addWidget(vsep())
         gap()
@@ -283,7 +304,7 @@ class SoundsPageBuild:
         _WideGaps(mw.sounds_toolbar, gaps)   # the toolbar owns it
         # Creation actions have their own surfaces; library tools stay quiet.
         for b in (mw.btn_folder, more, mw.btn_bin, mw.btn_keys,
-                  mw.btn_yt, mw.btn_view, resources):
+                  mw.btn_yt, mw.btn_view):
             b.setProperty("quiet", True)
         size = QSlider(Qt.Orientation.Horizontal)
         size.setRange(110, 240)
@@ -321,7 +342,7 @@ class SoundsPageBuild:
         mw.padctl._label_rows()
         mw.padctl._show_size_picker()
         for b in (add, mw.btn_yt, mw.btn_folder, more, mw.btn_keys,
-                  mw.btn_bin, mw.btn_view, mw.search, resources):
+                  mw.btn_bin, mw.btn_view, mw.search):
             b.setFixedHeight(CONTROL_H)
         # held in a row whose margins make the toolbar span exactly the pads below it
         # (_fit_toolbar): its edges line up with the first and last card

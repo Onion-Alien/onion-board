@@ -8,8 +8,8 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QLocale, QTimer, Qt, Signal
-from PySide6.QtWidgets import (QComboBox, QGridLayout, QLabel, QProgressBar, QSizePolicy,
-                               QWidget)
+from PySide6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLabel, QProgressBar,
+                               QSizePolicy, QWidget)
 
 from soundboard.core import hangwatch
 from soundboard.i18n import _, ngettext
@@ -156,6 +156,8 @@ class ResourceMonitor(ModalDialog):
         self.frame.add_widget(grid_box)
 
         interval_label = QLabel(_("Auto-release RAM"))
+        interval_label.setWordWrap(True)
+        interval_label.setMinimumWidth(1)
         self._interval = QComboBox()
         self._interval.setAccessibleName(interval_label.text())
         interval_label.setBuddy(self._interval)
@@ -165,8 +167,11 @@ class ResourceMonitor(ModalDialog):
             self._interval.addItem(ngettext("{n} min", "{n} min", seconds // 60), seconds)
         snug_combo(self._interval)
         no_wheel(self._interval)
-        grid.addWidget(interval_label, 4, 0)
-        grid.addWidget(self._interval, 4, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
+        interval_row = QHBoxLayout()
+        interval_row.setSpacing(12)
+        interval_row.addWidget(interval_label, 1)
+        interval_row.addWidget(self._interval, 0, Qt.AlignmentFlag.AlignVCenter)
+        grid.addLayout(interval_row, 4, 0, 1, 3)
         self._interval.activated.connect(lambda i: control.set_interval(self._interval.itemData(i)))
 
         self._release = self.frame.add_button(_("Release RAM"), primary=True)
