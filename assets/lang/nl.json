@@ -5297,5 +5297,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beschrijf de stem van een personage. ElevenLabs gebruikt je tegoed om voorbeelden te maken en voor te lezen wat je typt.",
   "Generate previews": "Maak luistervoorbeelden",
   "Preview {n}": "Voorbeeld {n}",
-  "Voice description": "Stembeschrijving"
+  "Voice description": "Stembeschrijving",
+  "CPU": "CPU",
+  "Library drive": "Schijf van bibliotheek",
+  "Onion Board RAM": "RAM van Onion Board",
+  "RAM": "RAM",
+  "Release RAM": "RAM vrijmaken",
+  "Releasing RAM…": "RAM wordt vrijgemaakt…",
+  "Resource monitor": "Bronnenmonitor",
+  "Auto-release RAM": "RAM automatisch vrijmaken"
 }

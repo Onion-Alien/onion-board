@@ -5297,5 +5297,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Ilarawan ang boses ng karakter. Gumagamit ang ElevenLabs ng credits mo para gumawa ng mga sample at basahin ang tina-type mo.",
   "Generate previews": "Gumawa ng mga sample",
   "Preview {n}": "Sample {n}",
-  "Voice description": "Paglalarawan ng boses"
+  "Voice description": "Paglalarawan ng boses",
+  "CPU": "CPU",
+  "Library drive": "Drive ng library",
+  "Onion Board RAM": "RAM ng Onion Board",
+  "RAM": "RAM",
+  "Release RAM": "Magbakante ng RAM",
+  "Releasing RAM…": "Nagbabakante ng RAM…",
+  "Resource monitor": "Monitor ng resources",
+  "Auto-release RAM": "Awtomatikong magbakante ng RAM"
 }

@@ -5297,5 +5297,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beskriv en karaktärs röst. ElevenLabs använder dina krediter för att skapa ljudprov och läsa upp det du skriver.",
   "Generate previews": "Skapa ljudprov",
   "Preview {n}": "Ljudprov {n}",
-  "Voice description": "Röstbeskrivning"
+  "Voice description": "Röstbeskrivning",
+  "CPU": "CPU",
+  "Library drive": "Bibliotekets disk",
+  "Onion Board RAM": "Onion Boards RAM",
+  "RAM": "RAM",
+  "Release RAM": "Frigör RAM",
+  "Releasing RAM…": "Frigör RAM…",
+  "Resource monitor": "Resursövervakning",
+  "Auto-release RAM": "Frigör RAM automatiskt"
 }

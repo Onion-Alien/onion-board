@@ -5297,5 +5297,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "किसी किरदार की आवाज़ का वर्णन करें। ElevenLabs आपके क्रेडिट से नमूने बनाता है और आपका लिखा हुआ पढ़ता है।",
   "Generate previews": "नमूने बनाएँ",
   "Preview {n}": "नमूना {n}",
-  "Voice description": "आवाज़ का वर्णन"
+  "Voice description": "आवाज़ का वर्णन",
+  "CPU": "CPU",
+  "Library drive": "लाइब्रेरी ड्राइव",
+  "Onion Board RAM": "Onion Board की RAM",
+  "RAM": "RAM",
+  "Release RAM": "RAM खाली करें",
+  "Releasing RAM…": "RAM खाली हो रही है…",
+  "Resource monitor": "संसाधन मॉनिटर",
+  "Auto-release RAM": "अपने आप RAM खाली करें"
 }

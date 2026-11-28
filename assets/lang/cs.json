@@ -5395,5 +5395,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Popiš hlas postavy. ElevenLabs za tvé kredity vytvoří ukázky a přečte, co napíšeš.",
   "Generate previews": "Vytvořit ukázky",
   "Preview {n}": "Ukázka {n}",
-  "Voice description": "Popis hlasu"
+  "Voice description": "Popis hlasu",
+  "CPU": "Procesor",
+  "Library drive": "Disk knihovny",
+  "Onion Board RAM": "RAM aplikace Onion Board",
+  "RAM": "RAM",
+  "Release RAM": "Uvolnit RAM",
+  "Releasing RAM…": "Uvolňování RAM…",
+  "Resource monitor": "Sledování prostředků",
+  "Auto-release RAM": "Uvolňovat RAM automaticky"
 }

@@ -5199,5 +5199,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "อธิบายเสียงของตัวละคร ElevenLabs ใช้เครดิตของคุณเพื่อสร้างตัวอย่างและอ่านสิ่งที่คุณพิมพ์",
   "Generate previews": "สร้างตัวอย่าง",
   "Preview {n}": "ตัวอย่าง {n}",
-  "Voice description": "คำอธิบายเสียง"
+  "Voice description": "คำอธิบายเสียง",
+  "CPU": "CPU",
+  "Library drive": "ไดรฟ์คลังเสียง",
+  "Onion Board RAM": "RAM ของ Onion Board",
+  "RAM": "RAM",
+  "Release RAM": "คืนพื้นที่ RAM",
+  "Releasing RAM…": "กำลังคืนพื้นที่ RAM…",
+  "Resource monitor": "ตัวตรวจสอบทรัพยากร",
+  "Auto-release RAM": "คืนพื้นที่ RAM อัตโนมัติ"
 }

@@ -5297,5 +5297,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Írd le egy karakter hangját. Az ElevenLabs a kreditjeidből készít mintákat és olvassa fel a beírt szöveget.",
   "Generate previews": "Minták készítése",
   "Preview {n}": "{n}. minta",
-  "Voice description": "A hang leírása"
+  "Voice description": "A hang leírása",
+  "CPU": "Processzor",
+  "Library drive": "A könyvtár meghajtója",
+  "Onion Board RAM": "Az Onion Board RAM-ja",
+  "RAM": "RAM",
+  "Release RAM": "RAM felszabadítása",
+  "Releasing RAM…": "RAM felszabadítása…",
+  "Resource monitor": "Erőforrásfigyelő",
+  "Auto-release RAM": "RAM automatikus felszabadítása"
 }

@@ -5199,5 +5199,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "描述一个角色的声音。ElevenLabs 会使用你的额度生成试听样本并朗读你输入的文字。",
   "Generate previews": "生成试听样本",
   "Preview {n}": "试听 {n}",
-  "Voice description": "声音描述"
+  "Voice description": "声音描述",
+  "CPU": "CPU",
+  "Library drive": "音效库所在磁盘",
+  "Onion Board RAM": "Onion Board 内存",
+  "RAM": "内存",
+  "Release RAM": "释放内存",
+  "Releasing RAM…": "正在释放内存…",
+  "Resource monitor": "资源监视器",
+  "Auto-release RAM": "自动释放内存"
 }

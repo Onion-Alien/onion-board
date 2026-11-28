@@ -5297,5 +5297,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Περίγραψε τη φωνή ενός χαρακτήρα. Το ElevenLabs χρησιμοποιεί τις πιστώσεις σου για να φτιάξει δείγματα και να διαβάσει όσα γράφεις.",
   "Generate previews": "Δημιουργία δειγμάτων",
   "Preview {n}": "Δείγμα {n}",
-  "Voice description": "Περιγραφή φωνής"
+  "Voice description": "Περιγραφή φωνής",
+  "CPU": "Επεξεργαστής",
+  "Library drive": "Δίσκος βιβλιοθήκης",
+  "Onion Board RAM": "RAM του Onion Board",
+  "RAM": "RAM",
+  "Release RAM": "Ελευθέρωση RAM",
+  "Releasing RAM…": "Ελευθέρωση RAM…",
+  "Resource monitor": "Παρακολούθηση πόρων",
+  "Auto-release RAM": "Αυτόματη αποδέσμευση RAM"
 }

@@ -5199,5 +5199,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "캐릭터의 목소리를 설명하세요. ElevenLabs가 크레딧을 사용해 샘플을 만들고 입력한 글을 읽어요.",
   "Generate previews": "샘플 생성",
   "Preview {n}": "샘플 {n}",
-  "Voice description": "목소리 설명"
+  "Voice description": "목소리 설명",
+  "CPU": "CPU",
+  "Library drive": "라이브러리 드라이브",
+  "Onion Board RAM": "Onion Board 메모리",
+  "RAM": "메모리",
+  "Release RAM": "메모리 확보",
+  "Releasing RAM…": "메모리 확보 중…",
+  "Resource monitor": "리소스 모니터",
+  "Auto-release RAM": "자동 메모리 확보"
 }

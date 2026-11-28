@@ -5689,5 +5689,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "صِف صوت شخصية. يستخدم ElevenLabs رصيدك لإنشاء معاينات وقراءة ما تكتبه.",
   "Generate previews": "إنشاء معاينات",
   "Preview {n}": "معاينة {n}",
-  "Voice description": "وصف الصوت"
+  "Voice description": "وصف الصوت",
+  "CPU": "المعالج",
+  "Library drive": "محرك أقراص المكتبة",
+  "Onion Board RAM": "ذاكرة Onion Board",
+  "RAM": "الذاكرة",
+  "Release RAM": "حرّر الذاكرة",
+  "Releasing RAM…": "جارٍ تحرير الذاكرة…",
+  "Resource monitor": "مراقب الموارد",
+  "Auto-release RAM": "تحرير الذاكرة تلقائيًا"
 }

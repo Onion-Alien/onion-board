@@ -5395,5 +5395,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Opisz głos postaci. ElevenLabs używa twoich kredytów do tworzenia próbek i czytania wpisanych tekstów.",
   "Generate previews": "Wygeneruj próbki",
   "Preview {n}": "Próbka {n}",
-  "Voice description": "Opis głosu"
+  "Voice description": "Opis głosu",
+  "CPU": "Procesor",
+  "Library drive": "Dysk biblioteki",
+  "Onion Board RAM": "RAM Onion Board",
+  "RAM": "RAM",
+  "Release RAM": "Zwolnij RAM",
+  "Releasing RAM…": "Zwalnianie RAM…",
+  "Resource monitor": "Monitor zasobów",
+  "Auto-release RAM": "Automatycznie zwalniaj RAM"
 }

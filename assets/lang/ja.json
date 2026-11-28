@@ -5199,5 +5199,13 @@
   "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "キャラクターの声を説明してください。ElevenLabs はあなたのクレジットで試聴用の音声を作り、入力した文を読み上げます。",
   "Generate previews": "試聴音声を生成",
   "Preview {n}": "試聴 {n}",
-  "Voice description": "声の説明"
+  "Voice description": "声の説明",
+  "CPU": "CPU",
+  "Library drive": "ライブラリのドライブ",
+  "Onion Board RAM": "Onion Board のメモリ",
+  "RAM": "メモリ",
+  "Release RAM": "メモリを解放",
+  "Releasing RAM…": "メモリを解放中…",
+  "Resource monitor": "リソースモニター",
+  "Auto-release RAM": "メモリを自動で解放"
 }
