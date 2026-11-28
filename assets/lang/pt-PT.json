@@ -5284,5 +5284,15 @@
   "only humming": "só zumbido",
   "only synth": "só sintetizador",
   "sharp": "acentuado",
-  "smooth": "suave"
+  "smooth": "suave",
+  "AI": "IA",
+  "Check your API key.": "Verifica a tua chave de API.",
+  "Choose a different name.": "Escolhe outro nome.",
+  "Couldn't connect to {name}.": "Não foi possível ligar a {name}.",
+  "Couldn't load the voice.": "Não foi possível carregar a voz.",
+  "Create a voice": "Criar uma voz",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Descreve a voz de uma personagem. A ElevenLabs usa os teus créditos para gerar amostras e ler o que escreves.",
+  "Generate previews": "Gerar amostras",
+  "Preview {n}": "Amostra {n}",
+  "Voice description": "Descrição da voz"
 }

@@ -5382,5 +5382,15 @@
   "Switches in the overlay": "Přepínače v překrytí",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Celý hlas teď jde přes tvůj. Ztiš ho nebo odeber, kdykoli chceš.",
   "Voices you can layer": "Hlasy, které můžeš vrstvit",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Sluchátka vypadávají méně a aplikace zůstane otevřená, když se monitory vypnou."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Sluchátka vypadávají méně a aplikace zůstane otevřená, když se monitory vypnou.",
+  "AI": "AI",
+  "Check your API key.": "Zkontroluj klíč API.",
+  "Choose a different name.": "Vyber jiné jméno.",
+  "Couldn't connect to {name}.": "Nepodařilo se připojit k {name}.",
+  "Couldn't load the voice.": "Hlas se nepodařilo načíst.",
+  "Create a voice": "Vytvořit hlas",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Popiš hlas postavy. ElevenLabs za tvé kredity vytvoří ukázky a přečte, co napíšeš.",
+  "Generate previews": "Vytvořit ukázky",
+  "Preview {n}": "Ukázka {n}",
+  "Voice description": "Popis hlasu"
 }

@@ -5284,5 +5284,15 @@
   "Switches in the overlay": "Kapcsolók az átfedésben",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Mostantól a teljes hang a tiédre kerül. Bármikor lehalkíthatod vagy leveheted.",
   "Voices you can layer": "Egymásra rakható hangok",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "A fejhallgatód ritkábban hagy ki, és az alkalmazás nyitva marad, ha a monitorok kikapcsolnak."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "A fejhallgatód ritkábban hagy ki, és az alkalmazás nyitva marad, ha a monitorok kikapcsolnak.",
+  "AI": "MI",
+  "Check your API key.": "Ellenőrizd az API-kulcsodat.",
+  "Choose a different name.": "Válassz másik nevet.",
+  "Couldn't connect to {name}.": "Nem sikerült csatlakozni ehhez: {name}.",
+  "Couldn't load the voice.": "Nem sikerült betölteni a hangot.",
+  "Create a voice": "Hang létrehozása",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Írd le egy karakter hangját. Az ElevenLabs a kreditjeidből készít mintákat és olvassa fel a beírt szöveget.",
+  "Generate previews": "Minták készítése",
+  "Preview {n}": "{n}. minta",
+  "Voice description": "A hang leírása"
 }

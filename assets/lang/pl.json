@@ -5382,5 +5382,15 @@
   "Switches in the overlay": "Przełączniki w nakładce",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Cały głos trafia teraz na twój. Ścisz go albo zdejmij, kiedy chcesz.",
   "Voices you can layer": "Głosy warstwami",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Słuchawki rzadziej przerywają, a aplikacja zostaje otwarta, gdy monitory gasną."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Słuchawki rzadziej przerywają, a aplikacja zostaje otwarta, gdy monitory gasną.",
+  "AI": "AI",
+  "Check your API key.": "Sprawdź swój klucz API.",
+  "Choose a different name.": "Wybierz inną nazwę.",
+  "Couldn't connect to {name}.": "Nie udało się połączyć z {name}.",
+  "Couldn't load the voice.": "Nie udało się wczytać głosu.",
+  "Create a voice": "Utwórz głos",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Opisz głos postaci. ElevenLabs używa twoich kredytów do tworzenia próbek i czytania wpisanych tekstów.",
+  "Generate previews": "Wygeneruj próbki",
+  "Preview {n}": "Próbka {n}",
+  "Voice description": "Opis głosu"
 }

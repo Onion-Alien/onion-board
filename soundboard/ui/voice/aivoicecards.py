@@ -288,8 +288,8 @@ class AiVoiceCards(_Panel):
             pic = picture_pixmap(cv, TILE_ART)
             b.setIcon(QIcon(pic) if pic is not None else icons.icon("speech", "muted"))
             b.setIconSize(QSize(TILE_ART, TILE_ART))
-            b.set_detail(_("Checking…") if online is None
-                         else _("Online") if online else _("Offline"))
+            detail = _("Checking…") if online is None else _("Online") if online else _("Offline")
+            b.set_detail("ElevenLabs" if cv.design_key else detail)
             b.setChecked(on)
         self.server_box.setVisible(bool(servers))
 

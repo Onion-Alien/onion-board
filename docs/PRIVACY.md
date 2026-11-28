@@ -90,6 +90,7 @@ asks for permission first where it needs admin:
 | Discord's voice clean-up switched off, so sounds get through (and a copy of the voice settings it replaced, kept on your PC for up to 14 days) | you press Discord's set-up button | put back when the app closes, and on uninstall |
 | A firewall rule for Onion Pocket (phones on your Wi-Fi) | you turn it on; Windows asks | yes (Windows asks once more) |
 | A Windows text-to-speech voice | you press *Install the … voice*; Windows asks | no: it's part of Windows |
+| An ElevenLabs API key in Windows Credential Manager under OnionBoard/ElevenLabs | you save a voice from Voice → AI | no, remove it in Windows Credential Manager |
 
 How the mic effect works, and what each step writes: [SECURITY.md, *What Straight into
 my mic changes on your PC*](../SECURITY.md#what-straight-into-my-mic-changes-on-your-pc).

@@ -5284,5 +5284,15 @@
   "Switches in the overlay": "Kytkimet peittokuvassa",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Koko ääni tulee nyt omasi päälle. Hiljennä se tai poista se milloin haluat.",
   "Voices you can layer": "Ääniä kerroksittain",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Kuulokkeesi katkeilevat vähemmän, ja sovellus pysyy auki, kun näytöt sammuvat."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Kuulokkeesi katkeilevat vähemmän, ja sovellus pysyy auki, kun näytöt sammuvat.",
+  "AI": "Tekoäly",
+  "Check your API key.": "Tarkista API-avaimesi.",
+  "Choose a different name.": "Valitse toinen nimi.",
+  "Couldn't connect to {name}.": "Yhteyttä palveluun {name} ei saatu.",
+  "Couldn't load the voice.": "Ääntä ei voitu ladata.",
+  "Create a voice": "Luo ääni",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Kuvaile hahmon ääntä. ElevenLabs käyttää krediittejäsi näytteiden luomiseen ja kirjoittamiesi rivien lukemiseen.",
+  "Generate previews": "Luo näytteet",
+  "Preview {n}": "Näyte {n}",
+  "Voice description": "Äänen kuvaus"
 }
