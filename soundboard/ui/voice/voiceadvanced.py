@@ -6,13 +6,14 @@ from PySide6.QtGui import QColor, QFontMetrics, QIcon
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDoubleSpinBox, QFrame,
                                QHBoxLayout, QLineEdit, QListWidget,
                                QListWidgetItem, QPushButton, QScrollArea, QStyledItemDelegate,
-                               QStyle, QStyleOptionViewItem, QTabBar, QVBoxLayout, QWidget)
+                               QSizePolicy, QStyle, QStyleOptionViewItem, QTabBar, QVBoxLayout,
+                               QWidget)
 
 from soundboard import voicefx
 from soundboard.core import usage
 from soundboard.voicefx import layers as fxlayers
 from soundboard.i18n import _, ngettext
-from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit import icons, theme, widgets
 from soundboard.ui.kit.panel import card, hint_label, section_label
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.voice.effectrow import ADDON_GROUP, FX_ICONS, GROUPS, HERO
@@ -114,6 +115,68 @@ def _key(item: QListWidgetItem) -> tuple:
     return tuple(int(x) if n == 1 and parts[0] != "fx" else x for n, x in enumerate(parts))
 
 
+class _SignalFlow(QScrollArea):
+    """A single scrollable row so long chains don't crowd out the editor."""
+
+    def __init__(self, select):
+        super().__init__()
+        self.select = select
+        self.steps = ()
+        self.buttons = {}
+        self.row = QHBoxLayout()
+        self.row.setContentsMargins(0, 0, 0, 0)
+        self.row.setSpacing(8)
+        self.row.setAlignment(Qt.AlignmentFlag.AlignLeading)
+        page = QWidget()
+        page.setLayout(self.row)
+        self.setWidget(page)
+        self.setWidgetResizable(True)
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setAccessibleName(_("Signal flow"))
+
+    def sizeHint(self):
+        size = self.row.sizeHint()
+        return QSize(size.width(), size.height() + self.horizontalScrollBar().sizeHint().height())
+
+    def minimumSizeHint(self):
+        return QSize(0, self.sizeHint().height())
+
+    def show_steps(self, steps, selected):
+        rtl = self.layoutDirection() == Qt.LayoutDirection.RightToLeft
+        signature = (tuple(steps), rtl)
+        if signature != self.steps:
+            focused = next((key for key, button in self.buttons.items() if button.hasFocus()), None)
+            while self.row.count():
+                widget = widgets.widget_at(self.row, 0)
+                assert widget is not None
+                widgets.take_out(self.row)
+                widget.hide()
+                widget.deleteLater()
+            self.buttons.clear()
+            for i, (key, name) in enumerate(steps):
+                if i:
+                    arrow = hint_label("←" if rtl else "→")
+                    self.row.addWidget(arrow)
+                    arrow.show()
+                if key is None:
+                    node = section_label(name)
+                else:
+                    node = QPushButton(name.replace("&", "&&"))
+                    node.setCheckable(True)
+                    node.clicked.connect(lambda _checked, target=key: self.select(target))
+                    self.buttons[key] = node
+                self.row.addWidget(node)
+                node.show()
+            self.steps = signature
+            if focused in self.buttons:
+                self.buttons[focused].setFocus()
+        for key, button in self.buttons.items():
+            button.setChecked(key == selected)
+        self.setFixedHeight(self.sizeHint().height())
+
+
 class VoiceAdvanced(QWidget):
     """Proxies edit the original rows, preserving undo, saving and Simple's controls.
 
@@ -135,6 +198,10 @@ class VoiceAdvanced(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(12)
+        flow_card, flow_box = card(_("Signal flow"))
+        self.flow = _SignalFlow(self._pick_step)
+        flow_box.addWidget(self.flow)
+        root.addWidget(flow_card)
         self.tabs = QTabBar()
         self.tabs.setExpanding(False)
         self.tabs.setDocumentMode(True)
@@ -172,16 +239,28 @@ class VoiceAdvanced(QWidget):
         self.category.addItem(_("Finishing"), _("Finishing"))
         self.category.addItem(ADDON_GROUP, ADDON_GROUP)
         boxes[0].addWidget(self.category)
+        self.destination = QWidget()
+        destination_row = QHBoxLayout(self.destination)
+        destination_row.setContentsMargins(0, 0, 0, 0)
+        destination_row.setSpacing(8)
+        destination_row.addWidget(hint_label(_("Add to")))
+        self.target = QComboBox()
+        self.target.setAccessibleName(_("Add to"))
+        self.target.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        no_wheel(self.target)
+        self.target.currentIndexChanged.connect(self._choose_target)
+        destination_row.addWidget(self.target, 1)
+        boxes[0].addWidget(self.destination)
+        self.add = QPushButton(_("Add effect"))
+        icons.set_icon(self.add, "plus")
+        self.add.clicked.connect(self._add)
+        boxes[0].addWidget(self.add, 0, Qt.AlignmentFlag.AlignLeading)
         self.browser = _EffectList()
         self.browser.setAccessibleName(_("Available effects"))
         boxes[0].addWidget(self.browser, 1)
         self.browser_hint = hint_label("")
         self.browser_hint.setWordWrap(True)
         boxes[0].addWidget(self.browser_hint)
-        self.add = QPushButton(_("Add effect"))
-        icons.set_icon(self.add, "plus")
-        boxes[0].addWidget(self.add, 0, Qt.AlignmentFlag.AlignLeft)
-        self.add.clicked.connect(self._add)
         self.browser.itemDoubleClicked.connect(lambda _item: self._add())
         self.browser.currentItemChanged.connect(self._browse)
         self.search.textChanged.connect(self._filter)
@@ -189,6 +268,10 @@ class VoiceAdvanced(QWidget):
 
         self.summary = hint_label("")
         boxes[1].addWidget(self.summary)
+        self.remove = QPushButton(_("Remove effect"))
+        icons.set_icon(self.remove, "trash")
+        self.remove.clicked.connect(self._remove)
+        boxes[1].addWidget(self.remove, 0, Qt.AlignmentFlag.AlignLeading)
         self.active = _EffectList()
         self.active.setAccessibleName(_("Your voice"))
         # drag your effects (and the voices mixed in) into the order they run in
@@ -222,6 +305,7 @@ class VoiceAdvanced(QWidget):
         if old is not None:
             old.deleteLater()
         page = QWidget()
+        self.settings_remove: QPushButton | None = None
         self.settings = QVBoxLayout(page)
         self._space_settings_scrollbar()
         self.settings.setSpacing(12)
@@ -255,7 +339,10 @@ class VoiceAdvanced(QWidget):
         """The selected layer (None: your own voice, or it's gone since)."""
         stack = self._layers()
         if self.layer is not None and 0 <= self.layer < len(stack):
-            return stack[self.layer]
+            layer = stack[self.layer]
+            if self.layer_fx not in layer["effects"]:
+                self.layer_fx = ""
+            return layer
         self.layer, self.layer_fx = None, ""
         return None
 
@@ -295,6 +382,37 @@ class VoiceAdvanced(QWidget):
             return ("lfx", self.layer, self.layer_fx) if self.layer_fx else ("layer", self.layer)
         return ("fx", self.selected)
 
+    def _sync_flow(self):
+        rows = self.rows
+        order = fxlayers.ordered(voicefx.REGISTRY, self.panel._mix.get("order"))
+        main = [(("fx", t), voicefx.shown(rows[t].cls.name)) for t in order
+                if t != "voice_output" and t in rows and rows[t].chk.isChecked()]
+        playing = fxlayers.playing({fxlayers.KEY: self.panel._mix})
+        mixed = [(("layer", i), self.panel.layer_title(i))
+                 for i, layer in enumerate(self._layers()) if any(layer is d for d in playing)]
+        steps = [(None, _("Mic")), *main, *mixed]
+        finishing = rows.get("voice_output")
+        if finishing is not None and finishing.chk.isChecked():
+            steps.append((("fx", "voice_output"), voicefx.shown(finishing.cls.name)))
+        steps.append((None, _("Output")))
+        self.flow.show_steps(steps, self._current())
+
+    def _pick_step(self, key):
+        for i in range(self.active.count()):
+            item = self.active.item(i)
+            if _key(item) == key:
+                if item == self.active.currentItem():
+                    self._pick(item)
+                else:
+                    self.active.setCurrentItem(item)
+                return
+
+    def _sync_remove(self):
+        layer = self._layer()
+        self.remove.setText(_("Remove voice") if layer is not None and not self.layer_fx
+                            else _("Remove effect"))
+        self.remove.setEnabled(layer is not None or self.selected in self.rows)
+
     def sync(self):
         if self._syncing:
             return
@@ -324,9 +442,10 @@ class VoiceAdvanced(QWidget):
                     self.active.blockSignals(True)
                     self.active.setCurrentItem(item)
                     self.active.blockSignals(False)
-            if not self.selected and self.layer is None and keys and keys[0][0] == "fx":
-                self.selected = keys[0][1]
-                self.active.setCurrentRow(0)
+            if current not in keys:
+                self.active.setCurrentRow(-1)
+            self._sync_remove()
+            self._sync_flow()
             n = sum(r.chk.isChecked() for r in rows.values())
             words = [ngettext("{n} effect on", "{n} effects on", n)]
             if self._layers():
@@ -434,20 +553,34 @@ class VoiceAdvanced(QWidget):
     def _browse(self, *_args):
         item = self.browser.currentItem()
         self.add.setEnabled(item is not None)
+        d = self._layer()
+        targets = [_("Your voice"), *(self.panel.layer_title(i)
+                                      for i in range(len(self._layers())))]
+        self.target.blockSignals(True)
+        if targets != [self.target.itemText(i) for i in range(self.target.count())]:
+            self.target.clear()
+            self.target.addItems(targets)
+        self.target.setCurrentIndex(0 if self.layer is None else self.layer + 1)
+        self.target.blockSignals(False)
+        self.target.setToolTip(self.target.currentText())
+        self.destination.setVisible(len(targets) > 1)
+        self.add.setText(_("Add effect"))
+        self.add.setToolTip("")
         if item is None:
             self.browser_hint.setText(_("No effects match your search."))
             return
         t = item.data(Qt.ItemDataRole.UserRole)
         row = self.rows[t]
         self.browser_hint.setText(voicefx.shown(row.cls.description))
-        d = self._layer()
-        if d is not None:
-            self.add.setText(_("Edit effect") if t in d["effects"] else
-                             _("Add to “{voice}”", voice=self.panel.layer_title(self.layer)))
-        else:
-            self.add.setText(_("Add another") if row.chk.isChecked() else _("Add effect"))
-        self.add.setToolTip(_("Adds it again on top of your voice, so it plays twice")
-                            if d is None and row.chk.isChecked() else "")
+        if d is not None and t in d["effects"]:
+            self.add.setText(_("Edit effect"))
+        elif d is None and row.chk.isChecked():
+            self.add.setText(_("Add another"))
+            self.add.setToolTip(_("Adds it again on top of your voice, so it plays twice"))
+
+    def _choose_target(self, index: int):
+        self.layer, self.layer_fx = (index - 1 if index > 0 else None), ""
+        self.sync()
 
     def _add(self):
         item = self.browser.currentItem()
@@ -455,6 +588,7 @@ class VoiceAdvanced(QWidget):
             return
         t = item.data(Qt.ItemDataRole.UserRole)
         d = self._layer()
+        self.panel._flush()
         duplicate = d is None and self.rows[t].chk.isChecked()
         if duplicate:
             # already in your voice: a second one, in the layer of extra effects
@@ -474,8 +608,8 @@ class VoiceAdvanced(QWidget):
             if t not in d["effects"]:
                 d["effects"][t] = {**voicefx.defaults(t), "on": True}
                 usage.used("voice-effect-duplicated" if duplicate else "voice-effect-added")
+                self.panel.layers_changed()
             self.layer_fx = t
-            self.panel.layers_changed()
         else:
             self.selected = t
             self.rows[t].chk.setChecked(True)
@@ -492,6 +626,8 @@ class VoiceAdvanced(QWidget):
             self.selected, self.layer, self.layer_fx = k[1], None, ""
         else:
             self.layer, self.layer_fx = k[1], k[2] if k[0] == "lfx" else ""
+        self._sync_remove()
+        self._sync_flow()
         self._browse()
         self._build_settings()
         self._sync_controls()
@@ -536,10 +672,7 @@ class VoiceAdvanced(QWidget):
         reset = QPushButton(_("Reset"))
         reset.setProperty("quiet", True)
         actions.addWidget(reset)
-        remove = QPushButton(_("Remove"))
-        remove.setProperty("quiet", True)
-        remove.clicked.connect(self._remove)
-        actions.addWidget(remove)
+        self._settings_remove(actions, _("Remove effect"))
         self.settings.addLayout(actions)
         if d is None:
             row = self.rows[self.selected]
@@ -562,6 +695,7 @@ class VoiceAdvanced(QWidget):
         else:
             self.enabled.toggled.connect(self._layer_fx_on)
             reset.clicked.connect(self._layer_fx_reset)
+        self.enabled.toggled.connect(self._sync_flow)
         self.modified = hint_label("")
         self.settings.addWidget(self.modified)
         self.error = hint_label("")
@@ -616,6 +750,14 @@ class VoiceAdvanced(QWidget):
         row.addStretch(1)
         self.settings.addLayout(row)
 
+    def _settings_remove(self, actions, text):
+        button = QPushButton(text)
+        icons.set_icon(button, "trash")
+        button.clicked.connect(self._remove)
+        button.setVisible(not self.wide)
+        actions.addWidget(button)
+        self.settings_remove = button
+
     def _build_layer(self, d: dict):
         """A layer's own settings: on, how much of it you hear, where it is, remove."""
         title = self.panel.layer_title(self.layer)
@@ -629,13 +771,10 @@ class VoiceAdvanced(QWidget):
         actions.setSpacing(8)
         self.enabled = QCheckBox(_("On"))
         self.enabled.toggled.connect(self._layer_on)
+        self.enabled.toggled.connect(self._sync_flow)
         actions.addWidget(self.enabled)
         actions.addStretch(1)
-        remove = QPushButton(_("Remove"))
-        remove.setProperty("quiet", True)
-        remove.setToolTip(_("Remove “{voice}”", voice=title))
-        remove.clicked.connect(self._remove)
-        actions.addWidget(remove)
+        self._settings_remove(actions, _("Remove voice"))
         self.settings.addLayout(actions)
         self._move_buttons()
         self.modified = hint_label("")
@@ -775,6 +914,7 @@ class VoiceAdvanced(QWidget):
 
     def _remove(self):
         d = self._layer()
+        self.panel._flush()
         if d is not None:
             if self.layer_fx:
                 d["effects"].pop(self.layer_fx, None)
@@ -784,16 +924,21 @@ class VoiceAdvanced(QWidget):
             elif self.layer is not None:
                 del self._layers()[self.layer]
                 usage.used("voice-layer-removed")
-                self.layer = None
-            self._built_for = None
+            self.layer, self.layer_fx, self.selected = None, "", ""
             self.panel.layers_changed()
-            self.sync()
+        elif self.selected in self.rows:
+            row = self.rows[self.selected]
+            self.locked.discard(self.selected)
+            self.selected = ""
+            row.chk.setChecked(False)
+        else:
             return
-        row = self.rows[self.selected]
-        self.locked.discard(self.selected)
-        self.selected = ""
-        row.chk.setChecked(False)
         self.sync()
+        if not self.wide:
+            self.tabs.setCurrentIndex(1)
+            self.tabs.setFocus()
+        else:
+            self.search.setFocus()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -802,6 +947,8 @@ class VoiceAdvanced(QWidget):
 
     def _show_columns(self, *_args):
         self.tabs.setVisible(not self.wide)
+        if self.settings_remove is not None:
+            self.settings_remove.setVisible(not self.wide)
         for i, c in enumerate(self.cards):
             c.setVisible(self.wide or i == self.tabs.currentIndex())
 
@@ -813,6 +960,7 @@ class VoiceAdvanced(QWidget):
         super().changeEvent(event)
         if event.type() == QEvent.Type.LayoutDirectionChange and hasattr(self, "settings"):
             self._space_settings_scrollbar()
+            self.schedule()
         if (event.type() in (QEvent.Type.StyleChange, QEvent.Type.PaletteChange,
                              QEvent.Type.ApplicationPaletteChange) and hasattr(self, "timer")):
             self.schedule()

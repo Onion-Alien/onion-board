@@ -5339,7 +5339,6 @@
   "More voices for Harmony and Chorus": "Mai multe voci pentru Armonie și Chorus",
   "Add another": "Adaugă încă unul",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Pune altă voce peste aceasta (Robot + Demon). Fiecare voce amestecată apare sub aceste butoane: acolo o poți da mai încet sau o poți scoate.",
-  "Add to “{voice}”": "Adaugă la „{voice}”",
   "Adds it again on top of your voice, so it plays twice": "Îl adaugă încă o dată peste vocea ta, ca să se audă de două ori",
   "Change how much of it you hear, or turn it off": "Schimbă cât de tare o auzi sau oprește-o",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efectele merg de sus în jos. Trage-le ca să schimbi ordinea. Vocile amestecate se aud peste a ta.",
@@ -5382,5 +5381,9 @@
   "Switches in the overlay": "Comutatoare în overlay",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Acum vocea întreagă se adaugă peste a ta. Dă-o mai încet sau scoate-o oricând.",
   "Voices you can layer": "Voci pe straturi",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Căștile se întrerup mai rar, iar aplicația rămâne deschisă când se sting monitoarele."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Căștile se întrerup mai rar, iar aplicația rămâne deschisă când se sting monitoarele.",
+  "Remove effect": "Elimină efectul",
+  "Remove voice": "Elimină vocea",
+  "Signal flow": "Fluxul semnalului",
+  "Add to": "Adaugă la"
 }

@@ -5147,7 +5147,6 @@
   "More voices for Harmony and Chorus": "和声与合唱可用更多声部",
   "Add another": "再添加一个",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "在这个声音上叠加另一个声音（Robot + Demon）。每个混入的声音都会显示在这些按钮下面：可以在那里调低或移除。",
-  "Add to “{voice}”": "添加到“{voice}”",
   "Adds it again on top of your voice, so it plays twice": "在你的声音上再添加一次，让它作用两次",
   "Change how much of it you hear, or turn it off": "调整听到的多少，或关闭它",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "效果从上到下依次作用。拖动可以调整顺序。混入的声音叠加在你的声音上。",
@@ -5186,5 +5185,9 @@
   "Switches in the overlay": "覆盖层里的开关",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "现在整个声音会叠加在你的声音上，随时可以调小或移除。",
   "Voices you can layer": "可叠加的声音",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "耳机断音更少，显示器关闭时应用也会保持打开。"
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "耳机断音更少，显示器关闭时应用也会保持打开。",
+  "Remove effect": "移除效果",
+  "Remove voice": "移除声音",
+  "Signal flow": "信号流",
+  "Add to": "添加到"
 }

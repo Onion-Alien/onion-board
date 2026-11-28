@@ -5243,7 +5243,6 @@
   "More voices for Harmony and Chorus": "Armoni ve Koro için daha fazla ses",
   "Add another": "Bir tane daha ekle",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Bu sesin üstüne başka bir ses kat (Robot + Demon). Kattığın her ses bu düğmelerin altında görünür: oradan kısabilir veya kaldırabilirsin.",
-  "Add to “{voice}”": "“{voice}” sesine ekle",
   "Adds it again on top of your voice, so it plays twice": "Sesinin üstüne bir kez daha ekler, böylece iki kez çalar",
   "Change how much of it you hear, or turn it off": "Ne kadar duyduğunu değiştir veya kapat",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efektler yukarıdan aşağıya çalışır. Sırayı değiştirmek için sürükle. Kattığın sesler seninkinin üstünde çalar.",
@@ -5284,5 +5283,9 @@
   "Switches in the overlay": "Katmanda anahtarlar",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Artık sesin tamamı seninkinin üstüne ekleniyor. İstediğin zaman kıs ya da kaldır.",
   "Voices you can layer": "Üst üste binen sesler",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Kulaklığın daha az kesiliyor ve monitörlerin kapanınca uygulama açık kalıyor."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Kulaklığın daha az kesiliyor ve monitörlerin kapanınca uygulama açık kalıyor.",
+  "Remove effect": "Efekti kaldır",
+  "Remove voice": "Sesi kaldır",
+  "Signal flow": "Sinyal akışı",
+  "Add to": "Şuraya ekle"
 }

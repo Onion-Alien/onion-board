@@ -5339,7 +5339,6 @@
   "More voices for Harmony and Chorus": "Více hlasů pro Harmonii a Sbor",
   "Add another": "Přidat další",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Přidej na tento hlas jiný hlas (Robot + Demon). Každý přimíchaný hlas se objeví pod těmito tlačítky: tam ho můžeš ztlumit nebo odebrat.",
-  "Add to “{voice}”": "Přidat do „{voice}“",
   "Adds it again on top of your voice, so it plays twice": "Přidá ho znovu na tvůj hlas, takže zazní dvakrát",
   "Change how much of it you hear, or turn it off": "Změň, kolik ho slyšíš, nebo ho vypni",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efekty běží shora dolů. Přetažením změníš pořadí. Přimíchané hlasy hrají na tvém.",
@@ -5382,5 +5381,9 @@
   "Switches in the overlay": "Přepínače v překrytí",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Celý hlas teď jde přes tvůj. Ztiš ho nebo odeber, kdykoli chceš.",
   "Voices you can layer": "Hlasy, které můžeš vrstvit",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Sluchátka vypadávají méně a aplikace zůstane otevřená, když se monitory vypnou."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Sluchátka vypadávají méně a aplikace zůstane otevřená, když se monitory vypnou.",
+  "Remove effect": "Odebrat efekt",
+  "Remove voice": "Odebrat hlas",
+  "Signal flow": "Tok signálu",
+  "Add to": "Přidat do"
 }

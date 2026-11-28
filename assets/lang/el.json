@@ -5243,7 +5243,6 @@
   "More voices for Harmony and Chorus": "Περισσότερες φωνές για Αρμονία και Χορωδία",
   "Add another": "Πρόσθεσε άλλο ένα",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Βάλε μια άλλη φωνή πάνω σε αυτή (Robot + Demon). Κάθε φωνή που αναμειγνύεις εμφανίζεται κάτω από αυτά τα κουμπιά: εκεί μπορείς να τη χαμηλώσεις ή να την αφαιρέσεις.",
-  "Add to “{voice}”": "Προσθήκη στο «{voice}»",
   "Adds it again on top of your voice, so it plays twice": "Το προσθέτει ξανά πάνω στη φωνή σου, ώστε να ακούγεται δύο φορές",
   "Change how much of it you hear, or turn it off": "Άλλαξε πόσο την ακούς ή κλείσ' την",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Τα εφέ τρέχουν από πάνω προς τα κάτω. Σύρε τα για να αλλάξεις τη σειρά. Οι φωνές που αναμειγνύεις ακούγονται πάνω στη δική σου.",
@@ -5284,5 +5283,9 @@
   "Switches in the overlay": "Διακόπτες στην επικάλυψη",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Ολόκληρη η φωνή μπαίνει τώρα πάνω στη δική σου. Χαμήλωσέ την ή βγάλ' την όποτε θες.",
   "Voices you can layer": "Φωνές σε στρώσεις",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Τα ακουστικά σου κόβονται λιγότερο και η εφαρμογή μένει ανοιχτή όταν σβήνουν οι οθόνες σου."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Τα ακουστικά σου κόβονται λιγότερο και η εφαρμογή μένει ανοιχτή όταν σβήνουν οι οθόνες σου.",
+  "Remove effect": "Αφαίρεση εφέ",
+  "Remove voice": "Αφαίρεση φωνής",
+  "Signal flow": "Ροή σήματος",
+  "Add to": "Προσθήκη σε"
 }

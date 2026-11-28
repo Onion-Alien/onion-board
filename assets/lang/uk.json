@@ -5339,7 +5339,6 @@
   "More voices for Harmony and Chorus": "Більше голосів для Гармонії та Хорусу",
   "Add another": "Додати ще раз",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Накласти інший голос поверх цього (Robot + Demon). Кожен домішаний голос з'являється під цими кнопками: там його можна зробити тихішим або прибрати.",
-  "Add to “{voice}”": "Додати до «{voice}»",
   "Adds it again on top of your voice, so it plays twice": "Додає його ще раз поверх твого голосу, щоб він звучав двічі",
   "Change how much of it you hear, or turn it off": "Змінити, наскільки його чути, або вимкнути",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Ефекти йдуть згори донизу. Перетягни їх, щоб змінити порядок. Домішані голоси звучать поверх твого.",
@@ -5382,5 +5381,9 @@
   "Switches in the overlay": "Перемикачі в оверлеї",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Тепер увесь голос лягає поверх вашого. Зробіть його тихішим або приберіть будь-коли.",
   "Voices you can layer": "Голоси шарами",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Звук у навушниках переривається рідше, а застосунок не закривається, коли гаснуть монітори."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Звук у навушниках переривається рідше, а застосунок не закривається, коли гаснуть монітори.",
+  "Remove effect": "Видалити ефект",
+  "Remove voice": "Видалити голос",
+  "Signal flow": "Шлях сигналу",
+  "Add to": "Додати до"
 }

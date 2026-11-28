@@ -5147,7 +5147,6 @@
   "More voices for Harmony and Chorus": "Thêm giọng cho Hòa âm và Điệp khúc",
   "Add another": "Thêm cái nữa",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Thêm một giọng khác lên trên giọng này (Robot + Demon). Mỗi giọng bạn trộn thêm hiện dưới các nút này: ở đó bạn có thể giảm hoặc gỡ nó.",
-  "Add to “{voice}”": "Thêm vào “{voice}”",
   "Adds it again on top of your voice, so it plays twice": "Thêm nó lần nữa lên trên giọng của bạn, để nó vang hai lần",
   "Change how much of it you hear, or turn it off": "Đổi mức bạn nghe thấy nó, hoặc tắt nó",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Hiệu ứng chạy từ trên xuống dưới. Kéo để đổi thứ tự. Các giọng bạn trộn thêm vang lên trên giọng của bạn.",
@@ -5186,5 +5185,9 @@
   "Switches in the overlay": "Công tắc trong lớp phủ",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Giờ toàn bộ giọng được chồng lên giọng bạn. Giảm nhỏ hoặc bỏ ra bất cứ lúc nào.",
   "Voices you can layer": "Giọng xếp lớp",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Tai nghe ít bị ngắt tiếng hơn, và ứng dụng vẫn mở khi màn hình tắt."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Tai nghe ít bị ngắt tiếng hơn, và ứng dụng vẫn mở khi màn hình tắt.",
+  "Remove effect": "Xóa hiệu ứng",
+  "Remove voice": "Xóa giọng",
+  "Signal flow": "Luồng tín hiệu",
+  "Add to": "Thêm vào"
 }

@@ -5211,7 +5211,6 @@
   "More voices for Harmony and Chorus": "Plus de voix pour Harmonie et Chœur",
   "Add another": "En ajouter un autre",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Ajouter une autre voix par-dessus celle-ci (Robot + Demon). Chaque voix mélangée apparaît sous ces boutons : tu peux la baisser ou la retirer là.",
-  "Add to “{voice}”": "Ajouter à « {voice} »",
   "Adds it again on top of your voice, so it plays twice": "L'ajoute une deuxième fois par-dessus ta voix, pour qu'il joue deux fois",
   "Change how much of it you hear, or turn it off": "Régler ce que tu en entends, ou la couper",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Les effets s'appliquent de haut en bas. Fais-les glisser pour changer l'ordre. Les voix mélangées passent par-dessus la tienne.",
@@ -5284,5 +5283,9 @@
   "only humming": "bourdonnement seul",
   "only synth": "synthé seul",
   "sharp": "prononcé",
-  "smooth": "doux"
+  "smooth": "doux",
+  "Remove effect": "Retirer l’effet",
+  "Remove voice": "Retirer la voix",
+  "Signal flow": "Flux du signal",
+  "Add to": "Ajouter à"
 }

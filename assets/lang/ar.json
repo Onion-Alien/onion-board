@@ -5627,7 +5627,6 @@
   "More voices for Harmony and Chorus": "أصوات أكثر لـ تناغم و جوقة",
   "Add another": "أضف واحدًا آخر",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "أضف صوتًا آخر فوق هذا الصوت (Robot + Demon). كل صوت تمزجه يظهر تحت هذه الأزرار: من هناك يمكنك خفضه أو إزالته.",
-  "Add to “{voice}”": "أضف إلى «{voice}»",
   "Adds it again on top of your voice, so it plays twice": "يضيفه مرة أخرى فوق صوتك ليُسمع مرتين",
   "Change how much of it you hear, or turn it off": "غيّر مقدار ما تسمعه منه أو أوقفه",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "تعمل التأثيرات من الأعلى إلى الأسفل. اسحبها لتغيير الترتيب. الأصوات التي تمزجها تُسمع فوق صوتك.",
@@ -5676,5 +5675,9 @@
   "Switches in the overlay": "مفاتيح في الطبقة داخل اللعبة",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "الصوت كله يُضاف الآن فوق صوتك. اخفضه أو أزله متى شئت.",
   "Voices you can layer": "أصوات يمكنك وضعها فوق بعضها",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "تنقطع سماعاتك أقل، ويبقى التطبيق مفتوحًا عندما تنطفئ شاشاتك."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "تنقطع سماعاتك أقل، ويبقى التطبيق مفتوحًا عندما تنطفئ شاشاتك.",
+  "Remove effect": "إزالة المؤثر",
+  "Remove voice": "إزالة الصوت",
+  "Signal flow": "مسار الصوت",
+  "Add to": "إضافة إلى"
 }

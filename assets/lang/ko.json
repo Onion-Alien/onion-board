@@ -5147,7 +5147,6 @@
   "More voices for Harmony and Chorus": "하모니와 합창에 더 많은 목소리",
   "Add another": "하나 더 추가",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "이 목소리 위에 다른 목소리를 겹칩니다(Robot + Demon). 섞은 목소리는 이 버튼들 아래에 표시되며, 거기서 줄이거나 삭제할 수 있어요.",
-  "Add to “{voice}”": "“{voice}”에 추가",
   "Adds it again on top of your voice, so it plays twice": "내 목소리 위에 한 번 더 추가해서 두 번 적용돼요",
   "Change how much of it you hear, or turn it off": "얼마나 들릴지 바꾸거나 꺼요",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "효과는 위에서 아래로 적용돼요. 끌어서 순서를 바꿀 수 있어요. 섞은 목소리는 내 목소리 위에 겹쳐져요.",
@@ -5186,5 +5185,9 @@
   "Switches in the overlay": "오버레이의 스위치",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "이제 목소리 전체가 내 목소리 위에 더해져요. 언제든 줄이거나 뺄 수 있어요.",
   "Voices you can layer": "겹쳐 쓰는 목소리",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "헤드폰이 덜 끊기고, 모니터가 꺼져도 앱이 열려 있어요."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "헤드폰이 덜 끊기고, 모니터가 꺼져도 앱이 열려 있어요.",
+  "Remove effect": "효과 제거",
+  "Remove voice": "음성 제거",
+  "Signal flow": "신호 흐름",
+  "Add to": "추가 대상"
 }

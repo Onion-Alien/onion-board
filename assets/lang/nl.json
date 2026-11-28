@@ -5211,7 +5211,6 @@
   "More voices for Harmony and Chorus": "Meer stemmen voor Harmonie en Koor",
   "Add another": "Nog een toevoegen",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Leg een andere stem over deze (Robot + Demon). Elke stem die je erdoor mengt staat onder deze knoppen: daar zet je hem zachter of haal je hem weg.",
-  "Add to “{voice}”": "Toevoegen aan ‘{voice}’",
   "Adds it again on top of your voice, so it plays twice": "Voegt hem nog eens toe bovenop je stem, zodat hij twee keer klinkt",
   "Change how much of it you hear, or turn it off": "Stel in hoeveel je ervan hoort, of zet hem uit",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Effecten lopen van boven naar beneden. Sleep ze om de volgorde te veranderen. Stemmen die je erdoor mengt klinken bovenop de jouwe.",
@@ -5284,5 +5283,9 @@
   "only humming": "alleen neuriën",
   "only synth": "alleen synth",
   "sharp": "scherp",
-  "smooth": "zacht"
+  "smooth": "zacht",
+  "Remove effect": "Effect verwijderen",
+  "Remove voice": "Stem verwijderen",
+  "Signal flow": "Signaalstroom",
+  "Add to": "Toevoegen aan"
 }

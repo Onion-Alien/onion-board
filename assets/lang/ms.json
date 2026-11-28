@@ -5147,7 +5147,6 @@
   "More voices for Harmony and Chorus": "Lebih banyak suara untuk Harmoni dan Korus",
   "Add another": "Tambah lagi",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Tambah suara lain di atas suara ini (Robot + Demon). Setiap suara yang anda campurkan muncul di bawah butang ini: di situ anda boleh perlahankan atau buangnya.",
-  "Add to “{voice}”": "Tambah ke “{voice}”",
   "Adds it again on top of your voice, so it plays twice": "Menambahnya sekali lagi di atas suara anda, jadi ia berbunyi dua kali",
   "Change how much of it you hear, or turn it off": "Tukar berapa banyak yang anda dengar, atau matikannya",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Kesan berjalan dari atas ke bawah. Seret untuk menukar susunan. Suara yang anda campurkan berbunyi di atas suara anda.",
@@ -5186,5 +5185,9 @@
   "Switches in the overlay": "Suis dalam tindihan",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Kini seluruh suara itu ditambah di atas suara anda. Perlahankan atau buang bila-bila masa.",
   "Voices you can layer": "Suara yang boleh dilapis",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Fon kepala anda kurang terputus, dan aplikasi kekal terbuka apabila monitor dimatikan."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "Fon kepala anda kurang terputus, dan aplikasi kekal terbuka apabila monitor dimatikan.",
+  "Remove effect": "Buang kesan",
+  "Remove voice": "Buang suara",
+  "Signal flow": "Aliran isyarat",
+  "Add to": "Tambah ke"
 }

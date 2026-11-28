@@ -122,6 +122,59 @@ def test_mouse_and_keyboard_editing_in_the_visible_workspace(fx, qapp):
     assert fx.dlg.isVisible()
 
 
+def test_flow_tracks_processing_order_and_opens_the_selected_step(fx, qapp):
+    a = fx.advanced_editor
+    for effect in ("echo", "pitch", "voice_output"):
+        add(fx, effect)
+    fx.mix_in("Demon")
+    fx._mix["order"] = ["echo", "pitch"]
+    a.sync()
+    assert list(a.flow.buttons) == [
+        ("fx", "echo"), ("fx", "pitch"), ("layer", 0), ("fx", "voice_output"),
+    ]
+
+    a.flow.buttons[("fx", "echo")].click()
+    assert a.selected == "echo"
+    assert a.flow.buttons[("fx", "echo")].isChecked()
+    a.enabled.click()
+    assert not fx.rows["echo"].chk.isChecked()
+    qapp.processEvents()
+    assert ("fx", "echo") not in a.flow.buttons
+
+
+def test_add_target_and_visible_remove_actions_edit_the_intended_voice(fx, qapp):
+    a = fx.advanced_editor
+    fx.editor_modes.setCurrentIndex(1)
+    fx.dlg.resize(560, 740)
+    fx.dlg.show()
+    qapp.processEvents()
+    fx.mix_in("Demon")
+    assert a.target.currentIndex() == 1
+
+    a.tabs.setCurrentIndex(0)
+    a.target.setCurrentIndex(0)
+    a.search.setText("echo")
+    QTest.mouseClick(a.add, Qt.MouseButton.LeftButton)
+    assert fx.rows["echo"].chk.isChecked()
+    assert "echo" not in fx.layers()[0]["effects"]
+    qapp.processEvents()
+    step = a.flow.buttons[("fx", "echo")]
+    assert step.geometry().bottom() < a.flow.viewport().height()
+    assert a.settings_remove is not None and a.settings_remove.isVisible()
+    QTest.mouseClick(a.settings_remove, Qt.MouseButton.LeftButton)
+    assert not fx.rows["echo"].chk.isChecked()
+    assert a.tabs.currentIndex() == 1 and a.remove.isVisible()
+    assert not a.remove.isEnabled()
+
+    QTest.mouseClick(a.flow.buttons[("layer", 0)], Qt.MouseButton.LeftButton)
+    assert a.settings_remove is not None and a.settings_remove.isVisible()
+    QTest.mouseClick(a.settings_remove, Qt.MouseButton.LeftButton)
+    assert fx.layers() == [] and not a.flow.buttons
+    fx.undo()
+    qapp.processEvents()
+    assert ("layer", 0) in a.flow.buttons
+
+
 @pytest.mark.parametrize("width", [440, 640, 1000, 1240, 1700])
 def test_workspace_has_card_padding_row_gaps_and_scrollbar_gutters(fx, qapp, width):
     from uicheck import assert_breathing_room

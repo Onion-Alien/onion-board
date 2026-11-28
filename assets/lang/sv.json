@@ -5211,7 +5211,6 @@
   "More voices for Harmony and Chorus": "Fler röster för Harmoni och Chorus",
   "Add another": "Lägg till en till",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Lägg en annan röst ovanpå den här (Robot + Demon). Varje röst du blandar in syns under de här knapparna: där kan du sänka eller ta bort den.",
-  "Add to “{voice}”": "Lägg till i ”{voice}”",
   "Adds it again on top of your voice, so it plays twice": "Lägger till den en gång till ovanpå din röst, så att den hörs två gånger",
   "Change how much of it you hear, or turn it off": "Ändra hur mycket du hör av den, eller stäng av den",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Effekterna körs uppifrån och ner. Dra dem för att ändra ordningen. Röster du blandar in hörs ovanpå din.",
@@ -5284,5 +5283,9 @@
   "only humming": "bara hummande",
   "only synth": "bara synt",
   "sharp": "skarp",
-  "smooth": "mjuk"
+  "smooth": "mjuk",
+  "Remove effect": "Ta bort effekt",
+  "Remove voice": "Ta bort röst",
+  "Signal flow": "Signalflöde",
+  "Add to": "Lägg till i"
 }

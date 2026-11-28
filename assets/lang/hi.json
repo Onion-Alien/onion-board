@@ -5243,7 +5243,6 @@
   "More voices for Harmony and Chorus": "हार्मनी और कोरस के लिए ज़्यादा आवाज़ें",
   "Add another": "एक और जोड़ें",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "इस आवाज़ के ऊपर दूसरी आवाज़ जोड़ें (Robot + Demon)। हर मिलाई गई आवाज़ इन बटनों के नीचे दिखती है: वहाँ आप उसे धीमा कर सकते हैं या हटा सकते हैं।",
-  "Add to “{voice}”": "“{voice}” में जोड़ें",
   "Adds it again on top of your voice, so it plays twice": "इसे आपकी आवाज़ के ऊपर फिर से जोड़ता है, ताकि यह दो बार चले",
   "Change how much of it you hear, or turn it off": "बदलें कि यह कितना सुनाई दे, या इसे बंद करें",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "इफ़ेक्ट ऊपर से नीचे चलते हैं। क्रम बदलने के लिए उन्हें खींचें। मिलाई गई आवाज़ें आपकी आवाज़ के ऊपर चलती हैं।",
@@ -5284,5 +5283,9 @@
   "Switches in the overlay": "ओवरले में स्विच",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "अब पूरी आवाज़ आपकी आवाज़ के ऊपर जुड़ती है। जब चाहें उसे धीमा करें या हटा दें।",
   "Voices you can layer": "परतों में आवाज़ें",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "आपके हेडफ़ोन कम कटते हैं, और मॉनिटर बंद होने पर भी ऐप खुला रहता है।"
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "आपके हेडफ़ोन कम कटते हैं, और मॉनिटर बंद होने पर भी ऐप खुला रहता है।",
+  "Remove effect": "इफ़ेक्ट हटाएँ",
+  "Remove voice": "आवाज़ हटाएँ",
+  "Signal flow": "सिग्नल का रास्ता",
+  "Add to": "इसमें जोड़ें"
 }

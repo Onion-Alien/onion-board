@@ -5243,7 +5243,6 @@
   "More voices for Harmony and Chorus": "Több hang a Harmóniához és a Kórushoz",
   "Add another": "Még egy hozzáadása",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Egy másik hang rátétele erre (Robot + Demon). Minden bekevert hang megjelenik e gombok alatt: ott halkíthatod vagy eltávolíthatod.",
-  "Add to “{voice}”": "Hozzáadás ehhez: „{voice}”",
   "Adds it again on top of your voice, so it plays twice": "Még egyszer hozzáadja a hangodra, így kétszer szól",
   "Change how much of it you hear, or turn it off": "Állítsd, mennyit hallasz belőle, vagy kapcsold ki",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Az effektek fentről lefelé futnak. Húzd őket a sorrend módosításához. A bekevert hangok a tiéd fölött szólnak.",
@@ -5284,5 +5283,9 @@
   "Switches in the overlay": "Kapcsolók az átfedésben",
   "The whole voice now goes on top of yours. Turn it down or take it off whenever you like.": "Mostantól a teljes hang a tiédre kerül. Bármikor lehalkíthatod vagy leveheted.",
   "Voices you can layer": "Egymásra rakható hangok",
-  "Your headphones cut out less, and the app stays open when your monitors turn off.": "A fejhallgatód ritkábban hagy ki, és az alkalmazás nyitva marad, ha a monitorok kikapcsolnak."
+  "Your headphones cut out less, and the app stays open when your monitors turn off.": "A fejhallgatód ritkábban hagy ki, és az alkalmazás nyitva marad, ha a monitorok kikapcsolnak.",
+  "Remove effect": "Effektus eltávolítása",
+  "Remove voice": "Hang eltávolítása",
+  "Signal flow": "Jelút",
+  "Add to": "Hozzáadás ehhez"
 }
