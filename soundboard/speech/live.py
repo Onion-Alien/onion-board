@@ -156,6 +156,9 @@ class SpeechController:
         """A typed line while live voice translates: the helper translates it as if it
         was heard, and it comes back as a live line (`live_voice`, or the AI voice).
         False when there's no helper running to do it."""
+        picked = getattr(self.tts, "custom", {}).get(self.speaker.voice)
+        if picked is not None and picked.design_key:
+            return False   # an explicitly picked cloud voice reads typed lines directly
         host = self.host
         if host is None or not (host.running and host.connected):
             return False
@@ -265,7 +268,12 @@ class SpeechController:
             return          # a module we already stopped, still saying goodbye
         t = ev.get("type")
         if t == "final" and ev.get("text"):
-            self.speaker.say(str(ev["text"]), self.live_voice)
+            voice = self.live_voice
+            picked = getattr(self.tts, "custom", {}).get(
+                self.speaker.voice if voice is None else voice)
+            if picked is not None and picked.design_key:
+                voice = ""   # Windows default; cloud design is for typed lines
+            self.speaker.say(str(ev["text"]), voice)
         elif t == "ready":
             self._ready = True
         elif t == "stopped":

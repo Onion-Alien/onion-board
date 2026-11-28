@@ -5292,5 +5292,15 @@
   "Release RAM": "Ελευθέρωση RAM",
   "Releasing RAM…": "Ελευθέρωση RAM…",
   "Resource monitor": "Παρακολούθηση πόρων",
-  "Auto-release RAM": "Αυτόματη αποδέσμευση RAM"
+  "Auto-release RAM": "Αυτόματη αποδέσμευση RAM",
+  "AI": "ΤΝ",
+  "Check your API key.": "Έλεγξε το κλειδί API σου.",
+  "Choose a different name.": "Διάλεξε άλλο όνομα.",
+  "Couldn't connect to {name}.": "Αδυναμία σύνδεσης στο {name}.",
+  "Couldn't load the voice.": "Δεν ήταν δυνατή η φόρτωση της φωνής.",
+  "Create a voice": "Δημιουργία φωνής",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Περίγραψε τη φωνή ενός χαρακτήρα. Το ElevenLabs χρησιμοποιεί τις πιστώσεις σου για να φτιάξει δείγματα και να διαβάσει όσα γράφεις.",
+  "Generate previews": "Δημιουργία δειγμάτων",
+  "Preview {n}": "Δείγμα {n}",
+  "Voice description": "Περιγραφή φωνής"
 }

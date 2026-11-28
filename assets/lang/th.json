@@ -5194,5 +5194,15 @@
   "Release RAM": "คืนพื้นที่ RAM",
   "Releasing RAM…": "กำลังคืนพื้นที่ RAM…",
   "Resource monitor": "ตัวตรวจสอบทรัพยากร",
-  "Auto-release RAM": "คืนพื้นที่ RAM อัตโนมัติ"
+  "Auto-release RAM": "คืนพื้นที่ RAM อัตโนมัติ",
+  "AI": "AI",
+  "Check your API key.": "ตรวจสอบคีย์ API ของคุณ",
+  "Choose a different name.": "เลือกชื่ออื่น",
+  "Couldn't connect to {name}.": "เชื่อมต่อกับ {name} ไม่ได้",
+  "Couldn't load the voice.": "โหลดเสียงไม่ได้",
+  "Create a voice": "สร้างเสียง",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "อธิบายเสียงของตัวละคร ElevenLabs ใช้เครดิตของคุณเพื่อสร้างตัวอย่างและอ่านสิ่งที่คุณพิมพ์",
+  "Generate previews": "สร้างตัวอย่าง",
+  "Preview {n}": "ตัวอย่าง {n}",
+  "Voice description": "คำอธิบายเสียง"
 }

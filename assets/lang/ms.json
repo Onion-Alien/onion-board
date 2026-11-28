@@ -5194,5 +5194,15 @@
   "Release RAM": "Kosongkan RAM",
   "Releasing RAM…": "Mengosongkan RAM…",
   "Resource monitor": "Pemantau sumber",
-  "Auto-release RAM": "Kosongkan RAM secara automatik"
+  "Auto-release RAM": "Kosongkan RAM secara automatik",
+  "AI": "AI",
+  "Check your API key.": "Semak kunci API anda.",
+  "Choose a different name.": "Pilih nama lain.",
+  "Couldn't connect to {name}.": "Tidak dapat menyambung ke {name}.",
+  "Couldn't load the voice.": "Suara tidak dapat dimuatkan.",
+  "Create a voice": "Cipta suara",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Terangkan suara watak. ElevenLabs menggunakan kredit anda untuk menjana sampel dan membacakan teks yang anda taip.",
+  "Generate previews": "Jana sampel",
+  "Preview {n}": "Sampel {n}",
+  "Voice description": "Perihalan suara"
 }

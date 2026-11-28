@@ -5292,5 +5292,15 @@
   "Release RAM": "Frigjør RAM",
   "Releasing RAM…": "Frigjør RAM…",
   "Resource monitor": "Ressursovervåking",
-  "Auto-release RAM": "Frigjør RAM automatisk"
+  "Auto-release RAM": "Frigjør RAM automatisk",
+  "AI": "KI",
+  "Check your API key.": "Sjekk API-nøkkelen din.",
+  "Choose a different name.": "Velg et annet navn.",
+  "Couldn't connect to {name}.": "Kunne ikke koble til {name}.",
+  "Couldn't load the voice.": "Kunne ikke laste stemmen.",
+  "Create a voice": "Lag en stemme",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beskriv stemmen til en figur. ElevenLabs bruker kredittene dine til å lage lydprøver og lese det du skriver.",
+  "Generate previews": "Lag lydprøver",
+  "Preview {n}": "Lydprøve {n}",
+  "Voice description": "Stemmebeskrivelse"
 }

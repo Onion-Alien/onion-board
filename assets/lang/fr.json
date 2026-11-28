@@ -5292,5 +5292,15 @@
   "Release RAM": "Libérer de la RAM",
   "Releasing RAM…": "Libération de RAM…",
   "Resource monitor": "Moniteur de ressources",
-  "Auto-release RAM": "Libérer la RAM automatiquement"
+  "Auto-release RAM": "Libérer la RAM automatiquement",
+  "AI": "IA",
+  "Check your API key.": "Vérifie ta clé API.",
+  "Choose a different name.": "Choisis un autre nom.",
+  "Couldn't connect to {name}.": "Impossible de se connecter à {name}.",
+  "Couldn't load the voice.": "Impossible de charger la voix.",
+  "Create a voice": "Créer une voix",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Décris la voix d’un personnage. ElevenLabs utilise tes crédits pour générer des extraits et lire tes textes.",
+  "Generate previews": "Générer des extraits",
+  "Preview {n}": "Extrait {n}",
+  "Voice description": "Description de la voix"
 }

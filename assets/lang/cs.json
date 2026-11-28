@@ -5390,5 +5390,15 @@
   "Release RAM": "Uvolnit RAM",
   "Releasing RAM…": "Uvolňování RAM…",
   "Resource monitor": "Sledování prostředků",
-  "Auto-release RAM": "Uvolňovat RAM automaticky"
+  "Auto-release RAM": "Uvolňovat RAM automaticky",
+  "AI": "AI",
+  "Check your API key.": "Zkontroluj klíč API.",
+  "Choose a different name.": "Vyber jiné jméno.",
+  "Couldn't connect to {name}.": "Nepodařilo se připojit k {name}.",
+  "Couldn't load the voice.": "Hlas se nepodařilo načíst.",
+  "Create a voice": "Vytvořit hlas",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Popiš hlas postavy. ElevenLabs za tvé kredity vytvoří ukázky a přečte, co napíšeš.",
+  "Generate previews": "Vytvořit ukázky",
+  "Preview {n}": "Ukázka {n}",
+  "Voice description": "Popis hlasu"
 }

@@ -5194,5 +5194,15 @@
   "Release RAM": "釋放記憶體",
   "Releasing RAM…": "正在釋放記憶體…",
   "Resource monitor": "資源監視器",
-  "Auto-release RAM": "自動釋放記憶體"
+  "Auto-release RAM": "自動釋放記憶體",
+  "AI": "AI",
+  "Check your API key.": "請檢查你的 API 金鑰。",
+  "Choose a different name.": "請選擇其他名稱。",
+  "Couldn't connect to {name}.": "無法連線至 {name}。",
+  "Couldn't load the voice.": "無法載入語音。",
+  "Create a voice": "建立語音",
+  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "描述角色的聲音。ElevenLabs 會使用你的點數產生試聽音訊並朗讀你輸入的文字。",
+  "Generate previews": "產生試聽音訊",
+  "Preview {n}": "試聽 {n}",
+  "Voice description": "聲音描述"
 }
