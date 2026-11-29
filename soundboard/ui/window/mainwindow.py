@@ -37,6 +37,7 @@ from soundboard.ui.window.ffmpegcontrol import FfmpegControl
 from soundboard.ui.window import invitecontrol
 from soundboard.ui.window.netcontrol import NetControl
 from soundboard.ui.window.soundscontrol import SoundsControl
+from soundboard.ui.window.cachecontrol import CacheControl
 from soundboard.ui.window.windowbuild import (WindowBuilder, version_text)  # noqa: F401  (settings imports it here)
 from soundboard.ui.window.fitcontrol import FitControl
 from soundboard.ui.window.transportcontrol import TransportControl
@@ -124,6 +125,8 @@ class Bridge(QObject):
     render_progress = Signal(str, int, float)  # id, which render (gen), how far 0..1
     ffmpeg = Signal(object, object)            # ffmpegget.Health, after a fix: "" or its error
     ffmpeg_progress = Signal(int)              # percent of FFmpeg downloaded (-1: not known)
+    slept = Signal(str)                        # id: a long sound left asleep (cachecontrol)
+    cache_size = Signal(object)                # bytes the sound cache takes (cachecontrol)
 
 
 START_W, START_H = 1180, 720   # the window's first size, on a screen with room for it
@@ -175,6 +178,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         super().__init__()
         self.netctl = NetControl(self)
         self.soundctl = SoundsControl(self)
+        self.cachectl = CacheControl(self)
         self.builder = WindowBuilder(self)
         self.fitctl = FitControl(self)
         self.liveresize = livesize.LiveResize(self)   # an edge dragged: a still picture
@@ -272,6 +276,9 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.bridge = Bridge()
         self.bridge.loaded.connect(self.soundctl.on_loaded)
         self.bridge.loaded.connect(self.editctl._on_loaded)   # after: the pad is ready
+        self.bridge.loaded.connect(self.cachectl.on_loaded)
+        self.bridge.slept.connect(self.cachectl.on_slept)
+        self.bridge.cache_size.connect(self.cachectl.on_size)
         self.bridge.render_progress.connect(self.editctl._on_progress)
         self.bridge.imported.connect(self.impctl.on_imported)
         self.bridge.preview.connect(self.playctl._on_fx_preview)
@@ -710,7 +717,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                 r = self.editctl.rendering(m.id)
                 if r is not None:   # (a new pad for a sound whose effects are rendering)
                     p.state, p.render_frac, p.can_stop = "rendering", r.frac, r.old_fx is not None
-            p.state = "ready" if m.id in self.audio else p.state
+            p.state = "ready" if self.cachectl.playable(m.id) else p.state
             p.selected = m.id == self.current
             ordered.append(p)
         self.newctl.pads_rebuilt()   # (sounds not seen before glow)

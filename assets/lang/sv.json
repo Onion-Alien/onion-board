@@ -5303,5 +5303,19 @@
   "Resource monitor": "Resursövervakning",
   "Auto-release RAM": "Frigör RAM automatiskt",
   "CPU": "CPU",
-  "RAM": "RAM"
+  "RAM": "RAM",
+  "Ask me later": "Fråga mig senare",
+  "Every sound starts the moment you press it. Uses the most space.": "Varje ljud startar direkt när du trycker. Tar mest plats.",
+  "Keep it fast": "Håll det snabbt",
+  "Most space long songs may take": "Mest plats för långa låtar",
+  "Off for long songs": "Av för långa låtar",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board sparar en spelklar kopia av varje ljud så att det startar direkt när du trycker. Dina egna ljudfiler rörs aldrig.",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board sparar en spelklar kopia av varje ljud så att det startar direkt när du trycker. Dina tar {size} nu. Dina egna ljudfiler rörs aldrig.",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Korta ljud startar fortfarande direkt. Långa låtar du inte har spelat på ett tag tar en sekund att starta.",
+  "Storage": "Lagring",
+  "Uses the least space. Long songs take a second to start every time.": "Tar minst plats. Långa låtar tar en sekund att starta varje gång.",
+  "Your sounds take a lot of space": "Dina ljud tar mycket plats",
+  "{n} GB": "{n} GB",
+  "You can change this any time in Settings → General.": "Du kan ändra det när som helst under Inställningar → Allmänt.",
+  "Save space, up to": "Spara plats, upp till"
 }

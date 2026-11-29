@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer
 
 from soundboard.core import errors, trash, usage
-from soundboard.sounds import library, thumbs
+from soundboard.sounds import cachelimit, library, thumbs
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
@@ -63,6 +63,9 @@ class SoundsControl(Controller):
             t0 = time.monotonic()
             for m in todo:
                 try:
+                    if mw.cachectl.sleeps(m):   # a long one: read in when it's pressed
+                        mw.bridge.slept.emit(m.id)
+                        continue
                     data = load_sound(m)   # from the cache after the first run
                     mw.engine.prepare(m.id, data)
                     mw.bridge.loaded.emit(m.id, data, "")
@@ -80,6 +83,7 @@ class SoundsControl(Controller):
             thumbs.prune({m.image for m in live if m.image})
             trash.prune()   # what's been in Recently deleted for too long
             log.info("loaded %d sounds in %.1fs", len(todo), time.monotonic() - t0)
+            mw.bridge.cache_size.emit(cachelimit.size())   # too big: the pop-up (cachectl)
         self._load_thread = worker.run(run, name="load")
 
     def on_loaded(self, sid, data, err):

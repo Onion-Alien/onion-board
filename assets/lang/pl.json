@@ -5401,5 +5401,19 @@
   "Resource monitor": "Monitor zasobów",
   "Auto-release RAM": "Automatycznie zwalniaj RAM",
   "CPU": "Procesor",
-  "RAM": "RAM"
+  "RAM": "RAM",
+  "Ask me later": "Zapytaj mnie później",
+  "Every sound starts the moment you press it. Uses the most space.": "Każdy dźwięk rusza w chwili, gdy go naciśniesz. Zajmuje najwięcej miejsca.",
+  "Keep it fast": "Niech będzie szybko",
+  "Most space long songs may take": "Najwięcej miejsca na długie utwory",
+  "Off for long songs": "Wyłączone dla długich utworów",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board trzyma gotową do odtworzenia kopię każdego dźwięku, żeby ruszał w chwili, gdy go naciśniesz. Twoich własnych plików nigdy nie rusza.",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board trzyma gotową do odtworzenia kopię każdego dźwięku, żeby ruszał w chwili, gdy go naciśniesz. Twoje zajmują teraz {size}. Twoich własnych plików nigdy nie rusza.",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Krótkie dźwięki nadal ruszają od razu. Długie utwory, których dawno nie puszczałeś, ruszają po sekundzie.",
+  "Storage": "Miejsce na dysku",
+  "Uses the least space. Long songs take a second to start every time.": "Zajmuje najmniej miejsca. Długie utwory za każdym razem ruszają po sekundzie.",
+  "Your sounds take a lot of space": "Twoje dźwięki zajmują dużo miejsca",
+  "{n} GB": "{n} GB",
+  "You can change this any time in Settings → General.": "Możesz to zmienić w każdej chwili w Ustawienia → Ogólne.",
+  "Save space, up to": "Oszczędzaj miejsce, do"
 }

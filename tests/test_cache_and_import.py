@@ -127,7 +127,9 @@ def test_load_all_skips_sounds_an_earlier_load_is_still_decoding(app_dir, monkey
     sounds = [slow]
     win = SimpleNamespace(cfg=SimpleNamespace(sounds=sounds), audio={},
                           engine=SimpleNamespace(prepare=lambda *a: None),
-                          bridge=SimpleNamespace(loaded=SimpleNamespace(emit=lambda *a: None)))
+                          bridge=SimpleNamespace(loaded=SimpleNamespace(emit=lambda *a: None),
+                                                 cache_size=SimpleNamespace(emit=lambda *a: None)),
+                          cachectl=SimpleNamespace(sleeps=lambda m: False))
     w = SimpleNamespace(soundctl=SimpleNamespace(mw=win, _loading=set(), _load_thread=None,
                                                  _tidied=True,
                                                  _live_metas=lambda: list(sounds)))

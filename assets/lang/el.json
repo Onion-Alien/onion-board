@@ -5303,5 +5303,19 @@
   "Resource monitor": "Παρακολούθηση πόρων",
   "Auto-release RAM": "Αυτόματη αποδέσμευση RAM",
   "CPU": "Επεξεργαστής",
-  "RAM": "RAM"
+  "RAM": "RAM",
+  "Ask me later": "Ρώτα με αργότερα",
+  "Every sound starts the moment you press it. Uses the most space.": "Κάθε ήχος ξεκινά τη στιγμή που τον πατάς. Πιάνει τον περισσότερο χώρο.",
+  "Keep it fast": "Κράτα το γρήγορο",
+  "Most space long songs may take": "Μέγιστος χώρος για μεγάλα τραγούδια",
+  "Off for long songs": "Ανενεργό για μεγάλα τραγούδια",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Το Onion Board κρατά ένα έτοιμο αντίγραφο κάθε ήχου ώστε να ξεκινά τη στιγμή που τον πατάς. Τα δικά σου αρχεία ήχου δεν τα αγγίζει ποτέ.",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Το Onion Board κρατά ένα έτοιμο αντίγραφο κάθε ήχου ώστε να ξεκινά τη στιγμή που τον πατάς. Οι δικοί σου πιάνουν τώρα {size}. Τα δικά σου αρχεία ήχου δεν τα αγγίζει ποτέ.",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Οι σύντομοι ήχοι ξεκινούν ακόμα αμέσως. Τα μεγάλα τραγούδια που δεν έπαιξες πρόσφατα θέλουν ένα δευτερόλεπτο να ξεκινήσουν.",
+  "Storage": "Αποθηκευτικός χώρος",
+  "Uses the least space. Long songs take a second to start every time.": "Πιάνει τον λιγότερο χώρο. Τα μεγάλα τραγούδια θέλουν ένα δευτερόλεπτο να ξεκινήσουν κάθε φορά.",
+  "Your sounds take a lot of space": "Οι ήχοι σου πιάνουν πολύ χώρο",
+  "{n} GB": "{n} GB",
+  "You can change this any time in Settings → General.": "Μπορείς να το αλλάξεις όποτε θες στις Ρυθμίσεις → Γενικά.",
+  "Save space, up to": "Εξοικονόμηση χώρου, έως"
 }

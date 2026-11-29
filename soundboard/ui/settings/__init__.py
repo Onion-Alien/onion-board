@@ -72,6 +72,7 @@ class Built:
     lang_note: Any
     lang_restart: Any
     lite_check: Any
+    cache_choice: Any   # Storage (general.py)
     live_dot: Any
     live_green: Any
     look_box: Any

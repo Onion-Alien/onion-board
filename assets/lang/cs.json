@@ -5401,5 +5401,19 @@
   "Resource monitor": "Sledování prostředků",
   "Auto-release RAM": "Uvolňovat RAM automaticky",
   "CPU": "Procesor",
-  "RAM": "RAM"
+  "RAM": "RAM",
+  "Ask me later": "Zeptej se později",
+  "Every sound starts the moment you press it. Uses the most space.": "Každý zvuk začne hned, jak ho zmáčkneš. Zabírá nejvíc místa.",
+  "Keep it fast": "Nech to rychlé",
+  "Most space long songs may take": "Nejvíc místa pro dlouhé skladby",
+  "Off for long songs": "Vypnuto pro dlouhé skladby",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board si drží kopii každého zvuku připravenou k přehrání, aby začal hned, jak ho zmáčkneš. Tvých vlastních souborů se nikdy nedotkne.",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board si drží kopii každého zvuku připravenou k přehrání, aby začal hned, jak ho zmáčkneš. Ty tvoje teď zabírají {size}. Tvých vlastních souborů se nikdy nedotkne.",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Krátké zvuky pořád začnou hned. Dlouhé skladby, které jsi poslední dobou nepouštěl, se rozjedou za vteřinu.",
+  "Storage": "Úložiště",
+  "Uses the least space. Long songs take a second to start every time.": "Zabírá nejméně místa. Dlouhé skladby se pokaždé rozjedou za vteřinu.",
+  "Your sounds take a lot of space": "Tvoje zvuky zabírají hodně místa",
+  "{n} GB": "{n} GB",
+  "You can change this any time in Settings → General.": "Kdykoli to můžeš změnit v Nastavení → Obecné.",
+  "Save space, up to": "Šetřit místo, až"
 }

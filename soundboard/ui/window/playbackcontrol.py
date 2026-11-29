@@ -63,6 +63,7 @@ class PlaybackControl(Controller):
         self._cool: dict[str, float] = {}   # sid -> time.monotonic() its cooldown ends
         self._waiting: dict[str, list[QTimer]] = {}   # sid -> its delayed starts
         self._wanted: dict[str, float] = {}   # sid -> when it was pressed while still loading
+        self._wanted_now: dict[str, bool] = {}   # ... and whether that was play(now=True)
         self._preview_gen = 0            # newest effects preview (older renders are dropped)
         self._preview_done = None         # its done(ok) callback while it renders
         # what each sound's preview plays: (its effects, the share of the whole it starts
@@ -115,8 +116,12 @@ class PlaybackControl(Controller):
                 mw.toast(_("“{name}” can't play until its effects are applied ({how})",
                            name=html.escape(m.name), how=mw.editctl.render_words(sid)),
                          "warn", key="render-wait")
+            elif mw.cachectl.wake(sid):   # a long one asleep: read in, then it plays
+                self._wanted[sid] = time.monotonic()
+                self._wanted_now[sid] = now
             else:   # it plays once it's loaded (loaded()), as a press a moment later would
                 self._wanted[sid] = time.monotonic()
+                self._wanted_now[sid] = now
                 mw.toast(_("“{name}” is still loading…", name=html.escape(m.name)), "warn")
             return
         if sid != LINK_ID and LINK_ID in mw.engine.playing() and (
@@ -140,6 +145,7 @@ class PlaybackControl(Controller):
             achievements.played(sid=sid, plays=m.plays, gain=m.volume * mw.cfg.sound_vol)
             if not self._count_save.isActive():
                 self._count_save.start()
+        mw.cachectl.used(sid)
         v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop,
                              mode=PRESS_MODE.get(m.mode, m.mode),
                              fade_in=0.0 if lined(m) else m.fade_in, fade_out=m.fade_out,
@@ -254,7 +260,7 @@ class PlaybackControl(Controller):
     def queue_category(self, name: str, shuffled: bool):
         """Play every sound in category `name`, one after another."""
         mw = self.mw
-        sids = [m.id for m in mw.cfg.sounds if name in m.tags and m.id in mw.audio]
+        sids = [m.id for m in mw.cfg.sounds if name in m.tags and mw.cachectl.playable(m.id)]
         if not sids:
             self.cue("fail")
             mw.toast(_("No sounds in “{name}” to play yet", name=html.escape(name)), "warn")
@@ -271,7 +277,7 @@ class PlaybackControl(Controller):
         mw = self.mw
         while self._queue:
             sid = self._queue.pop(0)
-            if mw.meta(sid) is not None and sid in mw.audio:
+            if mw.meta(sid) is not None and mw.cachectl.playable(sid):
                 self.play(sid, now=True)
                 self._say_queue()
                 return
@@ -545,7 +551,7 @@ class PlaybackControl(Controller):
             return None
         pool = [m.id for m in mw.cfg.sounds   # All: not the categories hidden from it
                 if library.in_view(m.tags, cat, hidden=mw.cfg.hidden_from_all)
-                and m.id in mw.audio]
+                and mw.cachectl.playable(m.id)]
         sid = self.shuffle.next(cat, pool)
         if sid is None:
             self.cue("fail")
@@ -617,12 +623,14 @@ class PlaybackControl(Controller):
         """A sound finished loading: play it if it was pressed while it loaded, and
         not too long ago (a press from long before would come as a surprise)."""
         t = self._wanted.pop(sid, None)
+        now = self._wanted_now.pop(sid, False)   # (a queue's next one: no queueing again)
         if t is not None and time.monotonic() - t < WANTED_S:
-            self.play(sid)
+            self.play(sid, now=now)
 
     def stop_all(self):
         mw = self.mw
         self._wanted.clear()
+        self._wanted_now.clear()
         mw._radio_paused = None
         self._queue.clear()
         self._say_queue()
@@ -785,7 +793,7 @@ class PlaybackControl(Controller):
         sid = self._queue.pop(i)
         self._make_way()
         mw.searchctl._drop_link()
-        if mw.meta(sid) is not None and sid in mw.audio:
+        if mw.meta(sid) is not None and mw.cachectl.playable(sid):
             self.play(sid, now=True)
         self._say_queue()
         self._update_chips(mw.engine.playing())

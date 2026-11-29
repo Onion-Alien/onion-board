@@ -5401,5 +5401,19 @@
   "Resource monitor": "Монітор ресурсів",
   "Auto-release RAM": "Автоматично звільняти ОЗП",
   "CPU": "Процесор",
-  "RAM": "ОЗП"
+  "RAM": "ОЗП",
+  "Ask me later": "Запитати пізніше",
+  "Every sound starts the moment you press it. Uses the most space.": "Кожен звук стартує в момент натискання. Займає найбільше місця.",
+  "Keep it fast": "Лишити швидко",
+  "Most space long songs may take": "Найбільше місця для довгих пісень",
+  "Off for long songs": "Вимк. для довгих пісень",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board зберігає готову до відтворення копію кожного звуку, щоб він стартував у момент натискання. Твоїх власних звукових файлів ніколи не чіпає.",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board зберігає готову до відтворення копію кожного звуку, щоб він стартував у момент натискання. Зараз твої займають {size}. Твоїх власних звукових файлів ніколи не чіпає.",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Короткі звуки, як і раніше, стартують одразу. Довгим пісням, які ти давно не вмикав, потрібна секунда на старт.",
+  "Storage": "Сховище",
+  "Uses the least space. Long songs take a second to start every time.": "Займає найменше місця. Довгим пісням щоразу потрібна секунда на старт.",
+  "Your sounds take a lot of space": "Твої звуки займають багато місця",
+  "{n} GB": "{n} ГБ",
+  "You can change this any time in Settings → General.": "Це можна змінити будь-коли в Налаштування → Загальні.",
+  "Save space, up to": "Економити місце, до"
 }
