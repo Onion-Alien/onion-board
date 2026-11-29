@@ -5200,12 +5200,10 @@
   "Generate previews": "產生試聽音訊",
   "Preview {n}": "試聽 {n}",
   "Voice description": "聲音描述",
-  "CPU": "CPU",
-  "Library drive": "音效庫所在磁碟",
-  "Onion Board RAM": "Onion Board 記憶體",
-  "RAM": "記憶體",
   "Release RAM": "釋放記憶體",
   "Releasing RAM…": "正在釋放記憶體…",
   "Resource monitor": "資源監視器",
-  "Auto-release RAM": "自動釋放記憶體"
+  "Auto-release RAM": "自動釋放記憶體",
+  "CPU": "CPU",
+  "RAM": "記憶體"
 }

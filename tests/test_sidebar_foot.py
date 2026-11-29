@@ -300,7 +300,7 @@ def test_the_help_bun_opens_its_menu_and_is_never_left_selected(window):  # noqa
     acts = window.about_menu.actions()
     texts = [a.text() for a in acts if a.text()]
     assert texts == ["Join the Discord", "Send feedback", "Report a problem",
-                     "Resource monitor", "Turn into Bun"]
+                     "Resource monitor", "Release RAM", "Turn into Bun"]
     assert acts[-2].isSeparator()   # a line over Turn into Bun
     assert not window.btn_about.isChecked()
     # up from the rail's foot, its edge over Bun's (down, it ran off the window)

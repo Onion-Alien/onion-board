@@ -5200,12 +5200,10 @@
   "Generate previews": "試聴音声を生成",
   "Preview {n}": "試聴 {n}",
   "Voice description": "声の説明",
-  "CPU": "CPU",
-  "Library drive": "ライブラリのドライブ",
-  "Onion Board RAM": "Onion Board のメモリ",
-  "RAM": "メモリ",
   "Release RAM": "メモリを解放",
   "Releasing RAM…": "メモリを解放中…",
   "Resource monitor": "リソースモニター",
-  "Auto-release RAM": "メモリを自動で解放"
+  "Auto-release RAM": "メモリを自動で解放",
+  "CPU": "CPU",
+  "RAM": "メモリ"
 }

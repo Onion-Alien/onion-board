@@ -52,6 +52,7 @@ that thing needs:
 | open *Free sound packs* | GitHub (this project's pack list and downloads); for a links pack, Myinstants (its sounds, straight from there) |
 | play the radio | the radio directory and the station you picked |
 | get Tor, add-ons, AI voices, translation models, Onion Watch or Onion Pocket | their download sites (GitHub, the Tor Project, PyPI, the model's site) |
+| press *Report a problem* in Resource Monitor | GitHub's bug form in your browser. The resource snapshot goes on your clipboard so you can choose what to paste and submit |
 | connect Twitch | Twitch |
 | press a help, feedback or report button | your own web browser opens the page; nothing is sent unless you send it there |
 

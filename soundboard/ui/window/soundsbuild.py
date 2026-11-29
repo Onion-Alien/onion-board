@@ -214,8 +214,9 @@ class SoundsPageBuild:
             mw._act_export_cat.setEnabled(bool(mw.cfg.category)),
             pm.menuAction().setVisible(bool(backup.packs()))))
         mm.addSeparator()
-        monitor_action = mm.addAction(_("Resource monitor"), mw.aboutctl.show_resources)
-        icons.set_icon(monitor_action, "wave")
+        icons.set_icon(mm.addAction(_("Resource monitor"),
+                                   lambda: mw.resourcectl.show_monitor(more)), "wave")
+        icons.set_icon(mm.addAction(_("Release RAM"), mw.resourcectl.quick_release), "reload")
         more.setMenu(mm)
         more.setProperty("toolbarMenu", True)
         mw.btn_bin = QPushButton()
@@ -255,22 +256,39 @@ class SoundsPageBuild:
         resources = mw.btn_resources = QPushButton(parent=mw.sounds_toolbar)
         resources.setObjectName("iconbutton")
         resources.setProperty("quiet", True)
-        resources.setFixedSize(CONTROL_H, CONTROL_H)
+        resources.setFixedSize(36, 34)
         resources.setAccessibleName(_("Resource monitor"))
         resources.setToolTip(_("Resource monitor"))
         icons.set_icon(resources, "wave", size=18, gap=False)
-        resources.clicked.connect(mw.aboutctl.show_resources)
+        resources.clicked.connect(lambda: mw.resourcectl.show_monitor(resources))
         resources.hide()
+        release = mw.btn_release_ram = QPushButton(parent=mw.sounds_toolbar)
+        release.setObjectName("iconbutton")
+        release.setProperty("quiet", True)
+        release.setFixedSize(resources.size())
+        release.setAccessibleName(_("Release RAM"))
+        release.setToolTip(_("Release RAM"))
+        icons.set_icon(release, "reload", size=16, gap=False)
+        release.clicked.connect(mw.resourcectl.quick_release)
+        release.hide()
 
         def place_resources():
             # Use the spare space without shrinking Search or the library tools.
-            room = spare.geometry().adjusted(4, 0, -4, 0)
-            if room.width() < CONTROL_H:
+            rtl = mw.isRightToLeft()
+            room = spare.geometry().adjusted(10 if rtl else 6, 0, -6 if rtl else -10, 0)
+            width = resources.width()
+            if room.width() < width:
                 resources.hide()
+                release.hide()
                 return
-            x = room.left() if mw.isRightToLeft() else room.right() - CONTROL_H + 1
-            resources.move(x, room.center().y() - CONTROL_H // 2 + 1)
+            x = room.left() if rtl else room.right() + 1 - width
+            y = room.top() + (room.height() - resources.height()) // 2
+            resources.move(x, y)
             resources.show()
+            has_room = room.width() >= 2 * width + 4
+            if has_room:
+                release.move(x + (width + 4) * (1 if rtl else -1), y)
+            release.setVisible(has_room)
 
         _Moved(mw.sounds_toolbar, place_resources, layout=True)
         gaps: list[QSpacerItem] = []

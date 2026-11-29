@@ -5298,12 +5298,10 @@
   "Generate previews": "Genera anteprime",
   "Preview {n}": "Anteprima {n}",
   "Voice description": "Descrizione della voce",
-  "CPU": "CPU",
-  "Library drive": "Unità della libreria",
-  "Onion Board RAM": "RAM di Onion Board",
-  "RAM": "RAM",
   "Release RAM": "Libera RAM",
   "Releasing RAM…": "Liberazione della RAM…",
   "Resource monitor": "Monitor risorse",
-  "Auto-release RAM": "Libera RAM in automatico"
+  "Auto-release RAM": "Libera RAM in automatico",
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

@@ -5396,12 +5396,10 @@
   "Generate previews": "Wygeneruj próbki",
   "Preview {n}": "Próbka {n}",
   "Voice description": "Opis głosu",
-  "CPU": "Procesor",
-  "Library drive": "Dysk biblioteki",
-  "Onion Board RAM": "RAM Onion Board",
-  "RAM": "RAM",
   "Release RAM": "Zwolnij RAM",
   "Releasing RAM…": "Zwalnianie RAM…",
   "Resource monitor": "Monitor zasobów",
-  "Auto-release RAM": "Automatycznie zwalniaj RAM"
+  "Auto-release RAM": "Automatycznie zwalniaj RAM",
+  "CPU": "Procesor",
+  "RAM": "RAM"
 }

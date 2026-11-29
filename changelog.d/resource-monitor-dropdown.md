@@ -1,0 +1,2 @@
+- Resource Monitor opens beside its toolbar button or Bun's menu and shows Onion Board's CPU, RAM and sounds folder size. Report a problem copies those readings for a bug report.
+- Release RAM from the Sounds toolbar or Bun's menu without opening the monitor.

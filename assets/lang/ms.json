@@ -5200,12 +5200,10 @@
   "Generate previews": "Jana sampel",
   "Preview {n}": "Sampel {n}",
   "Voice description": "Perihalan suara",
-  "CPU": "CPU",
-  "Library drive": "Pemacu pustaka",
-  "Onion Board RAM": "RAM Onion Board",
-  "RAM": "RAM",
   "Release RAM": "Kosongkan RAM",
   "Releasing RAM…": "Mengosongkan RAM…",
   "Resource monitor": "Pemantau sumber",
-  "Auto-release RAM": "Kosongkan RAM secara automatik"
+  "Auto-release RAM": "Kosongkan RAM secara automatik",
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

@@ -5200,12 +5200,10 @@
   "Generate previews": "Tạo mẫu",
   "Preview {n}": "Mẫu {n}",
   "Voice description": "Mô tả giọng nói",
-  "CPU": "CPU",
-  "Library drive": "Ổ đĩa thư viện",
-  "Onion Board RAM": "RAM của Onion Board",
-  "RAM": "RAM",
   "Release RAM": "Giải phóng RAM",
   "Releasing RAM…": "Đang giải phóng RAM…",
   "Resource monitor": "Giám sát tài nguyên",
-  "Auto-release RAM": "Tự động giải phóng RAM"
+  "Auto-release RAM": "Tự động giải phóng RAM",
+  "CPU": "CPU",
+  "RAM": "RAM"
 }
