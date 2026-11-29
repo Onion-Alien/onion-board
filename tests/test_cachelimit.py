@@ -130,6 +130,37 @@ def test_trim_packs_away_what_doesnt_fit_but_not_what_plays(board, qapp, monkeyp
     assert "s1" in board.audio and library.cache_path("s1").exists()   # short: stays
 
 
+def test_trim_keeps_the_sound_open_in_edit_sound(board, qapp, monkeypatch):
+    board.playctl.play("s0")
+    process_events(qapp, lambda: "s0" in board.audio)
+    board.cfg.cache_mode = "off"
+    monkeypatch.setattr(board.engine, "playing", lambda: {})
+    monkeypatch.setattr(board.editctl, "_editors", {"s0": object()})
+    board.cachectl.trim()
+    assert "s0" in board.audio   # its preview and unsaved trim need it
+
+
+def test_a_sleeping_song_can_be_queued_and_played_from_the_play_button(board, qapp,
+                                                                        monkeypatch):
+    from soundboard.control import remotedispatch
+    played = []
+    monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
+    assert "s0" in board.cachectl.sleeping
+    code, _body = remotedispatch.dispatch_queue(board, {"id": "s0"})
+    assert code == 200
+    process_events(qapp, lambda: "s0" in played)
+    assert played == ["s0"]
+    board.cfg.cache_mode = "off"
+    monkeypatch.setattr(board.engine, "playing", lambda: {})
+    board.cachectl.trim()
+    assert "s0" in board.cachectl.sleeping
+    played.clear()
+    board.current = "s0"
+    board.playctl.toggle_play_pause()
+    process_events(qapp, lambda: "s0" in played)
+    assert played == ["s0"]
+
+
 def test_back_to_fast_unpacks_everything(board, qapp):
     board.cachectl.set_mode("fast")
     board.soundctl._load_thread.join(15)
@@ -193,6 +224,8 @@ def test_settings_storage_switches_the_mode_at_once(board, qapp):
     assert board.cfg.cache_mode == "fast"
     board.soundctl._load_thread.join(15)
     process_events(qapp, lambda: "s0" in board.audio)
+    board.cachectl.set_mode("off")   # the pop-up's pick: an open Settings follows it
+    assert choice.value()[0] == "off"
 
 
 def test_touch_marks_a_sound_as_just_used(app_dir):

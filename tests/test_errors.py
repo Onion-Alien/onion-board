@@ -287,6 +287,9 @@ def test_helper_timeout_and_refused_links_count_as_known_reasons(monkeypatch):
     ("ERROR: HTTP Error 401: Unauthorized", "sign-in"),
     ("ERROR: The downloaded file is empty", "cut-off"),
     ("ERROR: [youtube] Incomplete YouTube ID abc", "unsupported"),
+    # a missing tool or proxy isn't the link being gone (no Try again would be wrong)
+    ("ERROR: Postprocessing: ffprobe and ffmpeg not found. Please install", "no-ffmpeg"),
+    ("ERROR: Tor proxy not found on 127.0.0.1:9050", "proxy"),
 ])
 def test_site_refusals_and_extractor_errors_classify_cleanly(raw, why):
     from soundboard.core import usage

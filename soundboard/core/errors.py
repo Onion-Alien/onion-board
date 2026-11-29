@@ -168,9 +168,12 @@ _DL_REASONS = (
     (r"drm protected|copy-protected", "drm"),
     (r"unsupported url|no sound onion board can add|incomplete youtube id|not a valid url",
      "unsupported"),
+    # yt-dlp's own "ffprobe and ffmpeg not found": not the link's fault (before "gone")
+    (r"ff(?:mpeg|probe)(?: and ff(?:mpeg|probe))? (?:is )?not found", "no-ffmpeg"),
     (r"copyright|video (?:is )?unavailable|not available|has been removed|"
      r"no longer available|available any more|account .* terminated|does not exist|"
-     r"http error 404|http error 410|not found|nothing was found|premieres in|"
+     r"http error 404|http error 410|(?:track|video|song|page|user|file|playlist|post) not "
+     r"found|nothing was found|premieres in|"
      r"live event will begin|this live event|hasn't started yet|has been deleted|"
      r"was deleted|been suspended|no longer exists", "gone"),
     (r"http error 429|too many requests|rate.?limit", "429"),

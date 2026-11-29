@@ -89,6 +89,8 @@ def _spawn(target: Callable[..., Any], args: tuple, kwargs: dict, name: str) -> 
     never.)"""
     def body():
         threading.current_thread().name = name
+        from soundboard.core import threadnames   # (Thread.start would have, for Windows)
+        threadnames.name_native(threading.get_native_id(), name)
         target(*args, **kwargs)
     _thread.start_new_thread(body, ())
 

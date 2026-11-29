@@ -1536,11 +1536,20 @@ def test_failed_rebuild_restores_old_page_and_keeps_search_working(window):  # n
         assert old_page is not None
         d.mark_stale({"general"})
         orig_builder = d._builders[gen]
-        d._builders[gen] = lambda: (_ for _ in ()).throw(RuntimeError("boom"))
+        kept = {n: vars(d)[n] for n in d._page_attrs[gen]
+                if not isinstance(vars(d)[n], (dict, list))}
+        assert kept
+
+        def half_built():
+            d.half_made = object()
+            raise RuntimeError("boom")
+        d._builders[gen] = half_built
         try:
             with pytest.raises(RuntimeError, match="boom"):
                 d._build_page(gen)
             assert d._tab_page(gen) is old_page
+            assert all(vars(d).get(n) is v for n, v in kept.items())   # its widgets back
+            assert not hasattr(d, "half_made")
             assert gen in d._stale
             assert gen not in d._building
         finally:

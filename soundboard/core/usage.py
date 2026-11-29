@@ -64,7 +64,8 @@ And when someone answers *Enjoying Onion Board?* (asked once ever, after real us
 days: enjoy.py), a `feedback` event with their thumb (`what`: positive, negative) and what
 they typed under it (`said`, other_tag), plus `shown` and `dismissed` to see how many
 answer, and after a thumb down which button they pressed on the uninstall card
-(`uninstall-yes`, `uninstall-no`), with a one-off random ID like the improve picks.
+(`uninstall-shown`, then `uninstall-yes`, `uninstall-keep` or `uninstall-dismissed`),
+with a one-off random ID like the improve picks.
 And with the daily one, only for a streamer who ticked the Twitch card's "Let the Onion
 Board developer see this channel's name" (off until then) and only while connected, that
 channel's Twitch login (`twitch-channel/<login>`).

@@ -140,6 +140,7 @@ class CacheControl(Controller):
         use = cachelimit.usage(longs)
         keep = set(mw.engine.playing()) | set(mw.soundctl._loading)
         keep |= {sid for sid in use if mw.editctl.rendering(sid) is not None}
+        keep |= set(mw.editctl._editors)   # open in Edit sound: its preview needs it
         freed = 0
         drop = cachelimit.to_drop(cap, use, keep)
         for sid in drop:
@@ -160,6 +161,11 @@ class CacheControl(Controller):
         if cap_gb in cachelimit.CAPS_GB:
             cfg.cache_cap_gb = cap_gb
         mw._save_later()
+        setctl = mw.setctl
+        for dlg in (setctl._settings_dlg, setctl._settings_kept):   # (switched from the pop-up)
+            box = getattr(dlg, "cache_choice", None)
+            if box is not None and box.value() != (cfg.cache_mode, cfg.cache_cap_gb):
+                box.set_value(cfg.cache_mode, cfg.cache_cap_gb)
         if cfg.cache_mode == "fast":
             if self.sleeping:   # everything unpacked again, in the background
                 mw.soundctl._load_all()
