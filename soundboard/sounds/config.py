@@ -240,6 +240,10 @@ def clean_setting(k: str, v):
         return v if v in PAD_SORTS else "custom"
     if k == "light_voice":
         return v if v in ("auto", "on", "off") else "auto"
+    if k == "cache_mode":   # a newer version's mode: keep everything, the safe default
+        return v if v in ("fast", "lite", "off") else "fast"
+    if k == "cache_cap_gb":
+        return v if v in (1, 2, 5, 10) else 2
     if k in ("pad_view", "app_view"):
         return v if v in PAD_VIEWS else "grid"
     if k == "list_rows":
@@ -458,6 +462,12 @@ class Config:
     lite_mode: bool = False
     ram_release_interval: int = 0   # seconds between automatic cleanups (0 is Off)
     lite_hint_done: bool = False   # a slower PC was told about lite mode once
+    # how much room the unpacked copies of sounds may take (soundboard.sounds.cachelimit):
+    # "fast" all of them, "lite" long ones up to cache_cap_gb, "off" long ones only while
+    # they play
+    cache_mode: str = "fast"
+    cache_cap_gb: int = 2
+    cache_big_asked: bool = False   # the "your sounds take a lot of space" pop-up was answered
     store_seen: bool = False   # the Community tab was opened once: its "New" mark is gone
     # Use less CPU for the voice features (the voice changer card): "on", "off", or
     # "auto" = on while lite mode is (soundboard.voicefx.set_light)

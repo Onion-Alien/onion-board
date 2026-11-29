@@ -5303,5 +5303,19 @@
   "Resource monitor": "Ressourcenmonitor",
   "Auto-release RAM": "RAM automatisch freigeben",
   "CPU": "CPU",
-  "RAM": "RAM"
+  "RAM": "RAM",
+  "Ask me later": "Später fragen",
+  "Every sound starts the moment you press it. Uses the most space.": "Jeder Sound startet sofort, wenn du ihn drückst. Braucht den meisten Platz.",
+  "Keep it fast": "Schnell lassen",
+  "Most space long songs may take": "Höchstens so viel Platz für lange Songs",
+  "Off for long songs": "Aus für lange Songs",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board hält von jedem Sound eine abspielbereite Kopie, damit er sofort startet, wenn du ihn drückst. Deine eigenen Sounddateien werden nie angefasst.",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board hält von jedem Sound eine abspielbereite Kopie, damit er sofort startet, wenn du ihn drückst. Deine brauchen gerade {size}. Deine eigenen Sounddateien werden nie angefasst.",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Kurze Sounds starten weiter sofort. Lange Songs, die du länger nicht gespielt hast, brauchen eine Sekunde zum Starten.",
+  "Storage": "Speicherplatz",
+  "Uses the least space. Long songs take a second to start every time.": "Braucht am wenigsten Platz. Lange Songs brauchen jedes Mal eine Sekunde zum Starten.",
+  "Your sounds take a lot of space": "Deine Sounds brauchen viel Platz",
+  "{n} GB": "{n} GB",
+  "You can change this any time in Settings → General.": "Du kannst das jederzeit unter Einstellungen → Allgemein ändern.",
+  "Save space, up to": "Platz sparen, bis"
 }

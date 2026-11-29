@@ -436,6 +436,8 @@ class ImportControl(BackupImport, PackImport, Controller):
             mw.cfg.sounds.append(meta)
             mw._index()
             mw.audio[meta.id] = data
+            mw.cachectl.on_loaded(meta.id, data)   # lite: kept to its size while it adds
+            mw.cachectl.check_size_soon()           # fast: too big asks once
             self._imported_ok += 1
             if meta.duration < SHORT_SOUND_S:
                 self._imported_short = True

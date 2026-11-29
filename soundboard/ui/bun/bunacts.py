@@ -10,6 +10,8 @@ then a one-off, `play`) the way the Live controls' DJ does (speedpitch.DjBunny).
 - Free sound packs: `box_pat` beside a parcel, `box_run` running with it while a pack
   downloads, `box_open` when it lands: notes fly out.
 - What's new: `present`, he unwraps a present and a star pops out.
+- Your sounds take a lot of space: `suitcase`, he leans on a suitcase stuffed with notes
+  and it springs open again.
 
 Acts are skits (ui/bun/bunskits.py): a function of their time alone, filling a `Kit`
 on Bun's 100 x 120 canvas, so any frame can be drawn on its own. No words, so nothing to
@@ -529,6 +531,98 @@ def _gift(p: QPainter, show: float, lid: float, shake: float):
     p.restore()
 
 
+# ---------------------------------------------------------------------- Lots of space
+CASE_LOOP = 3.4
+CASE = QColor("#d8674f")        # the suitcase
+CASE_DARK = QColor("#a9473a")
+_LEFT, _RIGHT, _FLOOR, _LID = 16.0, 84.0, 119.0, 93.0   # its sides, bottom and lid's edge
+_STUCK = ((17.0, -34.0, 0), (83.0, 30.0, 2))   # notes squeezed out at its corners
+
+
+def suitcase(kit: Kit, t: float):
+    """Your sounds take a lot of space: a suitcase stuffed so full of notes that its lid
+    bulges. He leans on it with both paws to shut it, it squashes... and springs back up,
+    notes spilling out over its sides. He wobbles, flustered, and tries again."""
+    t %= CASE_LOOP
+    kit.prop = ""
+    push = eseg(t, 0.2, 1.0) * (1 - eseg(t, 1.45, 1.6))     # leaning on it
+    strain = held(t, 1.0, 1.45, 0.1)                         # holding it, shaking
+    shake = math.sin(t * 46) * strain
+    pop = bump(t, 1.45, 2.1)                                 # the lid springs back up
+    bulge = 8.0 - 6.0 * push + 5.0 * pop + 0.8 * math.sin(t * 5)
+    squash = 3.0 * push - 2.0 * pop
+    top = _LID + squash - 0.75 * bulge   # the lid's middle, where his paws are
+    kit.world.append(lambda p: _case(p, squash, bulge, shake))
+    kit.world.append(lambda p: paw(p, 39 + shake, top + 1, -12))
+    kit.world.append(lambda p: paw(p, 61 + shake, top + 1, 12))
+    kit.add(dip=5 * push + 2 * strain, nod=1.5 * shake, dy=-5 * pop)
+    kit.most(mouth=0.35 * strain, blink=0.6 * strain, sad=0.4 * bump(t, 1.6, 3.0))
+    kit.add(ears=12 * pop - 6 * strain)
+    kit.world.append(lambda p: _spill(p, t - 1.45))
+
+
+def _spill(p: QPainter, t: float, life: float = 1.3):
+    """Notes flying out of the lid's seam, `t` seconds after it popped: off to both sides
+    and down, clear of his face."""
+    if not 0 <= t <= life:
+        return
+    k = t / life
+    for i in range(6):
+        side = -1 if i % 2 else 1
+        r = 0.6 + 0.4 * ((i * 37) % 10) / 10
+        x = 50 + side * (20 + 34 * k * r)
+        y = _LID + 4 - 26 * math.sin(math.pi * min(1.0, k * 1.3)) * r + 14 * k * k
+        c = QColor(CONFETTI[i % len(CONFETTI)])
+        c.setAlphaF((1 - k) ** 1.2)
+        music_note(p, x - 5, y - 10, 1.0, c)
+
+
+def _case(p: QPainter, squash: float, bulge: float, shake: float):
+    """The suitcase, its bottom on the floor: its lid bulging `bulge` up in the middle and
+    pressed down by `squash`; notes squeezing out under the lid."""
+    seam = _LID + 8 + squash * 0.5
+    edge = _LID + squash   # the lid's corners
+    p.save()
+    p.translate(shake * 0.6, 0)
+    p.setPen(_ink(1.6))
+    p.setBrush(CASE)
+    p.drawRoundedRect(QRectF(_LEFT, seam, _RIGHT - _LEFT, _FLOOR - seam), 3, 3)
+    lid = QPainterPath()   # the lid, bowed up in the middle by what's inside
+    lid.moveTo(_LEFT, seam)
+    lid.lineTo(_LEFT, edge + 2)
+    lid.cubicTo(_LEFT + 10, edge - bulge, _RIGHT - 10, edge - bulge, _RIGHT, edge + 2)
+    lid.lineTo(_RIGHT, seam)
+    lid.closeSubpath()
+    p.setBrush(CASE.lighter(110))
+    p.drawPath(lid)
+    for i, (x, turn, shape) in enumerate(_STUCK):   # squeezed out at the lid's corners
+        p.save()
+        p.translate(x, edge + 3 - 0.3 * bulge)
+        p.rotate(turn)
+        music_note(p, -6, -16, 1.15, QColor(CONFETTI[3 - i]), shape)
+        p.restore()
+    p.setPen(Qt.PenStyle.NoPen)   # two straps down the front
+    p.setBrush(CASE_DARK)
+    for x in (29.0, 67.0):
+        p.drawRect(QRectF(x, edge + 1 - 0.45 * bulge, 4, _FLOOR - edge - 1.5 + 0.45 * bulge))
+    p.setPen(_ink(1.2))
+    p.setBrush(GOLD)   # their buckles, on the seam
+    for x in (28.0, 66.0):
+        p.drawRoundedRect(QRectF(x, seam - 2.5, 6, 5), 1.2, 1.2)
+    for x in (_LEFT - 1, _RIGHT - 5):   # metal caps on its bottom corners
+        p.drawRoundedRect(QRectF(x, _FLOOR - 5, 6, 6), 1.5, 1.5)
+    p.setPen(_ink(1.0))   # a luggage tag on a string, hanging off its side
+    p.drawLine(QPointF(_RIGHT - 2, seam + 2), QPointF(_RIGHT + 4, seam + 7))
+    p.save()
+    p.translate(_RIGHT + 5, seam + 8)
+    p.rotate(-12 + 8 * shake)
+    p.setPen(_ink(1.1))
+    p.setBrush(QColor("#fff6e0"))
+    p.drawRoundedRect(QRectF(-3, 0, 8, 11), 1.5, 1.5)
+    p.restore()
+    p.restore()
+
+
 # ---------------------------------------------------------------------- the widget
 class ActBunny(BunnyWidget):
     """Bun beside a window's title, playing `act` on a loop. `play(act)` is a one-off
@@ -663,12 +757,13 @@ PAT: Act = (PAT_LOOP, box_pat)
 RUN: Act = (RUN_LOOP, box_run)
 OPEN: Act = (2.1, box_open)
 GIFT: Act = (GIFT_LOOP, present)
+SUITCASE: Act = (CASE_LOOP, suitcase)
 DESK: Act = (bunskits.MIX_LOOP, desk)
 KNOB: Act = (KNOB_LOOP, tweak)
 IN_BIN = (BIN_ACT, BRING_BACK, BYE)   # the acts he's in the bin for
 # lite mode's still picture of each loop: the moment that shows what he's doing
 STILL: dict[Act, float] = {DESK: 0.0, SNIP: 0.9, MIC: 0.0, RECORDING: 0.3, BIN_ACT: 0.0, PAT: 0.0,
-                           RUN: 0.0, GIFT: 2.6}
+                           RUN: 0.0, GIFT: 2.6, SUITCASE: 1.2}
 
 
 ACT_REST_S = 10.0   # a window's Bun plays this long after it opens or a change, then holds still

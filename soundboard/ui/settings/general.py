@@ -26,6 +26,7 @@ class GeneralPage(Page):
         one.setToolTip(_("Then Ctrl+click picks a pad without playing it"))
         v.addWidget(card)
         v.addWidget(self._speed_card())
+        v.addWidget(self._storage_card())
         v.addWidget(self._app_setup_card())
         if self.mw.cfg.category_programs:   # rules made before the category menu lost it
             v.addWidget(self._programs_card())
@@ -44,6 +45,20 @@ class GeneralPage(Page):
             cv, _("Lite mode"), _("For slower PCs, uses less CPU: no animations, Bun holds "
                                   "still and the themes are plain. Everything still works."),
             self.mw.cfg.lite_mode, self.mw.themectl.set_lite_mode)
+        return card
+
+    def _storage_card(self):
+        """How much room the unpacked copies of sounds may take
+        (soundboard.sounds.cachelimit), applied at once."""
+        from soundboard.ui.sounds.cachedialog import CacheChoice
+        card, cv = self._card(
+            _("Storage"),
+            _("Onion Board keeps a ready-to-play copy of each sound so it starts the moment "
+              "you press it. Your own sound files are never touched."), icon="folder")
+        cfg = self.mw.cfg
+        self.dlg.cache_choice = CacheChoice(cfg.cache_mode, cfg.cache_cap_gb)
+        self.dlg.cache_choice.changed.connect(self.mw.cachectl.set_mode)
+        cv.addWidget(self.dlg.cache_choice)
         return card
 
     def _app_setup_card(self):

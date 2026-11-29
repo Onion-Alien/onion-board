@@ -5205,5 +5205,19 @@
   "Resource monitor": "ตัวตรวจสอบทรัพยากร",
   "Auto-release RAM": "คืนพื้นที่ RAM อัตโนมัติ",
   "CPU": "CPU",
-  "RAM": "RAM"
+  "RAM": "RAM",
+  "Ask me later": "ถามทีหลัง",
+  "Every sound starts the moment you press it. Uses the most space.": "ทุกเสียงเล่นทันทีที่กด ใช้พื้นที่มากที่สุด",
+  "Keep it fast": "เน้นเร็ว",
+  "Most space long songs may take": "พื้นที่สูงสุดสำหรับเพลงยาว",
+  "Off for long songs": "ปิดสำหรับเพลงยาว",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board เก็บสำเนาที่พร้อมเล่นของทุกเสียงไว้ เพื่อให้เล่นทันทีที่กด ไฟล์เสียงของคุณเองจะไม่ถูกแตะต้องเลย",
+  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board เก็บสำเนาที่พร้อมเล่นของทุกเสียงไว้ เพื่อให้เล่นทันทีที่กด ตอนนี้ของคุณใช้ {size} ไฟล์เสียงของคุณเองจะไม่ถูกแตะต้องเลย",
+  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "เสียงสั้นยังเล่นทันทีเหมือนเดิม เพลงยาวที่ไม่ได้เล่นมาสักพักจะใช้เวลาราวหนึ่งวินาทีก่อนเริ่ม",
+  "Storage": "พื้นที่จัดเก็บ",
+  "Uses the least space. Long songs take a second to start every time.": "ใช้พื้นที่น้อยที่สุด เพลงยาวจะใช้เวลาราวหนึ่งวินาทีก่อนเริ่มทุกครั้ง",
+  "Your sounds take a lot of space": "เสียงของคุณใช้พื้นที่เยอะมาก",
+  "{n} GB": "{n} GB",
+  "You can change this any time in Settings → General.": "เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป",
+  "Save space, up to": "ประหยัดพื้นที่ สูงสุด"
 }
