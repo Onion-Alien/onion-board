@@ -668,9 +668,11 @@ class SettingsDialog(QDialog, Built):
         are gone, as when a whole Settings was freed (and out of those lists)."""
         self._stale.discard(i)
         old_attrs = self._page_attrs.pop(i, set())
+        kept = {}   # put back if the new page can't be built (the old one stays)
         for name in old_attrs:
-            if not isinstance(vars(self).get(name), (dict, list)):
-                vars(self).pop(name, None)
+            if name in vars(self) and not isinstance(vars(self)[name], (dict, list)):
+                kept[name] = vars(self).pop(name)
+        before = set(vars(self))
         sa = self._tab_area(i)
         self._building.add(i)
         old = sa.takeWidget()
@@ -679,6 +681,9 @@ class SettingsDialog(QDialog, Built):
         except Exception:
             if old is not None and sa.widget() is None:
                 sa.setWidget(old)
+            for name in set(vars(self)) - before:   # the half-built page's
+                vars(self).pop(name, None)
+            vars(self).update(kept)
             self._page_attrs[i] = old_attrs
             self._stale.add(i)
             raise
@@ -931,6 +936,8 @@ class SettingsDialog(QDialog, Built):
                     sig.disconnect(slot)
                 except (RuntimeError, TypeError):
                     pass
+        self._search_wait.stop()   # closed mid-search: no pages built behind it
+        self._search_step.stop()
         # hiding it hands the focus on as if Tab were pressed (a keyboard ring on the
         # Sounds rail tab): the window takes it back, but only knows to if told here
         fw = QApplication.focusWidget()

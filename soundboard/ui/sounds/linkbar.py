@@ -59,7 +59,6 @@ class LinkBar(QFrame):
     done = Signal(str, str, bool)     # (url, "add" | "play", it worked): a search row's busy end
     failed = Signal(str, str)         # (url, kind): it ended in an error, just before its done
     progress = Signal(str, object)    # (url, 0..1 downloaded, or -1/stage while it's converted)
-    link_changed = Signal(str)        # the search box's link ("" when it has none now)
     links_changed = Signal(list)      # the search box's links, when several were pasted
     download_started = Signal(str, str, str, float)  # (url, title, kind, seconds)
     queue_updated = Signal(list)      # the picks waiting their turn: [{url, title, kind}]
@@ -149,8 +148,8 @@ class LinkBar(QFrame):
 
     # ------------------------------------------------------------------ state
     def set_text(self, text: str):
-        """Whatever is in the search box: a link becomes the one Play / Add fetch
-        (link_changed tells the window to show its card). Only a change counts: the
+        """Whatever is in the search box: a link becomes the one Play / Add fetch.
+        Only a change counts: the
         board re-filters with the same text after every add, which mustn't drop a
         web-search pick that's downloading or waiting its turn."""
         if text == self._text:
@@ -173,7 +172,6 @@ class LinkBar(QFrame):
             self._via[url] = "link"
         self._drop_download()
         self._say_if_off()
-        self.link_changed.emit(url)
 
     def _say_if_off(self):
         """The line says why the link can't go online (switched off in Settings >

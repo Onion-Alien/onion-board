@@ -933,4 +933,4 @@ class PrivacyPage(Page):
         if (search is not None and search.text().strip()   # it hides what doesn't match
                 and not getattr(self.dlg, "_searching", False)   # (a page built by it)
                 and not getattr(self.dlg, "_building", None)):   # (a page still being built)
-            self.dlg._apply_search(search.text())
+            self.dlg._start_search()   # (in slices: unbuilt pages could freeze it)

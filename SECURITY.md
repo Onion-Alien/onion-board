@@ -72,7 +72,7 @@ normal looks like when auditing it:
 
 | When | Where | Why | Switch |
 |---|---|---|---|
-| You paste a link into *Search sounds* on the Sounds tab | that link's site, via `yt-dlp` (only `http`/`https` links) | looks the link up (title, length); *Add as sound* / *Play once* then download its audio stream (and thumbnail, for the pad's picture) into a temp folder, which is deleted once it's imported, or when the link is cleared or the app closes. The link, channel, upload date, length and view count from that same reply are kept with the sound (and in a text file next to it); nothing extra is fetched for them | `sounds_web` |
+| You paste a link into *Search sounds* on the Sounds tab | that link's site, via `yt-dlp` (only `http`/`https` links) | nothing until you press *Play* below the search box (no look-up first); *Play* then downloads its audio stream into a temp folder (*Add > From a link* does the same, plus the thumbnail for the pad's picture), which is deleted once it's imported, or when the link is cleared or the app closes. The link, channel, upload date, length and view count from that same reply are kept with the sound (and in a text file next to it); nothing extra is fetched for them | `sounds_web` |
 | You press Enter in *Search sounds* (or its *Search* button) | `youtube.com` via `yt-dlp` (`music.youtube.com` with *YouTube Music* picked), and `i.ytimg.com` — or, with *SoundCloud* picked above the results, `soundcloud.com` / `api-v2.soundcloud.com` via `yt-dlp`, and `i1.sndcdn.com` — or, with *Myinstants* picked, `www.myinstants.com` directly (its search page, then the picked `.mp3` itself; yt-dlp can't fetch it) | one page of search results for what you typed (titles, channels, lengths, view counts) and their thumbnails; nothing more is fetched per result (no video page, no like or comment look-ups); no audio is downloaded until you press *Play* or *Add* on a result, which then works like a pasted link | `sounds_web` |
 | You press *From a link* under *Picture* in a sound's *Edit…* window and paste a link | the link's site; for a YouTube video link, `i.ytimg.com` instead (its thumbnail, straight away); for a web page, then the server of the preview picture it names (its `og:image` / `twitter:image`, only an `http`/`https` one, never one on this PC or a file share) | gets that one picture (up to 15 MB) for the pad, or the page around it and then its preview picture. Nothing else is fetched, and nothing is sent but the request itself | `sounds_web`: each request under the switch of the site it goes to (YouTube for `youtube.com` / `i.ytimg.com`, SoundCloud, Myinstants, else *Other pasted links*) |
 | You open *Free sound packs* (Sounds tab → Backup) | `raw.githubusercontent.com` | reads this project's list of free sound packs (`packs/catalog.json`: each pack's name, description, download link and SHA-256). Nothing else is sent | `sound_packs` |
@@ -577,7 +577,10 @@ app on two earlier days: 10 or more sounds played or features used on each, coun
 while the count is on) sends your thumb the same way, with a one-off random session: a
 `feedback` event with `positive` or `negative`, what you typed under it (at most 100
 characters, cleaned like the above), and `shown` / `dismissed` when it's shown or closed
-without a thumb. How many things you did each day stays on your PC.
+without a thumb. After a thumb down, the uninstall card it offers sends the same way
+`uninstall-shown` when it's shown and `uninstall-yes`, `uninstall-keep` or
+`uninstall-dismissed` for how it was closed. How many things you did each day stays on
+your PC.
 
 **Switching it off** (the installer's box, or Settings) sends one last
 `opt-out/installer` or `opt-out/settings` with no ID, tag or session, so it can't be

@@ -43,11 +43,8 @@ class _Wraps(_Base):
     _SIZE = QStyle.ContentsType.CT_PushButton
 
     _CACHE_EVENTS = frozenset((
-        QEvent.Type.FontChange,
-        QEvent.Type.ApplicationFontChange,
+        QEvent.Type.FontChange,   # (an app-wide font change arrives as this one too)
         QEvent.Type.StyleChange,
-        QEvent.Type.Polish,
-        QEvent.Type.PolishRequest,
     ))
 
     def __init__(self, text: str = "", parent=None):

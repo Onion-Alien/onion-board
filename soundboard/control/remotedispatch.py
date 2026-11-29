@@ -104,7 +104,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
         if sid is None or m is None:
             return 404, {"error": "nothing has played yet"}
         if sid not in mw.audio:
-            return 409, {"error": "that sound hasn't loaded (yet)"}
+            return streamapi.loading_answer(mw, m)
         mw.playctl.play(sid)
         return 200, {"playing": sid, "name": m.name}
     if action == "category":
@@ -215,7 +215,7 @@ def dispatch_queue(mw: MainWindow, params: dict) -> tuple[int, object]:
         if cat is None:
             return 404, {"error": f"no category called {params['category']!r}",
                          "categories": list(mw.cfg.categories)}
-        if not any(m.id in mw.audio for m in mw.cfg.sounds if cat in m.tags):
+        if not any(mw.cachectl.playable(m.id) for m in mw.cfg.sounds if cat in m.tags):
             return 404, {"error": "no sound to play there"}
         shuffled = (params.get("shuffle") or "").strip().lower() in ("1", "true", "on", "yes")
         mw.playctl.queue_category(cat, shuffled)
@@ -225,7 +225,7 @@ def dispatch_queue(mw: MainWindow, params: dict) -> tuple[int, object]:
     m = find_sound(mw, params)
     if m is None:
         return no_sound(mw.cfg, params)
-    if m.id not in mw.audio:
+    if not mw.cachectl.playable(m.id):   # (a long one asleep is read in when its turn comes)
         return 409, {"error": "that sound hasn't loaded (yet)"}
     now = mw.playctl.queue_sound(m.id)   # nothing playing: it plays at once, not after anything
     return 200, {"playing" if now else "queued": m.id, "name": m.name, **queue_state(mw)}

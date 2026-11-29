@@ -1,1 +1,2 @@
-- Cached size hints on wrapping buttons so window resizes and layout passes do not recompute font and style metrics on every query.
+- Resizing the window is smoother: buttons with wrapping labels no longer measure their
+  text again on every layout pass.

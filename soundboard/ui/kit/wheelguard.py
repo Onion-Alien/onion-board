@@ -248,14 +248,24 @@ def _menu_button(menu: QMenu, levels: list[QWidget]) -> QAbstractButton | None:
     root = levels[-1]
     found = [b for b in act.associatedObjects()
              if isinstance(b, (QPushButton, QToolButton)) and b.menu() is menu
-             and (b is root or root.isAncestorOf(b))]
+             and _under(root, b)]
     if len(found) < 2:
         return found[0] if found else None
     for level in levels:   # (rare) more than one: the nearest, as before
         for b in found:
-            if b is level or level.isAncestorOf(b):
+            if _under(level, b):
                 return b
     return found[0]
+
+
+def _under(level: QWidget, w: QWidget | None) -> bool:
+    """Is `w` `level` or inside it, through dialogs too? (isAncestorOf stops at a
+    window's edge: a button in a dialog the menu's window owns was missed.)"""
+    while w is not None:
+        if w is level:
+            return True
+        w = w.parentWidget()
+    return False
 
 
 def _mouse_on(w: QWidget) -> bool:

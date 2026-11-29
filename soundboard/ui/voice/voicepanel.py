@@ -346,6 +346,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.btn_voice_design.setToolTip(_("Create a voice"))
         self.btn_voice_design.setAccessibleName(_("Create a voice"))
         self.btn_voice_design.clicked.connect(self._create_voice)
+        if net.offline():   # it goes online (_follow_offline after; never show() here:
+            self.btn_voice_design.hide()   # no parent yet, it would flash as a window)
         for b in (self.btn_voice_design, self.btn_import_code, self.btn_export_code):
             self._tab_flow.addWidget(b)   # (centred on the tabs' line)
         self.fx.take_code = self.take_code   # a code with an AI voice or a setup in it

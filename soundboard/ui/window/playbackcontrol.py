@@ -339,6 +339,8 @@ class PlaybackControl(Controller):
                              fade_out=m.fade_out,
                              line=m.volume_line or None)
             mw.tickctl._wake()
+        elif m and sid in mw.cachectl.sleeping:   # a long one asleep: read in, then it plays
+            self.play(sid)
 
     def _space_action(self):
         """What Space does on the tab showing (ui/window/spacekey.py): play / pause the
