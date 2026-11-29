@@ -5200,12 +5200,10 @@
   "Generate previews": "샘플 생성",
   "Preview {n}": "샘플 {n}",
   "Voice description": "목소리 설명",
-  "Library drive": "라이브러리 드라이브",
-  "Onion Board RAM": "Onion Board 메모리",
   "Release RAM": "메모리 확보",
   "Releasing RAM…": "메모리 확보 중…",
   "Resource monitor": "리소스 모니터",
   "Auto-release RAM": "자동 메모리 확보",
-  "System CPU": "시스템 CPU",
-  "System RAM": "시스템 RAM"
+  "CPU": "CPU",
+  "RAM": "메모리"
 }

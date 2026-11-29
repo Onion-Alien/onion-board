@@ -5298,12 +5298,10 @@
   "Generate previews": "Gumawa ng mga sample",
   "Preview {n}": "Sample {n}",
   "Voice description": "Paglalarawan ng boses",
-  "Library drive": "Drive ng library",
-  "Onion Board RAM": "RAM ng Onion Board",
   "Release RAM": "Magbakante ng RAM",
   "Releasing RAM…": "Nagbabakante ng RAM…",
   "Resource monitor": "Monitor ng resources",
   "Auto-release RAM": "Awtomatikong magbakante ng RAM",
-  "System CPU": "CPU ng system",
-  "System RAM": "RAM ng system"
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

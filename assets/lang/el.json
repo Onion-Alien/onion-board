@@ -5298,12 +5298,10 @@
   "Generate previews": "Δημιουργία δειγμάτων",
   "Preview {n}": "Δείγμα {n}",
   "Voice description": "Περιγραφή φωνής",
-  "Library drive": "Δίσκος βιβλιοθήκης",
-  "Onion Board RAM": "RAM του Onion Board",
   "Release RAM": "Ελευθέρωση RAM",
   "Releasing RAM…": "Ελευθέρωση RAM…",
   "Resource monitor": "Παρακολούθηση πόρων",
   "Auto-release RAM": "Αυτόματη αποδέσμευση RAM",
-  "System CPU": "CPU συστήματος",
-  "System RAM": "RAM συστήματος"
+  "CPU": "Επεξεργαστής",
+  "RAM": "RAM"
 }

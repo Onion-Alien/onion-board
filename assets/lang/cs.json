@@ -5396,12 +5396,10 @@
   "Generate previews": "Vytvořit ukázky",
   "Preview {n}": "Ukázka {n}",
   "Voice description": "Popis hlasu",
-  "Library drive": "Disk knihovny",
-  "Onion Board RAM": "RAM aplikace Onion Board",
   "Release RAM": "Uvolnit RAM",
   "Releasing RAM…": "Uvolňování RAM…",
   "Resource monitor": "Sledování prostředků",
   "Auto-release RAM": "Uvolňovat RAM automaticky",
-  "System CPU": "CPU systému",
-  "System RAM": "RAM systému"
+  "CPU": "Procesor",
+  "RAM": "RAM"
 }

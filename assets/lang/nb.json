@@ -5298,12 +5298,10 @@
   "Generate previews": "Lag lydprøver",
   "Preview {n}": "Lydprøve {n}",
   "Voice description": "Stemmebeskrivelse",
-  "Library drive": "Bibliotekets disk",
-  "Onion Board RAM": "Onion Boards RAM",
   "Release RAM": "Frigjør RAM",
   "Releasing RAM…": "Frigjør RAM…",
   "Resource monitor": "Ressursovervåking",
   "Auto-release RAM": "Frigjør RAM automatisk",
-  "System CPU": "Systemets CPU",
-  "System RAM": "Systemets RAM"
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

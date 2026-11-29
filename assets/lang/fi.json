@@ -5298,12 +5298,10 @@
   "Generate previews": "Luo näytteet",
   "Preview {n}": "Näyte {n}",
   "Voice description": "Äänen kuvaus",
-  "Library drive": "Kirjaston levy",
-  "Onion Board RAM": "Onion Boardin RAM",
   "Release RAM": "Vapauta RAM-muistia",
   "Releasing RAM…": "Vapautetaan RAM-muistia…",
   "Resource monitor": "Resurssien seuranta",
   "Auto-release RAM": "Vapauta RAM automaattisesti",
-  "System CPU": "Järjestelmän CPU",
-  "System RAM": "Järjestelmän RAM"
+  "CPU": "Suoritin",
+  "RAM": "RAM"
 }

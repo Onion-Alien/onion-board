@@ -5298,12 +5298,10 @@
   "Generate previews": "Hörproben erstellen",
   "Preview {n}": "Hörprobe {n}",
   "Voice description": "Stimmbeschreibung",
-  "Library drive": "Laufwerk der Bibliothek",
-  "Onion Board RAM": "RAM von Onion Board",
   "Release RAM": "RAM freigeben",
   "Releasing RAM…": "RAM wird freigegeben…",
   "Resource monitor": "Ressourcenmonitor",
   "Auto-release RAM": "RAM automatisch freigeben",
-  "System CPU": "System-CPU",
-  "System RAM": "System-RAM"
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

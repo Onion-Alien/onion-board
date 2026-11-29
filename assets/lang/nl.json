@@ -5298,12 +5298,10 @@
   "Generate previews": "Maak luistervoorbeelden",
   "Preview {n}": "Voorbeeld {n}",
   "Voice description": "Stembeschrijving",
-  "Library drive": "Schijf van bibliotheek",
-  "Onion Board RAM": "RAM van Onion Board",
   "Release RAM": "RAM vrijmaken",
   "Releasing RAM…": "RAM wordt vrijgemaakt…",
   "Resource monitor": "Bronnenmonitor",
   "Auto-release RAM": "RAM automatisch vrijmaken",
-  "System CPU": "Systeem-CPU",
-  "System RAM": "Systeem-RAM"
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

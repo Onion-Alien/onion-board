@@ -5298,12 +5298,10 @@
   "Generate previews": "Създай проби",
   "Preview {n}": "Проба {n}",
   "Voice description": "Описание на гласа",
-  "Library drive": "Диск на библиотеката",
-  "Onion Board RAM": "RAM на Onion Board",
   "Release RAM": "Освободи RAM",
   "Releasing RAM…": "Освобождаване на RAM…",
   "Resource monitor": "Монитор на ресурсите",
   "Auto-release RAM": "Автоматично освобождаване",
-  "System CPU": "Процесор на системата",
-  "System RAM": "Памет на системата"
+  "CPU": "Процесор",
+  "RAM": "RAM"
 }

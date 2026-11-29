@@ -5396,12 +5396,10 @@
   "Generate previews": "Generează mostre",
   "Preview {n}": "Mostra {n}",
   "Voice description": "Descrierea vocii",
-  "Library drive": "Discul bibliotecii",
-  "Onion Board RAM": "RAM folosită de Onion Board",
   "Release RAM": "Eliberează RAM",
   "Releasing RAM…": "Se eliberează RAM…",
   "Resource monitor": "Monitor de resurse",
   "Auto-release RAM": "Eliberează RAM automat",
-  "System CPU": "CPU al sistemului",
-  "System RAM": "RAM a sistemului"
+  "CPU": "Procesor",
+  "RAM": "RAM"
 }

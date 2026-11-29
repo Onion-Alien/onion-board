@@ -5200,12 +5200,10 @@
   "Generate previews": "สร้างตัวอย่าง",
   "Preview {n}": "ตัวอย่าง {n}",
   "Voice description": "คำอธิบายเสียง",
-  "Library drive": "ไดรฟ์คลังเสียง",
-  "Onion Board RAM": "RAM ของ Onion Board",
   "Release RAM": "คืนพื้นที่ RAM",
   "Releasing RAM…": "กำลังคืนพื้นที่ RAM…",
   "Resource monitor": "ตัวตรวจสอบทรัพยากร",
   "Auto-release RAM": "คืนพื้นที่ RAM อัตโนมัติ",
-  "System CPU": "CPU ของระบบ",
-  "System RAM": "RAM ของระบบ"
+  "CPU": "CPU",
+  "RAM": "RAM"
 }

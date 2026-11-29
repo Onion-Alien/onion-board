@@ -5690,12 +5690,10 @@
   "Generate previews": "إنشاء معاينات",
   "Preview {n}": "معاينة {n}",
   "Voice description": "وصف الصوت",
-  "Library drive": "محرك أقراص المكتبة",
-  "Onion Board RAM": "ذاكرة Onion Board",
   "Release RAM": "حرّر الذاكرة",
   "Releasing RAM…": "جارٍ تحرير الذاكرة…",
   "Resource monitor": "مراقب الموارد",
   "Auto-release RAM": "تحرير الذاكرة تلقائيًا",
-  "System CPU": "معالج النظام",
-  "System RAM": "ذاكرة النظام"
+  "CPU": "المعالج",
+  "RAM": "الذاكرة"
 }

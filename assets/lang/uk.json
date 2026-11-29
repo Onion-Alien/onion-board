@@ -5396,12 +5396,10 @@
   "Generate previews": "Створити зразки",
   "Preview {n}": "Зразок {n}",
   "Voice description": "Опис голосу",
-  "Library drive": "Диск бібліотеки",
-  "Onion Board RAM": "ОЗП Onion Board",
   "Release RAM": "Звільнити ОЗП",
   "Releasing RAM…": "Звільнення ОЗП…",
   "Resource monitor": "Монітор ресурсів",
   "Auto-release RAM": "Автоматично звільняти ОЗП",
-  "System CPU": "ЦП системи",
-  "System RAM": "Пам’ять системи"
+  "CPU": "Процесор",
+  "RAM": "ОЗП"
 }

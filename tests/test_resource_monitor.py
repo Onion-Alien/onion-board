@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import threading
-from types import SimpleNamespace
 
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
@@ -16,13 +15,11 @@ from soundboard.ui.window import resourcemonitor
 
 
 def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch):  # noqa: F811
-    readings = iter(((40, 100), (65, 200)))
-    monkeypatch.setattr(resourcemonitor, "_cpu_times", lambda: next(readings, (65, 200)))
-    monkeypatch.setattr(resourcemonitor.hangwatch, "physical_memory",
-                        lambda: (21 << 30, 50 << 30))
+    readings = iter(((0., 1.), (0.12, 2.)))
+    monkeypatch.setattr(resourcemonitor, "_cpu_times", lambda: next(readings, (0.12, 2.)))
+    monkeypatch.setattr(resourcemonitor, "CPU_COUNT", 4)
     monkeypatch.setattr(resourcemonitor.hangwatch, "working_set", lambda: 64 << 20)
-    monkeypatch.setattr(resourcemonitor.shutil, "disk_usage",
-                        lambda _path: SimpleNamespace(used=75 << 30, total=100 << 30))
+    monkeypatch.setattr(resourcemonitor, "_library_size", lambda: 75 << 30)
 
     helpers_called = []
     proceed = threading.Event()
@@ -43,10 +40,9 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     assert monitor.windowType() == Qt.WindowType.Popup and not monitor.isModal()
     anchor_bottom = window.btn_resources.mapToGlobal(QPoint(0, window.btn_resources.height()))
     assert monitor.y() == anchor_bottom.y() + DROP_GAP
-    assert wait_for(qapp, lambda: monitor._rows[0][0].value() == 75, timeout=4.0)
-    assert [bar.value() for bar, _ in monitor._rows] == [75, 42, 75]
-    assert "21" in monitor._sizes[0].text() and "50" in monitor._sizes[0].text()
-    assert "75" in monitor._sizes[1].text() and "100" in monitor._sizes[1].text()
+    assert wait_for(qapp, lambda: monitor._cpu_bar.value() == 3, timeout=4.0)
+    assert monitor._cpu_value.text() == "3.0%"
+    assert monitor._library_size.text().startswith("75")
     assert monitor._app_ram.text().startswith("64")
 
     try:
@@ -89,19 +85,33 @@ def test_report_copies_only_the_snapshot_and_opens_a_bug_draft(
     window.show()
     reports = []
     monkeypatch.setattr(busy, "open_url", lambda url, **_kwargs: reports.append(url) or True)
+    monkeypatch.setattr(resourcemonitor, "CPU_COUNT", 4)
     window.resourcectl.show_monitor(window.btn_about, above=True)
     monitor = window.resourcectl._monitor
-    monitor._show_sample(None, (20 << 30, 32 << 30), (480 << 30, 600 << 30), 512 << 20)
+    monitor._show_sample((0., 1.), 512 << 20)
+    monitor._show_sample((0.02, 2.), 512 << 20)
+    monitor._show_library_size(250 << 20)
     QTest.mouseClick(monitor._report, Qt.MouseButton.LeftButton)
     assert not monitor.isVisible()
     assert reports[0].startswith("https://github.com/Onion-Alien/onion-board/issues/new?labels=bug")
-    assert "Resource%20snapshot" not in reports[0]
+    assert "resource%20snapshot" not in reports[0]
     assert qapp.clipboard().text().splitlines() == [
-        "### Resource snapshot",
-        "- System RAM: 20.0 of 32.0 GiB used",
-        "- Library drive: 480.0 of 600.0 GiB used",
-        "- Onion Board main process RAM: 512.0 MiB",
+        "### Onion Board resource snapshot",
+        "- Main process CPU: 0.5%",
+        "- Main process RAM: 512.0 MiB",
+        "- Sounds folder: 250.0 MiB",
     ]
+
+
+def test_library_size_counts_only_the_managed_sounds_folder(tmp_path, monkeypatch):
+    sounds = tmp_path / "sounds"
+    monkeypatch.setattr(resourcemonitor.paths, "SOUNDS_DIR", sounds)
+    assert resourcemonitor._library_size() == 0
+    (sounds / "imports").mkdir(parents=True)
+    (sounds / "tone.wav").write_bytes(b"a" * 20)
+    (sounds / "imports" / "clip.wav").write_bytes(b"a" * 31)
+    (tmp_path / "unrelated.wav").write_bytes(b"a" * 100)
+    assert resourcemonitor._library_size() == 51
 
 
 def test_auto_release_waits_for_audio_to_finish_with_the_monitor_closed(
