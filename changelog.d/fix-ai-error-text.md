@@ -1,0 +1,1 @@
+- When the AI service refuses in **Create a voice** (no credit left, a wrong key, too many tries), the message now includes the service's own reason, like "You have no credits remaining", instead of only "HTTP 429".
