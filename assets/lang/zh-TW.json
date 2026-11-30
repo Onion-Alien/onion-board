@@ -5192,13 +5192,8 @@
   "Add to": "新增至",
   "AI": "AI",
   "Check your API key.": "請檢查你的 API 金鑰。",
-  "Choose a different name.": "請選擇其他名稱。",
   "Couldn't connect to {name}.": "無法連線至 {name}。",
-  "Couldn't load the voice.": "無法載入語音。",
   "Create a voice": "建立語音",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "描述角色的聲音。ElevenLabs 會使用你的點數產生試聽音訊並朗讀你輸入的文字。",
-  "Generate previews": "產生試聽音訊",
-  "Preview {n}": "試聽 {n}",
   "Voice description": "聲音描述",
   "Release RAM": "釋放記憶體",
   "Releasing RAM…": "正在釋放記憶體…",
@@ -5219,5 +5214,11 @@
   "Your sounds take a lot of space": "你的聲音占用了很多空間",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "你隨時可以在 設定 → 一般 中更改。",
-  "Save space, up to": "節省空間，最多"
+  "Save space, up to": "節省空間，最多",
+  "A raspy old pirate": "一個聲音沙啞的老海盜",
+  "AI service": "AI 服務",
+  "Couldn't make that voice. Try describing it another way.": "無法做出這個聲音。換個說法描述看看。",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "描述一個聲音。你有金鑰的 AI 服務會挑選變聲器的效果，之後你可以隨意修改其中任何一個。只會傳送你寫的文字。",
+  "Make the voice": "製作聲音",
+  "{name} sent an answer the app can't read. Try again.": "{name} 傳回了應用程式無法讀取的回答。請再試一次。"
 }

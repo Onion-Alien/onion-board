@@ -5192,13 +5192,8 @@
   "Add to": "추가 대상",
   "AI": "AI",
   "Check your API key.": "API 키를 확인하세요.",
-  "Choose a different name.": "다른 이름을 선택하세요.",
   "Couldn't connect to {name}.": "{name}에 연결할 수 없어요.",
-  "Couldn't load the voice.": "목소리를 불러올 수 없어요.",
   "Create a voice": "목소리 만들기",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "캐릭터의 목소리를 설명하세요. ElevenLabs가 크레딧을 사용해 샘플을 만들고 입력한 글을 읽어요.",
-  "Generate previews": "샘플 생성",
-  "Preview {n}": "샘플 {n}",
   "Voice description": "목소리 설명",
   "Release RAM": "메모리 확보",
   "Releasing RAM…": "메모리 확보 중…",
@@ -5219,5 +5214,11 @@
   "Your sounds take a lot of space": "사운드가 공간을 많이 차지하고 있어요",
   "{n} GB": "{n}GB",
   "You can change this any time in Settings → General.": "설정 → 일반에서 언제든 바꿀 수 있어요.",
-  "Save space, up to": "공간 절약, 최대"
+  "Save space, up to": "공간 절약, 최대",
+  "A raspy old pirate": "목소리가 거친 늙은 해적",
+  "AI service": "AI 서비스",
+  "Couldn't make that voice. Try describing it another way.": "그 목소리를 만들 수 없었어요. 다른 말로 설명해 보세요.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "목소리를 설명하세요. 키가 있는 AI 서비스가 보이스 체인저 효과를 골라 주고, 나중에 무엇이든 바꿀 수 있어요. 입력한 말만 전송돼요.",
+  "Make the voice": "목소리 만들기",
+  "{name} sent an answer the app can't read. Try again.": "{name}에서 앱이 읽을 수 없는 답변을 보냈어요. 다시 시도하세요."
 }

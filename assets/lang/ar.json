@@ -5682,13 +5682,8 @@
   "Add to": "إضافة إلى",
   "AI": "ذكاء اصطناعي",
   "Check your API key.": "تحقّق من مفتاح API.",
-  "Choose a different name.": "اختر اسمًا آخر.",
   "Couldn't connect to {name}.": "تعذّر الاتصال بـ {name}.",
-  "Couldn't load the voice.": "تعذّر تحميل الصوت.",
   "Create a voice": "إنشاء صوت",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "صِف صوت شخصية. يستخدم ElevenLabs رصيدك لإنشاء معاينات وقراءة ما تكتبه.",
-  "Generate previews": "إنشاء معاينات",
-  "Preview {n}": "معاينة {n}",
   "Voice description": "وصف الصوت",
   "Release RAM": "حرّر الذاكرة",
   "Releasing RAM…": "جارٍ تحرير الذاكرة…",
@@ -5709,5 +5704,11 @@
   "Your sounds take a lot of space": "أصواتك تأخذ مساحة كبيرة",
   "{n} GB": "{n} جيجابايت",
   "You can change this any time in Settings → General.": "يمكنك تغيير هذا في أي وقت من الإعدادات → عام.",
-  "Save space, up to": "وفّر المساحة، حتى"
+  "Save space, up to": "وفّر المساحة، حتى",
+  "A raspy old pirate": "قرصان عجوز بصوت أجش",
+  "AI service": "خدمة الذكاء الاصطناعي",
+  "Couldn't make that voice. Try describing it another way.": "تعذّر صنع هذا الصوت. جرّب وصفه بطريقة أخرى.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "صِف صوتًا. تختار خدمة ذكاء اصطناعي لديك مفتاح لها مؤثرات مغيّر الصوت، ويمكنك تغيير أي منها بعد ذلك. تُرسَل كلماتك فقط.",
+  "Make the voice": "اصنع الصوت",
+  "{name} sent an answer the app can't read. Try again.": "أرسلت {name} إجابة لا يستطيع التطبيق قراءتها. حاول مرة أخرى."
 }

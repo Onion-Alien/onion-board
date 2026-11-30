@@ -245,11 +245,6 @@ class ServerRow(QFrame):
         brow.addWidget(b_remove)
         form.addRow(brow)
         v.addWidget(body)
-        if cv.design_key:
-            # Its address and credentials belong to the provider.
-            for field in (self.ed_url, self.ed_voice, self.ed_model, self.ed_key):
-                form.setRowVisible(field, False)
-            b_save.hide()
         self._show_state()
         self._show_picture()
         on_restyle(self.pic, self._show_picture)   # the line icon's colour, per theme
@@ -338,10 +333,7 @@ class ServerRow(QFrame):
 
     def _show_state(self):
         on = self.switch.isChecked()
-        if self.cv.design_key:
-            pill, tone = "ElevenLabs", "muted"
-            words = _("Speaks your typed lines") if on else ""
-        elif self.online is None:
+        if self.online is None:
             pill, tone, words = _("Checking…"), "muted", ""
         elif not self.online:
             pill, tone = _("Offline"), "error"
@@ -434,9 +426,7 @@ class ServerList(QFrame):
             return
         self._round += 1
         n = self._round
-        targets = [(k, r.cv.url) for k, r in self.rows.items() if not r.cv.design_key]
-        if not targets:
-            return
+        targets = [(k, r.cv.url) for k, r in self.rows.items()]
 
         def work():
             for k, url in targets:

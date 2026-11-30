@@ -5388,13 +5388,8 @@
   "Add to": "Добавить в",
   "AI": "ИИ",
   "Check your API key.": "Проверь ключ API.",
-  "Choose a different name.": "Выбери другое имя.",
   "Couldn't connect to {name}.": "Не удалось подключиться к {name}.",
-  "Couldn't load the voice.": "Не удалось загрузить голос.",
   "Create a voice": "Создать голос",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Опиши голос персонажа. ElevenLabs использует твои кредиты, чтобы создать образцы и озвучить введённый текст.",
-  "Generate previews": "Создать образцы",
-  "Preview {n}": "Образец {n}",
   "Voice description": "Описание голоса",
   "Release RAM": "Освободить ОЗУ",
   "Releasing RAM…": "Освобождение ОЗУ…",
@@ -5415,5 +5410,11 @@
   "Your sounds take a lot of space": "Твои звуки занимают много места",
   "{n} GB": "{n} ГБ",
   "You can change this any time in Settings → General.": "Это можно поменять в любой момент в Настройки → Общие.",
-  "Save space, up to": "Экономить место, до"
+  "Save space, up to": "Экономить место, до",
+  "A raspy old pirate": "Хриплый старый пират",
+  "AI service": "Сервис ИИ",
+  "Couldn't make that voice. Try describing it another way.": "Не удалось сделать этот голос. Попробуй описать его иначе.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Опиши голос. Сервис ИИ, для которого у тебя есть ключ, подберёт эффекты для смены голоса, а потом ты сможешь изменить любой из них. Отправляются только твои слова.",
+  "Make the voice": "Сделать голос",
+  "{name} sent an answer the app can't read. Try again.": "{name} прислал ответ, который приложение не может прочитать. Попробуй ещё раз."
 }

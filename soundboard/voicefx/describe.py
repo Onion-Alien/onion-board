@@ -1,0 +1,119 @@
+"""Describe a voice in words; an AI service the user has a key for picks the voice
+changer's effects for it (Voice tab → AI).
+
+Only the words go out. What comes back is read as a voice changer mix like any other
+({type: {"on": True, param: number}}): effects the app doesn't have and settings it
+doesn't know are dropped, every number is kept inside its slider, and the loud ones
+stay below `CAPS`, so a reply can only ever pick effects and move sliders.
+"""
+from __future__ import annotations
+
+import json
+
+from soundboard import voicefx
+from soundboard.voicefx import layers
+from soundboard.i18n import _
+from soundboard.online import aichat
+from soundboard.voicefx.builtin.presets import PRESETS
+
+LIMIT = 300          # the description's longest
+MAX_EFFECTS = 8
+# never ear-splitting: louder settings are capped below their slider's top
+CAPS = {("compressor", "boost"): 9, ("distortion", "drive"): 20,
+        ("echo", "feedback"): 0.6, ("radio", "drive"): 14,
+        ("wobble", "vibrato"): 10}
+# the whole voice's blend and its EQ stay the user's own
+LEFT_OUT = frozenset({"voice_eq", "voice_output"})
+EXAMPLES = ("Deep voice", "Demon", "Robot", "Masked caller", "Dark lord")
+
+
+def usable() -> dict[str, type[voicefx.Effect]]:
+    """The effects a reply may use: the app's own, part of the voice (not the
+    Background or the Effects pop-up's extras), with nothing to download."""
+    import soundboard.voicefx.builtin  # noqa: F401  (registers them)
+
+    return {t: c for t, c in voicefx.REGISTRY.items()
+            if c.__module__.startswith("soundboard.voicefx.builtin")
+            and not voicefx.on_top(t) and not c.needs_download and t not in LEFT_OUT}
+
+
+def schema(types) -> dict:
+    setting = {"type": "object", "additionalProperties": False,
+               "required": ["name", "value"],
+               "properties": {"name": {"type": "string"}, "value": {"type": "number"}}}
+    effect = {"type": "object", "additionalProperties": False,
+              "required": ["type", "settings"],
+              "properties": {"type": {"type": "string", "enum": sorted(types)},
+                             "settings": {"type": "array", "items": setting}}}
+    return {"type": "object", "additionalProperties": False, "required": ["effects"],
+            "properties": {"effects": {"type": "array", "items": effect}}}
+
+
+def _number(v: float) -> str:
+    return f"{v:g}"
+
+
+def instructions(effects: dict[str, type[voicefx.Effect]]) -> str:
+    lines = []
+    for t, c in effects.items():
+        params = ", ".join(
+            f"{q.key} {_number(q.lo)}..{_number(min(q.hi, CAPS.get((t, q.key), q.hi)))}"
+            f"{' ' + q.unit if q.unit else ''} (default {_number(q.default)})"
+            for q in c.params)
+        about = f" - {c.description}" if c.description else ""
+        lines.append(f"- {t} ({c.name}){about}. Settings: {params}")
+
+    def example(name: str) -> str:
+        mix = [{"type": t, "settings": [{"name": k, "value": v} for k, v in cfg.items()]}
+               for t, cfg in PRESETS[name].items() if t in effects]
+        return f'"{name}": ' + json.dumps({"effects": mix})
+
+    return "\n".join([
+        "You set up a real-time voice changer for a gamer's microphone.",
+        "The user describes the voice they want. Answer with the effects that make it,",
+        f"in the order they should run: 1 to {MAX_EFFECTS} effects, each at most once,",
+        "with only the settings that differ from the default.",
+        "Keep the speech easy to understand and never painfully loud.",
+        "Effects you can use:", *lines,
+        "Examples of finished voices:", *(example(n) for n in EXAMPLES if n in PRESETS),
+    ])
+
+
+def read(answer: dict, effects: dict[str, type[voicefx.Effect]]) -> dict:
+    """An answer cut down to a voice changer mix ({} if nothing usable is in it)."""
+    mix: dict[str, dict] = {}
+    items = answer.get("effects") if isinstance(answer, dict) else None
+    for item in items if isinstance(items, list) else ():
+        t = item.get("type") if isinstance(item, dict) else None
+        if not isinstance(t, str) or t not in effects or t in mix:
+            continue
+        params = {q.key: q for q in effects[t].params}
+        cfg: dict[str, bool | float] = {"on": True}
+        settings = item.get("settings")
+        for s in settings if isinstance(settings, list) else ():
+            if not isinstance(s, dict) or s.get("name") not in params:
+                continue
+            q = params[s["name"]]
+            value = s.get("value")
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                continue
+            cfg[q.key] = min(q.clamp(value), CAPS.get((t, q.key), q.hi))
+        mix[t] = cfg
+        if len(mix) == MAX_EFFECTS:
+            break
+    if mix:
+        mix[layers.KEY] = {"order": list(mix)}
+    return mix
+
+
+def make(description: str, service: str, key: str) -> dict:
+    """The voice changer mix for `description`, from `service`. AskError if it fails."""
+    description = " ".join(description.split())[:LIMIT]
+    effects = usable()
+    answer = aichat.ask(service, key, instructions(effects), description,
+                        schema(effects))
+    mix = read(answer, effects)
+    if not mix:
+        raise aichat.AskError(_("Couldn't make that voice. Try describing it "
+                                "another way."))
+    return mix

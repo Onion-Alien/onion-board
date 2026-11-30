@@ -5388,13 +5388,8 @@
   "Add to": "Adaugă la",
   "AI": "IA",
   "Check your API key.": "Verifică cheia API.",
-  "Choose a different name.": "Alege alt nume.",
   "Couldn't connect to {name}.": "Nu s-a putut conecta la {name}.",
-  "Couldn't load the voice.": "Vocea nu a putut fi încărcată.",
   "Create a voice": "Creează o voce",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Descrie vocea unui personaj. ElevenLabs îți folosește creditele pentru a genera mostre și a citi ce scrii.",
-  "Generate previews": "Generează mostre",
-  "Preview {n}": "Mostra {n}",
   "Voice description": "Descrierea vocii",
   "Release RAM": "Eliberează RAM",
   "Releasing RAM…": "Se eliberează RAM…",
@@ -5415,5 +5410,11 @@
   "Your sounds take a lot of space": "Sunetele tale ocupă mult spațiu",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Poți schimba asta oricând din Setări → General.",
-  "Save space, up to": "Economisește spațiu, până la"
+  "Save space, up to": "Economisește spațiu, până la",
+  "A raspy old pirate": "Un pirat bătrân cu vocea răgușită",
+  "AI service": "Serviciu AI",
+  "Couldn't make that voice. Try describing it another way.": "Vocea nu a putut fi creată. Încearcă s-o descrii altfel.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Descrie o voce. Un serviciu AI pentru care ai o cheie alege efectele schimbătorului de voce, iar apoi poți schimba oricare dintre ele. Se trimit doar cuvintele tale.",
+  "Make the voice": "Creează vocea",
+  "{name} sent an answer the app can't read. Try again.": "{name} a trimis un răspuns pe care aplicația nu îl poate citi. Încearcă din nou."
 }

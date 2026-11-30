@@ -59,18 +59,11 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     live_tabs_changed = Signal()   # a tab's "on" dot came or went (live_tabs)
 
     def _create_voice(self):
+        """AI: describe a voice; its effects go on as your own mix, Edit voice open."""
         from soundboard.ui.voice.voicedesigndialog import VoiceDesignDialog
 
-        dialog = VoiceDesignDialog(self, self.engine)
-
-        def use_voice():
-            self.speech.s["voice"] = dialog.saved_voice
-            self.speech.changed.emit(dict(self.speech.s))
-            self.speech.installs._recheck_voices_asked()
-            if self._tabs["ai"].isVisibleTo(self):
-                self.show_tab("ai", asked=True)
-
-        dialog.accepted.connect(use_voice)
+        dialog = VoiceDesignDialog(self)
+        dialog.accepted.connect(lambda: self.fx.use_made(dialog.mix))
         dialog.open()
 
     def _show_custom(self):

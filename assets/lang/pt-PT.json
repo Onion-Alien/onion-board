@@ -5290,13 +5290,8 @@
   "Add to": "Adicionar a",
   "AI": "IA",
   "Check your API key.": "Verifica a tua chave de API.",
-  "Choose a different name.": "Escolhe outro nome.",
   "Couldn't connect to {name}.": "Não foi possível ligar a {name}.",
-  "Couldn't load the voice.": "Não foi possível carregar a voz.",
   "Create a voice": "Criar uma voz",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Descreve a voz de uma personagem. A ElevenLabs usa os teus créditos para gerar amostras e ler o que escreves.",
-  "Generate previews": "Gerar amostras",
-  "Preview {n}": "Amostra {n}",
   "Voice description": "Descrição da voz",
   "Release RAM": "Libertar RAM",
   "Releasing RAM…": "A libertar RAM…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Os teus sons ocupam muito espaço",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Podes mudar isto a qualquer altura em Definições → Geral.",
-  "Save space, up to": "Poupar espaço, até"
+  "Save space, up to": "Poupar espaço, até",
+  "A raspy old pirate": "Um velho pirata de voz rouca",
+  "AI service": "Serviço de IA",
+  "Couldn't make that voice. Try describing it another way.": "Não foi possível criar essa voz. Experimenta descrevê-la de outra forma.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Descreve uma voz. Um serviço de IA para o qual tens uma chave escolhe os efeitos do modificador de voz, e depois podes alterar qualquer um deles. Só as tuas palavras são enviadas.",
+  "Make the voice": "Criar a voz",
+  "{name} sent an answer the app can't read. Try again.": "{name} enviou uma resposta que a app não consegue ler. Tenta novamente."
 }
