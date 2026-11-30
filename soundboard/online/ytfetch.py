@@ -517,12 +517,13 @@ def _extract(target: str, opts: dict, keep: bool = False, full: bool = False) ->
     the app has one (ytworker: it never holds up the sound), else here. `keep`: a
     YouTube search may reuse YouTube's settings from the last one (ytworker.extract).
     `full`: (that info, the whole of it, for a download to start from: _keep_info)."""
+    more = {"full": True} if full else {}
     try:
-        return _extract_once(target, opts, keep, full)
+        return _extract_once(target, opts, keep, **more)
     except FetchError as e:
         if not _to_windows_certs(e):
             raise
-    return _extract_once(target, {**opts, **WINDOWS_CERTS}, keep, full)
+    return _extract_once(target, {**opts, **WINDOWS_CERTS}, keep, **more)
 
 
 def _extract_once(target: str, opts: dict, keep: bool = False, full: bool = False) -> Any:
