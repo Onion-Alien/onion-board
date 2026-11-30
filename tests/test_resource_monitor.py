@@ -18,7 +18,7 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     readings = iter(((0., 1.), (0.12, 2.)))
     monkeypatch.setattr(resourcemonitor, "_cpu_times", lambda: next(readings, (0.12, 2.)))
     monkeypatch.setattr(resourcemonitor, "CPU_COUNT", 4)
-    monkeypatch.setattr(resourcemonitor.hangwatch, "working_set", lambda: 64 << 20)
+    monkeypatch.setattr(resourcemonitor.hangwatch, "private_working_set", lambda: 64 << 20)
     monkeypatch.setattr(resourcemonitor, "_library_size", lambda: 75 << 30)
 
     helpers_called = []
@@ -152,3 +152,39 @@ def test_auto_release_waits_for_audio_to_finish_with_the_monitor_closed(
     assert combo.currentData() == window.cfg.ram_release_interval == 0
     assert not controller._timer.isActive()
     monitor.close()
+
+
+def test_release_says_how_much_ram_came_back(qapp):
+    assert resourcemonitor.freed_text(None) == "Didn't work, try again"
+    assert resourcemonitor.freed_text(300 << 10) == "Done"   # under 1 MB: nothing to show
+    assert resourcemonitor.freed_text(120 << 20) == "Freed 120 MB"
+
+
+def test_ram_is_task_managers_number_not_the_shared_dlls(qapp):
+    import sys
+    from soundboard.core import hangwatch
+    if sys.platform != "win32":
+        assert hangwatch.private_working_set() is None
+        return
+    private, whole = hangwatch.private_working_set(), hangwatch.working_set()
+    assert 0 < private < whole
+
+
+def test_sounds_in_ram_counts_read_in_audio_and_only_the_read_parts_on_disk(tmp_path):
+    import sys
+    import numpy as np
+    from soundboard.audio import mapped
+    whole = np.ones(1 << 20, np.int16)   # 2 MB read in
+    assert resourcemonitor._sounds_in_ram([whole, whole], 3000) == whole.nbytes + 3000
+    if sys.platform != "win32":
+        return
+    path = tmp_path / "song.npy"
+    np.save(path, np.zeros((4 << 20, 2), np.int16))   # 16 MB on disk
+    on_disk = mapped._map(path)
+    assert mapped.is_mapped(on_disk)
+    untouched = resourcemonitor._sounds_in_ram([on_disk], 0)
+    assert untouched is not None and untouched < 4 << 20
+    assert int(on_disk[: len(on_disk) // 2].sum()) == 0   # read the first half in
+    half = resourcemonitor._sounds_in_ram([on_disk], 0)
+    assert 7 << 20 <= half <= 9 << 20
+    del on_disk

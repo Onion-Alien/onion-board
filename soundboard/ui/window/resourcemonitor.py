@@ -1,6 +1,7 @@
 """Live resource readings and manual cleanup, shared by the toolbar and Bun's menu."""
 from __future__ import annotations
 
+import gc
 import os
 import stat
 import time
@@ -11,6 +12,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout
                                QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard import __version__
+from soundboard.audio import mapped
 from soundboard.core import feedback, hangwatch
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
@@ -25,6 +27,8 @@ if TYPE_CHECKING:
 
 RELEASE_INTERVALS = (0, 30, 60, 120, 300, 600, 900)
 RETRY_MS = 5000
+FIRST_CPU_MS = 250   # a second CPU reading this soon after opening: a number at once
+TRADITIONAL = QLocale.DataSizeFormat.DataSizeTraditionalFormat   # "MB", as Task Manager
 CPU_COUNT = os.cpu_count() or 1
 
 
@@ -54,11 +58,30 @@ def _library_size() -> int | None:
     return total
 
 
+def _sounds_in_ram(arrays, cache_bytes: int) -> int | None:
+    """Bytes of the board's audio in RAM: sounds read in whole, the parts of sounds on
+    disk (mapped) read in so far, and copies resampled for a device."""
+    total, seen = cache_bytes, set()
+    for a in arrays:
+        start = a.ctypes.data
+        if start in seen:
+            continue
+        seen.add(start)
+        if mapped.is_mapped(a):
+            got = hangwatch.resident_bytes(start, a.nbytes)
+            if got is None:
+                return None
+            total += got
+        else:
+            total += a.nbytes
+    return total
+
+
 class ResourceControl(Controller):
     """One cleanup worker and schedule for the window, even with the monitor closed."""
 
     started = Signal()
-    released = Signal(bool)
+    released = Signal(object)   # bytes of RAM given back, None if it failed
 
     def __init__(self, window: MainWindow):
         super().__init__(window)
@@ -116,17 +139,21 @@ class ResourceControl(Controller):
         self.started.emit()
         engine = mw.engine
         speech = getattr(mw.voice, "controller", None)
+        before = hangwatch.working_set()   # all of it: sounds on disk count only here
+        mw.cachectl.sleep_all()   # sounds not in use: read back in when pressed
 
         def run():
             engine.release_cached_audio()
             ytworker.drop_all()
             if speech is not None:
                 speech.release_idle_helpers()
-            return True
+            gc.collect()
+            after = hangwatch.working_set()
+            return max(0, before - after) if before is not None and after is not None else 0
 
-        worker.start(run, self.released, "release-ram", error=False, owner=self)
+        worker.start(run, self.released, "release-ram", error=None, owner=self)
 
-    def _finished(self, _ok: bool):
+    def _finished(self, _freed):
         self.releasing = False
         if not self.mw._shut_down:
             self.schedule()
@@ -137,18 +164,26 @@ class ResourceControl(Controller):
         key = "release-ram"
         busy.toast(self.mw, _("Releasing RAM…"), "busy", key=key)
 
-        def done(ok: bool):
+        def done(freed):
             self.released.disconnect(done)
             if not self.mw._shut_down:
-                busy.toast(self.mw, _("Done") if ok else _("Didn't work, try again"),
-                           "ok" if ok else "warn", key=key)
+                busy.toast(self.mw, freed_text(freed), "ok" if freed is not None else "warn",
+                           key=key)
 
         self.released.connect(done)
         self.release_ram()
 
 
+def freed_text(freed: int | None) -> str:
+    if freed is None:
+        return _("Didn't work, try again")
+    if freed < 1 << 20:
+        return _("Done")
+    return _("Freed {size}", size=QLocale().formattedDataSize(freed, 0, TRADITIONAL))
+
+
 class ResourceMonitor(QWidget):
-    sampled = Signal(object, object)
+    sampled = Signal(object, object, object)
     library_sampled = Signal(object)
 
     def __init__(self, control: ResourceControl):
@@ -163,6 +198,7 @@ class ResourceMonitor(QWidget):
         self._scanning = False
         self._cpu_usage: float | None = None
         self._app_bytes: int | None = None
+        self._sound_bytes: int | None = None
         self._library_bytes: int | None = None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -189,9 +225,12 @@ class ResourceMonitor(QWidget):
         grid.addWidget(QLabel(_("RAM")), 1, 0)
         self._app_ram = QLabel("—")
         grid.addWidget(self._app_ram, 1, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
-        grid.addWidget(QLabel(_("Sounds folder")), 2, 0)
+        grid.addWidget(QLabel(_("Sounds in RAM")), 2, 0)
+        self._sounds_ram = QLabel("—")
+        grid.addWidget(self._sounds_ram, 2, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
+        grid.addWidget(QLabel(_("Sounds folder")), 3, 0)
         self._library_size = QLabel("—")
-        grid.addWidget(self._library_size, 2, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
+        grid.addWidget(self._library_size, 3, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
         body.addLayout(grid)
 
         interval_label = QLabel(_("Auto-release RAM"))
@@ -277,6 +316,7 @@ class ResourceMonitor(QWidget):
         super().showEvent(event)
         self._timer.start()
         self._sample()
+        QTimer.singleShot(FIRST_CPU_MS, self, self._sample)
         if not self._scanning:
             self._scanning = True
             worker.start(_library_size, self.library_sampled, "resource-library",
@@ -285,9 +325,9 @@ class ResourceMonitor(QWidget):
     def hideEvent(self, event):  # noqa: N802 - Qt API
         self._timer.stop()
         self._previous = None
-        self._cpu_usage = self._app_bytes = self._library_bytes = None
+        self._cpu_usage = self._app_bytes = self._sound_bytes = self._library_bytes = None
         self._cpu_bar.setValue(0)
-        for label in (self._cpu_value, self._app_ram, self._library_size):
+        for label in (self._cpu_value, self._app_ram, self._sounds_ram, self._library_size):
             label.setText("—")
         super().hideEvent(event)
 
@@ -295,13 +335,17 @@ class ResourceMonitor(QWidget):
         if self._sampling:
             return
         self._sampling = True
+        mw = self._control.mw
+        arrays = list(mw.audio.values())   # (read here: the dict changes on this thread)
+        cache_bytes = mw.engine._cache_bytes
 
         def run():
-            return _cpu_times(), hangwatch.working_set()
+            return (_cpu_times(), hangwatch.private_working_set(),
+                    _sounds_in_ram(arrays, cache_bytes))
 
-        worker.start(run, self.sampled, "resource-sample", error=(None, None), owner=self)
+        worker.start(run, self.sampled, "resource-sample", error=(None, None, None), owner=self)
 
-    def _show_sample(self, times, app_ram):
+    def _show_sample(self, times, app_ram, sound_ram=None):
         self._sampling = False
         if not self.isVisible():
             return
@@ -312,18 +356,20 @@ class ResourceMonitor(QWidget):
             if elapsed > 0:
                 cpu = max(0., min(100., 100 * process / elapsed / CPU_COUNT))
         locale = QLocale()
-        self._cpu_usage, self._app_bytes = cpu, app_ram
+        self._cpu_usage, self._app_bytes, self._sound_bytes = cpu, app_ram, sound_ram
         self._cpu_bar.setValue(round(cpu) if cpu is not None else 0)
         self._cpu_value.setText(locale.toString(cpu, 'f', 1) + locale.percent()
                                 if cpu is not None else "—")
-        self._app_ram.setText(locale.formattedDataSize(app_ram, 1) if app_ram is not None
-                              else "—")
+        self._app_ram.setText(locale.formattedDataSize(app_ram, 1, TRADITIONAL)
+                              if app_ram is not None else "—")
+        self._sounds_ram.setText(locale.formattedDataSize(sound_ram, 1, TRADITIONAL)
+                                 if sound_ram is not None else "—")
 
     def _show_library_size(self, size: int | None):
         self._scanning = False
         if self.isVisible():
             self._library_bytes = size
-            self._library_size.setText(QLocale().formattedDataSize(size, 1)
+            self._library_size.setText(QLocale().formattedDataSize(size, 1, TRADITIONAL)
                                        if size is not None else "—")
 
     def _report_problem(self):
@@ -332,6 +378,8 @@ class ResourceMonitor(QWidget):
             lines.append(f"- Main process CPU: {self._cpu_usage:.1f}%")
         if self._app_bytes is not None:
             lines.append(f"- Main process RAM: {self._app_bytes / 2**20:.1f} MiB")
+        if self._sound_bytes is not None:
+            lines.append(f"- Sounds in RAM: {self._sound_bytes / 2**20:.1f} MiB")
         if self._library_bytes is not None:
             lines.append(f"- Sounds folder: {self._library_bytes / 2**20:.1f} MiB")
         self.close()
@@ -346,7 +394,7 @@ class ResourceMonitor(QWidget):
     def _release_started(self):
         self._finish_release = busy.hold(self._release, _("Releasing RAM…"))
 
-    def _release_done(self, ok):
-        self._finish_release(_("Done") if ok else _("Didn't work, try again"))
+    def _release_done(self, freed):
+        self._finish_release(freed_text(freed))
         if self.isVisible():
             self._sample()

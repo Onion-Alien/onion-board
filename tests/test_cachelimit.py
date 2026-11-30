@@ -233,3 +233,20 @@ def test_touch_marks_a_sound_as_just_used(app_dir):
     p = _file("x.npy", 10, old)
     cachelimit.touch("x")
     assert p.stat().st_mtime > old + 500
+
+
+def test_release_ram_puts_every_sound_not_playing_to_sleep(board, qapp, monkeypatch):
+    board.cachectl.set_mode("fast")   # the default: nothing sleeps by itself
+    board.soundctl._load_thread.join(15)
+    process_events(qapp, lambda: "s0" in board.audio)
+    monkeypatch.setattr(board.engine, "playing", lambda: {"s0": (0.0, False)})
+    assert board.cachectl.sleep_all() == 1
+    assert "s0" in board.audio   # playing: kept
+    assert "s1" not in board.audio and board.cachectl.sleeping == {"s1"}
+    assert library.cache_path("s1").exists()   # only RAM: its unpacked copy stays
+    assert board.pads["s1"].state == "ready"
+    played = []
+    monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
+    board.playctl.play("s1")
+    process_events(qapp, lambda: "s1" in played)
+    assert played == ["s1"] and "s1" in board.audio and not board.cachectl.sleeping

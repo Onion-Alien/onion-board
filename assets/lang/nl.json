@@ -5319,5 +5319,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beschrijf een stem. Een AI-dienst waarvoor je een sleutel hebt kiest de effecten van de stemvervormer, en daarna kun je ze allemaal aanpassen. Alleen je woorden worden verstuurd.",
   "Make the voice": "Stem maken",
   "{name} sent an answer the app can't read. Try again.": "{name} stuurde een antwoord dat de app niet kan lezen. Probeer het opnieuw.",
-  "What the AI made": "Wat de AI heeft gemaakt"
+  "What the AI made": "Wat de AI heeft gemaakt",
+  "Freed {size}": "{size} vrijgemaakt",
+  "Sounds in RAM": "Geluiden in RAM"
 }

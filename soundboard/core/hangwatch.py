@@ -344,6 +344,88 @@ def working_set() -> int | None:
     return int(counters.ws) if counters is not None else None
 
 
+_private_ws = None   # (GetProcessMemoryInfo, this process, the EX2 struct), False if missing
+
+
+def private_working_set() -> int | None:
+    """Bytes of RAM only this process uses: Task Manager's Memory column. Unlike
+    working_set() it leaves out the DLLs other apps share. Windows before 10 2004 can't
+    tell: the whole working set then."""
+    global _private_ws
+    if sys.platform != "win32":
+        return None
+    if _private_ws is None:
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class Counters(ctypes.Structure):   # PROCESS_MEMORY_COUNTERS_EX2
+                _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                            *((n, ctypes.c_size_t) for n in (
+                                "peak_ws", "ws", "peak_paged", "paged", "peak_nonpaged",
+                                "nonpaged", "pagefile", "peak_pagefile", "private",
+                                "private_ws")),
+                            ("shared_commit", ctypes.c_uint64)]
+            k32 = ctypes.WinDLL("kernel32")
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            get = ctypes.WinDLL("psapi").GetProcessMemoryInfo
+            get.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD)
+            _private_ws = (get, k32.GetCurrentProcess(), Counters)
+        except (OSError, AttributeError):
+            _private_ws = False
+    if isinstance(_private_ws, tuple):
+        import ctypes
+        get, me, Counters = _private_ws
+        c = Counters()
+        c.cb = ctypes.sizeof(Counters)
+        try:
+            if get(me, ctypes.byref(c), c.cb) and c.private_ws:
+                return int(c.private_ws)
+        except (OSError, ValueError):
+            pass
+    return working_set()
+
+
+_ws_ex = None   # (QueryWorkingSetEx, this process), False if missing
+PAGE = 4096
+
+
+def resident_bytes(address: int, size: int) -> int | None:
+    """Bytes of [address, address + size) in this process's RAM right now (a mapped
+    file's pages count only once read in); None where Windows can't tell."""
+    global _ws_ex
+    if sys.platform != "win32" or size <= 0:
+        return None if sys.platform != "win32" else 0
+    import ctypes
+    if _ws_ex is None:
+        try:
+            from ctypes import wintypes
+            k32 = ctypes.WinDLL("kernel32")
+            k32.GetCurrentProcess.restype = wintypes.HANDLE
+            query = ctypes.WinDLL("psapi").QueryWorkingSetEx
+            query.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD)
+            query.restype = wintypes.BOOL
+            _ws_ex = (query, k32.GetCurrentProcess())
+        except (OSError, AttributeError):
+            _ws_ex = False
+    if not isinstance(_ws_ex, tuple):
+        return None
+    query, me = _ws_ex
+    first = address // PAGE * PAGE
+    pages = (address + size - first + PAGE - 1) // PAGE
+    # PSAPI_WORKING_SET_EX_INFORMATION: (VirtualAddress, VirtualAttributes) pairs; bit 0 of
+    # the attributes = the page is in the working set
+    import numpy as np
+    info = np.zeros(2 * pages, np.uintp)
+    info[0::2] = np.arange(first, first + pages * PAGE, PAGE, dtype=np.uintp)
+    try:
+        if not query(me, info.ctypes.data, info.nbytes):
+            return None
+    except (OSError, ValueError):
+        return None
+    return int(np.count_nonzero(info[1::2] & 1)) * PAGE
+
+
 def _read_process_counters():
     global _basic_process_memory
     if sys.platform != "win32":

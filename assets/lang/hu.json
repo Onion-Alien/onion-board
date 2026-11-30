@@ -5319,5 +5319,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Írj le egy hangot. Egy MI-szolgáltatás, amelyhez van kulcsod, kiválasztja a hangváltó effektjeit, utána pedig bármelyiket módosíthatod. Csak a szavaidat küldjük el.",
   "Make the voice": "Hang elkészítése",
   "{name} sent an answer the app can't read. Try again.": "A(z) {name} olyan választ küldött, amelyet az alkalmazás nem tud olvasni. Próbáld újra.",
-  "What the AI made": "Amit az MI készített"
+  "What the AI made": "Amit az MI készített",
+  "Freed {size}": "{size} felszabadítva",
+  "Sounds in RAM": "Hangok a RAM-ban"
 }
