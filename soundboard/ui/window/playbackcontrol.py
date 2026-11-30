@@ -92,7 +92,7 @@ class PlaybackControl(Controller):
                 return   # in its cooldown: a spammed key does nothing
             if m.cooldown:
                 self._cool[sid] = t + m.delay + m.cooldown
-            if m.mode == "queue" and (self._pads_playing() or self._queue):
+            if m.mode == "queue" and (self._pads_playing() or self.starting() or self._queue):
                 self.queue_sound(sid)
                 return
             if m.delay > 0:
@@ -231,6 +231,16 @@ class PlaybackControl(Controller):
         return any(sid in mw._meta and not paused
                    for sid, (_p, paused) in mw.engine.playing().items())
 
+    def starting(self) -> bool:
+        """Is a board sound about to start: pressed (or next in the queue) while it's
+        still being read in, e.g. a long one asleep (~0.5-2 s)? The queue waits for it
+        as it waits for a sound playing, or the next one starts too and cuts it off."""
+        mw = self.mw
+        loading = mw.soundctl._loading
+        t = time.monotonic()
+        return any(sid in loading and sid in mw._meta and t - w < WANTED_S
+                   for sid, w in self._wanted.items())
+
     def _board_song_playing(self, playing=None) -> bool:
         """Is one of the board's sounds playing or paused? A web search's Play waits
         for it (Up next), as a pad's Play next does. A looping one (rain, a hum) is a
@@ -249,7 +259,7 @@ class PlaybackControl(Controller):
         True then)."""
         mw = self.mw
         achievements.at_least("queued", 1)   # (Wait Your Turn)
-        if (not self._pads_playing() and not self._queue
+        if (not self._pads_playing() and not self.starting() and not self._queue
                 and not mw.linkbar.up_next() and LINK_ID not in mw.engine.playing()):
             self.play(sid, now=True)
             return True

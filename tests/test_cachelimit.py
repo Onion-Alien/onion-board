@@ -161,6 +161,31 @@ def test_a_sleeping_song_can_be_queued_and_played_from_the_play_button(board, qa
     assert played == ["s0"]
 
 
+def test_the_queue_waits_while_a_sleeping_song_is_read_in(board, qapp, monkeypatch):
+    """Play all / the remote's queue: the next sound waits for a sleeping one still being
+    read in (~0.5-2 s) instead of starting too and cutting it off."""
+    import threading
+    from soundboard.control import remotedispatch
+    from soundboard.ui.window import cachecontrol
+    played = []
+    monkeypatch.setattr(board.engine, "play", lambda sid, *a, **k: played.append(sid))
+    monkeypatch.setattr(board.engine, "playing", lambda: {})
+    gate = threading.Event()
+    real = cachecontrol.load_sound
+    monkeypatch.setattr(cachecontrol, "load_sound", lambda m: (gate.wait(10), real(m))[1])
+    assert "s0" in board.cachectl.sleeping
+    assert remotedispatch.dispatch_queue(board, {"id": "s0"})[0] == 200
+    code, body = remotedispatch.dispatch_queue(board, {"id": "s1"})
+    assert code == 200 and body.get("queued") == "s1"   # not "playing": s0 goes first
+    board.tickctl.tick()   # nothing in the engine yet: the queue still waits for s0
+    assert played == [] and board.playctl._queue == ["s1"]
+    gate.set()
+    process_events(qapp, lambda: "s0" in played)
+    board.tickctl.tick()   # s0 "ended" (the engine is stubbed): now s1
+    process_events(qapp, lambda: "s1" in played)
+    assert played == ["s0", "s1"]
+
+
 def test_back_to_fast_unpacks_everything(board, qapp):
     board.cachectl.set_mode("fast")
     board.soundctl._load_thread.join(15)
