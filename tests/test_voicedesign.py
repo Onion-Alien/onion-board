@@ -34,14 +34,14 @@ def reply(service: str, answer) -> bytes:
     return json.dumps(body).encode()
 
 
-def fake_service(monkeypatch, answer=ANSWER, fail=None):
+def fake_service(monkeypatch, answer=ANSWER, fail=None, fail_body=b""):
     sent = []
 
     def urlopen(request, *, timeout, feature):
         assert feature == "voice_servers" and timeout > 0
         sent.append(request)
         if fail:
-            raise HTTPError(request.full_url, fail, "", {}, None)
+            raise HTTPError(request.full_url, fail, "", {}, io.BytesIO(fail_body))
         service = next(s.id for s in aichat.SERVICES if s.url == request.full_url)
         return io.BytesIO(reply(service, answer))
 
@@ -130,6 +130,31 @@ def test_bad_keys_and_errors(monkeypatch):
         with pytest.raises(aichat.AskError, match="Check your API key"):
             describe.make("pirate", "openai", bad)
     assert not sent
+
+
+def test_errors_show_the_services_own_reason(monkeypatch):
+    no_credit = {"error": {"message": "You have no credits remaining.\n Add credits.",
+                           "type": "insufficient_quota"}}
+    fake_service(monkeypatch, fail=429, fail_body=json.dumps(no_credit).encode())
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", "openai", KEY)
+    assert str(err.value) == "OpenAI · HTTP 429: You have no credits remaining. Add credits."
+    # a refused key says so in our words, then theirs, without ever echoing the key
+    wrong = {"error": {"message": f"Incorrect API key provided: {KEY}"}}
+    fake_service(monkeypatch, fail=401, fail_body=json.dumps(wrong).encode())
+    with pytest.raises(aichat.AskError, match="Check your API key") as err:
+        describe.make("pirate", "openai", KEY)
+    assert KEY not in str(err.value) and "Incorrect API key" in str(err.value)
+    # Gemini's list form, a long reason cut short, and a reply that isn't JSON
+    long = [{"error": {"message": "x" * 1000}}]
+    fake_service(monkeypatch, fail=400, fail_body=json.dumps(long).encode())
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", "gemini", KEY)
+    assert len(str(err.value)) < aichat.MAX_REASON + 40 and str(err.value).endswith("…")
+    fake_service(monkeypatch, fail=502, fail_body=b"<html>Bad gateway</html>")
+    with pytest.raises(aichat.AskError) as err:
+        describe.make("pirate", "anthropic", KEY)
+    assert str(err.value) == "Anthropic (Claude) · HTTP 502"
 
 
 def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811

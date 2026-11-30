@@ -106,6 +106,27 @@ SERVICES: tuple[Service, ...] = (
 BY_ID = {s.id: s for s in SERVICES}
 
 
+MAX_REASON = 300   # characters of the service's own error text shown to the user
+
+
+def _service_reason(exc: urllib.error.HTTPError, key: str) -> str:
+    """The service's own words for why it refused ("You have no credits remaining..."),
+    one tidy line, or "" when the reply has none. All four services put it in
+    {"error": {"message": ...}} (Gemini sometimes inside a list)."""
+    try:
+        data = json.loads(exc.read(64 * 1024) or b"null")
+        reply: Any = data[0] if isinstance(data, list) and data else data
+        message = reply["error"]["message"]
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return ""
+    if not isinstance(message, str):
+        return ""
+    message = " ".join(message.replace(key, "…").split())   # never echo the key back
+    if len(message) > MAX_REASON:
+        message = message[:MAX_REASON - 1].rstrip() + "…"
+    return message
+
+
 def ask(service: str, key: str, system: str, question: str, schema: dict) -> dict:
     """One question to `service` with the user's `key`; the answer, which must be one
     JSON object (nothing around it). Raises AskError with a message for the user."""
@@ -125,9 +146,12 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
     except net.FeatureOff as exc:
         raise AskError(str(exc)) from None
     except urllib.error.HTTPError as exc:
+        reason = _service_reason(exc, key)
         if exc.code in (401, 403):
-            raise AskError(_("Check your API key.")) from None
-        raise AskError(f"{s.name} · HTTP {exc.code}") from None
+            text = _("Check your API key.")
+            raise AskError(f"{text} {s.name}: {reason}" if reason else text) from None
+        raise AskError(f"{s.name} · HTTP {exc.code}" + (f": {reason}" if reason else "")) \
+            from None
     except OSError:
         raise AskError(_("Couldn't connect to {name}.", name=s.name)) from None
     try:
