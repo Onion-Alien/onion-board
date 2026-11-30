@@ -5318,5 +5318,6 @@
   "Couldn't make that voice. Try describing it another way.": "Rösten kunde inte skapas. Försök beskriva den på ett annat sätt.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beskriv en röst. En AI-tjänst som du har en nyckel till väljer röstförvrängarens effekter, och du kan ändra vilken som helst av dem efteråt. Bara dina ord skickas.",
   "Make the voice": "Skapa rösten",
-  "{name} sent an answer the app can't read. Try again.": "{name} skickade ett svar som appen inte kan läsa. Försök igen."
+  "{name} sent an answer the app can't read. Try again.": "{name} skickade ett svar som appen inte kan läsa. Försök igen.",
+  "What the AI made": "Vad AI:n gjorde"
 }

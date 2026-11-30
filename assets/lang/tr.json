@@ -5318,5 +5318,6 @@
   "Couldn't make that voice. Try describing it another way.": "Bu ses yapılamadı. Başka bir şekilde anlatmayı dene.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Bir ses anlat. Anahtarın olan bir yapay zekâ hizmeti ses değiştiricinin efektlerini seçer, sonra istediğini değiştirebilirsin. Yalnızca yazdığın sözler gönderilir.",
   "Make the voice": "Sesi yap",
-  "{name} sent an answer the app can't read. Try again.": "{name} uygulamanın okuyamadığı bir yanıt gönderdi. Yeniden dene."
+  "{name} sent an answer the app can't read. Try again.": "{name} uygulamanın okuyamadığı bir yanıt gönderdi. Yeniden dene.",
+  "What the AI made": "Yapay zekânın yaptığı"
 }

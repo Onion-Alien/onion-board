@@ -5318,5 +5318,6 @@
   "Couldn't make that voice. Try describing it another way.": "No se ha podido crear esa voz. Prueba a describirla de otra forma.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Describe una voz. Un servicio de IA del que tengas clave elige los efectos del cambiador de voz, y después puedes cambiar cualquiera. Solo se envían tus palabras.",
   "Make the voice": "Crear la voz",
-  "{name} sent an answer the app can't read. Try again.": "{name} ha enviado una respuesta que la app no puede leer. Inténtalo de nuevo."
+  "{name} sent an answer the app can't read. Try again.": "{name} ha enviado una respuesta que la app no puede leer. Inténtalo de nuevo.",
+  "What the AI made": "Lo que ha hecho la IA"
 }

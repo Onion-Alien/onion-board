@@ -5416,5 +5416,6 @@
   "Couldn't make that voice. Try describing it another way.": "Ten hlas se nepodařilo vytvořit. Zkus ho popsat jinak.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Popiš hlas. AI služba, ke které máš klíč, vybere efekty měniče hlasu a ty pak můžeš kterýkoli z nich změnit. Posílají se jen tvoje slova.",
   "Make the voice": "Vytvořit hlas",
-  "{name} sent an answer the app can't read. Try again.": "{name} poslala odpověď, kterou aplikace neumí přečíst. Zkus to znovu."
+  "{name} sent an answer the app can't read. Try again.": "{name} poslala odpověď, kterou aplikace neumí přečíst. Zkus to znovu.",
+  "What the AI made": "Co AI vytvořila"
 }

@@ -5318,5 +5318,6 @@
   "Couldn't make that voice. Try describing it another way.": "Гласът не можа да се направи. Опиши го по друг начин.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Опиши глас. AI услуга, за която имаш ключ, избира ефектите за промяна на гласа, а после можеш да промениш всеки от тях. Изпращат се само думите ти.",
   "Make the voice": "Направи гласа",
-  "{name} sent an answer the app can't read. Try again.": "{name} изпрати отговор, който приложението не може да прочете. Опитай пак."
+  "{name} sent an answer the app can't read. Try again.": "{name} изпрати отговор, който приложението не може да прочете. Опитай пак.",
+  "What the AI made": "Какво направи AI"
 }

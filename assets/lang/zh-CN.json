@@ -5220,5 +5220,6 @@
   "Couldn't make that voice. Try describing it another way.": "无法做出这个声音。换个说法描述试试。",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "描述一个声音。你有密钥的 AI 服务会挑选变声器的效果，之后你可以随意修改其中任何一个。只会发送你写的文字。",
   "Make the voice": "生成声音",
-  "{name} sent an answer the app can't read. Try again.": "{name} 发回了应用无法读取的回答。请重试。"
+  "{name} sent an answer the app can't read. Try again.": "{name} 发回了应用无法读取的回答。请重试。",
+  "What the AI made": "AI 做了什么"
 }
