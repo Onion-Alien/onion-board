@@ -504,11 +504,40 @@ def _mark_drm_only(ydl):
     ie._extract_info_dict = marked
 
 
-def _lookup(conn, yt_dlp, target: str, opts: dict, keep: bool = False):
-    return _slim(extract(yt_dlp, target, opts, keep))
+def full_info(yt_dlp, info):
+    """The whole of a look-up's info, as yt-dlp would save it to start a download from
+    later (its --load-info-json): what a pasted link's card keeps for its Play / Add."""
+    if not isinstance(info, dict) or info.get("_type") == "playlist":
+        return None
+    return yt_dlp.YoutubeDL.sanitize_info(info, remove_private_keys=True)
 
 
-def _download(conn, yt_dlp, url: str, opts: dict, max_seconds: float):
+def fetch(yt_dlp, ydl, url: str, info: dict, kept: bool):
+    """Download `info`. One from a look-up made a while ago (`kept`) that the site no
+    longer takes (an address that ran out, another route) is looked up afresh once."""
+    if not kept:
+        return ydl.process_ie_result(info, download=True)
+    failed = getattr(getattr(yt_dlp, "utils", None), "DownloadError", Exception)
+    try:
+        return ydl.process_ie_result(info, download=True)
+    except failed as e:
+        cause = (getattr(e, "exc_info", None) or (None, None))[1]
+        if isinstance(e, (Stalled, TooBig)) or isinstance(cause, (Stalled, TooBig)):
+            raise   # the download itself went wrong, not the kept look-up
+        log.info("download from the kept look-up failed (%s); looking it up again",
+                 str(e)[:120])
+    info = ydl.extract_info(url, download=False)
+    if info.get("_type") == "playlist" or info.get("is_live"):
+        return info   # the app refuses it (ytdl._check)
+    return ydl.process_ie_result(info, download=True)
+
+
+def _lookup(conn, yt_dlp, target: str, opts: dict, keep: bool = False, full: bool = False):
+    info = extract(yt_dlp, target, opts, keep)
+    return (_slim(info), full_info(yt_dlp, info)) if full else _slim(info)
+
+
+def _download(conn, yt_dlp, url: str, opts: dict, max_seconds: float, kept: dict | None = None):
     """ytdl._run's yt-dlp part: (info, the file yt-dlp names). Says how far it got
     (or, when the site gives no size, that it's still going: at least once a second):
     the app takes a download that says nothing for DOWNLOAD_QUIET_S as stuck."""
@@ -532,11 +561,13 @@ def _download(conn, yt_dlp, url: str, opts: dict, max_seconds: float):
             conn.send(("progress", f))
     opts = dict(opts, progress_hooks=[hook])
     with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=False)
+        info = kept or ydl.extract_info(url, download=False)
         if info.get("_type") == "playlist" or info.get("is_live"):
             return _slim(info), ""   # the app refuses it (ytdl._check)
         guard_requests(ydl)
-        info = ydl.process_ie_result(info, download=True)
+        info = fetch(yt_dlp, ydl, url, info, kept is not None)
+        if info.get("_type") == "playlist" or info.get("is_live"):
+            return _slim(info), ""
         return _slim(info), ydl.prepare_filename(info)
 
 
