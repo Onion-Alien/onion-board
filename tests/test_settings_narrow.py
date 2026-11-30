@@ -112,6 +112,19 @@ def test_a_wrapping_label_asks_for_one_line_then_narrows(qapp):
     assert label.heightForWidth(label.sizeHint().width() // 2) > label.sizeHint().height()
 
 
+def test_a_wrapping_label_measures_itself_in_its_styled_font(qapp):
+    """Measured before its style sheet's font came in (a mic row built on a hidden tab),
+    it asked for too little room and its name wrapped into a one-line box."""
+    box = QWidget()
+    box.setStyleSheet("QLabel { font-size: 20pt; }")
+    label = WrapLabel("Microphone (Realtek High Definition Audio)", box)
+    first = label.sizeHint()
+    label.ensurePolished()
+    assert label.sizeHint() == first
+    assert first.width() == label.fontMetrics().horizontalAdvance(label.text()) + 2
+    box.deleteLater()
+
+
 def test_a_mics_pills_go_under_its_name_when_narrow(qapp):
     from soundboard.ui.setup.audiorecovery import MicRow
     card = QWidget()

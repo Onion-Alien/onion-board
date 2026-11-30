@@ -134,6 +134,10 @@ class WrapLabel(QLabel):
         self.setWordWrap(True)
 
     def sizeHint(self):
+        # measured in the theme's font: asked before it's polished (built on a hidden
+        # tab), it measured Windows' narrower one, and a mic's name on Settings > Audio
+        # then wrapped in a box one line tall, cut off at the top
+        self.ensurePolished()
         width = self.fontMetrics().horizontalAdvance(self.text()) + 2
         return QSize(width, self.heightForWidth(width))
 
