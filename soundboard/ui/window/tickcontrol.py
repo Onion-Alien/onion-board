@@ -133,8 +133,9 @@ class TickControl(Controller):
             e.howl_stopped = False
             mw._howl_stopped()
         playing = e.playing()
-        if mw.playctl._queue and LINK_ID not in playing and not any(sid in mw._meta
-                                                              for sid in playing):
+        if (mw.playctl._queue and LINK_ID not in playing
+                and not any(sid in mw._meta for sid in playing)
+                and not mw.playctl.starting()):   # the one before still being read in
             mw.playctl._next_in_queue()   # it waits for a web search's song too
             playing = e.playing()
         if (LINK_ID not in playing and mw.linkbar.up_next()
