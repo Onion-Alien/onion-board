@@ -22,8 +22,9 @@ def _saved_key(service: str) -> str:
 
 
 class VoiceDesignDialog(QDialog):
-    """`mix` holds the effects once it's accepted ({type: settings})."""
-    _made = Signal(object, str)
+    """Once it's accepted: `mix`, the effects ({type: settings}), and `summary`, what
+    the service says it made."""
+    _made = Signal(object, str, str)
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -31,6 +32,7 @@ class VoiceDesignDialog(QDialog):
         self.setWindowTitle(_("Create a voice"))
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.mix: dict = {}
+        self.summary = ""
         self._busy = False
 
         outer = QVBoxLayout(self)
@@ -113,23 +115,23 @@ class VoiceDesignDialog(QDialog):
         self._sync()
 
         def work():
-            mix = describe.make(description, service, key)
+            mix, summary = describe.make(description, service, key)
             try:
                 aichat.remember_key(service, key)   # it worked: next time it's filled in
             except (OSError, ValueError):
                 pass
-            return mix, ""
+            return mix, summary, ""
 
         worker.start(work, self._made, "voice-describe", owner=self,
-                     error=lambda e: ({}, str(e) if isinstance(e, aichat.AskError)
+                     error=lambda e: ({}, "", str(e) if isinstance(e, aichat.AskError)
                                       else _("Couldn't make that voice. Try describing "
                                              "it another way.")))
 
-    def _finished(self, mix, error):
+    def _finished(self, mix, summary, error):
         self._busy = False
         if error or not mix:
             self._status(error, "error")
             self._sync()
             return
-        self.mix = mix
+        self.mix, self.summary = mix, summary
         self.accept()

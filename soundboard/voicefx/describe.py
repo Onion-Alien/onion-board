@@ -1,7 +1,9 @@
 """Describe a voice in words; an AI service the user has a key for picks the voice
 changer's effects for it (Voice tab → AI).
 
-Only the words go out. What comes back is read as a voice changer mix like any other
+Only the words go out. The reply also says, in a sentence or two, what the service
+thinks the voice is and what it added (`summary`), shown on Edit voice's Advanced tab.
+ What comes back is read as a voice changer mix like any other
 ({type: {"on": True, param: number}}): effects the app doesn't have and settings it
 doesn't know are dropped, every number is kept inside its slider, and the loud ones
 stay below `CAPS`, so a reply can only ever pick effects and move sliders.
@@ -12,11 +14,13 @@ import json
 
 from soundboard import voicefx
 from soundboard.voicefx import layers
+from soundboard import i18n
 from soundboard.i18n import _
 from soundboard.online import aichat
 from soundboard.voicefx.builtin.presets import PRESETS
 
 LIMIT = 300          # the description's longest
+SUMMARY_LIMIT = 240  # the summary's longest, cut there
 MAX_EFFECTS = 8
 # never ear-splitting: louder settings are capped below their slider's top
 CAPS = {("compressor", "boost"): 9, ("distortion", "drive"): 20,
@@ -45,15 +49,17 @@ def schema(types) -> dict:
               "required": ["type", "settings"],
               "properties": {"type": {"type": "string", "enum": sorted(types)},
                              "settings": {"type": "array", "items": setting}}}
-    return {"type": "object", "additionalProperties": False, "required": ["effects"],
-            "properties": {"effects": {"type": "array", "items": effect}}}
+    return {"type": "object", "additionalProperties": False,
+            "required": ["summary", "effects"],
+            "properties": {"summary": {"type": "string"},
+                           "effects": {"type": "array", "items": effect}}}
 
 
 def _number(v: float) -> str:
     return f"{v:g}"
 
 
-def instructions(effects: dict[str, type[voicefx.Effect]]) -> str:
+def instructions(effects: dict[str, type[voicefx.Effect]], language: str = "") -> str:
     lines = []
     for t, c in effects.items():
         params = ", ".join(
@@ -74,6 +80,9 @@ def instructions(effects: dict[str, type[voicefx.Effect]]) -> str:
         f"in the order they should run: 1 to {MAX_EFFECTS} effects, each at most once,",
         "with only the settings that differ from the default.",
         "Keep the speech easy to understand and never painfully loud.",
+        "In summary, in at most two short sentences written for a gamer in "
+        f"{language or 'English'}: what you think the voice is, then what you added "
+        "(plain names, no setting numbers).",
         "Effects you can use:", *lines,
         "Examples of finished voices:", *(example(n) for n in EXAMPLES if n in PRESETS),
     ])
@@ -106,14 +115,29 @@ def read(answer: dict, effects: dict[str, type[voicefx.Effect]]) -> dict:
     return mix
 
 
-def make(description: str, service: str, key: str) -> dict:
-    """The voice changer mix for `description`, from `service`. AskError if it fails."""
+def summary(answer: dict) -> str:
+    """The answer's summary as one plain line, cut short ("" if there's none)."""
+    text = answer.get("summary") if isinstance(answer, dict) else None
+    if not isinstance(text, str):
+        return ""
+    text = "".join(c for c in " ".join(text.split()) if c.isprintable())   # one line
+    return text if len(text) <= SUMMARY_LIMIT else text[:SUMMARY_LIMIT - 1].rstrip() + "…"
+
+
+def language() -> str:
+    code = i18n.current()
+    return f"{i18n.name_of(code)} ({code})"
+
+
+def make(description: str, service: str, key: str) -> tuple[dict, str]:
+    """The voice changer mix for `description` from `service`, and what the service says
+    it made. AskError if it fails."""
     description = " ".join(description.split())[:LIMIT]
     effects = usable()
-    answer = aichat.ask(service, key, instructions(effects), description,
+    answer = aichat.ask(service, key, instructions(effects, language()), description,
                         schema(effects))
     mix = read(answer, effects)
     if not mix:
         raise aichat.AskError(_("Couldn't make that voice. Try describing it "
                                 "another way."))
-    return mix
+    return mix, summary(answer)

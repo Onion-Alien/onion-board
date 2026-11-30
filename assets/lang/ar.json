@@ -5710,5 +5710,6 @@
   "Couldn't make that voice. Try describing it another way.": "تعذّر صنع هذا الصوت. جرّب وصفه بطريقة أخرى.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "صِف صوتًا. تختار خدمة ذكاء اصطناعي لديك مفتاح لها مؤثرات مغيّر الصوت، ويمكنك تغيير أي منها بعد ذلك. تُرسَل كلماتك فقط.",
   "Make the voice": "اصنع الصوت",
-  "{name} sent an answer the app can't read. Try again.": "أرسلت {name} إجابة لا يستطيع التطبيق قراءتها. حاول مرة أخرى."
+  "{name} sent an answer the app can't read. Try again.": "أرسلت {name} إجابة لا يستطيع التطبيق قراءتها. حاول مرة أخرى.",
+  "What the AI made": "ما صنعه الذكاء الاصطناعي"
 }

@@ -679,11 +679,14 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._refresh()
         self._emit()
 
-    def use_made(self, effects: dict):
+    def use_made(self, effects: dict, summary: str = ""):
         """A mix made from a description (Voice tab → AI): on as your own mix, and
-        Edit voice open with the effects it set lit up for a while, like randomize."""
+        Edit voice open on Advanced, with what the AI says it made (`summary`) on top
+        and the effects it set lit up for a while, like randomize."""
         self.use_mix(effects)
         self.open_tweak()
+        self.editor_modes.setCurrentIndex(1)
+        self.advanced_editor.show_ai_note(summary)
         for t, r in self.rows.items():
             r.set_fresh(t in effects)
         self._fresh_timer.start(self.FRESH_MS)
@@ -1129,6 +1132,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def _tweak_closed(self, _result=0):
         self._clear_fresh()
+        self.advanced_editor.show_ai_note("")   # it was about that one AI voice
         self.btn_test.setChecked(False)
         self._end_preview()
         self._end_make()

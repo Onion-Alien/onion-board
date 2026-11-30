@@ -5220,5 +5220,6 @@
   "Couldn't make that voice. Try describing it another way.": "Suara itu tidak bisa dibuat. Coba jelaskan dengan cara lain.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Jelaskan sebuah suara. Layanan AI yang kuncinya kamu punya memilih efek pengubah suara, dan kamu bisa mengubah yang mana saja setelahnya. Hanya kata-katamu yang dikirim.",
   "Make the voice": "Buat suaranya",
-  "{name} sent an answer the app can't read. Try again.": "{name} mengirim jawaban yang tidak bisa dibaca aplikasi. Coba lagi."
+  "{name} sent an answer the app can't read. Try again.": "{name} mengirim jawaban yang tidak bisa dibaca aplikasi. Coba lagi.",
+  "What the AI made": "Yang dibuat AI"
 }

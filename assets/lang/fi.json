@@ -5318,5 +5318,6 @@
   "Couldn't make that voice. Try describing it another way.": "Ääntä ei voitu tehdä. Kuvaile se toisin.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Kuvaile ääni. Tekoälypalvelu, johon sinulla on avain, valitsee äänenmuuntimen efektit, ja voit muuttaa mitä tahansa niistä jälkeenpäin. Vain sanasi lähetetään.",
   "Make the voice": "Tee ääni",
-  "{name} sent an answer the app can't read. Try again.": "{name} lähetti vastauksen, jota sovellus ei osaa lukea. Yritä uudelleen."
+  "{name} sent an answer the app can't read. Try again.": "{name} lähetti vastauksen, jota sovellus ei osaa lukea. Yritä uudelleen.",
+  "What the AI made": "Mitä tekoäly teki"
 }

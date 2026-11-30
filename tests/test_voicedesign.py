@@ -13,7 +13,8 @@ from tests.conftest import process_events
 from test_voicepanel import panel as voice_panel_fixture  # noqa: F401
 
 KEY = "k" * 24   # (a stand-in, not a real key)
-ANSWER = {"effects": [
+SUMMARY = "An old sea dog. Lower pitch and a little room."
+ANSWER = {"summary": SUMMARY, "effects": [
     {"type": "pitch", "settings": [{"name": "semitones", "value": -5},
                                    {"name": "natural", "value": 1}]},
     {"type": "reverb", "settings": [{"name": "mix", "value": 0.2}]},
@@ -57,7 +58,8 @@ KEY_HEADERS = {"openai": ("Authorization", f"Bearer {KEY}"),
 @pytest.mark.parametrize("service", [s.id for s in aichat.SERVICES])
 def test_each_service_makes_the_same_mix(service, monkeypatch):
     sent = fake_service(monkeypatch)
-    mix = describe.make("  a  deep old\npirate ", service, KEY)
+    mix, said = describe.make("  a  deep old\npirate ", service, KEY)
+    assert said == SUMMARY
     assert mix == {"pitch": {"on": True, "semitones": -5.0, "natural": 1.0},
                    "reverb": {"on": True, "mix": 0.2},
                    layers.KEY: {"order": ["pitch", "reverb"]}}
@@ -69,6 +71,7 @@ def test_each_service_makes_the_same_mix(service, monkeypatch):
     body = json.loads(req.data)
     text = json.dumps(body)
     assert "a deep old pirate" in text and KEY not in text
+    assert "summary" in text and "English" in text   # asked for, in the app's language
     if service == "gemini":
         assert "additionalProperties" not in json.dumps(body["generationConfig"])
     if service == "anthropic":
@@ -97,6 +100,14 @@ def test_a_reply_only_picks_effects_and_moves_sliders():
                    layers.KEY: {"order": ["pitch", "compressor"]}}
     assert describe.read({"effects": "x"}, effects) == {}
     assert describe.read([], effects) == {}
+
+
+def test_the_summary_is_one_short_plain_line():
+    assert describe.summary({"summary": "  Deep\n\x1b[31mpirate.\t  Added pitch. "}) \
+        == "Deep [31mpirate. Added pitch."
+    long = describe.summary({"summary": "word " * 200})
+    assert len(long) == describe.SUMMARY_LIMIT and long.endswith("\u2026")
+    assert describe.summary({"summary": 5}) == describe.summary({}) == ""
 
 
 @pytest.mark.parametrize("answer", ['```json\n{"effects": []}\n```', "[]",
@@ -156,7 +167,12 @@ def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # no
     assert process_events(qapp, fx.btn_power.isChecked)   # (the dialog closed itself)
     assert keys["openai"] == KEY
     assert fx.preset == "Custom"
-    assert fx.dlg.isVisible()   # Edit voice open on it
+    assert fx.dlg.isVisible()   # Edit voice open on it, on Advanced, saying what it made
+    assert fx.editor_modes.currentIndex() == 1
+    assert fx.advanced_editor.ai_card.isVisible()
+    assert fx.advanced_editor.ai_note.text() == SUMMARY
+    fx.dlg.reject()   # closing Edit voice drops it: it was about that one voice
+    assert process_events(qapp, lambda: not fx.advanced_editor.ai_card.isVisible())
     assert fx.rows["pitch"].state()["on"] and fx.rows["reverb"].state()["on"]
     assert fx.rows["pitch"].state()["semitones"] == -5
     assert not fx.rows["robot"].state().get("on")

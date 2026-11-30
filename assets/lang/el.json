@@ -5318,5 +5318,6 @@
   "Couldn't make that voice. Try describing it another way.": "Δεν ήταν δυνατό να φτιαχτεί αυτή η φωνή. Δοκίμασε να την περιγράψεις αλλιώς.",
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Περίγραψε μια φωνή. Μια υπηρεσία AI για την οποία έχεις κλειδί διαλέγει τα εφέ της αλλαγής φωνής, και μετά μπορείς να αλλάξεις όποιο θέλεις. Στέλνονται μόνο οι λέξεις σου.",
   "Make the voice": "Φτιάξε τη φωνή",
-  "{name} sent an answer the app can't read. Try again.": "Η υπηρεσία {name} έστειλε απάντηση που η εφαρμογή δεν μπορεί να διαβάσει. Δοκίμασε ξανά."
+  "{name} sent an answer the app can't read. Try again.": "Η υπηρεσία {name} έστειλε απάντηση που η εφαρμογή δεν μπορεί να διαβάσει. Δοκίμασε ξανά.",
+  "What the AI made": "Τι έφτιαξε το AI"
 }

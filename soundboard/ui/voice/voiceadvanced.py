@@ -198,6 +198,14 @@ class VoiceAdvanced(QWidget):
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(12)
+        # Voice → AI: what the AI says it made (show_ai_note), until Edit voice closes
+        self.ai_card, ai_box = card(_("What the AI made"), icon="speech")
+        self.ai_note = hint_label("")
+        self.ai_note.setTextFormat(Qt.TextFormat.PlainText)
+        self.ai_note.setWordWrap(True)
+        ai_box.addWidget(self.ai_note)
+        self.ai_card.hide()
+        root.addWidget(self.ai_card)
         flow_card, flow_box = card(_("Signal flow"))
         self.flow = _SignalFlow(self._pick_step)
         flow_box.addWidget(self.flow)
@@ -307,6 +315,10 @@ class VoiceAdvanced(QWidget):
         self._show_columns()
         self.sync()
 
+    def show_ai_note(self, text: str):
+        """What the AI says it made (Voice → AI); "" hides it."""
+        self.ai_note.setText(text)
+        self.ai_card.setVisible(bool(text))
     def _new_settings(self):
         old = self.settings_scroll.takeWidget()
         if old is not None:
