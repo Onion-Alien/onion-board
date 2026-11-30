@@ -1,1 +1,1 @@
-- Use the **AI** button at the top of Voice to describe a character, hear ElevenLabs previews, and save a voice for typed lines. Bring your own ElevenLabs API key.
+- Use the **AI** button at the top of Voice to describe a voice ("a raspy old pirate"): an AI service you have a key for (OpenAI, Anthropic, Google Gemini or OpenRouter) picks the voice changer's effects, and Edit voice opens on them so you can change anything. Only your words are sent.

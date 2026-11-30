@@ -39,7 +39,7 @@ import soundfile as sf
 
 from soundboard.sounds import library
 from soundboard.online import net, netlog
-from soundboard.speech import piper, voicedesign
+from soundboard.speech import piper
 from soundboard.speech.tts import TTS_RATE, SapiTTS
 from soundboard.core import errors
 
@@ -107,7 +107,6 @@ class CustomVoice:
     cwd: Path | None = None
     file: Path | None = None     # its .json (none for a Piper voice pack)
     picture: str = ""            # one of the app's pictures ("voice-robot") or a file here
-    design_key: str = ""         # Windows Credential Manager alias for a designed voice
 
     @property
     def id(self) -> str:
@@ -118,14 +117,7 @@ class CustomVoice:
         speed = 2 ** (max(-10, min(10, rate)) / 10)
         netlog.cause("voice_servers", f"Speaking with your custom voice "
                                       f"{netlog.quoted(label(self.name))}")
-        if self.design_key:
-            try:
-                key = voicedesign.read_key(self.cwd, self.design_key)
-            except OSError:
-                key = ""
-            data = voicedesign.speak(self.voice, text, speed, key)
-        else:
-            data = self._fetch(text, speed) if self.url else self._run(text, speed)
+        data = self._fetch(text, speed) if self.url else self._run(text, speed)
         return decode(data)
 
     def _fetch(self, text: str, speed: float) -> bytes:
@@ -260,11 +252,6 @@ def load(d: Path | None = None) -> tuple[list[CustomVoice], list[str]]:
             if not isinstance(raw, dict):
                 raise ValueError("not a {...} object")
             url, cmd = str(raw.get("url", "")).strip(), raw.get("command", [])
-            design_key = str(raw.get("elevenlabs_key", ""))
-            if design_key:
-                if not voicedesign.valid_id(design_key):
-                    raise ValueError("invalid credential alias")
-                url = voicedesign.BASE     # a saved voice cannot redirect its API key
             if isinstance(cmd, str):
                 cmd = [cmd]
             if not isinstance(cmd, list) or not all(isinstance(a, str) for a in cmd):
@@ -277,8 +264,7 @@ def load(d: Path | None = None) -> tuple[list[CustomVoice], list[str]]:
                 name=str(raw.get("name") or f.stem).strip(), url=url, command=cmd,
                 voice=str(raw.get("voice", "")), model=str(raw.get("model", "")),
                 api_key=str(raw.get("api_key", "")), language=_lang(raw.get("language")),
-                cwd=d, file=f, picture=str(raw.get("picture", "")).strip(),
-                design_key=design_key))
+                cwd=d, file=f, picture=str(raw.get("picture", "")).strip()))
         except (OSError, ValueError) as e:
             problems.append(f"{f.name}: {errors.plain(e)}")
     onnx = sorted(d.glob("*.onnx"))
@@ -312,25 +298,6 @@ def server_path(name: str) -> Path:
     """Where the server voice called ``name`` is saved."""
     stem = "".join(c if c.isalnum() or c in "-_ " else "_" for c in name).strip() or "voice"
     return folder() / f"{stem}.json"
-
-
-def save_design(name: str, voice: str, key: str) -> Path:
-    """Save the provider voice ID and a credential reference alongside the other voices."""
-    if not voicedesign.valid_id(voice):
-        raise ValueError("invalid voice ID")
-    path = ensure_folder() / f"elevenlabs-{voice}.json"
-    raw = {"name": name, "voice": voice, "elevenlabs_key": key}
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
-                                     suffix=".tmp", delete=False) as output:
-        temp = Path(output.name)
-        try:
-            json.dump(raw, output, ensure_ascii=False, indent=2)
-            output.close()
-            temp.replace(path)
-        finally:
-            output.close()
-            temp.unlink(missing_ok=True)
-    return path
 
 
 def save_server(name: str, url: str, voice: str = "", model: str = "",

@@ -5388,13 +5388,8 @@
   "Add to": "Přidat do",
   "AI": "AI",
   "Check your API key.": "Zkontroluj klíč API.",
-  "Choose a different name.": "Vyber jiné jméno.",
   "Couldn't connect to {name}.": "Nepodařilo se připojit k {name}.",
-  "Couldn't load the voice.": "Hlas se nepodařilo načíst.",
   "Create a voice": "Vytvořit hlas",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Popiš hlas postavy. ElevenLabs za tvé kredity vytvoří ukázky a přečte, co napíšeš.",
-  "Generate previews": "Vytvořit ukázky",
-  "Preview {n}": "Ukázka {n}",
   "Voice description": "Popis hlasu",
   "Release RAM": "Uvolnit RAM",
   "Releasing RAM…": "Uvolňování RAM…",
@@ -5415,5 +5410,11 @@
   "Your sounds take a lot of space": "Tvoje zvuky zabírají hodně místa",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Kdykoli to můžeš změnit v Nastavení → Obecné.",
-  "Save space, up to": "Šetřit místo, až"
+  "Save space, up to": "Šetřit místo, až",
+  "A raspy old pirate": "Chraplavý starý pirát",
+  "AI service": "AI služba",
+  "Couldn't make that voice. Try describing it another way.": "Ten hlas se nepodařilo vytvořit. Zkus ho popsat jinak.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Popiš hlas. AI služba, ke které máš klíč, vybere efekty měniče hlasu a ty pak můžeš kterýkoli z nich změnit. Posílají se jen tvoje slova.",
+  "Make the voice": "Vytvořit hlas",
+  "{name} sent an answer the app can't read. Try again.": "{name} poslala odpověď, kterou aplikace neumí přečíst. Zkus to znovu."
 }

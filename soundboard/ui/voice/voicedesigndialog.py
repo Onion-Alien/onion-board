@@ -1,193 +1,135 @@
-"""Describe an original character voice, hear previews, and save one for typed speech."""
+"""Voice tab → AI: describe a voice, and an AI service you have a key for picks the
+voice changer's effects for it (soundboard.voicefx.describe)."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (QButtonGroup, QDialog, QFormLayout, QLineEdit,
-                               QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QComboBox, QDialog, QFormLayout, QLineEdit, QVBoxLayout
 
 from soundboard.i18n import _
-from soundboard.speech import customvoices, voicedesign
-from soundboard.ui.kit import fit, icons, modals, theme, worker
+from soundboard.online import aichat
+from soundboard.ui.kit import fit, modals, theme, worker
 from soundboard.ui.kit.modalframe import ModalFrame
-from soundboard.ui.kit.panel import Flow, hint_label
+from soundboard.ui.kit.panel import hint_label
+from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.voicefx import describe
 
-PLAY_ID = "__designed_voice_preview"
+
+def _saved_key(service: str) -> str:
+    try:
+        return aichat.read_key(service)
+    except OSError:
+        return ""
 
 
 class VoiceDesignDialog(QDialog):
-    _previewed = Signal(object, str)
-    _saved = Signal(str, str, str)
+    """`mix` holds the effects once it's accepted ({type: settings})."""
+    _made = Signal(object, str)
 
-    def __init__(self, parent, engine):
+    def __init__(self, parent):
         super().__init__(parent)
         fit.watch(modals.keep_open(self))
         self.setWindowTitle(_("Create a voice"))
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-        self.engine = engine
-        self.profile = customvoices.folder()
-        self.saved_voice = ""
-        self._request = None
-        self._options = []
-        self._created = None
-        self._busy = ""
+        self.mix: dict = {}
+        self._busy = False
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         frame = ModalFrame(_("Create a voice"),
-                           _("Describe a character voice. ElevenLabs generates previews "
-                             "and speaks your typed lines using your credits."),
+                           _("Describe a voice. An AI service you have a key for picks "
+                             "the voice changer's effects, and you can change any of "
+                             "them after. Only your words are sent."),
                            mascot="", icon="speech", close=False)
         outer.addWidget(frame)
         form = QFormLayout()
         form.setSpacing(8)
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-        try:
-            key = voicedesign.read_key(self.profile)
-        except OSError:
-            key = ""
-        self.key = QLineEdit(key)
+        self.service = QComboBox()
+        for s in aichat.SERVICES:
+            self.service.addItem(s.name, s.id)
+        no_wheel(self.service)
+        form.addRow(_("AI service"), self.service)
+        self.key = QLineEdit()
         self.key.setEchoMode(QLineEdit.EchoMode.Password)
-        self.key.setMaxLength(256)
+        self.key.setMaxLength(512)
         form.addRow(_("API key"), self.key)
         self.description = QLineEdit()
-        self.description.setMaxLength(voicedesign.DESCRIPTION_LIMIT)
+        self.description.setMaxLength(describe.LIMIT)
+        self.description.setPlaceholderText(_("A raspy old pirate"))
         form.addRow(_("Voice description"), self.description)
-        self.voice_name = QLineEdit()
-        self.voice_name.setMaxLength(60)
-        form.addRow(_("Name"), self.voice_name)
         frame.body.addLayout(form)
-
-        self.samples = QWidget()
-        sample_row = Flow(gap=8)
-        self.samples.setLayout(sample_row)
-        self.choices = QButtonGroup(self)
-        for i in range(3):
-            b = QPushButton(_("Preview {n}", n=i + 1))
-            b.setCheckable(True)
-            icons.set_icon(b, "play")
-            self.choices.addButton(b, i)
-            sample_row.addWidget(b)
-        self.choices.idClicked.connect(self._listen)
-        frame.body.addWidget(self.samples)
         self.status = hint_label("")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         frame.body.addWidget(self.status)
 
         self.cancel = frame.add_button(_("Close"))
         self.cancel.clicked.connect(self.reject)
-        self.generate = frame.add_button(_("Generate previews"))
-        self.generate.clicked.connect(self._generate)
-        self.save = frame.add_button(_("Save"), primary=True)
-        self.save.clicked.connect(self._save)
-        self._previewed.connect(self._show_previews)
-        self._saved.connect(self._save_finished)
+        self.make = frame.add_button(_("Make the voice"), primary=True)
+        self.make.clicked.connect(self._make)
+        self._made.connect(self._finished)
+        # start on the first service with a key saved
+        for i, s in enumerate(aichat.SERVICES):
+            if _saved_key(s.id):
+                self.service.setCurrentIndex(i)
+                break
+        self.key.setText(_saved_key(self._service()))
+        self.service.currentIndexChanged.connect(self._service_changed)
         self.key.textChanged.connect(self._sync)
         self.description.textChanged.connect(self._sync)
-        self.voice_name.textChanged.connect(self._sync)
-        self.finished.connect(lambda: engine.stop(PLAY_ID))
+        self.description.returnPressed.connect(self._make)
         self.resize(500, 1)
         self.description.setFocus()
+        self._status()
         self._sync()
 
-    def _input(self):
-        return self.description.text().strip(), self.key.text().strip()
+    def _service(self) -> str:
+        return str(self.service.currentData())
+
+    def _service_changed(self):
+        self.key.setText(_saved_key(self._service()))
+        self._status()
 
     def _status(self, text="", tone=""):
         self.status.setText(text)
         theme.set_tone(self.status, tone)
         self.status.setVisible(bool(text))
 
+    def _ready(self) -> bool:
+        return (not self._busy and bool(self.key.text().strip())
+                and bool(self.description.text().strip()))
+
     def _sync(self):
-        current = self._input()
-        ready = self._request == current and bool(self._options)
-        running = bool(self._busy)
-        if not ready:
-            self.engine.stop(PLAY_ID)
-        self.samples.setVisible(ready)
-        self.samples.setEnabled(not running)
-        self.key.setEnabled(not running)
-        self.description.setEnabled(not running)
-        self.voice_name.setEnabled(not running)
-        self.generate.setEnabled(not running and all(current))
-        self.save.setEnabled(not running and ready and self.choices.checkedId() >= 0
-                             and bool(self.voice_name.text().strip()))
-        self.cancel.setEnabled(self._busy != "save")
+        for w in (self.service, self.key, self.description):
+            w.setEnabled(not self._busy)
+        self.make.setEnabled(self._ready())
 
-    def _generate(self):
-        description, key = self._input()
-        self._request = (description, key)
-        self._options = []
-        self._created = None
-        self._busy = "preview"
-        self._status(_("Loading…"))
-        self._sync()
-        worker.start(lambda: (voicedesign.previews(description, key), ""),
-                     self._previewed, "voice-design-previews", owner=self,
-                     error=lambda e: ([], str(e) if isinstance(e, voicedesign.DesignError)
-                                       else _("Couldn't load the voice.")))
-
-    def _show_previews(self, options, error):
-        self._busy = ""
-        self._options = options
-        self.choices.setExclusive(False)
-        for button in self.choices.buttons():
-            button.setChecked(False)
-            button.setVisible(self.choices.id(button) < len(options))
-        self.choices.setExclusive(True)
-        self._status(error, "error" if error else "")
-        self._sync()
-
-    def _listen(self, index):
-        if self._input() != self._request or not 0 <= index < len(self._options):
+    def _make(self):
+        if not self._ready():
             return
-        data, rate = self._options[index].audio
-        played = self.engine.play(PLAY_ID, data, 1.0, preview=True, src_rate=rate)
-        if played is None:
-            self._status(_("Pick your headphones in Settings → Audio to hear it."), "error")
-        else:
-            self._status()
-        self._sync()
-
-    def _save(self):
-        name = self.voice_name.text().strip()
-        desc, key = self._input()
-        sample = self._options[self.choices.checkedId()]
-        created = self._created
-        profile = self.profile
-        self.engine.stop(PLAY_ID)
-        self._busy = "save"
+        service, key = self._service(), self.key.text().strip()
+        description = self.description.text().strip()
+        self._busy = True
         self._status(_("Loading…"))
         self._sync()
 
-        def save():
-            if any(cv.name.casefold() == name.casefold() for cv in customvoices.load()[0]):
-                return "", "", _("Choose a different name.")
-            alias = voicedesign.remember_key(profile, key)
-            voice = created[2] if created and created[:2] == (name, sample.id) else ""
-            if not voice:
-                voice = voicedesign.create(name, desc, sample, key)
+        def work():
+            mix = describe.make(description, service, key)
             try:
-                customvoices.save_design(name, voice, alias)
-            except OSError:
-                return "", voice, _("Couldn't save that voice.")
-            return customvoices.PREFIX + name, "", ""
+                aichat.remember_key(service, key)   # it worked: next time it's filled in
+            except (OSError, ValueError):
+                pass
+            return mix, ""
 
-        worker.start(save, self._saved, "voice-design-save", owner=self,
-                     error=lambda e: ("", "", str(e) if isinstance(e, voicedesign.DesignError)
-                                       else _("Couldn't save that voice.")))
+        worker.start(work, self._made, "voice-describe", owner=self,
+                     error=lambda e: ({}, str(e) if isinstance(e, aichat.AskError)
+                                      else _("Couldn't make that voice. Try describing "
+                                             "it another way.")))
 
-    def _save_finished(self, saved, created, error):
-        self._busy = ""
-        if created:
-            self._created = (self.voice_name.text().strip(),
-                             self._options[self.choices.checkedId()].id, created)
-        if not saved:
+    def _finished(self, mix, error):
+        self._busy = False
+        if error or not mix:
             self._status(error, "error")
             self._sync()
             return
-        self.saved_voice = saved
+        self.mix = mix
         self.accept()
-
-    def reject(self):
-        if self._busy != "save":
-            super().reject()

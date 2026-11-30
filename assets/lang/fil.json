@@ -5290,13 +5290,8 @@
   "Add to": "Idagdag sa",
   "AI": "AI",
   "Check your API key.": "Suriin ang iyong API key.",
-  "Choose a different name.": "Pumili ng ibang pangalan.",
   "Couldn't connect to {name}.": "Hindi makakonekta sa {name}.",
-  "Couldn't load the voice.": "Hindi ma-load ang boses.",
   "Create a voice": "Gumawa ng boses",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Ilarawan ang boses ng karakter. Gumagamit ang ElevenLabs ng credits mo para gumawa ng mga sample at basahin ang tina-type mo.",
-  "Generate previews": "Gumawa ng mga sample",
-  "Preview {n}": "Sample {n}",
   "Voice description": "Paglalarawan ng boses",
   "Release RAM": "Magbakante ng RAM",
   "Releasing RAM…": "Nagbabakante ng RAM…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Malaki ang kinakain na space ng mga sound mo",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Puwede mo itong baguhin anumang oras sa Settings → General.",
-  "Save space, up to": "Magtipid ng space, hanggang"
+  "Save space, up to": "Magtipid ng space, hanggang",
+  "A raspy old pirate": "Isang paos na matandang pirata",
+  "AI service": "AI service",
+  "Couldn't make that voice. Try describing it another way.": "Hindi nagawa ang boses na iyon. Subukang ilarawan ito sa ibang paraan.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Ilarawan ang isang boses. Ang AI service na may key ka ang pipili ng mga effect ng voice changer, at puwede mong baguhin ang alinman pagkatapos. Ang mga salita mo lang ang ipinapadala.",
+  "Make the voice": "Gawin ang boses",
+  "{name} sent an answer the app can't read. Try again.": "Nagpadala ang {name} ng sagot na hindi mabasa ng app. Subukan ulit."
 }

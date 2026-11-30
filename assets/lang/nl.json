@@ -5290,13 +5290,8 @@
   "Add to": "Toevoegen aan",
   "AI": "AI",
   "Check your API key.": "Controleer je API-sleutel.",
-  "Choose a different name.": "Kies een andere naam.",
   "Couldn't connect to {name}.": "Kon geen verbinding maken met {name}.",
-  "Couldn't load the voice.": "Kon de stem niet laden.",
   "Create a voice": "Maak een stem",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beschrijf de stem van een personage. ElevenLabs gebruikt je tegoed om voorbeelden te maken en voor te lezen wat je typt.",
-  "Generate previews": "Maak luistervoorbeelden",
-  "Preview {n}": "Voorbeeld {n}",
   "Voice description": "Stembeschrijving",
   "Release RAM": "RAM vrijmaken",
   "Releasing RAM…": "RAM wordt vrijgemaakt…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Je geluiden nemen veel ruimte in",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Je kunt dit altijd wijzigen in Instellingen → Algemeen.",
-  "Save space, up to": "Ruimte besparen, tot"
+  "Save space, up to": "Ruimte besparen, tot",
+  "A raspy old pirate": "Een schorre oude piraat",
+  "AI service": "AI-dienst",
+  "Couldn't make that voice. Try describing it another way.": "Die stem kon niet worden gemaakt. Probeer hem anders te beschrijven.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beschrijf een stem. Een AI-dienst waarvoor je een sleutel hebt kiest de effecten van de stemvervormer, en daarna kun je ze allemaal aanpassen. Alleen je woorden worden verstuurd.",
+  "Make the voice": "Stem maken",
+  "{name} sent an answer the app can't read. Try again.": "{name} stuurde een antwoord dat de app niet kan lezen. Probeer het opnieuw."
 }

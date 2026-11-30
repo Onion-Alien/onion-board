@@ -5290,13 +5290,8 @@
   "Add to": "Lägg till i",
   "AI": "AI",
   "Check your API key.": "Kontrollera din API-nyckel.",
-  "Choose a different name.": "Välj ett annat namn.",
   "Couldn't connect to {name}.": "Kunde inte ansluta till {name}.",
-  "Couldn't load the voice.": "Kunde inte läsa in rösten.",
   "Create a voice": "Skapa en röst",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beskriv en karaktärs röst. ElevenLabs använder dina krediter för att skapa ljudprov och läsa upp det du skriver.",
-  "Generate previews": "Skapa ljudprov",
-  "Preview {n}": "Ljudprov {n}",
   "Voice description": "Röstbeskrivning",
   "Release RAM": "Frigör RAM",
   "Releasing RAM…": "Frigör RAM…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Dina ljud tar mycket plats",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Du kan ändra det när som helst under Inställningar → Allmänt.",
-  "Save space, up to": "Spara plats, upp till"
+  "Save space, up to": "Spara plats, upp till",
+  "A raspy old pirate": "En hes gammal pirat",
+  "AI service": "AI-tjänst",
+  "Couldn't make that voice. Try describing it another way.": "Rösten kunde inte skapas. Försök beskriva den på ett annat sätt.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beskriv en röst. En AI-tjänst som du har en nyckel till väljer röstförvrängarens effekter, och du kan ändra vilken som helst av dem efteråt. Bara dina ord skickas.",
+  "Make the voice": "Skapa rösten",
+  "{name} sent an answer the app can't read. Try again.": "{name} skickade ett svar som appen inte kan läsa. Försök igen."
 }

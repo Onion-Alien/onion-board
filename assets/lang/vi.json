@@ -5192,13 +5192,8 @@
   "Add to": "Thêm vào",
   "AI": "AI",
   "Check your API key.": "Hãy kiểm tra khóa API của bạn.",
-  "Choose a different name.": "Chọn tên khác.",
   "Couldn't connect to {name}.": "Không thể kết nối với {name}.",
-  "Couldn't load the voice.": "Không thể tải giọng nói.",
   "Create a voice": "Tạo giọng nói",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Mô tả giọng của nhân vật. ElevenLabs dùng tín dụng của bạn để tạo mẫu và đọc những gì bạn nhập.",
-  "Generate previews": "Tạo mẫu",
-  "Preview {n}": "Mẫu {n}",
   "Voice description": "Mô tả giọng nói",
   "Release RAM": "Giải phóng RAM",
   "Releasing RAM…": "Đang giải phóng RAM…",
@@ -5219,5 +5214,11 @@
   "Your sounds take a lot of space": "Âm thanh của bạn chiếm nhiều dung lượng",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Bạn có thể đổi bất cứ lúc nào trong Cài đặt → Chung.",
-  "Save space, up to": "Tiết kiệm dung lượng, tối đa"
+  "Save space, up to": "Tiết kiệm dung lượng, tối đa",
+  "A raspy old pirate": "Một tên cướp biển già giọng khàn",
+  "AI service": "Dịch vụ AI",
+  "Couldn't make that voice. Try describing it another way.": "Không tạo được giọng đó. Thử mô tả theo cách khác.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Mô tả một giọng nói. Dịch vụ AI mà bạn có khóa sẽ chọn hiệu ứng của bộ đổi giọng, và sau đó bạn có thể đổi bất kỳ hiệu ứng nào. Chỉ những lời bạn gõ được gửi đi.",
+  "Make the voice": "Tạo giọng",
+  "{name} sent an answer the app can't read. Try again.": "{name} gửi câu trả lời mà ứng dụng không đọc được. Hãy thử lại."
 }

@@ -5192,13 +5192,8 @@
   "Add to": "เพิ่มไปยัง",
   "AI": "AI",
   "Check your API key.": "ตรวจสอบคีย์ API ของคุณ",
-  "Choose a different name.": "เลือกชื่ออื่น",
   "Couldn't connect to {name}.": "เชื่อมต่อกับ {name} ไม่ได้",
-  "Couldn't load the voice.": "โหลดเสียงไม่ได้",
   "Create a voice": "สร้างเสียง",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "อธิบายเสียงของตัวละคร ElevenLabs ใช้เครดิตของคุณเพื่อสร้างตัวอย่างและอ่านสิ่งที่คุณพิมพ์",
-  "Generate previews": "สร้างตัวอย่าง",
-  "Preview {n}": "ตัวอย่าง {n}",
   "Voice description": "คำอธิบายเสียง",
   "Release RAM": "คืนพื้นที่ RAM",
   "Releasing RAM…": "กำลังคืนพื้นที่ RAM…",
@@ -5219,5 +5214,11 @@
   "Your sounds take a lot of space": "เสียงของคุณใช้พื้นที่เยอะมาก",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป",
-  "Save space, up to": "ประหยัดพื้นที่ สูงสุด"
+  "Save space, up to": "ประหยัดพื้นที่ สูงสุด",
+  "A raspy old pirate": "โจรสลัดแก่เสียงแหบ",
+  "AI service": "บริการ AI",
+  "Couldn't make that voice. Try describing it another way.": "สร้างเสียงนั้นไม่ได้ ลองอธิบายแบบอื่นดู",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "อธิบายเสียงที่ต้องการ บริการ AI ที่คุณมีคีย์จะเลือกเอฟเฟกต์ของตัวเปลี่ยนเสียงให้ และคุณเปลี่ยนอันไหนก็ได้ทีหลัง ระบบส่งเฉพาะคำที่คุณพิมพ์",
+  "Make the voice": "สร้างเสียง",
+  "{name} sent an answer the app can't read. Try again.": "{name} ส่งคำตอบที่แอปอ่านไม่ได้ ลองอีกครั้ง"
 }

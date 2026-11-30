@@ -28,6 +28,7 @@ from soundboard.mic import savedvoices
 from soundboard.online import net
 from soundboard import voicefx
 from soundboard.voicefx import layers as fxlayers
+from soundboard.voicefx import describe
 from soundboard.ui.voice import art
 from soundboard.ui.kit import busy, fit, icons
 from soundboard.ui.kit.glow import Halo
@@ -678,6 +679,16 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._refresh()
         self._emit()
 
+    def use_made(self, effects: dict):
+        """A mix made from a description (Voice tab → AI): on as your own mix, and
+        Edit voice open with the effects it set lit up for a while, like randomize."""
+        self.use_mix(effects)
+        self.open_tweak()
+        for t, r in self.rows.items():
+            r.set_fresh(t in effects)
+        self._fresh_timer.start(self.FRESH_MS)
+        QTimer.singleShot(60, self._scroll_to_fresh)
+
     def is_blank(self) -> bool:
         """No voice at all to turn on: your own mix with nothing in it (`clear_mix`)."""
         if self._preview is not None:   # (the mic's voice, not the one being edited)
@@ -1038,9 +1049,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.btn_redo.setEnabled(self._hpos < len(self._history) - 1)
 
     # never ear-splitting: louder settings are capped below their slider's top
-    RANDOM_CAPS = {("compressor", "boost"): 9, ("distortion", "drive"): 20,
-                   ("echo", "feedback"): 0.6, ("radio", "drive"): 14,
-                   ("wobble", "vibrato"): 10}
+    RANDOM_CAPS = describe.CAPS
 
     def randomize(self, rng: random.Random | None = None):
         """A random mix for the lols: the pitch moved well away from normal plus one

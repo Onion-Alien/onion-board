@@ -5290,13 +5290,8 @@
   "Add to": "Hinzufügen zu",
   "AI": "KI",
   "Check your API key.": "Prüf deinen API-Schlüssel.",
-  "Choose a different name.": "Wähle einen anderen Namen.",
   "Couldn't connect to {name}.": "Verbindung zu {name} fehlgeschlagen.",
-  "Couldn't load the voice.": "Die Stimme ließ sich nicht laden.",
   "Create a voice": "Stimme erstellen",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beschreib die Stimme einer Figur. ElevenLabs erstellt Hörproben und liest deine Texte gegen Credits vor.",
-  "Generate previews": "Hörproben erstellen",
-  "Preview {n}": "Hörprobe {n}",
   "Voice description": "Stimmbeschreibung",
   "Release RAM": "RAM freigeben",
   "Releasing RAM…": "RAM wird freigegeben…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Deine Sounds brauchen viel Platz",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Du kannst das jederzeit unter Einstellungen → Allgemein ändern.",
-  "Save space, up to": "Platz sparen, bis"
+  "Save space, up to": "Platz sparen, bis",
+  "A raspy old pirate": "Ein heiserer alter Pirat",
+  "AI service": "KI-Dienst",
+  "Couldn't make that voice. Try describing it another way.": "Diese Stimme ließ sich nicht erstellen. Beschreib sie mal anders.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beschreib eine Stimme. Ein KI-Dienst, für den du einen Schlüssel hast, wählt die Effekte des Stimmverzerrers, und du kannst danach jeden davon ändern. Nur deine Worte werden gesendet.",
+  "Make the voice": "Stimme erstellen lassen",
+  "{name} sent an answer the app can't read. Try again.": "{name} hat eine Antwort geschickt, die die App nicht lesen kann. Versuch es noch mal."
 }

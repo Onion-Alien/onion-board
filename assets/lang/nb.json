@@ -5290,13 +5290,8 @@
   "Add to": "Legg til i",
   "AI": "KI",
   "Check your API key.": "Sjekk API-nøkkelen din.",
-  "Choose a different name.": "Velg et annet navn.",
   "Couldn't connect to {name}.": "Kunne ikke koble til {name}.",
-  "Couldn't load the voice.": "Kunne ikke laste stemmen.",
   "Create a voice": "Lag en stemme",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Beskriv stemmen til en figur. ElevenLabs bruker kredittene dine til å lage lydprøver og lese det du skriver.",
-  "Generate previews": "Lag lydprøver",
-  "Preview {n}": "Lydprøve {n}",
   "Voice description": "Stemmebeskrivelse",
   "Release RAM": "Frigjør RAM",
   "Releasing RAM…": "Frigjør RAM…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Lydene dine tar mye plass",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Du kan endre dette når som helst under Innstillinger → Generelt.",
-  "Save space, up to": "Spar plass, opptil"
+  "Save space, up to": "Spar plass, opptil",
+  "A raspy old pirate": "En hes gammel pirat",
+  "AI service": "KI-tjeneste",
+  "Couldn't make that voice. Try describing it another way.": "Stemmen kunne ikke lages. Prøv å beskrive den på en annen måte.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beskriv en stemme. En KI-tjeneste du har en nøkkel til, velger effektene til stemmeforvrengeren, og du kan endre hvilken som helst av dem etterpå. Bare ordene dine sendes.",
+  "Make the voice": "Lag stemmen",
+  "{name} sent an answer the app can't read. Try again.": "{name} sendte et svar appen ikke kan lese. Prøv igjen."
 }

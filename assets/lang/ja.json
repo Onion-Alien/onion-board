@@ -5192,13 +5192,8 @@
   "Add to": "追加先",
   "AI": "AI",
   "Check your API key.": "APIキーを確認してください。",
-  "Choose a different name.": "別の名前を選んでください。",
   "Couldn't connect to {name}.": "{name} に接続できませんでした。",
-  "Couldn't load the voice.": "ボイスを読み込めませんでした。",
   "Create a voice": "ボイスを作成",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "キャラクターの声を説明してください。ElevenLabs はあなたのクレジットで試聴用の音声を作り、入力した文を読み上げます。",
-  "Generate previews": "試聴音声を生成",
-  "Preview {n}": "試聴 {n}",
   "Voice description": "声の説明",
   "Release RAM": "メモリを解放",
   "Releasing RAM…": "メモリを解放中…",
@@ -5219,5 +5214,11 @@
   "Your sounds take a lot of space": "サウンドが容量をたくさん使っています",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "設定 → 一般 からいつでも変更できます。",
-  "Save space, up to": "容量を節約、上限"
+  "Save space, up to": "容量を節約、上限",
+  "A raspy old pirate": "しゃがれ声の老海賊",
+  "AI service": "AIサービス",
+  "Couldn't make that voice. Try describing it another way.": "その声を作れませんでした。別の言い方で説明してみてください。",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "声を説明してください。キーを持っているAIサービスがボイスチェンジャーのエフェクトを選び、あとからどれでも変えられます。送られるのはあなたの言葉だけです。",
+  "Make the voice": "声を作る",
+  "{name} sent an answer the app can't read. Try again.": "{name} から、アプリが読めない返事が届きました。もう一度お試しください。"
 }

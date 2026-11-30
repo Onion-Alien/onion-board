@@ -5388,13 +5388,8 @@
   "Add to": "Додати до",
   "AI": "ШІ",
   "Check your API key.": "Перевір свій ключ API.",
-  "Choose a different name.": "Вибери іншу назву.",
   "Couldn't connect to {name}.": "Не вдалося під’єднатися до {name}.",
-  "Couldn't load the voice.": "Не вдалося завантажити голос.",
   "Create a voice": "Створити голос",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Опиши голос персонажа. ElevenLabs використовує твої кредити, щоб створити зразки й озвучити введений текст.",
-  "Generate previews": "Створити зразки",
-  "Preview {n}": "Зразок {n}",
   "Voice description": "Опис голосу",
   "Release RAM": "Звільнити ОЗП",
   "Releasing RAM…": "Звільнення ОЗП…",
@@ -5415,5 +5410,11 @@
   "Your sounds take a lot of space": "Твої звуки займають багато місця",
   "{n} GB": "{n} ГБ",
   "You can change this any time in Settings → General.": "Це можна змінити будь-коли в Налаштування → Загальні.",
-  "Save space, up to": "Економити місце, до"
+  "Save space, up to": "Економити місце, до",
+  "A raspy old pirate": "Хрипкий старий пірат",
+  "AI service": "Сервіс ШІ",
+  "Couldn't make that voice. Try describing it another way.": "Не вдалося зробити цей голос. Спробуй описати його інакше.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Опиши голос. Сервіс ШІ, до якого в тебе є ключ, добере ефекти для зміни голосу, а потім ти зможеш змінити будь-який із них. Надсилаються лише твої слова.",
+  "Make the voice": "Зробити голос",
+  "{name} sent an answer the app can't read. Try again.": "{name} надіслав відповідь, яку застосунок не може прочитати. Спробуй ще раз."
 }

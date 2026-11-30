@@ -5290,13 +5290,8 @@
   "Add to": "इसमें जोड़ें",
   "AI": "एआई",
   "Check your API key.": "अपनी API कुंजी जाँचें।",
-  "Choose a different name.": "कोई दूसरा नाम चुनें।",
   "Couldn't connect to {name}.": "{name} से कनेक्ट नहीं हो पाया।",
-  "Couldn't load the voice.": "आवाज़ लोड नहीं हो पाई।",
   "Create a voice": "आवाज़ बनाएँ",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "किसी किरदार की आवाज़ का वर्णन करें। ElevenLabs आपके क्रेडिट से नमूने बनाता है और आपका लिखा हुआ पढ़ता है।",
-  "Generate previews": "नमूने बनाएँ",
-  "Preview {n}": "नमूना {n}",
   "Voice description": "आवाज़ का वर्णन",
   "Release RAM": "RAM खाली करें",
   "Releasing RAM…": "RAM खाली हो रही है…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "तुम्हारे साउंड बहुत जगह ले रहे हैं",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "तुम इसे कभी भी सेटिंग्स → जनरल में बदल सकते हो।",
-  "Save space, up to": "जगह बचाओ, ज़्यादा से ज़्यादा"
+  "Save space, up to": "जगह बचाओ, ज़्यादा से ज़्यादा",
+  "A raspy old pirate": "एक खुरदरी आवाज़ वाला बूढ़ा समुद्री डाकू",
+  "AI service": "AI सेवा",
+  "Couldn't make that voice. Try describing it another way.": "वह आवाज़ नहीं बन पाई। इसे किसी और तरह से बताकर देखें।",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "कोई आवाज़ बताएं। जिस AI सेवा की कुंजी आपके पास है, वह वॉइस चेंजर के इफ़ेक्ट चुनती है, और बाद में आप उनमें से कोई भी बदल सकते हैं। सिर्फ़ आपके शब्द भेजे जाते हैं।",
+  "Make the voice": "आवाज़ बनाएं",
+  "{name} sent an answer the app can't read. Try again.": "{name} ने ऐसा जवाब भेजा जिसे ऐप पढ़ नहीं सकता। फिर से कोशिश करें।"
 }

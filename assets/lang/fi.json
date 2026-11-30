@@ -5290,13 +5290,8 @@
   "Add to": "Lisää kohteeseen",
   "AI": "Tekoäly",
   "Check your API key.": "Tarkista API-avaimesi.",
-  "Choose a different name.": "Valitse toinen nimi.",
   "Couldn't connect to {name}.": "Yhteyttä palveluun {name} ei saatu.",
-  "Couldn't load the voice.": "Ääntä ei voitu ladata.",
   "Create a voice": "Luo ääni",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Kuvaile hahmon ääntä. ElevenLabs käyttää krediittejäsi näytteiden luomiseen ja kirjoittamiesi rivien lukemiseen.",
-  "Generate previews": "Luo näytteet",
-  "Preview {n}": "Näyte {n}",
   "Voice description": "Äänen kuvaus",
   "Release RAM": "Vapauta RAM-muistia",
   "Releasing RAM…": "Vapautetaan RAM-muistia…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "Äänesi vievät paljon tilaa",
   "{n} GB": "{n} Gt",
   "You can change this any time in Settings → General.": "Voit muuttaa tätä milloin vain kohdassa Asetukset → Yleiset.",
-  "Save space, up to": "Säästä tilaa, enintään"
+  "Save space, up to": "Säästä tilaa, enintään",
+  "A raspy old pirate": "Käheä vanha merirosvo",
+  "AI service": "Tekoälypalvelu",
+  "Couldn't make that voice. Try describing it another way.": "Ääntä ei voitu tehdä. Kuvaile se toisin.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Kuvaile ääni. Tekoälypalvelu, johon sinulla on avain, valitsee äänenmuuntimen efektit, ja voit muuttaa mitä tahansa niistä jälkeenpäin. Vain sanasi lähetetään.",
+  "Make the voice": "Tee ääni",
+  "{name} sent an answer the app can't read. Try again.": "{name} lähetti vastauksen, jota sovellus ei osaa lukea. Yritä uudelleen."
 }

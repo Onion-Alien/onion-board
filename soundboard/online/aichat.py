@@ -1,0 +1,197 @@
+"""Ask an AI chat service the user has a key for for one JSON answer.
+
+Each service is one small adapter (`Service`): where to send the question, how to put
+the key on it, and where the answer is in what comes back. The rest of the app only
+calls `ask()` and stays the same whichever service is picked. Keys are kept in Windows
+Credential Manager, one per service (`read_key` / `remember_key`), never in settings.
+"""
+from __future__ import annotations
+
+import ctypes
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from ctypes import wintypes
+from dataclasses import dataclass
+from typing import Any
+
+from soundboard.i18n import _
+from soundboard.online import net
+
+FEATURE = "voice_servers"     # the switch in Settings → Privacy that turns it off
+TIMEOUT_S = 60
+MAX_RESPONSE = 1024 * 1024
+KEY_RE = re.compile(r"[\x21-\x7e]{8,512}")   # printable, no spaces: never a header break
+
+
+class AskError(RuntimeError):
+    expected = True
+
+
+@dataclass(frozen=True)
+class Service:
+    id: str
+    name: str                          # shown in the dropdown, never translated
+    url: str
+    headers: Callable[[str], dict]     # the key -> the headers that carry it
+    body: Callable[[str, str, dict], dict]   # (system, question, schema) -> request
+    answer: Callable[[Any], str]       # the reply's JSON -> the answer's text
+
+
+def _chat_body(model: str) -> Callable[[str, str, dict], dict]:
+    def body(system: str, question: str, schema: dict) -> dict:
+        return {"model": model,
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": question}],
+                "response_format": {"type": "json_schema", "json_schema": {
+                    "name": "answer", "strict": True, "schema": schema}}}
+    return body
+
+
+def _chat_answer(reply) -> str:
+    return reply["choices"][0]["message"]["content"]
+
+
+def _claude_body(system: str, question: str, schema: dict) -> dict:
+    return {"model": "claude-opus-5-5", "max_tokens": 8000, "system": system,
+            "messages": [{"role": "user", "content": question}],
+            "output_config": {"effort": "low",
+                              "format": {"type": "json_schema", "schema": schema}}}
+
+
+def _claude_answer(reply) -> str:
+    if reply.get("stop_reason") == "refusal":
+        raise ValueError("refused")
+    return "".join(b["text"] for b in reply["content"] if b.get("type") == "text")
+
+
+def _gemini_body(system: str, question: str, schema: dict) -> dict:
+    return {"systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": question}]}],
+            "generationConfig": {"responseMimeType": "application/json",
+                                 "responseSchema": _no_extras(schema)}}
+
+
+def _gemini_answer(reply) -> str:
+    return "".join(p.get("text", "") for p in reply["candidates"][0]["content"]["parts"])
+
+
+def _no_extras(schema):
+    """Gemini's schemas have no `additionalProperties`: the same schema without it."""
+    if isinstance(schema, dict):
+        return {k: _no_extras(v) for k, v in schema.items() if k != "additionalProperties"}
+    if isinstance(schema, list):
+        return [_no_extras(v) for v in schema]
+    return schema
+
+
+SERVICES: tuple[Service, ...] = (
+    Service("openai", "OpenAI", "https://api.openai.com/v1/chat/completions",
+            lambda key: {"Authorization": f"Bearer {key}"},
+            _chat_body("gpt-5-mini"), _chat_answer),
+    Service("anthropic", "Anthropic (Claude)", "https://api.anthropic.com/v1/messages",
+            lambda key: {"x-api-key": key, "anthropic-version": "2023-06-01"},
+            _claude_body, _claude_answer),
+    Service("gemini", "Google Gemini",
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            "gemini-2.5-flash:generateContent",
+            lambda key: {"x-goog-api-key": key}, _gemini_body, _gemini_answer),
+    Service("openrouter", "OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
+            lambda key: {"Authorization": f"Bearer {key}"},
+            _chat_body("openrouter/auto"), _chat_answer),
+)
+BY_ID = {s.id: s for s in SERVICES}
+
+
+def ask(service: str, key: str, system: str, question: str, schema: dict) -> dict:
+    """One question to `service` with the user's `key`; the answer, which must be one
+    JSON object (nothing around it). Raises AskError with a message for the user."""
+    s = BY_ID.get(service)
+    if s is None:
+        raise AskError(_("Couldn't connect to {name}.", name=service))
+    if not KEY_RE.fullmatch(key):
+        raise AskError(_("Check your API key."))
+    req = urllib.request.Request(s.url, json.dumps(s.body(system, question, schema)).encode(),
+                                 {"Content-Type": "application/json"})
+    for name, value in s.headers(key).items():
+        # never forwarded on a redirect, even to another HTTPS host
+        req.add_unredirected_header(name, value)
+    try:
+        with net.urlopen(req, timeout=TIMEOUT_S, feature=FEATURE) as response:
+            raw = response.read(MAX_RESPONSE + 1)
+    except net.FeatureOff as exc:
+        raise AskError(str(exc)) from None
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise AskError(_("Check your API key.")) from None
+        raise AskError(f"{s.name} · HTTP {exc.code}") from None
+    except OSError:
+        raise AskError(_("Couldn't connect to {name}.", name=s.name)) from None
+    try:
+        if len(raw) > MAX_RESPONSE:
+            raise ValueError("too big")
+        answer = json.loads(s.answer(json.loads(raw)))
+        if isinstance(answer, dict):
+            return answer
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+        pass
+    raise AskError(_("{name} sent an answer the app can't read. Try again.", name=s.name))
+
+
+# ------------------------------------------------------------------ keys
+class _Credential(ctypes.Structure):
+    _fields_ = [
+        ("flags", wintypes.DWORD), ("type", wintypes.DWORD),
+        ("target", wintypes.LPWSTR), ("comment", wintypes.LPWSTR),
+        ("written", wintypes.FILETIME), ("size", wintypes.DWORD),
+        ("blob", ctypes.POINTER(ctypes.c_ubyte)), ("persist", wintypes.DWORD),
+        ("count", wintypes.DWORD), ("attributes", ctypes.c_void_p),
+        ("alias", wintypes.LPWSTR), ("username", wintypes.LPWSTR),
+    ]
+
+
+def _vault() -> Any:
+    if sys.platform != "win32":
+        raise OSError("Windows Credential Manager is unavailable")
+    dll = ctypes.WinDLL("Advapi32", use_last_error=True)
+    pointer = ctypes.POINTER(_Credential)
+    dll.CredReadW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                              ctypes.POINTER(pointer)]
+    dll.CredWriteW.argtypes = [pointer, wintypes.DWORD]
+    dll.CredFree.argtypes = [ctypes.c_void_p]
+    dll.CredFree.restype = None
+    return dll
+
+
+def _target(service: str) -> str:
+    if service not in BY_ID:
+        raise ValueError("unknown service")
+    return f"OnionBoard/AI/{service}"
+
+
+def read_key(service: str) -> str:
+    """The key saved for `service` ("" if none). OSError off Windows."""
+    vault = _vault()
+    cred = ctypes.POINTER(_Credential)()
+    if not vault.CredReadW(_target(service), 1, 0, ctypes.byref(cred)):
+        if ctypes.get_last_error() == 1168:  # ERROR_NOT_FOUND
+            return ""
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return ctypes.string_at(cred.contents.blob, cred.contents.size).decode()
+    finally:
+        vault.CredFree(cred)
+
+
+def remember_key(service: str, key: str):
+    """Keep `key` for `service` (replacing the one before)."""
+    vault = _vault()
+    data = key.encode()
+    blob = (ctypes.c_ubyte * len(data)).from_buffer_copy(data)
+    cred = _Credential(type=1, target=_target(service), size=len(data), blob=blob,
+                       persist=2)   # generic, this PC's user only
+    if not vault.CredWriteW(ctypes.byref(cred), 0):
+        raise ctypes.WinError(ctypes.get_last_error())

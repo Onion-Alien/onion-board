@@ -5290,13 +5290,8 @@
   "Add to": "Hozzáadás ehhez",
   "AI": "MI",
   "Check your API key.": "Ellenőrizd az API-kulcsodat.",
-  "Choose a different name.": "Válassz másik nevet.",
   "Couldn't connect to {name}.": "Nem sikerült csatlakozni ehhez: {name}.",
-  "Couldn't load the voice.": "Nem sikerült betölteni a hangot.",
   "Create a voice": "Hang létrehozása",
-  "Describe a character voice. ElevenLabs generates previews and speaks your typed lines using your credits.": "Írd le egy karakter hangját. Az ElevenLabs a kreditjeidből készít mintákat és olvassa fel a beírt szöveget.",
-  "Generate previews": "Minták készítése",
-  "Preview {n}": "{n}. minta",
   "Voice description": "A hang leírása",
   "Release RAM": "RAM felszabadítása",
   "Releasing RAM…": "RAM felszabadítása…",
@@ -5317,5 +5312,11 @@
   "Your sounds take a lot of space": "A hangjaid sok helyet foglalnak",
   "{n} GB": "{n} GB",
   "You can change this any time in Settings → General.": "Bármikor megváltoztathatod a Beállítások → Általános alatt.",
-  "Save space, up to": "Helytakarékos, legfeljebb"
+  "Save space, up to": "Helytakarékos, legfeljebb",
+  "A raspy old pirate": "Egy rekedt öreg kalóz",
+  "AI service": "MI-szolgáltatás",
+  "Couldn't make that voice. Try describing it another way.": "Ezt a hangot nem sikerült elkészíteni. Próbáld másképp leírni.",
+  "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Írj le egy hangot. Egy MI-szolgáltatás, amelyhez van kulcsod, kiválasztja a hangváltó effektjeit, utána pedig bármelyiket módosíthatod. Csak a szavaidat küldjük el.",
+  "Make the voice": "Hang elkészítése",
+  "{name} sent an answer the app can't read. Try again.": "A(z) {name} olyan választ küldött, amelyet az alkalmazás nem tud olvasni. Próbáld újra."
 }
