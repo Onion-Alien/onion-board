@@ -5319,5 +5319,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beschreib eine Stimme. Ein KI-Dienst, für den du einen Schlüssel hast, wählt die Effekte des Stimmverzerrers, und du kannst danach jeden davon ändern. Nur deine Worte werden gesendet.",
   "Make the voice": "Stimme erstellen lassen",
   "{name} sent an answer the app can't read. Try again.": "{name} hat eine Antwort geschickt, die die App nicht lesen kann. Versuch es noch mal.",
-  "What the AI made": "Was die KI gemacht hat"
+  "What the AI made": "Was die KI gemacht hat",
+  "Freed {size}": "{size} freigegeben",
+  "Sounds in RAM": "Sounds im RAM"
 }

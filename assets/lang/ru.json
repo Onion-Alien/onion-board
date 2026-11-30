@@ -5417,5 +5417,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Опиши голос. Сервис ИИ, для которого у тебя есть ключ, подберёт эффекты для смены голоса, а потом ты сможешь изменить любой из них. Отправляются только твои слова.",
   "Make the voice": "Сделать голос",
   "{name} sent an answer the app can't read. Try again.": "{name} прислал ответ, который приложение не может прочитать. Попробуй ещё раз.",
-  "What the AI made": "Что сделал ИИ"
+  "What the AI made": "Что сделал ИИ",
+  "Freed {size}": "Освобождено {size}",
+  "Sounds in RAM": "Звуки в ОЗУ"
 }

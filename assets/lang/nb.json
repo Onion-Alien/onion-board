@@ -5319,5 +5319,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beskriv en stemme. En KI-tjeneste du har en nøkkel til, velger effektene til stemmeforvrengeren, og du kan endre hvilken som helst av dem etterpå. Bare ordene dine sendes.",
   "Make the voice": "Lag stemmen",
   "{name} sent an answer the app can't read. Try again.": "{name} sendte et svar appen ikke kan lese. Prøv igjen.",
-  "What the AI made": "Hva KI-en laget"
+  "What the AI made": "Hva KI-en laget",
+  "Freed {size}": "Frigjorde {size}",
+  "Sounds in RAM": "Lyder i RAM"
 }

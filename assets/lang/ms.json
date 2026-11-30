@@ -5221,5 +5221,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Terangkan satu suara. Perkhidmatan AI yang anda ada kuncinya memilih kesan penukar suara, dan anda boleh menukar mana-mana selepas itu. Hanya perkataan anda yang dihantar.",
   "Make the voice": "Buat suara",
   "{name} sent an answer the app can't read. Try again.": "{name} menghantar jawapan yang tidak dapat dibaca oleh aplikasi. Cuba lagi.",
-  "What the AI made": "Apa yang dibuat oleh AI"
+  "What the AI made": "Apa yang dibuat oleh AI",
+  "Freed {size}": "{size} dibebaskan",
+  "Sounds in RAM": "Bunyi dalam RAM"
 }

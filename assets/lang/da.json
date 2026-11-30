@@ -5319,5 +5319,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Beskriv en stemme. En AI-tjeneste, du har en nøgle til, vælger stemmeskifterens effekter, og du kan ændre dem alle bagefter. Kun dine ord bliver sendt.",
   "Make the voice": "Lav stemmen",
   "{name} sent an answer the app can't read. Try again.": "{name} sendte et svar, appen ikke kan læse. Prøv igen.",
-  "What the AI made": "Hvad AI'en lavede"
+  "What the AI made": "Hvad AI'en lavede",
+  "Freed {size}": "Frigjort {size}",
+  "Sounds in RAM": "Lyde i RAM"
 }

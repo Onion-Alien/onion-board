@@ -5221,5 +5221,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "声を説明してください。キーを持っているAIサービスがボイスチェンジャーのエフェクトを選び、あとからどれでも変えられます。送られるのはあなたの言葉だけです。",
   "Make the voice": "声を作る",
   "{name} sent an answer the app can't read. Try again.": "{name} から、アプリが読めない返事が届きました。もう一度お試しください。",
-  "What the AI made": "AIが作ったもの"
+  "What the AI made": "AIが作ったもの",
+  "Freed {size}": "{size} 解放しました",
+  "Sounds in RAM": "メモリ上のサウンド"
 }

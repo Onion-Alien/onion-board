@@ -5221,5 +5221,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "목소리를 설명하세요. 키가 있는 AI 서비스가 보이스 체인저 효과를 골라 주고, 나중에 무엇이든 바꿀 수 있어요. 입력한 말만 전송돼요.",
   "Make the voice": "목소리 만들기",
   "{name} sent an answer the app can't read. Try again.": "{name}에서 앱이 읽을 수 없는 답변을 보냈어요. 다시 시도하세요.",
-  "What the AI made": "AI가 만든 것"
+  "What the AI made": "AI가 만든 것",
+  "Freed {size}": "{size} 확보함",
+  "Sounds in RAM": "메모리의 사운드"
 }

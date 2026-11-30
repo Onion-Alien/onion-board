@@ -152,6 +152,22 @@ class CacheControl(Controller):
             log.info("packed away %d long sounds (%.0f MB) to stay under %.1f GB",
                      len(drop), freed / 2**20, cap / 2**30)
 
+    def sleep_all(self) -> int:
+        """Release RAM: every board sound not in use leaves RAM, asleep until it's pressed
+        (read back from its unpacked copy, which stays on disk). Returns how many."""
+        mw = self.mw
+        keep = set(mw.engine.playing()) | set(mw.soundctl._loading)
+        keep |= {sid for sid in mw.audio if mw.editctl.rendering(sid) is not None}
+        keep |= set(mw.editctl._editors)   # open in Edit sound: its preview needs it
+        drop = [m.id for m in mw.cfg.sounds if m.id in mw.audio and m.id not in keep]
+        for sid in drop:
+            mw.audio.pop(sid, None)
+            mw.engine.forget(sid)
+            self.sleeping.add(sid)
+        if drop:
+            log.info("released %d sounds from RAM", len(drop))
+        return len(drop)
+
     # ------------------------------------------------------------------ the mode
     def set_mode(self, mode: str, cap_gb: int | None = None):
         """Switch the cache's mode (Settings, the pop-up) and apply it at once."""

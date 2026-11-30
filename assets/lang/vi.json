@@ -5221,5 +5221,7 @@
   "Describe a voice. An AI service you have a key for picks the voice changer's effects, and you can change any of them after. Only your words are sent.": "Mô tả một giọng nói. Dịch vụ AI mà bạn có khóa sẽ chọn hiệu ứng của bộ đổi giọng, và sau đó bạn có thể đổi bất kỳ hiệu ứng nào. Chỉ những lời bạn gõ được gửi đi.",
   "Make the voice": "Tạo giọng",
   "{name} sent an answer the app can't read. Try again.": "{name} gửi câu trả lời mà ứng dụng không đọc được. Hãy thử lại.",
-  "What the AI made": "Những gì AI đã làm"
+  "What the AI made": "Những gì AI đã làm",
+  "Freed {size}": "Đã giải phóng {size}",
+  "Sounds in RAM": "Âm thanh trong RAM"
 }
