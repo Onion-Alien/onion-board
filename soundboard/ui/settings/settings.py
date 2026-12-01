@@ -112,7 +112,8 @@ class SettingsDialog(QDialog, Built):
     TITLE_COG = 18   # the heading's cog, px
     PAGE_TOP = 18    # the pages start this far down: where a tab's do (its 10 + 8)
     # (the arrow is moved by _level_icons; a click shows no ring round it, Tab still does)
-    BACK_STYLE = ("QPushButton { padding:7px 0px 7px 3px; }"
+    BACK_SIZE = 24
+    BACK_STYLE = ("QPushButton { padding:0px; border-radius:6px; }"
                   "QPushButton:pressed { border-color:transparent; }")
 
     # the row between the everyday pages and the rest: Show advanced / Hide advanced.
@@ -274,14 +275,13 @@ class SettingsDialog(QDialog, Built):
         self.title_cog = _Mark("settings", "accent", self.TITLE_COG)
         self.title_cog.setObjectName("pagetitlecog")   # (moved by _level_icons)
         self._title_cog()
-        # Keep the arrow over the category icons, with room between its hover
+        # Keep the arrow compact and centred, with room between its hover
         # background and the heading.
-        back.setFixedWidth(26)   # (just round the arrow: the heading right after it)
-        # 14 px of padding: the controls' height
+        back.setFixedSize(self.BACK_SIZE, self.BACK_SIZE)
         back.setStyleSheet(self.BACK_STYLE)
         top = self._top = QHBoxLayout()
         top.setSpacing(2)   # (the heading close after the arrow)
-        top.addWidget(back)
+        top.addWidget(back, 0, Qt.AlignmentFlag.AlignVCenter)
         top.addWidget(self.page_title)
         top.addSpacing(4)   # (the cog as close as the arrow)
         top.addWidget(self.title_cog)

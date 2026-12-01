@@ -81,7 +81,6 @@ class _BackArrow(QPushButton):
     pixel (as _Mark): its button, hover and focus look as any quiet one's."""
 
     dy = 0.0
-    BACK_LEFT = 3   # (the padding's left: SettingsDialog.BACK_STYLE)
 
     def paintEvent(self, e):
         opt = QStyleOptionButton()
@@ -89,9 +88,9 @@ class _BackArrow(QPushButton):
         opt.icon = QIcon()
         p = QPainter(self)
         self.style().drawControl(QStyle.ControlElement.CE_PushButton, opt, p, self)
-        side, left = self.iconSize().height(), self.BACK_LEFT
+        side = self.iconSize().height()
         _draw_icon(p, self, "back", "text" if self.isEnabled() else "muted", side,
-                   left + (self.width() - left - side) / 2, self.height() / 2 + self.dy)
+                   (self.width() - side) / 2, self.height() / 2 + self.dy)
         p.end()
 
 
