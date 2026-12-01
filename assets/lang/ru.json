@@ -5429,5 +5429,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Проигрывает короткий тестовый звук в микрофон, чтобы проверить, слышат ли его другие.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Отправка выключена. Включите её, чтобы отправить тестовый звук в микрофон.",
   "Test mic": "Проверить микрофон",
-  "Your mic isn't connected yet.": "Микрофон ещё не подключён."
+  "Your mic isn't connected yet.": "Микрофон ещё не подключён.",
+  "Unlocked": "Открыто",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Открытая ограниченная серия: другим она больше недоступна. Ты открыл её, использовав в ограниченный период."
 }

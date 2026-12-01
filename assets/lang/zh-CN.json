@@ -5233,5 +5233,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "向你的麦克风播放一段简短的测试音，方便确认别人能否听到。",
   "Sending is off. Turn it on to send the test sound to your mic.": "发送已关闭。请先打开，再将测试音发送到麦克风。",
   "Test mic": "测试麦克风",
-  "Your mic isn't connected yet.": "你的麦克风尚未连接。"
+  "Your mic isn't connected yet.": "你的麦克风尚未连接。",
+  "Unlocked": "已解锁",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "已解锁限定版：其他人已无法获取。你在限定期间使用过，因此永久解锁了它。"
 }

@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Speelt een kort testgeluid af via je microfoon zodat je kunt checken of anderen het horen.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Verzenden staat uit. Zet het aan om het testgeluid naar je microfoon te sturen.",
   "Test mic": "Microfoon testen",
-  "Your mic isn't connected yet.": "Je microfoon is nog niet verbonden."
+  "Your mic isn't connected yet.": "Je microfoon is nog niet verbonden.",
+  "Unlocked": "Ontgrendeld",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ontgrendelde beperkte editie: anderen kunnen deze niet meer krijgen. Je hebt hem ontgrendeld door hem tijdens de beperkte periode te gebruiken."
 }

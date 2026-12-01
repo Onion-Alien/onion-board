@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Joue un court son de test dans ton micro pour vérifier que les autres l'entendent.",
   "Sending is off. Turn it on to send the test sound to your mic.": "L'envoi est désactivé. Active-le pour envoyer le son de test dans ton micro.",
   "Test mic": "Tester le micro",
-  "Your mic isn't connected yet.": "Ton micro n'est pas encore connecté."
+  "Your mic isn't connected yet.": "Ton micro n'est pas encore connecté.",
+  "Unlocked": "Débloqué",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Édition limitée débloquée : les autres ne peuvent plus l'obtenir. Tu l'as débloquée en l'utilisant pendant sa période limitée."
 }

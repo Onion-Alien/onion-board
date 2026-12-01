@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Spiller en kort testlyd inn i mikrofonen din så du kan sjekke om andre hører den.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Sending er av. Slå det på for å sende testlyden til mikrofonen din.",
   "Test mic": "Test mikrofon",
-  "Your mic isn't connected yet.": "Mikrofonen din er ikke koblet til ennå."
+  "Your mic isn't connected yet.": "Mikrofonen din er ikke koblet til ennå.",
+  "Unlocked": "Låst opp",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Opplåst begrenset utgave: andre kan ikke få den lenger. Du låste den opp ved å bruke den i den begrensede perioden."
 }

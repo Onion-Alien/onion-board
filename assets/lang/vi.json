@@ -5233,5 +5233,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Phát một âm thanh thử ngắn vào mic để bạn kiểm tra xem người khác có nghe thấy không.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Đang tắt gửi âm thanh. Hãy bật lên để gửi âm thanh thử vào mic.",
   "Test mic": "Kiểm tra mic",
-  "Your mic isn't connected yet.": "Mic của bạn chưa được kết nối."
+  "Your mic isn't connected yet.": "Mic của bạn chưa được kết nối.",
+  "Unlocked": "Đã mở khóa",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Phiên bản giới hạn đã mở khóa: người khác không thể nhận nữa. Bạn đã mở khóa nhờ sử dụng trong thời gian giới hạn."
 }

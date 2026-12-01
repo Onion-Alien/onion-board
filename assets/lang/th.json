@@ -5233,5 +5233,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "เล่นเสียงทดสอบสั้นๆ เข้าไมค์เพื่อให้คุณเช็กได้ว่าคนอื่นได้ยินหรือไม่",
   "Sending is off. Turn it on to send the test sound to your mic.": "ปิดการส่งเสียงอยู่ เปิดเพื่อส่งเสียงทดสอบเข้าไมค์ของคุณ",
   "Test mic": "ทดสอบไมค์",
-  "Your mic isn't connected yet.": "ไมค์ของคุณยังไม่ได้เชื่อมต่อ"
+  "Your mic isn't connected yet.": "ไมค์ของคุณยังไม่ได้เชื่อมต่อ",
+  "Unlocked": "ปลดล็อกแล้ว",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "รุ่นลิมิเต็ดที่ปลดล็อกแล้ว: คนอื่นไม่สามารถรับธีมนี้ได้อีกต่อไป คุณปลดล็อกไว้แล้วเพราะใช้งานในช่วงเวลาจำกัด"
 }

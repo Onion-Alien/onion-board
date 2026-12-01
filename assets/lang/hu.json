@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Rövid teszthangot játszik le a mikrofonodba, hogy ellenőrizhesd, hallják-e mások.",
   "Sending is off. Turn it on to send the test sound to your mic.": "A küldés ki van kapcsolva. Kapcsold be, hogy a teszthang eljusson a mikrofonodba.",
   "Test mic": "Mikrofon tesztelése",
-  "Your mic isn't connected yet.": "A mikrofonod még nincs csatlakoztatva."
+  "Your mic isn't connected yet.": "A mikrofonod még nincs csatlakoztatva.",
+  "Unlocked": "Feloldva",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Feloldott limitált kiadás: mások már nem szerezhetik meg. Azért oldottad fel, mert a limitált időszakban használtad."
 }
