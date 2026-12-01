@@ -26,9 +26,16 @@ _tiles: dict[str, QBrush | None] = {}
 def _tile(name: str) -> QBrush | None:
     """A theme's texture as a brush for its preview card (None: the theme has none)."""
     if name not in _tiles:
-        kind = theme.THEMES[name].get("texture", "")
-        _tiles[name] = (QBrush(QPixmap.fromImage(theme.texture_image(kind, theme.THEMES[name])))
-                        if kind in theme.TEXTURES else None)
+        tk = theme.THEMES[name]
+        kind = tk.get("texture", "")
+        bar_kind = f"{kind}_bar"
+        if bar_kind in theme.TEXTURES:
+            img = theme.texture_image(bar_kind, {**tk, "texture_strength": 1.6}, size=150)
+            _tiles[name] = QBrush(QPixmap.fromImage(img))
+        elif kind in theme.TEXTURES:
+            _tiles[name] = QBrush(QPixmap.fromImage(theme.texture_image(kind, tk)))
+        else:
+            _tiles[name] = None
     return _tiles[name]
 
 
