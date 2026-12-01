@@ -166,16 +166,15 @@ class _HTTPSConnection(_Logged, http.client.HTTPSConnection):
             self._handshake(self._context)   # pyright: ignore[reportAttributeAccessIssue]
         except ssl.SSLCertVerificationError as exc:
             # Windows' intermediate cache can contain an expired copy of the CA
-            # the server just sent. OpenSSL prefers that cached issuer. Try the
-            # server's chain against trusted roots before sending HTTP.
-            if (sys.platform != "win32" or exc.verify_code != 10
-                    or self.feature not in {"sound_store", "usage_stats"} or self._stale()):
+            # the server just sent (10), or a fresh Windows hasn't fetched the
+            # site's root yet (20: Windows adds roots the first time its own
+            # networking needs one; OpenSSL only reads the store). Try the server's
+            # chain against the bundled public roots before sending HTTP.
+            if (sys.platform != "win32" or exc.verify_code not in _ROOTS_RETRY.get(
+                    self.feature, ()) or self._stale()):
                 raise
-            # Only the two public services may use the bundled public roots.
-            from soundboard.core import usage
-            from soundboard.online import store
-            endpoint = store.BASE if self.feature == "sound_store" else usage.ENDPOINT
-            if self.host != urllib.parse.urlsplit(endpoint).hostname:
+            # Only the named public services may use the bundled public roots.
+            if self.host not in _public_hosts(self.feature):
                 raise
             self._handshake(_community_tls_context())
 
@@ -238,6 +237,28 @@ class _HTTPSHandler(urllib.request.HTTPSHandler):
 TLS_KEEP_S = 3600   # the shared TLS context is made again after this long
 _tls: tuple[ssl.SSLContext | None, float] = (None, 0.0)   # (context, made at)
 _tls_lock = threading.Lock()
+
+
+# Which certificate errors a feature's public services retry with the bundled roots:
+# 10 an expired intermediate Windows cached, 20 a root Windows hasn't fetched yet.
+_ROOTS_RETRY: dict[str, tuple[int, ...]] = {
+    "sound_store": (10,), "usage_stats": (10,), "voice_servers": (20,)}
+
+
+def _public_hosts(feature: str) -> set[str]:
+    """The hosts of `feature`'s own public services (never a user-typed server)."""
+    if feature == "sound_store":
+        from soundboard.online import store
+        urls = [store.BASE]
+    elif feature == "usage_stats":
+        from soundboard.core import usage
+        urls = [usage.ENDPOINT]
+    elif feature == "voice_servers":
+        from soundboard.online import aichat   # the AI services Create a voice asks
+        urls = [s.url for s in aichat.SERVICES]
+    else:
+        urls = []
+    return {urllib.parse.urlsplit(u).hostname or "" for u in urls}
 
 
 def _community_tls_context() -> ssl.SSLContext:
