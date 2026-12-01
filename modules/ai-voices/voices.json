@@ -335,6 +335,226 @@
       "mix": [[60, 0.5], [85, 0.25], [171, 0.25]],
       "formant": -2.0,
       "pitch_hz": 72
+    },
+    {
+      "id": "kodiak",
+      "name": "Kodiak",
+      "emoji": "🐺",
+      "description": "Low and weathered.",
+      "about": "A weathered, low man's voice with a dry, steady rumble. Good for a tracker, a bounty hunter or a lone wolf.",
+      "tags": ["Man"],
+      "mix": [[46, 0.5], [130, 0.25], [198, 0.25]],
+      "formant": -1.0,
+      "pitch_hz": 84
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno",
+      "emoji": "🥊",
+      "description": "Heavy and punchy.",
+      "about": "A thick, heavy man's voice with a tough street edge. Good for a bodyguard, a boxer or a gruff henchman.",
+      "tags": ["Man"],
+      "mix": [[12, 0.5], [183, 0.5]],
+      "formant": -1.0,
+      "pitch_hz": 92
+    },
+    {
+      "id": "arthur",
+      "name": "Arthur",
+      "emoji": "📜",
+      "description": "Warm, older storyteller.",
+      "about": "A warm, measured older man's voice with a calm cadence. Good for a scholar, a mentor or a fireside narrator.",
+      "tags": ["Man"],
+      "mix": [[199, 0.5], [175, 0.25], [39, 0.25]],
+      "formant": -0.5,
+      "pitch_hz": 102
+    },
+    {
+      "id": "cole",
+      "name": "Cole",
+      "emoji": "🎸",
+      "description": "Smooth and easygoing.",
+      "about": "A relaxed, smooth baritone with a friendly warmth. Good for a radio host, a traveller or an easygoing friend.",
+      "tags": ["Man"],
+      "mix": [[135, 0.5], [168, 0.25], [49, 0.25]],
+      "formant": 0.0,
+      "pitch_hz": 110
+    },
+    {
+      "id": "vance",
+      "name": "Vance",
+      "emoji": "🕶️",
+      "description": "Sharp and dry.",
+      "about": "A crisp, cool man's voice with a dry edge. Good for a detective, a mastermind or a smooth villain.",
+      "tags": ["Man"],
+      "mix": [[144, 0.5], [134, 0.5]],
+      "formant": -0.5,
+      "pitch_hz": 116
+    },
+    {
+      "id": "leo",
+      "name": "Leo",
+      "emoji": "⚡",
+      "description": "Upbeat young guy.",
+      "about": "A bright, energetic young man's voice with lots of spark. Good for a hero, a sidekick or an excited teammate.",
+      "tags": ["Man"],
+      "mix": [[23, 0.5], [73, 0.5]],
+      "formant": 0.5,
+      "pitch_hz": 134
+    },
+    {
+      "id": "toby",
+      "name": "Toby",
+      "emoji": "🛹",
+      "description": "Light and quick.",
+      "about": "A high, light young guy's voice, a touch brighter than Riley. Good for a teen, a scout or a fast-talking rogue.",
+      "tags": ["Man"],
+      "mix": [[23, 0.5], [173, 0.25], [62, 0.25]],
+      "formant": 1.0,
+      "pitch_hz": 148
+    },
+    {
+      "id": "ash",
+      "name": "Ash",
+      "emoji": "🌫️",
+      "description": "Cool and neutral.",
+      "about": "A calm, low-middle voice that doesn't lean man or woman. Good for a mysterious wanderer or a quiet hacker.",
+      "tags": ["Either"],
+      "mix": [[82, 0.5], [88, 0.5]],
+      "formant": 0.0,
+      "pitch_hz": 152
+    },
+    {
+      "id": "sky",
+      "name": "Sky",
+      "emoji": "☁️",
+      "description": "Light and in-between.",
+      "about": "A bright, airy voice sitting gently between men's and women's voices. Good for a spirit, a mage or a friendly AI.",
+      "tags": ["Either"],
+      "mix": [[33, 0.5], [139, 0.25], [1, 0.25]],
+      "formant": 0.5,
+      "pitch_hz": 172
+    },
+    {
+      "id": "raven",
+      "name": "Raven",
+      "emoji": "🪶",
+      "description": "Low and cool.",
+      "about": "A cool, low woman's voice with a dry, smoky edge. Good for an assassin, a rebel or a sharp-tongued antihero.",
+      "tags": ["Woman"],
+      "mix": [[20, 0.5], [126, 0.5]],
+      "formant": -1.0,
+      "pitch_hz": 148
+    },
+    {
+      "id": "margo",
+      "name": "Margo",
+      "emoji": "🎭",
+      "description": "Rich and commanding.",
+      "about": "A bold, full-voiced woman with a steady, commanding presence. Good for a captain, a queen or a sharp boss.",
+      "tags": ["Woman"],
+      "mix": [[42, 0.5], [98, 0.5]],
+      "formant": -0.5,
+      "pitch_hz": 170
+    },
+    {
+      "id": "claire",
+      "name": "Claire",
+      "emoji": "🎙️",
+      "description": "Crisp and clear.",
+      "about": "A clean, articulate woman's voice with a broadcast-ready tone. Good for a reporter, an announcer or a calm guide.",
+      "tags": ["Woman"],
+      "mix": [[77, 0.5], [90, 0.5]],
+      "formant": 0.0,
+      "pitch_hz": 195
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "emoji": "🔥",
+      "description": "Bold and lively.",
+      "about": "A fiery, expressive woman's voice with plenty of punch. Good for a fighter, a pirate captain or a fierce rival.",
+      "tags": ["Woman"],
+      "mix": [[38, 0.5], [113, 0.25], [6, 0.25]],
+      "formant": 0.0,
+      "pitch_hz": 208
+    },
+    {
+      "id": "faye",
+      "name": "Faye",
+      "emoji": "🌙",
+      "description": "Airy and dreamy.",
+      "about": "A light, gentle woman's voice with a soft, dreamy quality. Good for a fairy, a mystic or a quiet narrator.",
+      "tags": ["Woman"],
+      "mix": [[35, 0.5], [65, 0.5]],
+      "formant": 0.5,
+      "pitch_hz": 222
+    },
+    {
+      "id": "chloe",
+      "name": "Chloe",
+      "emoji": "🎀",
+      "description": "Bright and chatty.",
+      "about": "A peppy, bright young woman's voice with an upbeat bounce. Good for a streamer, a best friend or a cheerful guide.",
+      "tags": ["Woman"],
+      "mix": [[44, 0.5], [195, 0.5]],
+      "formant": 0.5,
+      "pitch_hz": 240
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "emoji": "🌟",
+      "description": "Sparkly and high.",
+      "about": "A high, lively young woman's voice full of energy. Good for a plucky adventurer or an excited sidekick.",
+      "tags": ["Woman"],
+      "mix": [[83, 0.5], [92, 0.5]],
+      "formant": 1.0,
+      "pitch_hz": 258
+    },
+    {
+      "id": "ziggy",
+      "name": "Ziggy",
+      "emoji": "🤡",
+      "description": "Zany and bouncy.",
+      "about": "A quirky, bright cartoon voice with a playful bounce. Good for a jester, a goblin pal or a wacky sidekick.",
+      "tags": ["Cartoon"],
+      "mix": [[21, 0.5], [124, 0.5]],
+      "formant": 1.5,
+      "pitch_hz": 315
+    },
+    {
+      "id": "pebble",
+      "name": "Pebble",
+      "emoji": "🐣",
+      "description": "Tiny and cute.",
+      "about": "A very small, sweet cartoon voice, softer than Squeak. Good for a tiny creature, a mascot or a cartoon pet.",
+      "tags": ["Cartoon"],
+      "mix": [[92, 0.5], [33, 0.25], [83, 0.25]],
+      "formant": 2.0,
+      "pitch_hz": 340
+    },
+    {
+      "id": "grimm",
+      "name": "Grimm",
+      "emoji": "💀",
+      "description": "Dark and raspy.",
+      "about": "A low, menacing, raspy voice with a dark edge. Good for a lich, a shadow villain or a creepy dungeon boss.",
+      "tags": ["Monster"],
+      "mix": [[28, 0.5], [130, 0.25], [46, 0.25]],
+      "formant": -2.0,
+      "pitch_hz": 78
+    },
+    {
+      "id": "drake",
+      "name": "Drake",
+      "emoji": "🐉",
+      "description": "Ancient and booming.",
+      "about": "A massive, resonant monster voice with heavy weight behind every word. Good for a dragon, a demon king or a colossus.",
+      "tags": ["Monster"],
+      "mix": [[198, 0.5], [12, 0.25], [199, 0.25]],
+      "formant": -2.0,
+      "pitch_hz": 66
     }
   ]
 }

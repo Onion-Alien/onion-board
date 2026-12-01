@@ -39,7 +39,9 @@ VOICES = ("chipmunk", "deep-voice", "high-voice", "male-voice", "demon", "robot"
 AI_VOICES = ("bear", "duke", "brick", "max", "riley", "atlas", "sarge", "moose", "bjorn", "hank",
              "finn", "river", "ivy", "sage", "nova", "pixie", "nana", "zoe", "onyx", "luna",
              "vera", "poppy", "willow", "hazel", "daisy", "squeak", "bean", "milo", "kiwi",
-             "titan")
+             "titan", "kodiak", "bruno", "arthur", "cole", "vance", "leo", "toby", "ash", "sky",
+             "raven", "margo", "claire", "ruby", "faye", "chloe", "pip", "ziggy", "pebble",
+             "grimm", "drake")
 OWN_VOICE = "own"
 # what a phone remote add-on's request did, by part of the app (control/remote.py
 # PHONE_PARTS): a button pressed there, never a page only reading what's on

@@ -9,7 +9,8 @@ Writes into --out:
                   the lighter model (40 ms a call, the same weights, 4 s of history) the
                   helper uses with Use less CPU. --history changes how many frames it keeps
     speaker.onnx  speaker embedding -> the vocoder's attention keys/values
-    voices.npz    only the speakers voices.json uses, plus the formant table
+    voices.npz    all speakers in the checkpoint (or only voices.json's with --only-used),
+                  plus the formant table
 and model.zip of all three, printing its size and SHA-256 for voices.json's "model".
 """
 from __future__ import annotations
@@ -41,6 +42,8 @@ def main():
     ap.add_argument("--history", type=int,
                     help="10 ms frames of self-attention history (default: 1600 with "
                          "--frames 2, 400 with --frames 4)")
+    ap.add_argument("--only-used", action="store_true",
+                    help="write only the speakers listed in --voices into voices.npz")
     a = ap.parse_args()
     history = a.history or HISTORY[a.frames]
     if history % 4:
@@ -69,8 +72,11 @@ def main():
         torch.onnx.export(spkn, (torch.zeros(384, 128),), str(a.out / "speaker.onnx"),
                           input_names=["kv"], output_names=["spk_kv"], opset_version=17,
                           dynamo=False)
-    voices = json.loads(a.voices.read_text(encoding="utf-8"))["voices"]
-    ids = sorted({int(s) for v in voices for s, _w in v["mix"]})
+    if a.only_used:
+        voices = json.loads(a.voices.read_text(encoding="utf-8"))["voices"]
+        ids = sorted({int(s) for v in voices for s, _w in v["mix"]})
+    else:
+        ids = list(range(net.embed_speaker.weight.shape[0]))
     idx = torch.tensor(ids)
     np.savez_compressed(
         a.out / "voices.npz", ids=np.array(ids),

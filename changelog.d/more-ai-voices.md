@@ -1,0 +1,1 @@
+- **AI voices**: 20 new built-in voices (Kodiak, Bruno, Arthur, Cole, Vance, Leo, Toby, Ash, Sky, Raven, Margo, Claire, Ruby, Faye, Chloe, Pip, Ziggy, Pebble, Grimm, Drake) and all 200 pretrained Beatrice 2 speakers unlocked in the 0.5.0 add-on model.
