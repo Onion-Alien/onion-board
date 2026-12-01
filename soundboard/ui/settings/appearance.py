@@ -70,7 +70,11 @@ def wave_pose(t: float) -> dict | None:
 
 
 def limited_tip(name: str) -> str:
-    """A limited-edition theme card's tooltip: until when it can be had, or that it's kept."""
+    """A limited-edition theme card's tooltip: until when it can be had, that it's kept,
+    or (once its run has ended) that you unlocked it and others can't get it anymore."""
+    if name in theme.kept and not theme.on_offer(name):
+        return _("Unlocked limited edition: others can't get this anymore. You unlocked it "
+                 "by using it during its limited period.")
     if name in theme.kept:
         return _("Limited edition: this one's yours to keep.")
     last = theme.LIMITED[name]
@@ -79,10 +83,12 @@ def limited_tip(name: str) -> str:
              "gone for good.", date=day)
 
 
-def paint_limited_tag(p: QPainter, x: float, y: float, font: QFont, max_w: float) -> None:
-    """The "Limited edition" tag: a glowing pumpkin-to-purple ribbon with a sparkle,
-    its top-left corner at (x, y), no wider than `max_w`."""
-    text = _("Limited edition")
+def paint_limited_tag(p: QPainter, x: float, y: float, font: QFont, max_w: float, *,
+                      past: bool = False) -> None:
+    """The limited-edition tag: a glowing pumpkin-to-purple "Limited edition" ribbon while
+    on offer, or a gold "Unlocked" ribbon once the limited period has ended and only users
+    who picked it in time still have it. Top-left at (x, y), no wider than `max_w`."""
+    text = _("Unlocked") if past else _("Limited edition")
     f = QFont(font)
     f.setFamily(theme.FONT)
     f.setBold(True)
@@ -97,15 +103,23 @@ def paint_limited_tag(p: QPainter, x: float, y: float, font: QFont, max_w: float
     p.save()
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     p.setPen(Qt.PenStyle.NoPen)
+    glow = (245, 185, 66) if past else (255, 117, 24)
     for grow, alpha in ((3.0, 40), (1.5, 70)):   # its glow
-        p.setBrush(QColor(255, 117, 24, alpha))
+        p.setBrush(QColor(*glow, alpha))
         p.drawRoundedRect(tag.adjusted(-grow, -grow, grow, grow), h / 2 + grow, h / 2 + grow)
     fill = QLinearGradient(tag.topLeft(), tag.topRight())
-    fill.setColorAt(0, QColor("#ff7518"))
-    fill.setColorAt(0.55, QColor("#e0469a"))
-    fill.setColorAt(1, QColor("#8f3ff0"))
+    if past:
+        fill.setColorAt(0, QColor("#d49217"))
+        fill.setColorAt(0.55, QColor("#a8650a"))
+        fill.setColorAt(1, QColor("#7a4206"))
+        border = QColor(255, 243, 176, 150)
+    else:
+        fill.setColorAt(0, QColor("#ff7518"))
+        fill.setColorAt(0.55, QColor("#e0469a"))
+        fill.setColorAt(1, QColor("#8f3ff0"))
+        border = QColor(255, 255, 255, 120)
     p.setBrush(fill)
-    p.setPen(QPen(QColor(255, 255, 255, 120), 1))
+    p.setPen(QPen(border, 1))
     p.drawRoundedRect(tag, h / 2, h / 2)
     shine = QLinearGradient(tag.topLeft(), tag.bottomLeft())   # glossy top half
     shine.setColorAt(0, QColor(255, 255, 255, 90))
@@ -249,7 +263,8 @@ class ThemeCard(QPushButton):
         p.drawText(QRectF(10, self.height() - 28, self.width() - 20, 22),
                    Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.name)
         if self.name in theme.LIMITED:   # just inside the preview's top-left corner
-            paint_limited_tag(p, r.left() + 5, r.top() + 5, self.font(), r.width() - 10)
+            paint_limited_tag(p, r.left() + 5, r.top() + 5, self.font(), r.width() - 10,
+                              past=not theme.on_offer(self.name))
         p.end()
 
 

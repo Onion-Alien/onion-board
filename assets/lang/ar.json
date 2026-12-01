@@ -5723,5 +5723,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "يشغّل صوت اختبار قصيراً في الميكروفون لتتأكد أن الآخرين يسمعونه.",
   "Sending is off. Turn it on to send the test sound to your mic.": "الإرسال متوقف. شغّله لإرسال صوت الاختبار إلى الميكروفون.",
   "Test mic": "اختبار الميكروفون",
-  "Your mic isn't connected yet.": "الميكروفون غير متصل بعد."
+  "Your mic isn't connected yet.": "الميكروفون غير متصل بعد.",
+  "Unlocked": "مفتوح",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "إصدار محدود مفتوح: لا يمكن للآخرين الحصول عليه بعد الآن. لقد فتحته باستخدامه خلال فترته المحدودة."
 }

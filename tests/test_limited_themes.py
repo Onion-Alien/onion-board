@@ -85,7 +85,18 @@ def test_the_card_has_the_tag_and_says_until_when(qapp, monkeypatch):
     assert card.accessibleDescription() == card.toolTip()   # a screen reader hears the date too
     assert plain.toolTip() == ""
     theme.kept.add("Halloween")
-    assert limited_tip("Halloween") != card.toolTip()   # now: yours to keep
+    active_kept = limited_tip("Halloween")
+    assert active_kept != card.toolTip()   # now: yours to keep
+    active_img = card.grab().toImage()
+    # Once the limited period has ended, the card explains others can't get it anymore
+    # and switches its tag from the active purple-orange ribbon to the gold Unlocked one.
+    monkeypatch.setattr(theme, "_today", lambda: _last() + DAY)
+    past_card = ThemeCard("Halloween")
+    assert past_card.toolTip() == limited_tip("Halloween")
+    assert past_card.toolTip() != active_kept
+    assert "others" in past_card.toolTip().lower() and "unlocked" in past_card.toolTip().lower()
+    assert past_card.accessibleDescription() == past_card.toolTip()
+    assert past_card.grab().toImage() != active_img
 
 
 def test_halloween_carves_the_logo_into_a_lantern(qapp):
