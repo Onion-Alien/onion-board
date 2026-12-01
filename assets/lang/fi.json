@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Hoo hoo hop!",
   "hoo hoo hoo!": "Huu huu huu!",
   "is that a present for me?": "Onko tuo lahja minulle?",
-  "jingle all the way!": "Kilisee, kalisee!"
+  "jingle all the way!": "Kilisee, kalisee!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Toistaa lyhyen testiäänen mikrofoniisi, jotta voit tarkistaa kuulevatko muut sen.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Lähetys on pois päältä. Laita se päälle lähettääksesi testiäänen mikrofoniisi.",
+  "Test mic": "Testaa mikrofoni",
+  "Your mic isn't connected yet.": "Mikrofonisi ei ole vielä yhdistetty."
 }

@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Хо-хо-хоп!",
   "hoo hoo hoo!": "Ху-ху-ху!",
   "is that a present for me?": "Този подарък за мен ли е?",
-  "jingle all the way!": "Звънчета звънят!"
+  "jingle all the way!": "Звънчета звънят!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Пуска кратък тестов звук в микрофона ти, за да провериш дали другите го чуват.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Изпращането е изключено. Включи го, за да пуснеш тестовия звук в микрофона.",
+  "Test mic": "Тест на микрофона",
+  "Your mic isn't connected yet.": "Микрофонът ти все още не е свързан."
 }

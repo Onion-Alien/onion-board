@@ -5229,5 +5229,9 @@
   "ho ho hop!": "호호홉!",
   "hoo hoo hoo!": "후후후!",
   "is that a present for me?": "그 선물 내 거야?",
-  "jingle all the way!": "징글벨, 징글벨!"
+  "jingle all the way!": "징글벨, 징글벨!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "마이크로 짧은 테스트 소리를 재생해 다른 사람에게 들리는지 확인할 수 있어요.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "전송이 꺼져 있어요. 마이크에 테스트 소리를 보내려면 켜세요.",
+  "Test mic": "마이크 테스트",
+  "Your mic isn't connected yet.": "마이크가 아직 연결되지 않았어요."
 }

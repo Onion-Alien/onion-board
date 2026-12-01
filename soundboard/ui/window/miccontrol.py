@@ -336,6 +336,20 @@ class MicControl(Controller):
             log.info("couldn't listen to the other mics", exc_info=True)
             return frozenset()
 
+    def test_mic(self):
+        """Play the setup guide's test sound into the mic (and headphones) so the user
+        can check whether their sounds come through."""
+        mw = self.mw
+        e = mw.engine
+        if e.main_stream is None:
+            mw.toast(_("Your mic isn't connected yet."), "warn")
+            return
+        if not e.sending:
+            mw.toast(_("Sending is off. Turn it on to send the test sound to your mic."), "warn")
+            return
+        from soundboard.ui.setup.testtune import test_tune
+        e.play("__setup__", test_tune(), 1.0)
+
     def probe_mic(self):
         """Once a set-up works (statuscontrol, the card turned green): the board plays
         micprobe's probe into the mic only (never into your own headphones) and listens

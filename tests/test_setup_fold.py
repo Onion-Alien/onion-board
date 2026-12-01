@@ -74,3 +74,89 @@ def test_setup_cards_are_all_open(window):  # noqa: F811
     assert w.chk_level.parentWidget() is w.eq_card
     assert w.cb_mon.parentWidget() is w.dev_card
     assert w.cb_mic.parentWidget() is w.how_home.card   # the only place it's picked on the tab
+
+
+def test_setup_eq_toggle_causes_no_horizontal_layout_shift(window):  # noqa: F811
+    """Toggling EQ on unfolds the sliders; when the vertical scrollbar appears or hides,
+    the Setup cards and the EQ checkbox itself stay at the exact same x and width."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QApplication
+
+    w = window
+    w.resize(1400, 1000)
+    w.show()
+    w.tabs.setCurrentWidget(w.setup_page)
+    w.eq.chk_on.setChecked(False)
+    for _ in range(6):
+        QApplication.processEvents()
+    before = {
+        "how": (w.how_home.mapTo(w, QPoint(0, 0)).x(), w.how_home.width()),
+        "dev": (w.dev_card.mapTo(w, QPoint(0, 0)).x(), w.dev_card.width()),
+        "eq": (w.eq_card.mapTo(w, QPoint(0, 0)).x(), w.eq_card.width()),
+        "chk": (w.eq.chk_on.mapTo(w, QPoint(0, 0)).x(), w.eq.chk_on.width()),
+    }
+    w.eq.chk_on.setChecked(True)
+    for _ in range(6):
+        QApplication.processEvents()
+    after = {
+        "how": (w.how_home.mapTo(w, QPoint(0, 0)).x(), w.how_home.width()),
+        "dev": (w.dev_card.mapTo(w, QPoint(0, 0)).x(), w.dev_card.width()),
+        "eq": (w.eq_card.mapTo(w, QPoint(0, 0)).x(), w.eq_card.width()),
+        "chk": (w.eq.chk_on.mapTo(w, QPoint(0, 0)).x(), w.eq.chk_on.width()),
+    }
+    assert after == before
+    w.eq.chk_on.setChecked(False)
+    for _ in range(6):
+        QApplication.processEvents()
+    back = {
+        "how": (w.how_home.mapTo(w, QPoint(0, 0)).x(), w.how_home.width()),
+        "dev": (w.dev_card.mapTo(w, QPoint(0, 0)).x(), w.dev_card.width()),
+        "eq": (w.eq_card.mapTo(w, QPoint(0, 0)).x(), w.eq_card.width()),
+        "chk": (w.eq.chk_on.mapTo(w, QPoint(0, 0)).x(), w.eq.chk_on.width()),
+    }
+    assert back == before
+
+
+def test_setup_mic_test_button_visibility_and_playback(window, monkeypatch):  # noqa: F811
+    """Your mic's Test button shows when sounds go into a mic and plays the setup guide's
+    test tune into the mic (not preview-only)."""
+    w = window
+    _cable_missing(w, monkeypatch)
+    w.routectl._show_route()
+    w.statusctl._update_status()
+    assert w.btn_mictest.isHidden()
+
+    w.cfg.route = "off"
+    w.statusctl._update_status()
+    assert w.btn_mictest.isHidden()
+
+    monkeypatch.setattr(dm, "status", lambda name=None: "ready")
+    monkeypatch.setattr(type(w.engine), "effect_alive", lambda self: True)
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: False)
+    monkeypatch.setattr(w.engine, "main_stream", _Stream())
+    w.cfg.route = "mic"
+    w.routectl._show_route()
+    w.statusctl._update_status()
+    assert not w.btn_mictest.isHidden() and not w.mic_fix.isHidden()
+
+    played = []
+    monkeypatch.setattr(
+        w.engine, "play",
+        lambda sid, data, gain, **kw: played.append((sid, data, gain, kw)),
+    )
+    w.engine.sending = True
+    w.btn_mictest.click()
+    assert len(played) == 1
+    sid, data, gain, kw = played[0]
+    assert sid == "__setup__"
+    assert gain == 1.0
+    assert not kw.get("preview", False)
+    assert data.ndim == 2 and data.shape[1] == 2
+
+    # sending off: warns instead of playing silently
+    toasts = []
+    monkeypatch.setattr(w, "toast", lambda text, kind="info", **kw: toasts.append((text, kind)))
+    w.engine.sending = False
+    w.btn_mictest.click()
+    assert len(played) == 1
+    assert toasts and toasts[-1][1] == "warn"

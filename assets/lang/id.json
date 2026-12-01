@@ -5229,5 +5229,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Huu huu huu!",
   "is that a present for me?": "Itu hadiah buatku?",
-  "jingle all the way!": "Jingle bells, jingle bells!"
+  "jingle all the way!": "Jingle bells, jingle bells!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Memutar suara tes singkat ke mikrofonmu agar kamu bisa cek apakah orang lain mendengarnya.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Pengiriman sedang mati. Nyalakan untuk mengirim suara tes ke mikrofonmu.",
+  "Test mic": "Tes mikrofon",
+  "Your mic isn't connected yet.": "Mikrofonmu belum terhubung."
 }

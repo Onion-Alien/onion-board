@@ -5425,5 +5425,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Hu hu hu!",
   "is that a present for me?": "Cadoul ăla e pentru mine?",
-  "jingle all the way!": "Clinchet de clopoței!"
+  "jingle all the way!": "Clinchet de clopoței!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Redă un sunet scurt de test în microfon ca să verifici dacă ceilalți îl aud.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Trimiterea este oprită. Pornește-o ca să trimiți sunetul de test în microfon.",
+  "Test mic": "Testează microfonul",
+  "Your mic isn't connected yet.": "Microfonul tău nu este conectat încă."
 }

@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Hu hu hu!",
   "is that a present for me?": "O hediye benim mi?",
-  "jingle all the way!": "Jingle bells, jingle bells!"
+  "jingle all the way!": "Jingle bells, jingle bells!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Başkalarının duyup duymadığını kontrol edebilmen için mikrofonuna kısa bir test sesi çalar.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Gönderim kapalı. Test sesini mikrofonuna göndermek için aç.",
+  "Test mic": "Mikrofonu test et",
+  "Your mic isn't connected yet.": "Mikrofonun henüz bağlı değil."
 }

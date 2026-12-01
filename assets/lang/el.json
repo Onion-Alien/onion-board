@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Χο χο χοπ!",
   "hoo hoo hoo!": "Χου χου χου!",
   "is that a present for me?": "Αυτό το δώρο είναι για μένα;",
-  "jingle all the way!": "Τζινγκλ μπελς!"
+  "jingle all the way!": "Τζινγκλ μπελς!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Παίζει έναν σύντομο δοκιμαστικό ήχο στο μικρόφωνό σου για να δεις αν τον ακούν οι άλλοι.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Η αποστολή είναι κλειστή. Άνοιξέ την για να σταλεί ο δοκιμαστικός ήχος στο μικρόφωνό σου.",
+  "Test mic": "Δοκιμή μικροφώνου",
+  "Your mic isn't connected yet.": "Το μικρόφωνό σου δεν έχει συνδεθεί ακόμα."
 }

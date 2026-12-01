@@ -5229,5 +5229,9 @@
   "ho ho hop!": "โฮ่ โฮ่ ฮ็อป!",
   "hoo hoo hoo!": "ฮู ฮู ฮู!",
   "is that a present for me?": "ของขวัญนั่นของฉันเหรอ?",
-  "jingle all the way!": "จิงเกิลเบล จิงเกิลเบล!"
+  "jingle all the way!": "จิงเกิลเบล จิงเกิลเบล!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "เล่นเสียงทดสอบสั้นๆ เข้าไมค์เพื่อให้คุณเช็กได้ว่าคนอื่นได้ยินหรือไม่",
+  "Sending is off. Turn it on to send the test sound to your mic.": "ปิดการส่งเสียงอยู่ เปิดเพื่อส่งเสียงทดสอบเข้าไมค์ของคุณ",
+  "Test mic": "ทดสอบไมค์",
+  "Your mic isn't connected yet.": "ไมค์ของคุณยังไม่ได้เชื่อมต่อ"
 }

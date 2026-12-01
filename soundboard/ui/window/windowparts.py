@@ -82,6 +82,7 @@ class WindowParts(_Window):
     btn_michange: QPushButton
     btn_micoff: QPushButton
     btn_micredo: QPushButton
+    btn_mictest: QPushButton
     btn_mictips: Any
     btn_mic_rescan: Any
     btn_cableinfo: Any

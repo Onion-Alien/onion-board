@@ -5425,5 +5425,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Hu hu hu!",
   "is that a present for me?": "Ten prezent jest dla mnie?",
-  "jingle all the way!": "Dzyń, dzyń, dzwoneczki!"
+  "jingle all the way!": "Dzyń, dzyń, dzwoneczki!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Odtwarza krótki dźwięk testowy do mikrofonu, żeby sprawdzić, czy inni go słyszą.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Wysyłanie jest wyłączone. Włącz je, aby wysłać dźwięk testowy do mikrofonu.",
+  "Test mic": "Testuj mikrofon",
+  "Your mic isn't connected yet.": "Twój mikrofon nie jest jeszcze podłączony."
 }

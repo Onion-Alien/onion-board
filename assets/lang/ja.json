@@ -5229,5 +5229,9 @@
   "ho ho hop!": "ホッホッホップ！",
   "hoo hoo hoo!": "ホーホーホー！",
   "is that a present for me?": "そのプレゼント、ぼくに？",
-  "jingle all the way!": "ジングルベル、ジングルベル！"
+  "jingle all the way!": "ジングルベル、ジングルベル！",
+  "Plays a short test sound into your mic so you can check if others hear it.": "短いテスト音をマイクに流して、相手に聞こえるか確認できます。",
+  "Sending is off. Turn it on to send the test sound to your mic.": "送信がオフです。オンにするとテスト音がマイクに送られます。",
+  "Test mic": "マイクをテスト",
+  "Your mic isn't connected yet.": "マイクがまだ接続されていません。"
 }
