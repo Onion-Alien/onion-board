@@ -56,10 +56,15 @@ class VoicePicker(QDialog):
     it couldn't). After exec(), `voice` is the pick."""
     KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
 
-    def __init__(self, cat: Catalog, current: dict, save_setup=None, parent=None):
+    def __init__(self, cat: Catalog, current: dict, save_setup=None, parent=None,
+                 sound_name: str = ""):
         super().__init__(parent)
         fit.watch(self)
-        self.setWindowTitle(_("Voice for this sound"))
+        sound_name = sound_name.strip()
+        self.setWindowTitle(
+            _("Voice for this sound: {name}", name=sound_name)
+            if sound_name else _("Voice for this sound")
+        )
         self.cat = cat
         self.save_setup = save_setup
         cur = soundfx.clean_voice(current)

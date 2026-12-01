@@ -111,7 +111,13 @@ class AiVoiceEditor(QDialog):
         self.built = built_in
         self.previewer = previewer
         self.vid = voice["id"] if voice else avl.new_id()
-        self.setWindowTitle(_("Change your voice") if voice else _("Make your own voice"))
+        self._editing = voice is not None
+        self._orig_name = str((voice or {}).get("name", "") or "").strip()
+        heading = _("Change your voice") if voice else _("Make your own voice")
+        self.setWindowTitle(
+            _("Change your voice: {name}", name=self._orig_name)
+            if self._editing and self._orig_name else heading
+        )
         self._sampled.connect(lambda b, d, e: self.previewer.done(b, d, e, self._say))
         recipe = (voice or {}).get("recipe") or {}
         self.emoji = str((voice or {}).get("emoji", "") or "")   # older voices' (kept)
@@ -123,7 +129,7 @@ class AiVoiceEditor(QDialog):
         self.setMaximumWidth(620)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        frame = ModalFrame(self.windowTitle(),
+        frame = ModalFrame(heading,
                            _("Start from a voice, mix a bit of another one in, then "
                              "set how deep and how high it is. Press Hear it to try "
                              "it."), close=False,
@@ -142,6 +148,7 @@ class AiVoiceEditor(QDialog):
         self.ed_name = QLineEdit((voice or {}).get("name", ""))
         self.ed_name.setMaxLength(avl.MAX_NAME)
         self.ed_name.setPlaceholderText(_("My voice"))
+        self.ed_name.textChanged.connect(self._update_title)
         g.addWidget(self.ed_name, r, 1, 1, 2)
         r += 1
         g.addWidget(QLabel(_("About it")), r, 0)
@@ -274,9 +281,17 @@ class AiVoiceEditor(QDialog):
         self._picture_changed = True
         self._show_picture()
 
+    def _update_title(self):
+        if not self._editing:
+            return
+        name = self.ed_name.text().strip() or self._orig_name
+        self.setWindowTitle(
+            _("Change your voice: {name}", name=name) if name else _("Change your voice")
+        )
+
     def _pick_picture(self):
         from soundboard.ui.voice import voicepics
-        ok, img = voicepics.ask(self)
+        ok, img = voicepics.ask(self, self.ed_name.text().strip() or self._orig_name)
         if ok:
             self._set_picture(img)
 

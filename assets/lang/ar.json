@@ -5725,5 +5725,20 @@
   "Test mic": "اختبار الميكروفون",
   "Your mic isn't connected yet.": "الميكروفون غير متصل بعد.",
   "Unlocked": "مفتوح",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "إصدار محدود مفتوح: لا يمكن للآخرين الحصول عليه بعد الآن. لقد فتحته باستخدامه خلال فترته المحدودة."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "إصدار محدود مفتوح: لا يمكن للآخرين الحصول عليه بعد الآن. لقد فتحته باستخدامه خلال فترته المحدودة.",
+  "Change your voice: {name}": "غيّر صوتك: {name}",
+  "Combine {n} splice: {name}": [
+    "دمج {n} مقطع: {name}",
+    "دمج {n} مقطع: {name}",
+    "دمج {n} مقطعين: {name}",
+    "دمج {n} مقاطع: {name}",
+    "دمج {n} مقطعًا: {name}",
+    "دمج {n} مقطع: {name}"
+  ],
+  "Edit sound: {name}": "تعديل الصوت: {name}",
+  "Edit voice: {name}": "تعديل الصوت: {name}",
+  "Pick a picture: {name}": "اختر صورة: {name}",
+  "Share a sound: {name}": "شارك صوتًا: {name}",
+  "Share a voice: {name}": "شارك صوتًا: {name}",
+  "Voice for this sound: {name}": "صوت لهذا المقطع: {name}"
 }

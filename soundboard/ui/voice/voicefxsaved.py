@@ -126,7 +126,7 @@ class VoiceFxSaved(_Base):
         """Pick a picture for a saved voice (one of the app's, a file or a pasted one)."""
         if name not in self.store.voices:
             return
-        ok, img = voicepics.ask(self._parent())
+        ok, img = voicepics.ask(self._parent(), name)
         if not ok:
             return
         pic = ""

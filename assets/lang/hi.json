@@ -5333,5 +5333,16 @@
   "Test mic": "माइक टेस्ट करें",
   "Your mic isn't connected yet.": "आपका माइक अभी कनेक्ट नहीं है।",
   "Unlocked": "अनलॉक्ड",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "अनलॉक्ड लिमिटेड एडिशन: अब यह दूसरों के लिए उपलब्ध नहीं है। आपने इसे इसकी सीमित अवधि के दौरान इस्तेमाल करके अनलॉक किया है।"
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "अनलॉक्ड लिमिटेड एडिशन: अब यह दूसरों के लिए उपलब्ध नहीं है। आपने इसे इसकी सीमित अवधि के दौरान इस्तेमाल करके अनलॉक किया है।",
+  "Change your voice: {name}": "अपनी आवाज़ बदलें: {name}",
+  "Combine {n} splice: {name}": [
+    "{n} टुकड़ा जोड़ें: {name}",
+    "{n} टुकड़े जोड़ें: {name}"
+  ],
+  "Edit sound: {name}": "साउंड एडिट करें: {name}",
+  "Edit voice: {name}": "आवाज़ बदलें: {name}",
+  "Pick a picture: {name}": "तस्वीर चुनें: {name}",
+  "Share a sound: {name}": "साउंड शेयर करें: {name}",
+  "Share a voice: {name}": "आवाज़ शेयर करें: {name}",
+  "Voice for this sound: {name}": "इस साउंड के लिए आवाज़: {name}"
 }

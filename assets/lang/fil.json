@@ -5333,5 +5333,16 @@
   "Test mic": "Subukan ang mic",
   "Your mic isn't connected yet.": "Hindi pa nakakonekta ang mic mo.",
   "Unlocked": "Na-unlock",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Na-unlock na limitadong edisyon: hindi na ito makukuha ng iba. Na-unlock mo ito dahil ginamit mo ito sa limitadong panahon nito."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Na-unlock na limitadong edisyon: hindi na ito makukuha ng iba. Na-unlock mo ito dahil ginamit mo ito sa limitadong panahon nito.",
+  "Change your voice: {name}": "Ibahin ang boses mo: {name}",
+  "Combine {n} splice: {name}": [
+    "Pagsamahin ang {n} hiwa: {name}",
+    "Pagsamahin ang {n} hiwa: {name}"
+  ],
+  "Edit sound: {name}": "I-edit ang sound: {name}",
+  "Edit voice: {name}": "I-edit ang boses: {name}",
+  "Pick a picture: {name}": "Pumili ng larawan: {name}",
+  "Share a sound: {name}": "Mag-share ng sound: {name}",
+  "Share a voice: {name}": "Mag-share ng voice: {name}",
+  "Voice for this sound: {name}": "Voice para sa sound na ito: {name}"
 }

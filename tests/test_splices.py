@@ -221,7 +221,7 @@ def test_combine_saves_as_a_new_pad_or_over_this_one(window, monkeypatch):  # no
         trim.load(soundfx.clean({"splices": [[L * 0.1, L * 0.2], [L * 0.5, L * 0.6]]}))
         bar.ask_combine()
         dlg = bar.dlg
-        assert dlg.windowTitle() == "Combine 2 splices"
+        assert dlg.windowTitle() == f"Combine 2 splices: {d.name.text()}"
         assert dlg.name.text().endswith("(splices)")
         if choice == "new":
             dlg.name.setText("Just the drop")

@@ -5431,5 +5431,17 @@
   "Test mic": "Перевірити мікрофон",
   "Your mic isn't connected yet.": "Мікрофон ще не підключено.",
   "Unlocked": "Відкрито",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Відкрита обмежена серія: іншим вона більше недоступна. Ви відкрили її, використавши під час обмеженого періоду."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Відкрита обмежена серія: іншим вона більше недоступна. Ви відкрили її, використавши під час обмеженого періоду.",
+  "Change your voice: {name}": "Змініть свій голос: {name}",
+  "Combine {n} splice: {name}": [
+    "Склеїти {n} фрагмент: {name}",
+    "Склеїти {n} фрагменти: {name}",
+    "Склеїти {n} фрагментів: {name}"
+  ],
+  "Edit sound: {name}": "Редагувати звук: {name}",
+  "Edit voice: {name}": "Змінити голос: {name}",
+  "Pick a picture: {name}": "Виберіть картинку: {name}",
+  "Share a sound: {name}": "Поділитися звуком: {name}",
+  "Share a voice: {name}": "Поділитися голосом: {name}",
+  "Voice for this sound: {name}": "Голос для цього звуку: {name}"
 }

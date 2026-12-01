@@ -5235,5 +5235,15 @@
   "Test mic": "마이크 테스트",
   "Your mic isn't connected yet.": "마이크가 아직 연결되지 않았어요.",
   "Unlocked": "잠금 해제됨",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "잠금 해제된 한정판: 다른 사람은 더 이상 얻을 수 없습니다. 한정 기간에 사용해 잠금 해제했습니다."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "잠금 해제된 한정판: 다른 사람은 더 이상 얻을 수 없습니다. 한정 기간에 사용해 잠금 해제했습니다.",
+  "Change your voice: {name}": "목소리 바꾸기: {name}",
+  "Combine {n} splice: {name}": [
+    "구간 {n}개 합치기: {name}"
+  ],
+  "Edit sound: {name}": "사운드 편집: {name}",
+  "Edit voice: {name}": "목소리 편집: {name}",
+  "Pick a picture: {name}": "이미지 고르기: {name}",
+  "Share a sound: {name}": "사운드 공유: {name}",
+  "Share a voice: {name}": "목소리 공유: {name}",
+  "Voice for this sound: {name}": "이 소리의 음성: {name}"
 }

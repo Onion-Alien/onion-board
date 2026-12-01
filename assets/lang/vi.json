@@ -5235,5 +5235,15 @@
   "Test mic": "Kiểm tra mic",
   "Your mic isn't connected yet.": "Mic của bạn chưa được kết nối.",
   "Unlocked": "Đã mở khóa",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Phiên bản giới hạn đã mở khóa: người khác không thể nhận nữa. Bạn đã mở khóa nhờ sử dụng trong thời gian giới hạn."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Phiên bản giới hạn đã mở khóa: người khác không thể nhận nữa. Bạn đã mở khóa nhờ sử dụng trong thời gian giới hạn.",
+  "Change your voice: {name}": "Đổi giọng của bạn: {name}",
+  "Combine {n} splice: {name}": [
+    "Ghép {n} đoạn: {name}"
+  ],
+  "Edit sound: {name}": "Sửa âm thanh: {name}",
+  "Edit voice: {name}": "Chỉnh giọng: {name}",
+  "Pick a picture: {name}": "Chọn ảnh: {name}",
+  "Share a sound: {name}": "Chia sẻ âm thanh: {name}",
+  "Share a voice: {name}": "Chia sẻ một giọng: {name}",
+  "Voice for this sound: {name}": "Giọng cho âm thanh này: {name}"
 }

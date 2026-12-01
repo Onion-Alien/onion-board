@@ -766,6 +766,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._start = self._voice_snap()
         self._htimer.stop()
         self._history, self._hpos = [self._start], 0
+        self._show_edit_state()
 
     def _back_at_start(self) -> bool:
         """The voice's effects are as the voice you started from has them (a card's
@@ -1032,6 +1033,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         shown = _("My own mix") if base == CUSTOM else self.title_of(base)
         edited = self.edited_since_start()
         self.dlg_name.setText(_("{voice}, changed", voice=shown) if edited else shown)
+        self.dlg.setWindowTitle(_("Edit voice: {name}", name=shown) if shown else _("Edit voice"))
         pm = self.saved_pixmap(base, DLG_ART) if base in self.store.voices else \
             art.pixmap(art.voice_key(base), DLG_ART) if base != CUSTOM else None
         if pm is None:

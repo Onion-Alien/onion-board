@@ -240,7 +240,7 @@ def test_your_voice_can_have_its_own_picture(qapp, app_dir, monkeypatch):
         d.save_picture()
         assert not avl.picture_path(d.vid).exists()     # nothing picked: nothing written
         from soundboard.ui.voice import voicepics      # Pick a picture: a file of yours
-        monkeypatch.setattr(voicepics, "ask", lambda parent: (True, QImage(str(src))))
+        monkeypatch.setattr(voicepics, "ask", lambda parent, name="": (True, QImage(str(src))))
         d.b_pic.click()
         assert not d.b_pic_clear.isHidden()
         d.reject()                                      # Cancel: not kept

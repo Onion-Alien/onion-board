@@ -5235,5 +5235,15 @@
   "Test mic": "ทดสอบไมค์",
   "Your mic isn't connected yet.": "ไมค์ของคุณยังไม่ได้เชื่อมต่อ",
   "Unlocked": "ปลดล็อกแล้ว",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "รุ่นลิมิเต็ดที่ปลดล็อกแล้ว: คนอื่นไม่สามารถรับธีมนี้ได้อีกต่อไป คุณปลดล็อกไว้แล้วเพราะใช้งานในช่วงเวลาจำกัด"
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "รุ่นลิมิเต็ดที่ปลดล็อกแล้ว: คนอื่นไม่สามารถรับธีมนี้ได้อีกต่อไป คุณปลดล็อกไว้แล้วเพราะใช้งานในช่วงเวลาจำกัด",
+  "Change your voice: {name}": "เปลี่ยนเสียงพูดของคุณ: {name}",
+  "Combine {n} splice: {name}": [
+    "รวม {n} ช่วง: {name}"
+  ],
+  "Edit sound: {name}": "แก้ไขเสียง: {name}",
+  "Edit voice: {name}": "แก้ไขเสียงพูด: {name}",
+  "Pick a picture: {name}": "เลือกรูป: {name}",
+  "Share a sound: {name}": "แชร์เสียง: {name}",
+  "Share a voice: {name}": "แชร์เสียงพูด: {name}",
+  "Voice for this sound: {name}": "เสียงพูดสำหรับเสียงนี้: {name}"
 }

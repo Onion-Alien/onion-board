@@ -375,11 +375,14 @@ class EditControl(Controller):
             self._setup_store = voicesetups.Store()
         return self._setup_store
 
-    def pick_voice(self, voice: dict, parent=None) -> dict | None:
+    def pick_voice(self, voice: dict, parent=None, sound_name: str = "") -> dict | None:
         """Edit sound → Effects → Voice: the picker on `voice`; the new voice, or None."""
         from soundboard.ui.sounds.voicepicker import VoicePicker
+        if not sound_name and isinstance(parent, EditDialog):
+            sound_name = parent.name.text().strip() or parent.meta.name
         d = VoicePicker(self.voice_catalog(), voice,
-                        lambda name, v: self._setups().put(name, v), parent)
+                        lambda name, v: self._setups().put(name, v), parent,
+                        sound_name=sound_name)
         try:
             return d.voice if d.exec() else None
         finally:

@@ -5431,5 +5431,17 @@
   "Test mic": "Otestovat mikrofon",
   "Your mic isn't connected yet.": "Mikrofon ještě není připojený.",
   "Unlocked": "Odemčeno",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Odemčená limitovaná edice: ostatní už ji nezískají. Odemkl jsi ji používáním během jejího omezeného období."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Odemčená limitovaná edice: ostatní už ji nezískají. Odemkl jsi ji používáním během jejího omezeného období.",
+  "Change your voice: {name}": "Změň si hlas: {name}",
+  "Combine {n} splice: {name}": [
+    "Spojit {n} úsek: {name}",
+    "Spojit {n} úseky: {name}",
+    "Spojit {n} úseků: {name}"
+  ],
+  "Edit sound: {name}": "Upravit zvuk: {name}",
+  "Edit voice: {name}": "Upravit hlas: {name}",
+  "Pick a picture: {name}": "Vyber obrázek: {name}",
+  "Share a sound: {name}": "Sdílet zvuk: {name}",
+  "Share a voice: {name}": "Sdílet hlas: {name}",
+  "Voice for this sound: {name}": "Hlas pro tento zvuk: {name}"
 }

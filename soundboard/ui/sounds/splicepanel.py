@@ -160,7 +160,12 @@ class CombineDialog(QDialog):
     def __init__(self, n: int, name: str, parent=None):
         super().__init__(parent)
         title = ngettext("Combine {n} splice", "Combine {n} splices", n, n=n)
-        self.setWindowTitle(title)
+        clean_name = name.strip()
+        self.setWindowTitle(
+            ngettext("Combine {n} splice: {name}", "Combine {n} splices: {name}", n,
+                     n=n, name=clean_name)
+            if clean_name else title
+        )
         self.setMaximumWidth(620)
         self.choice = ""
         self.setMinimumWidth(460)

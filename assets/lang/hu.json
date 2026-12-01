@@ -5333,5 +5333,16 @@
   "Test mic": "Mikrofon tesztelése",
   "Your mic isn't connected yet.": "A mikrofonod még nincs csatlakoztatva.",
   "Unlocked": "Feloldva",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Feloldott limitált kiadás: mások már nem szerezhetik meg. Azért oldottad fel, mert a limitált időszakban használtad."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Feloldott limitált kiadás: mások már nem szerezhetik meg. Azért oldottad fel, mert a limitált időszakban használtad.",
+  "Change your voice: {name}": "Változtasd meg a hangodat: {name}",
+  "Combine {n} splice: {name}": [
+    "{n} részlet összefűzése: {name}",
+    "{n} részlet összefűzése: {name}"
+  ],
+  "Edit sound: {name}": "Hang szerkesztése: {name}",
+  "Edit voice: {name}": "Hang szerkesztése: {name}",
+  "Pick a picture: {name}": "Válassz egy képet: {name}",
+  "Share a sound: {name}": "Hang megosztása: {name}",
+  "Share a voice: {name}": "Hang megosztása: {name}",
+  "Voice for this sound: {name}": "Hang ehhez a hanghoz: {name}"
 }

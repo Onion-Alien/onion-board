@@ -5431,5 +5431,17 @@
   "Test mic": "Testează microfonul",
   "Your mic isn't connected yet.": "Microfonul tău nu este conectat încă.",
   "Unlocked": "Deblocat",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ediție limitată deblocată: alții nu o mai pot obține. Ai deblocat-o folosind-o în perioada sa limitată."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ediție limitată deblocată: alții nu o mai pot obține. Ai deblocat-o folosind-o în perioada sa limitată.",
+  "Change your voice: {name}": "Schimbă-ți vocea: {name}",
+  "Combine {n} splice: {name}": [
+    "Unește {n} fragment: {name}",
+    "Unește {n} fragmente: {name}",
+    "Unește {n} de fragmente: {name}"
+  ],
+  "Edit sound: {name}": "Editează sunetul: {name}",
+  "Edit voice: {name}": "Editează vocea: {name}",
+  "Pick a picture: {name}": "Alege o imagine: {name}",
+  "Share a sound: {name}": "Distribuie un sunet: {name}",
+  "Share a voice: {name}": "Distribuie o voce: {name}",
+  "Voice for this sound: {name}": "Voce pentru acest sunet: {name}"
 }

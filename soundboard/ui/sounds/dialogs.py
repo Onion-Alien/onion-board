@@ -1068,6 +1068,8 @@ class EditDialog(EditDialogParts, QDialog):
         self.name_hint.hide()
         g.addWidget(self.name_hint, g.rowCount(), 1)
         self.name.textChanged.connect(self._check_name)
+        self.name.textChanged.connect(self._update_title)
+        self._update_title()
 
         crow = QHBoxLayout()
         crow.setSpacing(8)
@@ -1451,6 +1453,10 @@ class EditDialog(EditDialogParts, QDialog):
             self.set_advanced(True)
 
 
+    def _update_title(self):
+        name = self.name.text().strip() or self.meta.name
+        self.setWindowTitle(_("Edit sound: {name}", name=name) if name else _("Edit sound"))
+
     def _tune_bun(self):
         """Bun at the top mixes at the sound's speed, stretched up or squashed by its
         pitch; a change sends him off to snip (the trim) or twist a knob (the rest)."""
@@ -1478,6 +1484,7 @@ class EditDialog(EditDialogParts, QDialog):
         self.name.setText(meta.name)
         self.name.setCursorPosition(0)
         self._check_name()   # same text as the last sound: textChanged doesn't fire
+        self._update_title()
         self.picture = None
         self._set_picture(None)
         self.pic_view.setStyleSheet(f"background: {theme.T['inset']}; border-radius: 6px;")

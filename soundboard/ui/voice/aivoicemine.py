@@ -59,9 +59,10 @@ class AiVoiceMine(_Panel):
     def change_picture(self, vid: str):
         """Pick a picture for one of your voices (one of the app's, a file or a pasted
         one)."""
-        if self.store.get(vid) is None:
+        vo = self.store.get(vid)
+        if vo is None:
             return
-        ok, img = voicepics.ask(self.window())
+        ok, img = voicepics.ask(self.window(), str(vo.get("name", "") or ""))
         if not ok:
             return
         if not voicepics.write(img, avl.picture_path(vid)):

@@ -55,14 +55,16 @@ def picture_pixmap(cv: CustomVoice, size: int) -> QPixmap | None:
 class PicturePicker(QDialog):
     """The app's voice pictures in a grid: a click picks one."""
 
-    def __init__(self, parent: QWidget | None, current: str = ""):
+    def __init__(self, parent: QWidget | None, current: str = "", name: str = ""):
         super().__init__(parent)
         fit.watch(self)
-        self.setWindowTitle(_("Pick a picture"))
+        heading = _("Pick a picture")
+        shown = name.strip()
+        self.setWindowTitle(_("Pick a picture: {name}", name=shown) if shown else heading)
         self.picked = ""
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        frame = ModalFrame(self.windowTitle(), mascot="bun:picture",
+        frame = ModalFrame(heading, mascot="bun:picture",
                            close=False)   # (the window's own ✕)
         outer.addWidget(frame)
         v = frame.body
@@ -271,7 +273,7 @@ class ServerRow(QFrame):
         return True
 
     def _pick_ours(self):
-        dlg = PicturePicker(self, self.cv.picture)
+        dlg = PicturePicker(self, self.cv.picture, name=self.cv.name)
         if dlg.exec() == QDialog.DialogCode.Accepted and dlg.picked:
             self._set_picture(dlg.picked)
 
