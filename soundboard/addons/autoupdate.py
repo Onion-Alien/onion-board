@@ -38,10 +38,17 @@ class Found:
 
 
 def wanted(cfg) -> bool:
-    """Whether add-ons install their updates by themselves: the same switches as the
-    app's own (UpdateControl._can_auto), and add-ons allowed to go online."""
-    return bool(cfg.update_auto and cfg.update_check and updates.can_install()
-                and net.allowed(FEATURE))
+    """Whether downloaded add-ons (AI voices, Onion Pocket) install their updates by
+    themselves: updates checked + auto-update ticked, and add-ons allowed online. Works
+    from source too, because git never carries the downloaded voice models (source-tree
+    copies are skipped by `removable`)."""
+    return bool(cfg.update_auto and cfg.update_check and net.allowed(FEATURE))
+
+
+def wanted_watch(cfg) -> bool:
+    """Whether Onion Watch installs its updates by itself: only on an installed copy, so
+    running from source never replaces a linked local Watch checkout."""
+    return bool(wanted(cfg) and updates.can_install())
 
 
 def _newer_ai() -> aiaddon.Offer | None:

@@ -1,0 +1,1 @@
+- **AI voices**: downloaded add-ons (like AI voices) now auto-update on startup even when running from source, instead of waiting for a frozen install.
