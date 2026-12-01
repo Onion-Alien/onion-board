@@ -55,6 +55,7 @@ def bar(margins=(10, 5, 12, 6)) -> tuple[QFrame, QHBoxLayout]:
     A theme's 1 px top edge plus 5 + 6 around a CONTROL_H row makes BAR_H."""
     f = QFrame()
     f.setObjectName("transport")
+    theme.vary_texture(f)
     f.setMinimumHeight(BAR_H)
     h = QHBoxLayout(f)
     h.setContentsMargins(*margins)

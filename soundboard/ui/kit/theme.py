@@ -327,8 +327,14 @@ def stylesheet(name: str | None = None) -> str:
         css += OUTLINE_STYLE.substitute(tk)
     else:
         css += POLISH_STYLE.substitute(polish_tokens(tk, is_light(name)))
-    css += texture_style("QFrame#card, QFrame#setcard, QFrame#fxcard, QFrame#transport, "
-                         "QDialog#transport, QFrame#deck", tk)
+    bar_kind = f"{tk.get('texture', '')}_bar"
+    if bar_kind in textures.TEXTURES:
+        css += texture_style("QFrame#card, QFrame#setcard, QFrame#fxcard", tk)
+        css += texture_style("QFrame#transport, QDialog#transport, QFrame#deck",
+                             {**tk, "texture": bar_kind})
+    else:
+        css += texture_style("QFrame#card, QFrame#setcard, QFrame#fxcard, QFrame#transport, "
+                             "QDialog#transport, QFrame#deck", tk)
     return key_focus_only(css) + held_rings(css)
 
 

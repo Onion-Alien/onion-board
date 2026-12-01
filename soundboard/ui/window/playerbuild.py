@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 
 from soundboard.core import usage
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
+from soundboard.ui.kit import icons, theme
 from soundboard.ui.apps.appspanel import ElidedLabel
 from soundboard.ui.window.buncontrol import BUN_TIP
 from soundboard.ui.window.downloadbar import DownloadBar
@@ -225,6 +225,9 @@ class PlayerBuild:
         # labelled inline (a title row over each box made the strip twice as tall)
         f = QFrame()
         f.setObjectName("deck")
+        theme.vary_texture(f)
+        if getattr(mw, "transport", None) is not None and f.property("texshift") == mw.transport.property("texshift"):
+            theme.vary_texture(f)
         f.setMinimumHeight(BAR_H)
         h = mw._mixer_layout = QHBoxLayout(f)
         h.setContentsMargins(12, 6, 12, 6)
