@@ -237,6 +237,44 @@ def test_ai_voice_cards_have_the_same_menu_and_a_hotkey(window, monkeypatch):  #
     assert "ai:ivy" not in window.cfg.voice_hotkeys and ai.keys == {}
 
 
+def test_custom_ai_voice_card_menu_copies_share_code(window):  # noqa: F811
+    """One of your own AI voices has Copy share code in its right-click menu; built-in
+    AI voices do not. The copied code decodes back to the same blend."""
+    from PySide6.QtGui import QGuiApplication
+    from soundboard.online import storevoices
+
+    ai = window.voice.ai
+    mine = ai.store.put({
+        "id": "my-mahvoice",
+        "name": "Mah voice",
+        "emoji": "🎙",
+        "mix": [[171, 0.5], [60, 0.5]],
+        "formant": -1.0,
+        "pitch_hz": 88,
+    })
+    assert mine is not None
+    ai.set_modules([], voices=[{"id": "duke", "name": "Duke"}, mine])
+
+    duke_pos = ai._tile["duke"].mapToGlobal(QPoint(5, 5))
+    built_texts = menu_texts(lambda: ai._card_menu("duke", duke_pos))
+    assert "Copy share code" not in built_texts
+
+    mine_pos = ai._tile[mine["id"]].mapToGlobal(QPoint(5, 5))
+    mine_texts = menu_texts(lambda: ai._card_menu(mine["id"], mine_pos))
+    assert "Copy share code" in mine_texts
+
+    code = ai.copy_code(mine["id"])
+    assert code.startswith("OB2-")
+    assert QGuiApplication.clipboard().text() == code
+    decoded, notes = storevoices.read_code(code)
+    assert not notes
+    assert decoded.kind == "ai"
+    assert decoded.name == "Mah voice"
+    assert decoded.ai["mix"] == mine["mix"]
+    assert decoded.ai["formant"] == mine["formant"]
+    assert decoded.ai["pitch_hz"] == mine["pitch_hz"]
+
+
 def test_animals_are_voices_not_effects_on_another_voice(window):  # noqa: F811
     """Nobody puts a cow on a robot: an animal's card shows only while that animal is
     the voice (its Pitch and the rest), and Randomize never adds one."""

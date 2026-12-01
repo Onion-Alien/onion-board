@@ -465,9 +465,10 @@ def test_voice_server_picture(vdir, qapp, monkeypatch, modal_answers):
 
 
 def test_custom_voices_are_found_from_ai_voices_and_from_settings(window):  # noqa: F811
-    """Custom voices are a dialog (no tab of their own), opened from the button at the
-    end of AI voices' head, from Add voices beside the Voice list and from Settings →
-    Audio's card (from any other tab): each shows AI voices with the dialog under it."""
+    """Custom voices are a dialog (no tab of their own), opened from the Custom voices
+    button on the Voice tab's top bar (between AI and Import code), from Add voices
+    beside the Voice list and from Settings → Audio's card (from any other tab): each
+    shows AI voices with the dialog under it."""
     from PySide6.QtWidgets import QPushButton
     from soundboard.ui.settings.settings import SettingsDialog
     w = window
@@ -475,7 +476,9 @@ def test_custom_voices_are_found_from_ai_voices_and_from_settings(window):  # no
     vp = w.voice
     assert "custom" not in vp._tabs and "addons" not in vp._tabs
     assert vp.custom.isAncestorOf(s.custom_box) and not s.isAncestorOf(s.custom_box)
-    assert vp._ai_card.isAncestorOf(vp.b_custom) and not vp.custom.isVisible()
+    bar = [vp._tab_flow.itemAt(i).widget() for i in range(vp._tab_flow.count())]
+    assert bar.index(vp.btn_voice_design) < bar.index(vp.b_custom) < bar.index(vp.btn_import_code)
+    assert not vp._ai_card.isAncestorOf(vp.b_custom) and not vp.custom.isVisible()
     vp.b_custom.click()
     assert vp.custom.isVisible() and s.custom_box.isVisibleTo(vp.custom)
     vp.custom.reject()
@@ -568,23 +571,26 @@ def test_voice_servers_are_cards_on_ai_voices(vdir, server, qapp, monkeypatch):
         p.deleteLater()
 
 
-def test_custom_voices_button_goes_down_to_its_icon_when_narrow(qapp):
-    """On a narrow window the button at the end of AI voices' head is just its icon (its
-    words cut off read "Custom voice"); wide again, its name comes back."""
+def test_custom_voices_button_sits_on_top_bar_between_ai_and_import_code(qapp):
+    """Custom voices sits on the Voice tab's top bar between AI and Import code, keeping
+    its full label as the flow bar wraps on narrow widths."""
     from soundboard.ui.voice.voicepanel import VoicePanel
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
     vp = VoicePanel(FakeEngine(), None, {"tab": "ai"})
     try:
         b = vp.b_custom
+        bar = [vp._tab_flow.itemAt(i).widget() for i in range(vp._tab_flow.count())]
+        assert bar.index(vp.btn_voice_design) + 1 == bar.index(b)
+        assert bar.index(b) + 1 == bar.index(vp.btn_import_code)
         vp.resize(1200, 700)
         vp.show()
-        process_events(qapp, lambda: b.text() == "Custom voices")
+        process_events(qapp, lambda: b.isVisibleTo(vp))
+        assert b.text() == "Custom voices"
         vp.resize(330, 700)
-        assert process_events(qapp, lambda: b.text() == "")
+        process_events(qapp, lambda: b.width() >= b.sizeHint().width())
+        assert b.text() == "Custom voices"
         assert b.toolTip() and b.accessibleName() == "Custom voices" and not b.icon().isNull()
-        vp.resize(1200, 700)
-        assert process_events(qapp, lambda: b.text() == "Custom voices")
     finally:
         vp.shutdown()
         vp.deleteLater()
