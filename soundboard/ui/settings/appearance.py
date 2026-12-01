@@ -30,7 +30,7 @@ def _tile(name: str) -> QBrush | None:
         kind = tk.get("texture", "")
         bar_kind = f"{kind}_bar"
         if bar_kind in theme.TEXTURES:
-            img = theme.texture_image(bar_kind, {**tk, "texture_strength": 1.6}, size=150)
+            img = theme.texture_image(bar_kind, {**tk, "texture_strength": "1.6"}, size=150)
             _tiles[name] = QBrush(QPixmap.fromImage(img))
         elif kind in theme.TEXTURES:
             _tiles[name] = QBrush(QPixmap.fromImage(theme.texture_image(kind, tk)))
