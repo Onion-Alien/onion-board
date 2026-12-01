@@ -680,13 +680,18 @@ def test_community_retry_uses_public_and_server_auth_windows_roots(monkeypatch):
 @pytest.mark.parametrize("feature,code,redirect,retry", [
     ("sound_store", 10, False, True), ("usage_stats", 10, False, True),
     ("sound_store", 62, False, False), ("radio", 10, False, False),
-    ("sound_store", 10, True, False),
+    ("sound_store", 10, True, False), ("sound_store", 20, False, False),
+    # a fresh Windows without the AI service's root yet: Create a voice said
+    # "Couldn't connect to OpenAI" until Windows itself had visited the site
+    ("voice_servers", 20, False, True), ("voice_servers", 10, False, False),
+    ("voice_servers", 20, True, False),   # a voice server the user typed in: never
 ])
 def test_expired_windows_intermediate_retries_only_the_handshake(
         monkeypatch, feature, code, redirect, retry):
     from soundboard.core import usage
-    from soundboard.online import nethttp, store
-    endpoint = store.BASE if feature == "sound_store" else usage.ENDPOINT
+    from soundboard.online import aichat, nethttp, store
+    endpoint = {"sound_store": store.BASE, "voice_servers": aichat.BY_ID["openai"].url
+                }.get(feature, usage.ENDPOINT)
     host = "elsewhere.test" if redirect else urllib.parse.urlsplit(endpoint).hostname
     conn = net._HTTPSConnection(host, feature=feature, context=net._tls_context())
     contexts = []
