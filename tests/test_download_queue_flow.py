@@ -423,3 +423,60 @@ def test_up_next_name_click_makes_way_for_it(net, monkeypatch):
     item = net.w.playctl._up_next_items()[0]
     item.on_click()
     assert PLAY_ID in net.now and sid not in net.now
+
+
+def test_play_then_add_on_running_card_does_one_download_and_plays_from_it(net):
+    """Play clicked then Add clicked on the same card while it downloads: promoted to
+    one Add job that adds the sound and plays from it (no second download or worker)."""
+    net.click(A, play=True)
+    net.click(A, play=False)
+    assert len(net.jobs) == 1
+    net.land(A)
+    assert len(net.asked) == 1
+    assert net.added == ["Shrek"] and net.played() == [480] and not net.jobs
+    assert "Added" in net.bar().head
+    assert sorted(net.done) == [(A, "add", True), (A, "play", True)]
+
+
+def test_play_then_add_on_running_card_then_another_card_still_downloads_once(net):
+    net.click(A, play=True)
+    net.click(A, play=False)
+    net.click(B, play=False)
+    assert net.bar().waiting == [B] and len(net.jobs) == 1
+    net.land(A)
+    assert [u for u, _kw in net.asked] == [A]
+    assert net.added == ["Shrek"] and net.played() == [480]
+    assert net.bar().url == B and len(net.jobs) == 1
+    net.land(B)
+    assert net.added == ["Shrek", "Random"]
+    assert not net.w.ytresults._fetching
+
+
+@pytest.mark.parametrize("first_play", [False, True])
+def test_add_and_play_on_a_queued_card_merge_into_one_download(net, first_play):
+    """Add + Play on a card waiting in the queue (in either order): one queue row,
+    one download, adds first and plays from that."""
+    net.click(A, play=False)
+    net.click(B, play=False)
+    net.click(C, play=first_play)
+    net.click(C, play=not first_play)
+    assert net.bar().waiting == [C, B]   # merged into one entry, promoted ahead of pure Adds
+    net.land(A)
+    assert net.bar().url == C
+    net.land(C)
+    assert [u for u, _kw in net.asked] == [A, C]
+    assert net.added == ["Shrek", "Third"] and net.played() == [480]
+    assert sorted(d for d in net.done if d[0] == C) == [(C, "add", True), (C, "play", True)]
+    assert net.bar().url == B
+    net.land(B)
+    assert net.added == ["Shrek", "Third", "Random"]
+
+
+def test_cancelling_merged_queued_card_clears_both_add_and_play(net):
+    net.click(A, play=False)
+    net.click(B, play=False)
+    net.click(B, play=True)
+    assert net.bar().waiting == [B]
+    net.w.download_bar.cancel_requested.emit(B)
+    assert net.bar().waiting == []
+    assert sorted(net.done) == [(B, "add", False), (B, "play", False)]

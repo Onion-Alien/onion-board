@@ -442,11 +442,11 @@ class ResultRow(HoverCard):
         self._style()
 
     def set_done(self, kind: str, ok: bool):
-        self.stage = ""
-        self.thumb.set_progress("", 0.0)
         release = self._release.pop(kind, None)
         if not self._release:
+            self.stage = ""
             self.fill = -1.0
+            self.thumb.set_progress("", 0.0)
         if release is None:
             self._style()
             return
