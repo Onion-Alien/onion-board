@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Hu hu hu!",
   "is that a present for me?": "Er den gave til mig?",
-  "jingle all the way!": "Bjældeklang hele vejen!"
+  "jingle all the way!": "Bjældeklang hele vejen!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Afspiller en kort testlyd i din mikrofon, så du kan tjekke, om andre hører den.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Udsendelse er slået fra. Slå det til for at sende testlyden til din mikrofon.",
+  "Test mic": "Test mikrofon",
+  "Your mic isn't connected yet.": "Din mikrofon er ikke tilsluttet endnu."
 }

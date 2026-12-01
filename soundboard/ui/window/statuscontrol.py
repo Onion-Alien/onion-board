@@ -343,6 +343,8 @@ class StatusControl(Controller):
         no_mic = mic_route and not mic_busy and not mw.cfg.mic_device
         mw.btn_michange.setVisible(no_mic and mw.cb_mic.count() > 0)
         # (Smart App Control blocking it: a reinstall puts the same blocked file back)
+        mw.btn_mictest.setVisible(state == "ok" and route != "off"
+                                  and not mic_busy and not mw.setup_show.on)
         mw.btn_micredo.setVisible(effect_on and not no_mic and not mw.micctl.sac_blocks)
         mw.btn_micoff.setVisible(effect_on and not no_mic)
         said = mw._done_toast
@@ -397,8 +399,8 @@ class StatusControl(Controller):
         mw.btn_rmcable_on.setVisible(
             route == "cable" and not mic_busy and mw.micctl._spare_cable()
             and "voicemeeter" not in (mw.cfg.main_device or "").lower())   # (not what it removes)
-        mw.mic_fix.setVisible(not (mw.btn_micredo.isHidden() and mw.btn_micoff.isHidden()
-                                   and mw.btn_rmcable_on.isHidden()))
+        mw.mic_fix.setVisible(not (mw.btn_mictest.isHidden() and mw.btn_micredo.isHidden()
+                                   and mw.btn_micoff.isHidden() and mw.btn_rmcable_on.isHidden()))
         if route == "mic":
             mw._direct_shown = mw.micctl._direct_health()
         mw.netctl._cable_follow_switch()

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, QSize, Qt
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -83,6 +83,34 @@ class WidthScroll(QScrollArea):
         # the content's width in its narrowest arrangement (Setup: one column). What it
         # needs, not what it has now: two columns side by side mustn't shut the rail
         self._narrowest = narrowest
+        self.verticalScrollBar().installEventFilter(self)
+        self._sync_gutter()
+
+    def _sync_gutter(self, visible: bool | None = None):
+        """Reserve the vertical scrollbar's width while it's hidden so unfolding a card
+        (such as toggling EQ on) never shifts the page horizontally when the bar appears."""
+        sb = self.verticalScrollBar()
+        shown = sb.isVisible() if visible is None else visible
+        right = 0 if shown else sb.sizeHint().width()
+        if self.viewportMargins().right() != right:
+            self.setViewportMargins(0, 0, right, 0)
+
+    def eventFilter(self, obj, ev):
+        if obj is self.verticalScrollBar():
+            if ev.type() == QEvent.Type.Show:
+                self._sync_gutter(True)
+            elif ev.type() == QEvent.Type.Hide:
+                self._sync_gutter(False)
+        return super().eventFilter(obj, ev)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._sync_gutter()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.StyleChange:
+            self._sync_gutter()
 
     def minimumSizeHint(self) -> QSize:
         m = super().minimumSizeHint()
@@ -243,6 +271,13 @@ class SetupPageBuild:
         mw.btn_michange = QPushButton(_("Pick my mic"))   # no mic picked: the one thing to do
         mw.btn_michange.setObjectName("primary")
         mw.btn_michange.clicked.connect(mw.micctl._pick_mic)
+        mw.btn_mictest = QPushButton(_("Test"))
+        icons.set_icon(mw.btn_mictest, "volume")
+        mw.btn_mictest.setProperty("quiet", True)
+        mw.btn_mictest.setAccessibleName(_("Test mic"))
+        mw.btn_mictest.setToolTip(_("Plays a short test sound into your mic so you can check if "
+                                    "others hear it."))
+        mw.btn_mictest.clicked.connect(mw.micctl.test_mic)
         mw.btn_micredo = QPushButton(_("Reinstall"))
         mw.btn_micredo.setProperty("quiet", True)
         mw.btn_micredo.setToolTip(explanation("reinstall"))
@@ -273,7 +308,7 @@ class SetupPageBuild:
         fh = QHBoxLayout(fix)
         fh.setContentsMargins(0, 0, 0, 0)
         fh.setSpacing(8)
-        for b in (mw.btn_micredo, mw.btn_micoff):
+        for b in (mw.btn_mictest, mw.btn_micredo, mw.btn_micoff):
             fh.addWidget(b)
         # on the cable: its Remove, like the driver's
         mw.btn_rmcable_on = QPushButton(_("Remove"))

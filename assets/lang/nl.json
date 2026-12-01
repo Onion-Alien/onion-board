@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Hoe hoe hoe!",
   "is that a present for me?": "Is dat cadeau voor mij?",
-  "jingle all the way!": "Jingle bells, jingle bells!"
+  "jingle all the way!": "Jingle bells, jingle bells!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Speelt een kort testgeluid af via je microfoon zodat je kunt checken of anderen het horen.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Verzenden staat uit. Zet het aan om het testgeluid naar je microfoon te sturen.",
+  "Test mic": "Microfoon testen",
+  "Your mic isn't connected yet.": "Je microfoon is nog niet verbonden."
 }

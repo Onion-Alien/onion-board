@@ -5327,5 +5327,9 @@
   "ho ho hop!": "हो हो हॉप!",
   "hoo hoo hoo!": "हू हू हू!",
   "is that a present for me?": "क्या ये तोहफ़ा मेरे लिए है?",
-  "jingle all the way!": "जिंगल बेल, जिंगल बेल!"
+  "jingle all the way!": "जिंगल बेल, जिंगल बेल!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "आपके माइक में एक छोटा टेस्ट साउंड चलाता है ताकि आप देख सकें कि दूसरों को सुनाई देता है या नहीं।",
+  "Sending is off. Turn it on to send the test sound to your mic.": "भेजना बंद है। माइक में टेस्ट साउंड भेजने के लिए इसे चालू करें।",
+  "Test mic": "माइक टेस्ट करें",
+  "Your mic isn't connected yet.": "आपका माइक अभी कनेक्ट नहीं है।"
 }

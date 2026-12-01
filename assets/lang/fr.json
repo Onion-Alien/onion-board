@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Ho ho hop !",
   "hoo hoo hoo!": "Hou hou hou !",
   "is that a present for me?": "C'est un cadeau pour moi ?",
-  "jingle all the way!": "Vive le vent d'hiver !"
+  "jingle all the way!": "Vive le vent d'hiver !",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Joue un court son de test dans ton micro pour vérifier que les autres l'entendent.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "L'envoi est désactivé. Active-le pour envoyer le son de test dans ton micro.",
+  "Test mic": "Tester le micro",
+  "Your mic isn't connected yet.": "Ton micro n'est pas encore connecté."
 }

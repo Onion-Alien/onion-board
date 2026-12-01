@@ -5229,5 +5229,9 @@
   "ho ho hop!": "吼吼蹦！",
   "hoo hoo hoo!": "呼呼呼！",
   "is that a present for me?": "那個禮物是給我的嗎？",
-  "jingle all the way!": "叮叮噹，叮叮噹！"
+  "jingle all the way!": "叮叮噹，叮叮噹！",
+  "Plays a short test sound into your mic so you can check if others hear it.": "向你的麥克風播放一段簡短的測試音，方便確認別人能否聽到。",
+  "Sending is off. Turn it on to send the test sound to your mic.": "傳送已關閉。請先開啟，再將測試音傳送到麥克風。",
+  "Test mic": "測試麥克風",
+  "Your mic isn't connected yet.": "你的麥克風尚未連線。"
 }

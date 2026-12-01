@@ -5719,5 +5719,9 @@
   "ho ho hop!": "هو هو هوب!",
   "hoo hoo hoo!": "هوو هوو هوو!",
   "is that a present for me?": "هل هذه الهدية لي؟",
-  "jingle all the way!": "جلجل يا جرس!"
+  "jingle all the way!": "جلجل يا جرس!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "يشغّل صوت اختبار قصيراً في الميكروفون لتتأكد أن الآخرين يسمعونه.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "الإرسال متوقف. شغّله لإرسال صوت الاختبار إلى الميكروفون.",
+  "Test mic": "اختبار الميكروفون",
+  "Your mic isn't connected yet.": "الميكروفون غير متصل بعد."
 }

@@ -5327,5 +5327,9 @@
   "ho ho hop!": "¡Jo jo jop!",
   "hoo hoo hoo!": "¡Ju ju ju!",
   "is that a present for me?": "¿Ese regalo es para mí?",
-  "jingle all the way!": "¡Navidad, Navidad!"
+  "jingle all the way!": "¡Navidad, Navidad!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Reproduce un sonido de prueba corto en tu micrófono para comprobar si los demás lo oyen.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "El envío está desactivado. Actívalo para enviar el sonido de prueba a tu micrófono.",
+  "Test mic": "Probar micrófono",
+  "Your mic isn't connected yet.": "Tu micrófono aún no está conectado."
 }

@@ -5425,5 +5425,9 @@
   "ho ho hop!": "Хо-хо-хоп!",
   "hoo hoo hoo!": "Ху-ху-ху!",
   "is that a present for me?": "Це подарунок для мене?",
-  "jingle all the way!": "Дзінь-дзінь, дзвіночки!"
+  "jingle all the way!": "Дзінь-дзінь, дзвіночки!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Відтворює короткий тестовий звук у мікрофон, щоб перевірити, чи чують його інші.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Надсилання вимкнено. Увімкніть його, щоб надіслати тестовий звук у мікрофон.",
+  "Test mic": "Перевірити мікрофон",
+  "Your mic isn't connected yet.": "Мікрофон ще не підключено."
 }

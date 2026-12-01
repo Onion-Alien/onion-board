@@ -5327,5 +5327,9 @@
   "ho ho hop!": "Hó hó hopp!",
   "hoo hoo hoo!": "Hu hu hu!",
   "is that a present for me?": "Ez az ajándék nekem van?",
-  "jingle all the way!": "Csing-ling-ling!"
+  "jingle all the way!": "Csing-ling-ling!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Rövid teszthangot játszik le a mikrofonodba, hogy ellenőrizhesd, hallják-e mások.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "A küldés ki van kapcsolva. Kapcsold be, hogy a teszthang eljusson a mikrofonodba.",
+  "Test mic": "Mikrofon tesztelése",
+  "Your mic isn't connected yet.": "A mikrofonod még nincs csatlakoztatva."
 }

@@ -5425,5 +5425,9 @@
   "ho ho hop!": "Ho ho hop!",
   "hoo hoo hoo!": "Hu hu hu!",
   "is that a present for me?": "To je dárek pro mě?",
-  "jingle all the way!": "Rolničky, rolničky!"
+  "jingle all the way!": "Rolničky, rolničky!",
+  "Plays a short test sound into your mic so you can check if others hear it.": "Přehraje krátký testovací zvuk do mikrofonu, abys zjistil, jestli ho ostatní slyší.",
+  "Sending is off. Turn it on to send the test sound to your mic.": "Odesílání je vypnuté. Zapni ho, aby se testovací zvuk poslal do mikrofonu.",
+  "Test mic": "Otestovat mikrofon",
+  "Your mic isn't connected yet.": "Mikrofon ještě není připojený."
 }
