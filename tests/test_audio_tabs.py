@@ -158,3 +158,14 @@ def test_open_audio_lands_on_the_tab(window, qapp, key, i):  # noqa: F811
     qapp.processEvents()
     assert d.audio_tabs.shown == i and d.audio_tabs.chips[i].isChecked()
     d.accept()
+
+
+def test_settings_row_option_buttons_have_theme_aware_icons(page):
+    from soundboard.ui.kit import icons
+    groups = (page.audio_tabs.chips, page.look_tabs, list(page.ach_show.values()))
+    for buttons in groups:
+        assert buttons
+        for b in buttons:
+            assert not b.icon().isNull(), f"missing icon on {b.text()!r}"
+            entry = icons._applied.get(b)
+            assert entry is not None and entry[2] == "on_accent"
