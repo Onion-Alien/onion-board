@@ -165,6 +165,86 @@ BUILT_IN = [
        "Deeper than anyone really talks: a giant, an ogre or a monster. Best for laughs "
        "and villains, not for passing as a real person.",
        ["Monster"], [[60, 0.5], [85, 0.25], [171, 0.25]], -2.0, 72),
+    _v("kodiak", "Kodiak", "🐺", "Low and weathered.",
+       "A weathered, low man's voice with a dry, steady rumble. Good for a tracker, a "
+       "bounty hunter or a lone wolf.",
+       ["Man"], [[46, 0.5], [130, 0.25], [198, 0.25]], -1.0, 84),
+    _v("bruno", "Bruno", "🥊", "Heavy and punchy.",
+       "A thick, heavy man's voice with a tough street edge. Good for a bodyguard, a "
+       "boxer or a gruff henchman.",
+       ["Man"], [[12, 0.5], [183, 0.5]], -1.0, 92),
+    _v("arthur", "Arthur", "📜", "Warm, older storyteller.",
+       "A warm, measured older man's voice with a calm cadence. Good for a scholar, a "
+       "mentor or a fireside narrator.",
+       ["Man"], [[199, 0.5], [175, 0.25], [39, 0.25]], -0.5, 102),
+    _v("cole", "Cole", "🎸", "Smooth and easygoing.",
+       "A relaxed, smooth baritone with a friendly warmth. Good for a radio host, a "
+       "traveller or an easygoing friend.",
+       ["Man"], [[135, 0.5], [168, 0.25], [49, 0.25]], 0.0, 110),
+    _v("vance", "Vance", "🕶️", "Sharp and dry.",
+       "A crisp, cool man's voice with a dry edge. Good for a detective, a mastermind or "
+       "a smooth villain.",
+       ["Man"], [[144, 0.5], [134, 0.5]], -0.5, 116),
+    _v("leo", "Leo", "⚡", "Upbeat young guy.",
+       "A bright, energetic young man's voice with lots of spark. Good for a hero, a "
+       "sidekick or an excited teammate.",
+       ["Man"], [[23, 0.5], [73, 0.5]], 0.5, 134),
+    _v("toby", "Toby", "🛹", "Light and quick.",
+       "A high, light young guy's voice, a touch brighter than Riley. Good for a teen, a "
+       "scout or a fast-talking rogue.",
+       ["Man"], [[23, 0.5], [173, 0.25], [62, 0.25]], 1.0, 148),
+    _v("ash", "Ash", "🌫️", "Cool and neutral.",
+       "A calm, low-middle voice that doesn't lean man or woman. Good for a mysterious "
+       "wanderer or a quiet hacker.",
+       ["Either"], [[82, 0.5], [88, 0.5]], 0.0, 152),
+    _v("sky", "Sky", "☁️", "Light and in-between.",
+       "A bright, airy voice sitting gently between men's and women's voices. Good for a "
+       "spirit, a mage or a friendly AI.",
+       ["Either"], [[33, 0.5], [139, 0.25], [1, 0.25]], 0.5, 172),
+    _v("raven", "Raven", "🪶", "Low and cool.",
+       "A cool, low woman's voice with a dry, smoky edge. Good for an assassin, a rebel "
+       "or a sharp-tongued antihero.",
+       ["Woman"], [[20, 0.5], [126, 0.5]], -1.0, 148),
+    _v("margo", "Margo", "🎭", "Rich and commanding.",
+       "A bold, full-voiced woman with a steady, commanding presence. Good for a captain, "
+       "a queen or a sharp boss.",
+       ["Woman"], [[42, 0.5], [98, 0.5]], -0.5, 170),
+    _v("claire", "Claire", "🎙️", "Crisp and clear.",
+       "A clean, articulate woman's voice with a broadcast-ready tone. Good for a "
+       "reporter, an announcer or a calm guide.",
+       ["Woman"], [[77, 0.5], [90, 0.5]], 0.0, 195),
+    _v("ruby", "Ruby", "🔥", "Bold and lively.",
+       "A fiery, expressive woman's voice with plenty of punch. Good for a fighter, a "
+       "pirate captain or a fierce rival.",
+       ["Woman"], [[38, 0.5], [113, 0.25], [6, 0.25]], 0.0, 208),
+    _v("faye", "Faye", "🌙", "Airy and dreamy.",
+       "A light, gentle woman's voice with a soft, dreamy quality. Good for a fairy, a "
+       "mystic or a quiet narrator.",
+       ["Woman"], [[35, 0.5], [65, 0.5]], 0.5, 222),
+    _v("chloe", "Chloe", "🎀", "Bright and chatty.",
+       "A peppy, bright young woman's voice with an upbeat bounce. Good for a streamer, a "
+       "best friend or a cheerful guide.",
+       ["Woman"], [[44, 0.5], [195, 0.5]], 0.5, 240),
+    _v("pip", "Pip", "🌟", "Sparkly and high.",
+       "A high, lively young woman's voice full of energy. Good for a plucky adventurer "
+       "or an excited sidekick.",
+       ["Woman"], [[83, 0.5], [92, 0.5]], 1.0, 258),
+    _v("ziggy", "Ziggy", "🤡", "Zany and bouncy.",
+       "A quirky, bright cartoon voice with a playful bounce. Good for a jester, a goblin "
+       "pal or a wacky sidekick.",
+       ["Cartoon"], [[21, 0.5], [124, 0.5]], 1.5, 315),
+    _v("pebble", "Pebble", "🐣", "Tiny and cute.",
+       "A very small, sweet cartoon voice, softer than Squeak. Good for a tiny creature, "
+       "a mascot or a cartoon pet.",
+       ["Cartoon"], [[92, 0.5], [33, 0.25], [83, 0.25]], 2.0, 340),
+    _v("grimm", "Grimm", "💀", "Dark and raspy.",
+       "A low, menacing, raspy voice with a dark edge. Good for a lich, a shadow villain "
+       "or a creepy dungeon boss.",
+       ["Monster"], [[28, 0.5], [130, 0.25], [46, 0.25]], -2.0, 78),
+    _v("drake", "Drake", "🐉", "Ancient and booming.",
+       "A massive, resonant monster voice with heavy weight behind every word. Good for a "
+       "dragon, a demon king or a colossus.",
+       ["Monster"], [[198, 0.5], [12, 0.25], [199, 0.25]], -2.0, 66),
 ]
 BUILT_IN_IDS = frozenset(v["id"] for v in BUILT_IN)
 
