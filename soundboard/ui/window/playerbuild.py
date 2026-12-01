@@ -226,7 +226,8 @@ class PlayerBuild:
         f = QFrame()
         f.setObjectName("deck")
         theme.vary_texture(f)
-        if getattr(mw, "transport", None) is not None and f.property("texshift") == mw.transport.property("texshift"):
+        if (getattr(mw, "transport", None) is not None
+                and f.property("texshift") == mw.transport.property("texshift")):
             theme.vary_texture(f)
         f.setMinimumHeight(BAR_H)
         h = mw._mixer_layout = QHBoxLayout(f)

@@ -19,14 +19,17 @@ def _cfg(**kw):
 def test_only_with_install_updates_by_themselves_on_an_installed_copy(monkeypatch):
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(net, "allowed", lambda feature: True)
-    assert autoupdate.wanted(_cfg())
+    assert autoupdate.wanted(_cfg()) and autoupdate.wanted_watch(_cfg())
     assert not autoupdate.wanted(_cfg(update_auto=False))
     assert not autoupdate.wanted(_cfg(update_check=False))
     monkeypatch.setattr(net, "allowed", lambda feature: feature != "addons")
     assert not autoupdate.wanted(_cfg())      # add-ons switched off in Privacy & security
     monkeypatch.setattr(net, "allowed", lambda feature: True)
     monkeypatch.setattr(updates, "can_install", lambda: False)
-    assert not autoupdate.wanted(_cfg())      # run from source: git brings them
+    # run from source: downloaded add-ons (AI voices models, Pocket) still auto-update,
+    # while Onion Watch stays frozen-only so a linked dev checkout isn't overwritten
+    assert autoupdate.wanted(_cfg())
+    assert not autoupdate.wanted_watch(_cfg())
 
 
 def _info(version, installed=True):

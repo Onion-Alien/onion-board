@@ -344,7 +344,7 @@ class UpdateControl(Controller):
         """A newer Onion Watch (check_updates): its Triggers tab offers it, and an
         urgent one gets the banner too, on that tab only (_urgent_now)."""
         mw = self.mw
-        if self._addons_auto and autoupdate.wanted(mw.cfg):
+        if self._addons_auto and autoupdate.wanted_watch(mw.cfg):
             mw.triggers.auto_update(offer)   # (it offers Update itself if that fails)
             return
         mw.triggers.offer_update(offer)
