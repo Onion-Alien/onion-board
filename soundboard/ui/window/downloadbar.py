@@ -762,6 +762,7 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self.pill.hide()
         self.bar.hide()
         if ok:
+            self.kind = kind
             self.btn_retry.hide()
             self.progress_frac = self._job.finish()
             self.bar.set_progress(1.0)
