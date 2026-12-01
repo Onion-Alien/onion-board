@@ -9,10 +9,12 @@ import logging
 import re
 import shutil
 import tempfile
+import threading
 import time
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 from soundboard.online import jsengine, net, ytworker
@@ -209,13 +211,19 @@ def lookup_all(url: str, direct: bool = False) -> Result | Playlist:
     if feature == f"{FEATURE}.youtube":   # YouTube lists each video's name and length;
         opts["extract_flat"] = "in_playlist"   # other sites (SoundCloud) only the link
 
+    keep = _reusable(direct)
+
     def look():
-        return _extract(url, opts)
-    info = look() if direct else _over_tor(look, url)
+        return _extract(url, opts, full=keep)
+    got = look() if direct else _over_tor(look, url)
+    info, full = got if keep and isinstance(got, tuple) else (got, None)
     if not info:   # ignoreerrors hid why: lookup() raises it, in plain words
         return lookup(url, direct)
     if info.get("_type") != "playlist":
-        return _as_result(url, _check(info))
+        r = _as_result(url, _check(info))
+        if full:   # Play / Add on its card start from it (_kept_info)
+            _keep_info(url, direct, full)
+        return r
     from soundboard.online.ytsearch import _soundcloud_hit, _youtube_hit
     hits: list[Result] = []
     for e in info.get("entries") or ():
@@ -242,6 +250,85 @@ def lookup_all(url: str, direct: bool = False) -> Result | Playlist:
     total = info.get("playlist_count")
     return Playlist(clean_title(str(info.get("title") or "")),
                     hits[:MAX_LINKS], total if isinstance(total, int) else 0)
+
+
+# A pasted link's look-up (its card) found everything a download needs: Play / Add on
+# that card start from it instead of asking the site again (seconds on YouTube). Only
+# without Tor: a site's stream addresses can be tied to the address that asked for
+# them, and over Tor the download may leave by another route. Kept for KEEP_INFO_S,
+# well inside the hours YouTube's addresses last; a download that fails from it is
+# tried once more the usual way (ytworker.fetch).
+KEEP_INFO_S = 600
+KEEP_INFO_MAX = 8
+_kept: dict[str, tuple[float, tuple, dict]] = {}
+_kept_lock = threading.Lock()
+
+
+def _reusable(direct: bool) -> bool:
+    return direct or net.mode() != net.TOR
+
+
+def _route(direct: bool) -> tuple:
+    return (direct, net.mode(), net.generation())
+
+
+def _keep_info(url: str, direct: bool, info: dict) -> None:
+    with _kept_lock:
+        _kept.pop(url, None)
+        _kept[url] = (time.monotonic(), _route(direct), info)
+        while len(_kept) > KEEP_INFO_MAX:
+            _kept.pop(next(iter(_kept)))
+
+
+def _kept_info(url: str, direct: bool) -> dict | None:
+    """The card's look-up of `url`, if it's recent and went the same way (_keep_info)."""
+    with _kept_lock:
+        got = _kept.get(url)
+    if got is None or not _reusable(direct):
+        return None
+    at, route, info = got
+    if time.monotonic() - at > KEEP_INFO_S or route != _route(direct):
+        return None
+    return info
+
+
+_YT_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+OEMBED = "https://www.youtube.com/oembed"
+OEMBED_TIMEOUT_S = 6
+OEMBED_MAX_BYTES = 64_000
+
+
+def quick_result(url: str) -> Result | None:
+    """A pasted YouTube video link as a card straight away, before any look-up: its
+    picture comes from the video's id, its name from quick_name, its length from the
+    full look-up. None for other links (and playlists)."""
+    key = sourceinfo.link_key(url)
+    vid = key.removeprefix("youtube.com/watch?v=")
+    if vid == key or not _YT_ID.fullmatch(vid):
+        return None
+    return Result(vid, "", "", 0.0, source="youtube", link=url)   # (no name yet)
+
+
+def quick_name(url: str) -> tuple[str, str]:
+    """A YouTube video's (name, channel) from YouTube's small oEmbed reply: a fraction
+    of a second, where yt-dlp's full look-up takes seconds. ("", "") when that fails
+    (the full look-up says why). The link's own site, under its switch and the
+    Connection setting."""
+    import json
+    feature = _gate(url)
+    req = urllib.request.Request(
+        OEMBED + "?" + urllib.parse.urlencode({"format": "json", "url": url}),
+        headers={"User-Agent": BROWSER_HEADERS["User-Agent"]})
+    try:
+        with net.urlopen(req, timeout=OEMBED_TIMEOUT_S, feature=feature) as r:
+            data = json.loads(r.read(OEMBED_MAX_BYTES + 1)[:OEMBED_MAX_BYTES])
+    except Exception as e:  # noqa: BLE001 - the full look-up says what's wrong
+        log.info("quick name of %s failed: %s", url, e)
+        return "", ""
+    if not isinstance(data, dict):
+        return "", ""
+    return (clean_title(str(data.get("title") or "")),
+            str(data.get("author_name") or "")[:200])
 
 
 def _as_result(url: str, info: dict) -> Result:
@@ -425,22 +512,25 @@ def _to_windows_certs(e: BaseException) -> bool:
     return True
 
 
-def _extract(target: str, opts: dict, keep: bool = False) -> dict:
+def _extract(target: str, opts: dict, keep: bool = False, full: bool = False) -> Any:
     """yt-dlp's look-up of `target` (nothing downloaded), in the helper process when
     the app has one (ytworker: it never holds up the sound), else here. `keep`: a
-    YouTube search may reuse YouTube's settings from the last one (ytworker.extract)."""
+    YouTube search may reuse YouTube's settings from the last one (ytworker.extract).
+    `full`: (that info, the whole of it, for a download to start from: _keep_info)."""
+    more = {"full": True} if full else {}
     try:
-        return _extract_once(target, opts, keep)
+        return _extract_once(target, opts, keep, **more)
     except FetchError as e:
         if not _to_windows_certs(e):
             raise
-    return _extract_once(target, {**opts, **WINDOWS_CERTS}, keep)
+    return _extract_once(target, {**opts, **WINDOWS_CERTS}, keep, **more)
 
 
-def _extract_once(target: str, opts: dict, keep: bool = False) -> dict:
+def _extract_once(target: str, opts: dict, keep: bool = False, full: bool = False) -> Any:
     if ytworker.enabled:
         try:
-            return ytworker.run("lookup", target, _sendable(opts), *([True] if keep else []))
+            more = [keep, True] if full else [True] if keep else []
+            return ytworker.run("lookup", target, _sendable(opts), *more)
         except ytworker.RemoteError as e:
             if _went_nowhere(target, str(e)):
                 raise _gone() from None
@@ -455,7 +545,8 @@ def _extract_once(target: str, opts: dict, keep: bool = False) -> dict:
             log.info("%s; looking it up here", e)
     with _ydl() as yt_dlp:
         try:
-            return ytworker.extract(yt_dlp, target, opts, keep)
+            info = ytworker.extract(yt_dlp, target, opts, keep)
+            return (info, ytworker.full_info(yt_dlp, info)) if full else info
         except DownloadError:
             raise
         except Exception as e:  # noqa: BLE001 - yt-dlp raises many kinds; show its message
@@ -634,17 +725,18 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
         # a playlist's entries left unresolved: one private or deleted video in it
         # must not hide that it's a playlist (_check says so). A video isn't affected.
         opts["extract_flat"] = "in_playlist"
-        done = _run_helper(url, opts, progress) if ytworker.enabled else None
+        kept = None if again else _kept_info(url, direct)   # its card's look-up
+        done = _run_helper(url, opts, progress, kept) if ytworker.enabled else None
         if done is not None:
             info, path = done
             return _found(url, dest, path, info)
         with yt_dlp.YoutubeDL(opts) as ydl:
-            info = _check(ydl.extract_info(url, download=False))
+            info = _check(kept or ydl.extract_info(url, download=False))
             dur = info.get("duration") or 0
             if dur > MAX_SECONDS:
                 log.info("%s is %ds; only the first %ds will be kept", url, dur, MAX_SECONDS)
             ytworker.guard_requests(ydl)
-            info = ydl.process_ie_result(info, download=True)
+            info = ytworker.fetch(yt_dlp, ydl, url, info, kept is not None)
             path = Path(ydl.prepare_filename(info))
     except DownloadError:
         raise
@@ -668,10 +760,13 @@ def _too_big(cap: int) -> DownloadError:
 DOWNLOAD_QUIET_S = 300   # a helper download that says nothing for this long is stuck
 
 
-def _run_helper(url: str, opts: dict, progress) -> tuple[dict, Path] | None:
-    """_run's yt-dlp part in the helper process (ytworker); None: do it here."""
+def _run_helper(url: str, opts: dict, progress, kept: dict | None = None
+                ) -> tuple[dict, Path] | None:
+    """_run's yt-dlp part in the helper process (ytworker); None: do it here. `kept`:
+    its card's look-up (_kept_info), so it isn't looked up a second time."""
     try:
         info, name = ytworker.run("download", url, _sendable(opts), MAX_SECONDS,
+                                  *([kept] if kept else []),
                                   timeout=DOWNLOAD_QUIET_S, progress=progress)
     except ytworker.RemoteError as e:
         if e.kind.endswith(".Stalled"):

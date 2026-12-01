@@ -13,6 +13,7 @@ A hit's card is ytcard.py (its words: ytlabels.py), the loading view ytwaiting.p
 """
 from __future__ import annotations
 
+import dataclasses
 import html
 import logging
 import threading
@@ -134,6 +135,7 @@ class SearchResults(RoundedFrame):
     _done = Signal(int, object, str)   # worker -> UI: (search number, results, error)
     _thumb_decoded = Signal(int, str, object)   # worker -> UI: (search number, url, QImage)
     _listed = Signal(str, object, str)   # worker -> UI: (playlist url, its videos, error)
+    _named = Signal(int, str, str, str)   # worker -> UI: (search number, url, name, channel)
 
     def __init__(self):
         super().__init__()
@@ -158,6 +160,7 @@ class SearchResults(RoundedFrame):
         self._done.connect(self._on_done)
         self._thumb_decoded.connect(self._on_thumb_decoded)
         self._listed.connect(self._on_listed)
+        self._named.connect(self._on_named)
         self._listing: dict[str, Any] = {}   # playlist url -> its Add all's busy.hold release
 
         v = QVBoxLayout(self)
@@ -448,7 +451,14 @@ class SearchResults(RoundedFrame):
         host = html.escape(url.split("/")[2].removeprefix("www.") if "//" in url else url)
         text = _("Looking up <b>{host}</b>…", host=host)
         self.title.setText(text)
-        self._loading(True, text)
+        quick = ytdl.quick_result(url)
+        if quick is None:
+            self._loading(True, text)
+        else:   # a YouTube video: its card now, Play and Add on it work straight away
+            self._loading(False)
+            self._add_rows([quick], self._gen)
+            threading.Thread(target=self._work_name, args=(self._gen, url),
+                             daemon=True, name="link-name").start()
         self.show()
         self.direct_btn.hide()
         threading.Thread(target=self._work_link, args=(self._gen, url, direct),
@@ -742,6 +752,26 @@ class SearchResults(RoundedFrame):
                      getattr(e, "kind", "") or type(e).__name__, url, e)
             busy.emit(self._done, gen, [], errors.html(e, where="Looking up a link"))
 
+    def _work_name(self, gen: int, url: str):
+        title, channel = ytdl.quick_name(url)
+        if title:
+            busy.emit(self._named, gen, url, title, channel)
+
+    def _on_named(self, gen: int, url: str, title: str, channel: str):
+        """The quick name of a pasted YouTube link (quick_name): on its card, unless
+        the full look-up got there first."""
+        row = self._quick_row(gen, url)
+        if row is not None:
+            row.set_result(dataclasses.replace(row.result, title=title, channel=channel))
+
+    def _quick_row(self, gen: int, url: str) -> ResultRow | None:
+        """The card a pasted YouTube link showed before its look-up (show_link), while
+        it still waits for that."""
+        if gen != self._gen or len(self._rows) != 1 or self.links:
+            return None
+        row = self._rows[0]
+        return row if row.result.url == url and row.result.source == "youtube" else None
+
     def _work_links(self, gen: int, urls: list[str], direct: bool):
         """Each pasted link looked up, a few at a time; the ones that work, in the
         order they were pasted (the others counted: _links_failed)."""
@@ -784,6 +814,14 @@ class SearchResults(RoundedFrame):
         self.more_btn.hide()
         q = html.escape(self.query)
         self.failed = bool(err)
+        quick = self._quick_row(gen, self.link) if self.link else None
+        if (quick is not None and not err and isinstance(results, list)
+                and not isinstance(results, ytdl.Playlist)
+                and len(results) == 1 and results[0].url == quick.result.url):
+            quick.set_result(results[0])   # its length and counts, on the card already shown
+            return
+        if quick is not None:   # an error, or a playlist after all: the usual way
+            self._clear()
         if err:
             if self.links:
                 self._fail(_("Can't use these links"), err)
