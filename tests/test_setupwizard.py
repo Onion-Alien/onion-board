@@ -1739,11 +1739,12 @@ def test_the_seasonal_look_is_the_one_on_offer(monkeypatch):
     from soundboard.ui.kit import theme
     for day, seasonal in ((datetime.date(2026, 10, 20), "Halloween"),
                           (datetime.date(2026, 11, 5), "Fireworks"),
-                          (datetime.date(2026, 12, 5), lookstep.SEASONAL_OFF)):
+                          (datetime.date(2026, 12, 5), "Christmas"),
+                          (datetime.date(2027, 1, 5), lookstep.SEASONAL_OFF)):
         monkeypatch.setattr(theme, "_today", lambda day=day: day)
         looks = lookstep.look_themes()
         assert looks[2] == seasonal
-        assert not {"Halloween", "Fireworks"} - {seasonal} & set(looks)
+        assert not {"Halloween", "Fireworks", "Christmas"} - {seasonal} & set(looks)
         assert len(looks) == len(set(looks)) == 9
 
 

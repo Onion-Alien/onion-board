@@ -52,6 +52,7 @@ OUTFITS: dict[str, tuple[str, ...]] = {
     "Blood Moon": ("moon", "horns"),
     "Halloween": ("witch_hat", "fangs"),
     "Fireworks": ("burst", "sparkler", "glow_necklace"),
+    "Christmas": ("santa", "lights"),
     "Lava": ("bandana",),
     "Amber Terminal": ("eyeshade", "pencil"),
     "Hacker": ("hood", "strings", "shades"),
@@ -76,7 +77,8 @@ EYEWEAR = {"shades", "round_glasses", "heart_glasses", "glasses_3d",
 HIDE_EYES = {"shades", "pixel_shades", "visor", "spirals"}
 
 # face-layer pieces round his neck
-NECK = {"bowtie", "scarf", "lei", "strings", "turtleneck", "badge", "glow_necklace"}
+NECK = {"bowtie", "scarf", "lei", "strings", "turtleneck", "badge", "glow_necklace",
+        "lights"}
 
 GOLD, GOLD_DARK =QColor("#ffcf40"), QColor("#d99a1e")
 WHITE = QColor("#ffffff")
@@ -161,6 +163,8 @@ LOOKS: dict[str, dict] = {
     "Halloween": {"fur": "#3a3140", "ears": "both", "extras": ("chomp",), "tail": "tuft",
                   "iris": "#ff8a1f", "inner": "#a259ff", "nose": "#ff7518",
                   "pattern": ("spots",), "marks": "#5c4a66", "pads": "#a259ff"},
+    "Christmas": {"fur": "#fbf7f0", "ears": "up", "tail": "fluffy", "iris": "#3fa86a",
+                  "inner": "#ffb3c0", "nose": "#e0353f", "belly": "#ffffff", "pads": "#e0353f"},
     "Fireworks": {"fur": "#3a4494", "ears": "up", "tail": "fluffy", "iris": "#ffc94d",
                   "inner": "#ff7fbe", "nose": "#ff4fa3", "belly": "#5560b4", "pads": "#ff7fbe"},
     "Lava": {"ears": "right",
@@ -959,6 +963,36 @@ def _glow_necklace(p, ink):
     p.drawPath(path)                                                    # its bright core
 
 
+def _lights(p, ink):
+    """A string of fairy lights round his neck: a dark wire sagging between little
+    bulbs in red, gold, green and blue, each with a soft glow."""
+    path = QPainterPath(QPointF(28, 88))
+    path.cubicTo(QPointF(36, 99), QPointF(64, 99), QPointF(72, 88))
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.setPen(QPen(QColor("#1f3a2a"), 1.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    p.drawPath(path)
+    cols = ("#ff4a55", "#ffcf40", "#3fd17a", "#4aa8ff")
+    for i in range(6):
+        pt = path.pointAtPercent(0.08 + i * 0.168)
+        col = QColor(cols[i % len(cols)])
+        glow = QRadialGradient(pt, 6.5)
+        glow.setColorAt(0, QColor(col.red(), col.green(), col.blue(), 120))
+        glow.setColorAt(1, QColor(col.red(), col.green(), col.blue(), 0))
+        _fill(p, _circle(pt.x(), pt.y(), 6.5), glow, None)
+        p.save()
+        p.translate(pt)
+        p.rotate(8 * (i - 2.5))   # each bulb hangs from the wire
+        bulb = QPainterPath()
+        bulb.addEllipse(QRectF(-2.4, 0.6, 4.8, 6.4))
+        _fill(p, bulb, col, QPen(INK_COL, 1.1))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#3a4a40"))
+        p.drawRect(QRectF(-1.6, -1.2, 3.2, 2.2))                        # its cap
+        p.setBrush(QColor(255, 255, 255, 170))
+        p.drawEllipse(QPointF(-0.8, 2.6), 0.9, 1.3)                     # its shine
+        p.restore()
+
+
 def _lei(p, ink):
     for i in range(9):
         t = i / 8
@@ -1013,6 +1047,7 @@ PIECES = {
     "readers": ("face", _readers),
     "laser": ("face", _laser),
     "glow_necklace": ("face", _glow_necklace),
+    "lights": ("face", _lights),
     "strings": ("face", _strings),
     "fangs": ("face", _fangs),
     "clown_nose": ("face", _clown_nose),

@@ -203,6 +203,68 @@ def _rocket(p: QPainter, t, x, top, col):
     burst(p, t - rise, x, top, 22, 26, 0.95, spark, gravity=14, salt=int(x) + 7, up=0.0)
 
 
+def present(kit: Kit, t: float):
+    """Christmas: he holds up a present and gives it a shake; the lid pops off and a
+    gold star flies out past his ear in a shower of sparkles; "ooh", then a happy hop."""
+    kit.prop = ""
+    box = held(t, 0.0, 3.3, 0.3)
+    if box:
+        shake = 9 * math.sin(t * 34) * held(t, 0.5, 1.35, 0.1)
+        kit.front.append(lambda p: _present(p, 60, 90, box, shake, t))
+    kit.world.append(lambda p: mark(p, 94, 30, "?", eseg(t, 0.8, 1.0) * (1 - seg(t, 1.4, 1.5))))
+    fly = eseg(t, 1.5, 2.1)
+    if 1.5 < t < 3.3:
+        x, y = lerp(60, 90, fly), lerp(80, 22, fly) - 10 * math.sin(math.pi * fly)
+        kit.world.append(lambda p: _gift_star(p, x, y, held(t, 1.5, 3.3, 0.3), 360 * fly))
+    kit.world.append(lambda p: _sparkles(p, t - 2.05, 90, 22, n=10, life=1.0, salt=21,
+                                         cols=("#f2c14e", "#ffffff", "#ff4a55", "#5fdc8c")))
+    kit.most(mouth=0.7 * held(t, 1.7, 2.4, 0.15), blink=held(t, 2.9, 3.2, 0.05))
+    kit.add(dy=-7 * bump(t, 2.45, 2.85), ears=6 * bump(t, 2.45, 2.85))
+
+
+def _present(p: QPainter, x, y, k, angle, t):
+    """The present, held in both paws: red paper, a gold ribbon and bow; its lid pops
+    off and tumbles away at 1.5 s."""
+    red, gold = QColor("#e0353f"), QColor("#f2c14e")
+    p.save()
+    p.setOpacity(p.opacity() * k)
+    p.translate(x, y)
+    p.rotate(angle)
+    p.setPen(_ink(1.8))
+    p.setBrush(red)
+    p.drawRoundedRect(QRectF(-12, -6, 24, 17), 1.5, 1.5)                 # the box
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(gold)
+    p.drawRect(QRectF(-2, -5, 4, 15))                                    # its ribbon
+    pop = eseg(t, 1.5, 2.2)
+    p.save()
+    p.translate(16 * pop, -22 * pop + 30 * pop * pop)                    # the lid flies off
+    p.rotate(70 * pop)
+    p.setOpacity(p.opacity() * (1 - seg(t, 1.8, 2.2)))
+    p.setPen(_ink(1.8))
+    p.setBrush(red.darker(108))
+    p.drawRoundedRect(QRectF(-13.5, -10, 27, 5.5), 1.5, 1.5)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(gold)
+    p.drawRect(QRectF(-2, -9.5, 4, 4.5))                                 # the ribbon on it
+    for side in (-1, 1):                                                 # its bow's loops
+        _oval(p, side * 5, -12.5, 9, 5.5, gold, _ink(1.3), side * -25)
+    _oval(p, 0, -11.5, 4, 4, gold.darker(115), _ink(1.3))                # and its knot
+    p.restore()
+    p.restore()
+    paw(p, x - 13, y + 3)
+    paw(p, x + 13, y + 3)
+
+
+def _gift_star(p: QPainter, x, y, k, angle):
+    p.save()
+    p.setOpacity(p.opacity() * k)
+    p.translate(x, y)
+    p.rotate(angle)
+    bunnyfit._star(p, 0, 0, 7.5, QColor("#ffd75e"), _ink(1.6))
+    p.restore()
+
+
 def bow(kit: Kit, t: float):
     """Light: he straightens his bow tie, then takes a bow."""
     fix = held(t, 0.3, 1.3, 0.15)
@@ -537,6 +599,7 @@ SKITS: dict[str, tuple[float, Callable[[Kit, float], None]]] = {
     "Paper": (4.3, paper_plane),
     "Dark": (3.9, dj),
     "Fireworks": (3.4, fireworks),
+    "Christmas": (3.5, present),
 }
 GENERIC = (4.0, juggle)
 
