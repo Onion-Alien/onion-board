@@ -269,6 +269,76 @@ def clear_window(hwnd: int) -> None:
         log.debug("couldn't clear the window's relaunch properties", exc_info=True)
 
 
+def set_class_icons(hwnd: int, icon: Path) -> bool:
+    """Put `icon` on the window class (GCLP_HICON / GCLP_HICONSM) and re-send WM_SETICON.
+
+    On Windows 10/11 multi-monitor taskbars, secondary monitor taskbars
+    (Shell_SecondaryTrayWnd) often ignore a lone WM_SETICON or fall back to the window
+    class icon. Setting both from the theme's .ico keeps every monitor's taskbar in
+    sync with the theme.
+    """
+    if sys.platform != "win32" or not hwnd or not icon:
+        return False
+    try:
+        user = ctypes.windll.user32
+        user.GetSystemMetrics.restype = ctypes.c_int
+        user.GetSystemMetrics.argtypes = (ctypes.c_int,)
+        user.LoadImageW.restype = wintypes.HANDLE
+        user.LoadImageW.argtypes = (wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT,
+                                    ctypes.c_int, ctypes.c_int, wintypes.UINT)
+        user.SetClassLongPtrW.restype = ctypes.c_void_p
+        user.SetClassLongPtrW.argtypes = (wintypes.HWND, ctypes.c_int, ctypes.c_void_p)
+        user.DestroyIcon.restype = wintypes.BOOL
+        user.DestroyIcon.argtypes = (wintypes.HICON,)
+        user.SendMessageTimeoutW.restype = ctypes.c_ssize_t
+        user.SendMessageTimeoutW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM,
+                                             wintypes.LPARAM, wintypes.UINT, wintypes.UINT,
+                                             ctypes.c_void_p)
+
+        image_icon, lr_loadfromfile = 1, 0x0010
+        wm_seticon, smto_abortifhung = 0x0080, 0x0002
+        big = user.LoadImageW(None, str(icon), image_icon,
+                              user.GetSystemMetrics(11), user.GetSystemMetrics(12),
+                              lr_loadfromfile)
+        small = user.LoadImageW(None, str(icon), image_icon,
+                                user.GetSystemMetrics(49), user.GetSystemMetrics(50),
+                                lr_loadfromfile)
+        if not big and not small:
+            return False
+        for key, gclp, kind, handle in (("hicon_big", -14, 1, big),
+                                        ("hicon_small", -34, 0, small)):
+            if not handle:
+                continue
+            old = user.SetClassLongPtrW(hwnd, gclp, handle)
+            user.SendMessageTimeoutW(hwnd, wm_seticon, kind, handle,
+                                     smto_abortifhung, 100, None)
+            prev = _state.get(key)
+            if old and old == prev and old != handle:
+                user.DestroyIcon(old)
+            _state[key] = handle
+        return True
+    except OSError:
+        log.debug("couldn't set the window class icons", exc_info=True)
+        return False
+
+
+def refresh_taskbar_icon(hwnd: int) -> None:
+    """Ask Windows to re-read the window's frame and icon across all monitor taskbars
+    without hiding, moving, resizing or focusing the window."""
+    if sys.platform != "win32" or not hwnd:
+        return
+    try:
+        user = ctypes.windll.user32
+        user.SetWindowPos.restype = wintypes.BOOL
+        user.SetWindowPos.argtypes = (wintypes.HWND, wintypes.HWND, ctypes.c_int,
+                                      ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                      wintypes.UINT)
+        # SWP_NOSIZE | SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED
+        user.SetWindowPos(hwnd, None, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020)
+    except OSError:
+        log.debug("couldn't refresh taskbar icon", exc_info=True)
+
+
 # --------------------------------------------------------------------------- shortcuts
 
 def _norm(p: str | os.PathLike) -> str:
@@ -432,12 +502,37 @@ def follow_theme(window, c1: str, c2: str) -> None:
 
 
 def attach(window) -> None:
-    """Put the current theme icon on the window's relaunch properties."""
+    """Put the current theme icon on the window's relaunch properties and class icons,
+    and nudge Windows so secondary monitor taskbars pick up the change too."""
     if _state["icon"] is None or not _native():
         return
     hwnd = int(window.winId())
     if set_window(hwnd, _state["icon"]):
         _state["hwnd"] = hwnd
+    set_class_icons(hwnd, _state["icon"])
+    if hasattr(window, "isVisible") and window.isVisible():
+        refresh_taskbar_icon(hwnd)
+    wh = window.windowHandle() if hasattr(window, "windowHandle") else None
+    if wh is not None and hasattr(wh, "screenChanged") and _state.get("screen_wh") is not wh:
+        _state["screen_wh"] = wh
+        wh.screenChanged.connect(lambda _scr, w=window: on_screen_changed(w))
+
+
+def on_screen_changed(window) -> None:
+    """When the window moves to another monitor (possibly at a different DPI), re-sync
+    the icon so the destination monitor's taskbar shows the themed icon."""
+    if _state["icon"] is None or not _native() or window is None:
+        return
+    try:
+        if window.windowHandle() is None:
+            return
+        hwnd = int(window.winId())
+        visible = hasattr(window, "isVisible") and window.isVisible()
+    except RuntimeError:
+        return
+    set_class_icons(hwnd, _state["icon"])
+    if visible:
+        refresh_taskbar_icon(hwnd)
 
 
 def on_show(window) -> None:
@@ -449,6 +544,7 @@ def on_show(window) -> None:
 
 def detach() -> None:
     hwnd, _state["hwnd"] = _state["hwnd"], None
+    _state.pop("screen_wh", None)
     clear_window(hwnd)
 
 

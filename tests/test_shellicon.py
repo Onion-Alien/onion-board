@@ -216,26 +216,55 @@ def test_follow_theme_writes_the_icon_and_points_the_window_at_it(qapp, tmp_path
     monkeypatch.setattr(shellicon, "icon_dir", lambda: tmp_path)
     monkeypatch.setattr(shellicon, "_state", {"icon": None, "hwnd": None,
                                               "shortcuts_for": None})
-    put, started = [], []
+    put, cls_icons, refreshed, started = [], [], [], []
     monkeypatch.setattr(shellicon, "set_window", lambda h, icon: put.append((h, icon)) or True)
+    monkeypatch.setattr(shellicon, "set_class_icons",
+                        lambda h, icon: cls_icons.append((h, icon)) or True)
+    monkeypatch.setattr(shellicon, "refresh_taskbar_icon", lambda h: refreshed.append(h))
     monkeypatch.setattr(shellicon, "_shortcuts_worker", lambda: started.append(1))
+
+    class Sig:
+        def __init__(self):
+            self.slots = []
+
+        def connect(self, fn):
+            self.slots.append(fn)
+
+        def emit(self, arg):
+            for fn in list(self.slots):
+                fn(arg)
+
+    class Handle:
+        def __init__(self):
+            self.screenChanged = Sig()
+
+    handle = Handle()
 
     class Win:
         def windowHandle(self):
-            return object()
+            return handle
 
         def winId(self):
             return 4242
+
+        def isVisible(self):
+            return True
 
     shellicon.follow_theme(Win(), "#22c55e", "#0ea5e9")
     icon = shellicon._state["icon"]
     assert icon is not None and icon.parent == tmp_path and icon.exists()
     assert put == [(4242, icon)]
+    assert cls_icons == [(4242, icon)]
+    assert refreshed == [4242]
     import time
     deadline = time.monotonic() + 5
     while not started and time.monotonic() < deadline:
         time.sleep(0.01)
     assert started == [1]
+    # moving the window to another monitor re-syncs the class icons and taskbar
+    handle.screenChanged.emit(object())
+    assert cls_icons == [(4242, icon), (4242, icon)]
+    assert refreshed == [4242, 4242]
     # same colours again (a restart, the same theme picked): nothing redone
     shellicon.follow_theme(Win(), "#22c55e", "#0ea5e9")
     assert len(put) == 1

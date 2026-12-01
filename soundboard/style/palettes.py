@@ -272,7 +272,7 @@ THEMES: dict[str, dict[str, str]] = {
         border="#244a36", border_hi="#3f7a5a", groove="#21402f", inset="#06100b",
         text="#f3efe4", text_hi="#ffffff", muted="#a9c2b2", faint="#6f8f7c", section="#f2c14e",
         accent="#e8414f", accent_hi="#f05a66", accent2="#f2c14e", on_accent="#1a0306",
-        texture="snow",
+        texture="snow", logo="christmas",
         off="#2f4a3c", badge="#1d3829", badge_text="#e8f2ea",
         **_DARK_STATUS | dict(ok_text="#5fdc8c", error_text="#ff7a7c"),
     ),

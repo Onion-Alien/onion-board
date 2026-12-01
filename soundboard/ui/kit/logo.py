@@ -1,5 +1,5 @@
-"""The app logo: the onion mark (a jack-o'-lantern in Halloween), the app icon and its
-pictures."""
+"""The app logo: the onion mark (a jack-o'-lantern in Halloween, a Christmas bauble in
+Christmas), the app icon and its pictures."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -9,10 +9,12 @@ from PySide6.QtGui import (QColor, QIcon, QImage, QLinearGradient, QPainter, QPa
 from soundboard.style.palettes import THEMES
 
 
-# a theme with logo="lantern" (Halloween) carves the onion into a jack-o'-lantern. Picked
-# by its accent pair, so every cache of the mark (keyed by its two colours) stays right.
+# themed logo variants (Halloween's lantern, Christmas's bauble). Picked by accent pair, so
+# every cache of the mark (keyed by its two colours) stays right.
 _LANTERN = {(t["accent"].lower(), t["accent2"].lower()) for t in THEMES.values()
             if t.get("logo") == "lantern"}
+_CHRISTMAS = {(t["accent"].lower(), t["accent2"].lower()) for t in THEMES.values()
+              if t.get("logo") == "christmas"}
 
 
 def _bulb(pt, w: float) -> QPainterPath:
@@ -85,15 +87,117 @@ def _paint_lantern(p: QPainter, x0: float, y0: float, s: float, inset: float) ->
     p.fillPath(face, glow)
 
 
+def _paint_christmas(p: QPainter, x0: float, y0: float, s: float, inset: float) -> None:
+    """The mark as a Christmas bauble: the onion's shape in glossy crimson with gold
+    layer ribs, a gold cap and hanging ring with holly leaves at the neck, on a
+    pine-green night tile."""
+    body = QPainterPath()
+    body.addRoundedRect(QRectF(x0 + s * inset, y0 + s * inset, s * (1 - 2 * inset),
+                               s * (1 - 2 * inset)), s * 0.26, s * 0.26)
+    pine = QLinearGradient(QPointF(x0, y0), QPointF(x0 + s, y0 + s))
+    pine.setColorAt(0.0, QColor("#185c37"))
+    pine.setColorAt(1.0, QColor("#082014"))
+    p.fillPath(body, pine)
+    cx = x0 + s * 0.5
+
+    def pt(dx, dy):
+        return QPointF(cx + dx * s, y0 + dy * s)
+
+    # warm festive glow behind the bauble + soft top sheen
+    halo = QRadialGradient(pt(0, 0.58), s * 0.48)
+    halo.setColorAt(0.0, QColor(255, 214, 102, 78))
+    halo.setColorAt(1.0, QColor(255, 214, 102, 0))
+    p.fillPath(body, halo)
+    hi = QLinearGradient(QPointF(x0, y0), QPointF(x0, y0 + s * 0.5))
+    hi.setColorAt(0.0, QColor(230, 255, 245, 42))
+    hi.setColorAt(1.0, QColor(230, 255, 245, 0))
+    p.fillPath(body, hi)
+
+    # gold hanging ring at the top of the bauble
+    ring = QPen(QColor("#ffd866"), max(1.2, s * 0.036))
+    p.setPen(ring)
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    p.drawEllipse(pt(0, 0.175), s * 0.062, s * 0.062)
+
+    # twin holly leaves curling out of the neck (echoing the onion's sprout)
+    for sx in (-1, 1):
+        leaf = QPainterPath(pt(sx * 0.04, 0.29))
+        leaf.cubicTo(pt(sx * 0.10, 0.21), pt(sx * 0.21, 0.20), pt(sx * 0.24, 0.26))
+        leaf.cubicTo(pt(sx * 0.20, 0.32), pt(sx * 0.11, 0.34), pt(sx * 0.04, 0.31))
+        leaf.closeSubpath()
+        lg = QLinearGradient(pt(sx * 0.04, 0.23), pt(sx * 0.24, 0.32))
+        lg.setColorAt(0.0, QColor("#45e082"))
+        lg.setColorAt(1.0, QColor("#18964c"))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.fillPath(leaf, lg)
+
+    # crimson glass onion bauble
+    bulb = _bulb(pt, 0.31)
+    bauble = QRadialGradient(pt(-0.09, 0.50), s * 0.38)
+    bauble.setColorAt(0.0, QColor("#ff5b67"))
+    bauble.setColorAt(0.55, QColor("#d91c2f"))
+    bauble.setColorAt(1.0, QColor("#7c0a18"))
+    p.setPen(Qt.PenStyle.NoPen)
+    p.fillPath(bulb, bauble)
+
+    # glossy glass highlight + gold ornament ribs (clipped cleanly inside the bauble)
+    p.save()
+    p.setClipPath(bulb)
+    shine = QPainterPath()
+    shine.moveTo(pt(-0.24, 0.55))
+    shine.cubicTo(pt(-0.23, 0.45), pt(-0.17, 0.40), pt(-0.12, 0.41))
+    shine.cubicTo(pt(-0.16, 0.45), pt(-0.19, 0.50), pt(-0.19, 0.56))
+    shine.closeSubpath()
+    p.fillPath(shine, QColor(255, 255, 255, 165))
+    if s >= 24:
+        p.setBrush(QColor(255, 255, 255, 195))
+        p.drawEllipse(pt(-0.22, 0.615), s * 0.020, s * 0.020)
+    if s >= 20:
+        rib = QPen(QColor("#f7cb59"), max(1.1, s * 0.03))
+        rib.setCapStyle(Qt.PenCapStyle.RoundCap)
+        p.setPen(rib)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(_bulb(pt, 0.145))
+    p.restore()
+
+    # gold ornament crown / cap sitting on the neck
+    cap = QPainterPath()
+    cap.addRoundedRect(QRectF(cx - s * 0.095, y0 + s * 0.225, s * 0.19, s * 0.09),
+                       s * 0.032, s * 0.032)
+    cap_g = QLinearGradient(pt(-0.095, 0.27), pt(0.095, 0.27))
+    cap_g.setColorAt(0.0, QColor("#c98a18"))
+    cap_g.setColorAt(0.45, QColor("#ffe382"))
+    cap_g.setColorAt(1.0, QColor("#b87810"))
+    p.setPen(Qt.PenStyle.NoPen)
+    p.fillPath(cap, cap_g)
+
+    # holly berry trio right at the front of the cap
+    if s >= 20:
+        berry_pen = QPen(QColor("#780a16"), max(0.7, s * 0.008))
+        p.setPen(berry_pen)
+        for dx, dy, col in ((-0.044, 0.316, "#ff3b4a"), (0.044, 0.316, "#ff3b4a"),
+                            (0.0, 0.296, "#ff5c68")):
+            p.setBrush(QColor(col))
+            p.drawEllipse(pt(dx, dy), s * 0.03, s * 0.03)
+
+
 def paint_logo(p: QPainter, rect: QRectF, c1: str, c2: str, inset: float = 0.04):
     """The Onion Board mark: a gradient squircle holding an onion whose layers
     are drawn as sound-wave arcs — onion + soundboard in one shape. (Halloween's
-    colours carve it into a jack-o'-lantern: _LANTERN.)"""
+    colours carve it into a jack-o'-lantern: _LANTERN; Christmas's into a bauble:
+    _CHRISTMAS.)"""
     s = rect.width()
-    if (c1.lower(), c2.lower()) in _LANTERN:
+    key = (c1.lower(), c2.lower())
+    if key in _LANTERN:
         p.save()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         _paint_lantern(p, rect.left(), rect.top(), s, inset)
+        p.restore()
+        return
+    if key in _CHRISTMAS:
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        _paint_christmas(p, rect.left(), rect.top(), s, inset)
         p.restore()
         return
     x0, y0 = rect.left(), rect.top()
