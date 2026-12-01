@@ -5333,5 +5333,16 @@
   "Test mic": "Mikrofonu test et",
   "Your mic isn't connected yet.": "Mikrofonun henüz bağlı değil.",
   "Unlocked": "Kilidi açıldı",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Kilidi açılmış sınırlı sürüm: artık başkaları buna erişemiyor. Sınırlı süresi içinde kullandığınız için kilidini açtınız."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Kilidi açılmış sınırlı sürüm: artık başkaları buna erişemiyor. Sınırlı süresi içinde kullandığınız için kilidini açtınız.",
+  "Change your voice: {name}": "Sesinizi değiştirin: {name}",
+  "Combine {n} splice: {name}": [
+    "{n} parçayı birleştir: {name}",
+    "{n} parçayı birleştir: {name}"
+  ],
+  "Edit sound: {name}": "Sesi düzenle: {name}",
+  "Edit voice: {name}": "Sesi düzenle: {name}",
+  "Pick a picture: {name}": "Resim seç: {name}",
+  "Share a sound: {name}": "Ses paylaş: {name}",
+  "Share a voice: {name}": "Ses filtresi paylaş: {name}",
+  "Voice for this sound: {name}": "Bu sesin ses filtresi: {name}"
 }

@@ -5333,5 +5333,16 @@
   "Test mic": "Test mikrofon",
   "Your mic isn't connected yet.": "Din mikrofon er ikke tilsluttet endnu.",
   "Unlocked": "Låst op",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Oplåst begrænset udgave: andre kan ikke få den længere. Du låste den op ved at bruge den i den begrænsede periode."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Oplåst begrænset udgave: andre kan ikke få den længere. Du låste den op ved at bruge den i den begrænsede periode.",
+  "Change your voice: {name}": "Skift din stemme: {name}",
+  "Combine {n} splice: {name}": [
+    "Sæt {n} klip sammen: {name}",
+    "Sæt {n} klip sammen: {name}"
+  ],
+  "Edit sound: {name}": "Redigér lyd: {name}",
+  "Edit voice: {name}": "Redigér stemme: {name}",
+  "Pick a picture: {name}": "Vælg et billede: {name}",
+  "Share a sound: {name}": "Del en lyd: {name}",
+  "Share a voice: {name}": "Del en stemme: {name}",
+  "Voice for this sound: {name}": "Stemme til denne lyd: {name}"
 }

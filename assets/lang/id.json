@@ -5235,5 +5235,15 @@
   "Test mic": "Tes mikrofon",
   "Your mic isn't connected yet.": "Mikrofonmu belum terhubung.",
   "Unlocked": "Terbuka",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Edisi terbatas terbuka: orang lain tidak bisa mendapatkannya lagi. Anda membukanya karena menggunakannya selama periode terbatasnya."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Edisi terbatas terbuka: orang lain tidak bisa mendapatkannya lagi. Anda membukanya karena menggunakannya selama periode terbatasnya.",
+  "Change your voice: {name}": "Ubah suara Anda: {name}",
+  "Combine {n} splice: {name}": [
+    "Gabung {n} potongan: {name}"
+  ],
+  "Edit sound: {name}": "Edit suara: {name}",
+  "Edit voice: {name}": "Edit vokal: {name}",
+  "Pick a picture: {name}": "Pilih gambar: {name}",
+  "Share a sound: {name}": "Bagikan suara: {name}",
+  "Share a voice: {name}": "Bagikan suara: {name}",
+  "Voice for this sound: {name}": "Suara untuk bunyi ini: {name}"
 }

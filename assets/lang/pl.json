@@ -5431,5 +5431,17 @@
   "Test mic": "Testuj mikrofon",
   "Your mic isn't connected yet.": "Twój mikrofon nie jest jeszcze podłączony.",
   "Unlocked": "Odblokowano",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Odblokowana edycja limitowana: inni nie mogą już jej zdobyć. Odblokowałeś ją, używając jej w trakcie ograniczonego okresu."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Odblokowana edycja limitowana: inni nie mogą już jej zdobyć. Odblokowałeś ją, używając jej w trakcie ograniczonego okresu.",
+  "Change your voice: {name}": "Zmień swój głos: {name}",
+  "Combine {n} splice: {name}": [
+    "Połącz {n} fragment: {name}",
+    "Połącz {n} fragmenty: {name}",
+    "Połącz {n} fragmentów: {name}"
+  ],
+  "Edit sound: {name}": "Edytuj dźwięk: {name}",
+  "Edit voice: {name}": "Edytuj głos: {name}",
+  "Pick a picture: {name}": "Wybierz obraz: {name}",
+  "Share a sound: {name}": "Udostępnij dźwięk: {name}",
+  "Share a voice: {name}": "Udostępnij głos: {name}",
+  "Voice for this sound: {name}": "Głos dla tego dźwięku: {name}"
 }

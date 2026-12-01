@@ -5235,5 +5235,15 @@
   "Test mic": "測試麥克風",
   "Your mic isn't connected yet.": "你的麥克風尚未連線。",
   "Unlocked": "已解鎖",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "已解鎖限定版：其他人已無法取得。你在限定期間使用過，因此永久解鎖了它。"
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "已解鎖限定版：其他人已無法取得。你在限定期間使用過，因此永久解鎖了它。",
+  "Change your voice: {name}": "改變你的聲音：{name}",
+  "Combine {n} splice: {name}": [
+    "合併 {n} 個片段：{name}"
+  ],
+  "Edit sound: {name}": "編輯音效：{name}",
+  "Edit voice: {name}": "編輯聲音：{name}",
+  "Pick a picture: {name}": "選擇圖片：{name}",
+  "Share a sound: {name}": "分享音效：{name}",
+  "Share a voice: {name}": "分享聲音：{name}",
+  "Voice for this sound: {name}": "這個音效的聲音：{name}"
 }

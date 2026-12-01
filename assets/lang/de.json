@@ -5333,5 +5333,16 @@
   "Test mic": "Mikrofon testen",
   "Your mic isn't connected yet.": "Dein Mikrofon ist noch nicht verbunden.",
   "Unlocked": "Freigeschaltet",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Freigeschaltete limitierte Edition: andere können sie nicht mehr bekommen. Du hast sie freigeschaltet, weil du sie im Aktionszeitraum genutzt hast."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Freigeschaltete limitierte Edition: andere können sie nicht mehr bekommen. Du hast sie freigeschaltet, weil du sie im Aktionszeitraum genutzt hast.",
+  "Change your voice: {name}": "Ändere deine Stimme: {name}",
+  "Combine {n} splice: {name}": [
+    "{n} Ausschnitt verbinden: {name}",
+    "{n} Ausschnitte verbinden: {name}"
+  ],
+  "Edit sound: {name}": "Sound bearbeiten: {name}",
+  "Edit voice: {name}": "Stimme bearbeiten: {name}",
+  "Pick a picture: {name}": "Bild wählen: {name}",
+  "Share a sound: {name}": "Sound teilen: {name}",
+  "Share a voice: {name}": "Stimme teilen: {name}",
+  "Voice for this sound: {name}": "Stimme für diesen Sound: {name}"
 }

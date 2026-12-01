@@ -5333,5 +5333,16 @@
   "Test mic": "Δοκιμή μικροφώνου",
   "Your mic isn't connected yet.": "Το μικρόφωνό σου δεν έχει συνδεθεί ακόμα.",
   "Unlocked": "Ξεκλειδώθηκε",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ξεκλειδωμένη περιορισμένη έκδοση: οι άλλοι δεν μπορούν πια να την αποκτήσουν. Την ξεκλείδωσες επειδή τη χρησιμοποίησες κατά την περιορισμένη περίοδο."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ξεκλειδωμένη περιορισμένη έκδοση: οι άλλοι δεν μπορούν πια να την αποκτήσουν. Την ξεκλείδωσες επειδή τη χρησιμοποίησες κατά την περιορισμένη περίοδο.",
+  "Change your voice: {name}": "Άλλαξε τη φωνή σου: {name}",
+  "Combine {n} splice: {name}": [
+    "Ένωση {n} αποσπάσματος: {name}",
+    "Ένωση {n} αποσπασμάτων: {name}"
+  ],
+  "Edit sound: {name}": "Επεξεργασία ήχου: {name}",
+  "Edit voice: {name}": "Επεξεργασία φωνής: {name}",
+  "Pick a picture: {name}": "Διάλεξε εικόνα: {name}",
+  "Share a sound: {name}": "Μοιράσου έναν ήχο: {name}",
+  "Share a voice: {name}": "Μοιράσου μια φωνή: {name}",
+  "Voice for this sound: {name}": "Φωνή για αυτόν τον ήχο: {name}"
 }

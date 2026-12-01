@@ -90,15 +90,17 @@ class PicturePicker(QDialog):
     """The app's voice pictures to click, or From a file / Paste. After exec():
     `image` is the pick (None: back to the usual picture)."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, name: str = ""):
         super().__init__(parent)
         fit.watch(self)
         self.image: QImage | None = None
-        self.setWindowTitle(_("Pick a picture"))
+        heading = _("Pick a picture")
+        shown = name.strip()
+        self.setWindowTitle(_("Pick a picture: {name}", name=shown) if shown else heading)
         self.setMaximumWidth(620)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        frame = ModalFrame(self.windowTitle(),
+        frame = ModalFrame(heading,
                            _("Click one of the app's pictures, or use your own: a "
                              "picture file, or one you copied (Ctrl+V)."),
                            mascot="bun:picture", close=False)   # (the window's own ✕)
@@ -180,8 +182,8 @@ class PicturePicker(QDialog):
         self._done(img)
 
 
-def ask(parent: QWidget) -> tuple[bool, QImage | None]:
+def ask(parent: QWidget, name: str = "") -> tuple[bool, QImage | None]:
     """(picked?, the picture: None for the usual one)."""
-    d = PicturePicker(parent)
+    d = PicturePicker(parent, name=name)
     ok = d.exec() == QDialog.DialogCode.Accepted
     return ok, d.image

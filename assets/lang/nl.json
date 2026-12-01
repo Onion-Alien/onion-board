@@ -5333,5 +5333,16 @@
   "Test mic": "Microfoon testen",
   "Your mic isn't connected yet.": "Je microfoon is nog niet verbonden.",
   "Unlocked": "Ontgrendeld",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ontgrendelde beperkte editie: anderen kunnen deze niet meer krijgen. Je hebt hem ontgrendeld door hem tijdens de beperkte periode te gebruiken."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ontgrendelde beperkte editie: anderen kunnen deze niet meer krijgen. Je hebt hem ontgrendeld door hem tijdens de beperkte periode te gebruiken.",
+  "Change your voice: {name}": "Verander je stem: {name}",
+  "Combine {n} splice: {name}": [
+    "{n} fragment samenvoegen: {name}",
+    "{n} fragmenten samenvoegen: {name}"
+  ],
+  "Edit sound: {name}": "Geluid bewerken: {name}",
+  "Edit voice: {name}": "Stem bewerken: {name}",
+  "Pick a picture: {name}": "Kies een afbeelding: {name}",
+  "Share a sound: {name}": "Een geluid delen: {name}",
+  "Share a voice: {name}": "Een stem delen: {name}",
+  "Voice for this sound: {name}": "Stem voor dit geluid: {name}"
 }

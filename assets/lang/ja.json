@@ -5235,5 +5235,15 @@
   "Test mic": "マイクをテスト",
   "Your mic isn't connected yet.": "マイクがまだ接続されていません。",
   "Unlocked": "アンロック済み",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "アンロック済み限定版：他の人はもう入手できません。限定期間中に使用したためアンロックされています。"
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "アンロック済み限定版：他の人はもう入手できません。限定期間中に使用したためアンロックされています。",
+  "Change your voice: {name}": "声を変える: {name}",
+  "Combine {n} splice: {name}": [
+    "{n} 個の区間をつなぐ: {name}"
+  ],
+  "Edit sound: {name}": "サウンドを編集: {name}",
+  "Edit voice: {name}": "ボイスを編集: {name}",
+  "Pick a picture: {name}": "画像を選ぶ: {name}",
+  "Share a sound: {name}": "サウンドを共有: {name}",
+  "Share a voice: {name}": "ボイスを共有: {name}",
+  "Voice for this sound: {name}": "このサウンドのボイス: {name}"
 }

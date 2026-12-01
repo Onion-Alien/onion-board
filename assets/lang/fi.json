@@ -5333,5 +5333,16 @@
   "Test mic": "Testaa mikrofoni",
   "Your mic isn't connected yet.": "Mikrofonisi ei ole vielä yhdistetty.",
   "Unlocked": "Avattu",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Avattu rajoitettu erä: muut eivät voi enää saada tätä. Avasit sen käyttämällä sitä rajoitetun ajan aikana."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Avattu rajoitettu erä: muut eivät voi enää saada tätä. Avasit sen käyttämällä sitä rajoitetun ajan aikana.",
+  "Change your voice: {name}": "Muuta ääntäsi: {name}",
+  "Combine {n} splice: {name}": [
+    "Yhdistä {n} pätkä: {name}",
+    "Yhdistä {n} pätkää: {name}"
+  ],
+  "Edit sound: {name}": "Muokkaa ääntä: {name}",
+  "Edit voice: {name}": "Muokkaa puheääntä: {name}",
+  "Pick a picture: {name}": "Valitse kuva: {name}",
+  "Share a sound: {name}": "Jaa ääni: {name}",
+  "Share a voice: {name}": "Jaa puheääni: {name}",
+  "Voice for this sound: {name}": "Puheääni tälle äänelle: {name}"
 }

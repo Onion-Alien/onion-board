@@ -201,6 +201,8 @@ class ShareDialog(QDialog):
     def _ready(self):
         if not hasattr(self, "btn_send"):   # (still being built)
             return
+        shown = self.name.text().strip()
+        self.setWindowTitle(_("Share a sound: {name}", name=shown) if shown else _("Share a sound"))
         # a name or tags the store would refuse say so as they're typed
         words = store.check_words(self.name.text(), self.tags.text())
         if getattr(self, "mode", "file") == "link":

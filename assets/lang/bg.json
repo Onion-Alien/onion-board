@@ -5333,5 +5333,16 @@
   "Test mic": "Тест на микрофона",
   "Your mic isn't connected yet.": "Микрофонът ти все още не е свързан.",
   "Unlocked": "Отключено",
-  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Отключено ограничено издание: другите вече не могат да го получат. Отключи го, като го използва по време на ограничения период."
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Отключено ограничено издание: другите вече не могат да го получат. Отключи го, като го използва по време на ограничения период.",
+  "Change your voice: {name}": "Промени гласа си: {name}",
+  "Combine {n} splice: {name}": [
+    "Слей {n} откъс: {name}",
+    "Слей {n} откъса: {name}"
+  ],
+  "Edit sound: {name}": "Редактирай звука: {name}",
+  "Edit voice: {name}": "Редактирай гласа: {name}",
+  "Pick a picture: {name}": "Избери картинка: {name}",
+  "Share a sound: {name}": "Сподели звук: {name}",
+  "Share a voice: {name}": "Сподели глас: {name}",
+  "Voice for this sound: {name}": "Глас за този звук: {name}"
 }
