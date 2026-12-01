@@ -628,7 +628,7 @@ def test_a_small_window_and_setup_leave_nothing_collapsed_for_good(window, qapp,
     gave_way, mixer = dict(fit_ctl._fit.applied()), w.mixer.minimumSizeHint().width()
     w.resize(700, 600)
     process_events(qapp, lambda: False, 0.3)
-    assert bar.picked.property("pinned") is False   # no room: it went into its card
+    assert bar.picked.property("pinned") is True   # stays pinned even in a short window
     fits = []
     real = fit_ctl._refit_layout
     monkeypatch.setattr(fit_ctl, "_refit_layout", lambda: (fits.append(1), real())[1])

@@ -15,7 +15,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton,
-                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+                               QScrollArea, QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
 from soundboard.core import usage
@@ -26,7 +26,7 @@ from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech.live import SpeechController
 from soundboard.ui.kit import a11y, appstate, icons
 from soundboard.ui.kit.panel import Flow, UndoBar
-from soundboard.ui.window.responsive import FitWidth, touch
+from soundboard.ui.window.responsive import FitWidth
 from soundboard.ui.voice import aivoicefx
 from soundboard.ui.voice.speechpanel import SpeechPanel
 from soundboard.ui.voice.voicefxpanel import EffectRow, VoiceFxPanel
@@ -356,7 +356,6 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.oops.show_problem("", "", self.try_again)
         self.oops.hide()
         outer.addWidget(self.oops)
-        self.oops.installEventFilter(self)
         # Save what's on, over the voices' bars while there's more than one voice to keep
         # together (the Mixes tab shows once there is a mix, with its own + card)
         self.save_mix_row = QWidget()
@@ -373,22 +372,16 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         save_line.addStretch(1)
         self.save_mix_row.hide()
         outer.addWidget(self.save_mix_row)
-        self._moving_bars = False
-        self._polished_pinned: dict[int, bool] = {}
-        self._polish_timer = QTimer(self)
-        self._polish_timer.setSingleShot(True)
-        self._polish_timer.timeout.connect(self._polish_bars)
-        # each voice that's on has its bar pinned under the cards, on every tab (the voice
-        # changer's and an AI voice's both, when both are on): its Edit voice and Hear
-        # it never scroll out of sight
+        # each voice that's on has its bar pinned under the cards, on every tab (Clean mic,
+        # the voice changer, an AI voice and a language, when on): its Edit voice and
+        # pause/stop controls stay visible at the bottom even at minimum height
         for _key, panel in self._barred():
             lay = panel.layout()
             assert lay is not None   # made in the panel's __init__
             lay.removeWidget(panel.picked)
             outer.addWidget(panel.picked)
             panel.picked.setProperty("pinned", True)
-            self._polished_pinned[id(panel.picked)] = True
-            panel.picked.installEventFilter(self)   # shown / hidden: _voices_room
+            panel.picked.installEventFilter(self)   # shown / hidden: room_changed
             panel.show_picked_row(True)
         self._make_bar_controls()
         outer.addWidget(self.bar)
@@ -411,8 +404,6 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
 
     def showEvent(self, e):
         super().showEvent(e)
-        self.place_bars()   # (a fit does it first; this is in case none ran)
-        self._polish_bars()
         self.room_changed.emit()
         self._meter_timer.start(appstate.interval(50))
 
@@ -433,11 +424,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     def fit_steps(self):
         """What the main window may hide here when it gets small (ui/window/responsive.py)."""
         from soundboard.ui.window import responsive as r
-        return [(50, "w", r.hide(self.speech.say_stop)),
-                # a short window: the picked voice's bar scrolls with the voices (still
-                # there, under them) rather than the window turning into the mini player
-                # before the mixer goes: in their cards the bars are all still there
-                (35, "h", self._pin_picked_off)]
+        return [(50, "w", r.hide(self.speech.say_stop))]
 
     def _barred(self):
         """The cards with a picked voice's bar: (tab key, panel). Clean mic's first, as
@@ -454,114 +441,9 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         if not has and self._tab == "mixes":
             self.show_tab("fx")
 
-    def _pin_picked_off(self, compact: bool):
-        """Pinned under the scrolling card, or (`compact`) at the end of its card (the
-        voice changer's, AI voices' before More options), scrolling with it. Not while
-        the tab's size doesn't count (Settings showing): each hop into Settings and back
-        moved and restyled every bar twice for nothing, a 2 s freeze on a slower PC with
-        a few voices on. The window puts the step back on the way out, or place_bars
-        moves them before it measures."""
-        self._bars_compact = compact
-        if self._size_counts():
-            self._move_bars(compact)
-
-    def _size_counts(self) -> bool:
-        """Whether the window's layout counts this tab's size: not under a part whose size
-        is ignored (the tabs behind Settings, SettingsControl._board_counts)."""
-        w = self.parentWidget()
-        while w is not None:
-            if w.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Ignored:
-                return False
-            w = w.parentWidget()
-        return True
-
-    def place_bars(self) -> bool:
-        """The bars where the last fit step asked, if that was put off and the tab's size
-        counts again. Whether any moved."""
-        compact = getattr(self, "_bars_compact", None)
-        if compact is None or not self._size_counts() or not any(
-                bool(p.picked.property("pinned")) == compact for _key, p in self._barred()):
-            return False
-        self._move_bars(compact)
-        return True
-
-    def _move_bars(self, compact: bool):
-        outer = self.layout()
-        assert isinstance(outer, QVBoxLayout)
-        moved = False
-        self._moving_bars = True
-        try:
-            for _key, panel in self._barred():
-                picked = panel.picked
-                if bool(picked.property("pinned")) != compact:
-                    continue
-                own = panel.layout()
-                assert isinstance(own, QVBoxLayout)
-                outer.removeWidget(picked)
-                own.removeWidget(picked)
-                if compact:
-                    at = own.indexOf(self.ai.btn_opts) if panel is self.ai else own.count()
-                    own.insertWidget(at, picked)
-                else:
-                    outer.insertWidget(outer.indexOf(self.bar), picked)
-                picked.setProperty("pinned", not compact)
-                panel.show_picked_row(True)   # (in its card: shown with it)
-                moved = True
-        finally:
-            self._moving_bars = False
-        if moved and not self._polish_timer.isActive():
-            # pinned only changes background/border-radius, not sizeHint; coalescing
-            # skips full stylesheet re-polishing when fit() tries compact False -> True
-            self._polish_timer.start(0)
-        self._voices_room()
-        touch(self._scroll)   # measured afresh: the fitter checks it fits now
-
-    def _polish_bars(self):
-        """Re-polish any picked bar whose pinned state changed since its last polish,
-        once visible (deferred while hidden on another tab or mid-fit)."""
-        if not self.isVisible():
-            return
-        for _key, panel in self._barred():
-            picked = panel.picked
-            want = bool(picked.property("pinned"))
-            if self._polished_pinned.get(id(picked)) == want:
-                continue
-            picked.style().unpolish(picked)
-            picked.style().polish(picked)
-            self._polished_pinned[id(picked)] = want
-
-    # what the voices keep while bars are pinned under them: the card's top and two
-    # rows of voices. Three or four bars on took it all on a short window (560x700:
-    # no voices left), so the bars go into their cards (fit_steps) before that
-    VOICES_MIN_H = 440
-
-    def _voices_room(self, *, warning_shown: bool | None = None):
-        """The voices' minimum height: VOICES_MIN_H while a pinned bar shows, else none."""
-        pinned = any(p.picked.property("pinned") and not p.picked.isHidden()
-                     for _key, p in self._barred())
-        h = self.VOICES_MIN_H if pinned else 0
-        warning = getattr(self, "oops", None)
-        if warning_shown is None:
-            warning_shown = warning is not None and not warning.isHidden()
-        if h and warning is not None and warning_shown:
-            # The warning uses the lower part of the cards' existing room; it
-            # must not make a short window taller or dislodge its bottom switches.
-            outer = self.layout()
-            assert outer is not None
-            h = max(0, h - warning.height_for(self.width()) - outer.spacing())
-        if self._scroll.minimumHeight() != h:
-            self._scroll.setMinimumHeight(h)
-            touch(self._scroll)
-            self.room_changed.emit()
-
     def eventFilter(self, obj, e):
-        if obj is getattr(self, "oops", None):
-            if e.type() == QEvent.Type.Resize:
-                self._voices_room()
-            return super().eventFilter(obj, e)
-        if (e.type() in (QEvent.Type.Show, QEvent.Type.Hide)
-                and not getattr(self, "_moving_bars", False)):
-            self._voices_room()   # a bar came or went
+        if e.type() in (QEvent.Type.Show, QEvent.Type.Hide):
+            self.room_changed.emit()   # a bar came or went
         return super().eventFilter(obj, e)
 
     def stack_steps(self):
@@ -628,12 +510,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         if why:
             self.oops.show_problem(_("Your voice couldn't be switched on"), why,
                                    self.try_again)
-            # Qt can grow the window as soon as the warning is shown. Give it
-            # the cards' room first, before its minimum size joins the layout.
-            self._voices_room(warning_shown=True)
         self.oops.setVisible(bool(why))
-        if not why:
-            self._voices_room()
 
     def try_again(self):
         """Try again on the red strip: the effects once more, and the mic opened again
