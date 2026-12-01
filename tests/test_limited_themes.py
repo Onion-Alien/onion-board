@@ -106,3 +106,14 @@ def test_halloween_carves_the_logo_into_a_lantern(qapp):
     assert lantern != onion
     centre = lantern.pixelColor(32, 40)   # pumpkin orange / candlelight, not white
     assert centre.red() > 200 and centre.blue() < 120
+
+
+def test_christmas_turns_the_logo_into_a_bauble(qapp):
+    t = theme.THEMES["Christmas"]
+    bauble = theme.logo_pixmap(64, t["accent"], t["accent2"]).toImage()
+    onion = theme.logo_pixmap(64, "#e8414e", t["accent2"]).toImage()   # any other pair
+    assert bauble != onion
+    corner = bauble.pixelColor(10, 10)   # pine-green night tile, not coral
+    assert corner.green() > corner.red()
+    centre = bauble.pixelColor(32, 38)   # crimson bauble, not white
+    assert centre.red() > 170 and centre.green() < 110
