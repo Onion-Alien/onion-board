@@ -468,12 +468,14 @@ class AchievementsPage(Page):
         group = QButtonGroup(row)
         group.setExclusive(True)
         self.dlg.ach_show = {}
-        for key, words in zip(self.SHOW, (_("All"), _("Earned"), _("Not yet"))):
+        for key, words, icon in zip(self.SHOW, (_("All"), _("Earned"), _("Not yet")),
+                                    ("sounds", "check", "clock")):
             b = QPushButton(words)
             b.setObjectName("voicetab")   # (the page-tab chips: checkable, one at a time)
             b.setCheckable(True)
             b.setChecked(key == "all")
             b.setCursor(Qt.CursorShape.PointingHandCursor)
+            icons.set_icon(b, icon, checked_color="on_accent", size=16)
             b.clicked.connect(self.apply_filters)
             b.clicked.connect(lambda: usage.used("achievements-filter"))
             group.addButton(b)

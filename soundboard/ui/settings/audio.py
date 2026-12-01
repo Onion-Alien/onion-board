@@ -53,13 +53,15 @@ class AudioTabs(QWidget):
         self.shown = 0
         self.searching = False
 
-    def add(self, key: str, name: str) -> QVBoxLayout:
+    def add(self, key: str, name: str, icon: str = "") -> QVBoxLayout:
         """A new tab; its cards go in the layout this returns."""
         chip = QPushButton(name)
         chip.setObjectName("voicetab")   # the same tabs as Appearance's
         chip.setCheckable(True)
         chip.setAutoDefault(False)
         chip.setCursor(Qt.CursorShape.PointingHandCursor)
+        if icon:
+            icons.set_icon(chip, icon, checked_color="on_accent", size=16)
         self.group.addButton(chip, len(self.chips))
         self._flow.addWidget(chip)
         page = QWidget()
@@ -140,10 +142,10 @@ class AudioPage(Page):
         tabs = self.dlg.audio_tabs = AudioTabs()
         v.addWidget(tabs)
         v.addStretch(1)
-        mic = tabs.add("mic", _("Mic and speakers"))
-        listening = tabs.add("listening", _("Who's listening"))
-        voices = tabs.add("voices", _("Voices"))
-        driver = tabs.add("driver", _("Sound driver"))
+        mic = tabs.add("mic", _("Mic and speakers"), "mic")
+        listening = tabs.add("listening", _("Who's listening"), "ear")
+        voices = tabs.add("voices", _("Voices"), "voice")
+        driver = tabs.add("driver", _("Sound driver"), "cable")
         # Setup's Your mic card on top, the same live card (CardVisit)
         from soundboard.ui.setup.cardhome import CardVisit
         mic.addWidget(CardVisit(self.mw.how_home, margins=self.dlg.CARD_MARGINS))

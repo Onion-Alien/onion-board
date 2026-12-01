@@ -13,9 +13,8 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
 
 from soundboard import i18n
 from soundboard.core import achievements
-from soundboard.ui.kit import theme
 from soundboard.i18n import _
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, icons, theme
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -346,7 +345,8 @@ class AppearancePage(Page):
             if i:
                 lv.addSpacing(10)
             lv.addWidget(self._group(name, parts))
-        v.addWidget(self._look_box([(_("Themes"), themes), (_("Look"), look)]))
+        v.addWidget(self._look_box([(_("Themes"), "palette", themes),
+                                    (_("Look"), "sliders", look)]))
         v.addStretch(1)
         return w
 
@@ -385,7 +385,7 @@ class AppearancePage(Page):
         return w
 
     def _look_box(self, pages) -> QFrame:
-        """One card holding `pages` [(tab name, card)], a tab row on top showing one at a
+        """One card holding `pages` [(tab name, icon, card)], a tab row on top showing one at a
         time (the others hidden, so the box is only as tall as the one showing). To
         search it is one card; a search lands on the tab with the words."""
         box = QFrame()
@@ -399,7 +399,7 @@ class AppearancePage(Page):
         group = QButtonGroup(box)
         tabs = []
         from soundboard.ui.kit.widgets import widget_at  # (it imports this module)
-        for i, (name, card) in enumerate(pages):
+        for i, (name, icon, card) in enumerate(pages):
             card.setObjectName("lookpage")   # not a card of its own: flat inside the box
             lay = card.layout()
             lay.setContentsMargins(0, 0, 0, 0)
@@ -409,6 +409,9 @@ class AppearancePage(Page):
             b = QPushButton(name)
             b.setObjectName("voicetab")    # the same tabs as the voice changer's
             b.setCheckable(True)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            if icon:
+                icons.set_icon(b, icon, checked_color="on_accent", size=16)
             group.addButton(b, i)
             row.addWidget(b)
             bv.addWidget(card)
@@ -418,19 +421,19 @@ class AppearancePage(Page):
 
         def show(i):
             tabs[i].setChecked(True)
-            for j, (__, card) in enumerate(pages):
+            for j, (__, __, card) in enumerate(pages):
                 card.setVisible(j == i)
             dlg.look_shown = i
         group.idClicked.connect(show)
         show(0)
 
         def pick(words):
-            for i, (name, card) in enumerate(pages):
+            for i, (name, __, card) in enumerate(pages):
                 if all(wd in name.lower() or wd in dlg._words_of(card) for wd in words):
                     show(i)
                     return
         dlg._look_pick = pick
-        dlg.look_tabs, dlg.look_pages, dlg.look_box = tabs, [c for __, c in pages], box
+        dlg.look_tabs, dlg.look_pages, dlg.look_box = tabs, [c for __, __, c in pages], box
         return box
 
     def _live_tabs_card(self) -> QFrame:
