@@ -5429,5 +5429,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Redă un sunet scurt de test în microfon ca să verifici dacă ceilalți îl aud.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Trimiterea este oprită. Pornește-o ca să trimiți sunetul de test în microfon.",
   "Test mic": "Testează microfonul",
-  "Your mic isn't connected yet.": "Microfonul tău nu este conectat încă."
+  "Your mic isn't connected yet.": "Microfonul tău nu este conectat încă.",
+  "Unlocked": "Deblocat",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Ediție limitată deblocată: alții nu o mai pot obține. Ai deblocat-o folosind-o în perioada sa limitată."
 }

@@ -368,7 +368,7 @@ class AiVoiceCards(_Panel):
 
     def _card_menu(self, vid: str, pos: QPoint):
         """A voice card's right-click menu, as the voice changer's: Hear it, Edit voice,
-        its hotkey, and for one of your own voices change and delete."""
+        its hotkey, and for one of your own voices change, share code and delete."""
         from soundboard.ui.kit.hotkeypick import pretty_key
         vo = next((v for v in self.voices if v["id"] == vid), None)
         if vo is None:
@@ -393,6 +393,9 @@ class AiVoiceCards(_Panel):
                 m.addAction(icons.icon("edit"), _("Change this voice"), lambda: self.edit(vid))
             m.addAction(icons.icon("image"), _("Change picture…"),
                         lambda: self.change_picture(vid))
+            if self.can_copy_code(vid):
+                m.addAction(icons.icon("copy"), _("Copy share code"),
+                            lambda: self.copy_code(vid))
             m.addAction(icons.icon("trash", "danger_text"), _("Delete"),
                         lambda: self.delete(vid))
         m.exec(pos)

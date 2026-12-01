@@ -70,6 +70,35 @@ class AiVoiceMine(_Panel):
         self._resync()
         self.voice_pictured.emit(vid)
 
+    def _share_payload(self, vid: str) -> tuple[dict, dict] | None:
+        """(voice, payload) for one of your own AI voices if it can be shared as a code."""
+        from soundboard.online import storevoices
+        vo = self.store.get(vid) or next((v for v in self.voices if v.get("id") == vid), None)
+        if vo is None:
+            return None
+        payload = storevoices.pack_ai(vo)
+        return (vo, payload) if storevoices.can_share(payload) else None
+
+    def can_copy_code(self, vid: str) -> bool:
+        """True if this AI voice has a blend that can be copied as a share code."""
+        return self._share_payload(vid) is not None
+
+    def copy_code(self, vid: str) -> str:
+        """One of your own AI voices as a share code, onto the clipboard. Returns the code."""
+        from PySide6.QtGui import QGuiApplication
+
+        from soundboard.online import storevoices
+        found = self._share_payload(vid)
+        if found is None:
+            return ""
+        vo, payload = found
+        code = storevoices.share_code(payload)
+        QGuiApplication.clipboard().setText(code)
+        usage.used("voice-code-shared")
+        busy.toast(self, html.escape(_("Copied “{name}” as a share code",
+                                       name=vo["name"])), "ok")
+        return code
+
     def save_copy(self, vo: dict, name: str) -> dict | None:
         """One of your own voices made from `vo` as it is (its speakers, depth, height
         and picture), called `name`; None if it can't be (full, or not a blend)."""

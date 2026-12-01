@@ -68,8 +68,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         dialog.open()
 
     def _show_custom(self):
-        """Custom voices: AI voices shown (their button is on its head), then the dialog
-        under that button."""
+        """Custom voices: AI voices shown (its server cards live there), then the dialog
+        under the Custom voices button."""
         if self._tabs["ai"].isVisibleTo(self):
             self.show_tab("ai", asked=True)
         self.custom.open_by(self.b_custom)
@@ -273,17 +273,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.ai.install_started.connect(self._ai_install_started)
         self.ai.live_changed.connect(lambda on: on or self._check_voices_need())
         self.ai._event.connect(lambda _ev: self._update_bar())   # starting -> on / failed
-        # custom voices (a TTS server on this PC, voice packs): a button at the right
-        # end of AI voices' head opens them (few people want them: no tab of their own)
-        self.b_custom = QPushButton(_("Custom voices"))
-        icons.set_icon(self.b_custom, "speech")
-        self.b_custom.setToolTip(_("Your own voices: a TTS server on your PC (Kokoro, "
-                                   "AllTalk…) or Piper voice packs"))
-        self.b_custom.clicked.connect(self.speech.show_custom_voices)
-        self.b_custom.setAccessibleName(_("Custom voices"))
-        self._ai_card = self._section("ai", self.ai, self.ai.title, self.ai.head,
-                                      end=self.b_custom)
-        self._ai_card.installEventFilter(self)   # narrow: the button goes down to its icon
+        self._ai_card = self._section("ai", self.ai, self.ai.title, self.ai.head)
         net.on_change(self._ai_net_changed)
         self.speech.live_changed.connect(self._speech_live)
         self.speech.lang_changed.connect(self._emit_active)
@@ -342,7 +332,16 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.btn_voice_design.clicked.connect(self._create_voice)
         if net.offline():   # it goes online (_follow_offline after; never show() here:
             self.btn_voice_design.hide()   # no parent yet, it would flash as a window)
-        for b in (self.btn_voice_design, self.btn_import_code, self.btn_export_code):
+        # custom voices (a TTS server on this PC, voice packs): on the top bar beside the
+        # other tools (few people want them: no tab of their own)
+        self.b_custom = QPushButton(_("Custom voices"))
+        icons.set_icon(self.b_custom, "speech", "muted")
+        self.b_custom.setToolTip(_("Your own voices: a TTS server on your PC (Kokoro, "
+                                   "AllTalk…) or Piper voice packs"))
+        self.b_custom.clicked.connect(self.speech.show_custom_voices)
+        self.b_custom.setAccessibleName(_("Custom voices"))
+        for b in (self.btn_voice_design, self.b_custom, self.btn_import_code,
+                  self.btn_export_code):
             self._tab_flow.addWidget(b)   # (centred on the tabs' line)
         self.fx.take_code = self.take_code   # a code with an AI voice or a setup in it
         from soundboard.ui.store.storevoices import kind_name
@@ -442,33 +441,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         if not has and self._tab == "mixes":
             self.show_tab("fx")
 
-    def _fit_custom_button(self):
-        """Custom voices as just its icon (the words in its tooltip) when the AI voices
-        card is too narrow for its name beside the card's own, its switch and its pill."""
-        b = self.b_custom
-        card = self._ai_card.layout()
-        assert card is not None
-        top = card.itemAt(0)
-        head = top.layout() if top is not None else None   # (_section's head row)
-        assert head is not None
-        words = _("Custom voices")
-        text = b.text()
-        b.setText(words)
-        full = b.sizeHint().width()
-        b.setText(text)
-        items = (head.itemAt(i) for i in range(head.count()))
-        others = [it.widget() for it in items if it is not None]
-        need = sum(w.sizeHint().width() for w in others if w is not None and w is not b
-                   and not w.isHidden()) + head.spacing() * head.count() + full
-        m = card.contentsMargins()
-        room = self._ai_card.width() - m.left() - m.right()
-        b.setText(words if need <= room else "")
-
     def eventFilter(self, obj, e):
-        if obj is self._ai_card:
-            if e.type() in (QEvent.Type.Resize, QEvent.Type.Show):
-                self._fit_custom_button()
-            return super().eventFilter(obj, e)
         if e.type() in (QEvent.Type.Show, QEvent.Type.Hide):
             self.room_changed.emit()   # a bar came or went
         return super().eventFilter(obj, e)

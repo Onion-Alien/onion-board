@@ -5233,5 +5233,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "短いテスト音をマイクに流して、相手に聞こえるか確認できます。",
   "Sending is off. Turn it on to send the test sound to your mic.": "送信がオフです。オンにするとテスト音がマイクに送られます。",
   "Test mic": "マイクをテスト",
-  "Your mic isn't connected yet.": "マイクがまだ接続されていません。"
+  "Your mic isn't connected yet.": "マイクがまだ接続されていません。",
+  "Unlocked": "アンロック済み",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "アンロック済み限定版：他の人はもう入手できません。限定期間中に使用したためアンロックされています。"
 }

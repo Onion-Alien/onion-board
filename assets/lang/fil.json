@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Magpapatugtog ng maikling test sound sa mic mo para makita kung naririnig ito ng iba.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Naka-off ang pagpapadala. I-on ito para maipadala ang test sound sa mic mo.",
   "Test mic": "Subukan ang mic",
-  "Your mic isn't connected yet.": "Hindi pa nakakonekta ang mic mo."
+  "Your mic isn't connected yet.": "Hindi pa nakakonekta ang mic mo.",
+  "Unlocked": "Na-unlock",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Na-unlock na limitadong edisyon: hindi na ito makukuha ng iba. Na-unlock mo ito dahil ginamit mo ito sa limitadong panahon nito."
 }

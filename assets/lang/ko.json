@@ -5233,5 +5233,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "마이크로 짧은 테스트 소리를 재생해 다른 사람에게 들리는지 확인할 수 있어요.",
   "Sending is off. Turn it on to send the test sound to your mic.": "전송이 꺼져 있어요. 마이크에 테스트 소리를 보내려면 켜세요.",
   "Test mic": "마이크 테스트",
-  "Your mic isn't connected yet.": "마이크가 아직 연결되지 않았어요."
+  "Your mic isn't connected yet.": "마이크가 아직 연결되지 않았어요.",
+  "Unlocked": "잠금 해제됨",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "잠금 해제된 한정판: 다른 사람은 더 이상 얻을 수 없습니다. 한정 기간에 사용해 잠금 해제했습니다."
 }
