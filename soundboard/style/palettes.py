@@ -266,6 +266,16 @@ THEMES: dict[str, dict[str, str]] = {
         off="#4f3a56", badge="#312336", badge_text="#f3dcc8",
         **_DARK_STATUS | dict(ok_text="#8cff5a", ok_border="#3f7a2a", error_text="#ff7a7c"),
     ),
+    "Christmas": dict(   # a pine-green night, berry red and gold, snow on the panels
+        bg="#08140f", panel="#0d1d16", card="#12271d", card_hi="#183224",
+        btn="#152b20", btn_hover="#1d3829", btn_press="#264533",
+        border="#244a36", border_hi="#3f7a5a", groove="#21402f", inset="#06100b",
+        text="#f3efe4", text_hi="#ffffff", muted="#a9c2b2", faint="#6f8f7c", section="#f2c14e",
+        accent="#e8414f", accent_hi="#f05a66", accent2="#f2c14e", on_accent="#1a0306",
+        texture="snow",
+        off="#2f4a3c", badge="#1d3829", badge_text="#e8f2ea",
+        **_DARK_STATUS | dict(ok_text="#5fdc8c", error_text="#ff7a7c"),
+    ),
     "Fireworks": dict(   # a night sky lit gold and pink, bursts on the panels
         bg="#0a0c1a", panel="#10132a", card="#161a35", card_hi="#1d2241",
         btn="#1a1e3b", btn_hover="#242948", btn_press="#2e3456",
@@ -614,8 +624,8 @@ for _t in THEMES.values():
 DEFAULT = "Dark"
 # How the Settings window groups the theme cards. Every theme is in exactly one group.
 GROUPS: list[tuple[str, list[str]]] = [
-    ("Classic", ["Fireworks", "Halloween", "Dark", "Light", "Midnight", "Carbon", "Slate",
-                 "Arctic", "Paper", "High Contrast"]),
+    ("Classic", ["Christmas", "Fireworks", "Halloween", "Dark", "Light", "Midnight", "Carbon",
+                 "Slate", "Arctic", "Paper", "High Contrast"]),
     ("Colourful", ["Ocean", "Toxic", "Vampire", "Forest", "Mocha", "Sunset", "Royal", "Onion",
                    "Lilac", "Mint", "Cherry Blossom"]),
     ("Wild", ["Synthwave", "Vaporwave", "Blood Moon", "Lava", "Amber Terminal", "Hacker"]),
@@ -626,7 +636,8 @@ GROUPS: list[tuple[str, list[str]]] = [
 # Limited-edition themes: each one's last day on offer (the PC's own date). Pick it by
 # then and it's yours for good (the app's `kept` list); after it, nobody else sees it.
 LIMITED: dict[str, datetime.date] = {"Halloween": datetime.date(2026, 10, 31),
-                                     "Fireworks": datetime.date(2026, 11, 30)}
+                                     "Fireworks": datetime.date(2026, 11, 30),
+                                     "Christmas": datetime.date(2026, 12, 31)}
 
 
 FONT = "Bahnschrift"   # ships with Windows 10+; a theme can swap it with a `font` token

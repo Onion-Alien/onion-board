@@ -1,5 +1,6 @@
-"""Limited-edition themes (Halloween, Fireworks): on offer until their last day, kept for good by
-whoever used one in time, gone for everyone else after; their tag and lantern logo."""
+"""Limited-edition themes (Halloween, Fireworks, Christmas): on offer until their last
+day, kept for good by whoever used one in time, gone for everyone else after; their tag
+and lantern logo."""
 import datetime
 
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
@@ -14,8 +15,8 @@ def _last():
 
 
 def test_the_limited_ones_are_the_first_cards():
-    assert theme.GROUPS[0][1][:2] == ["Fireworks", "Halloween"]
-    assert {"Fireworks", "Halloween"} <= set(theme.LIMITED)
+    assert theme.GROUPS[0][1][:3] == ["Christmas", "Fireworks", "Halloween"]
+    assert {"Christmas", "Fireworks", "Halloween"} <= set(theme.LIMITED)
 
 
 def test_fireworks_is_on_all_november_then_gone(monkeypatch):
@@ -26,6 +27,16 @@ def test_fireworks_is_on_all_november_then_gone(monkeypatch):
     assert not theme.offered("Fireworks", nov30 + DAY)
     assert not theme.offered("Halloween", nov1)   # one season gives way to the next
     assert theme.keep("Fireworks", nov30) and theme.offered("Fireworks", nov30 + 365 * DAY)
+
+
+def test_christmas_is_on_all_december_then_gone(monkeypatch):
+    monkeypatch.setattr(theme, "kept", set())
+    dec1, dec31 = datetime.date(2026, 12, 1), datetime.date(2026, 12, 31)
+    assert theme.LIMITED["Christmas"] == dec31
+    assert theme.offered("Christmas", dec1) and theme.offered("Christmas", dec31)
+    assert not theme.offered("Christmas", dec31 + DAY)
+    assert not theme.offered("Fireworks", dec1)   # one season gives way to the next
+    assert theme.keep("Christmas", dec31) and theme.offered("Christmas", dec31 + 365 * DAY)
 
 
 def test_on_offer_until_its_last_day_then_gone(monkeypatch):

@@ -52,7 +52,7 @@ TEXTURES = {
     "crosshatch": (8, "lift"), "diamond": (20, "accent"), "scales": (24, "accent"),
     "embers": (96, "accent2"), "petals": (64, "accent2"), "dither": (2, "shade"),
     "halftone": (10, "shade"), "frost": (64, "lift"), "webs": (320, "lift"),
-    "fireworks": (600, "accent"),
+    "fireworks": (600, "accent"), "snow": (240, "lift"),
 }
 TEXTURE_TILE = {k: v[0] for k, v in TEXTURES.items()}
 
@@ -113,6 +113,43 @@ def _fireworks_image(size: int, tk: dict[str, str], alpha: float) -> QImage:
     p.drawImage(0, 0, img)
     p.end()
     return out
+
+
+def _snowflake(p: QPainter, x: float, y: float, r: float, turn: float) -> None:
+    """One six-armed snowflake of radius `r` at (x, y), each arm with a pair of twigs,
+    in the painter's pen."""
+    import math
+    for i in range(6):
+        a = turn + i * math.pi / 3
+        c, s_ = math.cos(a), math.sin(a)
+        p.drawLine(QPointF(x, y), QPointF(x + c * r, y + s_ * r))
+        for along, twig in ((0.55, 0.32), (0.8, 0.2)):
+            bx, by = x + c * r * along, y + s_ * r * along
+            for side in (-1, 1):
+                b = a + side * math.pi / 4
+                p.drawLine(QPointF(bx, by),
+                           QPointF(bx + math.cos(b) * r * twig, by + math.sin(b) * r * twig))
+
+
+def _snow_tile(p: QPainter, size: int, rng, ink) -> None:
+    """Christmas' snow: a few big flakes and a flurry of small dots, each drawn again
+    across the tile's edges so tiles meet without a seam."""
+    import math
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    flakes = [(rng.uniform(0, size), rng.uniform(0, size), rng.uniform(5, 11),
+               rng.uniform(0, math.pi / 3)) for _ in range(9)]
+    dots = [(rng.uniform(0, size), rng.uniform(0, size), rng.uniform(0.9, 2.0))
+            for _ in range(46)]
+    for ox in (-size, 0, size):
+        for oy in (-size, 0, size):
+            for x, y, r, turn in flakes:
+                p.setPen(QPen(ink(0.16 if r > 8 else 0.12), 1.3 if r > 8 else 1.1,
+                              Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                _snowflake(p, x + ox, y + oy, r, turn)
+            p.setPen(Qt.PenStyle.NoPen)
+            for x, y, r in dots:
+                p.setBrush(ink(0.10 + 0.05 * r))
+                p.drawEllipse(QPointF(x + ox, y + oy), r, r)
 
 
 def texture_image(kind: str, tk: dict[str, str] | None = None, size: int | None = None) -> QImage:
@@ -208,6 +245,8 @@ def texture_image(kind: str, tk: dict[str, str] | None = None, size: int | None 
         p.drawImage(0, 0, _webs_image(size, ink, 0.11 * k))
     elif kind == "fireworks":   # bursts in both accents (fireworks_art.py)
         p.drawImage(0, 0, _fireworks_image(size, tk, 0.2 * k))
+    elif kind == "snow":        # snowflakes and a flurry of flakes (Christmas)
+        _snow_tile(p, size, rng, a)
     elif kind == "dither":      # a 1-pixel checkerboard, like 256-colour dithering
         img.setPixelColor(0, 0, a(0.10))
         img.setPixelColor(1, 1, a(0.10))
