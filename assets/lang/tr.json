@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "Başkalarının duyup duymadığını kontrol edebilmen için mikrofonuna kısa bir test sesi çalar.",
   "Sending is off. Turn it on to send the test sound to your mic.": "Gönderim kapalı. Test sesini mikrofonuna göndermek için aç.",
   "Test mic": "Mikrofonu test et",
-  "Your mic isn't connected yet.": "Mikrofonun henüz bağlı değil."
+  "Your mic isn't connected yet.": "Mikrofonun henüz bağlı değil.",
+  "Unlocked": "Kilidi açıldı",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "Kilidi açılmış sınırlı sürüm: artık başkaları buna erişemiyor. Sınırlı süresi içinde kullandığınız için kilidini açtınız."
 }

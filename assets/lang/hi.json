@@ -5331,5 +5331,7 @@
   "Plays a short test sound into your mic so you can check if others hear it.": "आपके माइक में एक छोटा टेस्ट साउंड चलाता है ताकि आप देख सकें कि दूसरों को सुनाई देता है या नहीं।",
   "Sending is off. Turn it on to send the test sound to your mic.": "भेजना बंद है। माइक में टेस्ट साउंड भेजने के लिए इसे चालू करें।",
   "Test mic": "माइक टेस्ट करें",
-  "Your mic isn't connected yet.": "आपका माइक अभी कनेक्ट नहीं है।"
+  "Your mic isn't connected yet.": "आपका माइक अभी कनेक्ट नहीं है।",
+  "Unlocked": "अनलॉक्ड",
+  "Unlocked limited edition: others can't get this anymore. You unlocked it by using it during its limited period.": "अनलॉक्ड लिमिटेड एडिशन: अब यह दूसरों के लिए उपलब्ध नहीं है। आपने इसे इसकी सीमित अवधि के दौरान इस्तेमाल करके अनलॉक किया है।"
 }
