@@ -135,6 +135,8 @@ if sys.platform == "win32":
     _ole32.CoInitializeEx.restype = ctypes.c_long   # S_FALSE / RPC_E_CHANGED_MODE are fine
     _ole32.CoInitializeEx.argtypes = (ctypes.c_void_p, wintypes.DWORD)
     _ole32.CoTaskMemFree.argtypes = (ctypes.c_void_p,)
+    _ole32.PropVariantClear.restype = ctypes.HRESULT
+    _ole32.PropVariantClear.argtypes = (ctypes.c_void_p,)
 
     IID_IPropertyStore = _guid("{886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99}")
     CLSID_ShellLink = _guid("{00021401-0000-0000-C000-000000000046}")
@@ -148,7 +150,7 @@ if sys.platform == "win32":
         "common programs": "{0139D44E-6AFE-49F2-8690-3DAFCAE6FFB8}",
     }
     PID_ID, PID_COMMAND, PID_ICON, PID_DISPLAY_NAME = 5, 2, 3, 4
-    VT_EMPTY, VT_LPWSTR = 0, 31
+    VT_EMPTY, VT_BSTR, VT_LPWSTR = 0, 8, 31
     STGM_READ = 0
     SHCNE_UPDATEITEM = 0x00002000
     SHCNF_PATHW = 0x0005
@@ -218,6 +220,25 @@ if sys.platform == "win32":
             idx = ctypes.c_int()
             path = self._text(16, ((ctypes.POINTER(ctypes.c_int), ctypes.byref(idx)),))
             return path, idx.value   # GetIconLocation
+
+        def aumid(self) -> str:
+            store = ctypes.c_void_p()
+            try:
+                _call(self.link, 0, (ctypes.c_void_p, ctypes.c_void_p),   # QueryInterface
+                      ctypes.byref(IID_IPropertyStore), ctypes.byref(store))
+            except OSError:
+                return ""
+            pv = PROPVARIANT()
+            try:
+                key = PROPERTYKEY(FMTID_AppUserModel, PID_ID)
+                _call(store, 5, (ctypes.POINTER(PROPERTYKEY), ctypes.POINTER(PROPVARIANT)),
+                      ctypes.byref(key), ctypes.byref(pv))   # IPropertyStore::GetValue
+                return ctypes.wstring_at(pv.ptr) if pv.vt in (VT_BSTR, VT_LPWSTR) and pv.ptr else ""
+            except OSError:
+                return ""
+            finally:
+                _ole32.PropVariantClear(ctypes.byref(pv))
+                _release(store)
 
         def set_icon(self, path: str, index: int) -> None:
             _call(self.link, 17, (wintypes.LPCWSTR, ctypes.c_int), path, index)
@@ -392,8 +413,25 @@ def is_ours(target: str, args: str, *, frozen: bool | None = None,
             and _norm(Path(target).parent) == _norm(Path(exe or sys.executable).parent))
 
 
+def _implicit_shortcut_folders(appdata: str | os.PathLike) -> list[Path]:
+    """Windows Explorer caches a per-AppUserModelID shortcut under
+    User Pinned\\ImplicitAppShortcuts\\<hash>\\<name>.lnk and uses its icon for
+    combined taskbar buttons (including Windows 11 secondary-monitor taskbars)."""
+    implicit = (Path(appdata) / "Microsoft" / "Internet Explorer" / "Quick Launch"
+                / "User Pinned" / "ImplicitAppShortcuts")
+    try:
+        return [p for p in implicit.iterdir() if p.is_dir()] if implicit.is_dir() else []
+    except OSError:
+        return []
+
+
+def _is_implicit_shortcut(path: Path) -> bool:
+    return path.parent.parent.name.lower() == "implicitappshortcuts"
+
+
 def shortcut_folders() -> list[Path]:
-    """Where the installer, scripts/install.ps1 and a taskbar pin put "Onion Board.lnk"."""
+    """Where the installer, scripts/install.ps1 and Windows taskbar pins/groups put
+    "Onion Board.lnk"."""
     if sys.platform != "win32":
         return []
     out = [p for p in (_known_folder(g) for g in FOLDERS.values()) if p]
@@ -401,6 +439,7 @@ def shortcut_folders() -> list[Path]:
     if appdata:
         out.append(Path(appdata) / "Microsoft" / "Internet Explorer" / "Quick Launch"
                    / "User Pinned" / "TaskBar")
+        out.extend(_implicit_shortcut_folders(appdata))
     return out
 
 
@@ -440,7 +479,10 @@ def update_shortcuts(icon: Path, folders: list[Path] | None = None,
             log.debug("couldn't read %s", path, exc_info=True)
             continue
         try:
-            if not is_ours(link.target(), link.arguments()):
+            ours = is_ours(link.target(), link.arguments())
+            if not ours and _is_implicit_shortcut(path):
+                ours = getattr(link, "aumid", lambda: "")() == AUMID
+            if not ours:
                 continue
             cur, idx = link.icon()
             if cur and idx == 0 and _norm(cur) == want:

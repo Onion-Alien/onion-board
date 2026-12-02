@@ -125,6 +125,9 @@ class FakeLink:
     def icon(self):
         return self.store[self.path]["icon"]
 
+    def aumid(self):
+        return self.store[self.path].get("aumid", "")
+
     def set_icon(self, path, index):
         if self.store[self.path].get("read_only"):
             raise OSError("access denied")
@@ -179,6 +182,56 @@ def test_only_the_apps_own_shortcuts_get_the_theme_icon(tmp_path, monkeypatch):
 
 def test_tests_never_see_the_real_shortcut_folders():
     assert shellicon.shortcut_folders() == []   # conftest's lock
+
+
+def test_implicit_app_shortcuts_follow_theme_by_aumid(tmp_path, monkeypatch):
+    """Windows 11 combined taskbar buttons (e.g. secondary monitor taskbars) read the
+    icon from User Pinned\\ImplicitAppShortcuts\\<hash>\\Onion Board.lnk by AUMID."""
+    monkeypatch.setattr(shellicon.sys, "frozen", True, raising=False)
+    exe = tmp_path / "Programs" / "OnionBoard" / "OnionBoard.exe"
+    monkeypatch.setattr(shellicon.sys, "executable", str(exe))
+
+    implicit_root = (tmp_path / "appdata" / "Microsoft" / "Internet Explorer"
+                     / "Quick Launch" / "User Pinned" / "ImplicitAppShortcuts")
+    ours_dir = implicit_root / "78b73f18b96d392c"
+    other_dir = implicit_root / "deadbeef00000000"
+    ours_dir.mkdir(parents=True)
+    other_dir.mkdir(parents=True)
+    (implicit_root / "ignore.txt").write_text("x")
+
+    found = shellicon._implicit_shortcut_folders(tmp_path / "appdata")
+    assert sorted(found) == sorted([ours_dir, other_dir])
+    assert shellicon._implicit_shortcut_folders(tmp_path / "missing") == []
+
+    ours_lnk = ours_dir / shellicon.LINK_NAME
+    other_lnk = other_dir / shellicon.LINK_NAME
+    desk_lnk = tmp_path / "Desktop" / shellicon.LINK_NAME
+    desk_lnk.parent.mkdir()
+    for p in (ours_lnk, other_lnk, desk_lnk):
+        p.write_bytes(b"lnk")
+
+    old = ("old-default.ico", 0)
+    monkeypatch.setattr(FakeLink, "store", {
+        # Stale target from an earlier source run, but same AppUserModelID: must update
+        ours_lnk: dict(target=str(tmp_path / "pythonw.exe"), args="OnionBoard.pyw",
+                       icon=old, aumid=shellicon.AUMID),
+        # Different app in ImplicitAppShortcuts: left alone
+        other_lnk: dict(target=str(tmp_path / "other.exe"), args="",
+                        icon=old, aumid="Other.App"),
+        # Desktop shortcut for a different copy: target still governs non-implicit folders
+        desk_lnk: dict(target=str(tmp_path / "pythonw.exe"), args="OnionBoard.pyw",
+                       icon=old, aumid=shellicon.AUMID),
+    })
+
+    icon = tmp_path / "icons" / "onionboard-new.ico"
+    told = []
+    changed = shellicon.update_shortcuts(icon, [ours_dir, other_dir, desk_lnk.parent],
+                                         open_link=FakeLink, notify=told.extend)
+    assert changed == [ours_lnk]
+    assert told == [ours_lnk]
+    assert FakeLink.store[ours_lnk]["icon"] == (str(icon), 0)
+    assert FakeLink.store[other_lnk]["icon"] == old
+    assert FakeLink.store[desk_lnk]["icon"] == old
 
 
 @pytest.fixture
