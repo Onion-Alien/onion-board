@@ -70,6 +70,11 @@ def cached(voice: dict) -> np.ndarray | None:
     return _cache.get(key(voice))
 
 
+def clear() -> None:
+    """Drop cached preview audio arrays (re-rendered on demand)."""
+    _cache.clear()
+
+
 def sample() -> np.ndarray:
     """The line to convert: float32 mono at 16 kHz (made once per run)."""
     global _sample

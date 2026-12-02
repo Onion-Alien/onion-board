@@ -135,6 +135,19 @@ def let_go() -> int:
     return n
 
 
+def collect_all() -> None:
+    """Full collection on the UI thread, including frozen objects, preserving freeze state."""
+    let_go()
+    frozen = gc.get_freeze_count() > 0
+    if frozen:
+        gc.unfreeze()
+    try:
+        gc.collect()
+    finally:
+        if frozen:
+            gc.freeze()
+
+
 def collect_due(thresholds=None) -> int:
     """Collect the generations the interpreter would have by now (on this thread);
     the oldest one collected, or -1 for none."""

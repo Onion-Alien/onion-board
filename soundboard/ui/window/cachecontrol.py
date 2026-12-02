@@ -13,11 +13,13 @@ MainWindow makes one ``CacheControl`` (``MainWindow.cachectl``)."""
 from __future__ import annotations
 
 import logging
+import threading
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
+from soundboard.audio import mapped
 from soundboard.core import errors
 from soundboard.sounds import cachelimit
 from soundboard.sounds.library import load_sound
@@ -32,6 +34,7 @@ log = logging.getLogger(__name__)
 TRIM_MS = 2000    # a trim waits this long for more sounds to come in (a big import)
 SIZE_MS = 3000    # ... and the size check after files were added
 ASK_LATER_MS = 60_000   # another pop-up was open: ask again this much later
+WAKE_WORKERS = 2  # max concurrent wake decodes so rapid presses don't spike private commit
 
 
 class CacheControl(Controller):
@@ -49,6 +52,7 @@ class CacheControl(Controller):
         self._size_timer.setInterval(SIZE_MS)
         self._size_timer.timeout.connect(self.check_size)
         self._asking = False
+        self._wake_sem = threading.BoundedSemaphore(WAKE_WORKERS)
 
     # ------------------------------------------------------------------ state
     def lazy(self) -> bool:
@@ -109,9 +113,10 @@ class CacheControl(Controller):
 
         def run():
             try:
-                data = load_sound(m)
-                cachelimit.touch(sid)
-                mw.engine.prepare(sid, data)
+                with self._wake_sem:
+                    data = load_sound(m)
+                    cachelimit.touch(sid)
+                    mw.engine.prepare(sid, data)
                 mw.bridge.loaded.emit(sid, data, "")
             except Exception as e:  # noqa: BLE001
                 log.warning("can't load %s: %s", m.file, e)
@@ -144,7 +149,10 @@ class CacheControl(Controller):
         freed = 0
         drop = cachelimit.to_drop(cap, use, keep)
         for sid in drop:
-            mw.audio.pop(sid, None)   # its mapped file can go once nothing points into it
+            old = mw.audio.pop(sid, None)   # its mapped file can go once nothing points into it
+            if old is not None and not mapped.is_mapped(old):
+                mapped.release(old.nbytes)
+            del old   # drop the ref before cachelimit.drop() unlinks a mapped cache file
             mw.engine.forget(sid)
             self.sleeping.add(sid)
             freed += cachelimit.drop(sid)
@@ -161,7 +169,9 @@ class CacheControl(Controller):
         keep |= set(mw.editctl._editors)   # open in Edit sound: its preview needs it
         drop = [m.id for m in mw.cfg.sounds if m.id in mw.audio and m.id not in keep]
         for sid in drop:
-            mw.audio.pop(sid, None)
+            old = mw.audio.pop(sid, None)
+            if old is not None and not mapped.is_mapped(old):
+                mapped.release(old.nbytes)
             mw.engine.forget(sid)
             self.sleeping.add(sid)
         if drop:

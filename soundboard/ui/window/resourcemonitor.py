@@ -3,19 +3,21 @@ from __future__ import annotations
 
 import os
 import stat
+import sys
 import time
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QPoint, QLocale, QRect, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QLocale, QRect, QTimer, Qt, Signal
+from PySide6.QtGui import QPixmapCache
 from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout, QLabel,
                                QProgressBar, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard import __version__
 from soundboard.audio import mapped
-from soundboard.core import feedback, hangwatch
+from soundboard.core import feedback, hangwatch, uigc
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
-from soundboard.sounds import paths
+from soundboard.sounds import paths, thumbs
 from soundboard.ui.kit import busy, icons, worker
 from soundboard.ui.kit.panel import card, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
@@ -80,14 +82,17 @@ class ResourceControl(Controller):
     """One cleanup worker and schedule for the window, even with the monitor closed."""
 
     started = Signal()
-    released = Signal(object)   # observed decrease in resident bytes, None if it failed
+    released = Signal(object)   # observed decrease in private working set, None if it failed
+    _work_done = Signal(object)
 
     def __init__(self, window: MainWindow):
         super().__init__(window)
         self._monitor = None
         self.releasing = False
+        self._before_ram: int | None = None
         self._timer = QTimer(self, singleShot=True)
         self._timer.timeout.connect(self._auto_release)
+        self._work_done.connect(self._on_work_done)
         self.released.connect(self._finished)
 
     def show_monitor(self, anchor: QWidget, *, above: bool = False):
@@ -138,19 +143,43 @@ class ResourceControl(Controller):
         self.started.emit()
         engine = mw.engine
         speech = getattr(mw.voice, "controller", None)
-        before = hangwatch.working_set()   # all of it: sounds on disk count only here
+        # Same metric as the RAM row (private working set), so the reported drop matches it.
+        self._before_ram = hangwatch.private_working_set()
         mw.cachectl.sleep_all()   # sounds not in use: read back in when pressed
+        thumbs.trim()             # pad pixmaps: rebuilt from small files on paint
+        QPixmapCache.clear()
         mw.setctl._drop_spare_dialogs()   # closed Settings / Edit sound: rebuilt if opened again
+        if (preview := sys.modules.get("soundboard.speech.aipreview")) is not None:
+            preview.clear()
+        if (ytfetch := sys.modules.get("soundboard.online.ytfetch")) is not None:
+            ytfetch._kept.clear()
+        if (pilot := sys.modules.get("soundboard.ui.bun.pilotbun")) is not None:
+            pilot.clear_cache()
 
         def run():
             engine.release_cached_audio()
             ytworker.drop_all()
             if speech is not None:
                 speech.release_idle_helpers()
-            after = hangwatch.working_set()
-            return max(0, before - after) if before is not None and after is not None else 0
+            return True
 
-        worker.start(run, self.released, "release-ram", error=None, owner=self)
+        worker.start(run, self._work_done, "release-ram", error=None, owner=self)
+
+    def _on_work_done(self, ok):
+        if ok is None:
+            self.released.emit(None)
+            return
+        if self.mw._shut_down:
+            self.releasing = False
+            return
+        # Deferred widget deletes and deep GC must run on the UI thread (uigc).
+        QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        uigc.collect_all()
+        QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        before = self._before_ram
+        after = hangwatch.private_working_set()
+        freed = max(0, before - after) if before is not None and after is not None else 0
+        self.released.emit(freed)
 
     def _finished(self, _freed):
         self.releasing = False

@@ -47,6 +47,19 @@ def test_past_the_ram_budget_everything_is_mapped(app_dir, monkeypatch):
     assert mapped.is_mapped(load_cached("a"))
 
 
+def test_release_gives_back_ram_budget(app_dir, monkeypatch):
+    monkeypatch.setattr(mapped, "_held", 0)
+    monkeypatch.setattr(mapped, "RAM_BUDGET", 200_000)
+    monkeypatch.setattr(mapped, "MAP_MIN_BYTES", 500_000)
+    a = store_cached("b1", song(0.5))   # ~96 KB in RAM
+    assert not mapped.is_mapped(a)
+    assert mapped._held == a.nbytes
+    mapped.release(a.nbytes)
+    assert mapped._held == 0
+    mapped.release(999_999)
+    assert mapped._held == 0
+
+
 def test_warm_reads_a_mapped_sound_and_ignores_ram(app_dir, map_all):
     store_cached("w", song(3.0))
     d = load_cached("w")

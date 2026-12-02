@@ -93,7 +93,7 @@ def _ffmpeg_words(stderr: str) -> str:
 # measured and written into its cache (and its converted copy) piece by piece, then
 # played from the cache file (mapped). A two-hour import used to hold its float32 audio
 # (2.8 GB) and a few copies of it at once; now it holds about a second of it.
-STREAM_S = 60
+STREAM_S = 15
 
 
 class NeedsFFmpeg(RuntimeError):
