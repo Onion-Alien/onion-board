@@ -43,6 +43,12 @@ if __name__ == "__main__" and sys.argv[1:2] == ["--discord-restore"]:
     from soundboard.mic.discordtalk import cli as discord_restore_cli
     sys.exit(discord_restore_cli(sys.argv[2:]))
 
+if __name__ == "__main__" and sys.argv[1:2] == ["--warm-install"]:
+    # the installer's post-extract pre-read of the startup DLLs (soundboard.core.prewarm):
+    # lets antivirus scan and cache them in parallel before the first launch takes the loader lock
+    from soundboard.core.prewarm import cli as prewarm_cli
+    sys.exit(prewarm_cli(sys.argv[2:]))
+
 from soundboard.core import installmark  # noqa: E402  (os, sys and time only)
 
 # the installer is replacing these files: it opens the app once it's done. First, before
@@ -60,6 +66,9 @@ try:
         # Bun on screen now, not after the heavy import below: the copy that runs only
         from soundboard.core import earlystart  # noqa: E402
         earlystart.show(sys.argv, bootmark.app_dir())
+        if getattr(sys, "frozen", False):
+            from soundboard.core import prewarm  # noqa: E402
+            prewarm.start_background()
 
     from soundboard.core.app import main  # noqa: E402
 except Exception as exc:

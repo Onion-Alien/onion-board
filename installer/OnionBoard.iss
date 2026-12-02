@@ -188,6 +188,14 @@ Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count off"; \
 Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count on{code:HeardArg}"; \
   StatusMsg: "Nearly done..."; \
   Tasks: countme; Check: not WizardSilent; Flags: runhidden waituntilterminated
+; Pre-read the startup DLLs in parallel (soundboard/core/prewarm.py) before the first
+; launch opens: lets Windows Defender scan and cache them without holding the Windows
+; loader lock across every import on first start.
+; Bound the wait outside the helper too, including time spent loading Python itself.
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; WorkingDir: "{app}"; \
+  Parameters: "-NoProfile -NonInteractive -Command ""$p = Start-Process -FilePath '.\{#AppExeName}.exe' -ArgumentList '--warm-install' -WindowStyle Hidden -PassThru; if (-not $p.WaitForExit(15000)) {{ $p.Kill() }"""; \
+  StatusMsg: "Preparing first launch..."; \
+  Check: not WizardSilent or Relaunch; Flags: runhidden waituntilterminated
 ; The virtual cable is installed from CurStepChanged in [Code], so its exit code can
 ; ask for a restart.
 ; FFmpeg, live voice and Tor download from CurStepChanged in [Code] (RunExtra), so the

@@ -21,6 +21,8 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     monkeypatch.setattr(resourcemonitor.hangwatch, "private_working_set", lambda: 64 << 20)
     monkeypatch.setattr(resourcemonitor, "_library_size", lambda: 75 << 30)
 
+    samples = iter((240 << 20, 120 << 20))
+    monkeypatch.setattr(resourcemonitor.hangwatch, "working_set", lambda: next(samples))
     helpers_called = []
     proceed = threading.Event()
     monkeypatch.setattr(resourcemonitor.ytworker, "drop_all",
@@ -63,7 +65,7 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
         assert bun_top - (monitor.y() + monitor.height()) == DROP_GAP
     finally:
         proceed.set()
-    assert wait_for(qapp, lambda: monitor._release.text() == "Done")
+    assert wait_for(qapp, lambda: monitor._release.text() == "RAM ↓ 120 MB")
     assert helpers_called == ["downloads", "speech"]
     monitor.close()
     assert not monitor.isVisible()
@@ -157,7 +159,7 @@ def test_auto_release_waits_for_audio_to_finish_with_the_monitor_closed(
 def test_release_says_how_much_ram_came_back(qapp):
     assert resourcemonitor.freed_text(None) == "Didn't work, try again"
     assert resourcemonitor.freed_text(300 << 10) == "Done"   # under 1 MB: nothing to show
-    assert resourcemonitor.freed_text(120 << 20) == "Freed 120 MB"
+    assert resourcemonitor.freed_text(120 << 20) == "RAM ↓ 120 MB"
 
 
 def test_ram_is_task_managers_number_not_the_shared_dlls(qapp):

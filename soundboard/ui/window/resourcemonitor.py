@@ -1,7 +1,6 @@
 """Live resource readings and manual cleanup, shared by the toolbar and Bun's menu."""
 from __future__ import annotations
 
-import gc
 import os
 import stat
 import time
@@ -81,7 +80,7 @@ class ResourceControl(Controller):
     """One cleanup worker and schedule for the window, even with the monitor closed."""
 
     started = Signal()
-    released = Signal(object)   # bytes of RAM given back, None if it failed
+    released = Signal(object)   # observed decrease in resident bytes, None if it failed
 
     def __init__(self, window: MainWindow):
         super().__init__(window)
@@ -141,13 +140,13 @@ class ResourceControl(Controller):
         speech = getattr(mw.voice, "controller", None)
         before = hangwatch.working_set()   # all of it: sounds on disk count only here
         mw.cachectl.sleep_all()   # sounds not in use: read back in when pressed
+        mw.setctl._drop_spare_dialogs()   # closed Settings / Edit sound: rebuilt if opened again
 
         def run():
             engine.release_cached_audio()
             ytworker.drop_all()
             if speech is not None:
                 speech.release_idle_helpers()
-            gc.collect()
             after = hangwatch.working_set()
             return max(0, before - after) if before is not None and after is not None else 0
 
@@ -179,7 +178,7 @@ def freed_text(freed: int | None) -> str:
         return _("Didn't work, try again")
     if freed < 1 << 20:
         return _("Done")
-    return _("Freed {size}", size=QLocale().formattedDataSize(freed, 0, TRADITIONAL))
+    return f"{_('RAM')} ↓ {QLocale().formattedDataSize(freed, 0, TRADITIONAL)}"
 
 
 class ResourceMonitor(QWidget):

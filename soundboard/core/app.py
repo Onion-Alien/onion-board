@@ -14,13 +14,23 @@ from pathlib import Path
 # without rebuilding the window. It gave every window its own Direct3D device, 16
 # driver threads and ~30 MB each, never freed; the globe is gone and windows draw
 # the ordinary way again.)
-from PySide6.QtWidgets import QApplication
-
 from soundboard import __version__
 from soundboard.core import applog
-from soundboard.sounds.library import APP_DIR, migrate_from_soundboard
+from soundboard.sounds.paths import APP_DIR, OLD_APP_DIR
 from soundboard.core.singleinstance import (bring_to_front, claim_single_instance,
                                             comes_to_front, listen_for_second_launch)
+
+
+def migrate_from_soundboard() -> None:
+    """One-time move of %APPDATA%\\Soundboard into %APPDATA%\\OnionBoard.
+
+    Checks for the old folder first so normal starts and one-off commands don't
+    pull in `config` (and numpy via volumeline) just to do nothing.
+    """
+    if not OLD_APP_DIR.is_dir():
+        return
+    from soundboard.sounds.config import migrate_from_soundboard as _migrate
+    _migrate()
 
 log = logging.getLogger(__name__)
 
@@ -278,6 +288,7 @@ def selftest() -> int:
                 "curl_cffi.curl", "yt_dlp.networking._curlcffi"):
         __import__(mod)
     from PySide6.QtMultimedia import QMediaPlayer
+    from PySide6.QtWidgets import QApplication
     _app = QApplication(sys.argv)   # kept until the checks below have run
     from soundboard.ui.window import mainwindow  # noqa: F401
     from soundboard.ui.setup import setupwizard  # noqa: F401
@@ -471,6 +482,7 @@ def selftest_addon(path: str) -> int:
     import tempfile
     from pathlib import Path
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    from PySide6.QtWidgets import QApplication
     _app = QApplication(sys.argv)   # noqa: F841 - kept while the tab is built
     tmp = Path(tempfile.mkdtemp(prefix="onionboard-selftest-"))
     try:
@@ -657,9 +669,10 @@ def main():
     usagelog.install()   # warnings and errors, for the usage count
     if earlystart.last_run is None:
         exitwatch.arm_early(APP_DIR)   # faulthandler on before the window is built (native crashes)
-    from soundboard.sounds.library import MIGRATION_ERRORS
-    for msg in MIGRATION_ERRORS:
-        log.error("%s", msg)
+    if "soundboard.sounds.config" in sys.modules:
+        from soundboard.sounds.config import MIGRATION_ERRORS
+        for msg in MIGRATION_ERRORS:
+            log.error("%s", msg)
     tune_runtime_for_audio()
     from soundboard.online import ytworker
     ytworker.enabled = True   # web searches and downloads off the audio's GIL
@@ -676,6 +689,7 @@ def main():
     else:
         earlystart.app_id()
         ui_scale_startup(APP_DIR)
+    from PySide6.QtWidgets import QApplication
     made = QApplication.instance()   # by main.py, for the early loading screen
     app = made if isinstance(made, QApplication) else QApplication(sys.argv)
     bootmark.stage("qt")
@@ -828,7 +842,7 @@ def main():
         took["preload_s"] = _time.monotonic() - at
     elif not updating:   # started with Windows into the tray: no loading screen to hide
         from PySide6.QtCore import QTimer   # them behind, so a while after sign-in
-        QTimer.singleShot(TRAY_PRELOAD_MS, w.setctl.preload_dialogs)
+        QTimer.singleShot(TRAY_PRELOAD_MS, lambda: w.setctl.preload_dialogs(warm_pages=False))
     at = _time.monotonic()
     if show and not w.bunctl.start_as_bun():   # quit as Bun last time: Bun, not the window
         if not w.cfg.setup_done:
@@ -843,8 +857,8 @@ def main():
             bring_to_front(w)   # the splash never takes the focus: take it now
     splash.close(goodbye=bool(show))   # Bun waves as the window comes up
     took["shown_s"] = _time.monotonic() - at   # first paint and the warm-ups
-    if TRAY_ARG not in sys.argv and not updating:
-        w.setctl.start_page_preload()   # other Settings pages, once startup is over
+    # Secondary Settings pages build lazily on click (~20-40 ms each) instead of staying
+    # resident in RAM from launch (Audio is already warm via preload_dialogs).
     stalled, stall = bootmark.stop_stall()
     usage.ready(bool(show), updating, **took)   # how long the start took, for the usage count
     log.info("start: %.1f s (%s)", usageevents.since_start(),

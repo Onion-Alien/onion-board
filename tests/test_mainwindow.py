@@ -1808,3 +1808,16 @@ def test_the_first_size_fits_a_small_screen():
     w, h = main.start_size(Screen(1093, 566))
     assert w + main.FRAME_SIDES <= 1093 and h + main.FRAME_ROOM <= 566
     assert main.start_size(None) == (main.START_W, main.START_H)
+
+
+def test_idle_player_refreshes_when_selected_audio_arrives(window):
+    window.show()
+    window.playctl.select("s0")
+    window.audio.pop("s0", None)
+    window.meta("s0").duration = 2
+    window.tickctl.tick()
+    assert window.np_time.text().endswith("2.0s")
+    window.soundctl.on_loaded("s0", np.zeros((SR * 3, 2), np.float32), "")
+    window.tickctl.tick()
+    assert window.np_time.text().endswith("3.0s")
+    assert window.mini_time.text() == window.np_time.text()

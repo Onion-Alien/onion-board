@@ -7,9 +7,10 @@ answer as an idle one would. (The Radio tab's stand-in is radiopanel.RadioOff.)
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QPushButton, QWidget
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from soundboard.i18n import _
 from soundboard.mic import savedvoices
 
 # the tabs that can be switched off, by key (the main window's attribute for each);
@@ -105,3 +106,56 @@ class VoiceOff(TabOff):
         super().__init__()
         self.fx = _FxOff(self)
         self.speech = None
+
+
+class RadioOff(QWidget):
+    """The Radio tab while Radio is switched off in Settings > Privacy & security: a
+    short note and a way there. Nothing here goes online (no directory, player or
+    QtMultimedia is imported). It answers the main window like RadioTab, with nothing playing."""
+    clip_ready = Signal(object, str)
+    active_changed = Signal(bool)
+    open_settings = Signal()
+
+    def __init__(self):
+        super().__init__()
+        v = QVBoxLayout(self)
+        v.addStretch(1)
+        title = QLabel(_("Radio is off"))
+        title.setObjectName("section")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        v.addWidget(title)
+        note = QLabel(_("It's switched off in Settings > Privacy & security, so the radio "
+                        "contacts nobody: no station directory, no stations."))
+        note.setObjectName("hint")
+        note.setWordWrap(True)
+        note.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        v.addWidget(note)
+        go = QPushButton(_("Privacy && security settings"))
+        go.clicked.connect(self.open_settings)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(go)
+        row.addStretch(1)
+        v.addLayout(row)
+        v.addStretch(2)
+
+    def start(self):
+        pass
+
+    def stop(self):
+        pass
+
+    def shutdown(self):
+        pass
+
+    def retheme(self):
+        pass
+
+    def is_active(self) -> bool:
+        return False
+
+    def live_tip(self) -> str:
+        return ""
+
+    def fit_steps(self):
+        return []
