@@ -731,7 +731,7 @@ def test_send_to_lists_only_what_others_hear_you_through(win, monkeypatch, devic
     """Each virtual cable once, by its mic end: never speakers or screens (Also play on
     copies sounds there)."""
     from test_setupwizard import OUTS
-    outs = [*OUTS, "CABLE In 16ch (VB-Audio Virtual Cable)", "VG248 (AMD High Definition Audio)",
+    outs = [*OUTS, "CABLE In 16ch (VB-Audio Virtual Cable)", "Monitor Speakers (AMD High Definition Audio)",
             VM_IN]
     monkeypatch.setattr(engine, "list_devices", lambda kind: [
         {"name": n, "index": i} for i, n in enumerate(
