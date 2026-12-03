@@ -151,6 +151,17 @@ def test_only_local_peers_and_its_own_address(loaded):
     internet = str(ipaddress.IPv4Address(2 ** 31 + 5))   # an ordinary public address
     assert srv.peer_ok("127.0.0.1") and srv.peer_ok("fe80::1")
     assert not srv.peer_ok(internet) and not srv.peer_ok("nonsense")
+
+    def v4(a, b, c, d):   # (built, so no address is written out)
+        return str(ipaddress.IPv4Address(bytes((a, b, c, d))))
+    for home in (v4(192, 168, 1, 5), v4(10, 1, 2, 3), v4(172, 20, 0, 1), v4(169, 254, 1, 1),
+                 "fd00::1", "::ffff:" + v4(192, 168, 1, 5), "::1"):
+        assert srv.peer_ok(home), home
+    # ranges Python calls private that aren't a home network: test ranges, the protocol
+    # range, the reserved ones, "this network", a carrier's shared range, a mapped public one
+    for other in (v4(198, 18, 0, 1), v4(192, 0, 0, 8), v4(240, 0, 0, 1), v4(0, 0, 0, 0),
+                  v4(100, 64, 0, 1), v4(192, 0, 2, 1), "2001:db8::1", "::ffff:" + internet):
+        assert not srv.peer_ok(other), other
     srv.host, srv.port = "pc.example", 7475
     assert srv.host_ok("pc.example:7475") and not srv.host_ok("evil.example:7475")
     assert not srv.host_ok("localhost:7475")
