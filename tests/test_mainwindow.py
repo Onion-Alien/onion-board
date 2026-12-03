@@ -1466,6 +1466,12 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
             tbw = window.sounds_toolbar
             lefts = [(type(w).__name__, w.objectName(), w.width()) for w in window.findChildren(QWidget)
                      if w.isVisible() and w.parentWidget() is window.centralWidget()]
+            if wd in (1500, 850):
+                big = sorted((w.minimumSizeHint().width(), type(w).__name__, w.objectName(),
+                              (w.text()[:20] if hasattr(w, "text") and callable(w.text) else ""))
+                             for w in window.findChildren(QWidget)
+                             if w.isVisible() and w.minimumSizeHint().width() > 60)
+                print(f"\nBISECTM {wd}: applied {window.fitctl._fit.applied()} big {big}", flush=True)
             print(f"\nBISECTW {wd}: win {window.width()} tb {tbw.width()} x {tbw.mapTo(window, tbw.rect().topLeft()).x()} search {window.search.width()} central {lefts}", flush=True)
     for (w1, s1), (w2, s2) in zip(seen, seen[1:]):
         if w2 < w1:
