@@ -47,6 +47,9 @@ def _no_windows_mics(monkeypatch):
     monkeypatch.setattr(dm, "_sonar_saved", None)
     monkeypatch.setattr(dm, "_sonar_fixed", None)
     monkeypatch.setattr(dm, "_sonar_ended", False)
+    # the admin copy's redirection guard can't be switched off again: not in pytest's own
+    # process (a CI runner is admin, and later tests make junctions)
+    monkeypatch.setattr(dm.safefs, "guard", lambda: None)
 
 
 SONAR = dm.MIC_APPS[0]
@@ -3483,6 +3486,33 @@ def test_effect_survives_a_short_fuzz(tmp_path):
     assert r.returncode == 0 and "0 findings" in r.stdout, r.stdout[-3000:] + r.stderr
 
 
+def test_board_uses_the_mic_rate_it_checked(ring_file, monkeypatch):
+    """The ring is shared: another process can change its mic rate between the check and
+    the use. The value checked is the one used, so a 1 Hz rate that slipped past the
+    check never has the board render a gigantic stretch."""
+    w = dm.RingWriter(ring_file)
+    w._set("mic_rate", 48000)
+    w.close()
+    rendered = []
+    s = dm.DirectMicStream(lambda out, frames, t, st: rendered.append(frames) or out.fill(0),
+                           ring_file)
+    try:
+        ring = s._ring
+        s.active = True
+        ring._mtick[0] = dm._tick()
+        ring._mwp[0] = 1000
+        s._pump()
+        reads = iter([48000, 1] * 50)   # good when checked, bad when read again
+        monkeypatch.setattr(type(ring), "mic_rate", property(lambda self: next(reads)))
+        for i in range(1, 5):
+            ring._mtick[0] = dm._tick()
+            ring._mwp[0] = 1000 + 960 * i
+            s._pump()
+        assert sum(rendered) <= 4 * 960
+    finally:
+        s.close()
+
+
 def test_board_ignores_a_nonsense_mic_rate(ring_file):
     """A ring claiming a 1 Hz mic would make the board render a gigantic stretch for a
     handful of mic frames (a hang): such a rate doesn't count as a live mic."""
@@ -4052,7 +4082,7 @@ def test_a_planted_link_is_replaced_not_followed(tmp_path):
 def test_the_folder_gets_exactly_its_access_and_nothing_inside_changes(tmp_path, monkeypatch):
     d = tmp_path / "MicPlugin"
     (d / "inside").mkdir(parents=True)
-    monkeypatch.setattr(dm, "_owner", lambda p: "S-1-5-32-544")   # the admin step's own
+    monkeypatch.setattr(dm, "_handle_owner", lambda h: "S-1-5-32-544")   # the admin step's
     inside = _dacl(d / "inside")
     dm._secure_dir(d, _TEST_SDDL)
     assert _dacl(d) == _TEST_SDDL
@@ -4153,9 +4183,137 @@ def test_a_folder_someone_else_made_is_replaced_not_re_secured(tmp_path, monkeyp
     folder goes (with what's in it) and a new one is made."""
     d = tmp_path / "OnionBoard"
     (d / "x" / "y").mkdir(parents=True)
-    monkeypatch.setattr(dm, "_owner", lambda p: "S-1-5-21-1-2-3-1001")
+    monkeypatch.setattr(dm, "_handle_owner", lambda h: "S-1-5-21-1-2-3-1001")
     assert dm._secure_dir(d, _TEST_SDDL) == "S-1-5-21-1-2-3-1001"
     assert d.is_dir() and not list(d.iterdir()) and _dacl(d) == _TEST_SDDL
+
+
+@pytest.mark.windows   # Windows' access lists
+def test_a_folder_made_again_the_moment_it_goes_is_never_secured(tmp_path, monkeypatch):
+    """Someone keeps the folder's name taken: each time theirs is removed they make it
+    again before the step can. It's never secured in place (the handle they keep would
+    still change it); after a few tries the step stops."""
+    d = tmp_path / "OnionBoard"
+    d.mkdir()
+    before = _dacl(d)
+    monkeypatch.setattr(dm, "_handle_owner", lambda h: "S-1-5-21-1-2-3-1001")
+    removed = []
+
+    def theirs_again(path):
+        removed.append(path)
+        os.rmdir(path)
+        path.mkdir()   # (theirs: before the step's own create call)
+    monkeypatch.setattr(dm, "_remove_entry", theirs_again)
+    with pytest.raises(PermissionError):
+        dm._secure_dir(d, _TEST_SDDL)
+    assert len(removed) == dm._MAKE_TRIES and _dacl(d) == before
+
+
+@pytest.mark.windows   # Windows' access lists
+def test_a_folder_made_again_once_is_replaced_by_one_made_safe(tmp_path, monkeypatch):
+    """They win once, then the step makes it itself, with its access in the create call;
+    an admins' folder already there is read on its handle, not by its path again."""
+    d = tmp_path / "OnionBoard"
+    d.mkdir()
+    owners = ["S-1-5-21-1-2-3-1001", "S-1-5-21-1-2-3-1001"]
+    monkeypatch.setattr(dm, "_handle_owner", lambda h: owners.pop(0))
+    real_remove = dm._remove_entry
+    raced = []
+
+    def theirs_once(path):
+        real_remove(path)
+        if not raced:
+            raced.append(True)
+            path.mkdir()
+    monkeypatch.setattr(dm, "_remove_entry", theirs_once)
+    assert dm._secure_dir(d, _TEST_SDDL) == "S-1-5-21-1-2-3-1001"
+    assert raced and not owners and _dacl(d) == _TEST_SDDL
+    asked = []
+    monkeypatch.setattr(dm, "_handle_owner", lambda h: asked.append(h) or "S-1-5-32-544")
+    monkeypatch.setattr(dm, "_owner", lambda p: pytest.fail("looked up by path"))
+    assert dm._secure_dir(d, _TEST_SDDL) == "S-1-5-32-544" and asked   # kept: admins'
+
+
+@pytest.mark.windows
+def test_a_new_folder_is_never_made_without_its_access(tmp_path, monkeypatch):
+    """A create call that fails for any reason but "it's there" stops: never a plain
+    folder with what it would inherit from %ProgramData% until it's set."""
+    with pytest.raises(OSError):
+        dm._make_dir(tmp_path / "no" / "such" / "parent", _TEST_SDDL)
+    assert not (tmp_path / "no").exists()
+    assert dm._make_dir(tmp_path / "x", _TEST_SDDL) is True
+    assert dm._make_dir(tmp_path / "x", _TEST_SDDL) is False
+    assert _dacl(tmp_path / "x") == _TEST_SDDL
+
+
+def test_the_effects_log_is_read_from_its_tail_only(tmp_path, monkeypatch):
+    """The log is in the users' folder: a huge one is read only APO_LOG_READ bytes from
+    its end, a shorter one than the mark (started again) from its start."""
+    d = tmp_path / "MicPlugin"
+    d.mkdir()
+    monkeypatch.setattr(dm, "data_dir", lambda: d)
+    log = d / dm.APO_LOG
+    log.write_bytes(b"x" * (dm.APO_LOG_READ * 3) + b"pid 1: Initialize: endpoint {g}\n")
+    text = dm._effect_started(0)
+    assert len(text) == dm.APO_LOG_READ and text.endswith("initialize: endpoint {g}\n")
+    log.write_bytes(b"pid 1: started again\n")
+    assert dm._effect_started(10 ** 6) == "pid 1: started again\n"
+    assert dm._effect_started(7) == "started again\n"
+    log.unlink()
+    assert dm._effect_started(0) == ""
+
+
+@pytest.mark.windows   # Windows' hard links
+def test_the_effects_log_is_never_read_through_a_second_name(tmp_path, monkeypatch):
+    d = tmp_path / "MicPlugin"
+    d.mkdir()
+    monkeypatch.setattr(dm, "data_dir", lambda: d)
+    secret = tmp_path / "secret.txt"
+    secret.write_text("initialize: endpoint {g}")
+    os.link(secret, d / dm.APO_LOG)
+    assert dm._effect_started(0) == ""
+
+
+def test_the_ring_is_made_under_a_name_nobody_can_guess(tmp_path, monkeypatch):
+    """The folder is the users': a name they could work out ahead (the pid and the
+    clock) could be taken first. A random one, and one taken anyway is tried again."""
+    d = tmp_path / "MicPlugin"
+    d.mkdir()
+    monkeypatch.setattr(dm, "data_dir", lambda: d)
+    monkeypatch.setattr(dm, "ring_path", lambda: d / "ring2.bin")
+    names = []
+    real = dm.safefs.Folder.write_new
+
+    def write_new(self, name, data):
+        names.append(name)
+        if len(names) == 1:
+            raise FileExistsError(name)   # theirs
+        return real(self, name, data)
+    monkeypatch.setattr(dm.safefs.Folder, "write_new", write_new)
+    dm._make_ring()
+    assert dm.make_ring_ok(d / "ring2.bin") and len(names) == 2 and names[0] != names[1]
+    assert all(len(n) == len("ring2.") + 32 + len(".tmp") for n in names)
+    assert not list(d.glob("*.tmp"))
+
+
+def test_the_mic_folders_come_from_windows_not_the_environment(monkeypatch, tmp_path):
+    """The admin step and the helper run with the asking account's environment: a
+    %ProgramData% or %ProgramFiles% of theirs must not move where they write."""
+    from soundboard.mic import micbase
+    monkeypatch.setenv("ProgramData", str(tmp_path))
+    monkeypatch.setenv("ProgramFiles", str(tmp_path))
+    for p in (micbase.program_data(), micbase.program_files()):   # (the tests' guard
+        assert tmp_path not in p.parents and p != tmp_path       # moves data_dir)
+    assert micbase.program_data().name.lower() == "programdata"
+
+
+def test_the_admin_copy_turns_on_the_redirection_guard(monkeypatch):
+    guarded = []
+    monkeypatch.setattr(dm.safefs, "guard", lambda: guarded.append(True))
+    monkeypatch.setattr(dm, "_admin_lock", lambda: None)
+    assert dm.cli(["uninstall"]) == 4 and guarded
+    guarded.clear()
+    assert dm.cli(["frobnicate"]) == 2 and not guarded   # (not the admin copy's work)
 
 
 def test_the_silent_mics_note_is_kept_where_only_admins_write(tmp_path):

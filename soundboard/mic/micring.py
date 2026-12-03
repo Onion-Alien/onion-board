@@ -44,6 +44,8 @@ CUSHION_S = 0.11            # ...while something plays (the effect takes 0.12 at
                             # Engine.cushion
 BLOCK = 480                 # frames rendered per engine call (10 ms)
 ALIVE_MS = 250              # effect heard from this recently: it's running
+MIC_RATES = (8000, 384000)  # the clean mic's rates taken: the ring is shared, anything else
+                            # in it is some other process's doing
 MIC_LIVE_MS = 150           # the clean mic arrived this recently: the board runs on it
 AHEAD_MS = 50               # a tick this far ahead of our clock is still fresh: the effect
                             # wrote it just after we read ours
@@ -95,6 +97,10 @@ if sys.platform == "win32":
     # of uptime, so the ring's u64 tick can't be written and the mic effect never opens
     _GetTickCount64.restype = ctypes.c_uint64
     _GetTickCount64.argtypes = []
+
+
+def _rate_ok(rate: int) -> bool:
+    return MIC_RATES[0] <= rate <= MIC_RATES[1]
 
 
 def _tick() -> int:
@@ -260,7 +266,7 @@ class RingWriter:
         """The clean mic is arriving."""
         now = _tick() if now is None else now
         return (bool(_recent(now - int(self._mtick[0]), MIC_LIVE_MS))
-                and 8000 <= self.mic_rate <= 384000)
+                and _rate_ok(self.mic_rate))
 
     def apps(self) -> int:
         """How many apps' streams the effect runs on right now (the board's own too)."""
@@ -595,8 +601,11 @@ class DirectMicStream:
     def _pump(self):
         ring = self._ring
         now = _tick()
-        if ring.mic_live(now):
-            wp, rate = ring.mic_write_pos, ring.mic_rate
+        # the rate read once, and that value checked and used: the ring is shared, so
+        # reading it again could get a value that never passed the check
+        rate = ring.mic_rate
+        if ring.mic_live(now) and _rate_ok(rate):
+            wp = ring.mic_write_pos
             publisher = int(ring._get("publisher"))
             gap = wp - self._mic_pos
             # A new effect can take over before the old mic's heartbeat expires.
@@ -639,6 +648,8 @@ class DirectMicStream:
             self._acc += gap * RATE / rate
             k = int(self._acc)
             self._acc -= k
+            if k > CAPACITY // 2:   # (gap and rate are checked: never, but never rendered)
+                k, self._acc = CAPACITY // 2, 0.0
             # a batch in one engine call; a backlog (the board is late) a block at a time,
             # so the effect has the first block of it as soon as it can (rendered whole, a
             # 40 ms backlog only reached the effect once all of it was done: more holes)

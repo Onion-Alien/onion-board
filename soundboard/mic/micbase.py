@@ -61,8 +61,50 @@ _GUID = re.compile(r"\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{
 _CREATE_NO_WINDOW = 0x08000000
 
 
+_PROGRAM_DATA = "{62AB5D82-FDC1-4DC3-A9DD-070D1D495D97}"    # FOLDERID_ProgramData
+_PROGRAM_FILES = "{905e63b6-c1bf-494e-b29c-65b732d3d21a}"   # FOLDERID_ProgramFiles
+
+
+def known_folder(folder_id: str, default: str) -> Path:
+    """A system folder as Windows itself says (SHGetKnownFolderPath), never from an
+    environment variable: the admin step and the SYSTEM helper run with what the account
+    that started them set, so %ProgramData% could point them at a folder of its own.
+    `default` only off Windows, or if Windows can't say."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            import uuid
+            from ctypes import wintypes
+            shell = ctypes.WinDLL("shell32")
+            ole = ctypes.WinDLL("ole32")
+            shell.SHGetKnownFolderPath.restype = ctypes.HRESULT
+            shell.SHGetKnownFolderPath.argtypes = [ctypes.c_char_p, wintypes.DWORD,
+                                                   wintypes.HANDLE,
+                                                   ctypes.POINTER(ctypes.c_wchar_p)]
+            ole.CoTaskMemFree.argtypes = [ctypes.c_void_p]
+            out = ctypes.c_wchar_p()
+            shell.SHGetKnownFolderPath(uuid.UUID(folder_id).bytes_le, 0, None,
+                                       ctypes.byref(out))   # (raises on a failed HRESULT)
+            try:
+                if out.value:
+                    return Path(out.value)
+            finally:
+                ole.CoTaskMemFree(out)
+        except (AttributeError, OSError, ValueError):
+            logging.getLogger(__name__).warning("Windows didn't say where %s is", folder_id)
+    return Path(default)
+
+
+def program_data() -> Path:
+    return known_folder(_PROGRAM_DATA, r"C:\ProgramData")
+
+
+def program_files() -> Path:
+    return known_folder(_PROGRAM_FILES, r"C:\Program Files")
+
+
 def data_dir() -> Path:
-    return Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "OnionBoard" / "MicPlugin"
+    return program_data() / "OnionBoard" / "MicPlugin"
 
 
 def ring_path() -> Path:
@@ -70,7 +112,7 @@ def ring_path() -> Path:
 
 
 def install_dir() -> Path:
-    return Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Onion Board Mic"
+    return program_files() / "Onion Board Mic"
 
 
 def _old_install_dirs() -> list[Path]:
