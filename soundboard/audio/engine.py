@@ -40,6 +40,7 @@ from typing import Any
 
 import numpy as np
 
+from soundboard.core import pollthread
 from soundboard.mic import destination, directmic
 from soundboard.audio import livefx, mapped
 from soundboard.audio.howl import HowlGuard
@@ -93,6 +94,7 @@ NO_COPY_S = 20 * 60
 CALM_S = 3.0      # nothing played this long, mic quiet: the effect's cushion goes
 CALM_MIC = 0.02   # the clean mic's peak under this counts as quiet (no word cut)
 READ_AHEAD_EVERY_S = 1.0               # how often the minutes ahead of a long sound are asked for
+AHEAD_PARK_S = 30.0                    # parked, it looks this often whether its engine is gone
 
 # --------------------------------------------------------------------------- engine
 
@@ -106,7 +108,9 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
         self.voices: tuple[Voice, ...] = ()
         self._init_cache()
         self._ahead_lock = threading.Lock()
-        self._ahead_on = False   # the read-ahead thread is running (_read_ahead)
+        self._ahead_on = False   # the read-ahead thread is running (_read_ahead)...
+        self._ahead_idle = False  # ...parked: nothing on disk plays
+        self._ahead_wake = threading.Event()   # wakes it (_follow)
 
         self.latency = "low"      # sounddevice latency: 'low' or 'high' (safer)
         self.block_s = 0.0        # every stream's block (set_block); 0: the driver's own
@@ -556,19 +560,23 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
         return v
 
     def _follow(self):
-        """Start the read-ahead thread if it isn't running."""
+        """Wake the read-ahead thread, starting it the first time. It's kept, parked
+        while nothing on disk plays: a press runs on the UI or hotkey thread, and
+        Thread.start waits there until the new thread runs (core.pollthread)."""
         with self._ahead_lock:
+            self._ahead_wake.set()
             if self._ahead_on:
                 return
             self._ahead_on = True
-        threading.Thread(target=Engine._read_ahead, args=(weakref.ref(self),),
-                         daemon=True, name="read-ahead").start()
+        ref, wake = weakref.ref(self), self._ahead_wake
+        pollthread.start(lambda: Engine._read_ahead(ref, wake), "read-ahead")
 
     @staticmethod
-    def _read_ahead(ref: weakref.ref):
+    def _read_ahead(ref: weakref.ref, wake: threading.Event):
         """While sounds on disk play, keep the next mapped.AHEAD_S of each asked for
         (play and seek warm only that much, so a long song's later minutes would
         otherwise be read by the audio thread itself: a cut-out on a slow drive).
+        Parked on `wake` while none play; ends with the engine (gone or shut down).
         Holds neither the engine nor any audio between rounds."""
         asked: dict[tuple[int, int], tuple[int, int]] = {}   # (voice, data) -> frames asked for
         span = int(mapped.AHEAD_S * SR)
@@ -577,11 +585,19 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             if eng is None:
                 return
             with eng._ahead_lock:
-                live = [v for v in eng.voices if not v.finished and not eng._shut
-                        and any(mapped.is_mapped(d) for d in v.data.values())]
-                if not live:
-                    eng._ahead_on = False
+                if eng._shut:
+                    eng._ahead_on = eng._ahead_idle = False
                     return
+                live = [v for v in eng.voices if not v.finished
+                        and any(mapped.is_mapped(d) for d in v.data.values())]
+                eng._ahead_idle = not live
+                if not live:
+                    wake.clear()   # (a press's _follow sets it again, under this lock)
+            if not live:
+                asked.clear()
+                eng = live = None
+                wake.wait(AHEAD_PARK_S)   # woken by a press, or a look whether it's gone
+                continue
             keys = set()
             for v in live:
                 for o, d in list(v.data.items()):
