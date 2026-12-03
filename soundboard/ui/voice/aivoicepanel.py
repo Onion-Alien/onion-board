@@ -455,6 +455,10 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sec_onion.body.addWidget(self.opts)
         self.opts.hide()
         v.addSpacing(12)   # (between two sources, more than between their parts)
+        from soundboard.ui.voice.clipvoicesection import ClipVoiceSection
+        self.sec_clip = ClipVoiceSection(self)   # Voice from a clip: its own add-on
+        v.addWidget(self.sec_clip)
+        v.addSpacing(12)
         v.addWidget(self.sec_computer)
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
@@ -472,6 +476,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.module = next((m for m in module_list
                             if m.id == aivoice.MODULE_ID and not m.error), None)
         self.voices = read_voices(self.module) if voices is None else voices
+        self.sec_clip.set_modules(module_list)
         self._fill_tiles()
         self.voices_changed.emit()
         self.lbl_credits.setText(self.module.credits if self.module else "")

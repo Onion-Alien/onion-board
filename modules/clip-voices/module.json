@@ -1,0 +1,16 @@
+{
+  "id": "clip-voices",
+  "name": "Voice from a clip",
+  "version": "0.1.0",
+  "kind": "service",
+  "description": "Says your sounds in the voice of a short clip (about 10 seconds of someone talking), on your own PC. The clip and the sounds never leave your PC.",
+  "command": ["{python}", "{dir}/helper.py"],
+  "install": [
+    ["{base_python}", "-m", "venv", "{dir}/.venv"],
+    ["{python}", "-m", "pip", "install", "--disable-pip-version-check", "-r", "{dir}/requirements.txt"],
+    ["{python}", "{dir}/helper.py", "--download"],
+    ["{python}", "{dir}/helper.py", "--self-test"]
+  ],
+  "provides": ["clip-voice"],
+  "credits": "Voice conversion: Seed-VC (Plachtaa, GPL-3.0), run on ONNX Runtime with VoxShift's export and runner (Metrix187, GPL-3.0). Whisper-small encoder (OpenAI, Apache-2.0), BigVGAN v2 vocoder (NVIDIA, MIT), CAMPPlus speaker model (FunASR, Apache-2.0)."
+}

@@ -82,7 +82,7 @@ def test_the_helper_reads_your_own_voices_from_the_apps_file(addon_code, tmp_pat
 
 def test_the_addon_is_not_built_into_the_app():
     build = (ROOT / "build.ps1").read_text(encoding="utf-8")
-    assert 'Where-Object Name -ne "ai-voices"' in build
+    assert 'Where-Object Name -notin "ai-voices", "clip-voices"' in build
 
 
 # ---------------------------------------------------------------- the model's history

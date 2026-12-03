@@ -1,0 +1,209 @@
+{
+ "name": "whisper-small-bigvgan",
+ "base_url": "https://github.com/Onion-Alien/onion-board/releases/download/clip-voices/",
+ "files": [
+  {
+   "path": "campplus.onnx",
+   "size": 28799648,
+   "sha256": "2a09017defc360615ad7fbbc7c921d5a65184bb4c111a46b69f4a1f2705c4a4f"
+  },
+  {
+   "path": "config.json",
+   "size": 566,
+   "sha256": "86dd821b31e45f9a5503d506bfd41357a496f061707b1b84d518f5e32d00a733"
+  },
+  {
+   "path": "dit_step.onnx",
+   "size": 191172723,
+   "sha256": "4769ee2eeced9100fa781976aebe4ba6fdeaf56c74fb524b28a8ade3cf25ad83"
+  },
+  {
+   "path": "features.npz",
+   "size": 458084,
+   "sha256": "449424db1fa4461506276029b5de58279bf47d6293c45ea18a340b0b372c83c3"
+  },
+  {
+   "path": "length_regulator.onnx",
+   "size": 15243961,
+   "sha256": "a4ada1e232107216c5058772ce8be369419bd91c4f4e10d74571da41cd64d6f7"
+  },
+  {
+   "path": "vocoder.onnx",
+   "size": 450523813,
+   "sha256": "99c3f80d416e8cb59c371b4444a167534bae9ce24a3b1a0f0f03db7ee908d64c"
+  },
+  {
+   "path": "whisper_encoder.onnx",
+   "size": 176455035,
+   "sha256": "09510a11a3b99bdde2a627f6f8d45d575c1ae400d1d433aad4987999d76a4418"
+  }
+ ],
+ "chunks": [
+  {
+   "name": "whisper-small-bigvgan.part001",
+   "size": 26214400,
+   "sha256": "a9ca7c13e67604bf52d1d324b28d23f00b697ee851942d1a269f31684189ab0b"
+  },
+  {
+   "name": "whisper-small-bigvgan.part002",
+   "size": 26214400,
+   "sha256": "6d754a83b1a6ea7ce62dbf5be689da278569e75d2b7fc00fd8cbe716afc95aa2"
+  },
+  {
+   "name": "whisper-small-bigvgan.part003",
+   "size": 26214400,
+   "sha256": "2cb1d1230eead0ea9f84252734792cef4824eb84109cb8f23fee106deb766430"
+  },
+  {
+   "name": "whisper-small-bigvgan.part004",
+   "size": 26214400,
+   "sha256": "1c0a0c6066cbef9f007d5e45f9dd208af8e38e8525c726e88833f1c812e23d0c"
+  },
+  {
+   "name": "whisper-small-bigvgan.part005",
+   "size": 26214400,
+   "sha256": "61ec91c106addf46f3914c6b39e4279b00fc0db0ff00441013c4c1f4eae47714"
+  },
+  {
+   "name": "whisper-small-bigvgan.part006",
+   "size": 26214400,
+   "sha256": "fff1971cc52ea14bd587f26cf356783740b404f268fdfe9e5b206d8830be7b3e"
+  },
+  {
+   "name": "whisper-small-bigvgan.part007",
+   "size": 26214400,
+   "sha256": "e7bc2d2ec23b7ecef10b8ce8172feeabf728500547c3f35a038daa51de53a898"
+  },
+  {
+   "name": "whisper-small-bigvgan.part008",
+   "size": 26214400,
+   "sha256": "7250448db597619029bfa94c7520bc8cb03cea29cf3f020198e63414a9e8b166"
+  },
+  {
+   "name": "whisper-small-bigvgan.part009",
+   "size": 26214400,
+   "sha256": "77e8124776d1d098d174013eb56be6af8d74be727bea7e347d467a63ffb29d33"
+  },
+  {
+   "name": "whisper-small-bigvgan.part010",
+   "size": 26214400,
+   "sha256": "af07d90aa0cade3ba72c080852b9215decaa7ea3a29421bfe27b5bf834ffdfbf"
+  },
+  {
+   "name": "whisper-small-bigvgan.part011",
+   "size": 26214400,
+   "sha256": "1175828eaa441ef20ed02491b5f23ae75935f4f6d11577cca59c716d76159aca"
+  },
+  {
+   "name": "whisper-small-bigvgan.part012",
+   "size": 26214400,
+   "sha256": "e4301618c1213c535f23428dd2199df9c5a213593567bcd4470860e594c5d70c"
+  },
+  {
+   "name": "whisper-small-bigvgan.part013",
+   "size": 26214400,
+   "sha256": "698b34bb879dd6b40618837a0b8b0ddf44c74cec0566a16c462475f15ca009fa"
+  },
+  {
+   "name": "whisper-small-bigvgan.part014",
+   "size": 26214400,
+   "sha256": "0bbe2ab656c709305682e07abd8a9cb66fa763358b2f43f9bee99ad3e9fbb724"
+  },
+  {
+   "name": "whisper-small-bigvgan.part015",
+   "size": 26214400,
+   "sha256": "2f646917caadf7f01fee638650527b12b1aa8f80946ca43e54da4f32899aaf24"
+  },
+  {
+   "name": "whisper-small-bigvgan.part016",
+   "size": 26214400,
+   "sha256": "11329775fa10d0db32e1ce7688a784d12b4eee8f05b6ecb4098073bda2d3e766"
+  },
+  {
+   "name": "whisper-small-bigvgan.part017",
+   "size": 26214400,
+   "sha256": "fd230ad804e1cace79d04c8a72282c7c64ea90f2fcaf713c89ec795741bcf38e"
+  },
+  {
+   "name": "whisper-small-bigvgan.part018",
+   "size": 26214400,
+   "sha256": "babd2f53bc7912bae968b5a84a2cd7c5f1034741351aa8d75fad65f92b430c08"
+  },
+  {
+   "name": "whisper-small-bigvgan.part019",
+   "size": 26214400,
+   "sha256": "2dae10c0a7ee836c74d14bd846a5940089b1d215f2130e53ef4821923662baa4"
+  },
+  {
+   "name": "whisper-small-bigvgan.part020",
+   "size": 26214400,
+   "sha256": "d8448da8fbe8b79672dd22128e60a78077fbe410cd26e0aa4a9185515de19400"
+  },
+  {
+   "name": "whisper-small-bigvgan.part021",
+   "size": 26214400,
+   "sha256": "8bdb03827a02804bc77c902ed289b471830f71f44d227ef1309e347b5738b323"
+  },
+  {
+   "name": "whisper-small-bigvgan.part022",
+   "size": 26214400,
+   "sha256": "e4bb8c312c8ba9a11c62883f643f49dd67c0806f1873d5039af7cef85130ea7b"
+  },
+  {
+   "name": "whisper-small-bigvgan.part023",
+   "size": 26214400,
+   "sha256": "7453ccae9a00807719a59032cb13beeb9de3f33b5fbc55c4b271bce4caf78ae4"
+  },
+  {
+   "name": "whisper-small-bigvgan.part024",
+   "size": 26214400,
+   "sha256": "a5ecc4032fdaa61e38b34bff12f1a4f106e894befc4565468fb4023c8a527184"
+  },
+  {
+   "name": "whisper-small-bigvgan.part025",
+   "size": 26214400,
+   "sha256": "d2034a119718cbe7427f7f40f3258ed53a6b6aca3f489c75982b09c3b9ec503a"
+  },
+  {
+   "name": "whisper-small-bigvgan.part026",
+   "size": 26214400,
+   "sha256": "ba7796b1ad5d9857dee1d55610b33f5d08ba43f1cc0250d06d2c76572bd9855b"
+  },
+  {
+   "name": "whisper-small-bigvgan.part027",
+   "size": 26214400,
+   "sha256": "a2afeb175576e55791307a583027e0ccd5f3d54465ad04d27997a5c24165f989"
+  },
+  {
+   "name": "whisper-small-bigvgan.part028",
+   "size": 26214400,
+   "sha256": "67759e957cc3e1a7627ca1f927d9c538b110b42be9b533b737283abdcf85f053"
+  },
+  {
+   "name": "whisper-small-bigvgan.part029",
+   "size": 26214400,
+   "sha256": "28bedaa0a58fe41e20dbc83eb372dcd32743e0f1365617faa5feb3f0d4393152"
+  },
+  {
+   "name": "whisper-small-bigvgan.part030",
+   "size": 26214400,
+   "sha256": "9e948d013632df238b0deb06f209954cea4cef45e9c46758f21997d986109c62"
+  },
+  {
+   "name": "whisper-small-bigvgan.part031",
+   "size": 26214400,
+   "sha256": "976dfbda8149648cfbb987ad4df8f6c08ca8aff324f514f8583f4cf6e27c5236"
+  },
+  {
+   "name": "whisper-small-bigvgan.part032",
+   "size": 26214400,
+   "sha256": "0bd76c21ddc61dfcb5e887fcb643e883b998805f3df87bb4eac23c417bea8c17"
+  },
+  {
+   "name": "whisper-small-bigvgan.part033",
+   "size": 23793030,
+   "sha256": "d942e88328c64bf57892086771030790bdb73fa0f9047c0c38cd415c6ad429af"
+  }
+ ],
+ "total_size": 862653830
+}
