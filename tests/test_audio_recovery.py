@@ -477,6 +477,48 @@ def test_remove_leaves_the_other_mic_alone(window, qapp, monkeypatch):  # noqa: 
     d.close()
 
 
+
+@pytest.mark.parametrize('action,busy_word,drops', [
+    ('remove', 'Removing…', "Your PC's sound drops out for a second while Windows reloads it."),
+    ('cleanup', 'Cleaning up…', 'If anything is found, audio will briefly stop.')])
+def test_the_mic_being_fixed_shows_it_on_its_row(window, qapp, monkeypatch, action,  # noqa: F811
+                                                 busy_word, drops):
+    """Never a silent job: the clicked button says what it's doing, its row says the
+    sound drops a moment, the show plays and the result lands right under that row."""
+    gate = threading.Event()
+    d, card = card_with(window, qapp, monkeypatch, two_mics('ready', 'ready'))
+    monkeypatch.setattr(dm, 'uninstall', lambda guid=None: gate.wait(5) and None)
+    monkeypatch.setattr(dm, 'leftovers', lambda guid: True)
+    monkeypatch.setattr(dm, 'cleanup', lambda guid: gate.wait(5) and None)
+    monkeypatch.setattr(dm, 'status_on', lambda guid: 'ready' if guid == GUID_A else 'other')
+    monkeypatch.setattr(window.devctl, '_when_devices_free', lambda fn: None)
+    a, b = card.rows[GUID_A], card.rows[GUID_B]
+    if action == 'cleanup':   # (leftovers gone at the end)
+        monkeypatch.setattr(dm, 'leftovers', lambda guid: not gate.is_set())
+    if action in b.buttons:
+        b.buttons[action].click()
+    else:   # (a mic with the driver on has no button for it: as the card asks)
+        card.confirm(action, b.mic)
+    next(x for x in card.dialog.findChildren(QPushButton)
+         if x.text() in ('Remove driver', 'Clean up leftovers')).click()
+    if action in b.buttons:
+        assert b.buttons[action].text() == busy_word
+    assert all(x.property('busy') for r in (a, b) for x in r.buttons.values())
+    assert b.drops.text() == drops and b.drops.isVisibleTo(b)
+    assert not a.drops.isVisibleTo(a)   # only on the mic it's done to
+    lst = card.list
+    assert lst.indexOf(card.show_) == lst.indexOf(b) + 1 and card.show_.isVisibleTo(card)
+    gate.set()
+    wait(qapp, lambda: not card.recovery.running)
+    wait(qapp, lambda: not card._checking)
+    row = card.rows[GUID_B]
+    assert lst.indexOf(card.note) == lst.indexOf(row) + 2 and card.note.isVisibleTo(card)
+    assert not row.drops.isVisibleTo(row)
+    assert not any(x.property('busy') for r in card.rows.values() for x in r.buttons.values())
+    assert all(x.text() != busy_word for x in row.buttons.values())
+    d.close()
+
+
 def test_unplugged_mic_is_listed_but_never_repaired(window, qapp, monkeypatch):  # noqa: F811
     d, card = card_with(window, qapp, monkeypatch, two_mics('other', 'other', 'wiped'))
     monkeypatch.setattr(dm, 'install_on', lambda *a, **k: pytest.fail('repaired unplugged'))
@@ -640,6 +682,8 @@ def test_admin_cleanup(monkeypatch, on, traces, rest):
     monkeypatch.setattr(dm, '_strip_endpoint', lambda guid: steps.append(('strip', guid)))
     monkeypatch.setattr(dm, 'anything_installed', lambda: rest)
     monkeypatch.setattr(dm, 'admin_uninstall', lambda only=None: steps.append(('all', only)) or 0)
+    # (just after the strip's own restart: the rest goes without another)
+    monkeypatch.setattr(dm, '_take_off', lambda only: steps.append(('all', only)) or 0)
     assert dm.admin_cleanup(GUID_B) == 0
     # the mic is only rewritten with Windows' audio stopped, and only if ours is on it
     assert steps[:3] == ([False, ('strip', GUID_B), True] if traces else steps[:3])
