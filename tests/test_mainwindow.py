@@ -1471,6 +1471,13 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
                               (w.text()[:20] if hasattr(w, "text") and callable(w.text) else ""))
                              for w in window.findChildren(QWidget)
                              if w.isVisible() and w.minimumSizeHint().width() > 60)
+                from PySide6.QtWidgets import QStackedWidget
+                for st in window.findChildren(QStackedWidget):
+                    pg = [(st.widget(i).minimumSizeHint().width(), type(st.widget(i)).__name__, st.widget(i).objectName()) for i in range(st.count())]
+                    print(f"\nBISECTS {wd}: {st.objectName()} {st.minimumSizeHint().width()} {pg}", flush=True)
+                for wdg in window.findChildren(QWidget):
+                    if not wdg.isVisible() and wdg.minimumSizeHint().width() > 300:
+                        print(f"\nBISECTH {wd}: {wdg.minimumSizeHint().width()} {type(wdg).__name__} {wdg.objectName()} {wdg.parentWidget() and type(wdg.parentWidget()).__name__}", flush=True)
                 print(f"\nBISECTM {wd}: applied {window.fitctl._fit.applied()} big {big}", flush=True)
             print(f"\nBISECTW {wd}: win {window.width()} tb {tbw.width()} x {tbw.mapTo(window, tbw.rect().topLeft()).x()} search {window.search.width()} central {lefts}", flush=True)
     for (w1, s1), (w2, s2) in zip(seen, seen[1:]):
