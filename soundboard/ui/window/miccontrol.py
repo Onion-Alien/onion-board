@@ -24,6 +24,7 @@ from soundboard.core.pollthread import PollThread
 from soundboard.online import micreport, net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _
+from soundboard.win import systools
 from soundboard.ui.kit import busy, icons, modalframe, pcrestart, reveal, worker
 from soundboard.ui.setup import audiorecovery, virtualmicbox
 from soundboard.ui.window.controller import Controller
@@ -939,7 +940,7 @@ class MicControl(Controller):
         mw = self.mw
         vm = mw.statusctl.virtual_mic or _("your virtual cable")
         try:
-            subprocess.Popen(["control", "mmsys.cpl,,1"], creationflags=0x08000000)
+            subprocess.Popen([systools.tool("control"), "mmsys.cpl,,1"], creationflags=0x08000000)
         except OSError:
             log.warning("couldn't open the Sound control panel", exc_info=True)
             mw.tell(_("Couldn't open the Sound settings"),

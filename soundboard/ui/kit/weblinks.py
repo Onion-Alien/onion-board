@@ -18,6 +18,7 @@ from PySide6.QtCore import QObject, QUrl, Slot
 from PySide6.QtGui import QDesktopServices
 
 from soundboard.online import net
+from soundboard.win import systools
 
 log = logging.getLogger(__name__)
 
@@ -29,7 +30,7 @@ def opener(url: str) -> list[str]:
     if sys.platform == "win32":
         # not explorer.exe: it can't take a link with ?/& in it and opens the
         # Documents folder instead (Send feedback, Report a problem)
-        return ["rundll32.exe", "url.dll,FileProtocolHandler", url]
+        return [systools.tool("rundll32"), "url.dll,FileProtocolHandler", url]
     if sys.platform == "darwin":
         return ["open", url]
     return ["xdg-open", url]

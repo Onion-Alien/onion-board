@@ -121,7 +121,9 @@ def extract_art(src: str, sid: str) -> str:
     with tempfile.TemporaryDirectory(prefix="sb-art-") as tmp:
         out = Path(tmp) / "art.png"
         try:
-            subprocess.run([ff, "-v", "error", "-ss", "0", "-i", src, "-an", "-frames:v", "1",
+            subprocess.run([ff, "-v", "error", "-ss", "0",
+                            "-format_whitelist", library.decoding.FORMATS,
+                            "-i", src, "-an", "-frames:v", "1",
                             "-vf", f"scale='min({MAX_W},iw)':-2", str(out)],
                            capture_output=True, timeout=20,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

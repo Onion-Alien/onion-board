@@ -287,6 +287,18 @@ def test_a_backup_never_brings_keys_sent_elsewhere_ids_or_twitch_chat_rules():
     assert not set(theirs) & set(backup.settings_of(cfg))   # nor exported
 
 
+def test_a_backup_never_sets_a_global_hotkey_every_app_uses():
+    """As a pack's sound keys: a bare letter, Enter or Ctrl+C as the stop key would fire
+    while typing anywhere and be lost to every other app."""
+    cfg = Config()
+    changed = backup.apply_settings(cfg, {"stop_hotkey": "a", "mic_hotkey": "enter",
+                                          "pause_hotkey": "ctrl+c", "skip_hotkey": "f9",
+                                          "last_hotkey": "ctrl+shift+l"})
+    assert sorted(changed) == ["last_hotkey", "skip_hotkey"]
+    assert cfg.stop_hotkey == Config().stop_hotkey and cfg.mic_hotkey == ""
+    assert cfg.pause_hotkey == "" and cfg.skip_hotkey == "f9"
+
+
 def test_apply_settings_never_takes_the_windows_own_state():
     # read_only / load_note are what load() tells the window, not settings: a backup
     # naming read_only stopped every save for the session (imported pads lost on restart)

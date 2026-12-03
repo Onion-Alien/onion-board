@@ -105,6 +105,8 @@ if os.name == "nt":
                                  ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
     _kernel.WriteFile.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
                                   ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+    _kernel.SetFilePointerEx.argtypes = [wintypes.HANDLE, ctypes.c_longlong,
+                                         ctypes.c_void_p, wintypes.DWORD]
     _kernel.CloseHandle.argtypes = [wintypes.HANDLE]
     _INVALID = wintypes.HANDLE(-1).value
 
@@ -295,6 +297,45 @@ class Folder:
             _kernel.CloseHandle(h)
             if not gone:
                 self.delete(name)   # a folder: the whole of it, through its own handles
+
+    def read_tail(self, name: str, start: int, limit: int) -> bytes | None:
+        """What the plain file `name` in here (no link, no second name, not a folder)
+        holds from byte `start` on, or from its start if it's shorter than that now (it
+        was started again), but never more than its last `limit` bytes. Others may keep
+        writing to it meanwhile. None if it isn't there or isn't such a file."""
+        if os.name != "nt":
+            try:
+                fd = os.open(self.path / name, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            except OSError:
+                return None
+            with os.fdopen(fd, "rb") as f:
+                st = os.fstat(f.fileno())
+                if not os.path.isfile(self.path / name) or st.st_nlink != 1:
+                    return None
+                size = st.st_size
+                f.seek(max(start if size >= start else 0, size - limit))
+                return f.read(limit)
+        try:
+            h = _open_at(self._h, name, _GENERIC_READ, options=_NON_DIRECTORY)
+        except OSError:
+            return None
+        if h is None:
+            return None
+        try:
+            info = _info(h)
+            if info.attributes & (_REPARSE | _DIRECTORY) or info.links != 1:
+                return None
+            size = (info.size_high << 32) | info.size_low
+            at = max(start if size >= start else 0, size - limit)
+            if not _kernel.SetFilePointerEx(h, at, None, 0):
+                raise ctypes.WinError(ctypes.get_last_error())
+            buf = ctypes.create_string_buffer(limit)
+            got = wintypes.DWORD()
+            if not _kernel.ReadFile(h, buf, limit, ctypes.byref(got), None):
+                raise ctypes.WinError(ctypes.get_last_error())
+            return buf.raw[:got.value]
+        finally:
+            _kernel.CloseHandle(h)
 
     def write_new(self, name: str, data: bytes):
         """A new file `name` in here with `data` (fails if there's one of that name)."""

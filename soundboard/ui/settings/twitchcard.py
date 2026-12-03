@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import html
 
-from PySide6.QtCore import QObject, QUrl
+from PySide6.QtCore import QObject, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGridLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
@@ -281,6 +281,7 @@ class TwitchCard(QObject):
         self.reward_pickers = {}
         for i, title in enumerate(self.link.rewards):
             label = QLabel(title)
+            label.setTextFormat(Qt.TextFormat.PlainText)   # the streamer's own text: no markup
             label.setWordWrap(True)
             self.rewards_box.addWidget(label, i, 0)
             box = self._picker(title)

@@ -8,7 +8,7 @@ the UI thread."""
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtWidgets import QApplication, QSizePolicy, QWidget
@@ -22,9 +22,9 @@ from soundboard.ui.kit.crashdialog import free_dialog as _free_dialog, rehome_cr
 from soundboard.ui.setup.cardhome import give_back
 from soundboard.ui.sounds.dialogs import EditDialog
 from soundboard.ui.sounds.speedpitch import SpeedPitchButton
-from soundboard.ui.triggers.triggerstab import TriggersTab
 
 if TYPE_CHECKING:
+    from soundboard.ui.triggers.triggerstab import TriggersTab
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)
@@ -288,8 +288,11 @@ class SettingsControl(Controller):
         builds the editor beside it (~100-300 ms). Shown once here, with drawing off and
         the tab's signals quiet (nothing saved or counted), then the tab picked before."""
         mw = self.mw
-        t = mw.triggers
-        if (not isinstance(t, TriggersTab) or t.panel is None or not mw.isVisible()
+        # (the tab's code is imported only once it's made: no isinstance)
+        if type(mw.triggers).__name__ != "TriggersTab":
+            return
+        t = cast("TriggersTab", mw.triggers)
+        if (t.panel is None or not mw.isVisible()
                 or self.settings_open() or mw.tabs.currentWidget() is t):
             return
         before = mw.tabs.currentIndex()

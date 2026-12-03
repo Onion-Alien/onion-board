@@ -8,7 +8,8 @@ YouTube, Kick, TikTok or a donation site and sends them here like any other requ
 127.0.0.1. Twitch's come from Settings → Remote's *Connect Twitch* too
 (soundboard.control.twitchlink hands them to chat() and event()).
 
-    /api/chat?user=…&message=…[&mod=1&sub=1&vip=1&broadcaster=1]
+    /api/chat?[mod=1&sub=1&vip=1&broadcaster=1&]user=…&message=…
+        (a role after message= isn't used: a viewer's text pasted in unencoded could add it)
         one chat line. Lines starting with the prefix (!) are commands: !sound <name>,
         !sounds, !random [category], !say <text>, !voice <name>, !stop. Who may use each,
         the cooldowns, a category chat is limited to, blocked words and links:
@@ -492,22 +493,70 @@ def feed(mw: MainWindow, params: dict) -> tuple[int, object]:
 
 # --------------------------------------------------------------------------- chat
 
+# A bot that pastes a viewer's text into the URL unencoded ("!stop&broadcaster=1") lets the
+# viewer add keys of their own. They can only land after the key the text was pasted into,
+# so keys found there are not trusted. remote.py hands over each URL-encoded query or form
+# body's keys in order as "_encoded" (a JSON body or the built-in Twitch link has none).
+CHAT_TEXT_KEYS = ("message", "msg", "text")
+EVENT_TEXT_KEYS = ("user", "username", "name", "from_name", "display_name", "displayName",
+                   "nickname", "uniqueId", "sender", "message", "msg", "text", "input",
+                   "user_input", "comment")
+# each role's names: one key, however it's spelled (mod=0 then moderator=1 is two values)
+ROLE_KEYS = {
+    "broadcaster": ("broadcaster", "is_broadcaster", "isbroadcaster", "owner"),
+    "mod": ("mod", "moderator", "is_mod", "ismod", "ismoderator"),
+    "vip": ("vip", "is_vip", "isvip"),
+    "sub": ("sub", "subscriber", "is_sub", "issub", "issubscriber", "member"),
+    "badges": ("badges",),
+    "role": ("role",),
+}
+_ALL_ROLE_KEYS = frozenset(k for names in ROLE_KEYS.values() for k in names)
+
+
+def _after(params: dict, anchors) -> set[str]:
+    """The keys that come after one of `anchors` in a URL-encoded query or form body:
+    where a viewer's text pasted in unencoded could have put them."""
+    late: set[str] = set()
+    sources = params.get("_encoded")
+    for keys in sources if isinstance(sources, (list, tuple)) else ():
+        seen = False
+        for k in keys:
+            if seen:
+                late.add(k)
+            elif k in anchors:
+                seen = True
+    return late
+
+
+def _role_twice(params: dict) -> bool:
+    """One role sent under two of its names."""
+    return any(sum(k in params for k in names) > 1 for names in ROLE_KEYS.values())
+
+
+def _untrusted_roles(params: dict) -> set[str]:
+    """Role keys after the message: they may be the viewer's own, so they count for nothing."""
+    return _after(params, CHAT_TEXT_KEYS) & _ALL_ROLE_KEYS
+
+
 def _rank(params: dict) -> int:
     """The chatter's place in ROLES: 0 everyone … 4 broadcaster."""
+    late = _untrusted_roles(params)
+
+    def get(k):
+        return "" if k in late else str(params.get(k) or "")
+
     def flag(*keys):
-        return any(_truthy(str(params.get(k) or "")) for k in keys)
-    badges = str(params.get("badges") or "").lower()
-    role = str(params.get("role") or "").strip().lower()
-    if flag("broadcaster", "is_broadcaster", "isbroadcaster", "owner") or "broadcaster" in badges \
+        return any(_truthy(get(k)) for k in keys)
+    badges = get("badges").lower()
+    role = get("role").strip().lower()
+    if flag(*ROLE_KEYS["broadcaster"]) or "broadcaster" in badges \
             or role in ("broadcaster", "streamer", "owner"):
         return 4
-    if flag("mod", "moderator", "is_mod", "ismod", "ismoderator") or "moderator" in badges \
-            or role in ("mod", "mods", "moderator"):
+    if flag(*ROLE_KEYS["mod"]) or "moderator" in badges or role in ("mod", "mods", "moderator"):
         return 3
-    if flag("vip", "is_vip", "isvip") or "vip" in badges or role in ("vip", "vips"):
+    if flag(*ROLE_KEYS["vip"]) or "vip" in badges or role in ("vip", "vips"):
         return 2
-    if flag("sub", "subscriber", "is_sub", "issub", "issubscriber", "member") \
-            or "subscriber" in badges or "founder" in badges \
+    if flag(*ROLE_KEYS["sub"]) or "subscriber" in badges or "founder" in badges \
             or role in ("sub", "subs", "subscriber", "member"):
         return 1
     return 0
@@ -528,12 +577,19 @@ def chat(mw: MainWindow, params: dict) -> tuple[int, object]:
     raw = params.get("message") or params.get("msg") or params.get("text") or ""
     if not isinstance(raw, str) or not raw.strip():
         return 400, {"error": "say what they wrote: ?user=…&message=…"}
+    if _role_twice(params):   # (as remote.py refuses a value sent twice)
+        return 400, {"error": "a value was sent twice"}
     if not rules["on"]:
         return 200, {"handled": False, "reason": "chat commands are off", "reply": ""}
     rank = _rank(params)
     line = " ".join(raw.split())[:TEXT_MAX]
     prefix = str(rules["prefix"])
-    out = {"handled": False, "user": user, "reply": ""}
+    out: dict[str, object] = {"handled": False, "user": user, "reply": ""}
+    if any(_truthy(str(params.get(k) or "")) or (k in ("badges", "role")
+                                                  and str(params.get(k) or "").strip())
+           for k in _untrusted_roles(params)):
+        out["warning"] = ("role values after message= were not used (a viewer could have "
+                          "typed them): put message= last")
     if not line.startswith(prefix):
         if not _allowed(rules, "tts", rank):
             return 200, {**out, "reason": "not a command"}
@@ -582,6 +638,7 @@ def chat(mw: MainWindow, params: dict) -> tuple[int, object]:
         return 200, {**out, "handled": True, "stopped": "all"}
     if cmd == "sound":
         if not rest:
+            _used(mw, user)   # the reply goes to chat as the streamer: it waits its turn
             return 200, {**out, "reason": "no sound named",
                          "reply": f"@{user} {prefix}sound <name> · {prefix}sounds lists them"}
         m = _sound_named(mw, rest, pool)
@@ -610,6 +667,7 @@ def chat(mw: MainWindow, params: dict) -> tuple[int, object]:
                              "reply": f"@{user} no category called “{asked[:60]}”"
                              if asked else ""}
             if rules["category"] and cat != rules["category"]:   # a real one, not chat's
+                _used(mw, user)
                 return 200, {**out, "reason": "not chat's category",
                              "reply": f"@{user} chat plays {rules['category']} sounds only: "
                                       f"{prefix}random"}
@@ -627,6 +685,7 @@ def chat(mw: MainWindow, params: dict) -> tuple[int, object]:
             return 200, {**out, "reason": remote.VOICE_OFF["error"]}
         name = _voice_named(mw, rest) if rest else None
         if name is None:
+            _used(mw, user)
             return 200, {**out, "reason": "no such voice", "reply":
                          f"@{user} voices: " + ", ".join(remote.voice_names(mw))[:REPLY_MAX - 40]}
         status, body = 200, voice_for(mw, name, float(rules["voice_seconds"]))
@@ -831,10 +890,13 @@ def event(mw: MainWindow, params: dict) -> tuple[int, object]:
         st.seen[key] = True
         while len(st.seen) > SEEN_MAX:
             st.seen.popitem(last=False)
+    # only what the request itself put before any viewer text: a name or message pasted
+    # in unencoded ("Ann&sound=Scream") can't add one
+    late = _after(params, EVENT_TEXT_KEYS)
     inline = {k: params[k] for k in ("sound", "category", "say", "voice", "voice_seconds")
-              if isinstance(params.get(k), str)}
+              if isinstance(params.get(k), str) and k not in late}
     if inline:
-        if "say" in inline:   # a viewer's name can carry it (an unencoded bot template)
+        if "say" in inline:   # (a viewer's name can still be in the line it says)
             said = clean_text(inline["say"], chat_rules(mw))
             if said is None:
                 return 200, {"handled": False, "reason": "blocked word", "event": ev}

@@ -46,6 +46,14 @@ def _is_file(p: Path) -> bool:
         return False
 
 
+# The containers ffmpeg may open a sound or video in (-format_whitelist). It goes by
+# what's in a file, not its name: without this a "sound.mp3" that is really a playlist
+# (hls, concat...) makes ffmpeg open the files or shares it lists.
+FORMATS = ("wav,w64,rf64,mp3,ogg,flac,aac,loas,ac3,eac3,dts,truehd,mov,mp4,m4a,asf,xwma,"
+           "matroska,webm,avi,flv,mpeg,mpegts,aiff,caf,au,amr,ape,wv,tta,voc,dsf,"
+           "mlp,shn,tak,mpc,mpc8,gsm")
+
+
 def _ffmpeg() -> str | None:
     """The app's own FFmpeg (ffmpegget downloads it there when winget can't fix one),
     else ffmpeg on PATH, or where winget links it (the installer gets it through
@@ -218,7 +226,8 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
                             "Settings > Data & quality.")) from cause
     with tempfile.TemporaryFile() as err:
         try:
-            p = subprocess.Popen([ff, "-v", "error", "-i", path, "-vn", "-t", str(MAX_SECONDS),
+            p = subprocess.Popen([ff, "-v", "error", "-format_whitelist", FORMATS,
+                                  "-i", path, "-vn", "-t", str(MAX_SECONDS),
                                   "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

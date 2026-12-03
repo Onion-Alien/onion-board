@@ -23,6 +23,14 @@ def system32() -> Path:
     return Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
 
 
+def no_current_folder_lookup() -> None:
+    """Stop a bare program name (ffmpeg, node, winget...) from being found in the current
+    folder: on Windows, shutil.which() and cmd look there before PATH, so a program left
+    in the folder the app was started from would run instead. Children inherit it."""
+    if os.name == "nt":
+        os.environ["NoDefaultCurrentDirectoryInExePath"] = "1"
+
+
 def tool(name: str) -> str:
     """`name` (netsh, taskkill…) in System32; off Windows, the bare name."""
     if os.name != "nt":

@@ -329,6 +329,13 @@ def test_the_settings_card(qapp, window, monkeypatch):
     w.twitch.changed.emit()
     assert list(card.reward_pickers) == ["Honk"] and old.parent() is None
     assert card.reward_pickers["Honk"].currentData() == "Airhorn"
+    # a reward's title is the streamer's own text: shown as it is, never as markup
+    from PySide6.QtCore import Qt
+    w.twitch.rewards = ["<b>Bold</b> <img src=x>"]
+    w.twitch.changed.emit()
+    label = card.rewards_box.itemAtPosition(0, 0).widget()
+    assert label.text() == "<b>Bold</b> <img src=x>"
+    assert label.textFormat() == Qt.TextFormat.PlainText
     # set some other way (/api/alerts with a line to say): shown as such, never overwritten
     streamapi.set_alerts(w, {"type": "follow", "say": "Thanks {user}"})
     w.twitch.changed.emit()

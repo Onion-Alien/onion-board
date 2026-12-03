@@ -71,6 +71,7 @@ from soundboard import voicefx
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.core import errors
+from soundboard.win import systools
 from soundboard.i18n import _, ngettext
 
 log = logging.getLogger(__name__)
@@ -786,7 +787,7 @@ def _kill_tree(p: subprocess.Popen, job) -> None:
         job.close()             # kill-on-close: the step and all its children
     elif os.name == "nt" and p.poll() is None:
         try:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)],
+            subprocess.run([systools.tool("taskkill"), "/T", "/F", "/PID", str(p.pid)],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            stdin=subprocess.DEVNULL, timeout=15,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))

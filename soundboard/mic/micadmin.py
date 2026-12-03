@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import threading
@@ -29,7 +30,7 @@ from soundboard.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX
                                     LEGACY, LFX, MODERN, MODES_KEY, MODE_DEFAULT, OUR_SLOTS, SFX,
                                     SLOTS_FX, STATE_KEY, STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID,
                                     _old_install_dirs, bundled_dll, data_dir, install_dir, log,
-                                    ring_path)
+                                    program_data, ring_path)
 from soundboard.mic.micring import make_ring_ok, new_ring_bytes
 from soundboard.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                      anything_installed, capture_endpoints, eapo_runs_us,
@@ -684,9 +685,14 @@ def _remove_entry(path: Path):
         raise PermissionError(f"couldn't remove {left[0]} (in use)")
 
 
-def _make_dir(path: Path, sddl: str):
+_MAKE_TRIES = 5   # someone else's folder made again each time it's removed: give up then
+
+
+def _make_dir(path: Path, sddl: str) -> bool:
     """A new folder with `sddl`'s access from the moment it exists: never a moment with
-    what it would inherit from %ProgramData%, where anyone may add to it."""
+    what it would inherit from %ProgramData%, where anyone may add to it. True if it was
+    made now, False if something of that name is there already (never adopted here:
+    _secure_dir checks it on a handle)."""
     from ctypes import wintypes
     advapi = ctypes.WinDLL("advapi32", use_last_error=True)
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -699,35 +705,27 @@ def _make_dir(path: Path, sddl: str):
         _fields_ = [("length", wintypes.DWORD), ("sd", ctypes.c_void_p),
                     ("inherit", wintypes.BOOL)]
     sd = ctypes.c_void_p()
-    if advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl, 1, ctypes.byref(sd),
-                                                                   None):
-        try:
-            if kernel.CreateDirectoryW(str(path), ctypes.byref(
-                    Attributes(ctypes.sizeof(Attributes), sd, False))):
-                return
-        finally:
-            kernel.LocalFree(sd)
-    path.mkdir()   # (an owner this account can't set: _secure_dir then says so)
+    if not advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl, 1, ctypes.byref(sd),
+                                                                       None):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        if kernel.CreateDirectoryW(str(path), ctypes.byref(
+                Attributes(ctypes.sizeof(Attributes), sd, False))):
+            return True
+        err = ctypes.get_last_error()
+    finally:
+        kernel.LocalFree(sd)
+    if err == 183:   # ERROR_ALREADY_EXISTS
+        return False
+    # never a plain mkdir instead: that folder would have %ProgramData%'s access until
+    # it's set, time enough for someone to open it with rights they keep
+    raise ctypes.WinError(err)
 
 
-def _secure_dir(path: Path, sddl: str) -> str | None:
-    """Make `path` a real folder owned by Administrators with exactly `sddl`'s access, set
-    on an open handle to the folder itself: never through a link, and without touching
-    anything inside (no inheritance walk a planted link could steer). Its owner SID
-    before (None if it was made just now). One someone else made (only the admin step
-    makes these) is replaced, not re-secured: a handle they opened before keeps the
-    access it was opened with, enough to change it back or swap it later."""
+def _open_dir_handle(path: Path):
+    """`path` itself (never a link's target), opened to read and set its owner and access;
+    None if it isn't there, or isn't a plain folder."""
     from ctypes import wintypes
-    if _is_link(path) or (path.exists() and not path.is_dir()):
-        log.warning("%s wasn't a plain folder: replaced", path)
-        _remove_entry(path)
-    owner = _owner(path) if path.exists() else None
-    if owner is not None and owner not in _ADMIN_SIDS:
-        log.warning("%s was made by %s: replaced", path, owner)
-        _remove_entry(path)   # (in use by them: PermissionError, the step stops)
-    if not path.exists():
-        _make_dir(path, sddl)
-    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateFileW.restype = wintypes.HANDLE
     kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
@@ -735,34 +733,112 @@ def _secure_dir(path: Path, sddl: str) -> str | None:
                                    wintypes.HANDLE]
     kernel.GetFileInformationByHandle.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    # READ_CONTROL | WRITE_DAC | WRITE_OWNER; FILE_FLAG_BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+    h = kernel.CreateFileW(str(path), 0x000E0000, 7, None, 3, 0x02200000, None)
+    if h in (None, wintypes.HANDLE(-1).value):
+        err = ctypes.get_last_error()
+        if err in (2, 3):
+            return None
+        raise ctypes.WinError(err)
+    info = (ctypes.c_ulong * 13)()   # BY_HANDLE_FILE_INFORMATION
+    if not kernel.GetFileInformationByHandle(wintypes.HANDLE(h), info):
+        err = ctypes.get_last_error()
+        kernel.CloseHandle(h)
+        raise ctypes.WinError(err)
+    if info[0] & _REPARSE or not info[0] & 0x10:   # swapped for a link or a file
+        kernel.CloseHandle(h)
+        return None
+    return h
+
+
+def _handle_owner(h) -> str | None:
+    """The owner SID of the entry `h` is open on (with READ_CONTROL): asked of the open
+    folder itself, never by a path someone could have re-made in between."""
+    from ctypes import wintypes
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    advapi.GetSecurityInfo.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.DWORD,
+                                       ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p,
+                                       ctypes.c_void_p, ctypes.c_void_p,
+                                       ctypes.POINTER(ctypes.c_void_p)]
+    advapi.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_wchar_p)]
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    sid, sd = ctypes.c_void_p(), ctypes.c_void_p()
+    if advapi.GetSecurityInfo(h, 1, 1, ctypes.byref(sid), None, None, None, ctypes.byref(sd)):
+        return None
+    try:
+        text = ctypes.c_wchar_p()
+        if not advapi.ConvertSidToStringSidW(sid, ctypes.byref(text)):
+            return None
+        value = text.value
+        kernel.LocalFree(text)
+        return value
+    finally:
+        kernel.LocalFree(sd)
+
+
+def _set_security(h, sddl: str):
+    """`sddl`'s owner (if it has one) and access on the open entry `h`: its own security
+    only, no inheritance walk a planted link could steer."""
+    from ctypes import wintypes
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.LocalFree.argtypes = [ctypes.c_void_p]
     advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW.argtypes = [
         wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p]
     advapi.SetKernelObjectSecurity.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.c_void_p]
-    # READ_CONTROL | WRITE_DAC | WRITE_OWNER; FILE_FLAG_BACKUP_SEMANTICS | OPEN_REPARSE_POINT
-    h = kernel.CreateFileW(str(path), 0x000E0000, 7, None, 3, 0x02200000, None)
-    if h in (None, wintypes.HANDLE(-1).value):
+    sd = ctypes.c_void_p()
+    if not advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            sddl, 1, ctypes.byref(sd), None):
         raise ctypes.WinError(ctypes.get_last_error())
     try:
-        info = (ctypes.c_ulong * 13)()   # BY_HANDLE_FILE_INFORMATION
-        if not kernel.GetFileInformationByHandle(wintypes.HANDLE(h), info):
+        # (OWNER |) DACL | PROTECTED_DACL
+        what = 0x80000004 | (1 if sddl.startswith("O:") else 0)
+        if not advapi.SetKernelObjectSecurity(h, what, sd):
             raise ctypes.WinError(ctypes.get_last_error())
-        if info[0] & _REPARSE or not info[0] & 0x10:   # swapped for a link since the check
-            raise PermissionError(f"{path} isn't a plain folder")
-        sd = ctypes.c_void_p()
-        if not advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(
-                sddl, 1, ctypes.byref(sd), None):
-            raise ctypes.WinError(ctypes.get_last_error())
-        try:
-            # (OWNER |) DACL | PROTECTED_DACL: the folder's own security only, no walk
-            what = 0x80000004 | (1 if sddl.startswith("O:") else 0)
-            if not advapi.SetKernelObjectSecurity(h, what, sd):
-                raise ctypes.WinError(ctypes.get_last_error())
-        finally:
-            kernel.LocalFree(sd)
     finally:
-        kernel.CloseHandle(h)
-    return owner
+        kernel.LocalFree(sd)
+
+
+def _secure_dir(path: Path, sddl: str) -> str | None:
+    """Make `path` a real folder owned by Administrators with exactly `sddl`'s access, set
+    on an open handle to the folder itself: never through a link, and without touching
+    anything inside (no inheritance walk a planted link could steer). Its owner SID
+    before (None if it was made just now).
+
+    Never adopts a folder someone else made (only the admin step makes these): a handle
+    they opened before keeps the access it was opened with, enough to change it back or
+    swap it later. So it's made here, with its access in the create call itself; one
+    already there is kept only if its owner, read from the handle that's then secured
+    (not looked up by path again), is Administrators or SYSTEM. Anything else is removed
+    and the folder made again, a few times at most: someone who keeps making it again the
+    moment it's gone stops the step (PermissionError), it's never secured in place."""
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    replaced = None
+    for _ in range(_MAKE_TRIES):
+        if _is_link(path) or (os.path.lexists(path) and not os.path.isdir(path)):
+            log.warning("%s wasn't a plain folder: replaced", path)
+            _remove_entry(path)
+        made = _make_dir(path, sddl)
+        h = _open_dir_handle(path)
+        if h is None:   # gone again, or swapped for a link or a file meanwhile
+            continue
+        try:
+            # one made just now had `sddl`'s access from the start: nobody else holds
+            # more on it than that gives. One that was there: only if it's admins'
+            owner = None if made else _handle_owner(h)
+            if made or owner in _ADMIN_SIDS:
+                _set_security(h, sddl)
+                return replaced if made else owner
+        finally:
+            kernel.CloseHandle(h)
+        log.warning("%s was made by %s: replaced", path, owner)
+        replaced = replaced or owner
+        _remove_entry(path)   # (in use by them: PermissionError, the step stops)
+    raise PermissionError(f"{path} was made again by someone else each time it was "
+                          f"removed")
 
 
 def _owner(path: Path) -> str | None:
@@ -871,6 +947,9 @@ def secure_data_dirs():
     _secure_dir(data_dir(), _MIC_SDDL)
 
 
+_RING_TRIES = 5
+
+
 def _make_ring():
     """A fresh ring file for the effect to find when the audio starts, made without
     ever writing through a link someone else put in the (user-writable) folder: a new
@@ -889,8 +968,16 @@ def _make_ring():
     # all of it relative to the folder's handle: signed-in users write in it, and could
     # turn it into a link between one step and the next
     with folder:
-        tmp = f"ring2.{os.getpid()}-{int(time.monotonic() * 1000)}.tmp"
-        folder.write_new(tmp, new_ring_bytes())
+        # a name nobody can guess and make first (the folder is the users'): one that's
+        # taken anyway is just another try
+        for tries in range(_RING_TRIES, 0, -1):
+            tmp = f"ring2.{secrets.token_hex(16)}.tmp"
+            try:
+                folder.write_new(tmp, new_ring_bytes())
+                break
+            except FileExistsError:
+                if tries == 1:
+                    raise
         try:
             folder.replace(tmp, path.name)   # replaces the entry itself, never a link's target
         except BaseException:
@@ -1162,18 +1249,21 @@ def _unwritten() -> str:
         return ""
 
 
+# the most of the effect's log read after a mark: it starts again at 256 kB, but the
+# folder is the users', so anyone could make it far bigger (or anything else)
+APO_LOG_READ = 512 << 10
+
+
 def _effect_started(mark: int) -> str:
     """What the effect logged since `mark` (all of it if the log was started again
-    meanwhile: it does at 256 kB), lowercased. A check: never fails."""
+    meanwhile: it does at 256 kB), lowercased, at most its last APO_LOG_READ bytes; read
+    through the checked folder, never through a link. A check: never fails."""
     try:
-        with open(data_dir() / APO_LOG, "rb") as f:
-            if f.seek(0, 2) >= mark:
-                f.seek(mark)
-            else:
-                f.seek(0)
-            return f.read().decode("utf-8", "replace").lower()
+        with safefs.Folder(data_dir()) as folder:
+            data = folder.read_tail(APO_LOG, mark, APO_LOG_READ)
     except OSError:
         return ""
+    return (data or b"").decode("utf-8", "replace").lower()
 
 
 APO_LOG_BURST = 40   # the effect logs at most this many lines a process per 10 s (obmic.cpp
@@ -1384,7 +1474,7 @@ def _mic_apps_back(quiet: Collection[str] = ()) -> None:
 # device: so the devices it had before a step are noted (_sonar_keep) and set again after
 # each audio restart (_sonar_back), with Sonar left running. Ending Sonar for SteelSeries
 # GG to start it again did the same, but GG starts it again only 3 times in a session.
-GG_PROPS = Path(os.environ.get("PROGRAMDATA", r"C:\ProgramData")) / "SteelSeries" / "GG" / \
+GG_PROPS = program_data() / "SteelSeries" / "GG" / \
     "coreProps.json"
 SONAR_ROUTES = (("classicRedirections", "id"), ("streamRedirections", "streamRedirectionId"))
 SONAR_BACK_S = 20    # how long Sonar's devices get to be set again after an audio restart
@@ -1775,11 +1865,12 @@ def _put_on(guid: str, slot: str | None, dll: Path) -> int:
         tmp = target.with_suffix(".new")
         shutil.copyfile(dll, tmp)   # whole, then in place: never a half-copied effect
         os.replace(tmp, target)
+    # the ring first: a step that fails on it leaves nothing registered for Windows to load
+    _make_ring()
     _register_com(target)
     for old in [*install_dir().glob("obmic*.dll"), *_old_install_dirs()]:
         if old != target:
             _remove(old)
-    _make_ring()
     _unmark([target, ring_path()])
     for other in installed_on():   # one mic at a time; this one is done afresh
         _uninstall_endpoint(other)
@@ -2109,6 +2200,9 @@ def cli(args: list[str]) -> int:
         step = lambda: admin_uninstall(guid)  # noqa: E731
     else:
         return 2
+    # the admin copy never follows a junction a non-admin made (Windows 11), whatever it
+    # opens: on top of the handle work in the folders users can write to
+    safefs.guard()
     lock = _admin_lock()
     if lock is None:
         return 4   # another copy is at it (a set-up the board stopped waiting for)

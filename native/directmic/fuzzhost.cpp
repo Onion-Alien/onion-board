@@ -279,6 +279,20 @@ static volatile LONGLONG g_callStart;   // QPC of the call running now (0 = none
 static volatile uint64_t g_caseSeed;
 static LARGE_INTEGER g_freq;
 static const double HANG_S = 0.5;
+// one block slower than this is a finding: the audio engine waits on it in real time.
+// SLOW_BLOCKS of its own length, never under SLOW_FLOOR_S. Only when the call itself also
+// spent that long working (its thread's CPU cycles, at SLOW_HZ at least): a busy test PC
+// that switched away from it, or paged, makes a slow block without it being one
+static const double SLOW_BLOCKS = 4.0, SLOW_FLOOR_S = 0.05, SLOW_HZ = 1e9;
+
+static bool tooSlow(double us, ULONG64 cycles, UINT32 frames, UINT32 rate, const char *what) {
+    double limit = SLOW_BLOCKS * frames / (rate ? rate : 48000);
+    if (limit < SLOW_FLOOR_S) limit = SLOW_FLOOR_S;
+    if (us * 1e-6 <= limit || (double)cycles <= limit * SLOW_HZ) return false;
+    printf("FINDING: one block took %.1f ms, over its %.1f ms (%s, %u frames, case seed %llu)\n",
+           us / 1000, limit * 1000, what, frames, (unsigned long long)g_caseSeed);
+    return true;
+}
 
 static DWORD WINAPI watchdog(void *) {
     for (;;) {
@@ -399,7 +413,10 @@ static bool runBlockInt(Instance &x, bool expectPassThrough, bool verbose, bool 
     LARGE_INTEGER t0, t1;
     QueryPerformanceCounter(&t0);
     g_callStart = t0.QuadPart;
+    ULONG64 c0 = 0, c1 = 0;
+    QueryThreadCycleTime(GetCurrentThread(), &c0);
     x.rt->APOProcess(1, &pi, 1, &po);
+    QueryThreadCycleTime(GetCurrentThread(), &c1);
     g_callStart = 0;
     QueryPerformanceCounter(&t1);
     double us = (double)(t1.QuadPart - t0.QuadPart) * 1e6 / g_freq.QuadPart;
@@ -408,7 +425,7 @@ static bool runBlockInt(Instance &x, bool expectPassThrough, bool verbose, bool 
         g_maxCallSeed = g_caseSeed;
     }
     g_blocks++;
-    bool ok = true;
+    bool ok = !tooSlow(us, c1 - c0, frames, x.rate, fm.name);
     DWORD code = 0;
     void *addr = NULL;
     LONG f1 = faultsNow(&code, &addr);
@@ -466,7 +483,10 @@ static bool runBlock(Instance &x, bool expectPassThrough, bool verbose, bool *pa
     LARGE_INTEGER t0, t1;
     QueryPerformanceCounter(&t0);
     g_callStart = t0.QuadPart;
+    ULONG64 c0 = 0, c1 = 0;
+    QueryThreadCycleTime(GetCurrentThread(), &c0);
     x.rt->APOProcess(1, &pi, 1, &po);
+    QueryThreadCycleTime(GetCurrentThread(), &c1);
     g_callStart = 0;
     QueryPerformanceCounter(&t1);
     double us = (double)(t1.QuadPart - t0.QuadPart) * 1e6 / g_freq.QuadPart;
@@ -475,7 +495,7 @@ static bool runBlock(Instance &x, bool expectPassThrough, bool verbose, bool *pa
         g_maxCallSeed = g_caseSeed;
     }
     g_blocks++;
-    bool ok = true;
+    bool ok = !tooSlow(us, c1 - c0, frames, x.rate, "float");
     DWORD code = 0;
     void *addr = NULL;
     LONG f1 = faultsNow(&code, &addr);
@@ -539,7 +559,11 @@ static void boardStep(Mapped &m, const Layout &L, Board &b, UINT32 micRate, UINT
     if (chance(0.02)) n *= 4;           // a burst after being late
     if (L.cap && (L.cap & (L.cap - 1)) == 0 && HEADER + (uint64_t)L.cap * 4 <= dataEnd) {
         float *s = (float *)(p + HEADER);
-        for (uint32_t i = 0; i < n; i++) s[(b.wp + i) & (L.cap - 1)] = sampleValue();
+        // now and then a run of denormals (a very quiet tail): slow maths on the engine's
+        // thread unless the effect flushes them (the per-block time limit catches that)
+        bool tiny = chance(0.1);
+        for (uint32_t i = 0; i < n; i++)
+            s[(b.wp + i) & (L.cap - 1)] = tiny ? (chance(0.5) ? 1e-40f : -3e-39f) : sampleValue();
     }
     b.wp += n;
     wr<uint64_t>(p, 16, b.wp);
