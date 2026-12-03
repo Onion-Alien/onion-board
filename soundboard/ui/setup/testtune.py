@@ -1,6 +1,8 @@
 """The setup guide's test sound: a short 8-bit fanfare made in numpy (no audio file)."""
 from __future__ import annotations
 
+import functools
+
 import numpy as np
 
 from soundboard.audio.engine import SR
@@ -27,7 +29,14 @@ def _steps(env: np.ndarray, levels: int = 15) -> np.ndarray:
 
 def test_tune() -> np.ndarray:
     """The test sound (stereo float32): a quick G-major arpeggio in an 8-bit pulse
-    wave over a deep, stepped triangle-wave bass, like an old console's fanfare."""
+    wave over a deep, stepped triangle-wave bass, like an old console's fanfare.
+    Made once (it takes a while: Test clicked again and again stuttered), a copy each
+    time."""
+    return _made().copy()
+
+
+@functools.cache
+def _made() -> np.ndarray:
     step, note_len, bass_len = 0.1, 0.42, 1.25
     n = int(max(step * (len(TUNE_NOTES) - 1) + note_len, bass_len) * SR)
     out = np.zeros((n, 2))

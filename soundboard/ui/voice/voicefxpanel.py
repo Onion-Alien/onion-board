@@ -26,7 +26,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core import usage
 from soundboard.mic import savedvoices
 from soundboard.online import net
-from soundboard import voicefx
+from soundboard import i18n, voicefx
 from soundboard.voicefx import layers as fxlayers
 from soundboard.voicefx import describe
 from soundboard.ui.voice import art
@@ -935,12 +935,41 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         if 0 <= index < len(self.layers()):
             del self.layers()[index]
             usage.used("voice-layer-removed")
+            editor = getattr(self, "advanced_editor", None)
+            if editor is not None and editor.layer is not None:
+                # Advanced stays on the layer it showed (its place moved up one), or
+                # on none if that's the one removed
+                if editor.layer == index:
+                    editor.layer, editor.layer_fx = None, ""
+                elif editor.layer > index:
+                    editor.layer -= 1
             self.layers_changed()
 
     def _show_layers(self):
-        """The chips under the buttons: one a voice mixed in, click for its settings."""
+        """The chips under the buttons: one a voice mixed in, click for its settings.
+        Made again only when the number of them changes: a slider drag changes their
+        words on every step, and remaking them each time made the drag stutter."""
         if not hasattr(self, "mix_strip"):
             return
+        stack = self.layers()
+        chips: list = getattr(self, "_chips", [])
+        if len(chips) != len(stack) or getattr(self, "_chips_lang", None) != i18n.current():
+            chips = self._make_chips(len(stack))
+        self.mix_strip.setVisible(bool(stack))
+        for i, (d, (b, x)) in enumerate(zip(stack, chips)):
+            pct = round(d.get("amount", 1.0) * 100)
+            words = (_("{voice} · {pct}%", voice=self.layer_title(i), pct=pct)
+                     if d.get("on", True) else _("{voice} · off", voice=self.layer_title(i)))
+            words = words.replace("&", "&&")
+            if b.text() != words:
+                b.setText(words)
+            tip = _("Remove “{voice}”", voice=self.layer_title(i))
+            if x.toolTip() != tip:
+                x.setToolTip(tip)
+                x.setAccessibleName(tip)
+
+    def _make_chips(self, n: int) -> list:
+        """`n` chips (a button and its ✕ each), the old ones gone."""
         flow = self._mix_flow
         while flow.count():
             item = flow.takeAt(0)
@@ -949,31 +978,27 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                 w.hide()        # then was still drawn under the new ones
                 w.setParent(None)
                 w.deleteLater()
-        stack = self.layers()
-        self.mix_strip.setVisible(bool(stack))
-        if not stack:
-            return
-        flow.addWidget(hint_label(_("Mixed in:")))
-        for i, d in enumerate(stack):
+        chips = []
+        if n:
+            flow.addWidget(hint_label(_("Mixed in:")))
+        for i in range(n):
             chip = QWidget()
             row = QHBoxLayout(chip)
             row.setContentsMargins(0, 0, 0, 0)
             row.setSpacing(2)
-            pct = round(d.get("amount", 1.0) * 100)
-            words = (_("{voice} · {pct}%", voice=self.layer_title(i), pct=pct)
-                     if d.get("on", True) else _("{voice} · off", voice=self.layer_title(i)))
-            b = QPushButton(words.replace("&", "&&"))
+            b = QPushButton()
             b.setObjectName("filterchip")
             b.setToolTip(_("Change how much of it you hear, or turn it off"))
-            b.clicked.connect(lambda _c=False, n=i: self.open_layer(n))
+            b.clicked.connect(lambda _c=False, k=i: self.open_layer(k))
             row.addWidget(b)
             x = QPushButton()
             icons.close_button(x, 22)
-            x.setToolTip(_("Remove “{voice}”", voice=self.layer_title(i)))
-            x.setAccessibleName(x.toolTip())
-            x.clicked.connect(lambda _c=False, n=i: self.remove_layer(n))
+            x.clicked.connect(lambda _c=False, k=i: self.remove_layer(k))
             row.addWidget(x)
             flow.addWidget(chip)
+            chips.append((b, x))
+        self._chips, self._chips_lang = chips, i18n.current()
+        return chips
 
     def open_layer(self, index: int):
         """A chip was clicked: Advanced, on that layer's settings."""
