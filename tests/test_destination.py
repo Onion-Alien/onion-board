@@ -249,3 +249,29 @@ def test_from_dict_survives_nan_and_infinity():
     assert d.ceiling == 0 and d.bass == 0.0 and d.comp == 0.0
     assert Dest.from_dict({"key": "k", "ceiling": nan}).ceiling == 0
     assert Dest.from_dict({"key": "k", "ceiling": -inf, "bass": 10 ** 400}).ceiling == 0
+
+
+def test_apply_designs_the_filters_before_the_audio_thread_needs_them(monkeypatch):
+    """Switching modes on the audio thread only looks the filters up: apply() made
+    them, for every output's rate."""
+    class Cfg:
+        dest = {"mode": "off"}
+
+    class Eng:
+        dest = None
+        rates = {"main": 44100, "mon": 32000}
+
+    destination._designs.cache_clear()
+    modes = [d for d in BUILTIN if d.active]
+    for d in modes:
+        Cfg.dest = {"mode": d.key}
+        destination.apply(Cfg(), Eng())
+
+    def no(*_a, **_k):
+        raise AssertionError("designed on the audio thread")
+    monkeypatch.setattr(destination, "butter", no)
+    x = _tone(1000, 0.05)
+    for rate in (44100, 32000):
+        p = Processor(rate)
+        for d in modes:
+            assert np.isfinite(p.process(x, d)).all()

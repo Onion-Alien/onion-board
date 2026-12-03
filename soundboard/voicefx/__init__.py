@@ -10,8 +10,10 @@ Effects are classes registered by type id. The built-in ones live in
 draw sliders for effects it has never heard of.
 
 Thread safety follows the engine's rule: the audio thread never takes a lock. The
-UI builds a new tuple of effects and swaps it in; parameter changes replace an
-effect's whole `p` dict (one atomic attribute write).
+thread that changes the settings builds the new effects (and Clean mic's noise
+remover) for the mic's rate and posts them; the mic callback only swaps them in, so a
+change never makes one mic block late (heard as a click). Parameter changes replace
+an effect's whole `p` dict (one atomic attribute write).
 """
 from __future__ import annotations
 
@@ -237,6 +239,25 @@ def defaults(etype: str) -> dict:
     return {q.key: q.default for q in REGISTRY[etype].params}
 
 
+class _Made:
+    """What the settings thread made for the mic callback, for `rate` and settings
+    generation `gen`. Taken at most once, by whichever thread asks first: the mic
+    callback (it swaps it in) or the settings thread (newer settings came first: it
+    closes what was made). list.pop is atomic, so no lock is needed."""
+
+    __slots__ = ("rate", "gen", "_box")
+
+    def __init__(self, rate: int, gen: int, made):
+        self.rate, self.gen = rate, gen
+        self._box = [made]
+
+    def take(self):
+        try:
+            return self._box.pop()
+        except IndexError:
+            return None
+
+
 class VoiceChain:
     """The effects currently applied to the mic, in order.
 
@@ -264,12 +285,14 @@ class VoiceChain:
         self._effects: tuple[Effect, ...] = ()
         self._top: tuple[Effect, ...] = ()   # those of _effects on top of the voice
         self._rate = 0
-        # Only the audio thread builds the effects (process). The UI thread posts a new
-        # spec and bumps _gen; process() rebuilds when _gen moved past _built. (Built on
-        # both threads, the UI could install effects made for the mic's old rate, which
-        # process() then never rebuilt, or undo the mic thread's bypass of a broken one.)
+        # The settings thread (configure) builds the effects for the mic's last rate and
+        # posts them in _ready, then bumps _gen; process() swaps them in when _gen moved
+        # past _built. Only what was made for the rate the mic runs at now and for the
+        # latest settings is taken: anything else (the first block, a new mic rate,
+        # which means the mic stream just started) is built by process() itself.
         self._gen = 0
         self._built = 0
+        self._ready: tuple[int, int, tuple[Effect, ...]] | None = None
         self._light = False   # Use less CPU as the effects were last told
         self.tap: Callable[[np.ndarray, int], None] | None = None
         self.replace = False
@@ -284,16 +307,17 @@ class VoiceChain:
         self._clean_opts: dict = {}   # cleanmic.options(): volume, sensitivity, AGC
         self._clean_gen = 0
         self._clean_built = 0
+        self._clean_ready: _Made | None = None   # made by set_clean, like _ready
         self.cleaner = None   # voicefx.cleanmic.Cleaner, the audio thread's
         self.clean_error = ""
 
     # ------------------------------------------------------------ UI thread
     def configure(self, spec: dict):
-        """Post new settings: the next mic block (process) builds the effects for them."""
+        """Post new settings: the effects for them are built here, for the mic's rate,
+        and the next mic block (process) swaps them in."""
         spec = spec or {}
         self._spec = spec   # first the spec, then the bump: process() never misses it
         self.enabled = bool(spec.get("enabled"))
-        self._gen += 1
         for etype, cfg in layers.all_effects(spec.get("effects") or {}) if self.enabled else ():
             cls = REGISTRY.get(etype)
             if cls is not None and isinstance(cfg, dict) and cfg.get("on"):
@@ -301,14 +325,72 @@ class VoiceChain:
                     cls.prepare(cfg)
                 except Exception as ex:  # noqa: BLE001 - it runs without what it fetches
                     log.warning("voice effect %r couldn't get ready: %s", etype, ex)
+        self._bump()
+
+    def _bump(self):
+        """(Settings thread.) The effects for the current spec made ahead, then the
+        generation moved on: the mic callback finds them ready."""
+        gen = self._gen + 1
+        rate = self._rate
+        self._ready = (rate, gen, self._made_ahead(rate)) if rate else None
+        self._gen = gen
+
+    def _made_ahead(self, rate: int) -> tuple[Effect, ...]:
+        """(Settings thread.) The effects for `rate`, the new ones told Use less CPU
+        (ones already running keep theirs: the mic callback tells them)."""
+        running = {id(e) for e in self._effects}
+        effects = self._make(rate)
+        return self._told(tuple(e for e in effects if id(e) not in running), _light,
+                          keep=effects)
 
     def set_clean(self, on: bool, strength: str = "normal", opts: dict | None = None):
         """(UI thread.) Clean mic on (at that strength, with cleanmic.options() `opts`)
-        or off, from the next mic block."""
+        or off, from the next mic block. What that needs is made here."""
         self._clean_opts = dict(opts or {})   # first the options, then the strength
         self._clean_want = strength if on else None
         self.clean_error = ""
-        self._clean_gen += 1
+        self._clean_bump()
+
+    def _clean_bump(self):
+        """(Settings thread.) Clean mic's noise remover for the wanted strength made
+        ahead (a new one, or Strong's stream for the one running), then the generation
+        moved on. Made ahead but never taken (newer settings came first): closed."""
+        gen = self._clean_gen + 1
+        want, opts, old = self._clean_want, self._clean_opts, self.cleaner
+        rate = old.rate if old is not None else self._rate
+        # (cleaner, Strong's stream for it, made here, strength, options)
+        made: tuple = (None, None, False, None, opts)
+        if want is None or not rate:
+            pass
+        elif old is not None:   # the running one keeps its state: no click
+            deep = None
+            if old.wants_deep(want):
+                from soundboard.voicefx import deepfilter
+                deep = deepfilter.Stream()
+            made = (old, deep, False, want, opts)
+        else:
+            from soundboard.voicefx import cleanmic
+            try:
+                made = (cleanmic.Cleaner(rate, want, opts), None, True, want, opts)
+            except Exception as ex:  # noqa: BLE001 - the mic goes on uncleaned
+                self.clean_error = errors.plain(ex)
+                log.error("Clean mic failed to start", exc_info=ex)
+        prev, self._clean_ready = self._clean_ready, _Made(rate, gen, made)
+        self._clean_gen = gen
+        if prev is not None:
+            self._close_made(prev.take())
+
+    @staticmethod
+    def _close_made(made):
+        """What _clean_bump made, never swapped in: closed (a running Cleaner it only
+        added to is left alone)."""
+        if made is None:
+            return
+        cleaner, deep, new = made[:3]
+        if deep is not None:
+            deep.close()
+        if new:
+            cleaner.close()
 
     @property
     def clean_on(self) -> bool:
@@ -319,6 +401,28 @@ class VoiceChain:
         """The cleaned mic's last peak (0 while Clean mic is off), for its meter."""
         c = self.cleaner
         return c.level if c is not None else 0.0
+
+    def _swap_clean(self, rate: int, made: _Made | None):
+        """(Audio thread, in process.) What set_clean made swapped in; built here only
+        when nothing fits (Clean mic's first block, or a new mic rate)."""
+        got = made.take() if made is not None and made.rate == rate else None
+        if got is None:
+            self._rebuild_clean(rate)
+            return
+        cleaner, deep, new, want, opts = got
+        old = self.cleaner
+        if not new and cleaner is not None:   # more of the running one
+            if cleaner is not old:   # (it failed meanwhile and was dropped)
+                if deep is not None:
+                    deep.close()
+                self._rebuild_clean(rate)
+                return
+            cleaner.set_options(opts)
+            cleaner.set_strength(want, deep)
+            return
+        self.cleaner = cleaner
+        if old is not None and old is not cleaner:
+            old.close()
 
     def _rebuild_clean(self, rate: int):
         """(Audio thread, in process.) The Cleaner for the wanted strength and `rate`."""
@@ -340,10 +444,21 @@ class VoiceChain:
             log.error("Clean mic failed to start", exc_info=ex)
 
     def _rebuild(self, rate: int):
-        """(Audio thread, in process.) The effects the spec asks for, made for `rate`."""
+        """(Audio thread, in process.) The effects the spec asks for, made for `rate`:
+        those configure made ahead if they fit, else made here."""
+        ready = self._ready
+        if ready is not None and ready[0] == rate and ready[1] == self._built:
+            self._set_effects(ready[2])
+        else:
+            self._set_effects(self._make(rate))
+        self._light = _light
+        self._tell_light()
+
+    def _make(self, rate: int) -> tuple[Effect, ...]:
+        """The effects the spec asks for, made for `rate` (ones already running at
+        that rate are kept, with the new settings: no click when a slider moves)."""
         if not rate:
-            self._set_effects(())
-            return
+            return ()
         wanted = self._spec.get("effects", {})
         old = {e.type: e for e in self._effects}
         new = []
@@ -371,12 +486,10 @@ class VoiceChain:
             new.append(e)
         if "voice_output" not in REGISTRY:
             new += self._layers(rate, wanted, old)
-        self._set_effects(tuple(new))
-        self._light = _light
-        self._tell_light()
+        return tuple(new)
 
     def _layers(self, rate: int, wanted: dict, old: dict) -> list[Effect]:
-        """(Audio thread, in _rebuild.) The mixed-in voices that play, one step each,
+        """(In _make.) The mixed-in voices that play, one step each,
         made for `rate` (ones already running keep their state)."""
         out: list[Effect] = []
         mix = layers.of(wanted)
@@ -400,17 +513,29 @@ class VoiceChain:
     def _tell_light(self):
         """(Audio thread.) Each effect told whether to use less CPU; one that fails
         is bypassed, like a failing run()."""
-        for e in self._effects:
-            tell = getattr(e, "set_light", None)   # (an add-on's own class may not have it)
-            if tell is None or getattr(e, "light", False) == self._light:
+        effects = self._effects
+        kept = self._told(effects, self._light)
+        if len(kept) != len(effects):
+            self._set_effects(kept)
+
+    def _told(self, tell: tuple[Effect, ...], on: bool,
+              keep: tuple[Effect, ...] | None = None) -> tuple[Effect, ...]:
+        """The effects of `tell` told Use less CPU `on`: `keep` (default `tell`) without
+        any that failed to switch."""
+        failed = []
+        for e in tell:
+            set_light = getattr(e, "set_light", None)   # (an add-on's class may lack it)
+            if set_light is None or getattr(e, "light", False) == on:
                 continue
             try:
-                tell(self._light)
+                set_light(on)
             except Exception as ex:  # noqa: BLE001
                 self.errors[e.type] = errors.plain(ex)
-                self._drop(e)
+                failed.append(e)
                 log.error("voice effect %r failed to switch Use less CPU; bypassed", e.type,
                           exc_info=ex)
+        keep = tell if keep is None else keep
+        return tuple(e for e in keep if not any(e is f for f in failed)) if failed else keep
 
     def _set_effects(self, effects: tuple[Effect, ...]):
         """(Audio thread.) The effects to run, and which of them are on top."""
@@ -469,10 +594,10 @@ class VoiceChain:
 
     def clear_errors(self):
         self.errors.clear()
-        self._gen += 1   # the next mic block gives the bypassed effects another go
+        self._bump()   # the next mic block gives the bypassed effects another go
         if self.clean_error:
             self.clean_error = ""
-            self._clean_gen += 1
+            self._clean_bump()
 
     def render_effects(self, top_only: bool = False) -> dict[str, dict]:
         """The effects render() would run, {type: settings}, in the order it runs them."""
@@ -582,7 +707,8 @@ class VoiceChain:
         cgen = self._clean_gen
         if cgen != self._clean_built or (self.cleaner is not None and self.cleaner.rate != rate):
             self._clean_built = cgen
-            self._rebuild_clean(rate)
+            made = self._clean_ready
+            self._swap_clean(rate, made if made is not None and made.gen == cgen else None)
         tap, replace, src, cleaner = self.tap, self.replace, self.source, self.cleaner
         effects = self._effects if self.enabled else self._top if src is not None else ()
         if not effects and tap is None and not replace and src is None and cleaner is None:

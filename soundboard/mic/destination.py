@@ -209,10 +209,41 @@ def resolve(cfg_dest: dict | None) -> Dest:
 
 
 def apply(cfg, engine) -> Dest:
-    """Push the config's destination mode onto the engine; returns it."""
+    """Push the config's destination mode onto the engine; returns it. Its filters
+    are designed here first, for every output's rate, so the audio callback that
+    switches to it only looks them up."""
     d = resolve(getattr(cfg, "dest", None))
+    if d.active:
+        warm(d, list((getattr(engine, "rates", None) or {}).values()))
     engine.dest = d if d.active else None
     return d
+
+
+def warm(d: Dest, rates) -> None:
+    """(Off the audio thread.) `d`'s filters designed for each of `rates` (cached)."""
+    for r in set(rates):
+        if isinstance(r, int) and r > 0:
+            _designs(d.bass > 0, d.lowcut, d.ceiling, r)
+
+
+@lru_cache(maxsize=64)
+def _designs(bass: bool, lowcut: int, ceiling: int, rate: int) -> tuple:
+    """A mode's filter coefficients at `rate`: (bass low-pass, bass band-pass, low
+    cut, ceiling), None where it has none. Read-only: each Processor keeps its own
+    filter memory (_Sos)."""
+    nyq = rate / 2
+    lp = bp = cut = ceil = None
+    if bass:
+        # steep split so the midrange never reaches the saturator
+        lp = butter(4, Processor.BASS_SPLIT / nyq, "low")
+        bp = butter(4, [Processor.BASS_BAND[0] / nyq, min(Processor.BASS_BAND[1] / nyq, 0.95)],
+                    "band")
+    if lowcut and lowcut < nyq * 0.9:
+        cut = _cut_sos(lowcut, rate)
+    if ceiling and ceiling < nyq * 0.9:
+        # 8th order: a codec's band edge is a wall, not a slope
+        ceil = butter(8, ceiling / nyq, "low")
+    return tuple(None if c is None else np.asarray(c, F32) for c in (lp, bp, cut, ceil))
 
 
 # --------------------------------------------------------------------------- make-up
@@ -322,23 +353,12 @@ class Processor:
         self.g = 1.0      # compressor gain
 
     def _design(self, d: Dest):
-        r = self.rate
-        nyq = r / 2
-        if d.bass > 0:
-            # steep split so the midrange never reaches the saturator
-            self._lp = _Sos(butter(4, self.BASS_SPLIT / nyq, "low"))
-            self._bp = _Sos(butter(4, [self.BASS_BAND[0] / nyq, min(self.BASS_BAND[1] / nyq,
-                                                                    0.95)],
-                                   "band"))
+        # (the audio thread: apply() designed them already, this only looks them up)
+        lp, bp, cut, ceil = (None if c is None else _Sos(c)
+                             for c in _designs(d.bass > 0, d.lowcut, d.ceiling, self.rate))
+        self._lp, self._bp, self._cut, self._ceil = lp, bp, cut, ceil
+        if lp is not None:
             self._env_zi = np.zeros(1)
-        else:
-            self._lp = self._bp = None
-        self._cut = _Sos(_cut_sos(d.lowcut, r)) if d.lowcut and d.lowcut < nyq * 0.9 else None
-        if d.ceiling and d.ceiling < nyq * 0.9:
-            # 8th order: a codec's band edge is a wall, not a slope
-            self._ceil = _Sos(butter(8, d.ceiling / nyq, "low"))
-        else:
-            self._ceil = None
         self.dest = d
 
     def process(self, x: np.ndarray, d: Dest | None) -> np.ndarray:
