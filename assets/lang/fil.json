@@ -4486,7 +4486,6 @@
   "Open Clean mic": "Buksan ang Malinis na mic",
   "They think music is background noise and cut your sounds up.": "Akala nila background noise ang music at pinuputol-putol nila ang mga sound mo.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Gusto mo pa ring mawala ang ingay sa paligid? I-on na lang ang <b>Malinis na mic</b> sa <b>Voice</b> tab ng Onion Board: nililinis nito ang boses mo at hindi nito ginagalaw ang mga sound mo.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Mas malaking window: malaki ang waveform, magkatabi ang effects at equalizer",
   "Add effect": "Magdagdag ng effect",
   "No effect has that name.": "Walang effect na may ganyang pangalan.",
   "Pick an effect to turn on": "Pumili ng effect na io-on",
@@ -5407,5 +5406,17 @@
     "{n} sa {total} effect",
     "{n} sa {total} na effect"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Mas malaking window: nasa itaas ang waveform, may isang grupo ng settings sa ilalim nito kada beses",
+  "Change picture": "Palitan ang larawan",
+  "Hold to play": "Hold to play",
+  "More playback options": "Iba pang option sa pag-play",
+  "More ways to save": "Iba pang paraan ng pag-save",
+  "Only others hear it": "Iba lang ang nakakarinig",
+  "Section": "Seksyon",
+  "Sections": "Mga seksyon",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Ang mga fade ay ang dulo ng volume line sa waveform: i-drag doon ang mga punto nito para sa higit pa.",
+  "The settings in the other sections change only this part": "Ang settings sa ibang seksyon ay bahaging ito lang ang binabago",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "I-on ang Magdagdag ng hiwa sa itaas ng waveform, saka i-click kung saan nagsisimula at natatapos ang isang bahagi. Bawat bahagi ay isang hiwa.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

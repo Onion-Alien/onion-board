@@ -8,13 +8,12 @@ import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QTimer, Qt
-from PySide6.QtGui import QColor, QImage, QPixmap
+from PySide6.QtCore import QPointF, QRectF, QSize, QTimer, Qt
+from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QColorDialog,
     QDialog,
-    QDialogButtonBox,
     QFileDialog,
     QGridLayout,
     QHBoxLayout,
@@ -40,7 +39,9 @@ from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.sounds import sourcedialog
 
 
-PIC_W, PIC_H = 64, 36   # the Picture row's 16:9 preview
+PIC_W, PIC_H = 64, 36   # (old: the Picture row's 16:9 preview)
+THUMB = 76              # px: the pad's picture beside its name (Simple)
+THUMB_RADIUS = 10       # px: its corners (a pad's)
 
 
 log = logging.getLogger("soundboard.ui.sounds.dialogs")
@@ -63,6 +64,7 @@ class EditDialogParts(_Base):
         btn_pic_clear: Any
         btn_preview: Any
         btn_reset: Any
+        btn_save: Any
         custom_swatch: Any
         effects: Any
         fx_note: Any
@@ -115,7 +117,7 @@ class EditDialogParts(_Base):
         row = self.source_row = QWidget()
         row.setLayout(srow)
         srow.setContentsMargins(0, 0, 0, 0)
-        self._look.addWidget(row, self._source_at, 0, 1, 2)
+        self._look.addWidget(row, self._source_at, 1)
 
         def details():
             d = sourcedialog.SourceDialog(self.meta, self)
@@ -188,8 +190,7 @@ class EditDialogParts(_Base):
             self.render_close.setDefault(True)
             self.render_close.setFocus(Qt.FocusReason.OtherFocusReason)
         else:
-            save = self._bb.button(QDialogButtonBox.StandardButton.Save)
-            save.setFocus(Qt.FocusReason.OtherFocusReason)
+            self.btn_save.setFocus(Qt.FocusReason.OtherFocusReason)
             if words:
                 self._say(words, 6000)
 
@@ -264,19 +265,55 @@ class EditDialogParts(_Base):
             QTimer.singleShot(ms, self, back)
 
     # ------------------------------------------------------------------ picture
-    def _show_picture(self):
-        """The picture as it will be after Save, and only the buttons that apply."""
+    def thumb(self, size: int) -> QPixmap:
+        """The pad's picture as it'll be after Save, `size` px square with a pad's round
+        corners (a wide one cropped to its middle); no picture: the pad's colour with a
+        note on it, so the colour picked shows here too."""
         if isinstance(self.picture, QImage):
             pm = QPixmap.fromImage(self.picture)
         elif self.picture is None and self.meta.image:
             pm = QPixmap(self.meta.image)
         else:
             pm = QPixmap()
+        dpr = self.devicePixelRatioF() if hasattr(self, "devicePixelRatioF") else 1.0
+        out = QPixmap(round(size * dpr), round(size * dpr))
+        out.setDevicePixelRatio(dpr)
+        out.fill(Qt.GlobalColor.transparent)
+        p = QPainter(out)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(0, 0, size, size), THUMB_RADIUS, THUMB_RADIUS)
+        p.setClipPath(path)
         if not pm.isNull():
-            self.pic_view.setPixmap(pm.scaled(PIC_W, PIC_H, Qt.AspectRatioMode.KeepAspectRatio,
-                                              Qt.TransformationMode.SmoothTransformation))
-        self.pic_view.setVisible(not pm.isNull())   # no picture: just the buttons
-        self.btn_pic_clear.setVisible(not pm.isNull())
+            big = pm.scaled(QSize(round(size * dpr), round(size * dpr)),
+                            Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                            Qt.TransformationMode.SmoothTransformation)
+            big.setDevicePixelRatio(dpr)
+            p.drawPixmap(QPointF(-(big.width() / dpr - size) / 2,
+                                 -(big.height() / dpr - size) / 2), big)
+        else:
+            col = QColor(self.color or PAD_COLORS[0])
+            p.fillPath(path, col)
+            ink = "#000000" if col.lightnessF() > 0.6 else "#ffffff"
+            n = size // 2
+            note = icons.pixmap("music", round(n * dpr), ink)
+            note.setDevicePixelRatio(dpr)
+            p.setOpacity(0.85)
+            p.drawPixmap(QPointF((size - n) / 2, (size - n) / 2), note)
+        p.end()
+        return out
+
+    def _show_picture(self):
+        """The picture as it will be after Save, and only the menu entries that apply."""
+        has = isinstance(self.picture, QImage) or (self.picture is None
+                                                   and bool(self.meta.image))
+        self.pic_view.setPixmap(self.thumb(self.pic_view.width()))
+        self.pic_view.setToolTip(_("Picture") if has else "")
+        self.btn_pic_clear.setVisible(has)
+        adv = getattr(self, "adv", None)
+        if adv is not None:
+            adv.show_thumb()
 
     def _set_picture(self, pic):
         self._pic_gen += 1   # a link still loading no longer counts
@@ -377,6 +414,8 @@ class EditDialogParts(_Base):
                 f"QPushButton:checked {{ border:3px solid {t['text']}; }}"
                 f"QPushButton:focus {{ border:2px solid {t['accent']}; }}"
                 f"QPushButton:checked:focus {{ border:3px solid {t['accent']}; }}")
+        if getattr(self, "pic_view", None) is not None and hasattr(self, "picture"):
+            self._show_picture()   # (no picture: it wears the colour)
 
     def _check_name(self, *_a):
         """The warning under Name: another sound already goes by it (any case)."""

@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Åbn Ren mikrofon",
   "They think music is background noise and cut your sounds up.": "De tror, musik er baggrundsstøj, og hakker dine lyde i stykker.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vil du alligevel af med baggrundsstøjen? Slå <b>Ren mikrofon</b> til på fanen <b>Stemme</b> i Onion Board i stedet: den renser din stemme og rører aldrig dine lyde.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Et større vindue: lydbølgen stor, med effekterne og equalizeren side om side",
   "Add effect": "Tilføj effekt",
   "No effect has that name.": "Ingen effekt hedder det.",
   "Pick an effect to turn on": "Vælg en effekt at slå til",
@@ -5407,5 +5406,17 @@
     "{n} af {total} effekt",
     "{n} af {total} effekter"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Et større vindue: bølgeformen bliver øverst, med én gruppe indstillinger ad gangen under den",
+  "Change picture": "Skift billede",
+  "Hold to play": "Hold for at afspille",
+  "More playback options": "Flere afspilningsmuligheder",
+  "More ways to save": "Flere måder at gemme på",
+  "Only others hear it": "Kun andre hører den",
+  "Section": "Afsnit",
+  "Sections": "Afsnit",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fades er enderne af lydstyrkelinjen på bølgeformen: træk i dens punkter der for mere.",
+  "The settings in the other sections change only this part": "Indstillingerne i de andre afsnit ændrer kun denne del",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Slå Tilføj klip til over bølgeformen, og klik så, hvor en del starter, og hvor den slutter. Hver del er et klip.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

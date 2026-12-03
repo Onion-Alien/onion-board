@@ -4401,7 +4401,6 @@
   "Open Clean mic": "Buka Mic bersih",
   "They think music is background noise and cut your sounds up.": "Mereka mengira musik adalah kebisingan latar belakang dan memotong suara Anda.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Tetap ingin kebisingan latar hilang? Nyalakan saja <b>Mic bersih</b> di tab <b>Vokal</b> Onion Board: ia membersihkan suara Anda dan tidak pernah menyentuh suara-suara Anda.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Jendela lebih besar: gelombang suaranya besar, efek dan equalizer berdampingan",
   "Add effect": "Tambah efek",
   "No effect has that name.": "Tidak ada efek dengan nama itu.",
   "Pick an effect to turn on": "Pilih efek untuk diaktifkan",
@@ -5306,5 +5305,17 @@
   "{n} of {total} effect": [
     "{n} dari {total} efek"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Jendela lebih besar: gelombang tetap di atas, dengan satu kelompok pengaturan sekaligus di bawahnya",
+  "Change picture": "Ganti gambar",
+  "Hold to play": "Tahan untuk memutar",
+  "More playback options": "Opsi pemutaran lainnya",
+  "More ways to save": "Cara simpan lainnya",
+  "Only others hear it": "Hanya orang lain yang dengar",
+  "Section": "Bagian",
+  "Sections": "Bagian-bagian",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade adalah ujung garis volume di gelombang: seret titik-titiknya di sana untuk lebih.",
+  "The settings in the other sections change only this part": "Pengaturan di bagian lain hanya mengubah bagian ini",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Nyalakan Tambah potongan di atas gelombang, lalu klik tempat sebuah bagian mulai dan berakhir. Tiap bagian adalah potongan.",
+  "{name} {seconds} s": "{name} {seconds} dtk"
 }

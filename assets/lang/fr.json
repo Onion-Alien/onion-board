@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Ouvrir Micro propre",
   "They think music is background noise and cut your sounds up.": "Elles prennent la musique pour du bruit de fond et hachent tes sons.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Tu veux quand même te débarrasser du bruit de fond ? Active plutôt <b>Micro propre</b> dans l'onglet <b>Voix</b> d'Onion Board : il nettoie ta voix et ne touche jamais à tes sons.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Une fenêtre plus grande : la forme d'onde en grand, les effets et l'égaliseur côte à côte",
   "Add effect": "Ajouter un effet",
   "No effect has that name.": "Aucun effet ne porte ce nom.",
   "Pick an effect to turn on": "Choisis un effet à activer",
@@ -5407,5 +5406,17 @@
     "{n} sur {total} effet",
     "{n} sur {total} effets"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Une fenêtre plus grande : la forme d'onde reste en haut, avec un groupe de réglages à la fois en dessous",
+  "Change picture": "Changer l'image",
+  "Hold to play": "Maintenir pour jouer",
+  "More playback options": "Plus d'options de lecture",
+  "More ways to save": "Autres façons d'enregistrer",
+  "Only others hear it": "Seuls les autres l'entendent",
+  "Section": "Section",
+  "Sections": "Sections",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Les fondus sont les extrémités de la ligne de volume sur la forme d'onde : fais glisser ses points là-bas pour plus.",
+  "The settings in the other sections change only this part": "Les réglages des autres sections ne changent que cette partie",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Active Ajouter des extraits au-dessus de la forme d'onde, puis clique où une partie commence et où elle finit. Chaque partie est un extrait.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

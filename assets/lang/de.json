@@ -4455,7 +4455,6 @@
   "Open Clean mic": "Mikro säubern öffnen",
   "They think music is background noise and cut your sounds up.": "Sie halten Musik für Hintergrundlärm und zerhacken deine Sounds.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Willst du die Hintergrundgeräusche trotzdem loswerden? Schalte stattdessen <b>Mikro säubern</b> im Tab <b>Stimme</b> von Onion Board ein: Es säubert deine Stimme und lässt deine Sounds immer in Ruhe.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Ein größeres Fenster: die Wellenform groß, Effekte und Equalizer nebeneinander",
   "Add effect": "Effekt hinzufügen",
   "No effect has that name.": "Kein Effekt heißt so.",
   "Pick an effect to turn on": "Such dir einen Effekt zum Einschalten aus",
@@ -5407,5 +5406,17 @@
     "{n} von {total} Effekt",
     "{n} von {total} Effekten"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Ein größeres Fenster: die Wellenform bleibt oben, darunter immer eine Gruppe Einstellungen",
+  "Change picture": "Bild ändern",
+  "Hold to play": "Halten zum Abspielen",
+  "More playback options": "Weitere Wiedergabeoptionen",
+  "More ways to save": "Weitere Speicherarten",
+  "Only others hear it": "Nur andere hören es",
+  "Section": "Bereich",
+  "Sections": "Bereiche",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Ein- und Ausblenden sind die Enden der Lautstärkelinie auf der Wellenform: zieh dort ihre Punkte für mehr.",
+  "The settings in the other sections change only this part": "Die Einstellungen in den anderen Bereichen ändern nur diesen Teil",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Schalte „Ausschnitte setzen“ über der Wellenform ein und klicke dann, wo ein Teil anfängt und wo er endet. Jeder Teil ist ein Ausschnitt.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Abrir Micro limpio",
   "They think music is background noise and cut your sounds up.": "Creen que la música es ruido de fondo y cortan tus sonidos.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "¿Aun así quieres quitar el ruido de fondo? Activa <b>Micro limpio</b> en la pestaña <b>Voz</b> de Onion Board: limpia tu voz y nunca toca tus sonidos.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Una ventana más grande: la onda en grande, con los efectos y el ecualizador uno al lado del otro",
   "Add effect": "Añadir efecto",
   "No effect has that name.": "Ningún efecto se llama así.",
   "Pick an effect to turn on": "Elige un efecto para activarlo",
@@ -5407,5 +5406,17 @@
     "{n} de {total} efecto",
     "{n} de {total} efectos"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Una ventana más grande: la onda se queda arriba, con un grupo de ajustes cada vez debajo",
+  "Change picture": "Cambiar imagen",
+  "Hold to play": "Mantener para reproducir",
+  "More playback options": "Más opciones de reproducción",
+  "More ways to save": "Más formas de guardar",
+  "Only others hear it": "Solo lo oyen los demás",
+  "Section": "Sección",
+  "Sections": "Secciones",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Los fundidos son los extremos de la línea de volumen en la onda: arrastra sus puntos ahí para más.",
+  "The settings in the other sections change only this part": "Los ajustes de las otras secciones cambian solo esta parte",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Activa Añadir fragmentos encima de la onda y haz clic donde empieza una parte y donde acaba. Cada parte es un fragmento.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

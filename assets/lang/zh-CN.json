@@ -4401,7 +4401,6 @@
   "Open Clean mic": "打开麦克风降噪",
   "They think music is background noise and cut your sounds up.": "它们会把音乐当成背景噪音，把你的音效切碎。",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "还是想去掉背景噪音？改为在 Onion Board 的<b>变声</b>标签页里开启<b>麦克风降噪</b>：它只清理你的声音，从不碰你的音效。",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "更大的窗口：波形放大，效果和均衡器并排显示",
   "Add effect": "添加效果",
   "No effect has that name.": "没有这个名字的效果。",
   "Pick an effect to turn on": "选择要开启的效果",
@@ -5306,5 +5305,17 @@
   "{n} of {total} effect": [
     "{total} 个效果中的 {n} 个"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "更大的窗口：波形固定在上方，下面一次显示一组设置",
+  "Change picture": "更换图片",
+  "Hold to play": "按住播放",
+  "More playback options": "更多播放选项",
+  "More ways to save": "更多保存方式",
+  "Only others hear it": "只有别人能听到",
+  "Section": "分区",
+  "Sections": "分区",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "淡入淡出就是波形上音量线的两端：想调更多就在那里拖动它的点。",
+  "The settings in the other sections change only this part": "其他分区的设置只改这一部分",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "打开波形上方的“添加片段”，然后点一下一部分的开始和结束位置。每一部分就是一个片段。",
+  "{name} {seconds} s": "{name} {seconds} 秒"
 }

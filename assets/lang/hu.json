@@ -4480,7 +4480,6 @@
   "Open Clean mic": "Tiszta mikrofon megnyitása",
   "They think music is background noise and cut your sounds up.": "Háttérzajnak veszik a zenét, és szétszaggatják a hangjaidat.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Azért eltüntetnéd a háttérzajt? Kapcsold be inkább a <b>Tiszta mikrofont</b> az Onion Board <b>Beszéd</b> lapján: tisztítja a beszédhangodat, és a hangjaidhoz soha nem nyúl.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Nagyobb ablak: nagy hullámforma, az effektek és a hangszínszabályzó egymás mellett",
   "Add effect": "Effekt hozzáadása",
   "No effect has that name.": "Nincs ilyen nevű effekt.",
   "Pick an effect to turn on": "Válassz egy effektet a bekapcsoláshoz",
@@ -5407,5 +5406,17 @@
     "{n} / {total} effekt",
     "{n} / {total} effekt"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Nagyobb ablak: a hullámforma fent marad, alatta egyszerre egy csoport beállítás",
+  "Change picture": "Kép cseréje",
+  "Hold to play": "Tartsd a lejátszáshoz",
+  "More playback options": "További lejátszási lehetőségek",
+  "More ways to save": "További mentési módok",
+  "Only others hear it": "Csak mások hallják",
+  "Section": "Szakasz",
+  "Sections": "Szakaszok",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Az úsztatások a hullámforma hangerővonalának végei: húzd ott a pontjait a többihez.",
+  "The settings in the other sections change only this part": "A többi szakasz beállításai csak ezt a részt változtatják",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Kapcsold be a Részletek kijelölését a hullámforma fölött, majd kattints oda, ahol egy rész kezdődik és ahol véget ér. Minden rész egy részlet.",
+  "{name} {seconds} s": "{name} {seconds} mp"
 }

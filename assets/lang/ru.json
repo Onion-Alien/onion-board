@@ -4565,7 +4565,6 @@
   "Open Clean mic": "Открыть «Чистый микрофон»",
   "They think music is background noise and cut your sounds up.": "Они считают музыку фоновым шумом и кромсают твои звуки.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Всё равно хочешь убрать фоновый шум? Включи вместо этого <b>Чистый микрофон</b> на вкладке <b>Голос</b> в Onion Board: он очищает твой голос и никогда не трогает твои звуки.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Окно побольше: большая волна, а эффекты и эквалайзер рядом",
   "Add effect": "Добавить эффект",
   "No effect has that name.": "Нет эффекта с таким названием.",
   "Pick an effect to turn on": "Выбери эффект, чтобы включить его",
@@ -5508,5 +5507,17 @@
     "{n} из {total} эффектов",
     "{n} из {total} эффектов"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Окно побольше: волна остаётся наверху, под ней по одной группе настроек",
+  "Change picture": "Сменить картинку",
+  "Hold to play": "Играть, пока зажато",
+  "More playback options": "Больше настроек воспроизведения",
+  "More ways to save": "Другие способы сохранить",
+  "Only others hear it": "Слышат только другие",
+  "Section": "Раздел",
+  "Sections": "Разделы",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Нарастание и затухание — это концы линии громкости на волне: перетаскивай там её точки, чтобы сделать больше.",
+  "The settings in the other sections change only this part": "Настройки в других разделах меняют только эту часть",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Включи «Добавить фрагменты» над волной, потом нажми, где часть начинается и где заканчивается. Каждая часть — фрагмент.",
+  "{name} {seconds} s": "{name} {seconds} с"
 }

@@ -4486,7 +4486,6 @@
   "Open Clean mic": "साफ़ माइक खोलें",
   "They think music is background noise and cut your sounds up.": "वे म्यूज़िक को बैकग्राउंड शोर समझते हैं और आपके साउंड काट देते हैं।",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "फिर भी बैकग्राउंड शोर हटाना है? उसकी जगह Onion Board के <b>वॉइस</b> टैब पर <b>साफ़ माइक</b> चालू करें: यह आपकी आवाज़ साफ़ करता है और आपके साउंड को कभी नहीं छूता।",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "बड़ी विंडो: वेवफ़ॉर्म बड़ा, इफ़ेक्ट और इक्वलाइज़र साथ-साथ",
   "Add effect": "इफ़ेक्ट जोड़ें",
   "No effect has that name.": "इस नाम का कोई इफ़ेक्ट नहीं है।",
   "Pick an effect to turn on": "चालू करने के लिए इफ़ेक्ट चुनें",
@@ -5407,5 +5406,17 @@
     "{total} में से {n} इफ़ेक्ट",
     "{total} में से {n} इफ़ेक्ट"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "बड़ी विंडो: वेवफ़ॉर्म ऊपर रहता है, उसके नीचे एक बार में सेटिंग्स का एक ग्रुप",
+  "Change picture": "तस्वीर बदलें",
+  "Hold to play": "दबाए रखें तो चले",
+  "More playback options": "चलाने के और विकल्प",
+  "More ways to save": "सेव करने के और तरीके",
+  "Only others hear it": "सिर्फ़ दूसरे सुनते हैं",
+  "Section": "हिस्सा",
+  "Sections": "हिस्से",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "फ़ेड वेवफ़ॉर्म पर वॉल्यूम लाइन के सिरे हैं: और के लिए वहाँ उसके पॉइंट खींचें।",
+  "The settings in the other sections change only this part": "दूसरे हिस्सों की सेटिंग्स सिर्फ़ यही भाग बदलती हैं",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "वेवफ़ॉर्म के ऊपर टुकड़े जोड़ें चालू करें, फिर जहाँ भाग शुरू होता है और जहाँ ख़त्म होता है वहाँ क्लिक करें। हर भाग एक टुकड़ा है।",
+  "{name} {seconds} s": "{name} {seconds} से."
 }

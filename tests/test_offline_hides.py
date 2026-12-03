@@ -274,12 +274,12 @@ def test_picture_from_a_link_goes_offline(window):  # noqa: F811
     from soundboard.ui.sounds.dialogs import EditDialog
     m = window.meta("s0")
     d = EditDialog(m, window.hotkeys, lambda *a: None, window)
-    assert not d.btn_pic_link.isHidden()
+    assert d.btn_pic_link.isVisible()
     d.close()
     offline(window, True)
     try:
         d = EditDialog(m, window.hotkeys, lambda *a: None, window)
-        assert d.btn_pic_link.isHidden() and not d.btn_pic_file.isHidden()
+        assert not d.btn_pic_link.isVisible() and d.btn_pic_file.isVisible()
         d.close()
     finally:
         offline(window, False)

@@ -4401,7 +4401,6 @@
   "Open Clean mic": "Mở Mic sạch",
   "They think music is background noise and cut your sounds up.": "Chúng coi nhạc là tiếng ồn nền và cắt vụn âm thanh của bạn.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vẫn muốn bỏ tiếng ồn nền? Hãy bật <b>Mic sạch</b> ở thẻ <b>Giọng nói</b> của Onion Board thay vào đó: nó làm sạch giọng của bạn và không bao giờ đụng vào âm thanh của bạn.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Cửa sổ lớn hơn: dạng sóng to, hiệu ứng và bộ cân bằng nằm cạnh nhau",
   "Add effect": "Thêm hiệu ứng",
   "No effect has that name.": "Không có hiệu ứng nào tên như vậy.",
   "Pick an effect to turn on": "Chọn một hiệu ứng để bật",
@@ -5306,5 +5305,17 @@
   "{n} of {total} effect": [
     "{n} trên {total} hiệu ứng"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Cửa sổ lớn hơn: dạng sóng nằm cố định ở trên, bên dưới mỗi lần một nhóm cài đặt",
+  "Change picture": "Đổi ảnh",
+  "Hold to play": "Giữ để phát",
+  "More playback options": "Thêm tùy chọn phát",
+  "More ways to save": "Cách lưu khác",
+  "Only others hear it": "Chỉ người khác nghe",
+  "Section": "Mục",
+  "Sections": "Các mục",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Tăng / giảm dần là hai đầu của đường âm lượng trên dạng sóng: kéo các điểm của nó ở đó để chỉnh thêm.",
+  "The settings in the other sections change only this part": "Cài đặt ở các mục khác chỉ đổi phần này",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Bật Thêm đoạn phía trên dạng sóng, rồi nhấp chỗ một phần bắt đầu và chỗ nó kết thúc. Mỗi phần là một đoạn.",
+  "{name} {seconds} s": "{name} {seconds} giây"
 }
