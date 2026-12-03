@@ -5256,5 +5256,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "ใช้ปุ่ม AI ในแท็บเสียงเพื่อสร้างเสียงจากคำบรรยายสั้นๆ ลองเสียง AI ใหม่ 20 เสียงและพรีเซ็ตออฟไลน์ใหม่ 21 แบบ พร้อมดูเส้นทางสัญญาณทั้งหมดในหน้าแก้ไขเสียง",
   "Replaced “My own mix” with the new voice": "แทนที่ “มิกซ์ของฉันเอง” ด้วยเสียงใหม่แล้ว",
   "Cleaning up…": "กำลังล้าง…",
-  "Repairing…": "กำลังซ่อม…"
+  "Repairing…": "กำลังซ่อม…",
+  "Computer voices": "เสียงพูดคอมพิวเตอร์",
+  "Onion voices": "เสียงพูด Onion",
+  "Server or voice pack": "เซิร์ฟเวอร์หรือแพ็กเสียงพูด",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "พูดไป แล้วคนอื่นจะได้ยินเป็นตัวละครแทนคุณ ทำงานบนพีซีของคุณ",
+  "Voices that read out what you type, from a voice server or a voice pack.": "เสียงพูดที่อ่านสิ่งที่คุณพิมพ์ จากเซิร์ฟเวอร์เสียงพูดหรือแพ็กเสียงพูด"
 }

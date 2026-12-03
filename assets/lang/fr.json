@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Utilise le bouton AI dans Voix pour créer une voix à partir d'une courte description, essaie 20 nouvelles voix IA et 21 préréglages hors ligne, et vois toute la chaîne de signal dans Modifier la voix.",
   "Replaced “My own mix” with the new voice": "« Mon propre mix » a été remplacé par la nouvelle voix",
   "Cleaning up…": "Nettoyage…",
-  "Repairing…": "Réparation…"
+  "Repairing…": "Réparation…",
+  "Computer voices": "Voix d'ordinateur",
+  "Onion voices": "Voix Onion",
+  "Server or voice pack": "Serveur ou pack de voix",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Parle, et les autres entendent un personnage à ta place. Tourne sur ton PC.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Des voix qui lisent ce que tu tapes, depuis un serveur de voix ou un pack de voix."
 }

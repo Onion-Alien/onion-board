@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden AI-painikkeella, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa.",
   "Replaced “My own mix” with the new voice": "”Oma sekoitus” vaihdettiin uuteen ääneen",
   "Cleaning up…": "Siivotaan…",
-  "Repairing…": "Korjataan…"
+  "Repairing…": "Korjataan…",
+  "Computer voices": "Tietokoneäänet",
+  "Onion voices": "Onion-puheäänet",
+  "Server or voice pack": "Palvelin tai puheäänipaketti",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Puhu, niin muut kuulevat hahmon sinun sijastasi. Toimii PC:lläsi.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Puheäänet, jotka lukevat kirjoittamasi, puhepalvelimelta tai puheäänipaketista."
 }

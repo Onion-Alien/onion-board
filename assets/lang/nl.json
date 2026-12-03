@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gebruik de AI-knop in Stem om een stem te maken op basis van een korte beschrijving, probeer 20 nieuwe AI-stemmen en 21 nieuwe offline presets, en bekijk de volledige signaalweg in Stem bewerken.",
   "Replaced “My own mix” with the new voice": "‘Mijn eigen mix’ is vervangen door de nieuwe stem",
   "Cleaning up…": "Opruimen…",
-  "Repairing…": "Repareren…"
+  "Repairing…": "Repareren…",
+  "Computer voices": "Computerstemmen",
+  "Onion voices": "Onion-stemmen",
+  "Server or voice pack": "Server of stempakket",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Praat, en anderen horen een personage in plaats van jou. Draait op je pc.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Stemmen die voorlezen wat je typt, van een stemserver of een stempakket."
 }

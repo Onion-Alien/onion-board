@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kısa bir tarifle ses oluşturmak için Ses sekmesindeki AI düğmesini kullan, 20 yeni yapay zekâ sesini ve 21 yeni çevrimdışı ön ayarı dene, Sesi düzenle ekranında tüm sinyal akışını gör.",
   "Replaced “My own mix” with the new voice": "“Kendi karışımım” yeni sesle değiştirildi",
   "Cleaning up…": "Temizleniyor…",
-  "Repairing…": "Onarılıyor…"
+  "Repairing…": "Onarılıyor…",
+  "Computer voices": "Bilgisayar sesleri",
+  "Onion voices": "Onion sesleri",
+  "Server or voice pack": "Sunucu ya da ses paketi",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Konuşun, diğerleri sizin yerinize bir karakter duysun. Bilgisayarınızda çalışır.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Yazdıklarınızı okuyan sesler, bir ses sunucusundan ya da ses paketinden."
 }

@@ -5256,5 +5256,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブのAIボタンから短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
   "Replaced “My own mix” with the new voice": "「自分のミックス」を新しいボイスに置き換えました",
   "Cleaning up…": "クリーンアップ中…",
-  "Repairing…": "修復中…"
+  "Repairing…": "修復中…",
+  "Computer voices": "コンピューターボイス",
+  "Onion voices": "Onion ボイス",
+  "Server or voice pack": "サーバーかボイスパック",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "話すと、相手にはあなたの代わりにキャラクターの声が聞こえます。PC 上で動きます。",
+  "Voices that read out what you type, from a voice server or a voice pack.": "入力した文を読み上げるボイス。ボイスサーバーかボイスパックから。"
 }

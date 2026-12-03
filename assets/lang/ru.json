@@ -5454,5 +5454,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Нажмите кнопку AI во вкладке Голос, чтобы собрать голос по короткому описанию, попробуйте 20 новых ИИ-голосов и 21 офлайн-пресет и посмотрите всю цепочку сигнала в Изменить голос.",
   "Replaced “My own mix” with the new voice": "«Мой микс» заменён новым голосом",
   "Cleaning up…": "Очищаю…",
-  "Repairing…": "Исправляю…"
+  "Repairing…": "Исправляю…",
+  "Computer voices": "Компьютерные голоса",
+  "Onion voices": "Голоса Onion",
+  "Server or voice pack": "Сервер или набор голосов",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Говори, а другие услышат персонажа вместо тебя. Работает на твоём ПК.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Голоса, которые читают то, что ты пишешь, с сервера голосов или из набора голосов."
 }

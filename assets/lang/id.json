@@ -5256,5 +5256,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gunakan tombol AI di Suara untuk membuat suara dari deskripsi singkat, coba 20 suara AI baru dan 21 preset offline baru, lalu lihat alur sinyal lengkap di Edit suara.",
   "Replaced “My own mix” with the new voice": "“Campuran saya sendiri” diganti dengan suara baru",
   "Cleaning up…": "Membersihkan…",
-  "Repairing…": "Memperbaiki…"
+  "Repairing…": "Memperbaiki…",
+  "Computer voices": "Suara komputer",
+  "Onion voices": "Suara Onion",
+  "Server or voice pack": "Server atau paket suara",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Bicaralah, dan orang lain mendengar karakter, bukan Anda. Berjalan di PC Anda.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Suara yang membacakan yang Anda ketik, dari server suara atau paket suara."
 }

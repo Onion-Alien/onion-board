@@ -5751,5 +5751,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "استخدم زر AI في الصوت لإنشاء صوت من وصف قصير، وجرّب 20 صوتاً جديداً بالذكاء الاصطناعي و21 إعداداً مسبقاً بلا إنترنت، وشاهد مسار الإشارة الكامل في تعديل الصوت.",
   "Replaced “My own mix” with the new voice": "تم استبدال «مزيجي الخاص» بالصوت الجديد",
   "Cleaning up…": "جارٍ التنظيف…",
-  "Repairing…": "جارٍ الإصلاح…"
+  "Repairing…": "جارٍ الإصلاح…",
+  "Computer voices": "أصوات الكمبيوتر",
+  "Onion voices": "أصوات Onion",
+  "Server or voice pack": "خادم أو حزمة أصوات",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "تكلّم، ويسمع الآخرون شخصية بدلًا منك. يعمل على حاسوبك.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "أصوات تقرأ ما تكتبه، من خادم أصوات أو حزمة أصوات."
 }

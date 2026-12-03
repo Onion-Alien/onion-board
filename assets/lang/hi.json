@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "छोटे विवरण से आवाज़ बनाने के लिए वॉइस में AI बटन इस्तेमाल करें, 20 नई AI आवाज़ें और 21 नए ऑफ़लाइन प्रीसेट आज़माएँ, और आवाज़ संपादित करें में पूरा सिग्नल फ़्लो देखें।",
   "Replaced “My own mix” with the new voice": "“मेरा अपना मिक्स” की जगह नई आवाज़ आ गई",
   "Cleaning up…": "सफ़ाई हो रही है…",
-  "Repairing…": "ठीक हो रहा है…"
+  "Repairing…": "ठीक हो रहा है…",
+  "Computer voices": "कंप्यूटर आवाज़ें",
+  "Onion voices": "Onion आवाज़ें",
+  "Server or voice pack": "सर्वर या वॉइस पैक",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "आप बोलें, और बाकी लोग आपकी जगह एक किरदार सुनें। आपके PC पर चलता है।",
+  "Voices that read out what you type, from a voice server or a voice pack.": "आवाज़ें जो आपका टाइप किया हुआ पढ़ती हैं, वॉइस सर्वर या वॉइस पैक से।"
 }

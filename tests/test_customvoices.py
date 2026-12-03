@@ -537,9 +537,9 @@ def test_custom_voices_dialog_layout(window):  # noqa: F811
 
 
 def test_voice_servers_are_cards_on_ai_voices(vdir, server, qapp, monkeypatch):
-    """Each voice server is a card at the top of AI voices (even with AI voices not
+    """Each voice server is a card under Computer voices on AI voices (even with AI voices not
     installed): a click makes it read your typed lines, as its switch does, and they
-    agree both ways; with no server, no Custom voices group."""
+    agree both ways; with no server, only the card that adds one."""
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
     from soundboard.ui.voice.voicepanel import VoicePanel
@@ -549,7 +549,7 @@ def test_voice_servers_are_cards_on_ai_voices(vdir, server, qapp, monkeypatch):
     try:
         s, ai = p.speech, p.ai
         assert process_events(qapp, lambda: not s.installs._loading())
-        assert ai.server_box.isHidden() and not ai._server_tiles
+        assert not ai._server_tiles   # only the card that adds one
         customvoices.save_server("Kokoro", url + "/v1/audio/speech", "af_bella")
         s.installs._recheck_voices_asked()
         assert process_events(qapp, lambda: "custom:Kokoro" in ai._server_tiles)
@@ -770,3 +770,32 @@ def test_add_other_without_a_list_types_the_voice(vdir, server, qapp):
         assert {cv.name for cv in customvoices.load()[0]} == {"nova", f"nova ({label})"}
     finally:
         host.deleteLater()
+
+
+def test_computer_voices_add_card_opens_custom_voices(vdir, qapp, monkeypatch):
+    """AI voices is split by where the voices come from: Onion voices first, then
+    Computer voices, which always ends with an Add voices card (its only card while
+    there's no server) that opens the Custom voices dialog."""
+    from tests.test_voicepanel import FakeEngine
+    from soundboard.ui.voice.voicepanel import VoicePanel
+    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
+    p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {"voice": "", "tab": "ai"})
+    try:
+        ai = p.ai
+        p.resize(900, 700)
+        p.show()
+        for _ in range(5):
+            qapp.processEvents()
+        lay = ai.layout()
+        order = [lay.itemAt(i).widget() for i in range(lay.count())]
+        assert order.index(ai.sec_onion) < order.index(ai.sec_computer)
+        assert ai.ready_box.parentWidget() is ai.sec_onion
+        assert ai.missing.parentWidget() is ai.sec_onion
+        assert ai.add_tile.isVisibleTo(p) and not ai._server_tiles
+        assert not p.custom.isVisible()
+        ai.add_tile.click()
+        assert p.custom.isVisible()
+    finally:
+        p.custom.reject()
+        p.shutdown()
+        p.deleteLater()

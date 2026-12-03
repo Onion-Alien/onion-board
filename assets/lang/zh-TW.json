@@ -5256,5 +5256,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的 AI 按鈕就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。",
   "Replaced “My own mix” with the new voice": "已用新聲音取代「我的混音」",
   "Cleaning up…": "正在清理…",
-  "Repairing…": "正在修復…"
+  "Repairing…": "正在修復…",
+  "Computer voices": "電腦語音",
+  "Onion voices": "Onion 聲音",
+  "Server or voice pack": "伺服器或語音包",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "你說話，別人聽到的是一個角色而不是你。在你的電腦上執行。",
+  "Voices that read out what you type, from a voice server or a voice pack.": "朗讀你輸入文字的語音，來自語音伺服器或語音包。"
 }
