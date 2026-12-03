@@ -27,17 +27,17 @@
   <h1>Code signing policy</h1>
   <p class="lead">How Onion Board's Windows releases are built and signed, who can approve one, and what the app sends over the network.</p>
 
-  <div class="note"><b>Not signed yet.</b> Onion Board has applied for free code signing from SignPath Foundation. Until it's accepted, releases are unsigned, so Windows SmartScreen may warn when you run the installer. This page says how signing will work once it is.</div>
+  <div class="note"><b>Not signed yet.</b> Onion Board is applying for free code signing from SignPath Foundation. Until it's accepted, releases are unsigned, so Windows SmartScreen may warn when you run the installer. This page says how signing will work once it is.</div>
 
   <h2>Who signs it</h2>
   <p>Once accepted: free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>.</p>
-  <p>Only Onion Board's own programs are signed: the installer (<code>OnionBoardSetup.exe</code>) and the app inside it. Other projects' files it ships with, such as Python and Qt, aren't signed by this project.</p>
+  <p>Only Onion Board's own programs are signed: the installer (<code>OnionBoardSetup.exe</code>) and, inside it, the app (<code>OnionBoard.exe</code>), its named helpers (<code>OnionBoardDownloads.exe</code>, <code>OnionBoardSounds.exe</code>, <code>OnionBoardVoice.exe</code>), the mic helper (<code>obmichelper.exe</code>), the mic effect (<code>obmic.dll</code>) and the audio maths (<code>obdsp.dll</code>). Other projects' files it ships with, such as Python, Qt, QuickJS and RNNoise, aren't signed by this project.</p>
 
   <h2>How a release is built</h2>
   <ul>
     <li>Every release is built by the <a href="https://github.com/Onion-Alien/onion-board/blob/main/.github/workflows/release.yml">release workflow</a> on GitHub Actions, from the <a href="https://github.com/Onion-Alien/onion-board">public source code</a> at that release's tag. Nothing built on a personal PC is signed.</li>
     <li>The build scripts and the workflow are part of the source, so anyone can see how each file was made.</li>
-    <li>Each signing request is approved by hand by an approver (below) before anything is signed.</li>
+    <li>Each signing request is approved by hand by an approver (below) before anything is signed. A release sends two: the app's programs, then the installer made from the signed programs.</li>
     <li>Every release lists the SHA-256 of its files, so you can check that what you downloaded is what was built.</li>
   </ul>
 
