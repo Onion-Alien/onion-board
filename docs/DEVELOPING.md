@@ -406,6 +406,20 @@ releasing, run it by hand with no tag (`gh workflow run release.yml --ref <branc
 it builds, runs the self-test and checks the version info, and keeps the files as the
 run's `release-files` artifact for 3 days.
 
+**Code signing** (SignPath Foundation, free for open-source projects; see the
+[code signing policy](https://onionalien.com/onionboard/code-signing/)): the workflow
+builds the app (`build.ps1 -NoInstaller`), sends Onion Board's own programs
+(`scripts/buildtools/codesign.py collect`: the exe, its named helpers, the mic helper,
+`obmic.dll`, `obdsp.dll`) to SignPath, puts the signed ones back (`codesign.py restore`
+also redoes the helpers' `.pkg` copies and the mic helper's manifest), builds the
+installer from them (`build.ps1 -InstallerOnly`) and sends that too. Each request waits
+for an approver to approve it on signpath.io. It signs only for a tag and only once the
+`SIGNPATH_API_TOKEN` secret and the `SIGNPATH_ORGANIZATION_ID` and `SIGNPATH_PROJECT_SLUG`
+variables are set (`SIGNPATH_SIGNING_POLICY_SLUG`, default `release-signing`); SignPath's
+artifact configurations are named `app` and `installer`. Without them the same steps
+run and the release is unsigned. Remove the `SIGNPATH_PROJECT_SLUG` variable to release
+unsigned if SignPath is down.
+
 **Other scheduled workflows:** `security` (weekly CodeQL + pip-audit), `links` (weekly
 dead-link check of the README, docs and website) and `packages` (each Monday, bumps
 winget and Chocolatey to the newest release once it is 2 days old; needs the

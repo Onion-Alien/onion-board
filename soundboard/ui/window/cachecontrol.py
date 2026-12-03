@@ -77,6 +77,9 @@ class CacheControl(Controller):
         if p is not None:
             p.state = "ready"
             p.update()
+        if sid in mw.playctl._wanted:   # pressed before the load got to it: read it in now
+            mw.soundctl._loading.discard(sid)   # (the load's own mark, gone in a moment)
+            self.wake(sid)
 
     def on_loaded(self, sid: str, data):
         if data is None:
