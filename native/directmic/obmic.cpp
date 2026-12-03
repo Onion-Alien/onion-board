@@ -44,6 +44,7 @@
 #include <string.h>
 #include <wchar.h>
 #include <new>
+#include <xmmintrin.h>
 
 // ------------------------------------------------------------------ APO definitions
 // audioenginebaseapo.h isn't in MinGW's headers; these match the Windows SDK.
@@ -566,6 +567,19 @@ extern "C" __declspec(dllexport) LONG ObmicFuzzFaults(DWORD *code, void **addr) 
 }
 #endif
 
+// Very quiet tails turn into denormal floats, which cost a hundred times as much per
+// operation, on the audio engine's real-time thread: flushed to zero (FTZ | DAZ) for the
+// length of a block, and put back after it (the thread is the engine's, not ours).
+struct Denormals {
+    unsigned old;
+    Denormals() : old(_mm_getcsr()) { _mm_setcsr(old | 0x8040); }
+    ~Denormals() { _mm_setcsr(old); }
+};
+
+// The most entries a registry key's list is walked through: a key that keeps failing
+// (deleted while it's read) ends the walk instead of spinning on the audio thread.
+static const DWORD REG_ENUM_MAX = 4096;
+
 static double besselI0(double x) {
     double sum = 1.0, term = 1.0;
     for (int k = 1; k < 64; k++) {
@@ -887,12 +901,13 @@ private:
         HKEY h;
         if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, key, 0, KEY_READ, &h) != ERROR_SUCCESS) return false;
         bool found = false;
-        for (DWORD i = 0; !found; i++) {
+        for (DWORD i = 0; !found && i < REG_ENUM_MAX; i++) {
             wchar_t name[256], value[64];
             DWORD nlen = 256, vlen = sizeof value, type = 0;
             LONG r = RegEnumValueW(h, i, name, &nlen, NULL, &type, (BYTE *)value, &vlen);
-            if (r == ERROR_NO_MORE_ITEMS) break;
-            if (r != ERROR_SUCCESS || type != REG_SZ) continue;
+            if (r == ERROR_MORE_DATA) continue;   // a long name or value: not ours
+            if (r != ERROR_SUCCESS) break;        // the end, or the key went
+            if (type != REG_SZ) continue;
             value[63] = 0;
             found = _wcsicmp(value, ours) == 0;
         }
@@ -911,12 +926,12 @@ private:
         if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, APO_CLASS_KEY, 0, KEY_READ, &cls) != ERROR_SUCCESS)
             return REGDB_E_CLASSNOTREG;
         HRESULT hr = REGDB_E_CLASSNOTREG;
-        for (DWORD i = 0; hr == REGDB_E_CLASSNOTREG; i++) {
+        for (DWORD i = 0; hr == REGDB_E_CLASSNOTREG && i < REG_ENUM_MAX; i++) {
             wchar_t sub[64], key[192], raw[MAX_PATH], path[MAX_PATH];
             DWORD n = 64;
             LONG r = RegEnumKeyExW(cls, i, sub, &n, NULL, NULL, NULL, NULL);
-            if (r == ERROR_NO_MORE_ITEMS) break;
-            if (r != ERROR_SUCCESS) continue;
+            if (r == ERROR_MORE_DATA) continue;   // a long name: not a driver's NNNN
+            if (r != ERROR_SUCCESS) break;        // the end, or the key went
             _snwprintf(key, 192, L"%ls\\Classes\\CLSID\\%ls\\InprocServer32", sub, clsidText);
             key[191] = 0;
             DWORD size = sizeof raw;
@@ -1266,6 +1281,7 @@ private:
         size_t bytes = (size_t)frames * m_channels * sizeof(float);
         memcpy(m_snap, (const void *)o->pBuffer, bytes);
         ProcessCall call = {this, o};
+        Denormals ftz;   // (outside the guard: put back however the block ends)
         if (guarded([](void *p) {
                 ProcessCall *c = (ProcessCall *)p;
                 c->self->process(c->o);

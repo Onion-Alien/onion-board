@@ -40,7 +40,7 @@ import threading
 import time
 from pathlib import Path
 
-from soundboard.mic import safefs
+from soundboard.mic import micbase, safefs
 from soundboard.win import systools
 
 log = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # fails until it is. A newer helper is
 # put in place by the next admin step that asks anyway: only another effect DLL makes
 # the app ask (so the helper never adds a prompt the app wouldn't have had).
-HELPER_VERSION = 51
+HELPER_VERSION = 52
 # The oldest helper the app still uses. Raise it (to HELPER_VERSION) only when the
 # helpers out there have a bug that matters: the app then asks Windows once more, and
 # that prompt puts this version's helper in place.
@@ -86,7 +86,7 @@ HARD_S = 960.0   # the task's own time limit (PT15M) and a minute: gone by then
 
 
 def helper_dir() -> Path:
-    return Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Onion Board Mic Helper"
+    return micbase.program_files() / "Onion Board Mic Helper"
 
 
 def helper_exe() -> Path:
