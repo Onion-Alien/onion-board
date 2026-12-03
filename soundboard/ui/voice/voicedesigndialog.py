@@ -101,8 +101,15 @@ class VoiceDesignDialog(QDialog):
                 and bool(self.description.text().strip()))
 
     def _sync(self):
-        for w in (self.service, self.key, self.description):
-            w.setEnabled(not self._busy)
+        busy = self._busy
+        # Focus never lands on a control switched off below: Qt would hand it to Close,
+        # which then becomes the default button, and the same Enter that started this
+        # (or the next one) closes the dialog and throws the answer away.
+        if busy and (self.make.hasFocus() or self.service.hasFocus()):
+            self.description.setFocus()
+        self.service.setEnabled(not busy)
+        for w in (self.key, self.description):
+            w.setReadOnly(busy)   # (not disabled: the description keeps the focus)
         self.make.setEnabled(self._ready())
 
     def _make(self):
