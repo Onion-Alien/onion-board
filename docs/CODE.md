@@ -231,7 +231,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/searchcontrol.py` | the Sounds tab's search box (`MainWindow.searchctl`): filtering the pads as you type, a link pasted in it, searching YouTube and other sites from it |
 | `soundboard/ui/window/settingscontrol.py` | the Settings page of the main window (`MainWindow.setctl`): opening it on a page in the window's place, growing the mini player for it, closing and keeping it, building it (and a spare Edit sound) ahead of time |
 | `soundboard/ui/window/soundscontrol.py` | the board's sounds coming in (`MainWindow.soundctl`): loading them all on a worker, each one's audio arriving, a clip, recording or download made into a sound, moving and renaming a pad |
-| `soundboard/ui/window/cachecontrol.py` | how much room the unpacked sounds take (`MainWindow.cachectl`): long sounds asleep until pressed, the least lately played packed away to the size picked, and the *Your sounds take a lot of space* pop-up once |
+| `soundboard/ui/window/cachecontrol.py` | long sounds' renders in the cache (`MainWindow.cachectl`): a long sound a stream can't play (played backwards, an AI voice, ...) asleep until pressed, the least lately played renders packed away past `cachelimit.CAP_BYTES`, Release RAM |
 | `soundboard/ui/window/statuscontrol.py` | what the main window says about its audio (`MainWindow.statusctl`): the devices' status line and card, and the Setup tab's flow (what you hear, what others hear, the set-up buttons and which one is the main one) |
 | `soundboard/ui/window/tabcontrol.py` | the main window's tabs (`MainWindow.tabctl`): which are on and shown, switching them on and off, the More tabs menu, a tab's right-click menu, moving a tab's place, the tab keys, counting which tab was opened |
 | `soundboard/ui/window/themecontrol.py` | the main window's look (`MainWindow.themectl`): applying a theme, the Live colour, the background texture, the live tab's tint, the onion logo |
@@ -320,7 +320,6 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/store/storevoices.py` | the Store tab's *Voices*: a row per community voice and the *Share a voice* window |
 | `streamdeck/` | the Stream Deck plugin (plain Node 24, no libraries): `bin/onionboard.js` finds the control API's port and key in `config.json` and draws the keys, `bin/actions.js` the keys (Play sound, Stop all, Random, Switch), `ui/` a key's settings panel; its README says how to try and pack it. Pictures: `scripts/pictures/make_streamdeck_icons.py` |
 | `soundboard/ui/sounds/packsdialog.py` | the *Free sound packs* page (Sounds tab → Backup, in the tabs' place): search, filter chips and a grid of packs to add, each one's *Preview* (a few of its sounds as pads, preloaded), and where to share your own |
-| `soundboard/ui/sounds/cachedialog.py` | the storage choice (*Keep it fast*, *Save space, up to*, *Off for long songs*) used in Settings → General and in the pop-up, with Bun and his overstuffed suitcase |
 | `soundboard/otherboards/` | Import from another soundboard. `__init__.py`: what the readers share (Entry rows, the list of sources, the installer's queued-import note); only when the user asks (Backup menu, setup guide, the installer's boxes, or a dropped board file) |
 | `soundboard/otherboards/soundpad.py`, `resanance.py`, `soundux.py`, `expboard.py` | the readers: Soundpad's `soundlist.spl` XML, Resanance's LiteDB 5 `Resanance.db` (read page by page, no LiteDB needed), Soundux's `config.json`, EXP Soundboard's board JSON (found through Java's Preferences in the registry) |
 | `soundboard/control/adminfront.py` | games run as admin: notices a full-screen admin window in front (Windows keeps its keys from the board) so the hotkeys can say why they're quiet and offer *Restart as admin* (`ui/window/hotkeycontrol.py`); starts the board again through Windows' admin prompt |
@@ -409,7 +408,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/voice/voicefxcards.py` | part of `VoiceFxPanel`: the effect cards: what's on top of the voice, the delay it adds, new effect types, folding and laying out the cards |
 | `soundboard/ui/voice/voicetiles.py` | the voice changer's voice cards (`VoiceTile`, Simple or Advanced with `fx_detail`), the groups they're shown in, their sizes, and `BigSwitch` |
 | `soundboard/ui/voice/effectrow.py` | one effect's card in the voice changer (`EffectRow`) and which Edit voice tab it's on; `on_top`: an effect that isn't part of the voice |
-| `soundboard/ui/voice/voiceadvanced.py` | Edit voice's Advanced workspace: effect browser, active effects, precise parameter controls, recipes and randomization locks; edits the same rows as Simple |
+| `soundboard/ui/voice/voiceadvanced.py` | Edit voice's editing area for Simple and Advanced: the searchable effect library (a tile adds an effect), the effects in the voice in processing order (layers grouped under them) and the picked effect's settings (Simple: two, then More settings; Advanced: every setting with a number box, recipes, randomize locks, Move up/down); edits the effect rows the old cards hold |
 | `soundboard/voicefx/builtin/advanced.py` | optional three-band parametric equalizer and voice blend/output; the original signal is aligned with effect latency before blending |
 | `soundboard/ui/voice/fxcontrols.py` | the voice changer's small controls: `Switch` and `ParamSlider` (an effect setting's slider with its name and value) |
 | `soundboard/ui/voice/groupbar.py` | the bar over the voice cards on the Voice changer, AI voices and Languages cards: the group dropdown (with counts), the search box and the cards / list switch |
@@ -440,12 +439,13 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/addons/aiaddon.py` | the optional AI voices add-on: its `ai-voices` GitHub release, downloading and checking it, installing and removing it (`ONIONBOARD_AI_VOICES_ZIP` uses a local zip instead). Not shipped with the app or its installer |
 | `soundboard/speech/aivoice.py` | AI voices in the mic chain: `VoiceSource` (`VoiceChain.source`: talk gate with pre-roll, jitter buffer, the backup voice if the helper stalls) and `AiVoiceController` (starts the helper: a `ServiceHost` with audio coming back) |
 | `soundboard/speech/soundvoice.py` | a sound said in an AI voice: runs the clip once through the AI voices helper (off the UI thread) and lines it back up |
-| `soundboard/ui/voice/aivoicepanel.py` | the Voice tab's AI voices card: *Get AI voices*, install, remove, the add-on's voices; its parts are mixins in the three files below |
+| `soundboard/ui/voice/aivoicepanel.py` | the Voice tab's AI voices card: *Get AI voices*, install, remove, the add-on's voices (Onion voices) and the voice servers' cards with *Add voices* (Computer voices); its parts are mixins in the three files below |
 | `soundboard/ui/voice/aivoicecards.py` | the AI voices card's voice cards (chips, Favorites, Simple / Advanced and `ai_detail`, their pictures) and the bar under the voice that's on |
 | `soundboard/ui/voice/aivoicefx.py` | an AI voice's Edit voice: the voice changer's window on that AI voice's own effects (kept per voice, run on it before the voice changer's) and its pitch |
 | `soundboard/ui/voice/aivoicemine.py` | the AI voices card's own voices (make, edit, delete with Undo), pitch and the backup voice |
 | `soundboard/ui/voice/aivoicerun.py` | the AI voices card's settings, start / stop, CPU readout and what it says while starting, running or failing |
 | `soundboard/ui/voice/aivoicebrowser.py` | the AI voices card's *Hear it* samples and the *Make your own voice* editor (blend two voices, deeper/brighter, how high) |
+| `soundboard/ui/voice/aivoicesections.py` | the AI voices card's sections, one per place the voices come from (Onion voices, Computer voices): `SourceSection`, a heading with an icon, one line on what its voices do, then its own voices |
 | `soundboard/speech/aivoicelist.py` | the AI voices to pick from: the built-in list (same as the add-on's `voices.json`), writing it and your own voices into the installed add-on (`sync`, so old downloads get new voices), and your own voices' file and bin (`%APPDATA%\OnionBoard\ai-voices.json`) |
 | `soundboard/speech/aipreview.py` | *Hear it*: a Windows voice says a line, the add-on's converter turns it into the voice offline (its own Python, `-c`), kept for the run |
 | `soundboard/addons/watchaddon.py` | the Onion Watch add-on: its latest GitHub release, downloading and checking it, installing it, and whether a newer one is out (`ONIONBOARD_ONION_WATCH_ZIP` uses a local zip instead) |
@@ -568,7 +568,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/sounds/clipshelf.py` | saved clip FLACs and their `index.json` in `%APPDATA%\OnionBoard\clips` (Recordings: `voice-clips`); creation and last-use times, 48-bar waveform `peaks` (drawn on save, `fill_peaks` for older clips), seven-day retention, bulk deletion and restoration; cleanup files go after Undo expires, manual deletions on the next start |
 | `soundboard/sounds/clipedit.py` | the clip editor without the window: `LiveBuffer` (the last minute and its waveform, filled on the capture thread) and `Take` (cut, paste, fades, gain, reverse, with undo capped by memory) |
 | `soundboard/audio/recorder.py` | the Radio tab's clip recorder: a rolling last-15-seconds buffer plus a recording spooled to disk; `MicTake`, a mic (or what's-playing) recording spooled the same way (Record a sound) |
-| `soundboard/audio/mapped.py` | long sounds stay on disk: decoded cache files over ~30 s (or past a RAM budget) are memory-mapped, and warmed (first second read, the next two minutes prefetched) before they play; the engine keeps the minutes ahead prefetched while they play |
+| `soundboard/audio/mapped.py` | long sounds stay on disk: decoded cache files over ~30 s (or past a RAM budget) are memory-mapped, and warmed (first second read, the next two minutes prefetched) before they play; the engine keeps the minutes ahead prefetched while they play. `is_stream` / `on_disk` tell a stream (`stream.py`) and a mapped file from audio in RAM |
 | `soundboard/sounds/library.py` | the sound library's names in one place (`library.Config`, `library.load_sound`, ...): the code is in the modules below; setting a name here (a test's temporary folder) sets it where that code reads it |
 | `soundboard/sounds/paths.py` | where the library keeps its files: `APP_DIR` (`%APPDATA%\OnionBoard`) and the sounds, cache, pad pictures and `config.json` in it, read as `paths.X` when used so they can be pointed elsewhere |
 | `soundboard/sounds/config.py` | the settings (`Config`) and each sound's (`SoundMeta`): defaults, what a saved value may be (`clean_setting`), loading `config.json` (backups, salvage, older and newer versions, the move from `%APPDATA%\Soundboard`) |
@@ -576,8 +576,9 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/sounds/tags.py` | sound categories and their *Category / Sub* subcategories: cleaning typed names, matching the board's spelling, which sounds a Sounds tab view shows |
 | `soundboard/sounds/levels.py` | int16 / float32 audio, loudness levelling (`level_gain`), waveform peaks, trimming the silence off a recording |
 | `soundboard/sounds/cachefiles.py` | the int16 decoded-audio cache (plus each sound's rendered effects version, `render_cached`), and pruning what no sound uses |
-| `soundboard/sounds/cachelimit.py` | the cache's size modes: which sounds count as long, how much they may keep, the least lately used to drop, the cache's size |
-| `soundboard/sounds/decoding.py` | decoding (bounded to 2 h; long sounds streamed into the cache a second at a time), loading a sound as it plays (`load_sound`), and writing the library's own copies (MP3 or FLAC) |
+| `soundboard/sounds/cachelimit.py` | which sounds count as long (30 s and up), the 2 GB cap on long sounds' renders, the least lately used to drop, the cache's size |
+| `soundboard/sounds/stream.py` | long sounds played straight from their own files (`open_stream`, `Streamed`): one decoder thread fills a few seconds around where each plays, a second at a time, the audio thread reads without waiting (silence for a second not decoded yet), a press decodes the first second; trim, joined splices, tape speed, EQ and boost are made as it decodes, matching `soundfx.render`. `Streamed` reads like an array for everything else (a slice is a lazy window) |
+| `soundboard/sounds/decoding.py` | decoding (bounded to 2 h; sounds over a minute read a second at a time), loading a sound as it plays (`load_sound`: a long one as a stream from its file, the rest from the cache), and writing the library's own copies (MP3 or FLAC); a long import is measured as it's read and leaves only its waveform in the cache |
 | `soundboard/sounds/files.py` | the sound files in the library's folders: names, imports and clips, duplicating, deleting (to the Recycle Bin) and tidying files from older versions |
 | `soundboard/win/winpath.py` | paths through folder links newer Windows 11 refuses to follow (error 448): the same path resolved past the link |
 | `soundboard/win/systools.py` | Windows' own tools (netsh, taskkill, powershell, schtasks…) by their full path in System32, never found by name in a folder someone else can write to |
@@ -685,8 +686,11 @@ backup is used, so the pad list is never silently reset.
   or deleted when removing their pads. Backups include the linked audio itself,
   converting linked videos to audio rather than exporting the whole video.
 - Sounds are held as int16 stereo at 48 kHz (half the size of float32; the
-  engine scales them in the same multiply as the gain): short ones in RAM, long ones
-  memory-mapped from the cache (`mapped.py`). Only the first 2 hours of a
+  engine scales them in the same multiply as the gain): short ones in RAM, longer ones
+  memory-mapped from the cache (`mapped.py`). Sounds of 30 s and up whose file
+  libsndfile can seek play straight from that file (`stream.py`) with no decoded copy
+  in the cache; only changes a stream can't make (playing backwards, keep-pitch speed,
+  effects, an AI voice) are rendered into the cache, and those renders are kept to 2 GB. Only the first 2 hours of a
   file are ever decoded, a second at a time: a sound over a minute (`STREAM_S`) is
   resampled, levelled and written into its cache (and its converted copy) piece by
   piece, never held whole, so a long import costs about as much memory as a short

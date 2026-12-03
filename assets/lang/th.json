@@ -5091,13 +5091,9 @@
   "Third voice": "เสียงที่สาม",
   "Two to four more voices at intervals from yours: a chord, a choir.": "เสียงเพิ่มอีกสองถึงสี่เสียงห่างจากเสียงคุณ: คอร์ด, คณะประสานเสียง",
   "Add an effect to start building your voice.": "เพิ่มเอฟเฟกต์เพื่อเริ่มสร้างเสียงของคุณ",
-  "Add effects": "เพิ่มเอฟเฟกต์",
-  "Available effects": "เอฟเฟกต์ที่ใช้ได้",
   "Choose background sounds in Simple or the Effects menu.": "เลือกเสียงพื้นหลังในโหมดอย่างง่ายหรือเมนูเอฟเฟกต์",
   "Compare with your original voice while testing. Only you hear it.": "เปรียบเทียบกับเสียงเดิมระหว่างทดสอบ มีเพียงคุณที่ได้ยิน",
-  "Edit effect": "แก้ไขเอฟเฟกต์",
   "Effect group": "กลุ่มเอฟเฟกต์",
-  "Effect settings": "การตั้งค่าเอฟเฟกต์",
   "Finishing": "ปรับขั้นสุดท้าย",
   "Gentle": "นุ่มนวล",
   "Hear original": "ฟังเสียงเดิม",
@@ -5111,9 +5107,6 @@
   "Subtle": "บางเบา",
   "Warm": "อบอุ่น",
   "Your voice": "เสียงของคุณ",
-  "{n} effect on": [
-    "เปิด {n} เอฟเฟกต์"
-  ],
   "{n} setting changed": [
     "เปลี่ยนแล้ว {n} การตั้งค่า"
   ],
@@ -5145,9 +5138,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "ฮาร์โมนีซ้อนได้สูงสุดสี่เสียง และคอรัสซ้อนเสียงคุณได้สูงสุดแปดชุด",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "เพลงยาวไม่ทำให้หน้าต่างค้างอีกต่อไป และการค้นหากลับมาใช้ได้เมื่อแอนติไวรัสจับตัวดาวน์โหลดไว้",
   "More voices for Harmony and Chorus": "เสียงเพิ่มขึ้นสำหรับฮาร์โมนีและคอรัส",
-  "Add another": "เพิ่มอีกอัน",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "เพิ่มเสียงอื่นซ้อนบนเสียงนี้ (Robot + Demon) ทุกเสียงที่ผสมจะแสดงใต้ปุ่มเหล่านี้ ซึ่งคุณลดหรือลบได้ที่นั่น",
-  "Adds it again on top of your voice, so it plays twice": "เพิ่มซ้ำอีกครั้งบนเสียงของคุณ จึงได้ยินสองครั้ง",
   "Change how much of it you hear, or turn it off": "ปรับว่าได้ยินมากแค่ไหน หรือปิดไว้",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "เอฟเฟกต์ทำงานจากบนลงล่าง ลากเพื่อเปลี่ยนลำดับ เสียงที่ผสมจะดังซ้อนบนเสียงของคุณ",
   "Extra effects": "เอฟเฟกต์เพิ่มเติม",
@@ -5159,14 +5150,10 @@
   "Move up": "เลื่อนขึ้น",
   "Part of “{voice}”, mixed in on top of your voice.": "ส่วนหนึ่งของ “{voice}” ที่ผสมซ้อนบนเสียงของคุณ",
   "Remove “{voice}”": "ลบ “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "เสียงนี้ดังซ้อนบนเสียงของคุณ หลังเอฟเฟกต์ของคุณเอง เลือกเอฟเฟกต์ของมันใน “เสียงของคุณ” เพื่อแก้ไข หรือเพิ่มอีกจาก “เพิ่มเอฟเฟกต์”",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "ผสมได้สูงสุด {n} เสียง ลบออกหนึ่งเสียงเพื่อเพิ่มเสียงอื่น"
   ],
   "all of it": "ทั้งหมด",
-  "{n} voice mixed in": [
-    "ผสมแล้ว {n} เสียง"
-  ],
   "{voice} · off": "{voice} · ปิด",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}” ไม่มีเอฟเฟกต์ให้ผสม",
@@ -5188,7 +5175,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "หูฟังของคุณเสียงขาดน้อยลง และแอปยังเปิดอยู่เมื่อจอดับ",
   "Remove effect": "เอาเอฟเฟกต์ออก",
   "Remove voice": "เอาเสียงออก",
-  "Signal flow": "เส้นทางสัญญาณ",
   "Add to": "เพิ่มไปยัง",
   "AI": "AI",
   "Check your API key.": "ตรวจสอบคีย์ API ของคุณ",
@@ -5201,20 +5187,6 @@
   "Auto-release RAM": "คืนพื้นที่ RAM อัตโนมัติ",
   "CPU": "CPU",
   "RAM": "RAM",
-  "Ask me later": "ถามทีหลัง",
-  "Every sound starts the moment you press it. Uses the most space.": "ทุกเสียงเล่นทันทีที่กด ใช้พื้นที่มากที่สุด",
-  "Keep it fast": "เน้นเร็ว",
-  "Most space long songs may take": "พื้นที่สูงสุดสำหรับเพลงยาว",
-  "Off for long songs": "ปิดสำหรับเพลงยาว",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board เก็บสำเนาที่พร้อมเล่นของทุกเสียงไว้ เพื่อให้เล่นทันทีที่กด ไฟล์เสียงของคุณเองจะไม่ถูกแตะต้องเลย",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board เก็บสำเนาที่พร้อมเล่นของทุกเสียงไว้ เพื่อให้เล่นทันทีที่กด ตอนนี้ของคุณใช้ {size} ไฟล์เสียงของคุณเองจะไม่ถูกแตะต้องเลย",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "เสียงสั้นยังเล่นทันทีเหมือนเดิม เพลงยาวที่ไม่ได้เล่นมาสักพักจะใช้เวลาราวหนึ่งวินาทีก่อนเริ่ม",
-  "Storage": "พื้นที่จัดเก็บ",
-  "Uses the least space. Long songs take a second to start every time.": "ใช้พื้นที่น้อยที่สุด เพลงยาวจะใช้เวลาราวหนึ่งวินาทีก่อนเริ่มทุกครั้ง",
-  "Your sounds take a lot of space": "เสียงของคุณใช้พื้นที่เยอะมาก",
-  "{n} GB": "{n} GB",
-  "You can change this any time in Settings → General.": "เปลี่ยนได้ทุกเมื่อที่ การตั้งค่า → ทั่วไป",
-  "Save space, up to": "ประหยัดพื้นที่ สูงสุด",
   "A raspy old pirate": "โจรสลัดแก่เสียงแหบ",
   "AI service": "บริการ AI",
   "Couldn't make that voice. Try describing it another way.": "สร้างเสียงนั้นไม่ได้ ลองอธิบายแบบอื่นดู",
@@ -5256,5 +5228,34 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "ใช้ปุ่ม AI ในแท็บเสียงเพื่อสร้างเสียงจากคำบรรยายสั้นๆ ลองเสียง AI ใหม่ 20 เสียงและพรีเซ็ตออฟไลน์ใหม่ 21 แบบ พร้อมดูเส้นทางสัญญาณทั้งหมดในหน้าแก้ไขเสียง",
   "Replaced “My own mix” with the new voice": "แทนที่ “มิกซ์ของฉันเอง” ด้วยเสียงใหม่แล้ว",
   "Cleaning up…": "กำลังล้าง…",
-  "Repairing…": "กำลังซ่อม…"
+  "Repairing…": "กำลังซ่อม…",
+  "Added {effect}": "เพิ่ม {effect} แล้ว",
+  "Animals": "สัตว์",
+  "Close library": "ปิดคลังเอฟเฟกต์",
+  "Effect library": "คลังเอฟเฟกต์",
+  "In this voice": "ในเสียงนี้",
+  "More settings ({n})": [
+    "การตั้งค่าเพิ่มเติม ({n})"
+  ],
+  "Processing order": "ลำดับเอฟเฟกต์",
+  "Removed {effect}": "เอา {effect} ออกแล้ว",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "เสียงนี้เล่นทับเสียงของคุณ หลังเอฟเฟกต์ของคุณเอง เลือกเอฟเฟกต์ของมันในรายการเพื่อเปลี่ยน หรือเพิ่มอีกจากคลัง",
+  "What happened": "เกิดอะไรขึ้น",
+  "Your effects": "เอฟเฟกต์ของคุณ",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} อยู่ใน “{voice}” แล้ว: เลือกไว้ด้านล่าง",
+  "{n} effect": [
+    "{n} เอฟเฟกต์"
+  ],
+  "{n} in this voice": [
+    "{n} รายการในเสียงนี้"
+  ],
+  "{n} of {total} effect": [
+    "{n} จาก {total} เอฟเฟกต์"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "เสียงพูดคอมพิวเตอร์",
+  "Onion voices": "เสียงพูด Onion",
+  "Server or voice pack": "เซิร์ฟเวอร์หรือแพ็กเสียงพูด",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "พูดไป แล้วคนอื่นจะได้ยินเป็นตัวละครแทนคุณ ทำงานบนพีซีของคุณ",
+  "Voices that read out what you type, from a voice server or a voice pack.": "เสียงพูดที่อ่านสิ่งที่คุณพิมพ์ จากเซิร์ฟเวอร์เสียงพูดหรือแพ็กเสียงพูด"
 }

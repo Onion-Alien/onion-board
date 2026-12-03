@@ -25,7 +25,7 @@ from soundboard.audio.engine import SR
 from soundboard.core import errors, usage
 from soundboard.audio import livefx, renderworker, soundfx
 from soundboard import voicefx
-from soundboard.sounds import library, videos
+from soundboard.sounds import library, stream, videos
 from soundboard.win import systools
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sound, prune_cache
@@ -71,7 +71,10 @@ class Render:
 
 def render_fx(m: SoundMeta, cancel, progress) -> Any:
     """The sound's audio with its effects (call off the UI thread): a slow render in
-    its own process (renderworker), else here. Raises library.Cancelled when cancel()."""
+    its own process (renderworker), else here. Raises library.Cancelled when cancel().
+    A long sound whose changes a stream makes as it plays (sounds.stream) needs none."""
+    if stream.can_stream(m):
+        return load_sound(m)
     data = None
     key = soundfx.key(m.fx)
     if (renderworker.enabled and renderworker.worth_it(m.fx, m.duration)
@@ -281,8 +284,9 @@ class EditControl(Controller):
         fx = d.effects.fx()
         key = soundfx.key(fx)
         if (key == soundfx.key(m.fx) or not key or not renderworker.worth_it(fx, m.duration)
-                or library.cache_path(m.id, key).is_file()):
-            return False
+                or library.cache_path(m.id, key).is_file()
+                or (stream.plan_fx(fx) is not None and stream.long_enough(m))):
+            return False   # (a long sound's stream makes those as it plays: no render)
         self._save_edits(m, d)
         mw.hkctl.register_hotkeys()
         return self.rendering(m.id) is not None

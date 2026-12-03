@@ -93,7 +93,7 @@ class AiVoiceFx(VoiceFxPanel):
         bv.addLayout(head)
         bv.addWidget(pitch_box)
         pitch_box.show()
-        self.hero_box.insertWidget(0, box)
+        self.advanced_editor.set_base(box)   # above the library, in both modes
 
     def bind(self, vid: str, name: str, pic: QIcon | None, effects: dict):
         """Show this AI voice's own effects: Reset goes back to the voice with none."""

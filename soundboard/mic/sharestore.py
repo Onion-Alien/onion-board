@@ -83,6 +83,53 @@ def lookup(data: np.ndarray, rate: int) -> dict | None:
     return {int(c): float(s) for c, s in hit[3].items()}
 
 
+def _stream_name(sid: str, data) -> str:
+    return f"stream/{sid}/{data.fxkey or '-'}"
+
+
+def lookup_stream(sid: str, data, rate: int) -> dict | None:
+    """The saved shares of a long sound read from its file (sounds.stream.Streamed), if
+    the file hasn't changed since. Before there was one: its decoded cache file's
+    (the same audio), while that's still in the table."""
+    from soundboard.sounds import paths
+    folder = str(paths.CACHE_DIR)
+    key = _key(data.path)
+    if key is None:
+        return None
+    with _lock:
+        t = _table(folder)
+        hit = t.get(_stream_name(sid, data))
+        old = t.get(f"{sid}.{data.fxkey}.npy" if data.fxkey else f"{sid}.npy")
+    if hit and hit[:3] == [key[0], key[1], rate]:
+        return {int(c): float(s) for c, s in hit[3].items()}
+    if old and len(old) >= 4 and old[2] == rate:
+        shares = {int(c): float(s) for c, s in old[3].items()}
+        remember_stream(sid, data, rate, shares)
+        return shares
+    return None
+
+
+def remember_stream(sid: str, data, rate: int, shares: dict) -> None:
+    """Save a streamed sound's shares, keyed by its own file's size and time."""
+    from soundboard.sounds import paths
+    key = _key(data.path)
+    if not key:
+        return
+    _put(str(paths.CACHE_DIR), _stream_name(sid, data),
+         [key[0], key[1], rate, {str(c): float(s) for c, s in shares.items()}, data.path])
+
+
+def _put(folder: str, name: str, row: list) -> None:
+    global _timer
+    with _lock:
+        _table(folder)[name] = row
+        if _timer is None:
+            _timer = threading.Timer(SAVE_AFTER_S, save)
+            _timer.daemon = True
+            _timer.name = "cut-shares"
+            _timer.start()
+
+
 def remember(data: np.ndarray, rate: int, shares: dict) -> None:
     """Save a mapped sound's shares (written a moment later, with the rest of a load)."""
     path = _file_of(data)
@@ -110,7 +157,9 @@ def save() -> None:
         todo = {d: dict(t) for d, t in _dirs.items()}
     from soundboard.sounds import library  # imports engine, which imports this module
     for folder, table in todo.items():
-        table = {n: v for n, v in table.items() if os.path.exists(os.path.join(folder, n))}
+        table = {n: v for n, v in table.items()
+                 if os.path.exists(v[4] if n.startswith("stream/") and len(v) > 4
+                                   else os.path.join(folder, n))}
         out = os.path.join(folder, NAME)
         try:
             library.atomic_write_text(

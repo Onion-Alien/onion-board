@@ -216,10 +216,49 @@ def loop_wrap(p, n: int, xf: int):
     return p if p < n else xf + (p - xf) % (n - xf)
 
 
+def frames_of(data, a: int, b: int) -> np.ndarray:
+    """Frames a..b of a sound (0 <= a <= b <= len): a slice of an array, or what a
+    long sound playing from its file (sounds.stream.Streamed) has decoded there, never
+    waiting for the rest. The audio thread reads every sound through this or span."""
+    if type(data) is np.ndarray:
+        return data[a:b]
+    return data.frames(a, b)
+
+
+def _span_stream(data, k0: int, k1: int, loop: bool, xf: int) -> np.ndarray:
+    """span() of a Streamed: the same frames, read a run at a time (frames() reads
+    only what's decoded; a gather across the whole sound would copy all of it)."""
+    n = len(data)
+    if not loop:
+        return data.frames(k0, k1)   # (silence outside the sound)
+    head = n - xf
+    if 0 <= k0 and k1 <= head:
+        return data.frames(k0, k1)
+    k = np.arange(k0, k1)
+    r = np.where(k < xf, k, xf + (k - xf) % head)
+    out = np.empty((k1 - k0, 2), np.float32)
+    cut = np.flatnonzero(np.diff(r) != 1) + 1   # where the read jumps (a wrap)
+    for a, b in zip(np.r_[0, cut], np.r_[cut, len(r)]):
+        lo = int(r[a])
+        out[a:b] = data.frames(lo, lo + int(b - a))
+    if xf:
+        m = r >= head
+        if m.any():
+            blend = r[m] - head   # the start's frames the end fades into (a run of them)
+            lo = int(blend.min())
+            src = data.frames(lo, int(blend.max()) + 1)[blend - lo]
+            a_ = ((r[m] - head) / xf).astype(np.float32)[:, None]
+            out[m] += (src - out[m]) * a_
+    out[k < 0] = 0
+    return out
+
+
 def span(data: np.ndarray, k0: int, k1: int, loop: bool, xf: int = 0) -> np.ndarray:
     """Frames k0..k1 of `data` as float32 (not scaled), counted along the sound as it
     plays: a one-shot is silent before its start and after its end; a loop wraps, with
     its end crossfaded into its start over `xf` frames (see LOOP_XF_S)."""
+    if type(data) is not np.ndarray:
+        return _span_stream(data, k0, k1, loop, xf)
     n = len(data)
     if not loop:
         out = np.zeros((k1 - k0,) + data.shape[1:], np.float32)
@@ -279,6 +318,8 @@ def _hard_start(data: np.ndarray) -> bool:
     """True if `data` begins far enough from zero to pop (about -34 dBFS)."""
     if not len(data):
         return False
+    if type(data) is not np.ndarray:   # a stream: its first frame if it's decoded (never waits)
+        return bool(np.max(np.abs(frames_of(data, 0, 1))) > 0.02)
     lim = 650 if data.dtype == np.int16 else 0.02
     return bool(np.max(np.abs(data[0].astype(np.float32))) > lim)
 

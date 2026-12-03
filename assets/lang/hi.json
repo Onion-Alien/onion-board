@@ -5185,13 +5185,9 @@
   "Third voice": "तीसरी आवाज़",
   "Two to four more voices at intervals from yours: a chord, a choir.": "आपकी आवाज़ से कुछ सुर ऊपर-नीचे दो से चार और आवाज़ें: एक कॉर्ड, एक कोरस।",
   "Add an effect to start building your voice.": "अपनी आवाज़ बनाना शुरू करने के लिए कोई इफ़ेक्ट जोड़ें।",
-  "Add effects": "इफ़ेक्ट जोड़ें",
-  "Available effects": "उपलब्ध इफ़ेक्ट",
   "Choose background sounds in Simple or the Effects menu.": "बैकग्राउंड की आवाज़ें सरल मोड या इफ़ेक्ट मेनू में चुनें।",
   "Compare with your original voice while testing. Only you hear it.": "जाँच के दौरान अपनी असली आवाज़ से तुलना करें। यह सिर्फ़ आपको सुनाई देती है।",
-  "Edit effect": "इफ़ेक्ट संपादित करें",
   "Effect group": "इफ़ेक्ट समूह",
-  "Effect settings": "इफ़ेक्ट सेटिंग्स",
   "Finishing": "अंतिम सेटिंग्स",
   "Gentle": "हल्का",
   "Hear original": "असली आवाज़ सुनें",
@@ -5205,10 +5201,6 @@
   "Subtle": "मामूली",
   "Warm": "गर्म",
   "Your voice": "आपकी आवाज़",
-  "{n} effect on": [
-    "{n} इफ़ेक्ट चालू",
-    "{n} इफ़ेक्ट चालू"
-  ],
   "{n} setting changed": [
     "{n} सेटिंग बदलीं",
     "{n} सेटिंग बदलीं"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "हार्मनी अब चार आवाज़ें तक जोड़ सकता है, और कोरस आपकी आवाज़ की आठ कॉपी तक।",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "लंबे गाने अब विंडो को नहीं अटकाते, और जब कोई एंटीवायरस डाउनलोडर को पकड़े रखता है तब भी खोज फिर से काम करती है।",
   "More voices for Harmony and Chorus": "हार्मनी और कोरस के लिए ज़्यादा आवाज़ें",
-  "Add another": "एक और जोड़ें",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "इस आवाज़ के ऊपर दूसरी आवाज़ जोड़ें (Robot + Demon)। हर मिलाई गई आवाज़ इन बटनों के नीचे दिखती है: वहाँ आप उसे धीमा कर सकते हैं या हटा सकते हैं।",
-  "Adds it again on top of your voice, so it plays twice": "इसे आपकी आवाज़ के ऊपर फिर से जोड़ता है, ताकि यह दो बार चले",
   "Change how much of it you hear, or turn it off": "बदलें कि यह कितना सुनाई दे, या इसे बंद करें",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "इफ़ेक्ट ऊपर से नीचे चलते हैं। क्रम बदलने के लिए उन्हें खींचें। मिलाई गई आवाज़ें आपकी आवाज़ के ऊपर चलती हैं।",
   "Extra effects": "अतिरिक्त इफ़ेक्ट",
@@ -5255,16 +5245,11 @@
   "Move up": "ऊपर ले जाएँ",
   "Part of “{voice}”, mixed in on top of your voice.": "“{voice}” का हिस्सा, आपकी आवाज़ के ऊपर मिलाया गया।",
   "Remove “{voice}”": "“{voice}” हटाएँ",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "यह आवाज़ आपके अपने इफ़ेक्ट के बाद, आपकी आवाज़ के ऊपर चलती है। इसे बदलने के लिए “आपकी आवाज़” में इसका कोई इफ़ेक्ट चुनें, या “इफ़ेक्ट जोड़ें” से और जोड़ें।",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "आप ज़्यादा से ज़्यादा {n} आवाज़ मिला सकते हैं। दूसरी जोड़ने के लिए एक हटाएँ।",
     "आप ज़्यादा से ज़्यादा {n} आवाज़ें मिला सकते हैं। दूसरी जोड़ने के लिए एक हटाएँ।"
   ],
   "all of it": "पूरी",
-  "{n} voice mixed in": [
-    "{n} आवाज़ मिलाई गई",
-    "{n} आवाज़ें मिलाई गईं"
-  ],
   "{voice} · off": "{voice} · बंद",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}” में मिलाने के लिए कोई इफ़ेक्ट नहीं है",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "आपके हेडफ़ोन कम कटते हैं, और मॉनिटर बंद होने पर भी ऐप खुला रहता है।",
   "Remove effect": "इफ़ेक्ट हटाएँ",
   "Remove voice": "आवाज़ हटाएँ",
-  "Signal flow": "सिग्नल का रास्ता",
   "Add to": "इसमें जोड़ें",
   "AI": "एआई",
   "Check your API key.": "अपनी API कुंजी जाँचें।",
@@ -5299,20 +5283,6 @@
   "Auto-release RAM": "अपने आप RAM खाली करें",
   "CPU": "CPU",
   "RAM": "RAM",
-  "Ask me later": "बाद में पूछना",
-  "Every sound starts the moment you press it. Uses the most space.": "हर साउंड दबाते ही शुरू हो जाता है। सबसे ज़्यादा जगह लेता है।",
-  "Keep it fast": "तेज़ ही रखो",
-  "Most space long songs may take": "लंबे गानों के लिए सबसे ज़्यादा जगह",
-  "Off for long songs": "लंबे गानों के लिए बंद",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board हर साउंड की चलने के लिए तैयार कॉपी रखता है ताकि दबाते ही शुरू हो जाए। तुम्हारी अपनी साउंड फ़ाइलें कभी नहीं छुई जातीं।",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board हर साउंड की चलने के लिए तैयार कॉपी रखता है ताकि दबाते ही शुरू हो जाए। तुम्हारे साउंड अभी {size} ले रहे हैं। तुम्हारी अपनी साउंड फ़ाइलें कभी नहीं छुई जातीं।",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "छोटे साउंड अब भी तुरंत शुरू होते हैं। जो लंबे गाने तुमने हाल में नहीं चलाए, उन्हें शुरू होने में एक सेकंड लगता है।",
-  "Storage": "स्टोरेज",
-  "Uses the least space. Long songs take a second to start every time.": "सबसे कम जगह लेता है। लंबे गानों को हर बार शुरू होने में एक सेकंड लगता है।",
-  "Your sounds take a lot of space": "तुम्हारे साउंड बहुत जगह ले रहे हैं",
-  "{n} GB": "{n} GB",
-  "You can change this any time in Settings → General.": "तुम इसे कभी भी सेटिंग्स → जनरल में बदल सकते हो।",
-  "Save space, up to": "जगह बचाओ, ज़्यादा से ज़्यादा",
   "A raspy old pirate": "एक खुरदरी आवाज़ वाला बूढ़ा समुद्री डाकू",
   "AI service": "AI सेवा",
   "Couldn't make that voice. Try describing it another way.": "वह आवाज़ नहीं बन पाई। इसे किसी और तरह से बताकर देखें।",
@@ -5355,5 +5325,38 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "छोटे विवरण से आवाज़ बनाने के लिए वॉइस में AI बटन इस्तेमाल करें, 20 नई AI आवाज़ें और 21 नए ऑफ़लाइन प्रीसेट आज़माएँ, और आवाज़ संपादित करें में पूरा सिग्नल फ़्लो देखें।",
   "Replaced “My own mix” with the new voice": "“मेरा अपना मिक्स” की जगह नई आवाज़ आ गई",
   "Cleaning up…": "सफ़ाई हो रही है…",
-  "Repairing…": "ठीक हो रहा है…"
+  "Repairing…": "ठीक हो रहा है…",
+  "Added {effect}": "{effect} जोड़ा गया",
+  "Animals": "जानवर",
+  "Close library": "लाइब्रेरी बंद करें",
+  "Effect library": "इफ़ेक्ट लाइब्रेरी",
+  "In this voice": "इस आवाज़ में",
+  "More settings ({n})": [
+    "और सेटिंग्स ({n})",
+    "और सेटिंग्स ({n})"
+  ],
+  "Processing order": "इफ़ेक्ट का क्रम",
+  "Removed {effect}": "{effect} हटाया गया",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "यह आवाज़ आपकी आवाज़ के ऊपर, आपके अपने इफ़ेक्ट के बाद बजती है। इसे बदलने के लिए सूची में इसका कोई इफ़ेक्ट चुनें, या लाइब्रेरी से इसमें और जोड़ें।",
+  "What happened": "क्या हुआ",
+  "Your effects": "आपके इफ़ेक्ट",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} पहले से “{voice}” में है: वह नीचे चुना हुआ है।",
+  "{n} effect": [
+    "{n} इफ़ेक्ट",
+    "{n} इफ़ेक्ट"
+  ],
+  "{n} in this voice": [
+    "इस आवाज़ में {n}",
+    "इस आवाज़ में {n}"
+  ],
+  "{n} of {total} effect": [
+    "{total} में से {n} इफ़ेक्ट",
+    "{total} में से {n} इफ़ेक्ट"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "कंप्यूटर आवाज़ें",
+  "Onion voices": "Onion आवाज़ें",
+  "Server or voice pack": "सर्वर या वॉइस पैक",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "आप बोलें, और बाकी लोग आपकी जगह एक किरदार सुनें। आपके PC पर चलता है।",
+  "Voices that read out what you type, from a voice server or a voice pack.": "आवाज़ें जो आपका टाइप किया हुआ पढ़ती हैं, वॉइस सर्वर या वॉइस पैक से।"
 }

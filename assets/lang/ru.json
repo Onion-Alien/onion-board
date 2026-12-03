@@ -5277,13 +5277,9 @@
   "Third voice": "Третий голос",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Ещё от двух до четырёх голосов на интервалах от твоего: аккорд, хор.",
   "Add an effect to start building your voice.": "Добавь эффект, чтобы начать создавать свой голос.",
-  "Add effects": "Добавить эффекты",
-  "Available effects": "Доступные эффекты",
   "Choose background sounds in Simple or the Effects menu.": "Выбирай фоновые звуки в простом режиме или в меню «Эффекты».",
   "Compare with your original voice while testing. Only you hear it.": "Сравни с исходным голосом во время проверки. Его слышишь только ты.",
-  "Edit effect": "Изменить эффект",
   "Effect group": "Группа эффектов",
-  "Effect settings": "Настройки эффекта",
   "Finishing": "Доводка",
   "Gentle": "Мягко",
   "Hear original": "Послушать оригинал",
@@ -5297,11 +5293,6 @@
   "Subtle": "Едва заметно",
   "Warm": "Тёплый",
   "Your voice": "Твой голос",
-  "{n} effect on": [
-    "Включён {n} эффект",
-    "Включено {n} эффекта",
-    "Включено {n} эффектов"
-  ],
   "{n} setting changed": [
     "Изменена {n} настройка",
     "Изменено {n} настройки",
@@ -5337,9 +5328,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Гармония накладывает до четырёх голосов, а Хор — до восьми копий вашего голоса.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Длинные песни больше не подвешивают окно, а поиск снова работает, когда антивирус держит загрузчик.",
   "More voices for Harmony and Chorus": "Больше голосов для Гармонии и Хора",
-  "Add another": "Добавить ещё раз",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Наложить другой голос поверх этого (Robot + Demon). Каждый подмешанный голос появляется под этими кнопками: там его можно сделать тише или убрать.",
-  "Adds it again on top of your voice, so it plays twice": "Добавляет его ещё раз поверх твоего голоса, чтобы он звучал дважды",
   "Change how much of it you hear, or turn it off": "Изменить, насколько его слышно, или выключить",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Эффекты идут сверху вниз. Перетащи их, чтобы поменять порядок. Подмешанные голоса звучат поверх твоего.",
   "Extra effects": "Дополнительные эффекты",
@@ -5351,18 +5340,12 @@
   "Move up": "Выше",
   "Part of “{voice}”, mixed in on top of your voice.": "Часть «{voice}», подмешанного поверх твоего голоса.",
   "Remove “{voice}”": "Убрать «{voice}»",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Этот голос звучит поверх твоего, после твоих эффектов. Выбери один из его эффектов в «Твой голос», чтобы изменить его, или добавь ещё в «Добавить эффекты».",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Можно подмешать не больше {n} голоса. Убери один, чтобы добавить другой.",
     "Можно подмешать не больше {n} голосов. Убери один, чтобы добавить другой.",
     "Можно подмешать не больше {n} голосов. Убери один, чтобы добавить другой."
   ],
   "all of it": "весь",
-  "{n} voice mixed in": [
-    "Подмешан {n} голос",
-    "Подмешано {n} голоса",
-    "Подмешано {n} голосов"
-  ],
   "{voice} · off": "{voice} · выкл.",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "У «{voice}» нет эффектов, которые можно подмешать",
@@ -5384,7 +5367,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Звук в наушниках прерывается реже, а приложение не закрывается, когда гаснут мониторы.",
   "Remove effect": "Удалить эффект",
   "Remove voice": "Удалить голос",
-  "Signal flow": "Путь сигнала",
   "Add to": "Добавить в",
   "AI": "ИИ",
   "Check your API key.": "Проверь ключ API.",
@@ -5397,20 +5379,6 @@
   "Auto-release RAM": "Автоосвобождение ОЗУ",
   "CPU": "Процессор",
   "RAM": "ОЗУ",
-  "Ask me later": "Спросить позже",
-  "Every sound starts the moment you press it. Uses the most space.": "Каждый звук стартует в момент нажатия. Занимает больше всего места.",
-  "Keep it fast": "Оставить быстро",
-  "Most space long songs may take": "Максимум места для длинных песен",
-  "Off for long songs": "Выкл. для длинных песен",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board хранит готовую к воспроизведению копию каждого звука, чтобы он стартовал в момент нажатия. Твои собственные звуковые файлы никогда не трогаются.",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board хранит готовую к воспроизведению копию каждого звука, чтобы он стартовал в момент нажатия. Сейчас твои занимают {size}. Твои собственные звуковые файлы никогда не трогаются.",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Короткие звуки по-прежнему стартуют сразу. Длинным песням, которые ты давно не включал, нужна секунда на старт.",
-  "Storage": "Хранилище",
-  "Uses the least space. Long songs take a second to start every time.": "Занимает меньше всего места. Длинным песням каждый раз нужна секунда на старт.",
-  "Your sounds take a lot of space": "Твои звуки занимают много места",
-  "{n} GB": "{n} ГБ",
-  "You can change this any time in Settings → General.": "Это можно поменять в любой момент в Настройки → Общие.",
-  "Save space, up to": "Экономить место, до",
   "A raspy old pirate": "Хриплый старый пират",
   "AI service": "Сервис ИИ",
   "Couldn't make that voice. Try describing it another way.": "Не удалось сделать этот голос. Попробуй описать его иначе.",
@@ -5454,5 +5422,42 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Нажмите кнопку AI во вкладке Голос, чтобы собрать голос по короткому описанию, попробуйте 20 новых ИИ-голосов и 21 офлайн-пресет и посмотрите всю цепочку сигнала в Изменить голос.",
   "Replaced “My own mix” with the new voice": "«Мой микс» заменён новым голосом",
   "Cleaning up…": "Очищаю…",
-  "Repairing…": "Исправляю…"
+  "Repairing…": "Исправляю…",
+  "Added {effect}": "Добавлено: {effect}",
+  "Animals": "Животные",
+  "Close library": "Закрыть библиотеку",
+  "Effect library": "Библиотека эффектов",
+  "In this voice": "В этом голосе",
+  "More settings ({n})": [
+    "Ещё настройки ({n})",
+    "Ещё настройки ({n})",
+    "Ещё настройки ({n})"
+  ],
+  "Processing order": "Порядок эффектов",
+  "Removed {effect}": "Убрано: {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Этот голос звучит поверх твоего, после твоих эффектов. Выбери один из его эффектов в списке, чтобы изменить его, или добавь ему ещё из библиотеки.",
+  "What happened": "Что произошло",
+  "Your effects": "Твои эффекты",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} уже есть в «{voice}»: он выбран ниже.",
+  "{n} effect": [
+    "{n} эффект",
+    "{n} эффекта",
+    "{n} эффектов"
+  ],
+  "{n} in this voice": [
+    "{n} в этом голосе",
+    "{n} в этом голосе",
+    "{n} в этом голосе"
+  ],
+  "{n} of {total} effect": [
+    "{n} из {total} эффекта",
+    "{n} из {total} эффектов",
+    "{n} из {total} эффектов"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "Компьютерные голоса",
+  "Onion voices": "Голоса Onion",
+  "Server or voice pack": "Сервер или набор голосов",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Говори, а другие услышат персонажа вместо тебя. Работает на твоём ПК.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Голоса, которые читают то, что ты пишешь, с сервера голосов или из набора голосов."
 }

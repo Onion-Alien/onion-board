@@ -2457,6 +2457,10 @@
     var wrap = h("div", { class: "ob-scard2" });
     var tabs = h("div", { class: "ob-seg ob-looktabs" }), page = h("div", { class: "ob-lookpage" });
     function slugOf(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+    function today() {   // the visitor's own date, "YYYY-MM-DD", as the app goes by the PC's
+      var d = new Date();
+      return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    }
     function drawThemes() {
       page.replaceChildren();
       var style = h("div", { class: "r" }, [h("div", { class: "head" }, [icon("image", "s"), h("span", { class: "t", text: "Theme style" })])]);
@@ -2475,10 +2479,12 @@
         var grid = h("div", { class: "ob-themes" });
         g[1].forEach(function (name) {
           var t = D.themes[name]; if (!t) return;
-          var limited = (D.limited || []).indexOf(name) >= 0;
+          var last = (D.limited || {})[name];   // a limited edition's last day, "YYYY-MM-DD"
+          if (last && last < today()) return;     // its run is over: the app stops showing it too
           grid.appendChild(h("button", {
             type: "button", class: "ob-theme", "data-name": name, "aria-pressed": S.theme === name ? "true" : "false",
-            title: limited ? name + ": a limited edition, here for the season" : name,
+            title: last ? "Limited edition: use it by " + new Date(last + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }) +
+              " and it's yours to keep. After that it's gone for good." : name,
             onclick: function () { theme(name); did("theme"); drawThemes(); }
           }, [h("img", { class: "pv2", src: "demo/themes/" + slugOf(name) + (S.textured ? "" : "-plain") + ".webp", alt: "", loading: "lazy", width: "154", height: "74" }),
               h("span", { text: name, style: t.font ? "font-family:" + t.font : null })]));

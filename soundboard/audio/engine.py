@@ -523,7 +523,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
         for o in outs:
             d = self._cached(sid, data, rates_used[o], src_rate)
             if d is None:
-                if not (mapped.is_mapped(data) and len(data) > NO_COPY_S * src_rate):
+                if not (mapped.is_stream(data)
+                        or (mapped.is_mapped(data) and len(data) > NO_COPY_S * src_rate)):
                     self._resample_soon(sid, data, rates_used[o], src_rate)
                 d, step[o] = data, src_rate / rates_used[o]
             per_out[o] = d
@@ -555,7 +556,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             self.voices = self.voices + (v,)
         if "main" in v.data:
             self.cushion(True)
-        if any(mapped.is_mapped(d) for d in v.data.values()):
+        if any(mapped.on_disk(d) for d in v.data.values()):
             self._follow()
         return v
 
@@ -576,9 +577,12 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
         """While sounds on disk play, keep the next mapped.AHEAD_S of each asked for
         (play and seek warm only that much, so a long song's later minutes would
         otherwise be read by the audio thread itself: a cut-out on a slow drive).
+        A long sound read from its file (sounds.stream) is told where each voice
+        plays it instead: its decoder keeps the seconds ahead of there decoded.
         Parked on `wake` while none play; ends with the engine (gone or shut down).
         Holds neither the engine nor any audio between rounds."""
         asked: dict[tuple[int, int], tuple[int, int]] = {}   # (voice, data) -> frames asked for
+        told: dict[tuple[int, int], weakref.ref] = {}   # (voice, stream) -> the stream told
         span = int(mapped.AHEAD_S * SR)
         while True:
             eng = ref()
@@ -587,14 +591,16 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             with eng._ahead_lock:
                 if eng._shut:
                     eng._ahead_on = eng._ahead_idle = False
+                    Engine._untell(told, set())
                     return
                 live = [v for v in eng.voices if not v.finished
-                        and any(mapped.is_mapped(d) for d in v.data.values())]
+                        and any(mapped.on_disk(d) for d in v.data.values())]
                 eng._ahead_idle = not live
                 if not live:
                     wake.clear()   # (a press's _follow sets it again, under this lock)
             if not live:
                 asked.clear()
+                Engine._untell(told, set())
                 eng = live = None
                 wake.wait(AHEAD_PARK_S)   # woken by a press, or a look whether it's gone
                 continue
@@ -602,7 +608,14 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             for v in live:
                 for o, d in list(v.data.items()):
                     key = (id(v), id(d))
-                    if key in keys or not len(d) or not mapped.is_mapped(d):
+                    if key in keys or not len(d):
+                        continue
+                    if mapped.is_stream(d):
+                        keys.add(key)
+                        told[key] = weakref.ref(d)
+                        d.want(id(v), int(v.pos.get(o, 0)) % len(d), v.loop)
+                        continue
+                    if not mapped.is_mapped(d):
                         continue
                     keys.add(key)
                     p = int(v.pos.get(o, 0)) % len(d)
@@ -613,12 +626,22 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
                     # the next few seconds read in here, every round: Windows may have
                     # taken back what the prefetch read (mapped.touch)
                     mapped.touch(d, p, wrap=v.loop)
-            asked = {k: asked[k] for k in keys}
+            asked = {k: asked[k] for k in keys if k in asked}
+            Engine._untell(told, keys)
             eng = live = v = d = None   # (let go of them while it sleeps)
             try:
                 time.sleep(READ_AHEAD_EVERY_S)
             except OSError:   # Windows' high-resolution timer can fail: a coarser wait
                 threading.Event().wait(READ_AHEAD_EVERY_S)
+
+    @staticmethod
+    def _untell(told: dict, keep: set):
+        """Streams told about a voice that's gone: forget it (their decoder stops
+        reading ahead for it)."""
+        for key in [k for k in told if k not in keep]:
+            d = told.pop(key)()
+            if d is not None:
+                d.done(key[0])
 
     def stop(self, sid: str):
         with self.lock:

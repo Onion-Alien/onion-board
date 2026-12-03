@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer
 
 from soundboard.core import errors, trash, usage
-from soundboard.sounds import cachelimit, library, thumbs
+from soundboard.sounds import library, thumbs
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
@@ -103,7 +103,6 @@ class SoundsControl(Controller):
             thumbs.prune({m.image for m in live if m.image})
             trash.prune()   # what's been in Recently deleted for too long
             log.info("loaded %d sounds in %.1fs", len(todo), time.monotonic() - t0)
-            mw.bridge.cache_size.emit(cachelimit.size())   # too big: the pop-up (cachectl)
         self._load_thread = worker.run(run, name="load")
 
     def on_loaded(self, sid, data, err):
