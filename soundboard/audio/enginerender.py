@@ -18,6 +18,7 @@ from soundboard.audio.engineparts import (
     I16_SCALE,
     loop_xf,
     loop_wrap,
+    frames_of,
     span,
     _aa_taps,
     LivePitch,
@@ -161,7 +162,7 @@ class EngineRender:
                     p = loop_wrap(p + frames, n, xf)
                 elif p < n:
                     take = min(frames, n - p)
-                    dst[:take] += data[p:p + take] * gr
+                    dst[:take] += frames_of(data, p, p + take) * gr
                     p += take
             else:
                 p = self._render_speed(dst, data, float(p), vspeed, gr, v.loop, xf)
