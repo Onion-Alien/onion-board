@@ -349,9 +349,9 @@ class EngineBus:
         """Hear my voice: your changed voice alone in your headphones (previews still
         play), to tune a voice without your sounds over it."""
         mix = self._sounds("mon", frames, previews_only=True, makeup=False)   # no _dest here
-        self.ring_rmon.read(frames)        # keep the others' rings drained meanwhile
+        self.ring_rmon.skip(frames)        # keep the others' rings drained meanwhile
         for a in self.aux:
-            a.ring_mon.read(frames)
+            a.ring_mon.skip(frames)
         m = self.ring_mon.read(frames)
         if m is not None:
             on = self.voice_test or (self.mic_enabled and not self.mic_muted)
@@ -409,9 +409,14 @@ class EngineBus:
         mix, idle, play = self._bus("mon", frames, self.sound_vol, extras=True, makeup=False)
         self._bus_quiet("mon", mix, silent=idle)   # (so the extras' bus can idle)
         self.level_play = max(play, self.level_play)
-        m = self.ring_mon.read(frames)   # (fed for mic check: drained here either way)
-        if (m is not None and self.main_direct and self.direct_mode != directmic.MODE_REPLACE
+        # (fed for mic check: drained here either way, only read when it's heard)
+        if (self.main_direct and self.direct_mode != directmic.MODE_REPLACE
                 and self.mic_enabled and not self.mic_muted):
+            m = self.ring_mon.read(frames)
+        else:
+            m = None
+            self.ring_mon.skip(frames)
+        if m is not None:
             mix += self._eq("mon", "voice", self._vol("mon", "mic", self._gated("mon", m),
                                                       self.mic_vol))
             idle = False
