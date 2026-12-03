@@ -46,6 +46,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from soundboard import __version__
+from soundboard.win import systools
 
 log = logging.getLogger(__name__)
 
@@ -455,8 +456,8 @@ def windows_events(pid: int) -> list[dict]:
              "Provider[@Name='Application Hang']) and "
              f"TimeCreated[timediff(@SystemTime) <= {EVENTS_MAX_AGE_MS}]]]")
     try:
-        out = subprocess.run(["wevtutil", "qe", "Application", f"/q:{query}", "/c:30",
-                              "/rd:true", "/f:xml"], capture_output=True,
+        out = subprocess.run([systools.tool("wevtutil"), "qe", "Application", f"/q:{query}",
+                              "/c:30", "/rd:true", "/f:xml"], capture_output=True,
                              timeout=WEVTUTIL_TIMEOUT_S,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         text = out.stdout.decode("utf-8", "replace")

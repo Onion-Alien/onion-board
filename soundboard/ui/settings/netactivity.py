@@ -30,6 +30,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.kit.modalframe import ModalDialog
 from soundboard.ui.kit.panel import Flow
 from soundboard.i18n import _, ngettext
+from soundboard.win import systools
 
 REFRESH_MS = 1000
 _TOR = _("Tor's own connections to the Tor network aren't listed one by one: with Tor, "
@@ -422,7 +423,7 @@ class NetActivity(QWidget):
         # Notepad: a .jsonl file usually has nothing set to open it
         if sys.platform == "win32":
             try:
-                subprocess.Popen(["notepad.exe", str(path)])
+                subprocess.Popen([systools.tool("notepad"), str(path)])
                 return
             except OSError:
                 pass

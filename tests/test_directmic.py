@@ -5034,7 +5034,7 @@ def test_restart_button_asks_then_restarts(window, qapp, monkeypatch):  # noqa: 
     assert not _spin(qapp, lambda: ran, 0.3)
     monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: True)
     w.micctl.restart_pc()
-    assert _spin(qapp, lambda: ran) and ran == [["shutdown", "/r", "/t", "5"]]
+    assert _spin(qapp, lambda: ran) and ran == [[systools.tool("shutdown"), "/r", "/t", "5"]]
 
 
 def test_restart_never_holds_the_window_while_windows_starts_it(window, qapp,  # noqa: F811
