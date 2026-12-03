@@ -1126,7 +1126,7 @@ class SpeedPitchButton(QPushButton):
             self.opening.emit()   # (the playing pad's values: editcontrol)
             self._reflow()
             if self._mine_stale:
-                QTimer.singleShot(0, self._open)   # styled now: the chips fit it
+                QTimer.singleShot(0, self.pop, self._open)   # styled now (none if the window goes)
             return
         self.closed.emit()
         if self._deleted is not None:   # Undo is for while it's open
