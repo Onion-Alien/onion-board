@@ -1182,6 +1182,45 @@ def test_an_old_silent_note_is_no_retry(fake_reg, monkeypatch, tmp_path):
     assert len([c for c in calls if c[0] is False]) == 1   # silent before: left alone
 
 
+
+def test_a_mic_the_effect_came_off_gets_no_extra_restarts(fake_reg, monkeypatch, tmp_path,
+                                                          caplog):
+    """Removing the effect from a mic that's switched off: it sent sound while the effect
+    was on it and only zeros once it came off, even with a note that the last step left
+    it silent. That silence isn't ours to fix: three more restarts of all the PC's sound
+    came half a minute after the removal, each showing the speakers muted a moment."""
+    caplog.set_level("INFO", logger=dm.log.name)
+    calls = _restart_kit(fake_reg, monkeypatch, tmp_path, [False, False])
+    assert dm.admin_install(GUID) == 0
+    dm.data_dir().mkdir(parents=True, exist_ok=True)
+    (dm.data_dir().parent / dm.LEFT_SILENT).write_text(json.dumps(
+        {"at": time.time(), "mics": [GUID]}), encoding="utf-8")
+    calls = _restart_kit(fake_reg, monkeypatch, tmp_path, [False] + [True] * 40)
+    assert dm.admin_uninstall(GUID) == 0
+    assert len([c for c in calls if c[0] is False]) == 1   # the removal's own restart only
+    assert [c for c in calls if c[0] == "listen"] == [("listen", GUID)]   # before only
+    assert dm._left_silent() == set()
+    assert "the effect came off it" in caplog.text
+
+
+def test_cleanup_of_the_last_leftover_restarts_the_audio_once(monkeypatch):
+    """The leftover was the effect's last mic: its registration and files go too, right
+    after the strip's restart, without a second restart of all the PC's sound."""
+    calls = []
+    monkeypatch.setattr(dm, "_enable_privileges", lambda *a: None)
+    monkeypatch.setattr(dm, "installed_on", lambda: [])
+    monkeypatch.setattr(dm, "anything_installed", lambda: True)
+    monkeypatch.setattr(dm, "_fx_values", lambda guid: {dm.FX % 5: dm.CLSID})
+    for name in ("_mic_apps_quiet", "_sonar_keep", "_sonar_back", "_mic_apps_back",
+                 "_audio_comes_back", "_strip_endpoint"):
+        monkeypatch.setattr(dm, name, lambda *a, **k: set())
+    monkeypatch.setattr(dm, "_running_dependents", lambda: [])
+    monkeypatch.setattr(dm, "_audio_service", lambda start, deps=(): calls.append(start) or True)
+    monkeypatch.setattr(dm, "_take_off", lambda only: calls.append(("take off", only)) or 0)
+    assert dm.admin_cleanup(GUID) == 0
+    assert calls == [False, True, ("take off", None)]
+
+
 EAPO_POST = dm.EAPO_CLSIDS[1]
 
 
@@ -1247,16 +1286,17 @@ def test_equalizer_apo_running_it_with_our_notes_lost(fake_reg, eapo):
     assert fake_reg.keys[FXKEY.lower()] == {dm.FX % 7: (EAPO_POST, SZ)}
 
 
-def test_the_uninstall_listens_to_the_mic_it_took_the_effect_off(fake_reg, monkeypatch,
-                                                                 tmp_path):
+def test_the_uninstall_leaves_the_mic_it_took_the_effect_off_alone(fake_reg, monkeypatch,
+                                                                    tmp_path):
+    """Silent after the effect came off (a mic that's switched off): no extra restart
+    of all the PC's sound for it (test_a_mic_the_effect_came_off_gets_no_extra_restarts)."""
     calls = _restart_kit(fake_reg, monkeypatch, tmp_path,
                          [False, False, False, True, True, False])
     assert dm.admin_install(GUID) == 0
     calls.clear()
     assert dm.admin_uninstall() == 0
     assert not fake_reg.installed_on()
-    assert calls == [("listen", GUID), (False, ()), (True, ["midisrv"]), ("listen", GUID),
-                     ("listen", GUID), (False, ()), (True, ["midisrv"]), ("listen", GUID)]
+    assert calls == [("listen", GUID), (False, ()), (True, ["midisrv"])]
 
 
 def test_no_listen_when_the_audio_never_stopped(fake_reg, monkeypatch, tmp_path):

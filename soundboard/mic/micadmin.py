@@ -1710,10 +1710,19 @@ def _mics_come_back_live(before: Sequence[str], quiet: Collection[str] = ()) -> 
     `quiet` were silent before the step already (_silent_before): left alone. So are
     virtual mics (_all_virtual): one another app makes (Voicemod's) sends exact zeros
     whenever nothing feeds it, so its silence says nothing about the step, and the extra
-    restarts only made the set-up a minute longer."""
+    restarts only made the set-up a minute longer. And so are the mics the effect just
+    came off: with nothing of ours left on one, its silence isn't ours to fix (a mic
+    that's switched off), and each extra restart cut all the PC's sound and showed the
+    speakers muted for a moment, long after the removal was done."""
     try:
-        silent = [g for g in dict.fromkeys([*before, *installed_on()])
-                  if g.lower() not in quiet and not _all_virtual([g]) and _silent(g)]
+        now = installed_on()
+        off = {g.lower() for g in before} - {g.lower() for g in now}
+        if off:
+            log.info("%s: the effect came off it, its sound isn't checked",
+                     ", ".join(sorted(off)))
+        silent = [g for g in dict.fromkeys([*before, *now])
+                  if g.lower() not in quiet and g.lower() not in off
+                  and not _all_virtual([g]) and _silent(g)]
         for n in range(1, EXTRA_RESTARTS + 1):
             if not silent:
                 break
@@ -1940,7 +1949,9 @@ def admin_cleanup(guid: str) -> int:
             _sonar_back()
             _mic_apps_back(apps_quiet)
     if not installed_on() and anything_installed():
-        return admin_uninstall()   # on no mic: the rest of it goes too
+        # on no mic: the rest of it goes too. Just after the strip's restart nothing
+        # holds the effect, so not another restart of all the PC's sound for it
+        return _take_off(None) if leftover else admin_uninstall()
     return 0
 
 

@@ -64,6 +64,7 @@ class PlaybackControl(Controller):
         self._waiting: dict[str, list[QTimer]] = {}   # sid -> its delayed starts
         self._wanted: dict[str, float] = {}   # sid -> when it was pressed while still loading
         self._wanted_now: dict[str, bool] = {}   # ... and whether that was play(now=True)
+        self._wanted_seek: set[str] = set()   # ... by ▶ after a drag on the seek bar
         self._preview_gen = 0            # newest effects preview (older renders are dropped)
         self._preview_done = None         # its done(ok) callback while it renders
         # what each sound's preview plays: (its effects, the share of the whole it starts
@@ -105,6 +106,10 @@ class PlaybackControl(Controller):
                 return
         if data is None:   # say why nothing happens instead of silently ignoring the press
             p = mw.pads.get(sid)
+            if (PRESS_MODE.get(m.mode, m.mode) == "toggle" and sid in self._wanted
+                    and time.monotonic() - self._wanted[sid] < WANTED_S):
+                self._drop_wanted(sid)   # a toggle pad's second press: it stays off
+                return
             if p is not None and p.state == "error":
                 why = f": {html.escape(p.error)}" if p.error else ""
                 name = html.escape(m.name)
@@ -140,11 +145,6 @@ class PlaybackControl(Controller):
                 return   # being made in the AI voice first: it plays when it's ready
         self.select(sid)
         self._last_sid = sid
-        if sid != LINK_ID:
-            m.plays += 1   # Most played
-            achievements.played(sid=sid, plays=m.plays, gain=m.volume * mw.cfg.sound_vol)
-            if not self._count_save.isActive():
-                self._count_save.start()
         mw.cachectl.used(sid)
         v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop,
                              mode=PRESS_MODE.get(m.mode, m.mode),
@@ -152,6 +152,11 @@ class PlaybackControl(Controller):
                              line=m.volume_line or None,
                              only=("main", "obs") if m.only_them else None)
         mw.tickctl._wake()
+        if v is not None and sid != LINK_ID:   # (a toggle pad's stop isn't a play)
+            m.plays += 1   # Most played
+            achievements.played(sid=sid, plays=m.plays, gain=m.volume * mw.cfg.sound_vol)
+            if not self._count_save.isActive():
+                self._count_save.start()
         if v is not None:   # an open Edit sound window shows what plays now
             mw.editctl.follow(sid)
         if v is not None and sid != LINK_ID:   # Wall of Noise
@@ -351,6 +356,8 @@ class PlaybackControl(Controller):
             mw.tickctl._wake()
         elif m and sid in mw.cachectl.sleeping:   # a long one asleep: read in, then it plays
             self.play(sid)
+            if sid in self._wanted:   # from where the seek bar is, once it's in (loaded())
+                self._wanted_seek.add(sid)
 
     def _space_action(self):
         """What Space does on the tab showing (ui/window/spacekey.py): play / pause the
@@ -430,6 +437,7 @@ class PlaybackControl(Controller):
         used to leave a web search's sound playing with no way back to it)."""
         mw = self.mw
         mw.engine.stop(sid)
+        self._drop_wanted(sid)   # still being read in: it doesn't start once it's in
         if sid == LINK_ID:   # a web song isn't on the board: stopped, it leaves the player
             mw.searchctl._drop_link()
         if sid != mw.current and mw.current:
@@ -643,13 +651,26 @@ class PlaybackControl(Controller):
         not too long ago (a press from long before would come as a surprise)."""
         t = self._wanted.pop(sid, None)
         now = self._wanted_now.pop(sid, False)   # (a queue's next one: no queueing again)
+        seek = sid in self._wanted_seek
+        self._wanted_seek.discard(sid)
         if t is not None and time.monotonic() - t < WANTED_S:
-            self.play(sid, now=now)
+            if seek and sid == self.mw.current and not self.mw.engine.state(sid):
+                self.toggle_play_pause()   # ▶ from where the seek bar was dragged to
+            else:
+                self.play(sid, now=now)
+
+    def _drop_wanted(self, sid: str):
+        """`sid` was pressed while it was read in, and stopped since: it doesn't start
+        once it's in (a hold-to-play key let go, ■, a toggle pad's second press)."""
+        self._wanted.pop(sid, None)
+        self._wanted_now.pop(sid, None)
+        self._wanted_seek.discard(sid)
 
     def stop_all(self):
         mw = self.mw
         self._wanted.clear()
         self._wanted_now.clear()
+        self._wanted_seek.clear()
         mw._radio_paused = None
         self._queue.clear()
         self._say_queue()
@@ -925,8 +946,10 @@ class PlaybackControl(Controller):
 
     def drop_pending(self, sid: str):
         """`sid` won't start later after all: off the queue, and not when its wait
-        before playing is over (what pressed it is gone, e.g. a deleted trigger)."""
+        before playing is over (what pressed it is gone, e.g. a deleted trigger), and
+        not once it's read in (pressed while it was still loading)."""
         self._cancel_waiting(sid)
+        self._drop_wanted(sid)
         if sid in self._queue:
             self._queue = [s for s in self._queue if s != sid]
             self._say_queue()

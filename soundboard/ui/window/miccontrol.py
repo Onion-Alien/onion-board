@@ -25,7 +25,7 @@ from soundboard.online import micreport, net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons, modalframe, pcrestart, reveal, worker
-from soundboard.ui.setup import virtualmicbox
+from soundboard.ui.setup import audiorecovery, virtualmicbox
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.routecontrol import MIC_FAILED
 
@@ -60,6 +60,7 @@ class MicControl(Controller):
     _unstarted = ""         # exit code 8: directmic.unstarted_why() of that set-up
     _unstarted_on = ""      # ...and directmic.mic_kind() of its mic
     _stream_slot = False    # set up in the mic's stream slot: its endpoint slot never ran
+    _fell_back = False      # the picked mic was gone: Windows' default one was set up
     _helper_checking = False
     _helper_failed = False  # the last check raised: the next waits HELPER_RETRY_S
     _helper_check_at = 0.0  # when the last check started (time.monotonic())
@@ -197,6 +198,9 @@ class MicControl(Controller):
             look = ("warn", "reload", _("Fixing your mic…"), _("Fixing…"),
                     _("Windows took Onion Board off your mic. It's going back on: your "
                       "sound drops out for a second."), None)
+        elif mw._attaching and audiorecovery.taking_off(mw):
+            off = audiorecovery.taking_off(mw)   # (Remove: never "Setting up…")
+            look = ("warn", "reload", off, off, step, None)
         elif mw._attaching:
             look = ("warn", "reload", _("Setting up…"), _("Setting up…"), step, None)
         elif state == "missing" and settling:
@@ -560,6 +564,7 @@ class MicControl(Controller):
                          force: bool = False, again: bool = False,
                          names: Sequence[str] = ()):
         self._alive_before = self._other_mics_alive(mic)
+        self._fell_back = False
         err = directmic.install(mic, clean=clean, ask_windows=not auto,
                                 force=force) or ""
         gone = ("no-mic-gone", "no-mic-off") if again else ("no-mic-gone",)
@@ -571,6 +576,7 @@ class MicControl(Controller):
             if other:
                 log.info("the picked mic is gone: setting up Windows' default mic instead")
                 mic, err = other, directmic.install(other, clean=clean) or ""
+                self._fell_back = True
         # its reason word, kept here: the signal hands _mic_attached a plain str
         self._mic_fail_kind = directmic.fail_kind(err) if err else ""
         self._blocked = None
@@ -603,6 +609,7 @@ class MicControl(Controller):
         silent = err == directmic.mic_silent()
         fallback, self._fallback = self._fallback, None
         stream_slot, self._stream_slot = self._stream_slot, False
+        fell_back, self._fell_back = self._fell_back, False
         if fallback:
             where, what, num = fallback
             usage.used("mic-effect-helper-fallback")
@@ -679,7 +686,7 @@ class MicControl(Controller):
                        "mic-effect-fixed" if auto else "mic-effect-on")
             if stream_slot:
                 usage.used("mic-effect-stream-slot")
-            if mic != mw.cfg.mic_device:
+            if fell_back and mic != mw.cfg.mic_device:
                 # the picked mic was gone: set up on Windows' default one instead
                 mw.cfg.mic_device = mic
                 mw._save_now()

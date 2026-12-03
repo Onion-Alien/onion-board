@@ -62,6 +62,13 @@ def action_text(action):
             "remove": _("Remove driver")}[action]
 
 
+def busy_text(action):
+    """The button's words while its job runs."""
+    return {"install": _("Installing…"), "repair": _("Repairing…"),
+            "update": _("Updating…"), "reinstall": _("Reinstalling…"),
+            "cleanup": _("Cleaning up…"), "remove": _("Removing…")}[action]
+
+
 def explanation(action, mic=None):
     """What the action does, naming the mic it acts on (`mic`: its name)."""
     if action == "update":
@@ -131,6 +138,7 @@ class Recovery(QObject):
             self.mw.toast(_("Plug this mic in to repair it."), "warn")
             return False
         self.running = True
+        self.action = action
         self.target = target
         self._report_mic = target["name"] if target else mic
         self.say_done = say_done
@@ -222,6 +230,14 @@ def recovery_of(mw):
     if not hasattr(mw, "audio_recovery"):
         mw.audio_recovery = Recovery(mw)
     return mw.audio_recovery
+
+
+def taking_off(mw):
+    """The words for a job that takes the driver off while it runs ("Removing…",
+    "Cleaning up…"), else "": setting up isn't what the mic card should say then."""
+    r = getattr(mw, "audio_recovery", None)
+    job = getattr(r, "action", "") if r is not None and r.running else ""
+    return busy_text(job) if job in ("remove", "cleanup") else ""
 
 
 def ask(parent, action, lines, go_on):
@@ -318,6 +334,12 @@ class MicRow(QFrame):
         self.hint.setWordWrap(True)
         self.hint.setVisible(not mic["active"])
         v.addWidget(self.hint)
+        # while a job runs on this mic: that all the PC's sound stops a moment
+        self.drops = QLabel(self)
+        self.drops.setObjectName("hint")
+        self.drops.setWordWrap(True)
+        self.drops.hide()
+        v.addWidget(self.drops)
 
 
 HEAR = ("headphones", "speakers")   # config hear_on's answers ("" = never asked)
@@ -563,14 +585,20 @@ class RecoveryCard(QFrame):
         self.helper_hint.setObjectName("hint")
         self.helper_hint.setWordWrap(True)
         v.addWidget(self.helper_hint)
-        # the same job as the setup guide's mic step, so the same show (hides itself)
+        # the same job as the setup guide's mic step, so the same show (hides itself).
+        # It and the result line sit right under the row of the mic the job is on
+        # (_place), here only when that mic has no row
+        self.feedback = QVBoxLayout()
+        self.feedback.setSpacing(8)
+        v.addLayout(self.feedback)
         self.show_ = SetupShow()
-        v.addWidget(self.show_)
+        self.feedback.addWidget(self.show_)
         self.note = QLabel()
         self.note.setWordWrap(True)
         self.note.setObjectName("hint")
         self.note.hide()
-        v.addWidget(self.note)
+        self.feedback.addWidget(self.note)
+        self._job = None   # (action, GUID or None) of the job running or last done
         self.checked.connect(self._checked)
         self.listed.connect(self._listed)
         self.recovery.finished.connect(self._done)
@@ -717,6 +745,7 @@ class RecoveryCard(QFrame):
         focus = QApplication.focusWidget()
         keep = next(((g, a) for g, r in self.rows.items() for a, b in r.buttons.items()
                      if b is focus), None)
+        self._place(home=True)   # (not between rows that are going)
         for r in self.rows.values():
             r.hide()
             self.list.removeWidget(r)
@@ -769,14 +798,43 @@ class RecoveryCard(QFrame):
         self._target_name = name
         if self.recovery.start(action, target):
             dialog.accept()
+            self._job = (action, target["guid"] if target else None)
             self.note.hide()
             self._sync_busy()
 
+    def _place(self, home=False):
+        """The show and the result line right under the row of the job's mic. Only
+        moved between the card's own layouts: never a new parent, which would hide them
+        (and stop the show) or make them a window of their own for a moment."""
+        row = None if home or not self._job else self.rows.get(self._job[1])
+        at = self.list.indexOf(row) + 1 if row is not None else -1
+        if at > 0 and self.list.indexOf(self.show_) == at:
+            return   # already there
+        for w in (self.show_, self.note):
+            self.list.removeWidget(w)
+            self.feedback.removeWidget(w)
+        if at > 0:
+            self.list.insertWidget(at, self.show_)
+            self.list.insertWidget(at + 1, self.note)
+        else:
+            self.feedback.addWidget(self.show_)
+            self.feedback.addWidget(self.note)
+
     def _sync_busy(self):
         running = self.recovery.running
-        for r in self.rows.values():
-            for b in r.buttons.values():
+        action, on = self._job if running and self._job else ("", False)
+        for g, r in self.rows.items():
+            mine = on is not False and on == g
+            for a, b in r.buttons.items():
                 busy.set_busy(b, running)
+                b.setText(busy_text(a) if mine and a == action else action_text(a))
+            if mine:
+                r.drops.setText(_("If anything is found, audio will briefly stop.")
+                                if action == "cleanup" else
+                                _("Your PC's sound drops out for a second while Windows "
+                                  "reloads it."))
+            r.drops.setVisible(mine)
+        self._place()
         if running:
             self.pill.setText(_("Working…"))
             self.pill.show()

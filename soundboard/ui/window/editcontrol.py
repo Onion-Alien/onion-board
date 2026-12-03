@@ -26,6 +26,7 @@ from soundboard.core import errors, usage
 from soundboard.audio import livefx, renderworker, soundfx
 from soundboard import voicefx
 from soundboard.sounds import library, stream, videos
+from soundboard.win import systools
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sound, prune_cache
 from soundboard.ui.kit import modalframe, worker
@@ -163,6 +164,7 @@ class EditControl(Controller):
         else:
             d = self._new_editor(m, tab)
         self._editors[sid] = d
+        mw.cachectl.wake(sid)   # asleep (Release RAM): in before Preview is pressed
         self._layer_to(d)
         d._remember()   # (Undo's first step has Live controls as they are now)
         if d.player is not None:
@@ -617,7 +619,10 @@ class EditControl(Controller):
                        "warn")
             return
         if sys.platform == "win32":
-            subprocess.Popen(["explorer", "/select,", str(path)])
+            # by its full path (in the Windows folder, not System32), never a stray
+            # explorer.exe in the current folder or on PATH
+            subprocess.Popen([str(systools.system32().parent / "explorer.exe"),
+                              "/select,", str(path)])
         else:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
 

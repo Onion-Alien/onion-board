@@ -187,6 +187,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
         return no_sound(cfg, params)
     if action == "stop":
         mw.engine.stop(m.id)
+        mw.playctl.drop_pending(m.id)   # pressed while it's read in: it doesn't start
         for v in playing:   # and a Watch alarm ringing it (its bar clears by itself)
             if v.startswith(m.id + RING):
                 mw.engine.stop(v)

@@ -14,6 +14,12 @@ name: release
 # and checks only: no release, no scan.
 # It never sends a usage count: ONIONBOARD_NO_STATS is set for the build, and the
 # built app only ever runs with --selftest (build.ps1).
+# Code signing (SignPath Foundation's free signing for open-source projects): for a
+# tag, once the SIGNPATH_API_TOKEN secret and the SIGNPATH_ORGANIZATION_ID and
+# SIGNPATH_PROJECT_SLUG variables exist, Onion Board's own programs are signed before
+# the installer is made, then the installer itself. Each of the two signing requests
+# waits for a manual approval on signpath.io. Without them (and on dry runs) the same
+# steps run without signing, so a release is never held up by it.
 on:
   push:
     tags: ["v*"]
@@ -60,14 +66,18 @@ jobs:
     needs: gate
     if: needs.gate.outputs.skip != '1'
     runs-on: windows-latest
-    timeout-minutes: 60
+    # (a signing request waits up to an hour for its approval, twice)
+    timeout-minutes: 200
     permissions:
       contents: read
+      actions: read   # SignPath's action fetches the artifact to sign
     outputs:
-      sha: ${{ steps.build.outputs.sha }}
+      sha: ${{ steps.files.outputs.sha }}
+      signed: ${{ env.SIGN }}
     env:
       TAG: ${{ github.event.inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
       ONIONBOARD_NO_STATS: "1"
+      SIGN: ${{ (github.event.inputs.tag || (github.event_name == 'push' && github.ref_name)) != '' && secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -101,14 +111,102 @@ jobs:
             choco install mingw -y --no-progress
             "C:\ProgramData\mingw64\mingw64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           }
-      - name: Build (build.ps1 -Clean)
-        id: build
+      # The app first, then its own programs out to be signed (scripts/buildtools/codesign.py:
+      # OnionBoard.exe, its named helpers, the mic helper, the mic effect and the audio
+      # maths DLL; never Python's, Qt's or other projects' files), then the installer.
+      - name: Build the app (build.ps1 -Clean -NoInstaller)
         shell: pwsh
         run: |
-          ./build.ps1 -Clean
+          ./build.ps1 -Clean -NoInstaller
+          # (SignPath checks every signed file says this version)
+          $v = .venv\Scripts\python -c "import soundboard; print(soundboard.__version__)"
+          "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          .venv\Scripts\python scripts\buildtools\codesign.py collect dist\OnionBoard build\tosign
+          if ($LASTEXITCODE -ne 0) { throw "codesign.py collect failed" }
+          "Code signing: $(if ($env:SIGN -eq 'true') { 'on' } else { 'off (no tag, or SignPath not set up)' })" |
+            Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+      - name: The app's programs, to sign
+        id: app-unsigned
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-unsigned
+          path: build/tosign/
+          retention-days: 3
+      - name: Sign the app's programs (SignPath; approve the request on signpath.io)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.app-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/signed
+          parameters: |
+            version: "${{ env.VERSION }}"
+      # Signed or not, the same files go back (unsigned they're the same bytes), and the
+      # helpers' copies and the mic helper's manifest are redone from them.
+      - name: Put the signed programs back
+        shell: pwsh
+        run: |
+          $from = if ($env:SIGN -eq 'true') { "build\signed" } else { "build\tosign" }
+          .venv\Scripts\python scripts\buildtools\codesign.py restore $from dist\OnionBoard
+          if ($LASTEXITCODE -ne 0) { throw "codesign.py restore failed" }
+          if ($env:SIGN -eq 'true') {
+            foreach ($f in Get-ChildItem build\tosign -Recurse -File) {
+              $rel = $f.FullName.Substring((Resolve-Path build\tosign).Path.Length + 1)
+              $sig = Get-AuthenticodeSignature "dist\OnionBoard\$rel"
+              if ($sig.Status -ne 'Valid') { throw "dist\OnionBoard\$rel isn't signed: $($sig.Status)" }
+            }
+          }
+          & dist\OnionBoard\OnionBoard.exe --selftest | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "the app failed its self-test after signing" }
+      - name: Build the installer (build.ps1 -InstallerOnly)
+        shell: pwsh
+        run: |
+          ./build.ps1 -InstallerOnly
           if (-not (Test-Path dist\OnionBoardSetup.exe)) { throw "no dist\OnionBoardSetup.exe" }
           if (-not (Test-Path dist\com.onionalien.onionboard.streamDeckPlugin)) {
             throw "no dist\com.onionalien.onionboard.streamDeckPlugin (Node missing?)"
+          }
+          New-Item -ItemType Directory -Force build\installer-tosign | Out-Null
+          Copy-Item dist\OnionBoardSetup.exe build\installer-tosign\
+      - name: The installer, to sign
+        id: installer-unsigned
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: installer-unsigned
+          path: build/installer-tosign/
+          retention-days: 3
+      - name: Sign the installer (SignPath; approve the request on signpath.io)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.installer-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: build/installer-signed
+          parameters: |
+            version: "${{ env.VERSION }}"
+      - name: Release files
+        id: files
+        shell: pwsh
+        run: |
+          if ($env:SIGN -eq 'true') {
+            Copy-Item build\installer-signed\OnionBoardSetup.exe dist\OnionBoardSetup.exe -Force
+            $sig = Get-AuthenticodeSignature dist\OnionBoardSetup.exe
+            if ($sig.Status -ne 'Valid') { throw "OnionBoardSetup.exe isn't signed: $($sig.Status)" }
+            "Signed by: $($sig.SignerCertificate.Subject)" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
           }
           Copy-Item dist\OnionBoardSetup.exe dist\OnionBoardSetup-update.exe
           $sha = (Get-FileHash dist\OnionBoardSetup.exe -Algorithm SHA256).Hash.ToLower()
@@ -117,8 +215,8 @@ jobs:
           "Built OnionBoardSetup.exe: $mb MB, SHA-256 $sha" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item dist\OnionBoardSetup.exe, dist\OnionBoardSetup-update.exe, dist\com.onionalien.onionboard.streamDeckPlugin out\
-          if (Test-Path build\michelper\obmichelper\obmichelper.exe) {
-            Copy-Item build\michelper\obmichelper\obmichelper.exe out\
+          if (Test-Path dist\OnionBoard\_internal\michelper\obmichelper.exe) {
+            Copy-Item dist\OnionBoard\_internal\michelper\obmichelper.exe out\
           }
       # Windows (and a code-signing service) names a file by its version info: both the
       # app and the installer must say "Onion Board" and this version.
@@ -135,17 +233,6 @@ jobs:
               throw "$f says '$name $ver', not 'Onion Board $v'"
             }
           }
-      # Code signing goes here, once the project is accepted by SignPath Foundation
-      # (free signing for open-source projects): it signs only files built by this
-      # workflow from the public repo, and each release waits for a manual approval
-      # on signpath.io. The signed files then replace the ones in out\ (the SHA-256
-      # above must be taken after signing). Needs SIGNPATH_API_TOKEN and the
-      # organization/project IDs SignPath gives out; none exist yet.
-      - name: Code signing (SignPath, not set up yet)
-        if: ${{ false }}
-        shell: pwsh
-        run: |
-          throw "SignPath signing isn't set up yet"
       - uses: actions/upload-artifact@v7
         with:
           name: release-files
@@ -224,6 +311,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}   # (only here: the one step that writes)
           CLEAN: ${{ steps.vt.outputs.clean }}
+          SIGNED: ${{ needs.build.outputs.signed }}
           TOTAL: ${{ steps.vt.outputs.total }}
         run: |
           v="${TAG#v}"
@@ -233,6 +321,11 @@ jobs:
             vt="Virus scan: [VirusTotal scan](https://www.virustotal.com/gui/file/$SHA) ($CLEAN of $TOTAL engines clean)"
           else
             vt="Virus scan: [VirusTotal scan](https://www.virustotal.com/gui/file/$SHA) (TODO: scan and add the count)"
+          fi
+          if [ "$SIGNED" = "true" ]; then
+            signed="Code signing: free code signing provided by SignPath.io, certificate by SignPath Foundation: [code signing policy](https://onionalien.com/onionboard/code-signing/)"
+          else
+            signed="Code signing: not signed yet (signing through SignPath Foundation is coming), so Windows may warn: [code signing policy](https://onionalien.com/onionboard/code-signing/)"
           fi
           cat > notes.md <<EOF
           **TODO headline: one plain paragraph of at least ~220 characters on what this release brings (docs/DEVELOPING.md "Release").**
@@ -247,7 +340,7 @@ jobs:
 
           SHA-256 (OnionBoardSetup.exe): \`$SHA\`
           $vt
-          Code signing: free certificate from SignPath Foundation (applied for; until then, Windows may warn): [code signing policy](https://onionalien.com/onionboard/code-signing/)
+          $signed
           EOF
           gh release create "$TAG" out/OnionBoardSetup.exe out/OnionBoardSetup-update.exe \
             out/com.onionalien.onionboard.streamDeckPlugin \
