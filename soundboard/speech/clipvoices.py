@@ -100,8 +100,10 @@ def _write_list(clips: list[dict]) -> None:
 def clips() -> list[dict]:
     """Your clip voices, oldest first (an undone remove is back in its place):
     {"id", "name", "seconds", "added"}."""
-    return sorted(_read_list(),
-                  key=lambda c: c.get("added") if isinstance(c.get("added"), int) else 0)
+    def when(c: dict) -> int:
+        t = c.get("added")
+        return t if isinstance(t, int) else 0
+    return sorted(_read_list(), key=when)
 
 
 def voices() -> list[dict]:

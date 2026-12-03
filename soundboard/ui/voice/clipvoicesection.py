@@ -154,8 +154,10 @@ class AddClipDialog(modalframe.ModalDialog):
         self.path = f
         self.lbl_file.setText(Path(f).name)
         self.lbl_file.setToolTip(Path(f).name)
-        if not self.edit.text().strip():
-            self.edit.setText(Path(f).stem[:clipvoices.NAME_MAX])
+        edit = self.edit
+        assert edit is not None   # made in __init__ (typed Optional on ModalDialog)
+        if not edit.text().strip():
+            edit.setText(Path(f).stem[:clipvoices.NAME_MAX])
         self._check()
 
     def show_error(self, text: str):
@@ -163,11 +165,12 @@ class AddClipDialog(modalframe.ModalDialog):
         self.lbl_err.setVisible(bool(text))
 
     def _check(self):
-        self.yes_btn.setEnabled(bool(self.path) and self.chk_owned.isChecked())
+        if self.yes_btn is not None:
+            self.yes_btn.setEnabled(bool(self.path) and self.chk_owned.isChecked())
 
     @property
     def name(self) -> str:
-        return self.edit.text().strip()
+        return self.edit.text().strip() if self.edit is not None else ""
 
 
 class ClipVoiceSection(SourceSection):
