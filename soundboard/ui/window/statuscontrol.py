@@ -20,6 +20,7 @@ from soundboard.online import net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, icons, reveal
+from soundboard.ui.setup import audiorecovery
 from soundboard.ui.window import sidebar
 from soundboard.ui.window.alertcontrol import clean_mic_note
 from soundboard.ui.window.controller import Controller
@@ -443,6 +444,8 @@ class StatusControl(Controller):
                         else _("In your mic: Discord / games hear your sounds"))
             elif mic_busy and mw.micctl._autofixing:
                 pill = _("Fixing your mic…")
+            elif mw._attaching and audiorecovery.taking_off(mw):
+                pill = audiorecovery.taking_off(mw)
             elif mic_busy:
                 pill = _("Setting up…") if short else _("Setting up your mic…")
             elif route == "mic" and state != "missing":
@@ -542,7 +545,9 @@ class StatusControl(Controller):
         """The status box off the mic route (on it: _show_mic_status). Gives its reason."""
         mw = self.mw
         voice = bool(mw.cfg.mic_device) and mw.cfg.mic_enabled
-        if mw._attaching:   # on its way to the mic: the route only turns once it works
+        if mw._attaching and audiorecovery.taking_off(mw):
+            look = ("warn", "reload", audiorecovery.taking_off(mw))
+        elif mw._attaching:   # on its way to the mic: the route only turns once it works
             look = ("warn", "reload", _("Setting up…"))
         elif state == "off":
             look = ("", "headphones", _("Only you hear your sounds"))

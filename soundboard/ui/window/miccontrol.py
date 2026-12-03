@@ -25,7 +25,7 @@ from soundboard.online import micreport, net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons, modalframe, pcrestart, reveal, worker
-from soundboard.ui.setup import virtualmicbox
+from soundboard.ui.setup import audiorecovery, virtualmicbox
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.routecontrol import MIC_FAILED
 
@@ -198,6 +198,9 @@ class MicControl(Controller):
             look = ("warn", "reload", _("Fixing your mic…"), _("Fixing…"),
                     _("Windows took Onion Board off your mic. It's going back on: your "
                       "sound drops out for a second."), None)
+        elif mw._attaching and audiorecovery.taking_off(mw):
+            off = audiorecovery.taking_off(mw)   # (Remove: never "Setting up…")
+            look = ("warn", "reload", off, off, step, None)
         elif mw._attaching:
             look = ("warn", "reload", _("Setting up…"), _("Setting up…"), step, None)
         elif state == "missing" and settling:
