@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import zlib
+from collections.abc import Callable, Sequence
 from string import Template
 from typing import TYPE_CHECKING
 
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QHBoxLayout, QLa
 
 from soundboard.ui.kit import theme
 from soundboard.i18n import _, ngettext
+from soundboard.online.quality import _Shown as _ShownTable
 from soundboard.online.radio import Station
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.panel import Flow as _Flow
@@ -53,21 +55,38 @@ GENRES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("News & Talk", ("news", "talk", "sport", "information", "public radio", "politics")),
 )
 _GENRE_WORDS: dict[str, tuple[str, ...]] = dict(GENRES)
-GENRE_LABELS = {"Pop": _("Pop"), "Rock": _("Rock"), "Dance": _("Dance"),
-                "Hip-hop": _("Hip-hop"), "Jazz & Soul": _("Jazz & Soul"),
-                "Classical": _("Classical"), "Chill": _("Chill"), "Oldies": _("Oldies"),
-                "Country & Folk": _("Country & Folk"), "Latin": _("Latin"),
-                "Reggae": _("Reggae"), "News & Talk": _("News & Talk")}
+
+
+class _ShownList(Sequence):
+    """A list whose labels are translated each time it's read: kept as plain tuples,
+    they'd stay in the language this module was first imported in."""
+
+    def __init__(self, make: Callable[[], tuple]):
+        self._make = make
+
+    def __getitem__(self, i):
+        return self._make()[i]
+
+    def __len__(self):
+        return len(self._make())
+
+
+GENRE_LABELS = _ShownTable(lambda: {
+    "Pop": _("Pop"), "Rock": _("Rock"), "Dance": _("Dance"), "Hip-hop": _("Hip-hop"),
+    "Jazz & Soul": _("Jazz & Soul"), "Classical": _("Classical"), "Chill": _("Chill"),
+    "Oldies": _("Oldies"), "Country & Folk": _("Country & Folk"), "Latin": _("Latin"),
+    "Reggae": _("Reggae"), "News & Talk": _("News & Talk")})
 
 # (label, key) — None keeps the list's own order (most listened / starred / most recent)
-SORTS = ((_("Default order"), None),
-         (_("Most listened"), lambda s: -s.clicks),
-         (_("Trending"), lambda s: -s.trend),
-         (_("Most voted"), lambda s: -s.votes),
-         (_("Name A–Z"), lambda s: s.name.lower()),
-         (_("Best quality"), lambda s: -s.bitrate))
-QUALITIES = ((_("Any quality"), 0), (_("{kbps} kbps +", kbps=128), 128),
-             (_("{kbps} kbps +", kbps=192), 192), (_("{kbps} kbps +", kbps=256), 256))
+SORTS = _ShownList(lambda: ((_("Default order"), None),
+                            (_("Most listened"), lambda s: -s.clicks),
+                            (_("Trending"), lambda s: -s.trend),
+                            (_("Most voted"), lambda s: -s.votes),
+                            (_("Name A–Z"), lambda s: s.name.lower()),
+                            (_("Best quality"), lambda s: -s.bitrate)))
+QUALITIES = _ShownList(lambda: ((_("Any quality"), 0), (_("{kbps} kbps +", kbps=128), 128),
+                                (_("{kbps} kbps +", kbps=192), 192),
+                                (_("{kbps} kbps +", kbps=256), 256)))
 
 
 def in_genre(s: Station, genre: str) -> bool:
