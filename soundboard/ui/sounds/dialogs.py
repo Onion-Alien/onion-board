@@ -81,26 +81,34 @@ NO_LAYER: tuple = (1.0, 0.0, None, {})   # Live controls at rest: (speed, pitch,
 
 def _rebased(part: dict, old: tuple, new: tuple) -> dict:
     """A splice's own settings, made under Live controls `old`, sounding the same under
-    `new`. Only what it has of its own moves: what it doesn't, it never had."""
+    `new`: the main track moved Live controls, and the splice keeps the levels it had
+    (a plain one too: it was hearing `old`, so it keeps hearing that)."""
     out = dict(part)
-    speed = float(part.get("speed", 1.0))
+    speed = float(part.get("speed", 1.0)) * old[0] / new[0]
     if abs(speed - 1) >= 1e-3:
-        out["speed"] = speed * old[0] / new[0]
-        if abs(out["speed"] - 1) < 1e-3:   # (it was only making up for theirs)
-            del out["speed"]
-            out.pop("tape", None)
-    pitch = float(part.get("pitch", 0.0))
+        out["speed"] = speed
+        if old[2] is not None and abs(old[0] - 1) >= 1e-3:   # heard with theirs' Keep pitch
+            out["tape"] = not old[2]
+    else:   # (it was only making up for theirs)
+        out.pop("speed", None)
+        out.pop("tape", None)
+    pitch = float(part.get("pitch", 0.0)) + old[1] - new[1]
     if abs(pitch) >= 1e-3:
-        out["pitch"] = pitch + old[1] - new[1]
+        out["pitch"] = pitch
+    else:
+        out.pop("pitch", None)
     stages = part.get("live") or []
-    if stages:
-        vol = 1.0
-        for st in stages:
-            vol *= st.get(livefx.VOLUME.key, livefx.VOLUME.default) / 100
-        stage = {k: v + old[3].get(k, 0.0) - new[3].get(k, 0.0)
-                 for k, v in soundfx.live_merged(stages).items()}
-        stage = livefx.clean({**stage, livefx.VOLUME.key: vol * 100})
-        out["live"] = [stage] if stage else []
+    vol = 1.0
+    for st in stages:
+        vol *= st.get(livefx.VOLUME.key, livefx.VOLUME.default) / 100
+    own = soundfx.live_merged(stages)
+    keys = set(own) | set(old[3]) | set(new[3])
+    stage = {k: own.get(k, 0.0) + old[3].get(k, 0.0) - new[3].get(k, 0.0) for k in keys}
+    stage = livefx.clean({**stage, livefx.VOLUME.key: vol * 100})
+    if stage:
+        out["live"] = [stage]
+    else:
+        out.pop("live", None)
     return out
 
 
@@ -570,8 +578,7 @@ class EffectsPanel(QObject):
         old, self._layer = self._layer, layer
         if self._moving_layer:   # the splices sound as they did: theirs are their own
             wave = self.trim.wave
-            wave.parts = [soundfx.clean_part(_rebased(p, old, layer)) if p else p
-                          for p in wave.parts]
+            wave.parts = [soundfx.clean_part(_rebased(p, old, layer)) for p in wave.parts]
         if self.part is None:
             self._show_knobs(soundfx.clean(own))
         else:
