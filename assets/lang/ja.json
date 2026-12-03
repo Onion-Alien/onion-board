@@ -5091,13 +5091,9 @@
   "Third voice": "3つ目の声",
   "Two to four more voices at intervals from yours: a chord, a choir.": "あなたの声に重なる2〜4つの声：コード、合唱。",
   "Add an effect to start building your voice.": "エフェクトを追加して、自分だけの声を作りましょう。",
-  "Add effects": "エフェクトを追加",
-  "Available effects": "使用できるエフェクト",
   "Choose background sounds in Simple or the Effects menu.": "背景音は「シンプル」タブか「エフェクト」メニューで選びます。",
   "Compare with your original voice while testing. Only you hear it.": "テスト中に元の声と比べられます。聞こえるのは自分だけです。",
-  "Edit effect": "エフェクトを編集",
   "Effect group": "エフェクトのグループ",
-  "Effect settings": "エフェクト設定",
   "Finishing": "仕上げ",
   "Gentle": "穏やか",
   "Hear original": "元の声を聞く",
@@ -5111,9 +5107,6 @@
   "Subtle": "控えめ",
   "Warm": "温かい",
   "Your voice": "自分の声",
-  "{n} effect on": [
-    "{n} 個のエフェクトが有効"
-  ],
   "{n} setting changed": [
     "{n} 件の設定を変更"
   ],
@@ -5145,9 +5138,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "ハーモニーは最大4つの声を重ねられ、コーラスはあなたの声を最大8つまで重ねられます。",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "長い曲でウィンドウが固まらなくなり、ウイルス対策ソフトがダウンローダーをつかんでいても検索が再び動きます。",
   "More voices for Harmony and Chorus": "ハーモニーとコーラスの声が増えました",
-  "Add another": "もう1つ追加",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "このボイスの上に別のボイスを重ねます（Robot + Demon）。混ぜたボイスはこのボタンの下に表示され、そこで音量を下げたり削除したりできます。",
-  "Adds it again on top of your voice, so it plays twice": "自分の声の上にもう一度追加して、2回かかるようにします",
   "Change how much of it you hear, or turn it off": "聞こえる量を変えるか、オフにします",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "エフェクトは上から順にかかります。ドラッグで順番を変えられます。混ぜたボイスは自分の声の上に重なります。",
   "Extra effects": "追加のエフェクト",
@@ -5159,14 +5150,10 @@
   "Move up": "上へ移動",
   "Part of “{voice}”, mixed in on top of your voice.": "自分の声の上に混ぜた「{voice}」の一部です。",
   "Remove “{voice}”": "「{voice}」を削除",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "このボイスは自分のエフェクトの後、自分の声の上に重なります。「自分の声」でエフェクトを選んで変更するか、「エフェクトを追加」からさらに追加できます。",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "混ぜられるボイスは最大 {n} 個です。1つ削除してから追加してください。"
   ],
   "all of it": "すべて",
-  "{n} voice mixed in": [
-    "{n} 個のボイスを混ぜています"
-  ],
   "{voice} · off": "{voice} · オフ",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "「{voice}」には混ぜられるエフェクトがありません",
@@ -5188,7 +5175,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "ヘッドホンの音切れが減り、モニターが消えてもアプリは開いたままです。",
   "Remove effect": "エフェクトを削除",
   "Remove voice": "声を削除",
-  "Signal flow": "信号の流れ",
   "Add to": "追加先",
   "AI": "AI",
   "Check your API key.": "APIキーを確認してください。",
@@ -5296,5 +5282,29 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "任意のアドオン: 約 120 MB、このプロジェクトの GitHub ページから。",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "アドオンを削除します（PC 上で約 300 MB）。ボイスは残ります。",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS は任意のアドオンです: 約 120 MB のダウンロード（音声モデルとランタイム）。「Pocket TTS を入手」を押すまで何もダウンロードしません。",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: 入力した文を読み上げます。右クリックで聞いたり削除したりできます。"
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: 入力した文を読み上げます。右クリックで聞いたり削除したりできます。",
+  "Added {effect}": "{effect} を追加しました",
+  "Animals": "動物",
+  "Close library": "ライブラリを閉じる",
+  "Effect library": "エフェクトライブラリ",
+  "In this voice": "このボイスの中身",
+  "More settings ({n})": [
+    "その他の設定 ({n})"
+  ],
+  "Processing order": "エフェクトの順番",
+  "Removed {effect}": "{effect} を外しました",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "このボイスはあなたの声の上で、あなたのエフェクトの後に鳴ります。変えるにはリストでそのエフェクトを選ぶか、ライブラリからさらに追加してください。",
+  "What happened": "起きたこと",
+  "Your effects": "あなたのエフェクト",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} はすでに「{voice}」に入っています。下で選ばれています。",
+  "{n} effect": [
+    "{n} 個のエフェクト"
+  ],
+  "{n} in this voice": [
+    "このボイスに {n} 個"
+  ],
+  "{n} of {total} effect": [
+    "{total} 個中 {n} 個のエフェクト"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

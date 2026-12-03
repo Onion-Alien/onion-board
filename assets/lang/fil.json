@@ -5185,13 +5185,9 @@
   "Third voice": "Ikatlong boses",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Dalawa hanggang apat pang boses sa interval mula sa iyo: isang chord, isang koro.",
   "Add an effect to start building your voice.": "Magdagdag ng effect para simulan ang paggawa ng boses mo.",
-  "Add effects": "Magdagdag ng mga effect",
-  "Available effects": "Mga available na effect",
   "Choose background sounds in Simple or the Effects menu.": "Pumili ng tunog sa background sa Simple o sa menu ng Effects.",
   "Compare with your original voice while testing. Only you hear it.": "Ikumpara sa orihinal mong boses habang sumusubok. Ikaw lang ang makakarinig nito.",
-  "Edit effect": "I-edit ang effect",
   "Effect group": "Grupo ng effect",
-  "Effect settings": "Mga setting ng effect",
   "Finishing": "Panghuling ayos",
   "Gentle": "Banayad",
   "Hear original": "Pakinggan ang orihinal",
@@ -5205,10 +5201,6 @@
   "Subtle": "Bahagya",
   "Warm": "Mainit",
   "Your voice": "Boses mo",
-  "{n} effect on": [
-    "{n} effect ang naka-on",
-    "{n} effect ang naka-on"
-  ],
   "{n} setting changed": [
     "{n} setting ang nabago",
     "{n} setting ang nabago"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Kayang magpatong ng Harmony ng hanggang apat na boses, at ang Chorus ng hanggang walong kopya ng boses mo.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Hindi na nagfi-freeze ang window sa mahahabang kanta, at gumagana ulit ang search kapag hawak ng antivirus ang downloader.",
   "More voices for Harmony and Chorus": "Mas maraming boses para sa Harmony at Chorus",
-  "Add another": "Magdagdag pa ng isa",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Magdagdag ng ibang boses sa ibabaw nito (Robot + Demon). Lumalabas sa ilalim ng mga button na ito ang bawat boses na inihalo mo: doon mo ito mahihinaan o maaalis.",
-  "Adds it again on top of your voice, so it plays twice": "Idinadagdag ulit ito sa ibabaw ng boses mo, kaya dalawang beses itong tutunog",
   "Change how much of it you hear, or turn it off": "Baguhin kung gaano mo ito naririnig, o i-off",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Tumatakbo ang mga effect mula itaas pababa. I-drag para baguhin ang ayos. Tumutunog sa ibabaw ng boses mo ang mga inihalong boses.",
   "Extra effects": "Mga dagdag na effect",
@@ -5255,16 +5245,11 @@
   "Move up": "Itaas",
   "Part of “{voice}”, mixed in on top of your voice.": "Bahagi ng “{voice}”, na inihalo sa ibabaw ng boses mo.",
   "Remove “{voice}”": "Alisin ang “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Tumutunog ang boses na ito sa ibabaw ng sa iyo, pagkatapos ng sarili mong mga effect. Pumili ng isa sa mga effect nito sa “Boses mo” para baguhin, o magdagdag pa mula sa “Magdagdag ng mga effect”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Hanggang {n} boses ang puwede mong ihalo. Mag-alis ng isa para magdagdag ng iba.",
     "Hanggang {n} boses ang puwede mong ihalo. Mag-alis ng isa para magdagdag ng iba."
   ],
   "all of it": "lahat",
-  "{n} voice mixed in": [
-    "{n} boses ang inihalo",
-    "{n} boses ang inihalo"
-  ],
   "{voice} · off": "{voice} · off",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "Walang effect ang “{voice}” na maihahalo",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Mas bihirang maputol ang headphones mo, at nananatiling bukas ang app kapag namatay ang mga monitor mo.",
   "Remove effect": "Alisin ang epekto",
   "Remove voice": "Alisin ang boses",
-  "Signal flow": "Daloy ng signal",
   "Add to": "Idagdag sa",
   "AI": "AI",
   "Check your API key.": "Suriin ang iyong API key.",
@@ -5395,5 +5379,33 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Opsyonal na add-on: mga 120 MB, mula sa GitHub page ng project na ito.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Binubura ang add-on (mga 300 MB sa PC mo). Mananatili ang mga voice mo.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Opsyonal na add-on ang Pocket TTS: mga 120 MB ang ida-download (ang speech model at runtime nito). Walang dina-download hanggang pindutin mo ang Kunin ang Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: binabasa ang mga type mong linya. I-right-click para pakinggan o alisin ito."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: binabasa ang mga type mong linya. I-right-click para pakinggan o alisin ito.",
+  "Added {effect}": "Naidagdag ang {effect}",
+  "Animals": "Mga hayop",
+  "Close library": "Isara ang library",
+  "Effect library": "Library ng effects",
+  "In this voice": "Sa boses na ito",
+  "More settings ({n})": [
+    "Iba pang setting ({n})",
+    "Iba pang setting ({n})"
+  ],
+  "Processing order": "Pagkakasunod ng effects",
+  "Removed {effect}": "Inalis ang {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Tumutunog ang boses na ito sa ibabaw ng boses mo, pagkatapos ng sarili mong effects. Pumili ng isa sa effects nito sa listahan para baguhin ito, o dagdagan pa mula sa library.",
+  "What happened": "Ano ang nangyari",
+  "Your effects": "Mga effect mo",
+  "{effect} is already in “{voice}”: it's selected below.": "Nasa “{voice}” na ang {effect}: naka-select ito sa ibaba.",
+  "{n} effect": [
+    "{n} effect",
+    "{n} na effect"
+  ],
+  "{n} in this voice": [
+    "{n} sa boses na ito",
+    "{n} sa boses na ito"
+  ],
+  "{n} of {total} effect": [
+    "{n} sa {total} effect",
+    "{n} sa {total} na effect"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

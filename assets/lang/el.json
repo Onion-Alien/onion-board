@@ -5183,13 +5183,9 @@
   "Third voice": "Τρίτη φωνή",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Δύο έως τέσσερις ακόμα φωνές σε διαστήματα από τη δική σου: συγχορδία, χορωδία.",
   "Add an effect to start building your voice.": "Πρόσθεσε ένα εφέ για να φτιάξεις τη φωνή σου.",
-  "Add effects": "Προσθήκη εφέ",
-  "Available effects": "Διαθέσιμα εφέ",
   "Choose background sounds in Simple or the Effects menu.": "Διάλεξε ήχους φόντου στην Απλή προβολή ή στο μενού Εφέ.",
   "Compare with your original voice while testing. Only you hear it.": "Σύγκρινε με την αρχική σου φωνή στη δοκιμή. Την ακούς μόνο εσύ.",
-  "Edit effect": "Επεξεργασία εφέ",
   "Effect group": "Ομάδα εφέ",
-  "Effect settings": "Ρυθμίσεις εφέ",
   "Finishing": "Τελικές ρυθμίσεις",
   "Gentle": "Ήπιο",
   "Hear original": "Άκου την αρχική",
@@ -5203,10 +5199,6 @@
   "Subtle": "Διακριτικό",
   "Warm": "Ζεστό",
   "Your voice": "Η φωνή σου",
-  "{n} effect on": [
-    "{n} ενεργό εφέ",
-    "{n} ενεργά εφέ"
-  ],
   "{n} setting changed": [
     "Άλλαξε {n} ρύθμιση",
     "Άλλαξαν {n} ρυθμίσεις"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Η Αρμονία στοιβάζει έως τέσσερις φωνές και η Χορωδία έως οκτώ αντίγραφα της φωνής σου.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Τα μεγάλα τραγούδια δεν παγώνουν πια το παράθυρο, και η αναζήτηση δουλεύει ξανά όταν ένα antivirus κρατά το πρόγραμμα λήψης.",
   "More voices for Harmony and Chorus": "Περισσότερες φωνές για Αρμονία και Χορωδία",
-  "Add another": "Πρόσθεσε άλλο ένα",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Βάλε μια άλλη φωνή πάνω σε αυτή (Robot + Demon). Κάθε φωνή που αναμειγνύεις εμφανίζεται κάτω από αυτά τα κουμπιά: εκεί μπορείς να τη χαμηλώσεις ή να την αφαιρέσεις.",
-  "Adds it again on top of your voice, so it plays twice": "Το προσθέτει ξανά πάνω στη φωνή σου, ώστε να ακούγεται δύο φορές",
   "Change how much of it you hear, or turn it off": "Άλλαξε πόσο την ακούς ή κλείσ' την",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Τα εφέ τρέχουν από πάνω προς τα κάτω. Σύρε τα για να αλλάξεις τη σειρά. Οι φωνές που αναμειγνύεις ακούγονται πάνω στη δική σου.",
   "Extra effects": "Επιπλέον εφέ",
@@ -5255,16 +5245,11 @@
   "Move up": "Μετακίνηση πάνω",
   "Part of “{voice}”, mixed in on top of your voice.": "Μέρος του «{voice}», αναμεμειγμένο πάνω στη φωνή σου.",
   "Remove “{voice}”": "Αφαίρεση «{voice}»",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Αυτή η φωνή ακούγεται πάνω στη δική σου, μετά τα δικά σου εφέ. Διάλεξε ένα από τα εφέ της στο «Η φωνή σου» για να το αλλάξεις ή πρόσθεσε κι άλλα από το «Προσθήκη εφέ».",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Μπορείς να αναμείξεις έως {n} φωνή. Αφαίρεσε μία για να προσθέσεις άλλη.",
     "Μπορείς να αναμείξεις έως {n} φωνές. Αφαίρεσε μία για να προσθέσεις άλλη."
   ],
   "all of it": "όλη",
-  "{n} voice mixed in": [
-    "{n} αναμεμειγμένη φωνή",
-    "{n} αναμεμειγμένες φωνές"
-  ],
   "{voice} · off": "{voice} · κλειστό",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "Το «{voice}» δεν έχει εφέ για ανάμειξη",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Τα ακουστικά σου κόβονται λιγότερο και η εφαρμογή μένει ανοιχτή όταν σβήνουν οι οθόνες σου.",
   "Remove effect": "Αφαίρεση εφέ",
   "Remove voice": "Αφαίρεση φωνής",
-  "Signal flow": "Ροή σήματος",
   "Add to": "Προσθήκη σε",
   "AI": "ΤΝ",
   "Check your API key.": "Έλεγξε το κλειδί API σου.",
@@ -5395,5 +5379,33 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Ένα προαιρετικό πρόσθετο: περίπου 120 MB, από τη σελίδα του έργου στο GitHub.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Διαγράφει το πρόσθετο (περίπου 300 MB στον υπολογιστή σου). Οι φωνές σου μένουν.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Το Pocket TTS είναι ένα προαιρετικό πρόσθετο: περίπου 120 MB για λήψη (το μοντέλο ομιλίας και το περιβάλλον εκτέλεσής του). Τίποτα δεν κατεβαίνει μέχρι να πατήσεις Πάρε το Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: διαβάζει τις γραμμές που γράφεις. Κάνε δεξί κλικ για να το ακούσεις ή να το αφαιρέσεις."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: διαβάζει τις γραμμές που γράφεις. Κάνε δεξί κλικ για να το ακούσεις ή να το αφαιρέσεις.",
+  "Added {effect}": "Προστέθηκε: {effect}",
+  "Animals": "Ζώα",
+  "Close library": "Κλείσιμο βιβλιοθήκης",
+  "Effect library": "Βιβλιοθήκη εφέ",
+  "In this voice": "Σε αυτή τη φωνή",
+  "More settings ({n})": [
+    "Περισσότερες ρυθμίσεις ({n})",
+    "Περισσότερες ρυθμίσεις ({n})"
+  ],
+  "Processing order": "Σειρά των εφέ",
+  "Removed {effect}": "Αφαιρέθηκε: {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Αυτή η φωνή παίζει πάνω από τη δική σου, μετά τα δικά σου εφέ. Διάλεξε ένα από τα εφέ της στη λίστα για να το αλλάξεις, ή πρόσθεσέ της κι άλλα από τη βιβλιοθήκη.",
+  "What happened": "Τι έγινε",
+  "Your effects": "Τα εφέ σου",
+  "{effect} is already in “{voice}”: it's selected below.": "Το {effect} είναι ήδη στο «{voice}»: είναι επιλεγμένο παρακάτω.",
+  "{n} effect": [
+    "{n} εφέ",
+    "{n} εφέ"
+  ],
+  "{n} in this voice": [
+    "{n} σε αυτή τη φωνή",
+    "{n} σε αυτή τη φωνή"
+  ],
+  "{n} of {total} effect": [
+    "{n} από {total} εφέ",
+    "{n} από {total} εφέ"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

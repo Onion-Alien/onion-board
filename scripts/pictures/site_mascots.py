@@ -363,7 +363,7 @@ BUN_PARTS = [
     ("if angry > 0.5:", "vein"),
     ("p.restore()   # (the head's frame)", "wave"),
     ("bunnyfit.draw(p, tuple(n for n in body", "fit-neck"),
-    ('if prop != "headphones":', "mic"),
+    ("in bunposes.PROP_NAMES:", "mic"),   # (the prop in his paws: a pose's, or the mic)
 ]
 
 OWL_PARTS = [

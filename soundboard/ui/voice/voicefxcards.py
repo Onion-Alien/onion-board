@@ -52,7 +52,7 @@ class VoiceFxCards(_Base):
         sound_list: Any
 
     # ------------------------------------------------------------------ the window
-    DLG_SIZE = QSize(660, 720)
+    DLG_SIZE = QSize(900, 820)
 
     def _backdrop_row(self):
         """The Background's card (None before it's made, or an add-on took its place)."""

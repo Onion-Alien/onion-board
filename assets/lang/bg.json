@@ -5183,13 +5183,9 @@
   "Third voice": "Трети глас",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Още два до четири гласа на интервали от твоя: акорд, хор.",
   "Add an effect to start building your voice.": "Добави ефект, за да започнеш да създаваш свой глас.",
-  "Add effects": "Добави ефекти",
-  "Available effects": "Налични ефекти",
   "Choose background sounds in Simple or the Effects menu.": "Избери фонови звуци в Опростен режим или от менюто Ефекти.",
   "Compare with your original voice while testing. Only you hear it.": "Сравни с оригиналния си глас по време на теста. Само ти го чуваш.",
-  "Edit effect": "Редактирай ефекта",
   "Effect group": "Група ефекти",
-  "Effect settings": "Настройки на ефекта",
   "Finishing": "Финална обработка",
   "Gentle": "Леко",
   "Hear original": "Чуй оригинала",
@@ -5203,10 +5199,6 @@
   "Subtle": "Деликатно",
   "Warm": "Топъл",
   "Your voice": "Твоят глас",
-  "{n} effect on": [
-    "{n} включен ефект",
-    "{n} включени ефекта"
-  ],
   "{n} setting changed": [
     "{n} променена настройка",
     "{n} променени настройки"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Хармония може да наслагва до четири гласа, а Хорус – до осем копия на гласа ти.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Дългите песни вече не забиват прозореца, а търсенето отново работи, когато антивирусът държи програмата за изтегляне.",
   "More voices for Harmony and Chorus": "Повече гласове за Хармония и Хорус",
-  "Add another": "Добави още веднъж",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Сложи друг глас върху този (Robot + Demon). Всеки смесен глас се появява под тези бутони: там можеш да го намалиш или махнеш.",
-  "Adds it again on top of your voice, so it plays twice": "Добавя го още веднъж върху гласа ти, за да звучи два пъти",
   "Change how much of it you hear, or turn it off": "Промени колко го чуваш или го изключи",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Ефектите вървят отгоре надолу. Плъзни ги, за да смениш реда. Смесените гласове звучат върху твоя.",
   "Extra effects": "Допълнителни ефекти",
@@ -5255,16 +5245,11 @@
   "Move up": "Премести нагоре",
   "Part of “{voice}”, mixed in on top of your voice.": "Част от „{voice}“, смесен върху гласа ти.",
   "Remove “{voice}”": "Махни „{voice}“",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Този глас звучи върху твоя, след собствените ти ефекти. Избери един от ефектите му в „Твоят глас“, за да го промениш, или добави още от „Добави ефекти“.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Можеш да смесиш до {n} глас. Махни един, за да добавиш друг.",
     "Можеш да смесиш до {n} гласа. Махни един, за да добавиш друг."
   ],
   "all of it": "целия",
-  "{n} voice mixed in": [
-    "{n} смесен глас",
-    "{n} смесени гласа"
-  ],
   "{voice} · off": "{voice} · изкл.",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "„{voice}“ няма ефекти за смесване",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Слушалките ти прекъсват по-рядко, а приложението остава отворено, когато мониторите се изключат.",
   "Remove effect": "Премахни ефекта",
   "Remove voice": "Премахни гласа",
-  "Signal flow": "Път на сигнала",
   "Add to": "Добави към",
   "AI": "ИИ",
   "Check your API key.": "Провери ключа за API.",
@@ -5395,5 +5379,33 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Допълнителна добавка: около 120 MB, от страницата на проекта в GitHub.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Изтрива добавката (около 300 MB на твоя компютър). Гласовете ти остават.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS е допълнителна добавка: около 120 MB за изтегляне (моделът за говор и средата му). Нищо не се изтегля, докато не натиснеш Вземи Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: чете написаните ти редове. Щракни с десния бутон, за да го чуеш или премахнеш."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: чете написаните ти редове. Щракни с десния бутон, за да го чуеш или премахнеш.",
+  "Added {effect}": "Добавено: {effect}",
+  "Animals": "Животни",
+  "Close library": "Затвори библиотеката",
+  "Effect library": "Библиотека с ефекти",
+  "In this voice": "В този глас",
+  "More settings ({n})": [
+    "Още настройки ({n})",
+    "Още настройки ({n})"
+  ],
+  "Processing order": "Ред на ефектите",
+  "Removed {effect}": "Махнато: {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Този глас звучи върху твоя, след твоите ефекти. Избери един от ефектите му в списъка, за да го промениш, или му добави още от библиотеката.",
+  "What happened": "Какво стана",
+  "Your effects": "Твоите ефекти",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} вече е в „{voice}“: избран е по-долу.",
+  "{n} effect": [
+    "{n} ефект",
+    "{n} ефекта"
+  ],
+  "{n} in this voice": [
+    "{n} в този глас",
+    "{n} в този глас"
+  ],
+  "{n} of {total} effect": [
+    "{n} от {total} ефект",
+    "{n} от {total} ефекта"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

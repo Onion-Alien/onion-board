@@ -5153,13 +5153,9 @@
   "Third voice": "Terceira voz",
   "Two to four more voices at intervals from yours: a chord, a choir.": "De duas a quatro vozes a mais em intervalos da tua: um acorde, um coro.",
   "Add an effect to start building your voice.": "Adiciona um efeito para começares a criar a tua voz.",
-  "Add effects": "Adicionar efeitos",
-  "Available effects": "Efeitos disponíveis",
   "Choose background sounds in Simple or the Effects menu.": "Escolhe os sons de fundo no separador Simples ou no menu Efeitos.",
   "Compare with your original voice while testing. Only you hear it.": "Compara com a tua voz original durante o teste. Só tu a ouves.",
-  "Edit effect": "Editar efeito",
   "Effect group": "Grupo de efeitos",
-  "Effect settings": "Definições do efeito",
   "Finishing": "Acabamento",
   "Gentle": "Suave",
   "Hear original": "Ouvir original",
@@ -5173,10 +5169,6 @@
   "Subtle": "Subtil",
   "Warm": "Quente",
   "Your voice": "A tua voz",
-  "{n} effect on": [
-    "{n} efeito ativo",
-    "{n} efeitos ativos"
-  ],
   "{n} setting changed": [
     "{n} definição alterada",
     "{n} definições alteradas"
@@ -5209,9 +5201,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "A Harmonia pode sobrepor até quatro vozes, e o Coro até oito cópias da tua voz.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "As músicas longas já não bloqueiam a janela, e as pesquisas voltam a funcionar quando um antivírus prende o programa de transferência.",
   "More voices for Harmony and Chorus": "Mais vozes para Harmonia e Coro",
-  "Add another": "Adicionar outro",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Adiciona outra voz por cima desta (Robot + Demon). Cada voz que misturares aparece por baixo destes botões: aí podes baixá-la ou removê-la.",
-  "Adds it again on top of your voice, so it plays twice": "Adiciona-o outra vez por cima da tua voz, para tocar duas vezes",
   "Change how much of it you hear, or turn it off": "Muda quanto ouves, ou desliga",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Os efeitos correm de cima para baixo. Arrasta-os para mudar a ordem. As vozes que misturares tocam por cima da tua.",
   "Extra effects": "Efeitos extra",
@@ -5223,16 +5213,11 @@
   "Move up": "Mover para cima",
   "Part of “{voice}”, mixed in on top of your voice.": "Parte de “{voice}”, misturada por cima da tua voz.",
   "Remove “{voice}”": "Remover “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Esta voz toca por cima da tua, depois dos teus próprios efeitos. Escolhe um dos efeitos dela em “A tua voz” para o mudar, ou adiciona mais em “Adicionar efeitos”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Podes misturar até {n} voz. Remove uma para adicionar outra.",
     "Podes misturar até {n} vozes. Remove uma para adicionar outra."
   ],
   "all of it": "tudo",
-  "{n} voice mixed in": [
-    "{n} voz misturada",
-    "{n} vozes misturadas"
-  ],
   "{voice} · off": "{voice} · desligada",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}” não tem efeitos para misturar",
@@ -5286,7 +5271,6 @@
   "smooth": "suave",
   "Remove effect": "Remover efeito",
   "Remove voice": "Remover voz",
-  "Signal flow": "Fluxo do sinal",
   "Add to": "Adicionar a",
   "AI": "IA",
   "Check your API key.": "Verifica a tua chave de API.",
@@ -5395,5 +5379,33 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Um suplemento opcional: cerca de 120 MB, da página do GitHub deste projeto.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Elimina o suplemento (cerca de 300 MB no teu PC). As tuas vozes ficam.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "O Pocket TTS é um suplemento opcional: cerca de 120 MB para transferir (o modelo de fala e o ambiente de execução). Nada é transferido até carregares em Obter o Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: lê as frases que escreveres. Clica com o botão direito para ouvir ou remover."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: lê as frases que escreveres. Clica com o botão direito para ouvir ou remover.",
+  "Added {effect}": "{effect} adicionado",
+  "Animals": "Animais",
+  "Close library": "Fechar biblioteca",
+  "Effect library": "Biblioteca de efeitos",
+  "In this voice": "Nesta voz",
+  "More settings ({n})": [
+    "Mais definições ({n})",
+    "Mais definições ({n})"
+  ],
+  "Processing order": "Ordem dos efeitos",
+  "Removed {effect}": "{effect} removido",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Esta voz toca por cima da tua, depois dos teus próprios efeitos. Escolhe um dos efeitos dela na lista para o mudar, ou adiciona mais a partir da biblioteca.",
+  "What happened": "O que aconteceu",
+  "Your effects": "Os teus efeitos",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} já está em «{voice}»: está selecionado abaixo.",
+  "{n} effect": [
+    "{n} efeito",
+    "{n} efeitos"
+  ],
+  "{n} in this voice": [
+    "{n} nesta voz",
+    "{n} nesta voz"
+  ],
+  "{n} of {total} effect": [
+    "{n} de {total} efeito",
+    "{n} de {total} efeitos"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }
