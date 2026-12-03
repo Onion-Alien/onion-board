@@ -19,7 +19,7 @@ from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QMenu, QPushButton,
-                               QScrollArea, QSizePolicy, QStackedWidget, QTabBar, QTabWidget,
+                               QScrollArea, QTabBar, QTabWidget,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
@@ -551,20 +551,19 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             self._held_for_download(quiet=True)
         self._refresh()
 
-        # Both views write the same rows; the original category tabs stay intact.
+        # Simple and Advanced: one editing area (voiceadvanced.py) over the same rows.
+        # The old category tabs of effect cards stay, unseen: the rows live there.
         self.editor_modes = QTabBar()
         self.editor_modes.setDocumentMode(True)
         self.editor_modes.setExpanding(False)
         self.editor_modes.addTab(_("Simple"))
         self.editor_modes.addTab(_("Advanced"))
         bv.removeWidget(self.more)
+        self.more.setParent(self.dlg)
+        self.more.hide()
         bv.addWidget(self.editor_modes)
-        self.editor_stack = QStackedWidget()
-        self.editor_stack.addWidget(self.more)
         self.advanced_editor = VoiceAdvanced(self)
-        self.advanced_editor.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
-        self.editor_stack.addWidget(self.advanced_editor)
-        bv.addWidget(self.editor_stack, 1)
+        bv.addWidget(self.advanced_editor, 1)
         self.editor_modes.currentChanged.connect(self._editor_mode)
         self.btn_compare = QPushButton(_("Hear original"))
         self.btn_compare.setCheckable(True)
@@ -572,26 +571,13 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                                       "Only you hear it."))
         self.btn_compare.toggled.connect(self._compare_toggled)
         test.insertWidget(1, self.btn_compare)
-        self.btn_compare.hide()
+        self.btn_compare.setVisible(self.COMPARE_ORIGINAL)   # in both modes
 
     def _editor_mode(self, index):
-        # The hidden page must not set the minimum size of the visible editor.
-        for page, visible in ((self.more, not index), (self.advanced_editor, bool(index))):
-            policy = QSizePolicy.Policy.Expanding if visible else QSizePolicy.Policy.Ignored
-            page.setSizePolicy(policy, policy)
-        self.editor_stack.setCurrentIndex(index)
-        self.btn_compare.setVisible(bool(index) and self.COMPARE_ORIGINAL)
-        if not index:
-            self.btn_compare.setChecked(False)
-        if index:
-            self.advanced_editor.sync()
-            if self.dlg.isVisible():
-                usage.used("voice-edit-advanced")
-            if self.dlg.width() < 1050:
-                fit.resize_on_screen(self.dlg, QSize(1240, 820), self.screen())
-                # it grows from where it was: on a small screen its right and bottom
-                # (Done, the close button) went past the edges
-                fit.move_on_screen(self.dlg)
+        """Simple or Advanced: the same voice, the same effect picked (no Undo step)."""
+        self.advanced_editor.set_simple(not index)
+        if index and self.dlg.isVisible():
+            usage.used("voice-edit-advanced")
 
     def _compare_toggled(self, on):
         if on:
@@ -1028,9 +1014,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         return chips
 
     def open_layer(self, index: int):
-        """A chip was clicked: Advanced, on that layer's settings."""
-        if hasattr(self, "editor_modes"):
-            self.editor_modes.setCurrentIndex(1)
+        """A chip was clicked: that layer's settings."""
+        if hasattr(self, "advanced_editor"):
             self.advanced_editor.show_layer(index)
 
     def edit_voice(self, name: str):
@@ -1158,18 +1143,13 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             r.set_fresh(False)
 
     def _scroll_to_fresh(self):
-        """Inside Edit voice, bring the lit-up effects into view: the tab of the first
-        one past Main (the pitch is nearly always one of them), scrolled to it."""
-        fresh = [r for r in self.rows.values() if r.is_fresh()]
-        for scroll in (*(pg[0] for pg in self._pages.values()), self._main_scroll):
-            page = scroll.widget()
-            mine = [r for r in fresh if page is not None and page.isAncestorOf(r)]
-            if mine:
-                self.more.setCurrentWidget(scroll)
-                scroll.ensureWidgetVisible(mine[-1], 0, 24)
-                scroll.ensureWidgetVisible(mine[0], 0, 24)
-                return
-
+        """Inside Edit voice, pick the first lit-up effect, so its settings show."""
+        fresh = [t for t, r in self.rows.items() if r.is_fresh() and r.chk.isChecked()]
+        editor = self.advanced_editor
+        order = [t for t in editor._order() if t in fresh]
+        if order:
+            editor._select(("fx", order[0]))
+            editor.sync()
 
     def open_tweak(self):
         """Show the Edit voice window (at the size you left it), or bring it up."""
@@ -1179,6 +1159,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             if self.dlg.parentWidget() is not self.window():
                 self.dlg.setParent(self.window(), self.dlg.windowFlags())
             fit.resize_on_screen(self.dlg, self._dlg_size or self.DLG_SIZE, self.screen())
+            self.advanced_editor.open_library()   # every effect in view, to add one
             self.dlg.show()
             fit.move_on_screen(self.dlg)
         self.dlg.raise_()

@@ -5091,13 +5091,9 @@
   "Third voice": "第三聲部",
   "Two to four more voices at intervals from yours: a chord, a choir.": "在你聲音的音程上再加兩到四個聲部：和弦、合唱。",
   "Add an effect to start building your voice.": "加入效果，開始打造自己的聲音。",
-  "Add effects": "加入效果",
-  "Available effects": "可用效果",
   "Choose background sounds in Simple or the Effects menu.": "在「簡易」分頁或「效果」選單中選擇背景音。",
   "Compare with your original voice while testing. Only you hear it.": "測試時與原聲比較。只有你自己聽得到。",
-  "Edit effect": "編輯效果",
   "Effect group": "效果群組",
-  "Effect settings": "效果設定",
   "Finishing": "最後調整",
   "Gentle": "柔和",
   "Hear original": "聽原聲",
@@ -5111,9 +5107,6 @@
   "Subtle": "輕微",
   "Warm": "溫暖",
   "Your voice": "你的聲音",
-  "{n} effect on": [
-    "已啟用 {n} 個效果"
-  ],
   "{n} setting changed": [
     "已變更 {n} 項設定"
   ],
@@ -5145,9 +5138,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "和聲最多可疊加四個聲部，合唱最多可疊加八份你的聲音。",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "長歌曲不再讓視窗卡住；防毒軟體占用下載器時，搜尋也能重新使用。",
   "More voices for Harmony and Chorus": "和聲與合唱可用更多聲部",
-  "Add another": "再加入一個",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "在這個聲音上疊加另一個聲音（Robot + Demon）。每個混入的聲音都會顯示在這些按鈕下方：可以在那裡調低或移除。",
-  "Adds it again on top of your voice, so it plays twice": "在你的聲音上再加入一次，讓它作用兩次",
   "Change how much of it you hear, or turn it off": "調整聽到的多寡，或關閉它",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "效果由上到下依序作用。拖曳即可調整順序。混入的聲音會疊加在你的聲音上。",
   "Extra effects": "額外效果",
@@ -5159,14 +5150,10 @@
   "Move up": "上移",
   "Part of “{voice}”, mixed in on top of your voice.": "「{voice}」的一部分，混在你的聲音上。",
   "Remove “{voice}”": "移除「{voice}」",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "這個聲音會在你自己的效果之後疊加在你的聲音上。在「你的聲音」中選擇它的某個效果來修改，或從「加入效果」再加入更多。",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "最多可以混入 {n} 個聲音。移除一個後再加入。"
   ],
   "all of it": "全部",
-  "{n} voice mixed in": [
-    "已混入 {n} 個聲音"
-  ],
   "{voice} · off": "{voice} · 關閉",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "「{voice}」沒有可以混入的效果",
@@ -5188,7 +5175,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "耳機斷音更少，螢幕關閉時應用程式也會保持開啟。",
   "Remove effect": "移除效果",
   "Remove voice": "移除聲音",
-  "Signal flow": "訊號流",
   "Add to": "新增至",
   "AI": "AI",
   "Check your API key.": "請檢查你的 API 金鑰。",
@@ -5256,5 +5242,29 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的 AI 按鈕就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。",
   "Replaced “My own mix” with the new voice": "已用新聲音取代「我的混音」",
   "Cleaning up…": "正在清理…",
-  "Repairing…": "正在修復…"
+  "Repairing…": "正在修復…",
+  "Added {effect}": "已新增{effect}",
+  "Animals": "動物",
+  "Close library": "關閉效果庫",
+  "Effect library": "效果庫",
+  "In this voice": "這個聲音裡的效果",
+  "More settings ({n})": [
+    "更多設定（{n}）"
+  ],
+  "Processing order": "效果順序",
+  "Removed {effect}": "已移除{effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "這個聲音疊在你的聲音上，在你自己的效果之後播放。在清單裡選它的一個效果來修改，或從效果庫幫它新增更多。",
+  "What happened": "剛才發生了什麼",
+  "Your effects": "你的效果",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect}已經在「{voice}」裡了：已在下方選取。",
+  "{n} effect": [
+    "{n} 個效果"
+  ],
+  "{n} in this voice": [
+    "這個聲音裡有 {n} 個"
+  ],
+  "{n} of {total} effect": [
+    "{total} 個效果中的 {n} 個"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

@@ -5091,13 +5091,9 @@
   "Third voice": "Suara ketiga",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Dua hingga empat lagi suara pada sela dari suara anda: kord, koir.",
   "Add an effect to start building your voice.": "Tambah kesan untuk mula mencipta suara anda.",
-  "Add effects": "Tambah kesan",
-  "Available effects": "Kesan tersedia",
   "Choose background sounds in Simple or the Effects menu.": "Pilih bunyi latar dalam mod Ringkas atau menu Kesan.",
   "Compare with your original voice while testing. Only you hear it.": "Bandingkan dengan suara asal anda semasa menguji. Hanya anda mendengarnya.",
-  "Edit effect": "Edit kesan",
   "Effect group": "Kumpulan kesan",
-  "Effect settings": "Tetapan kesan",
   "Finishing": "Kemasan",
   "Gentle": "Lembut",
   "Hear original": "Dengar suara asal",
@@ -5111,9 +5107,6 @@
   "Subtle": "Halus",
   "Warm": "Hangat",
   "Your voice": "Suara anda",
-  "{n} effect on": [
-    "{n} kesan aktif"
-  ],
   "{n} setting changed": [
     "{n} tetapan diubah"
   ],
@@ -5145,9 +5138,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmoni boleh menyusun sehingga empat suara, dan Korus sehingga lapan salinan suara anda.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Lagu panjang tidak lagi membekukan tetingkap, dan carian berfungsi semula apabila antivirus memegang pemuat turun.",
   "More voices for Harmony and Chorus": "Lebih banyak suara untuk Harmoni dan Korus",
-  "Add another": "Tambah lagi",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Tambah suara lain di atas suara ini (Robot + Demon). Setiap suara yang anda campurkan muncul di bawah butang ini: di situ anda boleh perlahankan atau buangnya.",
-  "Adds it again on top of your voice, so it plays twice": "Menambahnya sekali lagi di atas suara anda, jadi ia berbunyi dua kali",
   "Change how much of it you hear, or turn it off": "Tukar berapa banyak yang anda dengar, atau matikannya",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Kesan berjalan dari atas ke bawah. Seret untuk menukar susunan. Suara yang anda campurkan berbunyi di atas suara anda.",
   "Extra effects": "Kesan tambahan",
@@ -5159,14 +5150,10 @@
   "Move up": "Alih ke atas",
   "Part of “{voice}”, mixed in on top of your voice.": "Sebahagian daripada “{voice}”, dicampurkan di atas suara anda.",
   "Remove “{voice}”": "Buang “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Suara ini berbunyi di atas suara anda, selepas kesan anda sendiri. Pilih salah satu kesannya dalam “Suara anda” untuk menukarnya, atau tambah lagi daripada “Tambah kesan”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Anda boleh mencampurkan sehingga {n} suara. Buang satu untuk menambah yang lain."
   ],
   "all of it": "semuanya",
-  "{n} voice mixed in": [
-    "{n} suara dicampurkan"
-  ],
   "{voice} · off": "{voice} · mati",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}” tiada kesan untuk dicampurkan",
@@ -5188,7 +5175,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Fon kepala anda kurang terputus, dan aplikasi kekal terbuka apabila monitor dimatikan.",
   "Remove effect": "Buang kesan",
   "Remove voice": "Buang suara",
-  "Signal flow": "Aliran isyarat",
   "Add to": "Tambah ke",
   "AI": "AI",
   "Check your API key.": "Semak kunci API anda.",
@@ -5256,5 +5242,29 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Guna butang AI di Suara untuk bina suara daripada penerangan ringkas, cuba 20 suara AI baharu dan 21 pratetap luar talian, dan lihat aliran isyarat penuh dalam Edit suara.",
   "Replaced “My own mix” with the new voice": "“Campuran saya sendiri” diganti dengan suara baharu",
   "Cleaning up…": "Membersihkan…",
-  "Repairing…": "Membaiki…"
+  "Repairing…": "Membaiki…",
+  "Added {effect}": "{effect} ditambah",
+  "Animals": "Haiwan",
+  "Close library": "Tutup pustaka",
+  "Effect library": "Pustaka kesan",
+  "In this voice": "Dalam suara ini",
+  "More settings ({n})": [
+    "Tetapan lain ({n})"
+  ],
+  "Processing order": "Susunan kesan",
+  "Removed {effect}": "{effect} dibuang",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Suara ini dimainkan di atas suara anda, selepas kesan anda sendiri. Pilih salah satu kesannya dalam senarai untuk menukarnya, atau tambah lagi dari pustaka.",
+  "What happened": "Apa yang berlaku",
+  "Your effects": "Kesan anda",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} sudah ada dalam “{voice}”: ia dipilih di bawah.",
+  "{n} effect": [
+    "{n} kesan"
+  ],
+  "{n} in this voice": [
+    "{n} dalam suara ini"
+  ],
+  "{n} of {total} effect": [
+    "{n} daripada {total} kesan"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }
