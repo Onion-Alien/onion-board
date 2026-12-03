@@ -4565,7 +4565,6 @@
   "Open Clean mic": "Deschide Microfon curat",
   "They think music is background noise and cut your sounds up.": "Tratează muzica drept zgomot de fundal și îți taie sunetele.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vrei totuși să scapi de zgomotul de fundal? Pornește în schimb <b>Microfon curat</b> din fila <b>Voce</b> a Onion Board: îți curăță vocea și nu se atinge niciodată de sunetele tale.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "O fereastră mai mare: forma de undă mare, cu efectele și egalizatorul unul lângă altul",
   "Add effect": "Adaugă efect",
   "No effect has that name.": "Niciun efect nu are numele ăsta.",
   "Pick an effect to turn on": "Alege un efect de pornit",
@@ -5539,5 +5538,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Un supliment opțional: aproximativ 120 MB, de pe pagina GitHub a acestui proiect.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Șterge suplimentul (aproximativ 300 MB pe PC-ul tău). Vocile tale rămân.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS e un supliment opțional: aproximativ 120 MB de descărcat (modelul de vorbire și mediul de rulare). Nu se descarcă nimic până nu apeși Ia Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: citește replicile scrise de tine. Dă clic dreapta ca s-o asculți sau s-o dezinstalezi."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: citește replicile scrise de tine. Dă clic dreapta ca s-o asculți sau s-o dezinstalezi.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "O fereastră mai mare: forma de undă rămâne sus, cu câte un grup de setări sub ea",
+  "Change picture": "Schimbă imaginea",
+  "Hold to play": "Ține apăsat ca să redai",
+  "More playback options": "Mai multe opțiuni de redare",
+  "More ways to save": "Alte moduri de salvare",
+  "Only others hear it": "Doar ceilalți îl aud",
+  "Section": "Secțiune",
+  "Sections": "Secțiuni",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade-urile sunt capetele liniei de volum de pe forma de undă: trage-i punctele acolo pentru mai mult.",
+  "The settings in the other sections change only this part": "Setările din celelalte secțiuni schimbă doar această parte",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Pornește Adaugă fragmente deasupra formei de undă, apoi dă clic unde începe o parte și unde se termină. Fiecare parte e un fragment.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

@@ -59,8 +59,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   add-on effects too). One-click presets: **Deep fried**, Bass boosted,
   Slowed + reverb, Nightcore, Chipmunk, Demon, Fast / Slow-mo (same pitch), Old
   radio, Reversed. *Preview* plays it to you only; **Save** changes that pad,
-  **Save a copy** keeps the original and adds the edited version as its own
-  pad. Pads with effects show **FX**; *Reset* goes back to the original. The
+  **Save ▾ → Save a copy** keeps the original and adds the edited version as its own
+  pad. *Advanced* keeps the waveform on top and shows one section at a time under it
+  (Speed & loudness, Fades, Effects, Equalizer, Splices). Pads with effects show **FX**; *Reset* goes back to the original. The
   original file is never changed.
 - **Your mic on or off:** send your voice with the sounds, or sounds only.
 - **Where your sounds go** (Setup → Your mic → *How your sounds get in*, also in

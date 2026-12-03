@@ -4480,7 +4480,6 @@
   "Open Clean mic": "Temiz mikrofon'u aç",
   "They think music is background noise and cut your sounds up.": "Müziği arka plan gürültüsü sanıp seslerinizi doğrarlar.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Arka plan gürültüsünden yine de kurtulmak mı istiyorsunuz? Bunun yerine Onion Board'un <b>Ses</b> sekmesinde <b>Temiz mikrofon</b>'u açın: sesinizi temizler ve seslerinize asla dokunmaz.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Daha büyük bir pencere: dalga formu büyük, efektler ve ekolayzer yan yana",
   "Add effect": "Efekt ekle",
   "No effect has that name.": "Bu adda bir efekt yok.",
   "Pick an effect to turn on": "Açmak için bir efekt seçin",
@@ -5437,5 +5436,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "İsteğe bağlı bir eklenti: yaklaşık 120 MB, bu projenin GitHub sayfasından.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Eklentiyi siler (bilgisayarınızda yaklaşık 300 MB). Sesleriniz kalır.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS isteğe bağlı bir eklentidir: yaklaşık 120 MB indirilir (konuşma modeli ve çalışma ortamı). Pocket TTS'i al'a basana kadar hiçbir şey indirilmez.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: yazdığınız satırları okur. Dinlemek veya kaldırmak için sağ tıklayın."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: yazdığınız satırları okur. Dinlemek veya kaldırmak için sağ tıklayın.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Daha büyük bir pencere: dalga formu üstte kalır, altında her seferinde bir ayar grubu olur",
+  "Change picture": "Resmi değiştir",
+  "Hold to play": "Basılı tutunca çal",
+  "More playback options": "Daha fazla çalma seçeneği",
+  "More ways to save": "Kaydetmenin başka yolları",
+  "Only others hear it": "Sadece diğerleri duyar",
+  "Section": "Bölüm",
+  "Sections": "Bölümler",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Geçişler, dalga formundaki ses seviyesi çizgisinin uçlarıdır: daha fazlası için oradaki noktaları sürükle.",
+  "The settings in the other sections change only this part": "Diğer bölümlerdeki ayarlar yalnızca bu parçayı değiştirir",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Dalga formunun üstündeki Parça ekle'yi aç, sonra bir parçanın başladığı ve bittiği yere tıkla. Her parça bir kesittir.",
+  "{name} {seconds} s": "{name} {seconds} sn"
 }

@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Apri Microfono pulito",
   "They think music is background noise and cut your sounds up.": "Credono che la musica sia rumore di fondo e fanno a pezzi i tuoi suoni.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vuoi comunque eliminare il rumore di fondo? Attiva invece <b>Microfono pulito</b> nella scheda <b>Voce</b> di Onion Board: pulisce la tua voce e non tocca mai i tuoi suoni.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Una finestra più grande: la forma d'onda in grande, effetti ed equalizzatore affiancati",
   "Add effect": "Aggiungi effetto",
   "No effect has that name.": "Nessun effetto ha questo nome.",
   "Pick an effect to turn on": "Scegli un effetto da attivare",
@@ -5437,5 +5436,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Un add-on facoltativo: circa 120 MB, dalla pagina GitHub di questo progetto.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Elimina l'add-on (circa 300 MB sul tuo PC). Le tue voci restano.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS è un add-on facoltativo: circa 120 MB da scaricare (il modello vocale e ciò che serve per farlo girare). Non viene scaricato niente finché non premi Ottieni Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: legge le frasi che scrivi. Clic destro per ascoltarla o rimuoverla."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: legge le frasi che scrivi. Clic destro per ascoltarla o rimuoverla.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Una finestra più grande: la forma d'onda resta in alto, con un gruppo di impostazioni alla volta sotto",
+  "Change picture": "Cambia immagine",
+  "Hold to play": "Tieni premuto per suonare",
+  "More playback options": "Altre opzioni di riproduzione",
+  "More ways to save": "Altri modi di salvare",
+  "Only others hear it": "Lo sentono solo gli altri",
+  "Section": "Sezione",
+  "Sections": "Sezioni",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Le dissolvenze sono le estremità della linea del volume sulla forma d'onda: trascina lì i suoi punti per altro.",
+  "The settings in the other sections change only this part": "Le impostazioni nelle altre sezioni cambiano solo questa parte",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Attiva Aggiungi spezzoni sopra la forma d'onda, poi clicca dove una parte inizia e dove finisce. Ogni parte è uno spezzone.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

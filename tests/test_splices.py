@@ -144,7 +144,10 @@ def test_hover_names_the_splice_and_its_edges_drag(window, monkeypatch):  # noqa
     d.close()
 
 
-def test_the_pop_up_plays_removes_and_combines(window, monkeypatch):  # noqa: F811
+def test_the_splices_section_plays_removes_and_combines(window, monkeypatch):  # noqa: F811
+    """Splices (n) shows the Splices section: a row per splice (play it, edit its own
+    effects, save it as a pad, remove it), then Combine splices or Split again."""
+    from PySide6.QtWidgets import QPushButton
     played = []
 
     def preview(sid, vol, fx, fades, done):
@@ -158,41 +161,46 @@ def test_the_pop_up_plays_removes_and_combines(window, monkeypatch):  # noqa: F8
     for a, b in ((0.1, 0.2), (0.5, 0.6), (0.3, 0.4)):
         _click(wave, L * a)
         _click(wave, L * b)
+    d.adv.show_section("effects")
     bar.list.click()
-    pop = bar.popup
-    assert pop.isVisible() and len(pop._row_widgets) == 3
-    assert pop.empty.isHidden() and not pop.combine.isHidden() and pop.split.isHidden()
-    play = pop._row_widgets[1].findChildren(type(pop.combine))[0]
-    play.click()                                     # splice 2, on its own
+    lst = d.adv.splice_list
+    assert d.adv.section() == "splices" and bar.popup is None   # no pop-up any more
+    assert len(lst._row_widgets) == 3
+    assert lst.how.isHidden() and not lst.combine.isHidden() and lst.split.isHidden()
+
+    def button(row, n):   # (Edit its effects, Play, Save as new pad, Remove)
+        return lst._row_widgets[row].findChildren(QPushButton)[n]
+    button(1, 1).click()                             # splice 2, on its own
     got = soundfx.clean(played[-1])
     assert abs(got["start"] - L * 0.5) < L * 0.01 and abs(got["end"] - L * 0.6) < L * 0.01
     assert got["joined"] and len(got["splices"]) == 1   # (with its own settings)
     trim.show_playing(0.5, {})                       # its playhead: inside splice 2
     assert L * 0.5 < wave.play < L * 0.6
-    pop.combine.click()                              # asks: a new pad, or this one
+    button(1, 0).click()                             # its own effects in the sections
+    assert d.effects.part == 1 and button(1, 0).isChecked()
+    button(1, 0).click()                             # and back to the whole sound
+    assert d.effects.part is None
+    lst.combine.click()                              # asks: a new pad, or this one
     dlg = bar.dlg
-    assert dlg is not None and dlg.isVisible() and not pop.isVisible()
+    assert dlg is not None and dlg.isVisible()
     dlg.reject()                                     # Cancel: nothing changes
     QApplication.processEvents()
     assert not d.effects.fx()["joined"] and d.isVisible()
     trim.set_joined(True)                            # (what both choices do first)
-    bar.list.click()
     fx = d.effects.fx()
     assert fx["joined"] and len(fx["splices"]) == 3
     assert abs(fx["start"] - L * 0.1) < L * 0.01 and abs(fx["end"] - L * 0.6) < L * 0.01
-    assert not pop.split.isHidden() and pop.combine.isHidden()
-    assert trim.box_start.isHidden()                 # the splices say what plays now
+    assert not lst.split.isHidden() and lst.combine.isHidden()
+    assert not trim.box_start.isVisibleTo(trim)      # the splices say what plays now
     trim.show_playing(0.5, fx)                       # half way: the middle of splice 2
     assert abs(wave.play - L * 0.55) < L * 0.02
     d._flush()                                       # (each step its own undo)
-    drop = pop._row_widgets[0].findChildren(type(pop.combine))[1]
-    drop.click()                                     # remove splice 1
-    assert len(wave.splices) == 2 and len(pop._row_widgets) == 2
+    button(0, 3).click()                             # remove splice 1
+    assert len(wave.splices) == 2 and len(lst._row_widgets) == 2
     d.undo()                                         # and it's back
     assert len(d.effects.trim.wave.splices) == 3
-    pop.split.click()
-    assert not d.effects.fx()["joined"] and not trim.box_start.isHidden()
-    pop.close()
+    lst.split.click()
+    assert not d.effects.fx()["joined"] and trim.box_start.isVisibleTo(trim)
     d.close()
 
 

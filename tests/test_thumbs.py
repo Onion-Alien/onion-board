@@ -444,7 +444,7 @@ def test_picture_from_a_link_goes_on_the_pad(qapp, window, tmp_path, monkeypatch
     m = window.meta("s0")
     d = EditDialog(m, window.hotkeys, lambda *a: None, window)
     modal_answers.add("ask_text", " https://ex.com/a ")   # (trimmed)
-    d.btn_pic_link.click()
+    d.btn_pic_link.trigger()
     assert process_events(qapp, lambda: d.picture is not None)
     assert not m.image                       # not until Save
     d.apply()
@@ -453,7 +453,7 @@ def test_picture_from_a_link_goes_on_the_pad(qapp, window, tmp_path, monkeypatch
     from soundboard.ui.kit import toast
     d2 = EditDialog(window.meta("s1"), window.hotkeys, lambda *a: None, window)
     modal_answers.add("ask_text", "https://ex.com/b")
-    d2.btn_pic_link.click()
+    d2.btn_pic_link.trigger()
     assert process_events(qapp, lambda: toast.shown(d2))
     assert "There's no picture at that link." in toast.shown(d2)[-1].text()
     assert d2.picture is None
