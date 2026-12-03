@@ -166,11 +166,23 @@ def test_nothing_moves_when_it_opens_shuts_or_is_dragged(window, qapp, direction
     _settle(qapp)
     rail = window.rail
     assert rail.is_open()
-    first = _still_parts(rail)
+    # Start-up work still finishing (sounds coming in, a tab's icon redrawn) can change
+    # the rail for a moment: measure once it has held still for half a second.
+    first, held = _still_parts(rail), 0
+    for _ in range(40):
+        _settle(qapp, 0.1)
+        now = _still_parts(rail)
+        held = held + 1 if now == first else 0
+        first = now
+        if held >= 5:
+            break
 
     def same(what):
         _settle(qapp)   # (one pass left the rail half laid out now and then)
-        assert _still_parts(rail) == first, what
+        now = _still_parts(rail)
+        moved = {k: (first.get(k), now.get(k)) for k in first.keys() | now.keys()
+                 if first.get(k) != now.get(k)}
+        assert not moved, f"{what}: {moved}"
 
     rail.toggle.click()
     same("shut")
