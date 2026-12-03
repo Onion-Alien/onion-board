@@ -328,3 +328,22 @@ def test_released_sounds_still_play_from_triggers_and_previews(window, qapp, mon
     assert window.playctl.preview("s1") == "missing"
     assert wait_for(qapp, lambda: "s1" in window.audio, 5)
     assert window.playctl.preview("s1") == "playing"
+
+
+def test_it_opens_while_windows_has_no_screen(window, qapp, monkeypatch):  # noqa: F811
+    """Every monitor off for a moment: no screen anywhere, and it still opens."""
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtWidgets import QApplication, QWidget
+    monkeypatch.setattr(resourcemonitor, "_library_size", lambda: 1 << 30)
+    window.resize(1400, 740)
+    window.show()
+    qapp.processEvents()
+    monkeypatch.setattr(QWidget, "screen", lambda self: None)
+    for cls in (QGuiApplication, QApplication):
+        monkeypatch.setattr(cls, "primaryScreen", staticmethod(lambda: None))
+    QTest.mouseClick(window.btn_resources, Qt.MouseButton.LeftButton)
+    monitor = window.resourcectl._monitor
+    try:
+        assert monitor.isVisible()
+    finally:
+        monitor.close()
