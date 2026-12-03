@@ -20,16 +20,19 @@ def _dialog(w, sid="s0"):
 
 
 def test_the_cards_are_look_playing_trim_speed_effects_and_timing(window):  # noqa: F811
-    """Simple is one page: the few things people change, the rest in Advanced."""
+    """Simple is one page: the pad, its trim right under its name, how it plays (the
+    rare options folded), its speed and effects; the rest in Advanced."""
     d = _dialog(window)
     heads = [lab.text() for lab in d.simple.widget().findChildren(QLabel)
              if lab.objectName() == "section"]
-    assert heads == ["Look", "Playback", "Trim", "Speed & loudness", "Effects", "Timing"]
-    assert d.timing.isHidden()                  # behind More options
+    assert heads == ["Trim", "Playback", "Timing", "Speed & loudness", "Effects"]
+    assert d.title.text() == "Edit sound"       # (the name is in its own box)
+    assert d.timing.isHidden()                  # behind More playback options
+    assert not d.hold.isVisibleTo(d)            # (hold to play: in there too)
     d.more.click()
     assert not d.timing.isHidden()
     assert d.btn_source is None              # a sound from a file: no "From" line
-    assert not d.btn_pic_clear.isVisibleTo(d)   # no picture: nothing to remove
+    assert not d.btn_pic_clear.isVisible()   # no picture: nothing to remove
     d.deleteLater()
 
 
@@ -39,9 +42,9 @@ def test_a_picture_from_a_file_goes_on_only_on_save(qapp, window, tmp_path,  # n
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (str(pic), ""))
     m = window.meta("s0")
     d = _dialog(window)
-    d.btn_pic_file.click()
+    d.btn_pic_file.trigger()
     assert process_events(qapp, lambda: d.picture is not None)
-    assert isinstance(d.picture, QImage) and d.btn_pic_clear.isVisibleTo(d)
+    assert isinstance(d.picture, QImage) and d.btn_pic_clear.isVisible()
     assert not m.image                        # Cancel would leave it like this
     d.apply()
     assert m.image and thumbs.Path(m.image).parent == library.THUMBS_DIR
@@ -49,7 +52,7 @@ def test_a_picture_from_a_file_goes_on_only_on_save(qapp, window, tmp_path,  # n
     d.deleteLater()
 
     d = _dialog(window)                       # remove it: also only on Save
-    d.btn_pic_clear.click()
+    d.btn_pic_clear.trigger()
     assert d.picture == "" and m.image == first
     d.apply()
     assert m.image == "" and not thumbs.Path(first).exists()
@@ -62,7 +65,7 @@ def test_an_unreadable_file_is_refused(qapp, window, tmp_path, monkeypatch):  # 
     bad.write_bytes(b"not a picture")
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *a, **k: (str(bad), ""))
     d = _dialog(window)
-    d.btn_pic_file.click()
+    d.btn_pic_file.trigger()
     assert process_events(qapp, lambda: toast.shown(d))
     assert any("x.png" in t.text() for t in toast.shown(d)) and d.picture is None
     d.deleteLater()
@@ -76,7 +79,7 @@ def test_save_as_new_sound_puts_the_picture_on_the_copy(qapp, window, tmp_path, 
     before = len(w.cfg.sounds)
 
     d = w.editctl.edit("s0")
-    d.btn_pic_file.click()
+    d.btn_pic_file.trigger()
     assert process_events(qapp, lambda: d.picture is not None)
     d.as_copy = True
     d.done(QDialog.Accepted)
@@ -101,14 +104,14 @@ def test_a_big_picture_is_read_off_the_ui_thread_and_small(qapp, window, tmp_pat
         return real(path)
     monkeypatch.setattr(thumbs, "read", slow_read)
     d = _dialog(window)
-    d.btn_pic_file.click()                     # returns while the picture is being read
+    d.btn_pic_file.trigger()                     # returns while the picture is being read
     assert d.picture is None
     assert process_events(qapp, lambda: d.pic_note.text() == "Getting the picture…")
     go.set()
     assert process_events(qapp, lambda: d.picture is not None)
     assert threads and threads[0] is not threading.main_thread()
     assert (d.picture.width(), d.picture.height()) == (480, 360)   # never the 8000 x 6000
-    assert d.pic_note.text() == "" and d.btn_pic_clear.isVisibleTo(d)
+    assert d.pic_note.text() == "" and d.btn_pic_clear.isVisible()
     d.deleteLater()
 
 

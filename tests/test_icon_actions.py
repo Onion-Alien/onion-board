@@ -76,7 +76,7 @@ def test_resets_are_one_family(window):  # noqa: F811
     resets = [b for b in d.findChildren(QPushButton) if b.text() == "Reset"]
     assert resets
     _assert_reset(resets[0])
-    assert any(b.text() == "Save a copy" for b in d.findChildren(QPushButton))
+    assert d.btn_copy.text() == "Save a copy"   # (on Save's ▾ menu)
     d.reject()
 
 

@@ -1,0 +1,3 @@
+# False positives only: each line is one finding's fingerprint, with why.
+# SHA-256 checksum of a public model file, not a secret:
+f9857f7b21505047bb72de806cd90a6101333864:scripts/buildtools/make_pocket_tts_zip.py:generic-api-key:28

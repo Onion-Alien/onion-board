@@ -19,7 +19,7 @@ import numpy as np
 
 from soundboard.sounds import library
 from soundboard.online import net
-from soundboard.speech import aivoice, resample
+from soundboard.speech import aivoice, aivoiceimport, resample
 from soundboard.speech.service import QUEUE_BLOCKS, ServiceHost
 
 log = logging.getLogger(__name__)
@@ -87,7 +87,8 @@ def render(mono: np.ndarray, rate: int, voice_id: str, pitch: float = 0.0,
 
     host = ServiceHost(mod.resolved_command(argv), on_event, cwd=mod.path,
                        log_path=library.APP_DIR / f"module-{mod.id}.log", name=mod.id,
-                       env=net.child_env("voices"), on_audio=on_audio,
+                       env={**net.child_env("voices"), **aivoiceimport.helper_vars()},
+                       on_audio=on_audio,
                        make_resampler=resample.make)
     try:
         host.start()
