@@ -5442,5 +5442,14 @@
   "Pick a picture: {name}": "Wybierz obraz: {name}",
   "Share a sound: {name}": "Udostępnij dźwięk: {name}",
   "Share a voice: {name}": "Udostępnij głos: {name}",
-  "Voice for this sound: {name}": "Głos dla tego dźwięku: {name}"
+  "Voice for this sound: {name}": "Głos dla tego dźwięku: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Sprawdzaj CPU, RAM i dźwięki w RAM z paska narzędzi, zwalniaj pamięć przyciskiem Zwolnij RAM i ogranicz rozmiar pamięci podręcznej dla dużych bibliotek w Ustawieniach.",
+  "Christmas theme, AI voice design, and a lighter app": "Świąteczny motyw, projektowanie głosu z AI i lżejsza aplikacja",
+  "Christmas theme, for December only": "Świąteczny motyw, tylko w grudniu",
+  "Describe a voice, plus 41 new voices": "Opisz głos i wypróbuj 41 nowych głosów",
+  "Faster startup and instant link cards": "Szybsze uruchamianie i natychmiastowe karty linków",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board uruchamia się szybciej, a wklejenie linku z YouTube od razu pokazuje kartę, więc Odtwórz i Dodaj startują wcześniej.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Sosnowa zieleń, jagodowa czerwień i złoto ze śnieżynkami oraz świąteczne stroje dla Buna i Hoota. Wybierz go przed końcem grudnia, a zostanie z tobą na zawsze.",
+  "Resource monitor and lighter storage": "Monitor zasobów i lżejsza pamięć masowa",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Użyj przycisku AI w zakładce Głos, aby zbudować głos z krótkiego opisu, sprawdź 20 nowych głosów AI i 21 presetów offline oraz zobacz pełny tor sygnału w Edycji głosu."
 }

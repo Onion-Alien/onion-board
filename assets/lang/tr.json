@@ -5343,5 +5343,14 @@
   "Pick a picture: {name}": "Resim seç: {name}",
   "Share a sound: {name}": "Ses paylaş: {name}",
   "Share a voice: {name}": "Ses filtresi paylaş: {name}",
-  "Voice for this sound: {name}": "Bu sesin ses filtresi: {name}"
+  "Voice for this sound: {name}": "Bu sesin ses filtresi: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Araç çubuğundan CPU, RAM ve RAM'deki sesleri kontrol et, RAM'i serbest bırak ile bellek aç ve büyük kütüphaneler için Ayarlar'dan önbellek sınırı koy.",
+  "Christmas theme, AI voice design, and a lighter app": "Yılbaşı teması, yapay zekâ ses tasarımı ve daha hafif uygulama",
+  "Christmas theme, for December only": "Yılbaşı teması, sadece Aralık ayına özel",
+  "Describe a voice, plus 41 new voices": "Ses tarif et, üstüne 41 yeni ses",
+  "Faster startup and instant link cards": "Daha hızlı açılış ve anında bağlantı kartları",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board daha hızlı açılır ve YouTube bağlantısı yapıştırdığında kartı anında görünür; böylece Çal ve Ekle daha çabuk başlar.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Çam yeşili, böğürtlen kırmızısı ve altın renginde kar taneleri, ayrıca Bun ve Hoot için yılbaşı kostümleri. Aralık bitmeden seç, sonsuza dek senin olsun.",
+  "Resource monitor and lighter storage": "Kaynak izleyicisi ve daha hafif depolama",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kısa bir tarifle ses oluşturmak için Ses sekmesindeki AI düğmesini kullan, 20 yeni yapay zekâ sesini ve 21 yeni çevrimdışı ön ayarı dene, Sesi düzenle ekranında tüm sinyal akışını gör."
 }

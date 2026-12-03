@@ -5244,5 +5244,14 @@
   "Pick a picture: {name}": "选择图片：{name}",
   "Share a sound: {name}": "分享音效：{name}",
   "Share a voice: {name}": "分享声线：{name}",
-  "Voice for this sound: {name}": "这个音效的声线：{name}"
+  "Voice for this sound: {name}": "这个音效的声线：{name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "从工具栏查看 CPU、内存和内存中的音效，点击释放内存腾出空间，并在设置中为大型音效库限制缓存大小。",
+  "Christmas theme, AI voice design, and a lighter app": "圣诞限定主题、AI 声音设计与更轻快的应用",
+  "Christmas theme, for December only": "圣诞主题，仅限十二月",
+  "Describe a voice, plus 41 new voices": "用描述创建声音，外加 41 个新声音",
+  "Faster startup and instant link cards": "更快启动与即时链接卡片",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board 启动更快，粘贴 YouTube 链接后卡片立即出现，播放和添加都能更快开始。",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "松绿、莓红与金色配雪花，还有 Bun 和 Hoot 的节日装扮。在十二月底前选用即可永久保留。",
+  "Resource monitor and lighter storage": "资源监视器与更轻量的存储",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "点击声音页的 AI 按钮即可用简短描述生成声音，试试 20 个新 AI 声音和 21 个新离线预设，并在编辑声音中查看完整信号流。"
 }

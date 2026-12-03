@@ -1,1 +1,0 @@
-- Textured themes repaint faster: the background glow is drawn once, not on every repaint.

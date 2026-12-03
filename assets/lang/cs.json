@@ -5442,5 +5442,14 @@
   "Pick a picture: {name}": "Vyber obrázek: {name}",
   "Share a sound: {name}": "Sdílet zvuk: {name}",
   "Share a voice: {name}": "Sdílet hlas: {name}",
-  "Voice for this sound: {name}": "Hlas pro tento zvuk: {name}"
+  "Voice for this sound: {name}": "Hlas pro tento zvuk: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Zkontroluj CPU, RAM a zvuky v RAM z lišty, uvolni paměť tlačítkem Uvolnit RAM a v Nastavení omez velikost mezipaměti pro velké knihovny.",
+  "Christmas theme, AI voice design, and a lighter app": "Vánoční motiv, návrh hlasu s AI a lehčí aplikace",
+  "Christmas theme, for December only": "Vánoční motiv, jen v prosinci",
+  "Describe a voice, plus 41 new voices": "Popiš hlas a 41 nových hlasů",
+  "Faster startup and instant link cards": "Rychlejší spuštění a okamžité karty odkazů",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board se spouští rychleji a po vložení odkazu na YouTube se hned zobrazí karta, takže Přehrát i Přidat začnou dřív.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Borovicově zelená, bobulově červená a zlatá se sněhovými vločkami a sváteční oblečky pro Buna a Hoota. Vyber si ho do konce prosince a zůstane ti napořád.",
+  "Resource monitor and lighter storage": "Sledování prostředků a úspornější úložiště",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Tlačítkem AI v kartě Hlas vytvoříš hlas z krátkého popisu, vyzkoušíš 20 nových AI hlasů a 21 offline předvoleb a v Upravit hlas uvidíš celou cestu signálu."
 }

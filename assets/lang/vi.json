@@ -5244,5 +5244,14 @@
   "Pick a picture: {name}": "Chọn ảnh: {name}",
   "Share a sound: {name}": "Chia sẻ âm thanh: {name}",
   "Share a voice: {name}": "Chia sẻ một giọng: {name}",
-  "Voice for this sound: {name}": "Giọng cho âm thanh này: {name}"
+  "Voice for this sound: {name}": "Giọng cho âm thanh này: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Xem CPU, RAM và âm thanh trong RAM ngay trên thanh công cụ, giải phóng bộ nhớ bằng Giải phóng RAM và đặt giới hạn bộ nhớ đệm cho thư viện lớn trong Cài đặt.",
+  "Christmas theme, AI voice design, and a lighter app": "Chủ đề Giáng sinh, thiết kế giọng AI và ứng dụng nhẹ hơn",
+  "Christmas theme, for December only": "Chủ đề Giáng sinh, chỉ trong tháng 12",
+  "Describe a voice, plus 41 new voices": "Mô tả giọng nói, thêm 41 giọng mới",
+  "Faster startup and instant link cards": "Khởi động nhanh hơn và thẻ liên kết tức thì",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board khởi động nhanh hơn, và dán liên kết YouTube sẽ hiện thẻ ngay lập tức để Phát và Thêm bắt đầu sớm hơn.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Xanh thông, đỏ mọng và vàng ánh kim cùng bông tuyết, thêm trang phục lễ hội cho Bun và Hoot. Chọn trước hết tháng 12 để giữ vĩnh viễn.",
+  "Resource monitor and lighter storage": "Theo dõi tài nguyên và lưu trữ gọn nhẹ hơn",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Dùng nút AI trong mục Giọng để tạo giọng từ mô tả ngắn, thử 20 giọng AI mới và 21 bộ cài sẵn ngoại tuyến, đồng thời xem toàn bộ luồng tín hiệu trong Sửa giọng."
 }

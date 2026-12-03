@@ -5343,5 +5343,14 @@
   "Pick a picture: {name}": "Избери картинка: {name}",
   "Share a sound: {name}": "Сподели звук: {name}",
   "Share a voice: {name}": "Сподели глас: {name}",
-  "Voice for this sound: {name}": "Глас за този звук: {name}"
+  "Voice for this sound: {name}": "Глас за този звук: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Проверявай CPU, RAM и звуците в RAM от лентата с инструменти, освобождавай памет с Освободи RAM и ограничи размера на кеша за големи библиотеки в Настройки.",
+  "Christmas theme, AI voice design, and a lighter app": "Коледна тема, AI дизайн на гласове и по-леко приложение",
+  "Christmas theme, for December only": "Коледна тема, само за декември",
+  "Describe a voice, plus 41 new voices": "Опиши глас, плюс 41 нови гласа",
+  "Faster startup and instant link cards": "По-бързо стартиране и мигновени карти за линкове",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board стартира по-бързо, а поставянето на линк от YouTube показва картата му веднага, за да започнат Пусни и Добави по-скоро.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Борово зелено, горско червено и златно със снежинки, плюс празнични костюми за Bun и Hoot. Избери я преди края на декември и остава твоя завинаги.",
+  "Resource monitor and lighter storage": "Монитор на ресурсите и по-леко съхранение",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Използвай бутона AI в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас."
 }
