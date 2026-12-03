@@ -499,3 +499,33 @@ def test_cancel_stops_the_download_itself(net, monkeypatch):
     net.w.download_bar.cancel_requested.emit(A)
     net.land(A)
     assert stopped == [A] and net.played() == [] and not net.bar().failed
+
+
+def _have(net, url):
+    """`url`'s sound is in the library already (its fingerprint is known)."""
+    net.w.linkbar._known_for = lambda: {f"C:/nowhere/{url[-3:]}.m4a": "Mine"}
+
+
+@pytest.mark.parametrize("first_play", [True, False])
+def test_add_and_play_on_a_sound_already_there_still_plays(net, first_play):
+    """Add and Play on one card whose sound is in the library already: the Add is
+    refused, but the Play still plays (it used to fail with the Add's error), and the
+    download bar says it plays, not that it couldn't download."""
+    _have(net, A)
+    net.click(A, play=first_play)
+    net.click(A, play=not first_play)
+    net.land(A)
+    assert net.played() == [480] and net.added == [] and not net.jobs
+    assert sorted(net.done) == [(A, "add", False), (A, "play", True)]
+    assert "already in your Sounds" in net.w.linkbar.info.text()
+    assert not net.bar().failed
+
+
+def test_merged_queued_add_and_play_on_a_sound_already_there_still_plays(net):
+    _have(net, C)
+    net.click(A, play=False)
+    net.click(C, play=False)
+    net.click(C, play=True)
+    net.land(A)
+    net.land(C)
+    assert net.played() == [1440] and net.added == ["Shrek"] and not net.jobs
