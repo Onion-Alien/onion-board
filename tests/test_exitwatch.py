@@ -604,7 +604,7 @@ def test_the_heartbeat_keeps_the_screens(app_dir, monkeypatch):
 
 @pytest.mark.parametrize("screens, want", [
     (None, {}),
-    ({"keep": "maybe", "held": True, "monitors": -1, "change_s": "12", "name": "VG248"}, {}),
+    ({"keep": "maybe", "held": True, "monitors": -1, "change_s": "12", "name": "Generic PnP Monitor"}, {}),
     ({"keep": "no", "held": 0, "monitors": 0}, {"screen_keep": "no", "screen_held": 0,
                                                 "screen_monitors": 0}),
 ])
