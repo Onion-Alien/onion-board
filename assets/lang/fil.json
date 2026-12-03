@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gamitin ang AI button sa Boses para bumuo ng boses mula sa maikling paglalarawan, subukan ang 20 bagong AI na boses at 21 bagong offline preset, at tingnan ang buong signal flow sa I-edit ang boses.",
   "Replaced “My own mix” with the new voice": "Pinalitan ng bagong boses ang “Sariling halo ko”",
   "Cleaning up…": "Naglilinis…",
-  "Repairing…": "Inaayos…"
+  "Repairing…": "Inaayos…",
+  "Computer voices": "Mga computer voice",
+  "Onion voices": "Mga Onion voice",
+  "Server or voice pack": "Server o voice pack",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Magsalita, at isang karakter ang maririnig ng iba sa halip na ikaw. Tumatakbo sa PC mo.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Mga voice na nagbabasa ng tina-type mo, mula sa voice server o voice pack."
 }

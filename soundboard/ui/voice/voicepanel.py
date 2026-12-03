@@ -299,6 +299,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.speech.servers.changed.connect(lambda: self.ai.set_servers(
             [(r.cv, r.online, r.switch.isChecked()) for r in self.speech.servers.rows.values()]))
         self.ai.server_switched.connect(self.speech._server_switched)
+        self.ai.custom_wanted.connect(lambda: self.custom.open_by(self.ai.add_tile))   # its + card
         # Mixes: your saved mixes as cards, the last tab, there once you have one
         from soundboard.ui.voice.voicesetupsbar import SetupsBar
         self.setups_bar = SetupsBar(self.setups, self.current_setup, self.use_setup,

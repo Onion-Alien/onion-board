@@ -5256,5 +5256,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Dùng nút AI trong mục Giọng để tạo giọng từ mô tả ngắn, thử 20 giọng AI mới và 21 bộ cài sẵn ngoại tuyến, đồng thời xem toàn bộ luồng tín hiệu trong Sửa giọng.",
   "Replaced “My own mix” with the new voice": "Đã thay “Bản trộn của tôi” bằng giọng mới",
   "Cleaning up…": "Đang dọn dẹp…",
-  "Repairing…": "Đang sửa…"
+  "Repairing…": "Đang sửa…",
+  "Computer voices": "Giọng máy tính",
+  "Onion voices": "Giọng Onion",
+  "Server or voice pack": "Máy chủ hoặc gói giọng",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Bạn nói, người khác nghe thấy một nhân vật thay vì bạn. Chạy trên PC của bạn.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Giọng đọc những gì bạn gõ, từ máy chủ giọng nói hoặc gói giọng."
 }

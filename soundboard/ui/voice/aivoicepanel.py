@@ -11,7 +11,9 @@ voice (ui/voice/aivoicebrowser.py), Hear it. Settings
 are a plain dict (`changed`) the Voice tab keeps in the speech settings under "ai".
 Its methods live in three mixins beside it: `aivoicecards` (the voice cards and the
 voice bar), `aivoicemine` (your own voices, pitch, the backup voice) and `aivoicerun`
-(settings, start / stop, the helper's events).
+(settings, start / stop, the helper's events). The card is split by where the voices
+come from (`aivoicesections`): Onion voices (the add-on's), then Computer voices (voice
+servers and Piper voice packs that read out what you type).
 """
 from __future__ import annotations
 
@@ -47,6 +49,7 @@ from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE
                                               art_key, emoji_icon, voice_icon,
                                               voice_kind)
 from soundboard.ui.voice.aivoicemine import AiVoiceMine
+from soundboard.ui.voice.aivoicesections import SourceSection
 from soundboard.ui.voice.aivoicerun import LOAD_TIMEOUT_MS, AiVoiceRun  # noqa: F401
 
 log = logging.getLogger(__name__)
@@ -113,6 +116,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
     voice_pictured = Signal(str)    # one of your voices got another picture: its id
     language_picked = Signal(str)   # a language voice's card: speak that language ("": stop)
     server_switched = Signal(str, bool)   # a voice server's card: its voice id, on
+    custom_wanted = Signal()        # Computer voices' Add voices: the Custom voices dialog
     _event = Signal(dict)
     _install_line = Signal(str)     # a raw line of the install's output
     _install_note = Signal(str)     # our own words for the card, shown as they are
@@ -170,22 +174,32 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.lbl_state.hide()
         v.addWidget(self.lbl_state)
 
-        # ---- custom voices (a TTS server on this PC): a card each, above the rest and
-        # whether or not AI voices are installed (VoicePanel fills them: set_servers).
-        # Hidden while there are none
-        self.server_box = QWidget()
-        sv = QVBoxLayout(self.server_box)
-        sv.setContentsMargins(0, 0, 0, 0)
-        sv.setSpacing(8)
-        server_head = QLabel(_("Custom voices"))
-        server_head.setObjectName("fxgroup")
-        sv.addWidget(server_head)
+        # ---- one section per place the voices come from, all open, one under the
+        # other: Onion voices (the add-on's) first, then Computer voices
+        self.sec_onion = SourceSection(
+            _("Onion voices"), "onion",
+            _("Talk, and others hear a character instead of you. Runs on your PC."))
+        self.sec_computer = SourceSection(
+            _("Computer voices"), "speech",
+            _("Voices that read out what you type, from a voice server or a voice pack."))
+        v.addWidget(self.sec_onion)
+
+        # custom voices (a TTS server on this PC): a card each, whether or not AI voices
+        # are installed (VoicePanel fills them: set_servers), then a card that adds one
+        # (the Custom voices dialog), as Mine ends with Make your own voice
         self._server_grid = QGridLayout()
         self._server_grid.setSpacing(TILE_GAP)
-        sv.addLayout(self._server_grid)
+        self.sec_computer.body.addLayout(self._server_grid)
         self._server_tiles: dict[str, VoiceTile] = {}
-        self.server_box.hide()
-        v.addWidget(self.server_box)
+        at = self.add_tile = VoiceTile(_("Add voices"))
+        at.setCheckable(False)
+        at.star.hide()
+        icons.set_icon(at, "plus", "muted", size=TILE_ART, gap=False)   # (follows the theme)
+        at.set_detail(_("Server or voice pack"))
+        at.setIconSize(QSize(TILE_ART, TILE_ART))
+        at.setCursor(Qt.CursorShape.PointingHandCursor)
+        at.clicked.connect(lambda: self.custom_wanted.emit())
+        self._server_grid.addWidget(at, 0, 0)
 
         self.ready_box = QWidget()
         rv = QVBoxLayout(self.ready_box)
@@ -245,7 +259,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.lbl_sample.setWordWrap(True)
         self.lbl_sample.hide()
         rv.addWidget(self.lbl_sample)
-        v.addWidget(self.ready_box)
+        self.sec_onion.body.addWidget(self.ready_box)
 
         # ---- the voice that's on: a bar like the voice changer's (the Voice tab pins it
         # under its scrolling cards). Its picture and name, then Edit voice,
@@ -398,12 +412,12 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         setup_row.setContentsMargins(8, 8, 16, 8)
         setup.setLayout(setup_row)
         mv.addWidget(setup)
-        v.addWidget(self.missing)
+        self.sec_onion.body.insertWidget(0, self.missing)   # (shown instead of the voices)
 
         # ---- the add-on itself: what covers you if it stops, update, remove (there
         # whether it's on or off: it's removed only while off)
         self.btn_opts = fold_button(_("More options"))
-        v.addWidget(self.btn_opts, 0, Qt.AlignmentFlag.AlignLeft)
+        self.sec_onion.body.addWidget(self.btn_opts, 0, Qt.AlignmentFlag.AlignLeft)
         self.opts = QWidget()
         ov = QVBoxLayout(self.opts)
         ov.setContentsMargins(0, 0, 0, 0)
@@ -438,8 +452,10 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         ov.addLayout(urow)
         self.lbl_credits = hint_label("")
         ov.addWidget(self.lbl_credits)
-        v.addWidget(self.opts)
+        self.sec_onion.body.addWidget(self.opts)
         self.opts.hide()
+        v.addSpacing(12)   # (between two sources, more than between their parts)
+        v.addWidget(self.sec_computer)
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
 

@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Använd AI-knappen i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst.",
   "Replaced “My own mix” with the new voice": "”Min egen mix” har bytts ut mot den nya rösten",
   "Cleaning up…": "Rensar…",
-  "Repairing…": "Reparerar…"
+  "Repairing…": "Reparerar…",
+  "Computer voices": "Datorröster",
+  "Onion voices": "Onion-röster",
+  "Server or voice pack": "Server eller röstpaket",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Prata, så hör andra en figur i stället för dig. Körs på din dator.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Röster som läser upp det du skriver, från en röstserver eller ett röstpaket."
 }

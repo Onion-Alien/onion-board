@@ -5256,5 +5256,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 AI 버튼으로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요.",
   "Replaced “My own mix” with the new voice": "‘나만의 믹스’를 새 목소리로 바꿨어요",
   "Cleaning up…": "정리하는 중…",
-  "Repairing…": "복구하는 중…"
+  "Repairing…": "복구하는 중…",
+  "Computer voices": "컴퓨터 음성",
+  "Onion voices": "Onion 음성",
+  "Server or voice pack": "서버 또는 음성 팩",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "말하면 다른 사람에게는 내 대신 캐릭터 목소리가 들려요. 내 PC에서 실행돼요.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "입력한 글을 읽어 주는 음성. 음성 서버나 음성 팩에서 가져와요."
 }

@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Használd a Hang fül AI gombját egy hang létrehozásához rövid leírásból, próbálj ki 20 új AI hangot és 21 új offline preset-et, és nézd meg a teljes jelláncot a Hang szerkesztésében.",
   "Replaced “My own mix” with the new voice": "A „Saját keverékem” helyére az új hang került",
   "Cleaning up…": "Takarítás…",
-  "Repairing…": "Javítás…"
+  "Repairing…": "Javítás…",
+  "Computer voices": "Számítógépes hangok",
+  "Onion voices": "Onion hangok",
+  "Server or voice pack": "Szerver vagy hangcsomag",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Beszélj, és a többiek egy szereplőt hallanak helyetted. A gépeden fut.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Hangok, amelyek felolvassák, amit begépelsz, hangszerverről vagy hangcsomagból."
 }

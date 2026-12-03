@@ -5355,5 +5355,10 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Bruk AI-knappen i Stemme for å lage en stemme ut fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye frakoblede forhåndsinnstillinger, og se hele signalveien i Rediger stemme.",
   "Replaced “My own mix” with the new voice": "«Min egen blanding» er byttet ut med den nye stemmen",
   "Cleaning up…": "Rydder opp…",
-  "Repairing…": "Reparerer…"
+  "Repairing…": "Reparerer…",
+  "Computer voices": "Datastemmer",
+  "Onion voices": "Onion-stemmer",
+  "Server or voice pack": "Server eller stemmepakke",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Snakk, og andre hører en figur i stedet for deg. Kjører på PC-en din.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Stemmer som leser opp det du skriver, fra en taleserver eller en stemmepakke."
 }
