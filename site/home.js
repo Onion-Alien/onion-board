@@ -800,6 +800,12 @@
   // page to match. The default pictures stay the plain .png ones search engines index.
   var lookBtn = $("#look"), lookMenu = $("#look-menu");
   var looks = $$("#look-menu button");
+  // A limited edition goes after its last day (data-until), by the visitor's own date, as in the app
+  var now = new Date(), today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+  looks = looks.filter(function (b) {
+    if (b.dataset.until && b.dataset.until < today) { b.remove(); return false; }
+    return true;
+  });
   var SHOT = /screenshots\/(watch\/)?(sounds|voice|triggers|apps|setup|main|window-picker|cut-picture|health-bar|categories)\.png/;
   var shots = $$("img").filter(function (img) {
     var m = SHOT.exec(img.getAttribute("src") || "");
