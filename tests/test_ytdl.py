@@ -1634,3 +1634,23 @@ def test_a_direct_download_cancelled_part_way_leaves_nothing(monkeypatch, tmp_pa
         ytdl._download_direct("https://www.myinstants.com/media/sounds/vine-boom.mp3",
                               None, progress)
     assert not list(tmp_path.glob("sb-ytdl-*"))
+
+
+def test_a_cancelled_download_deletes_its_folder_though_yt_dlp_still_holds_its_file(
+        monkeypatch, tmp_path):
+    """yt-dlp keeps its .part file open in a reference cycle (its HLS downloader does):
+    Windows refuses to delete it while the cancel is being handled. The folder goes
+    once that's over, instead of staying till the next launch."""
+    import contextlib
+    from soundboard.online import ytfetch
+    monkeypatch.setattr(ytdl.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(ytfetch, "_ydl", contextlib.nullcontext)
+
+    def run(_yt_dlp, _url, dest, *_a):
+        ctx = {"dest_stream": open(dest / "293.m4a.part", "ab")}  # noqa: SIM115
+        ctx["hook"] = lambda: ctx   # the cycle: only the collector frees it
+        raise ytdl.Cancelled
+    monkeypatch.setattr(ytfetch, "_run", run)
+    with pytest.raises(ytdl.Cancelled):
+        ytfetch._download("https://soundcloud.com/a/b", None, None)
+    assert not list(tmp_path.glob("sb-ytdl-*"))

@@ -4,6 +4,7 @@ its errors in plain words, and keeping the video."""
 from __future__ import annotations
 
 import contextlib
+import gc
 import html
 import logging
 import re
@@ -23,7 +24,8 @@ from soundboard.online import quality
 from soundboard.sounds.library import MAX_SECONDS
 from soundboard.core import errors
 from soundboard.i18n import _
-from soundboard.online.ytsites import (BROWSER_HEADERS, DownloadError, FEATURE, FetchError,
+from soundboard.online.ytsites import (BROWSER_HEADERS, Cancelled, DownloadError, FEATURE,
+    FetchError,
     IMAGE_EXTS, MAX_BYTES, MYINSTANTS, PROGRESS_EVERY_S, RETRY_CHECK_AFTER, RETRY_CLIENTS,
     RETRY_PAUSE_S, Result, SwitchedOff, TorBlocked, UPDATE_FEATURE, VIDEO_EXTS, VIDEO_MAX_BYTES,
     _TRY_AGAIN, _gate, _lock, _over_tor, _site_name, temp_folder)
@@ -398,9 +400,26 @@ def _download(url, dest, progress, feature: str = FEATURE,
         tmp = temp_folder()
         try:
             return _run(yt_dlp, url, tmp, progress, feature, direct, video, thumbnail, again)
+        except Cancelled:
+            pass   # deleted below: while it's being handled, yt-dlp still holds its file
         except BaseException:
-            shutil.rmtree(tmp, ignore_errors=True)
+            _remove(tmp)
             raise
+    gc.collect()   # yt-dlp's file is held in a reference cycle till it's collected
+    _remove(tmp)
+    raise Cancelled
+
+
+def _remove(folder: Path, tries: int = 20) -> None:
+    """Delete a failed or cancelled download's folder. A helper ended just now can hold
+    its .part file a moment longer (run from source, the venv's python.exe ends before
+    the Python it started), so it's tried again for up to a second."""
+    for _try in range(tries):
+        shutil.rmtree(folder, ignore_errors=True)
+        if not folder.exists():
+            return
+        time.sleep(0.05)
+    log.info("couldn't delete %s yet: it goes at the next launch", folder.name)
 
 
 def _direct_leaf(url: str) -> str:
