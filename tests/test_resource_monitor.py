@@ -178,17 +178,18 @@ def test_sounds_in_ram_counts_read_in_audio_and_only_the_read_parts_on_disk(tmp_
     import numpy as np
     from soundboard.audio import mapped
     whole = np.ones(1 << 20, np.int16)   # 2 MB read in
-    assert resourcemonitor._sounds_in_ram([whole, whole], 3000) == whole.nbytes + 3000
+    spans = resourcemonitor._audio_spans([whole, whole])
+    assert resourcemonitor._sounds_in_ram(spans, 3000) == whole.nbytes + 3000
     if sys.platform != "win32":
         return
     path = tmp_path / "song.npy"
     np.save(path, np.zeros((4 << 20, 2), np.int16))   # 16 MB on disk
     on_disk = mapped._map(path)
     assert mapped.is_mapped(on_disk)
-    untouched = resourcemonitor._sounds_in_ram([on_disk], 0)
+    untouched = resourcemonitor._sounds_in_ram(resourcemonitor._audio_spans([on_disk]), 0)
     assert untouched is not None and untouched < 4 << 20
     assert int(on_disk[: len(on_disk) // 2].sum()) == 0   # read the first half in
-    half = resourcemonitor._sounds_in_ram([on_disk], 0)
+    half = resourcemonitor._sounds_in_ram(resourcemonitor._audio_spans([on_disk]), 0)
     assert 7 << 20 <= half <= 9 << 20
     del on_disk
 
@@ -232,3 +233,98 @@ def test_release_ram_matches_private_working_set_and_clears_caches_on_ui_thread(
     assert not aipreview._cache
     assert window.setctl._settings_kept is None
     assert gc_threads == [threading.main_thread()]
+
+
+def test_spamming_the_monitor_measures_the_sounds_folder_once(window, qapp, monkeypatch):  # noqa: F811
+    """Each opening walked the whole sounds folder again: clicking the button fast kept
+    a core busy. The size is kept for a while, and so are the last numbers."""
+    calls = []
+    monkeypatch.setattr(resourcemonitor, "_library_size",
+                        lambda: calls.append(1) or 80 << 20)
+    window.show()
+    ctl = window.resourcectl
+    for _ in range(20):
+        ctl.show_monitor(window.btn_resources)
+        qapp.processEvents()
+        ctl.show_monitor(window.btn_resources)   # (open: this closes it)
+    monitor = ctl._monitor
+    assert not monitor.isVisible()
+    assert wait_for(qapp, lambda: ctl.library is not None)
+    ctl.show_monitor(window.btn_resources)
+    assert monitor._library_size.text().startswith("80")   # at once, from the last measure
+    assert not monitor._timer.isActive() or monitor.isVisible()
+    assert calls == [1]
+    ctl.library = (ctl.library[0], ctl.library[1] - resourcemonitor.LIBRARY_FRESH_S - 1)
+    monitor.close()
+    ctl.show_monitor(window.btn_resources)   # stale: measured again
+    assert wait_for(qapp, lambda: len(calls) == 2)
+    monitor.close()
+    assert not monitor._timer.isActive() and not monitor._first_cpu.isActive()
+
+
+def test_a_reading_asked_for_while_one_runs_comes_after_it(window, qapp, monkeypatch):  # noqa: F811
+    """A release's fresh reading wasn't dropped for the one already going (from before
+    the release), which left the old numbers up."""
+    window.show()
+    ctl = window.resourcectl
+    ctl.show_monitor(window.btn_resources)
+    monitor = ctl._monitor
+    started = []
+    monkeypatch.setattr(resourcemonitor.worker, "start",
+                        lambda *a, **k: started.append(a[2]))
+    monitor._sampling = False
+    monitor._sample()
+    monitor._sample()   # asked again while the first is out
+    assert started == ["resource-sample"]
+    monitor._show_sample((0., 1.), 1 << 20, 0)
+    assert started == ["resource-sample"] * 2
+    monitor.close()
+
+
+def test_release_pressed_again_at_once_does_no_more_work(window, qapp, monkeypatch):  # noqa: F811
+    cleanups = []
+    monkeypatch.setattr(resourcemonitor.ytworker, "drop_all", lambda: cleanups.append(1))
+    got = []
+    ctl = window.resourcectl
+    ctl.released.connect(got.append)
+    ctl.release_ram()
+    assert wait_for(qapp, lambda: len(got) == 1)
+    ctl.release_ram()
+    assert got[1:] == [0] and not ctl.releasing and cleanups == [1]
+    ctl._released_at -= resourcemonitor.RELEASE_AGAIN_S
+    ctl.release_ram()
+    assert wait_for(qapp, lambda: len(got) == 3) and cleanups == [1, 1]
+
+
+def test_released_sounds_still_play_from_triggers_and_previews(window, qapp, monkeypatch):  # noqa: F811
+    """Release RAM puts every sound to sleep until it's pressed: Onion Watch's rings and
+    card checks, and a headphone preview, skipped asleep sounds instead of reading
+    them in."""
+    from soundboard.ui.triggers.triggershost import BoardHost
+    played = []
+    real_play = window.engine.play
+    monkeypatch.setattr(window.engine, "play",
+                        lambda sid, *a, **k: played.append(sid) or real_play(sid, *a, **k))
+    assert wait_for(qapp, lambda: len(window.audio) == 2, 5)
+    window.resourcectl.release_ram()
+    assert wait_for(qapp, lambda: not window.resourcectl.releasing)
+    assert {"s0", "s1"} <= window.cachectl.sleeping and not window.audio
+    host = BoardHost(window)
+    assert host.play("s0", loop=True, tag="t1")
+    assert host.play("s1", tag="hear:t2")
+    assert wait_for(qapp, lambda: {"s0:ring:t1", "s1:hear:hear:t2"} <= set(played), 5)
+    window.engine.stop_all()
+    window.cachectl.sleep_all()
+    assert host.play("s0", tag="t3")   # a one-shot: like pressing the pad
+    assert wait_for(qapp, lambda: "s0" in played, 5)
+    window.engine.stop_all()
+    window.cachectl.sleep_all()
+    assert host.play("s1", loop=True, tag="t4")
+    host.stop_tag("t4")   # stopped before it was read in: never starts
+    assert wait_for(qapp, lambda: "s1" in window.audio, 5)
+    qapp.processEvents()
+    assert "s1:ring:t4" not in played
+    window.cachectl.sleep_all()
+    assert window.playctl.preview("s1") == "missing"
+    assert wait_for(qapp, lambda: "s1" in window.audio, 5)
+    assert window.playctl.preview("s1") == "playing"

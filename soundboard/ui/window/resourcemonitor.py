@@ -29,6 +29,9 @@ if TYPE_CHECKING:
 RELEASE_INTERVALS = (0, 30, 60, 120, 300, 600, 900)
 RETRY_MS = 5000
 FIRST_CPU_MS = 250   # a second CPU reading this soon after opening: a number at once
+MIN_CPU_S = .2          # CPU use over less time than this jumps about
+LIBRARY_FRESH_S = 30.   # the sounds folder's size is measured again after this long
+RELEASE_AGAIN_S = 5.    # a release this soon after the last one has nothing left to free
 TRADITIONAL = QLocale.DataSizeFormat.DataSizeTraditionalFormat   # "MB", as Task Manager
 CPU_COUNT = os.cpu_count() or 1
 
@@ -38,43 +41,70 @@ def _cpu_times() -> tuple[float, float]:
 
 
 def _library_size() -> int | None:
-    """Bytes of regular files in the managed sounds folder."""
-    def raise_error(error):
-        if not isinstance(error, FileNotFoundError):
-            raise error
-
+    """Bytes of regular files in the managed sounds folder. One directory listing per
+    folder: on Windows it carries each file's size, so no file is opened or stat'ed
+    (a stat per file made a 3,000-file folder cost a quarter of a second each open)."""
     total = 0
+    folders: list[str | os.PathLike[str]] = [paths.SOUNDS_DIR]
     try:
-        for folder, dirs, files in paths.SOUNDS_DIR.walk(on_error=raise_error):
-            dirs[:] = [name for name in dirs if not (folder / name).is_junction()]
-            for name in files:
-                try:
-                    info = (folder / name).stat(follow_symlinks=False)
-                except FileNotFoundError:
-                    continue   # removed during the scan
-                if stat.S_ISREG(info.st_mode):
-                    total += info.st_size
+        while folders:
+            try:
+                entries = os.scandir(folders.pop())
+            except FileNotFoundError:
+                continue   # removed during the scan (or no sounds folder yet)
+            with entries:
+                for entry in entries:
+                    try:
+                        if entry.is_junction():
+                            continue
+                        if entry.is_dir(follow_symlinks=False):
+                            folders.append(entry.path)
+                            continue
+                        info = entry.stat(follow_symlinks=False)
+                    except FileNotFoundError:
+                        continue   # removed during the scan
+                    if stat.S_ISREG(info.st_mode):
+                        total += info.st_size
     except OSError:
         return None
     return total
 
 
-def _sounds_in_ram(arrays, cache_bytes: int) -> int | None:
-    """Bytes of the board's audio in RAM: sounds read in whole, the parts of sounds on
-    disk (mapped) read in so far, and copies resampled for a device."""
-    total, seen = cache_bytes, set()
+def _audio_spans(arrays) -> list[tuple[int, int, bool]]:
+    """(address, bytes, on disk) of each sound once: what _sounds_in_ram measures. Plain
+    numbers, so a worker measuring them never keeps a released sound alive."""
+    spans, seen = [], set()
     for a in arrays:
         start = a.ctypes.data
-        if start in seen:
-            continue
-        seen.add(start)
-        if mapped.is_mapped(a):
-            got = hangwatch.resident_bytes(start, a.nbytes)
+        if start not in seen:
+            seen.add(start)
+            spans.append((start, a.nbytes, mapped.is_mapped(a)))
+    return spans
+
+
+def _sounds_in_ram(spans, cache_bytes: int) -> int | None:
+    """Bytes of the board's audio in RAM (`spans` from _audio_spans): sounds read in
+    whole, the parts of sounds on disk (mapped) read in so far, and copies resampled
+    for a device."""
+    total = cache_bytes
+    for start, size, on_disk in spans:
+        if on_disk:
+            got = hangwatch.resident_bytes(start, size)
             if got is None:
                 return None
             total += got
         else:
-            total += a.nbytes
+            total += size
+    return total
+
+
+def _on_disk_resident(spans) -> int:
+    """Bytes of the sounds on disk (mapped) read into RAM: not in the private working set
+    (Task Manager's number), but RAM all the same, and a release gives it back."""
+    total = 0
+    for start, size, on_disk in spans:
+        if on_disk:
+            total += hangwatch.resident_bytes(start, size) or 0
     return total
 
 
@@ -90,6 +120,9 @@ class ResourceControl(Controller):
         self._monitor = None
         self.releasing = False
         self._before_ram: int | None = None
+        self._before_spans: list[tuple[int, int, bool]] = []
+        self._released_at: float | None = None
+        self.library: tuple[int | None, float] | None = None   # (bytes, when measured)
         self._timer = QTimer(self, singleShot=True)
         self._timer.timeout.connect(self._auto_release)
         self._work_done.connect(self._on_work_done)
@@ -141,10 +174,21 @@ class ResourceControl(Controller):
         self._timer.stop()
         self.releasing = True
         self.started.emit()
+        if (self._released_at is not None
+                and time.monotonic() - self._released_at < RELEASE_AGAIN_S):
+            # pressed again at once (or spammed): the last one freed it all already, and
+            # each one is a full garbage collection on the UI thread
+            self.released.emit(0)
+            return
         engine = mw.engine
         speech = getattr(mw.voice, "controller", None)
-        # Same metric as the RAM row (private working set), so the reported drop matches it.
+        # The RAM row's number (private working set), plus the parts of sounds on disk
+        # read in: those are RAM too (the Sounds in RAM row) but not in Task Manager's
+        # private number, so a release of mapped songs looked like it freed nothing.
+        self._before_spans = _audio_spans(list(mw.audio.values()))
         self._before_ram = hangwatch.private_working_set()
+        if self._before_ram is not None:
+            self._before_ram += _on_disk_resident(self._before_spans)
         mw.cachectl.sleep_all()   # sounds not in use: read back in when pressed
         thumbs.trim()             # pad pixmaps: rebuilt from small files on paint
         QPixmapCache.clear()
@@ -178,6 +222,12 @@ class ResourceControl(Controller):
         QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         before = self._before_ram
         after = hangwatch.private_working_set()
+        if after is not None:   # (only the ones still loaded: the others' pages are gone)
+            kept = {(start, size) for start, size, _disk in self._before_spans}
+            after += _on_disk_resident([s for s in _audio_spans(list(self.mw.audio.values()))
+                                        if s[:2] in kept])
+        self._before_spans = []
+        self._released_at = time.monotonic()
         freed = max(0, before - after) if before is not None and after is not None else 0
         self.released.emit(freed)
 
@@ -223,6 +273,7 @@ class ResourceMonitor(QWidget):
         self._anchor: QWidget | None = None
         self._previous = None
         self._sampling = False
+        self._sample_again = False
         self._scanning = False
         self._cpu_usage: float | None = None
         self._app_bytes: int | None = None
@@ -302,6 +353,8 @@ class ResourceMonitor(QWidget):
             self._release_started()
         self._timer = QTimer(self, interval=1000)
         self._timer.timeout.connect(self._sample)
+        self._first_cpu = QTimer(self, singleShot=True, interval=FIRST_CPU_MS)
+        self._first_cpu.timeout.connect(self._sample)
 
     def sync_interval(self):
         self._interval.setCurrentIndex(self._interval.findData(self._control.interval))
@@ -344,32 +397,40 @@ class ResourceMonitor(QWidget):
         super().showEvent(event)
         self._timer.start()
         self._sample()
-        QTimer.singleShot(FIRST_CPU_MS, self, self._sample)
-        if not self._scanning:
+        self._first_cpu.start()   # (restarted, never stacked, by opening it again and again)
+        library = self._control.library
+        if library is not None:   # the last measure, until a new one is in
+            self._put_library_size(library[0])
+        if (not self._scanning and (library is None
+                                    or time.monotonic() - library[1] > LIBRARY_FRESH_S)):
             self._scanning = True
             worker.start(_library_size, self.library_sampled, "resource-library",
                          error=None, owner=self)
 
     def hideEvent(self, event):  # noqa: N802 - Qt API
+        # Readings stop; the last numbers stay up for the next opening (a new one comes
+        # in at once), except CPU, which needs two new readings.
         self._timer.stop()
+        self._first_cpu.stop()
         self._previous = None
-        self._cpu_usage = self._app_bytes = self._sound_bytes = self._library_bytes = None
+        self._cpu_usage = None
         self._cpu_bar.setValue(0)
-        for label in (self._cpu_value, self._app_ram, self._sounds_ram, self._library_size):
-            label.setText("—")
+        self._cpu_value.setText("—")
         super().hideEvent(event)
 
     def _sample(self):
         if self._sampling:
+            self._sample_again = True   # (after a release: the one going may be from before)
             return
         self._sampling = True
+        self._sample_again = False
         mw = self._control.mw
-        arrays = list(mw.audio.values())   # (read here: the dict changes on this thread)
+        spans = _audio_spans(list(mw.audio.values()))   # (here: the dict changes on this thread)
         cache_bytes = mw.engine._cache_bytes
 
         def run():
             return (_cpu_times(), hangwatch.private_working_set(),
-                    _sounds_in_ram(arrays, cache_bytes))
+                    _sounds_in_ram(spans, cache_bytes))
 
         worker.start(run, self.sampled, "resource-sample", error=(None, None, None), owner=self)
 
@@ -377,11 +438,15 @@ class ResourceMonitor(QWidget):
         self._sampling = False
         if not self.isVisible():
             return
+        if self._sample_again:
+            self._sample()
         cpu = None
         previous, self._previous = self._previous, times
         if previous is not None and times is not None:
             process, elapsed = (new - old for new, old in zip(times, previous))
-            if elapsed > 0:
+            if elapsed < MIN_CPU_S:   # an extra reading right after one: too short to tell
+                self._previous, cpu = previous, self._cpu_usage
+            else:
                 cpu = max(0., min(100., 100 * process / elapsed / CPU_COUNT))
         locale = QLocale()
         self._cpu_usage, self._app_bytes, self._sound_bytes = cpu, app_ram, sound_ram
@@ -395,10 +460,13 @@ class ResourceMonitor(QWidget):
 
     def _show_library_size(self, size: int | None):
         self._scanning = False
-        if self.isVisible():
-            self._library_bytes = size
-            self._library_size.setText(QLocale().formattedDataSize(size, 1, TRADITIONAL)
-                                       if size is not None else "—")
+        self._control.library = (size, time.monotonic())
+        self._put_library_size(size)
+
+    def _put_library_size(self, size: int | None):
+        self._library_bytes = size
+        self._library_size.setText(QLocale().formattedDataSize(size, 1, TRADITIONAL)
+                                   if size is not None else "—")
 
     def _report_problem(self):
         lines = ["### Onion Board resource snapshot"]

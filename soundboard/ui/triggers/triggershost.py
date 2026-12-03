@@ -48,6 +48,8 @@ class BoardHost:
             win.cfg.screen = {}
         self._adding: list[tuple[str, Callable[[str | None], None]]] = []   # (fingerprint, done)
         self._pressed: dict[str, set[str]] = {}     # tag -> pads its one-shots pressed
+        self._waking: dict[str, list[tuple[bool, str]]] = {}   # sid -> (loop, tag) to play
+        self._hooked = False
 
     def count(self, key: str):
         """The add-on's feature `key` was used or is set up (onionwatch/core/usage.py
@@ -125,8 +127,22 @@ class BoardHost:
     def play(self, sid: str, loop: bool = False, tag: str = "") -> bool:
         win = self.win
         m, data = win.meta(sid), win.audio.get(sid)
-        if m is None or data is None:
+        if m is None:
             return False
+        if data is None:   # asleep (Release RAM, a long one): read in first
+            if sid not in win.cachectl.sleeping and sid not in win.soundctl._loading:
+                return False
+            if not loop and not tag.startswith("hear:"):
+                win.playctl.play(sid)    # a pad press wakes it and plays it once it's in
+                if tag:
+                    self._pressed.setdefault(tag, set()).add(sid)
+                return True
+            if not self._hooked:
+                self._hooked = True
+                win.bridge.loaded.connect(self._woke)
+            win.cachectl.wake(sid)
+            self._waking.setdefault(sid, []).append((loop, tag))
+            return True
         eng = win.engine
         if tag.startswith("hear:"):  # checking it on the card: like a pad's preview, to
             # your headphones only (none open: nothing, never into the call or stream)
@@ -144,11 +160,20 @@ class BoardHost:
             v = eng.play(voice, data, win.gain_for(m), loop=True)
         return v is not None
 
+    def _woke(self, sid: str, data, _err: str = ""):
+        for loop, tag in self._waking.pop(sid, ()):
+            if data is not None:
+                self.play(sid, loop, tag)
+
     def _ring_voices(self) -> list[str]:
         return [sid for sid in self.win.engine.playing() if RING in sid]
 
     def stop_tag(self, tag: str):
         eng = self.win.engine
+        for sid, waiting in list(self._waking.items()):   # stopped before it was read in
+            waiting[:] = [w for w in waiting if w[1] != tag]
+            if not waiting:
+                del self._waking[sid]
         for sid in eng.playing():
             if sid.endswith(RING + tag) or sid.endswith(HEAR + tag):
                 eng.stop(sid)
