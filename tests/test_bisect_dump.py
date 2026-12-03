@@ -24,3 +24,8 @@ def test_dump(qapp):
     }
     for k, v in out.items():
         print(f"\nDUMP {k}: {v}", flush=True)
+
+
+def test_sheet(qapp):
+    for line in qapp.styleSheet().splitlines():
+        print("SHEET " + line, flush=True)
