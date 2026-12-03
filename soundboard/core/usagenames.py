@@ -99,7 +99,7 @@ MIC_TESTS = ("heard", "silent", "no-open", "no-mic", "blocked")
 # a pad's "On press" modes other than the default (library.MODES, without "restart")
 PRESS_MODES = ("overlap", "toggle", "solo", "queue")
 # the add-ons with install steps (their module.json id); any other is "other"
-ADDONS = ("ai-voices", "live-voice", "pocket-tts", "voice-import", "other")
+ADDONS = ("ai-voices", "live-voice", "pocket-tts", "voice-import", "voice-trainer", "other")
 # why an add-on's install failed (modules._install): add-ons switched off, no Python
 # for it (pyget), a step that wouldn't start, its venv / pip / model download step
 # failing, another step, a step stopped for taking too long (the model download's
