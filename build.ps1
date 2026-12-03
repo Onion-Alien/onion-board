@@ -158,9 +158,9 @@ if ($InstallerOnly) {
 
     # Add-ons ship with the app (source only; a module's own .venv is made on the user's PC
     # by its Install button). modules.py looks for them in the folder next to the exe.
-    # AI voices don't: they're an optional download (soundboard\addons\aiaddon.py,
-    # scripts\buildtools\make_ai_voices_zip.py).
-    foreach ($m in Get-ChildItem modules -Directory | Where-Object Name -ne "ai-voices") {
+    # AI voices and Pocket TTS don't: they're optional downloads (soundboard\addons\aiaddon.py,
+    # scripts\buildtools\make_ai_voices_zip.py; soundboard\addons\pockettts.py).
+    foreach ($m in Get-ChildItem modules -Directory | Where-Object Name -notin "ai-voices", "pocket-tts") {
         robocopy $m.FullName "dist\OnionBoard\modules\$($m.Name)" /E /XD .venv .python __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "copying module $($m.Name) failed" }
     }
