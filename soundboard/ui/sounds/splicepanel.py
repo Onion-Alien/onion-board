@@ -1,6 +1,7 @@
 """Splices in Edit sound's Advanced view: the Add splices switch (two clicks on the big
-waveform mark a part) and the Splices button, whose pop-up lists each splice's times
-with a button to play it and one to remove it, and Combine splices, which asks
+waveform mark a part), the Splices section (SpliceList: each splice's times with
+buttons to play it, edit its own effects, save it as a pad or remove it; the pop-up
+SplicePopup is the same list), and Combine splices, which asks
 whether the splices back to back become a new pad (with its name) or this pad's
 sound, and saves. The splices themselves live on the waveform (trim.Waveform) and in
 the sound's effects (soundfx)."""
@@ -406,6 +407,108 @@ class SpliceBar(QWidget):
         if choice == "new":
             if name:
                 d.name.setText(name)   # (Save a copy names the copy; this pad keeps its own)
-            d.btn_copy.click()
+            d._save(True)
         else:
             d.btn_save.click()
+
+
+class SpliceList(QWidget):
+    """Advanced's Splices section: one row per splice (its number, times and length,
+    the picked one marked), each with Play, Edit its effects, Save as new pad and
+    Remove; then Combine splices (or Split again). Follows SpliceBar `bar`'s waveform."""
+
+    def __init__(self, bar: SpliceBar):
+        super().__init__()
+        self.bar = bar
+        v = QVBoxLayout(self)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(8)
+        self.how = hint_label(_("Turn on Add splices above the waveform, then click where a "
+                                "part starts and where it ends. Each part is a splice."))
+        v.addWidget(self.how)
+        self.rows = QVBoxLayout()
+        self.rows.setSpacing(4)
+        v.addLayout(self.rows)
+        self.say = hint_label("")
+        v.addWidget(self.say)
+        brow = QHBoxLayout()
+        brow.setSpacing(8)
+        self.combine = QPushButton(_("Combine splices"))
+        self.combine.setObjectName("primary")
+        self.combine.clicked.connect(bar.ask_combine)
+        self.split = QPushButton(_("Split again"))
+        self.split.setToolTip(_("Play the sound as before: the splices stay marked"))
+        self.split.clicked.connect(lambda: bar.trim.set_joined(False))
+        brow.addWidget(self.combine)
+        brow.addWidget(self.split)
+        brow.addStretch(1)
+        v.addLayout(brow)
+        v.addStretch(1)
+        self._row_widgets: list[QWidget] = []
+        self._hooked = None
+        self.hook()
+
+    def hook(self):
+        """Follow the bar's waveform (Edit sound made a new one for another sound)."""
+        trim = self.bar.trim
+        if self._hooked is trim:
+            return
+        old, self._hooked = self._hooked, trim
+        if old is not None and qt_valid(old):
+            for sig in (old.splices_changed, old.wave.spliced, old.wave.picked):
+                try:
+                    sig.disconnect(self.fill)
+                except (RuntimeError, TypeError):
+                    pass
+        trim.splices_changed.connect(self.fill)
+        trim.wave.spliced.connect(self.fill)
+        trim.wave.picked.connect(self.fill)
+        self.fill()
+
+    def fill(self, *_a):
+        for w in self._row_widgets:
+            w.setParent(None)
+            w.deleteLater()
+        self._row_widgets = []
+        wave = self.bar.trim.wave
+        picked = wave.selected
+        for i, (a, b) in enumerate(wave.splices):
+            w = QWidget()
+            w.setObjectName("splicerow")
+            h = QHBoxLayout(w)
+            h.setContentsMargins(6, 2, 2, 2)
+            h.setSpacing(8)
+            h.addWidget(Badge(i + 1))
+            times = QLabel(f"{soundfx.fmt_s(a)} – {soundfx.fmt_s(b)}")
+            h.addWidget(times)
+            size = QLabel(_("{n} s", n=f"{b - a:.1f}"))
+            size.setObjectName("muted")
+            h.addWidget(size)
+            h.addStretch(1)
+            own = QPushButton(_("Edit its effects"))
+            own.setObjectName("small")
+            own.setCheckable(True)
+            own.setChecked(picked == i)   # (the one the sections show now)
+            own.setToolTip(_("The settings in the other sections change only this part"))
+            own.clicked.connect(lambda on, i=i: wave.pick(i if on else None))
+            h.addWidget(own)
+            for icon, tip, slot in (
+                    ("play", _("Play splice {n}", n=i + 1), lambda _c=False, i=i: self.bar.play(i)),
+                    ("plus", _("Save as new pad…"), lambda _c=False, i=i: self.bar.save_as_pad(i)),
+                    ("close", _("Remove splice {n}", n=i + 1),
+                     lambda _c=False, i=i: self.bar.trim.remove_splice(i))):
+                btn = icon_button(icon, tip, size=16)
+                btn.setFixedSize(24, 24)
+                btn.clicked.connect(slot)
+                h.addWidget(btn)
+            self.rows.addWidget(w)
+            self._row_widgets.append(w)
+        n = len(wave.splices)
+        self.how.setVisible(not n)
+        self.say.setVisible(bool(n))
+        self.say.setText(_("Combined: the sound plays them back to back, 1 first.")
+                         if wave.joined else
+                         _("Combine splices makes the sound play them back to back, "
+                           "1 first."))
+        self.combine.setVisible(bool(n) and not wave.joined)
+        self.split.setVisible(wave.joined)

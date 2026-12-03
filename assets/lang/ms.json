@@ -4401,7 +4401,6 @@
   "Open Clean mic": "Buka Mikrofon bersih",
   "They think music is background noise and cut your sounds up.": "Ia menganggap muzik sebagai hingar latar dan memotong bunyi anda.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Masih mahu hingar latar hilang? Hidupkan sahaja <b>Mikrofon bersih</b> pada tab <b>Suara</b> Onion Board: ia membersihkan suara anda dan tidak pernah menyentuh bunyi anda.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Tetingkap lebih besar: gelombang bunyi besar, kesan dan penyama bersebelahan",
   "Add effect": "Tambah kesan",
   "No effect has that name.": "Tiada kesan dengan nama itu.",
   "Pick an effect to turn on": "Pilih kesan untuk dihidupkan",
@@ -5445,5 +5444,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Add-on pilihan: kira-kira 120 MB, daripada halaman GitHub projek ini.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Memadamkan add-on (kira-kira 300 MB pada PC anda). Suara anda kekal.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS ialah add-on pilihan: kira-kira 120 MB untuk dimuat turun (model pertuturan dan runtimenya). Tiada apa-apa dimuat turun sehingga anda menekan Dapatkan Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: membacakan baris yang anda taip. Klik kanan untuk mendengar atau mengalih keluarnya."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: membacakan baris yang anda taip. Klik kanan untuk mendengar atau mengalih keluarnya.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Tetingkap lebih besar: bentuk gelombang kekal di atas, dengan satu kumpulan tetapan pada satu masa di bawahnya",
+  "Change picture": "Tukar gambar",
+  "Hold to play": "Tahan untuk main",
+  "More playback options": "Lebih banyak pilihan main",
+  "More ways to save": "Lebih banyak cara simpan",
+  "Only others hear it": "Hanya orang lain dengar",
+  "Section": "Bahagian",
+  "Sections": "Bahagian",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade ialah hujung garisan kelantangan pada bentuk gelombang: seret titiknya di sana untuk lebih.",
+  "The settings in the other sections change only this part": "Tetapan dalam bahagian lain hanya mengubah bahagian ini",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Hidupkan Tambah keratan di atas bentuk gelombang, kemudian klik di mana satu bahagian bermula dan berakhir. Setiap bahagian ialah keratan.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

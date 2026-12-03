@@ -4826,7 +4826,6 @@
   "Open Clean mic": "افتح ميكروفون نظيف",
   "They think music is background noise and cut your sounds up.": "إنها تعتبر الموسيقى ضجيج خلفية وتقطّع أصواتك.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "تريد إزالة ضجيج الخلفية رغم ذلك؟ شغّل <b>ميكروفون نظيف</b> في تبويب <b>الصوت</b> في Onion Board بدلًا من ذلك: ينقّي صوتك ولا يلمس أصواتك أبدًا.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "نافذة أكبر: الموجة كبيرة، والمؤثرات والمعادل جنبًا إلى جنب",
   "Add effect": "إضافة مؤثر",
   "No effect has that name.": "لا يوجد مؤثر بهذا الاسم.",
   "Pick an effect to turn on": "اختر مؤثرًا لتفعيله",
@@ -5955,5 +5954,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "إضافة اختيارية: نحو 120 ميغابايت، من صفحة هذا المشروع على GitHub.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "تحذف الإضافة (نحو 300 ميغابايت على جهازك). تبقى أصواتك.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS إضافة اختيارية: نحو 120 ميغابايت للتنزيل (نموذج الكلام وبيئة تشغيله). لا يُنزَّل شيء حتى تضغط احصل على Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: يقرأ سطورك المكتوبة. انقر بالزر الأيمن لسماعه أو إزالته."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: يقرأ سطورك المكتوبة. انقر بالزر الأيمن لسماعه أو إزالته.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "نافذة أكبر: الموجة تبقى في الأعلى، وتحتها مجموعة إعدادات واحدة في كل مرة",
+  "Change picture": "تغيير الصورة",
+  "Hold to play": "اضغط مطوّلًا للتشغيل",
+  "More playback options": "المزيد من خيارات التشغيل",
+  "More ways to save": "طرق أخرى للحفظ",
+  "Only others hear it": "الآخرون فقط يسمعونه",
+  "Section": "القسم",
+  "Sections": "الأقسام",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "التلاشي هو طرفا خط الصوت على الموجة: اسحب نقاطه هناك للمزيد.",
+  "The settings in the other sections change only this part": "الإعدادات في الأقسام الأخرى تغيّر هذا الجزء فقط",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "شغّل «إضافة مقاطع» فوق الموجة، ثم انقر حيث يبدأ الجزء وحيث ينتهي. كل جزء مقطع.",
+  "{name} {seconds} s": "{name} {seconds} ث"
 }

@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Åpne Ren mikrofon",
   "They think music is background noise and cut your sounds up.": "De tror musikk er bakgrunnsstøy og hakker opp lydene dine.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vil du likevel bli kvitt bakgrunnsstøyen? Slå heller på <b>Ren mikrofon</b> på fanen <b>Stemme</b> i Onion Board: den renser stemmen din og rører aldri lydene dine.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Et større vindu: lydbølgen stor, med effektene og equalizeren side om side",
   "Add effect": "Legg til effekt",
   "No effect has that name.": "Ingen effekt heter det.",
   "Pick an effect to turn on": "Velg en effekt å slå på",
@@ -5547,5 +5546,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Et valgfritt tillegg: ca. 120 MB, fra GitHub-siden til dette prosjektet.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Sletter tillegget (ca. 300 MB på PC-en din). Stemmene dine blir værende.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS er et valgfritt tillegg: ca. 120 MB å laste ned (talemodellen og kjøremiljøet). Ingenting lastes ned før du trykker på Hent Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: leser opp linjene du skriver. Høyreklikk for å høre eller fjerne den."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: leser opp linjene du skriver. Høyreklikk for å høre eller fjerne den.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Et større vindu: lydbølgen blir værende øverst, med én gruppe innstillinger om gangen under",
+  "Change picture": "Bytt bilde",
+  "Hold to play": "Hold for å spille",
+  "More playback options": "Flere avspillingsvalg",
+  "More ways to save": "Flere måter å lagre på",
+  "Only others hear it": "Bare andre hører den",
+  "Section": "Del",
+  "Sections": "Deler",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fadene er endene av volumlinjen på lydbølgen: dra punktene der for mer.",
+  "The settings in the other sections change only this part": "Innstillingene i de andre delene endrer bare denne biten",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Slå på Legg til klipp over lydbølgen, og klikk der en bit begynner og der den slutter. Hver bit er et klipp.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

@@ -4480,7 +4480,6 @@
   "Open Clean mic": "Отвори Чист микрофон",
   "They think music is background noise and cut your sounds up.": "Те смятат музиката за фонов шум и накъсват звуците ти.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Искаш все пак да махнеш фоновия шум? Включи <b>Чист микрофон</b> в раздела <b>Глас</b> на Onion Board: той чисти гласа ти и никога не пипа звуците ти.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "По-голям прозорец: вълната голяма, ефектите и еквалайзерът един до друг",
   "Add effect": "Добави ефект",
   "No effect has that name.": "Няма ефект с това име.",
   "Pick an effect to turn on": "Избери ефект, който да включиш",
@@ -5547,5 +5546,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Допълнителна добавка: около 120 MB, от страницата на проекта в GitHub.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Изтрива добавката (около 300 MB на твоя компютър). Гласовете ти остават.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS е допълнителна добавка: около 120 MB за изтегляне (моделът за говор и средата му). Нищо не се изтегля, докато не натиснеш Вземи Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: чете написаните ти редове. Щракни с десния бутон, за да го чуеш или премахнеш."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: чете написаните ти редове. Щракни с десния бутон, за да го чуеш или премахнеш.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "По-голям прозорец: вълната остава горе, а под нея по една група настройки",
+  "Change picture": "Смени картинката",
+  "Hold to play": "Задръж, за да звучи",
+  "More playback options": "Още настройки за пускане",
+  "More ways to save": "Още начини за запазване",
+  "Only others hear it": "Чуват го само другите",
+  "Section": "Раздел",
+  "Sections": "Раздели",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Плавните преходи са краищата на линията на силата върху вълната: влачи точките ѝ там за повече.",
+  "The settings in the other sections change only this part": "Настройките в другите раздели променят само тази част",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Включи „Добави откъси“ над вълната, после щракни където започва и където свършва една част. Всяка част е откъс.",
+  "{name} {seconds} s": "{name} {seconds} с"
 }

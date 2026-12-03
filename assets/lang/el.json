@@ -4480,7 +4480,6 @@
   "Open Clean mic": "Άνοιγμα Καθαρού μικροφώνου",
   "They think music is background noise and cut your sounds up.": "Θεωρούν τη μουσική θόρυβο φόντου και κομματιάζουν τους ήχους σου.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Θέλεις παρ' όλα αυτά να φύγει ο θόρυβος φόντου; Άνοιξε αντί γι' αυτό το <b>Καθαρό μικρόφωνο</b> στην καρτέλα <b>Φωνή</b> του Onion Board: καθαρίζει τη φωνή σου και δεν αγγίζει ποτέ τους ήχους σου.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Μεγαλύτερο παράθυρο: η κυματομορφή μεγάλη, τα εφέ και ο ισοσταθμιστής δίπλα δίπλα",
   "Add effect": "Προσθήκη εφέ",
   "No effect has that name.": "Κανένα εφέ δεν έχει αυτό το όνομα.",
   "Pick an effect to turn on": "Διάλεξε ένα εφέ για να το ενεργοποιήσεις",
@@ -5547,5 +5546,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "Ένα προαιρετικό πρόσθετο: περίπου 120 MB, από τη σελίδα του έργου στο GitHub.",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Διαγράφει το πρόσθετο (περίπου 300 MB στον υπολογιστή σου). Οι φωνές σου μένουν.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Το Pocket TTS είναι ένα προαιρετικό πρόσθετο: περίπου 120 MB για λήψη (το μοντέλο ομιλίας και το περιβάλλον εκτέλεσής του). Τίποτα δεν κατεβαίνει μέχρι να πατήσεις Πάρε το Pocket TTS.",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: διαβάζει τις γραμμές που γράφεις. Κάνε δεξί κλικ για να το ακούσεις ή να το αφαιρέσεις."
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: διαβάζει τις γραμμές που γράφεις. Κάνε δεξί κλικ για να το ακούσεις ή να το αφαιρέσεις.",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Μεγαλύτερο παράθυρο: η κυματομορφή μένει πάνω, με μία ομάδα ρυθμίσεων κάθε φορά από κάτω",
+  "Change picture": "Αλλαγή εικόνας",
+  "Hold to play": "Κράτα για αναπαραγωγή",
+  "More playback options": "Περισσότερες επιλογές αναπαραγωγής",
+  "More ways to save": "Περισσότεροι τρόποι αποθήκευσης",
+  "Only others hear it": "Το ακούν μόνο οι άλλοι",
+  "Section": "Ενότητα",
+  "Sections": "Ενότητες",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Τα σβησίματα είναι οι άκρες της γραμμής έντασης στην κυματομορφή: σύρε εκεί τα σημεία της για περισσότερα.",
+  "The settings in the other sections change only this part": "Οι ρυθμίσεις στις άλλες ενότητες αλλάζουν μόνο αυτό το κομμάτι",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Άνοιξε την Προσθήκη αποσπασμάτων πάνω από την κυματομορφή και κάνε κλικ εκεί που αρχίζει και εκεί που τελειώνει ένα κομμάτι. Κάθε κομμάτι είναι ένα απόσπασμα.",
+  "{name} {seconds} s": "{name} {seconds} δ"
 }

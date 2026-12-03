@@ -4401,7 +4401,6 @@
   "Open Clean mic": "開啟麥克風降噪",
   "They think music is background noise and cut your sounds up.": "它們會把音樂當成背景噪音，把你的音效切碎。",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "還是想去掉背景噪音？改為在 Onion Board 的<b>語音</b>分頁裡開啟<b>麥克風降噪</b>：它只清理你的聲音，從不碰你的音效。",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "更大的視窗：波形放大，效果和等化器並排顯示",
   "Add effect": "新增效果",
   "No effect has that name.": "沒有這個名字的效果。",
   "Pick an effect to turn on": "選擇要開啟的效果",
@@ -5445,5 +5444,17 @@
   "An optional add-on: about 120 MB, from this project's GitHub page.": "選用的附加元件：約 120 MB，來自本專案的 GitHub 頁面。",
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "刪除附加元件（在你的電腦上約 300 MB）。你的聲音會保留。",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS 是選用的附加元件：需下載約 120 MB（語音模型及其執行環境）。在你按「取得 Pocket TTS」之前不會下載任何內容。",
-  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}：朗讀你輸入的文字。按右鍵可試聽或移除。"
+  "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}：朗讀你輸入的文字。按右鍵可試聽或移除。",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "更大的視窗：波形固定在上方，下面一次顯示一組設定",
+  "Change picture": "更換圖片",
+  "Hold to play": "按住播放",
+  "More playback options": "更多播放選項",
+  "More ways to save": "更多儲存方式",
+  "Only others hear it": "只有別人聽得到",
+  "Section": "分區",
+  "Sections": "分區",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "淡入淡出就是波形上音量線的兩端：想調更多就在那裡拖動它的點。",
+  "The settings in the other sections change only this part": "其他分區的設定只改這一部分",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "開啟波形上方的「新增片段」，然後點一下一部分的開始和結束位置。每一部分就是一個片段。",
+  "{name} {seconds} s": "{name} {seconds} 秒"
 }

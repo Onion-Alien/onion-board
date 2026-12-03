@@ -4565,7 +4565,6 @@
   "Open Clean mic": "Otevřít Čistý mikrofon",
   "They think music is background noise and cut your sounds up.": "Myslí si, že hudba je šum v pozadí, a rozsekají tvoje zvuky.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Chceš se šumu v pozadí přesto zbavit? Zapni místo toho <b>Čistý mikrofon</b> na kartě <b>Hlas</b> v Onion Board: čistí tvůj hlas a na tvoje zvuky nikdy nesahá.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Větší okno: velká vlna a efekty s ekvalizérem vedle sebe",
   "Add effect": "Přidat efekt",
   "No effect has that name.": "Žádný efekt se tak nejmenuje.",
   "Pick an effect to turn on": "Vyber efekt, který zapneš",
@@ -5649,5 +5648,17 @@
   "{speech} of speech": "{speech} řeči",
   "“{name}” is ready": "„{name}“ je hotový",
   "⚠ Install failed: {error}. Press it again to retry.": "⚠ Instalace selhala: {error}. Stiskni to znovu a zkus to ještě jednou.",
-  "⚠ Training stopped: {error}": "⚠ Trénování se zastavilo: {error}"
+  "⚠ Training stopped: {error}": "⚠ Trénování se zastavilo: {error}",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Větší okno: vlna zůstává nahoře a pod ní vždy jedna skupina nastavení",
+  "Change picture": "Změnit obrázek",
+  "Hold to play": "Držet pro přehrání",
+  "More playback options": "Další možnosti přehrávání",
+  "More ways to save": "Další způsoby uložení",
+  "Only others hear it": "Slyší ho jen ostatní",
+  "Section": "Sekce",
+  "Sections": "Sekce",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Náběh a doznění jsou konce čáry hlasitosti na vlně: pro víc tam táhni její body.",
+  "The settings in the other sections change only this part": "Nastavení v ostatních sekcích mění jen tuto část",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Zapni Přidat úseky nad vlnou, pak klikni, kde část začíná a kde končí. Každá část je úsek.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }
