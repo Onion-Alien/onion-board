@@ -51,6 +51,7 @@ from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE
 from soundboard.ui.voice.aivoicemine import AiVoiceMine
 from soundboard.ui.voice.aivoiceimport import ImportSection
 from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.voice.trainvoicesection import TrainSection
 from soundboard.ui.voice.aivoicerun import LOAD_TIMEOUT_MS, AiVoiceRun  # noqa: F401
 
 log = logging.getLogger(__name__)
@@ -465,6 +466,12 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         v.addSpacing(12)   # (between two sources, more than between their parts)
         v.addWidget(self.sec_import)
         v.addSpacing(12)
+        self.sec_trained = TrainSection(engine, lambda: self.ready())   # your own, trained
+        self.sec_trained.voice_made.connect(lambda vid: (self.sec_import.store.reload(),
+                                                         self._resync(), self.pick(vid)))
+        self.sec_trained.modules_changed.connect(self.modules_changed.emit)
+        v.addWidget(self.sec_trained)
+        v.addSpacing(12)
         v.addWidget(self.sec_computer)
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
@@ -483,6 +490,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
                             if m.id == aivoice.MODULE_ID and not m.error), None)
         self.sec_import.set_modules(module_list)
         self.voices = read_voices(self.module) if voices is None else voices
+        self.sec_trained.set_modules(module_list)
         self._fill_tiles()
         self.voices_changed.emit()
         self.lbl_credits.setText(self.module.credits if self.module else "")
@@ -738,4 +746,5 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
 
     def shutdown(self):
         self._load_timer.stop()
+        self.sec_trained.shutdown()
         self.ctl.shutdown()
