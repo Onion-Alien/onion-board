@@ -106,8 +106,8 @@ class _EffectList(QListWidget):
 class _Tile(QPushButton):
     """One effect in the library: its name, and a plus that says a click adds it."""
 
-    def __init__(self, etype: str, name: str, description: str):
-        super().__init__()
+    def __init__(self, etype: str, name: str, description: str, parent: QWidget):
+        super().__init__(parent)   # (owned from the start: a closed library never places it)
         self.etype = etype
         self.setObjectName("fxtile")
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -618,7 +618,7 @@ class VoiceAdvanced(QWidget):
             desc = voicefx.shown(row.cls.description)
             if query not in (name + " " + desc).casefold() or (group and self.group(t) != group):
                 continue
-            tile = _Tile(t, name, desc)
+            tile = _Tile(t, name, desc, self.tiles_page)
             tile.clicked.connect(lambda _on=False, k=t: self.add_effect(k))
             tile.installEventFilter(self)
             self.tiles.append(tile)

@@ -2233,3 +2233,20 @@ def test_stations_refused_after_a_failed_play_leave_the_map_and_list(qapp, tab, 
     # a fresh list from the directory still leaves them off
     tab._on_globe_stations(tab._globe_list + dead)
     assert tab.list.count() == 6 and radiodead.is_dead("r-1")
+
+
+def test_filter_and_genre_words_follow_the_language_now_on():
+    """The sort, quality and genre words are translated when they're read, not once at
+    import: a window built after a language change shows the new language's words."""
+    from soundboard import i18n
+    from soundboard.ui.radio.radiolist import GENRE_LABELS, QUALITIES, SORTS
+    try:
+        i18n.set_language("de")
+        german = (SORTS[0][0], QUALITIES[0][0], GENRE_LABELS["News & Talk"])
+    finally:
+        i18n.set_language("en")
+    assert german != ("Default order", "Any quality", "News & Talk")
+    assert (SORTS[0][0], QUALITIES[0][0], GENRE_LABELS["News & Talk"]) == (
+        "Default order", "Any quality", "News & Talk")
+    assert [key for _label, key in QUALITIES] == [0, 128, 192, 256]
+    assert len(SORTS) == 6 and SORTS[-1][1] is not None
