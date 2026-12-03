@@ -1,0 +1,15 @@
+Pocket TTS model files (model/ in this add-on's download)
+
+Pocket TTS, by Kyutai: https://huggingface.co/kyutai/pocket-tts
+ONNX export (english_2026-04, int8 weights), by KevinAHM:
+https://huggingface.co/KevinAHM/pocket-tts-onnx
+
+Both are licensed under the Creative Commons Attribution 4.0 International
+licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+The files are re-hosted unchanged.
+
+Kyutai's terms for the model forbid, among other things, voice impersonation or
+cloning without explicit and lawful consent, and presenting generated speech as
+genuine recordings of real people. Onion Board asks for that consent on every clip.
+
+THE MODEL IS PROVIDED AS-IS, WITHOUT WARRANTIES OF ANY KIND.

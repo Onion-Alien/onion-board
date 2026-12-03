@@ -51,6 +51,8 @@ from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE
 from soundboard.ui.voice.aivoicemine import AiVoiceMine
 from soundboard.ui.voice.aivoiceimport import ImportSection
 from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.voice.computervoices import ComputerVoices
+from soundboard.ui.voice.pocketttssection import ClipVoicesSection
 from soundboard.ui.voice.aivoicerun import LOAD_TIMEOUT_MS, AiVoiceRun  # noqa: F401
 
 log = logging.getLogger(__name__)
@@ -208,6 +210,8 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         at.setCursor(Qt.CursorShape.PointingHandCursor)
         at.clicked.connect(lambda: self.custom_wanted.emit())
         self._server_grid.addWidget(at, 0, 0)
+        # then the voices downloaded from the list, and Download voices (computervoices)
+        self.computer = ComputerVoices(self, engine)
 
         self.ready_box = QWidget()
         rv = QVBoxLayout(self.ready_box)
@@ -466,6 +470,8 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         v.addWidget(self.sec_import)
         v.addSpacing(12)
         v.addWidget(self.sec_computer)
+        self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: voices from a clip
+        v.addWidget(self.sec_clips)
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
 
@@ -487,6 +493,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.voices_changed.emit()
         self.lbl_credits.setText(self.module.credits if self.module else "")
         self._refresh()
+        self.computer.addon_changed()
 
     def ready(self) -> bool:
         """Installed, its model downloaded and its voices there: it works offline."""

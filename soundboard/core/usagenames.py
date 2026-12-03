@@ -99,7 +99,7 @@ MIC_TESTS = ("heard", "silent", "no-open", "no-mic", "blocked")
 # a pad's "On press" modes other than the default (library.MODES, without "restart")
 PRESS_MODES = ("overlap", "toggle", "solo", "queue")
 # the add-ons with install steps (their module.json id); any other is "other"
-ADDONS = ("ai-voices", "live-voice", "voice-import", "other")
+ADDONS = ("ai-voices", "live-voice", "pocket-tts", "voice-import", "other")
 # why an add-on's install failed (modules._install): add-ons switched off, no Python
 # for it (pyget), a step that wouldn't start, its venv / pip / model download step
 # failing, another step, a step stopped for taking too long (the model download's
@@ -294,6 +294,10 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "voice-code-shared", "voice-code-imported",
             # the Random voice card (or its key) and a voice changer voice's Hear it
             "voice-roll", "voice-hear",
+            # Computer voices to download: the list opened, a voice heard, downloaded or
+            # removed, a downloaded voice's card, Get AI voices from the list
+            "computer-voices-list", "computer-voice-hear", "computer-voice-download",
+            "computer-voice-remove", "computer-voice-card", "computer-voices-get-addon",
             # Edit voice's Reset, Mix in a voice, and Edit voice from a card's right-click
             "voice-edit-reset", "voice-mix-in", "voice-edit-menu",
             "voice-edit-advanced", "voice-edit-compare", "voice-layer-added",
