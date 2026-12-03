@@ -19,7 +19,6 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
-from soundboard.audio import mapped
 from soundboard.core import errors
 from soundboard.sounds import cachelimit
 from soundboard.sounds.library import load_sound
@@ -150,8 +149,6 @@ class CacheControl(Controller):
         drop = cachelimit.to_drop(cap, use, keep)
         for sid in drop:
             old = mw.audio.pop(sid, None)   # its mapped file can go once nothing points into it
-            if old is not None and not mapped.is_mapped(old):
-                mapped.release(old.nbytes)
             del old   # drop the ref before cachelimit.drop() unlinks a mapped cache file
             mw.engine.forget(sid)
             self.sleeping.add(sid)
@@ -169,9 +166,7 @@ class CacheControl(Controller):
         keep |= set(mw.editctl._editors)   # open in Edit sound: its preview needs it
         drop = [m.id for m in mw.cfg.sounds if m.id in mw.audio and m.id not in keep]
         for sid in drop:
-            old = mw.audio.pop(sid, None)
-            if old is not None and not mapped.is_mapped(old):
-                mapped.release(old.nbytes)
+            mw.audio.pop(sid, None)   # (its RAM budget comes back with it: mapped.py)
             mw.engine.forget(sid)
             self.sleeping.add(sid)
         if drop:

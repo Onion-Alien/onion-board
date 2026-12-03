@@ -41,6 +41,44 @@ def test_a_clean_quit_leaves_nothing_to_explain(app_dir):
     assert not (app_dir / exitwatch.NATIVE).exists()
 
 
+def test_writes_from_every_thread_land_and_none_after_a_clean_quit(app_dir):
+    """The UI thread, the heartbeat and hangwatch's thread all write the black box: one
+    at a time (on its one .tmp file two lost each other's write), and a late note from
+    hangwatch can't bring it back after a clean quit (the next start saw a crash)."""
+    import threading
+    w = exitwatch.start(app_dir)
+    lost = []
+    real_replace = exitwatch.os.replace
+
+    def replace(a, b):
+        try:
+            real_replace(a, b)
+        except OSError as e:
+            lost.append(e)
+            raise
+
+    exitwatch.os.replace = replace
+    try:
+        stop = time.monotonic() + 0.5
+        jobs = [lambda: w.note_stuck("soundboard/x.py:1", 6.0), w.note_unstuck, w.quitting]
+
+        def hammer(job):
+            while time.monotonic() < stop:
+                job()
+        threads = [threading.Thread(target=hammer, args=(j,)) for j in jobs]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    finally:
+        exitwatch.os.replace = real_replace
+    assert not lost
+    assert exitwatch.read_last(app_dir)[0]["quitting"] is True
+    exitwatch.stopped()
+    w.note_stuck("soundboard/x.py:1", 6.0)   # hangwatch, a moment too late
+    assert exitwatch.read_last(app_dir) == ({}, "")
+
+
 def test_faulthandler_is_armed_early_and_exitwatch_takes_over(app_dir):
     """app.py reads the last run's native-crash.txt, then arm_faulthandler before the
     window is built (a native crash while Qt/modules load is caught); ExitWatch's own

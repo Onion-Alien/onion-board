@@ -29,6 +29,7 @@ import logging
 import mmap
 import sys
 import threading
+import weakref
 from pathlib import Path
 
 import numpy as np
@@ -45,16 +46,37 @@ AHEAD_S = 120.0                   # asked for in the background ahead of where i
 NEAR_S = 5.0                      # ...and read in by the read-ahead thread itself (touch)
 
 _lock = threading.Lock()
-_held = 0   # bytes of non-mapped audio currently counted against RAM_BUDGET
+_held = 0   # bytes of in-RAM audio from load()/adopt() still alive, against RAM_BUDGET
+_counted: set[int] = set()   # id() of those arrays: each counted once, however often adopted
 
 
-def release(nbytes: int) -> None:
-    """Give back `nbytes` of RAM_BUDGET when an in-RAM sound is evicted."""
+def _give_back(key: int, nbytes: int) -> None:
     global _held
-    if nbytes <= 0:
-        return
     with _lock:
+        _counted.discard(key)
         _held = max(0, _held - nbytes)
+
+
+def _count(data: np.ndarray, reserved: int = 0) -> None:
+    """`data` holds its bytes of RAM_BUDGET until it's freed, whichever way it goes
+    (Release RAM, Lite packing it away, a sound removed, its effects applied again):
+    given back by the array's own end, so a sound that leaves another way can't keep
+    them and push every later sound out to disk. `reserved`: bytes load() already
+    took for it."""
+    global _held
+    key = id(data)
+    with _lock:
+        _held = max(0, _held - reserved)
+        if key in _counted:
+            return
+        _counted.add(key)
+        _held += data.nbytes
+    weakref.finalize(data, _give_back, key, data.nbytes)
+
+
+def held() -> int:
+    """Bytes of in-RAM audio counted against RAM_BUDGET now."""
+    return _held
 
 
 def load(path: Path) -> np.ndarray:
@@ -66,22 +88,27 @@ def load(path: Path) -> np.ndarray:
     with _lock:
         in_ram = size < MAP_MIN_BYTES and _held + size <= RAM_BUDGET
         if in_ram:
-            _held += size
-    if in_ram:
-        return np.load(path)
-    return _map(path)
+            _held += size   # taken now, so two loads at once can't both squeeze in
+    if not in_ram:
+        return _map(path)
+    try:
+        data = np.load(path)
+    except BaseException:
+        _give_back(-1, size)
+        raise
+    _count(data, reserved=size)
+    return data
 
 
 def adopt(data: np.ndarray, path: Path) -> np.ndarray:
     """`data` was just written to `path` (store_cached): the mapped file instead of
     the copy in RAM when load() would map it, so a sound decoded, imported or given
     effects just now doesn't stay in RAM until the next start."""
-    global _held
     with _lock:
-        in_ram = data.nbytes < MAP_MIN_BYTES and _held + data.nbytes <= RAM_BUDGET
-        if in_ram:
-            _held += data.nbytes
+        in_ram = id(data) in _counted or (
+            data.nbytes < MAP_MIN_BYTES and _held + data.nbytes <= RAM_BUDGET)
     if in_ram:
+        _count(data)
         return data
     try:
         return _map(path)

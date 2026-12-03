@@ -157,3 +157,25 @@ def test_paint_glow_caches_pixmap_and_matches_direct_paint(qapp, monkeypatch):
             assert abs(ca.green() - cd.green()) <= 2
             assert abs(ca.blue() - cd.blue()) <= 2
 
+
+def test_paint_glow_cache_keeps_to_its_size_after_a_resize(qapp):
+    """A resize passes through many window sizes: the glow pictures kept stay within
+    _GLOW_CACHE_BYTES (eight full windows stayed in RAM for good), the newest kept."""
+    from PySide6.QtCore import QPointF, QRectF
+    from PySide6.QtGui import QImage, QPainter
+
+    from soundboard.style import textures
+
+    tk = dict(palettes.THEMES["Dark"])
+    textures._glow_cache.clear()
+    img = QImage(8, 8, QImage.Format.Format_ARGB32_Premultiplied)
+    p = QPainter(img)
+    try:
+        for w in range(1700, 1300, -40):   # ~6.5 MB a size
+            textures.paint_glow(p, QRectF(0, 0, 8, 8), QPointF(0, 0), w, 1000, tk)
+    finally:
+        p.end()
+    kept = sum(textures._pixmap_bytes(pm) for pm in textures._glow_cache.values())
+    assert kept <= textures._GLOW_CACHE_BYTES
+    assert next(reversed(textures._glow_cache))[:2] == (1340, 1000)
+    textures._glow_cache.clear()

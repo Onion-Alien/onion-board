@@ -313,8 +313,12 @@ AURORA = (((0.12, 0.0, 0.55), "accent", 0.22), ((0.95, 1.05, 0.6), "accent2", 0.
 
 
 # Cached glow pixmaps keyed by (w, h, dpr, light, accent, accent2) so repaints blit
-# instead of rasterising three full-window radial gradients on every paintEvent.
-_GLOW_CACHE_MAX = 8
+# instead of rasterising three full-window radial gradients on every paintEvent. Kept
+# to _GLOW_CACHE_BYTES, not a count: a full window is ~8-35 MB, and eight of them (one
+# per size a resize passed through) stayed in RAM for good; the many small Appearance
+# previews fit beside the window's without pushing it out.
+_GLOW_CACHE_MAX = 64
+_GLOW_CACHE_BYTES = 40 * 2**20
 _GLOW_MAX_SIDE = 4096
 _glow_cache: OrderedDict[tuple[int, int, float, bool, str, str], QPixmap] = OrderedDict()
 
@@ -347,9 +351,15 @@ def _glow_pixmap(w: int, h: int, dpr: float, light: bool, tk: dict[str, str]) ->
     finally:
         gp.end()
     _glow_cache[key] = pm
-    while len(_glow_cache) > _GLOW_CACHE_MAX:
-        _glow_cache.popitem(last=False)
+    total = sum(_pixmap_bytes(v) for v in _glow_cache.values())
+    while len(_glow_cache) > 1 and (len(_glow_cache) > _GLOW_CACHE_MAX
+                                    or total > _GLOW_CACHE_BYTES):
+        total -= _pixmap_bytes(_glow_cache.popitem(last=False)[1])   # (never the new one)
     return pm
+
+
+def _pixmap_bytes(pm: QPixmap) -> int:
+    return pm.width() * pm.height() * 4
 
 
 def paint_glow(p: QPainter, rect, origin: QPointF, width: float, height: float,

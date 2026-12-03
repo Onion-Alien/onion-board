@@ -41,6 +41,14 @@ def test_cap_follows_the_mode():
     assert cachelimit.cap_bytes(cfg) is None
 
 
+def test_only_songs_count_as_long_whatever_gets_mapped():
+    """"Long songs" (what Lite and Off pack away) stay 30 s and up: a 12 s clip, read
+    from disk now to save RAM, still starts at once in every mode."""
+    assert cachelimit.LONG_S == 30.0
+    assert not cachelimit.is_long(SimpleNamespace(duration=12.0))
+    assert cachelimit.is_long(SimpleNamespace(duration=30.0))
+
+
 def test_trim_drops_the_least_lately_used_first_and_never_a_kept_one():
     use = {"old": (40, 1.0), "playing": (40, 0.5), "mid": (40, 2.0), "new": (40, 3.0)}
     assert cachelimit.to_drop(80, use, keep={"playing"}) == ["old", "mid"]
