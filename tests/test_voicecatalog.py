@@ -373,11 +373,12 @@ def test_the_reader_takes_a_bin_for_a_kokoro_voice(tmp_path, monkeypatch):
     said = []
     reader = r.Reader.__new__(r.Reader)
     reader._kokoro = None
-    monkeypatch.setattr(r.Reader, "say_kokoro",
-                        lambda self, text, voice, out, speed: said.append((text, voice.name)))
-    reader.say("hi", str(tmp_path / "voice.bin"), str(tmp_path / "o.wav"))
+    with monkeypatch.context() as m:
+        m.setattr(r.Reader, "say_kokoro",
+                  lambda self, text, voice, out, speed: said.append((text, voice.name)))
+        reader.say("hi", str(tmp_path / "voice.bin"), str(tmp_path / "o.wav"))
     assert said == [("hi", "voice.bin")]
-    monkeypatch.undo()        # the real one: no model beside it, a clear error
+    # the real one: no model beside it, a clear error
     (tmp_path / "v").mkdir()
     (tmp_path / "v" / "voice.bin").write_bytes(VOICE)
     with pytest.raises(FileNotFoundError, match="Kokoro model"):
