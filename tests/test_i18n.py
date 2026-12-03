@@ -298,7 +298,7 @@ def test_modules_imported_before_the_language_is_picked_translate_on_use():
     assert out.returncode == 0, out.stderr
     mods = out.stdout.split()
     # it found them
-    assert "soundboard.sounds.library" in mods and "soundboard.core.errors" in mods
+    assert "soundboard.core.app" in mods and "soundboard.core.errors" in mods
     bad = {}
     for name in mods:
         path = root / Path(*name.split("."))
