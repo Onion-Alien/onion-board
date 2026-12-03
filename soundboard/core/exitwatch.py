@@ -138,6 +138,10 @@ class ExitWatch:
                       "alive": time.time(), "stuck_s": 0.0, "quitting": False, "run": RUN}
         self._stop = threading.Event()
         self._wake = threading.Event()
+        # the UI thread, the heartbeat and hangwatch's thread all write it: one at a
+        # time, or two on the one .tmp file lose each other's write
+        self._writing = threading.Lock()
+        self._done = False
         self._quit_step = ""
         self._native = None
         self._arm()
@@ -181,12 +185,15 @@ class ExitWatch:
         self._arm()
 
     def _write(self):
-        try:
-            tmp = self.dir / (STATE + ".tmp")
-            tmp.write_text(json.dumps(self.state), encoding="utf-8")
-            os.replace(tmp, self.dir / STATE)
-        except OSError:
-            pass
+        with self._writing:
+            if self._done:   # the quit finished (stopped): a late note mustn't bring it back
+                return
+            try:
+                tmp = self.dir / (STATE + ".tmp")
+                tmp.write_text(json.dumps(self.state), encoding="utf-8")
+                os.replace(tmp, self.dir / STATE)
+            except OSError:
+                pass
 
     def _beat(self):
         while not self._stop.is_set():
@@ -264,11 +271,13 @@ class ExitWatch:
                 self._native.close()
             except OSError:
                 pass
-        for name in (NATIVE, STATE, QT_FATAL):
-            try:
-                (self.dir / name).unlink(missing_ok=True)
-            except OSError:
-                pass
+        with self._writing:
+            self._done = True
+            for name in (NATIVE, STATE, QT_FATAL):
+                try:
+                    (self.dir / name).unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 _current: list[ExitWatch] = []

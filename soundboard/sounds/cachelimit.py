@@ -22,7 +22,6 @@ import os
 import time
 from pathlib import Path
 
-from soundboard.audio import mapped
 from soundboard.sounds import paths
 from soundboard.sounds.cachefiles import cache_path
 
@@ -32,7 +31,9 @@ MODES = ("fast", "lite", "off")
 CAPS_GB = (1, 2, 5, 10)          # what Lite can keep (Settings' and the pop-up's sizes)
 DEFAULT_CAP_GB = 2
 BIG_BYTES = 10 * 2**30           # the pop-up comes once the cache passes this, in "fast"
-LONG_S = mapped.MAP_MIN_BYTES / (mapped.SR * mapped.FRAME_BYTES)   # 30 s: mapped ones
+# "long songs", as Settings and the pop-up say: its own number, not mapped.MAP_MIN_BYTES
+# (that one moved to 10 s for RAM, and a 12 s clip isn't a song to wait a second for)
+LONG_S = 30.0
 
 
 def mode(cfg) -> str:

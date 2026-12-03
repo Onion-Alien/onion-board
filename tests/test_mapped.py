@@ -47,17 +47,29 @@ def test_past_the_ram_budget_everything_is_mapped(app_dir, monkeypatch):
     assert mapped.is_mapped(load_cached("a"))
 
 
-def test_release_gives_back_ram_budget(app_dir, monkeypatch):
+def test_a_freed_sound_gives_back_its_ram_budget_however_it_went(app_dir, monkeypatch):
+    """Any way a sound leaves RAM (removed, its effects applied again, Release RAM)
+    gives its bytes back: only Release RAM and Lite did, so a few edits spent the budget
+    for good and every later short sound was read from disk."""
     monkeypatch.setattr(mapped, "_held", 0)
+    monkeypatch.setattr(mapped, "_counted", set())
     monkeypatch.setattr(mapped, "RAM_BUDGET", 200_000)
     monkeypatch.setattr(mapped, "MAP_MIN_BYTES", 500_000)
     a = store_cached("b1", song(0.5))   # ~96 KB in RAM
     assert not mapped.is_mapped(a)
-    assert mapped._held == a.nbytes
-    mapped.release(a.nbytes)
-    assert mapped._held == 0
-    mapped.release(999_999)
-    assert mapped._held == 0
+    assert mapped.held() == a.nbytes
+    assert mapped.adopt(a, cache_path("b1")) is a and mapped.held() == a.nbytes   # once
+    del a
+    gc.collect()
+    assert mapped.held() == 0
+    for _ in range(5):   # replaced over and over, as Edit sound does: never spent
+        b = store_cached("b1", song(0.5))
+        assert not mapped.is_mapped(b)
+        c = load_cached("b1")
+        assert not mapped.is_mapped(c)
+        del b, c
+    gc.collect()
+    assert mapped.held() == 0
 
 
 def test_warm_reads_a_mapped_sound_and_ignores_ram(app_dir, map_all):
