@@ -1434,6 +1434,11 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
     from soundboard.ui.window.fitcontrol import SEARCH_MIN_W
     window.show()
     window.tabs.setCurrentIndex(0)
+    # the idle settle (showing the window arms one) tries everything again and may
+    # rightly give the box its room back: on a slow machine it fired mid-sweep, so a
+    # narrower window had a wider box. This sweep is about the steps alone
+    window.fitctl._settle_timer.stop()
+    window.fitctl._queue_settle = lambda: None
     seen = []
     for wd in [*range(1500, 659, -5), *range(660, 1501, 5)]:
         window.resize(wd, 860)

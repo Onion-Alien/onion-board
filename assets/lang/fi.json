@@ -5183,13 +5183,9 @@
   "Third voice": "Kolmas ääni",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Kahdesta neljään ääntä lisää intervallein omastasi: sointu, kuoro.",
   "Add an effect to start building your voice.": "Aloita äänesi muokkaus lisäämällä tehoste.",
-  "Add effects": "Lisää tehosteita",
-  "Available effects": "Saatavilla olevat tehosteet",
   "Choose background sounds in Simple or the Effects menu.": "Valitse taustaäänet Yksinkertainen-välilehdeltä tai Efektit-valikosta.",
   "Compare with your original voice while testing. Only you hear it.": "Vertaa testiääntä alkuperäiseen ääneesi. Vain sinä kuulet sen.",
-  "Edit effect": "Muokkaa tehostetta",
   "Effect group": "Tehosteryhmä",
-  "Effect settings": "Tehosteen asetukset",
   "Finishing": "Viimeistely",
   "Gentle": "Pehmeä",
   "Hear original": "Kuuntele alkuperäistä",
@@ -5203,10 +5199,6 @@
   "Subtle": "Hienovarainen",
   "Warm": "Lämmin",
   "Your voice": "Äänesi",
-  "{n} effect on": [
-    "{n} tehoste käytössä",
-    "{n} tehostetta käytössä"
-  ],
   "{n} setting changed": [
     "{n} asetus muuttunut",
     "{n} asetusta muuttunut"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmonia voi pinota jopa neljä ääntä ja Kuoro jopa kahdeksan kopiota äänestäsi.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Pitkät kappaleet eivät enää jumita ikkunaa, ja haut toimivat taas, vaikka virustorjunta pitäisi latausohjelmaa varattuna.",
   "More voices for Harmony and Chorus": "Lisää ääniä Harmoniaan ja Kuoroon",
-  "Add another": "Lisää toinen",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Lisää toinen ääni tämän päälle (Robot + Demon). Jokainen mukaan sekoitettu ääni näkyy näiden painikkeiden alla: siellä voit hiljentää tai poistaa sen.",
-  "Adds it again on top of your voice, so it plays twice": "Lisää sen uudelleen äänesi päälle, jolloin se kuuluu kahdesti",
   "Change how much of it you hear, or turn it off": "Muuta, kuinka paljon kuulet sitä, tai sammuta se",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Tehosteet toimivat ylhäältä alas. Vedä niitä muuttaaksesi järjestystä. Mukaan sekoitetut äänet kuuluvat omasi päällä.",
   "Extra effects": "Lisätehosteet",
@@ -5255,16 +5245,11 @@
   "Move up": "Siirrä ylös",
   "Part of “{voice}”, mixed in on top of your voice.": "Osa ääntä ”{voice}”, sekoitettu äänesi päälle.",
   "Remove “{voice}”": "Poista ”{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Tämä ääni kuuluu omasi päällä, omien tehosteidesi jälkeen. Valitse jokin sen tehosteista kohdasta ”Äänesi” muuttaaksesi sitä, tai lisää siihen lisää kohdasta ”Lisää tehosteita”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Voit sekoittaa mukaan enintään {n} äänen. Poista yksi lisätäksesi toisen.",
     "Voit sekoittaa mukaan enintään {n} ääntä. Poista yksi lisätäksesi toisen."
   ],
   "all of it": "kaikki",
-  "{n} voice mixed in": [
-    "{n} ääni sekoitettu mukaan",
-    "{n} ääntä sekoitettu mukaan"
-  ],
   "{voice} · off": "{voice} · pois",
   "{voice} · {pct}%": "{voice} · {pct} %",
   "“{voice}” has no effects to mix in": "Äänellä ”{voice}” ei ole tehosteita sekoitettavaksi",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Kuulokkeesi katkeilevat vähemmän, ja sovellus pysyy auki, kun näytöt sammuvat.",
   "Remove effect": "Poista tehoste",
   "Remove voice": "Poista ääni",
-  "Signal flow": "Signaalin kulku",
   "Add to": "Lisää kohteeseen",
   "AI": "Tekoäly",
   "Check your API key.": "Tarkista API-avaimesi.",
@@ -5384,5 +5368,33 @@
     "Sinulla on jo {n} tuotu malli: poista se tuodaksesi toisen.",
     "Sinulla on jo {n} tuotua mallia: poista yksi tuodaksesi toisen."
   ],
-  "✓ “{name}” is ready: click it to talk in it.": "✓ “{name}” on valmis: puhu sillä klikkaamalla sitä."
+  "✓ “{name}” is ready: click it to talk in it.": "✓ “{name}” on valmis: puhu sillä klikkaamalla sitä.",
+  "Added {effect}": "{effect} lisätty",
+  "Animals": "Eläimet",
+  "Close library": "Sulje kirjasto",
+  "Effect library": "Efektikirjasto",
+  "In this voice": "Tässä äänessä",
+  "More settings ({n})": [
+    "Lisää asetuksia ({n})",
+    "Lisää asetuksia ({n})"
+  ],
+  "Processing order": "Efektien järjestys",
+  "Removed {effect}": "{effect} poistettu",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Tämä ääni soi omasi päällä, omien efektiesi jälkeen. Valitse jokin sen efekteistä listasta muuttaaksesi sitä, tai lisää sille lisää kirjastosta.",
+  "What happened": "Mitä tapahtui",
+  "Your effects": "Efektisi",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} on jo äänessä ”{voice}”: se on valittuna alla.",
+  "{n} effect": [
+    "{n} efekti",
+    "{n} efektiä"
+  ],
+  "{n} in this voice": [
+    "{n} tässä äänessä",
+    "{n} tässä äänessä"
+  ],
+  "{n} of {total} effect": [
+    "{n}/{total} efekti",
+    "{n}/{total} efektiä"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }
