@@ -629,12 +629,13 @@ def close_clients(client_dirs, wait_s: float = CLOSE_WAIT_S) -> bool:
     import subprocess
 
     from soundboard.audio import appaudio
+    from soundboard.win import systools
     exes = {EXES[c] for c in client_dirs if c in EXES}
     for pid, (_parent, exe) in appaudio._process_table().items():
         if exe in exes:
             try:
-                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True,
-                               timeout=5, creationflags=getattr(subprocess,
+                subprocess.run([systools.tool("taskkill"), "/F", "/PID", str(pid)],
+                               capture_output=True, timeout=5, creationflags=getattr(subprocess,
                                                                 "CREATE_NO_WINDOW", 0))
             except (OSError, subprocess.SubprocessError):
                 log.warning("closing %s (%d) failed", exe, pid, exc_info=True)

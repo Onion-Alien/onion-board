@@ -1049,6 +1049,8 @@ def apply_settings(cfg: Config, raw: dict) -> list[str]:
             v = clean_setting(k, v)   # into its control's range (None: unusable)
             if v is None:
                 continue
+            if k.endswith("_hotkey") and isinstance(v, str) and v and _typing_key(v):
+                continue   # a key every app uses, as a sound's from a pack: by hand only
         if k == "speech":
             v = _clean_speech(clean_speech_settings(v))
         elif k == "voice_fx":

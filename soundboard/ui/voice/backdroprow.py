@@ -22,6 +22,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import fit, icons
 from soundboard.ui.kit.modalframe import InfoCard, ModalFrame
 from soundboard.ui.kit.panel import Flow, hint_label, reset_button
+from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.voice.voicefxpanel import EffectRow, ParamSlider
 from soundboard.voicefx import Param, backdrop
 
@@ -219,7 +220,9 @@ class BackdropRow(EffectRow):
         b.setObjectName("small")
         b.setCheckable(True)    # lit while that sound's speed, pitch or sound is changed
         b.setCursor(Qt.CursorShape.PointingHandCursor)
-        b.setToolTip(_("Speed, pitch, bass and where “{sound}” seems to be", sound=title))
+        # a sound's name (from a video title, a pack or a backup) is shown as it is
+        b.setToolTip(plain_tip(_("Speed, pitch, bass and where “{sound}” seems to be",
+                                 sound=title)))
         b.clicked.connect(lambda _on=False, k=key, t=title, btn=b: self._open_pop(k, t, btn))
         self.tweak_buttons[key] = b
         h.addWidget(b)
@@ -227,7 +230,7 @@ class BackdropRow(EffectRow):
             x = QPushButton()
             x.setProperty("quiet", True)
             tip = _("Take “{sound}” out of the background", sound=title)
-            x.setToolTip(tip)
+            x.setToolTip(plain_tip(tip))
             x.setAccessibleName(tip)
             icons.close_button(x, 24)   # a fixed 24 px square (a dense row's size)
             x.clicked.connect(remove)
@@ -253,7 +256,8 @@ class BackdropRow(EffectRow):
             q = Param("level", fm.elidedText(name, Qt.TextElideMode.ElideRight, self.name_w - 4),
                       0, 1, 0.5)
             s = _row_slider(q, d.get("level", 0.5), self.name_w)
-            s.setToolTip(name)
+            s.name.setTextFormat(Qt.TextFormat.PlainText)
+            s.setToolTip(plain_tip(name))
             s.changed.connect(lambda sl=s, i=sid: self._level(i, sl.value()))
             row = QWidget()
             lay = self._with_button(s, "sound:" + sid, name,

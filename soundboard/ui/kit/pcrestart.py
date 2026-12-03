@@ -12,8 +12,9 @@ from PySide6.QtCore import QObject, Signal
 
 from soundboard.core import errors
 from soundboard.ui.kit import worker
+from soundboard.win import systools
 
-COMMAND = ["shutdown", "/r", "/t", "5"]
+COMMAND = [systools.tool("shutdown"), "/r", "/t", "5"]
 
 
 class _Answer(QObject):
