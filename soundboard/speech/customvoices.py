@@ -39,7 +39,7 @@ import soundfile as sf
 
 from soundboard.sounds import library
 from soundboard.online import net, netlog
-from soundboard.speech import piper, pocketttsvoices
+from soundboard.speech import piper, pocketttsvoices, voicecatalog
 from soundboard.speech.tts import TTS_RATE, SapiTTS
 from soundboard.core import errors
 
@@ -476,25 +476,29 @@ _NOT_WINDOWS = (PREFIX, piper.PREFIX, pocketttsvoices.PREFIX)
 class VoiceSet(SapiTTS):
     """The Windows voices plus the custom ones and the languages' own voices, as one
     TTS for the Speaker: the custom ones are added to `voices` / `voice_langs` as
-    `custom:<name>`, the language voices as `piper:<language>`."""
+    `custom:<name>`, the language voices as `piper:<language>`, the computer voices
+    downloaded from the list (voicecatalog) as `piper:voice/<key>`."""
 
     def __init__(self):
         super().__init__()
         self.custom: dict[str, CustomVoice] = {}
         self.problems: list[str] = []
         self.languages: dict[str, tuple[Path, str, str]] = {}
+        self.downloaded: dict[str, tuple[Path, str, str]] = {}   # voicecatalog.installed()
         self.reader = piper.PiperReader()
         self.clip_voices: dict[str, pocketttsvoices.ClipVoice] = {}   # Pocket TTS's
 
     def _merge(self):
         win = [v for v in self.voices if not v.startswith(_NOT_WINDOWS)]
-        self.voices = win + list(self.custom) + list(self.clip_voices) + list(self.languages)
+        self.voices = (win + list(self.custom) + list(self.clip_voices) + list(self.languages)
+                       + list(self.downloaded))
         self.voice_langs = {k: v for k, v in self.voice_langs.items()
                             if not k.startswith(_NOT_WINDOWS)}
         self.voice_langs.update({k: v.language for k, v in self.custom.items()})
         self.voice_langs.update({k: pocketttsvoices.LANGUAGE for k in self.clip_voices})
-        self.voice_langs.update({k: v[1] for k, v in self.languages.items()})
-        if self.custom or self.languages or self.clip_voices:
+        self.voice_langs.update({k: v[1] for k, v in (*self.languages.items(),
+                                                     *self.downloaded.items())})
+        if self.custom or self.languages or self.clip_voices or self.downloaded:
             self.error = ""     # Windows speech failing doesn't stop the others
 
     def _load_custom(self):
@@ -513,8 +517,14 @@ class VoiceSet(SapiTTS):
         except Exception:  # noqa: BLE001 - a bad add-on folder must not cost the others
             log.exception("couldn't list the language voices")
             self.languages = {}
+        try:
+            self.downloaded = voicecatalog.installed()
+        except Exception:  # noqa: BLE001 - as the language voices
+            log.exception("couldn't list the downloaded computer voices")
+            self.downloaded = {}
         _language_voices.clear()
-        _language_voices.update({k: v[2] for k, v in self.languages.items()})
+        _language_voices.update({k: v[2] for k, v in (*self.languages.items(),
+                                                      *self.downloaded.items())})
 
     def voice_for(self, lang: str, prefer: str = "") -> str:
         """The voice translated lines in `lang` ("de", "zh-TW"…) are read with: that
@@ -574,6 +584,14 @@ class VoiceSet(SapiTTS):
         return self.voices
 
     def synth(self, text: str, voice: str = "", rate: int = 0) -> tuple[np.ndarray, int]:
+        if voice.startswith(voicecatalog.PREFIX):
+            dv = self.downloaded.get(voice)
+            if dv is None:   # downloaded since the list was made (this is a worker)
+                self.downloaded.update(voicecatalog.installed())
+                dv = self.downloaded.get(voice)
+            if dv is None:
+                raise RuntimeError("that voice isn't downloaded")
+            return self.reader.synth(text, dv[0], rate)
         if voice.startswith(piper.PREFIX):
             lv = self.languages.get(voice)
             if lv is None:   # downloaded since the list was made (this is a worker)

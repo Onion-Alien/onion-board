@@ -298,9 +298,10 @@ class AiVoiceCards(_Panel):
             b.setChecked(on)
 
     def _place_servers(self):
-        """The server cards, then Add voices last (alone while there are none)."""
+        """The server cards, the downloaded voices' and Download voices
+        (computervoices), then Add voices last."""
         g, cols = self._server_grid, max(1, self._tile_cols)
-        cards = [*self._server_tiles.values(), self.add_tile]
+        cards = self._computer_cards()
         for i, b in enumerate(cards):
             g.removeWidget(b)
             g.addWidget(b, i // cols, i % cols)
@@ -308,20 +309,24 @@ class AiVoiceCards(_Panel):
             g.setColumnStretch(c, 1 if c == min(cols, len(cards)) else 0)
         self._size_servers()
 
+    def _computer_cards(self) -> list:
+        """Computer voices' cards in order: servers, downloaded voices, Add voices."""
+        more = self.computer.cards() if hasattr(self, "computer") else []
+        return [*self._server_tiles.values(), *more, self.add_tile]
+
     def _size_servers(self):
         """The server cards as wide as the AI voices' cards under them: a column's share
         of the width less the gaps (a grid with empty columns leaves out their gaps, so
         stretching its columns made the cards a few pixels wider)."""
         cols = max(1, self._tile_cols)
         w = (self.width() - (cols - 1) * TILE_GAP) // cols
-        for b in (*self._server_tiles.values(), self.add_tile):
+        for b in self._computer_cards():
             b.setFixedWidth(max(w, DETAIL_MIN_W if self._detailed else TILE_MIN_W))
 
     def show_detailed(self):
         """Every card the big kind, saying what its voice sounds like."""
         self._detailed = True
-        for b in (*self._tile.values(), self.make_tile, self.add_tile,
-                  *self._server_tiles.values()):
+        for b in (*self._tile.values(), self.make_tile, *self._computer_cards()):
             b.set_detailed(True)
         self._tile_cols = 0   # refit for the new width a voice needs
         self._fit_width(self.width())
