@@ -5330,6 +5330,64 @@
   "Server or voice pack": "Server oder Stimmpaket",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Sprich, und andere hören eine Figur statt dir. Läuft auf deinem PC.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Stimmen, die vorlesen, was du tippst, von einem Sprachserver oder einem Stimmpaket.",
+  "About {size} MB, from this project's GitHub page": "Ca. {size} MB, von der GitHub-Seite dieses Projekts",
+  "All languages": "Alle Sprachen",
+  "Couldn't download it: {error}": "Konnte nicht heruntergeladen werden: {error}",
+  "Couldn't get the list of voices: {error}": "Die Liste der Stimmen konnte nicht geladen werden: {error}",
+  "Couldn't play the sample: {error}": "Die Hörprobe konnte nicht abgespielt werden: {error}",
+  "Download computer voices": "Computerstimmen herunterladen",
+  "Download voices": "Stimmen herunterladen",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "Kostenlose Stimmen, die vorlesen, was du tippst, in vielen Sprachen. Einmal heruntergeladen, laufen sie auf deinem PC.",
+  "Free, many languages": "Kostenlos, viele Sprachen",
+  "Getting the list of voices…": "Liste der Stimmen wird geholt…",
+  "Hear it (in your headphones only)": "Anhören (nur in deinen Kopfhörern)",
+  "High quality": "Hohe Qualität",
+  "Low quality": "Niedrige Qualität",
+  "Lowest quality": "Niedrigste Qualität",
+  "Medium quality": "Mittlere Qualität",
+  "Needs the AI voices add-on first: it reads these voices.": "Braucht zuerst das Add-on für KI-Stimmen: Es liest diese Stimmen.",
+  "No voices downloaded yet.": "Noch keine Stimmen heruntergeladen.",
+  "No voices match.": "Keine Stimmen gefunden.",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "Diese Stimmen werden vom Add-on für KI-Stimmen gelesen (ca. 55 MB). Hol es zuerst, dann lade die Stimmen herunter, die dir gefallen.",
+  "These voices are read by the AI voices add-on: install it first.": "Diese Stimmen werden vom Add-on für KI-Stimmen gelesen: Installiere es zuerst.",
+  "These voices need the newest AI voices: update them first.": "Diese Stimmen brauchen die neuesten KI-Stimmen: Aktualisiere sie zuerst.",
+  "You're offline: switch Offline mode off to download voices.": "Du bist offline: Schalte den Offline-Modus aus, um Stimmen herunterzuladen.",
+  "You're offline: the list of voices needs the internet.": "Du bist offline: Die Liste der Stimmen braucht Internet.",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} Stimme",
+    "{n} Stimmen"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} ist heruntergeladen. Die Karte ist unter Computerstimmen.",
+  "Added {effect}": "{effect} hinzugefügt",
+  "Animals": "Tiere",
+  "Close library": "Bibliothek schließen",
+  "Effect library": "Effektbibliothek",
+  "In this voice": "In dieser Stimme",
+  "More settings ({n})": [
+    "Weitere Einstellungen ({n})",
+    "Weitere Einstellungen ({n})"
+  ],
+  "Processing order": "Reihenfolge der Effekte",
+  "Removed {effect}": "{effect} entfernt",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Diese Stimme liegt über deiner, nach deinen eigenen Effekten. Wähle einen ihrer Effekte in der Liste, um ihn zu ändern, oder füge ihr aus der Bibliothek weitere hinzu.",
+  "What happened": "Was passiert ist",
+  "Your effects": "Deine Effekte",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} ist schon in „{voice}“: er ist unten ausgewählt.",
+  "{n} effect": [
+    "{n} Effekt",
+    "{n} Effekte"
+  ],
+  "{n} in this voice": [
+    "{n} in dieser Stimme",
+    "{n} in dieser Stimme"
+  ],
+  "{n} of {total} effect": [
+    "{n} von {total} Effekt",
+    "{n} von {total} Effekten"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Ein klarer Clip, in dem eine Person spricht, 5 bis 30 Sekunden. Er bleibt auf deinem PC.",
   "Audio clips ({patterns})": "Audio-Clips ({patterns})",
   "Choose a clip": "Clip auswählen",
@@ -5379,34 +5437,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Löscht das Add-on (etwa 300 MB auf deinem PC). Deine Stimmen bleiben.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS ist ein optionales Add-on: etwa 120 MB zum Herunterladen (das Sprachmodell und seine Laufzeit). Es wird nichts heruntergeladen, bis du auf Pocket TTS holen drückst.",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: liest deine getippten Zeilen vor. Rechtsklick zum Anhören oder Entfernen.",
-  "Added {effect}": "{effect} hinzugefügt",
-  "Animals": "Tiere",
-  "Close library": "Bibliothek schließen",
-  "Effect library": "Effektbibliothek",
-  "In this voice": "In dieser Stimme",
-  "More settings ({n})": [
-    "Weitere Einstellungen ({n})",
-    "Weitere Einstellungen ({n})"
-  ],
-  "Processing order": "Reihenfolge der Effekte",
-  "Removed {effect}": "{effect} entfernt",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Diese Stimme liegt über deiner, nach deinen eigenen Effekten. Wähle einen ihrer Effekte in der Liste, um ihn zu ändern, oder füge ihr aus der Bibliothek weitere hinzu.",
-  "What happened": "Was passiert ist",
-  "Your effects": "Deine Effekte",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} ist schon in „{voice}“: er ist unten ausgewählt.",
-  "{n} effect": [
-    "{n} Effekt",
-    "{n} Effekte"
-  ],
-  "{n} in this voice": [
-    "{n} in dieser Stimme",
-    "{n} in dieser Stimme"
-  ],
-  "{n} of {total} effect": [
-    "{n} von {total} Effekt",
-    "{n} von {total} Effekten"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Ein größeres Fenster: die Wellenform bleibt oben, darunter immer eine Gruppe Einstellungen",
   "Change picture": "Bild ändern",
   "Hold to play": "Halten zum Abspielen",

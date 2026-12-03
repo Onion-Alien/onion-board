@@ -5330,6 +5330,64 @@
   "Server or voice pack": "Servidor o paquete de voces",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Habla y los demás oyen a un personaje en vez de a ti. Funciona en tu PC.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Voces que leen lo que escribes, de un servidor de voces o un paquete de voces.",
+  "About {size} MB, from this project's GitHub page": "Unos {size} MB, desde la página de GitHub de este proyecto",
+  "All languages": "Todos los idiomas",
+  "Couldn't download it: {error}": "No se pudo descargar: {error}",
+  "Couldn't get the list of voices: {error}": "No se pudo obtener la lista de voces: {error}",
+  "Couldn't play the sample: {error}": "No se pudo reproducir la muestra: {error}",
+  "Download computer voices": "Descargar voces de computadora",
+  "Download voices": "Descargar voces",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "Voces gratis que leen en voz alta lo que escribes, en muchos idiomas. Una vez descargadas, funcionan en tu PC.",
+  "Free, many languages": "Gratis, muchos idiomas",
+  "Getting the list of voices…": "Obteniendo la lista de voces…",
+  "Hear it (in your headphones only)": "Escucharlo (solo en tus audífonos)",
+  "High quality": "Calidad alta",
+  "Low quality": "Calidad baja",
+  "Lowest quality": "Calidad mínima",
+  "Medium quality": "Calidad media",
+  "Needs the AI voices add-on first: it reads these voices.": "Primero necesita el complemento de voces con IA: es el que lee estas voces.",
+  "No voices downloaded yet.": "Aún no hay voces descargadas.",
+  "No voices match.": "Ninguna voz coincide.",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "Estas voces las lee el complemento de voces con IA (unos 55 MB). Obtenlo primero y luego descarga las voces que te gusten.",
+  "These voices are read by the AI voices add-on: install it first.": "Estas voces las lee el complemento de voces con IA: instálalo primero.",
+  "These voices need the newest AI voices: update them first.": "Estas voces necesitan las voces con IA más recientes: actualízalas primero.",
+  "You're offline: switch Offline mode off to download voices.": "No tienes conexión: desactiva el modo sin conexión para descargar voces.",
+  "You're offline: the list of voices needs the internet.": "No tienes conexión: la lista de voces necesita internet.",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} voz",
+    "{n} voces"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} está descargada. Su tarjeta está en Voces de computadora.",
+  "Added {effect}": "{effect} agregado",
+  "Animals": "Animales",
+  "Close library": "Cerrar biblioteca",
+  "Effect library": "Biblioteca de efectos",
+  "In this voice": "En esta voz",
+  "More settings ({n})": [
+    "Más ajustes ({n})",
+    "Más ajustes ({n})"
+  ],
+  "Processing order": "Orden de los efectos",
+  "Removed {effect}": "{effect} quitado",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Esta voz suena encima de la tuya, después de tus propios efectos. Elige uno de sus efectos en la lista para cambiarlo, o agrégale más desde la biblioteca.",
+  "What happened": "Qué pasó",
+  "Your effects": "Tus efectos",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} ya está en “{voice}”: está seleccionado abajo.",
+  "{n} effect": [
+    "{n} efecto",
+    "{n} efectos"
+  ],
+  "{n} in this voice": [
+    "{n} en esta voz",
+    "{n} en esta voz"
+  ],
+  "{n} of {total} effect": [
+    "{n} de {total} efecto",
+    "{n} de {total} efectos"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Un clip claro de una sola persona hablando, de 5 a 30 segundos. Se queda en tu computadora.",
   "Audio clips ({patterns})": "Clips de audio ({patterns})",
   "Choose a clip": "Elige un clip",
@@ -5379,34 +5437,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Elimina el complemento (unos 300 MB en tu computadora). Tus voces se quedan.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS es un complemento opcional: unos 120 MB de descarga (el modelo de voz y su entorno de ejecución). No se descarga nada hasta que pulses Conseguir Pocket TTS.",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: lee tus líneas escritas. Haz clic derecho para escucharla o quitarla.",
-  "Added {effect}": "{effect} agregado",
-  "Animals": "Animales",
-  "Close library": "Cerrar biblioteca",
-  "Effect library": "Biblioteca de efectos",
-  "In this voice": "En esta voz",
-  "More settings ({n})": [
-    "Más ajustes ({n})",
-    "Más ajustes ({n})"
-  ],
-  "Processing order": "Orden de los efectos",
-  "Removed {effect}": "{effect} quitado",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Esta voz suena encima de la tuya, después de tus propios efectos. Elige uno de sus efectos en la lista para cambiarlo, o agrégale más desde la biblioteca.",
-  "What happened": "Qué pasó",
-  "Your effects": "Tus efectos",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} ya está en “{voice}”: está seleccionado abajo.",
-  "{n} effect": [
-    "{n} efecto",
-    "{n} efectos"
-  ],
-  "{n} in this voice": [
-    "{n} en esta voz",
-    "{n} en esta voz"
-  ],
-  "{n} of {total} effect": [
-    "{n} de {total} efecto",
-    "{n} de {total} efectos"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Una ventana más grande: la onda queda arriba, con un grupo de ajustes a la vez debajo",
   "Change picture": "Cambiar imagen",
   "Hold to play": "Mantener para reproducir",

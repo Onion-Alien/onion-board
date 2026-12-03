@@ -5330,6 +5330,64 @@
   "Server or voice pack": "Διακομιστής ή πακέτο φωνών",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Μίλα, και οι άλλοι ακούν έναν χαρακτήρα αντί για σένα. Τρέχει στο PC σου.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Φωνές που διαβάζουν ό,τι γράφεις, από διακομιστή φωνής ή πακέτο φωνών.",
+  "About {size} MB, from this project's GitHub page": "Περίπου {size} MB, από τη σελίδα GitHub αυτού του έργου",
+  "All languages": "Όλες οι γλώσσες",
+  "Couldn't download it: {error}": "Δεν κατέβηκε: {error}",
+  "Couldn't get the list of voices: {error}": "Δεν ήρθε η λίστα με τις φωνές: {error}",
+  "Couldn't play the sample: {error}": "Δεν παίχτηκε το δείγμα: {error}",
+  "Download computer voices": "Λήψη φωνών υπολογιστή",
+  "Download voices": "Λήψη φωνών",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "Δωρεάν φωνές που διαβάζουν δυνατά ό,τι γράφεις, σε πολλές γλώσσες. Μόλις κατέβουν, τρέχουν στον υπολογιστή σου.",
+  "Free, many languages": "Δωρεάν, πολλές γλώσσες",
+  "Getting the list of voices…": "Φέρνω τη λίστα με τις φωνές…",
+  "Hear it (in your headphones only)": "Άκουσέ το (μόνο στα ακουστικά σου)",
+  "High quality": "Υψηλή ποιότητα",
+  "Low quality": "Χαμηλή ποιότητα",
+  "Lowest quality": "Χαμηλότερη ποιότητα",
+  "Medium quality": "Μέτρια ποιότητα",
+  "Needs the AI voices add-on first: it reads these voices.": "Θέλει πρώτα το πρόσθετο φωνών AI: αυτό διαβάζει αυτές τις φωνές.",
+  "No voices downloaded yet.": "Δεν έχουν κατέβει ακόμα φωνές.",
+  "No voices match.": "Καμία φωνή δεν ταιριάζει.",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "Αυτές τις φωνές τις διαβάζει το πρόσθετο φωνών AI (περίπου 55 MB). Πάρ' το πρώτα και μετά κατέβασε τις φωνές που σου αρέσουν.",
+  "These voices are read by the AI voices add-on: install it first.": "Αυτές τις φωνές τις διαβάζει το πρόσθετο φωνών AI: εγκατάστησέ το πρώτα.",
+  "These voices need the newest AI voices: update them first.": "Αυτές οι φωνές θέλουν τις πιο νέες φωνές AI: ενημέρωσέ τες πρώτα.",
+  "You're offline: switch Offline mode off to download voices.": "Είσαι εκτός σύνδεσης: κλείσε τη λειτουργία εκτός σύνδεσης για να κατεβάσεις φωνές.",
+  "You're offline: the list of voices needs the internet.": "Είσαι εκτός σύνδεσης: η λίστα με τις φωνές θέλει internet.",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} φωνή",
+    "{n} φωνές"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ Η φωνή {voice} κατέβηκε. Η κάρτα της είναι στις Φωνές υπολογιστή.",
+  "Added {effect}": "Προστέθηκε: {effect}",
+  "Animals": "Ζώα",
+  "Close library": "Κλείσιμο βιβλιοθήκης",
+  "Effect library": "Βιβλιοθήκη εφέ",
+  "In this voice": "Σε αυτή τη φωνή",
+  "More settings ({n})": [
+    "Περισσότερες ρυθμίσεις ({n})",
+    "Περισσότερες ρυθμίσεις ({n})"
+  ],
+  "Processing order": "Σειρά των εφέ",
+  "Removed {effect}": "Αφαιρέθηκε: {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Αυτή η φωνή παίζει πάνω από τη δική σου, μετά τα δικά σου εφέ. Διάλεξε ένα από τα εφέ της στη λίστα για να το αλλάξεις, ή πρόσθεσέ της κι άλλα από τη βιβλιοθήκη.",
+  "What happened": "Τι έγινε",
+  "Your effects": "Τα εφέ σου",
+  "{effect} is already in “{voice}”: it's selected below.": "Το {effect} είναι ήδη στο «{voice}»: είναι επιλεγμένο παρακάτω.",
+  "{n} effect": [
+    "{n} εφέ",
+    "{n} εφέ"
+  ],
+  "{n} in this voice": [
+    "{n} σε αυτή τη φωνή",
+    "{n} σε αυτή τη φωνή"
+  ],
+  "{n} of {total} effect": [
+    "{n} από {total} εφέ",
+    "{n} από {total} εφέ"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Ένα καθαρό κλιπ ενός ανθρώπου που μιλάει, 5 έως 30 δευτερόλεπτα. Μένει στον υπολογιστή σου.",
   "Audio clips ({patterns})": "Κλιπ ήχου ({patterns})",
   "Choose a clip": "Διάλεξε κλιπ",
@@ -5379,34 +5437,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Διαγράφει το πρόσθετο (περίπου 300 MB στον υπολογιστή σου). Οι φωνές σου μένουν.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Το Pocket TTS είναι ένα προαιρετικό πρόσθετο: περίπου 120 MB για λήψη (το μοντέλο ομιλίας και το περιβάλλον εκτέλεσής του). Τίποτα δεν κατεβαίνει μέχρι να πατήσεις Πάρε το Pocket TTS.",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: διαβάζει τις γραμμές που γράφεις. Κάνε δεξί κλικ για να το ακούσεις ή να το αφαιρέσεις.",
-  "Added {effect}": "Προστέθηκε: {effect}",
-  "Animals": "Ζώα",
-  "Close library": "Κλείσιμο βιβλιοθήκης",
-  "Effect library": "Βιβλιοθήκη εφέ",
-  "In this voice": "Σε αυτή τη φωνή",
-  "More settings ({n})": [
-    "Περισσότερες ρυθμίσεις ({n})",
-    "Περισσότερες ρυθμίσεις ({n})"
-  ],
-  "Processing order": "Σειρά των εφέ",
-  "Removed {effect}": "Αφαιρέθηκε: {effect}",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Αυτή η φωνή παίζει πάνω από τη δική σου, μετά τα δικά σου εφέ. Διάλεξε ένα από τα εφέ της στη λίστα για να το αλλάξεις, ή πρόσθεσέ της κι άλλα από τη βιβλιοθήκη.",
-  "What happened": "Τι έγινε",
-  "Your effects": "Τα εφέ σου",
-  "{effect} is already in “{voice}”: it's selected below.": "Το {effect} είναι ήδη στο «{voice}»: είναι επιλεγμένο παρακάτω.",
-  "{n} effect": [
-    "{n} εφέ",
-    "{n} εφέ"
-  ],
-  "{n} in this voice": [
-    "{n} σε αυτή τη φωνή",
-    "{n} σε αυτή τη φωνή"
-  ],
-  "{n} of {total} effect": [
-    "{n} από {total} εφέ",
-    "{n} από {total} εφέ"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Μεγαλύτερο παράθυρο: η κυματομορφή μένει πάνω, με μία ομάδα ρυθμίσεων κάθε φορά από κάτω",
   "Change picture": "Αλλαγή εικόνας",
   "Hold to play": "Κράτα για αναπαραγωγή",

@@ -5330,6 +5330,64 @@
   "Server or voice pack": "Server eller röstpaket",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Prata, så hör andra en figur i stället för dig. Körs på din dator.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Röster som läser upp det du skriver, från en röstserver eller ett röstpaket.",
+  "About {size} MB, from this project's GitHub page": "Cirka {size} MB, från detta projekts GitHub-sida",
+  "All languages": "Alla språk",
+  "Couldn't download it: {error}": "Kunde inte ladda ner den: {error}",
+  "Couldn't get the list of voices: {error}": "Kunde inte hämta listan med röster: {error}",
+  "Couldn't play the sample: {error}": "Kunde inte spela provet: {error}",
+  "Download computer voices": "Ladda ner datorröster",
+  "Download voices": "Ladda ner röster",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "Gratis röster som läser upp det du skriver, på många språk. När de är nedladdade körs de på din dator.",
+  "Free, many languages": "Gratis, många språk",
+  "Getting the list of voices…": "Hämtar listan med röster…",
+  "Hear it (in your headphones only)": "Hör det (bara i dina hörlurar)",
+  "High quality": "Hög kvalitet",
+  "Low quality": "Låg kvalitet",
+  "Lowest quality": "Lägsta kvalitet",
+  "Medium quality": "Medelkvalitet",
+  "Needs the AI voices add-on first: it reads these voices.": "Behöver tillägget AI-röster först: det läser de här rösterna.",
+  "No voices downloaded yet.": "Inga röster nedladdade än.",
+  "No voices match.": "Inga röster matchar.",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "De här rösterna läses av tillägget AI-röster (cirka 55 MB). Skaffa det först och ladda sedan ner rösterna du gillar.",
+  "These voices are read by the AI voices add-on: install it first.": "De här rösterna läses av tillägget AI-röster: installera det först.",
+  "These voices need the newest AI voices: update them first.": "De här rösterna behöver den senaste AI-röster: uppdatera den först.",
+  "You're offline: switch Offline mode off to download voices.": "Du är offline: stäng av Offlineläge för att ladda ner röster.",
+  "You're offline: the list of voices needs the internet.": "Du är offline: listan med röster behöver internet.",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} röst",
+    "{n} röster"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} är nedladdad. Dess kort finns under Datorröster.",
+  "Added {effect}": "{effect} har lagts till",
+  "Animals": "Djur",
+  "Close library": "Stäng biblioteket",
+  "Effect library": "Effektbibliotek",
+  "In this voice": "I den här rösten",
+  "More settings ({n})": [
+    "Fler inställningar ({n})",
+    "Fler inställningar ({n})"
+  ],
+  "Processing order": "Effekternas ordning",
+  "Removed {effect}": "{effect} har tagits bort",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Den här rösten spelar ovanpå din, efter dina egna effekter. Välj en av dess effekter i listan för att ändra den, eller lägg till fler från biblioteket.",
+  "What happened": "Vad som hände",
+  "Your effects": "Dina effekter",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} finns redan i ”{voice}”: den är vald nedan.",
+  "{n} effect": [
+    "{n} effekt",
+    "{n} effekter"
+  ],
+  "{n} in this voice": [
+    "{n} i den här rösten",
+    "{n} i den här rösten"
+  ],
+  "{n} of {total} effect": [
+    "{n} av {total} effekt",
+    "{n} av {total} effekter"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "En tydlig inspelning av en person som pratar, 5 till 30 sekunder. Den stannar på din dator.",
   "Audio clips ({patterns})": "Ljudklipp ({patterns})",
   "Choose a clip": "Välj ett klipp",
@@ -5379,34 +5437,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Tar bort tillägget (cirka 300 MB på din dator). Dina röster finns kvar.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS är ett valfritt tillägg: cirka 120 MB att ladda ner (talmodellen och dess körmiljö). Inget laddas ner förrän du trycker på Skaffa Pocket TTS.",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: läser upp dina skrivna rader. Högerklicka för att lyssna eller ta bort den.",
-  "Added {effect}": "{effect} har lagts till",
-  "Animals": "Djur",
-  "Close library": "Stäng biblioteket",
-  "Effect library": "Effektbibliotek",
-  "In this voice": "I den här rösten",
-  "More settings ({n})": [
-    "Fler inställningar ({n})",
-    "Fler inställningar ({n})"
-  ],
-  "Processing order": "Effekternas ordning",
-  "Removed {effect}": "{effect} har tagits bort",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Den här rösten spelar ovanpå din, efter dina egna effekter. Välj en av dess effekter i listan för att ändra den, eller lägg till fler från biblioteket.",
-  "What happened": "Vad som hände",
-  "Your effects": "Dina effekter",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} finns redan i ”{voice}”: den är vald nedan.",
-  "{n} effect": [
-    "{n} effekt",
-    "{n} effekter"
-  ],
-  "{n} in this voice": [
-    "{n} i den här rösten",
-    "{n} i den här rösten"
-  ],
-  "{n} of {total} effect": [
-    "{n} av {total} effekt",
-    "{n} av {total} effekter"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Ett större fönster: vågformen ligger kvar överst, med en grupp inställningar i taget under",
   "Change picture": "Byt bild",
   "Hold to play": "Håll för att spela",

@@ -5330,6 +5330,64 @@
   "Server or voice pack": "Server eller stemmepakke",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Snakk, og andre hører en figur i stedet for deg. Kjører på PC-en din.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Stemmer som leser opp det du skriver, fra en taleserver eller en stemmepakke.",
+  "About {size} MB, from this project's GitHub page": "Omtrent {size} MB, fra prosjektets GitHub-side",
+  "All languages": "Alle språk",
+  "Couldn't download it: {error}": "Fikk ikke lastet den ned: {error}",
+  "Couldn't get the list of voices: {error}": "Fikk ikke hentet listen over stemmer: {error}",
+  "Couldn't play the sample: {error}": "Fikk ikke spilt prøven: {error}",
+  "Download computer voices": "Last ned datastemmer",
+  "Download voices": "Last ned stemmer",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "Gratis stemmer som leser opp det du skriver, på mange språk. Når de er lastet ned, kjører de på PC-en din.",
+  "Free, many languages": "Gratis, mange språk",
+  "Getting the list of voices…": "Henter listen over stemmer…",
+  "Hear it (in your headphones only)": "Hør det (bare i hodetelefonene dine)",
+  "High quality": "Høy kvalitet",
+  "Low quality": "Lav kvalitet",
+  "Lowest quality": "Laveste kvalitet",
+  "Medium quality": "Middels kvalitet",
+  "Needs the AI voices add-on first: it reads these voices.": "Trenger AI-stemmetillegget først: det leser disse stemmene.",
+  "No voices downloaded yet.": "Ingen stemmer er lastet ned ennå.",
+  "No voices match.": "Ingen stemmer passer.",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "Disse stemmene leses av AI-stemmetillegget (omtrent 55 MB). Hent det først, og last så ned stemmene du liker.",
+  "These voices are read by the AI voices add-on: install it first.": "Disse stemmene leses av AI-stemmetillegget: installer det først.",
+  "These voices need the newest AI voices: update them first.": "Disse stemmene trenger de nyeste AI-stemmene: oppdater først.",
+  "You're offline: switch Offline mode off to download voices.": "Du er frakoblet: slå av Frakoblet modus for å laste ned stemmer.",
+  "You're offline: the list of voices needs the internet.": "Du er frakoblet: listen over stemmer trenger internett.",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} stemme",
+    "{n} stemmer"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} er lastet ned. Kortet ligger under Datastemmer.",
+  "Added {effect}": "{effect} lagt til",
+  "Animals": "Dyr",
+  "Close library": "Lukk biblioteket",
+  "Effect library": "Effektbibliotek",
+  "In this voice": "I denne stemmen",
+  "More settings ({n})": [
+    "Flere innstillinger ({n})",
+    "Flere innstillinger ({n})"
+  ],
+  "Processing order": "Rekkefølgen på effektene",
+  "Removed {effect}": "{effect} fjernet",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Denne stemmen spiller oppå din, etter dine egne effekter. Velg en av effektene dens i listen for å endre den, eller legg til flere fra biblioteket.",
+  "What happened": "Hva som skjedde",
+  "Your effects": "Effektene dine",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} er allerede i «{voice}»: den er valgt nedenfor.",
+  "{n} effect": [
+    "{n} effekt",
+    "{n} effekter"
+  ],
+  "{n} in this voice": [
+    "{n} i denne stemmen",
+    "{n} i denne stemmen"
+  ],
+  "{n} of {total} effect": [
+    "{n} av {total} effekt",
+    "{n} av {total} effekter"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Et tydelig klipp av én person som snakker, på 5 til 30 sekunder. Det blir på PC-en din.",
   "Audio clips ({patterns})": "Lydklipp ({patterns})",
   "Choose a clip": "Velg et klipp",
@@ -5379,34 +5437,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Sletter tillegget (ca. 300 MB på PC-en din). Stemmene dine blir værende.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS er et valgfritt tillegg: ca. 120 MB å laste ned (talemodellen og kjøremiljøet). Ingenting lastes ned før du trykker på Hent Pocket TTS.",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: leser opp linjene du skriver. Høyreklikk for å høre eller fjerne den.",
-  "Added {effect}": "{effect} lagt til",
-  "Animals": "Dyr",
-  "Close library": "Lukk biblioteket",
-  "Effect library": "Effektbibliotek",
-  "In this voice": "I denne stemmen",
-  "More settings ({n})": [
-    "Flere innstillinger ({n})",
-    "Flere innstillinger ({n})"
-  ],
-  "Processing order": "Rekkefølgen på effektene",
-  "Removed {effect}": "{effect} fjernet",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Denne stemmen spiller oppå din, etter dine egne effekter. Velg en av effektene dens i listen for å endre den, eller legg til flere fra biblioteket.",
-  "What happened": "Hva som skjedde",
-  "Your effects": "Effektene dine",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} er allerede i «{voice}»: den er valgt nedenfor.",
-  "{n} effect": [
-    "{n} effekt",
-    "{n} effekter"
-  ],
-  "{n} in this voice": [
-    "{n} i denne stemmen",
-    "{n} i denne stemmen"
-  ],
-  "{n} of {total} effect": [
-    "{n} av {total} effekt",
-    "{n} av {total} effekter"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Et større vindu: lydbølgen blir værende øverst, med én gruppe innstillinger om gangen under",
   "Change picture": "Bytt bilde",
   "Hold to play": "Hold for å spille",

@@ -5233,6 +5233,59 @@
   "Server or voice pack": "伺服器或語音包",
   "Talk, and others hear a character instead of you. Runs on your PC.": "你說話，別人聽到的是一個角色而不是你。在你的電腦上執行。",
   "Voices that read out what you type, from a voice server or a voice pack.": "朗讀你輸入文字的語音，來自語音伺服器或語音包。",
+  "About {size} MB, from this project's GitHub page": "大約 {size} MB，來自這個專案的 GitHub 頁面",
+  "All languages": "所有語言",
+  "Couldn't download it: {error}": "無法下載：{error}",
+  "Couldn't get the list of voices: {error}": "無法取得語音清單：{error}",
+  "Couldn't play the sample: {error}": "無法播放試聽：{error}",
+  "Download computer voices": "下載電腦語音",
+  "Download voices": "下載語音",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "免費語音，能把你輸入的文字唸出來，支援多種語言。下載後在你的電腦上執行。",
+  "Free, many languages": "免費，多種語言",
+  "Getting the list of voices…": "正在取得語音清單…",
+  "Hear it (in your headphones only)": "試聽（只在你的耳機裡播放）",
+  "High quality": "高品質",
+  "Low quality": "低品質",
+  "Lowest quality": "最低品質",
+  "Medium quality": "中等品質",
+  "Needs the AI voices add-on first: it reads these voices.": "需要先安裝 AI 聲音附加元件：由它來唸這些語音。",
+  "No voices downloaded yet.": "還沒有下載任何語音。",
+  "No voices match.": "沒有符合的語音。",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "這些語音由 AI 聲音附加元件唸出（大約 55 MB）。先取得附加元件，再下載你喜歡的語音。",
+  "These voices are read by the AI voices add-on: install it first.": "這些語音由 AI 聲音附加元件唸出：請先安裝它。",
+  "These voices need the newest AI voices: update them first.": "這些語音需要最新版 AI 聲音：請先更新。",
+  "You're offline: switch Offline mode off to download voices.": "你目前離線：關閉離線模式才能下載語音。",
+  "You're offline: the list of voices needs the internet.": "你目前離線：語音清單需要網路。",
+  "{language} ({count})": "{language}（{count}）",
+  "{n} voice": [
+    "{n} 個語音"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} 已下載。它的卡片在「電腦語音」底下。",
+  "Added {effect}": "已新增{effect}",
+  "Animals": "動物",
+  "Close library": "關閉效果庫",
+  "Effect library": "效果庫",
+  "In this voice": "這個聲音裡的效果",
+  "More settings ({n})": [
+    "更多設定（{n}）"
+  ],
+  "Processing order": "效果順序",
+  "Removed {effect}": "已移除{effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "這個聲音疊在你的聲音上，在你自己的效果之後播放。在清單裡選它的一個效果來修改，或從效果庫幫它新增更多。",
+  "What happened": "剛才發生了什麼",
+  "Your effects": "你的效果",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect}已經在「{voice}」裡了：已在下方選取。",
+  "{n} effect": [
+    "{n} 個效果"
+  ],
+  "{n} in this voice": [
+    "這個聲音裡有 {n} 個"
+  ],
+  "{n} of {total} effect": [
+    "{total} 個效果中的 {n} 個"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "一段清楚的單人說話片段，5 到 30 秒。它只會留在你的電腦上。",
   "Audio clips ({patterns})": "音訊片段（{patterns}）",
   "Choose a clip": "選擇片段",
@@ -5282,30 +5335,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "刪除附加元件（在你的電腦上約 300 MB）。你的聲音會保留。",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS 是選用的附加元件：需下載約 120 MB（語音模型及其執行環境）。在你按「取得 Pocket TTS」之前不會下載任何內容。",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}：朗讀你輸入的文字。按右鍵可試聽或移除。",
-  "Added {effect}": "已新增{effect}",
-  "Animals": "動物",
-  "Close library": "關閉效果庫",
-  "Effect library": "效果庫",
-  "In this voice": "這個聲音裡的效果",
-  "More settings ({n})": [
-    "更多設定（{n}）"
-  ],
-  "Processing order": "效果順序",
-  "Removed {effect}": "已移除{effect}",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "這個聲音疊在你的聲音上，在你自己的效果之後播放。在清單裡選它的一個效果來修改，或從效果庫幫它新增更多。",
-  "What happened": "剛才發生了什麼",
-  "Your effects": "你的效果",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect}已經在「{voice}」裡了：已在下方選取。",
-  "{n} effect": [
-    "{n} 個效果"
-  ],
-  "{n} in this voice": [
-    "這個聲音裡有 {n} 個"
-  ],
-  "{n} of {total} effect": [
-    "{total} 個效果中的 {n} 個"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "更大的視窗：波形固定在上方，下面一次顯示一組設定",
   "Change picture": "更換圖片",
   "Hold to play": "按住播放",

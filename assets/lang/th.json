@@ -5233,6 +5233,59 @@
   "Server or voice pack": "เซิร์ฟเวอร์หรือแพ็กเสียงพูด",
   "Talk, and others hear a character instead of you. Runs on your PC.": "พูดไป แล้วคนอื่นจะได้ยินเป็นตัวละครแทนคุณ ทำงานบนพีซีของคุณ",
   "Voices that read out what you type, from a voice server or a voice pack.": "เสียงพูดที่อ่านสิ่งที่คุณพิมพ์ จากเซิร์ฟเวอร์เสียงพูดหรือแพ็กเสียงพูด",
+  "About {size} MB, from this project's GitHub page": "ประมาณ {size} MB จากหน้า GitHub ของโปรเจกต์นี้",
+  "All languages": "ทุกภาษา",
+  "Couldn't download it: {error}": "ดาวน์โหลดไม่ได้: {error}",
+  "Couldn't get the list of voices: {error}": "รับรายการเสียงไม่ได้: {error}",
+  "Couldn't play the sample: {error}": "เล่นตัวอย่างไม่ได้: {error}",
+  "Download computer voices": "ดาวน์โหลดเสียงพูดคอมพิวเตอร์",
+  "Download voices": "ดาวน์โหลดเสียง",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "เสียงฟรีที่อ่านออกเสียงสิ่งที่คุณพิมพ์ ได้หลายภาษา เมื่อดาวน์โหลดแล้วจะทำงานบนพีซีของคุณ",
+  "Free, many languages": "ฟรี หลายภาษา",
+  "Getting the list of voices…": "กำลังรับรายการเสียง…",
+  "Hear it (in your headphones only)": "ฟัง (เฉพาะในหูฟังของคุณ)",
+  "High quality": "คุณภาพสูง",
+  "Low quality": "คุณภาพต่ำ",
+  "Lowest quality": "คุณภาพต่ำสุด",
+  "Medium quality": "คุณภาพปานกลาง",
+  "Needs the AI voices add-on first: it reads these voices.": "ต้องมีส่วนเสริมเสียง AI ก่อน: ส่วนเสริมนี้ใช้อ่านเสียงเหล่านี้",
+  "No voices downloaded yet.": "ยังไม่ได้ดาวน์โหลดเสียงใดๆ",
+  "No voices match.": "ไม่มีเสียงที่ตรงกัน",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "เสียงเหล่านี้อ่านโดยส่วนเสริมเสียง AI (ประมาณ 55 MB) รับส่วนเสริมก่อน แล้วค่อยดาวน์โหลดเสียงที่คุณชอบ",
+  "These voices are read by the AI voices add-on: install it first.": "เสียงเหล่านี้อ่านโดยส่วนเสริมเสียง AI: ติดตั้งส่วนเสริมก่อน",
+  "These voices need the newest AI voices: update them first.": "เสียงเหล่านี้ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน",
+  "You're offline: switch Offline mode off to download voices.": "คุณออฟไลน์อยู่: ปิดโหมดออฟไลน์เพื่อดาวน์โหลดเสียง",
+  "You're offline: the list of voices needs the internet.": "คุณออฟไลน์อยู่: รายการเสียงต้องใช้อินเทอร์เน็ต",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} เสียง"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ ดาวน์โหลด {voice} แล้ว การ์ดของเสียงนี้อยู่ใต้เสียงพูดคอมพิวเตอร์",
+  "Added {effect}": "เพิ่ม {effect} แล้ว",
+  "Animals": "สัตว์",
+  "Close library": "ปิดคลังเอฟเฟกต์",
+  "Effect library": "คลังเอฟเฟกต์",
+  "In this voice": "ในเสียงนี้",
+  "More settings ({n})": [
+    "การตั้งค่าเพิ่มเติม ({n})"
+  ],
+  "Processing order": "ลำดับเอฟเฟกต์",
+  "Removed {effect}": "เอา {effect} ออกแล้ว",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "เสียงนี้เล่นทับเสียงของคุณ หลังเอฟเฟกต์ของคุณเอง เลือกเอฟเฟกต์ของมันในรายการเพื่อเปลี่ยน หรือเพิ่มอีกจากคลัง",
+  "What happened": "เกิดอะไรขึ้น",
+  "Your effects": "เอฟเฟกต์ของคุณ",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} อยู่ใน “{voice}” แล้ว: เลือกไว้ด้านล่าง",
+  "{n} effect": [
+    "{n} เอฟเฟกต์"
+  ],
+  "{n} in this voice": [
+    "{n} รายการในเสียงนี้"
+  ],
+  "{n} of {total} effect": [
+    "{n} จาก {total} เอฟเฟกต์"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "คลิปเสียงชัดๆ ของคนคนเดียวที่พูด ความยาว 5 ถึง 30 วินาที คลิปจะอยู่บนพีซีของคุณ",
   "Audio clips ({patterns})": "คลิปเสียง ({patterns})",
   "Choose a clip": "เลือกคลิป",
@@ -5282,30 +5335,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "ลบส่วนเสริม (ประมาณ 300 MB บนพีซีของคุณ) เสียงของคุณยังอยู่",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS เป็นส่วนเสริมที่ไม่บังคับ: ดาวน์โหลดประมาณ 120 MB (โมเดลเสียงพูดและรันไทม์) จะไม่มีอะไรถูกดาวน์โหลดจนกว่าคุณจะกดรับ Pocket TTS",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: อ่านข้อความที่คุณพิมพ์ คลิกขวาเพื่อฟังหรือลบ",
-  "Added {effect}": "เพิ่ม {effect} แล้ว",
-  "Animals": "สัตว์",
-  "Close library": "ปิดคลังเอฟเฟกต์",
-  "Effect library": "คลังเอฟเฟกต์",
-  "In this voice": "ในเสียงนี้",
-  "More settings ({n})": [
-    "การตั้งค่าเพิ่มเติม ({n})"
-  ],
-  "Processing order": "ลำดับเอฟเฟกต์",
-  "Removed {effect}": "เอา {effect} ออกแล้ว",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "เสียงนี้เล่นทับเสียงของคุณ หลังเอฟเฟกต์ของคุณเอง เลือกเอฟเฟกต์ของมันในรายการเพื่อเปลี่ยน หรือเพิ่มอีกจากคลัง",
-  "What happened": "เกิดอะไรขึ้น",
-  "Your effects": "เอฟเฟกต์ของคุณ",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} อยู่ใน “{voice}” แล้ว: เลือกไว้ด้านล่าง",
-  "{n} effect": [
-    "{n} เอฟเฟกต์"
-  ],
-  "{n} in this voice": [
-    "{n} รายการในเสียงนี้"
-  ],
-  "{n} of {total} effect": [
-    "{n} จาก {total} เอฟเฟกต์"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "หน้าต่างที่ใหญ่ขึ้น: รูปคลื่นอยู่ด้านบนตลอด และมีการตั้งค่าทีละกลุ่มอยู่ด้านล่าง",
   "Change picture": "เปลี่ยนรูป",
   "Hold to play": "กดค้างเพื่อเล่น",

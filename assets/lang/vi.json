@@ -5233,6 +5233,59 @@
   "Server or voice pack": "Máy chủ hoặc gói giọng",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Bạn nói, người khác nghe thấy một nhân vật thay vì bạn. Chạy trên PC của bạn.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Giọng đọc những gì bạn gõ, từ máy chủ giọng nói hoặc gói giọng.",
+  "About {size} MB, from this project's GitHub page": "Khoảng {size} MB, từ trang GitHub của dự án này",
+  "All languages": "Tất cả ngôn ngữ",
+  "Couldn't download it: {error}": "Không tải xuống được: {error}",
+  "Couldn't get the list of voices: {error}": "Không lấy được danh sách giọng: {error}",
+  "Couldn't play the sample: {error}": "Không phát được bản mẫu: {error}",
+  "Download computer voices": "Tải giọng máy tính",
+  "Download voices": "Tải giọng",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "Giọng miễn phí đọc to những gì bạn gõ, bằng nhiều ngôn ngữ. Sau khi tải, chúng chạy ngay trên máy tính của bạn.",
+  "Free, many languages": "Miễn phí, nhiều ngôn ngữ",
+  "Getting the list of voices…": "Đang lấy danh sách giọng…",
+  "Hear it (in your headphones only)": "Nghe thử (chỉ trong tai nghe của bạn)",
+  "High quality": "Chất lượng cao",
+  "Low quality": "Chất lượng thấp",
+  "Lowest quality": "Chất lượng thấp nhất",
+  "Medium quality": "Chất lượng trung bình",
+  "Needs the AI voices add-on first: it reads these voices.": "Cần tiện ích Giọng AI trước: tiện ích này đọc các giọng này.",
+  "No voices downloaded yet.": "Chưa tải giọng nào.",
+  "No voices match.": "Không có giọng nào khớp.",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "Các giọng này được đọc bởi tiện ích Giọng AI (khoảng 55 MB). Tải tiện ích trước, rồi tải các giọng bạn thích.",
+  "These voices are read by the AI voices add-on: install it first.": "Các giọng này được đọc bởi tiện ích Giọng AI: hãy cài nó trước.",
+  "These voices need the newest AI voices: update them first.": "Các giọng này cần bản Giọng AI mới nhất: hãy cập nhật trước.",
+  "You're offline: switch Offline mode off to download voices.": "Bạn đang ngoại tuyến: tắt Chế độ ngoại tuyến để tải giọng.",
+  "You're offline: the list of voices needs the internet.": "Bạn đang ngoại tuyến: danh sách giọng cần có internet.",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} giọng"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ Đã tải {voice}. Thẻ của giọng này nằm trong Giọng máy tính.",
+  "Added {effect}": "Đã thêm {effect}",
+  "Animals": "Động vật",
+  "Close library": "Đóng thư viện",
+  "Effect library": "Thư viện hiệu ứng",
+  "In this voice": "Trong giọng này",
+  "More settings ({n})": [
+    "Thêm cài đặt ({n})"
+  ],
+  "Processing order": "Thứ tự hiệu ứng",
+  "Removed {effect}": "Đã gỡ {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Giọng này phát chồng lên giọng của bạn, sau các hiệu ứng của bạn. Chọn một hiệu ứng của nó trong danh sách để đổi, hoặc thêm nữa từ thư viện.",
+  "What happened": "Chuyện gì đã xảy ra",
+  "Your effects": "Hiệu ứng của bạn",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} đã có trong “{voice}”: nó đang được chọn bên dưới.",
+  "{n} effect": [
+    "{n} hiệu ứng"
+  ],
+  "{n} in this voice": [
+    "{n} trong giọng này"
+  ],
+  "{n} of {total} effect": [
+    "{n} trên {total} hiệu ứng"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Một đoạn clip rõ tiếng của một người nói, dài 5 đến 30 giây. Nó nằm lại trên máy của bạn.",
   "Audio clips ({patterns})": "Clip âm thanh ({patterns})",
   "Choose a clip": "Chọn một clip",
@@ -5282,30 +5335,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "Xóa tiện ích bổ sung (khoảng 300 MB trên máy của bạn). Các giọng của bạn vẫn còn.",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS là một tiện ích bổ sung tùy chọn: khoảng 120 MB để tải xuống (mô hình giọng nói và môi trường chạy). Sẽ không có gì được tải cho đến khi bạn nhấn Tải Pocket TTS.",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: đọc các dòng bạn gõ. Nhấp chuột phải để nghe hoặc gỡ.",
-  "Added {effect}": "Đã thêm {effect}",
-  "Animals": "Động vật",
-  "Close library": "Đóng thư viện",
-  "Effect library": "Thư viện hiệu ứng",
-  "In this voice": "Trong giọng này",
-  "More settings ({n})": [
-    "Thêm cài đặt ({n})"
-  ],
-  "Processing order": "Thứ tự hiệu ứng",
-  "Removed {effect}": "Đã gỡ {effect}",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Giọng này phát chồng lên giọng của bạn, sau các hiệu ứng của bạn. Chọn một hiệu ứng của nó trong danh sách để đổi, hoặc thêm nữa từ thư viện.",
-  "What happened": "Chuyện gì đã xảy ra",
-  "Your effects": "Hiệu ứng của bạn",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} đã có trong “{voice}”: nó đang được chọn bên dưới.",
-  "{n} effect": [
-    "{n} hiệu ứng"
-  ],
-  "{n} in this voice": [
-    "{n} trong giọng này"
-  ],
-  "{n} of {total} effect": [
-    "{n} trên {total} hiệu ứng"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Cửa sổ lớn hơn: dạng sóng nằm cố định ở trên, bên dưới mỗi lần một nhóm cài đặt",
   "Change picture": "Đổi ảnh",
   "Hold to play": "Giữ để phát",

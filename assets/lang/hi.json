@@ -5330,6 +5330,64 @@
   "Server or voice pack": "सर्वर या वॉइस पैक",
   "Talk, and others hear a character instead of you. Runs on your PC.": "आप बोलें, और बाकी लोग आपकी जगह एक किरदार सुनें। आपके PC पर चलता है।",
   "Voices that read out what you type, from a voice server or a voice pack.": "आवाज़ें जो आपका टाइप किया हुआ पढ़ती हैं, वॉइस सर्वर या वॉइस पैक से।",
+  "About {size} MB, from this project's GitHub page": "लगभग {size} MB, इस प्रोजेक्ट के GitHub पेज से",
+  "All languages": "सभी भाषाएँ",
+  "Couldn't download it: {error}": "डाउनलोड नहीं हो सका: {error}",
+  "Couldn't get the list of voices: {error}": "आवाज़ों की लिस्ट नहीं मिल सकी: {error}",
+  "Couldn't play the sample: {error}": "नमूना नहीं चल सका: {error}",
+  "Download computer voices": "कंप्यूटर आवाज़ें डाउनलोड करें",
+  "Download voices": "आवाज़ें डाउनलोड करें",
+  "Free voices that read out what you type, in many languages. Once downloaded, they run on your PC.": "मुफ़्त आवाज़ें जो आपका लिखा हुआ पढ़कर सुनाती हैं, कई भाषाओं में। डाउनलोड होने के बाद ये आपके PC पर चलती हैं।",
+  "Free, many languages": "मुफ़्त, कई भाषाएँ",
+  "Getting the list of voices…": "आवाज़ों की लिस्ट ला रहे हैं…",
+  "Hear it (in your headphones only)": "सुनें (सिर्फ़ आपके हेडफ़ोन में)",
+  "High quality": "ऊँची क्वालिटी",
+  "Low quality": "कम क्वालिटी",
+  "Lowest quality": "सबसे कम क्वालिटी",
+  "Medium quality": "मध्यम क्वालिटी",
+  "Needs the AI voices add-on first: it reads these voices.": "पहले AI आवाज़ें ऐड-ऑन चाहिए: यही इन आवाज़ों को पढ़ता है।",
+  "No voices downloaded yet.": "अभी तक कोई आवाज़ डाउनलोड नहीं हुई।",
+  "No voices match.": "कोई आवाज़ मेल नहीं खाती।",
+  "These voices are read by the AI voices add-on (about 55 MB). Get it first, then download the voices you like.": "इन आवाज़ों को AI आवाज़ें ऐड-ऑन पढ़ता है (लगभग 55 MB)। पहले इसे पाएँ, फिर अपनी पसंद की आवाज़ें डाउनलोड करें।",
+  "These voices are read by the AI voices add-on: install it first.": "इन आवाज़ों को AI आवाज़ें ऐड-ऑन पढ़ता है: पहले इसे इंस्टॉल करें।",
+  "These voices need the newest AI voices: update them first.": "इन आवाज़ों को सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें।",
+  "You're offline: switch Offline mode off to download voices.": "आप ऑफ़लाइन हैं: आवाज़ें डाउनलोड करने के लिए ऑफ़लाइन मोड बंद करें।",
+  "You're offline: the list of voices needs the internet.": "आप ऑफ़लाइन हैं: आवाज़ों की लिस्ट के लिए इंटरनेट चाहिए।",
+  "{language} ({count})": "{language} ({count})",
+  "{n} voice": [
+    "{n} आवाज़",
+    "{n} आवाज़ें"
+  ],
+  "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} डाउनलोड हो गई। इसका कार्ड कंप्यूटर आवाज़ें में है।",
+  "Added {effect}": "{effect} जोड़ा गया",
+  "Animals": "जानवर",
+  "Close library": "लाइब्रेरी बंद करें",
+  "Effect library": "इफ़ेक्ट लाइब्रेरी",
+  "In this voice": "इस आवाज़ में",
+  "More settings ({n})": [
+    "और सेटिंग्स ({n})",
+    "और सेटिंग्स ({n})"
+  ],
+  "Processing order": "इफ़ेक्ट का क्रम",
+  "Removed {effect}": "{effect} हटाया गया",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "यह आवाज़ आपकी आवाज़ के ऊपर, आपके अपने इफ़ेक्ट के बाद बजती है। इसे बदलने के लिए सूची में इसका कोई इफ़ेक्ट चुनें, या लाइब्रेरी से इसमें और जोड़ें।",
+  "What happened": "क्या हुआ",
+  "Your effects": "आपके इफ़ेक्ट",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} पहले से “{voice}” में है: वह नीचे चुना हुआ है।",
+  "{n} effect": [
+    "{n} इफ़ेक्ट",
+    "{n} इफ़ेक्ट"
+  ],
+  "{n} in this voice": [
+    "इस आवाज़ में {n}",
+    "इस आवाज़ में {n}"
+  ],
+  "{n} of {total} effect": [
+    "{total} में से {n} इफ़ेक्ट",
+    "{total} में से {n} इफ़ेक्ट"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "एक इंसान के बोलने की साफ़ क्लिप, 5 से 30 सेकंड की। यह आपके PC पर ही रहती है।",
   "Audio clips ({patterns})": "ऑडियो क्लिप ({patterns})",
   "Choose a clip": "क्लिप चुनें",
@@ -5379,34 +5437,6 @@
   "Deletes the add-on (about 300 MB on your PC). Your voices stay.": "ऐड-ऑन हटाता है (आपके PC पर लगभग 300 MB)। आपकी आवाज़ें बनी रहती हैं।",
   "Pocket TTS is an optional add-on: about 120 MB to download (the speech model and its runtime). Nothing is downloaded until you press Get Pocket TTS.": "Pocket TTS एक वैकल्पिक ऐड-ऑन है: लगभग 120 MB डाउनलोड (स्पीच मॉडल और उसका रनटाइम)। जब तक आप Pocket TTS पाएँ नहीं दबाते, कुछ डाउनलोड नहीं होता।",
   "{name}: reads your typed lines. Right-click to hear or remove it.": "{name}: आपकी टाइप की लाइनें पढ़ती है। सुनने या हटाने के लिए राइट-क्लिक करें।",
-  "Added {effect}": "{effect} जोड़ा गया",
-  "Animals": "जानवर",
-  "Close library": "लाइब्रेरी बंद करें",
-  "Effect library": "इफ़ेक्ट लाइब्रेरी",
-  "In this voice": "इस आवाज़ में",
-  "More settings ({n})": [
-    "और सेटिंग्स ({n})",
-    "और सेटिंग्स ({n})"
-  ],
-  "Processing order": "इफ़ेक्ट का क्रम",
-  "Removed {effect}": "{effect} हटाया गया",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "यह आवाज़ आपकी आवाज़ के ऊपर, आपके अपने इफ़ेक्ट के बाद बजती है। इसे बदलने के लिए सूची में इसका कोई इफ़ेक्ट चुनें, या लाइब्रेरी से इसमें और जोड़ें।",
-  "What happened": "क्या हुआ",
-  "Your effects": "आपके इफ़ेक्ट",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} पहले से “{voice}” में है: वह नीचे चुना हुआ है।",
-  "{n} effect": [
-    "{n} इफ़ेक्ट",
-    "{n} इफ़ेक्ट"
-  ],
-  "{n} in this voice": [
-    "इस आवाज़ में {n}",
-    "इस आवाज़ में {n}"
-  ],
-  "{n} of {total} effect": [
-    "{total} में से {n} इफ़ेक्ट",
-    "{total} में से {n} इफ़ेक्ट"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A bigger window: the waveform stays on top, with one group of settings at a time under it": "बड़ी विंडो: वेवफ़ॉर्म ऊपर रहता है, उसके नीचे एक बार में सेटिंग्स का एक ग्रुप",
   "Change picture": "तस्वीर बदलें",
   "Hold to play": "दबाए रखें तो चले",
