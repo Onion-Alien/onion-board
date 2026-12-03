@@ -186,8 +186,8 @@ class TrainVoiceDialog(QDialog):
         self.b_rec.setToolTip(_("Record yourself talking: read something out loud, the way "
                                 "you'd talk in a game"))
         self.b_rec.clicked.connect(self._rec_clicked)
-        self.b_rec.setVisible(self.engine is not None)
         bf.addWidget(self.b_rec)
+        self.b_rec.setVisible(self.engine is not None)
         self.rec_time = QLabel("")
         self.rec_time.setObjectName("muted")
         self.rec_time.hide()
