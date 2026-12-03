@@ -54,5 +54,9 @@ jobs:
           pip-audit --no-deps --disable-pip --progress-spinner off \
             -r requirements-bench.txt \
             -r modules/live-voice/requirements.txt \
-            -r modules/ai-voices/requirements.txt \
+            -r modules/ai-voices/requirements.txt
+          # the hashed locks (every package, with its hashes) on their own: pip-audit
+          # won't mix them with plain pins in one run
+          pip-audit --require-hashes --disable-pip --progress-spinner off \
+            -r requirements-dev.txt \
             -r scripts/pinbump/requirements.txt
