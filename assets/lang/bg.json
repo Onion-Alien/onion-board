@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Включи „Добави откъси“ над вълната, после щракни където започва и където свършва една част. Всяка част е откъс.",
   "{name} {seconds} s": "{name} {seconds} с",
   "Sounds in a clip's voice": "Звуци с глас от клип",
-  "Type in a clip's voice": "Пиши с глас от клип"
+  "Type in a clip's voice": "Пиши с глас от клип",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Около {size} MB първия път: с него идва моделът Kokoro, общ за всичките му гласове. От страницата на проекта в GitHub",
+  "Kokoro voices need the newest AI voices: update them first.": "Гласовете на Kokoro искат най-новите AI гласове: първо ги обнови.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Иска най-новите AI гласове: първо ги обнови. Те четат гласовете на Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

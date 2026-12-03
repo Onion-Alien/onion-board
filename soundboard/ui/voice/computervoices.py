@@ -6,9 +6,11 @@ Remove), then a *Download voices* card that opens `CatalogWindow`, the list of v
 there are to download (soundboard.speech.voicecatalog): a search, a language filter,
 and a row per voice with Hear it and Download / Remove.
 
-The voices are read by the AI voices add-on's reader (soundboard.speech.piper). Without
-the add-on the list still shows and Hear it works; Download says it needs AI voices,
-with the card's own Get / Install button beside it.
+The voices (Piper's and Kokoro's, in one list) are read by the AI voices add-on's
+reader (soundboard.speech.piper). Without the add-on the list still shows and Hear it
+works; Download says it needs AI voices, with the card's own Get / Install button
+beside it. An add-on from before Kokoro reads the Piper voices but not Kokoro's: their
+rows say so, with Update AI voices.
 """
 from __future__ import annotations
 
@@ -77,10 +79,16 @@ def size_mb(n: int) -> str:
     return f"{max(1, round(n / 1e6))}"
 
 
-def can_read(module) -> bool:
-    """Whether the AI voices add-on `module` can read these voices now."""
+def can_read(module, engine: str = "piper") -> bool:
+    """Whether the AI voices add-on `module` can read `engine`'s voices now."""
     from soundboard.speech import piper
-    return module is not None and module.installed and piper.can_read(module)
+    if module is None or not module.installed:
+        return False
+    return piper.can_read_kokoro(module) if engine == "kokoro" else piper.can_read(module)
+
+
+def engine_of(key: str) -> str:
+    return "kokoro" if key.startswith(vc.KOKORO) else "piper"
 
 
 class VoiceRow(QFrame):
@@ -107,10 +115,9 @@ class VoiceRow(QFrame):
         self.lang = hint_label(isolated(lang))
         self.lang.setTextFormat(Qt.TextFormat.PlainText)
         words.addWidget(self.lang)
-        self.about = hint_label(_("{quality} · {size} MB · {licence}",
-                                  quality=quality_words(v.quality), size=size_mb(v.size),
-                                  licence=v.licence))
+        self.about = hint_label("")
         self.about.setTextFormat(Qt.TextFormat.PlainText)
+        self._about()
         words.addWidget(self.about)
         self.error = hint_label("")
         self.error.setTextFormat(Qt.TextFormat.PlainText)
@@ -128,7 +135,19 @@ class VoiceRow(QFrame):
         self.b_remove.setObjectName("danger")
         self.b_remove.setProperty("quiet", True)
         h.addWidget(self.b_remove, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.search_text = f"{v.name} {lang} {v.language} {v.language_name} {v.country}".lower()
+        self.search_text = (f"{v.name} {lang} {v.language} {v.language_name} {v.country} "
+                            f"{v.engine}").lower()
+
+    def _about(self):
+        v = self.v
+        size = size_mb(vc.download_size(v))
+        if v.engine == "kokoro":
+            text = _("{quality} · Kokoro · {size} MB · {licence}",
+                     quality=quality_words(v.quality), size=size, licence=v.licence)
+        else:
+            text = _("{quality} · {size} MB · {licence}", quality=quality_words(v.quality),
+                     size=size, licence=v.licence)
+        self.about.setText(text)
 
     def show_state(self, downloaded: bool, percent: int | None, can_get: bool, why_not: str,
                    error: str):
@@ -140,9 +159,18 @@ class VoiceRow(QFrame):
         self.b_get.setText(_("Downloading… {percent}%", percent=percent) if percent is not None
                            else _("Download"))
         self.b_get.setEnabled(can_get and percent is None)
-        self.b_get.setToolTip(why_not if not can_get else
-                              _("About {size} MB, from this project's GitHub page",
-                                size=size_mb(self.v.size)))
+        if percent is None:
+            self._about()     # a first Kokoro voice brings the model: the rest are small
+        size = vc.download_size(self.v)
+        if not can_get:
+            tip = why_not
+        elif size > self.v.size:
+            tip = _("About {size} MB the first time: the Kokoro model all its voices "
+                    "share comes with it. From this project's GitHub page",
+                    size=size_mb(size))
+        else:
+            tip = _("About {size} MB, from this project's GitHub page", size=size_mb(size))
+        self.b_get.setToolTip(tip)
         self.error.setText(error)
         self.error.setVisible(bool(error))
 
@@ -301,21 +329,28 @@ class CatalogWindow(QDialog):
 
     def show_states(self):
         o = self.owner
-        ready = can_read(o.panel.module)
+        m = o.panel.module
+        ready = can_read(m)
+        kokoro = can_read(m, "kokoro")
         offline = net.offline()
         why = (_("You're offline: switch Offline mode off to download voices.") if offline
                else _("Needs the AI voices add-on first: it reads these voices."))
+        why_kokoro = why if offline or not ready else _(
+            "Needs the newest AI voices: update them first. They read Kokoro voices.")
         for key, r in self.rows.items():
-            r.show_state(vc.is_downloaded(key), o.jobs.get(key), ready and not offline,
-                         why, o.errors.get(key, ""))
+            k = r.v.engine == "kokoro"
+            r.show_state(vc.is_downloaded(key), o.jobs.get(key),
+                         (kokoro if k else ready) and not offline,
+                         why_kokoro if k else why, o.errors.get(key, ""))
             r.b_hear.setEnabled(not offline or vc.cache_dir().joinpath(
                 "samples", r.v.asset + ".mp3").is_file())
-        self._show_needs(ready, offline)
+        has_kokoro = any(r.v.engine == "kokoro" for r in self.rows.values())
+        self._show_needs(ready, offline, kokoro or not has_kokoro)
 
-    def _show_needs(self, ready: bool, offline: bool):
+    def _show_needs(self, ready: bool, offline: bool, kokoro: bool = True):
         p = self.owner.panel
         m = p.module
-        if ready and not offline:
+        if ready and kokoro and not offline:
             self.needs.hide()
             return
         if offline:
@@ -325,6 +360,9 @@ class CatalogWindow(QDialog):
             words = _("These voices are read by the AI voices add-on (about 55 MB). Get it "
                       "first, then download the voices you like.")
             verb, btn = _("Get AI voices"), p.b_get
+        elif m.installed and ready:     # reads Piper's, not yet Kokoro's
+            words = _("Kokoro voices need the newest AI voices: update them first.")
+            verb, btn = _("Update AI voices"), p.b_update
         elif m.installed:
             words = _("These voices need the newest AI voices: update them first.")
             verb, btn = _("Update AI voices"), p.b_update
@@ -415,7 +453,10 @@ class ComputerVoices(QObject):
                 b = ServerTile(name.rsplit(" (", 1)[0])
                 b.setParent(self.panel)
                 b.set_detailed(True)
-                b.set_detail(language_label(lang))
+                # Kokoro and Piper both have a "Siwis": the card says which it is
+                b.set_detail(_("{language} · Kokoro", language=language_label(lang))
+                             if engine_of(vid[len(vc.PREFIX):]) == "kokoro"
+                             else language_label(lang))
                 icons.set_icon(b, "speech", "muted", size=TILE_ART, gap=False)
                 b.setIconSize(QSize(TILE_ART, TILE_ART))
                 b.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -432,7 +473,7 @@ class ComputerVoices(QObject):
         """It reads typed lines; without the add-on that reads it, the list opens
         instead, which says so and has its Get button (a card that did nothing looked
         broken)."""
-        if not can_read(self.panel.module):
+        if not can_read(self.panel.module, engine_of(vid[len(vc.PREFIX):])):
             self.tiles[vid].setChecked(vid == self._current)
             self.open_list()
             return

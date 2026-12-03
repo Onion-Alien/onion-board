@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Slå på Lägg till klipp ovanför vågformen och klicka sedan där en del börjar och där den slutar. Varje del är ett klipp.",
   "{name} {seconds} s": "{name} {seconds} s",
   "Sounds in a clip's voice": "Ljud med en röst från ett klipp",
-  "Type in a clip's voice": "Skriv med en röst från ett klipp"
+  "Type in a clip's voice": "Skriv med en röst från ett klipp",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Cirka {size} MB första gången: Kokoro-modellen som alla dess röster delar följer med. Från detta projekts GitHub-sida",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro-röster behöver den senaste AI-röster: uppdatera den först.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Behöver den senaste AI-röster: uppdatera den först. Den läser upp Kokoro-rösterna.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

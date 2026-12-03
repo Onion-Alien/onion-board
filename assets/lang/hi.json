@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "वेवफ़ॉर्म के ऊपर टुकड़े जोड़ें चालू करें, फिर जहाँ भाग शुरू होता है और जहाँ ख़त्म होता है वहाँ क्लिक करें। हर भाग एक टुकड़ा है।",
   "{name} {seconds} s": "{name} {seconds} से.",
   "Sounds in a clip's voice": "क्लिप की आवाज़ में साउंड",
-  "Type in a clip's voice": "क्लिप की आवाज़ में टाइप करें"
+  "Type in a clip's voice": "क्लिप की आवाज़ में टाइप करें",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "पहली बार लगभग {size} MB: इसके साथ Kokoro मॉडल आता है, जिसे उसकी सारी आवाज़ें इस्तेमाल करती हैं। इस प्रोजेक्ट के GitHub पेज से",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro आवाज़ों को सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें।",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें। वही Kokoro आवाज़ें पढ़ती हैं।",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

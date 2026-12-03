@@ -5423,5 +5423,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "開啟波形上方的「新增片段」，然後點一下一部分的開始和結束位置。每一部分就是一個片段。",
   "{name} {seconds} s": "{name} {seconds} 秒",
   "Sounds in a clip's voice": "用片段的聲音說音效",
-  "Type in a clip's voice": "用片段的聲音打字"
+  "Type in a clip's voice": "用片段的聲音打字",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "第一次大約 {size} MB：會一起下載所有 Kokoro 聲音共用的 Kokoro 模型。來自這個專案的 GitHub 頁面",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro 聲音需要最新版 AI 聲音：請先更新。",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "需要最新版 AI 聲音：請先更新。Kokoro 聲音由它朗讀。",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

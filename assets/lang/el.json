@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Άνοιξε την Προσθήκη αποσπασμάτων πάνω από την κυματομορφή και κάνε κλικ εκεί που αρχίζει και εκεί που τελειώνει ένα κομμάτι. Κάθε κομμάτι είναι ένα απόσπασμα.",
   "{name} {seconds} s": "{name} {seconds} δ",
   "Sounds in a clip's voice": "Ήχοι με φωνή από κλιπ",
-  "Type in a clip's voice": "Γράψε με φωνή από κλιπ"
+  "Type in a clip's voice": "Γράψε με φωνή από κλιπ",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Περίπου {size} MB την πρώτη φορά: έρχεται μαζί το μοντέλο Kokoro που μοιράζονται όλες οι φωνές του. Από τη σελίδα GitHub του έργου",
+  "Kokoro voices need the newest AI voices: update them first.": "Οι φωνές Kokoro θέλουν τις πιο νέες φωνές AI: ενημέρωσέ τες πρώτα.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Θέλει τις πιο νέες φωνές AI: ενημέρωσέ τες πρώτα. Αυτές διαβάζουν τις φωνές Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }
