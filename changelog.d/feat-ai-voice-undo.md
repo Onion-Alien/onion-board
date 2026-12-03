@@ -1,0 +1,1 @@
+- *Create a voice* over a mix you built yourself now shows an **Undo** card in Edit voice, which brings your own mix back as it was.

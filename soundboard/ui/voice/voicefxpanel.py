@@ -315,6 +315,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.dlg.finished.connect(self._tweak_closed)
         self.dlg.installEventFilter(self)
         self.destroyed.connect(self.dlg.deleteLater)   # (it may belong to the window)
+        # Create a voice put a new voice over your own mix: its Undo, in Edit voice's
+        # corner (use_made). The widget is never seen; its card is.
+        self.made_undo = UndoBar(_("Back to your own mix as it was"))
+        self.made_undo.setParent(self.dlg)
+        self.made_undo.hide()
         size = spec.get("panel_size")
         self._dlg_size = QSize(*size) if size else None
         dv = QVBoxLayout(self.dlg)
@@ -690,7 +695,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     def use_made(self, effects: dict, summary: str = ""):
         """A mix made from a description (Voice tab → AI): on as your own mix, and
         Edit voice open on Advanced, with what the AI says it made (`summary`) on top
-        and the effects it set lit up for a while, like randomize."""
+        and the effects it set lit up for a while, like randomize. A mix of your own it
+        replaces can come back with the Undo on the card it shows."""
+        before = self.snapshot()
+        own = before["rows"] if before["preset"] == CUSTOM else before["custom"]
+        replaced = any(isinstance(c, dict) and c.get("on") for c in own.values())
         self.use_mix(effects)
         self.open_tweak()
         self.editor_modes.setCurrentIndex(1)
@@ -699,6 +708,16 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             r.set_fresh(t in effects)
         self._fresh_timer.start(self.FRESH_MS)
         QTimer.singleShot(60, self._scroll_to_fresh)
+        if replaced:
+            self.made_undo.show_for(_("Replaced “My own mix” with the new voice"),
+                                    lambda: self._unmake(before))
+
+    def _unmake(self, before: dict):
+        """Create a voice's Undo: the voice as it was before, your own mix in it."""
+        self._drop_ai_note()
+        self._clear_fresh()
+        self.restore(before)
+        self._mark_start()
 
     def is_blank(self) -> bool:
         """No voice at all to turn on: your own mix with nothing in it (`clear_mix`)."""
@@ -1166,6 +1185,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.dlg.activateWindow()
 
     def _tweak_closed(self, _result=0):
+        self.made_undo.finish()   # (its card was on Edit voice)
         self._clear_fresh()
         self.advanced_editor.show_ai_note("")   # it was about that one AI voice
         self.btn_test.setChecked(False)
