@@ -52,6 +52,12 @@ def render(mono: np.ndarray, rate: int, voice_id: str, pitch: float = 0.0,
     """`mono` (float32 at `rate`) in the AI voice `voice_id`, the same length and rate.
     Raises Unavailable if it can't be done. Slow: call it off the UI thread (a song takes
     about a third of its length). progress(frac): how much of it has come back, 0..1."""
+    from soundboard.speech import clipvoices
+    if voice_id.startswith(clipvoices.PREFIX):   # a voice from your clip: its own add-on
+        try:
+            return clipvoices.render(mono, rate, voice_id, cancel=cancel, progress=progress)
+        except clipvoices.Unavailable as e:
+            raise Unavailable(str(e)) from None
     if len(mono) / rate > MAX_S:
         raise Unavailable(f"longer than {MAX_S:.0f} s")
     mod = mod or module()

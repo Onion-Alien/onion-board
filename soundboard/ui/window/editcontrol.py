@@ -365,6 +365,8 @@ class EditControl(Controller):
                                                  for f in soundvoice.MODEL_FILES)
             cat.ai_favs = list(getattr(ai, "_favs", []))
             cat.star_ai = ai.set_favorite
+        from soundboard.ui.voice.clipvoicesection import add_to_catalog
+        add_to_catalog(cat)   # your clip voices, when that add-on is set up
         from soundboard.mic import voicesetups
         cat.setups = [(n, voicesetups.sound_voice(s)) for n, s in self._setups().setups.items()
                       if voicesetups.sound_voice(s)]   # (a language alone: not for sounds yet)
