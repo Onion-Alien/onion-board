@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
+from soundboard.audio import mapped
 from soundboard.mic import destination
 
 log = logging.getLogger(__name__)
@@ -32,10 +33,11 @@ _timer: threading.Timer | None = None
 
 
 def _file_of(a: np.ndarray) -> str | None:
-    """The file a mapped array lives in, or None."""
+    """The file a mapped array lives in, or None: numpy's own mapping, or the one
+    mapped.load() makes on Windows (a _View)."""
     b: object = a
     while b is not None:
-        if isinstance(b, np.memmap):
+        if isinstance(b, (np.memmap, mapped._View)):
             return b.filename
         b = getattr(b, "base", None)
     return None

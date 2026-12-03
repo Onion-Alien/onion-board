@@ -83,3 +83,18 @@ def test_files_that_are_gone_are_left_out(tmp_path):
     _fresh_start()
     files = json.loads((tmp_path / sharestore.NAME).read_text())["files"]
     assert set(files) == {"a.npy"}
+
+
+def test_songs_mapped_by_load_are_saved_and_reused(tmp_path, monkeypatch):
+    """What a real start loads: mapped.load(), which on Windows maps through its own
+    _View rather than np.memmap. Its shares must be found next start too."""
+    from soundboard.audio import mapped
+    calls = _counting(monkeypatch)
+    _mapped(tmp_path / "s.npy", seconds=mapped.MAP_MIN_BYTES / mapped.FRAME_BYTES / SR + 2)
+    song = mapped.load(tmp_path / "s.npy")
+    assert mapped.is_mapped(song)
+    first = Engine().cut_shares("s", song)
+    _fresh_start()
+    assert json.loads((tmp_path / sharestore.NAME).read_text())["files"]["s.npy"]
+    again = Engine().cut_shares("s", mapped.load(tmp_path / "s.npy"))
+    assert calls == [1] and again == first   # read back, not worked out
