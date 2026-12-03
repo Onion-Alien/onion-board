@@ -1,0 +1,15 @@
+{
+  "id": "voice-import",
+  "name": "Voice import",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "Turns a voice model you trained with beatrice-trainer into one of your AI voices. Installed the first time you import a model (about 140 MB to download, 600 MB on this PC); converting happens on this PC.",
+  "command": ["{python}", "{dir}/convert.py"],
+  "install": [
+    ["{base_python}", "-m", "venv", "{dir}/.venv"],
+    ["{python}", "-m", "pip", "install", "--disable-pip-version-check", "--timeout", "60", "-r", "{dir}/requirements.txt"],
+    ["{python}", "{dir}/convert.py", "--download"]
+  ],
+  "provides": ["voice-import"],
+  "credits": "Model code: beatrice-trainer (MIT licence, Project Beatrice), fetched when this is installed. PyTorch (BSD licence)."
+}

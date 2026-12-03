@@ -1,0 +1,9 @@
+# Pinned: `pip install -r` runs automatically when the module is installed,
+# so an unpinned line would pull whatever version is newest that day.
+# PyTorch's CPU-only builds (about 125 MB, not the 2.5 GB CUDA ones) come from its own index
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+torchaudio==2.11.0+cpu
+onnx==1.23.1
+numpy==2.5.5
+tqdm==4.70.1

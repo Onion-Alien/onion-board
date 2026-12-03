@@ -85,4 +85,10 @@ python ..\..\scripts\buildtools\make_ai_voices_zip.py --model path\to\model
 beatrice-trainer (e.g. on a free Colab GPU); point `voices.json`'s `mix` at its
 speaker numbers.
 
+The app's *Import a model* does this for users without touching `voices.json`:
+the `voice-import` add-on (PyTorch) runs `tools/import_model.py`, which writes each
+checkpoint into its own folder. The helper (0.6.0 and newer) lists those voices from
+`ONIONBOARD_IMPORTED_AI_VOICES`, finds their folders under `ONIONBOARD_AI_MODELS`, and
+loads that folder's model when such a voice is picked.
+
 [beatrice-trainer]: https://huggingface.co/fierce-cats/beatrice-trainer
