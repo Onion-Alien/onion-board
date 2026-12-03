@@ -476,6 +476,8 @@ class PlaybackControl(Controller):
         m = mw.meta(sid)
         data = mw.audio.get(sid)
         if not m or data is None:
+            if m:
+                mw.cachectl.wake(sid)   # asleep (Release RAM): in by the next try
             return "missing"
         gain = mw.gain_for(m, volume)
         fade_in, fade_out, line = ((*fades, [])[:3] if fades is not None
