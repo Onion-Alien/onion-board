@@ -226,8 +226,12 @@ class ImportSection(SourceSection):
         self.undo_bar = UndoBar(_("Bring the voice back"))
         self.body.addWidget(self.undo_bar)
 
-        self._stepped.connect(lambda s: self.lbl_work.setText(step_text(s)))
+        # bound methods, not lambdas holding self: those kept a closed Voice tab alive
+        self._stepped.connect(self._show_step)
         self._finished.connect(self._done)
+
+    def _show_step(self, step: str):
+        self.lbl_work.setText(step_text(step))
 
     # ------------------------------------------------------------ state
     def set_modules(self, module_list: list[mods.ModuleInfo]):

@@ -66,7 +66,9 @@ def load_voices() -> dict:
         voices["voices"] += [v for v in extra if isinstance(v, dict) and v.get("mix")
                              and str(v.get("id", "")).startswith("my-")
                              and v["id"] not in have]
-    voices["voices"] += imported_voices()
+    imported = imported_voices()
+    if imported:
+        voices.setdefault("voices", []).extend(imported)
     return voices
 
 
