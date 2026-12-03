@@ -5423,5 +5423,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "เปิด เพิ่มช่วง เหนือรูปคลื่น แล้วคลิกตรงที่ช่วงเริ่มและตรงที่จบ แต่ละส่วนคือหนึ่งช่วง",
   "{name} {seconds} s": "{name} {seconds} วิ",
   "Sounds in a clip's voice": "เสียงเอฟเฟกต์ด้วยเสียงจากคลิป",
-  "Type in a clip's voice": "พิมพ์ด้วยเสียงจากคลิป"
+  "Type in a clip's voice": "พิมพ์ด้วยเสียงจากคลิป",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "ครั้งแรกประมาณ {size} MB: จะได้โมเดล Kokoro ที่ทุกเสียงของมันใช้ร่วมกันมาด้วย จากหน้า GitHub ของโปรเจกต์นี้",
+  "Kokoro voices need the newest AI voices: update them first.": "เสียง Kokoro ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน เสียง AI เป็นตัวอ่านเสียง Kokoro",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

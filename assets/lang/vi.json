@@ -5423,5 +5423,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Bật Thêm đoạn phía trên dạng sóng, rồi nhấp chỗ một phần bắt đầu và chỗ nó kết thúc. Mỗi phần là một đoạn.",
   "{name} {seconds} s": "{name} {seconds} giây",
   "Sounds in a clip's voice": "Âm thanh bằng giọng từ clip",
-  "Type in a clip's voice": "Gõ bằng giọng từ clip"
+  "Type in a clip's voice": "Gõ bằng giọng từ clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Khoảng {size} MB ở lần đầu: kèm theo mô hình Kokoro mà mọi giọng của nó dùng chung. Từ trang GitHub của dự án này",
+  "Kokoro voices need the newest AI voices: update them first.": "Các giọng Kokoro cần bản Giọng AI mới nhất: hãy cập nhật trước.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Cần bản Giọng AI mới nhất: hãy cập nhật trước. Giọng AI là thứ đọc các giọng Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

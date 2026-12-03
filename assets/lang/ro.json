@@ -5629,5 +5629,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Pornește Adaugă fragmente deasupra formei de undă, apoi dă clic unde începe o parte și unde se termină. Fiecare parte e un fragment.",
   "{name} {seconds} s": "{name} {seconds} s",
   "Sounds in a clip's voice": "Sunete cu vocea dintr-un clip",
-  "Type in a clip's voice": "Scrie cu vocea dintr-un clip"
+  "Type in a clip's voice": "Scrie cu vocea dintr-un clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Cam {size} MB prima dată: vine și modelul Kokoro, comun tuturor vocilor sale. De pe pagina GitHub a proiectului",
+  "Kokoro voices need the newest AI voices: update them first.": "Vocile Kokoro au nevoie de cele mai noi voci AI: actualizează mai întâi.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Are nevoie de cele mai noi voci AI: actualizează mai întâi. Ele citesc vocile Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

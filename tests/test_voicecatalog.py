@@ -81,7 +81,8 @@ def _serve(monkeypatch, files: dict[str, bytes]):
     seen = []
 
     def fetch(url, sha, dest, trusted, *a, **k):
-        assert url.startswith(vc.OWN) and trusted == (vc.OWN,)
+        own = vc.KOKORO_OWN if url.startswith(vc.KOKORO_OWN) else vc.OWN
+        assert url.startswith(own) and trusted == (own,)
         data = files[url.rsplit("/", 1)[1]]
         if hashlib.sha256(data).hexdigest() != sha:
             raise updates.UpdateError("checksum")
@@ -162,7 +163,7 @@ def _panel(qapp, app_dir, monkeypatch, addon: bool):
     from soundboard.ui.voice import computervoices as cv
     from soundboard.ui.voice.aivoicepanel import AiVoicePanel
     from soundboard.voicefx import VoiceChain
-    monkeypatch.setattr(cv, "can_read", lambda m: addon and m is not None)
+    monkeypatch.setattr(cv, "can_read", lambda m, engine="piper": addon and m is not None)
     voices = vc.parse({"voices": [_entry(), _entry(key="de_DE-thorsten-medium",
                                                    language="de-DE", name="Thorsten")]})
     monkeypatch.setattr(vc, "fetch_catalog", lambda cancelled=None: voices)
@@ -257,3 +258,151 @@ def test_download_gives_a_card_that_picks_the_voice(qapp, app_dir, monkeypatch):
 def test_languages_are_named_in_their_own_words(qapp, code, regions, want):
     from soundboard.ui.voice.computervoices import language_label
     assert language_label(code, regions) == want
+
+
+# ---------------------------------------------------------------- Kokoro
+MODEL = _zip({"kokoro.onnx": b"onnx", "vocab.json": b"{}", "LICENSE.txt": b"Apache",
+              "../evil.txt": b"no"})
+VOICE = b"\0" * (256 * 4 * 2)
+
+
+def _kokoro(key="kokoro-af_heart", data=VOICE, model=MODEL, **over):
+    over.setdefault("espeak", "en-us")
+    e = _entry(key=key, data=data, language="en-US", name="Heart", licence="Apache 2.0",
+               **over)
+    e["file"] = e.pop("zip")
+    return {"model": {"size": len(model), "sha256": hashlib.sha256(model).hexdigest()},
+            "voices": [e]}
+
+
+def test_kokoro_list_needs_its_model_and_a_sound_voice():
+    (v,) = vc.parse(_kokoro(), "kokoro")
+    assert v.engine == "kokoro" and v.espeak == "en-us" and v.own == vc.KOKORO_OWN
+    assert v.model_size == len(MODEL) and v.id == "piper:voice/kokoro-af_heart"
+    assert vc.parse({**_kokoro(), "model": {"size": 1, "sha256": "x"}}, "kokoro") == []
+    assert vc.parse(_kokoro(espeak="en us; rm"), "kokoro") == []
+    assert vc.parse(_kokoro(key="af_heart"), "kokoro") == []     # not a Kokoro key
+    assert vc.parse({"voices": [_entry(key="kokoro-x")]}) == []   # a Piper one can't be
+
+
+def test_first_kokoro_voice_brings_the_model_and_the_last_takes_it(app_dir, monkeypatch):
+    (a,) = vc.parse(_kokoro(), "kokoro")
+    (b,) = vc.parse(_kokoro(key="kokoro-bf_emma"), "kokoro")
+    seen = _serve(monkeypatch, {vc.KOKORO_MODEL: MODEL, f"{a.asset}.bin": VOICE,
+                                f"{b.asset}.bin": VOICE})
+    assert vc.download_size(a) == len(VOICE) + len(MODEL)
+    done = []
+    path = vc.download(a, lambda d, t: done.append((d, t)))
+    assert path == vc.voice_dir(a.key) / "voice.bin" and vc.model_ready()
+    assert sorted(p.name for p in vc.model_dir().iterdir()) == sorted(vc.MODEL_FILES)
+    assert not (app_dir / "computer-voices" / "evil.txt").exists()
+    assert json.loads((path.parent / vc.ABOUT).read_text(encoding="utf-8"))["espeak"] == "en-us"
+    assert vc.download_size(b) == len(VOICE)
+    vc.download(b)
+    assert [u.rsplit("/", 1)[1] for u in seen] == [vc.KOKORO_MODEL, f"{a.asset}.bin",
+                                                   f"{b.asset}.bin"]   # the model once
+    got = vc.installed()
+    assert set(got) == {a.id, b.id} and got[a.id][0] == path and got[a.id][1] == "en-US"
+    vc.remove(a.key)
+    assert vc.model_ready() and vc.is_downloaded(b.key)
+    vc.remove(b.key)
+    assert not vc.model_dir().exists() and vc.installed() == {}
+
+
+def test_a_kokoro_voice_that_isnt_one_is_refused(app_dir, monkeypatch):
+    (v,) = vc.parse(_kokoro(data=b"odd size"), "kokoro")
+    _serve(monkeypatch, {vc.KOKORO_MODEL: MODEL, f"{v.asset}.bin": b"odd size"})
+    with pytest.raises(updates.UpdateError):
+        vc.download(v)
+    assert not vc.is_downloaded(v.key) and vc.installed() == {}
+
+
+def test_both_lists_come_and_kokoro_missing_keeps_piper(app_dir, monkeypatch):
+    piper_cat = json.dumps({"voices": [_entry()]}).encode()
+    kokoro_cat = json.dumps(_kokoro()).encode()
+
+    def release(own, data):
+        return {"id": 1, "assets": [{
+            "name": "catalog.json", "browser_download_url": own + "catalog.json",
+            "digest": "sha256:" + hashlib.sha256(data).hexdigest(), "size": len(data)}]}
+    answers = {vc.API: release(vc.OWN, piper_cat),
+               vc.KOKORO_API: release(vc.KOKORO_OWN, kokoro_cat)}
+    monkeypatch.setattr(updates, "_get", lambda url, *a, **k: answers[url])
+
+    def fetch(url, sha, dest, *a, **k):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(kokoro_cat if url.startswith(vc.KOKORO_OWN) else piper_cat)
+        return dest
+    monkeypatch.setattr(updates, "fetch", fetch)
+    assert [v.key for v in vc.fetch_catalog()] == ["en_GB-alba-medium", "kokoro-af_heart"]
+
+    def no_kokoro(url, *a, **k):
+        if url == vc.KOKORO_API:
+            raise OSError("offline")
+        return answers[url]
+    monkeypatch.setattr(updates, "_get", no_kokoro)
+    # the Kokoro list as last fetched still shows
+    assert [v.key for v in vc.fetch_catalog()] == ["en_GB-alba-medium", "kokoro-af_heart"]
+    assert [v.engine for v in vc.offline_catalog()] == ["piper", "kokoro"]
+
+
+def _reader():
+    spec = importlib.util.spec_from_file_location(
+        "ai_reader_k", ROOT / "modules" / "ai-voices" / "reader.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_kokoro_sounds_are_kokoros_and_come_in_short_runs():
+    r = _reader()
+    # espeak's two-letter sounds as Kokoro's one-letter ones; a word's language flags gone
+    assert r.kokoro_sounds([("h\u0259l\u02c8o\u028a", ".", True)], "en-us") == ["h\u0259l\u02c8O."]
+    assert r.kokoro_sounds([("(en)ha\u026a(es)", "", True)], "es") == ["hI"]
+    assert r.kokoro_sounds([("pe\u027eo", ",", False)], "es") == ["pe\u027eo,"]  # r kept
+    many = [("a" * 150, ",", False)] * 6
+    runs = r.kokoro_sounds(many, "it")
+    assert len(runs) > 1 and all(len(x) <= r.KOKORO_MAX for x in runs)
+    assert "".join(runs).count("a") == 900
+    long = r.kokoro_sounds([(" ".join(["abc"] * 300), ".", True)], "it")
+    assert all(len(x) <= r.KOKORO_MAX for x in long) and sum(x.count("abc") for x in long) == 300
+
+
+def test_the_reader_takes_a_bin_for_a_kokoro_voice(tmp_path, monkeypatch):
+    r = _reader()
+    said = []
+    reader = r.Reader.__new__(r.Reader)
+    reader._kokoro = None
+    monkeypatch.setattr(r.Reader, "say_kokoro",
+                        lambda self, text, voice, out, speed: said.append((text, voice.name)))
+    reader.say("hi", str(tmp_path / "voice.bin"), str(tmp_path / "o.wav"))
+    assert said == [("hi", "voice.bin")]
+    monkeypatch.undo()        # the real one: no model beside it, a clear error
+    (tmp_path / "v").mkdir()
+    (tmp_path / "v" / "voice.bin").write_bytes(VOICE)
+    with pytest.raises(FileNotFoundError, match="Kokoro model"):
+        reader.say("hi", str(tmp_path / "v" / "voice.bin"), str(tmp_path / "o.wav"))
+
+
+def test_an_add_on_from_before_kokoro_says_to_update(qapp, app_dir, monkeypatch):
+    from soundboard.ui.voice import computervoices as cv
+    p = _panel(qapp, app_dir, monkeypatch, addon=True)
+    monkeypatch.setattr(cv, "can_read", lambda m, engine="piper": engine == "piper")
+    (k,) = vc.parse(_kokoro(), "kokoro")
+    try:
+        c = p.computer
+        monkeypatch.setattr(vc, "fetch_catalog", lambda cancelled=None: [*vc.parse(
+            {"voices": [_entry()]}), k])
+        c.open_list()
+        w = c.window_
+        assert process_events(qapp, lambda: len(w.rows) == 2)
+        assert w.rows["en_GB-alba-medium"].b_get.isEnabled()
+        row = w.rows[k.key]
+        assert not row.b_get.isEnabled() and "newest" in row.b_get.toolTip()
+        assert "Kokoro" in row.about.text() and "Kokoro" in w.needs_words.text()
+        assert w.needs.isVisibleTo(w) and w.b_addon.text() == "Update AI voices"
+        w.search.setText("kokoro")
+        assert [x for x, r in w.rows.items() if r.isVisibleTo(w)] == [k.key]
+        w.close()
+    finally:
+        p.close()

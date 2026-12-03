@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Kapcsold be a Részletek kijelölését a hullámforma fölött, majd kattints oda, ahol egy rész kezdődik és ahol véget ér. Minden rész egy részlet.",
   "{name} {seconds} s": "{name} {seconds} mp",
   "Sounds in a clip's voice": "Hangok egy klip hangján",
-  "Type in a clip's voice": "Gépelj egy klip hangján"
+  "Type in a clip's voice": "Gépelj egy klip hangján",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Először kb. {size} MB: vele jön a Kokoro modell, amelyen az összes hangja osztozik. A projekt GitHub oldaláról",
+  "Kokoro voices need the newest AI voices: update them first.": "A Kokoro hangokhoz a legújabb AI hangok kellenek: előbb frissítsd.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "A legújabb AI hangok kellenek hozzá: előbb frissítsd. Azok olvassák fel a Kokoro hangokat.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

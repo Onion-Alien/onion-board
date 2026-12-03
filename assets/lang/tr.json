@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Dalga formunun üstündeki Parça ekle'yi aç, sonra bir parçanın başladığı ve bittiği yere tıkla. Her parça bir kesittir.",
   "{name} {seconds} s": "{name} {seconds} sn",
   "Sounds in a clip's voice": "Klipteki sesle sesler",
-  "Type in a clip's voice": "Klipteki sesle yaz"
+  "Type in a clip's voice": "Klipteki sesle yaz",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "İlk seferde yaklaşık {size} MB: tüm sesleri ortak kullandığı Kokoro modeli de iner. Bu projenin GitHub sayfasından",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro sesleri Yapay zekâ seslerinin en yeni sürümünü ister: önce onu güncelle.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Yapay zekâ seslerinin en yeni sürümünü ister: önce onu güncelle. Kokoro seslerini o okur.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

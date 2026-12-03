@@ -5526,5 +5526,10 @@
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Activa Añadir fragmentos arriba de la onda y haz clic donde empieza una parte y donde termina. Cada parte es un fragmento.",
   "{name} {seconds} s": "{name} {seconds} s",
   "Sounds in a clip's voice": "Sonidos con la voz de un clip",
-  "Type in a clip's voice": "Escribe con la voz de un clip"
+  "Type in a clip's voice": "Escribe con la voz de un clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Unos {size} MB la primera vez: viene con el modelo Kokoro que comparten todas sus voces. Desde la página de GitHub de este proyecto",
+  "Kokoro voices need the newest AI voices: update them first.": "Las voces de Kokoro necesitan las voces con IA más recientes: actualízalas primero.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Necesita las voces con IA más recientes: actualízalas primero. Ellas leen las voces de Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }
