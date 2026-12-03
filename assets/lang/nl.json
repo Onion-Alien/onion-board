@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Schone mic openen",
   "They think music is background noise and cut your sounds up.": "Ze denken dat muziek achtergrondgeluid is en hakken je geluiden in stukken.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Wil je het achtergrondgeluid toch kwijt? Zet dan <b>Schone mic</b> aan op het tabblad <b>Stem</b> van Onion Board: die maakt je stem schoon en komt nooit aan je geluiden.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Een groter venster: de golfvorm groot, met de effecten en de equalizer naast elkaar",
   "Add effect": "Effect toevoegen",
   "No effect has that name.": "Geen effect heet zo.",
   "Pick an effect to turn on": "Kies een effect om aan te zetten",
@@ -5355,5 +5354,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gebruik de AI-knop in Stem om een stem te maken op basis van een korte beschrijving, probeer 20 nieuwe AI-stemmen en 21 nieuwe offline presets, en bekijk de volledige signaalweg in Stem bewerken.",
   "Replaced “My own mix” with the new voice": "‘Mijn eigen mix’ is vervangen door de nieuwe stem",
   "Cleaning up…": "Opruimen…",
-  "Repairing…": "Repareren…"
+  "Repairing…": "Repareren…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Een groter venster: de golfvorm blijft bovenaan, met daaronder steeds één groep instellingen",
+  "Change picture": "Afbeelding wijzigen",
+  "Hold to play": "Vasthouden om af te spelen",
+  "More playback options": "Meer afspeelopties",
+  "More ways to save": "Meer manieren om op te slaan",
+  "Only others hear it": "Alleen anderen horen het",
+  "Section": "Onderdeel",
+  "Sections": "Onderdelen",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "De fades zijn de uiteinden van de volumelijn op de golfvorm: sleep daar de punten voor meer.",
+  "The settings in the other sections change only this part": "De instellingen in de andere onderdelen veranderen alleen dit stuk",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Zet Fragmenten maken boven de golfvorm aan en klik dan waar een stuk begint en waar het eindigt. Elk stuk is een fragment.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

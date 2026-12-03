@@ -4826,7 +4826,6 @@
   "Open Clean mic": "افتح ميكروفون نظيف",
   "They think music is background noise and cut your sounds up.": "إنها تعتبر الموسيقى ضجيج خلفية وتقطّع أصواتك.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "تريد إزالة ضجيج الخلفية رغم ذلك؟ شغّل <b>ميكروفون نظيف</b> في تبويب <b>الصوت</b> في Onion Board بدلًا من ذلك: ينقّي صوتك ولا يلمس أصواتك أبدًا.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "نافذة أكبر: الموجة كبيرة، والمؤثرات والمعادل جنبًا إلى جنب",
   "Add effect": "إضافة مؤثر",
   "No effect has that name.": "لا يوجد مؤثر بهذا الاسم.",
   "Pick an effect to turn on": "اختر مؤثرًا لتفعيله",
@@ -5751,5 +5750,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "استخدم زر AI في الصوت لإنشاء صوت من وصف قصير، وجرّب 20 صوتاً جديداً بالذكاء الاصطناعي و21 إعداداً مسبقاً بلا إنترنت، وشاهد مسار الإشارة الكامل في تعديل الصوت.",
   "Replaced “My own mix” with the new voice": "تم استبدال «مزيجي الخاص» بالصوت الجديد",
   "Cleaning up…": "جارٍ التنظيف…",
-  "Repairing…": "جارٍ الإصلاح…"
+  "Repairing…": "جارٍ الإصلاح…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "نافذة أكبر: الموجة تبقى في الأعلى، وتحتها مجموعة إعدادات واحدة في كل مرة",
+  "Change picture": "تغيير الصورة",
+  "Hold to play": "اضغط مطوّلًا للتشغيل",
+  "More playback options": "المزيد من خيارات التشغيل",
+  "More ways to save": "طرق أخرى للحفظ",
+  "Only others hear it": "الآخرون فقط يسمعونه",
+  "Section": "القسم",
+  "Sections": "الأقسام",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "التلاشي هو طرفا خط الصوت على الموجة: اسحب نقاطه هناك للمزيد.",
+  "The settings in the other sections change only this part": "الإعدادات في الأقسام الأخرى تغيّر هذا الجزء فقط",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "شغّل «إضافة مقاطع» فوق الموجة، ثم انقر حيث يبدأ الجزء وحيث ينتهي. كل جزء مقطع.",
+  "{name} {seconds} s": "{name} {seconds} ث"
 }

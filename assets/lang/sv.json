@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Öppna Ren mikrofon",
   "They think music is background noise and cut your sounds up.": "De tror att musik är bakgrundsbrus och hackar sönder dina ljud.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vill du ändå bli av med bakgrundsbruset? Slå på <b>Ren mikrofon</b> på fliken <b>Röst</b> i Onion Board i stället: den rensar din röst och rör aldrig dina ljud.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Ett större fönster: vågformen stor, med effekterna och equalizern sida vid sida",
   "Add effect": "Lägg till effekt",
   "No effect has that name.": "Ingen effekt heter så.",
   "Pick an effect to turn on": "Välj en effekt att slå på",
@@ -5355,5 +5354,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Använd AI-knappen i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst.",
   "Replaced “My own mix” with the new voice": "”Min egen mix” har bytts ut mot den nya rösten",
   "Cleaning up…": "Rensar…",
-  "Repairing…": "Reparerar…"
+  "Repairing…": "Reparerar…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Ett större fönster: vågformen ligger kvar överst, med en grupp inställningar i taget under",
+  "Change picture": "Byt bild",
+  "Hold to play": "Håll för att spela",
+  "More playback options": "Fler uppspelningsalternativ",
+  "More ways to save": "Fler sätt att spara",
+  "Only others hear it": "Bara andra hör det",
+  "Section": "Avsnitt",
+  "Sections": "Avsnitt",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Toningarna är ändarna på volymlinjen på vågformen: dra dess punkter där för mer.",
+  "The settings in the other sections change only this part": "Inställningarna i de andra avsnitten ändrar bara den här delen",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Slå på Lägg till klipp ovanför vågformen och klicka sedan där en del börjar och där den slutar. Varje del är ett klipp.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

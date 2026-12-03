@@ -101,6 +101,12 @@ QPushButton#primary { background:$accent; border:none; color:$on_accent; font-we
 QPushButton[guide="true"] { font-size:11pt; padding:9px 20px; border-radius:10px; }
 QPushButton#primary:hover { background:$accent_hover; }
 QPushButton#primary:focus { border:1px solid $text_hi; }
+/* a split button (Edit sound's Save ▾): two halves, square where they meet, a thin
+   line between; each half keeps its own focus ring */
+QPushButton#primary[split="left"] { border-top-right-radius:0; border-bottom-right-radius:0; }
+QPushButton#primary[split="right"] { border-top-left-radius:0; border-bottom-left-radius:0;
+    border-left:1px solid $accent_hover; padding-left:8px; padding-right:8px; }
+QPushButton#primary[split="right"]:focus { border:1px solid $text_hi; }
 /* the store's down: grey, one edge colour all round (the accent's lit top edge on grey
    looked cut off) */
 QWidget#storebar QPushButton#primary:disabled { background:$btn; color:$muted;
@@ -411,11 +417,12 @@ QRadioButton::indicator:checked { image:url("$radio_on"); }
 QRadioButton::indicator:checked:hover { image:url("$radio_on_hover"); }
 QRadioButton::indicator:disabled { image:url("$radio_off"); }
 QRadioButton::indicator:checked:disabled { image:url("$radio_on_off"); }
-QListWidget#settingscategories { background:transparent; border:none; outline:0; }
-QListWidget#settingscategories { font-weight:600; }   /* as the rail's tabs */
-QListWidget#settingscategories::item { padding:4px; border-radius:8px; color:$muted; }
-QListWidget#settingscategories::item:selected { background:$nav_sel; color:$text_hi; }
-QListWidget#settingscategories::item:hover:!selected { background:$inset; color:$text; }
+QListWidget#settingscategories, QListWidget#editsections { background:transparent; border:none; outline:0; }
+QListWidget#settingscategories, QListWidget#editsections { font-weight:600; }   /* as the rail's tabs */
+QListWidget#settingscategories::item, QListWidget#editsections::item { padding:4px; border-radius:8px; color:$muted; }
+QListWidget#settingscategories::item:selected, QListWidget#editsections::item:selected { background:$nav_sel; color:$text_hi; }
+QListWidget#settingscategories::item:hover:!selected, QListWidget#editsections::item:hover:!selected { background:$inset; color:$text; }
+QListWidget#editsections:focus { border:1px solid $accent; border-radius:8px; }   /* Tab onto it: seen */
 QListWidget#pointlist { background:$inset; border:1px solid $border; border-radius:12px; padding:6px; outline:0; }
 QListWidget#pointlist::item { background:transparent; border:none; border-radius:8px; margin:2px 0; padding:0 12px; color:$muted; }   /* text 12 px in, like a restore point's row */
 QListWidget#pointlist::item:selected { background:$btn_press; color:$text_hi; }   /* muted on it: 3.6:1 in Deep Fried */
@@ -735,6 +742,12 @@ QFrame#setcard QPushButton#primary:pressed {
     background:$accent_press; border-top-color:$accent_rim_side; }
 QPushButton#primary:focus, QFrame#card QPushButton#primary:focus,
 QFrame#setcard QPushButton#primary:focus { border:1px solid $text_hi; }
+/* a split button (Edit sound's Save ▾): two halves, square where they meet, a thin
+   line between; each half keeps its own focus ring */
+QPushButton#primary[split="left"] { border-top-right-radius:0; border-bottom-right-radius:0; }
+QPushButton#primary[split="right"] { border-top-left-radius:0; border-bottom-left-radius:0;
+    border-left:1px solid $accent_hover; padding-left:8px; padding-right:8px; }
+QPushButton#primary[split="right"]:focus { border:1px solid $text_hi; }
 QPushButton#transport_play {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,
         stop:1 $accent_end);

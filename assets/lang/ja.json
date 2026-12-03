@@ -4401,7 +4401,6 @@
   "Open Clean mic": "マイクのノイズ除去を開く",
   "They think music is background noise and cut your sounds up.": "音楽を背景ノイズだと判断して、サウンドを途切れさせてしまいます。",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "それでも背景ノイズを消したい場合は、代わりに Onion Board の<b>ボイス</b>タブで<b>マイクのノイズ除去</b>をオンにしてください：声だけをきれいにし、サウンドには一切手を加えません。",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "大きなウィンドウ：波形を大きく、エフェクトとイコライザーを横並びに",
   "Add effect": "エフェクトを追加",
   "No effect has that name.": "その名前のエフェクトはありません。",
   "Pick an effect to turn on": "オンにするエフェクトを選ぶ",
@@ -5256,5 +5255,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブのAIボタンから短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
   "Replaced “My own mix” with the new voice": "「自分のミックス」を新しいボイスに置き換えました",
   "Cleaning up…": "クリーンアップ中…",
-  "Repairing…": "修復中…"
+  "Repairing…": "修復中…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "大きいウィンドウ：波形は上に固定され、その下に設定のグループを1つずつ表示します",
+  "Change picture": "画像を変更",
+  "Hold to play": "押している間だけ再生",
+  "More playback options": "その他の再生オプション",
+  "More ways to save": "その他の保存方法",
+  "Only others hear it": "相手にだけ聞こえる",
+  "Section": "セクション",
+  "Sections": "セクション",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "フェードは波形上の音量線の両端です。もっと調整するにはそこで点をドラッグします。",
+  "The settings in the other sections change only this part": "ほかのセクションの設定はこの部分だけを変えます",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "波形の上の「区間を追加」をオンにして、部分の始まりと終わりをクリックします。各部分が区間になります。",
+  "{name} {seconds} s": "{name} {seconds} 秒"
 }

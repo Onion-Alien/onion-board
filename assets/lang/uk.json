@@ -4565,7 +4565,6 @@
   "Open Clean mic": "Відкрити «Чистий мікрофон»",
   "They think music is background noise and cut your sounds up.": "Вони вважають музику фоновим шумом і кришать ваші звуки.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Усе одно хочете прибрати фоновий шум? Увімкніть натомість <b>Чистий мікрофон</b> на вкладці <b>Голос</b> в Onion Board: він очищає ваш голос і ніколи не чіпає ваші звуки.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Більше вікно: велика хвиля, а ефекти й еквалайзер поруч",
   "Add effect": "Додати ефект",
   "No effect has that name.": "Немає ефекту з такою назвою.",
   "Pick an effect to turn on": "Виберіть ефект, щоб увімкнути",
@@ -5454,5 +5453,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни кнопку AI у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу.",
   "Replaced “My own mix” with the new voice": "«Мій мікс» замінено новим голосом",
   "Cleaning up…": "Очищую…",
-  "Repairing…": "Виправляю…"
+  "Repairing…": "Виправляю…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Більше вікно: хвиля лишається вгорі, під нею по одній групі налаштувань",
+  "Change picture": "Змінити картинку",
+  "Hold to play": "Утримуйте, щоб грало",
+  "More playback options": "Більше налаштувань відтворення",
+  "More ways to save": "Інші способи зберегти",
+  "Only others hear it": "Чують лише інші",
+  "Section": "Розділ",
+  "Sections": "Розділи",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Наростання і згасання — це кінці лінії гучності на хвилі: перетягуй там її точки, щоб зробити більше.",
+  "The settings in the other sections change only this part": "Налаштування в інших розділах змінюють лише цю частину",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Увімкни «Додати фрагменти» над хвилею, потім натисни, де частина починається і де закінчується. Кожна частина — фрагмент.",
+  "{name} {seconds} s": "{name} {seconds} с"
 }

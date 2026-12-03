@@ -4480,7 +4480,6 @@
   "Open Clean mic": "Avaa Puhdas mikki",
   "They think music is background noise and cut your sounds up.": "Ne pitävät musiikkia taustamelunä ja pilkkovat äänesi.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Haluatko silti eroon taustamelusta? Laita sen sijaan <b>Puhdas mikki</b> päälle Onion Boardin <b>Puhe</b>-välilehdellä: se puhdistaa puheesi eikä koskaan koske ääniisi.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Isompi ikkuna: aaltomuoto isona, efektit ja taajuuskorjain vierekkäin",
   "Add effect": "Lisää efekti",
   "No effect has that name.": "Sen nimistä efektiä ei ole.",
   "Pick an effect to turn on": "Valitse efekti, jonka laitat päälle",
@@ -5355,5 +5354,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden AI-painikkeella, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa.",
   "Replaced “My own mix” with the new voice": "”Oma sekoitus” vaihdettiin uuteen ääneen",
   "Cleaning up…": "Siivotaan…",
-  "Repairing…": "Korjataan…"
+  "Repairing…": "Korjataan…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Isompi ikkuna: aaltomuoto pysyy ylhäällä, ja sen alla yksi asetusryhmä kerrallaan",
+  "Change picture": "Vaihda kuva",
+  "Hold to play": "Pidä soittaaksesi",
+  "More playback options": "Lisää toistovaihtoehtoja",
+  "More ways to save": "Muita tallennustapoja",
+  "Only others hear it": "Vain muut kuulevat sen",
+  "Section": "Osio",
+  "Sections": "Osiot",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Häivytykset ovat aaltomuodon äänenvoimakkuusviivan päät: vedä sen pisteitä siellä, jos haluat enemmän.",
+  "The settings in the other sections change only this part": "Muiden osioiden asetukset muuttavat vain tätä osaa",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Laita Lisää pätkiä päälle aaltomuodon yläpuolelta ja klikkaa sitten, mistä osa alkaa ja mihin se loppuu. Jokainen osa on pätkä.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }

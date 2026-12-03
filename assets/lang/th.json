@@ -4401,7 +4401,6 @@
   "Open Clean mic": "เปิดไมค์ไร้เสียงรบกวน",
   "They think music is background noise and cut your sounds up.": "มันคิดว่าเพลงเป็นเสียงรบกวนพื้นหลังและตัดเสียงของคุณเป็นท่อนๆ",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "ยังอยากให้เสียงรบกวนพื้นหลังหายไปอยู่ไหม? เปิด<b>ไมค์ไร้เสียงรบกวน</b>ในแท็บ<b>เสียงพูด</b>ของ Onion Board แทน: มันทำให้เสียงพูดของคุณสะอาด และไม่แตะต้องเสียงเอฟเฟกต์ของคุณเลย",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "หน้าต่างใหญ่ขึ้น: รูปคลื่นใหญ่ เอฟเฟกต์กับอีควอไลเซอร์อยู่ข้างกัน",
   "Add effect": "เพิ่มเอฟเฟกต์",
   "No effect has that name.": "ไม่มีเอฟเฟกต์ชื่อนี้",
   "Pick an effect to turn on": "เลือกเอฟเฟกต์ที่จะเปิด",
@@ -5256,5 +5255,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "ใช้ปุ่ม AI ในแท็บเสียงเพื่อสร้างเสียงจากคำบรรยายสั้นๆ ลองเสียง AI ใหม่ 20 เสียงและพรีเซ็ตออฟไลน์ใหม่ 21 แบบ พร้อมดูเส้นทางสัญญาณทั้งหมดในหน้าแก้ไขเสียง",
   "Replaced “My own mix” with the new voice": "แทนที่ “มิกซ์ของฉันเอง” ด้วยเสียงใหม่แล้ว",
   "Cleaning up…": "กำลังล้าง…",
-  "Repairing…": "กำลังซ่อม…"
+  "Repairing…": "กำลังซ่อม…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "หน้าต่างที่ใหญ่ขึ้น: รูปคลื่นอยู่ด้านบนตลอด และมีการตั้งค่าทีละกลุ่มอยู่ด้านล่าง",
+  "Change picture": "เปลี่ยนรูป",
+  "Hold to play": "กดค้างเพื่อเล่น",
+  "More playback options": "ตัวเลือกการเล่นเพิ่มเติม",
+  "More ways to save": "วิธีบันทึกอื่น ๆ",
+  "Only others hear it": "เฉพาะคนอื่นได้ยิน",
+  "Section": "ส่วน",
+  "Sections": "ส่วนต่าง ๆ",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "เฟดคือปลายทั้งสองของเส้นระดับเสียงบนรูปคลื่น: ลากจุดของมันตรงนั้นเพื่อปรับเพิ่ม",
+  "The settings in the other sections change only this part": "การตั้งค่าในส่วนอื่นจะเปลี่ยนเฉพาะช่วงนี้",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "เปิด เพิ่มช่วง เหนือรูปคลื่น แล้วคลิกตรงที่ช่วงเริ่มและตรงที่จบ แต่ละส่วนคือหนึ่งช่วง",
+  "{name} {seconds} s": "{name} {seconds} วิ"
 }

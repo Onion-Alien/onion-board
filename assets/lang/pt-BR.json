@@ -4454,7 +4454,6 @@
   "Open Clean mic": "Abrir Microfone limpo",
   "They think music is background noise and cut your sounds up.": "Eles acham que música é barulho de fundo e picotam seus sons.",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Quer tirar o ruído de fundo mesmo assim? Ligue o <b>Microfone limpo</b> na aba <b>Voz</b> do Onion Board: ele limpa sua voz e nunca mexe nos seus sons.",
-  "A bigger window: the waveform big, with the effects and the equalizer side by side": "Uma janela maior: a forma de onda grande, com os efeitos e o equalizador lado a lado",
   "Add effect": "Adicionar efeito",
   "No effect has that name.": "Nenhum efeito tem esse nome.",
   "Pick an effect to turn on": "Escolha um efeito para ligar",
@@ -5355,5 +5354,17 @@
   "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Use o botão AI em Voz para montar uma voz a partir de uma breve descrição, teste 20 novas vozes de IA e 21 presets offline e veja todo o fluxo de sinal em Editar voz.",
   "Replaced “My own mix” with the new voice": "“Minha mistura” foi trocada pela nova voz",
   "Cleaning up…": "Limpando…",
-  "Repairing…": "Reparando…"
+  "Repairing…": "Reparando…",
+  "A bigger window: the waveform stays on top, with one group of settings at a time under it": "Uma janela maior: a onda fica no topo, com um grupo de ajustes por vez embaixo",
+  "Change picture": "Trocar imagem",
+  "Hold to play": "Segurar para tocar",
+  "More playback options": "Mais opções de reprodução",
+  "More ways to save": "Mais formas de salvar",
+  "Only others hear it": "Só os outros ouvem",
+  "Section": "Seção",
+  "Sections": "Seções",
+  "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Os fades são as pontas da linha de volume na onda: arraste os pontos dela lá para mais.",
+  "The settings in the other sections change only this part": "Os ajustes nas outras seções mudam só esta parte",
+  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Ligue Adicionar trechos acima da onda e clique onde uma parte começa e onde termina. Cada parte é um trecho.",
+  "{name} {seconds} s": "{name} {seconds} s"
 }
