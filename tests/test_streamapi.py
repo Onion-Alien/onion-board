@@ -353,11 +353,20 @@ def test_a_post_body_is_read_as_the_values(qapp):
         assert p["live"] == "1" and p["_body"]["event"] == {"x": 1} and "token" not in p
         post(qapp, ctl, "/api/chat", b"user=Ann&message=%21sound+boom",
              "application/x-www-form-urlencoded")
-        assert calls[-1] == {"user": "Ann", "message": "!sound boom"}
+        assert calls[-1] == {"user": "Ann", "message": "!sound boom",
+                             "_encoded": [("user", "message")]}
+        # the keys' order goes to chat and event, query after form; nowhere else
+        post(qapp, ctl, "/api/chat?mod=0&user=Ann&message=!stop&broadcaster=1", b"")
+        assert calls[-1]["_encoded"] == [("mod", "user", "message", "broadcaster")]
+        post(qapp, ctl, "/api/event?type=follow&user=Ann&sound=Boom", b"sub=1",
+             "application/x-www-form-urlencoded")
+        assert calls[-1]["_encoded"] == [("sub",), ("type", "user", "sound")]
+        post(qapp, ctl, "/api/play?name=Boom", b"")
+        assert "_encoded" not in calls[-1]
         post(qapp, ctl, "/api/chat", b"not json")
         assert calls[-1] == {}
         st, body = post(qapp, ctl, "/api/chat", b"x" * (remote.BODY_MAX + 1))
-        assert st == 413 and len(calls) == 3
+        assert st == 413 and len(calls) == 6
     finally:
         ctl.stop()
 
@@ -377,3 +386,65 @@ def test_a_field_with_no_value_is_left_out_not_read_out(qapp, window):
     assert body["handled"] and body["saying"] == "Ana tipped NZD", body
     # a name it doesn't know stays as it was written
     assert streamapi.fill("{user} {nope} {amount}", {"user": "Bo", "amount": None}) == "Bo {nope} "
+
+
+def test_a_role_a_viewer_could_have_typed_counts_for_nothing(qapp, window):
+    """A bot pasting chat into the URL as it is: "!stop&broadcaster=1" adds a key of the
+    viewer's own, after message=. It's not used; before message= it is."""
+    w = window
+    old = ("user", "message", "mod", "sub", "vip")   # the order the old docs had
+    st, body = d(w, "chat", user="Ann", message="!stop", broadcaster="1", mod="0", sub="0",
+                 vip="0", _encoded=[old[:2] + ("broadcaster",) + old[2:]])
+    assert st == 200 and body["reason"] == "not allowed" and "message= last" in body["warning"]
+    for late in ({"owner": "1"}, {"is_mod": "true"}, {"role": "broadcaster"},
+                 {"badges": "broadcaster/1"}):
+        body = d(w, "chat", user="Ann", message="!stop", **late,
+                 _encoded=[("user", "message", *late)])[1]
+        assert body["reason"] == "not allowed", late
+    # the old order still works for everyone else, with nothing to warn about
+    st, body = d(w, "chat", user="Ann", message="!sound airhorn", mod="0", sub="0", vip="0",
+                 _encoded=[old])
+    assert body["handled"] and "warning" not in body
+    # roles first, message last: used
+    st, body = d(w, "chat", user="Mo", message="!stop", mod="1", sub="0", vip="0",
+                 _encoded=[("mod", "sub", "vip", "user", "message")])
+    assert body["handled"] and body["stopped"] == "all"
+    # the built-in Twitch link and a JSON body carry no order: their roles are used
+    assert d(w, "chat", user="Mo", message="!stop", mod="1")[1]["handled"]
+    # one role under two of its names is a value sent twice
+    assert d(w, "chat", user="Ann", message="!stop", mod="0", moderator="1")[0] == 400
+    assert d(w, "chat", user="Ann", message="!stop", broadcaster="0", owner="1")[0] == 400
+
+
+def test_every_reply_to_chat_waits_its_turn(qapp, window):
+    """Replies are posted as the streamer: one viewer repeating a command can't flood chat."""
+    w = window
+    body = d(w, "chat", user="Ann", message="!sound")[1]
+    assert body["reason"] == "no sound named" and body["reply"]
+    body = d(w, "chat", user="Ann", message="!sound")[1]
+    assert body["reason"] == "cooldown" and not body["reply"]
+    assert d(w, "chat_rules", voice="everyone", cooldown="0", user_cooldown="60")[0] == 200
+    w.tabctl.tab_on = lambda name: True
+    body = d(w, "chat", user="Bo", message="!voice nope")[1]
+    assert body["reason"] == "no such voice" and body["reply"]
+    assert d(w, "chat", user="Bo", message="!voice nope")[1]["reason"] == "cooldown"
+
+
+def test_an_alert_does_only_what_came_before_the_viewer_text(qapp, window):
+    """A nickname pasted in unencoded ("Ann&sound=Airhorn") can't add a sound or a line."""
+    w = window
+    st, body = d(w, "event", type="follow", user="Ann", sound="Airhorn",
+                 _encoded=[("type", "user", "sound")])
+    assert not body["handled"] and "nothing is set" in body["reason"] and w.played == []
+    st, body = d(w, "event", type="gift", nickname="Ann", say="hi",
+                 _encoded=[("type", "nickname", "say")])
+    assert not body["handled"] and w.said == []
+    st, body = d(w, "event", type="follow", message="x", voice="Robot",
+                 _encoded=[("type", "message", "voice")])
+    assert not body["handled"]
+    # the request's own, before the viewer's text (or with none): played as before
+    st, body = d(w, "event", type="follow", sound="Airhorn", user="Ann",
+                 _encoded=[("type", "sound", "user")])
+    assert body["handled"] and w.played == ["s1"]
+    st, body = d(w, "event", type="raid", sound="Airhorn", _encoded=[("type", "sound")])
+    assert body["handled"] and w.played == ["s1", "s1"]

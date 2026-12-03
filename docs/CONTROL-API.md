@@ -49,10 +49,12 @@ guide* and *Copy AI prompt* buttons there help you set it up.
 Have your bot send **every chat line** here:
 
 ```
-/api/chat?user=NAME&message=MESSAGE&mod=0&sub=0&vip=0&broadcaster=0&token=KEY
+/api/chat?mod=0&sub=0&vip=0&broadcaster=0&token=KEY&user=NAME&message=MESSAGE
 ```
 
-(`badges=` as Twitch sends them, or `role=mod`, work too.) Onion Board runs the commands
+(`badges=` as Twitch sends them, or `role=mod`, work too.) Put `message=` **last** and
+URL-encode it: a role sent after it isn't used, because a bot that pastes a viewer's text
+in as it is would let them type `!stop&broadcaster=1`. Onion Board runs the commands
 itself:
 
 | Command | Does | Who by default |
@@ -111,7 +113,9 @@ What each type does is set once with `/api/alerts`:
 counts from that amount up; the highest one reached is used. `clear=1` removes a rule,
 `on=0` switches every alert off. `/api/alerts` alone lists every rule; `?type=raid` alone
 lists that type's rules (an empty list when it has none). A request can also say it all itself
-(`/api/event?type=raid&sound=Airhorn`), which needs nothing set.
+(`/api/event?type=raid&sound=Airhorn`), which needs nothing set: put its `sound=`, `category=`,
+`say=` or `voice=` before `user=` and `message=`. After them they're not used, as a viewer's
+name pasted in unencoded (`Ann&sound=Scream`) could have added them.
 
 Viewer text that's spoken goes through the chat rules' blocked words, links and length.
 
@@ -125,7 +129,7 @@ not to your PC, so let Streamer.bot or Firebot receive them and forward them her
 ### Where each tool sends a request
 
 - **Streamer.bot:** a sub-action *Core → Network → Fetch URL*. Chat: a *Twitch → Chat
-  Message* trigger calling `/api/chat?user=%user%&message=%rawInput%&mod=%isModerator%&sub=%isSubscriber%&vip=%isVip%`.
+  Message* trigger calling `/api/chat?mod=%isModerator%&sub=%isSubscriber%&vip=%isVip%&user=%user%&message=%rawInputUrlEncoded%`.
   Alerts: each event's trigger calling `/api/event?type=…` with its variables.
 - **Firebot:** the *HTTP Request* effect on events and commands.
 - **TikFinity:** *Actions → Call webhook*: `/api/event?type=gift&user={nickname}&reward={giftname}&count={repeatcount}`.
