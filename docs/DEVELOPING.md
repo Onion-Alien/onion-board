@@ -13,6 +13,20 @@ git config core.hooksPath .githooks    # secrets check, commit times in UTC (req
 git config merge.langjson.driver "python scripts/merge_json.py %O %A %B"   # catalogs merge by key (precommit sets it too)
 ```
 
+`requirements.txt` and `requirements-dev.txt` list every package with its SHA-256
+hashes, so pip only installs the exact files they name. Don't edit them by hand: change
+the pin in `requirements.in` (the app) or `requirements-dev.in` (the tools), then
+rebuild both (Dependabot does the same for its bumps):
+
+```powershell
+.venv\Scripts\pip install pip-tools
+.venv\Scripts\pip-compile --allow-unsafe --generate-hashes --strip-extras requirements.in
+.venv\Scripts\pip-compile --allow-unsafe --generate-hashes --strip-extras requirements-dev.in
+```
+
+`scripts\pinbump\requirements.in` works the same way. The GitHub Actions the workflows
+use are pinned to commit hashes, with the version in a comment; Dependabot bumps both.
+
 Build tools, only needed for step 4 (and for the mic effect's own tests):
 
 ```powershell
@@ -114,7 +128,7 @@ platform) runs as on Windows. CI runs the Linux tests only when asked:
 sudo apt-get install libportaudio2 libsndfile1 libegl1 libxkbcommon0 libgl1 libfontconfig1 libdbus-1-3 \
   libpulse0 libx11-xcb1 libxrandr2
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt pytest==9.1.1 pytest-xdist==3.8.0 pytest-rerunfailures==16.7 ruff==0.16.10
+.venv/bin/pip install -r requirements-dev.txt
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest
 ```
 

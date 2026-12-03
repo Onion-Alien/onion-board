@@ -29,10 +29,10 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
         with:
           fetch-depth: 0   # scan the whole history, not just the tip
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
       # What's new only: a PR, its commits not on main yet; main, what the push added
@@ -113,10 +113,10 @@ jobs:
       mic: ${{ steps.pick.outputs.mic }}
       py: ${{ steps.pick.outputs.py }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
         with:
           fetch-depth: 0   # the PR's changes are a diff against main
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
       - id: pick
@@ -171,7 +171,9 @@ jobs:
           echo "Type check: $py"
           echo "Windows jobs: $matrix"
       - run: |
-          python -m pip install -q "$(grep '^ruff==' requirements-dev.txt)"
+          # ruff alone, with its hashes from the dev lock
+          sed -n '/^ruff==/,/^ *#/p' requirements-dev.txt | grep -E '^ruff==|^ +--hash' > "$RUNNER_TEMP/ruff.txt"
+          python -m pip install -q --no-deps --require-hashes -r "$RUNNER_TEMP/ruff.txt"
           ruff check .
       # every text the app shows is in every catalog, none left over (CLAUDE.md)
       - name: Translations complete
@@ -179,7 +181,7 @@ jobs:
       - name: CODE.md lists every module
         run: python scripts/checks/check_code_doc.py
       # the Stream Deck plugin (streamdeck/): Node's own test runner, Node 24 like Stream Deck's own
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
       - name: Stream Deck plugin tests
@@ -195,12 +197,12 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         id: py
         with:
           python-version: "3.13"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         id: venv
         with:
           path: .venv
@@ -208,7 +210,7 @@ jobs:
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install -r requirements.txt -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       - run: .venv\Scripts\python scripts/checks/check_types.py --all
 
   # The Windows tests, as the pick job split them: a long run (main, or a PR that needs
@@ -224,14 +226,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20   # a hung test fails the run instead of holding it for hours
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         id: py
         with:
           python-version: "3.13"
       # The installed packages are kept between runs (installing them took ~90 s);
       # a change to either requirements file, or a new Python, starts a fresh venv.
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         id: venv
         with:
           path: .venv
@@ -239,7 +241,7 @@ jobs:
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install -r requirements.txt -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       # A test worker that dies outright ("worker 'gw0' crashed", no traceback: a heap
       # corruption fast-fail is past faulthandler) leaves a Windows crash dump here,
       # uploaded below, so the native stack of the crash can be read.
@@ -278,21 +280,21 @@ jobs:
           # the test ids alone, for the nightly's flaky-trend job
           echo "$flaky" | awk 'NF { print $2 }' > flaky.txt
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: times-${{ strategy.job-index }}
           path: junit.xml
           if-no-files-found: ignore
           retention-days: 14
       - if: always() && github.event_name == 'schedule'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: flaky-${{ strategy.job-index }}
           path: flaky.txt
           if-no-files-found: ignore
           retention-days: 2
       - if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: crashdumps-${{ strategy.job-index }}
           path: ${{ runner.temp }}/crashdumps
@@ -317,12 +319,12 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         id: py
         with:
           python-version: "3.13"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         id: venv
         with:
           path: .venv
@@ -330,7 +332,7 @@ jobs:
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install -r requirements.txt -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       # the image's MinGW-w64 (C:\mingw64), not another g++ that may be on PATH first
       - name: Compiler
         shell: pwsh
@@ -389,7 +391,7 @@ jobs:
     permissions:
       actions: read   # the last nightly's list
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           pattern: flaky-*
           path: shards
@@ -423,7 +425,7 @@ jobs:
             exit 1
           fi
       - if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: flaky-all
           path: flaky.txt
@@ -476,8 +478,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         id: py
         with:
           python-version: "3.13"
@@ -488,7 +490,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libportaudio2 libsndfile1 \
             libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 \
             libpulse0 libx11-xcb1 libxrandr2
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         id: venv
         with:
           path: .venv
@@ -496,7 +498,7 @@ jobs:
       - if: steps.venv.outputs.cache-hit != 'true'
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+          .venv/bin/python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       - run: |
           set -o pipefail
           .venv/bin/python -m pytest --durations=20 --reruns 2 -rfER $TESTS | tee pytest.log

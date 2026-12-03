@@ -13,7 +13,7 @@ param([string]$Python)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path (Split-Path $PSScriptRoot))
 $py = if ($Python) { $Python } else { ".venv\Scripts\python.exe" }
-$version = (Select-String -Path requirements-dev.txt -Pattern "^pyinstaller==(.+)$").Matches[0].Groups[1].Value
+$version = (Select-String -Path requirements-dev.in -Pattern "^pyinstaller==(.+)$").Matches[0].Groups[1].Value
 
 if (-not (Get-Command gcc -ErrorAction SilentlyContinue)) {
     $gcc = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter gcc.exe -ErrorAction SilentlyContinue |

@@ -216,6 +216,7 @@ function Wake-Cable {
 }
 
 $page = "https://vb-audio.com/Cable/"
+$setupName = if ([Environment]::Is64BitOperatingSystem) { "VBCABLE_Setup_x64.exe" } else { "VBCABLE_Setup.exe" }
 
 # The newest Windows driver pack from the official page, unpacked into $work: the setup
 # program's path, once its signature checks out. Throws "<kind>|<message>" otherwise.
@@ -238,9 +239,8 @@ function Get-CableSetup($work) {
         throw "download|Download failed: $($_.Exception.Message)"
     }
     Expand-Archive -Path $zip -DestinationPath $work -Force
-    $exeName = if ([Environment]::Is64BitOperatingSystem) { "VBCABLE_Setup_x64.exe" } else { "VBCABLE_Setup.exe" }
-    $exe = Get-ChildItem -Path $work -Recurse -Filter $exeName | Select-Object -First 1
-    if (-not $exe) { throw "pack|Setup program $exeName not found in the pack." }
+    $exe = Get-ChildItem -Path $work -Recurse -Filter $setupName | Select-Object -First 1
+    if (-not $exe) { throw "pack|Setup program $setupName not found in the pack." }
     Test-CableSignature $exe.FullName
     return $exe.FullName
 }
@@ -256,6 +256,128 @@ function Test-CableSignature($path) {
         throw "signature|Signature check FAILED ($($sig.Status); signer: $signer). Not running it."
     }
     Write-Host "Signature OK: $signer" -ForegroundColor Green
+}
+
+# Silent mode runs VB-Audio's setup as admin straight from a folder the user can write to
+# (%TEMP%, or the installer's prefetch). Any program running as the user could drop a DLL
+# beside the genuine setup between the signature check and the launch, and the admin box
+# would still name VB-Audio. So before launching, lock the folder: the user (and the
+# folder's owner) may only read and delete in it, every file and folder in it is held open
+# so nothing can be written, renamed or swapped, only the pack's own kinds of files may be
+# there, and the setup is checked again while it's held. Release-CablePack lets go.
+$packLockCs = @"
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+using Microsoft.Win32.SafeHandles;
+namespace OnionBoardSetup {
+    public static class PackLock {
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern SafeFileHandle CreateFileW(string name, uint access, uint share,
+            IntPtr sa, uint disposition, uint flags, IntPtr template);
+        [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern uint GetFinalPathNameByHandleW(SafeFileHandle h, StringBuilder path,
+            uint size, uint flags);
+        // read access, others may only read: no writing, renaming or deleting while held.
+        // BACKUP_SEMANTICS lets it open folders too; OPEN_REPARSE_POINT opens a link itself.
+        public static SafeFileHandle Hold(string path) {
+            var h = CreateFileW(path, 0x80000000, 1, IntPtr.Zero, 3, 0x02000000 | 0x00200000, IntPtr.Zero);
+            if (h.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), path);
+            return h;
+        }
+        public static string FinalPath(SafeFileHandle h) {
+            var sb = new StringBuilder(1024);
+            uint n = GetFinalPathNameByHandleW(h, sb, (uint)sb.Capacity, 0);
+            if (n == 0 || n >= sb.Capacity) throw new Win32Exception(Marshal.GetLastWin32Error());
+            string p = sb.ToString();
+            if (p.StartsWith(@"\\?\UNC\")) return @"\\" + p.Substring(8);
+            if (p.StartsWith(@"\\?\")) return p.Substring(4);
+            return p;
+        }
+    }
+}
+"@
+
+# the only kinds of file a VB-Cable pack (and the prefetch's own notes) contains; nothing
+# Windows would load as code next to the setup (.dll, .manifest, .local, ...)
+$packKinds = @(".exe", ".sys", ".cat", ".inf", ".ico", ".txt", ".pdf", ".png", ".jpg",
+               ".htm", ".html", ".rtf", ".zip", "")
+
+$packHandles = @()
+
+function Release-CablePack {
+    foreach ($h in $script:packHandles) { try { $h.Dispose() } catch { } }
+    $script:packHandles = @()
+}
+
+# Locks $dir as above and returns the full path of $exeName inside it to launch. Throws if
+# anything is off; nothing stays held then.
+function Protect-CablePack($dir, $exeName) {
+    Add-Type -TypeDefinition $packLockCs -ErrorAction Stop
+    $me = [Security.Principal.WindowsIdentity]::GetCurrent().User
+    $ownerRights = New-Object Security.Principal.SecurityIdentifier "S-1-3-4"   # caps the owner too
+    # read, and delete afterwards (attributes too, which Remove-Item -Force clears first)
+    $userRights = [Security.AccessControl.FileSystemRights]"ReadAndExecute, WriteAttributes, Delete, DeleteSubdirectoriesAndFiles"
+    $full = [Security.AccessControl.FileSystemRights]::FullControl
+    function New-Rules($sec, $inherit) {
+        $sec.SetAccessRuleProtection($true, $false)
+        $rules = @(@($me, $userRights), @($ownerRights, $userRights),
+                   @((New-Object Security.Principal.SecurityIdentifier "S-1-5-32-544"), $full),   # Administrators
+                   @((New-Object Security.Principal.SecurityIdentifier "S-1-5-18"), $full))      # SYSTEM
+        foreach ($r in $rules) {
+            $sec.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule(
+                $r[0], $r[1], $inherit, "None", "Allow")))
+        }
+        $sec
+    }
+    try {
+        $root = Get-Item -LiteralPath $dir -Force
+        if (-not $root.PSIsContainer) { throw "not a folder: $dir" }
+        $items = @($root) + @(Get-ChildItem -LiteralPath $root.FullName -Recurse -Force)
+        foreach ($i in $items) {
+            if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "link in the pack: $($i.FullName)" }
+        }
+        # lock first, so nothing new can appear; then hold what's there. Deepest first: a
+        # locked folder passes its lock on to what's in it, and then that can't be changed.
+        $order = @($items | Sort-Object { $_.FullName.Length } -Descending)
+        foreach ($i in $order) {
+            $want = if ($i.PSIsContainer) {
+                New-Rules (New-Object Security.AccessControl.DirectorySecurity) "ContainerInherit,ObjectInherit"
+            } else { New-Rules (New-Object Security.AccessControl.FileSecurity) "None" }
+            # already locked (it can't be changed then, by anyone but an admin)
+            $have = (Get-Acl -LiteralPath $i.FullName).GetSecurityDescriptorSddlForm("Access")
+            if (($have -replace '^D:[A-Z]*', '') -eq ($want.GetSecurityDescriptorSddlForm("Access") -replace '^D:[A-Z]*', '') -and
+                $have -match '^D:P') { continue }
+            if ($i.PSIsContainer) { [IO.Directory]::SetAccessControl($i.FullName, $want) }
+            else { [IO.File]::SetAccessControl($i.FullName, $want) }
+        }
+        foreach ($i in $items) { $script:packHandles += [OnionBoardSetup.PackLock]::Hold($i.FullName) }
+        # everything there now is held, and nothing came in between
+        $now = @($root) + @(Get-ChildItem -LiteralPath $root.FullName -Recurse -Force)
+        if ($now.Count -ne $items.Count) { throw "the pack changed while it was being locked" }
+        $exe = $null
+        foreach ($i in $now) {
+            if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "link in the pack: $($i.FullName)" }
+            if ($i.PSIsContainer) {
+                if ($i.Name -like "*.local") { throw "unexpected folder in the pack: $($i.Name)" }
+                continue
+            }
+            if ($packKinds -notcontains $i.Extension.ToLower()) { throw "unexpected file in the pack: $($i.Name)" }
+            if ($i.Extension -eq ".exe") {
+                Test-CableSignature $i.FullName
+                if ($i.Name -eq $exeName -and -not $exe) { $exe = $i }
+            }
+        }
+        if (-not $exe) { throw "setup program $exeName not found in the pack" }
+        # launch by the real path of the held file, so no folder on the way can be swapped
+        $idx = [array]::IndexOf(@($items | ForEach-Object { $_.FullName }), $exe.FullName)
+        if ($idx -lt 0) { throw "setup program wasn't held" }
+        return [OnionBoardSetup.PackLock]::FinalPath($script:packHandles[$idx])
+    } catch {
+        Release-CablePack
+        throw
+    }
 }
 
 if ($Check) {
@@ -298,7 +420,7 @@ if (-not $admin -and -not $Elevated -and -not $Silent) {
     $argv = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"", "-Elevated")
     if ($StatusFile) { $argv += @("-StatusFile", "`"$StatusFile`"") }
     try {
-        $p = Start-Process powershell.exe -ArgumentList $argv -Verb RunAs -PassThru -Wait
+        $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $argv -Verb RunAs -PassThru -Wait
     } catch {
         Say "cancelled" "Install was cancelled."
         Pause-Exit 1
@@ -319,10 +441,10 @@ if ($From) {
     # the installer's -Prefetch, started a while ago: wait for it rather than download twice
     for ($i = 0; $i -lt 240 -and -not (Test-Path (Join-Path $From "ready")) -and
                   -not (Test-Path (Join-Path $From "failed")); $i++) { Start-Sleep -Milliseconds 500 }
-    $ready = Join-Path $From "ready"
-    if (Test-Path $ready) {
-        $exePath = (Get-Content $ready -Raw).Trim()
-        try { Test-CableSignature $exePath } catch { $exePath = $null }   # again: it sat in %TEMP%
+    if (Test-Path (Join-Path $From "ready")) {
+        # it sat in %TEMP%: lock it and check it all again (a fresh download if that fails)
+        try { $exePath = Protect-CablePack $From $setupName }
+        catch { Write-Host "Not using the early download: $($_.Exception.Message)" -ForegroundColor Yellow }
     }
 }
 
@@ -331,8 +453,8 @@ if (-not $exePath) {
     Say "download" "Downloading the virtual cable..."
     # Elevated: a fresh folder only admins can write to, since the user's own %TEMP% would
     # let any program swap the setup exe (or plant a DLL) before it runs. Unelevated
-    # (silent): a fresh random folder in %TEMP%; Windows checks the exe's signature again
-    # when it asks for admin, and the box shows who signed it.
+    # (silent): a fresh random folder in %TEMP%, locked by Protect-CablePack before the
+    # setup runs as admin.
     if ($admin) {
         $work = Join-Path $env:SystemRoot ("Temp\vbcable-" + [guid]::NewGuid())
         New-Item -ItemType Directory -Force -Path $work | Out-Null
@@ -350,6 +472,7 @@ if (-not $exePath) {
     }
     try {
         $exePath = Get-CableSetup $work
+        if (-not $admin) { $exePath = Protect-CablePack $work $setupName }
     } catch {
         $kind, $text = "$($_.Exception.Message)" -split "\|", 2
         if (-not $text) { $text = $kind }
@@ -372,9 +495,11 @@ try {
         Start-Process -FilePath $exePath -Verb RunAs -Wait
     }
 } catch {
+    Release-CablePack
     Write-Host "Install was cancelled." -ForegroundColor Yellow
     Pause-Exit 1
 }
+Release-CablePack
 
 if ($work) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
 
