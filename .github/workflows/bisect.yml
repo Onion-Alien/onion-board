@@ -12,12 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: german-first
-            args: "-n 0 -s tests/test_about_narrow.py::test_german_about_page_fits_at_440 tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
-          - name: wrapcache-first
-            args: "-n 0 -s tests/test_about_narrow.py::test_wrapbutton_caches_size_hints_and_invalidates_on_change tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
-          - name: search-alone
-            args: "-n 0 -s tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: german-then-dump
+            args: "-n 0 -s tests/test_about_narrow.py::test_german_about_page_fits_at_440 tests/test_bisect_dump.py"
+          - name: dump-alone
+            args: "-n 0 -s tests/test_bisect_dump.py"
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
