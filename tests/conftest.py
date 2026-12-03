@@ -1015,3 +1015,21 @@ def _ffmpeg_works(monkeypatch):
     monkeypatch.setattr(ffmpegget, "_download_once", no)
 
 
+
+
+@pytest.fixture(autouse=True)
+def _bisect_reset(request):
+    """Throwaway (CI bisect): clear one kind of app-wide state before the search test."""
+    import os
+    what = os.environ.get("BISECT_RESET", "")
+    if what and request.node.name == "test_the_search_box_never_grows_as_the_window_narrows":
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if "sheet" in what and app is not None:
+            app.setStyleSheet("")
+        if "icons" in what:
+            from soundboard.ui.kit import icons
+            for k in ("_cache", "_tab_cache", "_inline", "_lift"):
+                getattr(icons, k).clear()
+            icons._tabs[:] = []
+    yield
