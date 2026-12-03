@@ -28,6 +28,7 @@ import collections
 import ctypes
 import logging
 import mmap
+import os
 import sys
 import threading
 import weakref
@@ -201,6 +202,9 @@ class _View:
 
     def __init__(self, path: Path):
         self._file = self._map = self._addr = None
+        # the file's name, as np.memmap keeps it (mic.sharestore keys a sound's saved
+        # cut shares by it); abspath, not resolve(): no trip to the disk
+        self.filename = os.path.abspath(path)
         assert _create_file is not None   # only made where it's there (_map)
         size = path.stat().st_size
         # shared as Python's open() shares a file (read, write; not delete), and held
