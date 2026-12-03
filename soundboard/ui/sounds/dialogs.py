@@ -1677,7 +1677,7 @@ class EditDialog(EditDialogParts, QDialog):
         nothing is lost: not the draft, its Undo, the selection or where it plays."""
         if on == self.advanced():
             return
-        screen = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+        screen = fit.screen_room(self)
         if on:
             if self.adv is None:
                 self.adv = AdvancedView(self)

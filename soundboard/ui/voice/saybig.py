@@ -13,11 +13,12 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QMargins, QPoint, Qt, QTimer
 from PySide6.QtGui import QCursor, QGuiApplication, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QLineEdit, QPlainTextEdit, QPushButton,
+from PySide6.QtWidgets import (QLineEdit, QPlainTextEdit, QPushButton,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _
+from soundboard.ui.kit import fit
 from soundboard.ui.kit.modalframe import SHADOW, InfoCard
 from soundboard.ui.kit import busy, panel
 
@@ -100,7 +101,7 @@ class SayBigPopup(InfoCard):
         m = lay.contentsMargins() if lay is not None else QMargins()
         corner = a.mapToGlobal(QPoint(0 if rtl else a.width(), a.height() + 6))
         x = corner.x() - m.left() if rtl else corner.x() - self.width() + m.right()
-        scr = (a.screen() or QApplication.primaryScreen()).availableGeometry()
+        scr = fit.screen_room(a)
         win = a.window().geometry()
         left = max(scr.left(), win.left()) - m.left()
         right = min(scr.right(), win.right()) + m.right()
@@ -140,8 +141,7 @@ class QuickSayBox(QWidget):
             self.ed.setFocus()
             return
         self._was = self._front() or 0
-        scr = QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
-        g = scr.availableGeometry()
+        g = fit.screen_room(QGuiApplication.screenAt(QCursor.pos()))
         self.adjustSize()
         self.move(g.left() + (g.width() - self.width()) // 2, g.top() + g.height() // 4)
         self.show()

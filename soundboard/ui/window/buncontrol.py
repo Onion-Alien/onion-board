@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
+from soundboard.ui.kit import fit
 from soundboard.core import usage
 from soundboard.control import winkeys
 from soundboard.i18n import _
@@ -75,8 +76,7 @@ class BunControl(Controller):
             return
         spot = b.geometry().center()
         if full:
-            room = (QApplication.screenAt(spot) or mw.screen()
-                    or QApplication.primaryScreen()).availableGeometry()
+            room = fit.screen_room(QApplication.screenAt(spot), mw)
             want = QSize(min(FULL_FROM_BUN.width(), room.width() - 40),
                          min(FULL_FROM_BUN.height(), room.height() - 40))
             if mw.isMaximized() or mw.isFullScreen():
