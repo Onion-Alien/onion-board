@@ -462,9 +462,9 @@ class Config:
     lite_mode: bool = False
     ram_release_interval: int = 0   # seconds between automatic cleanups (0 is Off)
     lite_hint_done: bool = False   # a slower PC was told about lite mode once
-    # how much room the unpacked copies of sounds may take (soundboard.sounds.cachelimit):
-    # "fast" all of them, "lite" long ones up to cache_cap_gb, "off" long ones only while
-    # they play
+    # how much room the unpacked copies of sounds took, before long sounds played from
+    # their files (soundboard.sounds.cachelimit): "fast", "lite" (long ones up to
+    # cache_cap_gb), "off". No longer used; kept so an older version finds them as it left them
     cache_mode: str = "fast"
     cache_cap_gb: int = 2
     cache_big_asked: bool = False   # the "your sounds take a lot of space" pop-up was answered
