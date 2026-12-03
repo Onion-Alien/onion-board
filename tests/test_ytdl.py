@@ -1620,3 +1620,17 @@ def test_a_search_that_timed_out_is_tried_once_more(monkeypatch):
     with pytest.raises(ytdl.FetchError):
         ytdl.search("what is love", 5)
     assert len(calls) == 1
+
+
+def test_a_direct_download_cancelled_part_way_leaves_nothing(monkeypatch, tmp_path):
+    class Long(_Resp):
+        headers = {"Content-Length": "400000"}
+    monkeypatch.setattr(ytdl.net, "urlopen", lambda *a, **k: Long(b"ID3" + b"\0" * 399997))
+    monkeypatch.setattr(ytdl.tempfile, "tempdir", str(tmp_path))
+
+    def progress(_f):
+        raise ytdl.Cancelled
+    with pytest.raises(ytdl.Cancelled):
+        ytdl._download_direct("https://www.myinstants.com/media/sounds/vine-boom.mp3",
+                              None, progress)
+    assert not list(tmp_path.glob("sb-ytdl-*"))

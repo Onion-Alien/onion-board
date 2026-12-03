@@ -102,6 +102,12 @@ class FetchError(DownloadError):
     proxy = False   # the proxy / Tor failed, not yt-dlp (set by _readable)
 
 
+class Cancelled(BaseException):
+    """Raised from a download's progress callback when the user cancelled it: the
+    download stops there (the helper process is ended, the temp folder deleted).
+    A BaseException, so no `except Exception` on the way retries or reports it."""
+
+
 class SwitchedOff(DownloadError):
     """The site (or finding sounds online at all) is switched off in Settings > Privacy
     & security: nothing was looked up or sent. The message says so."""

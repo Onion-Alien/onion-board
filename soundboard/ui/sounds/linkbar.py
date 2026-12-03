@@ -83,8 +83,9 @@ class LinkBar(QFrame):
         self._busy_url = ""
         self._busy_title = ""         # the running pick's title (another card may show now)
         self._queue_list: list[dict] = []   # other links' picks, run one after another
-        # each download is a numbered job: a cancelled one's worker still runs to its end
-        # (yt-dlp can't be stopped halfway), and everything it sends after is dropped
+        # each download is a numbered job: a cancelled one stops at its next progress
+        # (ytdl.Cancelled), or after the look-up or import it's in, and everything it
+        # sends after is dropped
         self._job = 0
         self._stop: threading.Event | None = None   # the running job's cancel flag
         self._add_too: threading.Event | None = None   # Play promoted to Add+Play mid-download
@@ -577,6 +578,11 @@ class LinkBar(QFrame):
         the link's title as the bar has it (the file's name when `got` is used)."""
         def emit(kind, url, payload):
             busy.emit(self._msg, kind, url, payload, job)
+
+        def progress(f):
+            if stop is not None and stop.is_set():
+                raise ytdl.Cancelled   # Cancel: the download itself stops, not only its import
+            emit("progress", url, f)
         path = got[1] if got else None
         title = ""
         keep = False
@@ -592,7 +598,7 @@ class LinkBar(QFrame):
                 if kind == "play":   # no pad to put the picture on: it only slows it down
                     more["thumbnail"] = False
                 path, title = ytdl.download_audio(
-                    url, progress=lambda f: emit("progress", url, f),
+                    url, progress=progress,
                     auto_update=auto_update, **more)
                 emit("title", url, title)
             if stop is not None and stop.is_set():
@@ -644,6 +650,9 @@ class LinkBar(QFrame):
                     saved = _("The video couldn't be saved ({error}).",
                               error=errors.plain(e))
             emit("added", url, (meta, data, title, saved))
+        except ytdl.Cancelled:   # stopped mid-download (the temp folder is gone already)
+            log.info("link %s cancelled for %s", kind, url)
+            emit("cancelled", url, None)
         except ytdl.TorBlocked as e:   # the bar offers to try it without Tor
             log.warning("link %s turned away over Tor for %s", kind, url)
             emit("why", url, "proxy")

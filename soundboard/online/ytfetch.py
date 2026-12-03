@@ -470,6 +470,9 @@ def _download_direct(url, dest, progress, direct: bool = False) -> tuple[Path, s
         out = DownloadError(_("Download failed ({error})", error=errors.plain(e)))
         out.raw = str(e)   # errors.download_reason: the words above are translated
         raise out from e
+    except BaseException:   # Cancelled from `progress`: nothing half-downloaded kept
+        drop()
+        raise
     title = _direct_title(url)
     sourceinfo.save_for(tmp, {"title": title}, url)   # the pad menu's Open on Myinstants
     return path, title

@@ -209,6 +209,9 @@ class _Helper:
         except (EOFError, OSError, BrokenPipeError) as e:
             self.kill()
             raise Unavailable(f"the download helper stopped: {e}") from e
+        except BaseException:   # the download was cancelled (ytdl.Cancelled from progress):
+            self.kill()         # the helper would keep downloading it to the end
+            raise
 
 
 def _wait(proc):

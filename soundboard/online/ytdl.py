@@ -73,7 +73,8 @@ from soundboard.core import errors  # noqa: F401
 from soundboard.i18n import _  # noqa: F401
 from soundboard.online import ytsites, ytupdate, ytfetch, ytsearch
 from soundboard.online.ytsites import (  # noqa: F401
-    blocked_by_site, BROWSER_HEADERS, DownloadError, FEATURE, FetchError, _gate, IMAGE_EXTS, _lock,
+    blocked_by_site, BROWSER_HEADERS, Cancelled, DownloadError, FEATURE, FetchError, _gate,
+    IMAGE_EXTS, _lock,
     MAX_BYTES, MYINSTANTS, _over_tor, PLAYLIST, PROGRESS_EVERY_S, Result, RETRY_CHECK_AFTER,
     RETRY_CLIENTS,
     RETRY_PAUSE_S, _SharedLock, silent_over_tor, site_allowed, site_feature, _site_name, site_of,
