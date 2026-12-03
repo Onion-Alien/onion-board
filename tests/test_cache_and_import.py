@@ -147,6 +147,52 @@ def test_load_all_skips_sounds_an_earlier_load_is_still_decoding(app_dir, monkey
     assert sorted(decoded) == ["other", "slow"] and not w.soundctl._loading
 
 
+def test_load_all_loads_side_by_side_on_a_pc_with_cores(app_dir, monkeypatch):
+    """A big board's sounds load on a few threads at once (each lets go of Python's
+    lock for most of its work); every one still arrives once, a failure included.
+    A PC with few cores keeps one thread."""
+    from soundboard.ui.window import soundscontrol as mw
+    monkeypatch.setattr(mw.os, "cpu_count", lambda: 16)
+    assert mw.load_workers(100) == 3 and mw.load_workers(2) == 2
+    monkeypatch.setattr(mw.os, "cpu_count", lambda: 4)
+    assert mw.load_workers(100) == 1
+    monkeypatch.setattr(mw.os, "cpu_count", lambda: 16)
+    metas = [SoundMeta(id=f"s{i}", name=f"s{i}", file=f"s{i}.wav") for i in range(12)]
+    lock, busy, most, threads = threading.Lock(), [0], [0], set()
+
+    def load(m):
+        with lock:
+            busy[0] += 1
+            most[0] = max(most[0], busy[0])
+            threads.add(threading.get_ident())
+        time.sleep(0.05)
+        with lock:
+            busy[0] -= 1
+        if m.id == "s5":
+            raise OSError("unreadable")
+        return np.zeros((10, 2), np.int16)
+    monkeypatch.setattr(mw, "load_sound", load)
+    for f in ("prune_cache", "cache_keep"):
+        monkeypatch.setattr(mw, f, lambda *a: set())
+    monkeypatch.setattr(mw.thumbs, "prune", lambda *a: None)
+    monkeypatch.setattr(mw.trash, "prune", lambda *a: None)
+    loaded = []
+    win = SimpleNamespace(cfg=SimpleNamespace(sounds=metas), audio={},
+                          engine=SimpleNamespace(prepare=lambda *a: None),
+                          bridge=SimpleNamespace(
+                              loaded=SimpleNamespace(emit=lambda sid, d, err: loaded.append(
+                                  (sid, err != ""))),
+                              cache_size=SimpleNamespace(emit=lambda *a: None)),
+                          cachectl=SimpleNamespace(sleeps=lambda m: False))
+    ctl = SimpleNamespace(mw=win, _loading=set(), _load_thread=None, _tidied=True,
+                          _live_metas=lambda: list(metas))
+    mw.SoundsControl._load_all(ctl)
+    ctl._load_thread.join(10)
+    assert not ctl._load_thread.is_alive()
+    assert sorted(loaded) == sorted((m.id, m.id == "s5") for m in metas)
+    assert most[0] == 3 and len(threads) == 3 and not ctl._loading
+
+
 def test_load_sound_decodes_once_then_uses_the_cache(app_dir, monkeypatch):
     p = wav(app_dir / "s.wav")
     m = SoundMeta(id="s1", name="s", file=str(p))

@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import html
 import logging
+import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -38,6 +40,15 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
+def load_workers(count: int) -> int:
+    """Threads that load a board's sounds side by side. Most of a sound's load (reading
+    its file, the cut shares' FFT, a copy at a 44.1 kHz device's rate) lets go of
+    Python's lock, so two or three load a big board about twice as fast as one. A PC
+    with few cores keeps one: each thread waiting for Python's lock there spins a core
+    that the game, the audio and the window need."""
+    return max(1, min(3, (os.cpu_count() or 1) // 4, count))
+
+
 class SoundsControl(Controller):
     """Loading and adding the sounds of one MainWindow (``mw``)."""
 
@@ -59,21 +70,30 @@ class SoundsControl(Controller):
         self._tidied = True
         prev = self._load_thread
 
+        def one(m):
+            try:
+                if mw.cachectl.sleeps(m):   # a long one: read in when it's pressed
+                    mw.bridge.slept.emit(m.id)
+                    return
+                data = load_sound(m)   # from the cache after the first run
+                mw.engine.prepare(m.id, data)
+                mw.bridge.loaded.emit(m.id, data, "")
+            except Exception as e:  # noqa: BLE001
+                log.warning("can't load %s: %s", m.file, e)
+                mw.bridge.loaded.emit(m.id, None, errors.plain(e))
+            finally:
+                self._loading.discard(m.id)
+
         def run():
             t0 = time.monotonic()
-            for m in todo:
-                try:
-                    if mw.cachectl.sleeps(m):   # a long one: read in when it's pressed
-                        mw.bridge.slept.emit(m.id)
-                        continue
-                    data = load_sound(m)   # from the cache after the first run
-                    mw.engine.prepare(m.id, data)
-                    mw.bridge.loaded.emit(m.id, data, "")
-                except Exception as e:  # noqa: BLE001
-                    log.warning("can't load %s: %s", m.file, e)
-                    mw.bridge.loaded.emit(m.id, None, errors.plain(e))
-                finally:
-                    self._loading.discard(m.id)
+            n = load_workers(len(todo))
+            if n <= 1:
+                for m in todo:
+                    one(m)
+            else:   # (the pool's threads start here, on the load thread: never the UI's)
+                with ThreadPoolExecutor(n, thread_name_prefix="load") as pool:
+                    for _ in pool.map(one, todo):
+                        pass
             if prev is not None:   # done only once the sounds it skipped are, too
                 prev.join()
             live = self._live_metas()   # as of now, not of the start
