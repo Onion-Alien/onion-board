@@ -571,7 +571,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                                       "Only you hear it."))
         self.btn_compare.toggled.connect(self._compare_toggled)
         test.insertWidget(1, self.btn_compare)
-        self.btn_compare.setVisible(self.COMPARE_ORIGINAL)   # in both modes
+        if not self.COMPARE_ORIGINAL:   # (shown in both modes otherwise)
+            self.btn_compare.hide()
 
     def _editor_mode(self, index):
         """Simple or Advanced: the same voice, the same effect picked (no Undo step)."""

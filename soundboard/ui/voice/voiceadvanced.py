@@ -868,10 +868,10 @@ class VoiceAdvanced(QWidget):
                 mv.setSpacing(10)
                 for q in rest:
                     self._param(q, cfg.get(q.key, q.default), mv)
-                self.more_box.setVisible(self.more_open)
                 self.more_pill.toggled.connect(self._more_toggled)
                 self.settings.addWidget(self.more_pill)
                 self.settings.addWidget(self.more_box)
+                self.more_box.setVisible(self.more_open)   # (once it has a parent)
         else:
             self.settings.addWidget(self.modified)
             for q in cls.params:
