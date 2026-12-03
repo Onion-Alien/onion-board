@@ -118,6 +118,9 @@ jobs:
         shell: pwsh
         run: |
           ./build.ps1 -Clean -NoInstaller
+          # (SignPath checks every signed file says this version)
+          $v = .venv\Scripts\python -c "import soundboard; print(soundboard.__version__)"
+          "VERSION=$v" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           .venv\Scripts\python scripts\buildtools\codesign.py collect dist\OnionBoard build\tosign
           if ($LASTEXITCODE -ne 0) { throw "codesign.py collect failed" }
           "Code signing: $(if ($env:SIGN -eq 'true') { 'on' } else { 'off (no tag, or SignPath not set up)' })" |
@@ -143,6 +146,8 @@ jobs:
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: build/signed
+          parameters: |
+            version: "${{ env.VERSION }}"
       # Signed or not, the same files go back (unsigned they're the same bytes), and the
       # helpers' copies and the mic helper's manifest are redone from them.
       - name: Put the signed programs back
@@ -191,6 +196,8 @@ jobs:
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 3600
           output-artifact-directory: build/installer-signed
+          parameters: |
+            version: "${{ env.VERSION }}"
       - name: Release files
         id: files
         shell: pwsh
