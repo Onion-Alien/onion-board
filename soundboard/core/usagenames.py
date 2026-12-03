@@ -294,6 +294,10 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "voice-code-shared", "voice-code-imported",
             # the Random voice card (or its key) and a voice changer voice's Hear it
             "voice-roll", "voice-hear",
+            # Computer voices to download: the list opened, a voice heard, downloaded or
+            # removed, a downloaded voice's card, Get AI voices from the list
+            "computer-voices-list", "computer-voice-hear", "computer-voice-download",
+            "computer-voice-remove", "computer-voice-card", "computer-voices-get-addon",
             # Edit voice's Reset, Mix in a voice, and Edit voice from a card's right-click
             "voice-edit-reset", "voice-mix-in", "voice-edit-menu",
             "voice-edit-advanced", "voice-edit-compare", "voice-layer-added",

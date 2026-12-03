@@ -377,6 +377,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     on when it's one that comes with the app, by its name there (`used/voice-used-robot`,
     `ai-voice-used-bear`); a voice you made or imported only as `voice-used-own` /
     `ai-voice-used-own`: never its name, its settings or its code;
+  - computer voices to download: the list opened, a voice heard, downloaded or removed,
+    a downloaded voice's card picked and *Get AI voices* from the list
+    (`used/computer-voices-list`, `computer-voice-hear`, `computer-voice-download`,
+    `computer-voice-remove`, `computer-voice-card`, `computer-voices-get-addon`): never
+    which voice;
   - *Free packs* opened, a sample heard and which built-in pack was added
     (`used/packs-opened`, `pack-heard`, `pack-added-memes`, `-gaming`, `-tv-movies`,
     `-anime`, `-sports`, `-streamer`, `-esports`, `-general`, `-podcast`, `-halloween`,
