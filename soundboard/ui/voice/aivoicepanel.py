@@ -50,6 +50,7 @@ from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE
                                               voice_kind)
 from soundboard.ui.voice.aivoicemine import AiVoiceMine
 from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.voice.pocketttssection import ClipVoicesSection
 from soundboard.ui.voice.aivoicerun import LOAD_TIMEOUT_MS, AiVoiceRun  # noqa: F401
 
 log = logging.getLogger(__name__)
@@ -456,6 +457,8 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.opts.hide()
         v.addSpacing(12)   # (between two sources, more than between their parts)
         v.addWidget(self.sec_computer)
+        self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: voices from a clip
+        v.addWidget(self.sec_clips)
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
 
