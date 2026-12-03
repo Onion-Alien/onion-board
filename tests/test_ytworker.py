@@ -480,3 +480,21 @@ def test_slim_and_hooks_do_not_raise_typeerror_on_unexpected_shapes():
     ytworker._listed_art_only(ydl)
     assert ie._extract_thumbnails(None, extra=1) is None
     assert ie._extract_thumbnails({"user": "not-a-dict"}) is None
+
+
+def test_a_cancelled_download_ends_its_helper():
+    """Cancel raises ytdl.Cancelled from the progress callback: the helper is ended,
+    not left downloading to the end with nobody reading its answer."""
+    from multiprocessing import Pipe
+    from soundboard.online import ytdl
+    mine, theirs = Pipe()
+    h = ytworker._Helper.__new__(ytworker._Helper)
+    h.conn, killed = mine, []
+    h.kill = lambda: killed.append(True)
+    theirs.send(("progress", 0.1))
+
+    def progress(_f):
+        raise ytdl.Cancelled
+    with pytest.raises(ytdl.Cancelled):
+        h.call(("download",), timeout=5, progress=progress)
+    assert killed

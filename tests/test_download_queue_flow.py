@@ -480,3 +480,22 @@ def test_cancelling_merged_queued_card_clears_both_add_and_play(net):
     net.w.download_bar.cancel_requested.emit(B)
     assert net.bar().waiting == []
     assert sorted(net.done) == [(B, "add", False), (B, "play", False)]
+
+
+def test_cancel_stops_the_download_itself(net, monkeypatch):
+    """Cancel used to let yt-dlp download to the end in the background: its next
+    progress now stops it (ytdl.Cancelled), and nothing is played or said."""
+    stopped = []
+
+    def download(url, progress=None, **kw):
+        try:
+            progress(0.5)
+        except linkbar_mod.ytdl.Cancelled:
+            stopped.append(url)
+            raise
+        return f"C:/nowhere/{url[-3:]}.m4a", NAMES[url]
+    monkeypatch.setattr(linkbar_mod.ytdl, "download_audio", download)
+    net.click(A, play=True)
+    net.w.download_bar.cancel_requested.emit(A)
+    net.land(A)
+    assert stopped == [A] and net.played() == [] and not net.bar().failed
