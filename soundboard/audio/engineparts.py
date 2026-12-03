@@ -459,12 +459,23 @@ class Ring:
                 self._fade_in = True
 
     def read(self, n: int) -> np.ndarray | None:
+        return self._take(n, make=True)
+
+    def skip(self, n: int):
+        """read(n) with the frames thrown away: the ring moves on (fill, drift
+        tracking, priming) exactly as a read would, but no block is made, copied or
+        stretched. For a ring kept drained while its frames aren't heard."""
+        self._take(n, make=False)
+
+    def _take(self, n: int, make: bool) -> np.ndarray | None:
         with self.lock:
             if self._stop_left:
                 k = min(n, self.count, self._stop_left)
-                out = np.zeros((n, CH), np.float32)
-                g = (self._stop_left - np.arange(1, k + 1)) / np.float32(self.fade)
-                out[:k] = self._peek(k) * g.astype(np.float32)[:, None]
+                out = None
+                if make:
+                    out = np.zeros((n, CH), np.float32)
+                    g = (self._stop_left - np.arange(1, k + 1)) / np.float32(self.fade)
+                    out[:k] = self._peek(k) * g.astype(np.float32)[:, None]
                 self.r = (self.r + k) % self.cap
                 self.count -= k
                 self._stop_left -= k
@@ -505,12 +516,16 @@ class Ring:
                 k = min(self.count, n)
                 if not k:
                     return None
-                out = np.zeros((n, CH), np.float32)
-                out[:k] = self._peek(k) * np.linspace(1, 0, k, dtype=np.float32)[:, None]
+                out = None
+                if make:
+                    out = np.zeros((n, CH), np.float32)
+                    out[:k] = self._peek(k) * np.linspace(1, 0, k, dtype=np.float32)[:, None]
                 self.r = (self.r + k) % self.cap
                 self.count -= k
                 return out
-            if m == n:
+            if not make:
+                out = None
+            elif m == n:
                 out = self._peek(n)
             elif nativedsp.LIB is not None:   # the stretch below, read from the ring itself
                 out = nativedsp.ring_cubic(self.buf, self.r, min(m + 2, self.count), self._last,
@@ -529,8 +544,9 @@ class Ring:
             self.count -= m
             if self._fade_in:   # (re)starting or after a skip: no hard edge
                 self._fade_in = False
-                k = min(self.fade, n)
-                out[:k] *= np.linspace(0, 1, k, dtype=np.float32)[:, None]
+                if out is not None:
+                    k = min(self.fade, n)
+                    out[:k] *= np.linspace(0, 1, k, dtype=np.float32)[:, None]
             if self.auto_drift and not self.track_drift:
                 self._estimate(n)
             return out
