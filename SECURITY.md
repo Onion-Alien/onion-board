@@ -562,8 +562,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   itself ended the app, also Qt's own words with every name, path and number taken out
   (such as `qthread-destroyed-while-thread-is-still-running`), the kind of thread
   (`MainThread`, or `Dummy-N` for one Qt started) and the line of Onion Board's code
-  running then. The app works this out on your PC, from its own notes and Windows'
-  Application log.
+  running then. About the screens, only counts, seconds and yes/no: whether the app's
+  guard for Windows having no monitor was on, how many times it held the screens through
+  one, how many monitors Windows listed and how many seconds since Windows last said the
+  displays changed (never a monitor's name, size or ID). The app works this out on your
+  PC, from its own notes and Windows' Application log.
 - `startup-failed/<version>/<why>`, once, for a run that died before it got that far
   (a crash while a module or Qt loaded), with the same kind of detail when it's there
   (the native stacks faulthandler caught, or Windows' own error for that run's process),

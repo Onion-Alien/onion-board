@@ -502,3 +502,111 @@ def test_quitting_step_is_persisted_on_slow_shutdown_and_diagnosed(app_dir, monk
     assert event["attrs"]["offset"] == "0x1c8d8"
     assert "0x1c8d8" not in event["attrs"]["detail"]
     w.stopped()
+
+
+# ------------------------------------------------------------- the screens (screenkeep)
+
+NO_SCREENS_APP = r'''
+import ctypes, json, pathlib, sys
+from ctypes import wintypes as wt
+sys.path.insert(0, sys.argv[1])
+from PySide6.QtCore import qFatal
+from PySide6.QtWidgets import QApplication, QWidget
+from soundboard.core import applog
+from soundboard.win import screenkeep
+app = QApplication([])
+applog.install_hooks(pathlib.Path(sys.argv[2]) / applog.LOG_NAME, "9.9.9")
+keep = "keep" in sys.argv
+if keep:
+    assert screenkeep.install()
+print(json.dumps([s.name() for s in app.screens()]), flush=True)
+w = QWidget(); w.winId()
+u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+k.VirtualProtect.argtypes = (ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, ctypes.c_void_p)
+addr = ctypes.cast(u.EnumDisplayMonitors, ctypes.c_void_p).value
+assert k.VirtualProtect(addr, 8, 0x40, ctypes.byref(wt.DWORD()))
+ctypes.memmove(addr, b"\xb8\x01\x00\x00\x00\xc3", 6)   # Windows lists no monitor
+u.SendMessageW(wt.HWND(screenkeep._observer(screenkeep._user32())), 0x7E, 32, 0)
+app.processEvents()
+if keep:   # it kept the screens: Qt's own words from the reports, by hand
+    qFatal("Cannot create window: no screens available")
+x = QWidget(); x.winId()   # Qt without it: "Cannot create window: no screens available"
+'''
+
+
+def _no_screens_run(tmp_path, *args):
+    r = subprocess.run(
+        [sys.executable, "-c", NO_SCREENS_APP, str(Path(exitwatch.__file__).parents[2]),
+         str(tmp_path), *args],
+        env={**__import__("os").environ, "QT_QPA_PLATFORM": "windows"}, timeout=60,
+        capture_output=True, text=True, creationflags=0x08000000)
+    assert r.returncode & 0xFFFFFFFF == 0xC0000409, (hex(r.returncode), r.stdout, r.stderr)
+    return json.loads(r.stdout.splitlines()[0])   # the monitors' names, to look for
+
+
+def _next_start(tmp_path, monkeypatch):
+    state, native = exitwatch.read_last(tmp_path)
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / applog.LOG_NAME)
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: [
+        {"kind": "windows-error", "code": "fast-fail", "module": "Qt6Core.dll"}])
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    event, path = exitwatch.check_last(tmp_path, state, native,
+                                       usage.event("unclean_exit", version="9.9.9"))
+    return event, path
+
+
+windows_x64 = pytest.mark.skipif(
+    sys.platform != "win32" or __import__("platform").machine().upper() != "AMD64",
+    reason="Windows x64 only")
+
+
+@windows_x64
+def test_qt_losing_every_screen_says_so_at_the_next_start(tmp_path, monkeypatch):
+    """The reports' crash, for real: no monitor, Qt drops its screens and the next
+    window ends the app. The next start says screenkeep wasn't on and Windows listed no
+    monitor, and never a monitor's name."""
+    names = _no_screens_run(tmp_path)
+    event, path = _next_start(tmp_path, monkeypatch)
+    attrs = event["attrs"]
+    assert attrs["qt_fatal"] == "cannot-create-window-no-screens-available"
+    assert attrs["screen_keep"] == "no" and attrs["screen_held"] == 0
+    assert attrs["screen_monitors"] == 0
+    assert "screen_change_s" not in attrs   # only screenkeep hears the change
+    assert names and not any(n in json.dumps(event) for n in names)
+    assert "Screens:  keep no, held 0, monitors 0" in path.read_text(encoding="utf-8")
+
+
+@windows_x64
+def test_with_screenkeep_on_the_report_has_what_it_held(tmp_path, monkeypatch):
+    names = _no_screens_run(tmp_path, "keep")
+    event, _ = _next_start(tmp_path, monkeypatch)
+    attrs = event["attrs"]
+    assert attrs["screen_keep"] == "yes" and attrs["screen_held"] == 1
+    assert attrs["screen_monitors"] == 0 and 0 <= attrs["screen_change_s"] <= 5
+    assert not any(n in json.dumps(event) for n in names)
+
+
+def test_the_heartbeat_keeps_the_screens(app_dir, monkeypatch):
+    monkeypatch.setattr(exitwatch, "HEARTBEAT_S", 0.05)
+    monkeypatch.setattr(exitwatch, "screen_status",
+                        lambda: {"keep": "yes", "held": 2, "monitors": 1, "change_s": 40})
+    try:
+        exitwatch.start(app_dir)
+        end = time.monotonic() + 5
+        while time.monotonic() < end and "screens" not in exitwatch.read_last(app_dir)[0]:
+            time.sleep(0.05)
+        state = exitwatch.read_last(app_dir)[0]
+    finally:
+        exitwatch.stopped()
+    assert exitwatch.screen_attrs(state) == {"screen_keep": "yes", "screen_held": 2,
+                                             "screen_monitors": 1, "screen_change_s": 40}
+
+
+@pytest.mark.parametrize("screens, want", [
+    (None, {}),
+    ({"keep": "maybe", "held": True, "monitors": -1, "change_s": "12", "name": "VG248"}, {}),
+    ({"keep": "no", "held": 0, "monitors": 0}, {"screen_keep": "no", "screen_held": 0,
+                                                "screen_monitors": 0}),
+])
+def test_screen_attrs_send_only_counts_seconds_and_yes_no(screens, want):
+    assert exitwatch.screen_attrs({"screens": screens}) == want
