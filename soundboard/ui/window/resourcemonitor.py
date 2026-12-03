@@ -18,7 +18,7 @@ from soundboard.core import feedback, hangwatch, uigc
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
 from soundboard.sounds import paths, thumbs
-from soundboard.ui.kit import busy, icons, worker
+from soundboard.ui.kit import busy, fit, icons, worker
 from soundboard.ui.kit.panel import card, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
 from soundboard.ui.window.controller import Controller
@@ -364,7 +364,7 @@ class ResourceMonitor(QWidget):
 
     def popup(self, anchor: QWidget, *, above: bool):
         self._anchor = anchor
-        screen = anchor.screen().availableGeometry()
+        screen = fit.screen_room(anchor)   # (none for a moment: every monitor off)
         room = self._control.mw.geometry().intersected(screen)
         self.ensurePolished()
         if room.width() < self.minimumSizeHint().width():
