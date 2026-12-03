@@ -118,6 +118,12 @@ class SetupShow(BunnyWidget):
             return
         self._result = ok
 
+    def cancel(self):
+        """Gone at once, with no ending: what it showed is moot (another mic was
+        picked while Windows was still loading it on the one before)."""
+        if self.on:
+            self._stop()
+
     def hideEvent(self, ev):
         super().hideEvent(ev)
         # hidden in his ending (a first start plays it on the Setup tab behind the

@@ -7,9 +7,10 @@ UI thread."""
 from __future__ import annotations
 
 import logging
+import time
 from typing import TYPE_CHECKING
 
-from PySide6.QtWidgets import QCheckBox, QComboBox
+from PySide6.QtWidgets import QCheckBox, QComboBox, QGraphicsOpacityEffect
 
 from soundboard.audio import appaudio
 from soundboard.mic import directmic
@@ -18,7 +19,7 @@ from soundboard.sounds import library
 from soundboard.audio import engine as eng
 from soundboard.audio.engine import is_virtual as is_virtual_cable
 from soundboard.i18n import _
-from soundboard.ui.kit import modalframe, worker
+from soundboard.ui.kit import busy, modalframe, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.crashdialog import free_dialog
 
@@ -61,11 +62,22 @@ class RouteControl(Controller):
         cb.view().setMinimumWidth(cb.view().sizeHintForColumn(0) + 32)   # whole names
         cb.blockSignals(False)
 
-    def on_device(self, cb, attr, follow: bool = True):
-        """A Devices box was picked. `follow`: a new My mic on the mic route takes the
-        mic effect along (Windows asks); not when use_mic picked it (no prompt there)."""
+    def on_device(self, cb, attr):
+        """A Devices box was picked. A new My mic on the mic route never sets the mic
+        effect up by itself: the card says the sounds aren't in that mic yet, with its
+        button (the click is theirs). While a set-up runs, where the sounds go and the
+        mic stay as they are (lock_while_setting_up); a pick that gets here anyway goes
+        back."""
         mw = self.mw
         name = cb.currentData()
+        if mw._attaching and attr in ("route", "mic_device"):
+            i = cb.findData(mw.cfg.mic_device) if attr == "mic_device" else -1
+            if i >= 0:
+                cb.blockSignals(True)
+                cb.setCurrentIndex(i)
+                cb.blockSignals(False)
+            self._show_route()
+            return
         if attr == "route":
             if name and name.startswith(ROUTE_DEVICE):   # a device by name
                 dev = name[len(ROUTE_DEVICE):] or None
@@ -75,6 +87,12 @@ class RouteControl(Controller):
                 self.set_route(name, by_hand=True)
             return
         setattr(mw.cfg, attr, name)
+        if attr == "mic_device" and time.monotonic() < mw._settle_until \
+                and not directmic.works(directmic.status(name)):
+            # still waiting for Windows to load it on the mic before: that wait (its
+            # "Starting…" and its "done") was about that mic, not this one
+            mw._settle_until, mw._done_toast = 0.0, None
+            mw.setup_show.cancel()   # (not a failure: never his sad ending)
         if attr == "mon_device":
             # picking Windows' default keeps following it; anything else stays put
             if not mw.cfg.mon_follows_default:   # not looked at while not following
@@ -100,9 +118,6 @@ class RouteControl(Controller):
         def opened(ends):
             if ends is not None:
                 mw.micctl._set_cable_bad(ends)
-            if follow and attr == "mic_device" and mw.cfg.route == "mic" \
-                    and directmic.status(name) == "other":
-                mw.micctl.attach_mic()   # it follows you to the new mic
             mw.statusctl._update_status()
             self._prepare_all()
         mw.devctl._device_job(plan, opened)
@@ -168,6 +183,32 @@ class RouteControl(Controller):
         mw.seg_device.setVisible(route == "device" and not to_mic)
         (mw.seg_mic if to_mic else mw.seg_off if route == "off"
          else mw.seg_device if route == "device" else mw.seg_cable).setChecked(True)
+        self.lock_while_setting_up()
+
+    def lock_while_setting_up(self):
+        """While the mic effect is being set up (Windows' prompt, its audio restart),
+        nothing that changes where it goes or starts another set-up takes a click: the
+        switch, the mic box and Send to (Settings' copies too). Greyed and click-proof
+        (busy.set_busy), never disabled: that moved the keyboard focus elsewhere."""
+        mw = self.mw
+        on = bool(mw._attaching)
+        boxes = [mw.cb_mic, mw.cb_route]
+        for w in (mw.seg_mic, mw.seg_cable, mw.seg_off, mw.seg_device, *boxes):
+            busy.set_busy(w, on)
+        # its unpicked buttons are grey already: the whole switch fades, so it reads locked
+        sw = mw.seg_mic.parentWidget()
+        if sw is not None and on != isinstance(sw.graphicsEffect(), QGraphicsOpacityEffect):
+            if on:
+                fade = QGraphicsOpacityEffect(sw)
+                fade.setOpacity(0.45)
+                sw.setGraphicsEffect(fade)
+            else:
+                sw.setGraphicsEffect(None)  # pyright: ignore[reportArgumentType]  (None: no effect)
+        setctl = getattr(mw, "setctl", None)
+        if setctl is not None and setctl.settings_open():
+            for cb, src in getattr(setctl._settings_dlg, "dev_combos", ()):
+                if src in boxes:
+                    busy.set_busy(cb, on)
 
     def _show_route(self):
         """The Setup tab follows the route: the switch says it, and on the cable or a
@@ -238,6 +279,9 @@ class RouteControl(Controller):
         up (use_mic) is dropped. Not installed: the card says so and has its Install
         button; the switch itself never starts an install."""
         mw = self.mw
+        if self.mw._attaching:   # (locked while it's set up: lock_while_setting_up)
+            self._show_route()
+            return
         self.finding_mic = False
         self._find_id += 1
         if mw.cfg.route == "cable":
@@ -262,7 +306,7 @@ class RouteControl(Controller):
             mw.micctl._pick_mic()
             return
         mw.cb_mic.setCurrentIndex(i)
-        self.on_device(mw.cb_mic, "mic_device", follow=False)
+        self.on_device(mw.cb_mic, "mic_device")
         if directmic.works(directmic.status(name)):   # on it already: no prompt
             self.set_route("mic", attached=True)
             mw.statusctl._update_status()
@@ -272,6 +316,9 @@ class RouteControl(Controller):
     def use_nobody(self):
         """The Your mic card's Nobody switch: only you hear your sounds. A Driver click
         still being looked up (use_mic) is dropped."""
+        if self.mw._attaching:   # (locked while it's set up: lock_while_setting_up)
+            self._show_route()
+            return
         self.finding_mic = False
         self._find_id += 1
         self.set_route("off", by_hand=True)
@@ -301,7 +348,7 @@ class RouteControl(Controller):
             or (dflt if dflt in ins else next(iter(ins), None))
         if mic and mic != c.mic_device:
             mw.cb_mic.setCurrentIndex(mw.cb_mic.findData(mic))
-            self.on_device(mw.cb_mic, "mic_device", follow=False)
+            self.on_device(mw.cb_mic, "mic_device")
         # never Windows' admin prompt from the switch: not on the mic yet, the card says
         # so and its "Put my sounds straight into my mic" button sets it up
         self.set_route("mic", by_hand=True, unset=True)
