@@ -1,13 +1,13 @@
-"""How much room the board's unpacked sounds take, in the main window
-(soundboard.sounds.cachelimit says why and what the modes do).
+"""Long sounds' renders in the cache, kept to their size, in the main window
+(soundboard.sounds.cachelimit says why).
 
-In "lite" and "off" a long sound without its unpacked copy is *asleep*: its pad looks
-ready, and a press reads it in (`wake`) and plays it once it's in, the way a press
-during the first load does (PlaybackControl.loaded). After each sound comes in, and
-while files are added, `trim` packs the least lately played long sounds away again
-until the rest fit. In "fast" (the default) nothing sleeps, and once the cache passes
-cachelimit.BIG_BYTES the "Your sounds take a lot of space" pop-up offers the other
-modes, once (ui/sounds/cachedialog.py).
+Long sounds play straight from their own files (soundboard.sounds.stream). One whose
+changes a stream can't make is rendered into the cache instead, and those renders are
+kept to cachelimit.CAP_BYTES between them: after each sound comes in, and while files are
+added, `trim` packs the least lately played away again. A long sound without its render
+is *asleep*: its pad looks ready, and a press renders it (`wake`) and plays it once it's
+in, the way a press during the first load does (PlaybackControl.loaded). Release RAM
+(`sleep_all`) puts every sound not in use to sleep the same way.
 
 MainWindow makes one ``CacheControl`` (``MainWindow.cachectl``)."""
 from __future__ import annotations
@@ -17,10 +17,9 @@ import threading
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication
 
 from soundboard.core import errors
-from soundboard.sounds import cachelimit
+from soundboard.sounds import cachelimit, stream
 from soundboard.sounds.library import load_sound
 from soundboard.ui.kit import worker
 from soundboard.ui.window.controller import Controller
@@ -31,13 +30,11 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 TRIM_MS = 2000    # a trim waits this long for more sounds to come in (a big import)
-SIZE_MS = 3000    # ... and the size check after files were added
-ASK_LATER_MS = 60_000   # another pop-up was open: ask again this much later
 WAKE_WORKERS = 2  # max concurrent wake decodes so rapid presses don't spike private commit
 
 
 class CacheControl(Controller):
-    """Long sounds asleep (not unpacked) and the cache kept to its size."""
+    """Long sounds asleep (not rendered) and the cache kept to its size."""
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
@@ -46,22 +43,14 @@ class CacheControl(Controller):
         self._trim_timer.setSingleShot(True)
         self._trim_timer.setInterval(TRIM_MS)
         self._trim_timer.timeout.connect(self.trim)
-        self._size_timer = QTimer(mw)
-        self._size_timer.setSingleShot(True)
-        self._size_timer.setInterval(SIZE_MS)
-        self._size_timer.timeout.connect(self.check_size)
-        self._asking = False
         self._wake_sem = threading.BoundedSemaphore(WAKE_WORKERS)
 
     # ------------------------------------------------------------------ state
-    def lazy(self) -> bool:
-        """Do long sounds sleep until pressed (a mode other than "fast")?"""
-        return cachelimit.mode(self.mw.cfg) != "fast"
-
     def sleeps(self, meta) -> bool:
-        """Should this sound stay asleep at a load (long, not unpacked, lazy mode)?
-        Called from the load thread."""
-        return self.lazy() and cachelimit.is_long(meta) and not cachelimit.has_cache(meta)
+        """Should this sound stay asleep at a load (long, not played from its file, and
+        its render not in the cache)? Called from the load thread."""
+        return (cachelimit.is_long(meta) and not stream.can_stream(meta)
+                and not cachelimit.has_cache(meta))
 
     def playable(self, sid: str) -> bool:
         """Loaded, or asleep (a press wakes it): a sound a queue or a shuffle may pick."""
@@ -85,15 +74,14 @@ class CacheControl(Controller):
         if data is None:
             return
         self.sleeping.discard(sid)
-        if self.lazy():
-            self.trim_soon()
+        self.trim_soon()
 
     def used(self, sid: str):
-        """A sound was played: its unpacked copy is the last one a trim takes."""
-        if self.lazy():
-            m = self.mw.meta(sid)
-            if m is not None and cachelimit.is_long(m):
-                cachelimit.touch(sid)
+        """A sound was played: its render is the last one a trim takes."""
+        m = self.mw.meta(sid)
+        if (m is not None and cachelimit.is_long(m)
+                and not stream.is_stream(self.mw.audio.get(sid))):
+            cachelimit.touch(sid)
 
     # ------------------------------------------------------------------ waking
     def wake(self, sid: str) -> bool:
@@ -137,13 +125,12 @@ class CacheControl(Controller):
             self._trim_timer.start()
 
     def trim(self):
-        """Pack long sounds away, least lately played first, until the rest fit the
-        mode's size. Never one playing, loading or having its effects applied."""
+        """Pack long sounds' renders away, least lately played first, until the rest fit
+        in cachelimit.CAP_BYTES. Never one playing, loading or having its effects applied."""
         mw = self.mw
-        cap = cachelimit.cap_bytes(mw.cfg)
-        if cap is None:
-            return
-        longs = [m.id for m in mw.cfg.sounds if cachelimit.is_long(m)]
+        cap = cachelimit.CAP_BYTES
+        longs = [m.id for m in mw.cfg.sounds   # (one playing from its file has none)
+                 if cachelimit.is_long(m) and not stream.can_stream(m)]
         use = cachelimit.usage(longs)
         keep = set(mw.engine.playing()) | set(mw.soundctl._loading)
         keep |= {sid for sid in use if mw.editctl.rendering(sid) is not None}
@@ -175,54 +162,3 @@ class CacheControl(Controller):
         if drop:
             log.info("released %d sounds from RAM", len(drop))
         return len(drop)
-
-    # ------------------------------------------------------------------ the mode
-    def set_mode(self, mode: str, cap_gb: int | None = None):
-        """Switch the cache's mode (Settings, the pop-up) and apply it at once."""
-        mw = self.mw
-        cfg = mw.cfg
-        cfg.cache_mode = mode if mode in cachelimit.MODES else "fast"
-        if cap_gb in cachelimit.CAPS_GB:
-            cfg.cache_cap_gb = cap_gb
-        mw._save_later()
-        setctl = mw.setctl
-        for dlg in (setctl._settings_dlg, setctl._settings_kept):   # (switched from the pop-up)
-            box = getattr(dlg, "cache_choice", None)
-            if box is not None and box.value() != (cfg.cache_mode, cfg.cache_cap_gb):
-                box.set_value(cfg.cache_mode, cfg.cache_cap_gb)
-        if cfg.cache_mode == "fast":
-            if self.sleeping:   # everything unpacked again, in the background
-                mw.soundctl._load_all()
-        else:
-            self.trim()
-
-    # ------------------------------------------------------------------ the pop-up
-    def check_size_soon(self):
-        if not self._size_timer.isActive():
-            self._size_timer.start()
-
-    def check_size(self):
-        """Measure the cache (a worker); on_size gets the answer."""
-        cfg = self.mw.cfg
-        if self.lazy() or cfg.cache_big_asked:
-            return
-        bridge = self.mw.bridge
-        worker.run(lambda: bridge.cache_size.emit(cachelimit.size()), name="cache-size")
-
-    def on_size(self, n: int):
-        cfg = self.mw.cfg
-        if self.lazy() or cfg.cache_big_asked or n < cachelimit.BIG_BYTES or self._asking:
-            return
-        if QApplication.activeModalWidget() is not None or not self.mw.isVisible():
-            QTimer.singleShot(ASK_LATER_MS, self.mw, self.check_size)   # not over another
-            return
-        from soundboard.ui.sounds import cachedialog
-        self._asking = True
-        try:
-            got = cachedialog.ask(self.mw, n)
-        finally:
-            self._asking = False
-        if got is None:   # closed: asked again at the next start
-            return
-        cfg.cache_big_asked = True
-        self.set_mode(*got)

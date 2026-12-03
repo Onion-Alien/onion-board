@@ -1,15 +1,18 @@
 """How much room the decoded-audio cache (cachefiles) may take.
 
-Every sound is kept unpacked in CACHE_DIR so a press starts it at once: about 44 MB for
-a four-minute song, ten times its MP3. A library of 1,000 songs filled 37 GB. So the
-cache has three modes (Settings > General > Storage, and the "Your sounds take a lot of
-space" pop-up once it passes BIG_BYTES):
+Short sounds are kept unpacked in CACHE_DIR so a press starts them at once. Long sounds
+(LONG_S and up) play straight from their own files (soundboard.sounds.stream) and take
+no room here, except one whose changes a stream can't make as it plays (effects,
+keep-pitch speed, reverse, an AI voice, a file only FFmpeg reads): that one is rendered
+into the cache. Those renders are kept to CAP_BYTES between them: the ones played least
+lately are packed away again (their cache files deleted) and rendered again on their
+next press.
 
-- "fast" (the default): every sound stays unpacked, as before.
-- "lite": long sounds (LONG_S and up) keep at most `cache_cap_gb` between them; the
-  ones played least lately are packed away again (their cache files deleted) and come
-  back on their next press, which waits while the file is read again (~0.5-2 s).
-- "off": long sounds are only unpacked while they play.
+Before long sounds played from their files, every sound was unpacked (about 44 MB for
+a four-minute song; a library of 1,000 songs filled 37 GB) and Settings had three
+modes for it ("fast", "lite", "off", with a pop-up once it passed 10 GB). Those went;
+their settings (cache_mode, cache_cap_gb, cache_big_asked) are still read and kept in
+config.json, so an older version given it back finds them as it left them.
 
 Short sounds always stay unpacked: they're small, and they're the ones pressed fast.
 The sound's own file is never touched; only the copy in the cache goes.
@@ -27,29 +30,10 @@ from soundboard.sounds.cachefiles import cache_path
 
 log = logging.getLogger(__name__)
 
-MODES = ("fast", "lite", "off")
-CAPS_GB = (1, 2, 5, 10)          # what Lite can keep (Settings' and the pop-up's sizes)
-DEFAULT_CAP_GB = 2
-BIG_BYTES = 10 * 2**30           # the pop-up comes once the cache passes this, in "fast"
-# "long songs", as Settings and the pop-up say: its own number, not mapped.MAP_MIN_BYTES
-# (that one moved to 10 s for RAM, and a 12 s clip isn't a song to wait a second for)
+CAP_BYTES = 2 * 2**30   # what long sounds' renders may keep between them
+# "long songs": its own number, not mapped.MAP_MIN_BYTES (that one moved to 10 s for
+# RAM, and a 12 s clip isn't a song to wait a second for)
 LONG_S = 30.0
-
-
-def mode(cfg) -> str:
-    m = getattr(cfg, "cache_mode", "fast")
-    return m if m in MODES else "fast"
-
-
-def cap_bytes(cfg) -> int | None:
-    """What long sounds may keep between them, None for no limit ("fast")."""
-    m = mode(cfg)
-    if m == "fast":
-        return None
-    if m == "off":
-        return 0
-    gb = getattr(cfg, "cache_cap_gb", DEFAULT_CAP_GB)
-    return int((gb if gb in CAPS_GB else DEFAULT_CAP_GB) * 2**30)
 
 
 def is_long(meta) -> bool:
