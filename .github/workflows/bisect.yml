@@ -1,0 +1,58 @@
+name: bisect
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  bisect:
+    if: github.head_ref == 'ci/bisect-search-test'
+    name: bisect ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: exact-shard2-xdist
+            args: "-n auto -v tests/test_about_narrow.py tests/test_addon_autoupdate.py tests/test_addon_leftovers.py tests/test_addonnotice.py tests/test_aivoicelist.py tests/test_anim_triggers.py tests/test_app_exit.py tests/test_appsetup.py tests/test_appstate.py tests/test_audit_data.py tests/test_audit_net.py tests/test_audit_ui.py tests/test_bar_alignment.py tests/test_build_michelper.py tests/test_bunny_hold.py tests/test_bunnyfit.py tests/test_busy.py tests/test_cache_and_import.py tests/test_category_clash.py tests/test_chatcheck.py tests/test_checkbox_focus.py tests/test_cleanmic.py tests/test_codecsim.py tests/test_deepfilter.py tests/test_default_output.py tests/test_destination.py tests/test_dialog_actions.py tests/test_discord_card.py tests/test_discordtalk.py tests/test_drawn_contrast.py tests/test_edit_advanced.py tests/test_edit_look.py tests/test_edit_player.py tests/test_emptylist.py tests/test_engine_internal.py tests/test_enjoy.py tests/test_eq.py tests/test_fades.py tests/test_flow.py tests/test_hear_switch_gap.py tests/test_hold_replay.py tests/test_hotkey_check.py tests/test_howl.py tests/test_invite.py tests/test_jobprogress.py tests/test_library.py tests/test_library_folders.py tests/test_library_memory.py tests/test_linehelper.py tests/test_live_effects.py tests/test_live_setups.py tests/test_local_links.py tests/test_logowidget.py tests/test_mainwindow.py tests/test_mascot_resolution.py tests/test_meter.py tests/test_michelper.py tests/test_micprobe.py tests/test_mictest.py tests/test_modal_helpers.py tests/test_modals.py tests/test_move_to_category.py tests/test_name_rules.py tests/test_net_keepalive.py tests/test_net_leaks.py tests/test_netlog_keep.py tests/test_numberbox.py tests/test_output_rail.py tests/test_overlay.py tests/test_overlay_screen.py tests/test_pad_browse.py tests/test_pad_link.py tests/test_pick_tests.py tests/test_playbutton.py tests/test_player_name_room.py tests/test_playing_background.py tests/test_popup_hover.py tests/test_preset_off.py tests/test_privacy_text.py tests/test_quality.py tests/test_quietbox.py tests/test_rail_short_window.py tests/test_random_hotkey.py tests/test_recorder.py tests/test_release.py tests/test_release_audit_edges.py tests/test_remote.py tests/test_remote_addons.py tests/test_render_progress.py tests/test_ring.py tests/test_ring_sent.py tests/test_search_window_flash.py tests/test_settings_list_bar.py tests/test_sharestore.py tests/test_shell_dialogs.py tests/test_shellicon.py tests/test_sidebar_focus.py tests/test_sidebar_foot.py tests/test_snug_widths.py tests/test_sonarkeep.py tests/test_sounds_library_fixes.py tests/test_sounds_window_fixes.py tests/test_sourceinfo.py tests/test_speech.py tests/test_status_redraws.py tests/test_store_new.py tests/test_stream.py tests/test_stream_output.py tests/test_style_kit.py tests/test_tab_hop_work.py tests/test_testcheck.py tests/test_theme_language_layout.py tests/test_threadnames.py tests/test_thumbs.py tests/test_tips.py tests/test_topbar.py tests/test_tor.py tests/test_triggers_module.py tests/test_uigc.py tests/test_unfocused_colours.py tests/test_usage.py tests/test_usage_edit_counts.py tests/test_vc_runtime.py tests/test_videos.py tests/test_virtualmicbox.py tests/test_voice_bars_fit.py tests/test_voice_edit.py tests/test_voice_start_signals.py tests/test_voice_warning_layout.py tests/test_voicefx.py tests/test_voicepanel.py tests/test_volume_box.py tests/test_watchaddon.py tests/test_winvoices.py tests/test_winwatch.py tests/test_ytsearch_playlists.py"
+          - name: mainwindow-alone-n0
+            args: "-n 0 tests/test_mainwindow.py"
+          - name: prefix-all-n0
+            args: "-n 0 tests/test_about_narrow.py tests/test_addon_autoupdate.py tests/test_addon_leftovers.py tests/test_addonnotice.py tests/test_aivoicelist.py tests/test_anim_triggers.py tests/test_app_exit.py tests/test_appsetup.py tests/test_appstate.py tests/test_audit_data.py tests/test_audit_net.py tests/test_audit_ui.py tests/test_bar_alignment.py tests/test_build_michelper.py tests/test_bunny_hold.py tests/test_bunnyfit.py tests/test_busy.py tests/test_cache_and_import.py tests/test_category_clash.py tests/test_chatcheck.py tests/test_checkbox_focus.py tests/test_cleanmic.py tests/test_codecsim.py tests/test_deepfilter.py tests/test_default_output.py tests/test_destination.py tests/test_dialog_actions.py tests/test_discord_card.py tests/test_discordtalk.py tests/test_drawn_contrast.py tests/test_edit_advanced.py tests/test_edit_look.py tests/test_edit_player.py tests/test_emptylist.py tests/test_engine_internal.py tests/test_enjoy.py tests/test_eq.py tests/test_fades.py tests/test_flow.py tests/test_hear_switch_gap.py tests/test_hold_replay.py tests/test_hotkey_check.py tests/test_howl.py tests/test_invite.py tests/test_jobprogress.py tests/test_library.py tests/test_library_folders.py tests/test_library_memory.py tests/test_linehelper.py tests/test_live_effects.py tests/test_live_setups.py tests/test_local_links.py tests/test_logowidget.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk0-n0
+            args: "-n 0 tests/test_about_narrow.py tests/test_addon_autoupdate.py tests/test_addon_leftovers.py tests/test_addonnotice.py tests/test_aivoicelist.py tests/test_anim_triggers.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk1-n0
+            args: "-n 0 tests/test_app_exit.py tests/test_appsetup.py tests/test_appstate.py tests/test_audit_data.py tests/test_audit_net.py tests/test_audit_ui.py tests/test_bar_alignment.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk2-n0
+            args: "-n 0 tests/test_build_michelper.py tests/test_bunny_hold.py tests/test_bunnyfit.py tests/test_busy.py tests/test_cache_and_import.py tests/test_category_clash.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk3-n0
+            args: "-n 0 tests/test_chatcheck.py tests/test_checkbox_focus.py tests/test_cleanmic.py tests/test_codecsim.py tests/test_deepfilter.py tests/test_default_output.py tests/test_destination.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk4-n0
+            args: "-n 0 tests/test_dialog_actions.py tests/test_discord_card.py tests/test_discordtalk.py tests/test_drawn_contrast.py tests/test_edit_advanced.py tests/test_edit_look.py tests/test_edit_player.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk5-n0
+            args: "-n 0 tests/test_emptylist.py tests/test_engine_internal.py tests/test_enjoy.py tests/test_eq.py tests/test_fades.py tests/test_flow.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk6-n0
+            args: "-n 0 tests/test_hear_switch_gap.py tests/test_hold_replay.py tests/test_hotkey_check.py tests/test_howl.py tests/test_invite.py tests/test_jobprogress.py tests/test_library.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+          - name: chunk7-n0
+            args: "-n 0 tests/test_library_folders.py tests/test_library_memory.py tests/test_linehelper.py tests/test_live_effects.py tests/test_live_setups.py tests/test_local_links.py tests/test_logowidget.py tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        id: py
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        id: venv
+        with:
+          path: .venv
+          key: venv-${{ runner.os }}-${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt') }}
+      - if: steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+      - shell: bash
+        run: .venv/Scripts/python -m pytest -p no:randomly -rfE $ARGS
+        env:
+          QT_QPA_PLATFORM: offscreen
+          ARGS: ${{ matrix.args }}
