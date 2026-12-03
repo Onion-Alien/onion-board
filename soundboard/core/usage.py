@@ -751,7 +751,8 @@ def failed(what: str, *detail: str) -> None:
 
 def _detail_fields(parts: list[str]) -> dict:
     """failed()'s words as fields: `OSError@soundboard/x.py:12` as type, file and line,
-    `http-404` as http, `err-5` as win_error, `errno-13` as errno."""
+    `http-404` as http, `err-5` as win_error, `errno-13` as errno, `site-youtube` (a
+    download's site, DL_SITES) as site."""
     out: dict = {}
     for p in parts:
         kind, at, where = p.partition("@")
@@ -761,6 +762,8 @@ def _detail_fields(parts: list[str]) -> dict:
         elif m := re.fullmatch(r"(http|err|errno)-(\d{1,10})", p):
             key = {"http": "http", "err": "win_error", "errno": "errno"}[m.group(1)]
             out[key] = int(m.group(2))
+        elif (site := p.removeprefix("site-")) != p and site in DL_SITES:
+            out["site"] = site
     return out
 
 

@@ -529,3 +529,17 @@ def test_merged_queued_add_and_play_on_a_sound_already_there_still_plays(net):
     net.land(A)
     net.land(C)
     assert net.played() == [1440] and net.added == ["Shrek"] and not net.jobs
+
+
+def test_a_download_failing_for_an_unknown_reason_reports_its_site(net, monkeypatch):
+    """dl-other only said the error's type and line: which site broke couldn't be told
+    apart. It says the site's name too (never the link or the message)."""
+    sent = []
+    monkeypatch.setattr(linkbar_mod.usage, "failed", lambda what, *d: sent.append((what, d)))
+    net.fail.add(A)
+    net.click(A, play=True)
+    net.land(A)
+    assert [w for w, _d in sent] == ["dl-other"]
+    detail = sent[0][1]
+    assert detail[-1] == "site-youtube" and detail[0].startswith("RuntimeError")
+    assert not any("said no" in d or "watch?v" in d for d in detail)

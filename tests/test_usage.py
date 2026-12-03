@@ -2097,3 +2097,8 @@ def test_startup_failed_uses_qt_fatal_stall_and_prev_log(monkeypatch, tmp_path):
     assert name(usage.startup_failed(tmp_path, "2.10.0", 42, why="stage-boot")) == (
         "startup-failed/2.10.0/OSError@soundboard/core/earlystart.py:64")
 
+
+
+def test_a_failed_downloads_site_is_its_own_field_only_from_the_fixed_list():
+    assert usage._detail_fields(["ExtractorError", "site-soundcloud"]) == {"site": "soundcloud"}
+    assert usage._detail_fields(["site-evil.example"]) == {}
