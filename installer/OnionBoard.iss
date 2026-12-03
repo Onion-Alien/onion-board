@@ -336,6 +336,13 @@ begin
   end;
 end;
 
+// Windows PowerShell by its full path: a bare 'powershell.exe' is looked up through the
+// search path, which a program could get in front of.
+function PowerShellExe: String;
+begin
+  Result := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+end;
+
 // A box that downloads something: may it? Interactive installs do what's ticked (Offline
 // mode unticked them, so a tick now is on purpose). A silent one in Offline mode only
 // downloads what /TASKS or /MERGETASKS names; Tor never, since an offline app never
@@ -1009,7 +1016,7 @@ begin
   if CablePrefetched or not MayDownload('vbcable') or CableInstalled then
     exit;
   CablePrefetched := True;
-  Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + CableScriptPath +
+  Exec(PowerShellExe, '-NoProfile -ExecutionPolicy Bypass -File "' + CableScriptPath +
        '" -Prefetch "' + ExpandConstant('{tmp}\cable') + '"', '', SW_HIDE, ewNoWait, Code);
 end;
 
@@ -1030,7 +1037,7 @@ begin
   if CablePrefetched then   // silent installs never saw the boxes page: no prefetch
     Args := Args + ' -From ' + PsQuote(ExpandConstant('{tmp}\cable'));
   DeleteFile(CableExitFile);
-  CableStarted := Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -Command "& ' +
+  CableStarted := Exec(PowerShellExe, '-NoProfile -ExecutionPolicy Bypass -Command "& ' +
     PsQuote(CableScriptPath) + ' ' + Args + '; Set-Content -LiteralPath ' +
     PsQuote(CableExitFile) + ' -Value $LASTEXITCODE"', '', SW_HIDE, ewNoWait, Code);
 end;
@@ -1308,7 +1315,7 @@ begin
     '$p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }' + #13#10 +
     '$p | ForEach-Object { Wait-Process -Id $_.ProcessId -Timeout 10 -ErrorAction SilentlyContinue }' + #13#10 +
     'Set-Content -LiteralPath ' + PsQuote(CountFile) + ' -Value $p.Count' + #13#10, False);
-  if Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '"',
+  if Exec(PowerShellExe, '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '"',
           '', SW_HIDE, ewWaitUntilTerminated, Code) and LoadStringFromFile(CountFile, S) then
     Result := StrToIntDef(Trim(String(S)), 0) > 0;
   if Result then
@@ -1498,7 +1505,7 @@ begin
     ' -WorkingDirectory ' + PsQuote(Dir) + ' -WindowStyle Hidden -PassThru' + #13#10 +
     '$p.WaitForExit()' + #13#10 +
     'Set-Content -LiteralPath ' + PsQuote(ExitFile) + ' -Value $p.ExitCode' + #13#10, False);
-  if not Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + Wrapper + '"',
+  if not Exec(PowerShellExe, '-NoProfile -ExecutionPolicy Bypass -File "' + Wrapper + '"',
               '', SW_HIDE, ewNoWait, Dummy) then
     exit;
   if ExtrasPage = nil then
@@ -1619,7 +1626,7 @@ begin
       '}' + #13#10;
   Lines := Lines + 'Set-Content -LiteralPath ' + PsQuote(CountFile) + ' -Value $p.Count' + #13#10;
   SaveStringToFile(Script, Lines, False);
-  if Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '"',
+  if Exec(PowerShellExe, '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '"',
           '', SW_HIDE, ewWaitUntilTerminated, Code) and LoadStringFromFile(CountFile, S) then
     Result := StrToIntDef(Trim(String(S)), 0);
 end;
