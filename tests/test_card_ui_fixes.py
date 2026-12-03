@@ -212,7 +212,9 @@ def test_every_live_controls_popup_gets_the_themes_background(window, qapp):  # 
     window.resize(1200, 800)
     window.show()
     qapp.processEvents()
-    for b in (window.speed_btn, window.radio.fx_btn, window.apps.fx_btn):
+    # (the Sounds tab's isn't a pop-up: it folds out on the page, the panel's colours)
+    assert window.speed_btn.inline
+    for b in (window.radio.fx_btn, window.apps.fx_btn):
         b._open()
         qapp.processEvents()
         assert b.pop.testAttribute(Qt.WidgetAttribute.WA_StyledBackground), b

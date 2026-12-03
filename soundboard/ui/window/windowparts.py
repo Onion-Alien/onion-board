@@ -238,6 +238,8 @@ class WindowParts(_Window):
     sounds_page: Any
     sounds_toolbar: QFrame
     speed_btn: SpeedPitchButton
+    live_dock: Any
+    _sounds_left: Any
     stop_btn: QPushButton
     tab_info: dict[str, tuple[str, str]]
     tabs: SideTabs

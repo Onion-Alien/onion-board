@@ -206,7 +206,7 @@ def test_live_controls_show_the_song_plus_their_own_layer(pad_live, qapp):
     win.editctl._pad_follow()
     assert sp.fx_values() == {"bass": 2.0} and sp.values()[:2] == (1.0, 2.0)
     assert sp._sub.text() == sp._sub_all
-    sp.pop.hide()                                # closed: the layer, as it is
+    win.live_dock.set_open(False)                # folded: the layer, as it is
     assert sp.fx_values() == {"bass": 2.0} and e.sound_fx == {"bass": 2.0}
 
 
@@ -215,7 +215,7 @@ def test_closing_shows_the_layer_alone(pad_live, qapp):
     sp = win.speed_btn
     sp._open()
     assert sp.fx_values() == {"bass": 3.0, "reverb": 0.3}
-    sp.pop.hide()
+    win.live_dock.set_open(False)
     assert sp.values()[:2] == (1.0, 0.0) and sp.fx_values() == {}
     assert sp._sub.text() == sp._sub_all
 
@@ -256,7 +256,7 @@ def test_live_controls_show_an_advanced_edit_as_it_plays(live, qapp, monkeypatch
     assert win.meta("s0").fx["effects"]["reverb"]["on"]
     win.editctl._pad_follow(force=True)
     assert sp.fx_values().get("reverb", 0) > 0
-    sp.pop.hide()
+    win.live_dock.set_open(False)
 
 
 def test_live_controls_go_back_with_a_cancelled_edit(live, qapp, monkeypatch):
@@ -272,4 +272,4 @@ def test_live_controls_go_back_with_a_cancelled_edit(live, qapp, monkeypatch):
     qapp.processEvents()
     win.editctl._pad_follow(force=True)
     assert "reverb" not in sp.fx_values() and win.audio["s0"] is saved
-    sp.pop.hide()
+    win.live_dock.set_open(False)

@@ -42,6 +42,7 @@ from soundboard.ui.kit.panel import (
 )
 from soundboard.ui.window.playbackcontrol import CHIPS_GAP
 from soundboard.ui.kit.playbutton import PlayButton
+from soundboard.ui.sounds.livedock import LiveDock
 from soundboard.ui.sounds.speedpitch import SpeedPitchButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
@@ -430,6 +431,7 @@ class SoundsPageBuild:
         # ---- "3 selected · Colour · Volume · Delete": Ctrl / Shift+click picks pads
         mw.selection = PadSelection(mw, scroll)
         left.addWidget(mw.selection.bar)
+        mw._sounds_left = left   # Live controls go under it (LiveDock, with the player bar)
         # Ctrl+V anywhere on the page (a text box keeps its own): a copied clip from
         # the Apps tab's editor becomes a sound; a copied picture goes on the selected
         # pad (or the picked ones)
@@ -520,7 +522,12 @@ class SoundsPageBuild:
         th.addWidget(mw.btn_video)
         mw.speed_btn = SpeedPitchButton(
             "sounds", _("Changes every sound while it plays. Save as new pad keeps it "
-                        "as a pad of its own."))
+                        "as a pad of its own."), inline=True)
+        # folded in under the pads (the button above opens and folds it)
+        mw.live_dock = LiveDock(mw.speed_btn)
+        mw.speed_btn.dock = mw.live_dock
+        mw.live_dock.reveal = lambda: mw.tabs.setCurrentWidget(mw.sounds_page)
+        mw._sounds_left.addWidget(mw.live_dock)
         mw.speed_btn.changed.connect(mw.editctl.speed_changed)
         mw.speed_btn.fx_changed.connect(mw.editctl.fx_changed)
         mw.speed_btn.opening.connect(mw.editctl.pad_opening)   # the playing pad's own

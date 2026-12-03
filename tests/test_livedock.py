@@ -1,0 +1,143 @@
+"""The Sounds tab's Live controls, folded in under the pads (ui/sounds/livedock.py)."""
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QPushButton
+
+from soundboard.ui.sounds import presettile
+from soundboard.ui.sounds.presettile import PresetTile
+from soundboard.ui.voice import art
+from test_mainwindow import window  # noqa: F401
+
+
+def pump(n=6):
+    for _ in range(n):
+        QApplication.processEvents()
+
+
+def shown(w, width=1280):
+    w.resize(width, 900)
+    w.show()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    pump()
+    return w.live_dock
+
+
+def test_starts_folded_as_one_row(window):  # noqa: F811
+    dock = shown(window)
+    assert not dock.is_open()
+    assert not window.speed_btn.pop.isVisible()   # no room, no Tab stops
+    assert dock.height() <= dock.header.height() + 12
+
+
+def test_header_click_space_and_enter_toggle(window):  # noqa: F811
+    dock = shown(window)
+    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton)
+    pump()
+    assert dock.is_open() and window.speed_btn.pop.isVisible()
+    dock.header.setFocus()
+    QTest.keyClick(dock.header, Qt.Key.Key_Space)
+    pump()
+    assert not dock.is_open()
+    QTest.keyClick(dock.header, Qt.Key.Key_Return)
+    pump()
+    assert dock.is_open()
+
+
+def test_player_bar_button_opens_it_from_another_tab(window):  # noqa: F811
+    dock = shown(window)
+    window.tabs.setCurrentWidget(window.radio_page)
+    assert window.tabs.currentWidget() is window.radio_page and not dock.isVisible()
+    pump()
+    window.speed_btn.click()
+    pump()
+    assert window.tabs.currentWidget() is window.sounds_page
+    assert dock.is_open() and dock.header.hasFocus()
+    window.speed_btn.click()   # open on the Sounds tab: folds it
+    pump()
+    assert not dock.is_open()
+
+
+def test_folding_keeps_what_plays(window):  # noqa: F811
+    dock = shown(window)
+    dock.set_open(True)
+    pump()
+    sp = window.speed_btn
+    sp.panel.presets["Bass boosted"].click()
+    pump()
+    fx = dict(window.engine.sound_fx)
+    assert fx.get("bass", 0) > 0
+    sp.fx["reverb"].setFocus()
+    dock.set_open(False)
+    pump()
+    assert window.engine.sound_fx == fx   # folding changes nothing you hear
+    assert dock.header.hasFocus()   # the focus didn't vanish with the body
+    dock.set_open(True)
+    pump()
+    assert sp.preset_on("Bass boosted") and sp.panel.presets["Bass boosted"].isChecked()
+
+
+def test_presets_are_picture_tiles_here_only(window):  # noqa: F811
+    shown(window)
+    tiles = window.speed_btn.panel.presets
+    assert all(isinstance(b, PresetTile) for b in tiles.values())
+    assert len(tiles) == 6
+    # Radio and Apps keep their pop-ups with plain preset buttons
+    for other in (window.radio.fx_btn, window.apps.fx_btn):
+        assert not other.inline
+        assert not any(isinstance(b, PresetTile) for b in other.panel.presets.values())
+
+
+def test_tile_click_sets_the_preset(window):  # noqa: F811
+    dock = shown(window)
+    dock.set_open(True)
+    pump()
+    sp = window.speed_btn
+    tile = sp.panel.presets["Nightcore"]
+    QTest.mouseClick(tile, Qt.MouseButton.LeftButton)
+    pump()
+    assert tile.isChecked() and abs(sp.speed.value() - 1.3) < 1e-6
+    QTest.mouseClick(tile, Qt.MouseButton.LeftButton)   # again: off
+    pump()
+    assert not tile.isChecked() and abs(sp.speed.value() - 1.0) < 1e-6
+
+
+def test_cards_stack_and_tiles_reflow_when_narrow(window):  # noqa: F811
+    from PySide6.QtWidgets import QBoxLayout
+    dock = shown(window, 1700)
+    dock.set_open(True)
+    pump(10)
+    sp = window.speed_btn
+    assert sp._cols.direction() == QBoxLayout.Direction.LeftToRight
+    assert sp.panel._tiles_cols == 6
+    window.resize(560, 900)
+    pump(10)
+    assert sp._cols.direction() == QBoxLayout.Direction.TopToBottom
+    assert sp.panel._tiles_cols in (2, 3)
+    # nothing wider than the room it has: no part cut off on the right
+    assert sp.pop.width() <= dock.view.viewport().width()
+    tiles = list(sp.panel.presets.values())
+    assert [t.y() for t in tiles] == sorted(t.y() for t in tiles)   # in their order
+
+
+def test_missing_picture_still_a_working_button(window, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(art, "_image", lambda key: None)
+    t = PresetTile("Underwater", "Underwater")
+    t.resize(150, t.height_for(150))
+    t.grab()   # paints the stand-in, no error
+    hits = []
+    t.clicked.connect(lambda on: hits.append(on))
+    QTest.mouseClick(t, Qt.MouseButton.LeftButton)
+    assert hits == [True]
+
+
+def test_every_preset_has_its_picture():
+    from soundboard.audio import livefx
+    for name in livefx.PRESETS:
+        assert art.exists(presettile.art_key(name)), name
+
+
+def test_edit_sound_keeps_plain_preset_buttons():
+    from soundboard.ui.sounds.soundpanel import SoundPanel
+    from soundboard.ui.sounds.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
+    p = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK)
+    assert all(type(b) is QPushButton for b in p.presets.values())
