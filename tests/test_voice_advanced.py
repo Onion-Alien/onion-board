@@ -355,6 +355,42 @@ def test_chips_under_the_buttons_match_the_voices_mixed_in(fx, qapp):
     assert chips() == [] and fx.mix_strip.isHidden()
 
 
+def test_dragging_a_layers_slider_changes_its_chip_without_remaking_the_lists(fx, qapp):
+    from PySide6.QtWidgets import QPushButton
+    fx.pick("Robot")
+    fx.mix_in("Duck")
+    a = fx.advanced_editor
+    chip = next(b for b in fx.mix_strip.findChildren(QPushButton)
+                if b.objectName() == "filterchip")
+    first = a.browser.item(0)
+    for pct in (80, 60, 40):   # a drag: every step updates the words, nothing is made again
+        a.controls["amount"][1].setValue(pct)
+        a.sync()
+    assert chip.text().endswith("40%") and chip in fx.mix_strip.findChildren(QPushButton)
+    assert a.browser.item(0) is first
+    a.search.setText("echo")   # what it lists changed: made again
+    assert a.browser.count() >= 1 and a.browser.item(0) is not first
+
+
+def test_removing_a_chip_keeps_advanced_on_the_layer_it_showed(fx, qapp):
+    fx.pick("Robot")
+    for name in ("Duck", "Demon", "Chipmunk"):
+        fx.mix_in(name)
+    a = fx.advanced_editor
+    a.show_layer(2)
+    fx.remove_layer(0)   # one before it: still on Chipmunk, a place up
+    assert a.layer == 1 and fx.layer_title(a.layer) == fx.title_of("Chipmunk")
+    fx.remove_layer(1)   # the one it showed: none now, never the next one
+    assert a.layer is None
+
+
+def test_the_mic_test_sound_is_made_once():
+    from soundboard.ui.setup import testtune
+    one, two = testtune.test_tune(), testtune.test_tune()
+    assert one is not two and np.array_equal(one, two)   # a copy each time
+    assert testtune._made.cache_info().misses <= 1
+
+
 def test_an_effect_you_have_can_be_added_again_and_edited_there(fx, qapp):
     a = add(fx, "echo")
     a.controls["delay"][1].setValue(200)

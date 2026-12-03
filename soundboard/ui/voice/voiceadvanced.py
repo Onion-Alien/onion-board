@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDoubleS
                                QSizePolicy, QStyle, QStyleOptionViewItem, QTabBar, QVBoxLayout,
                                QWidget)
 
-from soundboard import voicefx
+from soundboard import i18n, voicefx
 from soundboard.core import usage
 from soundboard.voicefx import layers as fxlayers
 from soundboard.i18n import _, ngettext
@@ -195,6 +195,7 @@ class VoiceAdvanced(QWidget):
         self.controls = {}
         self._syncing = False
         self._built_for = None
+        self._filtered_for: tuple | None = None   # what the effects list was made for
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(12)
@@ -552,6 +553,14 @@ class VoiceAdvanced(QWidget):
 
     # ------------------------------------------------------------------ add effects
     def _filter(self, *_args):
+        # (sync calls this on every change, a slider step too: the list is only made
+        # again when what it lists can differ, or remaking it made drags stutter)
+        shows = (self.search.text(), self.category.currentData(), tuple(self.rows),
+                 i18n.current(), self.layoutDirection(), theme.T.get("muted"))
+        if shows == self._filtered_for and self.browser.count():
+            self._browse()
+            return
+        self._filtered_for = shows
         current = self.browser.currentItem()
         selected = current.data(Qt.ItemDataRole.UserRole) if current else None
         self.browser.blockSignals(True)
