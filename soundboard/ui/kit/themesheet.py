@@ -417,11 +417,15 @@ QRadioButton::indicator:checked { image:url("$radio_on"); }
 QRadioButton::indicator:checked:hover { image:url("$radio_on_hover"); }
 QRadioButton::indicator:disabled { image:url("$radio_off"); }
 QRadioButton::indicator:checked:disabled { image:url("$radio_on_off"); }
-QListWidget#settingscategories, QListWidget#editsections { background:transparent; border:none; outline:0; }
-QListWidget#settingscategories, QListWidget#editsections { font-weight:600; }   /* as the rail's tabs */
-QListWidget#settingscategories::item, QListWidget#editsections::item { padding:4px; border-radius:8px; color:$muted; }
-QListWidget#settingscategories::item:selected, QListWidget#editsections::item:selected { background:$nav_sel; color:$text_hi; }
-QListWidget#settingscategories::item:hover:!selected, QListWidget#editsections::item:hover:!selected { background:$inset; color:$text; }
+QListWidget#settingscategories { background:transparent; border:none; outline:0; }
+QListWidget#settingscategories { font-weight:600; }   /* as the rail's tabs */
+QListWidget#settingscategories::item { padding:4px; border-radius:8px; color:$muted; }
+QListWidget#settingscategories::item:selected { background:$nav_sel; color:$text_hi; }
+QListWidget#settingscategories::item:hover:!selected { background:$inset; color:$text; }
+QListWidget#editsections { background:transparent; border:none; outline:0; font-weight:600; }   /* Edit sound's sections, as Settings' list */
+QListWidget#editsections::item { padding:4px; border-radius:8px; color:$muted; }
+QListWidget#editsections::item:selected { background:$nav_sel; color:$text_hi; }
+QListWidget#editsections::item:hover:!selected { background:$inset; color:$text; }
 QListWidget#editsections:focus { border:1px solid $accent; border-radius:8px; }   /* Tab onto it: seen */
 QListWidget#pointlist { background:$inset; border:1px solid $border; border-radius:12px; padding:6px; outline:0; }
 QListWidget#pointlist::item { background:transparent; border:none; border-radius:8px; margin:2px 0; padding:0 12px; color:$muted; }   /* text 12 px in, like a restore point's row */

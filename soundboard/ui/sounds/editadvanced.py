@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 WIDE_PX = 900       # from this wide, the section list; narrower, a picker over the panel
 NAV_W = 196         # px: the section list (as wide as Settings' own)
 ADV_THUMB = 40      # px: the pad's picture on the top line
-BODY_MIN_H = 260    # px: the sections' least height (the waveform gives way first)
+BODY_MIN_H = 200    # px: the sections' least height (the waveform gives way first)
 SECTIONS = ("speed", "fades", "effects", "eq", "splices")
 SECTION_ICONS = {"speed": "volume", "fades": "wave", "effects": "sliders", "eq": "columns",
                  "splices": "scissors"}

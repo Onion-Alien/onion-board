@@ -1487,8 +1487,10 @@ class EditDialog(EditDialogParts, QDialog):
         rend.hide()
         lay.addWidget(rend)
         self.setMinimumWidth(self._simple_min_w())
-        room = (self.screen() or QApplication.primaryScreen()).availableGeometry()
-        self.resize(max(SIMPLE_W, self.minimumWidth()), min(SIMPLE_H, room.height() - 80))
+        # (not self.screen(): before it's shown that can be a screen already gone)
+        first = QApplication.primaryScreen()
+        room_h = first.availableGeometry().height() if first is not None else SIMPLE_H + 80
+        self.resize(max(SIMPLE_W, self.minimumWidth()), min(SIMPLE_H, room_h - 80))
         self.effects.changed.connect(self._note_change)
         self.fade_in.valueChanged.connect(self._note_change)
         self.fade_out.valueChanged.connect(self._note_change)
@@ -1721,6 +1723,8 @@ class EditDialog(EditDialogParts, QDialog):
             self.resize(self._simple_size or QSize(max(SIMPLE_W, self.minimumWidth()),
                                                    SIMPLE_H))
         self._move_bun(on)
+        if not on:   # (Bun is back on Simple's top line: its width counts too)
+            self.setMinimumSize(self._simple_min_w(), 0)
         self.switch.set_advanced(on)
         if self.adv is not None:
             self.adv.switch.set_advanced(on)
