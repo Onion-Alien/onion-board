@@ -97,3 +97,20 @@ def test_settings_apply_immediately_and_persist(window, monkeypatch):  # noqa: F
     assert loaded.playing_background and loaded.playing_background_opacity == 45
     settings.playing_background_check.setChecked(False)
     assert w.grid.background_image == ""
+
+
+def test_last_sound_ends_in_the_tray(window, monkeypatch):  # noqa: F811
+    playing = {"s0": (0.9, False)}
+    monkeypatch.setattr(window.engine, "playing", lambda: playing)
+    window.cfg.playing_background = True
+    window.meta("s0").image = "cover.jpg"
+    window.show()
+    window.tickctl.tick()
+    assert window.grid.background_image == "cover.jpg"
+    window.hide()
+    playing.clear()
+    window.tickctl.tick()
+    assert window.grid.background_image == ""
+    window.show()
+    window.tickctl.tick()
+    assert window.grid.background_image == ""

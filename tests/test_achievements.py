@@ -601,3 +601,14 @@ def test_a_settings_reset_keeps_what_was_earned_and_earns_fresh_start(tmp_path, 
         assert ach.got("fresh_start") and ach.got("first_blood") == 5
     finally:
         ach.detach()
+
+
+def test_full_album_when_the_last_playing_sound_ends(window, cfg, monkeypatch):  # noqa: F811
+    playing = {"s0": (0.995, False)}
+    monkeypatch.setattr(window.engine, "playing", lambda: playing)
+    window.meta("s0").duration = ach.HOUR
+    window.tickctl.tick()
+    assert not ach.got("full_album")
+    playing.clear()
+    window.tickctl.tick()
+    assert ach.got("full_album")

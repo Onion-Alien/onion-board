@@ -169,6 +169,11 @@ def _mask(which) -> np.ndarray:
 _MAP: dict = {}
 
 
+def clear_cache() -> None:
+    """Drop the generated world/cloud textures (rebuilt on demand when Bun flies)."""
+    _MAP.clear()
+
+
 def world_map() -> tuple[np.ndarray, np.ndarray]:
     """(colours with the sea in a 4th channel, clouds): painted once, on first use."""
     if not _MAP:

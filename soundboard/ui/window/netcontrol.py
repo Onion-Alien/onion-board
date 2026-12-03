@@ -21,7 +21,6 @@ from soundboard.ui.kit import busy
 from soundboard.ui.settings import lite
 from soundboard.ui.window import onaircard
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.radio.radiopanel import RadioTab
 from soundboard.ui.window.tabcontrol import TAB_INDEX
 from soundboard.ui.kit.widgets import fit_placeholder
 
@@ -113,7 +112,7 @@ class NetControl(Controller):
         stops); switched back on, the tab is built again."""
         mw = self.mw
         on = net.allowed("radio") and mw.tabctl.tab_on("radio")
-        if on == isinstance(mw.radio, RadioTab):
+        if on == (type(mw.radio).__name__ == "RadioTab"):
             return
         old, playing = mw.radio, mw.radio.is_active()
         old.shutdown()

@@ -51,6 +51,9 @@ class TickControl(Controller):
         self._tick_busy = True            # something moves with the tick (see _busy)
         self._pads_lit: set[str] = set()  # pads showing a sound (see _tick_visuals)
         self._sounds_live = False         # the Sounds tab's live dot is shown
+        self._was_playing = False         # transition tracking so idle ticks skip redundant work
+        self._dancing = False             # dancers currently have a groove or radio_tap
+        self._idle_transport: tuple | None = None
         self.groove = Groove()            # what plays, for the mascots on screen (_dance)
 
     def _tick_pace(self) -> int:
@@ -159,13 +162,17 @@ class TickControl(Controller):
         pace = self._tick_pace()
         if mw.timer.interval() != pace:
             mw.timer.start(pace)
+        if (playing and mw._ui_live) or (self._was_playing and not playing):
+            mw.transctl._update_playing_background(playing)
         if mw._ui_live:
             self._tick_visuals(playing, now)
         mw.overlay.tick(playing)
-        achievements.heard({sid: prog for sid, (prog, _p) in playing.items()
-                            if prog is not None and (m := mw._meta.get(sid)) is not None
-                            and not m.loop and m.duration >= achievements.HOUR})
+        if playing or self._was_playing:
+            achievements.heard({sid: prog for sid, (prog, _p) in playing.items()
+                                if prog is not None and (m := mw._meta.get(sid)) is not None
+                                and not m.loop and m.duration >= achievements.HOUR})
         self._dance(playing, now)
+        self._was_playing = bool(playing)
         if mw.bunctl.bun_mode is not None and mw.bunctl.bun_mode.isVisible():
             bar = mw.download_bar
             song = next(((mw.audio.get(sid), prog) for sid, (prog, paused) in playing.items()
@@ -186,6 +193,8 @@ class TickControl(Controller):
         """The mascots on screen (Bun on an empty page, Hoot) dance to what plays: the
         sound playing, else the radio."""
         mw, e = self.mw, self.mw.engine
+        if not playing and not mw.radio.is_active() and not self._dancing:
+            return
         dancers = [w for w in (*BunnyWidget.dancers, *OwlWidget.dancers)
                    if isValid(w) and w.isVisible()]   # (Qt may have deleted one)
         on_radio = bool(dancers) and mw.radio.is_active()
@@ -194,6 +203,7 @@ class TickControl(Controller):
         elif not on_radio:
             e.radio_tap = None
         if not dancers:
+            self._dancing = False
             return
         song = next(((mw.audio.get(sid), prog) for sid, (prog, paused) in playing.items()
                      if (sid in mw._meta or sid == LINK_ID) and not paused
@@ -208,6 +218,7 @@ class TickControl(Controller):
             self.groove.feed_live(np.concatenate(chunks), now, RADIO_LAG)
         elif not on_radio:
             g = None
+        self._dancing = g is not None
         for w in dancers:
             w.set_groove(g)
 
@@ -246,20 +257,26 @@ class TickControl(Controller):
         """The part of tick() that only matters while the window is on screen."""
         mw = self.mw
         e = mw.engine
-        mw.transctl._update_playing_background(playing)
         # only the pads playing now and the ones still showing a sound (cleared on the
         # tick after it stops): going over all of them, 30 times a second, cost more
         # than the rest of the tick on a big board with nothing playing
-        pads, lit = mw.pads, set()
-        for sid in self._pads_lit.union(playing):
-            p = pads.get(sid)
-            if p is None:   # not a pad (a preview, the test recording) or gone
-                continue
-            p.set_playing(*playing.get(sid, (None, False)))
-            if p.progress is not None:
-                lit.add(sid)
-        self._pads_lit = lit
-        mw.transctl._update_transport(playing)
+        if self._pads_lit or playing:
+            pads, lit = mw.pads, set()
+            for sid in self._pads_lit.union(playing):
+                p = pads.get(sid)
+                if p is None:   # not a pad (a preview, the test recording) or gone
+                    continue
+                p.set_playing(*playing.get(sid, (None, False)))
+                if p.progress is not None:
+                    lit.add(sid)
+            self._pads_lit = lit
+        meta = mw.meta(mw.current) if mw.current else None
+        length = mw.playctl.length(meta) if meta and not playing else None
+        idle_key = (mw.current, mw.start_frac, length, tuple(mw.editctl._editors),
+                    mw.playctl._seeking)
+        if playing or self._was_playing or idle_key != self._idle_transport:
+            mw.transctl._update_transport(playing)
+            self._idle_transport = None if playing else idle_key
         mw.transctl._show_transport(playing)
         if not mw.ytresults.isHidden():   # the result in the player says so
             prog, paused = playing.get(LINK_ID, (None, False))

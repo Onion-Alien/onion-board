@@ -37,15 +37,24 @@ log = logging.getLogger(__name__)
 
 SR = 48000
 FRAME_BYTES = 4                   # int16 stereo
-MAP_MIN_BYTES = 30 * SR * FRAME_BYTES   # sounds over ~30 s are mapped...
-RAM_BUDGET = 512 * 2**20          # ...and every sound once this much was read into RAM
+MAP_MIN_BYTES = 10 * SR * FRAME_BYTES   # sounds over ~10 s are mapped...
+RAM_BUDGET = 64 * 2**20           # ...and every sound once this much is held in RAM
 WARM_S = 1.0                      # read on a worker thread before it plays
 WARM_WAIT_S = 0.15                # a press waits this long for it, then plays when it's in
 AHEAD_S = 120.0                   # asked for in the background ahead of where it plays
 NEAR_S = 5.0                      # ...and read in by the read-ahead thread itself (touch)
 
 _lock = threading.Lock()
-_held = 0   # bytes read into RAM by load() this session (only grows: a cap, not a count)
+_held = 0   # bytes of non-mapped audio currently counted against RAM_BUDGET
+
+
+def release(nbytes: int) -> None:
+    """Give back `nbytes` of RAM_BUDGET when an in-RAM sound is evicted."""
+    global _held
+    if nbytes <= 0:
+        return
+    with _lock:
+        _held = max(0, _held - nbytes)
 
 
 def load(path: Path) -> np.ndarray:

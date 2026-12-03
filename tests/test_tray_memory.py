@@ -46,8 +46,9 @@ def test_a_while_in_the_tray_leaves_the_apps_memory_in_ram(window, monkeypatch, 
     monkeypatch.setattr(window.engine, "aux", ())
     monkeypatch.setattr(window, "isVisible", lambda: where == "minimised")
     monkeypatch.setattr(window, "isMinimized", lambda: where == "minimised")
-    window.tickctl._set_tick_rate()              # out of sight
+    window._ui_live = True
     before = _working_set()
+    window.tickctl._set_tick_rate()              # include the hide transition itself
     real = time.monotonic
     monkeypatch.setattr(time, "monotonic", lambda: real() + 3600)   # ...for an hour
     for _i in range(3):
@@ -77,3 +78,13 @@ def test_the_caches_together_stay_under_a_gigabyte():
     total = (mapped.RAM_BUDGET + soundcache.CACHE_BUDGET + thumbs.MAX_BYTES
              + thumbs.MAX_FITTED_BYTES + aipreview.KEEP * (2 << 20))
     assert total <= 1 << 30
+
+
+def test_process_working_set_is_never_forced_out():
+    # Covers deferred startup callbacks as well as tray and manual/scheduled cleanup.
+    from pathlib import Path
+    package = Path(__file__).resolve().parents[1] / "soundboard"
+    for path in package.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        for api in ("SetProcessWorkingSetSize", "EmptyWorkingSet"):
+            assert api not in source, path

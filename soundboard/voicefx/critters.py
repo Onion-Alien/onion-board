@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import logging
 import threading
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -450,6 +449,7 @@ def _file(src: Source) -> Path:
     if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == src.sha256:
         return dest
     from soundboard.online import net
+    import urllib.request
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
     try:

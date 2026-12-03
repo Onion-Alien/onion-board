@@ -4,7 +4,7 @@ the Onion Watch add-on."""
 from __future__ import annotations
 
 import logging
-from typing import Literal, overload
+from typing import TYPE_CHECKING, Literal, overload
 
 from PySide6.QtCore import QTimer
 
@@ -15,16 +15,17 @@ from soundboard.core import usage
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.window import taboff
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
-from soundboard.ui.apps.appspanel import AppsTab
-from soundboard.ui.triggers.triggershost import BoardHost
-from soundboard.ui.triggers.triggerstab import TriggersTab
-from soundboard.ui.radio.radiopanel import RadioOff, RadioTab
-from soundboard.ui.store.storetab import PREVIEW as STORE_PREVIEW, StoreTab
-from soundboard.ui.voice.voicepanel import VoicePanel
 from soundboard.ui.kit.widgets import Meter
 from soundboard.i18n import _
 
 from soundboard.ui.window.windowparts import WindowParts
+
+if TYPE_CHECKING:
+    from soundboard.ui.apps.appspanel import AppsTab
+    from soundboard.ui.store.storetab import StoreTab
+    from soundboard.ui.triggers.triggerstab import TriggersTab
+    from soundboard.ui.voice.voicepanel import VoicePanel
+
 log = logging.getLogger("soundboard.ui.window.mainwindow")
 
 
@@ -36,10 +37,11 @@ class WindowTabs(WindowParts):
         panel saying so: then no directory, player or web view is made at all. (The
         same panel stands in, hidden, while the tab is switched off in Settings > Tabs.)"""
         if net.allowed("radio") and self.tabctl.tab_on("radio"):
+            from soundboard.ui.radio.radiopanel import RadioTab
             r = RadioTab(self.engine, self.cfg, self._save_later, Meter)
             r.clip_ready.connect(self.soundctl.on_clip)
         else:
-            r = RadioOff()
+            r = taboff.RadioOff()
             r.open_settings.connect(lambda: self.setctl.open_settings("privacy"))
         r.active_changed.connect(self.tabctl._radio_live)
         self.radio_page.addWidget(r)
@@ -74,6 +76,7 @@ class WindowTabs(WindowParts):
             modules.load_effects(modules.discover())
             return taboff.VoiceOff()
         if key == "voice":
+            from soundboard.ui.voice.voicepanel import VoicePanel
             v = VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech)
             v.fx_changed.connect(self._voice_fx_changed)
             v.speech_changed.connect(lambda s: self.set_option("speech", s))
@@ -105,6 +108,7 @@ class WindowTabs(WindowParts):
             v.room_changed.connect(self.fitctl.voice_room_changed)
             v.live_tabs_changed.connect(self.fitctl.voice_room_changed)
         elif key == "apps":
+            from soundboard.ui.apps.appspanel import AppsTab
             v = AppsTab(self.engine, self.cfg, self._save_later, Meter)
             v.clip_ready.connect(self.soundctl.on_clip)
             self.tab_info["apps"] = v.info
@@ -113,6 +117,7 @@ class WindowTabs(WindowParts):
             # (nothing live on it: no live dot; self is the MainWindow this mixin makes)
             return PocketTab(self)  # pyright: ignore[reportArgumentType]
         elif key == "store":
+            from soundboard.ui.store.storetab import StoreTab
             v = StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
                          self._store_sample, lambda: self.setctl.open_settings("privacy"),
                          self._save_later, self._store_link, self._voice_hooks(),
@@ -121,6 +126,8 @@ class WindowTabs(WindowParts):
         else:
             # the Onion Watch add-on, or Hoot and its download button until it's
             # installed; loaded by load_triggers
+            from soundboard.ui.triggers.triggershost import BoardHost
+            from soundboard.ui.triggers.triggerstab import TriggersTab
             v = TriggersTab(BoardHost(self), defer=True)
         v.active_changed.connect(lambda on, k=key: self.tabctl._tab_live(k, on))
         return v
@@ -128,8 +135,8 @@ class WindowTabs(WindowParts):
     def _voice_hooks(self):
         """What the Store's Voices use of the Voice tab (its lists of your voices)."""
         from soundboard.ui.store.storevoices import VoiceHooks
-        return VoiceHooks(lambda: (self.voice if isinstance(getattr(self, "voice", None),
-                                                            VoicePanel) else None))
+        return VoiceHooks(lambda: (
+            self.voice if type(getattr(self, "voice", None)).__name__ == "VoicePanel" else None))
 
     def share_voice(self, pick: str = ""):
         """The Voice tab's "Share to the store…": the Share a voice window on that voice."""
@@ -179,6 +186,7 @@ class WindowTabs(WindowParts):
     def _store_sample(self, data, gain: float) -> bool:
         """The Store tab's "hear it first": to your headphones only (None stops it).
         False: no headphones to play it on."""
+        from soundboard.ui.store.storetab import PREVIEW as STORE_PREVIEW
         if data is None:
             self.engine.stop(STORE_PREVIEW)
             return True
@@ -190,8 +198,7 @@ class WindowTabs(WindowParts):
         At the start it's done while the window is built, behind the loading screen (it
         draws on its own thread), so opening the tab is instant; also when the tab is
         switched back on in Settings > Tabs. Runs once."""
-        if not isinstance(self.triggers, TriggersTab) or not self.triggers.pending \
-                or self._shut_down:   # (switched off: its stand-in has nothing pending)
+        if not getattr(self.triggers, "pending", False) or self._shut_down:
             return
         self.triggers.load()
         if self.triggers.needs_nudge():

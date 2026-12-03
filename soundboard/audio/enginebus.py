@@ -792,12 +792,46 @@ class EngineBus:
         return True
 
     def _mic(self, indata, direct: bool = False):
-        x = indata
-        two = x.shape[1] >= 2
-        x = np.concatenate((x, x), axis=1) if x.shape[1] == 1 else x[:, :2]   # (np.repeat's 3x)
-        x = np.ascontiguousarray(x, dtype=np.float32)
-        if two and np.shares_memory(x, indata):   # a copy: it's written to below
-            x = x.copy()   # (it may still be a view of PortAudio's buffer)
+        rec = self._mic_rec
+        want_rec = rec is not None and self._rec_buf is not None
+        take = self._take
+        listening = self.mic_check or self.voice_test
+        send_main = self.main_stream is not None and (not self.main_direct or direct)
+        send_obs = self.obs_voice and self.obs_stream is not None
+        need_audio = want_rec or take is not None or listening or send_main or send_obs
+
+        # Fast path when nothing consumes processed mic audio (e.g. direct-mic idle or
+        # no send/monitor/recording): avoid copying, dead-channel math, voice chain and
+        # VoiceLeveler 100 times/sec; still update the mic meter and drain stale rings.
+        if not need_audio:
+            raw_in = indata[:, :2] if indata.shape[1] >= 2 else indata
+            if np.isfinite(raw_in).all():
+                pk = peak(raw_in)
+            else:
+                pk = finite_peak(raw_in.astype(np.float32, copy=True))
+            self.level_mic = max(pk, self.level_mic * 0.85)
+            if self._mon_fed:
+                self.ring_mon.clear()
+                if self._howl is not None:
+                    self._howl.reset()
+                self._mon_fed = False
+            if self._obs_fed:
+                self.ring_obs.clear()
+                self._obs_fed = False
+            return
+
+        frames = len(indata)
+        buf = getattr(self, "_mic_buf", None)
+        if buf is None or buf.shape != (frames, 2):
+            buf = self._mic_buf = np.empty((frames, 2), dtype=np.float32)
+        two = indata.shape[1] >= 2
+        if two:
+            np.copyto(buf, indata[:, :2], casting="unsafe")
+        else:
+            col = indata[:, 0]
+            buf[:, 0] = col
+            buf[:, 1] = col
+        x = buf
         # a NaN / Inf from the mic (a driver's effect, or the clean mic in the ring
         # file, which anyone signed in can write) broke voice effects for the session
         # (bypassed: the real voice went out), and stuck in what's sent and in the
@@ -808,12 +842,9 @@ class EngineBus:
         else:
             pk = finite_peak(x)
         self.level_mic = max(pk, self.level_mic * 0.85)
-        rec = self._mic_rec
-        raw = x[:, 0].copy() if rec is not None and self._rec_buf is not None else None
-        take = self._take   # Record a sound: one copy and one append, nothing more
+        raw = x[:, 0].copy() if want_rec else None
         if take is not None and not self._take_fx:
             take.append(x.copy())
-        listening = self.mic_check or self.voice_test
         heard = x[:, 0].copy() if listening else None   # the real mic, for the howl check
         chain = self.voice_chain
         if chain is not None:   # after the meter: that judges the real mic
@@ -827,7 +858,7 @@ class EngineBus:
             rec.append(np.stack([raw, x[:, 0]], 1))
         if take is not None and self._take_fx:
             take.append(x.copy())
-        if self.main_stream is not None:
+        if send_main:
             if not self.main_direct:
                 self.ring_main.write(self._rs_main(x))
             elif direct:   # straight into the mic: the same stretch goes out right after
@@ -842,10 +873,9 @@ class EngineBus:
             if self._howl is not None:
                 self._howl.reset()
         self._mon_fed = fed
-        fed = self.obs_voice and self.obs_stream is not None
-        if fed:
+        if send_obs:
             self.ring_obs.write(self._rs_obs(x))
         elif self._obs_fed:
             self.ring_obs.clear()
-        self._obs_fed = fed
+        self._obs_fed = send_obs
 

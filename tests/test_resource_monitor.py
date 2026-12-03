@@ -18,7 +18,8 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     readings = iter(((0., 1.), (0.12, 2.)))
     monkeypatch.setattr(resourcemonitor, "_cpu_times", lambda: next(readings, (0.12, 2.)))
     monkeypatch.setattr(resourcemonitor, "CPU_COUNT", 4)
-    monkeypatch.setattr(resourcemonitor.hangwatch, "private_working_set", lambda: 64 << 20)
+    ram = [64 << 20]
+    monkeypatch.setattr(resourcemonitor.hangwatch, "private_working_set", lambda: ram[0])
     monkeypatch.setattr(resourcemonitor, "_library_size", lambda: 75 << 30)
 
     helpers_called = []
@@ -48,6 +49,7 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
     try:
         QTest.keyClick(monitor, Qt.Key.Key_Escape)
         assert not monitor.isVisible() and not monitor._timer.isActive()
+        ram[0] = 240 << 20
         QTest.mouseClick(window.btn_release_ram, Qt.MouseButton.LeftButton)
         assert wait_for(qapp, lambda: bool(helpers_called))
         assert not monitor.isVisible()
@@ -62,8 +64,9 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
         bun_top = window.btn_about.mapToGlobal(QPoint(0, 0)).y()
         assert bun_top - (monitor.y() + monitor.height()) == DROP_GAP
     finally:
+        ram[0] = 120 << 20
         proceed.set()
-    assert wait_for(qapp, lambda: monitor._release.text() == "Done")
+    assert wait_for(qapp, lambda: monitor._release.text() == "RAM ↓ 120 MB")
     assert helpers_called == ["downloads", "speech"]
     monitor.close()
     assert not monitor.isVisible()
@@ -157,7 +160,7 @@ def test_auto_release_waits_for_audio_to_finish_with_the_monitor_closed(
 def test_release_says_how_much_ram_came_back(qapp):
     assert resourcemonitor.freed_text(None) == "Didn't work, try again"
     assert resourcemonitor.freed_text(300 << 10) == "Done"   # under 1 MB: nothing to show
-    assert resourcemonitor.freed_text(120 << 20) == "Freed 120 MB"
+    assert resourcemonitor.freed_text(120 << 20) == "RAM ↓ 120 MB"
 
 
 def test_ram_is_task_managers_number_not_the_shared_dlls(qapp):
@@ -188,3 +191,44 @@ def test_sounds_in_ram_counts_read_in_audio_and_only_the_read_parts_on_disk(tmp_
     half = resourcemonitor._sounds_in_ram([on_disk], 0)
     assert 7 << 20 <= half <= 9 << 20
     del on_disk
+
+
+def test_release_ram_matches_private_working_set_and_clears_caches_on_ui_thread(
+        window, qapp, monkeypatch):  # noqa: F811
+    import numpy as np
+    from PySide6.QtGui import QPixmap
+    from soundboard.sounds import thumbs
+    from soundboard.speech import aipreview
+
+    readings = iter((200 << 20, 160 << 20))
+    monkeypatch.setattr(resourcemonitor.hangwatch, "private_working_set",
+                        lambda: next(readings, 160 << 20))
+    monkeypatch.setattr(resourcemonitor.hangwatch, "working_set",
+                        lambda: (_ for _ in ()).throw(AssertionError("should not use working_set")))
+    monkeypatch.setattr(resourcemonitor.ytworker, "drop_all", lambda: None)
+
+    gc_threads = []
+    real_collect = resourcemonitor.uigc.collect_all
+    monkeypatch.setattr(resourcemonitor.uigc, "collect_all",
+                        lambda: (gc_threads.append(threading.current_thread()), real_collect()))
+
+    # Populate caches that Release RAM should clear
+    pm = QPixmap(64, 64)
+    thumbs._put("fake-thumb.jpg", pm)
+    assert thumbs._pixmaps
+    aipreview._cache["k"] = np.zeros(16, np.float32)
+    window.setctl.open_settings("audio")
+    qapp.processEvents()
+    window.setctl._settings_dlg.accept()
+    qapp.processEvents()
+    assert window.setctl._settings_kept is not None
+
+    got = []
+    window.resourcectl.released.connect(got.append)
+    window.resourcectl.release_ram()
+    assert wait_for(qapp, lambda: bool(got))
+    assert got == [40 << 20]
+    assert not thumbs._pixmaps and not thumbs._fitted
+    assert not aipreview._cache
+    assert window.setctl._settings_kept is None
+    assert gc_threads == [threading.main_thread()]

@@ -4,12 +4,13 @@ import os as _os
 __version__ = "2.10.0"
 
 # numpy and scipy each bring an OpenBLAS that starts one thread per CPU when it loads
-# and reserves ~32 MB for each: about 1 GB and 30 threads doing nothing. Two threads
-# keep the filters' matrix maths within ~20 % of all of them (one was up to 70 %
-# slower). It has to be set before numpy is first imported, and every entry point
+# and reserves ~32 MB for each: about 1 GB and 30 threads doing nothing. One thread
+# saves ~32 MB commit (~25 MB private WS) and avoids worker-thread wakeups while
+# keeping DSP filter benchmarks within ~5 % of two threads (the hot filters already run
+# in obdsp.dll). It has to be set before numpy is first imported, and every entry point
 # imports this package first. A value set by the user wins; BLAS_MARK says the app set
 # it, so helper processes (net.child_env) and a restarted app can tell.
-BLAS_THREADS = "2"
+BLAS_THREADS = "1"
 BLAS_MARK = "ONIONBOARD_SET_BLAS"
 if "OPENBLAS_NUM_THREADS" not in _os.environ or _os.environ.get(BLAS_MARK):
     _os.environ["OPENBLAS_NUM_THREADS"] = BLAS_THREADS
