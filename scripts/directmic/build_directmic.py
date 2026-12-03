@@ -80,10 +80,12 @@ def numbers(v: str) -> str:
     return ",".join(str(n) for n in parts + [0] * (4 - len(parts)))
 
 
-def write_rc(path: Path, v: str) -> None:
-    """A VERSIONINFO resource for obmic.dll: FileType 0x2 is a DLL. The translation
-    (0409, 1200) matches the app's .exe, and no field is a timestamp, so two builds
-    of the same version are byte-identical."""
+def write_rc(path: Path, v: str, internal: str = "obmic",
+             description: str = DESCRIPTION) -> None:
+    """A VERSIONINFO resource for one of our DLLs (obmic.dll, and obdsp.dll through
+    build_dsp.py): FileType 0x2 is a DLL. The translation (0409, 1200) matches the
+    app's .exe, and no field is a timestamp, so two builds of the same version are
+    byte-identical."""
     path.write_text(f"""\
 #include <winver.h>
 VS_VERSION_INFO VERSIONINFO
@@ -100,11 +102,11 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName", "{PUBLISHER}"
-            VALUE "FileDescription", "{DESCRIPTION}"
+            VALUE "FileDescription", "{description}"
             VALUE "FileVersion", "{v}"
-            VALUE "InternalName", "obmic"
+            VALUE "InternalName", "{internal}"
             VALUE "LegalCopyright", "{COPYRIGHT}"
-            VALUE "OriginalFilename", "obmic.dll"
+            VALUE "OriginalFilename", "{internal}.dll"
             VALUE "ProductName", "{NAME}"
             VALUE "ProductVersion", "{v}"
         END
