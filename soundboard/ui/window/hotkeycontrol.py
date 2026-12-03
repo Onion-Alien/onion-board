@@ -206,7 +206,7 @@ class HotkeyControl(Controller):
                 self._set_voice(self._voice_was)
                 self._voice_was = None
         elif m is not None and m.hold:
-            mw.playctl._cancel_waiting(action)
+            mw.playctl.drop_pending(action)   # (let go while it's read in: it never starts)
             mw.engine.stop(action)
         elif (action == "__overlay__" and mw.overlay.s.mode == "hold"
               and midi.is_midi(mw.cfg.overlay_hotkey) and mw.overlay.is_open):

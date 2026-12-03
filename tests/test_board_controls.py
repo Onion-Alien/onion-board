@@ -1039,7 +1039,8 @@ def test_duplicate_and_show_file(window, monkeypatch):
     from soundboard.ui.window import mainwindow as mwmod
     monkeypatch.setattr(mwmod.sys, "platform", "win32")
     w.editctl.show_sound_file("s0")
-    assert runs and runs[-1][0] == "explorer" and runs[-1][-1] == w.meta("s0").file
+    assert runs and runs[-1][0].lower().endswith("explorer.exe")   # by its full path
+    assert runs[-1][-1] == w.meta("s0").file
     toasts = []
     from soundboard.ui.kit import busy
     monkeypatch.setattr(busy, "toast", lambda win, text, kind="", ms=0: toasts.append(kind))
