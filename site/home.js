@@ -825,7 +825,8 @@
     root.dataset.look = name;      // Bun and Hoot wear its outfit (home.css .fit)
     if (window.OnionBoardDemo) window.OnionBoardDemo.look(name);   // and so does the app demo
     looks.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-    lookBtn.title = "Change the look: " + btn.textContent;
+    var tag = btn.querySelector(".lim");   // (its "Limited" tag is no part of its name)
+    lookBtn.title = "Change the look: " + btn.textContent.replace(tag ? tag.textContent : "", "");
     lookBtn.setAttribute("aria-label", lookBtn.title);
     shots.forEach(function (img) {
       var src = v ? "screenshots/themes/" + name + "/" + img.dataset.pic + ".webp?v=" + v : img.dataset.base;
@@ -836,13 +837,16 @@
       next.onerror = function () { if (img.dataset.want === src) img.src = img.dataset.base; };
       next.src = src;
     });
-    save("onion-site-look", v ? JSON.stringify({ name: name, vars: vars }) : "");
-    if (!quiet) did("look-" + name);
+    if (!quiet) {   // only a look they pick is kept (Dark too): the season's default isn't a pick
+      save("onion-site-look", JSON.stringify({ name: name, vars: vars }));
+      did("look-" + name);
+    }
   }
   if (lookBtn && looks.length) {
     var saved = null;
     try { saved = JSON.parse(load("onion-site-look") || "null"); } catch (e) { /* an old value */ }
-    setLook(looks.filter(function (b) { return saved && b.dataset.theme === saved.name; })[0] || looks[0], true);
+    var seasonal = looks.filter(function (b) { return b.dataset.until; })[0];   // a limited look still on: the default
+    setLook(looks.filter(function (b) { return saved && b.dataset.theme === saved.name; })[0] || seasonal || looks[0], true);
     lookBtn.addEventListener("click", function () { lookMenuOpen(lookMenu.hidden); });
     looks.forEach(function (b) {
       b.addEventListener("click", function () { setLook(b); lookMenuOpen(false); lookBtn.focus(); });

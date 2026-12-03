@@ -47,6 +47,9 @@
   // The look they picked last time (home.js keeps it): its colours before anything paints.
   try {
     var look = JSON.parse(localStorage.getItem("onion-site-look") || "null");
+    // Nothing picked yet: the season's limited look while it's on (site_themes.py writes it)
+    var auto = /* auto-look */{"name": "christmas", "until": "2026-12-31", "vars": "--bg:#08140f;--bg2:#0d1d16;--a1:#e8414f;--a2:#f2c14e;--link:#f2969e;--tex:url(screenshots/themes/christmas/texture.png?v=b2c56423);--tex-size:600px"}/* /auto-look */, d = new Date();
+    if (!look && auto && auto.until >= d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) look = auto;
     if (look && look.vars && look.vars.indexOf("--tex:") >= 0) document.documentElement.classList.add("textured");
     if (look && look.name) document.documentElement.dataset.look = look.name;   // Bun and Hoot's look
     if (look && look.vars) look.vars.split(";").forEach(function (kv) {

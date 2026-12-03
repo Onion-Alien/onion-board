@@ -16,6 +16,7 @@ import argparse
 import datetime
 import hashlib
 import html
+import json
 import os
 import re
 import subprocess
@@ -149,8 +150,23 @@ def menu() -> str:
     return "\n".join(rows)
 
 
+def auto_look() -> str:
+    """The page's default look before anything paints, as JSON: the first limited edition
+    in SITE_THEMES while it's on (its last day as "until"), else null (Dark)."""
+    for name in SITE_THEMES:
+        if name in theme.LIMITED:
+            c = colours(name) | texture(name)
+            return json.dumps({"name": slug(name), "until": theme.LIMITED[name].isoformat(),
+                               "vars": ";".join(f"--{k}:{v}" for k, v in c.items())})
+    return "null"
+
+
 def stamp_menu():
     text = PAGE.read_text(encoding="utf-8")
+    text, n = re.subn(r"/\* auto-look \*/.*?/\* /auto-look \*/",
+                      lambda m: f"/* auto-look */{auto_look()}/* /auto-look */", text)
+    if n != 1:
+        raise SystemExit(f"{PAGE.name}: expected one /* auto-look */ marker, found {n}")
     new, n = re.subn(r"(<!-- themes -->\n).*?([ \t]*<!-- /themes -->)",
                      lambda m: m.group(1) + menu() + "\n" + m.group(2), text, flags=re.S)
     if n != 1:
