@@ -336,7 +336,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   - add-ons: one set up, failing to (and at which step, from a fixed list:
     `addon-failed-live-voice-pip`, `-download`, `-timeout`…; never the error itself),
     repaired, a Python got for it or that failing
-    (`used/addon-installed-ai-voices`, `addon-installed-live-voice`, `addon-failed-…`,
+    (`used/addon-installed-ai-voices`, `addon-installed-live-voice`,
+    `addon-installed-voice-import`, `addon-failed-…`,
     `addon-repaired`, `addon-got-python`, `addon-python-failed`; another add-on is
     `other`); the Triggers tab's *Add Onion Watch* window shown, Add clicked or closed
     (`used/watch-prompt-shown`, `watch-prompt-get`, `watch-prompt-closed`) and which
