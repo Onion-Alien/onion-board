@@ -5233,6 +5233,67 @@
   "Server or voice pack": "Máy chủ hoặc gói giọng",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Bạn nói, người khác nghe thấy một nhân vật thay vì bạn. Chạy trên PC của bạn.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Giọng đọc những gì bạn gõ, từ máy chủ giọng nói hoặc gói giọng.",
+  "Converting the voice (1 of 3)…": "Đang chuyển đổi giọng (1/3)…",
+  "Converting the voice (2 of 3)…": "Đang chuyển đổi giọng (2/3)…",
+  "Converting the voice (3 of 3)…": "Đang chuyển đổi giọng (3/3)…",
+  "Converting the voice…": "Đang chuyển đổi giọng…",
+  "Converting took far too long, so it was stopped.": "Chuyển đổi mất quá lâu nên đã bị dừng.",
+  "Couldn't set up the converter. Check your connection and try again.": "Không cài được bộ chuyển đổi. Kiểm tra kết nối rồi thử lại.",
+  "Drop a file or choose one": "Thả tệp vào đây hoặc chọn một tệp",
+  "I own this voice, or its owner said I can use it": "Giọng này là của tôi, hoặc chủ sở hữu cho phép tôi dùng",
+  "Import a model": "Nhập mô hình",
+  "Import a voice model": "Nhập mô hình giọng",
+  "Imported voices need a newer AI voices add-on.": "Giọng đã nhập cần tiện ích giọng AI mới hơn.",
+  "Imported voices run on AI voices: get them above first.": "Giọng đã nhập chạy trên giọng AI: hãy tải giọng AI ở trên trước.",
+  "It converted, but the AI voice couldn't run it. Update AI voices and try again.": "Đã chuyển đổi, nhưng giọng AI không chạy được. Cập nhật giọng AI rồi thử lại.",
+  "Never import a voice made to sound like a real person without their OK.": "Đừng bao giờ nhập giọng được làm giống một người thật khi chưa có sự đồng ý của họ.",
+  "Not enough free memory to convert it: close a big program and try again.": "Không đủ bộ nhớ trống để chuyển đổi: hãy đóng một chương trình lớn rồi thử lại.",
+  "Not enough free space: each model needs about 80 MB.": "Không đủ dung lượng trống: mỗi mô hình cần khoảng 80 MB.",
+  "RVC models can't be imported yet: only Beatrice voices for now.": "Chưa nhập được mô hình RVC: hiện chỉ có giọng Beatrice.",
+  "Reading the model…": "Đang đọc mô hình…",
+  "Setting up the converter (a few minutes, only the first time)…": "Đang cài bộ chuyển đổi (vài phút, chỉ lần đầu)…",
+  "That file couldn't be read. It may be damaged, or still downloading.": "Không đọc được tệp đó. Có thể tệp bị hỏng hoặc vẫn đang tải xuống.",
+  "That file holds code, not just a voice, so it wasn't opened. Only import models from people you trust.": "Tệp đó chứa mã, không chỉ là giọng, nên không được mở. Chỉ nhập mô hình từ người bạn tin tưởng.",
+  "That file is too small or too big to be a voice model.": "Tệp đó quá nhỏ hoặc quá lớn để là mô hình giọng.",
+  "That isn't a Beatrice voice model. Pick the checkpoint_….pt.gz file beatrice-trainer made.": "Đó không phải mô hình giọng Beatrice. Hãy chọn tệp checkpoint_….pt.gz do beatrice-trainer tạo.",
+  "That isn't a voice model. Pick the checkpoint_….pt.gz file beatrice-trainer made.": "Đó không phải mô hình giọng. Hãy chọn tệp checkpoint_….pt.gz do beatrice-trainer tạo.",
+  "That model was made with a beatrice-trainer this can't read yet.": "Mô hình đó được làm bằng beatrice-trainer mà ứng dụng chưa đọc được.",
+  "That's a voice for the Beatrice VST. Pick the checkpoint_….pt.gz file beside its folder instead.": "Đó là giọng cho Beatrice VST. Hãy chọn tệp checkpoint_….pt.gz cạnh thư mục của nó.",
+  "That's the voice's folder, but its checkpoint_….pt.gz file isn't beside it.": "Đó là thư mục của giọng, nhưng tệp checkpoint_….pt.gz không nằm cạnh nó.",
+  "The converter isn't set up right. Press Try again to set it up again.": "Bộ chuyển đổi chưa được cài đúng. Nhấn Thử lại để cài lại.",
+  "The converter that comes with Onion Board is missing: reinstall the app to import models.": "Thiếu bộ chuyển đổi đi kèm Onion Board: hãy cài lại ứng dụng để nhập mô hình.",
+  "The first import sets up the converter: about 140 MB to download, 600 MB on this PC.": "Lần nhập đầu tiên sẽ cài bộ chuyển đổi: tải khoảng 140 MB, chiếm 600 MB trên PC này.",
+  "Trying it on this PC…": "Đang thử trên PC này…",
+  "Voice models ({patterns})": "Mô hình giọng ({patterns})",
+  "Voices you trained yourself with beatrice-trainer, as AI voices you can talk with.": "Các giọng bạn tự huấn luyện bằng beatrice-trainer, dùng làm giọng AI để nói.",
+  "You have {n} imported model already: delete it to import another.": [
+    "Bạn đã có {n} mô hình đã nhập: xóa một mô hình để nhập mô hình khác."
+  ],
+  "✓ “{name}” is ready: click it to talk in it.": "✓ “{name}” đã sẵn sàng: nhấp vào để nói bằng giọng đó.",
+  "Added {effect}": "Đã thêm {effect}",
+  "Animals": "Động vật",
+  "Close library": "Đóng thư viện",
+  "Effect library": "Thư viện hiệu ứng",
+  "In this voice": "Trong giọng này",
+  "More settings ({n})": [
+    "Thêm cài đặt ({n})"
+  ],
+  "Processing order": "Thứ tự hiệu ứng",
+  "Removed {effect}": "Đã gỡ {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Giọng này phát chồng lên giọng của bạn, sau các hiệu ứng của bạn. Chọn một hiệu ứng của nó trong danh sách để đổi, hoặc thêm nữa từ thư viện.",
+  "What happened": "Chuyện gì đã xảy ra",
+  "Your effects": "Hiệu ứng của bạn",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} đã có trong “{voice}”: nó đang được chọn bên dưới.",
+  "{n} effect": [
+    "{n} hiệu ứng"
+  ],
+  "{n} in this voice": [
+    "{n} trong giọng này"
+  ],
+  "{n} of {total} effect": [
+    "{n} trên {total} hiệu ứng"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "About {size} MB, from this project's GitHub page": "Khoảng {size} MB, từ trang GitHub của dự án này",
   "All languages": "Tất cả ngôn ngữ",
   "Couldn't download it: {error}": "Không tải xuống được: {error}",
@@ -5262,30 +5323,6 @@
   ],
   "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
   "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ Đã tải {voice}. Thẻ của giọng này nằm trong Giọng máy tính.",
-  "Added {effect}": "Đã thêm {effect}",
-  "Animals": "Động vật",
-  "Close library": "Đóng thư viện",
-  "Effect library": "Thư viện hiệu ứng",
-  "In this voice": "Trong giọng này",
-  "More settings ({n})": [
-    "Thêm cài đặt ({n})"
-  ],
-  "Processing order": "Thứ tự hiệu ứng",
-  "Removed {effect}": "Đã gỡ {effect}",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Giọng này phát chồng lên giọng của bạn, sau các hiệu ứng của bạn. Chọn một hiệu ứng của nó trong danh sách để đổi, hoặc thêm nữa từ thư viện.",
-  "What happened": "Chuyện gì đã xảy ra",
-  "Your effects": "Hiệu ứng của bạn",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} đã có trong “{voice}”: nó đang được chọn bên dưới.",
-  "{n} effect": [
-    "{n} hiệu ứng"
-  ],
-  "{n} in this voice": [
-    "{n} trong giọng này"
-  ],
-  "{n} of {total} effect": [
-    "{n} trên {total} hiệu ứng"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Một đoạn clip rõ tiếng của một người nói, dài 5 đến 30 giây. Nó nằm lại trên máy của bạn.",
   "Audio clips ({patterns})": "Clip âm thanh ({patterns})",
   "Choose a clip": "Chọn một clip",

@@ -5233,6 +5233,67 @@
   "Server or voice pack": "伺服器或語音包",
   "Talk, and others hear a character instead of you. Runs on your PC.": "你說話，別人聽到的是一個角色而不是你。在你的電腦上執行。",
   "Voices that read out what you type, from a voice server or a voice pack.": "朗讀你輸入文字的語音，來自語音伺服器或語音包。",
+  "Converting the voice (1 of 3)…": "正在轉換聲音（第 1 步，共 3 步）…",
+  "Converting the voice (2 of 3)…": "正在轉換聲音（第 2 步，共 3 步）…",
+  "Converting the voice (3 of 3)…": "正在轉換聲音（第 3 步，共 3 步）…",
+  "Converting the voice…": "正在轉換聲音…",
+  "Converting took far too long, so it was stopped.": "轉換花太久時間，已停止。",
+  "Couldn't set up the converter. Check your connection and try again.": "無法安裝轉換器。請檢查連線後再試一次。",
+  "Drop a file or choose one": "將檔案拖放到這裡，或選擇一個",
+  "I own this voice, or its owner said I can use it": "這個聲音是我的，或其擁有者允許我使用",
+  "Import a model": "匯入模型",
+  "Import a voice model": "匯入聲音模型",
+  "Imported voices need a newer AI voices add-on.": "匯入的聲音需要較新版本的 AI 聲音附加元件。",
+  "Imported voices run on AI voices: get them above first.": "匯入的聲音在 AI 聲音上執行：請先在上方取得 AI 聲音。",
+  "It converted, but the AI voice couldn't run it. Update AI voices and try again.": "已轉換，但 AI 聲音無法執行它。請更新 AI 聲音後再試一次。",
+  "Never import a voice made to sound like a real person without their OK.": "未經本人同意，絕對不要匯入模仿真人的聲音。",
+  "Not enough free memory to convert it: close a big program and try again.": "可用記憶體不足，無法轉換：請關閉一個大型程式後再試一次。",
+  "Not enough free space: each model needs about 80 MB.": "可用空間不足：每個模型約需 80 MB。",
+  "RVC models can't be imported yet: only Beatrice voices for now.": "目前還不能匯入 RVC 模型：暫時只支援 Beatrice 聲音。",
+  "Reading the model…": "正在讀取模型…",
+  "Setting up the converter (a few minutes, only the first time)…": "正在安裝轉換器（需要幾分鐘，僅限第一次）…",
+  "That file couldn't be read. It may be damaged, or still downloading.": "無法讀取該檔案。它可能已損毀，或仍在下載中。",
+  "That file holds code, not just a voice, so it wasn't opened. Only import models from people you trust.": "該檔案包含程式碼而不只是聲音，因此沒有開啟。只匯入你信任的人提供的模型。",
+  "That file is too small or too big to be a voice model.": "該檔案太小或太大，不像是聲音模型。",
+  "That isn't a Beatrice voice model. Pick the checkpoint_….pt.gz file beatrice-trainer made.": "這不是 Beatrice 聲音模型。請選擇 beatrice-trainer 產生的 checkpoint_….pt.gz 檔案。",
+  "That isn't a voice model. Pick the checkpoint_….pt.gz file beatrice-trainer made.": "這不是聲音模型。請選擇 beatrice-trainer 產生的 checkpoint_….pt.gz 檔案。",
+  "That model was made with a beatrice-trainer this can't read yet.": "該模型是用本應用程式還無法讀取的 beatrice-trainer 版本製作的。",
+  "That's a voice for the Beatrice VST. Pick the checkpoint_….pt.gz file beside its folder instead.": "這是 Beatrice VST 用的聲音。請改選其資料夾旁邊的 checkpoint_….pt.gz 檔案。",
+  "That's the voice's folder, but its checkpoint_….pt.gz file isn't beside it.": "這是聲音的資料夾，但旁邊沒有它的 checkpoint_….pt.gz 檔案。",
+  "The converter isn't set up right. Press Try again to set it up again.": "轉換器未正確安裝。按「重試」重新安裝。",
+  "The converter that comes with Onion Board is missing: reinstall the app to import models.": "缺少 Onion Board 隨附的轉換器：請重新安裝應用程式以匯入模型。",
+  "The first import sets up the converter: about 140 MB to download, 600 MB on this PC.": "第一次匯入會安裝轉換器：下載約 140 MB，在這台電腦上佔用 600 MB。",
+  "Trying it on this PC…": "正在這台電腦上試用…",
+  "Voice models ({patterns})": "聲音模型（{patterns}）",
+  "Voices you trained yourself with beatrice-trainer, as AI voices you can talk with.": "你用 beatrice-trainer 親自訓練的聲音，可作為能用來說話的 AI 聲音。",
+  "You have {n} imported model already: delete it to import another.": [
+    "你已有 {n} 個匯入的模型：刪除一個才能匯入新的。"
+  ],
+  "✓ “{name}” is ready: click it to talk in it.": "✓「{name}」已就緒：點一下即可用它說話。",
+  "Added {effect}": "已新增{effect}",
+  "Animals": "動物",
+  "Close library": "關閉效果庫",
+  "Effect library": "效果庫",
+  "In this voice": "這個聲音裡的效果",
+  "More settings ({n})": [
+    "更多設定（{n}）"
+  ],
+  "Processing order": "效果順序",
+  "Removed {effect}": "已移除{effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "這個聲音疊在你的聲音上，在你自己的效果之後播放。在清單裡選它的一個效果來修改，或從效果庫幫它新增更多。",
+  "What happened": "剛才發生了什麼",
+  "Your effects": "你的效果",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect}已經在「{voice}」裡了：已在下方選取。",
+  "{n} effect": [
+    "{n} 個效果"
+  ],
+  "{n} in this voice": [
+    "這個聲音裡有 {n} 個"
+  ],
+  "{n} of {total} effect": [
+    "{total} 個效果中的 {n} 個"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "About {size} MB, from this project's GitHub page": "大約 {size} MB，來自這個專案的 GitHub 頁面",
   "All languages": "所有語言",
   "Couldn't download it: {error}": "無法下載：{error}",
@@ -5262,30 +5323,6 @@
   ],
   "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
   "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} 已下載。它的卡片在「電腦語音」底下。",
-  "Added {effect}": "已新增{effect}",
-  "Animals": "動物",
-  "Close library": "關閉效果庫",
-  "Effect library": "效果庫",
-  "In this voice": "這個聲音裡的效果",
-  "More settings ({n})": [
-    "更多設定（{n}）"
-  ],
-  "Processing order": "效果順序",
-  "Removed {effect}": "已移除{effect}",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "這個聲音疊在你的聲音上，在你自己的效果之後播放。在清單裡選它的一個效果來修改，或從效果庫幫它新增更多。",
-  "What happened": "剛才發生了什麼",
-  "Your effects": "你的效果",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect}已經在「{voice}」裡了：已在下方選取。",
-  "{n} effect": [
-    "{n} 個效果"
-  ],
-  "{n} in this voice": [
-    "這個聲音裡有 {n} 個"
-  ],
-  "{n} of {total} effect": [
-    "{total} 個效果中的 {n} 個"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "一段清楚的單人說話片段，5 到 30 秒。它只會留在你的電腦上。",
   "Audio clips ({patterns})": "音訊片段（{patterns}）",
   "Choose a clip": "選擇片段",

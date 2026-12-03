@@ -35,6 +35,7 @@ else:
 # the chips over the voice cards: All shows a heading per kind (avl.who), your own
 # first (under the long ready-made grid, the ones you recorded were out of sight)
 ALL, FAVS, MINE, LANGS = "", "favs", "mine", "languages"
+IMPORTED = "imported"   # a model you imported: its card is in Import a model
 MAKE = "+make"   # the Make your own voice card's place among the voice ids
 KINDS = ((MINE, _("Mine")), ("men", _("Men")), ("women", _("Women")),
          ("other", _("In between & fun")), (LANGS, _("Languages")))
@@ -47,6 +48,8 @@ def voice_kind(voice: dict) -> str:
     voice under Languages, else who it sounds like."""
     if voice.get("language"):
         return LANGS
+    if voice.get("imported"):
+        return IMPORTED      # (in Import a model's own section, not under a heading here)
     return MINE if avl.is_mine(voice) else avl.who(voice)
 
 
@@ -173,7 +176,7 @@ class AiVoiceCards(_Panel):
         for w in (*self._tile.values(), *self._heads.values(), self.make_tile):
             g.removeWidget(w)
         by_id = {vo["id"]: vo for vo in (*self.voices, *self.language_voices)
-                 if vo["id"] in self._tile}
+                 if vo["id"] in self._tile and not vo.get("imported")}
         low_first = sorted(by_id.values(), key=lambda vo: vo.get("pitch_hz", 0))
         rows: list[tuple[str, list[str]]]
         if self._group == ALL:
@@ -218,6 +221,8 @@ class AiVoiceCards(_Panel):
         no_match(self.no_match, found, shown)
         for c in range(MAX_COLS):
             g.setColumnStretch(c, 1 if c < cols else 0)
+        self.sec_import.place({vo["id"]: self._tile[vo["id"]] for vo in self.voices
+                               if vo.get("imported") and vo["id"] in self._tile}, cols)
 
     def show_group(self, key: str):
         """Show one chip's voices (ALL, FAVS, MINE or an avl.WHO key)."""
@@ -228,7 +233,7 @@ class AiVoiceCards(_Panel):
     def _group_count(self, key: str) -> int:
         """How many voices a group holds (the dropdown's numbers)."""
         listed = [vo for vo in (*self.voices, *self.language_voices)
-                  if vo["id"] in self._tile]
+                  if vo["id"] in self._tile and not vo.get("imported")]
         if key == ALL:
             return len(listed)
         if key == FAVS:
@@ -394,6 +399,10 @@ class AiVoiceCards(_Panel):
         if key:
             m.addAction(icons.icon("close"), _("Clear hotkey"),
                         lambda: self.hotkey_cleared.emit(vid))
+        if vo.get("imported"):
+            m.addSeparator()
+            m.addAction(icons.icon("trash", "danger_text"), _("Delete"),
+                        lambda: self.sec_import.delete(vid))
         if avl.is_mine(vo):
             m.addSeparator()
             if self.can_make():

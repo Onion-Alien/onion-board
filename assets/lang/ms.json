@@ -5233,6 +5233,67 @@
   "Server or voice pack": "Pelayan atau pek suara",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Bercakap, dan orang lain dengar watak, bukan anda. Berjalan di PC anda.",
   "Voices that read out what you type, from a voice server or a voice pack.": "Suara yang membaca apa yang anda taip, daripada pelayan suara atau pek suara.",
+  "Converting the voice (1 of 3)…": "Menukar suara (1 daripada 3)…",
+  "Converting the voice (2 of 3)…": "Menukar suara (2 daripada 3)…",
+  "Converting the voice (3 of 3)…": "Menukar suara (3 daripada 3)…",
+  "Converting the voice…": "Menukar suara…",
+  "Converting took far too long, so it was stopped.": "Penukaran mengambil masa terlalu lama, jadi ia dihentikan.",
+  "Couldn't set up the converter. Check your connection and try again.": "Penukar tidak dapat dipasang. Semak sambungan anda dan cuba lagi.",
+  "Drop a file or choose one": "Lepaskan fail di sini atau pilih satu",
+  "I own this voice, or its owner said I can use it": "Suara ini milik saya, atau pemiliknya membenarkan saya menggunakannya",
+  "Import a model": "Import model",
+  "Import a voice model": "Import model suara",
+  "Imported voices need a newer AI voices add-on.": "Suara yang diimport memerlukan tambahan suara AI yang lebih baharu.",
+  "Imported voices run on AI voices: get them above first.": "Suara yang diimport berjalan pada suara AI: dapatkannya dahulu di atas.",
+  "It converted, but the AI voice couldn't run it. Update AI voices and try again.": "Ia sudah ditukar, tetapi suara AI tidak dapat menjalankannya. Kemas kini suara AI dan cuba lagi.",
+  "Never import a voice made to sound like a real person without their OK.": "Jangan sekali-kali import suara yang dibuat menyerupai orang sebenar tanpa persetujuan mereka.",
+  "Not enough free memory to convert it: close a big program and try again.": "Memori kosong tidak mencukupi untuk menukar: tutup program besar dan cuba lagi.",
+  "Not enough free space: each model needs about 80 MB.": "Ruang kosong tidak mencukupi: setiap model memerlukan kira-kira 80 MB.",
+  "RVC models can't be imported yet: only Beatrice voices for now.": "Model RVC belum boleh diimport: buat masa ini hanya suara Beatrice.",
+  "Reading the model…": "Membaca model…",
+  "Setting up the converter (a few minutes, only the first time)…": "Memasang penukar (beberapa minit, kali pertama sahaja)…",
+  "That file couldn't be read. It may be damaged, or still downloading.": "Fail itu tidak dapat dibaca. Mungkin ia rosak atau masih dimuat turun.",
+  "That file holds code, not just a voice, so it wasn't opened. Only import models from people you trust.": "Fail itu mengandungi kod, bukan suara sahaja, jadi ia tidak dibuka. Import model hanya daripada orang yang anda percayai.",
+  "That file is too small or too big to be a voice model.": "Fail itu terlalu kecil atau terlalu besar untuk model suara.",
+  "That isn't a Beatrice voice model. Pick the checkpoint_….pt.gz file beatrice-trainer made.": "Itu bukan model suara Beatrice. Pilih fail checkpoint_….pt.gz yang dibuat oleh beatrice-trainer.",
+  "That isn't a voice model. Pick the checkpoint_….pt.gz file beatrice-trainer made.": "Itu bukan model suara. Pilih fail checkpoint_….pt.gz yang dibuat oleh beatrice-trainer.",
+  "That model was made with a beatrice-trainer this can't read yet.": "Model itu dibuat dengan beatrice-trainer yang belum boleh dibaca oleh aplikasi.",
+  "That's a voice for the Beatrice VST. Pick the checkpoint_….pt.gz file beside its folder instead.": "Itu suara untuk Beatrice VST. Sebaliknya, pilih fail checkpoint_….pt.gz di sebelah foldernya.",
+  "That's the voice's folder, but its checkpoint_….pt.gz file isn't beside it.": "Itu folder suara itu, tetapi fail checkpoint_….pt.gz miliknya tiada di sebelahnya.",
+  "The converter isn't set up right. Press Try again to set it up again.": "Penukar tidak dipasang dengan betul. Tekan Cuba lagi untuk memasangnya semula.",
+  "The converter that comes with Onion Board is missing: reinstall the app to import models.": "Penukar yang disertakan dengan Onion Board tiada: pasang semula aplikasi untuk mengimport model.",
+  "The first import sets up the converter: about 140 MB to download, 600 MB on this PC.": "Import pertama memasang penukar: kira-kira 140 MB muat turun, 600 MB pada PC ini.",
+  "Trying it on this PC…": "Mencuba pada PC ini…",
+  "Voice models ({patterns})": "Model suara ({patterns})",
+  "Voices you trained yourself with beatrice-trainer, as AI voices you can talk with.": "Suara yang anda latih sendiri dengan beatrice-trainer, sebagai suara AI untuk anda bercakap.",
+  "You have {n} imported model already: delete it to import another.": [
+    "Anda sudah ada {n} model yang diimport: padam satu untuk mengimport yang lain."
+  ],
+  "✓ “{name}” is ready: click it to talk in it.": "✓ “{name}” sudah sedia: klik untuk bercakap dengannya.",
+  "Added {effect}": "{effect} ditambah",
+  "Animals": "Haiwan",
+  "Close library": "Tutup pustaka",
+  "Effect library": "Pustaka kesan",
+  "In this voice": "Dalam suara ini",
+  "More settings ({n})": [
+    "Tetapan lain ({n})"
+  ],
+  "Processing order": "Susunan kesan",
+  "Removed {effect}": "{effect} dibuang",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Suara ini dimainkan di atas suara anda, selepas kesan anda sendiri. Pilih salah satu kesannya dalam senarai untuk menukarnya, atau tambah lagi dari pustaka.",
+  "What happened": "Apa yang berlaku",
+  "Your effects": "Kesan anda",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} sudah ada dalam “{voice}”: ia dipilih di bawah.",
+  "{n} effect": [
+    "{n} kesan"
+  ],
+  "{n} in this voice": [
+    "{n} dalam suara ini"
+  ],
+  "{n} of {total} effect": [
+    "{n} daripada {total} kesan"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "About {size} MB, from this project's GitHub page": "Kira-kira {size} MB, dari halaman GitHub projek ini",
   "All languages": "Semua bahasa",
   "Couldn't download it: {error}": "Tidak dapat memuat turunnya: {error}",
@@ -5262,30 +5323,6 @@
   ],
   "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
   "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} sudah dimuat turun. Kadnya ada di bawah Suara komputer.",
-  "Added {effect}": "{effect} ditambah",
-  "Animals": "Haiwan",
-  "Close library": "Tutup pustaka",
-  "Effect library": "Pustaka kesan",
-  "In this voice": "Dalam suara ini",
-  "More settings ({n})": [
-    "Tetapan lain ({n})"
-  ],
-  "Processing order": "Susunan kesan",
-  "Removed {effect}": "{effect} dibuang",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Suara ini dimainkan di atas suara anda, selepas kesan anda sendiri. Pilih salah satu kesannya dalam senarai untuk menukarnya, atau tambah lagi dari pustaka.",
-  "What happened": "Apa yang berlaku",
-  "Your effects": "Kesan anda",
-  "{effect} is already in “{voice}”: it's selected below.": "{effect} sudah ada dalam “{voice}”: ia dipilih di bawah.",
-  "{n} effect": [
-    "{n} kesan"
-  ],
-  "{n} in this voice": [
-    "{n} dalam suara ini"
-  ],
-  "{n} of {total} effect": [
-    "{n} daripada {total} kesan"
-  ],
-  "{n} · {effect}": "{n} · {effect}",
   "A clear clip of one person talking, 5 to 30 seconds. It stays on your PC.": "Klip jelas seorang yang bercakap, 5 hingga 30 saat. Ia kekal pada PC anda.",
   "Audio clips ({patterns})": "Klip audio ({patterns})",
   "Choose a clip": "Pilih klip",

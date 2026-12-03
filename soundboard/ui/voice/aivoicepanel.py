@@ -49,6 +49,7 @@ from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE
                                               art_key, emoji_icon, voice_icon,
                                               voice_kind)
 from soundboard.ui.voice.aivoicemine import AiVoiceMine
+from soundboard.ui.voice.aivoiceimport import ImportSection
 from soundboard.ui.voice.aivoicesections import SourceSection
 from soundboard.ui.voice.computervoices import ComputerVoices
 from soundboard.ui.voice.pocketttssection import ClipVoicesSection
@@ -71,12 +72,18 @@ def read_voices(module: mods.ModuleInfo | None,
         voices = avl.sync(module.path, avl.Store().voices if mine is None else mine,
                           aiaddon.removable(module))
         if voices:
-            return voices
+            return voices + imported_voices(module)
         data = json.loads((module.path / "voices.json").read_text(encoding="utf-8"))
         return [v for v in data.get("voices", [])
                 if isinstance(v, dict) and isinstance(v.get("id"), str) and v.get("name")]
     except (OSError, ValueError, AttributeError):
         return []
+
+
+def imported_voices(module: mods.ModuleInfo) -> list[dict]:
+    """Your imported voices, when this add-on can run them (aivoiceimport)."""
+    from soundboard.speech import aivoiceimport
+    return aivoiceimport.Store().panel_voices() if aivoiceimport.version_ok(module) else []
 
 
 def model_downloaded(module: mods.ModuleInfo | None) -> bool:
@@ -185,6 +192,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
             _("Computer voices"), "speech",
             _("Voices that read out what you type, from a voice server or a voice pack."))
         v.addWidget(self.sec_onion)
+        self.sec_import = ImportSection(self)   # voices you trained yourself (aivoiceimport)
 
         # custom voices (a TTS server on this PC): a card each, whether or not AI voices
         # are installed (VoicePanel fills them: set_servers), then a card that adds one
@@ -459,6 +467,8 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sec_onion.body.addWidget(self.opts)
         self.opts.hide()
         v.addSpacing(12)   # (between two sources, more than between their parts)
+        v.addWidget(self.sec_import)
+        v.addSpacing(12)
         v.addWidget(self.sec_computer)
         self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: voices from a clip
         v.addWidget(self.sec_clips)
@@ -477,6 +487,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         """`voices`: the add-on's read_voices(), when a worker already read them."""
         self.module = next((m for m in module_list
                             if m.id == aivoice.MODULE_ID and not m.error), None)
+        self.sec_import.set_modules(module_list)
         self.voices = read_voices(self.module) if voices is None else voices
         self._fill_tiles()
         self.voices_changed.emit()
@@ -536,6 +547,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         usable = (ok and not self._installing) or self.is_on()
         self.b_start.setEnabled(usable)
         self.b_start.setToolTip("" if usable else self.lbl_missing.text())
+        self.sec_import.refresh()
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
