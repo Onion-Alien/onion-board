@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "L'add-on e il suo modello vocale (circa 820 MB) vengono eliminati da questo PC. Le tue clip restano e i suoni già pronunciati con esse suonano uguali.",
   "Tick that you own this voice or have permission to use it.": "Spunta per confermare che questa voce è tua o che hai il permesso di usarla.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Usane una su un suono: Modifica suono → Effetti → Voce.",
-  "Voice from a clip": "Voce da una clip",
   "Voice from a clip is removed.": "Voce da una clip è stata rimossa.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Voce da una clip è pronta. Aggiungi una clip per creare una voce.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Voce da una clip non è ancora disponibile per il download (GitHub dice che non la trova). Riprova più tardi.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Non ha funzionato.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Scrivi una frase e ascoltala con una voce creata da una breve clip. Gira sul tuo PC; la tua clip non lo lascia mai.",
   "Voice name": "Nome della voce",
-  "Voices from a clip": "Voci da una clip",
   "it stopped": "si è fermato",
   "there's no Pocket TTS add-on to download yet": "non c'è ancora nessun add-on Pocket TTS da scaricare",
   "{name} (clip voice)": "{name} (voce da clip)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Le dissolvenze sono le estremità della linea del volume sulla forma d'onda: trascina lì i suoi punti per altro.",
   "The settings in the other sections change only this part": "Le impostazioni nelle altre sezioni cambiano solo questa parte",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Attiva Aggiungi spezzoni sopra la forma d'onda, poi clicca dove una parte inizia e dove finisce. Ogni parte è uno spezzone.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Suoni con la voce di una clip",
+  "Type in a clip's voice": "Scrivi con la voce di una clip"
 }

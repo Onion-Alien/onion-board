@@ -5263,7 +5263,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "插件及其语音模型（约 820 MB）已从这台电脑上删除。你的片段会保留，已经用它们说好的音效声音不变。",
   "Tick that you own this voice or have permission to use it.": "请勾选，确认你拥有这个声音或有权使用它。",
   "Use one on a sound: Edit sound → Effects → Voice.": "在音效上使用：编辑音效 → 效果 → 变声。",
-  "Voice from a clip": "片段声音",
   "Voice from a clip is removed.": "片段声音已移除。",
   "Voice from a clip is set up. Add a clip to make a voice.": "片段声音已设置好。添加一个片段来生成声音。",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "片段声音暂时还不能下载（GitHub 说找不到它）。请稍后再试。",
@@ -5402,7 +5401,6 @@
   "That didn't work.": "没成功。",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "输入一行文字，用从短片段制作的声音听它朗读。在你的电脑上运行；你的片段不会离开电脑。",
   "Voice name": "声音名称",
-  "Voices from a clip": "来自片段的声音",
   "it stopped": "它停止了",
   "there's no Pocket TTS add-on to download yet": "目前还没有可下载的 Pocket TTS 附加组件",
   "{name} (clip voice)": "{name}（片段语音）",
@@ -5423,5 +5421,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "淡入淡出就是波形上音量线的两端：想调更多就在那里拖动它的点。",
   "The settings in the other sections change only this part": "其他分区的设置只改这一部分",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "打开波形上方的“添加片段”，然后点一下一部分的开始和结束位置。每一部分就是一个片段。",
-  "{name} {seconds} s": "{name} {seconds} 秒"
+  "{name} {seconds} s": "{name} {seconds} 秒",
+  "Sounds in a clip's voice": "用片段的声音说音效",
+  "Type in a clip's voice": "用片段的声音打字"
 }

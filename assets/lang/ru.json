@@ -5457,7 +5457,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Дополнение и его модель голоса (около 820 МБ) удалены с этого ПК. Твои клипы остаются, а уже озвученные ими звуки звучат как раньше.",
   "Tick that you own this voice or have permission to use it.": "Отметь, что этот голос твой или у тебя есть разрешение его использовать.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Применить на звуке: Изменить звук → Эффекты → Голос.",
-  "Voice from a clip": "Голос из клипа",
   "Voice from a clip is removed.": "«Голос из клипа» удалён.",
   "Voice from a clip is set up. Add a clip to make a voice.": "«Голос из клипа» настроен. Добавь клип, чтобы сделать голос.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "«Голос из клипа» пока нельзя скачать (GitHub говорит, что не может его найти). Попробуй позже.",
@@ -5608,7 +5607,6 @@
   "That didn't work.": "Не получилось.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Напиши строку и услышь её голосом, сделанным из короткого клипа. Работает на твоём ПК; клип его не покидает.",
   "Voice name": "Имя голоса",
-  "Voices from a clip": "Голоса из клипов",
   "it stopped": "он остановился",
   "there's no Pocket TTS add-on to download yet": "дополнения Pocket TTS для скачивания пока нет",
   "{name} (clip voice)": "{name} (голос из клипа)",
@@ -5629,5 +5627,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Нарастание и затухание — это концы линии громкости на волне: перетаскивай там её точки, чтобы сделать больше.",
   "The settings in the other sections change only this part": "Настройки в других разделах меняют только эту часть",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Включи «Добавить фрагменты» над волной, потом нажми, где часть начинается и где заканчивается. Каждая часть — фрагмент.",
-  "{name} {seconds} s": "{name} {seconds} с"
+  "{name} {seconds} s": "{name} {seconds} с",
+  "Sounds in a clip's voice": "Звуки голосом из клипа",
+  "Type in a clip's voice": "Печатай голосом из клипа"
 }

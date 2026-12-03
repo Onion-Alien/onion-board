@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Добавката и гласовият ѝ модел (около 820 MB) се изтриват от този компютър. Клиповете ти остават, а звуците, които вече са изговорени с тях, звучат същото.",
   "Tick that you own this voice or have permission to use it.": "Отбележи, че този глас е твой или имаш разрешение да го използваш.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Използвай такъв на звук: Редактирай звука → Ефекти → Глас.",
-  "Voice from a clip": "Глас от клип",
   "Voice from a clip is removed.": "Глас от клип е махнат.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Глас от клип е настроен. Добави клип, за да направиш глас.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Глас от клип още не може да се изтегли (GitHub казва, че не го намира). Опитай пак по-късно.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Не се получи.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Напиши ред и го чуй с глас, направен от кратък клип. Работи на твоя компютър; клипът ти никога не го напуска.",
   "Voice name": "Име на гласа",
-  "Voices from a clip": "Гласове от клип",
   "it stopped": "спря",
   "there's no Pocket TTS add-on to download yet": "още няма добавка Pocket TTS за изтегляне",
   "{name} (clip voice)": "{name} (глас от клип)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Плавните преходи са краищата на линията на силата върху вълната: влачи точките ѝ там за повече.",
   "The settings in the other sections change only this part": "Настройките в другите раздели променят само тази част",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Включи „Добави откъси“ над вълната, после щракни където започва и където свършва една част. Всяка част е откъс.",
-  "{name} {seconds} s": "{name} {seconds} с"
+  "{name} {seconds} s": "{name} {seconds} с",
+  "Sounds in a clip's voice": "Звуци с глас от клип",
+  "Type in a clip's voice": "Пиши с глас от клип"
 }

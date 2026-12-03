@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Das Add-on und sein Stimmmodell (etwa 820 MB) werden von diesem PC gelöscht. Deine Clips bleiben, und bereits gesprochene Sounds klingen weiter gleich.",
   "Tick that you own this voice or have permission to use it.": "Setz das Häkchen, dass du diese Stimme besitzt oder sie verwenden darfst.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Bei einem Sound nutzen: Sound bearbeiten → Effekte → Stimme.",
-  "Voice from a clip": "Stimme aus einem Clip",
   "Voice from a clip is removed.": "Stimme aus einem Clip wurde entfernt.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Stimme aus einem Clip ist eingerichtet. Füge einen Clip hinzu, um eine Stimme zu erstellen.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Stimme aus einem Clip kann noch nicht heruntergeladen werden (GitHub kann sie nicht finden). Versuch es später noch mal.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Das hat nicht geklappt.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Tipp eine Zeile und hör sie in einer Stimme, die aus einem kurzen Clip entstanden ist. Läuft auf deinem PC; dein Clip verlässt ihn nie.",
   "Voice name": "Name der Stimme",
-  "Voices from a clip": "Stimmen aus einem Clip",
   "it stopped": "es wurde gestoppt",
   "there's no Pocket TTS add-on to download yet": "es gibt noch kein Pocket-TTS-Add-on zum Herunterladen",
   "{name} (clip voice)": "{name} (Clip-Stimme)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Ein- und Ausblenden sind die Enden der Lautstärkelinie auf der Wellenform: zieh dort ihre Punkte für mehr.",
   "The settings in the other sections change only this part": "Die Einstellungen in den anderen Bereichen ändern nur diesen Teil",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Schalte „Ausschnitte setzen“ über der Wellenform ein und klicke dann, wo ein Teil anfängt und wo er endet. Jeder Teil ist ein Ausschnitt.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Sounds mit der Stimme aus einem Clip",
+  "Type in a clip's voice": "Tippen mit der Stimme aus einem Clip"
 }

@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Το πρόσθετο και το μοντέλο φωνής του (περίπου 820 MB) διαγράφονται από αυτό το PC. Τα κλιπ σου μένουν και οι ήχοι που έχουν ήδη ειπωθεί με αυτά ακούγονται ίδια.",
   "Tick that you own this voice or have permission to use it.": "Τσέκαρε ότι η φωνή είναι δική σου ή ότι έχεις άδεια να τη χρησιμοποιείς.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Χρησιμοποίησε μία σε έναν ήχο: Επεξεργασία ήχου → Εφέ → Φωνή.",
-  "Voice from a clip": "Φωνή από κλιπ",
   "Voice from a clip is removed.": "Η Φωνή από κλιπ αφαιρέθηκε.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Η Φωνή από κλιπ είναι έτοιμη. Πρόσθεσε ένα κλιπ για να φτιάξεις φωνή.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Η Φωνή από κλιπ δεν είναι ακόμα διαθέσιμη για λήψη (το GitHub λέει ότι δεν τη βρίσκει). Δοκίμασε ξανά αργότερα.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Δεν δούλεψε.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Γράψε μια γραμμή και άκουσέ τη με μια φωνή φτιαγμένη από ένα σύντομο κλιπ. Τρέχει στον υπολογιστή σου· το κλιπ σου δεν φεύγει ποτέ από αυτόν.",
   "Voice name": "Όνομα φωνής",
-  "Voices from a clip": "Φωνές από κλιπ",
   "it stopped": "σταμάτησε",
   "there's no Pocket TTS add-on to download yet": "δεν υπάρχει ακόμα πρόσθετο Pocket TTS για λήψη",
   "{name} (clip voice)": "{name} (φωνή από κλιπ)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Τα σβησίματα είναι οι άκρες της γραμμής έντασης στην κυματομορφή: σύρε εκεί τα σημεία της για περισσότερα.",
   "The settings in the other sections change only this part": "Οι ρυθμίσεις στις άλλες ενότητες αλλάζουν μόνο αυτό το κομμάτι",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Άνοιξε την Προσθήκη αποσπασμάτων πάνω από την κυματομορφή και κάνε κλικ εκεί που αρχίζει και εκεί που τελειώνει ένα κομμάτι. Κάθε κομμάτι είναι ένα απόσπασμα.",
-  "{name} {seconds} s": "{name} {seconds} δ"
+  "{name} {seconds} s": "{name} {seconds} δ",
+  "Sounds in a clip's voice": "Ήχοι με φωνή από κλιπ",
+  "Type in a clip's voice": "Γράψε με φωνή από κλιπ"
 }

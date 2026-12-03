@@ -5263,7 +5263,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "ส่วนเสริมและโมเดลเสียง (ประมาณ 820 MB) ถูกลบออกจากพีซีเครื่องนี้แล้ว คลิปของคุณยังอยู่ และเสียงที่พูดด้วยเสียงเหล่านั้นไว้แล้วยังฟังเหมือนเดิม",
   "Tick that you own this voice or have permission to use it.": "ติ๊กเพื่อยืนยันว่าคุณเป็นเจ้าของเสียงนี้หรือได้รับอนุญาตให้ใช้",
   "Use one on a sound: Edit sound → Effects → Voice.": "ใช้กับเสียงได้ที่: แก้ไขเสียง → เอฟเฟกต์ → เสียงพูด",
-  "Voice from a clip": "เสียงจากคลิป",
   "Voice from a clip is removed.": "ลบเสียงจากคลิปแล้ว",
   "Voice from a clip is set up. Add a clip to make a voice.": "ตั้งค่าเสียงจากคลิปเสร็จแล้ว เพิ่มคลิปเพื่อสร้างเสียง",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "ยังดาวน์โหลดเสียงจากคลิปไม่ได้ (GitHub บอกว่าหาไม่เจอ) ลองใหม่ภายหลัง",
@@ -5402,7 +5401,6 @@
   "That didn't work.": "ไม่สำเร็จ",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "พิมพ์ข้อความแล้วฟังด้วยเสียงที่สร้างจากคลิปสั้นๆ ทำงานบนพีซีของคุณ คลิปของคุณไม่ออกจากเครื่อง",
   "Voice name": "ชื่อเสียง",
-  "Voices from a clip": "เสียงจากคลิป",
   "it stopped": "มันหยุดทำงาน",
   "there's no Pocket TTS add-on to download yet": "ยังไม่มีส่วนเสริม Pocket TTS ให้ดาวน์โหลด",
   "{name} (clip voice)": "{name} (เสียงจากคลิป)",
@@ -5423,5 +5421,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "เฟดคือปลายทั้งสองของเส้นระดับเสียงบนรูปคลื่น: ลากจุดของมันตรงนั้นเพื่อปรับเพิ่ม",
   "The settings in the other sections change only this part": "การตั้งค่าในส่วนอื่นจะเปลี่ยนเฉพาะช่วงนี้",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "เปิด เพิ่มช่วง เหนือรูปคลื่น แล้วคลิกตรงที่ช่วงเริ่มและตรงที่จบ แต่ละส่วนคือหนึ่งช่วง",
-  "{name} {seconds} s": "{name} {seconds} วิ"
+  "{name} {seconds} s": "{name} {seconds} วิ",
+  "Sounds in a clip's voice": "เสียงเอฟเฟกต์ด้วยเสียงจากคลิป",
+  "Type in a clip's voice": "พิมพ์ด้วยเสียงจากคลิป"
 }

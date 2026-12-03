@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "El complemento y su modelo de voz (unos 820 MB) se eliminan de esta PC. Tus clips se quedan, y los sonidos que ya se dijeron con ellos suenan igual.",
   "Tick that you own this voice or have permission to use it.": "Marca que eres el dueño de esta voz o que tienes permiso para usarla.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Úsala en un sonido: Editar sonido → Efectos → Voz.",
-  "Voice from a clip": "Voz desde un clip",
   "Voice from a clip is removed.": "Se quitó Voz desde un clip.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Voz desde un clip está lista. Agrega un clip para crear una voz.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Voz desde un clip aún no está disponible para descargar (GitHub dice que no la encuentra). Inténtalo más tarde.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "No ha funcionado.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Escribe una línea y escúchala con una voz creada a partir de un clip corto. Funciona en tu computadora; tu clip nunca sale de él.",
   "Voice name": "Nombre de la voz",
-  "Voices from a clip": "Voces a partir de un clip",
   "it stopped": "se detuvo",
   "there's no Pocket TTS add-on to download yet": "aún no hay ningún complemento de Pocket TTS que descargar",
   "{name} (clip voice)": "{name} (voz de clip)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Los fundidos son los extremos de la línea de volumen en la onda: arrastra sus puntos ahí para más.",
   "The settings in the other sections change only this part": "Los ajustes de las otras secciones cambian solo esta parte",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Activa Añadir fragmentos arriba de la onda y haz clic donde empieza una parte y donde termina. Cada parte es un fragmento.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Sonidos con la voz de un clip",
+  "Type in a clip's voice": "Escribe con la voz de un clip"
 }

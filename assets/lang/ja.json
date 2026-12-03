@@ -5263,7 +5263,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "アドオンとそのボイスモデル（約 820 MB）をこの PC から削除します。クリップは残り、すでに読み上げたサウンドも同じ音のままです。",
   "Tick that you own this voice or have permission to use it.": "このボイスが自分のもの、または使う許可があることにチェックを入れてください。",
   "Use one on a sound: Edit sound → Effects → Voice.": "サウンドで使うには：サウンドを編集 → エフェクト → ボイス。",
-  "Voice from a clip": "クリップからボイス",
   "Voice from a clip is removed.": "クリップからボイスを削除しました。",
   "Voice from a clip is set up. Add a clip to make a voice.": "クリップからボイスの準備ができました。クリップを追加してボイスを作りましょう。",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "クリップからボイスはまだダウンロードできません（GitHub に見つからないと言われました）。あとでもう一度お試しください。",
@@ -5402,7 +5401,6 @@
   "That didn't work.": "うまくいきませんでした。",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "1 行入力して、短いクリップから作ったボイスで聞けます。PC 上で動作し、クリップが外に出ることはありません。",
   "Voice name": "ボイス名",
-  "Voices from a clip": "クリップからのボイス",
   "it stopped": "止まりました",
   "there's no Pocket TTS add-on to download yet": "ダウンロードできる Pocket TTS アドオンはまだありません",
   "{name} (clip voice)": "{name}（クリップボイス）",
@@ -5423,5 +5421,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "フェードは波形上の音量線の両端です。もっと調整するにはそこで点をドラッグします。",
   "The settings in the other sections change only this part": "ほかのセクションの設定はこの部分だけを変えます",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "波形の上の「区間を追加」をオンにして、部分の始まりと終わりをクリックします。各部分が区間になります。",
-  "{name} {seconds} s": "{name} {seconds} 秒"
+  "{name} {seconds} s": "{name} {seconds} 秒",
+  "Sounds in a clip's voice": "クリップの声でサウンド",
+  "Type in a clip's voice": "クリップの声で入力"
 }

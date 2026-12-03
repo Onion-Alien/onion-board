@@ -5748,7 +5748,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "تُحذف الإضافة ونموذج الصوت الخاص بها (نحو 820 MB) من هذا الجهاز. تبقى مقاطعك، وتبقى الأصوات التي نُطقت بها كما هي.",
   "Tick that you own this voice or have permission to use it.": "حدّد أنك تملك هذا الصوت أو لديك إذن باستخدامه.",
   "Use one on a sound: Edit sound → Effects → Voice.": "استخدم واحدًا في صوت: تعديل الصوت → المؤثرات → صوتك.",
-  "Voice from a clip": "الصوت من مقطع",
   "Voice from a clip is removed.": "أُزيل «الصوت من مقطع».",
   "Voice from a clip is set up. Add a clip to make a voice.": "«الصوت من مقطع» جاهز. أضف مقطعًا لإنشاء صوت.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "«الصوت من مقطع» غير متاح للتنزيل بعد (يقول GitHub إنه لا يجده). جرّب لاحقًا.",
@@ -5917,7 +5916,6 @@
   "That didn't work.": "لم ينجح ذلك.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "اكتب سطرًا واسمعه بصوت مصنوع من مقطع قصير. يعمل على جهازك؛ ومقطعك لا يغادره أبدًا.",
   "Voice name": "اسم الصوت",
-  "Voices from a clip": "أصوات من مقطع",
   "it stopped": "توقف",
   "there's no Pocket TTS add-on to download yet": "لا توجد إضافة Pocket TTS لتنزيلها بعد",
   "{name} (clip voice)": "{name} (صوت من مقطع)",
@@ -5938,5 +5936,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "التلاشي هو طرفا خط الصوت على الموجة: اسحب نقاطه هناك للمزيد.",
   "The settings in the other sections change only this part": "الإعدادات في الأقسام الأخرى تغيّر هذا الجزء فقط",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "شغّل «إضافة مقاطع» فوق الموجة، ثم انقر حيث يبدأ الجزء وحيث ينتهي. كل جزء مقطع.",
-  "{name} {seconds} s": "{name} {seconds} ث"
+  "{name} {seconds} s": "{name} {seconds} ث",
+  "Sounds in a clip's voice": "أصوات بصوت من مقطع",
+  "Type in a clip's voice": "اكتب بصوت من مقطع"
 }

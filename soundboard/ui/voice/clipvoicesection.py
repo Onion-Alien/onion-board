@@ -1,4 +1,4 @@
-"""The AI voices card's *Voice from a clip* section: get or remove the clip-voices add-on
+"""The AI voices card's *Sounds in a clip's voice* section: get or remove the clip-voices add-on
 (soundboard/addons/clipaddon.py), your clips (a voice each, speech/clipvoices.py), and
 adding one with its "I own this voice or have permission" tick.
 
@@ -174,7 +174,7 @@ class AddClipDialog(modalframe.ModalDialog):
 
 
 class ClipVoiceSection(SourceSection):
-    """Voice from a clip, on the AI voices card. `panel` is the AiVoicePanel: its
+    """Sounds in a clip's voice (the Voice from a clip add-on), on the AI voices card. `panel` is the AiVoicePanel: its
     modules_changed tells the Voice tab to look for add-ons again after a get / remove."""
 
     _done = Signal(bool, str)          # (from the get worker) it ended: worked?, error
@@ -186,7 +186,7 @@ class ClipVoiceSection(SourceSection):
         self._remove_btn.setProperty("quiet", True)
         self._remove_btn.setToolTip(_("Deletes the add-on and its voice model (about 820 MB) "
                                       "from this PC. Your clips stay."))
-        super().__init__(_("Voice from a clip"), "mic",
+        super().__init__(_("Sounds in a clip's voice"), "mic",
                          _("Give it about 10 seconds of someone talking, and your sounds "
                            "can be said in that voice. Runs on your PC."),
                          end=(self._remove_btn,))

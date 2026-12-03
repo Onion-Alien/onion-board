@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Eklenti ve ses modeli (yaklaşık 820 MB) bu bilgisayardan silindi. Klipleriniz kalır, onlarla söylenmiş sesler de aynı duyulur.",
   "Tick that you own this voice or have permission to use it.": "Bu sesin size ait olduğunu ya da kullanma izniniz olduğunu işaretleyin.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Bir sesin üzerinde kullanın: Sesi düzenle → Efektler → Ses.",
-  "Voice from a clip": "Klipten ses",
   "Voice from a clip is removed.": "Klipten ses kaldırıldı.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Klipten ses kuruldu. Ses oluşturmak için bir klip ekleyin.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Klipten ses henüz indirilemiyor (GitHub bulamadığını söylüyor). Sonra tekrar deneyin.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Olmadı.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Bir satır yazın ve kısa bir klipten oluşturulmuş bir sesle dinleyin. Bilgisayarınızda çalışır; klibiniz ondan hiç çıkmaz.",
   "Voice name": "Ses adı",
-  "Voices from a clip": "Klipten sesler",
   "it stopped": "durdu",
   "there's no Pocket TTS add-on to download yet": "henüz indirilecek bir Pocket TTS eklentisi yok",
   "{name} (clip voice)": "{name} (klip sesi)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Geçişler, dalga formundaki ses seviyesi çizgisinin uçlarıdır: daha fazlası için oradaki noktaları sürükle.",
   "The settings in the other sections change only this part": "Diğer bölümlerdeki ayarlar yalnızca bu parçayı değiştirir",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Dalga formunun üstündeki Parça ekle'yi aç, sonra bir parçanın başladığı ve bittiği yere tıkla. Her parça bir kesittir.",
-  "{name} {seconds} s": "{name} {seconds} sn"
+  "{name} {seconds} s": "{name} {seconds} sn",
+  "Sounds in a clip's voice": "Klipteki sesle sesler",
+  "Type in a clip's voice": "Klipteki sesle yaz"
 }

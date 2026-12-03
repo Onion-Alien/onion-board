@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Lisäosa ja sen puhemalli (noin 820 Mt) poistetaan tältä koneelta. Klippisi säilyvät, ja jo niillä sanotut äänet kuulostavat samalta.",
   "Tick that you own this voice or have permission to use it.": "Rastita, että omistat tämän puheäänen tai sinulla on lupa käyttää sitä.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Käytä sitä äänelle: Muokkaa ääntä → Efektit → Puhe.",
-  "Voice from a clip": "Ääni klipistä",
   "Voice from a clip is removed.": "Ääni klipistä on poistettu.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Ääni klipistä on valmis. Lisää klippi, niin saat äänen.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Ääni klipistä ei ole vielä ladattavissa (GitHub ei löydä sitä). Yritä myöhemmin uudelleen.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Se ei onnistunut.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Kirjoita rivi ja kuule se lyhyestä klipistä tehdyllä puheäänellä. Toimii PC:llä; klippisi ei lähde sieltä minnekään.",
   "Voice name": "Puheäänen nimi",
-  "Voices from a clip": "Puheäänet klipistä",
   "it stopped": "se pysähtyi",
   "there's no Pocket TTS add-on to download yet": "ladattavaa Pocket TTS -lisäosaa ei ole vielä",
   "{name} (clip voice)": "{name} (klippiääni)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Häivytykset ovat aaltomuodon äänenvoimakkuusviivan päät: vedä sen pisteitä siellä, jos haluat enemmän.",
   "The settings in the other sections change only this part": "Muiden osioiden asetukset muuttavat vain tätä osaa",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Laita Lisää pätkiä päälle aaltomuodon yläpuolelta ja klikkaa sitten, mistä osa alkaa ja mihin se loppuu. Jokainen osa on pätkä.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Äänet klipin äänellä",
+  "Type in a clip's voice": "Kirjoita klipin äänellä"
 }

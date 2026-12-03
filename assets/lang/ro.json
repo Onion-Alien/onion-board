@@ -5457,7 +5457,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Suplimentul și modelul lui de voce (cam 820 MB) sunt șterse de pe acest PC. Clipurile tale rămân, iar sunetele deja rostite cu ele sună la fel.",
   "Tick that you own this voice or have permission to use it.": "Bifează că vocea asta e a ta sau că ai permisiunea s-o folosești.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Folosește una pe un sunet: Editează sunetul → Efecte → Voce.",
-  "Voice from a clip": "Voce dintr-un clip",
   "Voice from a clip is removed.": "Voce dintr-un clip a fost dezinstalat.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Voce dintr-un clip e configurat. Adaugă un clip ca să faci o voce.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Voce dintr-un clip nu se poate descărca încă (GitHub spune că nu-l găsește). Încearcă mai târziu.",
@@ -5608,7 +5607,6 @@
   "That didn't work.": "Nu a mers.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Scrie o replică și ascultă-o cu o voce făcută dintr-un clip scurt. Rulează pe PC-ul tău; clipul tău nu-l părăsește niciodată.",
   "Voice name": "Numele vocii",
-  "Voices from a clip": "Voci dintr-un clip",
   "it stopped": "s-a oprit",
   "there's no Pocket TTS add-on to download yet": "nu există încă un supliment Pocket TTS de descărcat",
   "{name} (clip voice)": "{name} (voce din clip)",
@@ -5629,5 +5627,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade-urile sunt capetele liniei de volum de pe forma de undă: trage-i punctele acolo pentru mai mult.",
   "The settings in the other sections change only this part": "Setările din celelalte secțiuni schimbă doar această parte",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Pornește Adaugă fragmente deasupra formei de undă, apoi dă clic unde începe o parte și unde se termină. Fiecare parte e un fragment.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Sunete cu vocea dintr-un clip",
+  "Type in a clip's voice": "Scrie cu vocea dintr-un clip"
 }

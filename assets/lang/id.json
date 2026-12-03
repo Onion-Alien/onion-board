@@ -5263,7 +5263,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Add-on dan model suaranya (sekitar 820 MB) dihapus dari PC ini. Klip Anda tetap ada, dan suara yang sudah diucapkan dengannya tetap terdengar sama.",
   "Tick that you own this voice or have permission to use it.": "Centang bahwa Anda pemilik suara ini atau punya izin untuk memakainya.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Pakai di sebuah suara: Edit suara → Efek → Vokal.",
-  "Voice from a clip": "Suara dari klip",
   "Voice from a clip is removed.": "Suara dari klip sudah dihapus.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Suara dari klip sudah siap. Tambahkan klip untuk membuat suara.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Suara dari klip belum bisa diunduh (GitHub bilang tidak menemukannya). Coba lagi nanti.",
@@ -5402,7 +5401,6 @@
   "That didn't work.": "Itu tidak berhasil.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Ketik satu baris dan dengarkan dengan suara yang dibuat dari klip pendek. Berjalan di PC Anda; klip Anda tidak pernah keluar dari sana.",
   "Voice name": "Nama suara",
-  "Voices from a clip": "Suara dari klip",
   "it stopped": "berhenti",
   "there's no Pocket TTS add-on to download yet": "belum ada add-on Pocket TTS yang bisa diunduh",
   "{name} (clip voice)": "{name} (suara klip)",
@@ -5423,5 +5421,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade adalah ujung garis volume di gelombang: seret titik-titiknya di sana untuk lebih.",
   "The settings in the other sections change only this part": "Pengaturan di bagian lain hanya mengubah bagian ini",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Nyalakan Tambah potongan di atas gelombang, lalu klik tempat sebuah bagian mulai dan berakhir. Tiap bagian adalah potongan.",
-  "{name} {seconds} s": "{name} {seconds} dtk"
+  "{name} {seconds} s": "{name} {seconds} dtk",
+  "Sounds in a clip's voice": "Suara efek dengan suara dari klip",
+  "Type in a clip's voice": "Ketik dengan suara dari klip"
 }

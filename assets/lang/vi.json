@@ -5263,7 +5263,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Tiện ích và mô hình giọng của nó (khoảng 820 MB) đã bị xóa khỏi PC này. Các clip của bạn vẫn còn, và những âm thanh đã đọc bằng chúng vẫn giữ nguyên tiếng.",
   "Tick that you own this voice or have permission to use it.": "Hãy đánh dấu rằng bạn sở hữu giọng này hoặc được phép dùng nó.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Dùng nó cho một âm thanh: Sửa âm thanh → Hiệu ứng → Giọng nói.",
-  "Voice from a clip": "Giọng từ clip",
   "Voice from a clip is removed.": "Giọng từ clip đã được gỡ.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Giọng từ clip đã được thiết lập. Thêm một clip để tạo giọng.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Giọng từ clip chưa thể tải xuống (GitHub báo không tìm thấy). Thử lại sau.",
@@ -5402,7 +5401,6 @@
   "That didn't work.": "Không được.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Gõ một dòng và nghe bằng giọng được tạo từ một clip ngắn. Chạy trên máy của bạn; clip của bạn không bao giờ rời khỏi máy.",
   "Voice name": "Tên giọng",
-  "Voices from a clip": "Giọng từ clip",
   "it stopped": "nó đã dừng",
   "there's no Pocket TTS add-on to download yet": "chưa có tiện ích bổ sung Pocket TTS để tải xuống",
   "{name} (clip voice)": "{name} (giọng clip)",
@@ -5423,5 +5421,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Tăng / giảm dần là hai đầu của đường âm lượng trên dạng sóng: kéo các điểm của nó ở đó để chỉnh thêm.",
   "The settings in the other sections change only this part": "Cài đặt ở các mục khác chỉ đổi phần này",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Bật Thêm đoạn phía trên dạng sóng, rồi nhấp chỗ một phần bắt đầu và chỗ nó kết thúc. Mỗi phần là một đoạn.",
-  "{name} {seconds} s": "{name} {seconds} giây"
+  "{name} {seconds} s": "{name} {seconds} giây",
+  "Sounds in a clip's voice": "Âm thanh bằng giọng từ clip",
+  "Type in a clip's voice": "Gõ bằng giọng từ clip"
 }

@@ -5263,7 +5263,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Add-on dan model suaranya (kira-kira 820 MB) dipadam dari PC ini. Klip anda kekal, dan bunyi yang sudah disebut dengannya kekal seperti sedia ada.",
   "Tick that you own this voice or have permission to use it.": "Tandakan bahawa anda memiliki suara ini atau mempunyai kebenaran untuk menggunakannya.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Guna satu pada bunyi: Edit bunyi → Kesan → Suara.",
-  "Voice from a clip": "Suara daripada klip",
   "Voice from a clip is removed.": "Suara daripada klip telah dibuang.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Suara daripada klip sudah disediakan. Tambah klip untuk membuat suara.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Suara daripada klip belum boleh dimuat turun (GitHub kata ia tidak dijumpai). Cuba lagi nanti.",
@@ -5402,7 +5401,6 @@
   "That didn't work.": "Itu tidak berjaya.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Taip satu baris dan dengarnya dalam suara yang dibuat daripada klip pendek. Berjalan pada PC anda; klip anda tidak pernah keluar daripadanya.",
   "Voice name": "Nama suara",
-  "Voices from a clip": "Suara daripada klip",
   "it stopped": "ia terhenti",
   "there's no Pocket TTS add-on to download yet": "belum ada add-on Pocket TTS untuk dimuat turun",
   "{name} (clip voice)": "{name} (suara klip)",
@@ -5423,5 +5421,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade ialah hujung garisan kelantangan pada bentuk gelombang: seret titiknya di sana untuk lebih.",
   "The settings in the other sections change only this part": "Tetapan dalam bahagian lain hanya mengubah bahagian ini",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Hidupkan Tambah keratan di atas bentuk gelombang, kemudian klik di mana satu bahagian bermula dan berakhir. Setiap bahagian ialah keratan.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Bunyi dengan suara daripada klip",
+  "Type in a clip's voice": "Taip dengan suara daripada klip"
 }

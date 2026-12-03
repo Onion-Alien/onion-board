@@ -5457,7 +5457,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Доповнення та його модель голосу (близько 820 MB) видалено з цього ПК. Ваші кліпи лишаються, а звуки, які вже озвучено ними, звучать як раніше.",
   "Tick that you own this voice or have permission to use it.": "Познач, що цей голос твій або ти маєш дозвіл його використовувати.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Використайте його для звуку: Редагувати звук → Ефекти → Голос.",
-  "Voice from a clip": "Голос із кліпу",
   "Voice from a clip is removed.": "«Голос із кліпу» видалено.",
   "Voice from a clip is set up. Add a clip to make a voice.": "«Голос із кліпу» налаштовано. Додайте кліп, щоб створити голос.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "«Голос із кліпу» поки що не можна завантажити (GitHub не може його знайти). Спробуйте пізніше.",
@@ -5608,7 +5607,6 @@
   "That didn't work.": "Не вийшло.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Введи рядок і почуй його голосом, створеним із короткого кліпу. Працює на твоєму ПК; твій кліп його ніколи не залишає.",
   "Voice name": "Назва голосу",
-  "Voices from a clip": "Голоси з кліпів",
   "it stopped": "він зупинився",
   "there's no Pocket TTS add-on to download yet": "доповнення Pocket TTS для завантаження поки що немає",
   "{name} (clip voice)": "{name} (голос із кліпу)",
@@ -5629,5 +5627,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Наростання і згасання — це кінці лінії гучності на хвилі: перетягуй там її точки, щоб зробити більше.",
   "The settings in the other sections change only this part": "Налаштування в інших розділах змінюють лише цю частину",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Увімкни «Додати фрагменти» над хвилею, потім натисни, де частина починається і де закінчується. Кожна частина — фрагмент.",
-  "{name} {seconds} s": "{name} {seconds} с"
+  "{name} {seconds} s": "{name} {seconds} с",
+  "Sounds in a clip's voice": "Звуки голосом із кліпу",
+  "Type in a clip's voice": "Друкуй голосом із кліпу"
 }

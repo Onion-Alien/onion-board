@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "De add-on en het stemmodel (ongeveer 820 MB) worden van deze pc verwijderd. Je clips blijven staan, en geluiden die al met hun stem zijn uitgesproken, klinken nog hetzelfde.",
   "Tick that you own this voice or have permission to use it.": "Vink aan dat je de eigenaar van deze stem bent of toestemming hebt om hem te gebruiken.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Gebruik er een bij een geluid: Geluid bewerken → Effecten → Stem.",
-  "Voice from a clip": "Stem uit een clip",
   "Voice from a clip is removed.": "Stem uit een clip is verwijderd.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Stem uit een clip is ingesteld. Voeg een clip toe om een stem te maken.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Stem uit een clip kan nog niet worden gedownload (GitHub kan het niet vinden). Probeer het later opnieuw.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Dat is niet gelukt.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Typ een regel en hoor hem in een stem die van een korte clip is gemaakt. Draait op je pc; je clip verlaat hem nooit.",
   "Voice name": "Naam van de stem",
-  "Voices from a clip": "Stemmen van een clip",
   "it stopped": "het is gestopt",
   "there's no Pocket TTS add-on to download yet": "er is nog geen Pocket TTS-add-on om te downloaden",
   "{name} (clip voice)": "{name} (clipstem)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "De fades zijn de uiteinden van de volumelijn op de golfvorm: sleep daar de punten voor meer.",
   "The settings in the other sections change only this part": "De instellingen in de andere onderdelen veranderen alleen dit stuk",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Zet Fragmenten maken boven de golfvorm aan en klik dan waar een stuk begint en waar het eindigt. Elk stuk is een fragment.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Geluiden met de stem uit een clip",
+  "Type in a clip's voice": "Typ met de stem uit een clip"
 }

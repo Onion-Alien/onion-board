@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Tillägget och dess röstmodell (ungefär 820 MB) har tagits bort från den här datorn. Dina klipp finns kvar, och ljud som redan sagts med dem låter som förut.",
   "Tick that you own this voice or have permission to use it.": "Bocka i att du äger rösten eller har tillåtelse att använda den.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Använd en på ett ljud: Redigera ljud → Effekter → Röst.",
-  "Voice from a clip": "Röst från ett klipp",
   "Voice from a clip is removed.": "Röst från ett klipp är borttaget.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Röst från ett klipp är klart. Lägg till ett klipp för att skapa en röst.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Röst från ett klipp går inte att ladda ner än (GitHub säger att det inte hittar det). Försök igen senare.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Det gick inte.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Skriv en rad och hör den i en röst som skapats från ett kort klipp. Körs på din dator; ditt klipp lämnar den aldrig.",
   "Voice name": "Namn på rösten",
-  "Voices from a clip": "Röster från klipp",
   "it stopped": "det stannade",
   "there's no Pocket TTS add-on to download yet": "det finns inget Pocket TTS-tillägg att ladda ner än",
   "{name} (clip voice)": "{name} (klippröst)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Toningarna är ändarna på volymlinjen på vågformen: dra dess punkter där för mer.",
   "The settings in the other sections change only this part": "Inställningarna i de andra avsnitten ändrar bara den här delen",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Slå på Lägg till klipp ovanför vågformen och klicka sedan där en del börjar och där den slutar. Varje del är ett klipp.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Ljud med en röst från ett klipp",
+  "Type in a clip's voice": "Skriv med en röst från ett klipp"
 }

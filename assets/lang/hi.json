@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "ऐड-ऑन और उसका वॉइस मॉडल (लगभग 820 MB) इस PC से हटा दिए जाते हैं। आपके क्लिप रहते हैं, और उनमें पहले से बोले गए साउंड वैसे ही सुनाई देते हैं।",
   "Tick that you own this voice or have permission to use it.": "टिक करें कि यह आवाज़ आपकी है या आपको इसे इस्तेमाल करने की इजाज़त है।",
   "Use one on a sound: Edit sound → Effects → Voice.": "इसे साउंड पर इस्तेमाल करें: साउंड एडिट करें → इफ़ेक्ट → वॉइस।",
-  "Voice from a clip": "क्लिप से आवाज़",
   "Voice from a clip is removed.": "क्लिप से आवाज़ हटा दी गई है।",
   "Voice from a clip is set up. Add a clip to make a voice.": "क्लिप से आवाज़ तैयार है। आवाज़ बनाने के लिए क्लिप जोड़ें।",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "क्लिप से आवाज़ अभी डाउनलोड के लिए उपलब्ध नहीं है (GitHub के अनुसार वह नहीं मिल रही)। बाद में फिर कोशिश करें।",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "यह नहीं चला।",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "एक लाइन टाइप करें और उसे छोटी क्लिप से बनी आवाज़ में सुनें। यह आपके PC पर चलता है; आपकी क्लिप कहीं बाहर नहीं जाती।",
   "Voice name": "आवाज़ का नाम",
-  "Voices from a clip": "क्लिप से आवाज़ें",
   "it stopped": "यह रुक गया",
   "there's no Pocket TTS add-on to download yet": "Pocket TTS ऐड-ऑन अभी डाउनलोड के लिए उपलब्ध नहीं है",
   "{name} (clip voice)": "{name} (क्लिप आवाज़)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "फ़ेड वेवफ़ॉर्म पर वॉल्यूम लाइन के सिरे हैं: और के लिए वहाँ उसके पॉइंट खींचें।",
   "The settings in the other sections change only this part": "दूसरे हिस्सों की सेटिंग्स सिर्फ़ यही भाग बदलती हैं",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "वेवफ़ॉर्म के ऊपर टुकड़े जोड़ें चालू करें, फिर जहाँ भाग शुरू होता है और जहाँ ख़त्म होता है वहाँ क्लिक करें। हर भाग एक टुकड़ा है।",
-  "{name} {seconds} s": "{name} {seconds} से."
+  "{name} {seconds} s": "{name} {seconds} से.",
+  "Sounds in a clip's voice": "क्लिप की आवाज़ में साउंड",
+  "Type in a clip's voice": "क्लिप की आवाज़ में टाइप करें"
 }

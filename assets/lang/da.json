@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "Add-on'et og dets stemmemodel (omkring 820 MB) bliver slettet fra denne pc. Dine klip bliver, og lyde, der allerede er sagt i dem, lyder som før.",
   "Tick that you own this voice or have permission to use it.": "Sæt kryds ved, at du ejer denne stemme eller har tilladelse til at bruge den.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Brug en på en lyd: Redigér lyd → Effekter → Stemme.",
-  "Voice from a clip": "Stemme fra et klip",
   "Voice from a clip is removed.": "Stemme fra et klip er fjernet.",
   "Voice from a clip is set up. Add a clip to make a voice.": "Stemme fra et klip er sat op. Tilføj et klip for at lave en stemme.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "Stemme fra et klip kan ikke hentes endnu (GitHub kan ikke finde den). Prøv igen senere.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Det virkede ikke.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Skriv en linje og hør den med en stemme lavet ud fra et kort klip. Kører på din pc; dit klip forlader den aldrig.",
   "Voice name": "Stemmenavn",
-  "Voices from a clip": "Stemmer fra et klip",
   "it stopped": "det stoppede",
   "there's no Pocket TTS add-on to download yet": "der er ingen Pocket TTS-add-on at hente endnu",
   "{name} (clip voice)": "{name} (klipstemme)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fades er enderne af lydstyrkelinjen på bølgeformen: træk i dens punkter der for mere.",
   "The settings in the other sections change only this part": "Indstillingerne i de andre afsnit ændrer kun denne del",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Slå Tilføj klip til over bølgeformen, og klik så, hvor en del starter, og hvor den slutter. Hver del er et klip.",
-  "{name} {seconds} s": "{name} {seconds} s"
+  "{name} {seconds} s": "{name} {seconds} s",
+  "Sounds in a clip's voice": "Lyde med en stemme fra et klip",
+  "Type in a clip's voice": "Skriv med en stemme fra et klip"
 }

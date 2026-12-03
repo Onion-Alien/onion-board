@@ -5360,7 +5360,6 @@
   "The add-on and its voice model (about 820 MB) are deleted from this PC. Your clips stay, and sounds already said in them keep how they sound.": "A bővítmény és a hangmodellje (kb. 820 MB) törlődik erről a gépről. A klipjeid megmaradnak, és a már kimondott hangok ugyanúgy szólnak.",
   "Tick that you own this voice or have permission to use it.": "Pipáld be, hogy ez a hang a tiéd, vagy van engedélyed a használatára.",
   "Use one on a sound: Edit sound → Effects → Voice.": "Használd egy hangnál: Hang szerkesztése → Effektek → Beszéd.",
-  "Voice from a clip": "Hang klipből",
   "Voice from a clip is removed.": "A Hang klipből el lett távolítva.",
   "Voice from a clip is set up. Add a clip to make a voice.": "A Hang klipből be van állítva. Adj hozzá egy klipet, és lesz hangod.",
   "Voice from a clip isn't available to download yet (GitHub says it can't find it). Try again later.": "A Hang klipből még nem tölthető le (a GitHub szerint nem találja). Próbáld később.",
@@ -5505,7 +5504,6 @@
   "That didn't work.": "Ez nem sikerült.",
   "Type a line and hear it in a voice made from a short clip. Runs on your PC; your clip never leaves it.": "Írj be egy sort, és hallgasd meg egy rövid klipből készült hangon. A gépeden fut; a klipped nem hagyja el.",
   "Voice name": "Hang neve",
-  "Voices from a clip": "Hangok klipből",
   "it stopped": "leállt",
   "there's no Pocket TTS add-on to download yet": "még nincs letölthető Pocket TTS bővítmény",
   "{name} (clip voice)": "{name} (klip hang)",
@@ -5526,5 +5524,7 @@
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Az úsztatások a hullámforma hangerővonalának végei: húzd ott a pontjait a többihez.",
   "The settings in the other sections change only this part": "A többi szakasz beállításai csak ezt a részt változtatják",
   "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Kapcsold be a Részletek kijelölését a hullámforma fölött, majd kattints oda, ahol egy rész kezdődik és ahol véget ér. Minden rész egy részlet.",
-  "{name} {seconds} s": "{name} {seconds} mp"
+  "{name} {seconds} s": "{name} {seconds} mp",
+  "Sounds in a clip's voice": "Hangok egy klip hangján",
+  "Type in a clip's voice": "Gépelj egy klip hangján"
 }
