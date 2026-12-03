@@ -1032,4 +1032,11 @@ def _bisect_reset(request):
             for k in ("_cache", "_tab_cache", "_inline", "_lift"):
                 getattr(icons, k).clear()
             icons._tabs[:] = []
+    if "translator" in what:
+        from PySide6.QtWidgets import QApplication
+        from soundboard import i18n
+        print("BISECT translator was", i18n._translator)
+        if i18n._translator is not None:
+            QApplication.instance().removeTranslator(i18n._translator)
+            i18n._translator = None
     yield

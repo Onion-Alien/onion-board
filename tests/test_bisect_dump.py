@@ -29,3 +29,16 @@ def test_dump(qapp):
 def test_sheet(qapp):
     for line in qapp.styleSheet().splitlines():
         print("SHEET " + line, flush=True)
+
+
+def test_only_language(qapp):
+    from soundboard import i18n
+    i18n.set_language("de")
+    i18n.set_language("en")
+
+
+def test_only_buttons(qapp):
+    from soundboard import i18n
+    i18n.set_language("de")
+    i18n.translate_qt_buttons(qapp)
+    i18n.set_language("en")

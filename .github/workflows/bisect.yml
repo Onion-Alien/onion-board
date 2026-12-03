@@ -15,15 +15,15 @@ jobs:
           - name: reset-none
             args: "-n 0 tests/test_about_narrow.py::test_german_about_page_fits_at_440 tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
             reset: ""
-          - name: reset-sheet
+          - name: reset-translator
             args: "-n 0 tests/test_about_narrow.py::test_german_about_page_fits_at_440 tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
-            reset: "sheet"
-          - name: reset-icons
-            args: "-n 0 tests/test_about_narrow.py::test_german_about_page_fits_at_440 tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
-            reset: "icons"
-          - name: reset-both
-            args: "-n 0 tests/test_about_narrow.py::test_german_about_page_fits_at_440 tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
-            reset: "sheet icons"
+            reset: "translator"
+          - name: only-language
+            args: "-n 0 tests/test_bisect_dump.py::test_only_language tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+            reset: ""
+          - name: only-buttons
+            args: "-n 0 tests/test_bisect_dump.py::test_only_buttons tests/test_mainwindow.py::test_the_search_box_never_grows_as_the_window_narrows"
+            reset: ""
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
