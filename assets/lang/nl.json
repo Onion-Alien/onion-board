@@ -5153,13 +5153,9 @@
   "Third voice": "Derde stem",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Twee tot vier stemmen extra op intervallen van de jouwe: een akkoord, een koor.",
   "Add an effect to start building your voice.": "Voeg een effect toe om je stem te maken.",
-  "Add effects": "Effecten toevoegen",
-  "Available effects": "Beschikbare effecten",
   "Choose background sounds in Simple or the Effects menu.": "Kies achtergrondgeluiden in Eenvoudig of in het menu Effecten.",
   "Compare with your original voice while testing. Only you hear it.": "Vergelijk tijdens het testen met je oorspronkelijke stem. Alleen jij hoort die.",
-  "Edit effect": "Effect bewerken",
   "Effect group": "Effectgroep",
-  "Effect settings": "Effectinstellingen",
   "Finishing": "Afwerking",
   "Gentle": "Zacht",
   "Hear original": "Origineel beluisteren",
@@ -5173,10 +5169,6 @@
   "Subtle": "Subtiel",
   "Warm": "Warm",
   "Your voice": "Je stem",
-  "{n} effect on": [
-    "{n} effect actief",
-    "{n} effecten actief"
-  ],
   "{n} setting changed": [
     "{n} instelling gewijzigd",
     "{n} instellingen gewijzigd"
@@ -5209,9 +5201,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmonie kan tot vier stemmen stapelen, en Koor tot acht kopieën van je stem.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Lange nummers laten het venster niet meer vastlopen, en zoeken werkt weer als een virusscanner de downloader vasthoudt.",
   "More voices for Harmony and Chorus": "Meer stemmen voor Harmonie en Koor",
-  "Add another": "Nog een toevoegen",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Leg een andere stem over deze (Robot + Demon). Elke stem die je erdoor mengt staat onder deze knoppen: daar zet je hem zachter of haal je hem weg.",
-  "Adds it again on top of your voice, so it plays twice": "Voegt hem nog eens toe bovenop je stem, zodat hij twee keer klinkt",
   "Change how much of it you hear, or turn it off": "Stel in hoeveel je ervan hoort, of zet hem uit",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Effecten lopen van boven naar beneden. Sleep ze om de volgorde te veranderen. Stemmen die je erdoor mengt klinken bovenop de jouwe.",
   "Extra effects": "Extra effecten",
@@ -5223,16 +5213,11 @@
   "Move up": "Omhoog",
   "Part of “{voice}”, mixed in on top of your voice.": "Deel van ‘{voice}’, bovenop je stem gemengd.",
   "Remove “{voice}”": "‘{voice}’ verwijderen",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Deze stem klinkt bovenop de jouwe, na je eigen effecten. Kies een van zijn effecten bij ‘Je stem’ om het te veranderen, of voeg er meer toe via ‘Effecten toevoegen’.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Je kunt tot {n} stem erdoor mengen. Verwijder er een om een andere toe te voegen.",
     "Je kunt tot {n} stemmen erdoor mengen. Verwijder er een om een andere toe te voegen."
   ],
   "all of it": "alles",
-  "{n} voice mixed in": [
-    "{n} stem erdoor gemengd",
-    "{n} stemmen erdoor gemengd"
-  ],
   "{voice} · off": "{voice} · uit",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "‘{voice}’ heeft geen effecten om te mengen",
@@ -5286,7 +5271,6 @@
   "smooth": "zacht",
   "Remove effect": "Effect verwijderen",
   "Remove voice": "Stem verwijderen",
-  "Signal flow": "Signaalstroom",
   "Add to": "Toevoegen aan",
   "AI": "AI",
   "Check your API key.": "Controleer je API-sleutel.",
@@ -5342,6 +5326,34 @@
   "Replaced “My own mix” with the new voice": "‘Mijn eigen mix’ is vervangen door de nieuwe stem",
   "Cleaning up…": "Opruimen…",
   "Repairing…": "Repareren…",
+  "Added {effect}": "{effect} toegevoegd",
+  "Animals": "Dieren",
+  "Close library": "Bibliotheek sluiten",
+  "Effect library": "Effectenbibliotheek",
+  "In this voice": "In deze stem",
+  "More settings ({n})": [
+    "Meer instellingen ({n})",
+    "Meer instellingen ({n})"
+  ],
+  "Processing order": "Volgorde van effecten",
+  "Removed {effect}": "{effect} weggehaald",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Deze stem speelt over de jouwe heen, na je eigen effecten. Kies een van zijn effecten in de lijst om het te veranderen, of voeg er meer aan toe uit de bibliotheek.",
+  "What happened": "Wat er gebeurde",
+  "Your effects": "Jouw effecten",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} zit al in ‘{voice}’: het is hieronder gekozen.",
+  "{n} effect": [
+    "{n} effect",
+    "{n} effecten"
+  ],
+  "{n} in this voice": [
+    "{n} in deze stem",
+    "{n} in deze stem"
+  ],
+  "{n} of {total} effect": [
+    "{n} van {total} effect",
+    "{n} van {total} effecten"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "Computer voices": "Computerstemmen",
   "Onion voices": "Onion-stemmen",
   "Server or voice pack": "Server of stempakket",

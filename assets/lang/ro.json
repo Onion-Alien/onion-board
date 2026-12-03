@@ -5277,13 +5277,9 @@
   "Third voice": "A treia voce",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Încă două până la patru voci la intervale față de a ta: un acord, un cor.",
   "Add an effect to start building your voice.": "Adaugă un efect ca să începi să-ți creezi propria voce.",
-  "Add effects": "Adaugă efecte",
-  "Available effects": "Efecte disponibile",
   "Choose background sounds in Simple or the Effects menu.": "Alege sunetele de fundal din modul Simplu sau din meniul Efecte.",
   "Compare with your original voice while testing. Only you hear it.": "Compară cu vocea originală în timpul testului. Doar tu o auzi.",
-  "Edit effect": "Editează efectul",
   "Effect group": "Grup de efecte",
-  "Effect settings": "Setările efectului",
   "Finishing": "Finisare",
   "Gentle": "Delicat",
   "Hear original": "Ascultă originalul",
@@ -5297,11 +5293,6 @@
   "Subtle": "Subtil",
   "Warm": "Cald",
   "Your voice": "Vocea ta",
-  "{n} effect on": [
-    "{n} efect activ",
-    "{n} efecte active",
-    "{n} de efecte active"
-  ],
   "{n} setting changed": [
     "{n} setare modificată",
     "{n} setări modificate",
@@ -5337,9 +5328,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Armonie poate suprapune până la patru voci, iar Chorus până la opt copii ale vocii tale.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Melodiile lungi nu mai blochează fereastra, iar căutările merg din nou când un antivirus ține ocupat programul de descărcare.",
   "More voices for Harmony and Chorus": "Mai multe voci pentru Armonie și Chorus",
-  "Add another": "Adaugă încă unul",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Pune altă voce peste aceasta (Robot + Demon). Fiecare voce amestecată apare sub aceste butoane: acolo o poți da mai încet sau o poți scoate.",
-  "Adds it again on top of your voice, so it plays twice": "Îl adaugă încă o dată peste vocea ta, ca să se audă de două ori",
   "Change how much of it you hear, or turn it off": "Schimbă cât de tare o auzi sau oprește-o",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efectele merg de sus în jos. Trage-le ca să schimbi ordinea. Vocile amestecate se aud peste a ta.",
   "Extra effects": "Efecte în plus",
@@ -5351,18 +5340,12 @@
   "Move up": "Mută în sus",
   "Part of “{voice}”, mixed in on top of your voice.": "Parte din „{voice}”, amestecată peste vocea ta.",
   "Remove “{voice}”": "Scoate „{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Vocea aceasta se aude peste a ta, după efectele tale. Alege unul dintre efectele ei în „Vocea ta” ca să-l schimbi sau adaugă-i altele din „Adaugă efecte”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Poți amesteca cel mult {n} voce. Scoate una ca să adaugi alta.",
     "Poți amesteca cel mult {n} voci. Scoate una ca să adaugi alta.",
     "Poți amesteca cel mult {n} de voci. Scoate una ca să adaugi alta."
   ],
   "all of it": "toată",
-  "{n} voice mixed in": [
-    "{n} voce amestecată",
-    "{n} voci amestecate",
-    "{n} de voci amestecate"
-  ],
   "{voice} · off": "{voice} · oprită",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "„{voice}” nu are efecte de amestecat",
@@ -5384,7 +5367,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Căștile se întrerup mai rar, iar aplicația rămâne deschisă când se sting monitoarele.",
   "Remove effect": "Elimină efectul",
   "Remove voice": "Elimină vocea",
-  "Signal flow": "Fluxul semnalului",
   "Add to": "Adaugă la",
   "AI": "IA",
   "Check your API key.": "Verifică cheia API.",
@@ -5441,6 +5423,38 @@
   "Replaced “My own mix” with the new voice": "„Mixul meu” a fost înlocuit cu vocea nouă",
   "Cleaning up…": "Se curăță…",
   "Repairing…": "Se repară…",
+  "Added {effect}": "{effect} adăugat",
+  "Animals": "Animale",
+  "Close library": "Închide biblioteca",
+  "Effect library": "Biblioteca de efecte",
+  "In this voice": "În această voce",
+  "More settings ({n})": [
+    "Mai multe setări ({n})",
+    "Mai multe setări ({n})",
+    "Mai multe setări ({n})"
+  ],
+  "Processing order": "Ordinea efectelor",
+  "Removed {effect}": "{effect} scos",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Această voce se aude peste a ta, după efectele tale. Alege unul dintre efectele ei din listă ca să-l schimbi, sau adaugă-i altele din bibliotecă.",
+  "What happened": "Ce s-a întâmplat",
+  "Your effects": "Efectele tale",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} e deja în „{voice}”: e selectat mai jos.",
+  "{n} effect": [
+    "{n} efect",
+    "{n} efecte",
+    "{n} de efecte"
+  ],
+  "{n} in this voice": [
+    "{n} în această voce",
+    "{n} în această voce",
+    "{n} în această voce"
+  ],
+  "{n} of {total} effect": [
+    "{n} din {total} efect",
+    "{n} din {total} efecte",
+    "{n} din {total} de efecte"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "Computer voices": "Voci de calculator",
   "Onion voices": "Voci Onion",
   "Server or voice pack": "Server sau pachet de voci",

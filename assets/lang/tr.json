@@ -5183,13 +5183,9 @@
   "Third voice": "Üçüncü ses",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Sizinkinden aralıklı iki ila dört ses daha: bir akor, bir koro.",
   "Add an effect to start building your voice.": "Kendi sesini oluşturmaya başlamak için bir efekt ekle.",
-  "Add effects": "Efekt ekle",
-  "Available effects": "Kullanılabilir efektler",
   "Choose background sounds in Simple or the Effects menu.": "Arka plan seslerini Basit sekmesinden veya Efektler menüsünden seç.",
   "Compare with your original voice while testing. Only you hear it.": "Test ederken orijinal sesinle karşılaştır. Sadece sen duyarsın.",
-  "Edit effect": "Efekti düzenle",
   "Effect group": "Efekt grubu",
-  "Effect settings": "Efekt ayarları",
   "Finishing": "Son ayarlar",
   "Gentle": "Yumuşak",
   "Hear original": "Orijinali dinle",
@@ -5203,10 +5199,6 @@
   "Subtle": "Hafif",
   "Warm": "Sıcak",
   "Your voice": "Sesin",
-  "{n} effect on": [
-    "{n} efekt açık",
-    "{n} efekt açık"
-  ],
   "{n} setting changed": [
     "{n} ayar değişti",
     "{n} ayar değişti"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Armoni dört sese kadar, Koro ise sesinin sekiz kopyasına kadar üst üste koyabilir.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Uzun şarkılar artık pencereyi dondurmuyor ve bir virüs tarayıcı indiriciyi tuttuğunda aramalar yeniden çalışıyor.",
   "More voices for Harmony and Chorus": "Armoni ve Koro için daha fazla ses",
-  "Add another": "Bir tane daha ekle",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Bu sesin üstüne başka bir ses kat (Robot + Demon). Kattığın her ses bu düğmelerin altında görünür: oradan kısabilir veya kaldırabilirsin.",
-  "Adds it again on top of your voice, so it plays twice": "Sesinin üstüne bir kez daha ekler, böylece iki kez çalar",
   "Change how much of it you hear, or turn it off": "Ne kadar duyduğunu değiştir veya kapat",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efektler yukarıdan aşağıya çalışır. Sırayı değiştirmek için sürükle. Kattığın sesler seninkinin üstünde çalar.",
   "Extra effects": "Ek efektler",
@@ -5255,16 +5245,11 @@
   "Move up": "Yukarı taşı",
   "Part of “{voice}”, mixed in on top of your voice.": "Sesinin üstüne katılan “{voice}” sesinin parçası.",
   "Remove “{voice}”": "“{voice}” sesini kaldır",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Bu ses, kendi efektlerinden sonra seninkinin üstünde çalar. Değiştirmek için “Sesin” altında efektlerinden birini seç ya da “Efekt ekle”den daha fazlasını ekle.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "En fazla {n} ses katabilirsin. Başkasını eklemek için birini kaldır.",
     "En fazla {n} ses katabilirsin. Başkasını eklemek için birini kaldır."
   ],
   "all of it": "tamamı",
-  "{n} voice mixed in": [
-    "{n} ses katıldı",
-    "{n} ses katıldı"
-  ],
   "{voice} · off": "{voice} · kapalı",
   "{voice} · {pct}%": "{voice} · %{pct}",
   "“{voice}” has no effects to mix in": "“{voice}” sesinde katılacak efekt yok",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Kulaklığın daha az kesiliyor ve monitörlerin kapanınca uygulama açık kalıyor.",
   "Remove effect": "Efekti kaldır",
   "Remove voice": "Sesi kaldır",
-  "Signal flow": "Sinyal akışı",
   "Add to": "Şuraya ekle",
   "AI": "YZ",
   "Check your API key.": "API anahtarını kontrol et.",
@@ -5342,6 +5326,34 @@
   "Replaced “My own mix” with the new voice": "“Kendi karışımım” yeni sesle değiştirildi",
   "Cleaning up…": "Temizleniyor…",
   "Repairing…": "Onarılıyor…",
+  "Added {effect}": "{effect} eklendi",
+  "Animals": "Hayvanlar",
+  "Close library": "Kütüphaneyi kapat",
+  "Effect library": "Efekt kütüphanesi",
+  "In this voice": "Bu seste",
+  "More settings ({n})": [
+    "Daha fazla ayar ({n})",
+    "Daha fazla ayar ({n})"
+  ],
+  "Processing order": "Efektlerin sırası",
+  "Removed {effect}": "{effect} kaldırıldı",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Bu ses seninkinin üstünde, kendi efektlerinden sonra çalar. Değiştirmek için listeden efektlerinden birini seç ya da kütüphaneden ona yenilerini ekle.",
+  "What happened": "Ne oldu",
+  "Your effects": "Efektlerin",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} zaten “{voice}” içinde: aşağıda seçili.",
+  "{n} effect": [
+    "{n} efekt",
+    "{n} efekt"
+  ],
+  "{n} in this voice": [
+    "Bu seste {n}",
+    "Bu seste {n}"
+  ],
+  "{n} of {total} effect": [
+    "{total} efektten {n}",
+    "{total} efektten {n}"
+  ],
+  "{n} · {effect}": "{n} · {effect}",
   "Computer voices": "Bilgisayar sesleri",
   "Onion voices": "Onion sesleri",
   "Server or voice pack": "Sunucu ya da ses paketi",

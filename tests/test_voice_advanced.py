@@ -7,6 +7,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
 from soundboard import voicefx
+from soundboard.ui.voice.effectrow import CALLERS
 from soundboard.ui.voice.voicefxpanel import VoiceFxPanel
 
 
@@ -19,15 +20,17 @@ def fx(qapp):
     qapp.processEvents()
 
 
+def tile(a, etype):
+    return next(t for t in a.tiles if t.etype == etype)
+
+
 def add(fx, etype):
+    """Advanced, the effect found in the library and its tile clicked."""
+    fx.editor_modes.setCurrentIndex(1)
     a = fx.advanced_editor
     a.search.setText(voicefx.REGISTRY[etype].name)
-    for i in range(a.browser.count()):
-        if a.browser.item(i).data(Qt.ItemDataRole.UserRole) == etype:
-            a.browser.setCurrentRow(i)
-            a.add.click()
-            return a
-    raise AssertionError(etype)
+    tile(a, etype).click()
+    return a
 
 
 def test_simple_and_advanced_share_edits_and_undo(fx, qapp):
@@ -60,7 +63,11 @@ def test_search_remove_recipes_and_locks(fx, qapp):
     qapp.processEvents()
     assert not fx.rows["echo"].chk.isChecked()
     a.search.setText("nothing matches this")
-    assert a.browser.count() == 0 and not a.add.isEnabled()
+    assert not a.tiles and a.no_match.isVisibleTo(a) and a.btn_clear.isVisibleTo(a)
+    a.category.setCurrentIndex(1)
+    a.btn_clear.click()   # back to the whole library, the voice as it was
+    assert a.search.text() == "" and a.category.currentIndex() == 0
+    assert len(a.tiles) == len(a._eligible()) and not a.no_match.isVisibleTo(a)
 
 
 def test_original_comparison_is_only_for_testing(fx):
@@ -77,10 +84,15 @@ def test_original_comparison_is_only_for_testing(fx):
 
 def test_every_effect_exposes_its_parameters_and_external_edits_stay_in_sync(fx):
     a = fx.advanced_editor
-    for t, row in a.rows.items():
-        a.selected = t
-        a.sync()
-        assert set(a.controls) == {q.key for q in row.cls.params}
+    for simple in (True, False):
+        fx.editor_modes.setCurrentIndex(0 if simple else 1)
+        for t, row in a.rows.items():
+            a.selected = t
+            a.sync()
+            if t == "backdrop":   # its own card's settings (sounds from the board)
+                assert a._borrowed is row and row.body.parent() is not row
+                continue
+            assert set(a.controls) == {q.key for q in row.cls.params}
     a.selected = "echo"
     a.sync()
     fx.rows["echo"].load({"on": True, "delay": 600})
@@ -109,7 +121,8 @@ def test_mouse_and_keyboard_editing_in_the_visible_workspace(fx, qapp):
     a = fx.advanced_editor
     a.search.setFocus()
     QTest.keyClicks(a.search, "echo")
-    QTest.mouseClick(a.add, Qt.MouseButton.LeftButton)
+    qapp.processEvents()
+    QTest.mouseClick(tile(a, "echo"), Qt.MouseButton.LeftButton)
     qapp.processEvents()
     assert fx.rows["echo"].chk.isChecked()
     number = a.controls["delay"][1]
@@ -122,24 +135,24 @@ def test_mouse_and_keyboard_editing_in_the_visible_workspace(fx, qapp):
     assert fx.dlg.isVisible()
 
 
-def test_flow_tracks_processing_order_and_opens_the_selected_step(fx, qapp):
+def test_processing_order_is_numbered_and_selecting_a_row_edits_it(fx, qapp):
     a = fx.advanced_editor
     for effect in ("echo", "pitch", "voice_output"):
         add(fx, effect)
     fx.mix_in("Demon")
     fx._mix["order"] = ["echo", "pitch"]
     a.sync()
-    assert list(a.flow.buttons) == [
-        ("fx", "echo"), ("fx", "pitch"), ("layer", 0), ("fx", "voice_output"),
-    ]
-
-    a.flow.buttons[("fx", "echo")].click()
-    assert a.selected == "echo"
-    assert a.flow.buttons[("fx", "echo")].isChecked()
+    keys = [a.active.item(i).data(Qt.ItemDataRole.UserRole) for i in range(a.active.count())]
+    assert keys[:3] == ["fx|echo", "fx|pitch", "fx|voice_output"] and keys[3] == "layer|0"
+    assert a.active.item(0).text().startswith("1 · ")
+    a.active.setCurrentRow(0)
+    assert a.selected == "echo" and a.layer is None
     a.enabled.click()
     assert not fx.rows["echo"].chk.isChecked()
-    qapp.processEvents()
-    assert ("fx", "echo") not in a.flow.buttons
+    QTest.qWait(300)   # (the switch's slide restyles it a few times first)
+    assert a.active.item(0).text().endswith("Off")   # still listed while it's picked
+    fx.editor_modes.setCurrentIndex(0)   # Simple: the same rows, no numbers
+    assert a.active.item(0).text() == "Echo · Off" and a.selected == "echo"
 
 
 def test_add_target_and_visible_remove_actions_edit_the_intended_voice(fx, qapp):
@@ -149,30 +162,35 @@ def test_add_target_and_visible_remove_actions_edit_the_intended_voice(fx, qapp)
     fx.dlg.show()
     qapp.processEvents()
     fx.mix_in("Demon")
-    assert a.target.currentIndex() == 1
-
-    a.tabs.setCurrentIndex(0)
-    a.target.setCurrentIndex(0)
+    assert a.destination.isVisibleTo(a) and a.target.currentIndex() == 0
     a.search.setText("echo")
-    QTest.mouseClick(a.add, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(tile(a, "echo"), Qt.MouseButton.LeftButton)
     assert fx.rows["echo"].chk.isChecked()
     assert "echo" not in fx.layers()[0]["effects"]
+    a.target.setCurrentIndex(1)   # into the voice mixed in, picked on purpose
+    new = next(t for t in ("wah", "flanger", "glitch", "chorus")
+               if t not in fx.layers()[0]["effects"])
+    a.search.setText(voicefx.REGISTRY[new].name)
+    QTest.mouseClick(tile(a, new), Qt.MouseButton.LeftButton)
+    assert new in fx.layers()[0]["effects"] and not fx.rows[new].chk.isChecked()
+    assert a.layer == 0 and a.layer_fx == new
     qapp.processEvents()
-    step = a.flow.buttons[("fx", "echo")]
-    assert step.geometry().bottom() < a.flow.viewport().height()
     assert a.settings_remove is not None and a.settings_remove.isVisible()
+    QTest.mouseClick(a.settings_remove, Qt.MouseButton.LeftButton)
+    assert new not in fx.layers()[0]["effects"]
+    a._select(("fx", "echo"))
+    a.sync()
     QTest.mouseClick(a.settings_remove, Qt.MouseButton.LeftButton)
     assert not fx.rows["echo"].chk.isChecked()
-    assert a.tabs.currentIndex() == 1 and a.remove.isVisible()
-    assert not a.remove.isEnabled()
 
-    QTest.mouseClick(a.flow.buttons[("layer", 0)], Qt.MouseButton.LeftButton)
+    a._select(("layer", 0))
+    a.sync()
     assert a.settings_remove is not None and a.settings_remove.isVisible()
     QTest.mouseClick(a.settings_remove, Qt.MouseButton.LeftButton)
-    assert fx.layers() == [] and not a.flow.buttons
+    assert fx.layers() == [] and not a.destination.isVisibleTo(a)
     fx.undo()
     qapp.processEvents()
-    assert ("layer", 0) in a.flow.buttons
+    assert len(fx.layers()) == 1
 
 
 @pytest.mark.parametrize("width", [440, 640, 1000, 1240, 1700])
@@ -184,34 +202,32 @@ def test_workspace_has_card_padding_row_gaps_and_scrollbar_gutters(fx, qapp, wid
         row.load({"on": True})
     a.selected = "voice_eq"
     a.sync()
-    fx.editor_modes.setCurrentIndex(1)
-    fx.dlg.resize(width, 820)
-    fx.dlg.show()
-    qapp.processEvents()
-    for tab in range(3):
-        a.tabs.setCurrentIndex(tab)
+    for mode in (0, 1):
+        fx.editor_modes.setCurrentIndex(mode)
+        fx.dlg.resize(width, 820)
+        fx.dlg.show()
         qapp.processEvents()
         assert_breathing_room(a)
-        for view in (a.browser, a.active):
-            if not view.isVisibleTo(a):
-                continue
-            bar = view.verticalScrollBar()
-            assert bar.isVisible()
-            item = view.visualItemRect(view.item(0))
-            item_right = view.viewport().mapTo(view, item.topRight()).x() + 1
-            bar_left = bar.mapTo(view, QPoint()).x()
-            assert bar_left - item_right >= 8
-            second = view.visualItemRect(view.item(1))
-            assert second.top() - item.bottom() - 1 >= 4
-            assert not view.horizontalScrollBar().isVisible()
+        page = a.page_scroll
+        bar = page.verticalScrollBar()
+        assert bar.isVisible() and not page.horizontalScrollBar().isVisible()
+        # the page's content keeps 8 px off its scroll bar
+        assert bar.mapTo(page, QPoint()).x() - page.viewport().geometry().right() >= 8
+        view = a.active
+        item, second = view.visualItemRect(view.item(0)), view.visualItemRect(view.item(1))
+        assert second.top() - item.bottom() - 1 >= 4
+        assert not view.verticalScrollBar().isVisible()   # as tall as its rows
+        # side by side while there's room, the list above the settings when narrow
+        beside = a.list_card.geometry().top() == a.settings_card.geometry().top()
+        assert beside == (width >= 1000)
 
 
 def test_effect_rows_grow_for_long_names(fx, qapp):
-    fx.editor_modes.setCurrentIndex(1)
+    a = add(fx, "echo")
     fx.dlg.resize(1240, 820)
     fx.dlg.show()
     qapp.processEvents()
-    view = fx.advanced_editor.browser
+    view = a.active
     first = view.item(0)
     first.setText("An exceptionally long custom effect name that wraps onto several lines")
     view.doItemsLayout()
@@ -222,18 +238,11 @@ def test_effect_rows_grow_for_long_names(fx, qapp):
 def test_scrollbar_gutter_follows_right_to_left_layout(fx, qapp):
     a = add(fx, "voice_eq")
     a.search.clear()
-    fx.editor_modes.setCurrentIndex(1)
     fx.dlg.resize(1240, 760)
     fx.dlg.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     fx.dlg.show()
     qapp.processEvents()
-    view = a.browser
-    item = view.visualItemRect(view.item(0))
-    bar = view.verticalScrollBar()
-    assert bar.isVisible()
-    assert view.viewport().mapTo(view, item.topLeft()).x() - (
-        bar.mapTo(view, QPoint()).x() + bar.width()) >= 8
-    scroll = a.settings_scroll
+    scroll = a.page_scroll
     bar = scroll.verticalScrollBar()
     assert bar.isVisible()
     control = a.controls["freq1"][0]
@@ -305,23 +314,42 @@ def test_blend_interpolates_the_effected_voice_and_aligns_delayed_dry(monkeypatc
         assert np.allclose(chain.render(x, 48000, block=5), x * (1 + mix))
 
 
-def test_switching_to_advanced_keeps_the_window_on_screen(fx, qapp):
-    # Advanced makes the window bigger: grown where it stood near the screen's
-    # bottom-right corner, its Done button and close button went past the edges
-    avail = fx.dlg.screen().availableGeometry()
-    fx.dlg.resize(min(900, avail.width() // 2), min(600, avail.height() // 2))
+def test_switching_modes_keeps_the_window_the_effect_and_its_values(fx, qapp):
+    """Simple and Advanced are one editor: switching never resizes the window, never
+    loses the effect that's picked or a value set under More settings, and is no Undo
+    step."""
+    fx.pick("Robot")
+    fx.dlg.resize(900, 760)
     fx.dlg.show()
     qapp.processEvents()
-    g = fx.dlg.frameGeometry()
-    fx.dlg.move(avail.right() - g.width() - 10, avail.bottom() - g.height() - 10)
-    qapp.processEvents()
+    size = fx.dlg.size()
+    a = fx.advanced_editor
+    a._select(("fx", "pitch"))
+    fx.rows["pitch"].chk.setChecked(True)
+    a.sync()
+    q = voicefx.REGISTRY["pitch"].params[-1]
+    assert a.more_pill is not None and a.more_box.isHidden()
+    a.more_pill.click()
+    assert a.more_box.isVisibleTo(a)
+    a.controls[q.key][0].set_value(q.hi)
+    a.controls[q.key][0].changed.emit()
+    QTest.qWait(450)
+    fx._flush()
+    steps = len(fx._history)
     fx.editor_modes.setCurrentIndex(1)
     qapp.processEvents()
-    assert fx.dlg.width() > g.width()   # it did grow
-    assert avail.contains(fx.dlg.frameGeometry()), (fx.dlg.frameGeometry(), avail)
+    assert fx.dlg.size() == size and a.selected == "pitch"
+    assert fx.rows["pitch"].state()[q.key] == pytest.approx(q.hi)
+    assert a.controls[q.key][1] is not None   # Advanced: a box for the exact number
+    fx.editor_modes.setCurrentIndex(0)
+    qapp.processEvents()
+    assert a.more_box.isVisibleTo(a)   # still open where you left it
+    fx._flush()
+    assert len(fx._history) == steps   # browsing and switching are no Undo step
 
 
 def test_mixed_in_voice_shows_as_a_layer_you_can_turn_down_and_remove(fx, qapp):
+    fx.editor_modes.setCurrentIndex(1)
     fx.pick("Robot")
     fx.mix_in("Demon")
     a = fx.advanced_editor
@@ -362,14 +390,16 @@ def test_dragging_a_layers_slider_changes_its_chip_without_remaking_the_lists(fx
     a = fx.advanced_editor
     chip = next(b for b in fx.mix_strip.findChildren(QPushButton)
                 if b.objectName() == "filterchip")
-    first = a.browser.item(0)
+    fx.editor_modes.setCurrentIndex(1)
+    a.show_layer(0)
+    first = a.tiles[0]
     for pct in (80, 60, 40):   # a drag: every step updates the words, nothing is made again
         a.controls["amount"][1].setValue(pct)
         a.sync()
     assert chip.text().endswith("40%") and chip in fx.mix_strip.findChildren(QPushButton)
-    assert a.browser.item(0) is first
+    assert a.tiles[0] is first
     a.search.setText("echo")   # what it lists changed: made again
-    assert a.browser.count() >= 1 and a.browser.item(0) is not first
+    assert a.tiles and a.tiles[0] is not first
 
 
 def test_removing_a_chip_keeps_advanced_on_the_layer_it_showed(fx, qapp):
@@ -466,3 +496,75 @@ def test_a_layer_blends_by_its_amount_lined_up_for_its_delay(monkeypatch):
             assert np.allclose(y[7:], x[:-7] * (1 + amount))
         else:   # turned all the way down: it isn't there at all (no delay either)
             assert np.allclose(y, x)
+
+
+def test_library_adds_with_one_click_and_stays_as_it_was(fx, qapp):
+    """A tile adds its effect at once and selects it; the search and group stay, so the
+    next one is a click away. The library lists every effect there's a row for."""
+    a = fx.advanced_editor
+    assert {t.etype for t in a.tiles} == set(a._eligible())
+    assert "voice_eq" not in a._eligible()   # finishing touches: Advanced's
+    i = a.category.findText("Animals")
+    a.category.setCurrentIndex(i)
+    assert {t.etype for t in a.tiles} <= set(CALLERS) and a.tiles
+    a.search.setText("cat")
+    tile(a, "cat").click()
+    assert fx.rows["cat"].chk.isChecked() and a.selected == "cat"
+    assert a.search.text() == "cat" and a.category.currentIndex() == i
+    assert a.status.text() == "Added Cat"
+    assert tile(a, "cat").accessibleName() == "Add Cat"
+
+
+def test_a_second_copy_goes_to_extra_effects_and_a_third_says_it_is_there(fx, qapp):
+    a = add(fx, "growl")
+    a.controls["amount"][1].setValue(30)
+    mine = fx.rows["growl"].state()
+    tile(a, "growl").click()   # again: a copy of its own, selected, yours untouched
+    assert a.layer == 0 and a.layer_fx == "growl" and fx.layers()[0]["voice"] == ""
+    assert fx.rows["growl"].state() == mine
+    assert a.status.text() == "Added Monster growl"
+    a.target.setCurrentIndex(0)
+    tile(a, "growl").click()   # a third: that copy is already there; shown, not added
+    assert len(fx.layers()) == 1 and list(fx.layers()[0]["effects"]) == ["growl"]
+    assert "already in" in a.status.text() and a.layer_fx == "growl"
+
+
+def test_simple_shows_two_settings_and_the_rest_under_more_settings(fx, qapp):
+    a = fx.advanced_editor
+    fx.pick("Robot")
+    a._select(("fx", "pitch"))
+    fx.rows["pitch"].chk.setChecked(True)
+    a.sync()
+    params = voicefx.REGISTRY["pitch"].params
+    assert a.more_pill.text() == f"More settings ({len(params) - 2})"
+    shown = [k for k, (c, _n) in a.controls.items() if not a.more_box.isAncestorOf(c)]
+    assert shown == [q.key for q in params[:2]]
+    a._select(("fx", "echo"))
+    fx.rows["echo"].chk.setChecked(True)
+    a.sync()
+    if len(voicefx.REGISTRY["echo"].params) <= 2:
+        assert a.more_pill is None
+
+
+def test_removing_selects_a_neighbour_and_the_last_leaves_the_library_reachable(fx, qapp):
+    a = fx.advanced_editor
+    fx.editor_modes.setCurrentIndex(1)
+    for t in ("echo", "reverb", "chorus"):
+        add(fx, t)
+    a._select(("fx", "reverb"))
+    a.sync()
+    order = a._order()
+    i = order.index("reverb")
+    after = order[i + 1] if i + 1 < len(order) else order[i - 1]
+    a._remove()
+    assert a.selected == after and a.status.text() == "Removed Reverb"
+    assert a.active.currentItem().data(Qt.ItemDataRole.UserRole) == f"fx|{after}"
+    for row in fx.rows.values():
+        row.chk.setChecked(False)
+    a.selected = ""
+    a.sync()
+    assert a.active.count() == 0 and a.empty.isVisibleTo(a)
+    a.open_library(False)
+    assert a.btn_library.text() == "Add effect" and a.btn_library.isVisibleTo(a)
+    a.btn_library.click()
+    assert a.library.isVisibleTo(a)
