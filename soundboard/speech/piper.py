@@ -65,6 +65,17 @@ def can_read(module) -> bool:
             or any(venv.glob("lib/python*/site-packages/piper")))
 
 
+def can_read_kokoro(module) -> bool:
+    """Whether its reader.py also reads Kokoro voices (the AI voices add-on 0.6.0 on):
+    an older one took a Kokoro voice for a missing Piper one."""
+    if not can_read(module):
+        return False
+    try:
+        return "def say_kokoro" in (module.path / "reader.py").read_text(encoding="utf-8")
+    except OSError:
+        return False
+
+
 def reader_command() -> tuple[list[str], Path] | None:
     """The AI voices add-on's reader (argv, its folder), or None when that add-on
     isn't installed. Raises RuntimeError for one from before the reader came."""

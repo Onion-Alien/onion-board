@@ -6040,5 +6040,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ أُضيف «{name}». اخترْه في صوت: تعديل الصوت → المؤثرات → صوتك.",
   "Remove add-on": "إزالة الإضافة",
   "Sounds in a clip's voice": "أصوات بصوت من مقطع",
-  "Type in a clip's voice": "اكتب بصوت من مقطع"
+  "Type in a clip's voice": "اكتب بصوت من مقطع",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "نحو {size} MB في المرة الأولى: يأتي معه نموذج Kokoro الذي تتشاركه كل أصواته. من صفحة هذا المشروع على GitHub",
+  "Kokoro voices need the newest AI voices: update them first.": "أصوات Kokoro تحتاج إلى أحدث أصوات الذكاء الاصطناعي: حدّثها أولًا.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "تحتاج إلى أحدث أصوات الذكاء الاصطناعي: حدّثها أولًا. فهي التي تقرأ أصوات Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

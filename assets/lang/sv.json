@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Lade till ”{name}”. Välj det på ett ljud: Redigera ljud → Effekter → Röst.",
   "Remove add-on": "Ta bort tillägget",
   "Sounds in a clip's voice": "Ljud med en röst från ett klipp",
-  "Type in a clip's voice": "Skriv med en röst från ett klipp"
+  "Type in a clip's voice": "Skriv med en röst från ett klipp",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Cirka {size} MB första gången: Kokoro-modellen som alla dess röster delar följer med. Från detta projekts GitHub-sida",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro-röster behöver den senaste AI-röster: uppdatera den först.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Behöver den senaste AI-röster: uppdatera den först. Den läser upp Kokoro-rösterna.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

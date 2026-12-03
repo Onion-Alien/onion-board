@@ -5525,5 +5525,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Đã thêm “{name}”. Chọn nó cho một âm thanh: Sửa âm thanh → Hiệu ứng → Giọng nói.",
   "Remove add-on": "Gỡ tiện ích",
   "Sounds in a clip's voice": "Âm thanh bằng giọng từ clip",
-  "Type in a clip's voice": "Gõ bằng giọng từ clip"
+  "Type in a clip's voice": "Gõ bằng giọng từ clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Khoảng {size} MB ở lần đầu: kèm theo mô hình Kokoro mà mọi giọng của nó dùng chung. Từ trang GitHub của dự án này",
+  "Kokoro voices need the newest AI voices: update them first.": "Các giọng Kokoro cần bản Giọng AI mới nhất: hãy cập nhật trước.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Cần bản Giọng AI mới nhất: hãy cập nhật trước. Giọng AI là thứ đọc các giọng Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

@@ -5525,5 +5525,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ “{name}”을(를) 추가했습니다. 사운드에서 고르세요: 사운드 편집 → 효과 → 음성.",
   "Remove add-on": "애드온 제거",
   "Sounds in a clip's voice": "클립 목소리로 사운드",
-  "Type in a clip's voice": "클립 목소리로 입력"
+  "Type in a clip's voice": "클립 목소리로 입력",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "처음에는 약 {size} MB: 모든 Kokoro 음성이 함께 쓰는 Kokoro 모델도 같이 받습니다. 이 프로젝트의 GitHub 페이지에서",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro 음성에는 최신 AI 음성이 필요합니다: 먼저 업데이트하세요.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "최신 AI 음성이 필요합니다: 먼저 업데이트하세요. Kokoro 음성은 AI 음성이 읽어 줍니다.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

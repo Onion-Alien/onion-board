@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ “{name}” जोड़ा गया। इसे साउंड पर चुनें: साउंड एडिट करें → इफ़ेक्ट → वॉइस।",
   "Remove add-on": "ऐड-ऑन हटाएँ",
   "Sounds in a clip's voice": "क्लिप की आवाज़ में साउंड",
-  "Type in a clip's voice": "क्लिप की आवाज़ में टाइप करें"
+  "Type in a clip's voice": "क्लिप की आवाज़ में टाइप करें",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "पहली बार लगभग {size} MB: इसके साथ Kokoro मॉडल आता है, जिसे उसकी सारी आवाज़ें इस्तेमाल करती हैं। इस प्रोजेक्ट के GitHub पेज से",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro आवाज़ों को सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें।",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें। वही Kokoro आवाज़ें पढ़ती हैं।",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

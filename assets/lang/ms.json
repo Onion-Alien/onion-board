@@ -5525,5 +5525,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ “{name}” ditambah. Pilih pada bunyi: Edit bunyi → Kesan → Suara.",
   "Remove add-on": "Buang add-on",
   "Sounds in a clip's voice": "Bunyi dengan suara daripada klip",
-  "Type in a clip's voice": "Taip dengan suara daripada klip"
+  "Type in a clip's voice": "Taip dengan suara daripada klip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Kira-kira {size} MB kali pertama: model Kokoro yang dikongsi semua suaranya turut dimuat turun. Dari halaman GitHub projek ini",
+  "Kokoro voices need the newest AI voices: update them first.": "Suara Kokoro perlukan suara AI yang terbaharu: kemas kininya dahulu.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Perlukan suara AI yang terbaharu: kemas kininya dahulu. Suara AI yang membaca suara Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

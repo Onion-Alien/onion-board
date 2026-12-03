@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Προστέθηκε το «{name}». Διάλεξέ το σε έναν ήχο: Επεξεργασία ήχου → Εφέ → Φωνή.",
   "Remove add-on": "Αφαίρεση πρόσθετου",
   "Sounds in a clip's voice": "Ήχοι με φωνή από κλιπ",
-  "Type in a clip's voice": "Γράψε με φωνή από κλιπ"
+  "Type in a clip's voice": "Γράψε με φωνή από κλιπ",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Περίπου {size} MB την πρώτη φορά: έρχεται μαζί το μοντέλο Kokoro που μοιράζονται όλες οι φωνές του. Από τη σελίδα GitHub του έργου",
+  "Kokoro voices need the newest AI voices: update them first.": "Οι φωνές Kokoro θέλουν τις πιο νέες φωνές AI: ενημέρωσέ τες πρώτα.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Θέλει τις πιο νέες φωνές AI: ενημέρωσέ τες πρώτα. Αυτές διαβάζουν τις φωνές Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

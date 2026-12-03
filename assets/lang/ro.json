@@ -5731,5 +5731,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ „{name}” a fost adăugat. Alege-l pe un sunet: Editează sunetul → Efecte → Voce.",
   "Remove add-on": "Elimină suplimentul",
   "Sounds in a clip's voice": "Sunete cu vocea dintr-un clip",
-  "Type in a clip's voice": "Scrie cu vocea dintr-un clip"
+  "Type in a clip's voice": "Scrie cu vocea dintr-un clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Cam {size} MB prima dată: vine și modelul Kokoro, comun tuturor vocilor sale. De pe pagina GitHub a proiectului",
+  "Kokoro voices need the newest AI voices: update them first.": "Vocile Kokoro au nevoie de cele mai noi voci AI: actualizează mai întâi.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Are nevoie de cele mai noi voci AI: actualizează mai întâi. Ele citesc vocile Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

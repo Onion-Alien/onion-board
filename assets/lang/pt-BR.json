@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ “{name}” adicionado. Escolha-o em um som: Editar som → Efeitos → Voz.",
   "Remove add-on": "Remover complemento",
   "Sounds in a clip's voice": "Sons com a voz de um clipe",
-  "Type in a clip's voice": "Digite com a voz de um clipe"
+  "Type in a clip's voice": "Digite com a voz de um clipe",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Cerca de {size} MB na primeira vez: vem junto o modelo Kokoro que todas as vozes dele usam. Da página do projeto no GitHub",
+  "Kokoro voices need the newest AI voices: update them first.": "As vozes Kokoro precisam das vozes de IA mais novas: atualize primeiro.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Precisa das vozes de IA mais novas: atualize primeiro. São elas que leem as vozes Kokoro.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

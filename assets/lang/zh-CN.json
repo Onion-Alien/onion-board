@@ -5525,5 +5525,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ 已添加“{name}”。在音效上选择它：编辑音效 → 效果 → 变声。",
   "Remove add-on": "移除插件",
   "Sounds in a clip's voice": "用片段的声音说音效",
-  "Type in a clip's voice": "用片段的声音打字"
+  "Type in a clip's voice": "用片段的声音打字",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "首次约 {size} MB：会一并下载所有 Kokoro 语音共用的 Kokoro 模型。来自本项目的 GitHub 页面",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro 语音需要最新版 AI 语音：请先更新。",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "需要最新版 AI 语音：请先更新。Kokoro 语音由它朗读。",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

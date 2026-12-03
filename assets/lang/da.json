@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Tilføjede “{name}”. Vælg den på en lyd: Redigér lyd → Effekter → Stemme.",
   "Remove add-on": "Fjern add-on'et",
   "Sounds in a clip's voice": "Lyde med en stemme fra et klip",
-  "Type in a clip's voice": "Skriv med en stemme fra et klip"
+  "Type in a clip's voice": "Skriv med en stemme fra et klip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Ca. {size} MB første gang: Kokoro-modellen, som alle dens stemmer deler, kommer med. Fra dette projekts GitHub-side",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro-stemmer kræver de nyeste AI-stemmer: opdatér dem først.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Kræver de nyeste AI-stemmer: opdatér dem først. De læser Kokoro-stemmerne.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

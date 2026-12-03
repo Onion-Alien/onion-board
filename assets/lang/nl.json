@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ “{name}” toegevoegd. Kies het bij een geluid: Geluid bewerken → Effecten → Stem.",
   "Remove add-on": "Add-on verwijderen",
   "Sounds in a clip's voice": "Geluiden met de stem uit een clip",
-  "Type in a clip's voice": "Typ met de stem uit een clip"
+  "Type in a clip's voice": "Typ met de stem uit een clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "De eerste keer ongeveer {size} MB: het Kokoro-model dat al zijn stemmen delen, komt mee. Van de GitHub-pagina van dit project",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro-stemmen hebben de nieuwste AI-stemmen nodig: update die eerst.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Heeft de nieuwste AI-stemmen nodig: update die eerst. Die lezen de Kokoro-stemmen voor.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

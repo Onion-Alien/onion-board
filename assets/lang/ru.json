@@ -5731,5 +5731,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ «{name}» добавлен. Выбери его на звуке: Изменить звук → Эффекты → Голос.",
   "Remove add-on": "Удалить дополнение",
   "Sounds in a clip's voice": "Звуки голосом из клипа",
-  "Type in a clip's voice": "Печатай голосом из клипа"
+  "Type in a clip's voice": "Печатай голосом из клипа",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Около {size} МБ в первый раз: вместе с голосом скачается модель Kokoro, общая для всех его голосов. Со страницы проекта на GitHub",
+  "Kokoro voices need the newest AI voices: update them first.": "Голосам Kokoro нужна новейшая версия «ИИ-голосов»: сначала обнови её.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Нужна новейшая версия «ИИ-голосов»: сначала обнови её. Голоса Kokoro читает она.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} МБ · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

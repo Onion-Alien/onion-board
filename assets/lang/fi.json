@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Lisätty “{name}”. Valitse se äänelle: Muokkaa ääntä → Efektit → Puhe.",
   "Remove add-on": "Poista lisäosa",
   "Sounds in a clip's voice": "Äänet klipin äänellä",
-  "Type in a clip's voice": "Kirjoita klipin äänellä"
+  "Type in a clip's voice": "Kirjoita klipin äänellä",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Ensimmäisellä kerralla noin {size} Mt: mukana tulee Kokoro-malli, jota kaikki sen puheäänet käyttävät. Tämän projektin GitHub-sivulta",
+  "Kokoro voices need the newest AI voices: update them first.": "Kokoro-puheäänet tarvitsevat uusimmat tekoälypuheäänet: päivitä ne ensin.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Tarvitsee uusimmat tekoälypuheäänet: päivitä ne ensin. Ne lukevat Kokoro-puheäänet.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} Mt · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }

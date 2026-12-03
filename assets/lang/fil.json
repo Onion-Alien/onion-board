@@ -5628,5 +5628,10 @@
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Naidagdag ang “{name}”. Piliin ito sa isang sound: I-edit ang sound → Effects → Voice.",
   "Remove add-on": "Alisin ang add-on",
   "Sounds in a clip's voice": "Sounds sa voice ng isang clip",
-  "Type in a clip's voice": "Mag-type sa voice ng isang clip"
+  "Type in a clip's voice": "Mag-type sa voice ng isang clip",
+  "About {size} MB the first time: the Kokoro model all its voices share comes with it. From this project's GitHub page": "Mga {size} MB sa unang beses: kasama nito ang Kokoro model na gamit ng lahat ng voice nito. Mula sa GitHub page ng project na ito",
+  "Kokoro voices need the newest AI voices: update them first.": "Kailangan ng mga Kokoro voice ang pinakabagong mga AI voice: i-update muna sila.",
+  "Needs the newest AI voices: update them first. They read Kokoro voices.": "Kailangan ang pinakabagong mga AI voice: i-update muna sila. Sila ang nagbabasa ng mga Kokoro voice.",
+  "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
+  "{language} · Kokoro": "{language} · Kokoro"
 }
