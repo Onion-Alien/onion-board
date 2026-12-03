@@ -721,7 +721,7 @@ class UpdateControl(Controller):
         was started, say whether it worked; then What's new, once per version."""
         mw = self.mw
         pending, mw.cfg.update_pending = mw.cfg.update_pending, ""
-        updates.cleanup()
+        updates.cleanup_later()   # off the UI thread: a scanner can hold it
         from soundboard import __version__
         if pending:
             mw._save_later()
