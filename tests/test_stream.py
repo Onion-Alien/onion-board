@@ -407,3 +407,23 @@ def test_old_storage_settings_load_and_save_as_they_were(app_dir):
     import json
     raw = json.loads((app_dir / "config.json").read_text(encoding="utf-8"))
     assert raw["cache_mode"] == "lite" and raw["cache_cap_gb"] == 5
+
+
+def test_a_board_load_never_waits_for_a_streams_cut_shares(tmp_path, app_dir, monkeypatch):
+    """Each of a stream's share spots is a seek in its file (~0.7 s a song on a slow PC):
+    a load works them out on a thread, the first press makes do without until then."""
+    import threading
+    from soundboard.audio import soundcache
+    gate = threading.Event()
+    monkeypatch.setattr(soundcache, "_stream_shares", lambda d, r: (gate.wait(10), {80: 0.1})[1])
+    p = song(tmp_path / "s.wav", 40.0)
+    s = stream.open_stream(meta_of(p))
+    e = engine_with("main")
+    t0 = time.perf_counter()
+    e.prepare("a", s)
+    assert time.perf_counter() - t0 < 1.0
+    gate.set()
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and e.cut_shares("a", s) != {80: 0.1}:
+        time.sleep(0.02)
+    assert e.cut_shares("a", s) == {80: 0.1}

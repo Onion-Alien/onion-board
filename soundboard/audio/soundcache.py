@@ -32,6 +32,21 @@ def resample(data: np.ndarray, src: int, dst: int) -> np.ndarray:
     return np.ascontiguousarray(soxr.resample(data, src, dst, quality="VHQ"), dtype=np.float32)
 
 
+
+STREAM_SPOTS = 32   # a stream's cut shares: this many ~170 ms spots (each one a seek)
+
+
+def _stream_shares(data, rate: int) -> dict:
+    """destination.cut_shares of a stream from STREAM_SPOTS spread-out spots, read in
+    order, rather than its 128 (within ~2e-5 of them on songs, a quarter of the reads)."""
+    n = 8192 if rate >= 32000 else 4096
+    k = len(data) // n
+    if k < 1:
+        return destination.cut_shares(data.read(), rate)
+    starts = np.linspace(0, k - 1, min(k, STREAM_SPOTS)).astype(np.int64) * n
+    return destination.cut_shares(
+        np.concatenate([data.read(int(a), int(a) + n) for a in starts]), rate)
+
 class SoundCache:
     """Resampled copies and cut shares of the sounds (see the module)."""
 
@@ -153,7 +168,7 @@ class SoundCache:
                 if not wait:
                     self._shares_soon(sid, data, src_rate)
                     return {}
-                shares = destination.cut_shares(data, src_rate)   # (reads ~128 short spots)
+                shares = _stream_shares(data, src_rate)
                 sharestore.remember_stream(key, data, src_rate, shares)
         else:
             shares = sharestore.lookup(data, src_rate)   # a long song's, from the last start
@@ -208,7 +223,9 @@ class SoundCache:
         Long sounds on disk (mapped) aren't copied here at all: a copy reads the whole
         file and keeps it in RAM, which undoes mapping it (8 songs cost 242 MB and
         1.8 s at every start on a 44.1 kHz headset). Their copy is made on first press."""
-        self.cut_shares(sid, data, wait=True)
+        # (a stream's are worked out on a thread: each spot is a seek in its file, ~0.7 s
+        # a song on a slow PC, and a board's load would wait for every one of them)
+        self.cut_shares(sid, data, wait=not mapped.is_stream(data))
         if mapped.on_disk(data):
             return
         for o in self.active_outputs():

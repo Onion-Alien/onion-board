@@ -367,6 +367,7 @@ class _Core:
         self.read_at = -1      # where the audio thread last read (one plain write a block)
         self.used = 0.0        # when it was last read or wanted
         self.underruns = 0
+        self.said_under = 0   # underruns already logged
         self._failed = False
         self._play = _Reader(plan)
         self._play_it: Generator[tuple[int, np.ndarray], None, None] | None = None
@@ -604,6 +605,10 @@ class _Decoder:
                     cores = list(self.cores)
                 for c in cores:
                     c.tidy(now)
+                    if c.underruns != c.said_under:   # (logged here, never on the audio thread)
+                        log.info("stream %s: %d reads found nothing decoded yet (silence)",
+                                 c.name, c.underruns - c.said_under)
+                        c.said_under = c.underruns
                 c = cores = None
 
 
