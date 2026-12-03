@@ -38,6 +38,7 @@ class ValueBox(QDoubleSpinBox):
         super().__init__()
         self.s = s
         self.setObjectName("soundvalue")
+        self.setProperty("noWheel", True)   # (its wheelEvent: the page scrolls, not the value)
         self.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.setKeyboardTracking(False)   # typed: counts on a pause, Enter, a click away
         self.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
