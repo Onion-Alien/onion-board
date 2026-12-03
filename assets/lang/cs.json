@@ -5276,13 +5276,9 @@
   "Third voice": "Třetí hlas",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Dva až čtyři další hlasy v intervalech od tvého: akord, sbor.",
   "Add an effect to start building your voice.": "Přidej efekt a začni tvořit vlastní hlas.",
-  "Add effects": "Přidat efekty",
-  "Available effects": "Dostupné efekty",
   "Choose background sounds in Simple or the Effects menu.": "Zvuky na pozadí vyber v režimu Jednoduché nebo v nabídce Efekty.",
   "Compare with your original voice while testing. Only you hear it.": "Při zkoušení porovnej s původním hlasem. Uslyšíš ho jen ty.",
-  "Edit effect": "Upravit efekt",
   "Effect group": "Skupina efektů",
-  "Effect settings": "Nastavení efektu",
   "Finishing": "Doladění",
   "Gentle": "Mírné",
   "Hear original": "Poslechnout originál",
@@ -5296,11 +5292,6 @@
   "Subtle": "Jemné",
   "Warm": "Hřejivý",
   "Your voice": "Tvůj hlas",
-  "{n} effect on": [
-    "{n} zapnutý efekt",
-    "{n} zapnuté efekty",
-    "{n} zapnutých efektů"
-  ],
   "{n} setting changed": [
     "{n} změněné nastavení",
     "{n} změněná nastavení",
@@ -5336,9 +5327,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmonie zvládne až čtyři hlasy a Sbor až osm kopií tvého hlasu.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Dlouhé písně už nezamrazí okno a hledání zase funguje, i když antivir drží stahovač.",
   "More voices for Harmony and Chorus": "Více hlasů pro Harmonii a Sbor",
-  "Add another": "Přidat další",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Přidej na tento hlas jiný hlas (Robot + Demon). Každý přimíchaný hlas se objeví pod těmito tlačítky: tam ho můžeš ztlumit nebo odebrat.",
-  "Adds it again on top of your voice, so it plays twice": "Přidá ho znovu na tvůj hlas, takže zazní dvakrát",
   "Change how much of it you hear, or turn it off": "Změň, kolik ho slyšíš, nebo ho vypni",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efekty běží shora dolů. Přetažením změníš pořadí. Přimíchané hlasy hrají na tvém.",
   "Extra effects": "Další efekty",
@@ -5350,18 +5339,12 @@
   "Move up": "Posunout nahoru",
   "Part of “{voice}”, mixed in on top of your voice.": "Součást „{voice}“, přimíchaného na tvůj hlas.",
   "Remove “{voice}”": "Odebrat „{voice}“",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Tento hlas hraje na tvém, po tvých vlastních efektech. Vyber jeden z jeho efektů v „Tvůj hlas“ a změň ho, nebo přidej další v „Přidat efekty“.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Přimíchat můžeš nejvýš {n} hlas. Odeber jeden a přidej jiný.",
     "Přimíchat můžeš nejvýš {n} hlasy. Odeber jeden a přidej jiný.",
     "Přimíchat můžeš nejvýš {n} hlasů. Odeber jeden a přidej jiný."
   ],
   "all of it": "celý",
-  "{n} voice mixed in": [
-    "{n} přimíchaný hlas",
-    "{n} přimíchané hlasy",
-    "{n} přimíchaných hlasů"
-  ],
   "{voice} · off": "{voice} · vyp.",
   "{voice} · {pct}%": "{voice} · {pct} %",
   "“{voice}” has no effects to mix in": "„{voice}“ nemá žádné efekty k přimíchání",
@@ -5383,7 +5366,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Sluchátka vypadávají méně a aplikace zůstane otevřená, když se monitory vypnou.",
   "Remove effect": "Odebrat efekt",
   "Remove voice": "Odebrat hlas",
-  "Signal flow": "Tok signálu",
   "Add to": "Přidat do",
   "AI": "AI",
   "Check your API key.": "Zkontroluj klíč API.",
@@ -5456,5 +5438,37 @@
   "Onion voices": "Onion hlasy",
   "Server or voice pack": "Server nebo hlasový balíček",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Mluv a ostatní uslyší postavu místo tebe. Běží na tvém PC.",
-  "Voices that read out what you type, from a voice server or a voice pack.": "Hlasy, které čtou, co napíšeš, z hlasového serveru nebo hlasového balíčku."
+  "Voices that read out what you type, from a voice server or a voice pack.": "Hlasy, které čtou, co napíšeš, z hlasového serveru nebo hlasového balíčku.",
+  "Added {effect}": "Přidáno: {effect}",
+  "Animals": "Zvířata",
+  "Close library": "Zavřít knihovnu",
+  "Effect library": "Knihovna efektů",
+  "In this voice": "V tomto hlasu",
+  "More settings ({n})": [
+    "Další nastavení ({n})",
+    "Další nastavení ({n})",
+    "Další nastavení ({n})"
+  ],
+  "Processing order": "Pořadí efektů",
+  "Removed {effect}": "Odebráno: {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Tento hlas hraje přes tvůj, po tvých vlastních efektech. Vyber v seznamu jeden z jeho efektů a změň ho, nebo mu přidej další z knihovny.",
+  "What happened": "Co se stalo",
+  "Your effects": "Tvoje efekty",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} už je v „{voice}“: je vybraný níže.",
+  "{n} effect": [
+    "{n} efekt",
+    "{n} efekty",
+    "{n} efektů"
+  ],
+  "{n} in this voice": [
+    "{n} v tomto hlasu",
+    "{n} v tomto hlasu",
+    "{n} v tomto hlasu"
+  ],
+  "{n} of {total} effect": [
+    "{n} z {total} efektu",
+    "{n} z {total} efektů",
+    "{n} z {total} efektů"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

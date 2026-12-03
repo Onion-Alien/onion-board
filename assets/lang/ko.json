@@ -5090,13 +5090,9 @@
   "Third voice": "세 번째 목소리",
   "Two to four more voices at intervals from yours: a chord, a choir.": "내 목소리에 음정 간격으로 두~네 목소리 추가: 코드, 합창.",
   "Add an effect to start building your voice.": "효과를 추가해 나만의 목소리를 만들어 보세요.",
-  "Add effects": "효과 추가",
-  "Available effects": "사용 가능한 효과",
   "Choose background sounds in Simple or the Effects menu.": "간단 모드나 효과 메뉴에서 배경음을 고르세요.",
   "Compare with your original voice while testing. Only you hear it.": "테스트 중에 원래 목소리와 비교할 수 있어요. 나에게만 들립니다.",
-  "Edit effect": "효과 편집",
   "Effect group": "효과 그룹",
-  "Effect settings": "효과 설정",
   "Finishing": "마무리",
   "Gentle": "부드럽게",
   "Hear original": "원래 목소리 듣기",
@@ -5110,9 +5106,6 @@
   "Subtle": "은은하게",
   "Warm": "따뜻하게",
   "Your voice": "내 목소리",
-  "{n} effect on": [
-    "효과 {n}개 켜짐"
-  ],
   "{n} setting changed": [
     "설정 {n}개 변경됨"
   ],
@@ -5144,9 +5137,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "하모니는 최대 네 목소리까지, 합창은 내 목소리를 최대 여덟 개까지 겹칠 수 있어요.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "긴 노래가 더 이상 창을 멈추게 하지 않고, 백신 프로그램이 다운로더를 잡고 있어도 검색이 다시 돼요.",
   "More voices for Harmony and Chorus": "하모니와 합창에 더 많은 목소리",
-  "Add another": "하나 더 추가",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "이 목소리 위에 다른 목소리를 겹칩니다(Robot + Demon). 섞은 목소리는 이 버튼들 아래에 표시되며, 거기서 줄이거나 삭제할 수 있어요.",
-  "Adds it again on top of your voice, so it plays twice": "내 목소리 위에 한 번 더 추가해서 두 번 적용돼요",
   "Change how much of it you hear, or turn it off": "얼마나 들릴지 바꾸거나 꺼요",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "효과는 위에서 아래로 적용돼요. 끌어서 순서를 바꿀 수 있어요. 섞은 목소리는 내 목소리 위에 겹쳐져요.",
   "Extra effects": "추가 효과",
@@ -5158,14 +5149,10 @@
   "Move up": "위로",
   "Part of “{voice}”, mixed in on top of your voice.": "내 목소리 위에 섞은 “{voice}”의 일부예요.",
   "Remove “{voice}”": "“{voice}” 삭제",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "이 목소리는 내 효과가 끝난 뒤 내 목소리 위에 겹쳐져요. “내 목소리”에서 효과를 골라 바꾸거나, “효과 추가”에서 더 추가하세요.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "목소리는 최대 {n}개까지 섞을 수 있어요. 하나를 삭제하고 추가하세요."
   ],
   "all of it": "전부",
-  "{n} voice mixed in": [
-    "목소리 {n}개 섞음"
-  ],
   "{voice} · off": "{voice} · 끔",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}”에는 섞을 효과가 없어요",
@@ -5187,7 +5174,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "헤드폰이 덜 끊기고, 모니터가 꺼져도 앱이 열려 있어요.",
   "Remove effect": "효과 제거",
   "Remove voice": "음성 제거",
-  "Signal flow": "신호 흐름",
   "Add to": "추가 대상",
   "AI": "AI",
   "Check your API key.": "API 키를 확인하세요.",
@@ -5258,5 +5244,29 @@
   "Onion voices": "Onion 음성",
   "Server or voice pack": "서버 또는 음성 팩",
   "Talk, and others hear a character instead of you. Runs on your PC.": "말하면 다른 사람에게는 내 대신 캐릭터 목소리가 들려요. 내 PC에서 실행돼요.",
-  "Voices that read out what you type, from a voice server or a voice pack.": "입력한 글을 읽어 주는 음성. 음성 서버나 음성 팩에서 가져와요."
+  "Voices that read out what you type, from a voice server or a voice pack.": "입력한 글을 읽어 주는 음성. 음성 서버나 음성 팩에서 가져와요.",
+  "Added {effect}": "{effect} 추가됨",
+  "Animals": "동물",
+  "Close library": "라이브러리 닫기",
+  "Effect library": "효과 라이브러리",
+  "In this voice": "이 목소리에 있는 것",
+  "More settings ({n})": [
+    "설정 더 보기 ({n})"
+  ],
+  "Processing order": "효과 순서",
+  "Removed {effect}": "{effect} 뺌",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "이 목소리는 네 목소리 위에서, 네 효과들 다음에 재생돼. 바꾸려면 목록에서 그 효과를 고르거나, 라이브러리에서 더 추가해.",
+  "What happened": "일어난 일",
+  "Your effects": "내 효과",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect}은(는) 이미 “{voice}”에 있어: 아래에 선택돼 있어.",
+  "{n} effect": [
+    "효과 {n}개"
+  ],
+  "{n} in this voice": [
+    "이 목소리에 {n}개"
+  ],
+  "{n} of {total} effect": [
+    "효과 {total}개 중 {n}개"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

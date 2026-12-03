@@ -5152,13 +5152,9 @@
   "Third voice": "Terceira voz",
   "Two to four more voices at intervals from yours: a chord, a choir.": "De duas a quatro vozes a mais em intervalos da sua: um acorde, um coral.",
   "Add an effect to start building your voice.": "Adicione um efeito para começar a criar sua voz.",
-  "Add effects": "Adicionar efeitos",
-  "Available effects": "Efeitos disponíveis",
   "Choose background sounds in Simple or the Effects menu.": "Escolha os sons de fundo na aba Simples ou no menu Efeitos.",
   "Compare with your original voice while testing. Only you hear it.": "Compare com sua voz original durante o teste. Só você ouve.",
-  "Edit effect": "Editar efeito",
   "Effect group": "Grupo de efeitos",
-  "Effect settings": "Configurações do efeito",
   "Finishing": "Acabamento",
   "Gentle": "Suave",
   "Hear original": "Ouvir original",
@@ -5172,10 +5168,6 @@
   "Subtle": "Sutil",
   "Warm": "Quente",
   "Your voice": "Sua voz",
-  "{n} effect on": [
-    "{n} efeito ativo",
-    "{n} efeitos ativos"
-  ],
   "{n} setting changed": [
     "{n} configuração alterada",
     "{n} configurações alteradas"
@@ -5208,9 +5200,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmonia pode empilhar até quatro vozes, e Coro até oito cópias da sua voz.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Músicas longas não travam mais a janela, e as buscas voltam a funcionar quando um antivírus segura o baixador.",
   "More voices for Harmony and Chorus": "Mais vozes para Harmonia e Coro",
-  "Add another": "Adicionar outro",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Adicione outra voz por cima desta (Robot + Demon). Cada voz que você misturar aparece embaixo destes botões: lá você pode abaixar ou remover.",
-  "Adds it again on top of your voice, so it plays twice": "Adiciona de novo por cima da sua voz, para tocar duas vezes",
   "Change how much of it you hear, or turn it off": "Mude o quanto você ouve, ou desligue",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Os efeitos rodam de cima para baixo. Arraste para mudar a ordem. As vozes que você misturar tocam por cima da sua.",
   "Extra effects": "Efeitos extras",
@@ -5222,16 +5212,11 @@
   "Move up": "Mover para cima",
   "Part of “{voice}”, mixed in on top of your voice.": "Parte de “{voice}”, misturada por cima da sua voz.",
   "Remove “{voice}”": "Remover “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Esta voz toca por cima da sua, depois dos seus próprios efeitos. Escolha um dos efeitos dela em “Sua voz” para mudar, ou adicione mais em “Adicionar efeitos”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Você pode misturar até {n} voz. Remova uma para adicionar outra.",
     "Você pode misturar até {n} vozes. Remova uma para adicionar outra."
   ],
   "all of it": "tudo",
-  "{n} voice mixed in": [
-    "{n} voz misturada",
-    "{n} vozes misturadas"
-  ],
   "{voice} · off": "{voice} · desligada",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}” não tem efeitos para misturar",
@@ -5285,7 +5270,6 @@
   "smooth": "suave",
   "Remove effect": "Remover efeito",
   "Remove voice": "Remover voz",
-  "Signal flow": "Fluxo do sinal",
   "Add to": "Adicionar a",
   "AI": "IA",
   "Check your API key.": "Confira sua chave de API.",
@@ -5357,5 +5341,33 @@
   "Onion voices": "Vozes Onion",
   "Server or voice pack": "Servidor ou pacote de voz",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Fale, e os outros ouvem um personagem no seu lugar. Roda no seu PC.",
-  "Voices that read out what you type, from a voice server or a voice pack.": "Vozes que leem o que você digita, de um servidor de voz ou um pacote de voz."
+  "Voices that read out what you type, from a voice server or a voice pack.": "Vozes que leem o que você digita, de um servidor de voz ou um pacote de voz.",
+  "Added {effect}": "{effect} adicionado",
+  "Animals": "Animais",
+  "Close library": "Fechar biblioteca",
+  "Effect library": "Biblioteca de efeitos",
+  "In this voice": "Nesta voz",
+  "More settings ({n})": [
+    "Mais ajustes ({n})",
+    "Mais ajustes ({n})"
+  ],
+  "Processing order": "Ordem dos efeitos",
+  "Removed {effect}": "{effect} removido",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Esta voz toca por cima da sua, depois dos seus próprios efeitos. Escolha um dos efeitos dela na lista para mudá-lo, ou adicione mais pela biblioteca.",
+  "What happened": "O que aconteceu",
+  "Your effects": "Seus efeitos",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} já está em “{voice}”: está selecionado abaixo.",
+  "{n} effect": [
+    "{n} efeito",
+    "{n} efeitos"
+  ],
+  "{n} in this voice": [
+    "{n} nesta voz",
+    "{n} nesta voz"
+  ],
+  "{n} of {total} effect": [
+    "{n} de {total} efeito",
+    "{n} de {total} efeitos"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

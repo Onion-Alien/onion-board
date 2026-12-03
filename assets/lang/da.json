@@ -5152,13 +5152,9 @@
   "Third voice": "Tredje stemme",
   "Two to four more voices at intervals from yours: a chord, a choir.": "To til fire stemmer mere i intervaller fra din: en akkord, et kor.",
   "Add an effect to start building your voice.": "Tilføj en effekt for at begynde at bygge din stemme.",
-  "Add effects": "Tilføj effekter",
-  "Available effects": "Tilgængelige effekter",
   "Choose background sounds in Simple or the Effects menu.": "Vælg baggrundslyde i Simpel eller i menuen Effekter.",
   "Compare with your original voice while testing. Only you hear it.": "Sammenlign med din oprindelige stemme under testen. Kun du kan høre den.",
-  "Edit effect": "Rediger effekt",
   "Effect group": "Effektgruppe",
-  "Effect settings": "Effektindstillinger",
   "Finishing": "Finjustering",
   "Gentle": "Blid",
   "Hear original": "Hør originalen",
@@ -5172,10 +5168,6 @@
   "Subtle": "Diskret",
   "Warm": "Varm",
   "Your voice": "Din stemme",
-  "{n} effect on": [
-    "{n} effekt aktiv",
-    "{n} effekter aktive"
-  ],
   "{n} setting changed": [
     "{n} indstilling ændret",
     "{n} indstillinger ændret"
@@ -5208,9 +5200,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmoni kan lægge op til fire stemmer oven på hinanden, og Kor op til otte kopier af din stemme.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Lange sange fryser ikke længere vinduet, og søgninger virker igen, når et antivirusprogram holder på downloaderen.",
   "More voices for Harmony and Chorus": "Flere stemmer til Harmoni og Kor",
-  "Add another": "Tilføj en til",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Læg en anden stemme oven på denne (Robot + Demon). Hver stemme, du blander ind, vises under disse knapper: der kan du skrue ned for den eller fjerne den.",
-  "Adds it again on top of your voice, so it plays twice": "Tilføjer den igen oven på din stemme, så den lyder to gange",
   "Change how much of it you hear, or turn it off": "Skift hvor meget du hører af den, eller slå den fra",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Effekterne kører oppefra og ned. Træk dem for at ændre rækkefølgen. Stemmer, du blander ind, lyder oven på din.",
   "Extra effects": "Ekstra effekter",
@@ -5222,16 +5212,11 @@
   "Move up": "Flyt op",
   "Part of “{voice}”, mixed in on top of your voice.": "Del af “{voice}”, blandet ind oven på din stemme.",
   "Remove “{voice}”": "Fjern “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Denne stemme lyder oven på din, efter dine egne effekter. Vælg en af dens effekter under “Din stemme” for at ændre den, eller tilføj flere under “Tilføj effekter”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Du kan blande op til {n} stemme ind. Fjern en for at tilføje en anden.",
     "Du kan blande op til {n} stemmer ind. Fjern en for at tilføje en anden."
   ],
   "all of it": "det hele",
-  "{n} voice mixed in": [
-    "{n} stemme blandet ind",
-    "{n} stemmer blandet ind"
-  ],
   "{voice} · off": "{voice} · fra",
   "{voice} · {pct}%": "{voice} · {pct} %",
   "“{voice}” has no effects to mix in": "“{voice}” har ingen effekter at blande ind",
@@ -5285,7 +5270,6 @@
   "smooth": "blød",
   "Remove effect": "Fjern effekt",
   "Remove voice": "Fjern stemme",
-  "Signal flow": "Signalvej",
   "Add to": "Føj til",
   "AI": "AI",
   "Check your API key.": "Tjek din API-nøgle.",
@@ -5357,5 +5341,33 @@
   "Onion voices": "Onion-stemmer",
   "Server or voice pack": "Server eller stemmepakke",
   "Talk, and others hear a character instead of you. Runs on your PC.": "Tal, og andre hører en figur i stedet for dig. Kører på din pc.",
-  "Voices that read out what you type, from a voice server or a voice pack.": "Stemmer, der læser op, hvad du skriver, fra en stemmeserver eller en stemmepakke."
+  "Voices that read out what you type, from a voice server or a voice pack.": "Stemmer, der læser op, hvad du skriver, fra en stemmeserver eller en stemmepakke.",
+  "Added {effect}": "{effect} tilføjet",
+  "Animals": "Dyr",
+  "Close library": "Luk biblioteket",
+  "Effect library": "Effektbibliotek",
+  "In this voice": "I denne stemme",
+  "More settings ({n})": [
+    "Flere indstillinger ({n})",
+    "Flere indstillinger ({n})"
+  ],
+  "Processing order": "Effekternes rækkefølge",
+  "Removed {effect}": "{effect} fjernet",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Denne stemme spiller oven på din, efter dine egne effekter. Vælg en af dens effekter på listen for at ændre den, eller tilføj flere fra biblioteket.",
+  "What happened": "Hvad der skete",
+  "Your effects": "Dine effekter",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} er allerede i “{voice}”: den er valgt nedenfor.",
+  "{n} effect": [
+    "{n} effekt",
+    "{n} effekter"
+  ],
+  "{n} in this voice": [
+    "{n} i denne stemme",
+    "{n} i denne stemme"
+  ],
+  "{n} of {total} effect": [
+    "{n} af {total} effekt",
+    "{n} af {total} effekter"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }
