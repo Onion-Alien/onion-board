@@ -1471,6 +1471,10 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
                               (w.text()[:20] if hasattr(w, "text") and callable(w.text) else ""))
                              for w in window.findChildren(QWidget)
                              if w.isVisible() and w.minimumSizeHint().width() > 60)
+                rt = window.findChild(QWidget, "") and [w for w in window.findChildren(QWidget) if type(w).__name__ == "RadioTab"]
+                for t in rt or []:
+                    fr = t.filter_row
+                    print(f"\nBISECTR {wd}: rows {fr.rows} combos {[(c.objectName(), c.count(), [c.itemText(i) for i in range(min(4, c.count()))], c.currentText(), c.minimumSizeHint().width(), c.sizeHint().width(), fr.needs(c)) for c in fr.combos]} shown {str(getattr(t, '_countries_shown', None))[:200]}", flush=True)
                 from PySide6.QtWidgets import QStackedWidget
                 for st in window.findChildren(QStackedWidget):
                     pg = [(st.widget(i).minimumSizeHint().width(), type(st.widget(i)).__name__, st.widget(i).objectName()) for i in range(st.count())]
