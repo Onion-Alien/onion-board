@@ -1439,6 +1439,17 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
     # narrower window had a wider box. This sweep is about the steps alone
     window.fitctl._settle_timer.stop()
     window.fitctl._queue_settle = lambda: None
+    # start-up work still landing (sounds coming in, a label filled in) can change the
+    # toolbar mid-sweep: let it finish first, at one size, until the box holds still
+    import time
+    window.resize(1500, 860)
+    last, since = None, time.monotonic()
+    end = since + 4
+    while time.monotonic() < end and time.monotonic() - since < 0.5:
+        qapp.processEvents()
+        window.fitctl._refit()
+        if window.search.width() != last:
+            last, since = window.search.width(), time.monotonic()
     seen = []
     for wd in [*range(1500, 659, -5), *range(660, 1501, 5)]:
         window.resize(wd, 860)
