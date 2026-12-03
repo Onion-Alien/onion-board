@@ -1,0 +1,2 @@
+- *Create a voice*: pressing Enter in the description no longer closes the window and throws the voice away; it stays open while the AI service answers.
+- Edit voice no longer keeps showing *What the AI made* after you switch to another voice.

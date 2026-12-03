@@ -610,6 +610,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         `keep_effects`: it's only for a moment, and your voice comes back with them.
         True when it's on now."""
         self._end_preview()
+        self._drop_ai_note()
         self._make_back = None   # a voice picked on purpose: it stays when Edit voice closes
         if self.wait_for_download(name, self.effects_of(name),
                                   lambda: self.pick(name, keep_effects)):
@@ -658,6 +659,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         voice that's gone since), without opening Edit voice. Once its downloads are in,
         like pick."""
         self._end_preview()
+        self._drop_ai_note()
         self._make_back = None
         on = {t: c for t, c in effects.items() if isinstance(c, dict) and c.get("on")}
         if self.wait_for_download(CUSTOM, on, lambda: self.use_mix(effects)):
@@ -678,6 +680,12 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._mark_start()
         self._refresh()
         self._emit()
+
+    def _drop_ai_note(self):
+        """Another voice is on: Advanced's "What the AI made" was about the one before."""
+        editor = getattr(self, "advanced_editor", None)   # (not made yet while building)
+        if editor is not None:
+            editor.show_ai_note("")
 
     def use_made(self, effects: dict, summary: str = ""):
         """A mix made from a description (Voice tab → AI): on as your own mix, and

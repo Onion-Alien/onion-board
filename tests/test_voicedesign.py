@@ -201,3 +201,86 @@ def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # no
     assert fx.rows["pitch"].state()["on"] and fx.rows["reverb"].state()["on"]
     assert fx.rows["pitch"].state()["semitones"] == -5
     assert not fx.rows["robot"].state().get("on")
+
+
+def _filled_dialog(voice_panel, monkeypatch, qapp, urlopen):
+    monkeypatch.setattr(aichat, "read_key", lambda s: "")
+    monkeypatch.setattr(aichat, "remember_key", lambda s, k: None)
+    monkeypatch.setattr(aichat.net, "urlopen", urlopen)
+    voice_panel.show()
+    voice_panel.btn_voice_design.click()
+    dialog = voice_panel.findChild(VoiceDesignDialog)
+    dialog.service.setCurrentIndex(dialog.service.findData("openai"))
+    dialog.key.setText(KEY)
+    dialog.description.setText("A raspy old pirate")
+    dialog.activateWindow()
+    dialog.description.setFocus()
+    qapp.processEvents()
+    return dialog
+
+
+def test_enter_in_the_description_makes_the_voice_and_keeps_the_dialog_open(
+        voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Enter in the description starts it. The controls switched off while it works
+    used to hand the focus to Close, which then took that same Enter: the dialog shut
+    at once and the answer was thrown away. Now it stays, and says why it failed."""
+    import threading
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    voice_panel, _engine = voice_panel_fixture
+    gate = threading.Event()
+
+    def urlopen(request, *, timeout, feature):
+        gate.wait(10)
+        raise OSError("offline")
+
+    dialog = _filled_dialog(voice_panel, monkeypatch, qapp, urlopen)
+    closed = []
+    dialog.finished.connect(closed.append)
+    QTest.keyClick(dialog.description, Qt.Key.Key_Return)
+    assert dialog._busy and not closed
+    QTest.keyClick(qapp.focusWidget(), Qt.Key.Key_Return)   # pressed again while it works
+    qapp.processEvents()
+    assert not closed and dialog.description.hasFocus()
+    gate.set()
+    assert process_events(qapp, lambda: not dialog._busy)
+    assert not closed and dialog.isVisible()
+    assert dialog.status.text() == "Couldn't connect to OpenAI."
+    assert dialog.description.hasFocus() and not dialog.description.isReadOnly()
+
+
+def test_make_clicked_keeps_the_focus_off_close(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    import threading
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    voice_panel, _engine = voice_panel_fixture
+    gate = threading.Event()
+    dialog = _filled_dialog(voice_panel, monkeypatch, qapp,
+                            lambda *a, **k: (gate.wait(10), io.BytesIO(reply("openai", ANSWER)))[1])
+    closed = []
+    dialog.finished.connect(closed.append)
+    dialog.make.setFocus()
+    dialog.make.click()
+    assert dialog._busy and not dialog.cancel.hasFocus()
+    QTest.keyClick(qapp.focusWidget(), Qt.Key.Key_Return)
+    assert not closed
+    gate.set()
+    assert process_events(qapp, lambda: closed == [1])   # made: it closes itself
+
+
+def test_the_ai_note_goes_when_another_voice_is_picked(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """"What the AI made" is about that voice only: picking another one in Edit voice
+    (or by hotkey) takes it away."""
+    voice_panel, _engine = voice_panel_fixture
+    fake_service(monkeypatch)
+    fx = voice_panel.fx
+    voice_panel.show()
+    fx.use_made(describe.make("pirate", "openai", KEY)[0], SUMMARY)
+    assert fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+    fx._tile["Robot"].click()
+    assert fx.preset == "Robot"
+    assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+    fx.use_made(describe.make("pirate", "openai", KEY)[0], SUMMARY)
+    assert fx.advanced_editor.ai_note.text() == SUMMARY   # a new one shows again
+    fx.use_mix({"robot": {"on": True}})   # a combo's own mix
+    assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
