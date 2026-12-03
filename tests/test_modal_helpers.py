@@ -389,3 +389,31 @@ def test_a_dialog_opens_when_windows_has_no_screen_for_its_window(qapp):
         dlg.deleteLater()
     finally:
         parent.deleteLater()
+
+
+def _no_screens(monkeypatch):
+    """As while Windows has no screen for a moment (every monitor off, a remote session
+    going away): nothing has a screen and there's no main one."""
+    from PySide6.QtGui import QGuiApplication
+    monkeypatch.setattr(QWidget, "screen", lambda self: None)
+    for cls in (QGuiApplication, QApplication):
+        monkeypatch.setattr(cls, "primaryScreen", staticmethod(lambda: None))
+        monkeypatch.setattr(cls, "screenAt", staticmethod(lambda pos: None))
+
+
+def test_confirm_with_no_screen_at_all(owner, monkeypatch):
+    from soundboard.ui.kit import fit
+    _no_screens(monkeypatch)
+    seen = drive(monkeypatch, lambda dlg: dlg.reject())
+    assert not modalframe.confirm(owner, "Restart?", "Sounds stop for a moment.", "Restart")
+    assert seen["visible"] and seen["dlg"].width() <= fit.NO_SCREEN.width()
+
+
+def test_screen_room_takes_the_first_screen_found(owner, monkeypatch):
+    from soundboard.ui.kit import fit
+    main = QApplication.primaryScreen().availableGeometry()
+    assert fit.screen_room(owner) == main
+    assert fit.screen_room(None, QApplication.primaryScreen()) == main
+    assert fit.screen_room() == main
+    _no_screens(monkeypatch)
+    assert fit.screen_room(owner, None) == fit.NO_SCREEN

@@ -476,8 +476,12 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sec_trained.modules_changed.connect(self.modules_changed.emit)
         v.addWidget(self.sec_trained)
         v.addSpacing(12)
+        from soundboard.ui.voice.clipvoicesection import ClipVoiceSection
+        self.sec_clip = ClipVoiceSection(self)   # Sounds in a clip's voice: its own add-on
+        v.addWidget(self.sec_clip)
+        v.addSpacing(12)
         v.addWidget(self.sec_computer)
-        self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: voices from a clip
+        self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: type in a clip's voice
         v.addWidget(self.sec_clips)
         self.btn_opts.toggled.connect(self.opts.setVisible)
         no_wheel(self.sl_pitch, self.cb_backup)
@@ -497,6 +501,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sec_import.set_modules(module_list)
         self.voices = read_voices(self.module) if voices is None else voices
         self.sec_trained.set_modules(module_list)
+        self.sec_clip.set_modules(module_list)
         self._fill_tiles()
         self.voices_changed.emit()
         self.lbl_credits.setText(self.module.credits if self.module else "")

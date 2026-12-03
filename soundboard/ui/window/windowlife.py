@@ -9,6 +9,7 @@ import sys
 
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
+from soundboard.ui.kit import fit
 from soundboard.ui.kit import theme
 from soundboard.core import earlystart, exitwatch
 from soundboard.core import achievements, autostart
@@ -42,7 +43,7 @@ class _LeftMenu(QMenu):
         up = self.parentWidget()
         if isinstance(up, QMenu) and up.isVisible():
             x = up.geometry().left() - self.width()
-            screen = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+            screen = fit.screen_room(self)
             if x >= screen.left():
                 self.move(x, self.y())
 

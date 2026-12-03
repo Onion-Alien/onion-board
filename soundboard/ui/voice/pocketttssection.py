@@ -1,4 +1,4 @@
-"""AI voices' *Voices from a clip* section: computer voices made from a short clip with
+"""AI voices' *Type in a clip's voice* section: computer voices made from a short clip with
 the optional Pocket TTS add-on (soundboard.addons.pockettts, the voices in
 soundboard.speech.pocketttsvoices).
 
@@ -198,7 +198,7 @@ class ClipVoicesSection(SourceSection):
 
     def __init__(self, engine=None, folder: Path | None = None):
         super().__init__(
-            _("Voices from a clip"), ICON,
+            _("Type in a clip's voice"), ICON,
             _("Type a line and hear it in a voice made from a short clip. Runs on your PC; "
               "your clip never leaves it."))
         self.engine = engine            # for Hear it (None: no samples)
