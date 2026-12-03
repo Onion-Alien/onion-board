@@ -406,6 +406,29 @@ def test_cleanup_removes_downloaded_installers_only():
     assert [p.name for p in updates.UPDATES_DIR.iterdir()] == ["install.log"]
 
 
+
+def test_cleanup_later_leaves_an_installer_downloaded_after_it_started(monkeypatch):
+    import threading
+    updates.UPDATES_DIR.mkdir(parents=True)
+    old = updates.UPDATES_DIR / "OnionBoardSetup-9.0.0.exe"
+    old.write_bytes(b"x")
+    started = []
+    monkeypatch.setattr(threading.Thread, "start", lambda self: started.append(self))
+    updates.cleanup_later()
+    new = updates.UPDATES_DIR / "OnionBoardSetup-9.0.1.exe"   # this run's own download
+    new.write_bytes(b"x")
+    assert len(started) == 1 and old.exists()   # nothing deleted on the caller's thread
+    started[0].run()
+    assert not old.exists() and new.exists()
+
+
+def test_cleanup_later_with_nothing_to_remove_starts_no_thread(monkeypatch):
+    import threading
+    started = []
+    monkeypatch.setattr(threading.Thread, "start", lambda self: started.append(self))
+    updates.cleanup_later()
+    assert started == []
+
 # --------------------------------------------------------------------------- autostart
 
 class FakeReg:
