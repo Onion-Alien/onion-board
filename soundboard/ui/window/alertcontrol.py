@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from soundboard.audio import appaudio
 from soundboard.mic import directmic, discordcfg, rawmic
@@ -18,9 +18,9 @@ from soundboard.i18n import _
 from soundboard.core.pollthread import PollThread
 from soundboard.ui.kit import busy
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.triggers.triggerstab import TriggersTab
 
 if TYPE_CHECKING:
+    from soundboard.ui.triggers.triggerstab import TriggersTab
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)
@@ -380,8 +380,10 @@ class AlertControl(Controller):
             return
         # Onion Watch: its tab does the updating (and shows how it's going)
         mw.tabs.setCurrentWidget(mw.triggers)
-        if (isinstance(mw.triggers, TriggersTab) and mw.triggers.offer is not None
-                and not mw.triggers._busy):
-            mw.triggers.get()
+        # (its code is imported only once the tab is made: no isinstance)
+        if type(mw.triggers).__name__ == "TriggersTab":
+            trig = cast("TriggersTab", mw.triggers)
+            if trig.offer is not None and not trig._busy:
+                trig.get()
         mw.watch_offer = None
         self._show_urgent()
