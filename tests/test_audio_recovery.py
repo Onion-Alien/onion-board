@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel, QPushButton
 
 from soundboard.mic import directmic as dm
 from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.ui.setup import audiorecovery
 from soundboard.ui.setup.audiorecovery import RecoveryCard
 from test_mainwindow import window  # noqa: F401
 
@@ -364,6 +365,31 @@ def test_fix_plays_the_setup_show_and_outlines_working(window, qapp, monkeypatch
     assert card.show_._result is (error is None)   # its ending plays once far enough
     assert not card.pill.isVisibleTo(card)
     d.close()
+
+
+
+@pytest.mark.parametrize('action,words', [('remove', 'Removing…'),
+                                          ('reinstall', 'Setting up…')])
+def test_the_setup_tab_says_what_its_driver_job_does(window, qapp, monkeypatch,  # noqa: F811
+                                                    action, words):
+    """The Setup tab's Reinstall / Remove run the same job as Settings' card: while a
+    Remove runs, its mic card says "Removing…", never "Setting up…"."""
+    gate = threading.Event()
+    window.cfg.mic_device, window.cfg.route = 'Test mic', 'mic'
+    monkeypatch.setattr(window.devctl, '_when_devices_free', lambda fn: None)
+    monkeypatch.setattr(window, 'toast', lambda *a: None)
+    monkeypatch.setattr(dm, 'status', lambda mic=None: 'ready')
+    monkeypatch.setattr(dm, 'uninstall', lambda guid=None: gate.wait(5) and None)
+    monkeypatch.setattr(dm, 'install', lambda *a, **kw: gate.wait(5) and None)
+    monkeypatch.setattr(audiorecovery, 'ask', lambda parent, a, lines, go_on:
+                        go_on(type('D', (), {'accept': lambda self: None})()))
+    window.micctl._ask_mic_effect(action)
+    window.statusctl._update_status()
+    assert window.mic_line.text() == words and window.mic_pill.text() == words
+    gate.set()
+    wait(qapp, lambda: not audiorecovery.recovery_of(window).running)
+    window.statusctl._update_status()
+    assert 'Removing' not in window.mic_line.text() + window.mic_pill.text()
 
 
 # ---------------------------------------------------------------- more than one mic

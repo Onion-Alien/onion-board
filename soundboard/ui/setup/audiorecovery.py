@@ -138,6 +138,7 @@ class Recovery(QObject):
             self.mw.toast(_("Plug this mic in to repair it."), "warn")
             return False
         self.running = True
+        self.action = action
         self.target = target
         self._report_mic = target["name"] if target else mic
         self.say_done = say_done
@@ -229,6 +230,14 @@ def recovery_of(mw):
     if not hasattr(mw, "audio_recovery"):
         mw.audio_recovery = Recovery(mw)
     return mw.audio_recovery
+
+
+def taking_off(mw):
+    """The words for a job that takes the driver off while it runs ("Removing…",
+    "Cleaning up…"), else "": setting up isn't what the mic card should say then."""
+    r = getattr(mw, "audio_recovery", None)
+    job = getattr(r, "action", "") if r is not None and r.running else ""
+    return busy_text(job) if job in ("remove", "cleanup") else ""
 
 
 def ask(parent, action, lines, go_on):
