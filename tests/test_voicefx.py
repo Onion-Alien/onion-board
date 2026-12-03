@@ -1724,3 +1724,42 @@ def test_harmony_voice_count_survives_save():
     assert spec["effects"]["harmony"]["voices"] == 4
     assert spec["effects"]["harmony"]["fourth"] == -7
     assert Harmony(RATE, {"voices": 9}).p["voices"] == 4    # a bad saved value is clamped
+
+
+def test_a_change_is_built_where_it_is_made_not_in_the_mic_block(monkeypatch):
+    """Effects switched on while the mic runs are made by configure(); the mic block
+    only swaps them in (making them there made that block late: a click)."""
+    made = []
+
+    class Counted(voicefx.Effect):
+        type, name = "test.counted", "Counted"
+
+        def __init__(self, rate, values=None):
+            super().__init__(rate, values)
+            made.append(rate)
+
+        def run(self, x, rate):
+            return x
+
+    monkeypatch.setitem(REGISTRY, "test.counted", Counted)
+    c = VoiceChain()
+    block = np.zeros((64, 2), np.float32)
+    c.process(block, RATE)                     # the mic is running
+    c.configure(spec_for(**{"test.counted": {}}))
+    assert made == [RATE]                      # made here...
+    c.process(block, RATE)
+    assert made == [RATE] and [e.type for e in c._effects] == ["test.counted"]   # ...swapped in
+    c.configure(spec_for(**{"test.counted": {"mix": 1}}))   # a slider: the same one kept
+    c.process(block, RATE)
+    assert made == [RATE] and len(c._effects) == 1
+    c.process(block, 44100)                    # a new mic rate (its stream restarted)
+    assert made == [RATE, 44100] and c._effects[0].rate == 44100
+
+
+def test_effects_made_ahead_for_another_rate_are_not_used():
+    c = VoiceChain()
+    block = np.zeros((64, 2), np.float32)
+    c.process(block, RATE)
+    c.configure(spec_for(robot={"mix": 0}))    # made for 48 kHz
+    c.process(block, 44100)                    # but the mic restarted at 44.1 kHz
+    assert [(e.type, e.rate) for e in c._effects] == [("robot", 44100)]

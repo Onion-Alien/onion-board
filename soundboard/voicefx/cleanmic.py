@@ -370,17 +370,28 @@ class Cleaner:
         t = self._tidy
         return t.peak_db, t.open_db
 
-    def set_strength(self, strength: str):
+    def wants_deep(self, strength: str) -> bool:
+        """Switching to `strength` starts Strong's stream (set_strength's `deep`)."""
+        return strength == "strong" and self._deep is None
+
+    def set_strength(self, strength: str, deep=None):
+        """`deep`: Strong's voicefx.deepfilter.Stream, made ahead off the audio thread
+        (it starts a thread); made here when it's needed and not given, closed when
+        it isn't needed."""
         self.strength = strength if strength in LEVELS else DEFAULT
         self._mix = LIGHT_DRY if self.strength == "light" else 0.0
         self._set_gate()
         if self.strength == "strong" and self._deep is None:
-            from soundboard.voicefx import deepfilter
+            if deep is None:
+                from soundboard.voicefx import deepfilter
+                deep = deepfilter.Stream()
             self.note = ""
-            self._deep = deepfilter.Stream()
+            self._deep, deep = deep, None
         elif self.strength != "strong" and self._deep is not None:
             self._deep.close()
             self._deep = None
+        if deep is not None:
+            deep.close()
 
     def latency(self) -> float:
         deep = self._deep

@@ -7,6 +7,8 @@ takes a ready copy (`_cached`) or asks for one on a thread (`_resample_soon`).
 """
 from __future__ import annotations
 
+import collections
+import functools
 import logging
 import threading
 import weakref
@@ -16,6 +18,7 @@ from collections import OrderedDict
 import numpy as np
 import soxr
 
+from soundboard.core import pollthread
 from soundboard.mic import destination, sharestore
 from soundboard.audio import mapped
 from soundboard.audio.engineparts import I16_SCALE, SR
@@ -32,7 +35,6 @@ def resample(data: np.ndarray, src: int, dst: int) -> np.ndarray:
     return np.ascontiguousarray(soxr.resample(data, src, dst, quality="VHQ"), dtype=np.float32)
 
 
-
 STREAM_SPOTS = 32   # a stream's cut shares: this many ~170 ms spots (each one a seek)
 
 
@@ -46,6 +48,46 @@ def _stream_shares(data, rate: int) -> dict:
     starts = np.linspace(0, k - 1, min(k, STREAM_SPOTS)).astype(np.int64) * n
     return destination.cut_shares(
         np.concatenate([data.read(int(a), int(a) + n) for a in starts]), rate)
+
+
+# One thread kept for every engine's copies made on a press (_resample_soon), not a new
+# one each time: the press is on the UI or hotkey thread, and Thread.start waits there
+# until the new thread runs (core.pollthread: 10 s to 2 min on a PC short of memory)
+_resampler = pollthread.PollThread("resample")
+
+
+def _resample_next(ref: weakref.ref) -> None:
+    """The oldest copy asked of the engine `ref`. Holds the engine only weakly and no
+    audio once it's done: a preview's audio must be freed when its voice ends."""
+    eng = ref()
+    if eng is None:   # gone, and its jobs with it
+        return
+    sid, data, rate, src_rate = eng._resample_jobs.popleft()
+    key = (sid.split(":")[0], rate)
+    try:
+        eng.data_for(sid, data, rate, src_rate)
+    except Exception:  # noqa: BLE001 - the next press reads the source again
+        log.debug("resampling %s failed", sid, exc_info=True)
+    finally:
+        data = None
+        with eng._cache_lock:
+            eng._resampling.discard(key)
+
+
+def _shares_next(ref: weakref.ref, sid: str, data, src_rate: int, key) -> None:
+    """A stream's cut shares, asked by _shares_soon. Holds the engine only weakly."""
+    eng = ref()
+    if eng is None:
+        return
+    try:
+        eng.cut_shares(sid, data, src_rate, wait=True)
+    except Exception:  # noqa: BLE001 - the next press tries again
+        log.debug("cut shares of %s failed", sid, exc_info=True)
+    finally:
+        data = None
+        with eng._cache_lock:
+            eng._resampling.discard(key)
+
 
 class SoundCache:
     """Resampled copies and cut shares of the sounds (see the module)."""
@@ -65,6 +107,7 @@ class SoundCache:
         self._cache_bytes = 0
         self._cache_lock = threading.Lock()
         self._resampling: set[tuple[str, int]] = set()   # cache keys being made on a thread
+        self._resample_jobs: collections.deque = collections.deque()   # ...not started yet
         # sid -> (source array, src rate, destination.cut_shares): worked out once per
         # sound (at load, by prepare), not on every press
         self._shares: dict[str, tuple[weakref.ref, int, dict]] = {}
@@ -140,16 +183,8 @@ class SoundCache:
                 return
             self._resampling.add(key)
 
-        def run():
-            try:
-                self.data_for(sid, data, rate, src_rate)
-            except Exception:  # noqa: BLE001 - the next press reads the source again
-                log.debug("resampling %s failed", sid, exc_info=True)
-            finally:
-                with self._cache_lock:
-                    self._resampling.discard(key)
-
-        threading.Thread(target=run, daemon=True, name="resample").start()
+        self._resample_jobs.append((sid, data, rate, src_rate))
+        _resampler.run(functools.partial(_resample_next, weakref.ref(self)))
 
     def cut_shares(self, sid: str, data: np.ndarray, src_rate: int = SR,
                    wait: bool = False) -> dict:
@@ -181,23 +216,14 @@ class SoundCache:
         return shares
 
     def _shares_soon(self, sid: str, data, src_rate: int):
-        """cut_shares(wait=True) on a thread, once per sound at a time."""
+        """cut_shares(wait=True) on the kept resample thread, once per sound at a time."""
         key = (sid.split(":")[0], -1)
         with self._cache_lock:
             if key in self._resampling:
                 return
             self._resampling.add(key)
-
-        def run():
-            try:
-                self.cut_shares(sid, data, src_rate, wait=True)
-            except Exception:  # noqa: BLE001 - the next press tries again
-                log.debug("cut shares of %s failed", sid, exc_info=True)
-            finally:
-                with self._cache_lock:
-                    self._resampling.discard(key)
-
-        threading.Thread(target=run, daemon=True, name="cut-shares").start()
+        _resampler.run(functools.partial(_shares_next, weakref.ref(self), sid, data,
+                                         src_rate, key))
 
     def _ref(self, data: np.ndarray) -> weakref.ref:
         dead = self._dead   # not self: the ref mustn't keep the engine alive

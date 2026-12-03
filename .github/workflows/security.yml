@@ -25,8 +25,8 @@ jobs:
       matrix:
         language: [python, actions]
     steps:
-      - uses: actions/checkout@v6
-      - uses: github/codeql-action/init@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: none
@@ -35,7 +35,7 @@ jobs:
           config: |
             paths-ignore:
               - tests
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
         with:
           category: /language:${{ matrix.language }}
 
@@ -43,8 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
       # --no-deps --disable-pip: look up the pinned versions as written, without
@@ -54,5 +54,9 @@ jobs:
           pip-audit --no-deps --disable-pip --progress-spinner off \
             -r requirements-bench.txt \
             -r modules/live-voice/requirements.txt \
-            -r modules/ai-voices/requirements.txt \
+            -r modules/ai-voices/requirements.txt
+          # the hashed locks (every package, with its hashes) on their own: pip-audit
+          # won't mix them with plain pins in one run
+          pip-audit --require-hashes --disable-pip --progress-spinner off \
+            -r requirements-dev.txt \
             -r scripts/pinbump/requirements.txt

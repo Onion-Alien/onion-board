@@ -25,7 +25,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
       - name: Copy the site, plus a 404 that forwards to onionalien.com
         run: |
           cp -r site out
@@ -39,7 +39,7 @@ jobs:
           <script>location.replace(/^#watch/.test(location.hash) ? "https://onionalien.com/onionwatch/" : "$new");</script>
           </head><body><p>Onion Board's website: <a href="$new">$new</a>.</p></body></html>
           EOF
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: out
 
@@ -53,4 +53,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

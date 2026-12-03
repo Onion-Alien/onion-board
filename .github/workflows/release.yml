@@ -41,7 +41,7 @@ concurrency:
 
 jobs:
   # Three jobs, so no token that can write sits next to code from outside: `build`
-  # installs PyPI / npm / Chocolatey packages and runs them with a read-only token (and
+  # installs PyPI / npm packages and pinned tools and runs them with a read-only token (and
   # none left in .git/config); only `release`, which runs nothing but curl, gh and the
   # files built, can write, and it takes the installer's SHA-256 from `build`.
   gate:
@@ -79,11 +79,11 @@ jobs:
       ONIONBOARD_NO_STATS: "1"
       SIGN: ${{ (github.event.inputs.tag || (github.event_name == 'push' && github.ref_name)) != '' && secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
         with:
           ref: ${{ env.TAG || github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.14"
       - name: Version matches the tag
@@ -95,21 +95,34 @@ jobs:
             echo "::error::soundboard/__init__.py says $v but the tag is $TAG"; exit 1
           fi
       # Node for Elgato's CLI: build.ps1 packs the Stream Deck plugin with it
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: "24"
       - name: Tools (venv, Inno Setup, MinGW-w64 g++ for the mic effect and bootloader)
         shell: pwsh
         run: |
           python -m venv .venv
-          .venv\Scripts\python -m pip install --disable-pip-version-check -q -r requirements-dev.txt
+          .venv\Scripts\python -m pip install --disable-pip-version-check -q --require-hashes -r requirements-dev.txt
           if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+          # The runner image has both. If one goes missing, fetch a pinned release and
+          # check its SHA-256 first: g++ builds the mic effect that runs inside Windows'
+          # audio engine, so nothing unchecked may stand in for it.
+          function Get-Pinned($url, $sha256, $out) {
+            Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+            $got = (Get-FileHash -Algorithm SHA256 $out).Hash
+            if ($got -ne $sha256) { throw "$url has SHA-256 $got, expected $sha256" }
+          }
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
-            choco install innosetup -y --no-progress
+            Get-Pinned "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe" `
+              "A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C" "$env:RUNNER_TEMP\innosetup.exe"
+            Start-Process -Wait "$env:RUNNER_TEMP\innosetup.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
           }
           if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) {
-            choco install mingw -y --no-progress
-            "C:\ProgramData\mingw64\mingw64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+            Get-Pinned "https://github.com/niXman/mingw-builds-binaries/releases/download/16.2.0-rt_v14-rev1/x86_64-16.2.0-release-posix-seh-ucrt-rt_v14-rev1.7z" `
+              "26788998D615856A915E1EEACB0854FCE87BC608FA9A0C16F96BCBFDCF3415C0" "$env:RUNNER_TEMP\mingw.7z"
+            7z x -y -bd "-o$env:RUNNER_TEMP\mingw" "$env:RUNNER_TEMP\mingw.7z" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "couldn't unpack MinGW-w64" }
+            "$env:RUNNER_TEMP\mingw\mingw64\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
           }
       # The app first, then its own programs out to be signed (scripts/buildtools/codesign.py:
       # OnionBoard.exe, its named helpers, the mic helper, the mic effect and the audio
@@ -128,14 +141,14 @@ jobs:
       - name: The app's programs, to sign
         id: app-unsigned
         if: env.SIGN == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: app-unsigned
           path: build/tosign/
           retention-days: 3
       - name: Sign the app's programs (SignPath; approve the request on signpath.io)
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b  # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -178,14 +191,14 @@ jobs:
       - name: The installer, to sign
         id: installer-unsigned
         if: env.SIGN == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: installer-unsigned
           path: build/installer-tosign/
           retention-days: 3
       - name: Sign the installer (SignPath; approve the request on signpath.io)
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b  # v3.2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -233,7 +246,7 @@ jobs:
               throw "$f says '$name $ver', not 'Onion Board $v'"
             }
           }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: release-files
           path: out/
@@ -251,11 +264,12 @@ jobs:
       HAS_VT: ${{ secrets.VT_API_KEY != '' }}
       SHA: ${{ needs.build.outputs.sha }}
     steps:
-      - uses: actions/checkout@v6   # (for CHANGELOG.md only: nothing from it runs)
+      # (for CHANGELOG.md only: nothing from it runs)
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
         with:
           ref: ${{ env.TAG || github.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
         with:
           name: release-files
           path: out

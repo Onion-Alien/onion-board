@@ -246,3 +246,46 @@ def test_lite_block_off_puts_the_mic_rings_back():
     e.set_block(0.0)
     rings = (e.ring_main, e.ring_mon, e.ring_obs)
     assert all((r.prefill, r.max_fill, r.est_scale) == plain for r in rings)
+
+
+STATE = ("r", "w", "count", "primed", "prefill", "ratio", "_acc", "_integ", "_fade_in",
+         "_stop_left", "underruns", "overflows", "track_drift", "_wrote", "_ex", "_sums")
+
+
+@pytest.mark.parametrize("kw", [{}, {"track_drift": True, "grow_to_s": 0.06},
+                                {"auto_drift": True}])
+def test_skip_moves_the_ring_on_exactly_as_a_read(kw, monkeypatch):
+    """A skipped block leaves the ring where reading it would have: the reads after it
+    get the same frames, and the fill, priming and drift tracking agree throughout
+    (running dry, skipping ahead, a fade-out and a stretched read included)."""
+    from soundboard.audio import engineparts
+    made = []
+    cubic = engineparts.nativedsp.ring_cubic
+    monkeypatch.setattr(engineparts.nativedsp, "ring_cubic",
+                        lambda *x: made.append("stretch") or cubic(*x))
+    rng = np.random.default_rng(3)
+    a, b = Ring(1000, **kw), Ring(1000, **kw)
+    at = 0
+    for step in range(400):
+        n = int(rng.integers(0, 25))   # an uneven writer: dry spells and bunches
+        x = frames(at, n)
+        at += n
+        a.write(x)
+        b.write(x)
+        if step == 250:
+            a.fade_out()
+            b.fade_out()
+        want = a.read(10)
+        if step % 3:
+            got = b.read(10)
+            assert (want is None) == (got is None)
+            if want is not None:
+                assert np.array_equal(want, got)
+        else:
+            made.clear()
+            b._peek = lambda k: made.append("copy")   # (a skip makes no block at all)
+            assert b.skip(10) is None
+            del b._peek
+            assert not made
+        assert [getattr(a, k) for k in STATE] == [getattr(b, k) for k in STATE]
+        assert np.array_equal(a._last, b._last)

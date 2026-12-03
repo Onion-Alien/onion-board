@@ -21,7 +21,10 @@ class FakeCleaner:
         self.closed = False
         FakeCleaner.made.append(self)
 
-    def set_strength(self, s):
+    def wants_deep(self, s):
+        return False
+
+    def set_strength(self, s, deep=None):
         self.strength = s
 
     def set_options(self, opts):
@@ -506,3 +509,81 @@ def test_hear_the_difference_with_no_mic_says_why(panel):
     p, _saved = panel
     p.clean.b_rec.click()                    # FakeEngine: no mic open
     assert p.clean._take is None and "No mic" in p.clean.lbl_test.text()
+
+
+# ---------------------------------------------------------------- made off the mic thread
+def test_clean_mic_is_made_where_it_is_switched_not_in_the_mic_block(fake):
+    """Switched on while the mic runs, the cleaner (RNNoise, resamplers) is made by
+    set_clean(); the mic block only swaps it in (made there, that block came late)."""
+    ch = voicefx.VoiceChain()
+    x = block()
+    ch.process(x, 48000)                        # the mic is running, Clean mic off
+    ch.set_clean(True, "light")
+    assert len(fake.made) == 1 and ch.cleaner is None   # made, not in use yet
+    assert np.allclose(ch.process(x, 48000), 0.1) and ch.cleaner is fake.made[0]
+    ch.set_clean(True, "normal", {"volume": 90})        # the running one keeps going
+    ch.process(x, 48000)
+    assert len(fake.made) == 1 and fake.made[0].strength == "normal"
+    assert fake.made[0].opts == {"volume": 90}
+
+
+def test_clean_mic_made_ahead_then_switched_again_is_closed(fake):
+    ch = voicefx.VoiceChain()
+    x = block()
+    ch.process(x, 48000)
+    ch.set_clean(True, "light")                 # made...
+    ch.set_clean(False)                         # ...and off before the mic took it
+    assert fake.made[0].closed
+    assert ch.process(x, 48000) is x and ch.cleaner is None
+
+
+def test_strong_starts_its_stream_where_it_is_picked(fake, monkeypatch):
+    from soundboard.voicefx import deepfilter
+    streams = []
+
+    class Stream:
+        def __init__(self):
+            self.closed = False
+            streams.append(self)
+
+        def close(self):
+            self.closed = True
+
+    monkeypatch.setattr(deepfilter, "Stream", Stream)
+    monkeypatch.setattr(FakeCleaner, "wants_deep", lambda self, s: s == "strong")
+    given = []
+    monkeypatch.setattr(FakeCleaner, "set_strength",
+                        lambda self, s, deep=None: given.append((s, deep)))
+    ch = voicefx.VoiceChain()
+    x = block()
+    ch.set_clean(True, "normal")
+    ch.process(x, 48000)
+    ch.set_clean(True, "strong")
+    assert len(streams) == 1                    # started here (it starts a thread)
+    ch.process(x, 48000)
+    assert given[-1] == ("strong", streams[0]) and len(streams) == 1
+    ch.set_clean(True, "strong")
+    ch.set_clean(True, "normal")                # picked again before the mic took it
+    assert streams[1].closed
+
+
+@real
+def test_cleaner_takes_a_strong_stream_made_ahead():
+    class Stream:
+        closed = False
+
+        def close(self):
+            self.closed = True
+
+    c = cleanmic.Cleaner(48000, "normal")
+    try:
+        s, spare = Stream(), Stream()
+        assert c.wants_deep("strong") and not c.wants_deep("normal")
+        c.set_strength("strong", s)
+        assert c._deep is s and not c.wants_deep("strong")
+        c.set_strength("strong", spare)         # already has one: the spare is closed
+        assert spare.closed and c._deep is s
+        c.set_strength("normal")
+        assert s.closed and c._deep is None
+    finally:
+        c.close()
