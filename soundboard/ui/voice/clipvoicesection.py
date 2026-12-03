@@ -175,7 +175,8 @@ class AddClipDialog(modalframe.ModalDialog):
 
 class ClipVoiceSection(SourceSection):
     """Sounds in a clip's voice (the Voice from a clip add-on), on the AI voices card.
-    `panel` is the AiVoicePanel: its modules_changed tells the Voice tab to look for add-ons again after a get / remove."""
+    `panel` is the AiVoicePanel: its modules_changed tells the Voice tab to look for
+    add-ons again after a get / remove."""
 
     _done = Signal(bool, str)          # (from the get worker) it ended: worked?, error
     _note = Signal(str)                # (from the get worker) how far it is
