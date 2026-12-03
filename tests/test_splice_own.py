@@ -622,3 +622,117 @@ def test_add_splices_on_a_click_in_a_splice_picks_it_and_fade_buttons_fade_it(
     QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.8))   # outside: a new one starts
     assert wave._first is not None
     d.close()
+
+
+# ---------------------------------------------- the main track's edits stay on it
+# Live controls on, a splice made, the main track picked: its speed, preset, knobs and
+# fades went onto the splice too (a plain one heard and showed the main track's new
+# Live controls). The splice keeps the levels it had; only the main track changes.
+
+def _shows(eff):
+    return (round(eff.speed.value(), 3), round(eff.pitch.value(), 2), eff.knob_values())
+
+
+NIGHTCORE = (1.3, 0.0, {"bass": 3.0})
+
+
+def _made_under_nightcore(w, monkeypatch):
+    d = _edit(w, monkeypatch)
+    eff = d.effects
+    _live_nightcore(w, eff)
+    wave = eff.trim.wave
+    L = wave.length
+    d.adv.splices.cut.click()                       # made by hand, as the owner does
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.2))
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.4))
+    d.adv.splices.cut.click()
+    assert len(wave.splices) == 1 and eff.part is None
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.3))   # the splice, then the empty track
+    assert eff.part == 0 and _shows(eff) == NIGHTCORE
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.8))
+    assert eff.part is None
+    return d, eff, wave
+
+
+def _edit_main_track(d, eff):
+    eff.speed.set_value(1.5)
+    eff.panel.tuning_edited.emit()
+    eff.knobs["bass"].set_value(6)
+    eff.panel.knobs_edited.emit()
+    d.adv.fade_in.setValue(10.0)
+    QApplication.processEvents()
+
+
+def test_main_track_edits_leave_a_plain_splice_as_it_was(window, monkeypatch):  # noqa: F811
+    d, eff, wave = _made_under_nightcore(window, monkeypatch)
+    _edit_main_track(d, eff)
+    assert _shows(eff) == (1.5, 0.0, {"bass": 6.0})
+    assert window.engine.sound_speed == 1.5          # the main track is Live controls
+    assert wave.part_fades(0) == (0.0, 0.0)          # its fade is the sound's, not the splice's
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.3))
+    assert eff.part == 0 and _shows(eff) == NIGHTCORE   # still what it was made with
+    assert eff.panel.presets["Nightcore"].isChecked()
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.8))
+    assert _shows(eff) == (1.5, 0.0, {"bass": 6.0})
+    d.close()
+
+
+def test_a_preset_on_the_main_track_leaves_the_splice_as_it_was(window, monkeypatch):  # noqa: F811
+    d, eff, wave = _made_under_nightcore(window, monkeypatch)
+    eff.preset.setCurrentIndex(eff.preset.findData("None (original)"))
+    eff.preset.activated.emit(eff.preset.currentIndex())
+    _plain_again(window, eff)
+    p = wave.parts[0]                                # it keeps Nightcore of its own now
+    assert abs(p["speed"] - 1.3) < 1e-6 and p["tape"] and p["live"] == [{"bass": 3.0}]
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.3))
+    assert _shows(eff) == NIGHTCORE
+    d.close()
+
+
+def test_a_splices_edits_leave_the_main_track_as_it_was(window, monkeypatch):  # noqa: F811
+    d, eff, wave = _made_under_nightcore(window, monkeypatch)
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.3))
+    eff.speed.set_value(0.8)
+    eff.panel.tuning_edited.emit()
+    eff.knobs["bass"].set_value(-2)
+    eff.panel.knobs_edited.emit()
+    assert window.engine.sound_speed == 1.3 and window.engine.sound_fx == {"bass": 3}
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.8))
+    assert _shows(eff) == NIGHTCORE
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.3))
+    assert _shows(eff) == (0.8, 0.0, {"bass": -2.0})
+    d.close()
+
+
+def test_undo_and_redo_keep_the_splice_and_the_main_track_apart(window, monkeypatch):  # noqa: F811
+    d, eff, wave = _made_under_nightcore(window, monkeypatch)
+    d._flush()
+    d._remember()
+    _edit_main_track(d, eff)
+    d._flush()
+    d.undo()
+    assert eff.part is None and _shows(eff) == NIGHTCORE
+    d.redo()
+    assert _shows(eff) == (1.5, 0.0, {"bass": 6.0})
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, wave.length * 0.3))
+    assert _shows(eff) == NIGHTCORE
+    d.close()
+
+
+def test_a_saved_splice_loads_as_it_was_saved_under_live_controls(window, monkeypatch):  # noqa: F811
+    """Sounds saved before: a splice's own settings come back as they are, Live controls
+    on or not (opening doesn't make up for them)."""
+    from soundboard.ui.sounds import dialogs
+    monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
+    window.cfg.edit_advanced = True
+    window.speed_btn.apply_preset("Nightcore")
+    saved = {"splices": [[2.0, 4.0]], "parts": [{"pitch": 3.0, "fade_in": 1.5}]}
+    window.meta("s0").fx = soundfx.clean(saved)
+    d = window.editctl.edit("s0")
+    d.show()
+    QApplication.processEvents()
+    eff = d.effects
+    assert eff.fx()["parts"] == soundfx.clean(saved)["parts"]
+    QTest.mouseClick(eff.trim.wave, LEFT, NO, _at(eff.trim.wave, 3.0))
+    assert _shows(eff) == (1.3, 3.0, {"bass": 3.0})
+    d.close()
