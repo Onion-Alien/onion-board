@@ -36,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -486,9 +487,27 @@ def cleanup() -> None:
     never pile up on the disk. An add-on zip is normally deleted once it's installed;
     this catches one cut off by a crash or a closed app. One still running or still
     being written is locked: it goes next time. install.log stays."""
-    for pattern in ("OnionBoardSetup-*", "*-module-*.zip", "*-module-*.zip.part"):
-        for p in UPDATES_DIR.glob(pattern):
-            try:
-                p.unlink()
-            except OSError:
-                pass
+    _remove(_leftovers())
+
+
+def cleanup_later() -> None:
+    """cleanup() at start, without holding up the window: deleting a big installer
+    can wait 10-30 s on a virus scanner. The files are listed now, so an update
+    downloaded later in this run is never caught by it."""
+    found = _leftovers()
+    if found:
+        threading.Thread(target=_remove, args=(found,), daemon=True,
+                         name="update-cleanup").start()
+
+
+def _leftovers() -> list[Path]:
+    return [p for pattern in ("OnionBoardSetup-*", "*-module-*.zip", "*-module-*.zip.part")
+            for p in UPDATES_DIR.glob(pattern)]
+
+
+def _remove(paths: list[Path]) -> None:
+    for p in paths:
+        try:
+            p.unlink()
+        except OSError:
+            pass
