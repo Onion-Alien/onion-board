@@ -1456,6 +1456,12 @@ def test_the_search_box_never_grows_as_the_window_narrows(window, qapp):
         qapp.processEvents()
         window.fitctl._refit()
         seen.append((window.width(), window.search.width()))
+        if wd in (850, 845) and len(seen) < 200:
+            from PySide6.QtWidgets import QAbstractButton, QLabel
+            row = window.search.parentWidget()
+            parts = [(type(c).__name__, c.objectName(), (c.text() if isinstance(c, (QAbstractButton, QLabel)) else ""), c.width(), c.minimumSizeHint().width())
+                     for c in row.findChildren(QWidget) if c.isVisible() and c.parentWidget() is row]
+            print(f"\nBISECT {wd}: search {window.search.width()} {parts}", flush=True)
     for (w1, s1), (w2, s2) in zip(seen, seen[1:]):
         if w2 < w1:
             assert s2 <= s1, f"{w1} -> {w2} px: the search box grew {s1} -> {s2}"
