@@ -1916,14 +1916,13 @@ def test_make_it_yours_remembers_its_size(panel, qapp):
     seen = []
     p.fx.changed.connect(seen.append)
     p.fx.open_tweak()
-    p.fx.dlg.resize(520, 480)
+    p.fx.dlg.resize(640, 480)
     qapp.processEvents()
-    assert p.fx._fx_cols == 1                         # narrow: one effect a row
     p.fx.dlg.close()
-    assert seen[-1]["panel_size"] == [520, 480]
+    assert seen[-1]["panel_size"] == [640, 480]
     again = VoiceFxPanel(voicefx.clean_spec(seen[-1]))
     again.open_tweak()
-    assert (again.dlg.width(), again.dlg.height()) == (520, 480)
+    assert (again.dlg.width(), again.dlg.height()) == (640, 480)
     again.dlg.close()
     again.deleteLater()
 
@@ -2024,48 +2023,6 @@ def test_effect_cards_fold_and_stay_folded(qapp, monkeypatch):
     finally:
         p.shutdown()
         p.deleteLater()
-
-
-def test_effect_columns_stack_without_holes(panel, qapp):
-    """Two columns a tab, each card under the shorter one: no hole beside a short card,
-    and the columns end close together, after a voice pick and after folding."""
-    fx = panel[0].fx
-    fx.open_tweak()
-    fx.dlg.resize(800, 700)
-
-    def check():
-        for _ in range(3):
-            qapp.processEvents()
-        assert fx._fx_cols == 2
-        for title in ("Character", "Room"):
-            fx.more.setCurrentWidget(fx._pages[title][0])
-            for _ in range(3):
-                qapp.processEvents()
-            cols = [[col.itemAt(i).widget() for i in range(col.count() - 1)]
-                    for col in fx._pages[title][2]]
-            assert sorted(len(c) for c in cols)[0] >= 2
-            bottoms = []
-            for col in cols:
-                for a, b in zip(col, col[1:]):
-                    assert b.y() - (a.y() + a.height()) == 10      # just the spacing
-                bottoms.append(col[-1].y() + col[-1].height())
-            tallest = max(c.height() for col in cols for c in col)
-            assert abs(bottoms[0] - bottoms[1]) <= tallest          # no long empty run
-
-    check()
-    fx.pick("Robot")
-    for t in ("radio", "helmet", "tone"):
-        fx.rows[t].chk.setChecked(True)
-    check()
-    for t in ("compressor", "distortion", "shout", "chorus", "echo"):
-        fx.rows[t].arrow.click()
-    check()
-    fx.dlg.resize(500, 700)                                   # one column
-    for _ in range(3):
-        qapp.processEvents()
-    assert fx._fx_cols == 1
-    assert all(cols[1].count() == 1 for _s, _r, cols in fx._pages.values())
-    fx.dlg.close()
 
 
 def test_edit_voice_has_a_tab_a_group_that_counts_whats_on(panel, qapp):

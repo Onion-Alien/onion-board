@@ -5091,13 +5091,9 @@
   "Third voice": "第三声部",
   "Two to four more voices at intervals from yours: a chord, a choir.": "在你声音的音程上再加两到四个声部：和弦、合唱。",
   "Add an effect to start building your voice.": "添加效果，开始打造自己的声音。",
-  "Add effects": "添加效果",
-  "Available effects": "可用效果",
   "Choose background sounds in Simple or the Effects menu.": "在“简单”选项卡或“效果”菜单中选择背景音。",
   "Compare with your original voice while testing. Only you hear it.": "测试时与原声对比。只有你自己能听到。",
-  "Edit effect": "编辑效果",
   "Effect group": "效果分组",
-  "Effect settings": "效果设置",
   "Finishing": "收尾调整",
   "Gentle": "柔和",
   "Hear original": "听原声",
@@ -5111,9 +5107,6 @@
   "Subtle": "轻微",
   "Warm": "温暖",
   "Your voice": "你的声音",
-  "{n} effect on": [
-    "已启用 {n} 个效果"
-  ],
   "{n} setting changed": [
     "已更改 {n} 项设置"
   ],
@@ -5145,9 +5138,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "和声最多可叠加四个声部，合唱最多可叠加八份你的声音。",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "长歌曲不再让窗口卡住；杀毒软件占用下载器时，搜索也能重新使用。",
   "More voices for Harmony and Chorus": "和声与合唱可用更多声部",
-  "Add another": "再添加一个",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "在这个声音上叠加另一个声音（Robot + Demon）。每个混入的声音都会显示在这些按钮下面：可以在那里调低或移除。",
-  "Adds it again on top of your voice, so it plays twice": "在你的声音上再添加一次，让它作用两次",
   "Change how much of it you hear, or turn it off": "调整听到的多少，或关闭它",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "效果从上到下依次作用。拖动可以调整顺序。混入的声音叠加在你的声音上。",
   "Extra effects": "额外效果",
@@ -5159,14 +5150,10 @@
   "Move up": "上移",
   "Part of “{voice}”, mixed in on top of your voice.": "“{voice}”的一部分，混在你的声音上。",
   "Remove “{voice}”": "移除“{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "这个声音在你自己的效果之后叠加在你的声音上。在“你的声音”里选择它的某个效果来修改，或从“添加效果”里再添加。",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "最多可以混入 {n} 个声音。移除一个后再添加。"
   ],
   "all of it": "全部",
-  "{n} voice mixed in": [
-    "已混入 {n} 个声音"
-  ],
   "{voice} · off": "{voice} · 关",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}”没有可以混入的效果",
@@ -5188,7 +5175,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "耳机断音更少，显示器关闭时应用也会保持打开。",
   "Remove effect": "移除效果",
   "Remove voice": "移除声音",
-  "Signal flow": "信号流",
   "Add to": "添加到",
   "AI": "AI",
   "Check your API key.": "请检查你的 API 密钥。",
@@ -5276,5 +5262,29 @@
     "{n} 个语音"
   ],
   "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
-  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} 已下载。它的卡片在“电脑语音”下。"
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} 已下载。它的卡片在“电脑语音”下。",
+  "Added {effect}": "已添加{effect}",
+  "Animals": "动物",
+  "Close library": "关闭效果库",
+  "Effect library": "效果库",
+  "In this voice": "这个声音里的效果",
+  "More settings ({n})": [
+    "更多设置（{n}）"
+  ],
+  "Processing order": "效果顺序",
+  "Removed {effect}": "已移除{effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "这个声音叠在你的声音上，在你自己的效果之后播放。在列表里选它的一个效果来修改，或从效果库给它添加更多。",
+  "What happened": "刚才发生了什么",
+  "Your effects": "你的效果",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect}已经在“{voice}”里了：已在下方选中。",
+  "{n} effect": [
+    "{n} 个效果"
+  ],
+  "{n} in this voice": [
+    "这个声音里有 {n} 个"
+  ],
+  "{n} of {total} effect": [
+    "{total} 个效果中的 {n} 个"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

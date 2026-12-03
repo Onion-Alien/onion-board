@@ -5153,13 +5153,9 @@
   "Third voice": "Tredje rösten",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Två till fyra röster till i intervall från din: ett ackord, en kör.",
   "Add an effect to start building your voice.": "Lägg till en effekt för att börja skapa din röst.",
-  "Add effects": "Lägg till effekter",
-  "Available effects": "Tillgängliga effekter",
   "Choose background sounds in Simple or the Effects menu.": "Välj bakgrundsljud i Enkel eller i menyn Effekter.",
   "Compare with your original voice while testing. Only you hear it.": "Jämför med din ursprungliga röst under testet. Bara du hör den.",
-  "Edit effect": "Redigera effekt",
   "Effect group": "Effektgrupp",
-  "Effect settings": "Effektinställningar",
   "Finishing": "Finjustering",
   "Gentle": "Mjuk",
   "Hear original": "Lyssna på originalet",
@@ -5173,10 +5169,6 @@
   "Subtle": "Subtil",
   "Warm": "Varm",
   "Your voice": "Din röst",
-  "{n} effect on": [
-    "{n} effekt aktiv",
-    "{n} effekter aktiva"
-  ],
   "{n} setting changed": [
     "{n} inställning ändrad",
     "{n} inställningar ändrade"
@@ -5209,9 +5201,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmoni kan lägga upp till fyra röster ovanpå varandra, och Chorus upp till åtta kopior av din röst.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Långa låtar fryser inte längre fönstret, och sökningar fungerar igen när ett antivirusprogram håller nedladdaren.",
   "More voices for Harmony and Chorus": "Fler röster för Harmoni och Chorus",
-  "Add another": "Lägg till en till",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Lägg en annan röst ovanpå den här (Robot + Demon). Varje röst du blandar in syns under de här knapparna: där kan du sänka eller ta bort den.",
-  "Adds it again on top of your voice, so it plays twice": "Lägger till den en gång till ovanpå din röst, så att den hörs två gånger",
   "Change how much of it you hear, or turn it off": "Ändra hur mycket du hör av den, eller stäng av den",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Effekterna körs uppifrån och ner. Dra dem för att ändra ordningen. Röster du blandar in hörs ovanpå din.",
   "Extra effects": "Extra effekter",
@@ -5223,16 +5213,11 @@
   "Move up": "Flytta upp",
   "Part of “{voice}”, mixed in on top of your voice.": "Del av ”{voice}”, inblandad ovanpå din röst.",
   "Remove “{voice}”": "Ta bort ”{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Den här rösten hörs ovanpå din, efter dina egna effekter. Välj en av dess effekter under ”Din röst” för att ändra den, eller lägg till fler under ”Lägg till effekter”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Du kan blanda in upp till {n} röst. Ta bort en för att lägga till en annan.",
     "Du kan blanda in upp till {n} röster. Ta bort en för att lägga till en annan."
   ],
   "all of it": "allt",
-  "{n} voice mixed in": [
-    "{n} röst inblandad",
-    "{n} röster inblandade"
-  ],
   "{voice} · off": "{voice} · av",
   "{voice} · {pct}%": "{voice} · {pct} %",
   "“{voice}” has no effects to mix in": "”{voice}” har inga effekter att blanda in",
@@ -5286,7 +5271,6 @@
   "smooth": "mjuk",
   "Remove effect": "Ta bort effekt",
   "Remove voice": "Ta bort röst",
-  "Signal flow": "Signalflöde",
   "Add to": "Lägg till i",
   "AI": "AI",
   "Check your API key.": "Kontrollera din API-nyckel.",
@@ -5376,5 +5360,33 @@
     "{n} röster"
   ],
   "{quality} · {size} MB · {licence}": "{quality} · {size} MB · {licence}",
-  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} är nedladdad. Dess kort finns under Datorröster."
+  "✓ {voice} is downloaded. Its card is under Computer voices.": "✓ {voice} är nedladdad. Dess kort finns under Datorröster.",
+  "Added {effect}": "{effect} har lagts till",
+  "Animals": "Djur",
+  "Close library": "Stäng biblioteket",
+  "Effect library": "Effektbibliotek",
+  "In this voice": "I den här rösten",
+  "More settings ({n})": [
+    "Fler inställningar ({n})",
+    "Fler inställningar ({n})"
+  ],
+  "Processing order": "Effekternas ordning",
+  "Removed {effect}": "{effect} har tagits bort",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Den här rösten spelar ovanpå din, efter dina egna effekter. Välj en av dess effekter i listan för att ändra den, eller lägg till fler från biblioteket.",
+  "What happened": "Vad som hände",
+  "Your effects": "Dina effekter",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} finns redan i ”{voice}”: den är vald nedan.",
+  "{n} effect": [
+    "{n} effekt",
+    "{n} effekter"
+  ],
+  "{n} in this voice": [
+    "{n} i den här rösten",
+    "{n} i den här rösten"
+  ],
+  "{n} of {total} effect": [
+    "{n} av {total} effekt",
+    "{n} av {total} effekter"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }
