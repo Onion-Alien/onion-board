@@ -284,3 +284,43 @@ def test_the_ai_note_goes_when_another_voice_is_picked(voice_panel_fixture, monk
     assert fx.advanced_editor.ai_note.text() == SUMMARY   # a new one shows again
     fx.use_mix({"robot": {"on": True}})   # a combo's own mix
     assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+
+
+def test_create_a_voice_over_your_own_mix_can_be_undone(voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """A voice made over a mix you built yourself replaces it; the card it shows in
+    Edit voice's corner puts that mix back, exactly as it was. Nothing of yours there
+    (an empty own mix): no card."""
+    from soundboard.ui.kit import toast
+    voice_panel, _engine = voice_panel_fixture
+    fake_service(monkeypatch)
+    fx = voice_panel.fx
+    voice_panel.show()
+    made = describe.make("pirate", "openai", KEY)[0]
+
+    fx.use_made(made, SUMMARY)   # nothing of yours to lose
+    assert not fx.made_undo.active()
+    fx.dlg.reject()
+    qapp.processEvents()
+
+    fx.use_mix({"robot": {"on": True, "freq": 140.0}})   # your own mix, by hand
+    fx.pick("Deep voice")   # ...kept aside while a voice is on
+    fx.use_made(made, SUMMARY)
+    assert fx.preset == "Custom" and fx.rows["pitch"].state()["on"]
+    assert fx.made_undo.active()
+    cards = toast.shown(fx.dlg)
+    assert any("Replaced “My own mix” with the new voice" in c.text() for c in cards)
+    fx.made_undo.undo()
+    assert fx.preset == "Deep voice" and fx.btn_power.isChecked()
+    assert not fx.advanced_editor.ai_card.isVisibleTo(fx.dlg)
+    custom = fx.spec()["custom"]
+    assert custom["robot"]["on"] and custom["robot"]["freq"] == 140.0
+    assert not custom["pitch"]["on"]
+    fx.pick("Custom")   # "My own mix": the one you built
+    assert fx.rows["robot"].state()["on"] and not fx.rows["pitch"].state()["on"]
+
+    fx.use_made(made, SUMMARY)   # on your own mix itself, then Edit voice closed
+    assert fx.made_undo.active()
+    fx.dlg.reject()
+    qapp.processEvents()
+    assert not fx.made_undo.active()   # the card was on Edit voice: it goes with it
+    assert fx.rows["pitch"].state()["on"]   # and the new voice stays
