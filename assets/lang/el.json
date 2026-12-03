@@ -5343,5 +5343,14 @@
   "Pick a picture: {name}": "Διάλεξε εικόνα: {name}",
   "Share a sound: {name}": "Μοιράσου έναν ήχο: {name}",
   "Share a voice: {name}": "Μοιράσου μια φωνή: {name}",
-  "Voice for this sound: {name}": "Φωνή για αυτόν τον ήχο: {name}"
+  "Voice for this sound: {name}": "Φωνή για αυτόν τον ήχο: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Έλεγξε CPU, RAM και ήχους στη RAM από τη γραμμή εργαλείων, ελευθέρωσε μνήμη με το Αποδέσμευση RAM και όρισε όριο προσωρινής μνήμης για μεγάλες βιβλιοθήκες στις Ρυθμίσεις.",
+  "Christmas theme, AI voice design, and a lighter app": "Χριστουγεννιάτικο θέμα, σχεδίαση φωνής με AI και ελαφρύτερη εφαρμογή",
+  "Christmas theme, for December only": "Χριστουγεννιάτικο θέμα, μόνο για τον Δεκέμβριο",
+  "Describe a voice, plus 41 new voices": "Περίγραψε μια φωνή, συν 41 νέες φωνές",
+  "Faster startup and instant link cards": "Ταχύτερη εκκίνηση και άμεσες κάρτες συνδέσμων",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Το Onion Board ανοίγει πιο γρήγορα, και η επικόλληση συνδέσμου YouTube δείχνει αμέσως την κάρτα του ώστε η Αναπαραγωγή και η Προσθήκη να ξεκινούν πιο γρήγορα.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Πετρόλ πράσινο, κόκκινο του μούρου και χρυσό με νιφάδες χιονιού, συν γιορτινές στολές για τους Bun και Hoot. Επίλεξέ το πριν το τέλος του Δεκεμβρίου και μένει δικό σου για πάντα.",
+  "Resource monitor and lighter storage": "Παρακολούθηση πόρων και ελαφρύτερη αποθήκευση",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Χρησιμοποίησε το κουμπί AI στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής."
 }

@@ -1,1 +1,0 @@
-- Use the **AI** button at the top of Voice to describe a voice ("a raspy old pirate"): an AI service you have a key for (OpenAI, Anthropic, Google Gemini or OpenRouter) picks the voice changer's effects, and Edit voice opens on its Advanced tab with a line saying what the AI thinks the voice is and what it added, so you can change anything. Only your words are sent.

@@ -1,1 +1,0 @@
-- **AI voices**: card portraits for the 20 new voices (Kodiak, Bruno, Arthur, Cole, Vance, Leo, Toby, Ash, Sky, Raven, Margo, Claire, Ruby, Faye, Chloe, Pip, Ziggy, Pebble, Grimm, Drake).

@@ -5343,5 +5343,14 @@
   "Pick a picture: {name}": "Valitse kuva: {name}",
   "Share a sound: {name}": "Jaa ääni: {name}",
   "Share a voice: {name}": "Jaa puheääni: {name}",
-  "Voice for this sound: {name}": "Puheääni tälle äänelle: {name}"
+  "Voice for this sound: {name}": "Puheääni tälle äänelle: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Tarkista CPU, RAM ja RAM-muistissa olevat äänet työkalupalkista, vapauta muistia Vapauta RAM -painikkeella ja rajoita välimuistin kokoa suurille kirjastoille Asetuksissa.",
+  "Christmas theme, AI voice design, and a lighter app": "Jouluteema, tekoälyäänisuunnittelu ja kevyempi sovellus",
+  "Christmas theme, for December only": "Jouluteema, vain joulukuussa",
+  "Describe a voice, plus 41 new voices": "Kuvaile ääni, plus 41 uutta ääntä",
+  "Faster startup and instant link cards": "Nopeampi käynnistys ja välittömät linkkikortit",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board käynnistyy nopeammin, ja YouTube-linkin liittäminen näyttää kortin heti, joten Toista ja Lisää käynnistyvät nopeammin.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Männynvihreä, marjanpunainen ja kulta lumihiutaleilla sekä juhla-asut Bunille ja Hootille. Valitse se ennen joulukuun loppua, niin se jää sinulle pysyvästi.",
+  "Resource monitor and lighter storage": "Resurssivalvonta ja kevyempi tallennus",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden AI-painikkeella, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa."
 }

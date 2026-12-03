@@ -5244,5 +5244,14 @@
   "Pick a picture: {name}": "画像を選ぶ: {name}",
   "Share a sound: {name}": "サウンドを共有: {name}",
   "Share a voice: {name}": "ボイスを共有: {name}",
-  "Voice for this sound: {name}": "このサウンドのボイス: {name}"
+  "Voice for this sound: {name}": "このサウンドのボイス: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "ツールバーからCPU、RAM、メモリ内のサウンドを確認し、RAMを解放でメモリを空けられます。大きなライブラリ向けにキャッシュ上限も設定できます。",
+  "Christmas theme, AI voice design, and a lighter app": "クリスマス限定テーマ、AI音声デザイン、さらに軽快なアプリ",
+  "Christmas theme, for December only": "12月限定のクリスマステーマ",
+  "Describe a voice, plus 41 new voices": "言葉で声を作成、さらに41種類の新ボイス",
+  "Faster startup and instant link cards": "起動の高速化と即座のリンクカード表示",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Boardの起動が速くなり、YouTubeリンクを貼り付けるとすぐカードが表示されて再生や追加が早く始まります。",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "もみの木グリーン、ベリーレッド、ゴールドに雪の結晶、さらにBunとHootのホリデー衣装付き。12月末までに選ぶとずっと使えます。",
+  "Resource monitor and lighter storage": "リソースモニターと軽量ストレージ",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブのAIボタンから短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。"
 }

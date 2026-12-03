@@ -5343,5 +5343,14 @@
   "Pick a picture: {name}": "Choisir une image : {name}",
   "Share a sound: {name}": "Partager un son : {name}",
   "Share a voice: {name}": "Partager une voix : {name}",
-  "Voice for this sound: {name}": "Voix pour ce son : {name}"
+  "Voice for this sound: {name}": "Voix pour ce son : {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Vérifie le CPU, la RAM et les sons en RAM depuis la barre d'outils, libère de la mémoire avec Libérer la RAM et limite la taille du cache pour les grandes bibliothèques dans Paramètres.",
+  "Christmas theme, AI voice design, and a lighter app": "Thème de Noël, création de voix par IA et appli plus légère",
+  "Christmas theme, for December only": "Thème de Noël, en décembre uniquement",
+  "Describe a voice, plus 41 new voices": "Décris une voix, plus 41 nouvelles voix",
+  "Faster startup and instant link cards": "Démarrage plus rapide et cartes de liens instantanées",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board démarre plus vite, et coller un lien YouTube affiche sa carte aussitôt pour que Lire et Ajouter démarrent plus tôt.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Vert sapin, rouge baie et doré avec des flocons, plus des tenues de fête pour Bun et Hoot. Choisis-le avant fin décembre et tu le gardes pour toujours.",
+  "Resource monitor and lighter storage": "Moniteur de ressources et stockage plus léger",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Utilise le bouton AI dans Voix pour créer une voix à partir d'une courte description, essaie 20 nouvelles voix IA et 21 préréglages hors ligne, et vois toute la chaîne de signal dans Modifier la voix."
 }

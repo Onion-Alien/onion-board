@@ -5442,5 +5442,14 @@
   "Pick a picture: {name}": "Виберіть картинку: {name}",
   "Share a sound: {name}": "Поділитися звуком: {name}",
   "Share a voice: {name}": "Поділитися голосом: {name}",
-  "Voice for this sound: {name}": "Голос для цього звуку: {name}"
+  "Voice for this sound: {name}": "Голос для цього звуку: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Перевіряй CPU, RAM і звуки в RAM із панелі інструментів, звільняй пам'ять кнопкою Звільнити RAM та обмежуй розмір кешу для великих бібліотек у Налаштуваннях.",
+  "Christmas theme, AI voice design, and a lighter app": "Різдвяна тема, створення голосів з ШІ та легший застосунок",
+  "Christmas theme, for December only": "Різдвяна тема, лише у грудні",
+  "Describe a voice, plus 41 new voices": "Опиши голос, плюс 41 новий голос",
+  "Faster startup and instant link cards": "Швидший запуск і миттєві картки посилань",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board запускається швидше, а вставлене посилання YouTube одразу показує картку, тож Відтворити й Додати починають раніше.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Хвойно-зелений, ягідно-червоний і золотий зі сніжинками, а ще святкові вбрання для Bun і Hoot. Обери її до кінця грудня, і вона залишиться з тобою назавжди.",
+  "Resource monitor and lighter storage": "Монітор ресурсів і економніше сховище",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни кнопку AI у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу."
 }

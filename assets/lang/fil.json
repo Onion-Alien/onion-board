@@ -5343,5 +5343,14 @@
   "Pick a picture: {name}": "Pumili ng larawan: {name}",
   "Share a sound: {name}": "Mag-share ng sound: {name}",
   "Share a voice: {name}": "Mag-share ng voice: {name}",
-  "Voice for this sound: {name}": "Voice para sa sound na ito: {name}"
+  "Voice for this sound: {name}": "Voice para sa sound na ito: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Tingnan ang CPU, RAM at mga tunog sa RAM mula sa toolbar, magbakante ng memory gamit ang Release RAM, at limitahan ang laki ng cache para sa malalaking library sa Mga Setting.",
+  "Christmas theme, AI voice design, and a lighter app": "Tema ng Pasko, AI voice design, at mas magaan na app",
+  "Christmas theme, for December only": "Tema ng Pasko, para sa Disyembre lang",
+  "Describe a voice, plus 41 new voices": "Ilarawan ang boses, plus 41 bagong boses",
+  "Faster startup and instant link cards": "Mas mabilis na pagbukas at instant na link card",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Mas mabilis magbukas ang Onion Board, at ang pag-paste ng YouTube link ay agad nagpapakita ng card para mas maagang magsimula ang I-play at Idagdag.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Pine green, berry red at ginto na may mga snowflake, plus pamaskong kasuotan para kina Bun at Hoot. Piliin ito bago matapos ang Disyembre para manatiling iyo habambuhay.",
+  "Resource monitor and lighter storage": "Resource monitor at mas magaan na storage",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gamitin ang AI button sa Boses para bumuo ng boses mula sa maikling paglalarawan, subukan ang 20 bagong AI na boses at 21 bagong offline preset, at tingnan ang buong signal flow sa I-edit ang boses."
 }

@@ -1,1 +1,0 @@
-- Small speed-ups when the window is first closed and when sound pads are drawn.

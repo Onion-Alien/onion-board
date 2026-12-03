@@ -2,6 +2,117 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.11.0 — 2026-12-03
+
+- Full Album unlocks when the last long sound ends. Its backdrop also clears
+  while the board is hidden, and the player shows the duration once a sound loads.
+- Release RAM clears unused caches and shows the observed drop in resident memory.
+- A slow startup file can no longer hold up first-launch preparation or quitting.
+- **Themed icon on combined / secondary-monitor taskbars**: Windows 11 combined taskbar buttons (the default on secondary monitors) resolve the app icon from Explorer's cached `User Pinned\ImplicitAppShortcuts\<hash>\Onion Board.lnk` by AppUserModelID, which stayed stuck on the default icon. `shellicon` now updates matching `ImplicitAppShortcuts` shortcuts alongside Desktop, Start menu, and taskbar-pin shortcuts.
+- Edit sound, Edit voice and related sound/voice dialogs now include the name of the
+  sound or voice in their window title.
+- Clicking both **Add** and **Play** on the same search result or link now merges them into
+  one download that adds the sound and plays straight from it, instead of running two
+  separate jobs.
+- Christmas theme now has a custom festive app icon: a glossy crimson-and-gold bauble
+  onion with a gold cap, hanging ring and holly leaves on a pine-green night tile.
+- Fixed the taskbar icon on secondary monitors staying out of sync with the active theme
+  on Windows multi-monitor setups.
+- Past limited-edition themes you kept now show a gold Unlocked badge and a tooltip
+  explaining that others can no longer get them and you unlocked them during their
+  limited period.
+- Voice tab: active Clean mic, Voice changer, AI voices, and Languages toolbars now
+  stay pinned at the bottom even when the window is resized to minimum height.
+- **AI voices**: card portraits for the 20 new voices (Kodiak, Bruno, Arthur, Cole, Vance, Leo, Toby, Ash, Sky, Raven, Margo, Claire, Ruby, Faye, Chloe, Pip, Ziggy, Pebble, Grimm, Drake).
+- Right-clicking one of your own AI voices now offers **Copy share code** so you can
+  export it as a shareable voice code.
+- The **Custom voices** button now sits on the Voice tab's top bar between **AI** and
+  **Import code** instead of on the AI voices card header.
+- **AI voices**: downloaded add-ons (like AI voices) now auto-update on startup even when running from source, instead of waiting for a frozen install.
+- **AI voices**: 20 new built-in voices (Kodiak, Bruno, Arthur, Cole, Vance, Leo, Toby, Ash, Sky, Raven, Margo, Claire, Ruby, Faye, Chloe, Pip, Ziggy, Pebble, Grimm, Drake) and all 200 pretrained Beatrice 2 speakers unlocked in the 0.5.0 add-on model.
+- Setup tab: toggling **EQ on** no longer shifts the page horizontally when the
+  scrollbar appears or hides.
+- Setup tab: added a **Test** button to the **Your mic** card that plays the setup
+  guide's test sound into your mic so you can check if others hear it.
+- Settings' tab and filter buttons (Audio, Appearance, Achievements) now show icons
+  matching the rest of the app.
+- *Create a voice* no longer says "Couldn't connect" to an AI service on a fresh Windows that
+  hasn't fetched that service's certificate yet.
+- New limited-edition Christmas theme for December: a pine-green night in berry red and
+  gold with snowflakes across the panels. Bun puts on his Santa hat and a string of fairy
+  lights (Hoot too), and now and then shakes a present until a gold star pops out. Use it
+  before the end of December and it's yours to keep.
+- A pasted YouTube link shows its card at once, with its picture and name, and Play and
+  Add work straight away; the length fills in a moment later. The lone Play button that
+  showed under the search box is gone.
+- Play and Add on a pasted link's card start sooner: outside Tor mode they reuse the
+  card's look-up instead of asking the site again.
+- With *Save space* or *Off for long songs* storage, a phone's *Play all* or queue no longer
+  cuts off a long song that was packed away: the next sound waits while it's read back in.
+- When the AI service refuses in **Create a voice** (no credit left, a wrong key, too many tries), the message now includes the service's own reason, like "You have no credits remaining", instead of only "HTTP 429".
+- Resource monitor: RAM now shows the same number as Task Manager (only the app's own
+  memory), and CPU shows up right away instead of after a second. A new "Sounds in RAM"
+  row shows how much of your sounds is in memory right now.
+- Release RAM now really frees memory: sounds that aren't playing leave RAM and load again
+  when pressed. It says how much it freed.
+- Fixed numbers being clipped in the editable fields in Live controls and Edit sound.
+- Fixed: in Lite or Off storage mode, a long sound that was packed away can be played
+  again from Play last, the play queue, Play all and the play button, and stays unpacked
+  while it is open in Edit sound. Settings shows the storage choice made in the pop-up.
+- Fixed: a download that failed because FFmpeg or the Tor proxy was missing was shown as
+  a link that no longer works, with no Try again.
+- The AI voice button on the Voice tab hides in Offline mode, like the other online-only
+  buttons.
+- A big library no longer has to fill your disk: Settings → General → Storage can keep
+  long songs' ready-to-play copies to 1, 2, 5 or 10 GB, or only while they play (they
+  then take a second to start). Once the copies pass 10 GB, Bun asks once which you'd
+  like. Keep it fast stays the default, and your own sound files are never touched.
+- Resource Monitor opens beside its toolbar button or Bun's menu and shows Onion Board's CPU, RAM and sounds folder size. Report a problem copies those readings for a bug report.
+- Release RAM from the Sounds toolbar or Bun's menu without opening the monitor.
+- Advanced voice editing shows the path from mic to output. Click an effect or mixed-in
+  voice to tune it, and use the clearer add and remove controls to change the chain.
+- Use the **AI** button at the top of Voice to describe a voice ("a raspy old pirate"): an AI service you have a key for (OpenAI, Anthropic, Google Gemini or OpenRouter) picks the voice changer's effects, and Edit voice opens on its Advanced tab with a line saying what the AI thinks the voice is and what it added, so you can change anything. Only your words are sent.
+- Open the resource monitor from the Sounds toolbar or Bun's menu to see how much CPU and
+  RAM Onion Board uses. Release memory held by idle helpers and unused audio copies on
+  demand or choose an automatic cleanup interval.
+- The 21 original voice-card illustrations are available in the repository for use on saved voices.
+- Crash and hang reports now record where the window was stuck on Not Responding
+  exits, which shutdown step was running on incomplete closes, and the DLL fault
+  offset on native crashes and Windows errors.
+- Small speed-ups when the window is first closed and when sound pads are drawn.
+- Searching in Settings now builds unloaded pages in short slices instead of all at once, preventing window freezes on slower PCs.
+- Improved download, search, and FFmpeg error handling and logging so timeouts,
+  unsupported links, no-audio files, and broken WinGet FFmpeg links are handled cleanly.
+- Saved clips maintenance, restore, delete, and waveform jobs now start without waiting on the window thread for the background thread to begin, preventing freezes when the PC is busy or paging.
+- Resizing the window is smoother: buttons with wrapping labels no longer measure their
+  text again on every layout pass.
+- Textured themes repaint faster: the background glow is drawn once, not on every repaint.
+- Improved startup failure diagnostics so interrupted or failed launches record the error type and location in the local log and problem report.
+- Fixed a rare error when searching Settings if a page widget was unavailable or failed to rebuild.
+- Replaced the artwork for 21 offline voice presets with matching 3D portraits.
+- Added 21 offline voice changer presets, including a syllable-driven arcade melody, a nasal hum and a sweeping wah, with new card artwork.
+- Stopped the freeze watcher from filing a false freeze report when closing the app on a busy disk.
+- Fixed an error that could happen when opening a Settings category right after typing in the Settings search box.
+- Updated the libraries used for the radio globe, media downloads, and voice add-ons,
+  including security fixes for Qt, HTTPS certificates, and Python.
+- Windows text-to-speech shuts down and cleans up its helper process cleanly so it no
+  longer logs handle errors when closed or restarted.
+- Saving settings now retries briefly when an antivirus or backup tool locks the temporary
+  file, instead of failing the save.
+- Preloading Settings pages in the background now polishes only the newly built page
+  instead of re-polishing the whole dialog on every step.
+- Background checks for which game or voice chat is active no longer wait on the window
+  thread for their worker thread to start, preventing freezes when the PC is short on
+  memory.
+- Sending a mic diagnostic log in the background no longer waits on the window thread for
+  the background thread to start, preventing a window freeze when the PC is busy.
+- Opening a button menu or right-click menu no longer scans every button in the window to
+  find its opener, preventing freezes after the app has been idle.
+- Fixed: the app could still close by itself when Windows changed display settings while
+  every monitor was off or reconnecting.
+- Security: updated the list of trusted web certificates the app ships with; the old one
+  still trusted a certificate authority whose keys were stolen.
+
 ## 2.10.0 — 2026-11-25
 
 - Fixed: the app could close by itself when every monitor was off, unplugged or changing

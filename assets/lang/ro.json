@@ -5442,5 +5442,14 @@
   "Pick a picture: {name}": "Alege o imagine: {name}",
   "Share a sound: {name}": "Distribuie un sunet: {name}",
   "Share a voice: {name}": "Distribuie o voce: {name}",
-  "Voice for this sound: {name}": "Voce pentru acest sunet: {name}"
+  "Voice for this sound: {name}": "Voce pentru acest sunet: {name}",
+  "Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release RAM, and cap cache size for big libraries in Settings.": "Verifică CPU, RAM și sunetele din RAM din bara de instrumente, eliberează memorie cu Eliberează RAM și limitează mărimea cache-ului pentru biblioteci mari din Setări.",
+  "Christmas theme, AI voice design, and a lighter app": "Temă de Crăciun, design vocal cu AI și aplicație mai ușoară",
+  "Christmas theme, for December only": "Temă de Crăciun, doar în decembrie",
+  "Describe a voice, plus 41 new voices": "Descrie o voce, plus 41 de voci noi",
+  "Faster startup and instant link cards": "Pornire mai rapidă și carduri instant pentru linkuri",
+  "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board pornește mai repede, iar lipirea unui link YouTube afișează cardul imediat, așa că Redă și Adaugă pornesc mai devreme.",
+  "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Verde de brad, roșu de fructe de pădure și auriu cu fulgi de zăpadă, plus ținute de sărbătoare pentru Bun și Hoot. Alege-o până la sfârșitul lui decembrie și rămâne a ta pe vecie.",
+  "Resource monitor and lighter storage": "Monitor de resurse și stocare mai ușoară",
+  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Folosește butonul AI din Voce ca să creezi o voce dintr-o scurtă descriere, încearcă 20 de voci AI noi și 21 de preseturi offline și vezi tot traseul semnalului în Editare voce."
 }

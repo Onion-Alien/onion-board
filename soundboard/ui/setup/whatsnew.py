@@ -35,6 +35,21 @@ def recent() -> tuple[Note, ...]:
     release (tests/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.11.0", _("Christmas theme, AI voice design, and a lighter app"), (
+            ("star_filled", _("Christmas theme, for December only"),
+             _("Pine green, berry red and gold with snowflakes, plus festive outfits for Bun "
+               "and Hoot. Pick it before the end of December and it's yours to keep.")),
+            ("voice", _("Describe a voice, plus 41 new voices"),
+             _("Use the AI button in Voice to build a voice from a short description, try "
+               "20 new AI voices and 21 new offline presets, and see the full signal flow "
+               "in Edit voice.")),
+            ("check", _("Resource monitor and lighter storage"),
+             _("Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release "
+               "RAM, and cap cache size for big libraries in Settings.")),
+            ("play", _("Faster startup and instant link cards"),
+             _("Onion Board starts faster, and pasting a YouTube link shows its card right "
+               "away so Play and Add start sooner.")),
+        ), "appearance", _("Open Appearance")),
         Note("2.10.0", _("Voices you can layer"), (
             ("voice", _("Mix in a voice"),
              _("The whole voice now goes on top of yours. Turn it down or take it off "
