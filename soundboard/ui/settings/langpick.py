@@ -10,10 +10,11 @@ import unicodedata
 
 from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QLabel, QLineEdit,
+from PySide6.QtWidgets import (QDialog, QFrame, QLabel, QLineEdit,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
 from soundboard import i18n
+from soundboard.ui.kit import fit
 from soundboard.ui.kit import theme
 from soundboard.i18n import _
 from soundboard.ui.kit.pixels import snap_to_pixels
@@ -289,7 +290,7 @@ class LanguageDialog(QDialog):
         self._opener = button
         self.adjustSize()
         below = button.mapToGlobal(QPoint(0, button.height() + 4))
-        screen = (button.screen() or QApplication.primaryScreen()).availableGeometry()
+        screen = fit.screen_room(button)
         x = max(screen.left() + 4, min(below.x(), screen.right() - self.width() - 4))
         y = below.y()
         if y + self.height() > screen.bottom() - 4:

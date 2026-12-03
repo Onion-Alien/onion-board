@@ -319,8 +319,7 @@ class SetupWizard(LookStep, DeviceStep, CableStep, DiscordStep, QDialog):
         need_w, need_h = self.width() + 2 * self.EDGE, self.height() + 2 * self.EDGE
         if (p.isWindow() and p.isVisible() and not (p.isMaximized() or p.isFullScreen())
                 and (need_w > p.width() or need_h > p.height())):
-            screen = p.screen() or QApplication.primaryScreen()
-            avail = screen.availableGeometry()
+            avail = fit.screen_room(p)
             frame_h = p.frameGeometry().height() - p.height()
             p.resize(min(max(p.width(), need_w), avail.width()),
                      min(max(p.height(), need_h), avail.height() - frame_h))

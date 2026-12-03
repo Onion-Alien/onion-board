@@ -40,6 +40,7 @@ from PySide6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Si
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QMenu, QPushButton, QWidget
 
+from soundboard.ui.kit import fit
 from soundboard.ui.kit import theme
 from soundboard.audio.groove import Groove
 from soundboard.ui.bun.bunny import H, W
@@ -275,7 +276,7 @@ class BunMode(QWidget):
                 QPoint(int(pos[0]), int(pos[1]))):
             self.move(int(pos[0]), int(pos[1]))
         else:
-            room = QGuiApplication.primaryScreen().availableGeometry()
+            room = fit.screen_room()
             self.move(room.bottomRight() - QPoint(self.width() + MARGIN, self.height() + MARGIN))
         self._keep_on_screen()
         self.show()
@@ -294,9 +295,7 @@ class BunMode(QWidget):
         return QGuiApplication.screenAt(spot) is not None
 
     def _keep_on_screen(self):
-        screen = QGuiApplication.screenAt(self.geometry().center()) or \
-            QGuiApplication.primaryScreen()
-        room = screen.availableGeometry()
+        room = fit.screen_room(QGuiApplication.screenAt(self.geometry().center()))
         x = min(max(self.x(), room.left()), room.right() + 1 - self.width())
         y = min(max(self.y(), room.top()), room.bottom() + 1 - self.height())
         if (x, y) != (self.x(), self.y()):
@@ -312,7 +311,7 @@ class BunMode(QWidget):
         """The biggest he goes: his window (bubble, Bun, buttons) still fits the screen."""
         screen = (QGuiApplication.screenAt(self.geometry().center()) if self.isVisible()
                   else None)
-        room = (screen or QGuiApplication.primaryScreen()).availableGeometry().height()
+        room = fit.screen_room(screen).height()
         return max(MIN_H, int((room - 3 * FONT_MAX - 14 - ICONS_H - 8) / 1.25))
 
     def _fit(self, h: int) -> int:

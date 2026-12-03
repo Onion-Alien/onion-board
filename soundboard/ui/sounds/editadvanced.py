@@ -24,6 +24,7 @@ from soundboard import voicefx
 from soundboard.audio import soundfx
 from soundboard.i18n import _
 from soundboard.sounds.library import original_peaks
+from soundboard.ui.kit import fit
 from soundboard.ui.kit import busy, icons, theme
 from soundboard.ui.kit.layouts import take_out
 from soundboard.ui.kit.modalframe import SHADOW, ModalFrame
@@ -203,7 +204,7 @@ class EffectPicker(QWidget):
         self.adjustSize()
         self._fit()
         at = anchor.mapToGlobal(QPoint(0, anchor.height() + 6))
-        screen = (anchor.screen() or QApplication.primaryScreen()).availableGeometry()
+        screen = fit.screen_room(anchor)
         x = min(at.x(), screen.right() - self.width() - 8)
         y = at.y()
         if y + self.height() > screen.bottom() - 8:   # no room under it: above it

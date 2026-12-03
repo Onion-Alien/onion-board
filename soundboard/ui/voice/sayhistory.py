@@ -13,11 +13,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from PySide6.QtCore import QMargins, QPoint, Qt
-from PySide6.QtWidgets import (QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
+from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
                                QPushButton, QScrollArea, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _
+from soundboard.ui.kit import fit
 from soundboard.ui.kit import busy, icons, panel
 from soundboard.ui.kit.modalframe import SHADOW, InfoCard
 from soundboard.ui.window.upnext import LIST_GAP, _Name
@@ -250,7 +251,7 @@ class SayHistoryPopup(InfoCard):
         corner = a.mapToGlobal(QPoint(0 if rtl else a.width(), a.height() + 6))
         x = corner.x() - m.left() if rtl else corner.x() - self.width() + m.right()
         y = corner.y() - m.top()
-        scr = (a.screen() or QApplication.primaryScreen()).availableGeometry()
+        scr = fit.screen_room(a)
         if y + self.height() > scr.bottom():
             y = max(scr.top(), a.mapToGlobal(QPoint(0, 0)).y() - self.height() + m.bottom() - 6)
         win = a.window().geometry()
