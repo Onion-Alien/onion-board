@@ -217,7 +217,7 @@ def import_file(src: str, color: str, name: str = "",
         return None
 
     try:
-        got = decoding._read(src, sid, store)
+        got = decoding._read(src, sid, store, stream_ok=True)
         if isinstance(got, _Long):
             if copy and dest is None:          # plain audio: copied as it is
                 dest = new_file(name, srcp.suffix, folder)
@@ -226,6 +226,8 @@ def import_file(src: str, color: str, name: str = "",
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
                              fingerprint=fingerprint(src))
+            if got.audio is None:   # it plays from its file (sounds.stream): no cache
+                return meta, decoding.load_original(meta)
             return meta, got.audio
     except Exception as e:
         if dest is None and not isinstance(e, OSError):

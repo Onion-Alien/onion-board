@@ -75,6 +75,9 @@ def _audio_spans(arrays) -> list[tuple[int, int, bool]]:
     numbers, so a worker measuring them never keeps a released sound alive."""
     spans, seen = [], set()
     for a in arrays:
+        if mapped.is_stream(a):   # read from its file: only its decoded seconds are in RAM
+            spans.append((id(a), a.nbytes, False))
+            continue
         start = a.ctypes.data
         if start not in seen:
             seen.add(start)

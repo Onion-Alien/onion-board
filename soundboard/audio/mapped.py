@@ -128,6 +128,17 @@ def _map(path: Path) -> np.ndarray:
     return np.asarray(np.load(str(path), mmap_mode="r"))
 
 
+def is_stream(a) -> bool:
+    """Is `a` a long sound read from its own file (sounds.stream.Streamed), not an array?"""
+    return type(a) is not np.ndarray and getattr(a, "is_stream", False)
+
+
+def on_disk(a) -> bool:
+    """Does `a` live on disk (mapped, or read from its file as it plays)? Then no copy
+    of all of it is made (resampled, prepared): that would read it all into RAM."""
+    return is_stream(a) or is_mapped(a)
+
+
 def is_mapped(a: np.ndarray) -> bool:
     """Does `a` (or what it's a view of) live in a mapped file?"""
     b: object = a
@@ -349,7 +360,10 @@ class Warming:
     def _run(self, items):
         try:
             for a, frame in items:
-                warm(a, frame)
+                if is_stream(a):   # a long sound read from its file: its second decoded
+                    a.warm(frame)
+                else:
+                    warm(a, frame)
         finally:
             self._ev.set()
 
@@ -368,7 +382,7 @@ def warm_soon(items: list[tuple[np.ndarray, int]],
     it. None: nothing to warm, or it's in already; else the Warming still going, which
     the voice holds on to so it stays silent until it's done."""
     items = [(a, f) for a, f in items
-             if len(a) and a.flags.c_contiguous and is_mapped(a)]
+             if len(a) and (is_stream(a) or (a.flags.c_contiguous and is_mapped(a)))]
     if not items:
         return None
     w = Warming(items)

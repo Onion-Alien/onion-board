@@ -184,7 +184,7 @@ def test_import_copies_plain_audio_and_caches_it(app_dir):
 def test_import_of_ffmpeg_decoded_file_stores_mp3_not_the_source(app_dir, monkeypatch):
     src = wav(app_dir / "video.wav").rename(app_dir / "video.mp4")   # pretend it's a video
     real = library._read
-    monkeypatch.setattr(library, "_read", lambda p, *a: (real(p)[0], True))
+    monkeypatch.setattr(library, "_read", lambda p, *a, **k: (real(p)[0], True))
     meta, _ = import_file(str(src), "#123456")
     assert meta.file.endswith(".mp3") and sf.info(meta.file).format == "MP3"
     assert not any(p.suffix == ".mp4" for p in library.SOUNDS_DIR.rglob("*"))

@@ -15,7 +15,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QPushButton
 from shiboken6 import isValid as qt_valid
 
-from soundboard.sounds import library
+from soundboard.sounds import library, stream
 from soundboard.audio import soundfx
 from soundboard.ui.kit import theme
 from soundboard.core import achievements, usage
@@ -501,6 +501,11 @@ class PlaybackControl(Controller):
 
         def run():
             try:
+                if stream.long_enough(m):   # played from its file, if a stream can make these
+                    out = stream.open_stream(m, fx=fx)
+                    if out is not None:
+                        self._preview_info = (gen, (fx, 0.0, 1.0), at)
+                        return answer(out)
                 src = load_original(m)
                 if len(src) > PREVIEW_WHOLE_S * SR:   # long: only what plays first
                     part, pfx = soundfx.preview_part(src, fx, PREVIEW_S, at)

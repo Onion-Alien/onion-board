@@ -237,43 +237,63 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
             p.wait()
 
 
+_UNSET = object()
+
+
 class _Long(NamedTuple):
-    """A sound over STREAM_S, imported straight into its cache (_read)."""
-    audio: np.ndarray    # (n, 2) int16, mapped from the cache file
+    """A sound over STREAM_S, imported straight into its cache (_read), or with no cache
+    at all when it will play from its file (sounds.stream): audio None then."""
+    audio: np.ndarray | None   # (n, 2) int16, mapped from the cache file
     gain: float          # level_gain() of it
     frames: int
     via_ffmpeg: bool
 
 
 def _read(path: str, sid: str | None = None,
-          store: Callable[[bool], Path | None] | None = None) -> tuple[np.ndarray, bool] | _Long:
+          store: Callable[[bool], Path | None] | None = None,
+          stream_ok: bool = False) -> tuple[np.ndarray, bool] | _Long:
     """(audio as (n, 2) float32 at SR, decoded-by-ffmpeg?), or with `sid`, for a sound
     over STREAM_S: a _Long, its audio already in sid's cache and, when store(via_ffmpeg)
     names a file, saved there as it was decoded (write_stored's format).
 
     Only the first MAX_SECONDS are ever read: libsndfile is asked for that many
-    frames and ffmpeg is given -t."""
+    frames and ffmpeg is given -t.
+    stream_ok (an import): a sound of LONG_S and up that will play from its file
+    (sounds.stream) gets no cache: a _Long with audio None."""
     if not os.path.exists(path):   # moved or deleted: ffmpeg's own words were shown
         raise RuntimeError(_("its file is gone (it was at {path})", path=path))
     try:
-        return _read_from(path, sid, store, None)
+        return _read_from(path, sid, store, None, stream_ok)
     except _SourceError as e:
         log.debug("libsndfile can't read %s (%s); trying ffmpeg", path, e.__cause__)
-        return _read_from(path, sid, store, e.__cause__)
+        return _read_from(path, sid, store, e.__cause__, stream_ok)
 
 
-def _read_from(path, sid, store, ffmpeg_cause):
+def _read_from(path, sid, store, ffmpeg_cause, stream_ok=False):
     via_ffmpeg = ffmpeg_cause is not None
     src = _ffmpeg_source(path, ffmpeg_cause) if via_ffmpeg else _sf_source(path)
+    from soundboard.sounds.cachelimit import LONG_S
     with src as (rate, pieces):
         head, n = [], 0
+        out: Path | None | object = _UNSET
+        cache = True
         for x in pieces:
             head.append(_stereo(x))
             n += len(x)
             if sid is not None and n > STREAM_S * rate:
-                rest = (_stereo(x) for x in pieces)
-                return _stream(itertools.chain(head, rest), rate, sid,
-                               store(via_ffmpeg) if store else None, via_ffmpeg)
+                if out is _UNSET:
+                    out = store(via_ffmpeg) if store else None
+                    # a long sound plays from its file (sounds.stream) when libsndfile
+                    # can read that: the copy made here, or the file itself. Then no
+                    # cache (a link played before it's added keeps one: its file is
+                    # temporary). Only from LONG_S: a shorter one keeps its cache
+                    cache = not stream_ok or (out is None and via_ffmpeg)
+                if cache or n >= LONG_S * rate:
+                    rest = (_stereo(x) for x in pieces)
+                    return _stream(itertools.chain(head, rest), rate, sid,
+                                   out, via_ffmpeg, cache=cache)  # pyright: ignore[reportArgumentType]
+        if out is not _UNSET:   # between STREAM_S and LONG_S: into its cache, as before
+            return _stream(iter(head), rate, sid, out, via_ffmpeg)  # pyright: ignore[reportArgumentType]
         data = np.concatenate(head) if head else np.zeros((0, 2), np.float32)
     del head
     if rate != SR:
@@ -293,13 +313,18 @@ def decode(path: str) -> np.ndarray:
     return _decode(path)[0]
 
 
-def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool) -> _Long:
+def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool,
+            cache: bool = True) -> _Long:
     """The streamed half of _read: resample, then a second at a time measure the level
     and write the stored copy and the int16 cache. Exactly what decode → write_stored →
     level_gain → store_cached make of the whole thing: to_int16 turns a sound that
     goes over full scale down with the limiter (_under_full_scale, run a second at a
     time from the start), else only rounds it. Which one is known only at the end, so
-    both are written and the right one kept."""
+    both are written and the right one kept.
+    cache=False: a sound that will play from its file (sounds.stream): no cache, only
+    its level, the stored copy and its waveform file (wave_path)."""
+    if not cache:
+        return _measure(pieces, rate, sid, store, via_ffmpeg)
     from soundboard.audio.sendfx import Limiter
     rs = soxr.ResampleStream(rate, SR, 2, dtype="float32", quality="VHQ") if rate != SR else None
     paths.CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -373,12 +398,63 @@ def _stream(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool) -
     return _Long(audio, gain, st["n"], via_ffmpeg)
 
 
+def _measure(pieces, rate: int, sid: str, store: Path | None, via_ffmpeg: bool) -> _Long:
+    """_stream without the cache: the level, the stored copy, the waveform file."""
+    rs = soxr.ResampleStream(rate, SR, 2, dtype="float32", quality="VHQ") if rate != SR else None
+    peak, n = 0.0, 0
+    rms: list[np.ndarray] = []
+    tops: list[np.ndarray] = []   # loudest |sample| of every WAVE_BLOCK frames
+    buf = np.zeros((0, 2), np.float32)
+    with contextlib.ExitStack() as stack:
+        out = stack.enter_context(_stored_writer(store)) if store is not None else None
+
+        def second(x):
+            nonlocal peak, n
+            a = np.abs(x).max(axis=1)
+            peak = max(peak, float(a.max()) if len(a) else 0.0)
+            rms.append(_block_rms(x))
+            k = len(a) // WAVE_BLOCK * WAVE_BLOCK
+            if k:
+                tops.append(a[:k].reshape(-1, WAVE_BLOCK).max(axis=1))
+            if k < len(a):
+                tops.append(a[k:].max(keepdims=True))
+            if out is not None:
+                out.write(x)
+            n += len(x)
+
+        def feed(y):
+            nonlocal buf
+            buf = np.concatenate([buf, y]) if len(buf) else y
+            while len(buf) >= SR:
+                second(np.ascontiguousarray(buf[:SR], np.float32))
+                buf = buf[SR:]
+
+        for x in pieces:
+            feed(rs.resample_chunk(x) if rs is not None else x)
+        if rs is not None:
+            feed(rs.resample_chunk(np.zeros((0, 2), np.float32), last=True))
+        if len(buf):
+            second(np.ascontiguousarray(buf, np.float32))
+    if n > WAVE_LONG and tops:
+        _save_wave(sid, _wave_of(np.concatenate(tops), n))
+    gain = _gain(peak, np.concatenate(rms) if rms else np.zeros(0, np.float32))
+    return _Long(None, gain, n, via_ffmpeg)
+
+
 def load_original(meta: SoundMeta) -> np.ndarray:
-    """int16 audio of the sound as imported (no effects): cache, else decode."""
+    """int16 audio of the sound as imported (no effects): cache, else decode. A long
+    sound whose file libsndfile can read is read from that file (sounds.stream) as
+    float32 instead, nothing kept in the cache."""
+    from soundboard.sounds import stream
+    if stream.long_enough(meta):
+        got = stream.open_stream(meta, original=True)
+        if got is not None:
+            return got  # pyright: ignore[reportReturnType]  # stands in for the array
     data = load_cached(meta.id)
     if data is None:
         got = _read(meta.file, meta.id)   # a long one goes straight into the cache
         data = got.audio if isinstance(got, _Long) else store_cached(meta.id, got[0])
+    assert data is not None   # (only an import's read leaves a long one uncached)
     return data
 
 
@@ -388,6 +464,7 @@ def decode_int16(path: str) -> tuple[np.ndarray, float]:
     (mapped; prune_cache takes it once nothing plays it), like an import."""
     got = _read(path, f"play-{uuid.uuid4().hex[:10]}")
     if isinstance(got, _Long):
+        assert got.audio is not None   # (only an import's read leaves a long one uncached)
         return got.audio, got.gain
     return to_int16(got[0]), level_gain(got[0])
 
@@ -398,6 +475,11 @@ def load_sound(meta: SoundMeta, cancel: Callable[[], bool] | None = None,
     load after its effects change renders them (slow for long sounds); after that
     it is one file read. cancel, progress: see render_cached."""
     from soundboard.audio import soundfx
+    from soundboard.sounds import stream
+    if stream.can_stream(meta):   # played from its file, its changes made as it plays
+        got = stream.open_stream(meta)
+        if got is not None:
+            return got  # pyright: ignore[reportReturnType]  # stands in for the array
     key = soundfx.key(meta.fx)
     if not key:
         return load_original(meta)
@@ -416,6 +498,10 @@ def original_frames(meta: SoundMeta) -> int:
             return int(np.load(p, mmap_mode="r").shape[0])
     except Exception:  # noqa: BLE001
         log.debug("couldn't read the cache header of %s", meta.id, exc_info=True)
+    from soundboard.sounds import stream
+    got = stream.file_info(meta.file)
+    if got is not None:   # what a stream of it, or a decode, gives (soxr's count)
+        return stream.out_len(got[1], got[0])
     try:
         info = sf.info(meta.file)
         return int(min(info.frames / info.samplerate, MAX_SECONDS) * SR)
@@ -443,6 +529,10 @@ def original_peaks(meta: SoundMeta, n: int = 400) -> tuple[np.ndarray, float]:
     peaks, the length from the file."""
     p = cache_path(meta.id)
     try:
+        if not p.exists():
+            got = _stream_peaks(meta, n)   # a long sound played from its file
+            if got is not None:
+                return got
         if p.exists():
             data = np.load(p, mmap_mode="r")
             frames = len(data)
@@ -456,6 +546,71 @@ def original_peaks(meta: SoundMeta, n: int = 400) -> tuple[np.ndarray, float]:
     except Exception:  # noqa: BLE001
         log.debug("couldn't read the cache of %s for its waveform", meta.id, exc_info=True)
     return np.zeros(0, np.float32), original_length(meta)
+
+
+WAVE_BLOCK = 1024   # frames per peak while a long sound's waveform is made from its file
+
+
+def _wave_of(tops: np.ndarray, frames: int) -> np.ndarray:
+    """WAVE_PEAKS peaks from the loudest sample of every WAVE_BLOCK frames."""
+    edges = (np.linspace(0, frames, WAVE_PEAKS + 1)[:-1] // WAVE_BLOCK).astype(np.int64)
+    edges = np.minimum(edges, len(tops) - 1)
+    return np.clip(np.maximum.reduceat(tops.astype(np.float32), edges), 0.0, 1.0)
+
+
+def _save_wave(sid: str, wave: np.ndarray) -> None:
+    w = wave_path(sid)
+    tmp = w.with_name(f"{w.stem}.{uuid.uuid4().hex[:8]}.tmp.npy")
+    try:
+        paths.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        np.save(tmp, wave.astype(np.float32))
+        os.replace(tmp, w)
+    except OSError:   # (read-only, full: it's made again next time)
+        log.debug("couldn't keep the waveform of %s", sid, exc_info=True)
+        with contextlib.suppress(OSError):
+            tmp.unlink(missing_ok=True)
+
+
+def _stream_peaks(meta: SoundMeta, n: int) -> tuple[np.ndarray, float] | None:
+    """original_peaks of a long sound played from its file (sounds.stream): its waveform
+    file, made once by reading the file through (on this worker, resting between
+    pieces so the disk and the decoder stay free for what's playing). None: not one."""
+    from soundboard.sounds import stream
+    if not stream.long_enough(meta):
+        return None
+    src = stream.open_stream(meta, original=True)
+    if src is None:
+        return None
+    frames = len(src)
+    if n <= 0:
+        return np.zeros(0, np.float32), frames / SR
+    with _wave_locks_lock:
+        lock = _wave_locks.setdefault(meta.id, threading.Lock())
+    with lock:
+        w = wave_path(meta.id)
+        wave = None
+        try:
+            if w.stat().st_mtime >= os.stat(meta.file).st_mtime:
+                kept = np.load(w)
+                if kept.shape == (WAVE_PEAKS,) and kept.dtype == np.float32:
+                    wave = kept
+        except (OSError, ValueError):
+            pass   # none yet, or damaged: made again
+        if wave is None:
+            tops = []
+            for a in range(0, frames, WAVE_CHUNK):
+                x = np.abs(src.read(a, min(frames, a + WAVE_CHUNK))).max(axis=1)
+                k = len(x) // WAVE_BLOCK * WAVE_BLOCK
+                if k:
+                    tops.append(x[:k].reshape(-1, WAVE_BLOCK).max(axis=1))
+                if k < len(x):
+                    tops.append(x[k:].max(keepdims=True))
+                time.sleep(WAVE_REST_S)
+            if not tops:
+                return np.zeros(0, np.float32), frames / SR
+            wave = _wave_of(np.concatenate(tops), frames)
+            _save_wave(meta.id, wave)
+    return pool_peaks(wave, n), frames / SR
 
 
 def pool_peaks(wave: np.ndarray, n: int) -> np.ndarray:

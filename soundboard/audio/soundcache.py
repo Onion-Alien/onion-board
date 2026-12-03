@@ -64,8 +64,9 @@ class SoundCache:
 
     # ----------------------------------------------------------------- sample cache
     def data_for(self, sid: str, data: np.ndarray, rate: int, src_rate: int = SR) -> np.ndarray:
-        """Audio for `sid` at `rate`, resampled once and cached."""
-        if rate == src_rate:
+        """Audio for `sid` at `rate`, resampled once and cached. A long sound read from
+        its file isn't copied (it'd be all of it in RAM): it's read at the rate instead."""
+        if rate == src_rate or mapped.is_stream(data):
             return data
         key = (sid.split(":")[0], rate)   # "abc:preview" shares abc's cache
         with self._cache_lock:
@@ -135,15 +136,27 @@ class SoundCache:
 
         threading.Thread(target=run, daemon=True, name="resample").start()
 
-    def cut_shares(self, sid: str, data: np.ndarray, src_rate: int = SR) -> dict:
-        """destination.cut_shares of a sound, worked out once (~12 ms for a song)."""
+    def cut_shares(self, sid: str, data: np.ndarray, src_rate: int = SR,
+                   wait: bool = False) -> dict:
+        """destination.cut_shares of a sound, worked out once (~12 ms for a song). A long
+        sound read from its file: kept on disk (sharestore); worked out on a thread if
+        they aren't, unless `wait` (a load's worker): {} meanwhile (no make-up)."""
         key = sid.split(":")[0]
         hit = self._shares.get(key)
         if hit is not None and hit[0]() is data and hit[1] == src_rate:
             return hit[2]
         self._sweep()
         gen = self._forgets.get(key, 0)
-        shares = sharestore.lookup(data, src_rate)   # a long song's, from the last start
+        if mapped.is_stream(data):
+            shares = sharestore.lookup_stream(key, data, src_rate)
+            if shares is None:
+                if not wait:
+                    self._shares_soon(sid, data, src_rate)
+                    return {}
+                shares = destination.cut_shares(data, src_rate)   # (reads ~128 short spots)
+                sharestore.remember_stream(key, data, src_rate, shares)
+        else:
+            shares = sharestore.lookup(data, src_rate)   # a long song's, from the last start
         if shares is None:
             shares = destination.cut_shares(data, src_rate)
             sharestore.remember(data, src_rate, shares)   # (does nothing unless mapped)
@@ -151,6 +164,25 @@ class SoundCache:
             if self._forgets.get(key, 0) == gen:   # not forgotten meanwhile
                 self._shares[key] = (self._ref(data), src_rate, shares)
         return shares
+
+    def _shares_soon(self, sid: str, data, src_rate: int):
+        """cut_shares(wait=True) on a thread, once per sound at a time."""
+        key = (sid.split(":")[0], -1)
+        with self._cache_lock:
+            if key in self._resampling:
+                return
+            self._resampling.add(key)
+
+        def run():
+            try:
+                self.cut_shares(sid, data, src_rate, wait=True)
+            except Exception:  # noqa: BLE001 - the next press tries again
+                log.debug("cut shares of %s failed", sid, exc_info=True)
+            finally:
+                with self._cache_lock:
+                    self._resampling.discard(key)
+
+        threading.Thread(target=run, daemon=True, name="cut-shares").start()
 
     def _ref(self, data: np.ndarray) -> weakref.ref:
         dead = self._dead   # not self: the ref mustn't keep the engine alive
@@ -176,8 +208,8 @@ class SoundCache:
         Long sounds on disk (mapped) aren't copied here at all: a copy reads the whole
         file and keeps it in RAM, which undoes mapping it (8 songs cost 242 MB and
         1.8 s at every start on a 44.1 kHz headset). Their copy is made on first press."""
-        self.cut_shares(sid, data)
-        if mapped.is_mapped(data):
+        self.cut_shares(sid, data, wait=True)
+        if mapped.on_disk(data):
             return
         for o in self.active_outputs():
             rate = self.rates[o]
