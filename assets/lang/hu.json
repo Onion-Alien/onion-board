@@ -5183,13 +5183,9 @@
   "Third voice": "Harmadik hang",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Két-négy további hang a tiédtől hangközökre: akkord, kórus.",
   "Add an effect to start building your voice.": "Adj hozzá egy effektet a saját hangod összeállításához.",
-  "Add effects": "Effektek hozzáadása",
-  "Available effects": "Elérhető effektek",
   "Choose background sounds in Simple or the Effects menu.": "Válassz háttérhangokat az Egyszerű nézetben vagy az Effektek menüben.",
   "Compare with your original voice while testing. Only you hear it.": "Tesztelés közben hasonlítsd össze az eredeti hangoddal. Csak te hallod.",
-  "Edit effect": "Effekt szerkesztése",
   "Effect group": "Effektcsoport",
-  "Effect settings": "Effektbeállítások",
   "Finishing": "Finomhangolás",
   "Gentle": "Enyhe",
   "Hear original": "Eredeti hang meghallgatása",
@@ -5203,10 +5199,6 @@
   "Subtle": "Visszafogott",
   "Warm": "Meleg",
   "Your voice": "A hangod",
-  "{n} effect on": [
-    "{n} aktív effekt",
-    "{n} aktív effekt"
-  ],
   "{n} setting changed": [
     "{n} módosított beállítás",
     "{n} módosított beállítás"
@@ -5241,9 +5233,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "A Harmónia akár négy hangot rétegezhet, a Kórus pedig akár nyolc másolatot a hangodból.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "A hosszú dalok már nem fagyasztják le az ablakot, és a keresés újra működik, ha egy vírusirtó fogja a letöltőt.",
   "More voices for Harmony and Chorus": "Több hang a Harmóniához és a Kórushoz",
-  "Add another": "Még egy hozzáadása",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Egy másik hang rátétele erre (Robot + Demon). Minden bekevert hang megjelenik e gombok alatt: ott halkíthatod vagy eltávolíthatod.",
-  "Adds it again on top of your voice, so it plays twice": "Még egyszer hozzáadja a hangodra, így kétszer szól",
   "Change how much of it you hear, or turn it off": "Állítsd, mennyit hallasz belőle, vagy kapcsold ki",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Az effektek fentről lefelé futnak. Húzd őket a sorrend módosításához. A bekevert hangok a tiéd fölött szólnak.",
   "Extra effects": "További effektek",
@@ -5255,16 +5245,11 @@
   "Move up": "Feljebb",
   "Part of “{voice}”, mixed in on top of your voice.": "A(z) „{voice}” része, a hangod fölé keverve.",
   "Remove “{voice}”": "„{voice}” eltávolítása",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Ez a hang a tiéd fölött szól, a saját effektjeid után. Válaszd ki egy effektjét „A hangod” alatt a módosításhoz, vagy adj hozzá többet az „Effektek hozzáadása” részből.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Legfeljebb {n} hangot keverhetsz be. Távolíts el egyet, hogy újat adj hozzá.",
     "Legfeljebb {n} hangot keverhetsz be. Távolíts el egyet, hogy újat adj hozzá."
   ],
   "all of it": "az egészet",
-  "{n} voice mixed in": [
-    "{n} bekevert hang",
-    "{n} bekevert hang"
-  ],
   "{voice} · off": "{voice} · ki",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "A(z) „{voice}” hangnak nincs bekeverhető effektje",
@@ -5286,7 +5271,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "A fejhallgatód ritkábban hagy ki, és az alkalmazás nyitva marad, ha a monitorok kikapcsolnak.",
   "Remove effect": "Effektus eltávolítása",
   "Remove voice": "Hang eltávolítása",
-  "Signal flow": "Jelút",
   "Add to": "Hozzáadás ehhez",
   "AI": "MI",
   "Check your API key.": "Ellenőrizd az API-kulcsodat.",
@@ -5389,5 +5373,33 @@
   "timing your PC (about a minute)…": "a gép mérése (kb. egy perc)…",
   "{name} isn't a sound this app can read.": "A(z) {name} nem olyan hang, amit az app be tud olvasni.",
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ „{name}” hozzáadva. Válaszd ki egy hangnál: Hang szerkesztése → Effektek → Beszéd.",
-  "Remove add-on": "Bővítmény eltávolítása"
+  "Remove add-on": "Bővítmény eltávolítása",
+  "Added {effect}": "{effect} hozzáadva",
+  "Animals": "Állatok",
+  "Close library": "Könyvtár bezárása",
+  "Effect library": "Effektkönyvtár",
+  "In this voice": "Ebben a hangban",
+  "More settings ({n})": [
+    "További beállítások ({n})",
+    "További beállítások ({n})"
+  ],
+  "Processing order": "Effektek sorrendje",
+  "Removed {effect}": "{effect} eltávolítva",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Ez a hang a tiéd fölött szól, a saját effektjeid után. Válaszd ki az egyik effektjét a listában, hogy megváltoztasd, vagy adj hozzá többet a könyvtárból.",
+  "What happened": "Mi történt",
+  "Your effects": "Effektjeid",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} már benne van ebben: „{voice}”; lent ki van jelölve.",
+  "{n} effect": [
+    "{n} effekt",
+    "{n} effekt"
+  ],
+  "{n} in this voice": [
+    "{n} ebben a hangban",
+    "{n} ebben a hangban"
+  ],
+  "{n} of {total} effect": [
+    "{n} / {total} effekt",
+    "{n} / {total} effekt"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

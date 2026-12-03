@@ -5277,13 +5277,9 @@
   "Third voice": "Третій голос",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Ще від двох до чотирьох голосів на інтервалах від вашого: акорд, хор.",
   "Add an effect to start building your voice.": "Додай ефект, щоб почати створювати власний голос.",
-  "Add effects": "Додати ефекти",
-  "Available effects": "Доступні ефекти",
   "Choose background sounds in Simple or the Effects menu.": "Вибирай фонові звуки у простому режимі або в меню «Ефекти».",
   "Compare with your original voice while testing. Only you hear it.": "Порівняй із початковим голосом під час перевірки. Його чуєш лише ти.",
-  "Edit effect": "Змінити ефект",
   "Effect group": "Група ефектів",
-  "Effect settings": "Налаштування ефекту",
   "Finishing": "Фінальна обробка",
   "Gentle": "М’яко",
   "Hear original": "Послухати оригінал",
@@ -5297,11 +5293,6 @@
   "Subtle": "Ледь помітно",
   "Warm": "Теплий",
   "Your voice": "Твій голос",
-  "{n} effect on": [
-    "Увімкнено {n} ефект",
-    "Увімкнено {n} ефекти",
-    "Увімкнено {n} ефектів"
-  ],
   "{n} setting changed": [
     "Змінено {n} налаштування",
     "Змінено {n} налаштування",
@@ -5337,9 +5328,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Гармонія накладає до чотирьох голосів, а Хорус — до восьми копій вашого голосу.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Довгі пісні більше не підвішують вікно, а пошук знову працює, коли антивірус тримає завантажувач.",
   "More voices for Harmony and Chorus": "Більше голосів для Гармонії та Хорусу",
-  "Add another": "Додати ще раз",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Накласти інший голос поверх цього (Robot + Demon). Кожен домішаний голос з'являється під цими кнопками: там його можна зробити тихішим або прибрати.",
-  "Adds it again on top of your voice, so it plays twice": "Додає його ще раз поверх твого голосу, щоб він звучав двічі",
   "Change how much of it you hear, or turn it off": "Змінити, наскільки його чути, або вимкнути",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Ефекти йдуть згори донизу. Перетягни їх, щоб змінити порядок. Домішані голоси звучать поверх твого.",
   "Extra effects": "Додаткові ефекти",
@@ -5351,18 +5340,12 @@
   "Move up": "Вище",
   "Part of “{voice}”, mixed in on top of your voice.": "Частина «{voice}», домішаного поверх твого голосу.",
   "Remove “{voice}”": "Прибрати «{voice}»",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Цей голос звучить поверх твого, після твоїх ефектів. Вибери один із його ефектів у «Твій голос», щоб змінити його, або додай ще в «Додати ефекти».",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Можна домішати не більше {n} голосу. Прибери один, щоб додати інший.",
     "Можна домішати не більше {n} голосів. Прибери один, щоб додати інший.",
     "Можна домішати не більше {n} голосів. Прибери один, щоб додати інший."
   ],
   "all of it": "весь",
-  "{n} voice mixed in": [
-    "Домішано {n} голос",
-    "Домішано {n} голоси",
-    "Домішано {n} голосів"
-  ],
   "{voice} · off": "{voice} · вимк.",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "У «{voice}» немає ефектів, які можна домішати",
@@ -5384,7 +5367,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Звук у навушниках переривається рідше, а застосунок не закривається, коли гаснуть монітори.",
   "Remove effect": "Видалити ефект",
   "Remove voice": "Видалити голос",
-  "Signal flow": "Шлях сигналу",
   "Add to": "Додати до",
   "AI": "ШІ",
   "Check your API key.": "Перевір свій ключ API.",
@@ -5488,5 +5470,37 @@
   "timing your PC (about a minute)…": "заміряю швидкість вашого ПК (приблизно хвилина)…",
   "{name} isn't a sound this app can read.": "{name} не є звуком, який ця програма може прочитати.",
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ Додано «{name}». Виберіть його для звуку: Редагувати звук → Ефекти → Голос.",
-  "Remove add-on": "Видалити доповнення"
+  "Remove add-on": "Видалити доповнення",
+  "Added {effect}": "Додано: {effect}",
+  "Animals": "Тварини",
+  "Close library": "Закрити бібліотеку",
+  "Effect library": "Бібліотека ефектів",
+  "In this voice": "У цьому голосі",
+  "More settings ({n})": [
+    "Ще налаштування ({n})",
+    "Ще налаштування ({n})",
+    "Ще налаштування ({n})"
+  ],
+  "Processing order": "Порядок ефектів",
+  "Removed {effect}": "Прибрано: {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Цей голос звучить поверх твого, після твоїх ефектів. Вибери один з його ефектів у списку, щоб змінити його, або додай йому ще з бібліотеки.",
+  "What happened": "Що сталося",
+  "Your effects": "Твої ефекти",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} вже є в «{voice}»: його вибрано нижче.",
+  "{n} effect": [
+    "{n} ефект",
+    "{n} ефекти",
+    "{n} ефектів"
+  ],
+  "{n} in this voice": [
+    "{n} у цьому голосі",
+    "{n} у цьому голосі",
+    "{n} у цьому голосі"
+  ],
+  "{n} of {total} effect": [
+    "{n} з {total} ефекту",
+    "{n} з {total} ефектів",
+    "{n} з {total} ефектів"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

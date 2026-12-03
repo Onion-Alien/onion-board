@@ -13,8 +13,10 @@ pictures. Set ONIONBOARD_ONION_WATCH_ZIP (see screenshots.py) for the Triggers p
 --menu-only skips the pictures and only rewrites the menu.
 """
 import argparse
+import datetime
 import hashlib
 import html
+import json
 import os
 import re
 import subprocess
@@ -28,7 +30,11 @@ sys.path.insert(0, str(ROOT))
 from soundboard.ui.kit import theme  # noqa: E402
 
 DEFAULT = "Dark"   # the site's own pictures: no copies, no colour overrides
-SITE_THEMES = ["Halloween", "Blood Moon", "Synthwave", "Hacker", "Ocean", "Light"]
+# A limited edition (theme.LIMITED) is offered only until its last day, like in the app:
+# one whose run is over at build time drops out, and the page hides one that ends later.
+SITE_THEMES = [n for n in ["Christmas", "Halloween", "Blood Moon", "Synthwave", "Hacker", "Ocean",
+                           "Light"]
+               if n not in theme.LIMITED or theme.LIMITED[n] >= datetime.date.today()]
 BOARD_PICS = ["sounds", "voice", "triggers", "apps", "setup"]
 WATCH_PICS = ["main", "window-picker", "cut-picture", "health-bar", "categories"]
 OUT = ROOT / "site" / "screenshots" / "themes"
@@ -135,13 +141,32 @@ def menu() -> str:
             vars_ = ";".join(f"--{k}:{v}" for k, v in c.items())
             attrs = (f'data-theme="{slug(name)}" data-v="{version(name)}" '
                      f'data-vars="{vars_}"')
+        tag = ""
+        if name in theme.LIMITED:   # home.js hides it after this day
+            attrs += f' data-until="{theme.LIMITED[name].isoformat()}"'
+            tag = '<span class="lim">Limited</span>'
         rows.append(f'        <button type="button" aria-pressed="false" '
-                    f'{attrs}><i style="{swatch}"></i>{html.escape(name)}</button>')
+                    f'{attrs}><i style="{swatch}"></i>{html.escape(name)}{tag}</button>')
     return "\n".join(rows)
+
+
+def auto_look() -> str:
+    """The page's default look before anything paints, as JSON: the first limited edition
+    in SITE_THEMES while it's on (its last day as "until"), else null (Dark)."""
+    for name in SITE_THEMES:
+        if name in theme.LIMITED:
+            c = colours(name) | texture(name)
+            return json.dumps({"name": slug(name), "until": theme.LIMITED[name].isoformat(),
+                               "vars": ";".join(f"--{k}:{v}" for k, v in c.items())})
+    return "null"
 
 
 def stamp_menu():
     text = PAGE.read_text(encoding="utf-8")
+    text, n = re.subn(r"/\* auto-look \*/.*?/\* /auto-look \*/",
+                      lambda m: f"/* auto-look */{auto_look()}/* /auto-look */", text)
+    if n != 1:
+        raise SystemExit(f"{PAGE.name}: expected one /* auto-look */ marker, found {n}")
     new, n = re.subn(r"(<!-- themes -->\n).*?([ \t]*<!-- /themes -->)",
                      lambda m: m.group(1) + menu() + "\n" + m.group(2), text, flags=re.S)
     if n != 1:

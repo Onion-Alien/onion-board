@@ -5561,13 +5561,9 @@
   "Third voice": "الصوت الثالث",
   "Two to four more voices at intervals from yours: a chord, a choir.": "من صوتين إلى أربعة أصوات إضافية على مسافات من صوتك: وتر، جوقة.",
   "Add an effect to start building your voice.": "أضف تأثيرًا لبدء تصميم صوتك.",
-  "Add effects": "إضافة تأثيرات",
-  "Available effects": "التأثيرات المتاحة",
   "Choose background sounds in Simple or the Effects menu.": "اختر أصوات الخلفية في الوضع البسيط أو قائمة التأثيرات.",
   "Compare with your original voice while testing. Only you hear it.": "قارن بصوتك الأصلي أثناء الاختبار. أنت وحدك تسمعه.",
-  "Edit effect": "تعديل التأثير",
   "Effect group": "مجموعة التأثيرات",
-  "Effect settings": "إعدادات التأثير",
   "Finishing": "اللمسات النهائية",
   "Gentle": "خفيف",
   "Hear original": "سماع الأصل",
@@ -5581,14 +5577,6 @@
   "Subtle": "طفيف",
   "Warm": "دافئ",
   "Your voice": "صوتك",
-  "{n} effect on": [
-    "التأثيرات النشطة: {n}",
-    "التأثيرات النشطة: {n}",
-    "التأثيرات النشطة: {n}",
-    "التأثيرات النشطة: {n}",
-    "التأثيرات النشطة: {n}",
-    "التأثيرات النشطة: {n}"
-  ],
   "{n} setting changed": [
     "الإعدادات المعدّلة: {n}",
     "الإعدادات المعدّلة: {n}",
@@ -5625,9 +5613,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "يمكن لـ تناغم أن يجمع حتى أربعة أصوات، ولـ جوقة حتى ثماني نسخ من صوتك.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "الأغاني الطويلة لم تعد تجمّد النافذة، والبحث يعمل من جديد عندما يمسك برنامج مكافحة الفيروسات أداة التنزيل.",
   "More voices for Harmony and Chorus": "أصوات أكثر لـ تناغم و جوقة",
-  "Add another": "أضف واحدًا آخر",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "أضف صوتًا آخر فوق هذا الصوت (Robot + Demon). كل صوت تمزجه يظهر تحت هذه الأزرار: من هناك يمكنك خفضه أو إزالته.",
-  "Adds it again on top of your voice, so it plays twice": "يضيفه مرة أخرى فوق صوتك ليُسمع مرتين",
   "Change how much of it you hear, or turn it off": "غيّر مقدار ما تسمعه منه أو أوقفه",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "تعمل التأثيرات من الأعلى إلى الأسفل. اسحبها لتغيير الترتيب. الأصوات التي تمزجها تُسمع فوق صوتك.",
   "Extra effects": "تأثيرات إضافية",
@@ -5639,7 +5625,6 @@
   "Move up": "انقل للأعلى",
   "Part of “{voice}”, mixed in on top of your voice.": "جزء من «{voice}»، ممزوج فوق صوتك.",
   "Remove “{voice}”": "إزالة «{voice}»",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "هذا الصوت يُسمع فوق صوتك، بعد تأثيراتك. اختر أحد تأثيراته في «صوتك» لتغييره، أو أضف له المزيد من «إضافة تأثيرات».",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "يمكنك مزج {n} أصوات كحد أقصى. أزل واحدًا لتضيف آخر.",
     "يمكنك مزج {n} صوت كحد أقصى. أزله لتضيف آخر.",
@@ -5649,14 +5634,6 @@
     "يمكنك مزج {n} صوت كحد أقصى. أزل واحدًا لتضيف آخر."
   ],
   "all of it": "كله",
-  "{n} voice mixed in": [
-    "الأصوات الممزوجة: {n}",
-    "الأصوات الممزوجة: {n}",
-    "الأصوات الممزوجة: {n}",
-    "الأصوات الممزوجة: {n}",
-    "الأصوات الممزوجة: {n}",
-    "الأصوات الممزوجة: {n}"
-  ],
   "{voice} · off": "{voice} · متوقف",
   "{voice} · {pct}%": "{voice} · {pct}٪",
   "“{voice}” has no effects to mix in": "ليس لدى «{voice}» تأثيرات للمزج",
@@ -5678,7 +5655,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "تنقطع سماعاتك أقل، ويبقى التطبيق مفتوحًا عندما تنطفئ شاشاتك.",
   "Remove effect": "إزالة المؤثر",
   "Remove voice": "إزالة الصوت",
-  "Signal flow": "مسار الصوت",
   "Add to": "إضافة إلى",
   "AI": "ذكاء اصطناعي",
   "Check your API key.": "تحقّق من مفتاح API.",
@@ -5785,5 +5761,49 @@
   "timing your PC (about a minute)…": "جارٍ قياس سرعة جهازك (نحو دقيقة)…",
   "{name} isn't a sound this app can read.": "{name} ليس صوتًا يستطيع هذا التطبيق قراءته.",
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ أُضيف «{name}». اخترْه في صوت: تعديل الصوت → المؤثرات → صوتك.",
-  "Remove add-on": "إزالة الإضافة"
+  "Remove add-on": "إزالة الإضافة",
+  "Added {effect}": "تمت إضافة {effect}",
+  "Animals": "حيوانات",
+  "Close library": "إغلاق المكتبة",
+  "Effect library": "مكتبة المؤثرات",
+  "In this voice": "في هذا الصوت",
+  "More settings ({n})": [
+    "إعدادات أخرى ({n})",
+    "إعدادات أخرى ({n})",
+    "إعدادات أخرى ({n})",
+    "إعدادات أخرى ({n})",
+    "إعدادات أخرى ({n})",
+    "إعدادات أخرى ({n})"
+  ],
+  "Processing order": "ترتيب المؤثرات",
+  "Removed {effect}": "تمت إزالة {effect}",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "يُعزف هذا الصوت فوق صوتك، بعد مؤثراتك. اختر أحد مؤثراته في القائمة لتغييره، أو أضف إليه المزيد من المكتبة.",
+  "What happened": "ما الذي حدث",
+  "Your effects": "مؤثراتك",
+  "{effect} is already in “{voice}”: it's selected below.": "‏{effect} موجود بالفعل في «{voice}»: وهو محدد في الأسفل.",
+  "{n} effect": [
+    "{n} مؤثر",
+    "{n} مؤثر",
+    "{n} مؤثران",
+    "{n} مؤثرات",
+    "{n} مؤثرًا",
+    "{n} مؤثر"
+  ],
+  "{n} in this voice": [
+    "{n} في هذا الصوت",
+    "{n} في هذا الصوت",
+    "{n} في هذا الصوت",
+    "{n} في هذا الصوت",
+    "{n} في هذا الصوت",
+    "{n} في هذا الصوت"
+  ],
+  "{n} of {total} effect": [
+    "{n} من {total} مؤثر",
+    "{n} من {total} مؤثر",
+    "{n} من {total} مؤثر",
+    "{n} من {total} مؤثر",
+    "{n} من {total} مؤثر",
+    "{n} من {total} مؤثر"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }

@@ -5091,13 +5091,9 @@
   "Third voice": "Suara ketiga",
   "Two to four more voices at intervals from yours: a chord, a choir.": "Dua hingga empat suara lagi pada interval dari suara Anda: sebuah akor, paduan suara.",
   "Add an effect to start building your voice.": "Tambahkan efek untuk mulai membuat suaramu.",
-  "Add effects": "Tambah efek",
-  "Available effects": "Efek tersedia",
   "Choose background sounds in Simple or the Effects menu.": "Pilih suara latar di mode Sederhana atau menu Efek.",
   "Compare with your original voice while testing. Only you hear it.": "Bandingkan dengan suara aslimu saat menguji. Hanya kamu yang mendengarnya.",
-  "Edit effect": "Edit efek",
   "Effect group": "Grup efek",
-  "Effect settings": "Pengaturan efek",
   "Finishing": "Pengaturan akhir",
   "Gentle": "Lembut",
   "Hear original": "Dengarkan suara asli",
@@ -5111,9 +5107,6 @@
   "Subtle": "Tipis",
   "Warm": "Hangat",
   "Your voice": "Suaramu",
-  "{n} effect on": [
-    "{n} efek aktif"
-  ],
   "{n} setting changed": [
     "{n} pengaturan berubah"
   ],
@@ -5145,9 +5138,7 @@
   "Harmony can stack up to four voices, and Chorus up to eight copies of your voice.": "Harmoni bisa menumpuk hingga empat suara, dan Chorus hingga delapan salinan suaramu.",
   "Long songs no longer freeze the window, and searches work again when a virus scanner holds the downloader.": "Lagu panjang tak lagi membuat jendela macet, dan pencarian kembali jalan saat antivirus menahan pengunduh.",
   "More voices for Harmony and Chorus": "Lebih banyak suara untuk Harmoni dan Chorus",
-  "Add another": "Tambah lagi",
   "Add another voice on top of this one (Robot + Demon). Each one you mix in shows under these buttons: turn it down or remove it there.": "Tambahkan suara lain di atas suara ini (Robot + Demon). Setiap suara yang kamu campurkan muncul di bawah tombol ini: di sana kamu bisa mengecilkan atau menghapusnya.",
-  "Adds it again on top of your voice, so it plays twice": "Menambahkannya lagi di atas suaramu, jadi terdengar dua kali",
   "Change how much of it you hear, or turn it off": "Ubah seberapa banyak yang kamu dengar, atau matikan",
   "Effects run from top to bottom. Drag them to change the order. Voices you mix in play on top of yours.": "Efek berjalan dari atas ke bawah. Seret untuk mengubah urutan. Suara yang kamu campurkan terdengar di atas suaramu.",
   "Extra effects": "Efek tambahan",
@@ -5159,14 +5150,10 @@
   "Move up": "Pindah ke atas",
   "Part of “{voice}”, mixed in on top of your voice.": "Bagian dari “{voice}”, dicampurkan di atas suaramu.",
   "Remove “{voice}”": "Hapus “{voice}”",
-  "This voice plays on top of yours, after your own effects. Pick one of its effects in Your voice to change it, or add more to it from Add effects.": "Suara ini terdengar di atas suaramu, setelah efekmu sendiri. Pilih salah satu efeknya di “Suaramu” untuk mengubahnya, atau tambahkan lagi dari “Tambah efek”.",
   "You can mix in up to {n} voice. Remove one to add another.": [
     "Kamu bisa mencampurkan hingga {n} suara. Hapus satu untuk menambah yang lain."
   ],
   "all of it": "semuanya",
-  "{n} voice mixed in": [
-    "{n} suara dicampurkan"
-  ],
   "{voice} · off": "{voice} · mati",
   "{voice} · {pct}%": "{voice} · {pct}%",
   "“{voice}” has no effects to mix in": "“{voice}” tidak punya efek untuk dicampurkan",
@@ -5188,7 +5175,6 @@
   "Your headphones cut out less, and the app stays open when your monitors turn off.": "Headphone-mu lebih jarang terputus, dan aplikasi tetap terbuka saat monitor mati.",
   "Remove effect": "Hapus efek",
   "Remove voice": "Hapus suara",
-  "Signal flow": "Alur sinyal",
   "Add to": "Tambahkan ke",
   "AI": "AI",
   "Check your API key.": "Periksa kunci API kamu.",
@@ -5290,5 +5276,29 @@
   "timing your PC (about a minute)…": "mengukur kecepatan PC Anda (sekitar satu menit)…",
   "{name} isn't a sound this app can read.": "{name} bukan suara yang bisa dibaca aplikasi ini.",
   "✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → Voice.": "✓ “{name}” ditambahkan. Pilih di sebuah suara: Edit suara → Efek → Vokal.",
-  "Remove add-on": "Hapus add-on"
+  "Remove add-on": "Hapus add-on",
+  "Added {effect}": "{effect} ditambahkan",
+  "Animals": "Hewan",
+  "Close library": "Tutup pustaka",
+  "Effect library": "Pustaka efek",
+  "In this voice": "Di suara ini",
+  "More settings ({n})": [
+    "Pengaturan lain ({n})"
+  ],
+  "Processing order": "Urutan efek",
+  "Removed {effect}": "{effect} dihapus",
+  "This voice plays on top of yours, after your own effects. Pick one of its effects in the list to change it, or add more to it from the library.": "Suara ini diputar di atas suaramu, setelah efekmu sendiri. Pilih salah satu efeknya di daftar untuk mengubahnya, atau tambahkan lagi dari pustaka.",
+  "What happened": "Yang terjadi",
+  "Your effects": "Efekmu",
+  "{effect} is already in “{voice}”: it's selected below.": "{effect} sudah ada di “{voice}”: sudah dipilih di bawah.",
+  "{n} effect": [
+    "{n} efek"
+  ],
+  "{n} in this voice": [
+    "{n} di suara ini"
+  ],
+  "{n} of {total} effect": [
+    "{n} dari {total} efek"
+  ],
+  "{n} · {effect}": "{n} · {effect}"
 }
