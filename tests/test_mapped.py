@@ -229,10 +229,10 @@ def test_a_long_sound_playing_keeps_its_next_minutes_asked_for(app_dir, map_all,
         time.sleep(0.01)
     assert 2 * SR in asked
     e.stop_all()
-    v.done.add("main")                         # finished: the thread lets go and ends
-    while e._ahead_on and time.monotonic() < deadline:
+    v.done.add("main")                         # finished: the thread lets go and parks
+    while not e._ahead_idle and time.monotonic() < deadline:
         time.sleep(0.01)
-    assert not e._ahead_on
+    assert e._ahead_idle and e._ahead_on       # parked, kept for the next press
 
 
 def test_the_read_ahead_goes_on_when_its_sleep_fails(app_dir, map_all, monkeypatch):
@@ -267,9 +267,9 @@ def test_the_read_ahead_goes_on_when_its_sleep_fails(app_dir, map_all, monkeypat
     assert 2 * SR in asked
     e.stop_all()
     v.done.add("main")
-    while e._ahead_on and time.monotonic() < deadline:
+    while not e._ahead_idle and time.monotonic() < deadline:
         time.sleep(0.01)
-    assert not e._ahead_on
+    assert e._ahead_idle and e._ahead_on       # parked, kept for the next press
 
 
 def test_a_very_long_sound_is_never_copied_at_another_rate(app_dir, map_all, monkeypatch):
@@ -370,3 +370,39 @@ def test_a_quick_disk_plays_at_once(app_dir, map_all):
     assert v.warm is None                      # read in within the wait: nothing held
     assert e._render("main", 256).any()
     e.stop_all()
+
+
+def test_presses_start_no_new_threads(app_dir, map_all, monkeypatch):
+    """A press runs on the UI or hotkey thread, where starting a thread waits until it
+    runs (10 s to 2 min on a PC short of memory). Warming, the read-ahead and a copy at
+    the device's rate go to threads kept from the first press on."""
+    import _thread
+    from soundboard.audio import engine as E
+    store_cached("long", song(3.0))
+    d = load_cached("long")
+    monkeypatch.setattr(E, "READ_AHEAD_EVERY_S", 0.01)
+    e = engine_with("main")
+    e.stop_all()
+    v = e.play("long", d, 1.0)                 # the first press may start them
+    v.done.add("main")
+    deadline = time.monotonic() + 5
+    while not e._ahead_idle and time.monotonic() < deadline:
+        time.sleep(0.01)
+    started = []
+    real_start = _thread.start_new_thread
+    monkeypatch.setattr(_thread, "start_new_thread",
+                        lambda *a, **k: started.append(a) or real_start(*a, **k))
+    monkeypatch.setattr(threading.Thread, "start", lambda self: started.append(self))
+    for _ in range(5):
+        v = e.play("long", d, 1.0)
+        assert v is not None
+        e.seek("long", 0.5)
+        v.done.add("main")
+    assert started == []
+    v = e.play("long", d, 1.0)                 # and the parked read-ahead wakes for it
+    v.pos["main"] = 2 * SR
+    while e._ahead_idle and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert not e._ahead_idle
+    e.stop_all()
+    v.done.add("main")

@@ -24,6 +24,7 @@ can't go now is left for prune_cache, which runs after each load and at start-up
 """
 from __future__ import annotations
 
+import collections
 import ctypes
 import logging
 import mmap
@@ -33,6 +34,8 @@ import weakref
 from pathlib import Path
 
 import numpy as np
+
+from soundboard.core import pollthread
 
 log = logging.getLogger(__name__)
 
@@ -335,16 +338,31 @@ def warm(a: np.ndarray, frame: int = 0) -> None:
         log.debug("couldn't warm a mapped sound", exc_info=True)
 
 
+# One thread kept for every press's warm(), not a new one each time: a press runs on
+# the UI or hotkey thread, and Thread.start waits there until the new thread runs
+# (core.pollthread: 10 s to 2 min on a PC short of memory). All the cache files are
+# in one folder on one drive, so warms one after another are as quick as side by side.
+_warmer = pollthread.PollThread("warm")
+_warm_jobs: collections.deque = collections.deque()   # (Warming, items) not started yet
+
+
+def _warm_next() -> None:
+    """The oldest Warming's reads. A module function holding nothing once it's done:
+    a mapped array still referenced keeps its file from being deleted on Windows."""
+    w, items = _warm_jobs.popleft()
+    w._run(items)
+
+
 class Warming:
-    """warm() of some mapped sounds, on a thread of its own: `done` once they're in.
+    """warm() of some mapped sounds, on the warm thread: `done` once they're in.
     The audio thread checks `done` (a plain read) and holds a voice silent until then."""
 
     __slots__ = ("_ev",)
 
     def __init__(self, items: list[tuple[np.ndarray, int]]):
         self._ev = threading.Event()
-        threading.Thread(target=self._run, args=(items,), daemon=True,
-                         name="warm").start()
+        _warm_jobs.append((self, items))
+        _warmer.run(_warm_next)
 
     def _run(self, items):
         try:
