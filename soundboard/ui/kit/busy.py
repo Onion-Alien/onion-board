@@ -20,7 +20,7 @@ from typing import Any
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QIcon, QKeyEvent
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QApplication, QComboBox, QWidget
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core import errors
@@ -118,6 +118,13 @@ class _ClickBlocker(QObject):
         if t in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease,
                  QEvent.Type.MouseButtonDblClick):
             return True
+        if isinstance(obj, QComboBox):
+            # a box picks with the wheel and the arrow keys too: only Tab leaves it
+            if t == QEvent.Type.Wheel:
+                return True
+            return isinstance(ev, QKeyEvent) and t in (
+                QEvent.Type.KeyPress, QEvent.Type.KeyRelease) and ev.key() not in (
+                Qt.Key.Key_Tab, Qt.Key.Key_Backtab)
         return isinstance(ev, QKeyEvent) and t in (QEvent.Type.KeyPress,
                                                    QEvent.Type.KeyRelease) and ev.key() in (
             Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Select)
@@ -137,7 +144,8 @@ def set_busy(btn, on: bool):
         btn.installEventFilter(_blocker)
     if bool(btn.property("busy")) != on:
         btn.setProperty("busy", on)
-        btn.setDown(False)
+        if hasattr(btn, "setDown"):   # (a box has no pressed look)
+            btn.setDown(False)
         btn.style().unpolish(btn)
         btn.style().polish(btn)
 

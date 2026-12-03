@@ -296,6 +296,7 @@ class StatusControl(Controller):
             reason = self._show_route_status(state, bool(vm), dev, step)
         mw.mic_reason.setText(reason)
         reveal.set_shown(mw.mic_reason, bool(reason))
+        mw.routectl.lock_while_setting_up()   # (a set-up from Settings' card too)
         # a card asking for a click after a failed set-up: the report button under it
         mw.mic_report.set_failed(mic_route and button is not None and not mw._attaching
                                  and bool(mw.micctl.fail_code))
