@@ -74,11 +74,19 @@ def _db(x):
     return 10 * np.log10(np.maximum(x, 1e-12))
 
 
+def _take(data, a: int, b: int) -> np.ndarray:
+    """Frames a..b of a sound: a slice, or what a long sound playing from its file
+    (sounds.stream) has decoded there (never a wait on the UI thread)."""
+    if type(data) is np.ndarray:
+        return data[a:b]
+    return data.frames(a, b)
+
+
 def _peek(data: np.ndarray, frac: float) -> str:
     """The style the next PEEK_S seconds of a sound (from `frac` through it) sound like,
     read all at once ("" if too little is left to tell)."""
     a = int(min(max(frac, 0.0), 1.0) * len(data))
-    seg = data[a:a + int(PEEK_S * SR)]
+    seg = _take(data, a, min(len(data), a + int(PEEK_S * SR)))
     mono = seg.mean(axis=1, dtype=np.float32)
     if data.dtype == np.int16:
         mono /= 32768.0
@@ -160,7 +168,8 @@ class Groove:
         starts = self._pos + HOP * np.arange(n)
         self._pos += n * HOP
         idx = starts[:, None] + np.arange(WIN)
-        seg = data[idx]                                  # (n, WIN, 2)
+        lo = int(starts[0])
+        seg = _take(data, lo, int(starts[-1]) + WIN)[idx - lo]   # (n, WIN, 2)
         mono = seg.mean(axis=2, dtype=np.float32)
         if data.dtype == np.int16:
             mono /= 32768.0

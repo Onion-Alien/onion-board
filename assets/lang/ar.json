@@ -5667,20 +5667,6 @@
   "Auto-release RAM": "تحرير الذاكرة تلقائيًا",
   "CPU": "المعالج",
   "RAM": "الذاكرة",
-  "Ask me later": "اسألني لاحقًا",
-  "Every sound starts the moment you press it. Uses the most space.": "كل صوت يبدأ لحظة ضغطه. يستهلك أكبر مساحة.",
-  "Keep it fast": "خليه سريع",
-  "Most space long songs may take": "أقصى مساحة للأغاني الطويلة",
-  "Off for long songs": "إيقاف للأغاني الطويلة",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "يحتفظ Onion Board بنسخة جاهزة للتشغيل من كل صوت حتى يبدأ لحظة ضغطه. ملفات أصواتك الأصلية لا تُمس أبدًا.",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "يحتفظ Onion Board بنسخة جاهزة للتشغيل من كل صوت حتى يبدأ لحظة ضغطه. أصواتك تأخذ الآن {size}. ملفات أصواتك الأصلية لا تُمس أبدًا.",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "الأصوات القصيرة تبدأ فورًا كالمعتاد. الأغاني الطويلة التي لم تشغّلها مؤخرًا تحتاج ثانية لتبدأ.",
-  "Storage": "التخزين",
-  "Uses the least space. Long songs take a second to start every time.": "يستهلك أقل مساحة. الأغاني الطويلة تحتاج ثانية لتبدأ في كل مرة.",
-  "Your sounds take a lot of space": "أصواتك تأخذ مساحة كبيرة",
-  "{n} GB": "{n} جيجابايت",
-  "You can change this any time in Settings → General.": "يمكنك تغيير هذا في أي وقت من الإعدادات → عام.",
-  "Save space, up to": "وفّر المساحة، حتى",
   "A raspy old pirate": "قرصان عجوز بصوت أجش",
   "AI service": "خدمة الذكاء الاصطناعي",
   "Couldn't make that voice. Try describing it another way.": "تعذّر صنع هذا الصوت. جرّب وصفه بطريقة أخرى.",
@@ -5771,5 +5757,10 @@
     "{n} من {total} مؤثر",
     "{n} من {total} مؤثر"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "أصوات الكمبيوتر",
+  "Onion voices": "أصوات Onion",
+  "Server or voice pack": "خادم أو حزمة أصوات",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "تكلّم، ويسمع الآخرون شخصية بدلًا منك. يعمل على حاسوبك.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "أصوات تقرأ ما تكتبه، من خادم أصوات أو حزمة أصوات."
 }

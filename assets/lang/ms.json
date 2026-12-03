@@ -5187,20 +5187,6 @@
   "Auto-release RAM": "Kosongkan RAM secara automatik",
   "CPU": "CPU",
   "RAM": "RAM",
-  "Ask me later": "Tanya saya nanti",
-  "Every sound starts the moment you press it. Uses the most space.": "Setiap bunyi bermula sebaik sahaja anda tekan. Guna ruang paling banyak.",
-  "Keep it fast": "Kekalkan pantas",
-  "Most space long songs may take": "Ruang maksimum untuk lagu panjang",
-  "Off for long songs": "Mati untuk lagu panjang",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board menyimpan salinan sedia main bagi setiap bunyi supaya ia bermula sebaik sahaja anda tekan. Fail bunyi anda sendiri tidak pernah disentuh.",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board menyimpan salinan sedia main bagi setiap bunyi supaya ia bermula sebaik sahaja anda tekan. Bunyi anda kini guna {size}. Fail bunyi anda sendiri tidak pernah disentuh.",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Bunyi pendek masih bermula serta-merta. Lagu panjang yang anda tidak main kebelakangan ini ambil sesaat untuk bermula.",
-  "Storage": "Storan",
-  "Uses the least space. Long songs take a second to start every time.": "Guna ruang paling sedikit. Lagu panjang ambil sesaat untuk bermula setiap kali.",
-  "Your sounds take a lot of space": "Bunyi anda guna banyak ruang",
-  "{n} GB": "{n} GB",
-  "You can change this any time in Settings → General.": "Anda boleh tukar ini bila-bila masa di Tetapan → Umum.",
-  "Save space, up to": "Jimat ruang, sehingga",
   "A raspy old pirate": "Lanun tua bersuara serak",
   "AI service": "Perkhidmatan AI",
   "Couldn't make that voice. Try describing it another way.": "Suara itu tidak dapat dibuat. Cuba terangkan dengan cara lain.",
@@ -5266,5 +5252,10 @@
   "{n} of {total} effect": [
     "{n} daripada {total} kesan"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "Suara komputer",
+  "Onion voices": "Suara Onion",
+  "Server or voice pack": "Pelayan atau pek suara",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Bercakap, dan orang lain dengar watak, bukan anda. Berjalan di PC anda.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Suara yang membaca apa yang anda taip, daripada pelayan suara atau pek suara."
 }

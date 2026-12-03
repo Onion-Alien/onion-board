@@ -5283,20 +5283,6 @@
   "Auto-release RAM": "Αυτόματη αποδέσμευση RAM",
   "CPU": "Επεξεργαστής",
   "RAM": "RAM",
-  "Ask me later": "Ρώτα με αργότερα",
-  "Every sound starts the moment you press it. Uses the most space.": "Κάθε ήχος ξεκινά τη στιγμή που τον πατάς. Πιάνει τον περισσότερο χώρο.",
-  "Keep it fast": "Κράτα το γρήγορο",
-  "Most space long songs may take": "Μέγιστος χώρος για μεγάλα τραγούδια",
-  "Off for long songs": "Ανενεργό για μεγάλα τραγούδια",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Το Onion Board κρατά ένα έτοιμο αντίγραφο κάθε ήχου ώστε να ξεκινά τη στιγμή που τον πατάς. Τα δικά σου αρχεία ήχου δεν τα αγγίζει ποτέ.",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Το Onion Board κρατά ένα έτοιμο αντίγραφο κάθε ήχου ώστε να ξεκινά τη στιγμή που τον πατάς. Οι δικοί σου πιάνουν τώρα {size}. Τα δικά σου αρχεία ήχου δεν τα αγγίζει ποτέ.",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Οι σύντομοι ήχοι ξεκινούν ακόμα αμέσως. Τα μεγάλα τραγούδια που δεν έπαιξες πρόσφατα θέλουν ένα δευτερόλεπτο να ξεκινήσουν.",
-  "Storage": "Αποθηκευτικός χώρος",
-  "Uses the least space. Long songs take a second to start every time.": "Πιάνει τον λιγότερο χώρο. Τα μεγάλα τραγούδια θέλουν ένα δευτερόλεπτο να ξεκινήσουν κάθε φορά.",
-  "Your sounds take a lot of space": "Οι ήχοι σου πιάνουν πολύ χώρο",
-  "{n} GB": "{n} GB",
-  "You can change this any time in Settings → General.": "Μπορείς να το αλλάξεις όποτε θες στις Ρυθμίσεις → Γενικά.",
-  "Save space, up to": "Εξοικονόμηση χώρου, έως",
   "A raspy old pirate": "Ένας βραχνός γέρος πειρατής",
   "AI service": "Υπηρεσία AI",
   "Couldn't make that voice. Try describing it another way.": "Δεν ήταν δυνατό να φτιαχτεί αυτή η φωνή. Δοκίμασε να την περιγράψεις αλλιώς.",
@@ -5367,5 +5353,10 @@
     "{n} από {total} εφέ",
     "{n} από {total} εφέ"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "Φωνές υπολογιστή",
+  "Onion voices": "Φωνές Onion",
+  "Server or voice pack": "Διακομιστής ή πακέτο φωνών",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Μίλα, και οι άλλοι ακούν έναν χαρακτήρα αντί για σένα. Τρέχει στο PC σου.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Φωνές που διαβάζουν ό,τι γράφεις, από διακομιστή φωνής ή πακέτο φωνών."
 }

@@ -5283,20 +5283,6 @@
   "Auto-release RAM": "Libérer la RAM automatiquement",
   "CPU": "Processeur",
   "RAM": "RAM",
-  "Ask me later": "Me demander plus tard",
-  "Every sound starts the moment you press it. Uses the most space.": "Chaque son démarre dès que tu appuies. Prend le plus de place.",
-  "Keep it fast": "Garder rapide",
-  "Most space long songs may take": "Place maximale pour les longues chansons",
-  "Off for long songs": "Désactivé pour les longues chansons",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board garde une copie prête à jouer de chaque son pour qu'il démarre dès que tu appuies. Tes propres fichiers audio ne sont jamais touchés.",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board garde une copie prête à jouer de chaque son pour qu'il démarre dès que tu appuies. Les tiens prennent {size} maintenant. Tes propres fichiers audio ne sont jamais touchés.",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "Les sons courts démarrent toujours tout de suite. Les longues chansons que tu n'as pas jouées récemment mettent une seconde à démarrer.",
-  "Storage": "Stockage",
-  "Uses the least space. Long songs take a second to start every time.": "Prend le moins de place. Les longues chansons mettent une seconde à démarrer à chaque fois.",
-  "Your sounds take a lot of space": "Tes sons prennent beaucoup de place",
-  "{n} GB": "{n} Go",
-  "You can change this any time in Settings → General.": "Tu peux changer ça quand tu veux dans Paramètres → Général.",
-  "Save space, up to": "Gagner de la place, jusqu'à",
   "A raspy old pirate": "Un vieux pirate à la voix rauque",
   "AI service": "Service d'IA",
   "Couldn't make that voice. Try describing it another way.": "Impossible de créer cette voix. Essaie de la décrire autrement.",
@@ -5367,5 +5353,10 @@
     "{n} sur {total} effet",
     "{n} sur {total} effets"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "Voix d'ordinateur",
+  "Onion voices": "Voix Onion",
+  "Server or voice pack": "Serveur ou pack de voix",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "Parle, et les autres entendent un personnage à ta place. Tourne sur ton PC.",
+  "Voices that read out what you type, from a voice server or a voice pack.": "Des voix qui lisent ce que tu tapes, depuis un serveur de voix ou un pack de voix."
 }

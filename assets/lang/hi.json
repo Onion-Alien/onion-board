@@ -5283,20 +5283,6 @@
   "Auto-release RAM": "अपने आप RAM खाली करें",
   "CPU": "CPU",
   "RAM": "RAM",
-  "Ask me later": "बाद में पूछना",
-  "Every sound starts the moment you press it. Uses the most space.": "हर साउंड दबाते ही शुरू हो जाता है। सबसे ज़्यादा जगह लेता है।",
-  "Keep it fast": "तेज़ ही रखो",
-  "Most space long songs may take": "लंबे गानों के लिए सबसे ज़्यादा जगह",
-  "Off for long songs": "लंबे गानों के लिए बंद",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Your own sound files are never touched.": "Onion Board हर साउंड की चलने के लिए तैयार कॉपी रखता है ताकि दबाते ही शुरू हो जाए। तुम्हारी अपनी साउंड फ़ाइलें कभी नहीं छुई जातीं।",
-  "Onion Board keeps a ready-to-play copy of each sound so it starts the moment you press it. Yours take {size} now. Your own sound files are never touched.": "Onion Board हर साउंड की चलने के लिए तैयार कॉपी रखता है ताकि दबाते ही शुरू हो जाए। तुम्हारे साउंड अभी {size} ले रहे हैं। तुम्हारी अपनी साउंड फ़ाइलें कभी नहीं छुई जातीं।",
-  "Short sounds still start at once. Long songs you haven't played lately take a second to start.": "छोटे साउंड अब भी तुरंत शुरू होते हैं। जो लंबे गाने तुमने हाल में नहीं चलाए, उन्हें शुरू होने में एक सेकंड लगता है।",
-  "Storage": "स्टोरेज",
-  "Uses the least space. Long songs take a second to start every time.": "सबसे कम जगह लेता है। लंबे गानों को हर बार शुरू होने में एक सेकंड लगता है।",
-  "Your sounds take a lot of space": "तुम्हारे साउंड बहुत जगह ले रहे हैं",
-  "{n} GB": "{n} GB",
-  "You can change this any time in Settings → General.": "तुम इसे कभी भी सेटिंग्स → जनरल में बदल सकते हो।",
-  "Save space, up to": "जगह बचाओ, ज़्यादा से ज़्यादा",
   "A raspy old pirate": "एक खुरदरी आवाज़ वाला बूढ़ा समुद्री डाकू",
   "AI service": "AI सेवा",
   "Couldn't make that voice. Try describing it another way.": "वह आवाज़ नहीं बन पाई। इसे किसी और तरह से बताकर देखें।",
@@ -5367,5 +5353,10 @@
     "{total} में से {n} इफ़ेक्ट",
     "{total} में से {n} इफ़ेक्ट"
   ],
-  "{n} · {effect}": "{n} · {effect}"
+  "{n} · {effect}": "{n} · {effect}",
+  "Computer voices": "कंप्यूटर आवाज़ें",
+  "Onion voices": "Onion आवाज़ें",
+  "Server or voice pack": "सर्वर या वॉइस पैक",
+  "Talk, and others hear a character instead of you. Runs on your PC.": "आप बोलें, और बाकी लोग आपकी जगह एक किरदार सुनें। आपके PC पर चलता है।",
+  "Voices that read out what you type, from a voice server or a voice pack.": "आवाज़ें जो आपका टाइप किया हुआ पढ़ती हैं, वॉइस सर्वर या वॉइस पैक से।"
 }

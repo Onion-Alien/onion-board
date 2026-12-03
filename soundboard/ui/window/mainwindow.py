@@ -126,7 +126,6 @@ class Bridge(QObject):
     ffmpeg = Signal(object, object)            # ffmpegget.Health, after a fix: "" or its error
     ffmpeg_progress = Signal(int)              # percent of FFmpeg downloaded (-1: not known)
     slept = Signal(str)                        # id: a long sound left asleep (cachecontrol)
-    cache_size = Signal(object)                # bytes the sound cache takes (cachecontrol)
 
 
 START_W, START_H = 1180, 720   # the window's first size, on a screen with room for it
@@ -278,7 +277,6 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.bridge.loaded.connect(self.editctl._on_loaded)   # after: the pad is ready
         self.bridge.loaded.connect(self.cachectl.on_loaded)
         self.bridge.slept.connect(self.cachectl.on_slept)
-        self.bridge.cache_size.connect(self.cachectl.on_size)
         self.bridge.render_progress.connect(self.editctl._on_progress)
         self.bridge.imported.connect(self.impctl.on_imported)
         self.bridge.preview.connect(self.playctl._on_fx_preview)

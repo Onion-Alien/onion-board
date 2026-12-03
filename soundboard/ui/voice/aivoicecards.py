@@ -291,15 +291,16 @@ class AiVoiceCards(_Panel):
             b.set_detail(_("Checking…") if online is None
                          else _("Online") if online else _("Offline"))
             b.setChecked(on)
-        self.server_box.setVisible(bool(servers))
 
     def _place_servers(self):
-        g, cols = self._server_grid, self._tile_cols
-        for i, b in enumerate(self._server_tiles.values()):
+        """The server cards, then Add voices last (alone while there are none)."""
+        g, cols = self._server_grid, max(1, self._tile_cols)
+        cards = [*self._server_tiles.values(), self.add_tile]
+        for i, b in enumerate(cards):
             g.removeWidget(b)
             g.addWidget(b, i // cols, i % cols)
         for c in range(MAX_COLS + 1):   # spare width after the last card, not between
-            g.setColumnStretch(c, 1 if c == min(cols, len(self._server_tiles)) else 0)
+            g.setColumnStretch(c, 1 if c == min(cols, len(cards)) else 0)
         self._size_servers()
 
     def _size_servers(self):
@@ -308,13 +309,14 @@ class AiVoiceCards(_Panel):
         stretching its columns made the cards a few pixels wider)."""
         cols = max(1, self._tile_cols)
         w = (self.width() - (cols - 1) * TILE_GAP) // cols
-        for b in self._server_tiles.values():
+        for b in (*self._server_tiles.values(), self.add_tile):
             b.setFixedWidth(max(w, DETAIL_MIN_W if self._detailed else TILE_MIN_W))
 
     def show_detailed(self):
         """Every card the big kind, saying what its voice sounds like."""
         self._detailed = True
-        for b in (*self._tile.values(), self.make_tile, *self._server_tiles.values()):
+        for b in (*self._tile.values(), self.make_tile, self.add_tile,
+                  *self._server_tiles.values()):
             b.set_detailed(True)
         self._tile_cols = 0   # refit for the new width a voice needs
         self._fit_width(self.width())
