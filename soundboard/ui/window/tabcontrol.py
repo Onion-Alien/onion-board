@@ -8,7 +8,7 @@ UI thread."""
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -22,14 +22,14 @@ from soundboard.ui.kit import icons
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
-from soundboard.ui.apps.appspanel import AppsTab
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.livedot import set_tab_live
 from soundboard.ui.window.railtabs import set_tab_new
-from soundboard.ui.store.storetab import StoreTab
-from soundboard.ui.voice.voicepanel import VoicePanel
 
 if TYPE_CHECKING:
+    # (the tabs' own code is imported when a tab is made: windowtabs._make_tab)
+    from soundboard.ui.triggers.triggerstab import TriggersTab
+    from soundboard.ui.voice.voicepanel import VoicePanel
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)
@@ -403,12 +403,12 @@ class TabControl(Controller):
             mw.load_triggers()
         if hasattr(mw.fitctl, "_fit"):
             if key in ("voice", "triggers"):
-                assert not isinstance(new, (AppsTab, StoreTab))
-                mw.fitctl._tab_steps[key] = new.fit_steps()
+                tab = cast("VoicePanel | TriggersTab | taboff.TabOff", new)
+                mw.fitctl._tab_steps[key] = tab.fit_steps()
                 mw.fitctl._fit.extend(mw.fitctl._tab_steps[key])
             if key == "voice":
-                assert isinstance(new, (VoicePanel, taboff.TabOff))
-                mw.fitctl._stack_cols = (*mw.fitctl._stack_cols[:1], *new.stack_steps())
+                voice = cast("VoicePanel | taboff.TabOff", new)
+                mw.fitctl._stack_cols = (*mw.fitctl._stack_cols[:1], *voice.stack_steps())
             mw.fitctl._refit()
 
     def _count_tab(self, i: int):
