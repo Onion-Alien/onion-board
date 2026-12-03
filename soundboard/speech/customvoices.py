@@ -39,7 +39,7 @@ import soundfile as sf
 
 from soundboard.sounds import library
 from soundboard.online import net, netlog
-from soundboard.speech import piper
+from soundboard.speech import piper, pocketttsvoices
 from soundboard.speech.tts import TTS_RATE, SapiTTS
 from soundboard.core import errors
 
@@ -439,6 +439,8 @@ def label(name: str) -> str:
         return f"{name[len(PREFIX):]} (custom)"
     if name.startswith(piper.PREFIX):
         return _language_voices.get(name, name[len(piper.PREFIX):])
+    if name.startswith(pocketttsvoices.PREFIX):
+        return pocketttsvoices.label(name)
     return name.replace("Microsoft ", "").replace(" Desktop", "")
 
 
@@ -467,6 +469,10 @@ def language_voices() -> dict[str, tuple[Path, str, str]]:
     return found
 
 
+# the voices that aren't Windows' own: custom, clip (Pocket TTS) and language voices
+_NOT_WINDOWS = (PREFIX, piper.PREFIX, pocketttsvoices.PREFIX)
+
+
 class VoiceSet(SapiTTS):
     """The Windows voices plus the custom ones and the languages' own voices, as one
     TTS for the Speaker: the custom ones are added to `voices` / `voice_langs` as
@@ -478,15 +484,17 @@ class VoiceSet(SapiTTS):
         self.problems: list[str] = []
         self.languages: dict[str, tuple[Path, str, str]] = {}
         self.reader = piper.PiperReader()
+        self.clip_voices: dict[str, pocketttsvoices.ClipVoice] = {}   # Pocket TTS's
 
     def _merge(self):
-        win = [v for v in self.voices if not v.startswith((PREFIX, piper.PREFIX))]
-        self.voices = win + list(self.custom) + list(self.languages)
+        win = [v for v in self.voices if not v.startswith(_NOT_WINDOWS)]
+        self.voices = win + list(self.custom) + list(self.clip_voices) + list(self.languages)
         self.voice_langs = {k: v for k, v in self.voice_langs.items()
-                            if not k.startswith((PREFIX, piper.PREFIX))}
+                            if not k.startswith(_NOT_WINDOWS)}
         self.voice_langs.update({k: v.language for k, v in self.custom.items()})
+        self.voice_langs.update({k: pocketttsvoices.LANGUAGE for k in self.clip_voices})
         self.voice_langs.update({k: v[1] for k, v in self.languages.items()})
-        if self.custom or self.languages:
+        if self.custom or self.languages or self.clip_voices:
             self.error = ""     # Windows speech failing doesn't stop the others
 
     def _load_custom(self):
@@ -495,6 +503,11 @@ class VoiceSet(SapiTTS):
         self.problems = problems
         for p in problems:
             log.warning("custom voice: %s", p)
+        try:
+            self.clip_voices = pocketttsvoices.by_id()
+        except OSError:
+            log.exception("couldn't list the clip voices")
+            self.clip_voices = {}
         try:
             self.languages = language_voices()
         except Exception:  # noqa: BLE001 - a bad add-on folder must not cost the others
@@ -521,7 +534,7 @@ class VoiceSet(SapiTTS):
         for when a language's own voice can't be read (no AI voices add-on, or an old
         one without reader.py)."""
         return super().voice_for(lang, prefer, among=[
-            v for v in self.voices if not v.startswith((PREFIX, piper.PREFIX))])
+            v for v in self.voices if not v.startswith(_NOT_WINDOWS)])
 
     def warm_language(self, voice: str) -> None:
         """Load a language's voice now (a few seconds the first time), so the first
@@ -535,6 +548,8 @@ class VoiceSet(SapiTTS):
     def close(self):
         super().close()
         self.reader.close()
+        if self.clip_voices:
+            pocketttsvoices.reader().close()
 
     def _start(self):
         super()._start()        # a restarted Windows engine relists only its own voices
@@ -567,6 +582,11 @@ class VoiceSet(SapiTTS):
             if lv is None:
                 raise RuntimeError("that language's voice isn't downloaded")
             return self.reader.synth(text, lv[0], rate)
+        if voice.startswith(pocketttsvoices.PREFIX):
+            cv = self.clip_voices.get(voice) or pocketttsvoices.by_id().get(voice)
+            if cv is None:
+                raise RuntimeError("that clip voice was removed")
+            return pocketttsvoices.reader().synth(text, cv.path, rate)
         if not voice.startswith(PREFIX):
             return super().synth(text, voice, rate)
         cv = self.custom.get(voice)

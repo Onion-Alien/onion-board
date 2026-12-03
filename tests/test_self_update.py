@@ -474,6 +474,32 @@ def test_next_start_says_whether_the_update_worked(window, boxes):
     assert len(boxes.shown) == n
 
 
+
+def test_a_slow_installer_delete_never_holds_up_the_start(window, monkeypatch):
+    """A virus scanner can hold the old installer for 10-30 s while it's deleted:
+    the window must not wait for that."""
+    import threading
+    import time
+    from pathlib import Path
+    updates.UPDATES_DIR.mkdir(parents=True, exist_ok=True)
+    setup = updates.UPDATES_DIR / "OnionBoardSetup-9.0.0.exe"
+    setup.write_bytes(b"x")
+    release, real_unlink = threading.Event(), Path.unlink
+
+    def slow_unlink(self, *a, **k):
+        release.wait(5)
+        real_unlink(self, *a, **k)
+
+    monkeypatch.setattr(Path, "unlink", slow_unlink)
+    t0 = time.monotonic()
+    window.updctl.after_update()
+    assert time.monotonic() - t0 < 2
+    release.set()
+    for th in threading.enumerate():
+        if th.name == "update-cleanup":
+            th.join(5)
+    assert not setup.exists()
+
 # --------------------------------------------------------------------------- urgent fixes
 
 def _urgent():
