@@ -206,3 +206,25 @@ def test_no_scroll_bar_at_common_laptop_sizes(window):  # noqa: F811
         window.resize(*size)
         pump(14)
         assert dock.view.verticalScrollBar().maximum() == 0, size
+
+
+def test_click_outside_folds_it_inside_keeps_it(window):  # noqa: F811
+    dock = shown(window)
+    dock.set_open(True)
+    pump()
+    sp = window.speed_btn
+    QTest.mouseClick(sp.fx["reverb"], Qt.MouseButton.LeftButton)   # in the panel
+    pump()
+    assert dock.is_open()
+    QTest.mouseClick(window.sounds_toolbar, Qt.MouseButton.RightButton)   # not a left
+    pump()
+    assert dock.is_open()
+    QTest.mouseClick(window.sounds_toolbar, Qt.MouseButton.LeftButton)   # outside it
+    pump()
+    assert not dock.is_open() and not sp.pop.isVisible()
+    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton)   # the header still opens
+    pump()
+    assert dock.is_open()
+    window.speed_btn.click()   # and the player bar's button still folds it
+    pump()
+    assert not dock.is_open()

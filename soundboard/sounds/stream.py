@@ -51,6 +51,7 @@ PRE_S = 0.05               # a resampler restarted mid-way runs this long before
 EQ_PRE_S = 0.5             # the EQ's filters, likewise (their memory is longer)
 REST_S = 0.002             # the decoder's rest after each piece: never a burst of work
 IDLE_S = 10.0              # nothing read or wanted this long: its pieces and file let go
+WARM_KEEP_S = 2.0          # a press's or seek's spot is kept decoded this long, played or not
 MAX_SECONDS = 120 * 60     # decoding.MAX_SECONDS: only the first two hours of a file
 WHOLE_WARN = 30 * 60 * SR  # reading more than this into memory at once is logged
 
@@ -212,13 +213,17 @@ def _lined_up(k: int, rate: int, dst: int, pre: int) -> tuple[int, int]:
 
 class _Reader:
     """A plan's audio from any frame on, read from one open file (its seek index is kept
-    while it's open: a second seek in an MP3 is ~0.2 ms, the first one ~10-60 ms)."""
+    while it's open: a seek in an MP3 is ~0.2 ms once the file has been read up to there,
+    else libsndfile reads every frame on the way: 0.1-0.25 s to the middle of a 30-minute
+    MP3, seconds on a PC short of memory)."""
 
     def __init__(self, plan: _Plan):
         self.plan = plan
         self._f: sf.SoundFile | None = None
+        self.indexed = False   # (index: its MP3 read through once)
 
     def close(self):
+        self.indexed = False
         f, self._f = self._f, None
         if f is not None:
             with contextlib.suppress(Exception):
@@ -228,6 +233,22 @@ class _Reader:
         if self._f is None:
             self._f = sf.SoundFile(self.plan.path)
         return self._f
+
+    def index(self) -> None:
+        """An open MP3 read through to its end once (headers only, the GIL let go), so every
+        later seek in it is instant, and back to where it was: the decoder does this once
+        it's ahead, so a seek far into a long song doesn't wait for it then."""
+        f = self._f
+        if f is None or self.indexed:
+            return
+        self.indexed = True
+        if f.format != "MP3" or f.frames < 2:
+            return
+        at = f.tell()
+        try:
+            f.seek(f.frames - 1)
+        finally:
+            f.seek(at)
 
     def _src(self, k: int) -> Generator[np.ndarray, None, None]:
         """The file at SR from frame k to its end (plan.src_n frames in all)."""
@@ -366,6 +387,7 @@ class _Core:
         self.want: dict[object, tuple[int, bool]] = {}   # who -> (frame, loops)
         self.read_at = -1      # where the audio thread last read (one plain write a block)
         self.used = 0.0        # when it was last read or wanted
+        self.warm_spot = (-1, 0.0)   # (frame, when) of the last press or seek
         self.underruns = 0
         self.said_under = 0   # underruns already logged
         self._failed = False
@@ -442,18 +464,29 @@ class _Core:
         self.used = time.monotonic()
         k = min(max(int(frame), 0), self.n - 1) // PIECE
         self.read_at = k * PIECE
+        # kept (and decoded ahead of) until it plays: the audio thread's next read may
+        # still be where it was, and what's decoded only for here was let go again
+        self.warm_spot = (k * PIECE, self.used)
         self.decode(k)
         if frame - k * PIECE > PIECE // 2:
             self.decode(k + 1)
         _decoder.wake()
 
+    def _spots(self) -> list[tuple[int, bool]]:
+        """(frame, loops) of every place it plays or is about to."""
+        spots = list(self.want.values())
+        loops = any(lp for _f, lp in spots)
+        if self.read_at >= 0:
+            spots.append((self.read_at, loops))
+        frame, at = self.warm_spot
+        if frame >= 0 and time.monotonic() - at < WARM_KEEP_S:
+            spots.append((frame, loops))
+        return spots
+
     def keep(self) -> set[int]:
         """The pieces wanted now: around every place it plays, wrapping for a loop."""
         out: set[int] = set()
-        spots = list(self.want.values())
-        if self.read_at >= 0:
-            spots.append((self.read_at, any(lp for _f, lp in spots)))
-        for frame, loops in spots:
+        for frame, loops in self._spots():
             k = min(max(int(frame), 0), self.n) // PIECE
             for i in range(k - BACK_PIECES, k + AHEAD_PIECES + 1):
                 if 0 <= i < self.count:
@@ -465,10 +498,7 @@ class _Core:
     def next_job(self) -> tuple[float, int] | None:
         """(how soon it's needed, piece) of the next piece to decode, or None."""
         best = None
-        spots = list(self.want.values())
-        if self.read_at >= 0:
-            spots.append((self.read_at, any(lp for _f, lp in spots)))
-        for frame, loops in spots:
+        for frame, loops in self._spots():
             k = min(max(int(frame), 0), self.n) // PIECE
             for d in range(AHEAD_PIECES + 1):
                 i = k + d
@@ -505,6 +535,16 @@ class _Core:
                 self._read.close()
             finally:
                 self._read_lock.release()
+
+    def index(self) -> None:
+        """Nothing to decode for now: the playing file's seek index built (_Reader.index)."""
+        if self._play.indexed or self._play._f is None:
+            return
+        with self._play_lock:
+            try:
+                self._play.index()
+            except Exception:  # noqa: BLE001 - only a speed-up: seeks still work without it
+                log.debug("couldn't index %s", self.name, exc_info=True)
 
     @property
     def busy(self) -> bool:
@@ -590,7 +630,11 @@ class _Decoder:
                     job = c.next_job()
                     if job is not None and (best is None or job[0] < best[0]):
                         best = (job[0], c, job[1])
-                if best is None:
+                if best is None:   # every stream is ahead: time to index their files
+                    for c in cores:
+                        if c.want or c.read_at >= 0:
+                            c.index()
+                    c = None
                     break
                 try:
                     best[1].decode(best[2])

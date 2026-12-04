@@ -16,7 +16,7 @@ from soundboard.online import ytworker
 from soundboard.audio.engine import SR, Engine
 from soundboard.audio.engineparts import LITE_BLOCK_S
 from soundboard.core import exitwatch
-from soundboard.audio import appaudio
+from soundboard.audio import appaudio, nativeengine
 from soundboard.mic import directmic, voicesdk
 from soundboard.core import achievements, autostart, reset, trash
 from soundboard.sounds import library
@@ -416,6 +416,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._pending_note: str | None = None
         if self.cfg.load_note:   # settings came from a backup or the defaults: say so
             QTimer.singleShot(1200, self._show_load_note)
+        if nativeengine.failed():   # the audio engine's DLL didn't load: Python plays it all
+            QTimer.singleShot(1500, self, self._tell_engine_failed)
         QTimer.singleShot(TLS_WARM_MS, self, self._warm_tls)
         QTimer.singleShot(TLS_WARM_MS, self, self._precompile_addons)
 
@@ -460,6 +462,14 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.tell(_("Settings were restored"), note, "warn", 0, key="load-note",
                   action=(_("Open folder"),
                           lambda: busy.open_folder(library.CONFIG_PATH.parent, window=self)))
+
+    def _tell_engine_failed(self):
+        """The native audio engine wouldn't load (a damaged or blocked install): the app
+        works, sounds play from the older mixer; a card that stays until it's closed."""
+        self.tell(_("The audio engine didn't start"),
+                  _("Sounds still play, the older way, and may stutter when your PC is busy. "
+                    "Reinstalling Onion Board usually fixes this."), "warn", 0,
+                  key="engine-failed")
 
     # ------------------------------------------------------------------ UI build
     def _on_download_started(self, url: str, title: str, kind: str, secs: float = 0.0):
