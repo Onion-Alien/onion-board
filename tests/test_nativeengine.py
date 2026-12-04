@@ -67,12 +67,30 @@ def settle(n, lane=HEAR):
 
 # ------------------------------------------------------------------- the switch
 
-def test_off_unless_switched_on(monkeypatch):
+def test_on_unless_switched_off(monkeypatch):
     monkeypatch.delenv(nativeengine.ENV, raising=False)
-    assert nativeengine.get() is None
-    assert Engine().native is None
+    assert nativeengine.wanted()
+    monkeypatch.setenv(nativeengine.ENV, "1")
+    assert nativeengine.wanted()
     monkeypatch.setenv(nativeengine.ENV, "0")
-    assert nativeengine.get() is None
+    assert not nativeengine.wanted()
+    assert nativeengine.get() is None and nativeengine.failed() is None
+    assert Engine().native is None
+
+
+def test_a_dll_that_wont_load_says_why_and_python_plays(monkeypatch, tmp_path):
+    monkeypatch.delenv(nativeengine.ENV, raising=False)
+    monkeypatch.setattr(nativeengine, "_path", lambda: tmp_path / "nothing.dll")
+    monkeypatch.setattr(nativeengine, "_ONE", None)
+    monkeypatch.setattr(nativeengine, "_TRIED", False)
+    monkeypatch.setattr(nativeengine, "_WHY", None)
+    assert nativeengine.failed() is None   # (not tried yet)
+    e = engine_for()
+    assert e.native is None and nativeengine.failed()
+    e.play("pad", tone(), 1.0)
+    o = np.zeros((B, 2), np.float32)
+    e._cb_mon(o, B, None, None)
+    assert o.any()   # Python's mixer, as before the engine
 
 
 def test_a_missing_dll_leaves_python_playing(tmp_path):
@@ -605,6 +623,9 @@ class FakeNative:
     def heard(self, lane):
         return self.on[lane]
 
+    def peak(self, lane):
+        return 0.25
+
     def active(self, lane, on):
         self.on[lane] = on
         self.calls.append(("active", lane, on))
@@ -638,6 +659,115 @@ def block(e, out):
     o = np.zeros((B, 2), np.float32)
     {"main": e._cb_main, "mon": e._cb_mon, "obs": e._cb_obs}[out](o, B, None, None)
     return o
+
+
+# ------------------------------------------------------------------- Python not mixing
+
+def test_while_a_lane_plays_python_mixes_nothing_but_keeps_every_place(monkeypatch):
+    e = engine_native()
+    v = e.play("pad", tone(), 1.0)
+    looped = e.play("loop", tone(0.05), 1.0, loop=True)
+    for out in ("main", "mon", "obs"):
+        block(e, out)          # (Python fades out over this one)
+    mixed = []
+    for name in ("_main", "_mon", "_obs", "_render"):
+        monkeypatch.setattr(e, name, lambda *a, _n=name, **k: mixed.append(_n))
+    for out in ("main", "mon", "obs"):
+        for k in range(2, 6):
+            assert not block(e, out).any()
+            assert v.pos[out] == k * B
+        assert e.native.heard(nativeengine.LANES[out])
+        n = len(looped.data[out])
+        assert 0 <= looped.pos[out] < n and out not in looped.done   # wrapped, still on
+    assert not mixed
+    assert min(e.level_main, e.level_mon, e.level_obs) >= 0.25   # (the lane's peak)
+
+
+def test_a_one_shot_ends_on_pythons_side_while_the_lane_plays_it():
+    e = engine_native()
+    v = e.play("pad", tone(0.03), 1.0)
+    for _ in range(int(0.03 * SR) // B + 3):
+        block(e, "mon")
+    assert "mon" in v.done and v.pos["mon"] == len(v.data["mon"])
+
+
+def test_a_paused_or_stopped_voice_is_tracked_too():
+    e = engine_native()
+    v = e.play("pad", tone(), 1.0)
+    block(e, "mon")
+    block(e, "mon")
+    v.paused = True
+    at = v.pos["mon"]
+    block(e, "mon")
+    assert v.pos["mon"] == at and v.gate["mon"] == 0.0
+    v.paused = False
+    block(e, "mon")
+    assert v.pos["mon"] == at + B
+    v.stopping = True
+    block(e, "mon")
+    assert "mon" in v.done
+
+
+def test_the_rings_python_would_read_are_drained_while_the_lane_plays():
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    src = e.add_aux("game")
+    src.monitor = True
+    block(e, "mon")
+    block(e, "mon")
+    chunk = music(B / SR, amp=0.1)
+    for _ in range(int(1.5 * SR) // B):
+        e.feed_aux(src, chunk)
+        e.feed_radio(chunk)
+        block(e, "mon")
+    assert e.native.heard(HEAR)
+    # read as fast as they're written: never over their most, so nothing was skipped
+    assert src.ring_mon.overflows == 0 and e.ring_rmon.overflows == 0
+
+
+def test_python_mixes_again_where_it_left_off_when_handed_back():
+    e = engine_native()
+    v = e.play("pad", tone(), 1.0)
+    for _ in range(4):
+        block(e, "mon")
+    assert v.pos["mon"] == 4 * B
+    e.sound_speed = 1.25
+    out = block(e, "mon")
+    assert out.any() and not e.native.heard(HEAR)
+    assert v.pos["mon"] == pytest.approx(4 * B + 1.25 * B, abs=2)
+
+
+@pytest.mark.parametrize("reader", ["copies", "rec", "tap"])
+def test_python_still_mixes_what_is_sent_while_something_reads_it(reader):
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    if reader == "copies":
+        got = []
+
+        class Copy:
+            def write(self, x):
+                got.append(x.copy())
+        e.copies = (Copy(),)
+    elif reader == "rec":
+        e._rec_buf, e._rec_frames_left = [], 10 * B
+    else:
+        e.main_tap = []
+    for _ in range(4):
+        block(e, "main")
+    assert e.native.heard(SEND)   # the lane is heard ...
+    read = (got if reader == "copies" else e._rec_buf if reader == "rec" else e.main_tap)
+    assert len(read) >= 3 and read[-1].any()   # ... and the reader still gets Python's mix
+
+
+def test_the_mic_pump_only_tracks_python_while_nothing_reads_its_mix():
+    e = engine_native(direct=True)
+    v = e.play("pad", tone(), 1.0)
+    e._last_cb["main"] = 0.0
+    assert e._native_pump_track(B) and v.pos["main"] == B
+    # the stall watch sees what's sent being made (else it reopens the mic every 0.5 s)
+    assert time.monotonic() - e._last_cb["main"] < 1.0
+    e.main_tap = []
+    assert not e._native_pump_track(B) and v.pos["main"] == B
 
 
 def test_pad_sounds_go_to_every_lane_they_play_on():

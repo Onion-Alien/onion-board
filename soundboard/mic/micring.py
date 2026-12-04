@@ -413,7 +413,8 @@ class DirectMicStream:
     thread then takes each block it took, runs `mic_callback` on it (the voice effects, the
     meter, mic check, recordings) and hands the voice back as an insert, used if it's in
     time, and renders the same stretch here without writing it, so every voice keeps its
-    place for when Python takes over again (anything the lane can't do, the mic stopping).
+    place for when Python takes over again (anything the lane can't do, the mic stopping):
+it only moves the voices on, no mixing, unless something reads Python's mix.
     Starting, restarting and every odd case stay here, as before."""
 
     samplerate = RATE
@@ -578,15 +579,18 @@ class DirectMicStream:
 
     def _render(self, n: int, most: int = BLOCK, write: bool = True):
         """Render n frames with the engine's callback and write them (not `write`: the
-        native pump wrote this stretch; it's rendered only to keep every voice's place)."""
+        native pump wrote this stretch; it's only tracked, to keep every voice's place)."""
         buf = self._buf
         while n > 0:
             k = min(n, most)
             out = buf[:k]
-            self._callback(out, k, None, None)
             n -= k
             if not write:
+                # nothing to mix unless something reads Python's mix (MicPumpLink.track)
+                if not self._native_track(k):
+                    self._callback(out, k, None, None)
                 continue
+            self._callback(out, k, None, None)
             # the two channels' mean, as out.mean(axis=1) to the bit at a sixth of the cost
             mono = (out[:, 0] + out[:, 1]) * np.float32(0.5)
             if self._declick:   # right after the native pump: from its last sample
@@ -656,6 +660,9 @@ class DirectMicStream:
             self._log_once("native pump start")
         if r == 0:
             self._nat_on = True
+            if "native pump on" not in self._logged:
+                self._logged.add("native pump on")
+                log.info("native mic pump runs what's sent")
             return
         if r is not None and "start refused" not in self._logged:
             self._logged.add("start refused")
@@ -667,6 +674,13 @@ class DirectMicStream:
         link = self._native
         assert link is not None   # (only called while it's on: _nat_on)
         return link
+
+    def _native_track(self, k: int) -> bool:
+        try:
+            return self._link().track(k)
+        except Exception:  # noqa: BLE001 - rendered instead, as before
+            self._log_once("native pump track")
+            return False
 
     def _native_ended(self):
         try:

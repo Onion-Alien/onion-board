@@ -131,6 +131,7 @@ class EngineBus:
 
         def _native_block(self, out: str, outdata, frames: int) -> None: ...
         def _native_mic(self, x: np.ndarray, main: bool, obs: bool) -> None: ...
+        def _native_skip(self, out: str, frames: int) -> bool: ...
         def direct_stream(self) -> Any: ...
         def _sounds(self, out: str, frames: int, previews_only=False,
                     makeup=True, own=False) -> np.ndarray: ...
@@ -151,16 +152,23 @@ class EngineBus:
             log.error("exception in %s audio callback", key, exc_info=exc)
             self.errors[key] = f"audio callback failed: {errors.plain(exc)}"
 
-    def _cb_out(self, key, work, outdata, frames, status):
+    def _cb_seen(self, key: str):
+        """Output `key` made a block now: the stall watch's clock and the longest gap."""
         now = time.monotonic()
         if key in self._fresh:   # the wait for a new stream's first one isn't a gap
             self._fresh.discard(key)
         elif now - self._last_cb[key] > self.cb_gap_max[key]:
             self.cb_gap_max[key] = now - self._last_cb[key]
         self._last_cb[key] = now
+
+    def _cb_out(self, key, work, outdata, frames, status):
+        self._cb_seen(key)
         if is_xrun(status):
             self.xruns[key] += 1
         try:
+            if self.native is not None and self._native_skip(key, frames):
+                outdata.fill(0)   # its lane plays it: Python only keeps its place
+                return
             work(outdata, frames)
             if self.native is not None:   # its lane may play this output (enginenative)
                 self._native_block(key, outdata, frames)
