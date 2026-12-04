@@ -129,6 +129,8 @@ class EngineBus:
 
         native: Any
 
+        def _native_block(self, out: str, outdata, frames: int) -> None: ...
+        def _native_mic(self, x: np.ndarray, main: bool, obs: bool) -> None: ...
         def direct_stream(self) -> Any: ...
         def _sounds(self, out: str, frames: int, previews_only=False,
                     makeup=True, own=False) -> np.ndarray: ...
@@ -160,6 +162,8 @@ class EngineBus:
             self.xruns[key] += 1
         try:
             work(outdata, frames)
+            if self.native is not None:   # its lane may play this output (enginenative)
+                self._native_block(key, outdata, frames)
         except Exception as e:  # noqa: BLE001
             outdata.fill(0)
             self._guard(key, e)
@@ -297,12 +301,6 @@ class EngineBus:
                 self._mon_ramp = True
             path, self._mon_path = self._mon_path, path
         out_vol = 0.0 if fade else self.mon_vol
-        nat = self.native
-        if nat is not None:   # the native engine's pad sounds: the same volume, the same meters
-            nat.master(self.mon_vol)
-            pk = nat.peak()
-            self.level_play = max(pk, self.level_play)
-            self.level_mon = max(pk, self.level_mon)
         if path[3]:
             self._mon_sent(outdata, frames, out_vol)
             return
@@ -876,6 +874,8 @@ class EngineBus:
                 self.ring_main.write(self._rs_main(x))
             elif direct:   # straight into the mic: the same stretch goes out right after
                 self.fifo_direct.write(self._rs_main(x))
+        if self.native is not None:   # the native lanes' own copy (enginenative)
+            self._native_mic(x, send_main and not self.main_direct, send_obs)
         fed = listening and self.mon_stream is not None
         if fed and heard is not None and self._howling(heard):
             fed = False   # the mic hears its own playback (speakers): stop feeding it

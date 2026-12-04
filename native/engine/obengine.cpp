@@ -1,21 +1,36 @@
-// obengine: pad sounds played from C++, with no Python on the audio thread.
+// obengine: what you hear, mixed in C++, with no Python on the audio threads.
 //
-// It owns one playback stream (miniaudio: WASAPI on Windows, PulseAudio / ALSA on Linux, or
-// the null backend for tests) and mixes the sounds Python hands it. Python registers each
-// sound's PCM once (ob_eng_load: a pointer to memory Python keeps alive, never copied), then
-// sends play / stop / pause / seek / volume / speed commands through a single-producer queue
-// (Python serialises its callers; the audio thread is the only consumer). ob_eng_kill is the
-// one call the Python audio thread may make: a lock-free flag, no queue.
+// Three lanes, one per output: the send device (what others hear, LANE_SEND), your
+// headphones (LANE_HEAR) and the stream output (LANE_STREAM). Each owns a playback stream
+// (miniaudio: WASAPI on Windows, PulseAudio / ALSA on Linux, the null backend for tests)
+// at 48 kHz stereo; miniaudio resamples to the device's own rate. A lane mixes:
+//   - pad sounds: Python registers each sound's PCM once (ob_eng_load, a pointer to memory
+//     Python keeps alive, never copied) and sends play / stop / pause / seek / volume /
+//     speed through the lane's single-producer queue;
+//   - pushed audio: the radio, your mic and up to MAX_AUX captured programs, written by
+//     their own threads into the lane's lock-free rings (one writer and one reader each);
+//   - then the lane's chain, as soundboard/audio/enginebus.py runs it on the Python
+//     side: volumes gliding over the block, the EQ, the voice chat shaping
+//     (destination.Processor), lowering the sounds while you talk (Ducker), phase-aware
+//     mono (SmartMono), the mic and its gate, the limiters. Python sends the chain's
+//     settings as one Params block through a triple buffer (ob_eng_params).
+// A lane can also run with no device (ob_eng_pull + ob_eng_render): the tests, and later
+// the mic effect's pump, pull blocks from it on their own thread.
 //
 // The audio callback never calls into Python, never allocates, never locks and never waits.
-// Everything it owns (the voices) is touched by it alone; what Python reads (peak, counts,
-// a sound's state) are atomics.
+// What it owns (voices, chain state, ring read positions) is touched by it alone; what
+// Python reads (peak, counts, a sound's state) are atomics.
 //
 // soundboard/audio/nativeengine.py wraps it; native/engine/fuzzhost.cpp stress-tests it.
-// miniaudio.h is miniaudio 0.11.22 by David Reid, public domain or MIT-0 (its own header says
-// so), vendored unchanged; native/engine/miniaudio_impl.cpp compiles it.
+// The send limiter and phase-aware mono are the same C++ the Python stages run
+// (native/dsp/obdsp.cpp, linked in). miniaudio.h is miniaudio 0.11.22 by David Reid,
+// public domain or MIT-0 (its own header says so), vendored unchanged;
+// native/engine/miniaudio_impl.cpp compiles it.
 #include <atomic>
+#include <initializer_list>
+#include <cstring>
 #include <math.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -31,24 +46,49 @@
 typedef int64_t i64;
 typedef uint32_t u32;
 
+// native/dsp/obdsp.cpp, compiled into this DLL as well
+extern "C" int ob_ring_cubic(const float *buf, i64 cap, int ch, i64 r, i64 avail,
+                             const float *last, i64 m, i64 n, float *dst);
+extern "C" i64 ob_send_limiter_work(int la, int hold, i64 n);
+extern "C" int ob_send_limiter(const float *x, float *out, i64 n, int la, int hold, float ceiling,
+                               double rel, float *need, float *box, float *fhist, float *delay,
+                               double *env, float *work);
+extern "C" int ob_smartmono(const double *coef, double *fstate, double *bands, double k,
+                            double flip, double unflip, double max_gain, const float *x,
+                            float *out, i64 n, double *work);
+
 namespace {
 
-constexpr int ABI = 1;
-constexpr int RATE = 48000;            // what every sound is made at, and the stream runs at
+constexpr int ABI = 2;
+constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
-constexpr int MAX_VOICES = 64;
+constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
+constexpr int MAX_VOICES = 64;         // per lane
 constexpr int MAX_SOUNDS = 1024;
-constexpr int QUEUE = 1024;            // commands (a power of two)
-constexpr int KILLS = 64;              // ob_eng_kill slots
+constexpr int QUEUE = 1024;            // commands per lane (a power of two)
+constexpr int KILLS = 64;              // ob_eng_kill slots per lane
 constexpr int MAX_CMDS_PER_BLOCK = 256;
-constexpr float FADE_S = 0.010f;       // pause, resume, seek, stop: never a click
+constexpr int MAX_AUX = 8;             // captured programs
+constexpr int RING_RADIO = 0, RING_MIC = 1, RING_AUX = 2;
+constexpr int RINGS = RING_AUX + MAX_AUX;
+constexpr int RING_CAP = 1 << 15;      // frames (0.68 s): past the longest cushion
+constexpr int CHUNK = 512;             // the chain runs a callback's block in pieces this long
+constexpr float FADE_S = 0.010f;       // pause, resume, seek, stop, a lane coming on: no click
 constexpr float LOOP_XF_S = 0.005f;    // a loop's end crossfaded into its start (engineparts)
 constexpr float I16_SCALE = 1.0f / 32767.0f;
 constexpr float MAX_GAIN = 16.0f;
 constexpr int MAX_BLOCK = 1 << 16;     // ob_eng_render's longest block
+constexpr int MAX_SEC = 8;             // biquad sections in one Params filter
+constexpr int EQ_FADE = 1024;          // dsp.SmoothSos: a new EQ curve crossfades this long
+// sendfx: the limiters
+constexpr float LOOKAHEAD_S = 0.003f, HOLD_S = 0.015f, RELEASE_DB_S = 40.0f;
+constexpr int LA = (int)(LOOKAHEAD_S * RATE), HOLD = (int)(HOLD_S * RATE);
+constexpr int LIM_WORK = 2 * LA + CHUNK + LA + CHUNK + HOLD - 1 + CHUNK + CHUNK +
+                         2 * (2 * (HOLD + LA) + CHUNK + 2);
+constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sound
 
 // a sound's state (Sound::state): Python moves FREE -> READY (load) and RELEASED -> FREE
-// (forget); the audio thread moves READY -> RELEASED (an unload command)
+// (forget); the last lane to apply its unload moves READY -> RELEASED
 enum { FREE = 0, READY = 1, RELEASED = 2 };
 
 struct Sound {
@@ -56,16 +96,18 @@ struct Sound {
     i64 n = 0;
     int i16 = 0;
     std::atomic<int> state{FREE};
-    std::atomic<int> users{0};     // voices playing it (written by the audio thread)
+    std::atomic<int> users{0};     // voices playing it, every lane (written by audio threads)
+    std::atomic<int> unloads{0};   // lanes still to apply its unload
 };
 
 enum Op : int { PLAY = 1, STOP, PAUSE, SEEK, GAIN, SPEED, UNLOAD };
+enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4 };
 
 struct Cmd {
     int op;
-    u32 handle;     // the voice (0 with STOP: every voice)
+    u32 handle;     // the voice (0 with STOP: every one)
     int sound;
-    int flag;       // loop (PLAY), paused (PAUSE)
+    int flag;       // F_* (PLAY), paused (PAUSE)
     i64 frame;      // start frame (PLAY)
     float a, b, c;  // PLAY: gain, fade_in s, fade_out s; STOP: fade s; SEEK: fraction;
     double speed;   // GAIN: gain; SPEED / PLAY: speed
@@ -77,7 +119,7 @@ struct Voice {
     const void *data;
     i64 n;
     int i16;
-    int loop;
+    int loop, preview;
     i64 xf;         // loop crossfade frames (0: none)
     double pos;     // frames into the sound
     double speed;
@@ -87,35 +129,168 @@ struct Voice {
     int stopping, paused;
 };
 
-struct State {
+// A biquad cascade's coefficients, b0 b1 b2 a1 a2 per section (divided by a0)
+struct Sos {
+    int n;
+    int pad_;
+    double c[MAX_SEC][5];
+};
+
+// The lane's chain settings, from Python (nativeengine.Params mirrors it field by field)
+struct Params {
+    int size;            // sizeof(Params): a mismatched build is refused
+    int send_shape;      // the voice chat shaping (destination, ducking, mono): what's sent
+    float sounds;        // the sounds' volume on this bus
+    float radio;         // the radio's (0: not on this output)
+    float aux[MAX_AUX];  // each captured program's, its make-up for the low cut included
+    float bus;           // the whole bus (0: only your voice goes out)
+    float mic;           // your mic's (0: not on this output)
+    float send;          // after the mic (0: sending is off)
+    float out;           // the output's own volume
+    int mic_on;          // the mic is on: the ducker hears it
+    int mic_gate;        // the mic fades out while a sound plays (mic_gate)
+    int loud_bus;        // sounds over 100 %: rounded at the bus (the stream output)
+    int loud_send;       // ...after the shaping (what's sent)
+    float loud_ceiling;  // where loud_boost rounds the peaks to
+    int loud_out;        // the headphones' volume over 100 %: rounded, ceiling 1
+    int eq_sounds, eq_voice;   // the EQ on the sounds bus / the mic
+    int eq_key;          // a new curve: crossfaded to
+    Sos eq;              // its sections (n 0: flat)
+    int dest_on;         // a destination mode with something to do
+    int dest_key;        // its filters changed (not only amounts): their memory starts over
+    float bass, comp;    // its harmonics and compressor amounts
+    int dest_mono;       // it sends mono itself
+    Sos lp, bp, cut, ceil;   // its filters (n 0: none)
+    float duck_db;       // lower the sounds this much while you talk (0: off)
+    int mono;            // phase-aware mono on what's sent
+    int limiter;         // the send limiter (CEILING_DB)
+    int safety;          // the headphones' / stream's SafetyLimiter
+    int soft;            // soft_limit at the end (what's sent)
+    int pad_;
+    double mono_coef[4 * 4 * 5];   // SmartMono's crossover bank at RATE
+    double mono_tune[3];           // flip below, unflip above, max gain
+};
+
+// Python writes into the back slot and swaps it with the middle; the audio thread swaps
+// the middle with its front slot when there's a new one. No locks, no waits.
+struct ParamBox {
+    Params slot[3];
+    std::atomic<int> mid{1};
+    int back = 2;    // the writer's (under Python's lock)
+    int front = 0;   // the audio thread's
+    static constexpr int DIRTY = 4;
+};
+
+// A pushed source: one writer (its thread), one reader (the lane's audio thread). The
+// reader does what soundboard.audio.engineparts.Ring does: waits for a cushion, follows the
+// writer's clock (PI control on the fill, the read stretched to fit), fades over a run dry,
+// a skip ahead or a fade out asked for, and grows the cushion each time it runs dry.
+struct InRing {
+    float buf[RING_CAP * CH];
+    std::atomic<i64> w{0};          // frames written (writer)
+    std::atomic<i64> r{0};          // frames read (reader)
+    std::atomic<int> fade_req{0};   // the source stopped: fade what's queued and drop it
+    std::atomic<int> clear_req{0};  // start over (a new source, an output reopened)
+    std::atomic<i64> underruns{0}, overflows{0};
+    // the reader's own
+    int primed = 0, fade_in = 1, drift = 0;
+    i64 prefill = 0, base_prefill = 0, max_fill = 0, max_prefill = 0, fade = 1, stop_left = 0;
+    double ratio = 1.0, acc = 0.0, integ = 0.0, kp = 0.0, ki = 0.0;
+    int mic_aim = 0;
+    float last[CH] = {0.0f, 0.0f};
+    // auto drift (the mic's, Ring auto_drift): following the writer's clock starts once a
+    // fit of the frames written against the frames read says it's off, or after two glitches
+    int auto_drift = 0, est_side = 0;
+    i64 est_w0 = 0, est_ex = 0, est_next = 0;
+    double sums[6] = {0, 0, 0, 0, 0, 0};
+};
+
+struct SosState {
+    double z[MAX_SEC][CH][2];
+};
+
+struct Eq {
+    Sos cur, old;
+    SosState zc, zo;
+    int on = 0, old_on = 0, key = -1, pos = -1;   // pos: samples into a fade, -1: none
+};
+
+struct Mono {
+    double fstate[4 * 2 * 8];
+    double bands[3 * 5];
+    double work[10 * CHUNK];
+};
+
+struct Limiter {
+    float need[2 * LA], box[LA], fhist[HOLD - 1], delay[LA * CH];
+    double env[2];
+    float work[LIM_WORK];
+};
+
+struct Dest {
+    int key = -1, pw_set = 0;
+    SosState lp, bp, cut, ceil;
+    double env = 0.0, g = 1.0, pw = 0.0;
+    Mono mono;
+};
+
+struct Ducker {
+    double floor_db = -60.0, gain_db = 0.0, held = 0.0;
+    int heard = 0;
+};
+
+enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_N = G_AUX + MAX_AUX };
+
+struct Lane {
+    int id = 0;
     // the command queue: one producer (Python, under its own lock), one consumer
     Cmd q[QUEUE];
     std::atomic<u32> head{0};   // next to write (producer)
     std::atomic<u32> tail{0};   // next to read (consumer)
     std::atomic<u32> kills[KILLS];
-    Sound sounds[MAX_SOUNDS];
     Voice voices[MAX_VOICES];   // the audio thread's alone
-    std::atomic<float> master{1.0f};
-    float master_now = 1.0f;
+    InRing rings[RINGS];
+    ParamBox params;
+    // the chain (the audio thread's alone)
+    float glide[G_N];
+    int glide_set[G_N];
+    Eq eq_s, eq_v;
+    Dest dest;
+    Ducker duck;
+    Mono mono;
+    Limiter lim, safe;
+    int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
+    float gate = 1.0f;
+    float act = 0.0f;           // the lane's own fade in / out (want_active)
+    int have_params = 0;        // settings came since the lane opened
+    std::atomic<int> want_active{0};
+    // scratch
+    float bus[CHUNK * CH], snd[CHUNK * CH], in[CHUNK * CH], mic[CHUNK * CH], tmp[CHUNK * CH];
+    double dw[4 * CHUNK];
+    // what Python reads
     std::atomic<float> peak{0.0f};
     std::atomic<int> active{0};
     std::atomic<i64> callbacks{0}, frames{0}, dropped{0};
     std::atomic<int> running{0};
     std::atomic<int> epoch{0};
     std::atomic<int> rate{0};
-    int open = 0;               // a device is open (only the caller's thread touches this)
+    std::atomic<int> mode{0};   // 0 closed, 1 a device, 2 pulled (ob_eng_render)
+    // the device (only the caller's thread touches these)
+    int open = 0;
     ma_context ctx;
     ma_device dev;
 };
 
-State g_state;   // made when the library loads (no first-call guard on the audio thread)
+Sound g_sounds[MAX_SOUNDS];
+Lane g_lanes[LANES];   // made when the library loads (no first-call guard on an audio thread)
 
-State *S() { return &g_state; }
+inline bool lane_ok(int lane) { return lane >= 0 && lane < LANES; }
 
 inline float clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
-
 inline bool finite_f(float x) { return x == x && x - x == 0.0f; }
 inline bool finite_d(double x) { return x == x && x - x == 0.0; }
+
+// ------------------------------------------------------------------ voices
 
 // frame k of a voice's sound as it plays (one channel): a one-shot is silent outside it; a
 // loop wraps into [xf, n) with its end blended into its start (engineparts.span)
@@ -150,9 +325,17 @@ inline double wrap(const Voice &v, double p) {
     return (double)v.xf + fmod(p - (double)v.xf, span);
 }
 
-void free_voice(State *s, Voice &v) {
+void release_sound(int k) {
+    Sound &snd = g_sounds[k];
+    if (snd.unloads.fetch_sub(1, std::memory_order_acq_rel) == 1) {
+        int ready = READY;
+        snd.state.compare_exchange_strong(ready, RELEASED, std::memory_order_acq_rel);
+    }
+}
+
+void free_voice(Voice &v) {
     if (v.handle && v.sound >= 0 && v.sound < MAX_SOUNDS)
-        s->sounds[v.sound].users.fetch_sub(1, std::memory_order_relaxed);
+        g_sounds[v.sound].users.fetch_sub(1, std::memory_order_relaxed);
     v.handle = 0;
 }
 
@@ -162,21 +345,23 @@ void ramp_to(Voice &v, float target, float secs) {
     v.step = 1.0f / frames;
 }
 
-void apply(State *s, const Cmd &m) {
+void apply(Lane *L, const Cmd &m) {
     if (m.op == PLAY) {
         if (m.sound < 0 || m.sound >= MAX_SOUNDS)
             return;
-        Sound &snd = s->sounds[m.sound];
-        if (snd.state.load(std::memory_order_acquire) != READY)
+        Sound &snd = g_sounds[m.sound];
+        // (being let go of: another lane may finish that before this voice would end)
+        if (snd.state.load(std::memory_order_acquire) != READY ||
+            snd.unloads.load(std::memory_order_acquire) != 0)
             return;
         Voice *v = nullptr;
-        for (auto &x : s->voices)
+        for (auto &x : L->voices)
             if (!x.handle) {
                 v = &x;
                 break;
             }
         if (!v) {
-            s->dropped.fetch_add(1, std::memory_order_relaxed);
+            L->dropped.fetch_add(1, std::memory_order_relaxed);
             return;
         }
         v->handle = m.handle;
@@ -184,14 +369,19 @@ void apply(State *s, const Cmd &m) {
         v->data = snd.data;
         v->n = snd.n;
         v->i16 = snd.i16;
-        v->loop = m.flag != 0;
+        v->loop = (m.flag & F_LOOP) != 0;
+        v->preview = (m.flag & F_PREVIEW) != 0;
         i64 xf = (i64)(LOOP_XF_S * RATE);
         v->xf = (v->loop && v->n > 4 * xf) ? xf : 0;
         v->pos = (double)(m.frame < 0 ? 0 : (m.frame >= v->n ? (v->n ? v->n - 1 : 0) : m.frame));
         v->speed = m.speed;
         v->gain = v->gnow = m.a;
-        v->stopping = v->paused = 0;
-        if (m.b > 0.0f) {
+        v->stopping = 0;
+        v->paused = (m.flag & F_PAUSED) != 0;
+        if (v->paused) {   // held silent where it is until resumed (read in from disk)
+            v->gate = v->target = 0.0f;
+            v->step = 1.0f / ((float)RATE * (m.b > FADE_S ? m.b : FADE_S));
+        } else if (m.b > 0.0f) {
             v->gate = 0.0f;
             v->target = 1.0f;
             v->step = 1.0f / ((float)RATE * m.b);
@@ -206,15 +396,13 @@ void apply(State *s, const Cmd &m) {
     if (m.op == UNLOAD) {
         if (m.sound < 0 || m.sound >= MAX_SOUNDS)
             return;
-        for (auto &v : s->voices)   // (Python only unloads a sound nothing plays)
+        for (auto &v : L->voices)   // (Python only unloads a sound nothing plays)
             if (v.handle && v.sound == m.sound)
-                free_voice(s, v);
-        int ready = READY;
-        s->sounds[m.sound].state.compare_exchange_strong(ready, RELEASED,
-                                                         std::memory_order_acq_rel);
+                free_voice(v);
+        release_sound(m.sound);
         return;
     }
-    for (auto &v : s->voices) {
+    for (auto &v : L->voices) {
         if (!v.handle || (m.handle && v.handle != m.handle))
             continue;
         switch (m.op) {
@@ -249,40 +437,44 @@ void apply(State *s, const Cmd &m) {
     }
 }
 
-// one block of the mix into out (frames * 2 floats): the whole audio thread's work
-void mix(State *s, float *out, int frames) {
-    memset(out, 0, sizeof(float) * (size_t)frames * CH);
-    // commands first, a bounded number per block
-    u32 t = s->tail.load(std::memory_order_relaxed);
+void take_commands(Lane *L) {
+    u32 t = L->tail.load(std::memory_order_relaxed);
     for (int k = 0; k < MAX_CMDS_PER_BLOCK; ++k) {
-        if (t == s->head.load(std::memory_order_acquire))
+        if (t == L->head.load(std::memory_order_acquire))
             break;
-        apply(s, s->q[t % QUEUE]);
-        s->tail.store(++t, std::memory_order_release);
+        apply(L, L->q[t % QUEUE]);
+        L->tail.store(++t, std::memory_order_release);
     }
-    for (auto &kill : s->kills) {
+    for (auto &kill : L->kills) {
         u32 h = kill.load(std::memory_order_acquire);
         if (!h)
             continue;
-        for (auto &v : s->voices)
+        for (auto &v : L->voices)
             if (v.handle == h) {
                 v.stopping = 1;
                 ramp_to(v, 0.0f, FADE_S);
             }
         kill.store(0, std::memory_order_release);
     }
+}
+
+// the lane's voices added into out (frames * 2, zeroed by the caller); returns how many play
+int mix_voices(Lane *L, float *out, int frames, int *sounding) {
     int active = 0;
-    for (auto &v : s->voices) {
+    *sounding = 0;
+    for (auto &v : L->voices) {
         if (!v.handle)
             continue;
         if (v.stopping && (v.gate <= 0.0f || v.paused)) {
-            free_voice(s, v);
+            free_voice(v);
             continue;
         }
         if (v.paused && v.gate <= 0.0f) {   // held where it is, silent
             ++active;
             continue;
         }
+        if (!v.preview && !v.paused)
+            *sounding = 1;
         float g0 = v.gnow, g1 = v.gain;
         float dg = (g1 - g0) / (float)frames;
         double p = v.pos;
@@ -303,12 +495,11 @@ void mix(State *s, float *out, int frames) {
                     env *= clampf(left / v.tail, 0.0f, 1.0f);
             }
             float l, r;
+            i64 k = (i64)p;
             if (unit) {
-                i64 k = (i64)p;
                 l = at(v, k, 0);
                 r = at(v, k, 1);
             } else {
-                i64 k = (i64)p;
                 float f = (float)(p - (double)k);
                 l = at(v, k, 0) + (at(v, k + 1, 0) - at(v, k, 0)) * f;
                 r = at(v, k, 1) + (at(v, k + 1, 1) - at(v, k, 1)) * f;
@@ -322,79 +513,705 @@ void mix(State *s, float *out, int frames) {
         v.gnow = g1;
         v.pos = p;
         if ((!v.loop && p >= (double)v.n) || (v.stopping && v.gate <= 0.0f))
-            free_voice(s, v);
+            free_voice(v);
         else
             ++active;
     }
-    // the volume (its slider glides over the block), then held inside full scale
-    float m0 = s->master_now, m1 = s->master.load(std::memory_order_relaxed);
-    float dm = (m1 - m0) / (float)frames;
-    float pk = 0.0f;
-    for (int i = 0; i < frames; ++i) {
-        float m = m0 + dm * (float)(i + 1);
-        for (int c = 0; c < CH; ++c) {
-            float x = out[2 * i + c] * m;
-            if (!finite_f(x))
-                x = 0.0f;
-            x = clampf(x, -1.0f, 1.0f);
-            out[2 * i + c] = x;
-            float a = x < 0 ? -x : x;
-            if (a > pk)
-                pk = a;
+    return active;
+}
+
+// ------------------------------------------------------------------ pushed sources
+
+void ring_setup(InRing &g, int kind) {
+    // engine.py / engineparts.AuxSource: the radio's, the mic's and a program's rings
+    double pre, mx, grow;
+    if (kind == RING_RADIO) {
+        pre = 0.1, mx = 0.6, grow = 0.3;
+        g.drift = 1, g.kp = 0.01, g.ki = 0.0002;
+    } else if (kind == RING_MIC) {
+        pre = 0.015, mx = 0.08, grow = 0.0;
+        g.drift = 0, g.kp = 0.004, g.ki = 0.000005, g.mic_aim = 1, g.auto_drift = 1;
+    } else {
+        pre = 0.05, mx = 0.6, grow = 0.25;
+        g.drift = 1, g.kp = 0.01, g.ki = 0.0002;
+    }
+    g.base_prefill = g.prefill = (i64)(RATE * pre);
+    g.max_fill = (i64)(RATE * mx);
+    g.max_prefill = (i64)(RATE * grow) > g.prefill ? (i64)(RATE * grow) : g.prefill;
+    g.fade = (i64)(RATE * 0.004);
+    g.ratio = 1.0;
+    g.acc = g.integ = 0.0;
+    g.last[0] = g.last[1] = 0.0f;
+    g.underruns.store(0, std::memory_order_relaxed);
+    g.overflows.store(0, std::memory_order_relaxed);
+}
+
+// Ring._est_reset: the clock fit starts over (a gap, a skip, a restart)
+void est_reset(InRing &g, i64 w) {
+    g.est_w0 = w;
+    g.est_ex = 0;
+    for (double &v : g.sums)
+        v = 0.0;
+    g.est_next = (i64)(RATE * 2.0);   // EST_MIN_S
+    g.est_side = 0;
+}
+
+// Ring._glitched
+void glitched(InRing &g, i64 w) {
+    est_reset(g, w);
+    if (g.auto_drift && !g.drift
+        && g.underruns.load(std::memory_order_relaxed) + g.overflows.load(std::memory_order_relaxed) >= 2)
+        g.drift = 1;
+}
+
+// Ring._estimate, after a read of n frames
+void estimate(InRing &g, i64 w, int n) {
+    g.est_ex += n;
+    double x = (double)g.est_ex, d = (double)(w - g.est_w0 - g.est_ex);
+    double *sm = g.sums;
+    sm[0] += 1;
+    sm[1] += x;
+    sm[2] += d;
+    sm[3] += x * x;
+    sm[4] += x * d;
+    sm[5] += d * d;
+    if (g.est_ex < g.est_next)
+        return;
+    g.est_next = g.est_ex + (i64)(RATE * 1.0);   // EST_CHECK_S
+    double k = sm[0], sx = sm[1], sd = sm[2], sxx = sm[3], sxd = sm[4], sdd = sm[5];
+    double vxx = sxx - sx * sx / k, vxd = sxd - sx * sd / k, vdd = sdd - sd * sd / k;
+    if (k < 8 || vxx <= 0)
+        return;
+    double slope = vxd / vxx;
+    double rem = vdd - slope * vxd;
+    double se = sqrt((rem > 0 ? rem : 0.0) / (k - 2) / vxx);
+    int side = (slope > 0) - (slope < 0);
+    double floor_ = 6 * se > 0.00005 ? 6 * se : 0.00005;   // DRIFT_MIN
+    if ((slope < 0 ? -slope : slope) < floor_)
+        side = 0;
+    if (side && side == g.est_side) {
+        g.integ = slope < -0.02 ? -0.02 : (slope > 0.02 ? 0.02 : slope);
+        g.drift = 1;
+    }
+    g.est_side = side;
+    if (g.est_ex >= (i64)(RATE * 30.0))   // EST_MAX_S: on time so far, a fresh fit
+        est_reset(g, w);
+}
+
+void ring_restart(InRing &g) {   // (the reader's thread, or with no reader running)
+    g.r.store(g.w.load(std::memory_order_acquire), std::memory_order_release);
+    g.primed = 0;
+    g.fade_in = 1;
+    g.stop_left = 0;
+    est_reset(g, g.w.load(std::memory_order_acquire));
+}
+
+inline const float *ring_at(const InRing &g, i64 frame) {
+    return g.buf + (frame & (RING_CAP - 1)) * CH;
+}
+
+// n frames of the source into out (frames * 2): true if anything came
+bool ring_read(InRing &g, float *out, int n) {
+    if (g.clear_req.exchange(0, std::memory_order_acq_rel)) {
+        ring_restart(g);
+        g.prefill = g.base_prefill;
+    }
+    i64 r = g.r.load(std::memory_order_relaxed);
+    const i64 wnow = g.w.load(std::memory_order_acquire);
+    i64 count = wnow - r;
+    if (g.fade_req.exchange(0, std::memory_order_acq_rel)) {
+        if (count && g.primed)
+            g.stop_left = g.fade;
+        else {
+            ring_restart(g);
+            return false;
         }
     }
-    s->master_now = m1;
-    s->peak.store(pk, std::memory_order_relaxed);
-    s->active.store(active, std::memory_order_relaxed);
-    s->callbacks.fetch_add(1, std::memory_order_relaxed);
-    s->frames.fetch_add(frames, std::memory_order_relaxed);
-}
-
-void on_data(ma_device *dev, void *out, const void *, ma_uint32 frames) {
-    mix((State *)dev->pUserData, (float *)out, (int)frames);
-}
-
-void on_note(const ma_device_notification *n) {
-    State *s = (State *)n->pDevice->pUserData;
-    if (n->type == ma_device_notification_type_stopped ||
-        n->type == ma_device_notification_type_interruption_began)
-        s->running.store(0, std::memory_order_release);
-    else if (n->type == ma_device_notification_type_started ||
-             n->type == ma_device_notification_type_interruption_ended)
-        s->running.store(1, std::memory_order_release);
-}
-
-bool push(const Cmd &m) {
-    State *s = S();
-    u32 h = s->head.load(std::memory_order_relaxed);
-    if (h - s->tail.load(std::memory_order_acquire) >= (u32)QUEUE) {
-        s->dropped.fetch_add(1, std::memory_order_relaxed);
-        return false;
+    if (g.stop_left) {   // fading out what's queued, then dropping the rest
+        i64 k = count < g.stop_left ? count : g.stop_left;
+        k = k < n ? k : n;
+        for (i64 i = 0; i < k; ++i) {
+            float f = (float)(g.stop_left - 1 - i) / (float)g.fade;
+            const float *s = ring_at(g, r + i);
+            out[2 * i] = s[0] * f;
+            out[2 * i + 1] = s[1] * f;
+        }
+        for (i64 i = k; i < n; ++i)
+            out[2 * i] = out[2 * i + 1] = 0.0f;
+        g.r.store(r + k, std::memory_order_release);
+        g.stop_left -= k;
+        if (k < n || !g.stop_left)
+            ring_restart(g);
+        return k > 0;
     }
-    s->q[h % QUEUE] = m;
-    s->head.store(h + 1, std::memory_order_release);
+    if (count > g.max_fill) {   // too far behind: skip ahead to the cushion (a jump, faded)
+        r = r + count - g.prefill;
+        g.r.store(r, std::memory_order_release);
+        count = g.prefill;
+        g.overflows.fetch_add(1, std::memory_order_relaxed);
+        glitched(g, r + count);
+        g.fade_in = 1;
+    }
+    if (!g.primed) {
+        if (count < g.prefill + n)
+            return false;
+        g.primed = 1;
+        g.fade_in = 1;
+        est_reset(g, r + count);
+    }
+    i64 m = n;
+    if (g.drift) {
+        const double lim = 0.02;
+        // engineparts.Ring: the mic aims at the cushion plus the read (Ring._mic_err),
+        // the others at the bare cushion
+        double aim = g.mic_aim ? (double)(g.prefill + n) : (double)(g.prefill > 1 ? g.prefill : 1);
+        double err = ((double)count - (g.mic_aim ? aim : (double)g.prefill)) / aim;
+        err = err < -1.0 ? -1.0 : (err > 1.0 ? 1.0 : err);
+        g.integ += err * g.ki;
+        g.integ = g.integ < -lim ? -lim : (g.integ > lim ? lim : g.integ);
+        double want = err * g.kp + g.integ;
+        want = 1.0 + (want < -lim ? -lim : (want > lim ? lim : want));
+        g.ratio += (want - g.ratio) * 0.05;   // glide, no audible warble
+        g.acc += n * g.ratio;
+        m = (i64)g.acc;
+        if (m < 1)
+            m = 1;
+        g.acc -= (double)m;
+    }
+    if (count < m) {   // ran dry: play out what's left, fading, then wait for a cushion
+        g.primed = 0;
+        g.acc = 0.0;
+        g.underruns.fetch_add(1, std::memory_order_relaxed);
+        glitched(g, r + count);
+        i64 grown = (i64)(g.prefill * 1.5);
+        g.prefill = grown < g.max_prefill ? grown : g.max_prefill;
+        i64 k = count < n ? count : n;
+        for (i64 i = 0; i < n; ++i) {
+            if (i < k) {
+                float f = k > 1 ? 1.0f - (float)i / (float)(k - 1) : 0.0f;
+                const float *s = ring_at(g, r + i);
+                out[2 * i] = s[0] * f;
+                out[2 * i + 1] = s[1] * f;
+            } else {
+                out[2 * i] = out[2 * i + 1] = 0.0f;
+            }
+        }
+        g.r.store(r + k, std::memory_order_release);
+        return k > 0;
+    }
+    if (m == n) {
+        for (int i = 0; i < n; ++i) {
+            const float *s = ring_at(g, r + i);
+            out[2 * i] = s[0];
+            out[2 * i + 1] = s[1];
+        }
+    } else {   // m frames stretched to n: Ring.read's cubic, from the frame before
+        i64 avail = count < m + 2 ? count : m + 2;
+        ob_ring_cubic(g.buf, RING_CAP, CH, r & (RING_CAP - 1), avail, g.last, m, n, out);
+    }
+    const float *lf = ring_at(g, r + m - 1);
+    g.last[0] = lf[0];
+    g.last[1] = lf[1];
+    g.r.store(r + m, std::memory_order_release);
+    if (g.fade_in) {   // (re)starting or after a skip: no hard edge
+        g.fade_in = 0;
+        i64 k = g.fade < n ? g.fade : n;
+        for (i64 i = 0; i < k; ++i) {
+            float f = k > 1 ? (float)i / (float)(k - 1) : 1.0f;
+            out[2 * i] *= f;
+            out[2 * i + 1] *= f;
+        }
+    }
+    if (g.auto_drift && !g.drift)
+        estimate(g, wnow, n);
     return true;
 }
 
-// with no device running: what's queued is applied here, and every voice and sound let go
-void reset(State *s) {
-    u32 t = s->tail.load(std::memory_order_relaxed);
-    while (t != s->head.load(std::memory_order_acquire)) {
-        apply(s, s->q[t % QUEUE]);
-        s->tail.store(++t, std::memory_order_release);
+// ------------------------------------------------------------------ the chain
+
+// x times a volume gliding from where the last block of `what` ended (EngineBus._vol)
+void vol(Lane *L, int what, float *x, int n, float v) {
+    float g0 = L->glide_set[what] ? L->glide[what] : v;
+    L->glide[what] = v;
+    L->glide_set[what] = 1;
+    if (g0 == v) {
+        if (v != 1.0f)
+            for (int i = 0; i < n * CH; ++i)
+                x[i] *= v;
+        return;
     }
-    for (auto &v : s->voices)
+    float d = (v - g0) / (float)n;
+    for (int i = 0; i < n; ++i) {
+        float g = g0 + d * (float)(i + 1);
+        x[2 * i] *= g;
+        x[2 * i + 1] *= g;
+    }
+}
+
+// soft_limit: transparent below the knee, a smooth saturation above
+inline float soft(float x, float knee) {
+    float a = x < 0 ? -x : x;
+    if (a <= knee)
+        return x;
+    float head = 1.0f - knee;
+    float y = knee + head * tanhf((a - knee) / head);
+    return x < 0 ? -y : y;
+}
+
+void loud_boost(float *x, int n, float ceiling) {
+    for (int i = 0; i < n * CH; ++i)
+        x[i] = soft(x[i] / ceiling, 0.89f) * ceiling;
+}
+
+// one biquad cascade over one channel of an interleaved block, in place (transposed
+// direct form II, scipy's zi layout)
+void sos_run(const Sos &s, double z[][CH][2], float *x, int n, int c) {
+    for (int k = 0; k < s.n; ++k) {
+        const double *q = s.c[k];
+        double z1 = z[k][c][0], z2 = z[k][c][1];
+        for (int i = 0; i < n; ++i) {
+            double in = x[2 * i + c], o = q[0] * in + z1;
+            z1 = q[1] * in - q[3] * o + z2;
+            z2 = q[2] * in - q[4] * o;
+            x[2 * i + c] = (float)o;
+        }
+        z[k][c][0] = z1;
+        z[k][c][1] = z2;
+    }
+}
+
+void sos_both(const Sos &s, SosState &st, float *x, int n) {
+    if (s.n <= 0)
+        return;
+    sos_run(s, st.z, x, n, 0);
+    sos_run(s, st.z, x, n, 1);
+}
+
+// dsp.SmoothSos as eq.EQ runs it: a new curve (or on / off) crossfades from the old one
+// over EQ_FADE samples, each running with its own memory meanwhile
+void eq_run(Lane *L, Eq &e, float *x, int n, bool want, int key, const Sos &sos) {
+    bool on = want && sos.n > 0;
+    int k = on ? key : -1;
+    if (e.pos < 0 && (k != e.key)) {   // a new curve (or off, or on): fade to it
+        if (!(on == false && e.on == false)) {
+            e.old = e.cur;
+            e.zo = e.zc;
+            e.old_on = e.on;
+            e.pos = 0;
+        }
+        e.key = k;
+        e.on = on;
+        if (on) {   // (dsp.SmoothSos: the new design picks up the old one's memory)
+            bool same = e.old_on && e.old.n == sos.n;
+            e.cur = sos;
+            if (!same)
+                memset(&e.zc, 0, sizeof(e.zc));
+        }
+    }
+    if (!e.on && e.pos < 0)
+        return;   // straight through
+    float *y = L->tmp;
+    if (e.pos >= 0) {
+        memcpy(y, x, sizeof(float) * (size_t)n * CH);
+        if (e.old_on)
+            sos_both(e.old, e.zo, y, n);
+    }
+    if (e.on)
+        sos_both(e.cur, e.zc, x, n);
+    if (e.pos >= 0) {   // y: the old, x: the new
+        for (int i = 0; i < n; ++i) {
+            double k = (double)(e.pos + i + 1);
+            k = k < (double)EQ_FADE ? k : (double)EQ_FADE;
+            float t = (float)(0.5 - 0.5 * cos(3.141592653589793 * k / (double)EQ_FADE));
+            x[2 * i] = y[2 * i] + (x[2 * i] - y[2 * i]) * t;
+            x[2 * i + 1] = y[2 * i + 1] + (x[2 * i + 1] - y[2 * i + 1]) * t;
+        }
+        e.pos += n;
+        if (e.pos >= EQ_FADE)
+            e.pos = -1;
+    }
+}
+
+void mono_reset(Mono &m) {
+    memset(m.fstate, 0, sizeof(m.fstate));
+    for (int b = 0; b < 3; ++b) {
+        double *st = m.bands + b * 5;
+        st[0] = st[1] = st[2] = 0.0;
+        st[3] = st[4] = 1.0;   // polarity +, gain 1
+    }
+}
+
+void mono_run(const Params &p, Mono &m, float *x, float *tmp, int n) {
+    double k = 1.0 - exp(-(double)n / ((double)RATE * 1.0));   // SmartMono.TAU_S
+    if (ob_smartmono(p.mono_coef, m.fstate, m.bands, k, p.mono_tune[0], p.mono_tune[1],
+                     p.mono_tune[2], x, tmp, n, m.work) == 0)
+        memcpy(x, tmp, sizeof(float) * (size_t)n * CH);
+}
+
+// destination.Processor: harmonics, low cut, ceiling, compressor, mono
+void dest_run(Lane *L, const Params &p, float *x, int n) {
+    Dest &d = L->dest;
+    if (!p.dest_on) {
+        d.g = 1.0;
+        d.pw_set = 0;
+        d.key = -1;
+        return;
+    }
+    if (p.dest_key != d.key) {   // its filters changed: their memory starts over
+        d.key = p.dest_key;
+        memset(&d.lp, 0, sizeof(d.lp));
+        memset(&d.bp, 0, sizeof(d.bp));
+        memset(&d.cut, 0, sizeof(d.cut));
+        memset(&d.ceil, 0, sizeof(d.ceil));
+        d.env = 0.0;
+    }
+    if (p.bass > 0.0f && p.lp.n > 0 && p.bp.n > 0) {
+        // the sub-bass's harmonics, normalised by its envelope (Processor._harmonics)
+        float *h = L->tmp;
+        for (int i = 0; i < n; ++i)
+            h[2 * i] = (x[2 * i] + x[2 * i + 1]) * 0.5f;
+        sos_run(p.lp, d.lp.z, h, n, 0);
+        double a = exp(-1.0 / ((double)RATE * 0.015));
+        for (int i = 0; i < n; ++i) {
+            double low = h[2 * i];
+            d.env = (1.0 - a) * fabs(low) + a * d.env;
+            double env = d.env > 1e-5 ? d.env : 1e-5;
+            double u = low / env;
+            h[2 * i] = (float)((fabs(u) + 0.5 * tanh(1.5 * u)) * env);
+        }
+        sos_run(p.bp, d.bp.z, h, n, 0);
+        float amt = p.bass;
+        for (int i = 0; i < n; ++i) {
+            float v = h[2 * i] * amt;
+            x[2 * i] += v;
+            x[2 * i + 1] += v;
+        }
+    }
+    sos_both(p.cut, d.cut, x, n);
+    sos_both(p.ceil, d.ceil, x, n);
+    if (p.comp > 0.0f) {   // block RMS compressor (Processor._compress)
+        double pw = 0.0;
+        for (int i = 0; i < n * CH; ++i)
+            pw += (double)x[i] * (double)x[i];
+        pw /= (double)(n * CH);
+        double g;
+        if (10.0 * log10(pw + 1e-20) < -50.0) {
+            g = d.g;
+        } else {
+            if (!d.pw_set) {
+                d.pw = pw;
+                d.pw_set = 1;
+            }
+            double tau = pw > d.pw ? 0.03 : 0.30;
+            double k = exp(-(double)n / ((double)RATE * tau));
+            d.pw = k * d.pw + (1.0 - k) * pw;
+            double over = 10.0 * log10(d.pw + 1e-20) + 20.0;
+            double ratio = 1.0 + 3.0 * p.comp;
+            g = over > 0 ? pow(10.0, -over * (1.0 - 1.0 / ratio) / 20.0) : 1.0;
+        }
+        double g0 = d.g;
+        for (int i = 0; i < n; ++i) {
+            float gg = (float)(g0 + (g - g0) * (double)(i + 1) / (double)n);
+            x[2 * i] *= gg;
+            x[2 * i + 1] *= gg;
+        }
+        d.g = g;
+    }
+    if (p.dest_mono)
+        mono_run(p, d.mono, x, L->tmp, n);
+}
+
+// Ducker.process: the sounds' gain this block, ramped into g (n values); false: 1 all along
+bool duck_run(Lane *L, const float *mic, int n, float depth_db, float *g) {
+    Ducker &k = L->duck;
+    double dt = (double)n / RATE;
+    if (mic) {
+        double sq = 0.0;
+        for (int i = 0; i < n * CH; ++i)
+            sq += (double)mic[i] * (double)mic[i];
+        double lvl = 10.0 * log10(sq / (double)(n * CH) + 1e-12);
+        if (!k.heard) {
+            k.heard = 1;
+            k.floor_db = lvl;
+        }
+        if (lvl < k.floor_db)
+            k.floor_db += (lvl - k.floor_db) * (dt / 0.2 < 1.0 ? dt / 0.2 : 1.0);
+        else
+            k.floor_db += (lvl - k.floor_db) < 3.0 * dt ? lvl - k.floor_db : 3.0 * dt;
+        double need = k.floor_db + 12.0 > -50.0 ? k.floor_db + 12.0 : -50.0;
+        if (lvl > need)
+            k.held = 0.35;
+        else
+            k.held = k.held - dt > 0.0 ? k.held - dt : 0.0;
+    } else {
+        k.held = k.held - dt > 0.0 ? k.held - dt : 0.0;
+    }
+    double target = (depth_db < 0 && k.held > 0) ? depth_db : 0.0;
+    double g0 = k.gain_db;
+    if (target == 0.0 && g0 == 0.0)
+        return false;
+    double tau = target < g0 ? 0.03 : 0.4;
+    double g1 = target + (g0 - target) * exp(-dt / tau);
+    if (fabs(g1 - target) < 0.05)
+        g1 = target;
+    k.gain_db = g1;
+    for (int i = 0; i < n; ++i)
+        g[i] = (float)pow(10.0, (g0 + (g1 - g0) * (double)(i + 1) / (double)n) / 20.0);
+    return true;
+}
+
+void limiter_reset(Limiter &m) {
+    for (auto &v : m.need) v = 1.0f;
+    for (auto &v : m.box) v = 1.0f;
+    for (auto &v : m.fhist) v = 1.0f;
+    for (auto &v : m.delay) v = 0.0f;
+    m.env[0] = m.env[1] = 0.0;
+}
+
+void limiter_run(Limiter &m, float *x, float *tmp, int n, float ceiling) {
+    if (ob_send_limiter(x, tmp, n, LA, HOLD, ceiling, (double)RELEASE_DB_S / RATE, m.need,
+                        m.box, m.fhist, m.delay, m.env, m.work) == 0)
+        memcpy(x, tmp, sizeof(float) * (size_t)n * CH);
+}
+
+// the mic block faded out while a sound goes out on this lane (EngineBus._gated)
+void gated(Lane *L, float *m, int n, bool gate_on, bool sounding) {
+    float g0 = L->gate;
+    if (!gate_on && g0 >= 1.0f)
+        return;
+    float target = gate_on && sounding ? 0.0f : 1.0f;
+    float step = (float)n / (GATE_S * RATE);
+    float g1 = target < g0 ? (g0 - step > target ? g0 - step : target)
+                           : (g0 + step < target ? g0 + step : target);
+    L->gate = g1;
+    if (g0 >= 1.0f && g1 >= 1.0f)
+        return;
+    for (int i = 0; i < n; ++i) {
+        float g = n > 1 ? g0 + (g1 - g0) * (float)i / (float)(n - 1) : g1;
+        m[2 * i] *= g;
+        m[2 * i + 1] *= g;
+    }
+}
+
+// one piece (n <= CHUNK) of the lane's output into out
+float chain(Lane *L, const Params &p, float *out, int n, int *active) {
+    float *bus = L->bus, *in = L->in;
+    size_t bytes = sizeof(float) * (size_t)n * CH;
+    memset(bus, 0, bytes);
+    int sounding = 0;
+    *active += mix_voices(L, bus, n, &sounding);
+    // the sounds bus (EngineBus._bus): sounds, the radio, the programs
+    vol(L, G_SOUNDS, bus, n, p.sounds);
+    if (p.loud_bus)
+        loud_boost(bus, n, p.loud_ceiling);
+    if (ring_read(L->rings[RING_RADIO], in, n)) {
+        vol(L, G_RADIO, in, n, p.radio);
+        for (int i = 0; i < n * CH; ++i)
+            bus[i] += in[i];
+    }
+    for (int a = 0; a < MAX_AUX; ++a)
+        if (ring_read(L->rings[RING_AUX + a], in, n)) {
+            vol(L, G_AUX + a, in, n, p.aux[a]);
+            for (int i = 0; i < n * CH; ++i)
+                bus[i] += in[i];
+        }
+    vol(L, G_BUS, bus, n, p.bus);
+    // shaped for whoever listens (EngineBus._send_bus)
+    eq_run(L, L->eq_s, bus, n, p.eq_sounds != 0, p.eq_key, p.eq);
+    bool have_mic = ring_read(L->rings[RING_MIC], L->mic, n);
+    if (p.send_shape) {
+        dest_run(L, p, bus, n);
+        float *g = L->tmp;
+        if (duck_run(L, have_mic && p.mic_on ? L->mic : nullptr, n, p.duck_db, g))
+            for (int i = 0; i < n; ++i) {
+                bus[2 * i] *= g[i];
+                bus[2 * i + 1] *= g[i];
+            }
+        if (p.mono && !p.dest_mono) {
+            if (L->mono_fresh) {
+                mono_reset(L->mono);
+                L->mono_fresh = 0;
+            }
+            mono_run(p, L->mono, bus, L->tmp, n);
+        }
+    }
+    if (p.loud_send)
+        loud_boost(bus, n, p.loud_ceiling);
+    if (have_mic) {
+        gated(L, L->mic, n, p.mic_gate != 0, sounding != 0);
+        vol(L, G_MIC, L->mic, n, p.mic_on ? p.mic : 0.0f);
+        eq_run(L, L->eq_v, L->mic, n, p.eq_voice != 0, p.eq_key, p.eq);
+        for (int i = 0; i < n * CH; ++i)
+            bus[i] += L->mic[i];
+    }   // (nothing coming: the mic ring fades it in when it does, as Python's)
+    vol(L, G_SEND, bus, n, p.send);
+    vol(L, G_OUT, bus, n, p.out);
+    if (p.loud_out && p.out > 1.0f)
+        loud_boost(bus, n, 1.0f);
+    if (p.limiter) {
+        if (L->lim_fresh) {
+            limiter_reset(L->lim);
+            L->lim_fresh = 0;
+        }
+        limiter_run(L->lim, bus, L->tmp, n, powf(10.0f, -3.0f / 20.0f));
+    } else {
+        L->lim_fresh = 1;
+    }
+    if (p.safety) {
+        if (L->safe_fresh) {
+            limiter_reset(L->safe);
+            L->safe_fresh = 0;
+        }
+        limiter_run(L->safe, bus, L->tmp, n, powf(10.0f, -0.3f / 20.0f));
+    } else {
+        L->safe_fresh = 1;
+    }
+    // the lane's own fade (on, off), then never outside full scale
+    float want = L->want_active.load(std::memory_order_relaxed) ? 1.0f : 0.0f;
+    float step = 1.0f / (FADE_S * RATE);
+    float pk = 0.0f;
+    for (int i = 0; i < n; ++i) {
+        float a = L->act;
+        if (a != want)
+            a = want > a ? (a + step > want ? want : a + step) : (a - step < want ? want : a - step);
+        L->act = a;
+        for (int c = 0; c < CH; ++c) {
+            float x = bus[2 * i + c];
+            if (!finite_f(x))
+                x = 0.0f;
+            if (p.soft)
+                x = soft(x, 0.89f);
+            x = clampf(x, -1.0f, 1.0f);
+            float ax = x < 0 ? -x : x;
+            if (ax > pk)
+                pk = ax;
+            out[2 * i + c] = x * a;
+        }
+    }
+    return pk;
+}
+
+// one block of the lane: the whole audio thread's work
+void mix(Lane *L, float *out, int frames) {
+    take_commands(L);
+    ParamBox &pb = L->params;
+    if (pb.mid.load(std::memory_order_acquire) & ParamBox::DIRTY) {
+        pb.front = pb.mid.exchange(pb.front, std::memory_order_acq_rel) & 3;
+        if (!L->have_params) {   // the first real settings: no glide from the defaults
+            L->have_params = 1;
+            for (int k = 0; k < G_N; ++k)
+                L->glide_set[k] = 0;
+        }
+    }
+    const Params &p = pb.slot[pb.front];
+    int active = 0;
+    float pk = 0.0f;
+    for (int at0 = 0; at0 < frames; at0 += CHUNK) {
+        int n = frames - at0 < CHUNK ? frames - at0 : CHUNK;
+        int a = 0;
+        float q = chain(L, p, out + (size_t)at0 * CH, n, &a);
+        if (q > pk)
+            pk = q;
+        active = a;   // (as the block ends)
+    }
+    L->peak.store(pk, std::memory_order_relaxed);
+    L->active.store(active, std::memory_order_relaxed);
+    L->callbacks.fetch_add(1, std::memory_order_relaxed);
+    L->frames.fetch_add(frames, std::memory_order_relaxed);
+}
+
+void on_data(ma_device *dev, void *out, const void *, ma_uint32 frames) {
+    mix((Lane *)dev->pUserData, (float *)out, (int)frames);
+}
+
+void on_note(const ma_device_notification *n) {
+    Lane *L = (Lane *)n->pDevice->pUserData;
+    if (n->type == ma_device_notification_type_stopped ||
+        n->type == ma_device_notification_type_interruption_began)
+        L->running.store(0, std::memory_order_release);
+    else if (n->type == ma_device_notification_type_started ||
+             n->type == ma_device_notification_type_interruption_ended)
+        L->running.store(1, std::memory_order_release);
+}
+
+bool push(Lane *L, const Cmd &m) {
+    u32 h = L->head.load(std::memory_order_relaxed);
+    if (h - L->tail.load(std::memory_order_acquire) >= (u32)QUEUE) {
+        L->dropped.fetch_add(1, std::memory_order_relaxed);
+        return false;
+    }
+    L->q[h % QUEUE] = m;
+    L->head.store(h + 1, std::memory_order_release);
+    return true;
+}
+
+Params default_params() {
+    Params p;
+    memset(&p, 0, sizeof(p));
+    p.size = (int)sizeof(Params);
+    p.sounds = p.bus = p.send = p.out = 1.0f;
+    p.loud_ceiling = 1.0f;
+    p.mono_tune[0] = -0.35, p.mono_tune[1] = -0.10, p.mono_tune[2] = 1.4125;
+    return p;
+}
+
+// with no audio thread running on it: what's queued is applied here, every voice let go
+// of and the chain and rings started over
+void reset(Lane *L) {
+    u32 t = L->tail.load(std::memory_order_relaxed);
+    while (t != L->head.load(std::memory_order_acquire)) {
+        apply(L, L->q[t % QUEUE]);
+        L->tail.store(++t, std::memory_order_release);
+    }
+    for (auto &v : L->voices)
         if (v.handle)
-            free_voice(s, v);
-    for (auto &k : s->kills)
+            free_voice(v);
+    for (auto &k : L->kills)
         k.store(0, std::memory_order_relaxed);
-    for (auto &snd : s->sounds) {
-        int ready = READY;
-        snd.state.compare_exchange_strong(ready, RELEASED, std::memory_order_acq_rel);
-        snd.users.store(0, std::memory_order_relaxed);
+    for (int k = 0; k < RINGS; ++k) {
+        ring_setup(L->rings[k], k < RING_AUX ? k : RING_AUX);
+        L->rings[k].fade_req.store(0, std::memory_order_relaxed);
+        L->rings[k].clear_req.store(0, std::memory_order_relaxed);
+        ring_restart(L->rings[k]);
     }
-    s->peak.store(0.0f, std::memory_order_relaxed);
-    s->active.store(0, std::memory_order_relaxed);
+    for (int k = 0; k < G_N; ++k)
+        L->glide_set[k] = 0;
+    L->eq_s = Eq();
+    L->eq_v = Eq();
+    L->dest.key = -1;
+    L->dest.pw_set = 0;
+    L->dest.g = 1.0;
+    L->dest.env = 0.0;
+    mono_reset(L->dest.mono);
+    L->duck = Ducker();
+    L->lim_fresh = L->safe_fresh = L->mono_fresh = 1;
+    L->gate = 1.0f;
+    L->act = 0.0f;
+    L->want_active.store(0, std::memory_order_relaxed);
+    L->have_params = 0;
+    Params d;   // the defaults (nativeengine.Params()): the last user's settings are gone
+    std::memset(&d, 0, sizeof d);
+    d.size = (int)sizeof(Params);
+    d.sounds = d.bus = d.send = d.out = d.loud_ceiling = 1.0f;
+    for (auto &sl : L->params.slot)
+        sl = d;
+    L->params.mid.store(1, std::memory_order_relaxed);
+    L->params.back = 2;
+    L->params.front = 0;
+    L->peak.store(0.0f, std::memory_order_relaxed);
+    L->active.store(0, std::memory_order_relaxed);
+}
+
+void close_lane(Lane *L) {
+    if (L->open) {
+        ma_device_uninit(&L->dev);
+        ma_context_uninit(&L->ctx);
+        L->open = 0;
+    }
+    L->mode.store(0, std::memory_order_release);
+    L->running.store(0, std::memory_order_release);
+    reset(L);
+    L->epoch.fetch_add(1, std::memory_order_acq_rel);
 }
 
 bool same_name(const char *a, const char *b) {
@@ -410,25 +1227,41 @@ bool same_name(const char *a, const char *b) {
     return *a == *b;
 }
 
+struct Init {
+    Init() {
+        Params d = default_params();
+        for (int k = 0; k < LANES; ++k) {
+            Lane &L = g_lanes[k];
+            L.id = k;
+            for (auto &s : L.params.slot)
+                s = d;
+            for (auto &kk : L.kills)
+                kk.store(0, std::memory_order_relaxed);
+            for (auto &v : L.voices)
+                v.handle = 0;
+            reset(&L);
+        }
+    }
+} g_init;
+
 }  // namespace
 
 OB_API int ob_eng_abi() { return ABI; }
+OB_API int ob_eng_params_size() { return (int)sizeof(Params); }
+OB_API int ob_eng_lanes() { return LANES; }
+OB_API int ob_eng_max_aux() { return MAX_AUX; }
 
-// Open the playback stream: `name` a device's name (UTF-8; NULL or "" = the default),
-// `null_backend` 1 = no real device (a timer pulls the mix: tests), `period_ms` the block.
-// 0 = playing; < 0 = not (-2 no such device, -3 it wouldn't open). Opening again closes first.
-OB_API int ob_eng_open(const char *name, int null_backend, int period_ms) {
-    State *s = S();
-    if (s->open) {
-        ma_device_uninit(&s->dev);
-        ma_context_uninit(&s->ctx);
-        s->open = 0;
-    }
-    s->running.store(0, std::memory_order_release);
-    reset(s);
-    s->epoch.fetch_add(1, std::memory_order_acq_rel);
+// Open lane `lane`'s playback stream: `name` a device's name (UTF-8; NULL or "" = the
+// default), `null_backend` 1 = no real device (a timer pulls the mix: tests), `period_ms`
+// the block. 0 = playing; < 0 = not (-1 a bad lane, -2 no such device, -3 it wouldn't
+// open). Opening again closes first.
+OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms) {
+    if (!lane_ok(lane))
+        return -1;
+    Lane *L = &g_lanes[lane];
+    close_lane(L);
     ma_backend nul[] = {ma_backend_null};
-    if (ma_context_init(null_backend ? nul : nullptr, null_backend ? 1 : 0, nullptr, &s->ctx) !=
+    if (ma_context_init(null_backend ? nul : nullptr, null_backend ? 1 : 0, nullptr, &L->ctx) !=
         MA_SUCCESS)
         return -3;
     ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
@@ -436,8 +1269,8 @@ OB_API int ob_eng_open(const char *name, int null_backend, int period_ms) {
     if (name && *name && !null_backend) {
         ma_device_info *outs = nullptr;
         ma_uint32 n_out = 0;
-        if (ma_context_get_devices(&s->ctx, &outs, &n_out, nullptr, nullptr) != MA_SUCCESS) {
-            ma_context_uninit(&s->ctx);
+        if (ma_context_get_devices(&L->ctx, &outs, &n_out, nullptr, nullptr) != MA_SUCCESS) {
+            ma_context_uninit(&L->ctx);
             return -3;
         }
         int found = -1;
@@ -453,7 +1286,7 @@ OB_API int ob_eng_open(const char *name, int null_backend, int period_ms) {
                 found = (int)i;
         }
         if (found < 0) {
-            ma_context_uninit(&s->ctx);
+            ma_context_uninit(&L->ctx);
             return -2;
         }
         id = outs[found].id;
@@ -466,40 +1299,49 @@ OB_API int ob_eng_open(const char *name, int null_backend, int period_ms) {
     cfg.performanceProfile = ma_performance_profile_low_latency;
     cfg.dataCallback = on_data;
     cfg.notificationCallback = on_note;
-    cfg.pUserData = s;
-    cfg.noClip = MA_TRUE;   // (mix() holds it inside full scale itself)
-    if (ma_device_init(&s->ctx, &cfg, &s->dev) != MA_SUCCESS) {
-        ma_context_uninit(&s->ctx);
+    cfg.pUserData = L;
+    cfg.noClip = MA_TRUE;   // (the chain holds it inside full scale itself)
+    if (ma_device_init(&L->ctx, &cfg, &L->dev) != MA_SUCCESS) {
+        ma_context_uninit(&L->ctx);
         return -3;
     }
-    s->open = 1;
-    s->rate.store((int)s->dev.playback.internalSampleRate, std::memory_order_relaxed);
-    if (ma_device_start(&s->dev) != MA_SUCCESS) {
-        ma_device_uninit(&s->dev);
-        ma_context_uninit(&s->ctx);
-        s->open = 0;
+    L->open = 1;
+    L->mode.store(1, std::memory_order_release);
+    L->rate.store((int)L->dev.playback.internalSampleRate, std::memory_order_relaxed);
+    if (ma_device_start(&L->dev) != MA_SUCCESS) {
+        close_lane(L);
         return -3;
     }
-    s->running.store(1, std::memory_order_release);
+    L->running.store(1, std::memory_order_release);
     return 0;
 }
 
-// Close the stream (waits for its thread), then let go of every voice and sound.
-OB_API void ob_eng_close() {
-    State *s = S();
-    if (s->open) {
-        ma_device_uninit(&s->dev);
-        ma_context_uninit(&s->ctx);
-        s->open = 0;
-    }
-    s->running.store(0, std::memory_order_release);
-    reset(s);
-    s->epoch.fetch_add(1, std::memory_order_acq_rel);
+// Close the lane's stream (waits for its thread), then let go of its voices and start its
+// chain and rings over.
+OB_API void ob_eng_close(int lane) {
+    if (lane_ok(lane))
+        close_lane(&g_lanes[lane]);
 }
 
-OB_API int ob_eng_running() { return S()->running.load(std::memory_order_acquire); }
-OB_API int ob_eng_epoch() { return S()->epoch.load(std::memory_order_acquire); }
-OB_API int ob_eng_device_rate() { return S()->rate.load(std::memory_order_relaxed); }
+// The lane with no device: its blocks come from ob_eng_render on the caller's thread.
+OB_API int ob_eng_pull(int lane) {
+    if (!lane_ok(lane))
+        return -1;
+    Lane *L = &g_lanes[lane];
+    close_lane(L);
+    L->mode.store(2, std::memory_order_release);
+    return 0;
+}
+
+OB_API int ob_eng_running(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].running.load(std::memory_order_acquire) : 0;
+}
+OB_API int ob_eng_epoch(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].epoch.load(std::memory_order_acquire) : 0;
+}
+OB_API int ob_eng_device_rate(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].rate.load(std::memory_order_relaxed) : 0;
+}
 
 // Register a sound: `frames` frames of interleaved stereo at 48 kHz, float32 (i16 = 0) or
 // int16 (i16 = 1). Not copied: the caller keeps it alive until ob_eng_state says RELEASED.
@@ -507,130 +1349,157 @@ OB_API int ob_eng_device_rate() { return S()->rate.load(std::memory_order_relaxe
 OB_API int ob_eng_load(const void *data, i64 frames, int i16) {
     if (!data || frames <= 0 || frames > ((i64)1 << 40) || (i16 != 0 && i16 != 1))
         return -1;
-    State *s = S();
     for (int k = 0; k < MAX_SOUNDS; ++k) {
-        Sound &snd = s->sounds[k];
+        Sound &snd = g_sounds[k];
         if (snd.state.load(std::memory_order_acquire) != FREE)
             continue;
         snd.data = data;
         snd.n = frames;
         snd.i16 = i16;
         snd.users.store(0, std::memory_order_relaxed);
+        snd.unloads.store(0, std::memory_order_relaxed);
         snd.state.store(READY, std::memory_order_release);
         return k;
     }
     return -1;
 }
 
-// Let go of a sound (after every play of it queued so far). 1 = queued.
+// Let go of a sound, on every lane, after every play of it queued so far. 1 = asked (the
+// state turns RELEASED once each open lane has let go of it).
 OB_API int ob_eng_unload(int sound) {
     if (sound < 0 || sound >= MAX_SOUNDS)
         return 0;
+    Sound &snd = g_sounds[sound];
+    if (snd.state.load(std::memory_order_acquire) != READY ||
+        snd.unloads.load(std::memory_order_acquire) != 0)
+        return 0;   // (gone, or already being let go of)
+    // every open lane must take it (one that couldn't would keep playing it after it's
+    // let go of): with a queue full, nothing is asked and the caller tries again later.
+    // (This thread is the queues' only writer: room found here is still there below.)
+    for (int k = 0; k < LANES; ++k) {
+        Lane *L = &g_lanes[k];
+        if (L->mode.load(std::memory_order_acquire) != 0 &&
+            L->head.load(std::memory_order_relaxed) - L->tail.load(std::memory_order_acquire) >=
+                (u32)QUEUE)
+            return 0;
+    }
     Cmd m{};
     m.op = UNLOAD;
     m.sound = sound;
-    return push(m);
+    // one more than the lanes asked, given back below: no lane can finish it meanwhile
+    snd.unloads.store(1, std::memory_order_release);
+    for (int k = 0; k < LANES; ++k) {
+        Lane *L = &g_lanes[k];
+        if (L->mode.load(std::memory_order_acquire) == 0)
+            continue;   // closed: none of its voices plays it (reset let them go)
+        snd.unloads.fetch_add(1, std::memory_order_acq_rel);
+        push(L, m);
+    }
+    release_sound(sound);
+    return 1;
 }
 
 // A sound's state (FREE 0, READY 1, RELEASED 2), and FREE again once Python forgets it.
 OB_API int ob_eng_state(int sound) {
     if (sound < 0 || sound >= MAX_SOUNDS)
         return -1;
-    return S()->sounds[sound].state.load(std::memory_order_acquire);
+    return g_sounds[sound].state.load(std::memory_order_acquire);
 }
 
 OB_API int ob_eng_users(int sound) {
     if (sound < 0 || sound >= MAX_SOUNDS)
         return -1;
-    return S()->sounds[sound].users.load(std::memory_order_relaxed);
+    return g_sounds[sound].users.load(std::memory_order_relaxed);
 }
 
-// The audio thread let go of it: its slot can take another sound. 1 = done.
+// The audio threads let go of it: its slot can take another sound. 1 = done.
 OB_API int ob_eng_forget(int sound) {
     if (sound < 0 || sound >= MAX_SOUNDS)
         return 0;
     int rel = RELEASED;
-    return S()->sounds[sound].state.compare_exchange_strong(rel, FREE,
-                                                            std::memory_order_acq_rel);
+    return g_sounds[sound].state.compare_exchange_strong(rel, FREE, std::memory_order_acq_rel);
 }
 
-// Play `sound` as voice `handle` (non-zero, the caller's own count). 1 = queued.
-OB_API int ob_eng_play(u32 handle, int sound, float gain, int loop, i64 start, float fade_in,
-                       float fade_out, double speed) {
-    if (!handle || sound < 0 || sound >= MAX_SOUNDS || !finite_f(gain) || !finite_f(fade_in) ||
-        !finite_f(fade_out) || !finite_d(speed) || speed < 0.25 || speed > 4.0 || start < 0)
+// Play `sound` on `lane` as voice `handle` (non-zero, the caller's own count). `flags`:
+// 1 loop, 2 a preview (the mic gate ignores it), 4 start paused. 1 = queued.
+OB_API int ob_eng_play(int lane, u32 handle, int sound, float gain, int flags, i64 start,
+                       float fade_in, float fade_out, double speed) {
+    if (!lane_ok(lane) || !handle || sound < 0 || sound >= MAX_SOUNDS || !finite_f(gain) ||
+        !finite_f(fade_in) || !finite_f(fade_out) || !finite_d(speed) || speed < 0.25 ||
+        speed > 4.0 || start < 0)
         return 0;
     Cmd m{};
     m.op = PLAY;
     m.handle = handle;
     m.sound = sound;
-    m.flag = loop != 0;
+    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED);
     m.frame = start;
     m.a = clampf(gain, 0.0f, MAX_GAIN);
     m.b = clampf(fade_in, 0.0f, 60.0f);
     m.c = clampf(fade_out, 0.0f, 60.0f);
     m.speed = speed;
-    return push(m);
+    return push(&g_lanes[lane], m);
 }
 
 // Stop voice `handle` (0: every one) over `fade` seconds (at least 10 ms).
-OB_API int ob_eng_stop(u32 handle, float fade) {
-    if (!finite_f(fade))
+OB_API int ob_eng_stop(int lane, u32 handle, float fade) {
+    if (!lane_ok(lane) || !finite_f(fade))
         return 0;
     Cmd m{};
     m.op = STOP;
     m.handle = handle;
     m.a = clampf(fade, 0.0f, 60.0f);
-    return push(m);
+    return push(&g_lanes[lane], m);
 }
 
-OB_API int ob_eng_pause(u32 handle, int paused) {
+OB_API int ob_eng_pause(int lane, u32 handle, int paused) {
+    if (!lane_ok(lane))
+        return 0;
     Cmd m{};
     m.op = PAUSE;
     m.handle = handle;
     m.flag = paused != 0;
-    return push(m);
+    return push(&g_lanes[lane], m);
 }
 
 // Jump to `frac` (0..1) of the way through.
-OB_API int ob_eng_seek(u32 handle, float frac) {
-    if (!handle || !finite_f(frac))
+OB_API int ob_eng_seek(int lane, u32 handle, float frac) {
+    if (!lane_ok(lane) || !handle || !finite_f(frac))
         return 0;
     Cmd m{};
     m.op = SEEK;
     m.handle = handle;
     m.a = clampf(frac, 0.0f, 1.0f);
-    return push(m);
+    return push(&g_lanes[lane], m);
 }
 
-OB_API int ob_eng_gain(u32 handle, float gain) {
-    if (!handle || !finite_f(gain))
+OB_API int ob_eng_gain(int lane, u32 handle, float gain) {
+    if (!lane_ok(lane) || !handle || !finite_f(gain))
         return 0;
     Cmd m{};
     m.op = GAIN;
     m.handle = handle;
     m.a = clampf(gain, 0.0f, MAX_GAIN);
-    return push(m);
+    return push(&g_lanes[lane], m);
 }
 
 // Source frames per output frame (0.25..4), read with a straight line between frames.
-OB_API int ob_eng_speed(u32 handle, double speed) {
-    if (!handle || !finite_d(speed) || speed < 0.25 || speed > 4.0)
+OB_API int ob_eng_speed(int lane, u32 handle, double speed) {
+    if (!lane_ok(lane) || !handle || !finite_d(speed) || speed < 0.25 || speed > 4.0)
         return 0;
     Cmd m{};
     m.op = SPEED;
     m.handle = handle;
     m.speed = speed;
-    return push(m);
+    return push(&g_lanes[lane], m);
 }
 
-// Fade voice `handle` out at once, from any thread (the Python audio thread too): no queue,
+// Fade voice `handle` out at once, from any thread (a Python audio thread too): no queue,
 // no lock. 1 = noted, 0 = every slot busy (the next block frees them).
-OB_API int ob_eng_kill(u32 handle) {
-    if (!handle)
+OB_API int ob_eng_kill(int lane, u32 handle) {
+    if (!lane_ok(lane) || !handle)
         return 0;
-    State *s = S();
-    for (auto &k : s->kills) {
+    for (auto &k : g_lanes[lane].kills) {
         u32 free_ = 0;
         if (k.compare_exchange_strong(free_, handle, std::memory_order_acq_rel))
             return 1;
@@ -638,31 +1507,118 @@ OB_API int ob_eng_kill(u32 handle) {
     return 0;
 }
 
-// The stream's volume (0..16), glided over the next block.
-OB_API void ob_eng_master(float v) {
-    if (finite_f(v))
-        S()->master.store(clampf(v, 0.0f, MAX_GAIN), std::memory_order_relaxed);
+// The lane's chain settings (a Params, `size` bytes: the caller's idea of its size must
+// match). From one thread at a time (Python's lock). 1 = taken.
+OB_API int ob_eng_params(int lane, const void *params, int size) {
+    if (!lane_ok(lane) || !params || size != (int)sizeof(Params) ||
+        ((const Params *)params)->size != (int)sizeof(Params))
+        return 0;
+    const Params *p = (const Params *)params;
+    for (const Sos *s : {&p->eq, &p->lp, &p->bp, &p->cut, &p->ceil})
+        if (s->n < 0 || s->n > MAX_SEC)
+            return 0;
+    ParamBox &pb = g_lanes[lane].params;
+    Params &dst = pb.slot[pb.back];
+    dst = *p;
+    // anything not a finite number would stay in the chain's filters for good
+    float *fs[] = {&dst.sounds, &dst.radio, &dst.bus, &dst.mic, &dst.send, &dst.out,
+                   &dst.loud_ceiling, &dst.bass, &dst.comp, &dst.duck_db};
+    for (float *f : fs)
+        if (!finite_f(*f))
+            *f = 0.0f;
+    for (float &f : dst.aux)
+        f = finite_f(f) ? clampf(f, 0.0f, MAX_GAIN) : 0.0f;
+    dst.sounds = clampf(dst.sounds, 0.0f, MAX_GAIN);
+    dst.radio = clampf(dst.radio, 0.0f, MAX_GAIN);
+    dst.bus = clampf(dst.bus, 0.0f, 1.0f);
+    dst.mic = clampf(dst.mic, 0.0f, MAX_GAIN);
+    dst.send = clampf(dst.send, 0.0f, 1.0f);
+    dst.out = clampf(dst.out, 0.0f, MAX_GAIN);
+    dst.loud_ceiling = clampf(dst.loud_ceiling, 0.05f, 1.0f);
+    dst.bass = clampf(dst.bass, 0.0f, 1.0f);
+    dst.comp = clampf(dst.comp, 0.0f, 1.0f);
+    dst.duck_db = clampf(dst.duck_db, -60.0f, 0.0f);
+    for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil})
+        for (int k = 0; k < s->n; ++k)
+            for (double &c : s->c[k])
+                if (!finite_d(c))
+                    s->n = 0;
+    for (double &c : dst.mono_coef)
+        if (!finite_d(c))
+            c = 0.0;
+    pb.back = pb.mid.exchange(pb.back | ParamBox::DIRTY, std::memory_order_acq_rel) & 3;
+    return 1;
 }
 
-OB_API float ob_eng_peak() { return S()->peak.load(std::memory_order_relaxed); }
-OB_API int ob_eng_voices() { return S()->active.load(std::memory_order_relaxed); }
+// The lane is heard (1) or not (0: Python's own stream is): it fades over 10 ms.
+OB_API void ob_eng_active(int lane, int on) {
+    if (lane_ok(lane))
+        g_lanes[lane].want_active.store(on != 0, std::memory_order_relaxed);
+}
+
+// Push `frames` frames (interleaved stereo float32 at 48 kHz) into one of the lane's rings
+// (0 the radio, 1 the mic, 2.. a captured program): one thread per ring. Returns the frames
+// taken (fewer when the ring is full: the reader skips ahead to catch up).
+OB_API int ob_eng_write(int lane, int ring, const float *x, int frames) {
+    if (!lane_ok(lane) || ring < 0 || ring >= RINGS || !x || frames <= 0 || frames > MAX_BLOCK)
+        return 0;
+    InRing &g = g_lanes[lane].rings[ring];
+    i64 w = g.w.load(std::memory_order_relaxed);
+    i64 space = RING_CAP - (w - g.r.load(std::memory_order_acquire));
+    i64 n = frames < space ? frames : space;
+    for (i64 i = 0; i < n; ++i) {
+        float *d = g.buf + ((w + i) & (RING_CAP - 1)) * CH;
+        float l = x[2 * i], r = x[2 * i + 1];
+        d[0] = finite_f(l) ? l : 0.0f;
+        d[1] = finite_f(r) ? r : 0.0f;
+    }
+    g.w.store(w + n, std::memory_order_release);
+    return (int)n;
+}
+
+// The source stopped (1: what's queued fades out over 4 ms) or starts over (2: dropped).
+OB_API void ob_eng_ring_end(int lane, int ring, int how) {
+    if (!lane_ok(lane) || ring < 0 || ring >= RINGS)
+        return;
+    InRing &g = g_lanes[lane].rings[ring];
+    (how == 2 ? g.clear_req : g.fade_req).store(1, std::memory_order_release);
+}
+
+// [ran dry, skipped ahead, frames queued] of one ring
+OB_API void ob_eng_ring_stats(int lane, int ring, i64 *out) {
+    if (!out || !lane_ok(lane) || ring < 0 || ring >= RINGS)
+        return;
+    InRing &g = g_lanes[lane].rings[ring];
+    out[0] = g.underruns.load(std::memory_order_relaxed);
+    out[1] = g.overflows.load(std::memory_order_relaxed);
+    out[2] = g.w.load(std::memory_order_acquire) - g.r.load(std::memory_order_acquire);
+}
+
+OB_API float ob_eng_peak(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].peak.load(std::memory_order_relaxed) : 0.0f;
+}
+OB_API int ob_eng_voices(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].active.load(std::memory_order_relaxed) : 0;
+}
 
 // [blocks mixed, frames mixed, commands or plays dropped (queue full, no voice free)]
-OB_API void ob_eng_stats(i64 *out) {
-    if (!out)
+OB_API void ob_eng_stats(int lane, i64 *out) {
+    if (!out || !lane_ok(lane))
         return;
-    State *s = S();
-    out[0] = s->callbacks.load(std::memory_order_relaxed);
-    out[1] = s->frames.load(std::memory_order_relaxed);
-    out[2] = s->dropped.load(std::memory_order_relaxed);
+    Lane &L = g_lanes[lane];
+    out[0] = L.callbacks.load(std::memory_order_relaxed);
+    out[1] = L.frames.load(std::memory_order_relaxed);
+    out[2] = L.dropped.load(std::memory_order_relaxed);
 }
 
-// The mix with no device: one block into `out` (frames * 2 floats), on the caller's thread.
-// Refused (-1) while a stream is open, which runs it on its own thread.
-OB_API int ob_eng_render(float *out, int frames) {
-    State *s = S();
-    if (s->open || !out || frames <= 0 || frames > MAX_BLOCK)
+// The lane's mix with no device (ob_eng_pull): one block into `out` (frames * 2 floats),
+// on the caller's thread. Refused (-1) unless the lane is pulled.
+OB_API int ob_eng_render(int lane, float *out, int frames) {
+    if (!lane_ok(lane) || !out || frames <= 0 || frames > MAX_BLOCK)
         return -1;
-    mix(s, out, frames);
+    Lane *L = &g_lanes[lane];
+    if (L->mode.load(std::memory_order_acquire) != 2)
+        return -1;
+    mix(L, out, frames);
     return 0;
 }

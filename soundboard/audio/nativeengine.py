@@ -1,16 +1,19 @@
-"""The native playback engine (native/engine/obengine.cpp): pad sounds played from C++ with
-no Python on the audio thread, or None when it's off or not there.
+"""The native playback engine (native/engine/obengine.cpp): what you hear mixed in C++ with
+no Python on the audio threads, or None when it's off or not there.
 
-Off unless ONIONBOARD_NATIVE_ENGINE=1: an early test of moving playback out of Python. While
-it's on, a pad sound heard in your headphones plays from the C++ stream instead of the
-headphones' Python callback; the Python voice still runs there, silent, for its place, its
-progress bar and the outputs the engine doesn't do yet (Engine._native_fits says which
-sounds it takes, Engine._native_keeps when one goes back to Python mid-play).
+Off unless ONIONBOARD_NATIVE_ENGINE=1. It has three lanes, one per output: the send device
+(LANE_SEND, what others hear), your headphones (LANE_HEAR) and the stream output
+(LANE_STREAM). Each plays on its own stream on the same device as the engine's Python one,
+and runs the same chain (enginebus.py): the pad sounds, the radio, captured programs and
+your mic pushed into its rings, the EQ, the voice chat shaping, ducking, mono, the limiters.
+The Python stream keeps running underneath it, silent, so either one can be heard from one
+block to the next (Engine._native_* say which, per output).
 
-The DLL plays straight from the sound's own array: nothing is copied. This keeps each array
+The DLL plays straight from each sound's own array: nothing is copied. This keeps each array
 alive until the DLL says it let go of it (a sound that's played on is unloaded after
-IDLE_S). Calls go through PyDLL: each is a few microseconds (a queue push or an atomic),
-except open and close, which wait on the device and let go of Python's lock."""
+IDLE_S). Calls go through PyDLL: each is a few microseconds (a queue push, a copy into a
+ring or an atomic), except open and close, which wait on the device and let go of Python's
+lock."""
 from __future__ import annotations
 
 import ctypes
@@ -28,7 +31,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 1
+ABI = 2
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -36,6 +39,80 @@ PERIOD_MS = 10
 IDLE_S = 30.0          # a sound not played on the engine for this long is let go of
 # (being let go of, it plays from Python: the DLL ignores a play queued after its unload)
 FREE, READY, RELEASED = 0, 1, 2
+LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
+LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
+RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
+MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
+F_LOOP, F_PREVIEW, F_PAUSED = 1, 2, 4
+MAX_SEC = 8
+
+
+class Sos(ctypes.Structure):
+    _fields_ = [("n", c_int), ("pad_", c_int), ("c", (c_double * 5) * MAX_SEC)]
+
+
+class Params(ctypes.Structure):
+    """obengine.cpp's Params, field for field: one lane's chain settings."""
+
+    _fields_ = [
+        ("size", c_int), ("send_shape", c_int),
+        ("sounds", c_float), ("radio", c_float), ("aux", c_float * MAX_AUX),
+        ("bus", c_float), ("mic", c_float), ("send", c_float), ("out", c_float),
+        ("mic_on", c_int), ("mic_gate", c_int),
+        ("loud_bus", c_int), ("loud_send", c_int), ("loud_ceiling", c_float), ("loud_out", c_int),
+        ("eq_sounds", c_int), ("eq_voice", c_int), ("eq_key", c_int), ("eq", Sos),
+        ("dest_on", c_int), ("dest_key", c_int), ("bass", c_float), ("comp", c_float),
+        ("dest_mono", c_int), ("lp", Sos), ("bp", Sos), ("cut", Sos), ("ceil", Sos),
+        ("duck_db", c_float), ("mono", c_int), ("limiter", c_int), ("safety", c_int),
+        ("soft", c_int), ("pad_", c_int),
+        ("mono_coef", c_double * 80), ("mono_tune", c_double * 3),
+    ]
+
+    def __init__(self, **kw):
+        super().__init__()
+        self.size = ctypes.sizeof(Params)
+        self.sounds = self.bus = self.send = self.out = 1.0
+        self.loud_ceiling = 1.0
+        for k, v in kw.items():
+            if isinstance(v, (list, tuple)):
+                getattr(self, k)[:] = v
+            else:
+                setattr(self, k, v)
+
+    def key(self) -> bytes:
+        """Its bytes: two Params with the same key change nothing."""
+        return bytes(self)
+
+
+def sos(rows: Any) -> Sos:
+    """A filter's second-order sections (rows b0 b1 b2 a0 a1 a2, as dsp.butter and
+    eq.design make them; None: none) as obengine wants them, divided by a0."""
+    s = Sos()
+    if rows is None:
+        return s
+    a = np.asarray(rows, np.float64).reshape(-1, 6)
+    if len(a) > MAX_SEC:
+        raise ValueError(f"{len(a)} sections, at most {MAX_SEC}")
+    s.n = len(a)
+    for k, r in enumerate(a):
+        b0, b1, b2, a0, a1, a2 = (float(v) for v in r)
+        for j, v in enumerate((b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0)):
+            s.c[k][j] = v
+    return s
+
+
+_MONO: tuple | None = None
+
+
+def mono_tune() -> tuple:
+    """sendfx.SmartMono's crossover bank at RATE ((4, 4, 5) doubles) and its tuning."""
+    global _MONO
+    if _MONO is None:
+        from soundboard.audio.sendfx import SmartMono
+        b = SmartMono(RATE)._bank
+        coef = np.ascontiguousarray((b / b[:, :, 3:4])[:, :, [0, 1, 2, 4, 5]], np.float64)
+        _MONO = (coef.ravel(), (SmartMono.FLIP_BELOW, SmartMono.UNFLIP_ABOVE, SmartMono.MAX_GAIN))
+    return _MONO
 
 
 def _path() -> Path:
@@ -53,28 +130,36 @@ def _declare(lib):
     u, i, i64, f, vp = c_uint32, c_int, c_int64, c_float, c_void_p
     for name, args, res in (
         ("ob_eng_abi", [], i),
-        ("ob_eng_open", [c_char_p, i, i], i),
-        ("ob_eng_close", [], None),
-        ("ob_eng_running", [], i),
-        ("ob_eng_epoch", [], i),
-        ("ob_eng_device_rate", [], i),
+        ("ob_eng_params_size", [], i),
+        ("ob_eng_lanes", [], i),
+        ("ob_eng_max_aux", [], i),
+        ("ob_eng_open", [i, c_char_p, i, i], i),
+        ("ob_eng_close", [i], None),
+        ("ob_eng_pull", [i], i),
+        ("ob_eng_running", [i], i),
+        ("ob_eng_epoch", [i], i),
+        ("ob_eng_device_rate", [i], i),
         ("ob_eng_load", [vp, i64, i], i),
         ("ob_eng_unload", [i], i),
         ("ob_eng_state", [i], i),
         ("ob_eng_users", [i], i),
         ("ob_eng_forget", [i], i),
-        ("ob_eng_play", [u, i, f, i, i64, f, f, c_double], i),
-        ("ob_eng_stop", [u, f], i),
-        ("ob_eng_pause", [u, i], i),
-        ("ob_eng_seek", [u, f], i),
-        ("ob_eng_gain", [u, f], i),
-        ("ob_eng_speed", [u, c_double], i),
-        ("ob_eng_kill", [u], i),
-        ("ob_eng_master", [f], None),
-        ("ob_eng_peak", [], f),
-        ("ob_eng_voices", [], i),
-        ("ob_eng_stats", [vp], None),
-        ("ob_eng_render", [vp, i], i),
+        ("ob_eng_play", [i, u, i, f, i, i64, f, f, c_double], i),
+        ("ob_eng_stop", [i, u, f], i),
+        ("ob_eng_pause", [i, u, i], i),
+        ("ob_eng_seek", [i, u, f], i),
+        ("ob_eng_gain", [i, u, f], i),
+        ("ob_eng_speed", [i, u, c_double], i),
+        ("ob_eng_kill", [i, u], i),
+        ("ob_eng_params", [i, vp, i], i),
+        ("ob_eng_active", [i, i], None),
+        ("ob_eng_write", [i, i, vp, i], i),
+        ("ob_eng_ring_end", [i, i, i], None),
+        ("ob_eng_ring_stats", [i, i, vp], None),
+        ("ob_eng_peak", [i], f),
+        ("ob_eng_voices", [i], i),
+        ("ob_eng_stats", [i, vp], None),
+        ("ob_eng_render", [i, vp, i], i),
     ):
         fn = getattr(lib, name)
         fn.argtypes, fn.restype = args, res
@@ -89,6 +174,8 @@ def load(path: Path | None = None) -> tuple[Any, Any] | None:
         _declare(hold)
         if hold.ob_eng_abi() != ABI:
             raise OSError(f"it's version {hold.ob_eng_abi()}, this app needs {ABI}")
+        if hold.ob_eng_params_size() != ctypes.sizeof(Params):
+            raise OSError("its settings block doesn't match this app's")
     except (OSError, AttributeError) as ex:
         log.warning("native playback engine not loaded (%s): sounds play from Python", ex)
         return None
@@ -103,47 +190,66 @@ def playable(data: Any) -> bool:
 
 
 class NativeEngine:
-    """One per process: the DLL's state is global. Everything but kill, master, peak and
-    alive runs on threads that aren't audio threads, one at a time (`lock`)."""
+    """One per process: the DLL's state is global. Everything but kill, active, write,
+    peak and alive runs one at a time (`lock`). The Python outputs' callbacks only try for
+    it (enginenative._native_block): a device opening (100 ms and more) holds it, and
+    they keep the last block's choice meanwhile instead of waiting."""
 
     def __init__(self, libs: tuple[Any, Any]):
         self.lib, self.hold = libs
-        self.lock = threading.Lock()
-        self.epoch = int(self.hold.ob_eng_epoch())
-        self.device: str | None = None     # the device it plays on (None: closed)
+        self.lock = threading.RLock()
+        self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(3)]
+        # the device each lane plays on (None: closed; "" the default; "pulled": none,
+        # ob_eng_render makes its blocks)
+        self.device: list[str | None] = [None, None, None]
         # id(array) -> [array, sound id, last played (monotonic)]: held while the DLL has it
         self._sounds: dict[int, list] = {}
         self._ids = itertools.count(1)
-        self._master = -1.0
+        self._params: list[bytes | None] = [None, None, None]
+        self._active = [False, False, False]
         self._reaped = 0.0
 
-    # ------------------------------------------------------------------ device
-    def open(self, name: str | None, null: bool = False) -> bool:
-        """Play on `name` (None: the default device; `null`: no real device, for tests)."""
+    # ------------------------------------------------------------------ devices
+    def open(self, lane: int, name: str | None, null: bool = False) -> bool:
+        """Play `lane` on `name` (None: the default device; `null`: no real device, tests)."""
         with self.lock:
-            r = self.lib.ob_eng_open((name or "").encode("utf-8"), 1 if null else 0, PERIOD_MS)
-            self.epoch = int(self.hold.ob_eng_epoch())
-            self._master = -1.0
-            self._reap(force=True)
-            self.device = (name or "") if r == 0 else None
+            r = self.lib.ob_eng_open(lane, (name or "").encode("utf-8"), 1 if null else 0,
+                                     PERIOD_MS)
+            self._opened(lane, (name or "") if r == 0 else None)
         if r:
-            log.info("native playback engine: can't open %r (%d): sounds play from Python",
-                     name, r)
+            log.info("native engine lane %d: can't open %r (%d): Python plays it", lane, name, r)
         else:
-            log.info("native playback engine playing on %r at %d Hz", name or "default",
-                     self.hold.ob_eng_device_rate())
+            log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
+                     self.hold.ob_eng_device_rate(lane))
         return r == 0
 
-    def close(self):
+    def pull(self, lane: int) -> None:
+        """The lane with no device: render() makes its blocks (tests, the mic pump)."""
         with self.lock:
-            self.lib.ob_eng_close()
-            self.epoch = int(self.hold.ob_eng_epoch())
-            self.device = None
-            self._reap(force=True)
+            self.lib.ob_eng_pull(lane)
+            self._opened(lane, "pulled")
 
-    def alive(self) -> bool:
-        """The stream is playing (safe from the audio thread)."""
-        return self.device is not None and bool(self.hold.ob_eng_running())
+    def close(self, lane: int | None = None):
+        """Close one lane (None: all of them)."""
+        with self.lock:
+            for k in (range(3) if lane is None else (lane,)):
+                self.lib.ob_eng_close(k)
+                self._opened(k, None)
+
+    def _opened(self, lane: int, device: str | None):
+        self.epoch[lane] = int(self.hold.ob_eng_epoch(lane))
+        self.device[lane] = device
+        self._params[lane] = None
+        self._active[lane] = False
+        self._reap(force=True)
+
+    def is_open(self, lane: int) -> bool:
+        return self.device[lane] is not None
+
+    def alive(self, lane: int) -> bool:
+        """The lane's stream is playing (safe from an audio thread)."""
+        d = self.device[lane]
+        return d is not None and (d == "pulled" or bool(self.hold.ob_eng_running(lane)))
 
     # ------------------------------------------------------------------ sounds
     def _sound(self, data: np.ndarray) -> int:
@@ -161,92 +267,140 @@ class NativeEngine:
 
     def _reap(self, force: bool = False):
         """Let go of the arrays the DLL let go of; unload the ones played on long ago
-        (looked at once a second at most: a press mustn't walk every sound)."""
+        (looked at once a second at most: a press mustn't walk every sound). `force`:
+        a lane opened or closed, so look now, and with every lane closed let go of all."""
         now = time.monotonic()
         if not force and now - self._reaped < 1.0:
             return
         self._reaped = now
+        none_open = all(d is None for d in self.device)
         for key, (_data, sid, last) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
-            if st == RELEASED or (force and st != READY):
+            if st == RELEASED:
                 self.hold.ob_eng_forget(sid)
                 del self._sounds[key]
-            elif (st == READY and 0 <= last < now - IDLE_S and not self.hold.ob_eng_users(sid)
-                  and self.hold.ob_eng_unload(sid)):
-                self._sounds[key][2] = -1.0   # (asked: RELEASED once the audio thread's done)
+            elif st == READY and (none_open or (
+                    0 <= last < now - IDLE_S and not self.hold.ob_eng_users(sid))):
+                if self.hold.ob_eng_unload(sid):
+                    self._sounds[key][2] = -1.0   # (RELEASED once every lane has let go)
+                if none_open and int(self.hold.ob_eng_state(sid)) == RELEASED:
+                    self.hold.ob_eng_forget(sid)
+                    del self._sounds[key]
+            elif st != READY:
+                del self._sounds[key]
 
     def held(self) -> int:
         return len(self._sounds)
 
     # ------------------------------------------------------------------ voices
-    def play(self, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
-             fade_in: float = 0.0, fade_out: float = 0.0, speed: float = 1.0) -> int:
-        """Start `data` (48 kHz stereo, see playable); its handle, or 0 (not taken)."""
+    def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
+             fade_in: float = 0.0, fade_out: float = 0.0, speed: float = 1.0,
+             preview: bool = False, paused: bool = False) -> int:
+        """Start `data` (48 kHz stereo, see playable) on `lane`; its handle, or 0 (not
+        taken: Python plays it)."""
         if not playable(data):
             return 0
         with self.lock:
-            if self.device is None:
+            if self.device[lane] is None:
                 return 0
             self._reap()
             sid = self._sound(data)
             if sid < 0:
                 return 0
             h = next(self._ids) & 0xFFFFFFFF or next(self._ids)
-            ok = self.hold.ob_eng_play(h, sid, float(gain), int(bool(loop)), int(start),
+            flags = ((F_LOOP if loop else 0) | (F_PREVIEW if preview else 0)
+                     | (F_PAUSED if paused else 0))
+            ok = self.hold.ob_eng_play(lane, h, sid, float(gain), flags, int(start),
                                        float(fade_in), float(fade_out), float(speed))
             return h if ok else 0
 
-    def stop(self, handle: int, fade: float = 0.0) -> bool:
+    def stop(self, lane: int, handle: int, fade: float = 0.0) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_stop(handle, float(fade)))
+            return bool(self.hold.ob_eng_stop(lane, handle, float(fade)))
 
-    def stop_all(self, fade: float = 0.0) -> bool:
-        return self.stop(0, fade)
-
-    def pause(self, handle: int, on: bool) -> bool:
+    def stop_all(self, fade: float = 0.0):
         with self.lock:
-            return bool(self.hold.ob_eng_pause(handle, int(bool(on))))
+            for k in range(3):
+                if self.device[k] is not None:
+                    self.hold.ob_eng_stop(k, 0, float(fade))
 
-    def seek(self, handle: int, frac: float) -> bool:
+    def pause(self, lane: int, handle: int, on: bool) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_seek(handle, float(frac)))
+            return bool(self.hold.ob_eng_pause(lane, handle, int(bool(on))))
 
-    def gain(self, handle: int, gain: float) -> bool:
+    def seek(self, lane: int, handle: int, frac: float) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_gain(handle, float(gain)))
+            return bool(self.hold.ob_eng_seek(lane, handle, float(frac)))
 
-    def speed(self, handle: int, speed: float) -> bool:
+    def gain(self, lane: int, handle: int, gain: float) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_speed(handle, float(speed)))
+            return bool(self.hold.ob_eng_gain(lane, handle, float(gain)))
 
-    # ------------------------------------------- safe from the Python audio thread
-    def kill(self, handle: int) -> bool:
+    def speed(self, lane: int, handle: int, speed: float) -> bool:
+        with self.lock:
+            return bool(self.hold.ob_eng_speed(lane, handle, float(speed)))
+
+    # ------------------------------------------------------------------ the chain
+    def params(self, lane: int, p: Params) -> bool:
+        """The lane's chain settings; sent only when they changed. True: sent."""
+        k = p.key()
+        if k == self._params[lane]:
+            return False
+        with self.lock:
+            if not self.hold.ob_eng_params(lane, ctypes.byref(p), ctypes.sizeof(p)):
+                raise ValueError("the engine refused these settings")
+            self._params[lane] = k
+        return True
+
+    # ------------------------------------------- safe from the Python audio threads
+    def kill(self, lane: int, handle: int) -> bool:
         """Fade one out at once, without the queue or the lock."""
-        return bool(self.hold.ob_eng_kill(handle))
+        return bool(self.hold.ob_eng_kill(lane, handle))
 
-    def master(self, vol: float):
-        if vol != self._master:
-            self._master = vol
-            self.hold.ob_eng_master(float(vol))
+    def active(self, lane: int, on: bool):
+        """The lane is heard (it fades in over 10 ms), or Python's stream is."""
+        if on != self._active[lane]:
+            self._active[lane] = on
+            self.hold.ob_eng_active(lane, int(on))
 
-    def peak(self) -> float:
-        return float(self.hold.ob_eng_peak())
+    def heard(self, lane: int) -> bool:
+        return self._active[lane]
 
-    def voices(self) -> int:
-        return int(self.hold.ob_eng_voices())
+    def write(self, lane: int, ring: int, x: np.ndarray) -> int:
+        """Push (n, 2) float32 at RATE into one of the lane's rings (one thread per ring)."""
+        if self.device[lane] is None or not len(x):
+            return 0
+        if x.dtype != np.float32 or not x.flags.c_contiguous or x.ndim != 2 or x.shape[1] != 2:
+            x = np.ascontiguousarray(x, np.float32).reshape(-1, 2)
+        return int(self.hold.ob_eng_write(lane, ring, x.ctypes.data, len(x)))
 
-    def stats(self) -> tuple[int, int, int]:
-        """(blocks mixed, frames mixed, commands or plays dropped)."""
+    def ring_end(self, lane: int, ring: int, clear: bool = False):
+        """The source stopped: what's queued fades out (`clear`: is dropped)."""
+        self.hold.ob_eng_ring_end(lane, ring, 2 if clear else 1)
+
+    def ring_stats(self, lane: int, ring: int) -> tuple[int, int, int]:
+        """(ran dry, skipped ahead, frames queued)."""
         a = (c_int64 * 3)()
-        self.hold.ob_eng_stats(ctypes.addressof(a))
+        self.hold.ob_eng_ring_stats(lane, ring, ctypes.addressof(a))
         return int(a[0]), int(a[1]), int(a[2])
 
-    def render(self, frames: int) -> np.ndarray:
-        """One block of the mix with no device open (tests)."""
+    def peak(self, lane: int) -> float:
+        return float(self.hold.ob_eng_peak(lane))
+
+    def voices(self, lane: int) -> int:
+        return int(self.hold.ob_eng_voices(lane))
+
+    def stats(self, lane: int) -> tuple[int, int, int]:
+        """(blocks mixed, frames mixed, commands or plays dropped)."""
+        a = (c_int64 * 3)()
+        self.hold.ob_eng_stats(lane, ctypes.addressof(a))
+        return int(a[0]), int(a[1]), int(a[2])
+
+    def render(self, lane: int, frames: int) -> np.ndarray:
+        """One block of a pulled lane's mix (see pull)."""
         out = np.zeros((frames, 2), np.float32)
-        with self.lock:
-            if self.hold.ob_eng_render(out.ctypes.data, frames):
-                raise RuntimeError("the engine is playing on a device: it mixes there")
+        if self.hold.ob_eng_render(lane, out.ctypes.data, frames):
+            raise RuntimeError("the lane isn't pulled: it mixes on its device")
         return out
 
 
