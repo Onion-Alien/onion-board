@@ -72,7 +72,7 @@ def _spy(monkeypatch):
 def _targets(w):
     fx = w.voice.fx
     return {"Edit voice": fx.dlg, "Radio": w.radio_page, "Voice": w.voice, "Store": w.store,
-            "Edit sound": w.setctl._spare_editor, "Live controls": w.speed_btn.pop,
+            "Edit sound": w.setctl._spare_editor,
             "Radio's Live controls": w.radio.fx_btn.pop,
             "Apps' Live controls": w.apps.fx_btn.pop, "About": w.about_menu}
 
@@ -91,7 +91,7 @@ def test_first_opens_got_ready_hidden(win, qapp, monkeypatch):
         while win.setctl.warm_first_opens(early=True):   # (the window isn't up yet)
             early += 1
         assert early >= 6 and not win.isVisible()
-        assert win.voice.fx.dlg in done and win.speed_btn.pop in done
+        assert win.voice.fx.dlg in done and win.radio.fx_btn.pop in done
         assert win.radio_page not in done   # (the tabs' size isn't known yet)
         win.setctl.preload_dialogs()
         win.resize(1280, 760)

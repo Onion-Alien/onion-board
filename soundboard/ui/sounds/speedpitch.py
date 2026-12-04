@@ -15,9 +15,9 @@ from __future__ import annotations
 import math
 import time
 
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QDialog, QFrame, QGridLayout, QHBoxLayout,
                                QLabel, QMenu, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout,
                                QWidget)
 
@@ -48,6 +48,7 @@ PITCH_RED_AT = 24.0                     # a stream's pitch meter: red past ±24 
 PITCH_QUICK = (-24.0, -12.0, 12.0, 24.0, 36.0)
 RED = "#ff4d4f"
 COL_W = 340                             # each column
+CARD_W = COL_W + 2 * 14 + 2             # (Sounds tab) a column in its card: padding, edge
 
 
 def redline_speed(lo: float, hi: float) -> voicefx.Param:
@@ -228,6 +229,27 @@ class _MoreMenu(QMenu):
             pass
 
 
+class _Body(QWidget):
+    """The Sounds tab's Live controls without a pop-up (SpeedPitchButton(inline=True)
+    .pop): tells its button when it shows and when its width changes."""
+
+    def __init__(self, owner: SpeedPitchButton):
+        super().__init__()
+        self._owner = owner
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self._owner.set_live(True)
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self._owner.set_live(False)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._owner._reflow()
+
+
 class SpeedPitchButton(QPushButton):
     """`changed(speed, semitones, keep_pitch)` fires on every speed / pitch edit,
     `fx_changed(amounts)` on every effects edit (livefx.clean: only knobs off 0)."""
@@ -240,11 +262,16 @@ class SpeedPitchButton(QPushButton):
     closed = Signal()            # the pop-up went away
 
     def __init__(self, what: str = "sounds", hint: str = "",
-                 redline: tuple[float, float] = REDLINE_SPEED):
+                 redline: tuple[float, float] = REDLINE_SPEED, inline: bool = False):
         """`what`: "sounds", or a live stream, "radio" / "apps" (the Radio and Apps
         tabs): those have no speed, only the pitch and the effects.
-        `redline`: the (slowest, fastest) speed once Redline is unlocked."""
+        `redline`: the (slowest, fastest) speed once Redline is unlocked.
+        `inline`: no pop-up; `pop` is a plain widget that livedock.LiveDock folds in
+        and out under the Sounds tab's pads (this button opens and folds it), its
+        two columns as cards side by side or stacked, its presets as picture tiles."""
         super().__init__()
+        self.inline = inline
+        self.dock = None   # the LiveDock round `pop` (inline), set by it
         self.has_speed = what == "sounds"
         self._what = what if what in usage.LIVE_TABS else "sounds"   # (usage.py's word)
         self._seen = (1.0, 0.0, True)   # speed, pitch, keep: what a change is told by
@@ -266,19 +293,30 @@ class SpeedPitchButton(QPushButton):
 
         # A pop-up over the board, beside its button: a click outside, Escape or the
         # button again closes it (the settings stay, it's only hidden)
-        self.pop = QDialog(self, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
-        fit.watch(self.pop)
-        self.pop.setWindowTitle(_("Live controls"))
-        self.pop.setProperty("popover", True)   # its edge (theme.py)
+        if inline:
+            self.pop = _Body(self)
+            self.pop.setObjectName("livebody")
+            self.pop.setStyleSheet("QWidget#livebody { background:transparent; }")
+        else:
+            self.pop = QDialog(self, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
+            fit.watch(self.pop)
+            self.pop.setWindowTitle(_("Live controls"))
+            self.pop.setProperty("popover", True)   # its edge (theme.py)
+            self.pop.setObjectName("transport")
+            # Keep a style of its own so deferred theme updates refresh the entire
+            # popup, including headings and dividers measured before it first opens.
+            self.pop.setStyleSheet("QDialog#transport { }")
         self.pop.installEventFilter(self)
         self._hidden_at = 0.0
-        self.pop.setObjectName("transport")
-        # Keep a style of its own so deferred theme updates refresh the entire
-        # popup, including headings and dividers measured before it first opens.
-        self.pop.setStyleSheet("QDialog#transport { }")
+        self._laid_w = -1   # (inline) the width the columns and tiles were laid out for
+        self._live = False   # (inline) open and on screen, or told so (set_live)
         v = QVBoxLayout(self.pop)
-        v.setContentsMargins(16, 12, 16, 14)
-        v.setSpacing(8)
+        if inline:
+            v.setContentsMargins(8, 4, 8, 10)
+            v.setSpacing(12)
+        else:
+            v.setContentsMargins(16, 12, 16, 14)
+            v.setSpacing(8)
 
         # header: Bun mixing, the title, Reset where it's easy to find
         head = self._head = QHBoxLayout()
@@ -303,9 +341,12 @@ class SpeedPitchButton(QPushButton):
         self.dj = DjBunny()   # Bun mixing, left of the title
         self.changed.connect(lambda *_a: self.dj.stir())   # an edit: he mixes again
         self.fx_changed.connect(lambda *_a: self.dj.stir())
-        head.addWidget(self.dj)
-        head.addWidget(title)
-        head.addWidget(sub)
+        if inline:   # the dock's header shows the title, folded too; no room for Bun
+            self.dj.hide()
+        else:
+            head.addWidget(self.dj)
+            head.addWidget(title)
+            head.addWidget(sub)
         head.addStretch(1)
         # what's on now, kept as a preset of your own (the My presets row under this)
         self.save_preset_btn = QPushButton(_("Save preset"))
@@ -336,6 +377,7 @@ class SpeedPitchButton(QPushButton):
         head.addLayout(pair)
         if self.has_speed:   # a stream has no pad to copy
             self.save_btn = QPushButton(_("Save as new pad"))
+            self.save_btn.setAccessibleName(_("Save as new pad"))   # (its words can go)
             self.save_btn.setMinimumHeight(36)
             self.save_btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
             self.save_btn.setToolTip(_("A copy of the sound playing now with this speed, "
@@ -347,8 +389,16 @@ class SpeedPitchButton(QPushButton):
         head.addWidget(reset)
         self._head_btns = [b for b in (self.save_preset_btn, getattr(self, "save_btn", None),
                                        reset) if b]
-        v.addLayout(head)
-        v.addWidget(self._rule())
+        if inline:   # on My presets' row when it fits, else a row of its own (_reflow)
+            self._head_w = QWidget()
+            self._head_w.setObjectName("spcol")
+            self._head_w.setStyleSheet("QWidget#spcol { background:transparent; }")
+            head.setContentsMargins(0, 0, 0, 0)
+            self._head_w.setLayout(head)
+            self._head_wide = None   # where it is now: None (nowhere yet), True, False
+        else:
+            v.addLayout(head)
+            v.addWidget(self._rule())
 
         # --- your own presets (audio/mypresets.py), then a voice setup (the Voice tab's
         # My voice combos) on everything here: one grid, the names in one column
@@ -397,7 +447,8 @@ class SpeedPitchButton(QPushButton):
         self._deleted: tuple[str, int, dict] | None = None
         srow.addWidget(self.undo_row, 1, 1)
 
-        srow.addWidget(self._rule(), 2, 0, 1, 2)   # presets above, combos below
+        if not inline:   # (inline: the row's gap is enough, the buttons share it)
+            srow.addWidget(self._rule(), 2, 0, 1, 2)   # presets above, combos below
         lab = self._setups_lab = self._row_name(_("My voice combos"))
         srow.addWidget(lab, 3, 0, Qt.AlignmentFlag.AlignTop)
         self.setups_box = QWidget()
@@ -426,24 +477,41 @@ class SpeedPitchButton(QPushButton):
         self.busy_row.hide()
         srow.addWidget(self.busy_row, 4, 1)
         v.addLayout(srow)
-        v.addWidget(self._rule())
+        self._outer = v
+        if inline:   # above My presets until a wide room moves them onto its row (_reflow)
+            v.insertWidget(0, self._head_w)
+            self._head_wide = False
+        if not inline:
+            v.addWidget(self._rule())
 
-        cols = QHBoxLayout()
-        cols.setSpacing(16)
-        left_w, right_w = QWidget(), QWidget()
-        for w in (left_w, right_w):
-            w.setObjectName("spcol")    # sits on the popup, no box of its own
-            w.setStyleSheet("QWidget#spcol { background:transparent; }")
-            w.setFixedWidth(COL_W)
-        cols.addWidget(left_w, 0, Qt.AlignmentFlag.AlignTop)
-        divider = QFrame()
-        divider.setObjectName("vsep")
-        divider.setFixedWidth(1)
-        cols.addWidget(divider)
-        cols.addWidget(right_w, 0, Qt.AlignmentFlag.AlignTop)
+        if inline:   # two cards, side by side when they fit, else stacked (_reflow)
+            cols = self._cols = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+            cols.setSpacing(12)
+            left_w, right_w = QFrame(), QFrame()
+            self._cards = (left_w, right_w)
+            for w in (left_w, right_w):
+                w.setObjectName("livecard")   # (themesheet.py)
+                w.setMinimumWidth(CARD_W)
+                w.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+                cols.addWidget(w, 1)
+        else:
+            cols = QHBoxLayout()
+            cols.setSpacing(16)
+            left_w, right_w = QWidget(), QWidget()
+            for w in (left_w, right_w):
+                w.setObjectName("spcol")    # sits on the popup, no box of its own
+                w.setStyleSheet("QWidget#spcol { background:transparent; }")
+                w.setFixedWidth(COL_W)
+            cols.addWidget(left_w, 0, Qt.AlignmentFlag.AlignTop)
+            divider = QFrame()
+            divider.setObjectName("vsep")
+            divider.setFixedWidth(1)
+            cols.addWidget(divider)
+            cols.addWidget(right_w, 0, Qt.AlignmentFlag.AlignTop)
         v.addLayout(cols)
         # the sliders, knobs and presets: the same widgets as Edit sound's (soundpanel)
-        p = self.panel = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK, has_speed=self.has_speed)
+        p = self.panel = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK, has_speed=self.has_speed,
+                                    tiles=inline)
         self.speed, self.pitch, self.volume, self.keep = p.speed, p.pitch, p.volume, p.keep
         self.pitch_note, self.fx, self.fx_presets, self.fx_note = (p.pitch_note, p.knobs,
                                                                    p.presets, p.fx_note)
@@ -451,7 +519,7 @@ class SpeedPitchButton(QPushButton):
         self._effects(right_w)
 
         outer, v = v, QVBoxLayout(left_w)     # the speed & pitch column
-        v.setContentsMargins(0, 0, 0, 0)
+        v.setContentsMargins(*((14, 12, 14, 14) if inline else (0, 0, 0, 0)))
         v.setSpacing(8)
         heading = section_label(_("Speed & pitch"))
         v.addWidget(heading)
@@ -515,10 +583,15 @@ class SpeedPitchButton(QPushButton):
         self.red_box.hide()
         v.addWidget(self.red_box)
 
+        if inline:
+            v.addStretch(1)   # (a card as tall as the other one: the rest at the top)
         v = outer
+        if inline:   # the presets' picture tiles, the whole width under the cards
+            v.addWidget(self.panel.preset_box)
         if hint:
-            v.addSpacing(2)
-            v.addWidget(self._rule())
+            if not inline:
+                v.addSpacing(2)
+                v.addWidget(self._rule())
             v.addWidget(hint_label(hint))
 
         p.tuning_edited.connect(self._edited)
@@ -532,13 +605,16 @@ class SpeedPitchButton(QPushButton):
     def _effects(self, box: QWidget):
         """The right column: one slider per live effect, then presets that set them."""
         v = QVBoxLayout(box)
-        v.setContentsMargins(0, 0, 0, 0)
+        v.setContentsMargins(*((14, 12, 14, 14) if self.inline else (0, 0, 0, 0)))
         v.setSpacing(8)
         v.addWidget(section_label(_("Effects")))
         for s in self.fx.values():
             v.addWidget(s)
-        v.addWidget(self.panel.preset_box)
+        if not self.inline:   # (inline: picture tiles under both cards)
+            v.addWidget(self.panel.preset_box)
         v.addWidget(self.fx_note)
+        if self.inline:
+            v.addStretch(1)
 
     @staticmethod
     def _rule() -> QFrame:
@@ -609,7 +685,8 @@ class SpeedPitchButton(QPushButton):
             self._open()
 
     def _save_new(self):
-        self.pop.hide()   # a name box comes up next: the pop-up would sit over it
+        if not self.inline:
+            self.pop.hide()   # a name box comes up next: the pop-up would sit over it
         self.save_new.emit()
 
     def reset(self):
@@ -791,6 +868,8 @@ class SpeedPitchButton(QPushButton):
         icons.set_icon(b, "check" if name else "plus", "on_accent" if name else None,
                        size=18)
         self.preset_menu_btn.setVisible(bool(name))
+        if self.inline:   # its words back: still room for them? (else its + alone)
+            self._squeeze_head()
         if was != bool(name):
             b.style().unpolish(b)
             b.style().polish(b)
@@ -840,9 +919,14 @@ class SpeedPitchButton(QPushButton):
         return [n for n in self.my_presets if n not in self.my_chips]
 
     def _row_width(self) -> int:
-        """What the row's chips have: the two columns under it, less the names' column."""
+        """What the row's chips have: the two columns under it (inline: the panel's
+        width), less the names' column."""
         names = max(self._mine_lab.sizeHint().width(), self._setups_lab.sizeHint().width())
-        return 2 * COL_W + 2 * 16 + 1 - names - self._srow.horizontalSpacing()
+        full = (max(COL_W, self._room() - 16) if self.inline
+                else 2 * COL_W + 2 * 16 + 1)
+        if self.inline and self._head_wide:   # the buttons share the row
+            full -= self._head_w.sizeHint().width() + self._srow.horizontalSpacing()
+        return max(80, full - names - self._srow.horizontalSpacing())
 
     def fill_my_presets(self):
         """Your presets as chips on one line, as many as fit; the rest under More (N).
@@ -939,7 +1023,8 @@ class SpeedPitchButton(QPushButton):
 
     def save_preset(self):
         """+ Save preset: what's on now, under a name, in My presets."""
-        self.pop.hide()   # a name box comes up next: the pop-up would sit over it
+        if not self.inline:
+            self.pop.hide()   # a name box comes up next: the pop-up would sit over it
         if mypresets.full("live"):
             modalframe.notice(self.window(), _("Save preset"), ngettext(
                 "You have {n} preset, the most there can be. Delete one first.",
@@ -966,7 +1051,8 @@ class SpeedPitchButton(QPushButton):
         m.exec(at)
 
     def _rename_preset(self, old: str):
-        self.pop.hide()
+        if not self.inline:
+            self.pop.hide()
         new = self._ask_preset_name(_("Rename preset"), old, keep=old)
         if new and new != old and mypresets.rename("live", old, new):
             if self._mine_on == old:
@@ -1009,7 +1095,7 @@ class SpeedPitchButton(QPushButton):
         self.fx_changed.emit(now)
 
     def eventFilter(self, obj, ev):
-        if obj is self.pop and ev.type() == QEvent.Type.Hide:
+        if obj is self.pop and ev.type() == QEvent.Type.Hide and not self.inline:
             self._hidden_at = time.monotonic()
             self.closed.emit()
             if self._deleted is not None:   # Undo is for while it's open
@@ -1018,13 +1104,108 @@ class SpeedPitchButton(QPushButton):
         return super().eventFilter(obj, ev)
 
     def _toggle(self):
+        if self.inline:   # the player bar's button folds Live controls out and in
+            if self.dock is not None:
+                if not self.dock.isVisible():   # another tab: to the Sounds tab, open
+                    self.dock.reveal()
+                    self.dock.set_open(True, focus=True)
+                else:
+                    self.dock.set_open(not self.dock.is_open(), focus=True)
+            return
         # a click on this button while it's open closes the pop-up first (Qt does that
         # on the press): don't open it again on the release
         if time.monotonic() - self._hidden_at < 0.3:
             return
         self._open()
 
+    def set_live(self, on: bool):
+        """(inline) Unfolded (or back on the Sounds tab while unfolded), or folded
+        (or gone with the tab): `opening` / `closed`, once each way, as the pop-up's
+        showing and hiding were. The knobs follow the playing pad only while open."""
+        if on == self._live:
+            return
+        self._live = on
+        if on:
+            self.opening.emit()   # (the playing pad's values: editcontrol)
+            self._reflow()
+            if self._mine_stale:
+                QTimer.singleShot(0, self.pop, self._open)   # styled now (none if the window goes)
+            return
+        self.closed.emit()
+        if self._deleted is not None:   # Undo is for while it's open
+            self._deleted = None
+            self.undo_row.hide()
+
+    def unfolding(self):
+        """(inline) About to unfold: counted as an opening, your presets read again."""
+        usage.used(f"live-opened-{self._what}")   # the tab's name only (usage.py)
+        self._counted.clear()   # each control counts once per opening (_count)
+        self.my_presets = mypresets.load("live")   # (saved from another tab's too)
+        self._mine_stale = True
+
+    def _room(self) -> int:
+        """(inline) The width it has: the dock's view, not its own width (which grows
+        to fit two cards side by side, so it never found it should stack them)."""
+        if self.dock is not None:   # less a scroll bar's room, there or not: its
+            view = self.dock.view   # coming and going never flips the layout
+            return view.width() - view.verticalScrollBar().sizeHint().width()
+        return self.pop.width()
+
+    def _reflow(self):
+        """(inline) The cards side by side when both fit at their width, else stacked;
+        the tiles in as many columns as fit; the header's words as the room allows."""
+        w = self._room()
+        if w == self._laid_w or w <= 0:
+            return
+        self._laid_w = w
+        side = w >= 2 * CARD_W + self._cols.spacing() + 16
+        want = (QBoxLayout.Direction.LeftToRight if side
+                else QBoxLayout.Direction.TopToBottom)
+        if self._cols.direction() != want:
+            self._cols.setDirection(want)
+        # too narrow for a card's padding round a column (its quick buttons need the
+        # whole width): plain columns, as in the pop-up
+        tight = w < CARD_W + 16
+        for card in self._cards:
+            if bool(card.property("tight")) != tight:
+                card.setProperty("tight", tight)
+                card.setMinimumWidth(COL_W if tight else CARD_W)
+                lay = card.layout()
+                if lay is not None:
+                    lay.setContentsMargins(*((0, 4, 0, 4) if tight else (14, 12, 14, 14)))
+                card.style().unpolish(card)
+                card.style().polish(card)
+        self._outer.setContentsMargins(*((2, 4, 2, 10) if tight else (8, 4, 8, 10)))
+        self.panel.flow_presets(w - 20)   # (less the body's margins)
+        if side != self._head_wide:   # the buttons onto My presets' row, or above it
+            self._head_wide = side
+            self._head_w.setParent(None)
+            centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+            self._srow.setAlignment(self._mine_lab, centre if side
+                                    else Qt.AlignmentFlag.AlignTop)
+            if side:
+                self._srow.addWidget(self._head_w, 0, 2, 1, 1,
+                                     Qt.AlignmentFlag.AlignVCenter)
+            else:
+                self._outer.insertWidget(0, self._head_w)
+            self._head_w.show()
+        self._fit_head()   # (after the move: measured for the row it's on now)
+        if self.pop.isVisible():
+            self.fill_my_presets()
+
     def _open(self):
+        if self.inline:   # unfold it (once open: lay it out again for what changed)
+            if self.dock is not None and not self.dock.is_open():
+                self.dock.set_open(True)
+                return
+            self._fit_head()
+            for w in (self.red_box.parentWidget(), self.pop):
+                lay = w.layout() if w is not None else None
+                if lay is not None:
+                    lay.activate()
+            if self._mine_stale and self.pop.isVisible():
+                self.fill_my_presets()
+            return
         if not self.pop.isVisible():
             usage.used(f"live-opened-{self._what}")   # the tab's name only (usage.py)
             self._counted.clear()   # each control counts once per opening (_count)
@@ -1069,7 +1250,8 @@ class SpeedPitchButton(QPushButton):
         """Measure the header's buttons on the screen the pop-up opens on. A button
         keeps the size it measured first: built on one monitor and opened on one with
         other scaling, its words came out wider than it ("Save as new pa")."""
-        self.pop.setScreen(self.screen())
+        if not self.inline:
+            self.pop.setScreen(self.screen())
         self.save_preset_btn.setMinimumWidth(0)
         self.save_preset_btn.setMaximumWidth(16777215)
         self._show_update()   # its words (Save preset, or Update "name") and icon
@@ -1083,6 +1265,9 @@ class SpeedPitchButton(QPushButton):
         # fonts): Save preset gives way to its + alone (the tooltip says it), so the
         # pop-up never grows for it
         cols = 2 * COL_W + 2 * 16 + 1
+        if self.inline:
+            self._squeeze_head()
+            return
         self._sub.show()
         self._head.invalidate()
         if self._head.minimumSize().width() > cols:
@@ -1091,7 +1276,39 @@ class SpeedPitchButton(QPushButton):
             self.save_preset_btn.setFixedWidth(36)   # square, as tall as it is
         # "All sounds" whole or not at all: squeezed it lost its last letters
         self._head.invalidate()
-        self._sub.setVisible(self._head.sizeHint().width() <= cols)
+        if not self.inline:   # (inline: it's in the dock's header, not this row)
+            self._sub.setVisible(self._head.sizeHint().width() <= cols)
+
+    def _squeeze_head(self):
+        """(inline) Save preset gives way to its + alone (the tooltip says it) when the
+        buttons don't fit the width they have; still too wide (a long language, a
+        narrow window), Save as new pad to its icon too."""
+        b = self.save_preset_btn
+        new = getattr(self, "save_btn", None)
+        if new is not None and not new.text():   # its words back, measured again below
+            new.setText(_("Save as new pad"))
+            new.setMinimumWidth(0)
+            new.setMaximumWidth(16777215)
+            icons.set_icon(new, "copy", size=18)
+        if b.text():
+            b.setMinimumWidth(0)   # (squeezed before: as wide as its words again)
+            b.setMaximumWidth(16777215)
+        room = max(COL_W, self._room() - 16)
+        if self._head_wide:   # beside My presets' names and chips: leave them a share
+            room -= COL_W
+        for squeeze in (b, new):
+            # the buttons measured one by one: the row's own minimum was still the
+            # squeezed one right after the words came back
+            shown = [w for w in (b, self.preset_menu_btn, *self._head_btns[1:])
+                     if not w.isHidden()]
+            need = (sum(max(w.sizeHint().width(), w.minimumWidth()) for w in shown)
+                    + self._head.spacing() * max(0, len(shown) - 1))
+            if squeeze is None or need + 4 <= room:   # (slack: the row's own margins)
+                return
+            if squeeze.text():
+                squeeze.setText("")
+                icons.text_gap(squeeze)   # no gap: centred
+                squeeze.setFixedWidth(36)   # square, as tall as it is
 
     def _label(self):
         s, p, _k = self.values()

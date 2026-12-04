@@ -390,7 +390,7 @@ class SettingsControl(Controller):
         for btn in btns:
             def warm_live_controls(btn=btn):
                 pop = btn.pop
-                if pop.isVisible():
+                if pop.isVisible() or btn.inline:   # (inline: a page's part, laid out there)
                     return
                 btn._fit_head()
                 pop.create()   # (its own window: never winId(), see fit.resize_on_screen)

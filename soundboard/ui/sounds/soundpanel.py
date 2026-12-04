@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QCheckBox, QDoubleSpinBox, QGri
 from soundboard import voicefx
 from soundboard.audio import livefx
 from soundboard.i18n import _
+from soundboard.ui.sounds.presettile import MIN_W as MIN_TILE_W, PresetTile
 from soundboard.ui.kit.panel import hint_label
 from soundboard.ui.kit.widgets import widget_at
 from soundboard.ui.voice.voicefxpanel import ParamSlider
@@ -37,6 +38,7 @@ class ValueBox(QDoubleSpinBox):
         super().__init__()
         self.s = s
         self.setObjectName("soundvalue")
+        self.setProperty("noWheel", True)   # (its wheelEvent: the page scrolls, not the value)
         self.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.setKeyboardTracking(False)   # typed: counts on a pause, Enter, a click away
         self.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
@@ -192,7 +194,9 @@ class SoundPanel(QObject):
 
     def __init__(self, speed_q: voicefx.Param, pitch_q: voicefx.Param,
                  volume_q: voicefx.Param, volume_quick, narrow: bool = False,
-                 has_speed: bool = True):
+                 has_speed: bool = True, tiles: bool = False):
+        """`tiles`: the presets as picture tiles (presettile.PresetTile, the Sounds tab's
+        Live controls), laid out by `flow_presets`; else small buttons, three a row."""
         super().__init__()
         self.has_speed = has_speed
         self.speed = popup_slider(speed_q, speed_q.default)
@@ -239,25 +243,58 @@ class SoundPanel(QObject):
         for k in self.knobs.values():
             name_of(k).setFixedWidth(knob_w)
         self.preset_box = _clear(QWidget())
-        grid = QGridLayout(self.preset_box)
+        grid = self._preset_grid = QGridLayout(self.preset_box)
         grid.setContentsMargins(0, 4, 0, 0)
         grid.setHorizontalSpacing(4)
         grid.setVerticalSpacing(4)
         self.presets: dict[str, QPushButton] = {}
+        self._tiles_cols = 0
         for i, name in enumerate(livefx.PRESETS):
-            b = QPushButton(preset_name(name))
-            b.setObjectName("small")
-            b.setCheckable(True)
-            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            if tiles:
+                b = PresetTile(name, preset_name(name))
+            else:
+                b = QPushButton(preset_name(name))
+                b.setObjectName("small")
+                b.setCheckable(True)
+                b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.clicked.connect(lambda on, n=name: self.preset_clicked.emit(n, on))
             self.presets[name] = b
             grid.addWidget(b, i // 3, i % 3)
+        if tiles:
+            grid.setContentsMargins(0, 0, 0, 0)
+            grid.setHorizontalSpacing(8)
+            grid.setVerticalSpacing(8)
+            self.flow_presets(len(self.presets) * MIN_TILE_W)
         if narrow:
             grid.setColumnStretch(3, 1)   # as wide as their words, on the left
         # what the far side does to them: a voice chat's noise removal and its cut of
         # the lowest bass took a +12 dB bass boost down to nothing for the friend
         self.fx_note = hint_label(_("A voice chat's noise suppression can wipe these out, "
                                     "deep bass too. Discord: Input Profile → Studio."))
+
+    def flow_presets(self, width: int):
+        """The picture tiles in as many columns as fit `width` (6, 3, 2 or 1: rows
+        that come out even), in their order, all as tall as the tallest needs."""
+        n = len(self.presets)
+        gap = 8
+        cols = next((c for c in (6, 3, 2, 1) if c <= n
+                     and c * MIN_TILE_W + (c - 1) * gap <= width), 1)
+        tile_w = max(MIN_TILE_W, (width - (cols - 1) * gap) // cols)
+        tiles = [b for b in self.presets.values() if isinstance(b, PresetTile)]
+        h = max(b.height_for(tile_w) for b in tiles)
+        for b in self.presets.values():
+            if b.height() != h or b.minimumHeight() != h:
+                b.setFixedHeight(h)
+        if cols == self._tiles_cols:
+            return
+        self._tiles_cols = cols
+        grid = self._preset_grid
+        for b in self.presets.values():
+            grid.removeWidget(b)
+        for c in range(6):
+            grid.setColumnStretch(c, 1 if c < cols else 0)
+        for i, b in enumerate(self.presets.values()):
+            grid.addWidget(b, i // cols, i % cols)
 
     def set_name_width(self, w: int):
         """The speed, pitch and volume names' column (an owner lining up more sliders)."""

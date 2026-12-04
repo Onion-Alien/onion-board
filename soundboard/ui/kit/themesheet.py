@@ -332,6 +332,9 @@ QPushButton#testvoice:checked, QFrame#card QPushButton#testvoice:checked { backg
 QDialog#transport QLabel, QDialog#transport QCheckBox, QDialog#transport QSlider,
 QFrame#transport QLabel, QFrame#transport QCheckBox, QFrame#transport QSlider,
 QFrame#deck QLabel, QFrame#deck QCheckBox, QFrame#deck QSlider { background:transparent; }
+QFrame#transport QFrame#livecard { background:transparent; border:1px solid $border_hi; border-radius:12px; }   /* the Sounds tab's Live controls (ui/sounds/livedock.py) */
+QFrame#transport QFrame#livecard[tight="true"] { border:none; }   /* a narrow window: no room for its padding */
+QFrame#livecard QLabel, QFrame#livecard QCheckBox, QFrame#livecard QSlider, QFrame#livecard .QWidget { background:transparent; }
 QPushButton#round { padding:0; font-size:14pt; border-radius:10px; }
 QPushButton#transport_play { background:$accent; border:1px solid transparent; border-radius:18px; padding:0; }
 QPushButton#transport_play[mini="true"] { border-radius:14px; }

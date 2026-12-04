@@ -101,7 +101,7 @@ def test_live_controls_lists_the_setups_and_puts_one_on(window, app_dir):  # noq
             assert window.engine.radio_voice.chain.enabled
             assert "Robo" in radio.text()
     finally:
-        btn.pop.close()
+        window.live_dock.set_open(False)
         window.livesetups.pick("radio", "")
 
 

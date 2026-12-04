@@ -625,18 +625,23 @@ def test_speed_redline_unlocks_the_silly_range(window):
 
 
 def test_speed_popup_shrinks_back_when_redline_locks(window, qapp):
+    window.resize(1280, 900)
+    window.show()
     b = window.speed_btn
-    b.click()
-    qapp.processEvents()
-    closed = b.pop.height()
+    b.click()   # (the Sounds tab's Live controls fold out)
+    for _ in range(6):
+        qapp.processEvents()
+    closed = b.pop.sizeHint().height()
     b.redline.click()
-    qapp.processEvents()
-    assert b.pop.height() >= closed                          # room for the rev meter
+    for _ in range(6):
+        qapp.processEvents()
+    assert b.pop.sizeHint().height() >= closed                # room for the rev meter
     assert b.red_box.geometry().bottom() < b.red_box.parentWidget().height()
     b.redline.click()
-    qapp.processEvents()
-    assert b.pop.height() == closed                          # and gives it back
-    b.pop.hide()
+    for _ in range(6):
+        qapp.processEvents()
+    assert b.pop.sizeHint().height() == closed                # and gives it back
+    window.live_dock.set_open(False)
 
 
 def test_every_tab_has_its_own_label(window):
