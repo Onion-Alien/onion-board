@@ -265,7 +265,15 @@ class Waveform(QWidget):
     def _level_of(self, y: float) -> float:
         r = QRectF(self.rect()).adjusted(0.5, 0.5 + self._top(), -0.5, -0.5)
         mid, top = r.center().y(), r.top() + LEVEL_TOP
-        return min(max((mid - y) / max(mid - top, 1.0), 0.0), 1.0)
+        span = max(mid - top, 1.0)
+        level = min(max((mid - y) / span, 0.0), 1.0)
+        # within a pixel of either end is that end: the middle line can sit on a half
+        # pixel, and a drag onto it read 0.01, not silence
+        if level * span <= 1.0:
+            return 0.0
+        if (1.0 - level) * span <= 1.0:
+            return 1.0
+        return level
 
     def _span(self, i: int) -> tuple[float, float]:
         """Where line `i` runs (seconds): splice `i`, or (-1) the sound's handles."""
