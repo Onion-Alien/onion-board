@@ -83,7 +83,7 @@ extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 
 namespace {
 
-constexpr int ABI = 8;
+constexpr int ABI = 9;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -293,6 +293,8 @@ struct Params {
     float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
     StageSet stage[MAX_STAGED];   // the sounds playing with their own live stage
     BusLive live[BUS_N];          // the radio's and the programs' live pitch and effects
+    int take;            // a play take is recorded from this lane (Engine.start_play_take)
+    float take_radio;    // ...the radio in it at this volume (as you hear it, sent or not)
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -327,6 +329,13 @@ struct InRing {
     int auto_drift = 0, est_side = 0;
     i64 est_w0 = 0, est_ex = 0, est_next = 0;
     double sums[6] = {0, 0, 0, 0, 0, 0};
+};
+
+// What the lane hands back: one writer (the lane's audio thread), one reader (Python)
+struct OutRing {
+    float buf[RING_CAP * CH];
+    std::atomic<i64> w{0}, r{0};
+    std::atomic<i64> dropped{0};   // frames that found it full
 };
 
 struct SosState {
@@ -466,6 +475,9 @@ struct Lane {
     int bus_pitch_made[BUS_N];
     LiveFx bus_fx[BUS_N];
     float apps[CHUNK * CH];
+    // a play take (EngineBus._bus's `took`): the sounds as you hear them and the radio
+    OutRing take;
+    float took[CHUNK * CH];
     float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
@@ -2060,6 +2072,21 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
     return v.loop || p < (double)v.n || rings;
 }
 
+// a block into the take's ring (full: dropped, and counted)
+void take_write(OutRing &g, const float *x, int n) {
+    i64 w = g.w.load(std::memory_order_relaxed);
+    if (RING_CAP - (w - g.r.load(std::memory_order_acquire)) < n) {
+        g.dropped.fetch_add(n, std::memory_order_relaxed);
+        return;
+    }
+    for (int i = 0; i < n; ++i) {
+        float *d = g.buf + ((w + i) & (RING_CAP - 1)) * CH;
+        d[0] = x[2 * i];
+        d[1] = x[2 * i + 1];
+    }
+    g.w.store(w + n, std::memory_order_release);
+}
+
 float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     float *bus = L->bus, *in = L->in;
     size_t bytes = sizeof(float) * (size_t)n * CH;
@@ -2078,12 +2105,20 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     vol(L, G_SOUNDS, bus, n, p.sounds);
     if (p.loud_bus)
         loud_boost(bus, n, p.loud_ceiling);
+    float *took = p.take ? L->took : nullptr;
+    if (took)
+        memcpy(took, bus, bytes);
     if (ring_read(L->rings[RING_RADIO], in, n)) {
         bus_live(L, p, BUS_RADIO, in, n);
+        if (took)
+            for (int i = 0; i < n * CH; ++i)
+                took[i] += in[i] * p.take_radio;
         vol(L, G_RADIO, in, n, p.radio);
         for (int i = 0; i < n * CH; ++i)
             bus[i] += in[i];
     }
+    if (took)
+        take_write(L->take, took, n);
     float *apps = L->apps;
     bool any_app = false;
     for (int a = 0; a < MAX_AUX; ++a)
@@ -3130,6 +3165,8 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         for (FxSet &f : e.fx)
             clean_fx(f);
     }
+    dst.take = dst.take != 0;
+    dst.take_radio = finite_f(dst.take_radio) ? clampf(dst.take_radio, 0.0f, MAX_GAIN) : 0.0f;
     for (BusLive &e : dst.live) {
         e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -48.0, 48.0) : 0.0;
         clean_sos(e.pa);
@@ -3193,6 +3230,27 @@ OB_API void ob_eng_ring_stats(int lane, int ring, i64 *out) {
     out[0] = g.underruns.load(std::memory_order_relaxed);
     out[1] = g.overflows.load(std::memory_order_relaxed);
     out[2] = g.w.load(std::memory_order_acquire) - g.r.load(std::memory_order_acquire);
+}
+
+// Read up to `frames` frames of the play take the lane recorded (interleaved stereo float32
+// at 48 kHz) into `out`; returns how many. From one thread at a time (Python's). `dropped`,
+// if not null, gets the frames lost to a full ring so far.
+OB_API int ob_eng_take(int lane, float *out, int frames, i64 *dropped) {
+    if (!lane_ok(lane) || frames < 0 || (frames && !out))
+        return 0;
+    OutRing &g = g_lanes[lane].take;
+    if (dropped)
+        *dropped = g.dropped.load(std::memory_order_relaxed);
+    i64 r = g.r.load(std::memory_order_relaxed);
+    i64 have = g.w.load(std::memory_order_acquire) - r;
+    int n = (int)(have < frames ? have : frames);
+    for (int i = 0; i < n; ++i) {
+        const float *s = g.buf + ((r + i) & (RING_CAP - 1)) * CH;
+        out[2 * i] = s[0];
+        out[2 * i + 1] = s[1];
+    }
+    g.r.store(r + n, std::memory_order_release);
+    return n;
 }
 
 OB_API float ob_eng_peak(int lane) {

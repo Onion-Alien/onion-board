@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 8;
+constexpr int LANES = 3, RINGS = 10, ABI = 9;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -46,6 +46,7 @@ typedef int (*hf_t)(int, u32, float);
 typedef int (*pause_t)(int, u32, int);
 typedef int (*speed_t)(int, u32, double);
 typedef int (*line_t)(int, u32, const double *, int);
+typedef int (*take_t)(int, float *, int, i64 *);
 typedef int (*kill_t)(int, u32);
 typedef int (*params_t)(int, const void *, int);
 typedef void (*active_t)(int, int);
@@ -74,6 +75,7 @@ static hf_t stop, seek, gain_;
 static pause_t pause_;
 static speed_t speed;
 static line_t line_;
+static take_t take_;
 static kill_t kill;
 static params_t params;
 static active_t active;
@@ -239,6 +241,8 @@ struct Params {
         int on, shelf_key;
         Sos shelf, crunch_lp;
     } live[2];
+    int take;
+    float take_radio;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -362,6 +366,9 @@ static void make_params(Rng &r, Params &p) {
         make_sos(r, e.shelf);
         make_sos(r, e.crunch_lp);
     }
+    // a play take recorded from the lane (now and then anything)
+    p.take = r.below(3) ? 0 : (r.below(10) ? 1 : (int)r.next());
+    p.take_radio = r.below(10) ? r.unit() * 2 : r.hostile();
 }
 
 constexpr int NB = 48;
@@ -435,6 +442,11 @@ static void python_side(double secs, uint64_t seed) {
             gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
         } else if (op < 48) {
             speed(lane, h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
+        } else if (op < 49 && r.below(2)) {   // a play take read off a lane (or asked wrongly)
+            static float tk[2 * 20000];
+            i64 dropped = 0;
+            int want = r.below(20) ? r.below(20000) : r.below(40000) - 20000;
+            take_(lane, want <= 20000 && want >= 0 ? tk : nullptr, want, r.below(2) ? &dropped : nullptr);
         } else if (op < 49) {   // a playing voice's line dragged (or one for no voice at all)
             send_line(r, lane, r.below(8) ? h - r.below(4) : r.next());
         } else if (op < 57) {   // let go of a sound nothing plays, as nativeengine does
@@ -719,6 +731,7 @@ int main(int argc, char **argv) {
     GET(gain_, hf_t, "ob_eng_gain");
     GET(speed, speed_t, "ob_eng_speed");
     GET(line_, line_t, "ob_eng_line");
+    GET(take_, take_t, "ob_eng_take");
     GET(kill, kill_t, "ob_eng_kill");
     GET(params, params_t, "ob_eng_params");
     GET(active, active_t, "ob_eng_active");
