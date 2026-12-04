@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLayout, QLi
 from soundboard.online import store
 from soundboard.i18n import _
 from soundboard.ui.store.storerow import SoundRow
+from soundboard.ui.kit.layouts import take_out
 
 CARD_MIN_W = 400              # a voice card's narrowest (room for its words): as many across as fit
 CARD_GAP = 8                  # between the cards
@@ -153,7 +154,7 @@ class StoreFit(_Base):
         self._one_row = one
         for bar in self._bars:
             while bar.count():
-                bar.takeAt(0)   # (the widgets stay the card's; the stretch goes)
+                take_out(bar)   # (the widgets stay the card's; the stretch goes)
         first, second = self._bars[0], self._bars[0 if one else 1]
         first.addWidget(self.modes_box)
         if not one:

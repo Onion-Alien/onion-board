@@ -50,6 +50,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.settings import lite
 from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.layouts import take_out
 
 log = logging.getLogger(__name__)
 
@@ -208,7 +209,7 @@ class _Card(QFrame):
         wide = self.action.sizeHint().width() > ACTION_INLINE
         self._row.removeWidget(self.action)
         while self._under.count():   # the button and its stretch, if it was under
-            self._under.takeAt(0)
+            take_out(self._under)
         if wide:
             # the button's words start where the text does: past the icon, less the
             # button's own padding

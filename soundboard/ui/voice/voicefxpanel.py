@@ -35,6 +35,7 @@ from soundboard.ui.kit.glow import Halo
 from soundboard.ui.voice.aivoicebrowser import hear_button
 from soundboard.ui.voice.groupbar import GroupBar
 from soundboard.ui.kit.panel import Flow, UndoBar, hint_label, section_label, steady_number
+from soundboard.ui.kit.layouts import take_out, widgets_of
 from soundboard.i18n import _, ngettext
 from soundboard.ui.voice.fxcontrols import _enable
 # (callers import these from here too)
@@ -998,9 +999,10 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     def _make_chips(self, n: int) -> list:
         """`n` chips (a button and its ✕ each), the old ones gone."""
         flow = self._mix_flow
+        gone = widgets_of(flow)
         while flow.count():
-            item = flow.takeAt(0)
-            w = item.widget() if item is not None else None
+            take_out(flow)
+        for w in gone:
             if w is not None:   # gone now, not when Qt gets to it: a chip left until
                 w.hide()        # then was still drawn under the new ones
                 w.setParent(None)

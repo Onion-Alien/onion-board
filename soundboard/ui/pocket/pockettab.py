@@ -27,6 +27,7 @@ from soundboard.core import errors
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons, theme
 from soundboard.ui.kit.panel import Flow, HoverCard, ShownStack, heading_row, hint_label
+from soundboard.ui.kit.layouts import take_out, widgets_of
 from soundboard.ui.window.taboff import TabOff
 
 if TYPE_CHECKING:
@@ -210,9 +211,10 @@ class PocketTab(TabOff):
 
     def _clear_slot(self):
         lay = self.addon_slot
+        gone = widgets_of(lay)
         while lay.count():
-            item = lay.takeAt(0)
-            w = item.widget() if item is not None else None
+            take_out(lay)
+        for w in gone:
             if w is not None:
                 w.hide()
                 w.deleteLater()

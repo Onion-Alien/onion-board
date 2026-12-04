@@ -12,6 +12,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import theme
 from soundboard.ui.kit.widgets import fmt_time
 from soundboard.ui.kit.plaintext import plain_tip
+from soundboard.ui.kit.layouts import take_out, widgets_of
 from soundboard.ui.window.downloadbits import QUEUE_ROWS, ROW_THUMB, THUMB_W, _QueueRow
 from soundboard.ui.window.downloadparts import ElideLabel, pretty_title
 
@@ -74,9 +75,10 @@ class DownloadRows(_Base):
         newest first. Plays always queue, so the list can be long: the rows past the
         first ROWS_NOW are made a few at a time (hundreds at once held the window)."""
         self._fill_gen += 1
+        gone = widgets_of(self.rows)
         while self.rows.count():
-            item = self.rows.takeAt(0)
-            w = item.widget() if item else None
+            take_out(self.rows)
+        for w in gone:
             if w is not None:   # hidden now: it's only freed later, and mustn't show till then
                 w.hide()
                 w.deleteLater()
