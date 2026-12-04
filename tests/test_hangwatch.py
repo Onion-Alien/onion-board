@@ -534,3 +534,11 @@ def test_hangwatch_notifies_exitwatch_of_stuck_and_unstuck(qapp, tmp_path, monke
     finally:
         hw.stop()
 
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="timed on Windows' precise timer")
+def test_a_wait_that_keeps_pythons_lock_is_timed():
+    """The PC's own lateness, taken off the watch's: a precise 1 ms wait that keeps the lock."""
+    from soundboard.core import hangwatch
+    late = [hangwatch.held_wait_late() for _ in range(5)]
+    assert all(x is not None and 0.0 <= x < 0.5 for x in late), late
