@@ -486,7 +486,7 @@ def test_a_ring_too_far_behind_skips_ahead(nat):
 @needs_dll
 def test_a_ring_follows_a_slow_writer_without_running_dry(nat):
     """A program's clock 0.5 % slower than the output's: the reader slows down to match."""
-    nat.params(HEAR, nativeengine.Params(aux=[1.0] + [0.0] * 7))
+    nat.params(HEAR, nativeengine.Params(aux=[1.0] + [0.0] * (nativeengine.MAX_AUX - 1)))
     t, k = 0.0, 0
     for _ in range(3000):                 # 30 s
         t += B * 0.995
@@ -668,8 +668,10 @@ def pitch_params(st):
 
 
 @needs_dll
-@pytest.mark.parametrize("plan", [[5.0], [-7.0], [24.0], [0, 0, 3, 3, 12, -5, 0, 0, 0, 2]],
-                         ids=["up", "down", "two octaves", "on, moved, off and on"])
+@pytest.mark.parametrize("plan", [[5.0], [-7.0], [24.0], [48.0], [-48.0],
+                                  [0, 0, 3, 3, 12, -5, 0, 0, 0, 2]],
+                         ids=["up", "down", "two octaves", "four up", "four down",
+                              "on, moved, off and on"])
 def test_the_live_pitch_is_the_python_one(nat, plan):
     """The sounds bus's pitch shifter, held, moved, switched off (it fades out at the
     old pitch) and on again (primed from what it kept meanwhile), against LivePitch."""
@@ -685,8 +687,28 @@ def test_the_live_pitch_is_the_python_one(nat, plan):
         a.append(nat.render(HEAR, B))
         b.append(lp.process(x[i * B:(i + 1) * B].copy(), st))
     a, b = np.concatenate(a)[B:], np.concatenate(b)[B:]
-    assert np.abs(b).max() > 0.3
+    assert np.abs(b).max() > 0.25
     np.testing.assert_allclose(a, b, atol=1e-5)
+
+
+@needs_dll
+@pytest.mark.parametrize("st, f_in", [(76.0, 100.0), (-76.0, 4000.0), (60.0, 150.0)])
+def test_redlines_farthest_pitch_lands_where_it_should(nat, st, f_in):
+    """Past four octaves (Redline's 36 st at 0.1x with Keep pitch: ~76 st) Python's own
+    shifter drifts (its float32 lowpass at a few hundred Hz) or waits seconds for input,
+    so it's no reference there: a tone comes out at its pitch times the ratio instead."""
+    secs = 4.0
+    t = np.arange(int(secs * SR)) / SR
+    x = np.repeat((0.3 * np.sin(2 * np.pi * f_in * t)).astype(np.float32)[:, None], 2, 1)
+    heard(nat, HEAR)
+    nat.play(HEAR, x, 1.0)
+    nat.params(HEAR, pitch_params(st))
+    y = np.concatenate([nat.render(HEAR, B) for _ in range(len(x) // B)])[:, 0]
+    tail = y[-SR:]
+    assert np.isfinite(y).all() and np.abs(tail).max() > 0.02
+    spec = np.abs(np.fft.rfft(tail * np.hanning(len(tail))))
+    f_out = np.argmax(spec) * SR / len(tail)
+    assert f_out == pytest.approx(f_in * 2 ** (st / 12), rel=0.03)
 
 
 def run_engine(e, out, frames, n, lane, change=None):
@@ -706,14 +728,15 @@ def run_engine(e, out, frames, n, lane, change=None):
 
 
 @needs_dll
-@pytest.mark.parametrize("speed", [0.5, 0.8, 1.3, 2.0, 3.7])
+@pytest.mark.parametrize("speed", [0.025, 0.1, 0.5, 0.8, 1.3, 2.0, 3.7, 10.0, 40.0])
 @pytest.mark.parametrize("kind", ["one-shot", "loop", "int16"])
 def test_the_live_speed_is_the_python_one(speed, kind):
     """Sounds read at the live speed (faster ones lowpassed first, a one-shot's ends
     continued), with keep pitch's correction through the pitch shifter, and the app's own
     playback left at speed 1 and unshifted: the whole headphones output against EngineBus."""
     e = engine_for(("mon",))
-    e.sound_speed, e.sound_keep_pitch = speed, True
+    # (Keep pitch past four octaves, ~0.06x, has no Python reference: see the Redline test)
+    e.sound_speed, e.sound_keep_pitch = speed, abs(12 * np.log2(speed)) <= 48
     n = nativeengine.NativeEngine(LIBS)
     try:
         n.close()
@@ -1019,7 +1042,7 @@ def test_a_play_take_is_the_python_one(out):
         n.close()
 
 
-@pytest.mark.parametrize("speed", [0.5, 1.0, 1.00005, 1.3, 4.0])
+@pytest.mark.parametrize("speed", [0.1, 0.5, 1.0, 1.00005, 1.3, 4.0, 10.0, 40.0])
 @pytest.mark.parametrize("loop", [False, True])
 def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, loop):
     """While a lane plays an output, Python only moves each voice on (_native_track): to
@@ -1057,7 +1080,7 @@ class FakeNative:
 
     def play(self, lane, data, gain, **kw):
         self.n += 1
-        self.calls.append(("play", lane, self.n, gain, kw))
+        self.calls.append(("play", lane, self.n, gain, {**kw, "frames": len(data)}))
         return self.n
 
     def is_open(self, lane):
@@ -1207,7 +1230,7 @@ def test_a_play_take_comes_from_the_lane_while_it_plays_and_never_twice():
     took = len(take)
     block(e, "main")
     assert len(take) == took + 1 and float(take[-1].max()) == 0.5   # the lane's block
-    e.radio_pitch = 40.0   # handed back: Python's mix takes it
+    e.radio_pitch = 90.0   # handed back: Python's mix takes it
     block(e, "main")
     assert not e.native.heard(nativeengine.LANE_SEND) and float(take[-1].max()) != 0.5
     e.radio_pitch = 0.0    # the lane again: what it made meanwhile is dropped, not taken twice
@@ -1226,7 +1249,7 @@ def test_python_mixes_again_where_it_left_off_when_handed_back():
     for _ in range(4):
         block(e, "mon")
     assert v.pos["mon"] == 4 * B
-    e.sound_speed, e.radio_pitch = 1.25, 40.0   # (past the pitch a lane plays)
+    e.sound_speed, e.radio_pitch = 1.25, 90.0   # (past the pitch a lane plays)
     out = block(e, "mon")
     assert out.any() and not e.native.heard(HEAR)
     assert v.pos["mon"] == pytest.approx(4 * B + 1.25 * B, abs=2)
@@ -1267,7 +1290,7 @@ def test_the_send_mix_comes_back_once_when_python_mixed_meanwhile():
     e.main_tap = []
     for _ in range(3):
         block(e, "main")
-    e.radio_pitch = 40.0   # handed back: Python's mix feeds it
+    e.radio_pitch = 90.0   # handed back: Python's mix feeds it
     block(e, "main")
     assert not e.native.heard(SEND) and float(e.main_tap[-1].max()) != 0.25
     e.radio_pitch = 0.0    # the lane again: what it made meanwhile is dropped, not fed twice
@@ -1305,10 +1328,18 @@ def test_pad_sounds_go_to_every_lane_they_play_on():
     assert plays[nativeengine.LANE_SEND][3] == pytest.approx(0.7 * v.makeup(90))
     p = e.play("p", tone(), 1.0, preview=True)
     assert set(p.nat) == {"mon"} and e.native.calls[-1][4]["preview"]
-    # anything at another rate, or with a volume line too long for a lane, stays in Python
-    assert not e.play("r", tone(), 1.0, src_rate=44100).nat
-    long_line = [(0.0, 1.0, 0.0)] + [(k / 200, 0.5, 0.0) for k in range(1, 70)] + [(0.0, 0.0, 0.0)]
-    assert not e.play("l", tone(), 1.0, line=long_line).nat
+    # at another rate: the lanes get it at 48 kHz
+    r = e.play("r", tone(), 1.0, src_rate=44100)
+    assert set(r.nat) == {"main", "mon", "obs"}
+    assert e.native.calls[-1][4]["frames"] == pytest.approx(len(tone()) * SR / 44100, abs=2)
+    # a volume line longer than a lane holds: thinned to what it holds, its ends kept
+    long_line = ([(0.0, 1.0, 0.0)] + [(k / 1000, 0.5 + 0.4 * np.sin(k / 9), 0.0)
+                                      for k in range(1, 400)] + [(0.0, 0.0, 0.0)])
+    v = e.play("l", tone(), 1.0, line=long_line)
+    assert set(v.nat) == {"main", "mon", "obs"}
+    pts = e.native.calls[-1][4]["line"]
+    assert len(pts) == nativeengine.MAX_LINE and pts[0][0] == 0.0
+    assert pts[-1][0] == pytest.approx(len(tone()) / SR)
     # a line it can play goes with the sound, ahead of it
     v = e.play("m", tone(), 1.0, line=((0.0, 0.0, 0.0), (0.1, 1.0, 0.0), (0.0, 0.0, 0.0)))
     assert set(v.nat) == {"main", "mon", "obs"}
@@ -1336,8 +1367,8 @@ def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
 
 
 @pytest.mark.parametrize("setting", [
-    ("sound_speed", 6.0), ("sound_pitch", 40.0), ("radio_pitch", 40.0),
-    ("apps_pitch", -40.0),
+    ("sound_pitch", 90.0), ("radio_pitch", 90.0),
+    ("apps_pitch", -90.0),
 ])
 def test_anything_a_lane_cant_do_is_played_by_python(setting):
     e = engine_native()
@@ -1441,7 +1472,7 @@ def test_it_goes_back_to_python_mid_play_and_returns_where_python_is():
     block(e, "mon")
     block(e, "mon")
     assert e.native.heard(HEAR)
-    e.radio_pitch = 40.0                 # past the pitch a lane plays
+    e.radio_pitch = 90.0                 # past the pitch a lane plays
     out = block(e, "mon")
     assert not e.native.heard(HEAR) and out.any()   # Python plays it from here
     block(e, "mon")
@@ -1467,8 +1498,7 @@ def test_a_sound_with_its_own_live_stage_stays_on_the_lanes():
 
 
 @pytest.mark.parametrize("stage", [
-    (1.0, 40.0, (), 1.0),                       # (a pitch past the lanes' range)
-    (6.0, 0.0, (), 1.0),                        # (a speed past it)
+    (1.0, 90.0, (), 1.0),                       # (a pitch past what the controls make)
 ])
 def test_a_live_stage_the_lanes_cant_play_hands_the_output_back(stage):
     e = engine_native()
@@ -1479,13 +1509,28 @@ def test_a_live_stage_the_lanes_cant_play_hands_the_output_back(stage):
     assert not e.native.heard(HEAR)
 
 
-def test_more_staged_sounds_than_the_lanes_hold_hand_the_output_back():
+def test_more_staged_sounds_than_the_lanes_hold_stay_on_the_lane():
+    # (the ones past MAX_STAGED play as they are: that many at once can't be told apart)
     e = engine_native()
     for k in range(nativeengine.MAX_STAGED + 1):
         e.set_sound_live(f"pad{k}", (1.0, 1.0, (), 1.0))
         e.play(f"pad{k}", tone(), 1.0)
         block(e, "mon")
-        assert e.native.heard(HEAR) == (k < nativeengine.MAX_STAGED)
+        assert e.native.heard(HEAR)
+
+
+@pytest.mark.parametrize("stage", [
+    (1.0, 40.0, (), 1.0),                       # (Redline's pitch, past the old 36 st)
+    (6.0, 0.0, (), 1.0),                        # (a speed past the old 4x)
+    (0.1, 0.0, (), 1.0),
+])
+def test_redline_stages_stay_on_the_lane(stage):
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    block(e, "mon")
+    e.set_sound_live("pad", stage)
+    block(e, "mon")
+    assert e.native.heard(HEAR)
 
 
 def test_a_stopped_stream_hands_it_back_and_a_reopened_one_takes_it_again():

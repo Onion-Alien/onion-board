@@ -360,6 +360,136 @@ def test_no_step_when_the_voice_switches_between_insert_and_clean(nat, ring):
     assert np.abs(np.diff(x)).max() < 0.03   # a 300 Hz sine moves 0.012 a sample at most
 
 
+def publish_at(w: dm.RingWriter, x: np.ndarray, rate: int, publisher: int = 7):
+    publish(w, x, publisher)
+    w.h[0]["mic_rate"] = rate
+
+
+def sine_at(start: int, n: int, rate: int, f: float = 300.0, amp: float = 0.3) -> np.ndarray:
+    t = np.arange(start, start + n) / rate
+    m = (amp * np.sin(2 * np.pi * f * t)).astype(np.float32)
+    return np.stack([m, m], 1)
+
+
+@pytest.mark.parametrize("rate", [8000, 16000, 44100, 96000, 192000])
+def test_the_resampler_matches_pythons(rate):
+    """The clean mic at another rate, to 48 kHz (ob_mp_resample, the pump's own) against
+    soxr (Python's StreamResampler): the same signal, within -60 dB, nothing past it."""
+    import soxr
+    rng = np.random.default_rng(rate)
+    n = rate   # a second of noise under 80 % of the lower Nyquist (where both are flat)
+    f = np.fft.rfft(rng.standard_normal((n, 2)), axis=0)
+    f[int(0.4 * min(rate, SR) * n / rate):] = 0
+    x = (np.fft.irfft(f, n, axis=0) * 0.1 / np.std(np.fft.irfft(f, n, axis=0))).astype(np.float32)
+    x[:, 0] += sine_at(0, n, rate, 1000.0, 0.2)[:, 0]
+    x[:, 1] -= sine_at(0, n, rate, 700.0, 0.2)[:, 0]
+    y = np.zeros((2 * SR, 2), np.float32)
+    k = 0
+    for at in range(0, n, 997):   # (in uneven pieces, as the pump takes it)
+        piece = np.ascontiguousarray(x[at:at + 997])
+        k += LIBS[1].ob_mp_resample(rate, piece.ctypes.data, len(piece),
+                                    y[k:].ctypes.data, len(y) - k, int(at == 0))
+    got = y[:k]
+    want = soxr.ResampleStream(rate, SR, 2, dtype="float32", quality="HQ")
+    ref = np.concatenate([want.resample_chunk(x), want.resample_chunk(x[:0], last=True)])
+    # soxr's stream starts later (its own delay): line them up, then compare the middle
+    best = min(range(-400, 401), key=lambda d: float(np.sum(
+        (got[2000:20000, 0] - ref[2000 + d:20000 + d, 0]) ** 2)))
+    a, b = got[2000:SR - 4000], ref[2000 + best:SR - 4000 + best]
+    err = 10 * np.log10(np.sum((a - b) ** 2) / np.sum(b ** 2))
+    assert err < -60.0, (best, err)
+    assert abs(k - n * SR / rate) < 256   # (all of it out, less the filter's tail)
+
+
+@pytest.mark.parametrize("rate", [16000, 44100, 96000])
+def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
+    nat.mic_flags(False, False, None)   # (the pump's flags are the DLL's: none from before)
+    publish_at(ring, sine_at(0, rate // 100, rate), rate)
+    pos = ring.mic_write_pos
+    assert nat.mic_start(SEND, ring.address(), pos) == 0
+    t0 = time.perf_counter()
+    k = 0
+    while time.perf_counter() - t0 < 0.4:
+        k += 1
+        while (d := t0 + k * 0.01 - time.perf_counter()) > 0:
+            time.sleep(d)
+        at = ring.mic_write_pos
+        publish_at(ring, sine_at(at, rate // 100, rate), rate)
+    time.sleep(0.05)
+    end = nat.mic_stop()
+    st = nat.mic_stats()
+    assert st["late"] == 0 and st["lost"] == 0 and end == ring.mic_write_pos
+    out = sent(ring)
+    # 48 kHz frames for the clean mic it took (less the filter's few ms still in it)
+    assert abs(len(out) - (end - pos) * SR / rate) < 0.01 * SR
+    # the tone, at its own pitch and level: ring frame j is clean-mic time pos/rate + j/48k
+    mid = out[len(out) // 4: 3 * len(out) // 4]
+    j0 = len(out) // 4
+    t = pos / rate + (np.arange(len(mid)) + j0) / SR
+    want = 0.3 * np.sin(2 * np.pi * 300.0 * t)
+    np.testing.assert_allclose(mid, want, atol=0.01)
+    h = ring.h[0]   # the sync pair names the clean mic that went out last
+    assert abs(int(h["sync_mic"]) - end) < rate // 50
+
+
+def test_add_mode_keeps_the_mic_out_and_writes_its_gated_level(nat, ring):
+    nat.params(SEND, send_params(mic_apart=1, mic_gate=1))
+    nat.mic_gain(0.8)
+    started(nat, ring)
+    Effect(ring).run(0.2)
+    time.sleep(0.05)
+    nat.mic_stop()
+    assert np.abs(sent(ring)[2 * B:]).max() < 1e-6   # (Windows keeps the real mic: not here)
+    assert float(ring.h[0]["mic_gain"]) == pytest.approx(0.8)   # (nothing playing: gate open)
+    nat.mic_gain(None)
+
+
+def test_add_mode_gate_closes_the_mic_effects_level_while_a_sound_plays(nat, ring):
+    nat.params(SEND, send_params(mic_apart=1, mic_gate=1, sounds=1.0, bus=1.0))
+    tone = np.tile(sine(0, B), (200, 1))
+    assert nat.play(SEND, tone, 1.0, loop=True)
+    nat.mic_gain(0.8)
+    started(nat, ring)
+    Effect(ring).run(0.2)
+    time.sleep(0.05)
+    nat.mic_stop()
+    assert float(ring.h[0]["mic_gain"]) == pytest.approx(0.0, abs=1e-6)
+    assert np.abs(sent(ring)[-B:]).max() > 0.1   # (the sound goes out)
+    nat.mic_gain(None)
+
+
+def test_the_engine_tells_the_pump_the_mic_effects_level(eng, monkeypatch):
+    got = []
+    monkeypatch.setattr(eng.native, "mic_gain", got.append)
+    link = MicPumpLink(eng)
+    eng.mic_enabled, eng.mic_muted, eng.sending, eng.mic_vol = True, False, True, 0.7
+    eng.voice_chain = None
+    link.flags()
+    eng.mic_muted = True
+    link.flags()
+    eng.mic_muted = False
+
+    class Chain:
+        active, changes_voice = True, True
+    eng.voice_chain = Chain()
+    link.flags()                      # replace mode: a changed voice never lets yours out
+    eng.direct_mode = dm.MODE_ADD
+    link.flags()                      # add mode: Windows keeps your real mic as it is
+    assert got == [pytest.approx(0.7), 0.0, 0.0, pytest.approx(0.7)]
+
+
+def test_the_send_lane_leaves_the_mic_out_in_add_mode(eng):
+    assert MicPumpLink(eng).ok(True)
+    real, seen = eng.native.params, []
+    eng.native.params = lambda lane, q: seen.append(q.mic_apart) or real(lane, q)
+    eng._native_params("main")        # (replace mode: as it was, nothing new to send)
+    eng.direct_mode = dm.MODE_ADD
+    eng._native_params("main")
+    eng.direct_mode = dm.MODE_REPLACE
+    eng._native_params("main")
+    assert seen == [1, 0]
+
+
 def test_it_hands_back_when_the_clean_mic_stops(nat, ring):
     started(nat, ring)
     Effect(ring).run(0.1)
@@ -378,7 +508,8 @@ def test_it_hands_back_on_anything_odd(nat, ring, what):
     h = ring.h[0]
     if what == "publisher":
         publish(ring, sine(0, B), publisher=8)
-    elif what == "rate":
+    elif what == "rate":   # (after its first look: it takes the rate it starts on)
+        time.sleep(0.05)
         publish(ring, sine(0, B))
         h["mic_rate"] = 44100
     else:
@@ -547,14 +678,16 @@ def test_the_engine_lets_the_pump_play_only_what_the_lane_can(eng):
     assert link.ok(False)
     eng.sound_speed = 1.5   # the lane plays the live speed too
     assert link.ok(False)
-    eng.radio_pitch = 40.0   # past the pitch a lane plays: Python's pump plays it
+    eng.radio_pitch = 40.0   # Redline's pitch: the lane plays it
+    assert link.ok(False)
+    eng.radio_pitch = 90.0   # past anything the controls make: Python's pump plays it
     assert not link.ok(False)
     eng.sound_speed, eng.radio_pitch = 1.0, 0.0
-    eng.direct_mode = dm.MODE_ADD
-    assert not link.ok(False)
+    eng.direct_mode = dm.MODE_ADD   # the mic effect's add mode: the pump too
+    assert link.ok(False)
     eng.direct_mode = dm.MODE_REPLACE
-    eng.rates["mic"] = 44100   # (the pump has no resampler)
-    assert not link.ok(False)
+    eng.rates["mic"] = 44100   # (the pump resamples the clean mic itself)
+    assert link.ok(False)
     eng.rates["mic"] = SR
     link.ended()
     assert eng.native.device[SEND] is None
