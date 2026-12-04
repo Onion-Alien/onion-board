@@ -330,7 +330,9 @@ def stopped():
     _disarm_early()   # arm_early ran but ExitWatch never started (an early exit)
 
 
-_OWN_FILE = re.compile(r"[\\/](soundboard(?:[\\/][a-z0-9_]+){0,2}[\\/][a-z0-9_]+\.py)$")
+# the built app names its files from the bundle's root (`soundboard\core\app.py`), with
+# no folder in front: the separator before `soundboard` is optional
+_OWN_FILE = re.compile(r"(?:^|[\\/])(soundboard(?:[\\/][a-z0-9_]+){0,2}[\\/][a-z0-9_]+\.py)$")
 _HANDLER_FILES = ("soundboard/core/applog.py", "soundboard/core/exitwatch.py")
 
 
@@ -440,7 +442,7 @@ def screen_attrs(state: dict) -> dict:
     out: dict = {}
     if screens.get("keep") in ("yes", "no"):
         out["screen_keep"] = screens["keep"]
-    for key in ("held", "monitors", "change_s"):
+    for key in ("held", "stood_in", "monitors", "change_s"):
         val = screens.get(key)
         if isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**9:
             out[f"screen_{key}"] = val
