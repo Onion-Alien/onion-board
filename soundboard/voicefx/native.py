@@ -2,8 +2,10 @@
 DLL): Compressor, Tone, Radio, Distortion, Echo, Reverb, Chorus, Pitch (with Autotune),
 Parametric equalizer, Voice blend & output, Wobble, Flanger, Wah-wah, Helmet, Shout
 blowout, Bit crusher, Glitch, Ring modulator, Monster growl, Studio polish, Robot, Singing
-monk and Harmony, and the Effects pop-up's copies of Radio, Echo, Reverb, Autotune, Robot
-and Bit crusher.
+monk, Harmony, the animals (Cat, Dog, Goat, Sheep, Cow, Duck, Pig, Farm), Fart, Critter
+chatter, Drum kit, Whistle, Kazoo, Nasal hum, Arcade melody and Background, the Effects
+pop-up's copies of Radio, Echo, Reverb, Autotune, Robot and Bit crusher, and the mixed-in
+voices (voicefx.layers) made of any of these.
 
 Two ways in:
 
@@ -16,17 +18,25 @@ Two ways in:
   native mic pump (obengine.cpp) runs your voice through a chain of its own on its own
   thread, so a late Python block no longer means a block of silence in what's sent.
 
-The rest of the voice changer (the animals, syllables and tunes, the Background, Clean mic,
-the mixed-in voices, the AI voice) stays Python; a voice that uses any of them runs all in
-Python, as before. A few effects roll their own random numbers (the radio's hiss and
-squelch, the robot's breath, when a glitch strikes): those match Python's by level and
-odds, not sample for sample. Without
-the DLL (or with ONIONBOARD_NATIVE_ENGINE=0) everything runs in Python.
+What some of them play is made in Python: the animals' and Fart's recorded calls, the Drum
+kit's drums and the Background's loops. Those arrays are handed to C++ as pointers (a bank:
+`_hand_over`), and every set handed over is kept alive here for KEEP_S seconds after the
+next replaces it, so a call C++ is still playing never reads freed memory.
+
+Clean mic and the AI voice stay Python (the mic pump's late-tolerant insert); a voice that
+uses either, or an add-on's effect, runs all in Python, as before. Some effects roll their
+own random numbers (the radio's hiss and squelch, the robot's breath, when a glitch strikes,
+which call an animal makes, a blip's note, the breath in a made-up call): those match
+Python's by level and odds, not sample for sample. Without the DLL (or with
+ONIONBOARD_NATIVE_ENGINE=0) everything runs in Python.
 """
 from __future__ import annotations
 
+import collections
 import ctypes
 import logging
+import threading
+import time
 from typing import Any
 
 import numpy as np
@@ -40,13 +50,26 @@ SLOTS = ("compressor", "tone", "radio", "distortion", "echo", "reverb", "chorus"
          "voice_eq", "voice_output", "extra_radio", "extra_echo", "extra_reverb",
          "extra_autotune", "wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "glitch",
          "ringmod", "growl", "polish", "robot", "monk", "harmony", "extra_robot",
-         "extra_bitcrush")
+         "extra_bitcrush", "cat", "dog", "goat", "sheep", "cow", "duck", "pig", "farm", "fart",
+         "chatter", "drums", "whistle", "kazoo", "nasal_hum", "arcade_melody", "backdrop")
 _KIND = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-         21, 22, 20, 15)
+         21, 22, 20, 15, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38)
 SLOT = {t: k for k, t in enumerate(SLOTS)}
 K_OUTPUT = 9
 MAXP = 12      # settings of one effect (obvoice.cpp MAXP)
-ABI = 2
+MAX_LAYERS = 8   # mixed-in voices the pump's chain runs (obvoice.cpp MAXL)
+MAXCALLS = 256   # arrays in one bank (obvoice.cpp MAXCALLS)
+ABI = 3
+
+# What's handed over, by effect type: the recorded calls (animals, Fart), the drums (Drum
+# kit: tags 0-3 recorded kick/snare/hat/crash, 4-7 made-up ones), the loops (Background:
+# tags 0-6 its layers, 16 + n a board sound)
+_CALLS = frozenset(("cat", "dog", "goat", "sheep", "cow", "duck", "pig", "farm", "fart"))
+BANKED = _CALLS | {"drums", "backdrop"}
+KEEP_S = 120.0   # a handed-over set stays alive this long after it's replaced
+_kept: collections.deque = collections.deque()
+_kept_lock = threading.Lock()
+_sids: dict[str, int] = {}   # a background board sound's id -> its tag (16 + n)
 
 _libs: Any = None     # (lib, hold), False once looked for and not there, None not looked yet
 
@@ -84,10 +107,78 @@ def _fill(vals: np.ndarray, keys: tuple[str, ...], p: dict) -> None:
         vals[i] = float(p[k])
 
 
+def _retire(held) -> None:
+    """A handed-over set C++ may still be reading, kept KEEP_S seconds."""
+    if held is None:
+        return
+    now = time.monotonic()
+    with _kept_lock:
+        _kept.append((now, held))
+        while _kept and now - _kept[0][0] > KEEP_S:
+            _kept.popleft()
+
+
+def _entries(e) -> tuple[Any, list, Any]:
+    """(key, [(samples, tag, level)], what to keep alive) of what effect `e` plays that
+    Python made. The key changes when that does."""
+    t = type(e).type
+    if t == "backdrop":
+        beds = getattr(e, "beds", None)
+        if beds is None:
+            return None, [], None
+        from soundboard.voicefx.builtin.background import Background
+        out = [(loop, i, 0.0) for i, k in enumerate(Background.LAYERS)
+               if (loop := beds.layers.get(k)) is not None and len(loop)]
+        for sid, loop, want in beds.sounds:
+            if len(loop):
+                tag = _sids.setdefault(sid, 16 + len(_sids))
+                out.append((loop, tag, float(want)))
+        return beds, out, beds
+    from soundboard.voicefx import critters
+    if t == "drums":
+        recs = tuple(critters.calls("drum-" + d) for d in e.KINDS)
+        kit = e._kit(e.rate)
+        out = [(r, i, 0.0) for i, rs in enumerate(recs) for r in rs or ()]
+        out += [(take, 4 + i, 0.0) for i, d in enumerate(e.KINDS) for take in kit[d]]
+        return (tuple(map(id, recs)), id(kit)), out, (recs, kit)
+    recs = e._recordings()
+    if not recs:
+        return (), [], None
+    if t == "farm":
+        kinds = [*(a.type for a in e.ANIMALS), *e.EXTRAS]
+        out = [(r, kinds.index(k), 0.0) for r, k in zip(recs, e._kinds)]
+    else:
+        out = [(r, 0, 0.0) for r in recs]
+    return tuple(map(id, recs)), out, tuple(recs)
+
+
+def _same(a, b) -> bool:
+    return a is b or (type(a) is tuple and type(b) is tuple and a == b)
+
+
+def _hand_over(e, cur, give) -> tuple | None:
+    """Hand `e`'s bank to C++ through give(ptrs, lens, tags, levels, count) when it changed
+    since `cur` (the last one handed over); the new `cur`, or None when C++ refused it."""
+    key, entries, keep = _entries(e)
+    if cur is not None and _same(cur[0], key):
+        return cur
+    arrs = [np.ascontiguousarray(a, np.float32) for a, _, _ in entries[:MAXCALLS]]
+    ptrs = np.array([a.ctypes.data for a in arrs], np.int64)
+    lens = np.array([len(a) for a in arrs], np.int64)
+    tags = np.array([tag for _, tag, _ in entries[:MAXCALLS]], np.int32)
+    lvls = np.array([lvl for _, _, lvl in entries[:MAXCALLS]], np.float64)
+    if not give(ptrs.ctypes.data, lens.ctypes.data, tags.ctypes.data, lvls.ctypes.data,
+                len(arrs)):
+        return None
+    _retire(cur)
+    return (key, keep, arrs, ptrs, lens, tags, lvls)
+
+
 class Twin:
     """One effect's C++ twin. Runs on the mic's thread, like the effect."""
 
-    __slots__ = ("h", "keys", "vals", "at", "_p", "lib", "hold", "kind", "__weakref__")
+    __slots__ = ("h", "keys", "vals", "at", "_p", "lib", "hold", "kind", "banked", "_bank",
+                 "__weakref__")
 
     def __init__(self, e, got):
         cls = type(e)
@@ -101,6 +192,8 @@ class Twin:
         self.h = self.hold.ob_vfx_new(self.kind, int(e.rate), self.at, len(self.keys))
         if not self.h:
             raise MemoryError(f"no C++ {cls.type} at {e.rate} Hz")
+        self.banked = cls.type in BANKED
+        self._bank: tuple | None = None
 
     def __del__(self):
         h, self.h = getattr(self, "h", None), None
@@ -117,6 +210,12 @@ class Twin:
         if not len(x):
             return x
         self._sync(e.p)
+        if self.banked:
+            got = _hand_over(e, self._bank,
+                             lambda *a: self.hold.ob_vfx_bank(self.h, *a))
+            if got is None:
+                raise ValueError(f"the C++ {type(e).type} refused what it plays")
+            self._bank = got
         x = np.ascontiguousarray(x, np.float32)
         y = np.empty_like(x)
         if self.lib.ob_vfx_run(self.h, self.at, len(self.keys), int(bool(e.light)),
@@ -162,9 +261,42 @@ def attach(e) -> None:
         log.warning("voice effect %r stays in Python: %s", type(e).type, ex)
 
 
+def _is_layer(e) -> bool:
+    from soundboard.voicefx import layers
+    return isinstance(e, layers.Layer)
+
+
+def native_layer(e) -> bool:
+    """A mixed-in voice the pump's chain can run: its effects all have twins (and none is
+    Voice blend & output)."""
+    return (_is_layer(e) and 0 <= e.index < MAX_LAYERS and bool(e.effects)
+            and all(getattr(f, "twin", None) is not None and type(f).type != "voice_output"
+                    for f in e.effects))
+
+
 def all_native(effects) -> bool:
     """Every one of these effects runs in C++ (and there's at least one)."""
-    return bool(effects) and all(getattr(e, "twin", None) is not None for e in effects)
+    return bool(effects) and all(getattr(e, "twin", None) is not None or native_layer(e)
+                                 for e in effects)
+
+
+def _spec_key(effects, light) -> tuple:
+    """What the pump's chain was last given: the effects, their settings dicts, the mixed-in
+    voices' amounts and effects (compared by identity, the amounts by value)."""
+    key: list = [light]
+    for e in effects:
+        key += (e, e.p)
+        if _is_layer(e):
+            key.append(float(e.amount))
+            for f in e.effects:
+                key += (f, f.p)
+            key.append(len(e.effects))
+    return tuple(key)
+
+
+def _same_key(a, b) -> bool:
+    return a is not None and len(a) == len(b) and all(
+        x is y or (type(x) is float and x == y) for x, y in zip(a, b))
 
 
 class PumpVoice:
@@ -177,8 +309,11 @@ class PumpVoice:
         if not self.h:
             raise MemoryError("no C++ voice chain")
         self._last: tuple | None = None
-        self._slots = np.zeros(len(SLOTS), np.int32)
-        self._vals = np.zeros((len(SLOTS), MAXP))
+        self._slots = np.zeros(len(SLOTS) + MAX_LAYERS, np.int32)
+        self._vals = np.zeros((len(SLOTS) + MAX_LAYERS, MAXP))
+        self._lslots = np.zeros(len(SLOTS), np.int32)
+        self._lvals = np.zeros((len(SLOTS), MAXP))
+        self._banks: dict[tuple[int, int], tuple] = {}   # (layer or -1, slot) -> handed over
 
     def runs(self, chain) -> bool:
         """Can the pump make this chain's voice itself? (Its effects all have twins, at the
@@ -196,20 +331,48 @@ class PumpVoice:
         from soundboard import voicefx
         effects = chain._effects
         light = voicefx.light()
-        key = (tuple(effects), tuple(e.p for e in effects), light)
-        last = self._last
-        if last is not None and len(last[0]) == len(key[0]) and last[2] == light and all(
-                a is b for a, b in zip(last[0], key[0])) and all(
-                a is b for a, b in zip(last[1], key[1])):
-            return True
+        key = _spec_key(effects, light)
+        if _same_key(self._last, key):
+            return self._feed(effects)
+        for e in effects:   # the mixed-in voices' effects first: the spec names them
+            if _is_layer(e):
+                for j, f in enumerate(e.effects):
+                    self._lslots[j] = SLOT[type(f).type]
+                    _fill(self._lvals[j], f.twin.keys, f.p)
+                if not self.hold.ob_vc_layer(self.h, e.index, self._lslots.ctypes.data,
+                                             self._lvals.ctypes.data, len(e.effects),
+                                             int(light)):
+                    return False
+        if not self._feed(effects):   # (before the spec: a new effect plays its own at once)
+            return False
         for i, e in enumerate(effects):
-            self._slots[i] = SLOT[type(e).type]
-            keys = e.twin.keys
-            _fill(self._vals[i], keys, e.p)
+            if _is_layer(e):
+                self._slots[i] = len(SLOTS) + e.index
+                self._vals[i, 0] = float(e.amount)
+            else:
+                self._slots[i] = SLOT[type(e).type]
+                _fill(self._vals[i], e.twin.keys, e.p)
         if not self.hold.ob_vc_set(self.h, self._slots.ctypes.data, self._vals.ctypes.data,
                                    len(effects), int(light)):
             return False
-        self._last = key   # (holds the dicts: their identities stay theirs)
+        self._last = key   # (holds the effects and dicts: their identities stay theirs)
+        return True
+
+    def _feed(self, effects) -> bool:
+        """What the effects play that Python made, handed over when it changed."""
+        for e in effects:
+            inner = ((e.index, f) for f in e.effects) if _is_layer(e) else ((-1, e),)
+            for layer, f in inner:
+                t = type(f).type
+                if t not in BANKED:
+                    continue
+                at = (layer, SLOT[t])
+                got = _hand_over(f, self._banks.get(at),
+                                 lambda *a, la=layer, s=at[1]: self.hold.ob_vc_bank(
+                                     self.h, la, s, *a))
+                if got is None:
+                    return False
+                self._banks[at] = got
         return True
 
     def reset(self) -> None:
@@ -243,5 +406,5 @@ def pump_voice(eng) -> PumpVoice | None:
     return _pump
 
 
-__all__ = ["SLOTS", "Twin", "attach", "all_native", "PumpVoice", "pump_voice", "libs", "use",
-           "ported"]
+__all__ = ["SLOTS", "Twin", "attach", "all_native", "native_layer", "PumpVoice", "pump_voice",
+           "libs", "use", "ported", "BANKED"]
