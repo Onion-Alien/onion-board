@@ -176,24 +176,32 @@ class HangWatch(QObject):
         notes in `late` how long the watch typically waited for the GIL (the median), and in
         `waiting` every thread when that was LATE_S or more (WAITING_NOTE). time.sleep
         ends on a precise timer, at a moment that has nothing to do with the lock, so
-        its lateness is a fair sample of how long the lock was held."""
+        its lateness is a fair sample of how long the lock was held, less how late the
+        PC itself wakes a thread (held_wait_late)."""
         ids = {t.ident: t.native_id for t in threading.enumerate()
                if t.native_id and t.ident is not None}
         before, t0 = cpu_times(ids), time.monotonic()
         if not before:
             return {}
-        step, lates = CPU_SAMPLE_S / LOOKS, []
+        step, lates, slow = CPU_SAMPLE_S / LOOKS, [], []
         for _ in range(LOOKS):
             t = time.perf_counter()
             time.sleep(step)
             lates.append(max(0.0, time.perf_counter() - t - step))
+            held = held_wait_late()
+            if held is not None:
+                slow.append(held)
             if self._stop.is_set():
                 return {}
         after, dt = cpu_times(ids), time.monotonic() - t0
         # the middle one, not the average: a held lock makes every sleep late, while a
         # busy PC (a shared CI machine) makes a few very late and dragged the average
-        # over LATE_S, so a thread running its own Python was taken for one waiting
-        self.late = sorted(lates)[len(lates) // 2]
+        # over LATE_S, so a thread running its own Python was taken for one waiting.
+        # Less how late Windows itself woke the watch (a wait that keeps the lock, so
+        # only the PC can make it late): on a PC busy enough to wake it 30 ms late, a
+        # thread running its own Python was still taken for one waiting
+        mid = len(lates) // 2
+        self.late = max(0.0, sorted(lates)[mid] - (sorted(slow)[len(slow) // 2] if slow else 0.0))
         self.waiting = set(ids) if self.late >= LATE_S else set()
         return {i: max(0.0, after[i] - before[i]) / dt for i in before if i in after}
 
@@ -226,6 +234,45 @@ class HangWatch(QObject):
             parts.append(f'Thread "{names.get(ident, "?")}" ({ident}){use}:')
             parts.append("".join(traceback.format_stack(frame, limit=MAX_FRAMES)))
         return "\n".join(parts)
+
+
+HELD_WAIT_S = 0.001   # held_wait_late's wait: short, as it keeps Python's lock meanwhile
+_held: list = []      # [the timer's handle, kernel32 that keeps the lock] once made
+
+
+def held_wait_late() -> float | None:
+    """How late a precise HELD_WAIT_S wait ends while keeping Python's lock (a PyDLL call
+    on a high-resolution timer, as time.sleep's): no thread can make it late, only a PC too
+    busy to run the watch on time. None where it can't be timed (not Windows)."""
+    if sys.platform != "win32":
+        return None
+    try:
+        if not _held:
+            import ctypes
+            k32 = ctypes.PyDLL("kernel32")   # PyDLL: the calls keep the GIL
+            k32.CreateWaitableTimerExW.restype = ctypes.c_void_p
+            k32.CreateWaitableTimerExW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p,
+                                                   ctypes.c_uint32, ctypes.c_uint32]
+            k32.SetWaitableTimer.argtypes = [ctypes.c_void_p,
+                                             ctypes.POINTER(ctypes.c_longlong),
+                                             ctypes.c_long, ctypes.c_void_p,
+                                             ctypes.c_void_p, ctypes.c_int]
+            k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+            k32.WaitForSingleObject.restype = ctypes.c_uint32
+            # CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS
+            h = k32.CreateWaitableTimerExW(None, None, 0x2, 0x1F0003)
+            if not h:
+                return None
+            _held.extend([h, k32, ctypes.c_longlong(-int(HELD_WAIT_S * 1e7))])
+        h, k32, due = _held
+        t = time.perf_counter()
+        if not k32.SetWaitableTimer(h, due, 0, None, None, 0):
+            return None
+        if k32.WaitForSingleObject(h, 1000) != 0:
+            return None
+        return max(0.0, time.perf_counter() - t - HELD_WAIT_S)
+    except (OSError, AttributeError, ValueError):
+        return None
 
 
 def _own_where(ui) -> str:
