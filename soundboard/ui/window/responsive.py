@@ -16,7 +16,7 @@ from collections.abc import Callable
 from contextlib import contextmanager
 
 from PySide6.QtCore import QCoreApplication, QEvent, QSize
-from PySide6.QtWidgets import QBoxLayout, QLayout, QPushButton, QWidget
+from PySide6.QtWidgets import QBoxLayout, QLabel, QLayout, QPushButton, QWidget
 
 from soundboard.ui.kit import icons
 
@@ -114,6 +114,21 @@ def icon_only(button: QPushButton) -> Callable[[bool], None]:
             button.setText(button.property("full_text"))
         icons.text_gap(button)
         touch(button)
+    return apply
+
+
+def label_icon(label: QLabel, name: str) -> Callable[[bool], None]:
+    """A label's words become an icon; its tooltip and accessible name still say them."""
+    full = label.text()
+    label.setAccessibleName(full)
+
+    def apply(compact: bool):
+        if compact:
+            icons.set_label_icon(label, name)
+        else:
+            icons.clear_label_icon(label)
+            label.setText(full)
+        touch(label)
     return apply
 
 

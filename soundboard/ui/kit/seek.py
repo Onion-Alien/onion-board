@@ -147,7 +147,10 @@ class NameAndSeek(QWidget):
 
     GAP = 10
     SEEK_MIN = 120   # the slider, at the least
-    NAME_MIN = 70    # the name, at the least: past that it's cut (the tooltip has it all)
+    # the name, at the least: past that it's cut (the tooltip has it all). Room for a
+    # short name ("Pick a sound", "Airhorn test") whole, so the window gives up other
+    # things first
+    NAME_MIN = 110
 
     def __init__(self, name: QLabel, seek: QWidget, max_name: int, parent=None):
         super().__init__(parent)
