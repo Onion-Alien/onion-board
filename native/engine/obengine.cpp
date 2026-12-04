@@ -83,7 +83,7 @@ extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 
 namespace {
 
-constexpr int ABI = 9;
+constexpr int ABI = 10;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -94,7 +94,8 @@ constexpr int KILLS = 64;              // ob_eng_kill slots per lane
 constexpr int MAX_CMDS_PER_BLOCK = 256;
 constexpr int MAX_AUX = 8;             // captured programs
 constexpr int RING_RADIO = 0, RING_MIC = 1, RING_AUX = 2;
-constexpr int RINGS = RING_AUX + MAX_AUX;
+constexpr int RING_SENT = RING_AUX + MAX_AUX;   // what's sent, for headphones that hear it
+constexpr int RINGS = RING_SENT + 1;
 constexpr int RING_CAP = 1 << 15;      // frames (0.68 s): past the longest cushion
 constexpr int CHUNK = 512;             // the chain runs a callback's block in pieces this long
 constexpr float FADE_S = 0.010f;       // pause, resume, seek, stop, a lane coming on: no click
@@ -295,6 +296,13 @@ struct Params {
     BusLive live[BUS_N];          // the radio's and the programs' live pitch and effects
     int take;            // a play take is recorded from this lane (Engine.start_play_take)
     float take_radio;    // ...the radio in it at this volume (as you hear it, sent or not)
+    int tap;             // what the lane plays is handed back too (ob_eng_tap): Also play on,
+                         // a test recording, hearing what's sent
+    float sent;          // what's sent (RING_SENT, Hear what they hear) at this volume
+    float play_radio;    // the playing meter (ob_eng_playing): the radio at this volume
+    float play_aux[MAX_AUX];   // ...and each program at its own
+    int out_late;        // the output's volume after the send limiter (the headphones hearing
+                         // what others get: EngineBus._mon), not before it
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -428,7 +436,8 @@ struct LiveFx {
     float dry[CHUNK * CH], wet[CHUNK * CH], d[CHUNK * CH], t[CHUNK * CH], mi[CHUNK], mo[CHUNK];
 };
 
-enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_N = G_AUX + MAX_AUX };
+enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_SENT = G_AUX + MAX_AUX,
+       G_N };
 
 // A sound's own live stage running (livefx.SoundStage): one per staged voice
 struct Staged {
@@ -478,6 +487,10 @@ struct Lane {
     // a play take (EngineBus._bus's `took`): the sounds as you hear them and the radio
     OutRing take;
     float took[CHUNK * CH];
+    // what the lane plays, handed back (Params.tap)
+    OutRing tapr;
+    float tapb[CHUNK * CH];
+    float play_now = 0.0f;      // the playing meter over this block (the audio thread's)
     float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
@@ -491,6 +504,7 @@ struct Lane {
     double dw[4 * CHUNK];
     // what Python reads
     std::atomic<float> peak{0.0f};
+    std::atomic<float> play{0.0f};   // what's playing, before the mic (EngineBus._bus's)
     std::atomic<int> active{0};
     std::atomic<i64> callbacks{0}, frames{0}, dropped{0};
     std::atomic<int> running{0};
@@ -863,7 +877,10 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
             continue;
         }
         v.staged = 0;
-        if (!v.preview && !v.paused)
+        // a sound going out shuts the mic gate (EngineBus._gated): one that ends in this block
+        // doesn't, as Python's has it done by then
+        const bool loud = !v.preview && !v.paused;
+        if (sg && loud)
             *sounding = 1;
         float g0 = v.gnow, g1 = v.gain;
         float dg = (g1 - g0) / (float)frames;
@@ -908,10 +925,13 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
         }
         v.gnow = g1;
         v.pos = p;
-        if ((!v.loop && p >= (double)v.n) || (v.stopping && v.gate <= 0.0f))
+        if ((!v.loop && p >= (double)v.n) || (v.stopping && v.gate <= 0.0f)) {
             free_voice(v);
-        else
+        } else {
             ++active;
+            if (loud)
+                *sounding = 1;
+        }
     }
     return active;
 }
@@ -926,6 +946,9 @@ void ring_setup(InRing &g, int kind) {
         g.drift = 1, g.kp = 0.01, g.ki = 0.0002;
     } else if (kind == RING_MIC) {
         pre = 0.015, mx = 0.08, grow = 0.0;
+        g.drift = 0, g.kp = 0.004, g.ki = 0.000005, g.mic_aim = 1, g.auto_drift = 1;
+    } else if (kind == RING_SENT) {   // engine.py's ring_sent (SENT_RING_S, auto drift)
+        pre = 0.025, mx = 0.14, grow = 0.06;
         g.drift = 0, g.kp = 0.004, g.ki = 0.000005, g.mic_aim = 1, g.auto_drift = 1;
     } else {
         pre = 0.05, mx = 0.6, grow = 0.25;
@@ -2105,11 +2128,16 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     vol(L, G_SOUNDS, bus, n, p.sounds);
     if (p.loud_bus)
         loud_boost(bus, n, p.loud_ceiling);
+    float play = 0.0f;
+    for (int i = 0; i < n * CH; ++i)
+        play = fabsf(bus[i]) > play ? fabsf(bus[i]) : play;
     float *took = p.take ? L->took : nullptr;
     if (took)
         memcpy(took, bus, bytes);
     if (ring_read(L->rings[RING_RADIO], in, n)) {
         bus_live(L, p, BUS_RADIO, in, n);
+        for (int i = 0; i < n * CH; ++i)
+            play = fabsf(in[i]) * p.play_radio > play ? fabsf(in[i]) * p.play_radio : play;
         if (took)
             for (int i = 0; i < n * CH; ++i)
                 took[i] += in[i] * p.take_radio;
@@ -2123,6 +2151,8 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     bool any_app = false;
     for (int a = 0; a < MAX_AUX; ++a)
         if (ring_read(L->rings[RING_AUX + a], in, n)) {
+            for (int i = 0; i < n * CH; ++i)
+                play = fabsf(in[i]) * p.play_aux[a] > play ? fabsf(in[i]) * p.play_aux[a] : play;
             vol(L, G_AUX + a, in, n, p.aux[a]);
             if (!any_app) {
                 memcpy(apps, in, bytes);
@@ -2172,10 +2202,20 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         for (int i = 0; i < n * CH; ++i)
             bus[i] += L->mic[i];
     }   // (nothing coming: the mic ring fades it in when it does, as Python's)
+    if (L->play_now < play)
+        L->play_now = play;
+    // what's sent, as the send lane made it, for headphones that hear it (EngineBus._mon_sent)
+    if (ring_read(L->rings[RING_SENT], in, n)) {
+        vol(L, G_SENT, in, n, p.sent);
+        for (int i = 0; i < n * CH; ++i)
+            bus[i] += in[i];
+    }
     vol(L, G_SEND, bus, n, p.send);
-    vol(L, G_OUT, bus, n, p.out);
-    if (p.loud_out && p.out > 1.0f)
-        loud_boost(bus, n, 1.0f);
+    if (!p.out_late) {
+        vol(L, G_OUT, bus, n, p.out);
+        if (p.loud_out && p.out > 1.0f)
+            loud_boost(bus, n, 1.0f);
+    }
     if (p.limiter) {
         if (L->lim_fresh) {
             limiter_reset(L->lim);
@@ -2184,6 +2224,11 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         limiter_run(L->lim, bus, L->tmp, n, powf(10.0f, -3.0f / 20.0f));
     } else {
         L->lim_fresh = 1;
+    }
+    if (p.out_late) {
+        vol(L, G_OUT, bus, n, p.out);
+        if (p.loud_out && p.out > 1.0f)
+            loud_boost(bus, n, 1.0f);
     }
     if (p.safety) {
         if (L->safe_fresh) {
@@ -2214,8 +2259,11 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
             if (ax > pk)
                 pk = ax;
             out[2 * i + c] = x * a;
+            L->tapb[2 * i + c] = x;
         }
     }
+    if (p.tap)   // (as the lane makes it, its own fade aside: what's sent)
+        take_write(L->tapr, L->tapb, n);
     return pk;
 }
 
@@ -2234,6 +2282,7 @@ void mix(Lane *L, float *out, int frames) {
     const Params &p = pb.slot[pb.front];
     int active = 0;
     float pk = 0.0f;
+    L->play_now = 0.0f;
     for (int at0 = 0; at0 < frames; at0 += CHUNK) {
         int n = frames - at0 < CHUNK ? frames - at0 : CHUNK;
         int a = 0;
@@ -2244,6 +2293,7 @@ void mix(Lane *L, float *out, int frames) {
         active = a;   // (as the block ends)
     }
     L->peak.store(pk, std::memory_order_relaxed);
+    L->play.store(L->play_now, std::memory_order_relaxed);
     L->active.store(active, std::memory_order_relaxed);
     L->callbacks.fetch_add(1, std::memory_order_relaxed);
     L->frames.fetch_add(frames, std::memory_order_relaxed);
@@ -2308,7 +2358,7 @@ void reset(Lane *L) {
     for (auto &p : L->lpend)
         p.handle = 0;
     for (int k = 0; k < RINGS; ++k) {
-        ring_setup(L->rings[k], k < RING_AUX ? k : RING_AUX);
+        ring_setup(L->rings[k], k < RING_AUX || k == RING_SENT ? k : RING_AUX);
         L->rings[k].fade_req.store(0, std::memory_order_relaxed);
         L->rings[k].clear_req.store(0, std::memory_order_relaxed);
         ring_restart(L->rings[k]);
@@ -2354,6 +2404,7 @@ void reset(Lane *L) {
     L->params.back = 2;
     L->params.front = 0;
     L->peak.store(0.0f, std::memory_order_relaxed);
+    L->play.store(0.0f, std::memory_order_relaxed);
     L->active.store(0, std::memory_order_relaxed);
 }
 
@@ -3166,6 +3217,12 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
             clean_fx(f);
     }
     dst.take = dst.take != 0;
+    dst.tap = dst.tap != 0;
+    dst.out_late = dst.out_late != 0;
+    dst.sent = finite_f(dst.sent) ? clampf(dst.sent, 0.0f, MAX_GAIN) : 0.0f;
+    dst.play_radio = finite_f(dst.play_radio) ? clampf(dst.play_radio, 0.0f, MAX_GAIN) : 0.0f;
+    for (float &f : dst.play_aux)
+        f = finite_f(f) ? clampf(f, 0.0f, MAX_GAIN) : 0.0f;
     dst.take_radio = finite_f(dst.take_radio) ? clampf(dst.take_radio, 0.0f, MAX_GAIN) : 0.0f;
     for (BusLive &e : dst.live) {
         e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -48.0, 48.0) : 0.0;
@@ -3235,10 +3292,7 @@ OB_API void ob_eng_ring_stats(int lane, int ring, i64 *out) {
 // Read up to `frames` frames of the play take the lane recorded (interleaved stereo float32
 // at 48 kHz) into `out`; returns how many. From one thread at a time (Python's). `dropped`,
 // if not null, gets the frames lost to a full ring so far.
-OB_API int ob_eng_take(int lane, float *out, int frames, i64 *dropped) {
-    if (!lane_ok(lane) || frames < 0 || (frames && !out))
-        return 0;
-    OutRing &g = g_lanes[lane].take;
+int out_read(OutRing &g, float *out, int frames, i64 *dropped) {
     if (dropped)
         *dropped = g.dropped.load(std::memory_order_relaxed);
     i64 r = g.r.load(std::memory_order_relaxed);
@@ -3253,8 +3307,28 @@ OB_API int ob_eng_take(int lane, float *out, int frames, i64 *dropped) {
     return n;
 }
 
+OB_API int ob_eng_take(int lane, float *out, int frames, i64 *dropped) {
+    if (!lane_ok(lane) || frames < 0 || (frames && !out))
+        return 0;
+    return out_read(g_lanes[lane].take, out, frames, dropped);
+}
+
+// Read up to `frames` frames of what the lane played since the last call (Params.tap: as it
+// makes it, before its own fade in or out; interleaved stereo float32 at 48 kHz). From one
+// thread at a time (Python's). `dropped` as ob_eng_take's.
+OB_API int ob_eng_tap(int lane, float *out, int frames, i64 *dropped) {
+    if (!lane_ok(lane) || frames < 0 || (frames && !out))
+        return 0;
+    return out_read(g_lanes[lane].tapr, out, frames, dropped);
+}
+
 OB_API float ob_eng_peak(int lane) {
     return lane_ok(lane) ? g_lanes[lane].peak.load(std::memory_order_relaxed) : 0.0f;
+}
+// the loudest of what played on the lane's last block, before the mic (EngineBus._bus's
+// `play`: the sounds after their volume, the radio and each program at theirs)
+OB_API float ob_eng_playing(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].play.load(std::memory_order_relaxed) : 0.0f;
 }
 OB_API int ob_eng_voices(int lane) {
     return lane_ok(lane) ? g_lanes[lane].active.load(std::memory_order_relaxed) : 0;

@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 9;
+constexpr int LANES = 3, RINGS = 11, ABI = 10;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -75,7 +75,7 @@ static hf_t stop, seek, gain_;
 static pause_t pause_;
 static speed_t speed;
 static line_t line_;
-static take_t take_;
+static take_t take_, tap_;
 static kill_t kill;
 static params_t params;
 static active_t active;
@@ -243,6 +243,9 @@ struct Params {
     } live[2];
     int take;
     float take_radio;
+    int tap;
+    float sent, play_radio, play_aux[8];
+    int out_late;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -369,6 +372,13 @@ static void make_params(Rng &r, Params &p) {
     // a play take recorded from the lane (now and then anything)
     p.take = r.below(3) ? 0 : (r.below(10) ? 1 : (int)r.next());
     p.take_radio = r.below(10) ? r.unit() * 2 : r.hostile();
+    // what the lane plays handed back, what's sent heard, the playing meter's gains
+    p.tap = r.below(3) ? 0 : (r.below(10) ? 1 : (int)r.next());
+    p.sent = r.below(10) ? r.unit() * 2 : r.hostile();
+    p.play_radio = r.below(10) ? r.unit() * 2 : r.hostile();
+    for (float &f : p.play_aux)
+        f = r.below(10) ? r.unit() * 2 : r.hostile();
+    p.out_late = r.below(2) ? 0 : (r.below(10) ? 1 : (int)r.next());
 }
 
 constexpr int NB = 48;
@@ -446,7 +456,8 @@ static void python_side(double secs, uint64_t seed) {
             static float tk[2 * 20000];
             i64 dropped = 0;
             int want = r.below(20) ? r.below(20000) : r.below(40000) - 20000;
-            take_(lane, want <= 20000 && want >= 0 ? tk : nullptr, want, r.below(2) ? &dropped : nullptr);
+            (r.below(2) ? take_ : tap_)(lane, want <= 20000 && want >= 0 ? tk : nullptr, want,
+                                        r.below(2) ? &dropped : nullptr);
         } else if (op < 49) {   // a playing voice's line dragged (or one for no voice at all)
             send_line(r, lane, r.below(8) ? h - r.below(4) : r.next());
         } else if (op < 57) {   // let go of a sound nothing plays, as nativeengine does
@@ -732,6 +743,7 @@ int main(int argc, char **argv) {
     GET(speed, speed_t, "ob_eng_speed");
     GET(line_, line_t, "ob_eng_line");
     GET(take_, take_t, "ob_eng_take");
+    GET(tap_, take_t, "ob_eng_tap");
     GET(kill, kill_t, "ob_eng_kill");
     GET(params, params_t, "ob_eng_params");
     GET(active, active_t, "ob_eng_active");

@@ -9,14 +9,16 @@ whether the lane can play that output as it is now:
   - yes: the lane is heard (it fades in) and the Python stream's block fades to silence:
     Python running late is then a silent gap in a silent stream, nobody hears it;
   - no (something the lane can't do yet: a voice on the sounds, a volume line of
-    more than 64 points, a sound the lane couldn't take, the direct mic, mic check,
+    more than 64 points, a sound the lane couldn't take, the direct mic without its pump,
     the stream stopped): the lane fades out and Python's block is heard, from the same
     place, as before the engine existed.
 While the lane plays an output, Python doesn't mix it (_native_skip): it only moves every
 voice on to where the block leaves it and drains the rings, so nothing on Python's side costs
 more than a few microseconds a block, and handing back is a 10 ms crossfade from the same
-place. Python still mixes while something reads its mix: Also play on, a test recording, the
-send mix tap, hearing what's sent.
+place. What reads the send mix (Also play on, a test recording, the send mix tap, the
+headphones hearing what's sent) gets the send lane's own blocks back (_native_tap). The
+headphones' lane plays every way of hearing yourself (_native_mon_mode): mic check as others
+hear it, what's sent itself, your voice alone (Test voice), previews alone.
 Pad sounds are handed to every lane they play on (Engine.play), the radio, captured
 programs and the mic are pushed into the lanes' rings by their own threads, and the
 chain's settings go to each lane as a Params block whenever they change.
@@ -31,6 +33,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -125,6 +128,12 @@ class EngineNative:
         main_tap: Any
         _rec_buf: Any
         _sent_want: bool
+        _sent_since: float
+        _rec_frames_left: int
+        _rec_done: Any
+        mon_voice_only: bool
+        mon_stream: Any
+        ring_sent: Ring
         fifo_direct: Any
         ring_main: Ring
         ring_mon: Ring
@@ -141,6 +150,8 @@ class EngineNative:
         def _sound_st(self) -> float: ...
         def _loud_ceiling(self) -> float: ...
         def _cb_seen(self, key: str) -> None: ...
+        def _sent_ok(self) -> bool: ...
+        def _feed_sent(self, mix: np.ndarray | None, frames: int) -> None: ...
 
     def _native_init(self):
         # the native playback engine (nativeengine: off unless switched on)
@@ -169,6 +180,20 @@ class EngineNative:
         self._nat_take: Any = None
         self._nat_take_rs: StreamResampler | None = None
         self._nat_take_py = False
+        # what the send lane plays, handed back (_native_tap): its resampler to the send
+        # output's rate, whether the lane hands it back, and whether Python's own mix fed
+        # the readers meanwhile
+        self._nat_tap_rs: StreamResampler | None = None
+        self._nat_tap_on = False
+        self._nat_tap_py = False
+        self._nat_sent_rs: StreamResampler | None = None   # what's sent, to the lanes' rate
+        # the headphones' lane: the way it plays now (_native_mon_mode), the one it fades
+        # over to (and the lane's block count when its fade-out went), its voices' gains made
+        # for (mode, monitor_sounds, low cut)
+        self._nat_mon = "plain"
+        self._nat_mon_next: tuple | None = None
+        self._nat_mon_gains: tuple = ("plain", True, 0)
+        self._nat_mic_mon = False   # the mic is fed to the headphones' lane
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -215,8 +240,21 @@ class EngineNative:
 
     def _native_gain(self, v: Voice, out: str) -> float:
         """A voice's gain on `out`'s lane: what's sent gets the make-up for the mode's
-        low cut (EngineRender._render's `makeup`), the headphones and the stream don't."""
+        low cut (EngineRender._render's `makeup`), the stream doesn't. The headphones get it
+        while they hear what others get (mic check), and nothing while they play previews
+        alone (EngineRender._render's previews_only: it still moves on) or only what isn't
+        sent (`own`: the rest comes in with what's sent)."""
         d = self.dest
+        if out == "mon":
+            mode = self._nat_mon
+            if not v.preview and (mode in ("previews", "voice")
+                                  or (mode == "mine" and not self.monitor_sounds)):
+                return 0.0
+            if mode == "sent" and "main" in v.data:
+                return 0.0
+            if mode == "hear" and d is not None and d.lowcut:
+                return float(v.gain) * v.makeup(d.lowcut)
+            return float(v.gain)
         if out == "main" and d is not None and d.lowcut:
             return float(v.gain) * v.makeup(d.lowcut)
         return float(v.gain)
@@ -273,14 +311,19 @@ class EngineNative:
                 self.native.gain(LANES[o], h, self._native_gain(v, o))
 
     # ----------------------------------------------------------------- pushed sources
-    def _native_mic(self, x: np.ndarray, main: bool, obs: bool):
-        """(mic thread) The mic as sent, for the send and stream lanes."""
+    def _native_mic(self, x: np.ndarray, main: bool, obs: bool, mon: bool = False):
+        """(mic thread) The mic as sent, for the send and stream lanes, and the
+        headphones' while you hear yourself (mic check, Test voice: ring_mon's)."""
         nat = self.native
-        if nat is None or not (main or obs):
+        if nat is None:
             return
+        if not mon and self._nat_mic_mon:   # stopped: an emptied ring isn't clock drift
+            nat.ring_end(LANES["mon"], nativeengine.RING_MIC, clear=True)
+        self._nat_mic_mon = mon
         main = main and nat.is_open(LANES["main"])
         obs = obs and nat.is_open(LANES["obs"])
-        if not (main or obs):
+        mon = mon and nat.is_open(LANES["mon"])
+        if not (main or obs or mon):
             return
         rs = self._nat_rs
         if rs is None or rs.src != self.rates["mic"]:
@@ -290,6 +333,23 @@ class EngineNative:
             nat.write(LANES["main"], nativeengine.RING_MIC, y)
         if obs:
             nat.write(LANES["obs"], nativeengine.RING_MIC, y)
+        if mon:
+            nat.write(LANES["mon"], nativeengine.RING_MIC, y)
+
+    def _native_sent(self, mix: np.ndarray | None, frames: int):
+        """(whoever makes what's sent) Its block (None: silence) for the headphones' lane,
+        which plays it while you hear what they hear (EngineBus._feed_sent)."""
+        nat = self.native
+        if nat is None or not nat.is_open(LANES["mon"]):
+            return
+        rate = self.rates["main"]
+        x = np.zeros((frames, 2), np.float32) if mix is None else mix
+        if rate != nativeengine.RATE:
+            rs = self._nat_sent_rs
+            if rs is None or rs.src != rate:
+                rs = self._nat_sent_rs = StreamResampler(rate, nativeengine.RATE)
+            x = rs(x)
+        nat.write(LANES["mon"], nativeengine.RING_SENT, x)
 
     def _native_radio(self, x: np.ndarray, outs: tuple[bool, bool, bool]):
         """(radio thread) A chunk of the radio for each lane whose output takes it."""
@@ -384,8 +444,7 @@ class EngineNative:
         and goes on doing so: True, and Python's block is only tracked (_native_track), not
         mixed. False: Python mixes this block as always, and _native_block decides after."""
         nat = self.native
-        if (nat is None or self._nat_py[out] != 0.0 or (out == "main" and self.main_direct)
-                or not self._native_unread(out)):
+        if nat is None or self._nat_py[out] != 0.0 or (out == "main" and self.main_direct):
             return False
         lane = LANES[out]
         if not nat.is_open(lane):
@@ -404,12 +463,66 @@ class EngineNative:
         self._native_track(out, frames)
         return True
 
-    def _native_unread(self, out: str) -> bool:
-        """Nothing reads Python's mix of `out` besides the device (which hears the lane)."""
-        if out == "main":
-            return (not self.copies and self.main_tap is None and self._rec_buf is None
-                    and not self._sent_want)
-        return True
+    def _native_tapped(self) -> bool:
+        """Something reads the send mix besides its device: Also play on, a test
+        recording, the send mix tap, headphones hearing what's sent."""
+        return bool(self.copies or self.main_tap is not None or self._rec_buf is not None
+                    or self._sent_want)
+
+    def _native_tap(self, frames: int):
+        """(the send output's thread, or the mic pump's) What the send lane played since
+        the last block, to whatever reads the send mix (EngineBus._main's end). Back from
+        Python's own mix (it fed them the blocks meanwhile), only the lane's newest block
+        is kept: the one this block is."""
+        nat = self.native
+        if nat is None:
+            return
+        lane = LANES["main"]
+        if not self._native_tapped():
+            if self._nat_tap_on:   # (nothing reads it: drained, it starts afresh)
+                self._nat_tap_on = False
+                while len(nat.tap(lane)):
+                    pass
+            return
+        rate = self.rates["main"]
+        if not self._nat_tap_on or self._nat_tap_py:
+            fresh = not self._nat_tap_on
+            got = []
+            for _ in range(4):   # (its ring holds less than one read's worth)
+                y = nat.tap(lane)
+                if not len(y):
+                    break
+                got.append(y)
+            self._nat_tap_on, self._nat_tap_py = True, False
+            self._nat_tap_rs = None
+            if fresh or not got:   # (made before anything read it: nobody wants it)
+                return
+            y = np.concatenate(got)[-frames * nativeengine.RATE // rate:]
+        else:
+            y = nat.tap(lane)
+        if not len(y):
+            return
+        if rate != nativeengine.RATE:
+            rs = self._nat_tap_rs
+            if rs is None or rs.dst != rate:
+                rs = self._nat_tap_rs = StreamResampler(nativeengine.RATE, rate)
+            y = rs(y)
+            if not len(y):
+                return
+        if self._sent_want:   # the headphones hear what's sent
+            self._feed_sent(y, len(y))
+        for c in self.copies:   # Also play on
+            c.write(y)
+        tap = self.main_tap
+        if tap is not None:
+            tap.append(y.copy())
+        rec = self._rec_buf   # read once: cancel_test_record may clear it meanwhile
+        if rec is not None:
+            rec.append(y.copy())
+            self._rec_frames_left -= len(y)
+            if self._rec_frames_left <= 0 and self._rec_buf is rec:   # not cancelled
+                self._rec_buf = None
+                self._rec_done = (rec, rate)
 
     def _native_track(self, out: str, frames: int):
         """Python's side of a block the lane plays: every voice on `out` moves on as
@@ -466,6 +579,8 @@ class EngineNative:
         elif out == "mon":
             self.ring_mon.skip(frames)
             self.ring_rmon.skip(frames)
+            if self._sent_want:
+                self.ring_sent.skip(frames)
         else:
             self.ring_obs.skip(frames)
             self.ring_robs.skip(frames)
@@ -475,12 +590,16 @@ class EngineNative:
         nat = self.native
         if nat is not None:
             self._native_take(out, frames)
+            if out == "main":
+                self._native_tap(frames)
         pk = 0.0 if nat is None else nat.peak(LANES[out])
+        play = 0.0 if nat is None else nat.playing(LANES[out])
         if out == "main":
             self.level_main = max(pk, self.level_main * 0.85)
-            self.level_play = max(pk, self.level_play * 0.85)
+            self.level_play = max(play, self.level_play * 0.85)
         elif out == "mon":
             self.level_mon = max(pk, self.level_mon * 0.85)
+            self.level_play = max(play, self.level_play)   # _main decays it; no main: the UI
         else:
             self.level_obs = max(pk, self.level_obs * 0.85)
 
@@ -523,8 +642,6 @@ class EngineNative:
         """(the mic effect's feed thread) The native mic pump wrote this stretch of what's
         sent: Python only tracks it (True) unless something reads its mix (False: it
         renders it, unwritten, as before)."""
-        if not self._native_unread("main"):
-            return False
         self._cb_seen("main")   # (the stall watch: what's sent is being made)
         self._native_track("main", frames)
         return True
@@ -534,8 +651,8 @@ class EngineNative:
         return (nativeengine.MIN_SPEED <= self.sound_speed <= nativeengine.MAX_SPEED
                 and abs(self._sound_st()) <= MAX_ST
                 and not self.sound_voice
-                and abs(float(self.radio_pitch)) <= MAX_ST and abs(float(self.apps_pitch)) <= MAX_ST
-                and not self.voice_test)
+                and abs(float(self.radio_pitch)) <= MAX_ST
+                and abs(float(self.apps_pitch)) <= MAX_ST)
 
     def _native_ok(self, out: str, pump: bool = False) -> bool:
         """The lane can play `out` as it is now (and its settings are sent). `pump`: asked
@@ -547,8 +664,8 @@ class EngineNative:
             return False
         if out == "main" and self.main_direct and not pump:
             return False   # (what's sent goes into the mic effect: its pump)
-        if out == "mon" and (not self.monitor_sounds or self.mic_check):
-            return False   # (previews alone, or hearing what's sent: Python mixes it)
+        if out == "mon":
+            self._native_mon_switch()
         epoch = nat.epoch[lane]
         staged = 0
         for v in self.voices:
@@ -582,6 +699,76 @@ class EngineNative:
             return False
         self._native_params(out)
         return True
+
+    def _native_mon_mode(self) -> str:
+        """How the headphones play now (EngineBus._mon's paths): "voice" your voice alone
+        (Test voice, Hear my voice), "sent" what's sent itself plus what isn't sent, "hear"
+        what others hear made again (no send device playing), "mine" mic check with only
+        your voice going out, "plain" your sounds, "previews" previews alone."""
+        voice = self.mic_check and self.mic_only()
+        check = self.mic_check and self.sending or voice
+        if self.voice_test or (check and self.mon_voice_only):
+            return "voice"
+        if check and not voice:
+            return "sent" if self._sent_ok() else "hear"
+        if voice:
+            return "mine"
+        return "plain" if self.monitor_sounds else "previews"
+
+    SENT_FILL_S = 0.25   # (EngineBus's: what's sent hasn't filled the cushion by then)
+
+    def _native_mon_switch(self):
+        """(the headphones' thread, under the lane lock) Moves the headphones' lane to the
+        way it should play now. As EngineBus._mon does: the old way fades out over a block,
+        then the new one comes in from silence (the lane's volume glides back up). Going
+        over to what's sent waits for its cushion to fill, as _sent_filled does."""
+        nat = self.native
+        assert nat is not None
+        lane = LANES["mon"]
+        want = self._native_mon_mode()
+        cur = self._nat_mon
+        if want == "sent":
+            if not self._sent_want:   # main hands it over from now on (_native_tap, _main)
+                self.ring_sent.clear()
+                if nat.ring_stats(lane, nativeengine.RING_SENT)[2]:   # (from an earlier time:
+                    nat.ring_end(lane, nativeengine.RING_SENT, clear=True)   # its reader drops it)
+                self._sent_since = time.monotonic()
+                self._sent_want = True
+            if cur != "sent" and nat.heard(lane):
+                queued = nat.ring_stats(lane, nativeengine.RING_SENT)[2]
+                if (queued < int(0.025 * nativeengine.RATE) + 480
+                        and time.monotonic() - self._sent_since <= self.SENT_FILL_S):
+                    want = cur   # (not yet: what played goes on)
+        elif cur != "sent" and self._sent_want and self._nat_mon_next is None:
+            self._sent_want = False   # not any more: main stops handing it over
+            self.ring_sent.clear()
+            nat.ring_end(lane, nativeengine.RING_SENT, clear=True)
+        nxt = self._nat_mon_next
+        if want == cur:
+            self._nat_mon_next = None
+        elif not nat.heard(lane):   # (nobody hears the lane: no fade needed)
+            self._nat_mon, self._nat_mon_next = want, None
+        elif nxt is None:   # the old way fades out first (_native_params: out 0)
+            self._nat_mon_next = (want, nat.stats(lane)[0])
+        elif nat.stats(lane)[0] >= nxt[1] + 2:   # the lane has played its fade-out
+            self._nat_mon, self._nat_mon_next = want, None
+        else:
+            self._nat_mon_next = (want, nxt[1])
+        if self._nat_mon_next is None:
+            self._native_mon_gains()
+
+    def _native_mon_gains(self):
+        """The headphones' voices at the gains the way they play now gives them."""
+        nat = self.native
+        d = self.dest
+        key = (self._nat_mon, bool(self.monitor_sounds), d.lowcut if d is not None else 0)
+        if nat is None or key == self._nat_mon_gains:
+            return
+        self._nat_mon_gains = key
+        for v in self.voices:
+            h = v.nat.get("mon")
+            if h:
+                nat.gain(LANES["mon"], h, self._native_gain(v, "mon"))
 
     def _native_resume(self, v: Voice, out: str) -> bool:
         """A voice playing on `out` that its lane doesn't have (its stream reopened under
@@ -854,7 +1041,12 @@ class EngineNative:
                self._fx_gen.get("radio", 0),
                float(self.apps_pitch), tuple(sorted(self.apps_fx.items())),
                self._fx_gen.get("apps", 0),
-               self._play_take is not None and self.play_take_out == out)
+               self._play_take is not None and self.play_take_out == out,
+               self._native_tapped() if main else None,
+               (self._nat_mon, self._nat_mon_next is not None, self.monitor_sounds,
+                self.mon_voice_only, self.main_direct, self.direct_mode, self.voice_test)
+               if out == "mon" else None,
+               tuple(a.vol for a in self.aux))
         if self._nat_sig.get(out) == sig:
             return
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
@@ -875,6 +1067,11 @@ class EngineNative:
         p.mono_tune[:] = [float(t) for t in tune]
         for k, g in enumerate(aux):
             p.aux[k] = g
+        p.play_radio = float(self.radio_vol)   # (the playing meter: EngineBus._bus's play)
+        for a in self.aux:
+            slot = self._nat_aux.get(a.key)
+            if slot is not None:
+                p.play_aux[slot] = float(a.vol)
         eq_key, eq = self._native_eq()
         if self.eq_gains is not None:
             p.eq_key, p.eq = eq_key, eq
@@ -899,13 +1096,9 @@ class EngineNative:
             p.mono = int(self.send_mono)
             p.limiter = int(self.limiter_on)
             p.soft = 1
+            p.tap = int(self._native_tapped())
         elif out == "mon":
-            p.sounds = 1.0
-            p.radio = self.radio_vol if self.radio_monitor else 0.0
-            p.out = self.mon_vol
-            p.loud_out = int(self.mon_vol > 1.0)
-            p.eq_voice = 0
-            p.safety = 1
+            self._native_mon_params(p, mic_on, dest_on, d)
         else:
             on = self.obs_voice and mic_on
             p.sounds = self.sound_vol
@@ -918,6 +1111,64 @@ class EngineNative:
             p.safety = 1
         nat.params(LANES[out], p)
         self._nat_sig[out] = sig
+
+    def _native_mon_params(self, p: nativeengine.Params, mic_on: bool, dest_on: bool, d: Any):
+        """The headphones' lane, the way it plays now (EngineBus._mon, _mon_voice,
+        _mon_sent). Fading over to another way: this one, at volume 0."""
+        mode = self._nat_mon
+        p.out = 0.0 if self._nat_mon_next is not None else self.mon_vol
+        p.loud_out = int(self.mon_vol > 1.0)
+        p.safety = 1
+        p.radio = self.radio_vol if self.radio_monitor else 0.0
+        p.eq_voice = 0
+        if mode == "voice":   # your voice alone, previews still play (_mon_voice)
+            p.sounds, p.radio, p.eq_sounds = 1.0, 0.0, 0
+            p.aux[:] = [0.0] * nativeengine.MAX_AUX
+            p.mic = self.mic_vol
+            p.mic_on = int(self.voice_test or (self.mic_enabled and not self.mic_muted))
+        elif mode == "sent":   # what's sent itself, and on top what isn't sent (_mon_sent)
+            p.sounds, p.eq_sounds = self.sound_vol, 0
+            p.radio = self.radio_vol if self.radio_monitor and not self.radio_live else 0.0
+            p.aux[:] = [0.0] * nativeengine.MAX_AUX
+            for a in self.aux:
+                slot = self._nat_aux.get(a.key)
+                if slot is not None and a.monitor and not a.live:
+                    p.aux[slot] = float(a.vol)
+            p.sent = 1.0
+            # (the mic effect adding your mic in Windows: what's sent has no mic in it)
+            add = (self.main_direct and self.direct_mode != directmic.MODE_REPLACE
+                   and self.mic_enabled and not self.mic_muted)
+            p.mic, p.mic_on, p.mic_gate = self.mic_vol, int(add), int(self.mic_gate)
+            p.eq_voice = int(self.eq_gains is not None and self.eq_target in ("voice", "all"))
+        elif mode in ("hear", "mine"):   # the send stage, your mic in it (_mon with check)
+            hear = mode == "hear"
+            lowcut = d.lowcut if d is not None and hear else 0
+            p.sounds = self.sound_vol if hear else 1.0
+            p.radio = (self.radio_vol if self.radio_monitor or (hear and self.radio_live)
+                       else 0.0)
+            p.aux[:] = [0.0] * nativeengine.MAX_AUX
+            for a in self.aux:
+                slot = self._nat_aux.get(a.key)
+                if slot is not None and (a.monitor or (hear and a.live)):
+                    mk = destination.makeup(a.cut_share.get(lowcut, 0.0)) if lowcut else 1.0
+                    p.aux[slot] = float(a.vol * mk)
+            p.mic, p.mic_on, p.mic_gate = self.mic_vol, int(mic_on), int(self.mic_gate)
+            p.eq_voice = int(self.eq_gains is not None and self.eq_target in ("voice", "all"))
+            p.limiter = int(self.limiter_on)
+            p.out_late = 1   # (its volume after the limiter, as EngineBus._mon)
+            if hear:
+                p.send_shape = 1
+                p.loud_send = int(self.sound_vol > 1.0)
+                p.loud_ceiling = self._loud_ceiling()
+                if dest_on and d is not None:
+                    key, (lp, bp, cut, ceil) = self._native_dest()
+                    p.dest_on, p.dest_key = 1, key
+                    p.bass, p.comp, p.dest_mono = d.bass, d.comp, int(d.mono)
+                    p.lp, p.bp, p.cut, p.ceil = lp, bp, cut, ceil
+                p.duck_db = self.duck_db
+                p.mono = int(self.send_mono)
+        else:   # your sounds as you hear them (previews alone: their gains)
+            p.sounds = 1.0
 
 
 class MicPumpLink:
