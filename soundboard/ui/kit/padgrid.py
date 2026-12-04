@@ -16,7 +16,7 @@ from soundboard.sounds.library import AUDIO_EXTS
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.i18n import _
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.kit.layouts import (take_out, widget_at)
+from soundboard.ui.kit.layouts import (take_out, widgets_of)
 from soundboard.ui.kit.pad import (LIST_ROW_H, LIST_ROW_W, MINI_PAD_MIN_W, PAD_MIME, PAD_RADIUS,
                                    PAD_SHRINK, Pad, SLIM_PAD_H, pad_height)
 
@@ -280,8 +280,10 @@ class PadGrid(QWidget):
         # filter changed are shown or hidden: a category click redid all of them, even
         # the hundreds out of sight
         slots, grid = self._slots, self.grid
-        for i in reversed(range(grid.count())):   # from the end: each take is cheap
-            it = widget_at(grid, i)
+        # read once: taking from the end leaves the items before it where they were
+        at = widgets_of(grid)
+        for i in reversed(range(len(at))):   # from the end: each take is cheap
+            it = at[i]
             pad = it if isinstance(it, Pad) else None
             # (Bun's never wanted)
             if pad is None or pad not in want or slots.get(pad) != want[pad]:
