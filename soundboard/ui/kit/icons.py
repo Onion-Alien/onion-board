@@ -206,10 +206,12 @@ def clear_button(edit, color: str = "muted"):
     own grey disc only comes at 16/32 px, so at 125 % scaling it was squashed to 20 and
     sat off-centre (blurred, half a pixel low)."""
     from PySide6.QtGui import QAction
+    from soundboard.i18n import _
     edit.setClearButtonEnabled(True)
     act = edit.findChild(QAction, "_q_qlineeditclearaction")
     if act is not None:
         set_icon(act, "close", color)
+        act.setToolTip(_("Clear"))   # (an icon alone: it said nothing on hover)
 
 
 def text_gap(button):

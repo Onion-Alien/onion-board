@@ -141,3 +141,44 @@ def test_chips_sit_on_the_mic_row_centre_line(qapp):
     finally:
         bar.close()
         bar.deleteLater()
+
+
+@pytest.mark.parametrize("lang", ["en", "de", "fi"])
+def test_a_narrow_bar_folds_its_words_instead_of_cutting_them(qapp, lang):
+    """At the narrowest window (the bar ~390 px), Finnish's "Puheäänet" was cut and the
+    meter ran over "Mikkiä ei ole…": "No mic open" folds into the mic icon (its tooltip
+    says it), then "Voices" goes (the switch keeps its name), and nothing overlaps."""
+    from PySide6.QtWidgets import QWidget
+    i18n.set_language(lang)
+    # in a parent, as in the window: a window of its own can't be made narrower than
+    # what its layout asks for, and the bar's own policy lets the tab squeeze it
+    holder = QWidget()
+    bar = VoiceStatusBar()
+    bar.setParent(holder)
+    try:
+        bar.set_items([("none", i18n._("Your real voice"), "off", "mic", None, "")])
+        bar.set_level(None)   # no mic open: its words want room too
+        holder.resize(1100, 200)
+        holder.show()
+        for width in (1000, 390, 370, 1000):   # (the bar at the mini size + 10: ~390)
+            bar.setGeometry(0, 0, width, bar.sizeHint().height())
+            for _ in range(4):
+                qapp.processEvents()
+            shown = [w for w in (bar.master_label, bar.master, bar.record_button,
+                                 bar.reset_button, bar.mic_icon, bar.lbl_mic, bar.meter)
+                     if w.isVisible()]
+            for a, b in zip(shown, shown[1:]):   # side by side, none over the next
+                assert a.geometry().right() < b.geometry().left(), (width, a, b)
+            assert shown[-1].geometry().right() < bar._mic.width(), width
+            for lbl in (bar.master_label, bar.lbl_mic):   # whole, or folded away
+                if lbl.isVisible():
+                    need = lbl.fontMetrics().horizontalAdvance(lbl.text())
+                    assert lbl.contentsRect().width() >= need, (width, lbl.text())
+            assert (bar.lbl_mic.isVisible()
+                    or bar.mic_icon.toolTip() == i18n._("No mic open")), width
+            if width == 1000:
+                assert bar.lbl_mic.isVisible() and bar.master_label.isVisible()
+    finally:
+        holder.close()
+        holder.deleteLater()
+        i18n.set_language("en")

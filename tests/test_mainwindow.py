@@ -900,6 +900,37 @@ def test_every_tab_stays_the_whole_window_down_to_the_mini_size(window, qapp):
         window.fitctl._refit()
 
 
+
+@pytest.mark.parametrize("theme", ["Dark", "Light"])
+def test_the_voice_tab_stays_the_whole_window_near_the_mini_size_in_german(request, qapp,
+                                                                          theme):
+    """German's long words: the Triggers tab's "Onion Watch zu diesem Tab hinzufügen",
+    hidden behind the Voice tab, held the window 502 px wide, so at 500 px the Voice
+    tab turned into the mini player (it goes onto two lines now)."""
+    from PySide6.QtGui import QFontDatabase
+    from soundboard import i18n
+    from soundboard.ui.window.fitcontrol import MINI_SIZE
+    if not QFontDatabase.families():
+        # CI's offscreen Qt has no fonts at all: its stand-in letters are far wider than
+        # any real font's, so German's widths only mean something with real fonts
+        pytest.skip("no real fonts to measure with")
+    i18n.set_language("de")
+    try:
+        window = request.getfixturevalue("window")
+        window.show()
+        window.themectl.apply_theme(theme)
+        window.resize(1000, 700)
+        window.fitctl._refit()
+        window.tabs.setCurrentWidget(window.triggers)   # (built now, as a visit does)
+        window.fitctl._refit()
+        window.tabs.setCurrentWidget(window.voice)
+        for width in (640, 560, 500, MINI_SIZE.width() + 10):
+            window.resize(width, 700)
+            window.fitctl._refit()
+            assert not window.fitctl.is_mini(), width
+    finally:
+        i18n.set_language("en")
+
 def test_an_empty_board_offers_free_sounds_and_sound_files(window, qapp, monkeypatch):
     """A new player has no sound files to drop: the empty board's drop box offers Get
     free sounds (the Free sound packs page) and Add sound files (the file picker). Only
