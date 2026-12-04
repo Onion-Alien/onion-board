@@ -126,6 +126,7 @@ class ModuleInfo:
     api_version: int = 0
     package: str = ""
     imports: list[str] = field(default_factory=list)
+    keep: list[str] = field(default_factory=list)   # folders its install made that an update keeps
     error: str = ""
     loaded: bool = False
 
@@ -245,7 +246,9 @@ def _read(folder: Path) -> ModuleInfo | None:
                           voice=dict(d.get("voice") or {}),
                           credits=str(d.get("credits", "")),
                           package=str(d.get("package", "")),
-                          imports=_strings(d.get("imports", []), "imports"))
+                          imports=_strings(d.get("imports", []), "imports"),
+                          keep=[k for k in _strings(d.get("keep", []), "keep")
+                                if KEEP_NAME.fullmatch(k)])
         api = d.get("api_version", 0)
         info.api_version = api if isinstance(api, int) and not isinstance(api, bool) else 0
     except (OSError, ValueError, KeyError, TypeError) as e:
@@ -592,6 +595,10 @@ def install_zip(path: Path, module_id: str, kind: str,
     return info
 
 
+# a "keep" entry: one plain folder name inside the add-on, never a path or a dot name
+KEEP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+
 def _carry_env(old: Path, new: Path) -> list[str]:
     """An update keeps what the old copy's install made: its finished .venv and its own
     Python (pyget's .python) move into the new copy, which then lands at the same path,
@@ -600,11 +607,17 @@ def _carry_env(old: Path, new: Path) -> list[str]:
     add-on working instead of half made: the whole environment used to be made again
     on every update, and thrown away when that failed. A half-made .venv (its install
     cut short) isn't kept; one that can't be moved (a file in it in use) is left, and
-    the new copy's install makes its own. Returns the names it moved."""
+    the new copy's install makes its own. The folders the new copy's module.json lists
+    under "keep" (what its install downloaded, such as the voice trainer's 445 MB
+    beatrice-trainer) come along too: its install then checks they're still the ones it
+    wants. Returns the names it moved."""
     from soundboard.online import pyget
     keep, moved = [pyget.FOLDER], []
     if (old / ".venv" / "Scripts" / "python.exe").exists() and not (old / INSTALLING).exists():
         keep.append(".venv")
+        new_info = _read(new)
+        if new_info is not None and not new_info.error:
+            keep += new_info.keep
     for name in keep:
         src, to = old / name, new / name
         if not src.is_dir() or to.exists():   # (a zip never brings either)

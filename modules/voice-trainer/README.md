@@ -15,7 +15,10 @@ does the same) makes its own `.venv` with PyTorch for CUDA 12.8 from PyTorch's o
 package index and the other pinned packages from PyPI (about 3 GB), then downloads
 beatrice-trainer, its code and pretrained weights, from the same release
 (`train.py --download`, checked against the SHA-256 in `trainer.json`). Nothing of it
-runs inside the app.
+runs inside the app. An update (the app installs a newer one by itself) keeps the
+`.venv` and `beatrice-trainer` (module.json's `"keep"`), so only the add-on's own code
+comes in; the trainer is downloaded again only when `trainer.json` names a new one
+(its SHA-256 is written into `beatrice-trainer\onionboard-sha256.txt`).
 
 ## How it works
 
