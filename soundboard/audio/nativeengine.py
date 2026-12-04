@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 9
+ABI = 10
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -44,6 +44,7 @@ FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
+RING_SENT = RING_AUX + 8   # what's sent, for headphones that hear it (Hear what they hear)
 MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
 F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED, F_LINE = 1, 2, 4, 8, 16, 32
 MAX_LINE = 64        # points in a sound's volume line a lane plays (more: Python)
@@ -109,6 +110,8 @@ class Params(ctypes.Structure):
         ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
         ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
+        ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
+        ("play_aux", c_float * MAX_AUX), ("out_late", c_int),
     ]
 
     def __init__(self, **kw):
@@ -207,7 +210,9 @@ def _declare(lib):
         ("ob_eng_ring_end", [i, i, i], None),
         ("ob_eng_ring_stats", [i, i, vp], None),
         ("ob_eng_take", [i, vp, i, vp], i),
+        ("ob_eng_tap", [i, vp, i, vp], i),
         ("ob_eng_peak", [i], f),
+        ("ob_eng_playing", [i], f),
         ("ob_eng_voices", [i], i),
         ("ob_eng_stats", [i, vp], None),
         ("ob_eng_render", [i, vp, i], i),
@@ -484,6 +489,18 @@ class NativeEngine:
         buf = np.empty((frames, 2), np.float32)
         n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
         return buf[:n]
+
+    def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+        """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
+        as it made it: Params.tap). From one thread at a time."""
+        buf = np.empty((frames, 2), np.float32)
+        n = self.hold.ob_eng_tap(lane, buf.ctypes.data, frames, None)
+        return buf[:n]
+
+    def playing(self, lane: int) -> float:
+        """The loudest of what played on the lane's last block before the mic (the
+        playing meter: EngineBus._bus's `play`)."""
+        return float(self.hold.ob_eng_playing(lane))
 
     def render(self, lane: int, frames: int) -> np.ndarray:
         """One block of a pulled lane's mix (see pull)."""

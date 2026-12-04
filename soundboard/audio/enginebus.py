@@ -123,6 +123,7 @@ class EngineBus:
         _send: dict[tuple[str, str], Any]
         _sfx: dict
         _nat_take_py: bool
+        _nat_tap_py: bool
         _fx_gen: dict[str, int]
         _spitch: dict[str, LivePitch]
         _dests: dict
@@ -131,7 +132,9 @@ class EngineBus:
         native: Any
 
         def _native_block(self, out: str, outdata, frames: int) -> None: ...
-        def _native_mic(self, x: np.ndarray, main: bool, obs: bool) -> None: ...
+        def _native_mic(self, x: np.ndarray, main: bool, obs: bool,
+                        mon: bool = False) -> None: ...
+        def _native_sent(self, mix: np.ndarray | None, frames: int) -> None: ...
         def _native_skip(self, out: str, frames: int) -> bool: ...
         def direct_stream(self) -> Any: ...
         def _sounds(self, out: str, frames: int, previews_only=False,
@@ -262,6 +265,7 @@ class EngineBus:
             self.level_main = max(pk, self.level_main * 0.85)
         if self._sent_want:   # the headphones hear what's sent (_mon_sent)
             self._feed_sent(None if silent else mix, frames)
+        self._nat_tap_py = True   # (a lane taking over starts from here: enginenative)
         for c in self.copies:   # Also play on
             c.write(mix)
         tap = self.main_tap
@@ -407,6 +411,8 @@ class EngineBus:
             rs = self._rs_sent = StreamResampler(r["main"], r["mon"])
             self.ring_sent.configure(r["mon"])
         self.ring_sent.write(rs(np.zeros((frames, CH), np.float32) if mix is None else mix))
+        if self.native is not None:   # the headphones' lane's copy (enginenative)
+            self._native_sent(mix, frames)
 
     def _mon_sent(self, outdata, frames, out_vol: float):
         """Hear what they hear, while the send device plays: the headphones get the send
@@ -836,6 +842,8 @@ class EngineBus:
                 if self._howl is not None:
                     self._howl.reset()
                 self._mon_fed = False
+                if self.native is not None:
+                    self._native_mic(raw_in[:0], False, False)
             if self._obs_fed:
                 self.ring_obs.clear()
                 self._obs_fed = False
@@ -884,11 +892,11 @@ class EngineBus:
                 self.ring_main.write(self._rs_main(x))
             elif direct:   # straight into the mic: the same stretch goes out right after
                 self.fifo_direct.write(self._rs_main(x))
-        if self.native is not None:   # the native lanes' own copy (enginenative)
-            self._native_mic(x, send_main and not self.main_direct, send_obs)
         fed = listening and self.mon_stream is not None
         if fed and heard is not None and self._howling(heard):
             fed = False   # the mic hears its own playback (speakers): stop feeding it
+        if self.native is not None:   # the native lanes' own copy (enginenative)
+            self._native_mic(x, send_main and not self.main_direct, send_obs, fed)
         if fed:
             self.ring_mon.write(self._rs_mon(x))
         elif self._mon_fed:   # mic check stopped: an emptied ring isn't clock drift
