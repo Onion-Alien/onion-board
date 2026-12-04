@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Yapay zekâ sesleri gerekli",
   "Needs an update": "Güncellenmeli",
   "Needs repair": "Onarılmalı",
-  "Minimise {section}": "{section} küçült",
-  "Show {section}": "{section} göster"
+  "Clip voices": "Klip sesleri",
+  "Sounds and typed words in the voice of a short clip": "Kısa bir klibin sesiyle sesler ve yazılan kelimeler",
+  "Trained voices": "Eğitilmiş sesler",
+  "Voices you trained yourself: import one, or train one here": "Kendi eğittiğin sesler: içe aktar ya da burada eğit"
 }

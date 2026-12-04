@@ -73,6 +73,9 @@ def latency_s(chunk_s: float) -> float:
     return LATENCY_S + 2 * (chunk_s - CHUNK_S)
 
 
+TABS = ("onion", "trained", "clip", "computer")   # the AI voices card's tabs
+
+
 def clean_settings(raw) -> dict:
     """Saved AI voice settings (the speech settings' "ai"), each field of the right
     type and range or its default, so the card always opens."""
@@ -92,11 +95,8 @@ def clean_settings(raw) -> dict:
         kept = list(dict.fromkeys(f for f in favs if isinstance(f, str) and f))
         if kept:
             out["favorites"] = kept[:100]
-    folded = raw.get("folded")    # the card's minimised sections (AiVoicePanel's keys)
-    if isinstance(folded, list):
-        kept = list(dict.fromkeys(f for f in folded if isinstance(f, str) and f))
-        if kept:
-            out["folded"] = kept[:20]
+    if raw.get("tab") in TABS[1:]:   # the card's tab open last time (Onion voices: none)
+        out["tab"] = raw["tab"]
     return out
 
 

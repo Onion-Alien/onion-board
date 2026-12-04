@@ -5742,6 +5742,8 @@
   "Needs AI voices": "Potřebuje AI hlasy",
   "Needs an update": "Potřebuje aktualizaci",
   "Needs repair": "Potřebuje opravu",
-  "Minimise {section}": "Sbalit {section}",
-  "Show {section}": "Zobrazit {section}"
+  "Clip voices": "Hlasy z klipu",
+  "Sounds and typed words in the voice of a short clip": "Zvuky a psaný text hlasem z krátkého klipu",
+  "Trained voices": "Natrénované hlasy",
+  "Voices you trained yourself: import one, or train one here": "Hlasy, které sis natrénoval: importuj nebo natrénuj tady"
 }

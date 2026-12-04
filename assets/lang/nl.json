@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Heeft AI-stemmen nodig",
   "Needs an update": "Moet geüpdatet",
   "Needs repair": "Moet gerepareerd",
-  "Minimise {section}": "{section} inklappen",
-  "Show {section}": "{section} tonen"
+  "Clip voices": "Clipstemmen",
+  "Sounds and typed words in the voice of a short clip": "Geluiden en getypte woorden met de stem uit een korte clip",
+  "Trained voices": "Getrainde stemmen",
+  "Voices you trained yourself: import one, or train one here": "Stemmen die je zelf hebt getraind: importeer er een of train er hier een"
 }

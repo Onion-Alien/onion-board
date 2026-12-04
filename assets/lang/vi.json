@@ -5536,6 +5536,8 @@
   "Needs AI voices": "Cần giọng AI",
   "Needs an update": "Cần cập nhật",
   "Needs repair": "Cần sửa",
-  "Minimise {section}": "Thu gọn {section}",
-  "Show {section}": "Hiện {section}"
+  "Clip voices": "Giọng từ clip",
+  "Sounds and typed words in the voice of a short clip": "Âm thanh và chữ gõ bằng giọng của một clip ngắn",
+  "Trained voices": "Giọng đã huấn luyện",
+  "Voices you trained yourself: import one, or train one here": "Giọng bạn tự huấn luyện: nhập vào hoặc huấn luyện ở đây"
 }

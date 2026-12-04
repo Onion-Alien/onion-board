@@ -5536,6 +5536,8 @@
   "Needs AI voices": "需要 AI 聲音",
   "Needs an update": "需要更新",
   "Needs repair": "需要修復",
-  "Minimise {section}": "收合{section}",
-  "Show {section}": "展開{section}"
+  "Clip voices": "片段聲音",
+  "Sounds and typed words in the voice of a short clip": "用短片段裡的聲音播放音效和輸入的文字",
+  "Trained voices": "訓練的聲音",
+  "Voices you trained yourself: import one, or train one here": "你自己訓練的聲音：匯入一個，或在這裡訓練"
 }

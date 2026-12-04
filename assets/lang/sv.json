@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Behöver AI-röster",
   "Needs an update": "Behöver uppdateras",
   "Needs repair": "Behöver repareras",
-  "Minimise {section}": "Fäll ihop {section}",
-  "Show {section}": "Visa {section}"
+  "Clip voices": "Klippröster",
+  "Sounds and typed words in the voice of a short clip": "Ljud och skrivna ord med rösten från ett kort klipp",
+  "Trained voices": "Tränade röster",
+  "Voices you trained yourself: import one, or train one here": "Röster du har tränat själv: importera en eller träna en här"
 }

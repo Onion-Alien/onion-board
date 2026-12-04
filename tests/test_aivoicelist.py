@@ -324,23 +324,27 @@ def test_card_shows_every_voice_as_a_card_under_its_kind(qapp, app_dir, monkeypa
         p.deleteLater()
 
 
-def test_card_sections_minimise_and_stay_minimised(qapp, app_dir, monkeypatch):
+def test_card_has_a_tab_per_kind_of_voice_and_opens_on_the_last(qapp, app_dir,
+                                                                 monkeypatch):
     from soundboard.speech import aivoice
-    p = ready_panel(app_dir, monkeypatch, {"folded": ["computer", "nope", 3]})
+    p = ready_panel(app_dir, monkeypatch, {"tab": "clip"})
     try:
-        assert p.sec_computer.is_folded() and not p.sec_onion.is_folded()
+        shown = lambda: [k for k, pg in p._pages.items() if not pg.isHidden()]  # noqa: E731
+        assert list(p._tab_btns) == ["onion", "trained", "clip", "computer"]
+        assert p.current_tab() == "clip" and shown() == ["clip"]
+        assert p.sec_clip.parentWidget() is p._pages["clip"]
+        assert p.sec_clips.parentWidget() is p._pages["clip"]
+        assert p.sec_import.parentWidget() is p._pages["trained"]
+        assert p.sec_trained.parentWidget() is p._pages["trained"]
+        assert p.sec_computer.parentWidget() is p._pages["computer"]
         saved = []
         p.changed.connect(saved.append)
-        p.sec_onion.fold.click()                       # the arrow at its heading's end
-        assert p.sec_onion.is_folded() and p.sec_onion.inside.isHidden()
-        assert p.sec_onion.fold.toolTip() == "Show Onion voices"
-        assert saved[-1]["folded"] == ["onion", "computer"]
-        p.sec_computer.fold.click()
-        p.sec_onion.fold.click()                       # open again: nothing kept
-        assert "folded" not in saved[-1]
-        assert p.sec_onion.fold.toolTip() == "Minimise Onion voices"
-        cleaned = aivoice.clean_settings({"folded": ["clip", "clip", "", 1]})
-        assert cleaned["folded"] == ["clip"]
+        p._tab_btns["computer"].click()
+        assert shown() == ["computer"] and saved[-1]["tab"] == "computer"
+        p._tab_btns["onion"].click()                     # the first: nothing kept
+        assert shown() == ["onion"] and "tab" not in saved[-1]
+        assert aivoice.clean_settings({"tab": "nope"}).get("tab") is None
+        assert aivoice.clean_settings({"tab": "trained"})["tab"] == "trained"
     finally:
         p.shutdown()
         p.deleteLater()

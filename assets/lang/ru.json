@@ -5742,6 +5742,8 @@
   "Needs AI voices": "Нужны ИИ-голоса",
   "Needs an update": "Нужно обновить",
   "Needs repair": "Нужно починить",
-  "Minimise {section}": "Свернуть: {section}",
-  "Show {section}": "Показать: {section}"
+  "Clip voices": "Голоса из клипа",
+  "Sounds and typed words in the voice of a short clip": "Звуки и набранный текст голосом из короткого клипа",
+  "Trained voices": "Обученные голоса",
+  "Voices you trained yourself: import one, or train one here": "Голоса, которые ты обучил сам: импортируй или обучи здесь"
 }

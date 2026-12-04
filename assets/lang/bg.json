@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Нужни са AI гласове",
   "Needs an update": "Нужно е обновяване",
   "Needs repair": "Нужна е поправка",
-  "Minimise {section}": "Свий {section}",
-  "Show {section}": "Покажи {section}"
+  "Clip voices": "Гласове от клип",
+  "Sounds and typed words in the voice of a short clip": "Звуци и написан текст с гласа от кратък клип",
+  "Trained voices": "Обучени гласове",
+  "Voices you trained yourself: import one, or train one here": "Гласове, които си обучил сам: внеси или обучи тук"
 }

@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Vaatii tekoälypuheäänet",
   "Needs an update": "Vaatii päivityksen",
   "Needs repair": "Vaatii korjausta",
-  "Minimise {section}": "Pienennä: {section}",
-  "Show {section}": "Näytä: {section}"
+  "Clip voices": "Klippiäänet",
+  "Sounds and typed words in the voice of a short clip": "Äänet ja kirjoitetut sanat lyhyen klipin äänellä",
+  "Trained voices": "Koulutetut äänet",
+  "Voices you trained yourself: import one, or train one here": "Itse kouluttamasi äänet: tuo yksi tai kouluta täällä"
 }

@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Χρειάζεται φωνές AI",
   "Needs an update": "Χρειάζεται ενημέρωση",
   "Needs repair": "Χρειάζεται επισκευή",
-  "Minimise {section}": "Σύμπτυξη: {section}",
-  "Show {section}": "Εμφάνιση: {section}"
+  "Clip voices": "Φωνές από κλιπ",
+  "Sounds and typed words in the voice of a short clip": "Ήχοι και γραπτές λέξεις με τη φωνή ενός σύντομου κλιπ",
+  "Trained voices": "Εκπαιδευμένες φωνές",
+  "Voices you trained yourself: import one, or train one here": "Φωνές που εκπαίδευσες εσύ: εισήγαγε μία ή εκπαίδευσε μία εδώ"
 }

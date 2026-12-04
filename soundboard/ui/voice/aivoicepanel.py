@@ -25,7 +25,7 @@ import threading
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout,
-                               QHBoxLayout, QLabel, QPushButton, QSlider, QSpacerItem, QVBoxLayout,
+                               QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout,
                                QWidget)
 
 from soundboard.addons import aiaddon, addonmarks
@@ -193,7 +193,43 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sec_computer = SourceSection(
             _("Computer voices"), "speech",
             _("Voices that read out what you type, from a voice server or a voice pack."))
-        v.addWidget(self.sec_onion)
+        # ---- a tab for each kind of voice, under the switch: with a few add-ons in, all
+        # of them one under the other was far taller than the window
+        self._tab_group = QButtonGroup(self)
+        self._tab_group.setExclusive(True)
+        self._tab_btns: dict[str, QPushButton] = {}
+        self._pages: dict[str, QWidget] = {}
+        page_v: dict[str, QVBoxLayout] = {}   # (each page's layout)
+        self.tab_row = QWidget()
+        self.tab_row.setObjectName("subtabs")   # (chips, not the Voice tab's big tabs)
+        tabs = Flow(self.tab_row, gap=8)
+        for key, icon, name, tip in (
+                ("onion", "onion", _("Onion voices"), ""),
+                ("trained", "person", _("Trained voices"),
+                 _("Voices you trained yourself: import one, or train one here")),
+                ("clip", "mic", _("Clip voices"),
+                 _("Sounds and typed words in the voice of a short clip")),
+                ("computer", "speech", _("Computer voices"), "")):
+            b = QPushButton(name)
+            b.setObjectName("filterchip")
+            b.setCheckable(True)
+            icons.set_icon(b, icon)
+            if tip:
+                b.setToolTip(tip)
+            b.clicked.connect(lambda _c=False, k=key: self._pick_tab(k, save=True))
+            self._tab_group.addButton(b)
+            self._tab_btns[key] = b
+            tabs.addWidget(b)
+            page = self._pages[key] = QWidget()
+            pv = page_v[key] = QVBoxLayout(page)
+            pv.setContentsMargins(0, 0, 0, 0)
+            pv.setSpacing(v.spacing())
+            page.hide()
+        v.addWidget(self.tab_row)
+        for page in self._pages.values():
+            v.addWidget(page)
+        onion = page_v["onion"]
+        onion.addWidget(self.sec_onion)
         self.sec_import = ImportSection(self)   # voices you trained yourself (aivoiceimport)
 
         # custom voices (a TTS server on this PC): a card each, whether or not AI voices
@@ -343,7 +379,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         icons.set_icon(self.b_bin, "trash", "muted", "text", size=12)
         self.b_bin.clicked.connect(self.show_deleted)
         bflow.addWidget(self.b_bin)
-        v.addWidget(self.picked)
+        onion.addWidget(self.picked)
         self.picked.installEventFilter(self)   # (after its buttons: _fit_picked reads them)
         self.picked.hide()                     # (only while it's on: show_picked_row)
 
@@ -427,35 +463,24 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.sec_onion.body.addWidget(self.opts)
         self.opts.hide()
         gap = SECTION_GAP - v.spacing()   # (between two sources, more than between parts)
-        self._v = v
-        self._onion_gap = QSpacerItem(0, gap)   # (less under More options: _fit_gap)
-        v.addItem(self._onion_gap)
-        v.addWidget(self.sec_import)
-        v.addSpacing(gap)
+        trained = page_v["trained"]
+        trained.addWidget(self.sec_import)
+        trained.addSpacing(gap)
         self.sec_trained = TrainSection(engine, lambda: self.ready())   # your own, trained
         self.sec_trained.voice_made.connect(lambda vid: (self.sec_import.store.reload(),
                                                          self._resync(), self.pick(vid)))
         self.sec_trained.modules_changed.connect(self.modules_changed.emit)
-        v.addWidget(self.sec_trained)
-        v.addSpacing(gap)
+        trained.addWidget(self.sec_trained)
         from soundboard.ui.voice.clipvoicesection import ClipVoiceSection
         self.sec_clip = ClipVoiceSection(self)   # Sounds in a clip's voice: its own add-on
-        v.addWidget(self.sec_clip)
-        v.addSpacing(gap)
-        v.addWidget(self.sec_computer)
+        clip = page_v["clip"]
+        clip.addWidget(self.sec_clip)
+        clip.addSpacing(gap)
         self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: type in a clip's voice
-        v.addSpacing(gap)
-        v.addWidget(self.sec_clips)
-        # each section's minimise arrow: the folded ones stay folded after a restart
-        self._sections = {"onion": self.sec_onion, "import": self.sec_import,
-                          "trained": self.sec_trained, "clip": self.sec_clip,
-                          "computer": self.sec_computer, "typed": self.sec_clips}
-        for key, sec in self._sections.items():
-            sec.set_folded(key in self.s.get("folded", ()))
-            sec.folded.connect(lambda _on: self._save_folded())
-        self.sec_onion.folded.connect(lambda _on: self._fit_gap())
+        clip.addWidget(self.sec_clips)
+        page_v["computer"].addWidget(self.sec_computer)
+        self._pick_tab(self.s.get("tab", "onion"))   # the one open last time
         self.btn_opts.toggled.connect(self.opts.setVisible)
-        self.btn_opts.toggled.connect(lambda _on: self._fit_gap())
         no_wheel(self.sl_pitch, self.cb_backup)
 
         self.chk_auto.toggled.connect(self._auto_toggled)
@@ -504,7 +529,6 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.b_update.setEnabled(not self._installing and not self.ctl.running)
         self.b_remove.setEnabled(not self._installing and not self.ctl.running)
         self.sec_onion.set_status(*addon_status(m, ok, self._installing))
-        self._fit_gap()
         if net.offline():   # Offline mode: nothing here can be fetched (the card goes
             for b in (self.b_get, self.b_install, self.b_update):   # when not ready)
                 b.setVisible(False)
@@ -538,25 +562,23 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.b_start.setToolTip("" if usable else self.lbl_missing.text())
         self.sec_import.refresh()
 
-    def _save_folded(self):
-        folded = [k for k, sec in self._sections.items() if sec.is_folded()]
-        if folded:
-            self.s["folded"] = folded
-        else:
-            self.s.pop("folded", None)
-        self._emit()
+    def _pick_tab(self, key: str, save: bool = False):
+        """Show the `key` tab's voices (`save`: picked just now, so it opens there
+        next time)."""
+        if key not in self._pages:
+            key = "onion"
+        self._tab_btns[key].setChecked(True)
+        for k, page in self._pages.items():
+            page.setVisible(k == key)
+        if save and self.s.get("tab", "onion") != key:
+            if key == "onion":
+                self.s.pop("tab", None)
+            else:
+                self.s["tab"] = key
+            self._emit()
 
-    def _fit_gap(self):
-        """The gap under Onion voices, the same to the eye as between the others: when
-        the folded More options ends it, less its own padding under its words."""
-        b = self.btn_opts
-        pad = 0
-        if not b.isHidden() and not b.isChecked() and not self.sec_onion.is_folded():
-            pad = max(0, (b.sizeHint().height() - b.fontMetrics().height()) // 2)
-        gap = SECTION_GAP - self._v.spacing() - pad
-        if self._onion_gap.sizeHint().height() != gap:
-            self._onion_gap.changeSize(0, gap)
-            self._v.invalidate()
+    def current_tab(self) -> str:
+        return next(k for k, b in self._tab_btns.items() if b.isChecked())
 
     def resizeEvent(self, e):
         super().resizeEvent(e)

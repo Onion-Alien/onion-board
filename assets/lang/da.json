@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Kræver AI-stemmer",
   "Needs an update": "Skal opdateres",
   "Needs repair": "Skal repareres",
-  "Minimise {section}": "Fold {section} sammen",
-  "Show {section}": "Vis {section}"
+  "Clip voices": "Klipstemmer",
+  "Sounds and typed words in the voice of a short clip": "Lyde og skrevne ord med stemmen fra et kort klip",
+  "Trained voices": "Trænede stemmer",
+  "Voices you trained yourself: import one, or train one here": "Stemmer, du selv har trænet: importér en, eller træn en her"
 }

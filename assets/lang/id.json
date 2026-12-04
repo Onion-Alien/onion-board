@@ -5536,6 +5536,8 @@
   "Needs AI voices": "Perlu suara AI",
   "Needs an update": "Perlu diperbarui",
   "Needs repair": "Perlu diperbaiki",
-  "Minimise {section}": "Ciutkan {section}",
-  "Show {section}": "Tampilkan {section}"
+  "Clip voices": "Suara dari klip",
+  "Sounds and typed words in the voice of a short clip": "Suara dan kata yang diketik dengan suara dari klip pendek",
+  "Trained voices": "Suara terlatih",
+  "Voices you trained yourself: import one, or train one here": "Suara yang kamu latih sendiri: impor atau latih di sini"
 }
