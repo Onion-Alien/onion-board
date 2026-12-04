@@ -73,6 +73,12 @@ def install(path: Path, base: Path | None = None) -> ModuleInfo:
     return modules.install_fetched(path, MODULE_ID, KIND, base, updates.UPDATES_DIR)
 
 
+def removable(info: ModuleInfo, base: Path | None = None) -> bool:
+    """Whether this copy is the one installed into `base` (downloaded, so it can be
+    updated and removed), not one shipped with the app."""
+    return modules.is_base_copy(info, MODULE_ID, base)
+
+
 def remove(info: ModuleInfo, base: Path | None = None) -> None:
     """The add-on goes whole (its code, the trainer and its 3 GB Python environment).
     Your trained voices stay: their models are in your own folder, not the add-on's."""
