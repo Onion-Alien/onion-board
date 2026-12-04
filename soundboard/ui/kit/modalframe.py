@@ -272,7 +272,7 @@ def keep_inside(w: QWidget, *, centre: bool = False) -> None:
         x, y = mid.x() - w.width() // 2, mid.y() - w.height() // 2
     else:
         x, y = w.x(), w.y()
-    screen = (w.screen() or QApplication.primaryScreen()).availableGeometry()
+    screen = fit.screen_room(w)
     box = room if room.width() >= w.width() else screen
     x = max(box.left(), min(x, box.right() + 1 - w.width()))
     box = room if room.height() >= w.height() else screen
@@ -718,7 +718,7 @@ class InfoCard(QDialog):
         self._opener = QApplication.focusWidget()
         self.setWindowTitle(title)
         self.setAccessibleName(title)
-        room = (self.screen() or QApplication.primaryScreen()).availableGeometry().width() - 24
+        room = fit.screen_room(self).width() - 24
         self.setFixedWidth(min(width + 2 * SHADOW, room))
         outer = QVBoxLayout(self)
         self.frame = ModalFrame(title, subtitle, mascot=mascot)
@@ -761,7 +761,7 @@ class InfoCard(QDialog):
         opens from (narrower when that window is narrower than the card), and always on
         the screen. A narrow window at 150 % had the card run past its edge, over other
         programs."""
-        room = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+        room = fit.screen_room(self)
         inside = fit.room(self)   # the window's inside (below its title bar), on the screen
         if inside.width() < self.width():
             self.setFixedWidth(max(NARROWEST + 2 * SHADOW, inside.width()))
@@ -819,8 +819,7 @@ class ModalDialog(QDialog):
         self.setWindowTitle(title)
         self.setAccessibleName(title)
         self.setWindowModality(Qt.WindowModality.ApplicationModal)
-        screen = (parent.screen() if parent is not None else None) or QApplication.primaryScreen()
-        self.setFixedWidth(min(width + 2 * SHADOW, screen.availableGeometry().width() - 24))
+        self.setFixedWidth(min(width + 2 * SHADOW, fit.screen_room(parent).width() - 24))
         outer = QVBoxLayout(self)
         self.frame = ModalFrame(title, mascot=mascot, icon=icon, tone=tone)
         outer.addWidget(self.frame)
@@ -856,7 +855,7 @@ class ModalDialog(QDialog):
         need = self.frame._foot.sizeHint().width() + side + edge + 2 * SHADOW
         if self.frame._lefts:
             need += 16   # a gap between the left buttons and the rest
-        room = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+        room = fit.screen_room(self)
         if need > self.width():
             self.setFixedWidth(min(need, room.width() - 24))
             if lay is not None:

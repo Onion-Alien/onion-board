@@ -299,6 +299,18 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.speech.servers.changed.connect(lambda: self.ai.set_servers(
             [(r.cv, r.online, r.switch.isChecked()) for r in self.speech.servers.rows.values()]))
         self.ai.server_switched.connect(self.speech._server_switched)
+        # the voices downloaded on AI voices' Computer voices: the same, and a download
+        # lists them again
+        self.ai.computer.picked.connect(self.speech._server_switched)
+        self.ai.computer.voices_changed.connect(self.speech.installs._recheck_voices)
+        self.speech.cb_voice.currentIndexChanged.connect(
+            lambda _i: self.ai.computer.set_current(self.speech.cb_voice.currentData() or ""))
+        # Pocket TTS's clip voices: their cards switch the typed lines' voice the same way
+        clips, cbv = self.ai.sec_clips, self.speech.cb_voice
+        clips.switched.connect(self.speech._server_switched)
+        clips.voices_changed.connect(self.speech.installs._recheck_voices)
+        cbv.currentIndexChanged.connect(lambda _i: clips.sync(cbv.currentData() or ""))
+        clips.sync(cbv.currentData() or "")
         self.ai.custom_wanted.connect(lambda: self.custom.open_by(self.ai.add_tile))   # its + card
         # Mixes: your saved mixes as cards, the last tab, there once you have one
         from soundboard.ui.voice.voicesetupsbar import SetupsBar

@@ -32,6 +32,57 @@ HERE = Path(__file__).resolve().parent
 HISTORY = {2: 1600, 4: 400}   # frames per call -> frames of self-attention history
 
 
+def prepare(checkpoint: Path | None):
+    """The checkpoint's networks, weight norm folded in, ready to export."""
+    net, pe, pi = load(checkpoint)
+    net.merge_weights()
+    pe.merge_weights()
+    pi.merge_weights()
+    stream_model.MERGED = True
+    return net
+
+
+def export_stream(net, out: Path, frames: int = 2, history: int | None = None) -> Path:
+    """stream.onnx (2 frames a call) or stream{frames}.onnx, plus speaker.onnx, into `out`."""
+    history = history or HISTORY[frames]
+    if history % 4:
+        raise ValueError("history must be a multiple of 4: each of the 4 phases keeps a quarter")
+    T = frames
+    sn, spkn = StreamNet(net, history, T).eval(), SpeakerNet(net).eval()
+    states = sn.state_names()
+    with torch.inference_mode():
+        kv = spkn(net.key_value_speaker_embedding.weight[0].view(384, 128))
+    args = (torch.zeros(1, 1, 240 + 160 * (T - 1)), torch.zeros(T, 449),
+            torch.zeros(T, history // 4 + 1), torch.zeros(256), kv, net.vq.codebooks[0].float(),
+            torch.tensor(0.0), *sn.zero_states())
+    path = out / ("stream.onnx" if T == 2 else f"stream{T}.onnx")
+    with torch.no_grad():
+        torch.onnx.export(sn, args, str(path),
+                          input_names=["wav", "pfeat", "mask", "spk", "spk_kv", "codebook",
+                                       "shift"] + states,
+                          output_names=["ir_amp", "ir_phase", "aper", "post", "hz", "uv"]
+                          + ["n" + s for s in states],
+                          opset_version=20, dynamic_axes={"codebook": {0: "K"}}, dynamo=False)
+        torch.onnx.export(spkn, (torch.zeros(384, 128),), str(out / "speaker.onnx"),
+                          input_names=["kv"], output_names=["spk_kv"], opset_version=17,
+                          dynamo=False)
+    return path
+
+
+def write_voices(net, out: Path, ids: list[int] | None = None) -> None:
+    """voices.npz: the speakers `ids` (all of them by default) and the formant table."""
+    if ids is None:
+        ids = list(range(net.embed_speaker.weight.shape[0]))
+    idx = torch.tensor(ids)
+    np.savez_compressed(
+        out / "voices.npz", ids=np.array(ids),
+        embed=net.embed_speaker.weight[idx].detach().numpy().astype(np.float16),
+        formant=net.embed_formant_shift.weight.detach().numpy().astype(np.float16),
+        kv=net.key_value_speaker_embedding.weight[idx].detach().numpy().astype(np.float16),
+        codebooks=net.vq.codebooks[idx].numpy().astype(np.float16),
+        ir_window=net.vocoder.ir_window.detach().numpy().astype(np.float32))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", type=Path)
@@ -45,46 +96,16 @@ def main():
     ap.add_argument("--only-used", action="store_true",
                     help="write only the speakers listed in --voices into voices.npz")
     a = ap.parse_args()
-    history = a.history or HISTORY[a.frames]
-    if history % 4:
+    if (a.history or HISTORY[a.frames]) % 4:
         ap.error("--history must be a multiple of 4: each of the 4 phases keeps a quarter")
     a.out.mkdir(parents=True, exist_ok=True)
-    net, pe, pi = load(a.checkpoint)
-    net.merge_weights()
-    pe.merge_weights()
-    pi.merge_weights()
-    stream_model.MERGED = True
-    T = a.frames
-    sn, spkn = StreamNet(net, history, T).eval(), SpeakerNet(net).eval()
-    states = sn.state_names()
-    with torch.inference_mode():
-        kv = spkn(net.key_value_speaker_embedding.weight[0].view(384, 128))
-    args = (torch.zeros(1, 1, 240 + 160 * (T - 1)), torch.zeros(T, 449),
-            torch.zeros(T, history // 4 + 1), torch.zeros(256), kv, net.vq.codebooks[0].float(),
-            torch.tensor(0.0), *sn.zero_states())
-    with torch.no_grad():
-        torch.onnx.export(sn, args, str(a.out / ("stream.onnx" if T == 2 else f"stream{T}.onnx")),
-                          input_names=["wav", "pfeat", "mask", "spk", "spk_kv", "codebook",
-                                       "shift"] + states,
-                          output_names=["ir_amp", "ir_phase", "aper", "post", "hz", "uv"]
-                          + ["n" + s for s in states],
-                          opset_version=20, dynamic_axes={"codebook": {0: "K"}}, dynamo=False)
-        torch.onnx.export(spkn, (torch.zeros(384, 128),), str(a.out / "speaker.onnx"),
-                          input_names=["kv"], output_names=["spk_kv"], opset_version=17,
-                          dynamo=False)
+    net = prepare(a.checkpoint)
+    export_stream(net, a.out, a.frames, a.history)
+    ids = None
     if a.only_used:
         voices = json.loads(a.voices.read_text(encoding="utf-8"))["voices"]
         ids = sorted({int(s) for v in voices for s, _w in v["mix"]})
-    else:
-        ids = list(range(net.embed_speaker.weight.shape[0]))
-    idx = torch.tensor(ids)
-    np.savez_compressed(
-        a.out / "voices.npz", ids=np.array(ids),
-        embed=net.embed_speaker.weight[idx].detach().numpy().astype(np.float16),
-        formant=net.embed_formant_shift.weight.detach().numpy().astype(np.float16),
-        kv=net.key_value_speaker_embedding.weight[idx].detach().numpy().astype(np.float16),
-        codebooks=net.vq.codebooks[idx].numpy().astype(np.float16),
-        ir_window=net.vocoder.ir_window.detach().numpy().astype(np.float32))
+    write_voices(net, a.out, ids)
     z = a.out / "model.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for name in ("stream.onnx", "speaker.onnx", "voices.npz"):

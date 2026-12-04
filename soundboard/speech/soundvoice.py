@@ -19,7 +19,7 @@ import numpy as np
 
 from soundboard.sounds import library
 from soundboard.online import net
-from soundboard.speech import aivoice, resample
+from soundboard.speech import aivoice, aivoiceimport, resample
 from soundboard.speech.service import QUEUE_BLOCKS, ServiceHost
 
 log = logging.getLogger(__name__)
@@ -52,6 +52,12 @@ def render(mono: np.ndarray, rate: int, voice_id: str, pitch: float = 0.0,
     """`mono` (float32 at `rate`) in the AI voice `voice_id`, the same length and rate.
     Raises Unavailable if it can't be done. Slow: call it off the UI thread (a song takes
     about a third of its length). progress(frac): how much of it has come back, 0..1."""
+    from soundboard.speech import clipvoices
+    if voice_id.startswith(clipvoices.PREFIX):   # a voice from your clip: its own add-on
+        try:
+            return clipvoices.render(mono, rate, voice_id, cancel=cancel, progress=progress)
+        except clipvoices.Unavailable as e:
+            raise Unavailable(str(e)) from None
     if len(mono) / rate > MAX_S:
         raise Unavailable(f"longer than {MAX_S:.0f} s")
     mod = mod or module()
@@ -81,7 +87,8 @@ def render(mono: np.ndarray, rate: int, voice_id: str, pitch: float = 0.0,
 
     host = ServiceHost(mod.resolved_command(argv), on_event, cwd=mod.path,
                        log_path=library.APP_DIR / f"module-{mod.id}.log", name=mod.id,
-                       env=net.child_env("voices"), on_audio=on_audio,
+                       env={**net.child_env("voices"), **aivoiceimport.helper_vars()},
+                       on_audio=on_audio,
                        make_resampler=resample.make)
     try:
         host.start()

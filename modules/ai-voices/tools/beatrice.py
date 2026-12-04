@@ -28,20 +28,33 @@ bt.__file__ = str(_src_file)
 exec(compile(_src, bt.__file__, "exec"), bt.__dict__)
 
 
+class NotBeatrice(ValueError):
+    """The file is a PyTorch checkpoint, but not one beatrice-trainer wrote."""
+
+
 def load(checkpoint: Path | None = None):
     """(ConverterNetwork, PhoneExtractor, PitchEstimator) in eval mode. `checkpoint`
-    is a trained (or the pretrained 200-speaker) .pt.gz."""
+    is a trained (or the pretrained 200-speaker) .pt.gz. A trained one carries its own
+    phone extractor and pitch estimator; the pretrained one takes them from the
+    checkout's assets/pretrained. Read with weights_only: a checkpoint someone sent you
+    is a pickle, and a full unpickle could run code hidden in it."""
     pre = TRAINER / "assets" / "pretrained"
-    pe = bt.PhoneExtractor()
-    ck = torch.load(pre / "122_checkpoint_03000000.pt", map_location="cpu")
-    pe.load_state_dict(ck["phone_extractor"])
-    pi = bt.PitchEstimator()
-    ck = torch.load(pre / "104_3_checkpoint_00300000.pt", map_location="cpu")
-    pi.load_state_dict(ck["pitch_estimator"])
     ck_file = checkpoint or pre / "151_checkpoint_libritts_r_200_02750000.pt.gz"
     opener = gzip.open if str(ck_file).endswith(".gz") else open
     with opener(ck_file, "rb") as f:
-        ck = torch.load(f, map_location="cpu", weights_only=False)
+        ck = torch.load(f, map_location="cpu", weights_only=True)
+    if not isinstance(ck, dict) or not isinstance(ck.get("net_g"), dict):
+        raise NotBeatrice("no converter network (net_g) in it")
+    if "phone_extractor" not in ck and not (pre / "122_checkpoint_03000000.pt").is_file():
+        raise NotBeatrice("no phone extractor in it: not a trained voice")
+    pe = bt.PhoneExtractor()
+    pe.load_state_dict(ck["phone_extractor"] if "phone_extractor" in ck else torch.load(
+        pre / "122_checkpoint_03000000.pt", map_location="cpu",
+        weights_only=True)["phone_extractor"])
+    pi = bt.PitchEstimator()
+    pi.load_state_dict(ck["pitch_estimator"] if "pitch_estimator" in ck else torch.load(
+        pre / "104_3_checkpoint_00300000.pt", map_location="cpu",
+        weights_only=True)["pitch_estimator"])
     n_speakers = ck["net_g"]["embed_speaker.weight"].shape[0]
     net = bt.ConverterNetwork(pe, pi, n_speakers, 448, 256)
     net.load_state_dict(ck["net_g"])

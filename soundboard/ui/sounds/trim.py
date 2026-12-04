@@ -16,6 +16,7 @@ import numpy as np
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QRegion, QValidator
 from PySide6.QtWidgets import (QDoubleSpinBox, QHBoxLayout, QLabel, QMenu, QPushButton,
+                               QSizePolicy,
                                QToolTip, QVBoxLayout, QWidget)
 
 from soundboard.audio import soundfx, volumeline
@@ -23,6 +24,7 @@ from soundboard.core import usage
 from soundboard.ui.kit import theme
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.i18n import _
+from soundboard.ui.kit.panellayouts import Flow
 from soundboard.ui.kit.pixels import snap_to_pixels
 
 HANDLE_PX = 8   # how close to a handle a press grabs it
@@ -1209,32 +1211,43 @@ class TrimPanel(QWidget):
         self.wave.scrubbed.connect(self.seek_to)
         self._solo: dict | None = None   # one splice playing on its own: its effects
         v.addWidget(self.wave)
-        row = QHBoxLayout()
-        row.setSpacing(6)
+        # Start, End, how long it plays, Keep all: one line, wrapping onto two on a
+        # narrow window (both times stay on show)
+        row_w = QWidget()
+        # (no taller than its lines: Advanced's big editor gave it the spare height)
+        row_w.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        row = Flow(row_w, gap=10)
         self.info = QLabel()   # before the boxes: setting their values updates it
         self.info.setObjectName("muted")
         self.box_start, self.box_end = TimeBox(), TimeBox()
-        self._box_parts: list[QWidget] = []   # the boxes and their labels
+        self._box_parts: list[QWidget] = []   # the boxes with their labels
         self._boxes_hidden = False
         for lbl, box in ((_("Start"), self.box_start), (_("End"), self.box_end)):
             box.setDecimals(2)
             box.setSingleStep(0.1)
             box.setRange(0.0, max(self.length, 0.01))
             box.setKeyboardTracking(False)
+            box.setAccessibleName(lbl)
             box.valueChanged.connect(self._from_boxes)
             no_wheel(box)
+            part = QWidget()
+            h = QHBoxLayout(part)
+            h.setContentsMargins(0, 0, 0, 0)
+            h.setSpacing(6)
             name = QLabel(lbl)
-            row.addWidget(name)
-            row.addWidget(box)
-            self._box_parts += [name, box]
+            name.setBuddy(box)
+            h.addWidget(name)
+            h.addWidget(box)
+            row.addWidget(part)
+            self._box_parts.append(part)
         self.box_end.setValue(self.length)
-        row.addWidget(self.info, 1)
+        row.addWidget(self.info)
         reset = QPushButton(_("Keep all"))
         reset.setObjectName("small")
         reset.setToolTip(_("Undo the trim: play the whole sound"))
         reset.clicked.connect(self._keep_all)
         row.addWidget(reset)
-        v.addLayout(row)
+        v.addWidget(row_w)
         self._show_info()
 
     def set_big(self, on: bool):

@@ -14,6 +14,7 @@ import contextlib
 import ctypes
 import logging
 import sys
+import time
 from typing import Any
 
 log = logging.getLogger(__name__)
@@ -24,6 +25,25 @@ CLASS_PART = "ScreenChangeObserver"   # Qt's own hidden window ("Qt6112ScreenCha
 LOOK_MS = 1000   # how often to look for a monitor while there's none
 
 _kept: dict[str, Any] = {}   # the window, Qt's own procedure, ours (kept alive), the timer
+# for crash reports: the spells without monitors it held Qt's screens through, and when
+# Windows last said the displays changed (time.monotonic(); 0: not this run)
+_seen = {"held": 0, "changed": 0.0}
+
+
+def status() -> dict:
+    """What a crash report says about the screens (exitwatch): whether this runs, how
+    many spells without monitors it held Qt's screens through, how many monitors Windows
+    lists now and how long ago it last said the displays changed. Counts and seconds
+    only: never a monitor's name, size or ID. Any thread."""
+    out: dict[str, Any] = {"keep": "yes" if _kept else "no", "held": _seen["held"]}
+    if sys.platform == "win32":
+        try:
+            out["monitors"] = _monitors(_kept.get("user32") or _user32())
+        except Exception:  # noqa: BLE001 - a report goes without it
+            pass
+    if _seen["changed"]:
+        out["change_s"] = max(0, round(time.monotonic() - _seen["changed"]))
+    return out
 
 
 def _user32():
@@ -101,8 +121,11 @@ def _install() -> bool:
 
     def hold_back(msg: int) -> bool:
         try:
+            if msg == WM_DISPLAYCHANGE:
+                _seen["changed"] = time.monotonic()
             if msg in (WM_DISPLAYCHANGE, WM_SETTINGCHANGE) and not _monitors(u):
-                if not timer.isActive():
+                if not timer.isActive():   # (a spell without monitors: counted once)
+                    _seen["held"] += 1
                     log.info("Windows has no monitor right now: keeping the screens as they are")
                     timer.start()
                 return True
@@ -128,6 +151,7 @@ def _install() -> bool:
     def look():
         if _monitors(u):
             timer.stop()
+            _seen["changed"] = time.monotonic()
             log.info("a monitor is back")
             u.CallWindowProcW(qts["proc"], hwnd, WM_DISPLAYCHANGE, 32, 0)   # Qt asks for the rest
 

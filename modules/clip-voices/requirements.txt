@@ -1,0 +1,6 @@
+# Pinned: `pip install -r` runs automatically when the module is installed,
+# so an unpinned line would pull whatever version is newest that day.
+# onnxruntime-directml runs the model on any DirectX 12 graphics card (else the CPU)
+onnxruntime-directml==1.24.4
+numpy==2.5.5
+scipy==1.18.1

@@ -6,7 +6,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QEvent, QObject, Qt
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
+from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
                                QScrollArea,
                                QVBoxLayout, QWidget)
 
@@ -267,7 +267,7 @@ class _TrueHeight(QObject):
             lay.activate()
             width = min(max(obj.minimumWidth(), lay.totalMinimumSize().width()),
                         obj.maximumWidth())
-            room = (obj.screen() or QApplication.primaryScreen()).availableGeometry().height() - (
+            room = fit.screen_room(obj).height() - (
                 obj.frameGeometry().height() - obj.height())
             obj.resize(width, min(fit.needed_height(obj, width), room))
         return False

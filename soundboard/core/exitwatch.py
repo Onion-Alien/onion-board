@@ -212,6 +212,8 @@ class ExitWatch:
             step = self._quit_step
             if step:
                 self.state["quit_step"] = step
+            if screens := screen_status():
+                self.state["screens"] = screens
             self._survived()
             self.state["alive"] = time.time()
             self._write()
@@ -358,6 +360,8 @@ def note_qt_fatal(app_dir: Path, msg: str, category: str = "") -> None:
     thread = threading.current_thread().name
     lines = [f"message: {' '.join(str(msg).split())}", f"category: {category or '?'}",
              f"thread: {thread}"]
+    if screens := screen_status():   # as they were the moment Qt gave up
+        lines.append(f"screens: {json.dumps(screens)}")
     lines += [f"frame: {f}" for f in frames[-12:]]
     try:
         with open(Path(app_dir) / QT_FATAL, "w", encoding="utf-8") as f:
@@ -367,13 +371,21 @@ def note_qt_fatal(app_dir: Path, msg: str, category: str = "") -> None:
 
 
 def read_qt_fatal(text: str) -> dict:
-    """qt-fatal.txt read back: {"message", "category", "thread", "frames"} ({} for none)."""
+    """qt-fatal.txt read back: {"message", "category", "thread", "frames"}, and
+    "screens" when it says ({} for none)."""
     out: dict = {}
     frames = []
     for line in text.splitlines():
         key, _, val = line.partition(": ")
         if key == "frame":
             frames.append(val.strip())
+        elif key == "screens" and key not in out:
+            try:
+                screens = json.loads(val)
+            except ValueError:
+                continue
+            if isinstance(screens, dict):
+                out["screens"] = screens
         elif key in ("message", "category", "thread") and key not in out:
             out[key] = val.strip()
     if out or frames:
@@ -408,6 +420,33 @@ def qt_fatal_attrs(state: dict) -> dict:
     return {k: v for k, v in out.items() if v}
 
 
+def screen_status() -> dict:
+    """win/screenkeep's counts for the black box ({} if it can't tell). Any thread."""
+    try:
+        from soundboard.win import screenkeep
+        return screenkeep.status()
+    except Exception:  # noqa: BLE001 - the black box must never take the app down
+        return {}
+
+
+def screen_attrs(state: dict) -> dict:
+    """For the usage event: whether win/screenkeep ran, the spells without monitors it
+    held Qt's screens through, how many monitors Windows listed and how many seconds
+    since it last said the displays changed, at the last heartbeat or when Qt ended the
+    app. Counts, seconds and yes/no only."""
+    screens = state.get("screens")
+    if not isinstance(screens, dict):
+        return {}
+    out: dict = {}
+    if screens.get("keep") in ("yes", "no"):
+        out["screen_keep"] = screens["keep"]
+    for key in ("held", "monitors", "change_s"):
+        val = screens.get(key)
+        if isinstance(val, int) and not isinstance(val, bool) and 0 <= val < 10**9:
+            out[f"screen_{key}"] = val
+    return out
+
+
 # -- at the next start --------------------------------------------------------------
 
 def read_last(app_dir: Path) -> tuple[dict, str]:
@@ -425,6 +464,8 @@ def read_last(app_dir: Path) -> tuple[dict, str]:
         qt = read_qt_fatal((Path(app_dir) / QT_FATAL).read_text(
             encoding="utf-8", errors="replace")[:QT_FATAL_MAX])
         if qt:
+            if "screens" in qt:   # the moment Qt gave up, not the last heartbeat's
+                state["screens"] = qt.pop("screens")
             state["qt_fatal"] = qt
     except OSError:
         pass
@@ -645,6 +686,9 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
              f"Last seen running: {when(state.get('alive'))}",
              f"Window stuck then: {state.get('stuck_s', '?')} s",
              f"Closing:  {'yes' if state.get('quitting') else 'no'}"]
+    if screens := screen_attrs(state):
+        lines.append("Screens:  " + ", ".join(f"{k.removeprefix('screen_')} {v}"
+                                              for k, v in screens.items()))
     if where := _safe_stuck_where(state):
         lines.append(f"Window stuck at: {where}")
     if step := _safe_quit_step(state):
@@ -695,6 +739,7 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
         if offset and _OFFSET.match(offset):
             attrs["offset"] = offset.lower()
     attrs.update(qt_fatal_attrs(state))
+    attrs.update(screen_attrs(state))
     try:   # how long it ran (to its last heartbeat): crashed on start, or hours in?
         attrs["lasted_s"] = max(0, round(float(state["alive"]) - float(state["started"])))
     except (KeyError, TypeError, ValueError):

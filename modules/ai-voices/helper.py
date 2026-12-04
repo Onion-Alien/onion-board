@@ -28,6 +28,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import socket
 import sys
 import tempfile
@@ -42,7 +43,7 @@ import protocol
 
 log = logging.getLogger("ai-voices")
 HERE = Path(__file__).resolve().parent
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 OUT_RATE = 24000
 CHUNK = 320                       # 20 ms at 16 kHz (40 ms with the lighter model)
 LIGHT = os.environ.get("ONIONBOARD_LESS_CPU") == "1"   # the app's Use less CPU
@@ -65,11 +66,53 @@ def load_voices() -> dict:
         voices["voices"] += [v for v in extra if isinstance(v, dict) and v.get("mix")
                              and str(v.get("id", "")).startswith("my-")
                              and v["id"] not in have]
+    imported = imported_voices()
+    if imported:
+        voices.setdefault("voices", []).extend(imported)
     return voices
+
+
+IMPORTED_NAME = re.compile(r"imp-[a-z0-9]{1,32}")
+
+
+def imported_voices() -> list[dict]:
+    """The models you imported (the app's Import a model), from its file
+    (ONIONBOARD_IMPORTED_AI_VOICES): {"voices": [{"id", "name", "model", "speaker",
+    "pitch_hz"}]}, each model a folder of its own in ONIONBOARD_AI_MODELS. An older app
+    sets neither."""
+    path, models = (os.environ.get("ONIONBOARD_IMPORTED_AI_VOICES", ""),
+                    os.environ.get("ONIONBOARD_AI_MODELS", ""))
+    if not path or not models:
+        return []
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8")).get("voices", [])
+    except (OSError, ValueError, AttributeError):
+        return []
+    out = []
+    for v in raw if isinstance(raw, list) else []:
+        if not isinstance(v, dict):
+            continue
+        vid, model = str(v.get("id", "")), str(v.get("model", ""))
+        # a plain folder name: nothing in the file can point the helper elsewhere
+        if not IMPORTED_NAME.fullmatch(vid) or not IMPORTED_NAME.fullmatch(model):
+            continue
+        try:
+            speaker, hz = int(v.get("speaker", 0)), float(v.get("pitch_hz") or 0.0)
+        except (TypeError, ValueError):
+            continue
+        out.append({"id": vid, "name": str(v.get("name", "") or vid), "mix": [[speaker, 1.0]],
+                    "formant": 0.0, "pitch_hz": hz if 0 < hz < 2000 else 0.0,
+                    "model_dir": str(Path(models) / model)})
+    return out
 
 
 def model_dir() -> Path:
     return HERE / "model"
+
+
+def folder_for(voice: dict) -> Path:
+    """The model a voice runs on: its own for one you imported, else the add-on's."""
+    return Path(voice["model_dir"]) if voice.get("model_dir") else model_dir()
 
 
 def model_ready(folder: Path | None = None) -> bool:
@@ -194,6 +237,25 @@ def start_model(folder: Path, voice: dict, light: bool, self_test) -> tuple[bool
     return light, rtf
 
 
+def switch_model(conv, voice: dict, folder: Path):
+    """`conv` on `voice`: the same converter for a voice of the same model, else one
+    made on the voice's own model (an imported one, or back to the add-on's), at the
+    same frames a call. Raises ValueError if that model isn't there."""
+    new = folder_for(voice)
+    if isinstance(conv, FakeConverter) or new == folder:
+        conv.set_voice(voice)
+        return conv
+    if not model_ready(new):
+        raise ValueError("that voice's model is missing")
+    from converter import Converter
+    fresh = Converter(new, voice, light=conv.t != 2)
+    if fresh.t != conv.t:      # the chunk the app was told can't change mid-run
+        raise ValueError("that voice's model doesn't fit this run: turn the AI voice off and on")
+    fresh.auto_pitch = conv.auto_pitch
+    log.info("switched to the model in %s", new.name)
+    return fresh
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int)
@@ -211,7 +273,11 @@ def main(argv=None) -> int:
         return download(lambda s: print(s, flush=True))
     if args.self_test:
         from converter import self_test
-        rtf = self_test(model_dir(), pick(voices, args.voice), light=LIGHT)
+        if args.voice and not any(v["id"] == args.voice for v in voices["voices"]):
+            print(f"no voice {args.voice!r}", flush=True)   # never another one's figure
+            return 1
+        voice = pick(voices, args.voice)
+        rtf = self_test(folder_for(voice), voice, light=LIGHT)
         print(f"real-time factor {rtf:.3f}")
         return 0
     if args.port is None or not args.token:
@@ -236,17 +302,21 @@ def main(argv=None) -> int:
     voice = dict(pick(voices, args.voice))
     voice["pitch"] = float(voice.get("pitch", 0.0)) + args.pitch
     rtf = 0.0
+    folder = folder_for(voice)
     if args.fake:
         conv = FakeConverter(light=LIGHT)
         conv.set_voice(voice)
     else:
-        if not model_ready():
+        folder = folder_for(voice)
+        if not model_ready(folder):
+            if voice.get("model_dir"):
+                return fail("this imported voice's model is gone: import it again")
             return fail("the voice model isn't downloaded: press Install AI voices again")
         link.send(type="status", text="loading the voice…")
         try:
             from converter import Converter, self_test
-            light, rtf = start_model(model_dir(), voice, LIGHT, self_test)
-            conv = Converter(model_dir(), voice, light=light)
+            light, rtf = start_model(folder, voice, LIGHT, self_test)
+            conv = Converter(folder, voice, light=light)
         except Exception as e:  # noqa: BLE001
             log.exception("model load failed")
             if _out_of_memory(e):
@@ -289,7 +359,8 @@ def main(argv=None) -> int:
                             voices = load_voices()     # one made since this started
                         voice = dict(pick(voices, str(m["voice"])))
                         voice["pitch"] = float(voice.get("pitch", 0.0)) + float(m.get("pitch", 0.0))
-                        conv.set_voice(voice)
+                        conv = switch_model(conv, voice, folder)
+                        folder = folder_for(voice)
                         conv.settle_pitch(force=True)
                     if "auto_pitch" in m:
                         conv.auto_pitch = bool(m["auto_pitch"])

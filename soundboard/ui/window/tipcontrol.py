@@ -6,8 +6,9 @@ UI thread."""
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtWidgets import QApplication, QDialog, QWidget
+from PySide6.QtWidgets import QDialog, QWidget
 
+from soundboard.ui.kit import fit
 from soundboard.i18n import _
 from soundboard.ui.window.alertcontrol import clean_mic_note
 from soundboard.ui.window.tabcontrol import TAB_KEYS
@@ -76,7 +77,7 @@ class TipControl(Controller):
         box.resize(box.width(), box.heightForWidth(box.width()) if box.hasHeightForWidth()
                    else box.sizeHint().height())
         top_left = beside.mapToGlobal(QPoint(beside.width() + 8, 0))
-        area = mw.geometry() & (beside.screen() or QApplication.primaryScreen()).availableGeometry()
+        area = mw.geometry() & fit.screen_room(beside)
         x = max(area.left(), min(top_left.x(), area.right() - box.width() + 1))
         y = max(area.top(), min(top_left.y(), area.bottom() - box.height() + 1))
         box.move(x, y)
