@@ -167,11 +167,24 @@ def current() -> str:
     return _lang
 
 
+_shipped_files: list[Path] | None = None   # the app's own lang folder, listed once
+
+
 def _files() -> list[Path]:
+    """The catalogs in LANG_DIR. The shipped folder never changes while the app runs and
+    listing it held the window 10-30 s on PCs with a busy virus scanner or a slow
+    drive: it's listed once per run (a failed listing is tried again next time)."""
+    global _shipped_files
+    shipped = LANG_DIR == _SHIPPED_DIR
+    if shipped and _shipped_files is not None:
+        return list(_shipped_files)
     try:
-        return [f for f in sorted(LANG_DIR.glob("*.json")) if f.stem not in (ENGLISH, PSEUDO)]
+        files = [f for f in sorted(LANG_DIR.glob("*.json")) if f.stem not in (ENGLISH, PSEUDO)]
     except OSError:
         return []
+    if shipped:
+        _shipped_files = files
+    return list(files)
 
 
 def codes() -> list[str]:
