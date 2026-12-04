@@ -8,8 +8,8 @@ on the same device. The Python stream keeps running, and every block its callbac
 whether the lane can play that output as it is now:
   - yes: the lane is heard (it fades in) and the Python stream's block fades to silence:
     Python running late is then a silent gap in a silent stream, nobody hears it;
-  - no (something the lane can't do yet: a voice on the sounds, a sound's volume
-    line, a sound the lane couldn't take, the direct mic, mic check,
+  - no (something the lane can't do yet: a voice on the sounds, a volume line of
+    more than 64 points, a sound the lane couldn't take, the direct mic, mic check,
     the stream stopped): the lane fades out and Python's block is heard, from the same
     place, as before the engine existed.
 While the lane plays an output, Python doesn't mix it (_native_skip): it only moves every
@@ -37,7 +37,7 @@ import numpy as np
 
 from soundboard.audio import nativeengine
 from soundboard.audio.dsp import butter
-from soundboard.audio import livefx
+from soundboard.audio import livefx, volumeline
 from soundboard.audio.engineparts import _aa_taps, loop_wrap, loop_xf
 from soundboard.voicefx.builtin.parts import _one_pole_lowpass, _Oversampled
 from soundboard.audio.eq import design as eq_design
@@ -162,6 +162,7 @@ class EngineNative:
         self._nat_shelves: dict = {}
         self._nat_crunch: dict = {}
         self._nat_keys = 0
+        self._nat_lines: dict = {}   # (line, frames) -> its points placed (_native_line)
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -184,9 +185,27 @@ class EngineNative:
         long sound on disk only when one output plays that same array, so the read-ahead
         keeps its pages in (Engine._read_ahead) and no lane reads from the disk."""
         from soundboard.audio import mapped
-        return (self.native is not None and v.line is None
+        return (self.native is not None and self._native_line_fits(v, data)
                 and src_rate == nativeengine.RATE and nativeengine.playable(data)
                 and (not mapped.on_disk(data) or any(d is data for d in per_out.values())))
+
+    def _native_line(self, line: tuple | None, frames: int) -> np.ndarray | None:
+        """A volume line placed over a sound `frames` long at the lanes' rate, as
+        EngineRender._render reads it (volumeline.points: seconds, level, bend), or None."""
+        if line is None or not frames:
+            return None
+        key = (line, frames)
+        pts = self._nat_lines.get(key)
+        if pts is None:
+            if len(self._nat_lines) > 64:
+                self._nat_lines.clear()
+            pts = self._nat_lines[key] = np.array(
+                volumeline.points(line, frames / nativeengine.RATE), np.float64).reshape(-1, 3)
+        return pts
+
+    def _native_line_fits(self, v: Voice, data) -> bool:
+        line = v.line
+        return line is None or len(line) <= nativeengine.MAX_LINE
 
     def _native_gain(self, v: Voice, out: str) -> float:
         """A voice's gain on `out`'s lane: what's sent gets the make-up for the mode's
@@ -209,12 +228,15 @@ class EngineNative:
             lane = LANES.get(o)
             if lane is None or not nat.is_open(lane):
                 continue
+            line = v.line
             h = nat.play(lane, data, self._native_gain(v, o), loop=v.loop, start=frame,
                          fade_in=v.fade_in, fade_out=v.fade_out, preview=v.preview,
-                         paused=wait, fixed=v.fixed, staged=v.live is not None)
+                         paused=wait, fixed=v.fixed, staged=v.live is not None,
+                         line=self._native_line(line, len(data)))
             if h:
                 v.nat[o] = h
                 v.nat_epoch[o] = nat.epoch[lane]
+                v.nat_line[o] = line
         if v.nat:
             v.nat_src = data
             v.nat_wait = wait
@@ -385,8 +407,8 @@ class EngineNative:
 
     def _native_track(self, out: str, frames: int):
         """Python's side of a block the lane plays: every voice on `out` moves on as
-        EngineRender._render would move it (at the live speed times its own live stage's,
-        with no volume line: _native_ok saw to that), the rings it would have read are
+        EngineRender._render would move it (at the live speed times its own live stage's:
+        a volume line only changes how loud it is), the rings it would have read are
         drained, and the meters read the lane's peak. Nothing is mixed."""
         speed = float(self.sound_speed)
         for v in self.voices:
@@ -489,7 +511,7 @@ class EngineNative:
         for v in self.voices:
             if out not in v.data or out in v.done:
                 continue
-            if v.line is not None:
+            if v.line is not None and len(v.line) > nativeengine.MAX_LINE:
                 return False
             if v.live is not None:
                 if not self._native_stage_fits(v.live):
@@ -506,6 +528,11 @@ class EngineNative:
             if v.nat_wait and (v.warm is None or v.warm.done):
                 v.nat_wait = False
                 self._native_pause(v, v.paused)
+            line = v.line   # (read once: Edit sound swaps it whole)
+            if v.nat_line.get(out) != line and v.nat_src is not None:   # its line moved
+                if not nat.line(lane, h, self._native_line(line, len(v.nat_src))):
+                    return False
+                v.nat_line[out] = line
         if self._nat_aux_full:   # (a program the lanes have no ring for: not heard there)
             return False
         if staged > nativeengine.MAX_STAGED:
@@ -523,13 +550,16 @@ class EngineNative:
         d = v.data[out]
         frac = min(max(float(v.pos.get(out, 0)) / len(d), 0.0), 0.999) if len(d) else 0.0
         lane = LANES[out]
+        line = v.line
         h = nat.play(lane, src, self._native_gain(v, out), loop=v.loop,
                      start=int(frac * len(src)), fade_out=v.fade_out, preview=v.preview,
-                     paused=v.paused, fixed=v.fixed, staged=v.live is not None)
+                     paused=v.paused, fixed=v.fixed, staged=v.live is not None,
+                     line=self._native_line(line, len(src)))
         if not h:
             return False
         v.nat[out] = h
         v.nat_epoch[out] = nat.epoch[lane]
+        v.nat_line[out] = line
         if v.stopping:
             nat.stop(lane, h, v.fade_out)
         return True

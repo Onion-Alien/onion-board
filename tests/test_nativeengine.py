@@ -852,6 +852,67 @@ def test_the_radio_and_programs_live_pitch_and_effects_are_the_python_ones(out, 
         n.close()
 
 
+# a sound's volume line (SoundMeta.volume_line): seconds from its start (or, < 0, before
+# its end), level, bend
+LINE = ((0.0, 0.1, 0.0), (0.12, 1.0, 0.6), (0.3, 0.4, -0.8), (-0.15, 0.9, 0.3), (0.0, 0.0, 0.0))
+LINE_PLANS = {
+    "as it plays": dict(),
+    "at the live speed": dict(speed=1.37),
+    "slowed, with keep pitch": dict(speed=0.8, keep=True),
+    "with its own live stage": dict(stage=(1.2, 2.0, ({"echo": 0.4},), 1.3)),
+    "dragged mid-way, then taken off": dict(drag=True),
+    "with a fade-out it replaces": dict(fade_out=0.2),
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(LINE_PLANS))
+def test_a_sounds_volume_line_is_the_python_one(plan):
+    """A one-shot playing with its volume line (volumeline.gain over where it's read): as
+    it is, at the live speed, slowed, with its own live stage, a line dragged while it
+    plays and then taken off (its plain fades again), a line in place of its fade-out:
+    what's sent against EngineBus."""
+    cfg = LINE_PLANS[plan]
+    e = engine_for(("main",))
+    e.dest = destination.resolve({"key": "discord"})
+    e.sound_speed = cfg.get("speed", 1.0)
+    e.sound_keep_pitch = cfg.get("keep", False)
+    n = nativeengine.NativeEngine(LIBS)
+
+    def change(eng, i):
+        if not cfg.get("drag"):
+            return
+        if i == 20:
+            eng.set_line("song", [[0.0, 1.0, 0.0], [0.4, 0.2, 0.5], [0.0, 1.0, 0.0]])
+        elif i == 50:
+            eng.set_line("song", None)
+    try:
+        n.close()
+        heard(n, SEND)
+        e.native = n
+        v = e.play("song", music(0.9, amp=0.4), 0.9, line=LINE, fade_out=cfg.get("fade_out", 0.0))
+        assert v is not None and v.line is not None
+        if "stage" in cfg:
+            v.live = cfg["stage"]
+        a, b = run_engine(e, "main", int(1.2 * SR), n, SEND, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_a_line_is_refused_when_it_cant_be_read(nat):
+    """ob_eng_line: a line of one point, too many, out of order or not a number is refused
+    (Python plays that sound)."""
+    x = tone(0.2)
+    ok = np.array([[0.0, 0.0, 0.0], [0.1, 1.0, 0.0], [0.2, 0.0, 0.0]])
+    assert nat.play(HEAR, x, 1.0, line=ok)
+    for bad in (ok[:1], np.zeros((nativeengine.MAX_LINE + 1, 3)), ok[::-1],
+                np.array([[0.0, np.nan, 0.0], [0.1, 1.0, 0.0]])):
+        assert not nat.play(HEAR, x, 1.0, line=bad)
+
+
 @pytest.mark.parametrize("speed", [0.5, 1.0, 1.00005, 1.3, 4.0])
 @pytest.mark.parametrize("loop", [False, True])
 def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, loop):
@@ -1061,9 +1122,16 @@ def test_pad_sounds_go_to_every_lane_they_play_on():
     assert plays[nativeengine.LANE_SEND][3] == pytest.approx(0.7 * v.makeup(90))
     p = e.play("p", tone(), 1.0, preview=True)
     assert set(p.nat) == {"mon"} and e.native.calls[-1][4]["preview"]
-    # anything at another rate, or with a volume line, stays in Python
+    # anything at another rate, or with a volume line too long for a lane, stays in Python
     assert not e.play("r", tone(), 1.0, src_rate=44100).nat
-    assert not e.play("l", tone(), 1.0, line=((0.0, 1.0), (1.0, 0.5))).nat
+    long_line = [(0.0, 1.0, 0.0)] + [(k / 200, 0.5, 0.0) for k in range(1, 70)] + [(0.0, 0.0, 0.0)]
+    assert not e.play("l", tone(), 1.0, line=long_line).nat
+    # a line it can play goes with the sound, ahead of it
+    v = e.play("m", tone(), 1.0, line=((0.0, 0.0, 0.0), (0.1, 1.0, 0.0), (0.0, 0.0, 0.0)))
+    assert set(v.nat) == {"main", "mon", "obs"}
+    pts = e.native.calls[-1][4]["line"]
+    assert pts.shape == (3, 3) and pts[1].tolist() == [0.1, 1.0, 0.0]
+    assert pts[-1][0] == pytest.approx(len(tone()) / SR)
 
 
 def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():

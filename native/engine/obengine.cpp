@@ -83,7 +83,7 @@ extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 
 namespace {
 
-constexpr int ABI = 7;
+constexpr int ABI = 8;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -113,6 +113,10 @@ constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sou
 // the live speed (EngineRender._render_speed): the lowpass read ahead of a faster read
 constexpr double MIN_SPEED = 0.25, MAX_SPEED = 4.0;
 constexpr int AA_MAX = 255;
+constexpr int MAX_LINE = 64;           // points in a sound's volume line (more: Python plays it)
+constexpr int LINE_Q = 64;             // volume lines queued per lane (a power of two)
+constexpr int LINE_PEND = 16;          // lines held for a voice whose PLAY hasn't come yet
+constexpr double LINE_BEND = 2.5;      // volumeline.BEND
 constexpr int MAX_STAGED = 4;          // sounds with their own live stage, per lane (more: Python)
 constexpr int MAX_LIVE = 4;            // Live controls stages on one (soundfx.MAX_LIVE)
 constexpr int STAGE_WAIT = 50;         // blocks an F_STAGED voice waits for its StageSet
@@ -152,7 +156,22 @@ enum Op : int { PLAY = 1, STOP, PAUSE, SEEK, GAIN, SPEED, UNLOAD };
 // F_FIXED: the app's own playback (engineparts.is_fixed): no live speed or pitch.
 // F_STAGED: it plays with its own live stage (Voice.live): held where it is until its
 // StageSet comes in the settings
-enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4, F_FIXED = 8, F_STAGED = 16 };
+// F_LINE: it plays with a volume line (sent before it with ob_eng_line)
+enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4, F_FIXED = 8, F_STAGED = 16, F_LINE = 32 };
+
+// A one-shot's volume line (volumeline.points: placed over the sound, seconds from its
+// start; level 0..1; the bend of the part from each point to the next). n 0: none.
+struct Line {
+    int n;
+    int pad_;
+    double t[MAX_LINE], lv[MAX_LINE], c[MAX_LINE];
+};
+
+struct LineMsg {
+    u32 handle;
+    int pad_;
+    Line line;
+};
 
 struct Cmd {
     int op;
@@ -179,6 +198,8 @@ struct Voice {
     float tail;     // frames of the fade-out before a one-shot's end (0: none)
     int stopping, paused;
     int staged;     // waiting for its StageSet (F_STAGED): blocks waited
+    float tail0;    // its fade-out before the end as played (a volume line replaces it)
+    Line line;      // its volume line (n 0: none)
 };
 
 // A biquad cascade's coefficients, b0 b1 b2 a1 a2 per section (divided by a0)
@@ -421,6 +442,11 @@ struct Lane {
     std::atomic<u32> tail{0};   // next to read (consumer)
     std::atomic<u32> kills[KILLS];
     Voice voices[MAX_VOICES];   // the audio thread's alone
+    // volume lines: one producer (Python, under its lock), one consumer, like the commands
+    LineMsg lq[LINE_Q];
+    std::atomic<u32> lhead{0}, ltail{0};
+    LineMsg lpend[LINE_PEND];   // (the audio thread's) came before their voice's PLAY
+    int lpend_at = 0;
     InRing rings[RINGS];
     ParamBox params;
     // the chain (the audio thread's alone)
@@ -473,6 +499,7 @@ inline bool lane_ok(int lane) { return lane >= 0 && lane < LANES; }
 inline float clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
 inline bool finite_f(float x) { return x == x && x - x == 0.0f; }
 inline bool finite_d(double x) { return x == x && x - x == 0.0; }
+inline double clamp_d(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
 // ------------------------------------------------------------------ voices
 
@@ -529,6 +556,62 @@ void ramp_to(Voice &v, float target, float secs) {
     v.step = 1.0f / frames;
 }
 
+void set_line(Voice &v, const Line &ln) {
+    v.line = ln;
+    v.tail = ln.n ? 0.0f : v.tail0;   // (a line does the fade out itself)
+}
+
+// the lines Python sent: to their voice, or held until its PLAY comes
+void take_lines(Lane *L) {
+    u32 t = L->ltail.load(std::memory_order_relaxed);
+    while (t != L->lhead.load(std::memory_order_acquire)) {
+        const LineMsg &m = L->lq[t % LINE_Q];
+        bool found = false;
+        for (auto &v : L->voices)
+            if (v.handle && v.handle == m.handle) {
+                set_line(v, m.line);
+                found = true;
+            }
+        if (!found) {
+            LineMsg *slot = nullptr;
+            for (auto &p : L->lpend)
+                if (p.handle == m.handle) {
+                    slot = &p;
+                    break;
+                }
+            if (!slot) {
+                slot = &L->lpend[L->lpend_at];
+                L->lpend_at = (L->lpend_at + 1) % LINE_PEND;
+            }
+            *slot = m;
+        }
+        L->ltail.store(++t, std::memory_order_release);
+    }
+}
+
+// the line's level at `sec` seconds into a sound `len` seconds long (volumeline.gain_of)
+inline float line_gain(const Line &ln, double sec) {
+    const int n = ln.n;
+    double at = sec < 0.0 ? 0.0 : (sec > ln.t[n - 1] ? ln.t[n - 1] : sec);
+    int i = 0;   // searchsorted(ts, at, side="right") - 1, into [0, n - 2]
+    while (i + 1 < n && ln.t[i + 1] <= at)
+        ++i;
+    if (i > n - 2)
+        i = n - 2;
+    const double span = ln.t[i + 1] - ln.t[i];
+    double u = (at - ln.t[i]) / (span > 0.0 ? span : 1.0);
+    u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
+    if (ln.c[i] != 0.0)
+        u = pow(u, pow(2.0, ln.c[i] * LINE_BEND));
+    return (float)(ln.lv[i] + (ln.lv[i + 1] - ln.lv[i]) * u);
+}
+
+// the line's level at frame i of a block that starts at p0, read at sp (in float32 as
+// EngineRender._render has it: at = p_start + vspeed * arange, over per_s)
+inline float line_at(const Voice &v, float p0, float sp, int i) {
+    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)RATE));
+}
+
 void apply(Lane *L, const Cmd &m) {
     if (m.op == PLAY) {
         if (m.sound < 0 || m.sound >= MAX_SOUNDS)
@@ -575,7 +658,17 @@ void apply(Lane *L, const Cmd &m) {
             v->gate = v->target = 1.0f;
             v->step = 0.0f;
         }
-        v->tail = (m.c > 0.0f && !v->loop) ? m.c * RATE : 0.0f;
+        v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? m.c * RATE : 0.0f;
+        v->line.n = 0;
+        if (m.flag & F_LINE) {   // its line came first (ob_eng_line): it's queued or held
+            take_lines(L);
+            for (auto &p : L->lpend)
+                if (p.handle == m.handle) {
+                    set_line(*v, p.line);
+                    p.handle = 0;
+                    break;
+                }
+        }
         snd.users.fetch_add(1, std::memory_order_relaxed);
         return;
     }
@@ -624,6 +717,7 @@ void apply(Lane *L, const Cmd &m) {
 }
 
 void take_commands(Lane *L) {
+    take_lines(L);
     u32 t = L->tail.load(std::memory_order_relaxed);
     for (int k = 0; k < MAX_CMDS_PER_BLOCK; ++k) {
         if (t == L->head.load(std::memory_order_acquire))
@@ -686,6 +780,7 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
         const float *src = raw;
         if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
             src = L->filt;
+        const float pf = (float)p, spf = (float)sp;
         for (int i = 0; i < m; ++i) {
             const double pos = p + sp * (double)i;
             float env = plain ? 1.0f : gate_step(v) * (g0 + dg * (float)(i + 1));
@@ -694,6 +789,8 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
                 if (left < v.tail)
                     env *= clampf(left / v.tail, 0.0f, 1.0f);
             }
+            if (!plain && v.line.n)
+                env *= line_at(v, pf, spf, i);
             const i64 ip = (i64)pos;
             const float f = (float)(pos - (double)ip);
             const float hf = 0.5f * f;
@@ -776,6 +873,7 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
         if (fabs(sp - 1.0) >= 1e-4) {
             p = read_at_speed(L, v, out, frames, p, sp, g0, dg, aa, aa_n);
         } else {
+            const float pf = (float)p, spf = (float)sp;
             p = (double)(i64)p;   // (EngineRender._render reads whole frames at speed 1)
             for (int i = 0; i < frames; ++i) {
                 if (!v.loop && p >= (double)v.n)
@@ -786,6 +884,8 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
                     if (left < v.tail)
                         env *= clampf(left / v.tail, 0.0f, 1.0f);
                 }
+                if (v.line.n)
+                    env *= line_at(v, pf, spf, i);
                 i64 k = (i64)p;
                 out[2 * i] += at(v, k, 0) * env;
                 out[2 * i + 1] += at(v, k, 1) * env;
@@ -1950,6 +2050,8 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
             if (left < v.tail)
                 env *= clampf(left / v.tail, 0.0f, 1.0f);
         }
+        if (v.line.n)
+            env *= line_at(v, pf, spf, i);
         out[2 * i] += b[2 * i] * env;
         out[2 * i + 1] += b[2 * i + 1] * env;
     }
@@ -2167,6 +2269,9 @@ void reset(Lane *L) {
             free_voice(v);
     for (auto &k : L->kills)
         k.store(0, std::memory_order_relaxed);
+    L->ltail.store(L->lhead.load(std::memory_order_acquire), std::memory_order_release);
+    for (auto &p : L->lpend)
+        p.handle = 0;
     for (int k = 0; k < RINGS; ++k) {
         ring_setup(L->rings[k], k < RING_AUX ? k : RING_AUX);
         L->rings[k].fade_req.store(0, std::memory_order_relaxed);
@@ -2837,13 +2942,41 @@ OB_API int ob_eng_play(int lane, u32 handle, int sound, float gain, int flags, i
     m.op = PLAY;
     m.handle = handle;
     m.sound = sound;
-    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED | F_FIXED | F_STAGED);
+    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED | F_FIXED | F_STAGED | F_LINE);
     m.frame = start;
     m.a = clampf(gain, 0.0f, MAX_GAIN);
     m.b = clampf(fade_in, 0.0f, 60.0f);
     m.c = clampf(fade_out, 0.0f, 60.0f);
     m.speed = speed;
     return push(&g_lanes[lane], m);
+}
+
+// Voice `handle`'s volume line on `lane` (volumeline.points placed over the sound: `n` rows of
+// seconds from its start, level, bend; n 0: none, its plain fades again). Sent before its PLAY
+// (with F_LINE), or while it plays (Edit sound's line dragged). 1 = taken.
+OB_API int ob_eng_line(int lane, u32 handle, const double *pts, int n) {
+    if (!lane_ok(lane) || !handle || n < 0 || n == 1 || n > MAX_LINE || (n && !pts))
+        return 0;
+    Lane *L = &g_lanes[lane];
+    u32 h = L->lhead.load(std::memory_order_relaxed);
+    if (h - L->ltail.load(std::memory_order_acquire) >= (u32)LINE_Q)
+        return 0;
+    LineMsg &m = L->lq[h % LINE_Q];
+    m.handle = handle;
+    m.line.n = 0;
+    double last = 0.0;
+    for (int k = 0; k < n; ++k) {
+        double t = pts[3 * k], lv = pts[3 * k + 1], c = pts[3 * k + 2];
+        if (!finite_d(t) || !finite_d(lv) || !finite_d(c) || t < last || t > 86400.0)
+            return 0;
+        last = t;
+        m.line.t[k] = t;
+        m.line.lv[k] = clamp_d(lv, 0.0, 1.0);
+        m.line.c[k] = clamp_d(c, -1.0, 1.0);
+    }
+    m.line.n = n;
+    L->lhead.store(h + 1, std::memory_order_release);
+    return 1;
 }
 
 // Stop voice `handle` (0: every one) over `fade` seconds (at least 10 ms).
@@ -2914,7 +3047,6 @@ OB_API int ob_eng_kill(int lane, u32 handle) {
 
 // The lane's chain settings (a Params, `size` bytes: the caller's idea of its size must
 // match). From one thread at a time (Python's lock). 1 = taken.
-inline double clamp_d(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
 void clean_sos(Sos &s) {
     for (int k = 0; k < s.n; ++k)
