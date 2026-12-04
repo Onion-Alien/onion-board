@@ -42,7 +42,12 @@ class TransportControl(Controller):
         doesn't take the room the rest of the time)."""
         mw = self.mw
         from_tick = playing is not None
-        if mw.tabs.currentWidget() is mw.sounds_page and not mw.setctl.settings_open():
+        sounds = mw.tabs.currentWidget() is mw.sounds_page and not mw.setctl.settings_open()
+        dock = getattr(mw, "live_dock", None)   # its header: the card's top line there
+        if dock is not None and dock.isHidden() == sounds:
+            dock.setVisible(sounds)
+            mw._dock_rule.setVisible(sounds)
+        if sounds:
             want = True
         else:
             if playing is None:

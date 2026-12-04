@@ -119,12 +119,11 @@ def test_live_stream_button_has_no_speed(qapp):
     assert got[-1] == (1.0, 3) and b.text() == "+3 st"
     b.set_fx({"reverb": 0.5})
     assert b.text() == "+3 st · FX"
-    b.set_redline(True)
-    assert not b.red_box.isHidden()        # Redline's meter shows the pitch here
-    assert b.meter.pitch and b.meter.speed == 3
+    b.set_redline(True)                    # a stream's Redline: the pitch only
+    assert b.pitch.q.hi == 36
     b.pitch.set_value(30)
     b._edited()
-    assert b.meter.speed == 30 and b.meter._hot(30) and not b.meter._hot(12)
+    assert got[-1] == (1.0, 30)
     b.reset()
     assert b.text() == "Effects"
 
@@ -174,10 +173,6 @@ def test_live_controls_pop_up_beside_the_button_and_click_away(qapp, what):
 
 
 def test_redline_starts_at_eight_times(qapp):
-    import math
-
-    from PySide6.QtGui import QColor
-
     from soundboard.ui.sounds.speedpitch import RED, SpeedPitchButton
 
     button = SpeedPitchButton()
@@ -188,21 +183,6 @@ def test_redline_starts_at_eight_times(qapp):
     assert RED in button.styleSheet()
     button.set_values(10, 0, True)
     assert button.speed.value() == 10
-
-    # Check the drawn arc too: 8.5x is already red, rather than an orange
-    # warning band that delays the red zone until 9x.
-    meter = button.meter
-    meter.resize(340, 132)
-    meter.set_value(1)
-    picture = meter.grab().toImage()
-    radius = min(meter.width() / 2 - 12, meter.height() * 0.62)
-    angle = math.radians(meter._angle(8.5))
-    pixel = picture.pixelColor(round(meter.width() / 2 + radius * math.cos(angle)),
-                               round(radius + 10 - radius * math.sin(angle)))
-    red = QColor(RED)
-    assert abs(pixel.red() - red.red()) < 10
-    assert abs(pixel.green() - red.green()) < 10
-    assert abs(pixel.blue() - red.blue()) < 10
 
 
 def test_no_change_sits_mid_slider_on_lopsided_ranges(qapp):
@@ -475,3 +455,22 @@ def test_the_pitch_the_speed_adds_is_said_under_pitch(qapp):
     stream = SpeedPitchButton("radio")
     assert stream.pitch_note.isHidden()
     stream.deleteLater()
+
+
+def test_redline_is_a_tick_box_that_moves_nothing(qapp):
+    """Redline only widens the ranges: nothing shows or hides under it, so the card
+    keeps its height (a rev meter that came up with it moved everything)."""
+    from PySide6.QtWidgets import QCheckBox
+
+    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    b = SpeedPitchButton("sounds", inline=True)
+    b.pop.resize(900, 700)
+    b.pop.show()
+    qapp.processEvents()
+    assert isinstance(b.redline, QCheckBox)
+    before = b.pop.sizeHint().height()
+    b.redline.click()
+    qapp.processEvents()
+    assert b.redline.isChecked() and b.speed.q.hi == 10
+    assert b.pop.sizeHint().height() == before
+    b.pop.hide()

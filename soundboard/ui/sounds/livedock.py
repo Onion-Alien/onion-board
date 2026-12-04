@@ -1,26 +1,29 @@
-"""Live controls folded into the Sounds tab, under the pads: one header row
-("› Live controls  All sounds") that opens and shuts the sliders under it, so the pads
-get their room back while nothing needs changing.
+"""Live controls on the Sounds tab: one header row ("› Live controls  All sounds"),
+the top line of the player card, that opens and shuts them. Open, they're a panel
+floating over the pads right above that card, no wider than PANEL_W: nothing under it
+moves or resizes, and the window never needs more room for it.
 
 The body is the Sounds tab's one SpeedPitchButton(inline=True).pop: the same widgets
 the player bar's button used to pop up, made once (folding never makes them again or
-connects anything twice). Folded, the body is hidden: it takes no room and no Tab
-stops, and what plays keeps playing with the same speed, pitch and effects. Shut on
-every start; open or shut, it stays that way while you move round the app."""
+connects anything twice). Folded, the panel is hidden: it takes no Tab stops, and what
+plays keeps playing with the same speed, pitch and effects. Shut on every start; open
+or shut, it stays that way while you move round the app."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
-                               QScrollArea, QSizePolicy, QVBoxLayout)
+                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
 from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.pixels import snap_to_pixels
 
 HEAD_H = 40         # the header row
-MIN_BODY = 120      # the open body never squeezes below this (it scrolls instead)
-PAGE_SHARE = 0.62   # ...nor takes more than this much of the Sounds tab's height
+MIN_BODY = 120      # the open panel never squeezes below this (it scrolls instead)
+PANEL_W = 800       # the open panel's widest: two cards side by side, no wider
+PANEL_GAP = 8       # between the panel and the page's edges
+STACK_W = 470       # too narrow for the two cards side by side: one card's width
 
 
 class FoldHeader(QAbstractButton):
@@ -104,45 +107,64 @@ class FoldHeader(QAbstractButton):
 
 
 class _View(QScrollArea):
-    """The scroll area round the body: asks for `want` px of height (the body's own, up
-    to a share of the page) but squeezes to MIN_BODY in a short window and scrolls, so
-    opening the Live controls never forces the mini player on a window the pads fit."""
+    """The scroll area round the body: it floats (LiveDock.panel), so it asks the
+    window for no room at all."""
 
-    def __init__(self):
-        super().__init__()
-        self.want = MIN_BODY
-
-    def sizeHint(self) -> QSize:
-        return QSize(super().sizeHint().width(), self.want)
+    def minimumSizeHint(self) -> QSize:
+        return QSize(0, 0)
 
 
-class LiveDock(QFrame):
-    """The header and, open, the Live controls under it (a scroll area round them, so
-    a short window keeps the header and some pads in view)."""
+class LiveDock(QWidget):
+    """The header, the top line of the player bar's card, and, open, the Live controls
+    in a panel of their own floating over the pads right above it (`float_over`): no
+    wider than PANEL_W, as tall as they need up to the page's height (past that they
+    scroll). It moves nothing: the pads stay where they are under it."""
     toggled = Signal(bool)   # opened (True) or folded
 
     def __init__(self, btn, parent=None):
         super().__init__(parent)
         self.btn = btn
         self.reveal = lambda: None   # brings the Sounds tab up (set by its builder)
-        self.setObjectName("transport")   # the player bar's surface, right under it
-        theme.vary_texture(self)
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(6, 4, 8, 4)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
         self.header = FoldHeader(btn._sub)
+        if getattr(btn, "hint", ""):   # (what the panel's own line used to say)
+            self.header.setToolTip(self.header.toolTip() + "\n" + btn.hint)
         lay.addWidget(self.header)
+        # the panel: the player bar's surface and an edge, so it reads as lifted off it
+        self.panel = QFrame()
+        self.panel.setObjectName("transport")
+        self.panel.setProperty("floating", True)   # (themesheet.py: its edge)
+        theme.vary_texture(self.panel)
+        pl = QVBoxLayout(self.panel)
+        pl.setContentsMargins(4, 6, 4, 6)
+        pl.setSpacing(0)
         self.view = _View()
         self.view.setObjectName("livescroll")
         self.view.setWidgetResizable(True)
         self.view.setFrameShape(QFrame.Shape.NoFrame)
         self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.view.setStyleSheet("QScrollArea#livescroll, QScrollArea#livescroll > QWidget > "
+                                "QWidget { background:transparent; }")
         self.view.setWidget(btn.pop)
-        self.view.hide()
-        lay.addWidget(self.view)
+        pl.addWidget(self.view)
+        self.panel.hide()
+        self._host = self._below = self._above = None
         self.header.toggled.connect(self._toggled)
-        btn.pop.installEventFilter(self)   # its height changes: so does the room it takes
-        self.view.installEventFilter(self)
+        btn.pop.installEventFilter(self)   # its height changes: so does the panel's
+
+    def float_over(self, host: QWidget, below: QWidget | None = None,
+                   above: QWidget | None = None):
+        """The panel floats in `host` (the Sounds page), along its bottom edge, its
+        top no higher than `below`'s (the pads: the categories stay in view) unless it
+        needs more room, then no higher than under `above` (the toolbar)."""
+        self._host = host
+        self._below = below
+        self._above = above
+        self.panel.setParent(host)
+        self.panel.hide()
+        host.installEventFilter(self)
 
     def is_open(self) -> bool:
         return self.header.isChecked()
@@ -158,47 +180,74 @@ class LiveDock(QFrame):
 
     def _toggled(self, on: bool):
         fw = QApplication.focusWidget()
-        inside = fw is not None and self.view.isAncestorOf(fw)
+        inside = fw is not None and self.panel.isAncestorOf(fw)
         if on:
             self.btn.unfolding()   # counted, your presets read again
             self.btn.set_live(True)   # the playing pad's values in before it shows
         else:
             self.btn.set_live(False)   # (also when the window isn't on screen)
-        self.view.setVisible(on)
-        self._fit()
+        self._place()
+        self.panel.setVisible(on)
+        if on:
+            self.panel.raise_()
+            self._place()   # (measured again now it's laid out)
         if inside and not on:   # the focus was in what folded away: back to the header
             self.header.setFocus(Qt.FocusReason.OtherFocusReason)
         self.toggled.emit(on)
 
-    def _fit(self):
-        """The body as tall as it needs, up to a share of the page: past that it
-        scrolls and the pads keep the rest."""
-        if not self.view.isVisible():
+    def room(self) -> int:
+        """The width the body has inside the panel (less a scroll bar's room, there or
+        not: its coming and going never flips the cards' layout)."""
+        return self._span()[1] - self._chrome()
+
+    def _span(self) -> tuple[int, int]:
+        """(left, width): from the pads' left edge (a picked pad's ring never peeks out
+        beside it, and it lines up with the player card under it), PANEL_W at most."""
+        host = self._host
+        if host is None:
+            return PANEL_GAP, PANEL_W
+        x = PANEL_GAP
+        if self._below is not None and self._below.isVisible():   # (in line with the
+            x = max(0, self._below.mapTo(host, QPoint(0, 0)).x())   # player card too)
+        w = min(PANEL_W, host.width() - x - PANEL_GAP)
+        if w < self.btn.side_by_side_w() + self._chrome():
+            w = min(w, STACK_W)   # one card above the other: one card's width, no wider
+        return x, max(1, w)
+
+    def _chrome(self) -> int:
+        """The panel's width round the body: its margins and a scroll bar's room."""
+        m = self.panel.layout().contentsMargins()
+        return m.left() + m.right() + self.view.verticalScrollBar().sizeHint().width()
+
+    def _place(self):
+        """The panel along the page's bottom, at its left: as wide as PANEL_W allows,
+        as tall as the body needs up to the page's height."""
+        host = self._host
+        if host is None:
             return
-        page = self.parentWidget()
-        room = page.height() if page is not None else 800
-        need = self.btn.pop.sizeHint().height() + 2
-        cap = max(MIN_BODY, round(room * PAGE_SHARE) - HEAD_H - 8)
-        want = min(need, cap)
-        # a height it asks for, not one it insists on: a fixed one became the window's
-        # minimum, and a window an inch too short for it turned into the mini player
-        self.view.setMinimumHeight(min(want, MIN_BODY))
-        self.view.setMaximumHeight(want)
-        if want != self.view.want:
-            self.view.want = want
-            self.view.updateGeometry()
+        x, w = self._span()
+        m = self.panel.layout().contentsMargins()
+        need = self.btn.pop.sizeHint().height()
+        want = need + m.top() + m.bottom() + 2
+        top = PANEL_GAP
+        if self._below is not None and self._below.isVisible():
+            top = max(top, self._below.mapTo(host, QPoint(0, 0)).y())
+        if want > host.height() - PANEL_GAP - top and self._above is not None:
+            # short of room under the categories: over them too, up to the toolbar,
+            # rather than a scroll bar for the last few pixels
+            top = min(top, self._above.geometry().bottom() + PANEL_GAP)
+        if want > host.height() - PANEL_GAP - top:
+            top = PANEL_GAP   # still short: the whole page's height before a scroll bar
+        h = min(want, host.height() - PANEL_GAP - top)
+        h = max(h, min(MIN_BODY, host.height()))
+        rect = QRect(x, host.height() - PANEL_GAP - h, max(1, w), max(1, h))
+        if self.panel.geometry() != rect:
+            self.panel.setGeometry(rect)
 
     def eventFilter(self, obj, ev):
-        if ev.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
-            self._fit()
-            if obj is self.view and ev.type() == QEvent.Type.Resize:
+        if (ev.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize)
+                and self.panel.isVisible()):
+            self._place()
+            if obj is self._host and ev.type() == QEvent.Type.Resize:
                 self.btn._reflow()   # its room changed: cards side by side or stacked
         return super().eventFilter(obj, ev)
-
-    def showEvent(self, e):
-        super().showEvent(e)
-        page = self.parentWidget()
-        if page is not None and not getattr(self, "_watching", False):
-            self._watching = True
-            page.installEventFilter(self)
-        self._fit()

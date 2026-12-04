@@ -712,7 +712,8 @@ class PlaybackControl(Controller):
                 item = mw._chips_hl.takeAt(0)
                 w = item.widget() if item else None
                 if w:
-                    w.deleteLater()
+                    w.hide()   # gone now: made while the row was hidden, it was never
+                    w.deleteLater()   # laid out and drew at Qt's 640x480 until deleted
             mw._chips = {}
             self._wide_chip = None
             # Now playing first, then Up next: one line, read the way the app reads
@@ -754,7 +755,7 @@ class PlaybackControl(Controller):
             # at least a line high, taller when the chips wrap (the Flow's height for
             # its width); a row that shrank and grew back with every overlapping
             # sound resized and repainted the whole board under it
-            mw.playing_row.setMinimumHeight(CHIPS_ROW_H)
+            mw.playing_row.setMinimumHeight(CHIPS_ROW_H + 6)   # (+ its top margin)
             mw.playing_row.setVisible(bool(ids) or bool(queue) or bool(links))
         for p in mw.editctl.players():
             p.mark_chip(mw.current)

@@ -18,11 +18,12 @@ from soundboard.ui.voice import art
 RADIUS = 12      # a tile's corners (DESIGN.md: cards)
 INNER = 8        # the picture's corners (inner corners smaller than outer ones)
 INSET = 4        # the picture inside the tile
-ASPECT = 202 / 116   # the pictures' width / height
-PAD = 8          # round the name
+PIC_H = 36       # the picture: a short banner, centre-cropped (the panel has to fit a
+                 # laptop's height under the toolbar: full-height pictures made it scroll)
+PAD = 6          # round the name
 TICK = 14
 MAX_LINES = 2
-MIN_W = 120      # narrower than this, a row of tiles takes fewer
+MIN_W = 100      # narrower than this, a row of tiles takes fewer
 
 
 def art_key(name: str) -> str:
@@ -63,14 +64,17 @@ class PresetTile(QPushButton):
         f.setWeight(QFont.Weight.DemiBold)   # the same picked or not: never rewraps
         return f
 
-    def _pic_h(self, width: int) -> int:
-        return round((width - 2 * INSET) / ASPECT)
+    def _pic_h(self, _width: int = 0) -> int:
+        return PIC_H
+
+    def _name_w(self, width: int) -> int:
+        return width - 2 * PAD - 2
 
     def height_for(self, width: int) -> int:
         """How tall the tile is at `width`: its picture, then its name's lines."""
         self.ensurePolished()
         fm = QFontMetrics(self._font())
-        lines = len(wrap(self.text(), fm, width - 2 * PAD - TICK - 4, MAX_LINES)) or 1
+        lines = len(wrap(self.text(), fm, self._name_w(width), MAX_LINES)) or 1
         return self._pic_h(width) + INSET + PAD + lines * fm.lineSpacing() + PAD
 
     def sizeHint(self) -> QSize:
@@ -126,17 +130,24 @@ class PresetTile(QPushButton):
             p.drawPixmap(round(pic.center().x() - size / 2),
                          round(pic.center().y() - size / 2), pm)
 
-        # the name under it, a tick before it when picked
+        # picked: a tick on the picture's corner, on an accent disc (beside the name it
+        # took the room a name needs to stay on one line)
+        if on:
+            d = TICK + 6
+            disc = QRectF(pic.right() - d - 3, pic.top() + 3, d, d)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(t["accent"]))
+            p.drawEllipse(disc)
+            pm = icons.icon("check", "on_accent").pixmap(QSize(TICK, TICK),
+                                                         self.devicePixelRatioF())
+            p.drawPixmap(round(disc.center().x() - TICK / 2),
+                         round(disc.center().y() - TICK / 2), pm)
+        # the name under it
         fm = QFontMetrics(self._font())
         p.setFont(self._font())
-        lines = wrap(self.text(), fm, self.width() - 2 * PAD - TICK - 4, MAX_LINES)
+        lines = wrap(self.text(), fm, self._name_w(self.width()), MAX_LINES)
         y = pic.bottom() + 1 + PAD
         x = PAD + 2
-        if on:
-            pm = icons.icon("check", "accent").pixmap(QSize(TICK, TICK),
-                                                      self.devicePixelRatioF())
-            p.drawPixmap(round(x), round(y + (fm.lineSpacing() - TICK) / 2), pm)
-            x += TICK + 4   # (the lines were wrapped with room for it: same breaks)
         p.setPen(QColor(t["text_hi"] if on else t["text"]))
         for line in lines:
             p.drawText(QRectF(x, y, self.width() - x - PAD, fm.lineSpacing()),

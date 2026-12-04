@@ -6,20 +6,18 @@ Two columns: speed & pitch (and the volume) on the left, the live effects
 (soundboard.audio.livefx: bass, treble, muffle, reverb, echo, distortion, and presets
 that set several) on the right.
 
-The sane range (0.25–2x, ±12 st) is always there. The greyed-out **Redline**
-section under it unlocks the silly range (up to 10x, ±36 st) and shows a rev
-meter whose red zone starts at 8x. A live stream (Radio, Apps) has no speed: its
-meter shows the pitch instead, red past ±24 st."""
+The sane range (0.25–2x, ±12 st) is always there. The **Redline** tick box under
+it unlocks the silly range (up to 10x, ±36 st); from 8x the speed shows in red on
+the button. A live stream (Radio, Apps) has no speed: Redline widens its pitch only."""
 from __future__ import annotations
 
 import math
 import time
 
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import (QApplication, QBoxLayout, QDialog, QFrame, QGridLayout, QHBoxLayout,
-                               QLabel, QMenu, QProgressBar, QPushButton, QSizePolicy, QVBoxLayout,
-                               QWidget)
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QDialog, QFrame,
+                               QGridLayout, QHBoxLayout, QLabel, QMenu, QProgressBar,
+                               QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.audio import livefx, mypresets
 from soundboard.core import achievements, usage
@@ -31,7 +29,6 @@ from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.kit.panel import Flow, hint_label, reset_button, section_label
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import modalframe
-from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.sounds.soundpanel import (QUICK, SoundPanel, ValueBox,  # noqa: F401
                                              quick_row)   # (QUICK, ValueBox: still here too)
 
@@ -40,129 +37,19 @@ PITCH = voicefx.Param("pitch", _("Pitch"), -12, 12, 0, " st", 1)
 VOLUME = voicefx.Param("volume", _("Volume"), livefx.VOLUME.lo, livefx.VOLUME.hi,
                        livefx.VOLUME.default, livefx.VOLUME.unit, livefx.VOLUME.step)
 VOLUME_QUICK = (50, 100, 150, 200, 300, 400)
-REDLINE_AT = 8.0                        # the meter's red zone starts here
+REDLINE_AT = 8.0                        # the button's speed turns red from here
 REDLINE_SPEED = (0.1, 10.0)             # sounds
 REDLINE_PITCH = voicefx.Param("pitch", _("Pitch"), -36, 36, 0, " st", 1)
-REDLINE_QUICK = (3.0, 4.0, 6.0, 8.0, 10.0)
-PITCH_RED_AT = 24.0                     # a stream's pitch meter: red past ±24 st
-PITCH_QUICK = (-24.0, -12.0, 12.0, 24.0, 36.0)
 RED = "#ff4d4f"
 FX_COLS = 3                             # effect knobs a row
 COL_W = 340                             # each column
-CARD_W = COL_W + 2 * 14 + 2             # (Sounds tab) a column in its card: padding, edge
+CARD_COL = 300                          # (Sounds tab) a column inside its card, at least:
+CARD_W = CARD_COL + 2 * 14 + 2          # with its padding and edge. Narrower than the
+                                        # pop-up's: side by side in a 900 px window too
 
 
 def redline_speed(lo: float, hi: float) -> voicefx.Param:
     return voicefx.Param("speed", _("Speed"), lo, hi, 1.0, "x", 0.05)
-
-
-class RevMeter(QWidget):
-    """A tachometer for the speed: 0..top, the arc turns orange then red past
-    REDLINE_AT, and the needle shows where you are. `pitch=True`: the same dial
-    for a stream's pitch, -top..top st, orange past ±12 and red past ±24."""
-    SWEEP = 240.0                       # degrees, from lower-left round to lower-right
-
-    def __init__(self, top: float, pitch: bool = False):
-        super().__init__()
-        self.pitch = pitch
-        self.top = top
-        self.lo = -top if pitch else 0.0
-        self.speed = 0.0 if pitch else 1.0     # the value shown (st on a pitch meter)
-        self.setFixedHeight(132)
-        self.setMinimumWidth(200)
-
-    def set_value(self, speed: float):
-        if abs(speed - self.speed) > 1e-6:
-            self.speed = speed
-            self.update()
-
-    def _angle(self, v: float) -> float:
-        """Qt angle (degrees, counter-clockwise from 3 o'clock) of value v."""
-        f = min(max((v - self.lo) / (self.top - self.lo), 0.0), 1.0)
-        return 90 + self.SWEEP / 2 - self.SWEEP * f
-
-    def _hot(self, v: float) -> bool:
-        if self.pitch:
-            return abs(v) >= PITCH_RED_AT - 1e-6
-        return v >= REDLINE_AT - 1e-6
-
-    def _zones(self, t) -> list[tuple[float, float, str]]:
-        """(from, to, colour) of the dial's coloured bands."""
-        if self.pitch:
-            warn, red = PITCH.hi, min(self.top, PITCH_RED_AT)
-            return [(self.lo, -red, RED), (-red, -warn, t["warn_text"]),
-                    (-warn, warn, t["accent"]), (warn, red, t["warn_text"]),
-                    (red, self.top, RED)]
-        warn_at = min(self.top, max(0.0, REDLINE_AT - 2))
-        red_at = min(self.top, REDLINE_AT)
-        return [(0, warn_at, t["accent"]), (warn_at, red_at, t["warn_text"]),
-                (red_at, self.top, RED)]
-
-    def _ticks(self) -> list[tuple[float, str]]:
-        """(value, label) per tick: every 1x, or every 12 st on a pitch meter."""
-        if self.pitch:
-            return [(float(v), f"{v:+d}" if v else "0")
-                    for v in range(int(self.lo), int(self.top) + 1, 12)]
-        return [(float(i), str(i)) for i in range(int(self.top) + 1)]
-
-    def _text(self) -> str:
-        if self.pitch:
-            return f"{self.speed:+g} st" if self.speed else "0 st"
-        return f"{self.speed:g}x"
-
-    def paintEvent(self, _e):
-        t = theme.T
-        p = QPainter(self)
-        snap_to_pixels(p)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = min(self.width() / 2 - 12, self.height() * 0.62)
-        c = QPointF(self.width() / 2, r + 10)
-        box = QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r)
-
-        def arc(v0, v1, color, width):
-            a0, a1 = self._angle(v0), self._angle(v1)
-            p.setPen(QPen(QColor(color), width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap))
-            p.drawArc(box, int(a0 * 16), int((a1 - a0) * 16))
-
-        def point(v, rad):
-            a = math.radians(self._angle(v))
-            return QPointF(c.x() + rad * math.cos(a), c.y() - rad * math.sin(a))
-
-        arc(self.lo, self.top, t["faint"], 3)            # the whole dial, dim
-        for v0, v1, colour in self._zones(t):
-            if v0 < v1:
-                arc(v0, v1, colour, 7)
-
-        f = QFont(self.font())
-        f.setPointSizeF(7)
-        p.setFont(f)
-        for v, label in self._ticks():                  # a tick + number each step
-            p.setPen(QPen(QColor(RED if self._hot(v) else t["muted"]), 1.5))
-            p.drawLine(point(v, r - 6), point(v, r - 13))
-            q = point(v, r - (26 if self.pitch else 22))   # "+12" is wider than "1"
-            p.drawText(QRectF(q.x() - 12, q.y() - 7, 24, 14), Qt.AlignmentFlag.AlignCenter,
-                       label)
-
-        hot = self._hot(self.speed)
-        needle = QColor(RED if hot else t["text_hi"])
-        p.setPen(QPen(needle, 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-        p.drawLine(c, point(self.speed, r - 4))
-        p.setBrush(needle)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.drawEllipse(c, 4.5, 4.5)
-
-        f.setPointSizeF(11)
-        f.setBold(True)
-        p.setFont(f)
-        p.setPen(QColor(RED if hot else t["text"]))
-        p.drawText(QRectF(c.x() - 60, c.y() + 6, 120, 20), Qt.AlignmentFlag.AlignCenter,
-                   self._text())
-        if hot:
-            f.setPointSizeF(7)
-            p.setFont(f)
-            p.drawText(QRectF(c.x() - 60, c.y() + 25, 120, 14), Qt.AlignmentFlag.AlignCenter,
-                       _("Redline"))
-        p.end()
 
 
 class DjBunny(BunnyWidget):
@@ -314,7 +201,7 @@ class SpeedPitchButton(QPushButton):
         v = QVBoxLayout(self.pop)
         if inline:
             v.setContentsMargins(8, 4, 8, 10)
-            v.setSpacing(12)
+            v.setSpacing(8)
         else:
             v.setContentsMargins(16, 12, 16, 14)
             v.setSpacing(8)
@@ -542,57 +429,35 @@ class SpeedPitchButton(QPushButton):
         v.addWidget(self.volume)
         v.addWidget(p.volume_quick)
 
-        # --- Redline: its own section, locked until you ask for it
+        # --- Redline: a tick box that widens the speed and pitch ranges. Nothing comes or
+        # goes with it (a rev meter that showed up under it moved the whole card)
         v.addSpacing(2)
         v.addWidget(self._rule())
-        red_row = QHBoxLayout()
-        red_row.setSpacing(8)
-        red_text = QVBoxLayout()
-        red_text.setSpacing(0)
-        red_name = QLabel(_("Redline"))
-        red_name.setStyleSheet("font-weight:700;")
-        red_sub = QLabel(_("Up to {redline:g}x speed and ±{hi:g} st pitch",
-                           redline=top, hi=REDLINE_PITCH.hi) if self.has_speed
-                         else _("Up to ±{hi:g} st pitch", hi=REDLINE_PITCH.hi))
-        red_sub.setObjectName("hint")
-        red_text.addWidget(red_name)
-        red_text.addWidget(red_sub)
-        red_row.addLayout(red_text, 1)
-        self.redline = QPushButton(_("Unlock"))
-        icons.set_icon(self.redline, "shield", size=14)
-        self.redline.setObjectName("small")
-        self.redline.setCheckable(True)
+        self.redline = QCheckBox(_("Redline"))
+        self.redline.setStyleSheet("QCheckBox { font-weight:700; }")
         self.redline.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.redline.setMinimumWidth(84)
         self.redline.setToolTip(_("Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} "
                                   "st)", redline=top, hi=REDLINE_PITCH.hi) if self.has_speed
                                 else _("Unlock silly pitch (±{hi:g} st)", hi=REDLINE_PITCH.hi))
         self.redline.toggled.connect(self.set_redline)
-        red_row.addWidget(self.redline, 0, Qt.AlignmentFlag.AlignVCenter)
-        v.addLayout(red_row)
-        self.red_box = QWidget()
-        self.red_box.setObjectName("redbox")    # sits on the popup, no box of its own
-        self.red_box.setStyleSheet("QWidget#redbox { background:transparent; }")
-        rv = QVBoxLayout(self.red_box)
-        rv.setContentsMargins(0, 4, 0, 0)
-        rv.setSpacing(6)
-        self.meter = RevMeter(top if self.has_speed else REDLINE_PITCH.hi,
-                              pitch=not self.has_speed)
-        rv.addWidget(self.meter)
-        rv.addLayout(self._quick_row(tuple(s for s in REDLINE_QUICK if s <= top))
-                     if self.has_speed else self._pitch_row(PITCH_QUICK))
-        self.red_box.hide()
-        v.addWidget(self.red_box)
+        v.addWidget(self.redline)
+        red_sub = QLabel(_("Up to {redline:g}x speed and ±{hi:g} st pitch",
+                           redline=top, hi=REDLINE_PITCH.hi) if self.has_speed
+                         else _("Up to ±{hi:g} st pitch", hi=REDLINE_PITCH.hi))
+        red_sub.setObjectName("hint")
+        red_sub.setWordWrap(True)
+        red_sub.setContentsMargins(self.redline.sizeHint().height() + 4, 0, 0, 0)
+        v.addWidget(red_sub)
 
         if inline:
             v.addStretch(1)   # (a card as tall as the other one: the rest at the top)
         v = outer
         if inline:   # the presets' picture tiles, the whole width under the cards
             v.addWidget(self.panel.preset_box)
-        if hint:
-            if not inline:
-                v.addSpacing(2)
-                v.addWidget(self._rule())
+        self.hint = hint
+        if hint and not inline:   # (inline: the header's tooltip says it, no line of
+            v.addSpacing(2)       # its own in a panel that has to fit a laptop's height)
+            v.addWidget(self._rule())
             v.addWidget(hint_label(hint))
 
         p.tuning_edited.connect(self._edited)
@@ -631,16 +496,6 @@ class SpeedPitchButton(QPushButton):
         line.setFixedHeight(1)
         return line
 
-    def _quick_row(self, speeds) -> QHBoxLayout:
-        """Preset speeds, under the slider track so they read as part of it."""
-        return quick_row([(f"{s:g}x", s) for s in speeds], self._quick_x,
-                         lambda s: self.speed.set_value(s) or self._edited())
-
-    def _pitch_row(self, steps) -> QHBoxLayout:
-        """A stream's Redline pitches, under its meter like the speeds are."""
-        return quick_row([(f"{st:+g}", st) for st in steps], self._quick_x,
-                         lambda st: self.pitch.set_value(st) or self._edited())
-
     def set_redline(self, on: bool):
         """Unlock (or lock again) the silly range. Locking pulls the values back in."""
         if self.redline.isChecked() != on:
@@ -648,13 +503,8 @@ class SpeedPitchButton(QPushButton):
             return
         if on:
             self._count("redline")
-        icons.set_icon(self.redline, "wave" if on else "shield", size=14)
-        self.redline.setText(_("On") if on else _("Unlock"))
         self.speed.set_param(self._speed_hi if on else SPEED)
         self.pitch.set_param(REDLINE_PITCH if on else PITCH)
-        self.red_box.setVisible(on)        # the rev meter: the speed, or a stream's pitch
-        if self.pop.isVisible():
-            self._open()                  # resize / re-place it for the new height
         self._edited()
 
     def values(self) -> tuple[float, float, bool]:
@@ -1164,10 +1014,13 @@ class SpeedPitchButton(QPushButton):
     def _room(self) -> int:
         """(inline) The width it has: the dock's view, not its own width (which grows
         to fit two cards side by side, so it never found it should stack them)."""
-        if self.dock is not None:   # less a scroll bar's room, there or not: its
-            view = self.dock.view   # coming and going never flips the layout
-            return view.width() - view.verticalScrollBar().sizeHint().width()
+        if self.dock is not None:   # its floating panel's (LiveDock.room)
+            return self.dock.room()
         return self.pop.width()
+
+    def side_by_side_w(self) -> int:
+        """(inline) The body's narrowest width with its two cards side by side."""
+        return 2 * CARD_W + self._cols.spacing() + 16
 
     def _reflow(self):
         """(inline) The cards side by side when both fit at their width, else stacked;
@@ -1176,7 +1029,7 @@ class SpeedPitchButton(QPushButton):
         if w == self._laid_w or w <= 0:
             return
         self._laid_w = w
-        side = w >= 2 * CARD_W + self._cols.spacing() + 16
+        side = w >= self.side_by_side_w()
         want = (QBoxLayout.Direction.LeftToRight if side
                 else QBoxLayout.Direction.TopToBottom)
         if self._cols.direction() != want:
@@ -1187,7 +1040,7 @@ class SpeedPitchButton(QPushButton):
         for card in self._cards:
             if bool(card.property("tight")) != tight:
                 card.setProperty("tight", tight)
-                card.setMinimumWidth(COL_W if tight else CARD_W)
+                card.setMinimumWidth(CARD_COL if tight else CARD_W)
                 lay = card.layout()
                 if lay is not None:
                     lay.setContentsMargins(*((0, 4, 0, 4) if tight else (14, 12, 14, 14)))
@@ -1217,7 +1070,7 @@ class SpeedPitchButton(QPushButton):
                 self.dock.set_open(True)
                 return
             self._fit_head()
-            for w in (self.red_box.parentWidget(), self.pop):
+            for w in (self.pop,):
                 lay = w.layout() if w is not None else None
                 if lay is not None:
                     lay.activate()
@@ -1240,7 +1093,7 @@ class SpeedPitchButton(QPushButton):
         # settle the layouts first: right after Redline hides its box, the column's
         # and the popup's size hint (and the popup's minimum) still hold the old,
         # taller height, so adjustSize alone would never shrink it back
-        for w in (self.red_box.parentWidget(), self.pop):
+        for w in (self.pop,):
             lay = w.layout() if w is not None else None
             if lay is not None:
                 lay.activate()
@@ -1379,7 +1232,6 @@ class SpeedPitchButton(QPushButton):
                       if a != b))
         self._light_presets()
         self._label()
-        self.meter.set_value(self.speed.value() if self.has_speed else self.pitch.value())
         self._pitch_note()
         self.changed.emit(*self.values())
 
