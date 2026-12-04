@@ -321,7 +321,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         s = self.main_stream
         return s if self.main_direct and isinstance(s, directmic.DirectMicStream) else None
 
-    def _mic_direct(self, x: np.ndarray, rate: int):
+    def _mic_direct(self, x: np.ndarray, rate: int) -> np.ndarray | None:
         """A block of the clean mic, from the mic effect (its stream's thread). Guarded
         like the device mic's callback (_cb_mic): a failing block is counted and logged
         once, and the feed goes on."""
@@ -331,9 +331,10 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
                 self.rates["mic"] = rate
                 self._reconfigure_mic_resamplers()
             self._last_cb["mic"] = time.monotonic()
-            self._mic(x, direct=True)
+            return self._mic(x, direct=True)
         except Exception as e:  # noqa: BLE001
             self._guard("mic", e)
+            return None
 
     def _mic_direct_stopped(self):
         """The mic effect's clean mic stopped (its stream's thread, under its lock):

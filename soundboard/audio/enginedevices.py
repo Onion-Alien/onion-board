@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 import sounddevice as sd
 
 from soundboard.mic import directmic
+from soundboard.audio.enginenative import MicPumpLink
 from soundboard.core import errors
 from soundboard.audio.engineparts import (
     BUFFER,
@@ -111,7 +112,7 @@ class EngineDevices:
         def _direct_batch_ok(self) -> bool: ...
         def _check_cushion(self, now: float) -> None: ...
         def direct_stream(self) -> Any: ...
-        def _mic_direct(self, x: np.ndarray, rate: int) -> None: ...
+        def _mic_direct(self, x: np.ndarray, rate: int) -> np.ndarray | None: ...
         def _mic_direct_stopped(self) -> None: ...
         def _reconfigure_mic_resamplers(self) -> None: ...
 
@@ -187,7 +188,9 @@ class EngineDevices:
                                           mic_stopped=self._mic_direct_stopped,
                                           mode=self.direct_mode, lead_s=self.direct_lead_s,
                                           voice_delay=self._direct_voice_delay,
-                                          batch_ok=self._direct_batch_ok)
+                                          batch_ok=self._direct_batch_ok,
+                                          native=(None if self.native is None
+                                                  else MicPumpLink(self)))
         except FileNotFoundError:
             raise RuntimeError(_("Onion Board isn't attached to your mic yet")) from None
         self.fifo_direct.clear()
