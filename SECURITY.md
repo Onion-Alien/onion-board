@@ -508,8 +508,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   problem twice in one send is one event with a count. A freeze also says how long it lasted
   (`lasted-under-10s`, `lasted-10-30s`, `lasted-30s-2m`, `lasted-2m-plus` or
   `never-ended`) and whether the window itself was busy, another part of the app was
-  (with its line of Onion Board's code) or nothing was (`busy-window`,
-  `busy-thread@…`, `idle`), with its length in whole seconds when the report says it
+  (with its line of Onion Board's code), other parts only waited for Python's lock
+  meanwhile, or nothing was (`busy-window`, `busy-thread@…`, `busy-waiting`, `idle`),
+  with its length in whole seconds when the report says it
   (`lasted_s`). Each also has its **whole stack** (`trace`, up to 32 frames, the
   outermost and the deepest when it's longer): Onion Board's own frames as above, a
   library's as its module, line and function only (`numpy.core.fromnumeric:42:sum`,
