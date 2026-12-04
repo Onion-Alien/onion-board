@@ -5543,6 +5543,7 @@
   "Get free sounds": "取得免費音效",
   "Pick sound files on this PC": "選擇這台電腦上的音效檔案",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "現成的音效包：迷因、遊戲、影視等。一鍵新增",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "已將「{name}」（{time}）加入音效，在那裡按右鍵可以重新命名或設定快速鍵。",
   "An AI makes it": "由 AI 製作",
   "Describe a voice": "描述一個聲音",
   "Read by: {voice}": "朗讀：{voice}",

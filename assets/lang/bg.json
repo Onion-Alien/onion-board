@@ -5646,6 +5646,7 @@
   "Get free sounds": "Вземи безплатни звуци",
   "Pick sound files on this PC": "Избери звукови файлове от този компютър",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готови звукови пакети: мемета, игри, телевизия и още. Добави един с едно щракване",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "„{name}“ ({time}) е добавен в Звуци: десен клик върху него там, за да го преименуваш или да зададеш бърз клавиш.",
   "An AI makes it": "Прави го AI",
   "Describe a voice": "Опиши глас",
   "Read by: {voice}": "Чете: {voice}",
