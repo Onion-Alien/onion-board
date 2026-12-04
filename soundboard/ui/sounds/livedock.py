@@ -137,7 +137,7 @@ class LiveDock(QWidget):
         self.panel.setObjectName("transport")
         self.panel.setProperty("floating", True)   # (themesheet.py: its edge)
         theme.vary_texture(self.panel)
-        pl = QVBoxLayout(self.panel)
+        pl = self._pl = QVBoxLayout(self.panel)
         pl.setContentsMargins(4, 6, 4, 6)
         pl.setSpacing(0)
         self.view = _View()
@@ -216,7 +216,7 @@ class LiveDock(QWidget):
 
     def _chrome(self) -> int:
         """The panel's width round the body: its margins and a scroll bar's room."""
-        m = self.panel.layout().contentsMargins()
+        m = self._pl.contentsMargins()
         return m.left() + m.right() + self.view.verticalScrollBar().sizeHint().width()
 
     def _place(self):
@@ -226,7 +226,7 @@ class LiveDock(QWidget):
         if host is None:
             return
         x, w = self._span()
-        m = self.panel.layout().contentsMargins()
+        m = self._pl.contentsMargins()
         need = self.btn.pop.sizeHint().height()
         want = need + m.top() + m.bottom() + 2
         top = PANEL_GAP
