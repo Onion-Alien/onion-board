@@ -50,6 +50,7 @@ class NetControl(Controller):
         mw.statusctl._update_flow()   # the cable's install button (_cable_follow_switch)
         self._search_follow_switch()
         self._offline_follow()
+        mw.grid.show_offer()   # an empty board's Get free sounds (Offline mode)
         if hasattr(mw.fitctl, "_fit"):   # buttons came or went: what fits is measured again
             mw.fitctl._refit()
 
@@ -69,8 +70,12 @@ class NetControl(Controller):
     def _follow_packs(self):
         """The Library menu opening: in Offline mode, Free sound packs only with a pack
         already here to add (every other one is a download)."""
-        self.mw._packs_act.setVisible(
-            not net.offline() or any(p.downloaded() for p in packs.built_in()))
+        self.mw._packs_act.setVisible(self.packs_reachable())
+
+    @staticmethod
+    def packs_reachable() -> bool:
+        """Free sound packs has something to add: online, or a pack already here."""
+        return not net.offline() or any(p.downloaded() for p in packs.built_in())
 
     def _search_follow_switch(self):
         """Finding sounds online switched off: no Search button, and the search box
