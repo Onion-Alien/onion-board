@@ -1712,7 +1712,6 @@
   "Only for AI voices installed with the Get AI voices button": "Bara för AI-röster installerade med knappen Skaffa AI-röster",
   "Only others in the call get it, not your stream output": "Bara andra i samtalet får det, inte din streamutgång",
   "Only your stream output gets it (music for your viewers), not the call": "Bara din streamutgång får det (musik för dina tittare), inte samtalet",
-  "Or type a line and it's spoken in the voice": "Eller skriv en rad och den läses upp med rösten",
   "Other pasted links": "Andra inklistrade länkar",
   "Others hear only the spoken voice, not your real one.": "Andra hör bara den talade rösten, inte din riktiga.",
   "Others in the call and your stream output both get it": "Både andra i samtalet och din streamutgång får det",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Ta bort effekt",
   "Remove voice": "Ta bort röst",
   "Add to": "Lägg till i",
-  "AI": "AI",
   "Check your API key.": "Kontrollera din API-nyckel.",
   "Couldn't connect to {name}.": "Kunde inte ansluta till {name}.",
   "Create a voice": "Skapa en röst",
@@ -5647,5 +5645,10 @@
   "Add sound files": "Lägg till ljudfiler",
   "Get free sounds": "Hämta gratis ljud",
   "Pick sound files on this PC": "Välj ljudfiler på den här datorn",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Färdiga ljudpaket: memes, gaming, tv och mer. Lägg till ett med ett klick"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Färdiga ljudpaket: memes, gaming, tv och mer. Lägg till ett med ett klick",
+  "An AI makes it": "En AI gör den",
+  "Describe a voice": "Beskriv en röst",
+  "Read by: {voice}": "Läses av: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Säg hur den ska låta, så väljer en AI-tjänst du har en nyckel till effekterna",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} läser det du skriver (en AI-röst eller röstförvrängaren ändrar det också när den är på). Klicka för att välja en annan röst."
 }

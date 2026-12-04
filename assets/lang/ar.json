@@ -1902,7 +1902,6 @@
   "Only for AI voices installed with the Get AI voices button": "فقط لأصوات الذكاء الاصطناعي المثبّتة بزر «احصل على أصوات الذكاء الاصطناعي»",
   "Only others in the call get it, not your stream output": "فقط من في المكالمة يتلقونه، لا مخرج البث",
   "Only your stream output gets it (music for your viewers), not the call": "فقط مخرج البث يتلقاه (موسيقى لمشاهديك)، لا المكالمة",
-  "Or type a line and it's spoken in the voice": "أو اكتب سطرًا فيُنطق بالصوت",
   "Other pasted links": "روابط ملصقة أخرى",
   "Others hear only the spoken voice, not your real one.": "يسمع الآخرون الصوت المنطوق فقط، لا صوتك الحقيقي.",
   "Others in the call and your stream output both get it": "من في المكالمة ومخرج البث كلاهما يتلقاه",
@@ -5655,7 +5654,6 @@
   "Remove effect": "إزالة المؤثر",
   "Remove voice": "إزالة الصوت",
   "Add to": "إضافة إلى",
-  "AI": "ذكاء اصطناعي",
   "Check your API key.": "تحقّق من مفتاح API.",
   "Couldn't connect to {name}.": "تعذّر الاتصال بـ {name}.",
   "Create a voice": "إنشاء صوت",
@@ -6059,5 +6057,10 @@
   "Add sound files": "إضافة ملفات صوتية",
   "Get free sounds": "احصل على أصوات مجانية",
   "Pick sound files on this PC": "اختر ملفات صوتية من هذا الكمبيوتر",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "حزم أصوات جاهزة: ميمز وألعاب وتلفزيون والمزيد. أضف واحدة بنقرة"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "حزم أصوات جاهزة: ميمز وألعاب وتلفزيون والمزيد. أضف واحدة بنقرة",
+  "An AI makes it": "يصنعه الذكاء الاصطناعي",
+  "Describe a voice": "صِف صوتًا",
+  "Read by: {voice}": "يقرأه: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "قل كيف يجب أن يبدو، وتختار خدمة ذكاء اصطناعي لديك مفتاح لها المؤثرات",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} يقرأ ما تكتبه (صوت الذكاء الاصطناعي أو مغيّر الصوت، إن كان أحدهما يعمل، يغيّره أيضًا). انقر لاختيار صوت آخر."
 }

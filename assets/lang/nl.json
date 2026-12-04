@@ -1714,7 +1714,6 @@
   "Only for AI voices installed with the Get AI voices button": "Alleen voor AI-stemmen die zijn geïnstalleerd met de knop AI-stemmen ophalen",
   "Only others in the call get it, not your stream output": "Alleen anderen in het gesprek krijgen het, niet je streamuitgang",
   "Only your stream output gets it (music for your viewers), not the call": "Alleen je streamuitgang krijgt het (muziek voor je kijkers), niet het gesprek",
-  "Or type a line and it's spoken in the voice": "Of typ een zin, dan wordt die met de stem uitgesproken",
   "Other pasted links": "Andere geplakte links",
   "Others hear only the spoken voice, not your real one.": "Anderen horen alleen de gesproken stem, niet je echte.",
   "Others in the call and your stream output both get it": "Anderen in het gesprek en je streamuitgang krijgen het allebei",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Effect verwijderen",
   "Remove voice": "Stem verwijderen",
   "Add to": "Toevoegen aan",
-  "AI": "AI",
   "Check your API key.": "Controleer je API-sleutel.",
   "Couldn't connect to {name}.": "Kon geen verbinding maken met {name}.",
   "Create a voice": "Maak een stem",
@@ -5647,5 +5645,10 @@
   "Add sound files": "Geluidsbestanden toevoegen",
   "Get free sounds": "Gratis geluiden",
   "Pick sound files on this PC": "Kies geluidsbestanden op deze pc",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Kant-en-klare geluidspakketten: memes, gaming, tv en meer. Voeg er een toe met één klik"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Kant-en-klare geluidspakketten: memes, gaming, tv en meer. Voeg er een toe met één klik",
+  "An AI makes it": "Een AI maakt hem",
+  "Describe a voice": "Beschrijf een stem",
+  "Read by: {voice}": "Voorgelezen door: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Zeg hoe hij moet klinken, en een AI-dienst waar je een sleutel voor hebt kiest de effecten",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} leest voor wat je typt (een AI-stem of de stemvervormer verandert het ook als die aan staat). Klik om een andere stem te kiezen."
 }

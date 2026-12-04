@@ -86,6 +86,7 @@ class VoiceFxTiles(_Base):
         pick: Any
         play_sample: Any
         random_tile: Any
+        design_tile: Any
         rows: Any
         store: Any
         tiles: Any
@@ -332,7 +333,8 @@ class VoiceFxTiles(_Base):
         names = [n for n in (*voicefx.PRESETS, CUSTOM, *(n for n in self.store.voices
                                                            if n in self._tile))
                  if self.offered(n)]
-        for w in (*self._tile.values(), *self._heads.values(), self.random_tile):
+        for w in (*self._tile.values(), *self._heads.values(), self.random_tile,
+                  self.design_tile):
             g.removeWidget(w)
         rows: list[tuple[str, list[str]]]
         if self._group == ALL:
@@ -352,8 +354,13 @@ class VoiceFxTiles(_Base):
         self._shown = []
         # (the die needs two voices to pick from: _roll_pool, before they're placed)
         rolls = not found and sum(n != CUSTOM for _h, ns in rows for n in ns) >= 2
+        # Describe a voice, with Make your own voice (it makes your own mix too): not
+        # offline, it asks a service online
+        design = (not found and not net.offline()
+                  and any(CUSTOM in ns for _h, ns in rows))
+        extras = [w for w, on in ((self.random_tile, rolls), (self.design_tile, design)) if on]
         r = last = last_n = 0
-        die_at = None
+        extra_at = None
         for head, group in rows:
             if not group:
                 continue
@@ -363,16 +370,19 @@ class VoiceFxTiles(_Base):
             for i, n in enumerate(group):
                 g.addWidget(self._tile[n], r + i // cols, i % cols)
             last, last_n = r, len(group)
-            if head == MINE and rolls:   # the die stays in Mine's row, wherever it is
-                die_at = (r + last_n // cols, last_n % cols)
-                last_n += 1
+            if head == MINE and extras:   # the die stays in Mine's row, wherever it is
+                extra_at = (r, last_n)
+                last_n += len(extras)
             r += (last_n + cols - 1) // cols
             shown.update(group)
             self._shown += group
-        # the die, right after the last card (Mine's), while there are two voices to pick from
-        if rolls:
-            g.addWidget(self.random_tile, *(die_at or (last + last_n // cols, last_n % cols)))
+        # the die (while there are two voices to pick from) and Describe a voice, right
+        # after the last card (Mine's)
+        row0, n0 = extra_at or (last, last_n)
+        for j, w in enumerate(extras):
+            g.addWidget(w, row0 + (n0 + j) // cols, (n0 + j) % cols)
         self.random_tile.setVisible(rolls)
+        self.design_tile.setVisible(design)
         for k, lbl in self._heads.items():
             lbl.setVisible(self._group == ALL and any(voice_group(n) == k for n in shown))
         for n, b in self._tile.items():

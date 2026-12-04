@@ -67,12 +67,20 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         dialog.accepted.connect(lambda: self.fx.use_made(dialog.mix, dialog.summary))
         dialog.open()
 
+    def show_computer_voices(self) -> bool:
+        """The voices that read typed lines: AI voices' Computer voices shown. False when
+        the AI voices tab isn't there (Offline mode with nothing installed)."""
+        if not self._tabs["ai"].isVisibleTo(self):
+            return False
+        self.show_tab("ai", asked=True)
+        self.ai._pick_tab("computer", save=True)
+        return True
+
     def _show_custom(self):
-        """Custom voices: AI voices shown (its server cards live there), then the dialog
-        under the Custom voices button."""
-        if self._tabs["ai"].isVisibleTo(self):
-            self.show_tab("ai", asked=True)
-        self.custom.open_by(self.b_custom)
+        """Custom voices: Computer voices shown (its server cards live there), then the
+        dialog under its Add voices card (no tab: the window's middle)."""
+        self.show_computer_voices()
+        self.custom.open_by(self.ai.add_tile)
 
     def set_light(self, on: bool):
         """Show Use less CPU as on or off (the main window decides; no signal)."""
@@ -294,6 +302,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.custom = CustomVoices(self, self.speech.custom_title, self.speech.custom_box,
                                    self.speech.servers.check)   # the voice servers, again
         self.speech.custom_wanted.connect(self._show_custom)
+        # the Say bar's Read by: the voices to pick from (no AI voices tab: the dialog)
+        self.speech.voices_wanted.connect(
+            lambda: self.show_computer_voices()
+            or self.custom.open_by(self.speech.b_reader))
         # each voice server is a card on AI voices too: a click switches it, as its
         # switch in the dialog does
         self.speech.servers.changed.connect(lambda: self.ai.set_servers(
@@ -338,23 +350,10 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                                           "paste to a friend"))
         self.btn_export_code.clicked.connect(self.export_code)
         self.btn_export_code.hide()   # until a voice is on (_update_bar)
-        self.btn_voice_design = QPushButton(_("AI"))
-        icons.set_icon(self.btn_voice_design, "speech", "muted")
-        self.btn_voice_design.setToolTip(_("Create a voice"))
-        self.btn_voice_design.setAccessibleName(_("Create a voice"))
-        self.btn_voice_design.clicked.connect(self._create_voice)
-        if net.offline():   # it goes online (_follow_offline after; never show() here:
-            self.btn_voice_design.hide()   # no parent yet, it would flash as a window)
-        # custom voices (a TTS server on this PC, voice packs): on the top bar beside the
-        # other tools (few people want them: no tab of their own)
-        self.b_custom = QPushButton(_("Custom voices"))
-        icons.set_icon(self.b_custom, "speech", "muted")
-        self.b_custom.setToolTip(_("Your own voices: a TTS server on your PC (Kokoro, "
-                                   "AllTalk…) or Piper voice packs"))
-        self.b_custom.clicked.connect(self.speech.show_custom_voices)
-        self.b_custom.setAccessibleName(_("Custom voices"))
-        for b in (self.btn_voice_design, self.b_custom, self.btn_import_code,
-                  self.btn_export_code):
+        # Describe a voice (the AI makes a voice changer mix): a card on the voice
+        # changer's cards. Custom voices: AI voices' Computer voices, its Add voices card
+        self.fx.design_wanted.connect(self._create_voice)
+        for b in (self.btn_import_code, self.btn_export_code):
             self._tab_flow.addWidget(b)   # (centred on the tabs' line)
         self.fx.take_code = self.take_code   # a code with an AI voice or a setup in it
         from soundboard.ui.store.storevoices import kind_name
