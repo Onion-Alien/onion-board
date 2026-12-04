@@ -629,7 +629,7 @@ _ONE_LOCK = threading.Lock()
 
 
 def failed() -> str | None:
-    """Why the engine is wanted but didn't load (logged), else None:
+    """Why the engine is wanted but didn't load (the app tells the user once), else None:
     it's running, switched off, or not tried yet."""
     return _WHY if _TRIED and _ONE is None and wanted() else None
 
