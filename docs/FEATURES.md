@@ -189,7 +189,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   sorted under Men, Women and In between & fun, with chips for low, middle or high
   voices; **Make your own voice** blends two and sets how deep and high it is;
   *Remove AI voices* takes it all off again), text-to-speech with Windows' built-in
-  voices or your own (*More options → Custom voices*: a TTS server on your PC such as
+  voices or your own (*AI voices → Computer voices*, also opened by the Say bar's
+  *Read by*, which names the voice reading your typed lines: a TTS server on your PC such as
   Kokoro or AllTalk — any OpenAI-style `/v1/audio/speech` address — a TTS program, or
   Piper voice packs dropped into the voices folder), and **live voice-to-speech**:
   press *Start talking as the voice* and each sentence you say is spoken by a

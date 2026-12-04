@@ -1652,7 +1652,6 @@
   "Only for AI voices installed with the Get AI voices button": "Само за AI гласове, инсталирани с бутона „Изтегли AI гласове“",
   "Only others in the call get it, not your stream output": "Получават го само другите в разговора, не и изходът за стрийма ти",
   "Only your stream output gets it (music for your viewers), not the call": "Получава го само изходът за стрийма ти (музика за зрителите), не и разговорът",
-  "Or type a line and it's spoken in the voice": "Или напиши реплика и тя ще се изговори с гласа",
   "Other pasted links": "Други поставени връзки",
   "Others hear only the spoken voice, not your real one.": "Другите чуват само изговорения глас, не истинския ти.",
   "Others in the call and your stream output both get it": "Получават го и другите в разговора, и изходът за стрийма ти",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Премахни ефекта",
   "Remove voice": "Премахни гласа",
   "Add to": "Добави към",
-  "AI": "ИИ",
   "Check your API key.": "Провери ключа за API.",
   "Couldn't connect to {name}.": "Неуспешно свързване с {name}.",
   "Create a voice": "Създай глас",
@@ -5647,5 +5645,10 @@
   "Add sound files": "Добави звукови файлове",
   "Get free sounds": "Вземи безплатни звуци",
   "Pick sound files on this PC": "Избери звукови файлове от този компютър",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готови звукови пакети: мемета, игри, телевизия и още. Добави един с едно щракване"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готови звукови пакети: мемета, игри, телевизия и още. Добави един с едно щракване",
+  "An AI makes it": "Прави го AI",
+  "Describe a voice": "Опиши глас",
+  "Read by: {voice}": "Чете: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Кажи как да звучи и AI услуга, за която имаш ключ, избира ефектите",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} чете каквото напишеш (AI глас или промяната на гласа, ако е включена, също го променя). Кликни, за да избереш друг глас."
 }

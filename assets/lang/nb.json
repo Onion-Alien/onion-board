@@ -1712,7 +1712,6 @@
   "Only for AI voices installed with the Get AI voices button": "Bare for AI-stemmer installert med knappen Hent AI-stemmer",
   "Only others in the call get it, not your stream output": "Bare andre i samtalen får det, ikke stream-utgangen din",
   "Only your stream output gets it (music for your viewers), not the call": "Bare stream-utgangen din får det (musikk for seerne), ikke samtalen",
-  "Or type a line and it's spoken in the voice": "Eller skriv en linje, så blir den sagt med stemmen",
   "Other pasted links": "Andre innlimte lenker",
   "Others hear only the spoken voice, not your real one.": "Andre hører bare den talte stemmen, ikke den ekte stemmen din.",
   "Others in the call and your stream output both get it": "Både andre i samtalen og stream-utgangen din får det",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Fjern effekt",
   "Remove voice": "Fjern stemme",
   "Add to": "Legg til i",
-  "AI": "KI",
   "Check your API key.": "Sjekk API-nøkkelen din.",
   "Couldn't connect to {name}.": "Kunne ikke koble til {name}.",
   "Create a voice": "Lag en stemme",
@@ -5647,5 +5645,10 @@
   "Add sound files": "Legg til lydfiler",
   "Get free sounds": "Hent gratis lyder",
   "Pick sound files on this PC": "Velg lydfiler på denne PC-en",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Ferdige lydpakker: memes, gaming, TV og mer. Legg til en med ett klikk"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Ferdige lydpakker: memes, gaming, TV og mer. Legg til en med ett klikk",
+  "An AI makes it": "En AI lager den",
+  "Describe a voice": "Beskriv en stemme",
+  "Read by: {voice}": "Leses av: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Si hvordan den skal høres ut, så velger en AI-tjeneste du har en nøkkel til, effektene",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} leser det du skriver (en AI-stemme eller stemmeforvrengeren endrer det også når den er på). Klikk for å velge en annen stemme."
 }

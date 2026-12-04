@@ -1725,7 +1725,6 @@
   "Only for AI voices installed with the Get AI voices button": "Sadece Yapay zekâ seslerini al düğmesiyle kurulan yapay zekâ sesleri için",
   "Only others in the call get it, not your stream output": "Yayın çıkışınız değil, sadece aramadaki diğerleri alır",
   "Only your stream output gets it (music for your viewers), not the call": "Arama değil, sadece yayın çıkışınız alır (izleyicileriniz için müzik)",
-  "Or type a line and it's spoken in the voice": "Ya da bir satır yazın, o sesle söylensin",
   "Other pasted links": "Yapıştırılan diğer bağlantılar",
   "Others hear only the spoken voice, not your real one.": "Diğerleri gerçek sesinizi değil, sadece okunan sesi duyar.",
   "Others in the call and your stream output both get it": "Aramadaki diğerleri de yayın çıkışınız da alır",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Efekti kaldır",
   "Remove voice": "Sesi kaldır",
   "Add to": "Şuraya ekle",
-  "AI": "YZ",
   "Check your API key.": "API anahtarını kontrol et.",
   "Couldn't connect to {name}.": "{name} hizmetine bağlanılamadı.",
   "Create a voice": "Ses oluştur",
@@ -5647,5 +5645,10 @@
   "Add sound files": "Ses dosyası ekle",
   "Get free sounds": "Ücretsiz ses al",
   "Pick sound files on this PC": "Bu bilgisayardan ses dosyaları seç",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hazır ses paketleri: mimler, oyun, TV ve daha fazlası. Tek tıkla birini ekle"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hazır ses paketleri: mimler, oyun, TV ve daha fazlası. Tek tıkla birini ekle",
+  "An AI makes it": "Bir yapay zekâ yapar",
+  "Describe a voice": "Bir ses tarif et",
+  "Read by: {voice}": "Okuyan: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Nasıl duyulması gerektiğini söyle, anahtarın olan bir yapay zekâ hizmeti efektleri seçsin",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} yazdıklarını okur (açıksa yapay zekâ sesi veya ses değiştirici de onu değiştirir). Başka bir ses seçmek için tıkla."
 }

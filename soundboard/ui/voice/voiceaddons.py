@@ -150,8 +150,6 @@ class VoiceAddons(_Panel):
         self.clean.follow_offline()
         if (bar := getattr(self, "setups_bar", None)) is not None:   # (not made yet at start)
             bar.follow_offline()
-        if (ai := getattr(self, "btn_voice_design", None)) is not None:   # (it goes online)
-            ai.setVisible(not off)
         shown = {"ai": not off or self.ai.ready(),
                  "speak": spoken.heard() and (not off or self.speech.recognition_ready()
                                               or self.speech.installs._installing)}

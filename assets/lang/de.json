@@ -1715,7 +1715,6 @@
   "Only for AI voices installed with the Get AI voices button": "Nur für KI-Stimmen, die mit dem Knopf „KI-Stimmen holen“ installiert wurden",
   "Only others in the call get it, not your stream output": "Nur andere im Anruf bekommen es, nicht dein Stream-Ausgang",
   "Only your stream output gets it (music for your viewers), not the call": "Nur dein Stream-Ausgang bekommt es (Musik für deine Zuschauer), nicht der Anruf",
-  "Or type a line and it's spoken in the voice": "Oder tipp einen Satz, und er wird mit der Stimme gesprochen",
   "Other pasted links": "Andere eingefügte Links",
   "Others hear only the spoken voice, not your real one.": "Andere hören nur die gesprochene Stimme, nicht deine echte.",
   "Others in the call and your stream output both get it": "Andere im Anruf und dein Stream-Ausgang bekommen es beide",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Effekt entfernen",
   "Remove voice": "Stimme entfernen",
   "Add to": "Hinzufügen zu",
-  "AI": "KI",
   "Check your API key.": "Prüf deinen API-Schlüssel.",
   "Couldn't connect to {name}.": "Verbindung zu {name} fehlgeschlagen.",
   "Create a voice": "Stimme erstellen",
@@ -5647,5 +5645,10 @@
   "Add sound files": "Sounddateien hinzufügen",
   "Get free sounds": "Kostenlose Sounds holen",
   "Pick sound files on this PC": "Sounddateien auf diesem PC auswählen",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Fertige Soundpakete: Memes, Gaming, TV und mehr. Mit einem Klick hinzufügen"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Fertige Soundpakete: Memes, Gaming, TV und mehr. Mit einem Klick hinzufügen",
+  "An AI makes it": "Eine KI macht sie",
+  "Describe a voice": "Stimme beschreiben",
+  "Read by: {voice}": "Gelesen von: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Sag, wie sie klingen soll, und ein KI-Dienst, für den du einen Schlüssel hast, wählt die Effekte",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} liest, was du tippst (eine KI-Stimme oder der Stimmverzerrer ändert es auch, wenn sie an sind). Klick, um eine andere Stimme zu wählen."
 }

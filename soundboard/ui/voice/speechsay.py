@@ -26,6 +26,12 @@ else:
     _Panel = object
 
 SAY_CLIP_MAX = 5000   # characters of copied text said at once (a whole page is minutes)
+READER_MAX = 18       # characters of the voice's name on the Say bar's Read by
+
+
+def short_name(name: str) -> str:
+    """A voice's name cut to fit the Say bar (the tooltip has all of it)."""
+    return name if len(name) <= READER_MAX else name[:READER_MAX - 1].rstrip() + "…"
 
 
 class SpeechSay(_Panel):
@@ -163,29 +169,63 @@ class SpeechSay(_Panel):
         self.ed.setText(self.history[i]["text"])
         return True
 
+    def reader_name(self) -> str:
+        """The computer voice reading typed lines, as the voice list names it."""
+        if self.cb_voice.isEnabled() or self.cb_voice.currentData():
+            return self.cb_voice.currentText()
+        return _("Windows default")   # (still loading, or speech isn't working)
+
+    def show_reader(self, *_a):
+        """The Say bar's Read by names the voice picked now."""
+        name = self.reader_name()
+        b = self.b_reader
+        b.setAccessibleName(_("Read by: {voice}", voice=name))
+        b.setToolTip(_("{voice} reads what you type (an AI voice or the voice changer, "
+                       "when one is on, changes it too). Click to pick another voice.",
+                       voice=name))
+        self._reader_texts = (_("Read by: {voice}", voice=short_name(name)),
+                              short_name(name), "")
+        self._fit_say_bar()
+
     def _fit_say_bar(self):
-        """Save as sound shows its words while the box beside it still has room for
-        "Type here"; narrower, just its + (the tooltip says the rest), so the box isn't
-        cut to its first letters."""
-        b, ed = self.b_keep, self.ed
-        word = _("Save as sound")
-        shown = b.text()
-        b.setText(word)
+        """Narrower and narrower, the box beside them keeping room for "Type here":
+        Read by loses its words, then its name (its icon stays: the tooltip says the
+        rest), then Save as sound shows just its +, so the box isn't cut to its first
+        letters."""
+        b, ed, r = self.b_keep, self.ed, self.b_reader
         lay = self.say_bar.layout()
         if lay is None:
             return
+        word = _("Save as sound")
+        texts = getattr(self, "_reader_texts", ("", "", ""))
+        shown = b.text(), r.text()
         m = lay.contentsMargins()
-        others = sum(w.sizeHint().width() for w in (widget_at(lay, i) for i in range(lay.count()))
-                     if w is not None and w is not ed and not w.isHidden())
         gaps = lay.spacing() * max(lay.count() - 1, 0)
-        room = self.say_bar.width() - m.left() - m.right() - others - gaps
         need = ed.fontMetrics().horizontalAdvance(_("Type here")) + 64
         # ...and the box's own icons at its end (history, long text)
         need += sum(t.sizeHint().width() for t in ed.findChildren(QToolButton))
-        want = word if room >= need else ""
-        b.setText(shown)
-        if b.text() != want:   # changed only when it must (no resize loop)
-            b.setText(want)
+        # its floor is its icon alone: with its words it held the whole tab wider than
+        # the window could go, so this never got the narrower width to fit to
+        held = r.text()
+        r.setText("")
+        r.setMinimumWidth(r.sizeHint().width())
+        r.setText(held)
+        steps = [(word, t) for t in texts] + [("", texts[-1])]
+        want = steps[-1]
+        for keep, read in steps:
+            b.setText(keep)
+            r.setText(read)
+            others = sum(w.sizeHint().width()
+                         for w in (widget_at(lay, i) for i in range(lay.count()))
+                         if w is not None and w is not ed and not w.isHidden())
+            if self.say_bar.width() - m.left() - m.right() - others - gaps >= need:
+                want = (keep, read)
+                break
+        b.setText(shown[0])
+        r.setText(shown[1])
+        if (b.text(), r.text()) != want:   # changed only when it must (no resize loop)
+            b.setText(want[0])
+            r.setText(want[1])
 
     def _save_line(self, text: str = ""):
         """Save as sound: `text` (a history row's), else the typed line, else the last
@@ -230,6 +270,7 @@ class SpeechSay(_Panel):
         self.cb_voice.setCurrentIndex(max(0, found))
         self.cb_voice.setEnabled(bool(voices))
         self.cb_voice.blockSignals(False)
+        self.show_reader()
         # speak in the voice the list shows: a saved voice that's been uninstalled
         # shows as "Windows default", and asking for it would fail every line
         self.ctl.speaker.voice = self.cb_voice.currentData() or ""
