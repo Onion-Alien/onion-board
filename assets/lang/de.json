@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Braucht KI-Stimmen",
   "Needs an update": "Update nötig",
   "Needs repair": "Reparatur nötig",
-  "Minimise {section}": "{section} einklappen",
-  "Show {section}": "{section} anzeigen"
+  "Clip voices": "Clip-Stimmen",
+  "Sounds and typed words in the voice of a short clip": "Sounds und getippte Wörter mit der Stimme aus einem kurzen Clip",
+  "Trained voices": "Trainierte Stimmen",
+  "Voices you trained yourself: import one, or train one here": "Selbst trainierte Stimmen: eine importieren oder hier trainieren"
 }

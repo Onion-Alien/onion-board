@@ -5639,6 +5639,8 @@
   "Needs AI voices": "AI hangok kellenek",
   "Needs an update": "Frissítés kell",
   "Needs repair": "Javítás kell",
-  "Minimise {section}": "{section} összecsukása",
-  "Show {section}": "{section} megjelenítése"
+  "Clip voices": "Klip-hangok",
+  "Sounds and typed words in the voice of a short clip": "Hangok és begépelt szöveg egy rövid klip hangján",
+  "Trained voices": "Tanított hangok",
+  "Voices you trained yourself: import one, or train one here": "Saját tanítású hangok: importálj egyet, vagy taníts itt"
 }

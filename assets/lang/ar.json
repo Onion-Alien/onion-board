@@ -6051,6 +6051,8 @@
   "Needs AI voices": "يحتاج أصوات الذكاء الاصطناعي",
   "Needs an update": "يحتاج إلى تحديث",
   "Needs repair": "يحتاج إلى إصلاح",
-  "Minimise {section}": "تصغير {section}",
-  "Show {section}": "إظهار {section}"
+  "Clip voices": "أصوات من مقطع",
+  "Sounds and typed words in the voice of a short clip": "أصوات ونصوص مكتوبة بصوت مقطع قصير",
+  "Trained voices": "أصوات مُدرَّبة",
+  "Voices you trained yourself: import one, or train one here": "أصوات درّبتها بنفسك: استورد واحدًا أو درّب واحدًا هنا"
 }

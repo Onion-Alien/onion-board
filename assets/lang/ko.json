@@ -5536,6 +5536,8 @@
   "Needs AI voices": "AI 음성 필요",
   "Needs an update": "업데이트 필요",
   "Needs repair": "복구 필요",
-  "Minimise {section}": "{section} 접기",
-  "Show {section}": "{section} 펼치기"
+  "Clip voices": "클립 음성",
+  "Sounds and typed words in the voice of a short clip": "짧은 클립의 목소리로 사운드와 입력한 글",
+  "Trained voices": "학습한 음성",
+  "Voices you trained yourself: import one, or train one here": "직접 학습한 음성: 가져오거나 여기서 학습"
 }

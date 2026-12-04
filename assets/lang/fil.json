@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Kailangan ng mga AI voice",
   "Needs an update": "Kailangang i-update",
   "Needs repair": "Kailangang ayusin",
-  "Minimise {section}": "I-minimize ang {section}",
-  "Show {section}": "Ipakita ang {section}"
+  "Clip voices": "Mga boses mula sa clip",
+  "Sounds and typed words in the voice of a short clip": "Mga tunog at tinipang salita sa boses ng maikling clip",
+  "Trained voices": "Mga na-train na boses",
+  "Voices you trained yourself: import one, or train one here": "Mga boses na ikaw mismo ang nag-train: mag-import o mag-train dito"
 }

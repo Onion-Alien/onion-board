@@ -5536,6 +5536,8 @@
   "Needs AI voices": "ต้องมีเสียง AI",
   "Needs an update": "ต้องอัปเดต",
   "Needs repair": "ต้องซ่อมแซม",
-  "Minimise {section}": "ย่อ {section}",
-  "Show {section}": "แสดง {section}"
+  "Clip voices": "เสียงจากคลิป",
+  "Sounds and typed words in the voice of a short clip": "เสียงและข้อความที่พิมพ์ด้วยเสียงจากคลิปสั้น",
+  "Trained voices": "เสียงที่ฝึกเอง",
+  "Voices you trained yourself: import one, or train one here": "เสียงที่คุณฝึกเอง: นำเข้าหรือฝึกที่นี่"
 }

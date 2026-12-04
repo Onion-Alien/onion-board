@@ -5639,6 +5639,8 @@
   "Needs AI voices": "AI आवाज़ें चाहिए",
   "Needs an update": "अपडेट करना होगा",
   "Needs repair": "ठीक करना होगा",
-  "Minimise {section}": "{section} छोटा करें",
-  "Show {section}": "{section} दिखाएँ"
+  "Clip voices": "क्लिप की आवाज़ें",
+  "Sounds and typed words in the voice of a short clip": "छोटी क्लिप की आवाज़ में साउंड और टाइप किए शब्द",
+  "Trained voices": "ट्रेन की हुई आवाज़ें",
+  "Voices you trained yourself: import one, or train one here": "आपकी खुद ट्रेन की हुई आवाज़ें: एक इम्पोर्ट करें या यहाँ ट्रेन करें"
 }

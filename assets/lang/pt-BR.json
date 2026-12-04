@@ -5639,6 +5639,8 @@
   "Needs AI voices": "Precisa das vozes de IA",
   "Needs an update": "Precisa atualizar",
   "Needs repair": "Precisa de reparo",
-  "Minimise {section}": "Minimizar {section}",
-  "Show {section}": "Mostrar {section}"
+  "Clip voices": "Vozes de um clipe",
+  "Sounds and typed words in the voice of a short clip": "Sons e texto digitado com a voz de um clipe curto",
+  "Trained voices": "Vozes treinadas",
+  "Voices you trained yourself: import one, or train one here": "Vozes que você treinou: importe uma ou treine uma aqui"
 }

@@ -5742,6 +5742,8 @@
   "Needs AI voices": "Are nevoie de voci AI",
   "Needs an update": "Trebuie actualizat",
   "Needs repair": "Trebuie reparat",
-  "Minimise {section}": "Restrânge {section}",
-  "Show {section}": "Arată {section}"
+  "Clip voices": "Voci din clip",
+  "Sounds and typed words in the voice of a short clip": "Sunete și cuvinte scrise cu vocea dintr-un clip scurt",
+  "Trained voices": "Voci antrenate",
+  "Voices you trained yourself: import one, or train one here": "Voci antrenate de tine: importă una sau antrenează una aici"
 }

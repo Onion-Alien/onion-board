@@ -535,6 +535,7 @@ QFrame#picked QLabel#pickedname { color:$text_hi; font-size:11pt; font-weight:70
 QFrame#picked QLabel#pickedkind { color:$muted; font-size:11pt; }
 /* Spacious controls only in Voice and Setup cards. */
 QFrame#card[roomy="true"] QPushButton { padding:9px 14px; min-height:18px; }
+QFrame#card[roomy="true"] QWidget#subtabs QPushButton#filterchip { padding:4px 12px; }
 /* Edit sound Advanced's button row (ui/sounds/editadvanced.py): a touch bigger */
 QPushButton[roomier="true"], QFrame#card QPushButton[roomier="true"] { padding:8px 13px; }
 /* the reset family (panel.reset_button): a slim muted link with the reset arrow, the

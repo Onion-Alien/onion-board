@@ -5536,6 +5536,8 @@
   "Needs AI voices": "AI ボイスが必要",
   "Needs an update": "更新が必要",
   "Needs repair": "修復が必要",
-  "Minimise {section}": "{section} を折りたたむ",
-  "Show {section}": "{section} を表示"
+  "Clip voices": "クリップのボイス",
+  "Sounds and typed words in the voice of a short clip": "短いクリップの声でサウンドや入力した文を再生",
+  "Trained voices": "学習したボイス",
+  "Voices you trained yourself: import one, or train one here": "自分で学習させたボイス：読み込むか、ここで学習"
 }

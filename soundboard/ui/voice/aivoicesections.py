@@ -6,17 +6,14 @@ status pill and a ⋯ menu with what's done to the add-on itself, Update and Rem
 one muted line saying what its voices do, then its own voices and controls under it.
 An add-on that isn't set up yet shows a `GetBox` there: a picture, what it is and its
 size, one Get button and the download's progress, the same box in every section.
-They follow each other down the card, open at first. With voices installed the card is
-far taller than the window, so each heading ends in a minimise arrow: a section someone
-doesn't use folds to its heading line (its pill still says how it is), and stays folded
-after a restart (AiVoicePanel saves which).
+AiVoicePanel puts them on its tabs, one kind of voice a tab (two sections on some).
 """
 from __future__ import annotations
 
 import logging
 from collections.abc import Callable
 
-from PySide6.QtCore import QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
@@ -144,13 +141,10 @@ class _Pill(QLabel):
 
 class SourceSection(QWidget):
     """One source of voices on the AI voices card: `body` takes its voices and controls.
-    `end`: more parts at the far end of the heading, before its pill, ⋯ menu and
-    minimise arrow."""
-    folded = Signal(bool)   # the minimise arrow was clicked: folded now, or open
+    `end`: more parts at the far end of the heading, before its pill and ⋯ menu."""
 
     def __init__(self, title: str, icon: str, words: str, end=()):
         super().__init__()
-        self._title_text = title
         self.pill = _Pill()
         self.pill.setObjectName("pill")
         # (as tall as its 10 px corners need: Qt draws a shorter one square)
@@ -162,50 +156,18 @@ class SourceSection(QWidget):
         self.menu = DropdownMenu(self.more)
         self.menu.setToolTipsVisible(True)
         self.more.clicked.connect(self._open_menu)
-        self.fold = icon_button("fold_up", "")
-        self.fold.setFixedSize(28, 28)
-        self.fold.clicked.connect(lambda: self.set_folded(not self.is_folded(), user=True))
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(4)
-        row, self.title, _marks = heading_row(
-            title, icon, end=(*end, self.pill, self.more, self.fold))
+        row, self.title, _marks = heading_row(title, icon, end=(*end, self.pill, self.more))
         v.addLayout(row)
-        # the words and the body: what folds away
-        self.inside = QWidget()
-        iv = QVBoxLayout(self.inside)
-        iv.setContentsMargins(0, 0, 0, 0)
-        iv.setSpacing(4)
         self.words = hint_label(words)
-        iv.addWidget(self.words)
-        iv.addSpacing(8)
+        v.addWidget(self.words)
+        v.addSpacing(8)
         self.body = QVBoxLayout()
         self.body.setContentsMargins(0, 0, 0, 0)
         self.body.setSpacing(12)
-        iv.addLayout(self.body)
-        v.addWidget(self.inside)
-        self._tip_fold()
-
-    # ------------------------------------------------------------ minimise
-    def is_folded(self) -> bool:
-        return self.inside.isHidden()
-
-    def set_folded(self, on: bool, user: bool = False):
-        """Fold the section to its heading line (`on`) or open it; `user`: the arrow was
-        clicked, so `folded` tells the panel to save it."""
-        if on == self.is_folded():
-            return
-        self.inside.setVisible(not on)
-        icons.set_icon(self.fold, "fold_open" if on else "fold_up")
-        self._tip_fold()
-        if user:
-            self.folded.emit(on)
-
-    def _tip_fold(self):
-        tip = (_("Show {section}", section=self._title_text) if self.is_folded() else
-               _("Minimise {section}", section=self._title_text))
-        self.fold.setToolTip(tip)
-        self.fold.setAccessibleName(tip)
+        v.addLayout(self.body)
 
     # ------------------------------------------------------------ the heading's end
     def set_status(self, text: str = "", tone: str = ""):
@@ -220,8 +182,7 @@ class SourceSection(QWidget):
         if not self.pill.text():
             self.pill.hide()
             return
-        parts = [self.title, self.pill, self.fold] + (
-            [self.more] if not self.more.isHidden() else [])
+        parts = [self.title, self.pill] + ([self.more] if not self.more.isHidden() else [])
         need = sum(w.sizeHint().width() for w in parts) + 18 + 8 * len(parts)
         self.pill.setVisible(self.width() >= need or not self.isVisible())
 
