@@ -399,7 +399,6 @@
   "Type something first": "พิมพ์อะไรก่อน",
   "Undo": "เลิกทำ",
   "Undo the trim: play the whole sound": "เลิกตัด: เล่นทั้งเสียง",
-  "Unlock": "ปลดล็อก",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "ปลดล็อกความเร็วสุดเพี้ยน (ถึง {redline:g}x) และพิตช์ (±{hi:g} st)",
   "Up next": "ถัดไป",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "ถัดไป: “{name}” (+อีก {n}) · หยุดทั้งหมด จะล้างคิว",

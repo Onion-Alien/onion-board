@@ -1048,7 +1048,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Under <b>Avancerede indstillinger</b> skal du slå <b>FRA</b>: <b>Støjreduktion</b>, <b>Ekkoannullering</b> og <b>Automatisk lydstyrke-/forstærkningskontrol</b>.",
   "Undo": "Fortryd",
   "Undo the trim: play the whole sound": "Fortryd beskæringen: afspil hele lyden",
-  "Unlock": "Lås op",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Lås op for fjollede hastigheder (op til {redline:g}x) og tonehøjde (±{hi:g} st)",
   "Up next": "Næste i køen",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Næste i køen: “{name}” (+{n} mere) · Stop alt rydder køen",

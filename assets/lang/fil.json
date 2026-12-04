@@ -1074,7 +1074,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Sa ilalim ng <b>Advanced options</b>, i-<b>OFF</b> ang: <b>Noise cancellation</b>, <b>Echo cancellation</b> at <b>Automatic volume/gain control</b>.",
   "Undo": "I-undo",
   "Undo the trim: play the whole sound": "I-undo ang trim: i-play ang buong sound",
-  "Unlock": "I-unlock",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "I-unlock ang kalokohang bilis (hanggang {redline:g}x) at pitch (±{hi:g} st)",
   "Up next": "Susunod",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Susunod: “{name}” (+{n} pa) · nililinis ng Itigil lahat ang queue",

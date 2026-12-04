@@ -1055,7 +1055,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Στο <b>Advanced options</b>, <b>ΚΛΕΙΣΕ</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> και <b>Automatic volume/gain control</b>.",
   "Undo": "Αναίρεση",
   "Undo the trim: play the whole sound": "Αναίρεση κοψίματος: παίξε όλο τον ήχο",
-  "Unlock": "Ξεκλείδωμα",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Ξεκλείδωσε τρελές ταχύτητες (έως {redline:g}x) και τόνο (±{hi:g} st)",
   "Up next": "Επόμενο",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Επόμενο: «{name}» (+{n} ακόμα) · το Σταμάτα όλα αδειάζει την ουρά",

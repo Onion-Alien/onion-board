@@ -429,7 +429,6 @@
   "Type something first": "اكتب شيئًا أولًا",
   "Undo": "تراجع",
   "Undo the trim: play the whole sound": "تراجع عن القصّ: شغّل الصوت كاملًا",
-  "Unlock": "فتح",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "افتح سرعات مجنونة (حتى {redline:g}x) وحدّة (±{hi:g} st)",
   "Up next": "التالي",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "التالي: “{name}” (+{n} أخرى) · إيقاف الكل يمسح قائمة الانتظار",

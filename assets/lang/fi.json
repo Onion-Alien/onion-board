@@ -1055,7 +1055,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Laita kohdassa <b>Lisäasetukset</b> <b>POIS</b>: <b>Melunvaimennus</b>, <b>Kaiunpoisto</b> ja <b>Automaattinen äänenvoimakkuuden/vahvistuksen säätö</b>.",
   "Undo": "Kumoa",
   "Undo the trim: play the whole sound": "Kumoa rajaus: soita koko ääni",
-  "Unlock": "Vapauta",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Vapauta hassut nopeudet (jopa {redline:g}x) ja sävelkorkeus (±{hi:g} st)",
   "Up next": "Seuraavana",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Seuraavana: “{name}” (+{n} lisää) · Pysäytä kaikki tyhjentää jonon",

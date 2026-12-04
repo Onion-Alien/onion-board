@@ -995,7 +995,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "В <b>Advanced options</b> <b>ИЗКЛЮЧИ</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> и <b>Automatic volume/gain control</b>.",
   "Undo": "Отмени",
   "Undo the trim: play the whole sound": "Отмени изрязването: пускай целия звук",
-  "Unlock": "Отключи",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Отключи щури скорости (до {redline:g}x) и тон (±{hi:g} пт)",
   "Up next": "Следва",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Следва: „{name}“ (+ още {n}) · Спри всичко изчиства опашката",
