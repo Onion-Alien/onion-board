@@ -7,3 +7,5 @@ torchaudio==2.11.0+cpu
 onnx==1.23.1
 numpy==2.5.5
 tqdm==4.70.1
+# RVC voices (rvc.py): said on sounds with ONNX, like the AI voices add-on
+onnxruntime==1.32.0

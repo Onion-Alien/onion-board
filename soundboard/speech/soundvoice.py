@@ -58,6 +58,13 @@ def render(mono: np.ndarray, rate: int, voice_id: str, pitch: float = 0.0,
             return clipvoices.render(mono, rate, voice_id, cancel=cancel, progress=progress)
         except clipvoices.Unavailable as e:
             raise Unavailable(str(e)) from None
+    from soundboard.speech import rvcvoices
+    if rvcvoices.is_rvc(voice_id):      # an RVC model you imported: the converter says it
+        try:
+            return rvcvoices.render(mono, rate, voice_id, pitch, cancel=cancel,
+                                    progress=progress)
+        except rvcvoices.Unavailable as e:
+            raise Unavailable(str(e)) from None
     if len(mono) / rate > MAX_S:
         raise Unavailable(f"longer than {MAX_S:.0f} s")
     mod = mod or module()

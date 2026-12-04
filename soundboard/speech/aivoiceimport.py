@@ -82,10 +82,10 @@ def version_ok(module) -> bool:
 
 # ------------------------------------------------------------ what was dropped
 class Refused(Exception):
-    """Not something this can import. `why`: "rvc" (an RVC .pth/.onnx: not yet),
-    "vst" (a Beatrice VST voice folder's .bin without its checkpoint), "missing" (the
-    voice's folder, its checkpoint not beside it), "size" (far too small or big) or
-    "unknown"."""
+    """Not something this can import. `why`: "index" (an RVC model's .index: its .pth
+    is the voice), "vst" (a Beatrice VST voice folder's .bin without its checkpoint),
+    "missing" (the voice's folder, its checkpoint not beside it), "size" (far too small
+    or big) or "unknown"."""
 
     def __init__(self, why: str):
         super().__init__(why)
@@ -97,6 +97,7 @@ class Found:
     checkpoint: Path
     info: Path | None      # the paraphernalia .toml: names and each voice's own pitch
     name: str              # the name to offer (the .toml's first voice, else the file's)
+    kind: str = "beatrice"   # or "rvc": an RVC .pth/.onnx (speech/rvcvoices.py)
 
 
 def _model_name(p: Path) -> str:
@@ -127,6 +128,28 @@ def _from_paraphernalia(folder: Path) -> Found:
     return Found(ck, tomls[0], _toml_name(tomls[0]) or _model_name(ck))
 
 
+def _rvc_name(p: Path) -> str:
+    """"My_Voice_e200_s4000.pth" -> "My Voice" (no epoch and step counts)."""
+    stem = re.sub(r"(?:_e\d+)?(?:_s\d+)?$", "", p.stem.split(".")[0])
+    base = clean_name(stem.replace("_", " "))
+    return base[:1].upper() + base[1:] if base else _("My voice")
+
+
+def _rvc(p: Path) -> Found:
+    """An RVC model: a .pth (torch's zip, or its older pickle) or an exported .onnx."""
+    try:
+        size = p.stat().st_size
+        with open(p, "rb") as f:
+            head = f.read(2)
+    except OSError:
+        raise Refused("unknown") from None
+    if not MIN_BYTES <= size <= MAX_BYTES:
+        raise Refused("size")
+    if p.suffix.lower() == ".pth" and head not in (b"PK", b"\x80\x02"):
+        raise Refused("unknown")
+    return Found(p, None, _rvc_name(p), "rvc")
+
+
 def inspect(p: Path) -> Found:
     """What to import from a dropped or picked file or folder. Raises Refused."""
     p = Path(p)
@@ -135,7 +158,11 @@ def inspect(p: Path) -> Found:
             return _from_paraphernalia(p)
         cks = [c for c in p.glob("checkpoint_*.pt.gz") if c.is_file()]
         if not cks:
-            raise Refused("rvc" if any(p.glob("*.pth")) else "unknown")
+            # an RVC model's folder: its .pth (the newest, when there are a few)
+            rvcs = [c for c in (*p.glob("*.pth"), *p.glob("*.onnx")) if c.is_file()]
+            if rvcs:
+                return _rvc(max(rvcs, key=lambda c: c.stat().st_mtime))
+            raise Refused("index" if any(p.glob("*.index")) else "unknown")
         # the newest step (checkpoint_latest.pt.gz is a copy of it)
         named = [c for c in cks if c.name != "checkpoint_latest.pt.gz"] or cks
         p = max(named, key=lambda c: c.stat().st_mtime)
@@ -146,8 +173,10 @@ def inspect(p: Path) -> Found:
             return _from_paraphernalia(p.parent)
         raise Refused("vst")
     lower = p.name.lower()
-    if lower.endswith((".pth", ".onnx", ".index")):
-        raise Refused("rvc")
+    if lower.endswith((".pth", ".onnx")):
+        return _rvc(p)
+    if lower.endswith(".index"):
+        raise Refused("index")
     if not lower.endswith((".pt.gz", ".pt")):
         raise Refused("unknown")
     try:
@@ -181,30 +210,39 @@ def clean_name(name) -> str:
 
 # ------------------------------------------------------------ the imported voices
 class Store:
-    """Your imported voices (`voices`), read from and saved to path()."""
+    """Your imported voices (`voices`), read from and saved to file() (path(); the RVC
+    voices' list, speech/rvcvoices.py, is one of these with its own file and fields)."""
 
     def __init__(self):
         self.voices: list[dict] = []
         self.reload()
 
+    def file(self) -> Path:
+        return path()
+
+    def clean(self, raw) -> dict | None:
+        return clean(raw)
+
     def reload(self):
+        f = self.file()
         try:
-            raw = json.loads(path().read_text(encoding="utf-8")).get("voices", [])
+            raw = json.loads(f.read_text(encoding="utf-8")).get("voices", [])
         except FileNotFoundError:
             raw = []
         except (OSError, ValueError, AttributeError):
-            log.warning("couldn't read %s", path(), exc_info=True)
+            log.warning("couldn't read %s", f, exc_info=True)
             raw = []
-        self.voices = [v for v in (clean(r) for r in raw if isinstance(raw, list)) if v]
+        self.voices = [v for v in (self.clean(r) for r in raw if isinstance(raw, list)) if v]
 
     def save(self) -> bool:
+        f = self.file()
         try:
-            path().parent.mkdir(parents=True, exist_ok=True)
-            library.atomic_write_text(path(), json.dumps({"voices": self.voices}, indent=1,
-                                                         ensure_ascii=False))
+            f.parent.mkdir(parents=True, exist_ok=True)
+            library.atomic_write_text(f, json.dumps({"voices": self.voices}, indent=1,
+                                                    ensure_ascii=False))
             return True
         except OSError:
-            log.exception("couldn't save %s", path())
+            log.exception("couldn't save %s", f)
             return False
 
     def full(self) -> bool:

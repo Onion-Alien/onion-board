@@ -1,0 +1,4 @@
+# downloaded on the PC, never shipped or committed
+.venv/
+trainer/
+rvc-shared/

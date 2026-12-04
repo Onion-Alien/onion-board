@@ -61,8 +61,9 @@ def test_a_checkpoint_without_names_is_named_after_its_file(tmp_path):
 
 
 @pytest.mark.parametrize("name, head, big, why", [
-    ("voice.pth", b"PK", True, "rvc"),
-    ("voice.onnx", b"x", False, "rvc"),
+    ("voice.pth", b"PK", False, "size"),
+    ("voice.pth", b"<html>", True, "unknown"),
+    ("added_IVF256_Flat_nprobe_1_voice_v2.index", b"x", True, "index"),
     ("song.mp3", b"x", False, "unknown"),
     ("checkpoint_tiny.pt.gz", bytes([0x1F, 0x8B]), False, "size"),
     ("checkpoint_fake.pt.gz", b"not gzip", True, "unknown"),
@@ -373,10 +374,10 @@ def test_an_old_ai_voices_add_on_hides_them_and_offers_update(qapp, app_dir, tmp
 def test_a_file_that_cant_be_imported_says_so_under_the_cards(qapp, app_dir, tmp_path):
     p = _panel(tmp_path)
     try:
-        f = tmp_path / "voice.pth"
+        f = tmp_path / "voice.index"
         f.write_bytes(b"x")
         p.sec_import.start(f)
-        assert not p.sec_import.note.isHidden() and "RVC" in p.sec_import.note.text()
+        assert not p.sec_import.note.isHidden() and ".pth" in p.sec_import.note.text()
     finally:
         p.shutdown()
         p.deleteLater()
@@ -445,6 +446,7 @@ def test_the_section_says_why_an_import_failed(qapp, app_dir, tmp_path):
 def test_every_failure_has_its_own_words():
     from soundboard.ui.voice.aivoiceimport import failed_text, refused_text
     whys = ("install", "unsafe", "not-beatrice", "version", "memory", "setup", "wont-run",
-            "timeout", "disk", "full")
+            "timeout", "disk", "full", "not-rvc", "rvc-version", "rvc-disk",
+            "rvc-wont-run")
     assert len({failed_text(w) for w in whys}) == len(whys)
-    assert len({refused_text(w) for w in ("rvc", "vst", "missing", "size", "unknown")}) == 5
+    assert len({refused_text(w) for w in ("index", "vst", "missing", "size", "unknown")}) == 5
