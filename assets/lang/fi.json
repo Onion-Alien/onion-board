@@ -5663,7 +5663,5 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Itse opettamasi äänet: Beatrice-äänillä puhut, RVC-ääniä (.pth) käytät äänissä.",
   "Your RVC model. Said on your PC, for sounds only.": "Oma RVC-mallisi. Toimii PC:lläsi, vain äänille.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” on valmis: käytä sitä äänessä (Muokkaa ääntä → Efektit → Puhe).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Muunnos onnistui, mutta testilausetta ei saatu sanottua tällä PC:llä. Yritä uudelleen tai valitse toinen malli.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Äänet soivat yhä, vanhalla tavalla, ja voivat pätkiä, kun tietokoneesi on kuormitettu. Onion Boardin uudelleenasennus yleensä korjaa tämän.",
-  "The audio engine didn't start": "Äänimoottori ei käynnistynyt"
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Muunnos onnistui, mutta testilausetta ei saatu sanottua tällä PC:llä. Yritä uudelleen tai valitse toinen malli."
 }

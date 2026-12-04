@@ -4,5 +4,4 @@
   the other live tricks still play through the older mixer for now, switching over
   smoothly. Straight into your mic, a block your voice effects are too late for goes out
   with your plain voice, or silent while your voice is changed (your real voice never
-  slips out). If the engine can't start, sounds still play the older way and a card
-  says so.
+  slips out). If the engine can't start, sounds still play the older way.

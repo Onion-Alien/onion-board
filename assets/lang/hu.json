@@ -5663,7 +5663,5 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Saját tanítású hangok: a Beatrice-hangokkal beszélhetsz, az RVC-hangok (.pth) hangokhoz valók.",
   "Your RVC model. Said on your PC, for sounds only.": "A saját RVC-modelled. A gépeden fut, csak hangokhoz.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” kész: használd egy hangnál (Hang szerkesztése → Effektek → Hang).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Az átalakítás sikerült, de ezen a gépen nem tudott kimondani egy tesztmondatot. Próbáld újra, vagy válassz másik modellt.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "A hangok továbbra is szólnak, a régebbi módon, és akadozhatnak, ha a géped leterhelt. Az Onion Board újratelepítése általában megoldja.",
-  "The audio engine didn't start": "A hangmotor nem indult el"
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Az átalakítás sikerült, de ezen a gépen nem tudott kimondani egy tesztmondatot. Próbáld újra, vagy válassz másik modellt."
 }

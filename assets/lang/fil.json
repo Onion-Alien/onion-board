@@ -5663,7 +5663,5 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Mga voice na ikaw mismo ang nag-train: Beatrice para makipag-usap, RVC (.pth) para sa sounds.",
   "Your RVC model. Said on your PC, for sounds only.": "Ang RVC model mo. Tumatakbo sa PC mo, para sa sounds lang.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Handa na ang “{name}”: gamitin ito sa isang sound (I-edit ang sound → Effects → Voice).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Tumutugtog pa rin ang mga sound, sa lumang paraan, at puwedeng mag-stutter kapag busy ang PC mo. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
-  "The audio engine didn't start": "Hindi nagsimula ang audio engine"
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model."
 }
