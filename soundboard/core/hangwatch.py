@@ -78,7 +78,7 @@ class HangWatch(QObject):
         self.saved = None               # the last freeze report's file
         self._ui = threading.get_ident()
         self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
-        self.late = 0.0                 # the watch's average wait for the GIL (_cpu_use)
+        self.late = 0.0                 # the watch's typical wait for the GIL (_cpu_use)
         self._stop = threading.Event()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
@@ -173,7 +173,7 @@ class HangWatch(QObject):
         """How busy each thread is (share of one core, over CPU_SAMPLE_S), by ident.
         A stuck window using no CPU waits on something (a lock, the disk, the GIL that
         a busy thread holds); one at 100% is working itself. {} where unknown. Also
-        notes in `late` how long the watch waited for the GIL on average, and in
+        notes in `late` how long the watch typically waited for the GIL (the median), and in
         `waiting` every thread when that was LATE_S or more (WAITING_NOTE). time.sleep
         ends on a precise timer, at a moment that has nothing to do with the lock, so
         its lateness is a fair sample of how long the lock was held."""
@@ -182,15 +182,18 @@ class HangWatch(QObject):
         before, t0 = cpu_times(ids), time.monotonic()
         if not before:
             return {}
-        step, late = CPU_SAMPLE_S / LOOKS, 0.0
+        step, lates = CPU_SAMPLE_S / LOOKS, []
         for _ in range(LOOKS):
             t = time.perf_counter()
             time.sleep(step)
-            late += max(0.0, time.perf_counter() - t - step)
+            lates.append(max(0.0, time.perf_counter() - t - step))
             if self._stop.is_set():
                 return {}
         after, dt = cpu_times(ids), time.monotonic() - t0
-        self.late = late / LOOKS
+        # the middle one, not the average: a held lock makes every sleep late, while a
+        # busy PC (a shared CI machine) makes a few very late and dragged the average
+        # over LATE_S, so a thread running its own Python was taken for one waiting
+        self.late = sorted(lates)[len(lates) // 2]
         self.waiting = set(ids) if self.late >= LATE_S else set()
         return {i: max(0.0, after[i] - before[i]) / dt for i in before if i in after}
 
