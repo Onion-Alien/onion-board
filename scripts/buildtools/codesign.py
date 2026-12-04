@@ -33,7 +33,8 @@ def own_files() -> list[str]:
     from soundboard.core.helperexe import HELPERS
     return (["OnionBoard.exe"]
             + [f"{stem}.exe" for stem, _ in HELPERS.values()]
-            + [f"{HELPER_DIR}/obmichelper.exe", EFFECT, "_internal/dsp/obdsp.dll"])
+            + [f"{HELPER_DIR}/obmichelper.exe", EFFECT, "_internal/dsp/obdsp.dll",
+               "_internal/engine/obengine.dll"])
 
 
 def collect(dist: Path, out: Path) -> int:

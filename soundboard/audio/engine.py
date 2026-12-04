@@ -42,7 +42,7 @@ import numpy as np
 
 from soundboard.core import pollthread
 from soundboard.mic import destination, directmic
-from soundboard.audio import livefx, mapped
+from soundboard.audio import livefx, mapped, nativeengine
 from soundboard.audio.howl import HowlGuard
 from soundboard.audio.eq import EQ
 from soundboard.audio.sendfx import Limiter, VoiceLeveler
@@ -292,6 +292,66 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
         # a copy of every block sent to the send device while set to a list (the voice chat
         # check compares it with what Discord plays back); None = off
         self.main_tap: list[np.ndarray] | None = None
+        # the native playback engine (nativeengine: off unless switched on): pad sounds in
+        # the headphones play from C++, opened and closed with the headphones' stream
+        self.native = nativeengine.get()
+
+    # ----------------------------------------------------------------- native playback
+    def _native_plain(self) -> bool:
+        """The headphones play the sounds as they are: nothing the native engine can't do
+        yet (live speed, pitch, effects, a voice on the sounds, the EQ on them, hearing
+        what's sent, Test voice). Read on the audio thread: plain attribute reads."""
+        return (self.monitor_sounds and not self.mic_check and not self.voice_test
+                and self.sound_speed == 1.0 and self.sound_pitch == 0.0
+                and not self.sound_fx and not self.sound_voice
+                and not (self.eq_gains is not None and self.eq_target in ("sounds", "all")))
+
+    def _native_fits(self, v: Voice, data, src_rate: int) -> bool:
+        """The native engine can play this new voice in the headphones."""
+        nat = self.native
+        return (nat is not None and nat.device is not None and "mon" in v.data
+                and not v.preview and not v.fixed and not v.sid.startswith("__")
+                and v.live is None and v.line is None and src_rate == nativeengine.RATE
+                and nativeengine.playable(data) and self._native_plain())
+
+    def _native_start(self, v: Voice, data, start: float):
+        nat = self.native
+        if nat is None:
+            return
+        h = nat.play(data, v.gain, loop=v.loop, start=int(start * len(data)),
+                     fade_in=v.fade_in, fade_out=v.fade_out)
+        if h:
+            v.native, v.native_epoch = h, nat.epoch
+
+    def _native_keeps(self, v: Voice, alive: bool) -> bool:
+        """(audio thread, "mon") The native engine still plays `v`. When it can't any more
+        (the headphones went plain to shaped, its stream stopped or reopened), it's faded
+        out there and the Python render takes over from the same place."""
+        nat = self.native
+        if (nat is not None and alive and v.native_epoch == nat.epoch and v.live is None
+                and v.line is None and self._native_plain()):
+            return True
+        if nat is not None:
+            nat.kill(v.native)
+        v.native = 0
+        return False
+
+    def _native_stop(self, v: Voice, fade: float | None = None):
+        """v.stopping was just set: stop it in the engine too (its own fade-out)."""
+        nat = self.native
+        if nat is not None and v.native:
+            nat.stop(v.native, v.fade_out if fade is None else fade)
+
+    def native_follow(self, name: str | None):
+        """(device thread) The headphones' stream opened on `name` (None: closed): the
+        native engine goes with it."""
+        nat = self.native
+        if nat is None:
+            return
+        if name is None:
+            nat.close()
+        else:
+            nat.open(name)
 
     # ----------------------------------------------------------------- direct mic
     # (called on the direct-mic stream every block: opening it is in enginedevices.py)
@@ -508,6 +568,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             if mode in ("restart", "toggle", "solo"):
                 for v in existing:
                     v.stopping = True
+                    self._native_stop(v)
                 if mode == "toggle" and existing:
                     return None
             if mode == "solo":   # other pads only: not previews, cues, TTS or checks
@@ -515,6 +576,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
                     if (v.sid != sid and not v.preview and not v.sid.startswith("__")
                             and not is_fixed(v.sid)):
                         v.stopping = True
+                        self._native_stop(v)
         rates_used = {o: self.rates[o] for o in outs}
         # this runs on the UI thread (or a hotkey's): resampling a song for a 44.1 kHz
         # device takes up to a second, so a copy that isn't ready yet is made on a
@@ -544,6 +606,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             v.seek(start)
             for o in v.data:     # not shared yet: apply it now, so progress() is right
                 v._apply_seek(o)
+        if self._native_fits(v, data, src_rate):
+            self._native_start(v, data, start)
         with self.lock:
             # an output closed or reopened at another rate while we resampled: its
             # data is useless, and a voice waiting on it would never finish
@@ -552,6 +616,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
                 if o not in live or self.rates[o] != rates_used[o]:
                     v.done.add(o)
             if v.finished:
+                self._native_stop(v, 0.0)
                 return None
             self.voices = self.voices + (v,)
         if "main" in v.data:
@@ -648,6 +713,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             for v in self.voices:
                 if v.sid == sid:
                     v.stopping = True
+                    self._native_stop(v)
 
     def swap(self, sid: str, data: np.ndarray, at=None) -> bool:
         """The sound playing as `sid` goes on with `data` (it with other effects) from
@@ -671,6 +737,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             return False
         with self.lock:
             new.paused = paused
+            if paused and new.native and self.native is not None:
+                self.native.pause(new.native, True)
         return True
 
     def set_sound_live(self, sid: str, stage: tuple | None, now: bool = True):
@@ -698,6 +766,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             for v in self.voices:
                 v.fade_out = 0.0
                 v.stopping = True
+            if self.native is not None:
+                self.native.stop_all(0.0)
             self._flush_fx("sounds")
 
     def stop_radio(self):
@@ -720,6 +790,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             for v in self.voices:
                 if v.sid == sid and not v.stopping:
                     v.paused = paused
+                    if v.native and self.native is not None:
+                        self.native.pause(v.native, paused)
 
     def seek(self, sid: str, frac: float) -> bool:
         with self.lock:
@@ -734,6 +806,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             if warming is not None:
                 v.warm = warming
             v.seek(frac)
+            if v.native and self.native is not None:
+                self.native.seek(v.native, frac)
         return True
 
     def state(self, sid: str) -> tuple[float, bool] | None:
@@ -751,6 +825,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             resume = (bool(live) and all(v.paused for v in live)) if on is None else not on
             for v in live:
                 v.paused = not resume
+                if v.native and self.native is not None:
+                    self.native.pause(v.native, not resume)
             return bool(live) and not resume
 
     def set_gain(self, sid: str, gain: float):
@@ -758,6 +834,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, SoundCache):
             for v in self.voices:
                 if v.sid == sid:
                     v.gain = gain
+                    if v.native and self.native is not None:
+                        self.native.gain(v.native, gain)
 
     def set_line(self, sid: str, line: Sequence | None):
         """The playing copies of `sid` follow this volume line (SoundMeta.volume_line;

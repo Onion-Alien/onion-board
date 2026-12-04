@@ -127,6 +127,8 @@ class EngineBus:
         _dests: dict
         _eqs: dict
 
+        native: Any
+
         def direct_stream(self) -> Any: ...
         def _sounds(self, out: str, frames: int, previews_only=False,
                     makeup=True, own=False) -> np.ndarray: ...
@@ -295,6 +297,12 @@ class EngineBus:
                 self._mon_ramp = True
             path, self._mon_path = self._mon_path, path
         out_vol = 0.0 if fade else self.mon_vol
+        nat = self.native
+        if nat is not None:   # the native engine's pad sounds: the same volume, the same meters
+            nat.master(self.mon_vol)
+            pk = nat.peak()
+            self.level_play = max(pk, self.level_play)
+            self.level_mon = max(pk, self.level_mon)
         if path[3]:
             self._mon_sent(outdata, frames, out_vol)
             return

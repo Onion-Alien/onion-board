@@ -927,6 +927,10 @@ class Voice:
     # a mapped.Warming still reading its sound in from disk (Engine.play / seek): held
     # silent where it is until that's done, so the audio thread never waits on the disk
     warm: mapped.Warming | None = None
+    # the native playback engine plays it in the headphones (its handle, 0: Python does):
+    # the "mon" render then runs silent, only for its place (Engine._native_keeps)
+    native: int = 0
+    native_epoch: int = 0
 
     def __post_init__(self):
         self.pos = {o: 0 for o in self.data}
