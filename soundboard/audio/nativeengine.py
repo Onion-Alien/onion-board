@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 7
+ABI = 8
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -45,7 +45,8 @@ LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
-F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED = 1, 2, 4, 8, 16
+F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED, F_LINE = 1, 2, 4, 8, 16, 32
+MAX_LINE = 64        # points in a sound's volume line a lane plays (more: Python)
 MIC_OFF, MIC_RUNNING, MIC_BACK = 0, 1, 2   # the mic pump's state
 MIC_BLOCK = 480        # the most frames of clean mic in one of its blocks
 MAX_SEC = 8
@@ -193,6 +194,7 @@ def _declare(lib):
         ("ob_eng_users", [i], i),
         ("ob_eng_forget", [i], i),
         ("ob_eng_play", [i, u, i, f, i, i64, f, f, c_double], i),
+        ("ob_eng_line", [i, u, vp, i], i),
         ("ob_eng_stop", [i, u, f], i),
         ("ob_eng_pause", [i, u, i], i),
         ("ob_eng_seek", [i, u, f], i),
@@ -353,11 +355,12 @@ class NativeEngine:
     def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
              fade_in: float = 0.0, fade_out: float = 0.0, speed: float = 1.0,
              preview: bool = False, paused: bool = False, fixed: bool = False,
-             staged: bool = False) -> int:
+             staged: bool = False, line: np.ndarray | None = None) -> int:
         """Start `data` (48 kHz stereo, see playable) on `lane`; its handle, or 0 (not
         taken: Python plays it). `fixed`: the app's own playback, which the live speed and
         pitch leave alone. `staged`: it has its own live stage, which comes in the settings
-        (Params.stage): held where it is until then."""
+        (Params.stage): held where it is until then. `line`: its volume line (see
+        line()), sent ahead of it."""
         if not playable(data):
             return 0
         with self.lock:
@@ -371,9 +374,26 @@ class NativeEngine:
             flags = ((F_LOOP if loop else 0) | (F_PREVIEW if preview else 0)
                      | (F_PAUSED if paused else 0) | (F_FIXED if fixed else 0)
                      | (F_STAGED if staged else 0))
+            if line is not None:
+                if not self._line(lane, h, line):
+                    return 0
+                flags |= F_LINE
             ok = self.hold.ob_eng_play(lane, h, sid, float(gain), flags, int(start),
                                        float(fade_in), float(fade_out), float(speed))
             return h if ok else 0
+
+    def line(self, lane: int, handle: int, pts: np.ndarray | None) -> bool:
+        """Voice `handle` follows this volume line from where it is: (n, 3) float64 rows of
+        volumeline.points placed over its sound (seconds from its start, level, bend), at
+        most MAX_LINE; None: its plain fades again."""
+        with self.lock:
+            return self._line(lane, handle, pts)
+
+    def _line(self, lane: int, handle: int, pts: np.ndarray | None) -> bool:
+        if pts is None:
+            return bool(self.hold.ob_eng_line(lane, handle, None, 0))
+        pts = np.ascontiguousarray(pts, np.float64)
+        return bool(self.hold.ob_eng_line(lane, handle, pts.ctypes.data, len(pts)))
 
     def stop(self, lane: int, handle: int, fade: float = 0.0) -> bool:
         with self.lock:

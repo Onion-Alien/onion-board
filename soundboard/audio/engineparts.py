@@ -934,6 +934,7 @@ class Voice:
     nat_epoch: dict = field(default_factory=dict)
     nat_src: np.ndarray | None = None
     nat_wait: bool = False
+    nat_line: dict = field(default_factory=dict)   # out -> the volume line its lane has
 
     def __post_init__(self):
         self.pos = {o: 0 for o in self.data}

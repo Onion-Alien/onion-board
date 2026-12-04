@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 7;
+constexpr int LANES = 3, RINGS = 10, ABI = 8;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -45,6 +45,7 @@ typedef int (*play_t)(int, u32, int, float, int, i64, float, float, double);
 typedef int (*hf_t)(int, u32, float);
 typedef int (*pause_t)(int, u32, int);
 typedef int (*speed_t)(int, u32, double);
+typedef int (*line_t)(int, u32, const double *, int);
 typedef int (*kill_t)(int, u32);
 typedef int (*params_t)(int, const void *, int);
 typedef void (*active_t)(int, int);
@@ -72,6 +73,7 @@ static play_t play;
 static hf_t stop, seek, gain_;
 static pause_t pause_;
 static speed_t speed;
+static line_t line_;
 static kill_t kill;
 static params_t params;
 static active_t active;
@@ -364,6 +366,22 @@ static void make_params(Rng &r, Params &p) {
 
 constexpr int NB = 48;
 
+// a volume line for voice h: mostly a real one (rising seconds, levels and bends in range),
+// now and then too long, out of order or not numbers
+static void send_line(Rng &r, int lane, u32 h) {
+    static double pts[3 * 80];
+    int n = r.below(8) ? 2 + r.below(10) : r.below(80);
+    double t = 0.0;
+    for (int k = 0; k < n; ++k) {
+        bool hostile = r.below(20) == 0;
+        t += r.unit() * 0.3;
+        pts[3 * k] = hostile ? (double)r.hostile() : t;
+        pts[3 * k + 1] = hostile ? (double)r.hostile() : r.unit();
+        pts[3 * k + 2] = hostile ? (double)r.hostile() : (r.unit() - 0.5) * 2.0;
+    }
+    line_(lane, h, r.below(30) ? pts : nullptr, n);
+}
+
 static void python_side(double secs, uint64_t seed) {
     Rng r{seed * 0x9E3779B97F4A7C15ull + 1};
     static Buf bufs[NB];
@@ -398,7 +416,9 @@ static void python_side(double secs, uint64_t seed) {
                 if (!h)
                     ++h;
                 bool hostile = r.below(10) == 0;
-                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(32),
+                if (r.below(3) == 0)   // its volume line first (F_LINE: 32)
+                    send_line(r, lane, h);
+                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(64),
                      r.below(4) ? r.below((int)b.frames) : (i64)r.next() - 100,
                      hostile ? r.hostile() : r.unit() * 0.05f,
                      hostile ? r.hostile() : r.unit() * 0.2f,
@@ -413,8 +433,10 @@ static void python_side(double secs, uint64_t seed) {
             seek(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
         } else if (op < 46) {
             gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
-        } else if (op < 49) {
+        } else if (op < 48) {
             speed(lane, h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
+        } else if (op < 49) {   // a playing voice's line dragged (or one for no voice at all)
+            send_line(r, lane, r.below(8) ? h - r.below(4) : r.next());
         } else if (op < 57) {   // let go of a sound nothing plays, as nativeengine does
             if (b.id >= 0 && !b.gone && users(b.id) == 0 && unload(b.id))
                 b.gone = 1;
@@ -696,6 +718,7 @@ int main(int argc, char **argv) {
     GET(seek, hf_t, "ob_eng_seek");
     GET(gain_, hf_t, "ob_eng_gain");
     GET(speed, speed_t, "ob_eng_speed");
+    GET(line_, line_t, "ob_eng_line");
     GET(kill, kill_t, "ob_eng_kill");
     GET(params, params_t, "ob_eng_params");
     GET(active, active_t, "ob_eng_active");
