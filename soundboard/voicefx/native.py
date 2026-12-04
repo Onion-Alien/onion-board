@@ -390,6 +390,21 @@ _pump: PumpVoice | None = None
 _pump_failed = False
 
 
+_sound: dict[int, PumpVoice] = {}
+
+
+def sound_voice(eng, lane: int) -> PumpVoice | None:
+    """The chain a lane of nativeengine.NativeEngine `eng` runs its sounds through (a voice
+    on your sounds), made the first time and never freed (the lane may hold it), or None."""
+    pv = _sound.get(lane)
+    if pv is None and pump_voice(eng) is not None:   # (the same checks: its voice effects)
+        try:
+            pv = _sound[lane] = PumpVoice((eng.lib, eng.hold))
+        except Exception as ex:  # noqa: BLE001 - Python plays the sounds' voice
+            log.warning("native voice chain not made: %s", ex)
+    return pv
+
+
 def pump_voice(eng) -> PumpVoice | None:
     """The pump's chain, made in nativeengine.NativeEngine `eng`'s DLL, or None (it has no
     voice effects)."""
