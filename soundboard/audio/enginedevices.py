@@ -63,7 +63,7 @@ class EngineDevices:
         latency: str
         native: Any
 
-        def native_follow(self, name: str | None) -> None: ...
+        def native_follow(self, out: str, name: str | None) -> None: ...
         block_s: float
         names: dict[str, Any]
         rates: dict[str, int]
@@ -176,8 +176,8 @@ class EngineDevices:
         # set, so callbacks that run before this line render silence and do no harm.
         self._out_opened(key, rate)
         log.info("opened %s output: %s @ %d Hz (latency %s)", key, name, rate, self.latency)
-        if key == "mon" and self.native is not None:   # (off unless switched on)
-            self.native_follow(str(sd.query_devices(idx)["name"]))
+        if self.native is not None:   # its native lane, on the same device (enginenative)
+            self.native_follow(key, str(sd.query_devices(idx)["name"]))
         return s
 
     def _open_direct(self, callback):
@@ -710,8 +710,8 @@ class EngineDevices:
         s = getattr(self, attr)
         setattr(self, attr, None)
         out = {"main_stream": "main", "mon_stream": "mon", "obs_stream": "obs"}.get(attr)
-        if out == "mon":
-            self.native_follow(None)
+        if out and self.native is not None:
+            self.native_follow(out, None)
         if out:  # voices can't finish on a device that's gone
             with self.lock:
                 for v in self.voices:

@@ -1,12 +1,15 @@
-// Stress host for obengine: the fuzz DLL (any undefined behaviour a fault) on miniaudio's
-// null backend, its own audio thread mixing, while
+// Stress host for obengine: the fuzz DLL (any undefined behaviour a fault), its three lanes
+// on miniaudio's null backend or pulled, while
 //   - one thread (the "Python" side, as nativeengine.py's lock makes it) sends random and
-//     hostile commands, loads and unloads sounds, renders offline and closes and reopens the
-//     stream mid-sound (a device going away),
-//   - two more call what the Python audio thread may (kill, master, peak, voices, running).
+//     hostile commands and settings to every lane, loads and unloads sounds, renders the
+//     pulled lanes and closes, pulls and reopens lanes mid-sound (a device going away),
+//   - one thread per lane pushes the radio, the mic and captured programs into its rings
+//     (the radio's, the mic's and the capture threads), in bursts, with gaps and stops,
+//   - two more call what the Python audio threads may (kill, active, peak, voices,
+//     running, ring stats).
 // Every sound sits right before a page nobody may touch, so a read past its end is a crash;
 // a sound the DLL says it let go of has all its pages locked at once, so a read after that
-// is a crash too. Checks the mix stays finite and inside full scale.
+// is a crash too. Checks every mix it renders stays finite and inside full scale.
 // scripts/buildtools/fuzz_engine.py runs it.
 //
 //   fuzzhost <obengine_fuzz.dll> <seconds> <seed>         exit 0 = clean
@@ -24,42 +27,51 @@
 typedef int64_t i64;
 typedef uint32_t u32;
 
-typedef int (*abi_t)();
-typedef int (*open_t)(const char *, int, int);
-typedef void (*close_t)();
+constexpr int LANES = 3, RINGS = 10, ABI = 2;
+
 typedef int (*int0_t)();
+typedef int (*open_t)(int, const char *, int, int);
+typedef void (*lane_v_t)(int);
+typedef int (*lane_i_t)(int);
 typedef int (*load_t)(const void *, i64, int);
 typedef int (*int1_t)(int);
-typedef int (*play_t)(u32, int, float, int, i64, float, float, double);
-typedef int (*stop_t)(u32, float);
-typedef int (*pause_t)(u32, int);
-typedef int (*seek_t)(u32, float);
-typedef int (*speed_t)(u32, double);
-typedef int (*kill_t)(u32);
-typedef void (*master_t)(float);
-typedef float (*peak_t)();
-typedef void (*stats_t)(i64 *);
-typedef int (*render_t)(float *, int);
+typedef int (*play_t)(int, u32, int, float, int, i64, float, float, double);
+typedef int (*hf_t)(int, u32, float);
+typedef int (*pause_t)(int, u32, int);
+typedef int (*speed_t)(int, u32, double);
+typedef int (*kill_t)(int, u32);
+typedef int (*params_t)(int, const void *, int);
+typedef void (*active_t)(int, int);
+typedef int (*write_t)(int, int, const float *, int);
+typedef void (*ring_end_t)(int, int, int);
+typedef void (*ring_stats_t)(int, int, i64 *);
+typedef float (*peak_t)(int);
+typedef void (*stats_t)(int, i64 *);
+typedef int (*render_t)(int, float *, int);
 
-static abi_t abi;
+static int0_t abi, params_size;
 static open_t eopen;
-static close_t eclose;
-static int0_t running, epoch, voices;
+static lane_v_t eclose;
+static lane_i_t pull, running, epoch, voices;
 static load_t load;
 static int1_t unload, state, users, forget;
 static play_t play;
-static stop_t stop;
+static hf_t stop, seek, gain_;
 static pause_t pause_;
-static seek_t seek, gain_;
 static speed_t speed;
 static kill_t kill;
-static master_t master;
+static params_t params;
+static active_t active;
+static write_t write_;
+static ring_end_t ring_end;
+static ring_stats_t ring_stats;
 static peak_t peak;
 static stats_t stats;
 static render_t render;
 
 static std::atomic<int> failed{0};
 static std::atomic<int> done{0};
+static std::atomic<int> mode[LANES];   // 0 closed, 1 a null device, 2 pulled
 
 static void fail(const char *what) {
     if (!failed.exchange(1))
@@ -97,6 +109,7 @@ struct Buf {
     i64 frames = 0;
     int i16 = 0;
     int id = -1;         // the DLL's id while loaded
+    int gone = 0;        // asked to let go of: never played again (as nativeengine does)
 };
 
 static SYSTEM_INFO si;
@@ -137,6 +150,93 @@ static void drop(Buf &b) {
     b = Buf();
 }
 
+static void check_mix(const float *x, int n, const char *what) {
+    for (int i = 0; i < 2 * n; ++i)
+        if (!(x[i] >= -1.0f && x[i] <= 1.0f)) {
+            fail(what);
+            return;
+        }
+}
+
+// obengine.cpp's Params, field by field (checked against ob_eng_params_size)
+struct Sos {
+    int n, pad_;
+    double c[8][5];
+};
+struct Params {
+    int size, send_shape;
+    float sounds, radio, aux[8], bus, mic, send, out;
+    int mic_on, mic_gate, loud_bus, loud_send;
+    float loud_ceiling;
+    int loud_out, eq_sounds, eq_voice, eq_key;
+    Sos eq;
+    int dest_on, dest_key;
+    float bass, comp;
+    int dest_mono;
+    Sos lp, bp, cut, ceil;
+    float duck_db;
+    int mono, limiter, safety, soft, pad_;
+    double mono_coef[80];
+    double mono_tune[3];
+};
+
+// a filter: mostly gentle stable sections, now and then any numbers at all
+static void make_sos(Rng &r, Sos &s) {
+    s.n = r.below(4) ? r.below(9) : r.below(20) - 5;
+    for (auto &row : s.c) {
+        if (r.below(30)) {
+            double rad = 0.2 + 0.79 * r.unit(), th = 3.14159 * r.unit();
+            row[0] = 0.5 + r.unit();
+            row[1] = (r.unit() - 0.5) * 2;
+            row[2] = (r.unit() - 0.5);
+            row[3] = -2 * rad * cos(th);
+            row[4] = rad * rad;
+        } else {
+            for (double &c : row)
+                c = r.below(3) ? (double)r.hostile() * 1e3 : (r.unit() - 0.5) * 8;
+        }
+    }
+}
+
+// Settings for a lane: mostly what Python sends, now and then any bytes at all (the DLL
+// refuses or cleans them).
+static void make_params(Rng &r, Params &p) {
+    unsigned char *b = (unsigned char *)&p;
+    if (r.below(8) == 0) {
+        for (size_t i = 0; i < sizeof p; ++i)
+            b[i] = (unsigned char)r.next();
+        p.size = (int)sizeof p;
+        return;
+    }
+    memset(&p, 0, sizeof p);
+    p.size = (int)sizeof p;
+    auto vol = [&](float top) { return r.below(12) ? r.unit() * top : r.hostile(); };
+    p.send_shape = r.below(2);
+    p.sounds = vol(3);
+    p.radio = vol(2);
+    for (float &a : p.aux)
+        a = r.below(2) ? vol(2) : 0.0f;
+    p.bus = r.below(2) ? 1.0f : vol(1);
+    p.mic = vol(2);
+    p.send = r.below(3) ? 1.0f : 0.0f;
+    p.out = vol(3);
+    p.mic_on = r.below(2), p.mic_gate = r.below(2);
+    p.loud_bus = r.below(2), p.loud_send = r.below(2), p.loud_out = r.below(2);
+    p.loud_ceiling = r.below(10) ? 0.3f + r.unit() * 0.7f : r.hostile();
+    p.eq_sounds = r.below(2), p.eq_voice = r.below(2), p.eq_key = r.below(4);
+    make_sos(r, p.eq);
+    p.dest_on = r.below(2), p.dest_key = r.below(4), p.dest_mono = r.below(2);
+    p.bass = vol(1), p.comp = vol(1);
+    make_sos(r, p.lp), make_sos(r, p.bp), make_sos(r, p.cut), make_sos(r, p.ceil);
+    p.duck_db = r.below(10) ? -r.unit() * 30 : r.hostile() * 100;
+    p.mono = r.below(2), p.limiter = r.below(2), p.safety = r.below(2), p.soft = r.below(2);
+    for (double &c : p.mono_coef)
+        c = r.below(40) ? (r.unit() - 0.5) * 0.5 : (double)r.hostile();
+    p.mono_tune[0] = -0.35, p.mono_tune[1] = -0.10, p.mono_tune[2] = 1.4125;
+    if (r.below(10) == 0)
+        p.mono_tune[r.below(3)] = r.hostile();
+}
+
 constexpr int NB = 48;
 static std::atomic<u32> last_handle{0};
 
@@ -146,43 +246,55 @@ static void python_side(double secs, uint64_t seed) {
     for (auto &b : bufs)
         make(b, r);
     u32 h = 0;
-    float blk[2 * 4096];
+    static float blk[2 * 4096];
+    static Params pbuf;
+    const int psize = (int)sizeof(Params);
     DWORD t0 = GetTickCount();
-    bool open = eopen(nullptr, 1, 1 + r.below(20)) == 0;
-    if (!open)
-        fail("the null backend wouldn't open");
+    for (int k = 0; k < LANES; ++k) {
+        if (r.below(2)) {
+            if (eopen(k, nullptr, 1, 1 + r.below(20)) != 0)
+                fail("the null backend wouldn't open");
+            mode[k].store(1);
+        } else {
+            pull(k);
+            mode[k].store(2);
+        }
+    }
     while (GetTickCount() - t0 < secs * 1000 && !failed.load()) {
         int op = r.below(100);
+        int lane = r.below(LANES);
         Buf &b = bufs[r.below(NB)];
-        if (op < 30) {   // play (loading it first if it isn't)
-            if (b.id < 0)
+        if (op < 26) {   // play (loading it first if it isn't)
+            if (b.id < 0) {
                 b.id = load(b.data, b.frames, b.i16);
-            if (b.id >= 0) {
+                b.gone = 0;
+            }
+            if (b.id >= 0 && !b.gone) {
                 ++h;
                 if (!h)
                     ++h;
                 bool hostile = r.below(10) == 0;
-                play(h, b.id, hostile ? r.hostile() : r.unit(), r.below(2),
+                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(8),
                      r.below(4) ? r.below((int)b.frames) : (i64)r.next() - 100,
                      hostile ? r.hostile() : r.unit() * 0.05f,
                      hostile ? r.hostile() : r.unit() * 0.2f,
                      hostile ? (double)r.hostile() * 3 : 0.25 + r.unit() * 3.75);
                 last_handle.store(h);
             }
-        } else if (op < 40) {
-            stop(r.below(8) ? h - r.below(4) : 0, r.below(5) ? r.unit() * 0.1f : r.hostile());
+        } else if (op < 34) {
+            stop(lane, r.below(8) ? h - r.below(4) : 0, r.below(5) ? r.unit() * 0.1f : r.hostile());
+        } else if (op < 38) {
+            pause_(lane, h - r.below(4), r.below(2));
+        } else if (op < 42) {
+            seek(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
         } else if (op < 46) {
-            pause_(h - r.below(4), r.below(2));
-        } else if (op < 52) {
-            seek(h - r.below(4), r.below(6) ? r.unit() : r.hostile());
-        } else if (op < 58) {
-            gain_(h - r.below(4), r.below(6) ? r.unit() : r.hostile());
-        } else if (op < 62) {
-            speed(h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
-        } else if (op < 72) {   // let go of a sound nothing plays, as nativeengine does
-            if (b.id >= 0 && users(b.id) == 0)
-                unload(b.id);
-        } else if (op < 80) {   // a let-go sound: locked, freed, made again
+            gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
+        } else if (op < 49) {
+            speed(lane, h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
+        } else if (op < 57) {   // let go of a sound nothing plays, as nativeengine does
+            if (b.id >= 0 && !b.gone && users(b.id) == 0 && unload(b.id))
+                b.gone = 1;
+        } else if (op < 63) {   // a let-go sound: locked, freed, made again
             if (b.id >= 0 && state(b.id) == 2) {
                 if (!forget(b.id))
                     fail("forget refused a released sound");
@@ -191,35 +303,45 @@ static void python_side(double secs, uint64_t seed) {
                 drop(b);
                 make(b, r);
             }
-        } else if (op < 83) {   // the device goes away mid-sound, comes back
-            eclose();
-            open = false;
-            for (auto &x : bufs)   // everything was let go of
-                if (x.id >= 0) {
-                    if (state(x.id) != 2)
-                        fail("a sound not released by close");
-                    forget(x.id);
-                    lock(x);
-                    drop(x);
-                    make(x, r);
-                }
-            if (r.below(2)) {   // offline for a while: the mix runs here
-                for (int k = 0; k < 20; ++k) {
-                    int n = r.below(8) ? 1 + r.below(4096) : (r.below(2) ? 0 : -5);
-                    if (render(blk, n) == 0)
-                        for (int i = 0; i < 2 * n; ++i)
-                            if (!(blk[i] >= -1.0f && blk[i] <= 1.0f))
-                                fail("the offline mix left full scale");
-                }
-                if (render(nullptr, 64) == 0 || render(blk, 1 << 20) == 0)
-                    fail("a bad render was accepted");
-            }
-            open = eopen(r.below(10) ? nullptr : "no such device", 1, 1 + r.below(20)) == 0;
-            if (!open && eopen(nullptr, 1, 10) == 0)
-                open = true;
-            if (!open)
-                fail("the null backend wouldn't reopen");
-        } else if (op < 85) {   // nonsense ids
+        } else if (op < 73) {   // new settings
+            make_params(r, pbuf);
+            params(lane, &pbuf, r.below(20) ? psize : psize - 4);
+        } else if (op < 76) {   // the device goes away mid-sound, comes back (or pulled)
+            eclose(lane);
+            mode[lane].store(0);
+            bool all_closed = true;
+            for (int k = 0; k < LANES; ++k)
+                if (mode[k].load())
+                    all_closed = false;
+            if (all_closed)   // nothing can hold a sound that was asked to be let go of
+                for (auto &x : bufs)
+                    if (x.id >= 0 && x.gone && state(x.id) != 2)
+                        fail("a sound not released with every lane closed");
+            int how = r.below(3);
+            if (how == 0) {
+                pull(lane);
+                mode[lane].store(2);
+            } else if (how == 1) {
+                bool ok = eopen(lane, r.below(10) ? nullptr : "no such device", 1,
+                                1 + r.below(20)) == 0;
+                if (!ok && eopen(lane, nullptr, 1, 10) != 0)
+                    fail("the null backend wouldn't reopen");
+                mode[lane].store(1);
+            }   // else: stays closed for a while
+        } else if (op < 82) {   // a pulled lane mixed here
+            int n = r.below(8) ? 1 + r.below(4096) : (r.below(2) ? 0 : -5);
+            int res = render(lane, blk, n);
+            if (mode[lane].load() == 2 && n > 0 && res != 0)
+                fail("a pulled lane refused to render");
+            if (mode[lane].load() != 2 && res == 0)
+                fail("a lane with a device rendered here");
+            if (res == 0)
+                check_mix(blk, n, "a rendered mix left full scale");
+            if (render(lane, nullptr, 64) == 0 || render(lane, blk, 1 << 20) == 0)
+                fail("a bad render was accepted");
+        } else if (op < 85) {   // a source stops or starts over
+            ring_end(lane, r.below(RINGS + 2) - 1, 1 + r.below(2));
+        } else if (op < 88) {   // nonsense
             load(nullptr, r.below(100), 0);
             load(b.data, -1, 0);
             load(b.data, b.frames, 3);
@@ -227,18 +349,30 @@ static void python_side(double secs, uint64_t seed) {
             state(1 << 20);
             unload(-7);
             forget(5000);
-            play(1, 5000, 1, 0, 0, 0, 0, 1);
+            play(lane, 1, 5000, 1, 0, 0, 0, 0, 1);
+            play(7, 1, 0, 1, 0, 0, 0, 0, 1);
+            play(lane, 0, 0, 1, 0, 0, 0, 0, 1);
+            params(-1, &pbuf, psize);
+            params(lane, nullptr, psize);
+            eopen(9, nullptr, 1, 10);
+            pull(-2);
+            eclose(5);
         } else {
             Sleep(r.below(3));
         }
-        if (!open && render(blk, 64) != 0)
-            fail("offline render refused with no device");
     }
-    eclose();
+    for (int k = 0; k < LANES; ++k) {
+        eclose(k);
+        mode[k].store(0);
+    }
     for (auto &b : bufs) {
         if (b.id >= 0) {
-            if (state(b.id) != 2)
+            if (b.gone && state(b.id) != 2)
                 fail("a sound not released at the end");
+            if (!b.gone) {   // never asked: let go of now (no lane is open)
+                if (!unload(b.id) || state(b.id) != 2)
+                    fail("a sound not let go of with no lane open");
+            }
             forget(b.id);
         }
         lock(b);
@@ -246,27 +380,50 @@ static void python_side(double secs, uint64_t seed) {
     }
 }
 
+// a lane's pushed sources: the radio, the mic and captured programs, each ring one writer
+static void writer_side(int lane, uint64_t seed) {
+    Rng r{seed * 77 + 13 + (uint64_t)lane};
+    static thread_local float x[2 * 8192];
+    while (!done.load() && !failed.load()) {
+        int ring = r.below(RINGS + 1) - (r.below(20) == 0 ? 1 : 0);
+        int n = r.below(10) ? 1 + r.below(1024) : r.below(9000) - 100;
+        for (int i = 0; i < 2 * 8192; ++i)
+            x[i] = r.below(200) ? r.unit() * 2 - 1 : r.hostile();
+        write_(lane, ring, r.below(50) ? x : nullptr, n);
+        if (r.below(4) == 0)
+            Sleep(r.below(12));   // a stall: the ring runs dry
+        else
+            std::this_thread::yield();
+    }
+}
+
 static void audio_side(uint64_t seed) {
     Rng r{seed * 31 + 7};
     while (!done.load() && !failed.load()) {
-        int op = r.below(6);
-        if (op == 0)
-            kill(last_handle.load() - r.below(4));
-        else if (op == 1)
-            master(r.below(5) ? r.unit() * 2 : r.hostile());
-        else if (op == 2) {
-            float p = peak();
+        int op = r.below(7);
+        int lane = r.below(LANES + 1) - (r.below(10) == 0 ? 1 : 0);
+        if (op == 0) {
+            kill(lane, last_handle.load() - r.below(4));
+        } else if (op == 1) {
+            active(lane, r.below(2));
+        } else if (op == 2) {
+            float p = peak(lane);
             if (!(p >= 0.0f && p <= 1.0f))
                 fail("peak outside full scale");
         } else if (op == 3) {
-            int v = voices();
+            int v = voices(lane);
             if (v < 0 || v > 64)
                 fail("voice count");
         } else if (op == 4) {
             i64 st[3];
-            stats(st);
-            running();
-            epoch();
+            stats(lane, st);
+            running(lane);
+            epoch(lane);
+        } else if (op == 5) {
+            i64 st[3] = {0, 0, 0};
+            ring_stats(lane, r.below(RINGS + 2) - 1, st);
+            if (st[2] < 0 || st[2] > (1 << 15))
+                fail("a ring's fill out of range");
         } else {
             std::this_thread::yield();
         }
@@ -291,47 +448,61 @@ int main(int argc, char **argv) {
         fprintf(stderr, "can't load %s\n", argv[1]);
         return 2;
     }
-    GET(abi, abi_t, "ob_eng_abi");
+    GET(abi, int0_t, "ob_eng_abi");
+    GET(params_size, int0_t, "ob_eng_params_size");
     GET(eopen, open_t, "ob_eng_open");
-    GET(eclose, close_t, "ob_eng_close");
-    GET(running, int0_t, "ob_eng_running");
-    GET(epoch, int0_t, "ob_eng_epoch");
-    GET(voices, int0_t, "ob_eng_voices");
+    GET(eclose, lane_v_t, "ob_eng_close");
+    GET(pull, lane_i_t, "ob_eng_pull");
+    GET(running, lane_i_t, "ob_eng_running");
+    GET(epoch, lane_i_t, "ob_eng_epoch");
+    GET(voices, lane_i_t, "ob_eng_voices");
     GET(load, load_t, "ob_eng_load");
     GET(unload, int1_t, "ob_eng_unload");
     GET(state, int1_t, "ob_eng_state");
     GET(users, int1_t, "ob_eng_users");
     GET(forget, int1_t, "ob_eng_forget");
     GET(play, play_t, "ob_eng_play");
-    GET(stop, stop_t, "ob_eng_stop");
+    GET(stop, hf_t, "ob_eng_stop");
     GET(pause_, pause_t, "ob_eng_pause");
-    GET(seek, seek_t, "ob_eng_seek");
-    GET(gain_, seek_t, "ob_eng_gain");
+    GET(seek, hf_t, "ob_eng_seek");
+    GET(gain_, hf_t, "ob_eng_gain");
     GET(speed, speed_t, "ob_eng_speed");
     GET(kill, kill_t, "ob_eng_kill");
-    GET(master, master_t, "ob_eng_master");
+    GET(params, params_t, "ob_eng_params");
+    GET(active, active_t, "ob_eng_active");
+    GET(write_, write_t, "ob_eng_write");
+    GET(ring_end, ring_end_t, "ob_eng_ring_end");
+    GET(ring_stats, ring_stats_t, "ob_eng_ring_stats");
     GET(peak, peak_t, "ob_eng_peak");
     GET(stats, stats_t, "ob_eng_stats");
     GET(render, render_t, "ob_eng_render");
-    if (abi() != 1) {
-        fprintf(stderr, "ABI %d\n", abi());
+    if (abi() != ABI || params_size() != (int)sizeof(Params)) {
+        fprintf(stderr, "ABI %d, settings of %d bytes\n", abi(), params_size());
         return 2;
     }
     double secs = atof(argv[2]);
     uint64_t seed = (uint64_t)strtoull(argv[3], nullptr, 10);
     std::thread a(audio_side, seed), b(audio_side, seed + 1);
+    std::thread w0(writer_side, 0, seed), w1(writer_side, 1, seed), w2(writer_side, 2, seed);
     python_side(secs, seed);
     done.store(1);
     a.join();
     b.join();
-    i64 st[3];
-    stats(st);
-    printf("blocks %lld, frames %lld, dropped %lld\n", (long long)st[0], (long long)st[1],
-           (long long)st[2]);
+    w0.join();
+    w1.join();
+    w2.join();
+    i64 total = 0;
+    for (int k = 0; k < LANES; ++k) {
+        i64 st[3];
+        stats(k, st);
+        printf("lane %d: blocks %lld, frames %lld, dropped %lld\n", k, (long long)st[0],
+               (long long)st[1], (long long)st[2]);
+        total += st[0];
+    }
     if (failed.load())
         return 1;
-    if (st[0] < 10) {
-        fprintf(stderr, "FAIL: the audio thread hardly ran (%lld blocks)\n", (long long)st[0]);
+    if (total < 10) {
+        fprintf(stderr, "FAIL: the lanes hardly ran (%lld blocks)\n", (long long)total);
         return 1;
     }
     return 0;

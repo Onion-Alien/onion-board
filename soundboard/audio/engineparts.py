@@ -927,10 +927,13 @@ class Voice:
     # a mapped.Warming still reading its sound in from disk (Engine.play / seek): held
     # silent where it is until that's done, so the audio thread never waits on the disk
     warm: mapped.Warming | None = None
-    # the native playback engine plays it in the headphones (its handle, 0: Python does):
-    # the "mon" render then runs silent, only for its place (Engine._native_keeps)
-    native: int = 0
-    native_epoch: int = 0
+    # the native playback engine's lanes playing it too (enginenative): out -> its handle
+    # there, and the lane's epoch it was started in (a reopened lane has none of it);
+    # nat_src: the array they play; nat_wait: held paused there until `warm` is done
+    nat: dict = field(default_factory=dict)
+    nat_epoch: dict = field(default_factory=dict)
+    nat_src: np.ndarray | None = None
+    nat_wait: bool = False
 
     def __post_init__(self):
         self.pos = {o: 0 for o in self.data}

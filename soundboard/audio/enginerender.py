@@ -42,9 +42,6 @@ class EngineRender:
 
     if TYPE_CHECKING:   # the engine's own (Engine.__init__), used here
         voices: tuple[Voice, ...]
-        native: Any
-
-        def _native_keeps(self, v: Voice, alive: bool) -> bool: ...
         rates: dict[str, int]
         sound_speed: float
         sound_pitch: float
@@ -84,9 +81,6 @@ class EngineRender:
         voices = [v for v in self.voices
                   if v.fixed == fixed and out in v.data and out not in v.done
                   and not (own and "main" in v.data)]
-        # pad sounds the native playback engine plays in the headphones: rendered here
-        # silent, only for their place (Engine._native_keeps hands one back to here)
-        alive = None
         for v in voices:
             w = v.warm
             if w is not None and not w.done:   # still being read in from disk: hold
@@ -98,12 +92,7 @@ class EngineRender:
             if not len(v.data[out]):   # nothing to play (even looped): it's over
                 v.done.add(out)
                 continue
-            native = False
-            if v.native and out == "mon":
-                if alive is None:
-                    alive = self.native is not None and self.native.alive()
-                native = self._native_keeps(v, alive)
-            if native or (previews_only and not v.preview):
+            if previews_only and not v.preview:
                 if silent is None:
                     silent = np.zeros((frames, CH), np.float32)
                 dst = silent
