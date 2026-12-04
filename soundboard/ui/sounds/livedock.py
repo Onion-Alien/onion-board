@@ -122,10 +122,14 @@ class _ClickOutside(QObject):
     folds it, and the press goes on to what it was on. A press in another window (a
     menu or a dialog the panel opened) leaves it open."""
 
+    def __init__(self, dock: LiveDock):
+        super().__init__(dock)
+        self.dock = dock
+
     def eventFilter(self, obj, ev):   # noqa: N802 - Qt API
         if (ev.type() == QEvent.Type.MouseButtonPress
                 and ev.button() == Qt.MouseButton.LeftButton and isinstance(obj, QWidget)):
-            dock = self.parent()
+            dock = self.dock
             # where it was, not who got it: a press the knob under it passes on reaches
             # the page round the panel too
             at = ev.globalPosition().toPoint()
