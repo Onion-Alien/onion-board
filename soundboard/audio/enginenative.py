@@ -115,6 +115,7 @@ class EngineNative:
         dest: Any
         _sfx: dict
         _play_take: Any
+        play_take_out: str
         direct_mode: int
         voice_chain: Any
         voice_level: bool
