@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 13
+ABI = 14
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -228,6 +228,7 @@ def _declare(lib):
         ("ob_mp_insert", [i64, vp, i], i),
         ("ob_mp_stats", [vp], None),
         ("ob_mp_voice", [vp], i),
+        ("ob_eng_sound_voice", [i, vp], i),
         ("ob_mp_voice_blocks", [], i64),
         ("ob_mp_level", [i, vp], None),
         ("ob_mp_gain", [f], None),
@@ -590,6 +591,11 @@ class NativeEngine:
         """The pump runs your voice through this voicefx.native chain itself (made at RATE,
         kept alive while set), or None: Python's insert, as before."""
         return bool(self.hold.ob_mp_voice(chain or None))
+
+    def sound_voice(self, lane: int, chain: int | None) -> bool:
+        """The lane runs its pad sounds through this voicefx.native chain (made at RATE, kept
+        alive while set, one per lane), or None: no voice on the sounds."""
+        return bool(self.hold.ob_eng_sound_voice(lane, chain or None))
 
     def mic_voice_blocks(self) -> int:
         """Blocks whose voice the pump's own chain made."""

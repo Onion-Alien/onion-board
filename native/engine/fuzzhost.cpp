@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 7, RINGS = 35, ABI = 13;   // (3 outputs + 4 Also play on)
+constexpr int LANES = 7, RINGS = 35, ABI = 14;   // (3 outputs + 4 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -62,6 +62,8 @@ typedef int (*mp_state_t)();
 typedef void (*mp_flags_t)(int, int, int);
 typedef void (*mp_level_t)(int, const double *);
 typedef void (*mp_gain_t)(float);
+typedef void *(*vc_new_t)(int);
+typedef int (*sound_voice_t)(int, void *);
 typedef int (*mp_resample_t)(int, const float *, int, float *, int, int);
 typedef int (*mp_take_t)(float *, int, i64 *);
 typedef int (*mp_insert_t)(i64, const float *, int);
@@ -94,6 +96,9 @@ static mp_state_t mp_state;
 static mp_flags_t mp_flags;
 static mp_level_t mp_level;
 static mp_gain_t mp_gain;
+static vc_new_t vc_new;
+static sound_voice_t sound_voice;
+static void *svc[LANES], *svc_foreign;   // (a voice on the sounds: one per lane, never freed)
 static mp_resample_t mp_resample;
 static lane_v_t mp_hear;
 static int0_t mp_howled;
@@ -460,7 +465,14 @@ static void python_side(double secs, uint64_t seed) {
         } else if (op < 42) {
             seek(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
         } else if (op < 46) {
-            gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
+            if (r.below(8) == 0) {   // a voice on the sounds on, off, or one made at another rate
+                int k = r.below(4);
+                if (sound_voice(lane, k == 0 ? nullptr : (k == 1 ? svc_foreign : svc[lane]))
+                    != (k != 1))
+                    fail("a voice on the sounds was refused, or one at another rate taken");
+            } else {
+                gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
+            }
         } else if (op < 48) {
             speed(lane, h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
         } else if (op < 49 && r.below(2)) {   // a play take read off a lane (or asked wrongly)
@@ -789,6 +801,11 @@ int main(int argc, char **argv) {
     GET(mp_flags, mp_flags_t, "ob_mp_flags");
     GET(mp_level, mp_level_t, "ob_mp_level");
     GET(mp_gain, mp_gain_t, "ob_mp_gain");
+    GET(vc_new, vc_new_t, "ob_vc_new");
+    GET(sound_voice, sound_voice_t, "ob_eng_sound_voice");
+    for (void *&c : svc)
+        c = vc_new(48000);
+    svc_foreign = vc_new(44100);
     GET(mp_resample, mp_resample_t, "ob_mp_resample");
     GET(mp_hear, lane_v_t, "ob_mp_hear");
     GET(mp_howled, int0_t, "ob_mp_howled");

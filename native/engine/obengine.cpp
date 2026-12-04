@@ -93,7 +93,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 13;
+constexpr int ABI = 14;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 4;          // Also play on devices (LANE_COPY + k)
@@ -499,6 +499,7 @@ struct Lane {
     LiveFx fx;
     // made the first time that many are sent (ob_eng_params, Python's thread), kept from then
     std::atomic<Staged *> staged[MAX_STAGED] = {};
+    std::atomic<void *> svoice{nullptr};   // a voice on the sounds (ob_eng_sound_voice)
     std::atomic<int> nstaged{0};
     // the radio's and the programs' (BUS_*): the pitch shifter is made the first time it's
     // off 0 and kept from then on, as EngineRender._live keeps its LivePitch
@@ -2165,6 +2166,16 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
     fx_bus(L->fx, p.fx, p.fx_gen, p, snd, n);
+    // the Live controls setup's voice on the sounds (EngineRender._sound_voice_fx): in mono
+    // (VoiceChain.process), out on both sides
+    if (void *vc = L->svoice.load(std::memory_order_acquire)) {
+        float *m = in;   // (free till the radio's read below)
+        for (int i = 0; i < n; ++i)
+            m[i] = (snd[2 * i] + snd[2 * i + 1]) * 0.5f;
+        ob_vc_run(vc, m, n);
+        for (int i = 0; i < n; ++i)
+            snd[2 * i] = snd[2 * i + 1] = m[i];
+    }
     memcpy(bus, snd, bytes);
     *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
     // the sounds bus (EngineBus._bus): sounds, the radio, the programs
@@ -3599,6 +3610,15 @@ OB_API float ob_eng_peak(int lane) {
 // `play`: the sounds after their volume, the radio and each program at theirs)
 OB_API float ob_eng_playing(int lane) {
     return lane_ok(lane) ? g_lanes[lane].play.load(std::memory_order_relaxed) : 0.0f;
+}
+// The voice changer's chain (obvoice.cpp, made at RATE) the lane runs its pad sounds through,
+// after the live pitch and effects (a voice on your sounds), or nullptr: none. The chain stays
+// alive for as long as it may be set, and only this lane runs it. 1 = set, 0 = refused.
+OB_API int ob_eng_sound_voice(int lane, void *chain) {
+    if (!lane_ok(lane) || (chain && ob_vc_rate(chain) != RATE))
+        return 0;
+    g_lanes[lane].svoice.store(chain, std::memory_order_release);
+    return 1;
 }
 OB_API int ob_eng_voices(int lane) {
     return lane_ok(lane) ? g_lanes[lane].active.load(std::memory_order_relaxed) : 0;

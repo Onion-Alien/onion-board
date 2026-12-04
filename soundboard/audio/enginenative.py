@@ -130,6 +130,7 @@ class EngineNative:
         sound_pitch: float
         sound_fx: dict
         sound_voice: dict
+        _sound_voice_gen: int
         radio_fx: dict
         radio_pitch: float
         apps_fx: dict
@@ -238,6 +239,10 @@ class EngineNative:
         # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
         self._nat_level = False
         self._nat_hear = False
+        # a voice on the sounds, run by each lane's own C++ chain (_native_sound_voice)
+        self._nat_sv: tuple | None = None   # (gen, does anything, its VoiceChain or None)
+        self._nat_sv_on: dict[int, int | None] = {}   # lane -> the gen its chain is set to
+        self._nat_sv_lock = threading.Lock()
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -715,7 +720,7 @@ class EngineNative:
         """Nothing is on that the lanes can't do yet (they all hand back to Python)."""
         return (nativeengine.MIN_SPEED <= self.sound_speed <= nativeengine.MAX_SPEED
                 and abs(self._sound_st()) <= MAX_ST
-                and not self.sound_voice
+                and self._native_sound_voice_ok()
                 and abs(float(self.radio_pitch)) <= MAX_ST
                 and abs(float(self.apps_pitch)) <= MAX_ST)
 
@@ -956,6 +961,57 @@ class EngineNative:
                      "in the pump" if on else "in Python")
         return on
 
+    def _native_sound_voice_chain(self) -> tuple[bool, Any]:
+        """The voice on the sounds (sound_voice): (does anything, its VoiceChain set up at
+        the lanes' rate for its settings to be handed to each lane's own C++ chain, or None
+        when one of its effects has no C++ twin: Python plays the sounds then)."""
+        spec, gen = self.sound_voice, self._sound_voice_gen
+        if not spec:
+            return False, None
+        with self._nat_sv_lock:
+            got = self._nat_sv
+            if got is None or got[0] != gen:
+                from soundboard import voicefx
+                from soundboard.voicefx import native as vnative
+                chain = voicefx.VoiceChain()
+                chain.configure(spec)
+                chain.process(np.zeros((8, 2), np.float32), nativeengine.RATE)   # (made)
+                effects = chain._effects if chain.enabled else ()
+                # (no effects: VoiceChain.process hands the sounds back as they are)
+                got = self._nat_sv = (gen, bool(effects),
+                                      chain if vnative.all_native(effects) else None)
+            return got[1], got[2]
+
+    def _native_sound_voice_ok(self) -> bool:
+        """No voice on the sounds, or one the lanes can run themselves."""
+        does, chain = self._native_sound_voice_chain()
+        if not does:
+            return True
+        nat = self.native
+        from soundboard.voicefx import native as vnative
+        return (chain is not None and nat is not None
+                and vnative.sound_voice(nat, LANES["mon"]) is not None)
+
+    def _native_sound_voice(self, out: str):
+        """The lane's own C++ chain set to the voice on the sounds (or taken off)."""
+        nat = self.native
+        assert nat is not None
+        lane = LANES[out]
+        does, chain = self._native_sound_voice_chain()
+        gen = self._sound_voice_gen if does and chain is not None else None
+        if lane in self._nat_sv_on and self._nat_sv_on[lane] == gen:
+            return   # (an engine's first settings always say: the DLL's lanes outlive it)
+        from soundboard.voicefx import native as vnative
+        pv = vnative.sound_voice(nat, lane) if gen is not None else None
+        if pv is not None and pv.sync(chain):   # (its state kept while off, as Python's)
+            if lane not in self._nat_sv_on:
+                pv.reset()   # (this engine's first: fresh, as its own new Python chain)
+            on = nat.sound_voice(lane, pv.h)
+        else:
+            nat.sound_voice(lane, None)
+            on = False
+        self._nat_sv_on[lane] = gen if on else None
+
     def _native_pump_ended(self):
         nat = self.native
         if nat is not None:
@@ -1168,9 +1224,11 @@ class EngineNative:
                (self._nat_mon, self._nat_mon_next is not None, self.monitor_sounds,
                 self.mon_voice_only, self.main_direct, self.direct_mode, self.voice_test)
                if out == "mon" else (self.main_direct, self.direct_mode) if main else None,
-               tuple(a.vol for a in self.aux))
+               tuple(a.vol for a in self.aux),
+               self._sound_voice_gen if self.sound_voice else None)
         if self._nat_sig.get(out) == sig:
             return
+        self._native_sound_voice(out)
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
             self._nat_lowcut = lowcut
             for v in self.voices:
