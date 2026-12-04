@@ -39,6 +39,10 @@ app: one of your imported voices ─> the AI voices helper runs it on the CPU
   goes online**.
 - The batch size follows the card's memory (8 clips a step from 10 GB, else 4); the
   trainer's default 8 needs about 9 GB.
+- GTX 16 series cards (such as the GTX 1660) train in full precision: in half
+  precision, the trainer's default, their sums come out as NaN and it stops on its
+  first step. Any other card whose half-precision sums go wrong is trained once more
+  in full precision, from the last save.
 - `train.py --export` turns the last checkpoint into a model the same way *Import a
   model* does (the AI voices add-on's `tools/import_model.py`: `stream.onnx`,
   `stream4.onnx`, `speaker.onnx`, `voices.npz`, `voice.json`) in

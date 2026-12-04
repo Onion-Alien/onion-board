@@ -44,6 +44,10 @@ STEPS = 10000             # the trainer's own default: a good voice from ~10 min
 SAVE_EVERY = 500          # steps between checkpoints: what Stop can lose
 WORKERS = 4               # data loader processes (the trainer's default, 16, takes the PC)
 MIN_CAPABILITY = 7.0      # CUDA compute capability this PyTorch build runs on (RTX 20xx up)
+# Cards whose half-precision sums come out as NaN in this trainer: it stops on its first
+# step. They train in full precision (slower, the same voice)
+NO_HALF = ("GTX 16",)
+NOT_FINITE = "onionboard: not finite"   # trainerrun.py adds it to the trainer's NaN checks
 LATEST = "checkpoint_latest.pt.gz"
 MODEL_FILES = ("stream.onnx", "stream4.onnx", "speaker.onnx", "voices.npz")
 _TQDM = re.compile(r"^(?P<desc>[^:|]{1,60}):\s*\d+%\|[^|]*\|\s*(?P<n>\d+)/(?P<total>\d+)")
@@ -139,10 +143,16 @@ def batch_for(vram_gb: float) -> int:
 
 # ---------------------------------------------------------------- training
 
-def write_config(out: Path, steps: int, batch: int) -> Path:
+def half_ok(card: str) -> bool:
+    """Whether the card trains in half precision (the trainer's default, faster)."""
+    return not any(name in card for name in NO_HALF)
+
+
+def write_config(out: Path, steps: int, batch: int, half: bool = True) -> Path:
     cfg = json.loads((TRAINER / "assets" / "default_config.json").read_text(encoding="utf-8"))
     cfg.update(n_steps=steps, batch_size=batch, num_workers=WORKERS,
-               save_interval=min(SAVE_EVERY, steps), evaluation_interval=steps)
+               save_interval=min(SAVE_EVERY, steps), evaluation_interval=steps,
+               use_amp=bool(half and cfg.get("use_amp", True)))
     out.mkdir(parents=True, exist_ok=True)
     path = out / "onionboard-config.json"
     path.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
@@ -170,8 +180,11 @@ def why(lines: list[str]) -> tuple[str, str]:
         return "memory", "The graphics card ran out of memory."
     if "No audio data found" in text or "is not found" in text:
         return "data", "The training clips are missing."
+    if NOT_FINITE in text:
+        return "numbers", "The training's sums came out as NaN."
     last = next((ln for ln in reversed(lines) if ln.strip() and "Traceback" not in ln), "")
-    return "other", last.strip()[-300:]
+    # a bare "AssertionError" (one of the trainer's own checks) says nothing to anyone
+    return "other", "" if last.strip() == "AssertionError" else last.strip()[-300:]
 
 
 def train(data: Path, out: Path, resume: bool, steps: int, batch: int, allow_cpu: bool) -> int:
@@ -187,12 +200,29 @@ def train(data: Path, out: Path, resume: bool, steps: int, batch: int, allow_cpu
                 f.unlink(missing_ok=True)
     if not resume and (out / LATEST).is_file():
         return fail("exists", "This voice has been trained already.")
-    cfg = write_config(out, steps, batch)
+    half = half_ok(torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")
+    say(type="status", text="preparing")
+    while True:
+        code, tail = run_trainer(data, out, write_config(out, steps, batch, half), resume, steps)
+        if code == 0:
+            say(type="done", checkpoint=str(out / LATEST))
+            return 0
+        kind, text = why(tail)
+        if kind != "numbers" or not half:
+            return fail(kind, text)
+        # half precision went wrong on this card: once more in full precision, from
+        # the last save if there is one
+        half, resume = False, (out / LATEST).is_file()
+        say(type="status", text="retrying in full precision")
+
+
+def run_trainer(data: Path, out: Path, cfg: Path, resume: bool,
+                steps: int) -> tuple[int, list[str]]:
+    """One run of the trainer: (its exit code, its last lines), its progress said as it goes."""
     argv = [sys.executable, str(HERE / "trainerrun.py"), "-d", str(data), "-o", str(out),
             "-c", str(cfg)] + (["-r"] if resume else [])
     env = {**os.environ, "ONIONBOARD_BEATRICE_TRAINER": str(TRAINER), "PYTHONUNBUFFERED": "1",
            "PYTHONIOENCODING": "utf-8"}
-    say(type="status", text="preparing")
     p = subprocess.Popen(argv, cwd=TRAINER, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -223,11 +253,7 @@ def train(data: Path, out: Path, resume: bool, steps: int, batch: int, allow_cpu
             prune(out)
     code = p.wait()
     prune(out, final=True)
-    if code != 0:
-        kind, text = why(tail)
-        return fail(kind, text)
-    say(type="done", checkpoint=str(out / LATEST))
-    return 0
+    return code, tail
 
 
 # ---------------------------------------------------------------- export

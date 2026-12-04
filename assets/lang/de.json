@@ -5633,5 +5633,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro-Stimmen brauchen die neuesten KI-Stimmen: Aktualisiere sie zuerst.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Braucht die neuesten KI-Stimmen: Aktualisiere sie zuerst. Sie lesen die Kokoro-Stimmen.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Bei den Berechnungen deiner Grafikkarte ist beim Training etwas schiefgegangen. Drück auf Fortsetzen, um es nochmal zu versuchen, oder trainier stattdessen kostenlos in Google Colab."
 }

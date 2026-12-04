@@ -5530,5 +5530,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro 聲音需要最新版 AI 聲音：請先更新。",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "需要最新版 AI 聲音：請先更新。Kokoro 聲音由它朗讀。",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "訓練時顯示卡的計算出錯了。按「繼續」再試一次，或者改在 Google Colab 上免費訓練。"
 }
