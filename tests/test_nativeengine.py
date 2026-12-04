@@ -712,6 +712,59 @@ def test_the_live_effects_are_the_python_ones(plan):
         n.close()
 
 
+# (block, sid, stage or None) steps: a sound's own live stage, as Edit sound sets it
+ECHOEY = (1.25, 3.0, ({"echo": 0.5}, {"bass": 6.0, "volume": 150.0}), 1.5)
+STAGE_PLANS = {
+    "from the start, rings out": [(0, "a", ECHOEY)],
+    "on mid-way, then off": [(10, "a", (0.8, -4.0, ({"reverb": 0.6},), 0.7)),
+                             (60, "a", None)],
+    "moved, a stage added and taken off": [
+        (0, "a", (1.0, 0.0, ({"crunch": 0.5},), 1.0)),
+        (30, "a", (1.0, 5.0, ({"crunch": 0.8}, {"muffle": 0.4}), 2.0)),
+        (70, "a", (1.0, 5.0, ({"crunch": 0.8},), 2.0))],
+    "two staged, one not, live speed and effects on": [
+        (0, "a", (1.1, -2.0, ({"echo": 0.4},), 1.0)),
+        (0, "b", (0.9, 0.0, ({"reverb": 0.5, "volume": 80.0},), 1.2))],
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(STAGE_PLANS))
+def test_a_sounds_own_live_stage_is_the_python_one(plan):
+    """Sounds playing with their own live stage (livefx.SoundStage: read faster, shifted,
+    each Live controls stage, the boost and the clip), set as they start or mid-way, moved
+    and taken off (it fades out), a one-shot's echo ringing out past its end: the whole
+    headphones output against EngineBus."""
+    steps = STAGE_PLANS[plan]
+    e = engine_for(("mon",))
+    if plan.startswith("two"):
+        e.sound_speed = 1.15
+        e.sound_fx = {"bass": 4.0, "echo": 0.3}
+    n = nativeengine.NativeEngine(LIBS)
+    blocks = int(1.6 * SR) // B
+
+    def change(e, i):
+        for at, sid, stage in steps:
+            if at == i and at:
+                e.set_sound_live(sid, stage)
+
+    try:
+        n.close()
+        heard(n, HEAR)
+        e.native = n
+        for at, sid, stage in steps:
+            if at == 0:
+                e.set_sound_live(sid, stage)
+        e.play("a", music(0.6, amp=0.4), 0.9)
+        e.play("b", music(0.5, amp=0.3, seed=2), 0.8, loop=True)
+        e.play("c", tone(0.4, 330.0, 0.2), 0.7)
+        a, b = run_engine(e, "mon", blocks * B, n, HEAR, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
 @needs_dll
 def test_speed_and_pitch_moved_mid_sound_are_the_python_ones():
     """Dragging the speed and pitch while a song plays (keep pitch on, then off), on what's
@@ -1030,13 +1083,40 @@ def test_it_goes_back_to_python_mid_play_and_returns_where_python_is():
     assert seek[3] == pytest.approx(v.pos["mon"] / len(v.data["mon"]), abs=B / SR)
 
 
-def test_a_sound_with_its_own_live_stage_hands_the_output_back():
+def test_a_sound_with_its_own_live_stage_stays_on_the_lanes():
+    e = engine_native()
+    v = e.play("pad", tone(), 1.0)
+    block(e, "mon")
+    e.set_sound_live("pad", (1.25, 2.0, ({"bass": 6.0}, {"echo": 0.5}), 1.5))
+    block(e, "mon")
+    assert e.native.heard(HEAR)
+    st = {c[1]: c[2] for c in e.native.did("params")}[HEAR].stage
+    assert st[0].handle == v.nat["mon"] and st[0].nfx == 2
+    assert (st[0].speed, st[0].pitch_st, st[0].gain) == pytest.approx((1.25, 2.0, 1.5))
+    assert st[0].fx[1].k[4] == pytest.approx(0.5) and st[0].aa_n > 0
+    assert not st[1].handle
+
+
+@pytest.mark.parametrize("stage", [
+    (1.0, 40.0, (), 1.0),                       # (a pitch past the lanes' range)
+    (6.0, 0.0, (), 1.0),                        # (a speed past it)
+])
+def test_a_live_stage_the_lanes_cant_play_hands_the_output_back(stage):
     e = engine_native()
     e.play("pad", tone(), 1.0)
     block(e, "mon")
-    e.set_sound_live("pad", (1.0, 0.0, ({"bass": 6.0},), 1.0))
+    e.set_sound_live("pad", stage)
     block(e, "mon")
     assert not e.native.heard(HEAR)
+
+
+def test_more_staged_sounds_than_the_lanes_hold_hand_the_output_back():
+    e = engine_native()
+    for k in range(nativeengine.MAX_STAGED + 1):
+        e.set_sound_live(f"pad{k}", (1.0, 1.0, (), 1.0))
+        e.play(f"pad{k}", tone(), 1.0)
+        block(e, "mon")
+        assert e.native.heard(HEAR) == (k < nativeengine.MAX_STAGED)
 
 
 def test_a_stopped_stream_hands_it_back_and_a_reopened_one_takes_it_again():

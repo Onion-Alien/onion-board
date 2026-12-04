@@ -8,8 +8,8 @@ on the same device. The Python stream keeps running, and every block its callbac
 whether the lane can play that output as it is now:
   - yes: the lane is heard (it fades in) and the Python stream's block fades to silence:
     Python running late is then a silent gap in a silent stream, nobody hears it;
-  - no (something the lane can't do yet: a voice on the sounds, a sound's own
-    live stage or volume line, a sound the lane couldn't take, the direct mic, mic check,
+  - no (something the lane can't do yet: a voice on the sounds, a sound's volume
+    line, a sound the lane couldn't take, the direct mic, mic check,
     the stream stopped): the lane fades out and Python's block is heard, from the same
     place, as before the engine existed.
 While the lane plays an output, Python doesn't mix it (_native_skip): it only moves every
@@ -51,6 +51,12 @@ log = logging.getLogger("soundboard.audio.engine")
 
 LANES = nativeengine.LANES
 MAX_ST = 36.0   # the live pitch a lane plays (with keep pitch's correction), semitones
+
+
+def _stage_key(stage: tuple) -> tuple:
+    """A livefx.Stage as something to compare (its stages are dicts)."""
+    speed, st, stages, gain = stage
+    return speed, st, tuple(tuple(sorted(d.items())) for d in stages), gain
 
 
 _FIXED: tuple | None = None
@@ -149,9 +155,13 @@ class EngineNative:
         self._nat_err: set = set()                # outputs whose lane failed (logged once)
         self._nat_said: set = set()               # outputs a lane has played (logged once)
         self._nat_rs: StreamResampler | None = None   # the mic, to the lanes' rate
-        self._nat_pa: tuple = (None, None)       # the live pitch's lowpass: (key, sections)
-        self._nat_fx: tuple = (None, 0, None, None)   # live effects: (shelf knobs, key,
-        # their sections, (crunch amount, its tone lowpass))
+        # designs sent to the lanes, by what they're made from: the pitch shifter's lowpass
+        # (by its key), a shelf (by its bass, treble and muffle: key, sections), the
+        # distortion's tone (by its amount)
+        self._nat_pas: dict = {}
+        self._nat_shelves: dict = {}
+        self._nat_crunch: dict = {}
+        self._nat_keys = 0
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -174,7 +184,7 @@ class EngineNative:
         long sound on disk only when one output plays that same array, so the read-ahead
         keeps its pages in (Engine._read_ahead) and no lane reads from the disk."""
         from soundboard.audio import mapped
-        return (self.native is not None and v.live is None and v.line is None
+        return (self.native is not None and v.line is None
                 and src_rate == nativeengine.RATE and nativeengine.playable(data)
                 and (not mapped.on_disk(data) or any(d is data for d in per_out.values())))
 
@@ -201,7 +211,7 @@ class EngineNative:
                 continue
             h = nat.play(lane, data, self._native_gain(v, o), loop=v.loop, start=frame,
                          fade_in=v.fade_in, fade_out=v.fade_out, preview=v.preview,
-                         paused=wait, fixed=v.fixed)
+                         paused=wait, fixed=v.fixed, staged=v.live is not None)
             if h:
                 v.nat[o] = h
                 v.nat_epoch[o] = nat.epoch[lane]
@@ -375,9 +385,9 @@ class EngineNative:
 
     def _native_track(self, out: str, frames: int):
         """Python's side of a block the lane plays: every voice on `out` moves on as
-        EngineRender._render would move it (at the live speed, with no live stage or volume
-        line: _native_ok saw to that), the rings it would have read are drained, and the
-        meters read the lane's peak. Nothing is mixed."""
+        EngineRender._render would move it (at the live speed times its own live stage's,
+        with no volume line: _native_ok saw to that), the rings it would have read are
+        drained, and the meters read the lane's peak. Nothing is mixed."""
         speed = float(self.sound_speed)
         for v in self.voices:
             if out not in v.data or out in v.done:
@@ -400,6 +410,9 @@ class EngineNative:
                 continue
             v.gate[out] = 1.0
             st = v.step.get(out, 1.0) * (1.0 if v.fixed else speed)
+            stage = v.live
+            if stage is not None:
+                st *= stage[0]
             p = v.pos[out]
             if abs(st - 1.0) < 1e-4:
                 p = int(p)
@@ -473,11 +486,16 @@ class EngineNative:
         if out == "mon" and (not self.monitor_sounds or self.mic_check):
             return False   # (previews alone, or hearing what's sent: Python mixes it)
         epoch = nat.epoch[lane]
+        staged = 0
         for v in self.voices:
             if out not in v.data or out in v.done:
                 continue
-            if v.live is not None or v.line is not None:
+            if v.line is not None:
                 return False
+            if v.live is not None:
+                if not self._native_stage_fits(v.live):
+                    return False
+                staged += 1
             h = v.nat.get(out)
             if h and v.nat_epoch.get(out) != epoch:   # its lane was reopened since
                 v.nat.pop(out, None)
@@ -490,6 +508,8 @@ class EngineNative:
                 v.nat_wait = False
                 self._native_pause(v, v.paused)
         if self._nat_aux_full:   # (a program the lanes have no ring for: not heard there)
+            return False
+        if staged > nativeengine.MAX_STAGED:
             return False
         self._native_params(out)
         return True
@@ -506,7 +526,7 @@ class EngineNative:
         lane = LANES[out]
         h = nat.play(lane, src, self._native_gain(v, out), loop=v.loop,
                      start=int(frac * len(src)), fade_out=v.fade_out, preview=v.preview,
-                     paused=v.paused, fixed=v.fixed)
+                     paused=v.paused, fixed=v.fixed, staged=v.live is not None)
         if not h:
             return False
         v.nat[out] = h
@@ -582,15 +602,87 @@ class EngineNative:
             h = _aa_taps(speed)
             p.aa_n = len(h)
             p.aa[:len(h)] = [float(t) for t in h]
-        ratio = 2.0 ** (st / 12.0)
-        if abs(st) >= 0.01 and ratio > 1.02:
-            cut = 0.45 * nativeengine.RATE / ratio
-            key = round(cut)
-            if self._nat_pa[0] != key:
-                rows = butter(4, cut, btype="low", fs=nativeengine.RATE).astype(np.float32)
-                self._nat_pa = (key, nativeengine.sos(rows))
-            p.pa_key, p.pa = key, self._nat_pa[1]
+        pa = self._nat_pitch_lp(st)
+        if pa is not None:
+            p.pa_key, p.pa = pa
         return speed, st
+
+    def _nat_pitch_lp(self, st: float) -> tuple | None:
+        """(key, sections) of the lowpass the pitch shifter puts ahead of its resampler
+        when it reads faster (PitchShift._add_stretched, at the lanes' rate), or None."""
+        ratio = 2.0 ** (st / 12.0)
+        if abs(st) < 0.01 or ratio <= 1.02:
+            return None
+        cut = 0.45 * nativeengine.RATE / ratio
+        key = round(cut)
+        got = self._nat_pas.get(key)
+        if got is None:
+            if len(self._nat_pas) > 64:
+                self._nat_pas.clear()
+            rows = butter(4, cut, btype="low", fs=nativeengine.RATE).astype(np.float32)
+            got = self._nat_pas[key] = (key, nativeengine.sos(rows))
+        return got
+
+    def _nat_fxset(self, f: Any, fx: dict) -> tuple:
+        """One LiveFx's knobs (a livefx.clean dict) into `f` (an FxSet): the shelf's design
+        under a key of its own (a new one crossfades in) and the distortion's tone at its
+        amount, as LiveFx designs them. Returns what they were made from."""
+        rate = nativeengine.RATE
+        knobs = tuple(float(fx.get(q.key, 0.0)) for q in livefx.PARAMS)
+        vol = float(fx.get(livefx.VOLUME.key, livefx.VOLUME.default)) / 100.0
+        f.k[:] = knobs
+        f.volume, f.on = vol, int(bool(fx))
+        shelf = self._nat_shelves.get(knobs[:3])
+        if shelf is None:
+            if len(self._nat_shelves) > 64:
+                self._nat_shelves.clear()
+            self._nat_keys += 1
+            shelf = self._nat_shelves[knobs[:3]] = (
+                self._nat_keys, nativeengine.sos(livefx._Shelf(rate).design(*knobs[:3])))
+        f.shelf_key, f.shelf = shelf
+        a = knobs[5]
+        if a:
+            lp = self._nat_crunch.get(a)
+            if lp is None:
+                if len(self._nat_crunch) > 64:
+                    self._nat_crunch.clear()
+                lp = self._nat_crunch[a] = nativeengine.sos(
+                    _one_pole_lowpass(9000 - 3000 * a, rate))
+            f.crunch_lp = lp
+        return knobs, vol
+
+    def _native_stage_fits(self, stage: tuple) -> bool:
+        """A lane can play a sound with this live stage (livefx.Stage)."""
+        speed, st, stages, _gain = stage
+        sp = float(self.sound_speed) * float(speed)
+        return (len(stages) <= nativeengine.MAX_LIVE and abs(float(st)) <= MAX_ST
+                and nativeengine.MIN_SPEED <= sp <= nativeengine.MAX_SPEED)
+
+    def _native_staged(self, out: str) -> list[tuple[int, tuple]]:
+        """(handle, stage) of the sounds playing on `out`'s lane with their own live stage."""
+        return [(v.nat[out], v.live) for v in self.voices
+                if v.live is not None and v.nat.get(out) and out not in v.done
+                ][:nativeengine.MAX_STAGED]
+
+    def _native_stage(self, e: Any, h: int, stage: tuple):
+        """A sound's own live stage (livefx.Stage) into `e` (a StageSet) for its voice `h`:
+        the speed it's read at on top of the live speed (and the lowpass ahead of that read),
+        its pitch, each Live controls stage and its boost (livefx.SoundStage)."""
+        speed, st, stages, gain = stage
+        e.handle, e.nfx = h, len(stages)
+        e.speed, e.pitch_st, e.gain = float(speed), float(st), float(gain)
+        sp = float(self.sound_speed) * float(speed)
+        if sp > 1.0 + 1e-4:
+            taps = _aa_taps(sp)
+            e.aa_n = len(taps)
+            e.aa[:len(taps)] = [float(t) for t in taps]
+        pa = self._nat_pitch_lp(float(st))
+        if pa is not None:
+            e.pa_key, e.pa = pa
+        else:
+            e.pa_key = -1
+        for i, fx in enumerate(stages):
+            self._nat_fxset(e.fx[i], fx)
 
     def _native_fx(self, p: nativeengine.Params) -> tuple:
         """The live effects on the sounds bus (livefx.LiveFx) into `p`: their knobs, the
@@ -598,22 +690,7 @@ class EngineNative:
         distortion's tone at its amount and the fixed filters, as LiveFx designs them.
         Returns what they were made from."""
         fx = self.sound_fx
-        rate = nativeengine.RATE
-        knobs = tuple(float(fx.get(q.key, 0.0)) for q in livefx.PARAMS)
-        vol = float(fx.get(livefx.VOLUME.key, livefx.VOLUME.default)) / 100.0
-        p.fx.k[:] = knobs
-        p.fx.volume, p.fx.on = vol, int(bool(fx))
-        shelf, key, rows, crunch = self._nat_fx
-        if knobs[:3] != shelf:
-            shelf, key = knobs[:3], key + 1
-            rows = nativeengine.sos(livefx._Shelf(rate).design(*shelf))
-        a = knobs[5]
-        if a and (crunch is None or crunch[0] != a):
-            crunch = (a, nativeengine.sos(_one_pole_lowpass(9000 - 3000 * a, rate)))
-        self._nat_fx = (shelf, key, rows, crunch)
-        p.fx.shelf_key, p.fx.shelf = key, rows
-        if crunch is not None:
-            p.fx.crunch_lp = crunch[1]
+        knobs, vol = self._nat_fxset(p.fx, fx)
         p.fx_gen = int(self._fx_gen.get("sounds", 0))
         echo_lp, rev_hp, taps = _fixed_fx()
         p.fx_echo_lp, p.fx_rev_hp = echo_lp, rev_hp
@@ -674,13 +751,15 @@ class EngineNative:
         main = out == "main"
         mic_on = self.mic_enabled and not self.mic_muted and not self.voice_test
         aux = self._native_aux_gains(out, lowcut if main else 0)
+        staged = self._native_staged(out)
         sig = (self.sound_vol, self.radio_vol, self.radio_live, self.radio_monitor,
                self.mic_vol, mic_on, self.mic_gate, self.sending, self.mon_vol, self.obs_vol,
                self.obs_voice, self.limiter_on, self.send_mono, self.duck_db,
                None if self.eq_gains is None else tuple(self.eq_gains), self.eq_target,
                d if dest_on else None, tuple(aux), self.mic_only() if main else False,
                self.sound_speed, self._sound_st(), tuple(sorted(self.sound_fx.items())),
-               self._fx_gen.get("sounds", 0))
+               self._fx_gen.get("sounds", 0),
+               tuple((h, _stage_key(s)) for h, s in staged))
         if self._nat_sig.get(out) == sig:
             return
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
@@ -691,6 +770,8 @@ class EngineNative:
         p = nativeengine.Params()
         self._native_live(p)
         self._native_fx(p)
+        for k, (h, s) in enumerate(staged):
+            self._native_stage(p.stage[k], h, s)
         coef, tune = nativeengine.mono_tune()
         p.mono_coef[:] = [float(c) for c in coef]
         p.mono_tune[:] = [float(t) for t in tune]

@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 5
+ABI = 6
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -45,12 +45,14 @@ LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
-F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED = 1, 2, 4, 8
+F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED = 1, 2, 4, 8, 16
 MIC_OFF, MIC_RUNNING, MIC_BACK = 0, 1, 2   # the mic pump's state
 MIC_BLOCK = 480        # the most frames of clean mic in one of its blocks
 MAX_SEC = 8
 AA_MAX = 255          # the live speed's lowpass taps, at most
 MIN_SPEED, MAX_SPEED = 0.25, 4.0   # the live speeds a lane plays (others: Python)
+MAX_STAGED = 4        # sounds with their own live stage on one lane (more: Python plays it)
+MAX_LIVE = 4          # Live controls stages on one of them (soundfx.MAX_LIVE)
 
 
 class Sos(ctypes.Structure):
@@ -65,6 +67,15 @@ class FxSet(ctypes.Structure):
 
     _fields_ = [("k", c_double * 6), ("volume", c_double), ("on", c_int),
                 ("shelf_key", c_int), ("shelf", Sos), ("crunch_lp", Sos)]
+
+
+class StageSet(ctypes.Structure):
+    """obengine.cpp's StageSet: one sound's own live stage (livefx.Stage) on a lane."""
+
+    _fields_ = [("handle", c_uint32), ("nfx", c_int), ("speed", c_double),
+                ("pitch_st", c_double), ("gain", c_double), ("aa_n", c_int), ("pa_key", c_int),
+                ("aa", c_float * AA_MAX), ("pad_", c_int), ("pa", Sos),
+                ("fx", FxSet * MAX_LIVE)]
 
 
 class Params(ctypes.Structure):
@@ -85,7 +96,7 @@ class Params(ctypes.Structure):
         ("speed", c_double), ("pitch_st", c_double), ("aa_n", c_int), ("pa_key", c_int),
         ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
         ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
-        ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS),
+        ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
     ]
 
     def __init__(self, **kw):
@@ -327,10 +338,12 @@ class NativeEngine:
     # ------------------------------------------------------------------ voices
     def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
              fade_in: float = 0.0, fade_out: float = 0.0, speed: float = 1.0,
-             preview: bool = False, paused: bool = False, fixed: bool = False) -> int:
+             preview: bool = False, paused: bool = False, fixed: bool = False,
+             staged: bool = False) -> int:
         """Start `data` (48 kHz stereo, see playable) on `lane`; its handle, or 0 (not
         taken: Python plays it). `fixed`: the app's own playback, which the live speed and
-        pitch leave alone."""
+        pitch leave alone. `staged`: it has its own live stage, which comes in the settings
+        (Params.stage): held where it is until then."""
         if not playable(data):
             return 0
         with self.lock:
@@ -342,7 +355,8 @@ class NativeEngine:
                 return 0
             h = next(self._ids) & 0xFFFFFFFF or next(self._ids)
             flags = ((F_LOOP if loop else 0) | (F_PREVIEW if preview else 0)
-                     | (F_PAUSED if paused else 0) | (F_FIXED if fixed else 0))
+                     | (F_PAUSED if paused else 0) | (F_FIXED if fixed else 0)
+                     | (F_STAGED if staged else 0))
             ok = self.hold.ob_eng_play(lane, h, sid, float(gain), flags, int(start),
                                        float(fade_in), float(fade_out), float(speed))
             return h if ok else 0

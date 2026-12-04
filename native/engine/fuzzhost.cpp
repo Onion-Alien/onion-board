@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 5;
+constexpr int LANES = 3, RINGS = 10, ABI = 6;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -215,6 +215,20 @@ struct Params {
     int fx_gen, pad3_;
     Sos fx_echo_lp, fx_rev_hp;
     float fx_os[48];
+    struct Stage {
+        u32 handle;
+        int nfx;
+        double speed, pitch_st, gain;
+        int aa_n, pa_key;
+        float aa[255];
+        int pad_;
+        Sos pa;
+        struct {
+            double k[6], volume;
+            int on, shelf_key;
+            Sos shelf, crunch_lp;
+        } fx[4];
+    } stage[4];
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -234,6 +248,8 @@ static void make_sos(Rng &r, Sos &s) {
         }
     }
 }
+
+static std::atomic<u32> last_handle{0};
 
 // Settings for a lane: mostly what Python sends, now and then any bytes at all (the DLL
 // refuses or cleans them).
@@ -298,10 +314,33 @@ static void make_params(Rng &r, Params &p) {
         p.fx_rev_hp.n = 1;
     for (int k = 0; k < 48; ++k)
         p.fx_os[k] = r.below(50) ? (r.unit() - 0.2f) * 0.1f : r.hostile();
+    // sounds with their own live stage: the last few played, mostly
+    for (auto &e : p.stage) {
+        if (r.below(2))
+            continue;
+        e.handle = r.below(8) ? last_handle.load() - r.below(6) : r.next();
+        e.nfx = r.below(10) ? r.below(5) : r.below(20) - 5;
+        e.speed = r.below(8) ? 0.5 + r.unit() * 1.5 : (double)r.hostile();
+        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 48 : (double)r.hostile());
+        e.gain = r.below(8) ? r.unit() * 3 : (double)r.hostile();
+        e.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(128) + 1 : r.below(600) - 100);
+        for (int k = 0; k < 255; ++k)
+            e.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
+        e.pa_key = r.below(2) ? -1 : r.below(30000);
+        make_sos(r, e.pa);
+        for (auto &f : e.fx) {
+            for (int k = 0; k < 6; ++k)
+                f.k[k] = r.below(2) ? 0.0 : (r.below(10) ? r.unit() * top[k] : (double)r.hostile());
+            f.volume = r.below(2) ? 1.0 : (r.below(10) ? r.unit() * 4 : (double)r.hostile());
+            f.on = r.below(3) != 0;
+            f.shelf_key = r.below(6);
+            make_sos(r, f.shelf);
+            make_sos(r, f.crunch_lp);
+        }
+    }
 }
 
 constexpr int NB = 48;
-static std::atomic<u32> last_handle{0};
 
 static void python_side(double secs, uint64_t seed) {
     Rng r{seed * 0x9E3779B97F4A7C15ull + 1};
@@ -337,7 +376,7 @@ static void python_side(double secs, uint64_t seed) {
                 if (!h)
                     ++h;
                 bool hostile = r.below(10) == 0;
-                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(16),
+                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(32),
                      r.below(4) ? r.below((int)b.frames) : (i64)r.next() - 100,
                      hostile ? r.hostile() : r.unit() * 0.05f,
                      hostile ? r.hostile() : r.unit() * 0.2f,
