@@ -406,6 +406,7 @@ def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
     nat.mic_flags(False, False, None)   # (the pump's flags are the DLL's: none from before)
     publish_at(ring, sine_at(0, rate // 100, rate), rate)
     pos = ring.mic_write_pos
+    sent0 = nat.mic_stats()["sent"]
     assert nat.mic_start(SEND, ring.address(), pos) == 0
     t0 = time.perf_counter()
     k = 0
@@ -419,6 +420,8 @@ def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
     end = nat.mic_stop()
     st = nat.mic_stats()
     assert st["late"] == 0 and st["lost"] == 0 and end == ring.mic_write_pos
+    # each 10 ms of mic goes out as one block (not a block and a sliver)
+    assert st["sent"] - sent0 <= k + 3
     out = sent(ring)
     # 48 kHz frames for the clean mic it took (less the filter's few ms still in it)
     assert abs(len(out) - (end - pos) * SR / rate) < 0.01 * SR

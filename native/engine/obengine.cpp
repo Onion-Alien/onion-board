@@ -2668,6 +2668,8 @@ struct Pump {
     i64 mic0 = 0;                     // the clean-mic frame the resampler started at
     Rs rs;
     float rin[Rs::HIST * CH];
+    static constexpr int ROUT = 4 * BLOCK;   // (a piece's 48 kHz frames, cut into blocks)
+    float rout[ROUT * CH];
     // the mic's way in (EngineBus._mic), here: the dead-channel check, Keep my voice at one
     // volume and hearing yourself (mic check, Test voice) with the howl guard
     std::atomic<int> f_level{0}, f_hear{0}, howled{0};
@@ -2771,12 +2773,14 @@ bool take_mic() {
         return false;
     const float *mic = (const float *)(P.base + HEADER + (size_t)CAPACITY * 4);
     double t = now_s();
-    // (at another rate: a piece that makes at most a block at RATE)
-    const int most = P.rs.src ? (int)floor((BLOCK - 1) * P.rs.step) : BLOCK;
+    // (at another rate: a piece is resampled whole, then goes out as blocks of up to BLOCK,
+    // so a mic's 10 ms make one block, not a block and a sliver)
+    const int most = P.rs.src ? (int)floor((Pump::ROUT - 4) * P.rs.step) : BLOCK;
     while (gap > 0 && P.pn < PENDING) {
         int m = gap < most ? (int)gap : most;
-        Block &b = P.pend[(P.pstart + P.pn) % PENDING];
-        float *into = P.rs.src ? P.rin : b.x;
+        if (P.rs.src && PENDING - P.pn < (int)((m / P.rs.step + 2) / BLOCK) + 1)
+            break;   // (room for all it makes)
+        float *into = P.rs.src ? P.rin : P.pend[(P.pstart + P.pn) % PENDING].x;
         for (int i = 0; i < m; ++i) {
             const float *s = mic + ((P.mic_pos + i) & (MIC_CAPACITY - 1)) * CH;
             for (int c = 0; c < CH; ++c) {
@@ -2786,30 +2790,39 @@ bool take_mic() {
         }
         P.mic_pos += m;
         gap -= m;
-        int n = m;
-        i64 end = P.mic_pos;
+        int made = m;
+        const float *from = nullptr;
+        i64 made0 = 0;
         if (P.rs.src) {
-            n = rs_run(P.rs, P.rin, m, b.x, BLOCK);
-            // its last frame is the clean mic at made * step (frames after it went in)
-            end = P.mic0 + (i64)floor((double)P.rs.made * P.rs.step);
-            if (end > P.mic_pos)
-                end = P.mic_pos;
-            if (n <= 0)
-                continue;   // (its first few: still filling the filter)
+            made0 = P.rs.made;
+            made = rs_run(P.rs, P.rin, m, P.rout, Pump::ROUT);
+            from = P.rout;   // (its first few: none, still filling the filter)
         }
-        b.n = n;
-        b.seq = P.seq++;
-        b.mic_end = end;
-        b.t = t;
-        P.pn++;
-        i64 h = P.qhead.load(std::memory_order_relaxed);
-        if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
-            Block &d = P.q[h & (QCAP - 1)];
-            d.seq = b.seq, d.mic_end = b.mic_end, d.n = n, d.t = t;
-            memcpy(d.x, b.x, sizeof(float) * (size_t)n * CH);
-            P.qhead.store(h + 1, std::memory_order_release);
-        } else {
-            P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
+        for (int k = 0; k < made; k += BLOCK) {
+            int n = made - k < BLOCK ? made - k : BLOCK;
+            Block &b = P.pend[(P.pstart + P.pn) % PENDING];
+            i64 end = P.mic_pos;
+            if (from) {
+                memcpy(b.x, from + (size_t)k * CH, sizeof(float) * (size_t)n * CH);
+                // its last frame is the clean mic at (frames made) * step
+                end = P.mic0 + (i64)floor((double)(made0 + k + n) * P.rs.step);
+                if (end > P.mic_pos)
+                    end = P.mic_pos;
+            }
+            b.n = n;
+            b.seq = P.seq++;
+            b.mic_end = end;
+            b.t = t;
+            P.pn++;
+            i64 h = P.qhead.load(std::memory_order_relaxed);
+            if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
+                Block &d = P.q[h & (QCAP - 1)];
+                d.seq = b.seq, d.mic_end = b.mic_end, d.n = n, d.t = t;
+                memcpy(d.x, b.x, sizeof(float) * (size_t)n * CH);
+                P.qhead.store(h + 1, std::memory_order_release);
+            } else {
+                P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
+            }
         }
     }
     P.pos_pub.store(P.mic_pos, std::memory_order_release);
