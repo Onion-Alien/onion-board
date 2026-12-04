@@ -25,9 +25,10 @@ def test_sounds_bars_share_one_height(window, size):  # noqa: F811
     window.tabs.setCurrentWidget(window.sounds_page)
     window.resize(*size)
     _pump()
+    # (the player card is taller: the Live controls header tops it; its controls row is the bar)
     bars = {f.objectName(): f.height() for f in window.findChildren(QFrame)
-            if f.objectName() in ("soundstoolbar", "transport", "deck") and f.isVisible()}
-    assert set(bars) == {"soundstoolbar", "transport", "deck"}
+            if f.objectName() in ("soundstoolbar", "transportrow", "deck") and f.isVisible()}
+    assert set(bars) == {"soundstoolbar", "transportrow", "deck"}
     assert set(bars.values()) == {BAR_H}, bars
     assert window.search.height() == CONTROL_H
     assert window.btn_pp.height() == window.btn_st.height() == CONTROL_H

@@ -227,7 +227,10 @@ class LiveDock(QWidget):
             return
         x, w = self._span()
         m = self._pl.contentsMargins()
-        need = self.btn.pop.sizeHint().height()
+        pop = self.btn.pop
+        need = pop.sizeHint().height()
+        if pop.hasHeightForWidth():   # at the width it really gets: wrapped text there
+            need = max(need, pop.heightForWidth(w - self._chrome()))   # takes more lines
         want = need + m.top() + m.bottom() + 2
         top = PANEL_GAP
         if self._below is not None and self._below.isVisible():

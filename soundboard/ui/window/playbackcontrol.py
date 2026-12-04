@@ -757,6 +757,7 @@ class PlaybackControl(Controller):
             # sound resized and repainted the whole board under it
             mw.playing_row.setMinimumHeight(CHIPS_ROW_H + 6)   # (+ its top margin)
             mw.playing_row.setVisible(bool(ids) or bool(queue) or bool(links))
+            mw.transctl._show_transport()   # the card round it, on every tab
         for p in mw.editctl.players():
             p.mark_chip(mw.current)
         for sid, chip in mw._chips.items():
