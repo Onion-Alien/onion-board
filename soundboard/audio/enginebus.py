@@ -122,6 +122,7 @@ class EngineBus:
         play_take_out: str
         _send: dict[tuple[str, str], Any]
         _sfx: dict
+        _nat_take_py: bool
         _fx_gen: dict[str, int]
         _spitch: dict[str, LivePitch]
         _dests: dict
@@ -585,6 +586,7 @@ class EngineBus:
                 took += r * np.float32(self.radio_vol)
         if took is not None and take is not None:
             take.append(took)
+            self._nat_take_py = True   # (a lane taking over starts from here: enginenative)
         # the low cut's make-up goes only where the mode's shaping does: what's sent,
         # and the headphones while they hear it (the stream output is clean)
         lowcut = self._lowcut() if makeup else 0

@@ -913,6 +913,49 @@ def test_a_line_is_refused_when_it_cant_be_read(nat):
         assert not nat.play(HEAR, x, 1.0, line=bad)
 
 
+@needs_dll
+@pytest.mark.parametrize("out", ["main", "mon"])
+def test_a_play_take_is_the_python_one(out):
+    """Record from what's playing (Engine.start_play_take): the sounds as you hear them and
+    the radio through its effects, at its volume, sent or not, no program, no mic. The
+    lane's take against the blocks EngineBus appends, block for block."""
+    lane = nativeengine.LANES[out]
+    e = engine_for((out,))
+    e.dest = destination.resolve({"key": "discord"}) if out == "main" else None
+    e.radio_live = False   # (not sent: still in the take)
+    e.radio_monitor = out == "mon"
+    e.radio_vol, e.sound_vol = 0.7, 1.3
+    e.radio_fx = livefx.clean({"echo": 0.5})
+    n = nativeengine.NativeEngine(LIBS)
+    radio = music(1.2, amp=0.3, seed=7)
+    prog = music(1.2, amp=0.3, seed=9)
+    try:
+        n.close()
+        heard(n, lane)
+        e.native = n
+        src = e.add_aux("game")
+        src.monitor = True
+        e.play("song", music(0.6, amp=0.3), 0.8)
+        take = e.start_play_take()
+        assert e.play_take_out == out
+        work = {"main": e._main, "mon": e._mon}[out]
+        got = []
+        for i in range(int(0.9 * SR) // B):
+            sl = slice(i * B, (i + 1) * B)
+            e.feed_radio(radio[sl])
+            e.feed_aux(src, prog[sl])
+            assert e._native_ok(out)
+            work(np.zeros((B, 2), np.float32), B)
+            n.render(lane, B)
+            got.append(n.take(lane))
+        a, b = np.concatenate(got), np.concatenate(e.stop_play_take())
+        assert len(a) == len(b) and np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-5)
+        assert take is not None
+    finally:
+        n.close()
+
+
 @pytest.mark.parametrize("speed", [0.5, 1.0, 1.00005, 1.3, 4.0])
 @pytest.mark.parametrize("loop", [False, True])
 def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, loop):
@@ -978,6 +1021,12 @@ class FakeNative:
 
     def did(self, name, lane=None):
         return [c for c in self.calls if c[0] == name and (lane is None or c[1] == lane)]
+
+    def take(self, lane, frames=1 << 14):
+        """What the lane recorded of a play take: one block of a known level, once a take
+        is asked of it (Params.take)."""
+        p = {c[1]: c[2] for c in self.did("params")}.get(lane)
+        return np.full((B, 2), 0.5, np.float32) if p is not None and p.take else np.zeros((0, 2))
 
 
 class FakeStream:
@@ -1063,6 +1112,32 @@ def test_the_rings_python_would_read_are_drained_while_the_lane_plays():
     assert e.native.heard(HEAR)
     # read as fast as they're written: never over their most, so nothing was skipped
     assert src.ring_mon.overflows == 0 and e.ring_rmon.overflows == 0
+
+
+def test_a_play_take_comes_from_the_lane_while_it_plays_and_never_twice():
+    e = engine_native()
+    e.play("pad", tone(2.0, amp=0.2), 1.0)
+    take = e.start_play_take()
+    assert e.play_take_out == "main"
+    for _ in range(3):   # (the lane comes in; its first block of the take starts it)
+        block(e, "main")
+    assert e.native.heard(nativeengine.LANE_SEND)
+    p = {c[1]: c[2] for c in e.native.did("params")}[nativeengine.LANE_SEND]
+    assert p.take and p.take_radio == pytest.approx(e.radio_vol)
+    took = len(take)
+    block(e, "main")
+    assert len(take) == took + 1 and float(take[-1].max()) == 0.5   # the lane's block
+    e.radio_pitch = 40.0   # handed back: Python's mix takes it
+    block(e, "main")
+    assert not e.native.heard(nativeengine.LANE_SEND) and float(take[-1].max()) != 0.5
+    e.radio_pitch = 0.0    # the lane again: what it made meanwhile is dropped, not taken twice
+    block(e, "main")
+    n = len(take)
+    block(e, "main")
+    assert len(take) == n + 1 and float(take[-1].max()) == 0.5
+    e.stop_play_take()
+    block(e, "main")
+    assert not {c[1]: c[2] for c in e.native.did("params")}[nativeengine.LANE_SEND].take
 
 
 def test_python_mixes_again_where_it_left_off_when_handed_back():

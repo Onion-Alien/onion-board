@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 8
+ABI = 9
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -108,7 +108,7 @@ class Params(ctypes.Structure):
         ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
         ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
         ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
-        ("live", BusLive * 2),
+        ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
     ]
 
     def __init__(self, **kw):
@@ -206,6 +206,7 @@ def _declare(lib):
         ("ob_eng_write", [i, i, vp, i], i),
         ("ob_eng_ring_end", [i, i, i], None),
         ("ob_eng_ring_stats", [i, i, vp], None),
+        ("ob_eng_take", [i, vp, i, vp], i),
         ("ob_eng_peak", [i], f),
         ("ob_eng_voices", [i], i),
         ("ob_eng_stats", [i, vp], None),
@@ -476,6 +477,13 @@ class NativeEngine:
         a = (c_int64 * 3)()
         self.hold.ob_eng_stats(lane, ctypes.addressof(a))
         return int(a[0]), int(a[1]), int(a[2])
+
+    def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+        """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
+        float32 at RATE; Params.take). From one thread at a time."""
+        buf = np.empty((frames, 2), np.float32)
+        n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
+        return buf[:n]
 
     def render(self, lane: int, frames: int) -> np.ndarray:
         """One block of a pulled lane's mix (see pull)."""

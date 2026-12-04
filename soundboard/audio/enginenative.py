@@ -163,6 +163,11 @@ class EngineNative:
         self._nat_crunch: dict = {}
         self._nat_keys = 0
         self._nat_lines: dict = {}   # (line, frames) -> its points placed (_native_line)
+        # a play take recorded from a lane (_native_take): the take it's for, its resampler to
+        # the output's rate, and whether Python's own mix took blocks of it meanwhile
+        self._nat_take: Any = None
+        self._nat_take_rs: StreamResampler | None = None
+        self._nat_take_py = False
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -467,6 +472,8 @@ class EngineNative:
             (a.ring_main if out == "main" else a.ring_mon if out == "mon"
              else a.ring_obs).skip(frames)
         nat = self.native
+        if nat is not None:
+            self._native_take(out, frames)
         pk = 0.0 if nat is None else nat.peak(LANES[out])
         if out == "main":
             self.level_main = max(pk, self.level_main * 0.85)
@@ -475,6 +482,41 @@ class EngineNative:
             self.level_mon = max(pk, self.level_mon * 0.85)
         else:
             self.level_obs = max(pk, self.level_obs * 0.85)
+
+    def _native_take(self, out: str, frames: int):
+        """(the output's thread) A play take on `out`: what its lane recorded since the last
+        block goes onto it, at the output's rate (EngineBus._bus's `took`, made by the lane).
+        A new take starts from what comes next. Back from Python's own mix (it took the
+        blocks meanwhile), only the lane's newest block is kept: the one this block is."""
+        nat = self.native
+        take = self._play_take   # read once: the UI may end it meanwhile
+        if nat is None or take is None or self.play_take_out != out:
+            return
+        lane = LANES[out]
+        if take is not self._nat_take or self._nat_take_py:
+            fresh = take is not self._nat_take
+            got = []
+            for _ in range(4):   # (its ring holds less than one read's worth)
+                y = nat.take(lane)
+                if not len(y):
+                    break
+                got.append(y)
+            self._nat_take, self._nat_take_py = take, False
+            self._nat_take_rs = None
+            if fresh or not got:   # (what came before the take: nobody wants it)
+                return
+            y = np.concatenate(got)[-frames * nativeengine.RATE // self.rates[out]:]
+        else:
+            y = nat.take(lane)
+        if not len(y):
+            return
+        rate = self.rates[out]
+        if rate != nativeengine.RATE:
+            rs = self._nat_take_rs
+            if rs is None or rs.dst != rate:
+                rs = self._nat_take_rs = StreamResampler(nativeengine.RATE, rate)
+            y = rs(y)
+        take.append(y)
 
     def _native_pump_track(self, frames: int) -> bool:
         """(the mic effect's feed thread) The native mic pump wrote this stretch of what's
@@ -492,7 +534,7 @@ class EngineNative:
                 and abs(self._sound_st()) <= MAX_ST
                 and not self.sound_voice
                 and abs(float(self.radio_pitch)) <= MAX_ST and abs(float(self.apps_pitch)) <= MAX_ST
-                and self._play_take is None and not self.voice_test)
+                and not self.voice_test)
 
     def _native_ok(self, out: str, pump: bool = False) -> bool:
         """The lane can play `out` as it is now (and its settings are sent). `pump`: asked
@@ -810,7 +852,8 @@ class EngineNative:
                float(self.radio_pitch), tuple(sorted(self.radio_fx.items())),
                self._fx_gen.get("radio", 0),
                float(self.apps_pitch), tuple(sorted(self.apps_fx.items())),
-               self._fx_gen.get("apps", 0))
+               self._fx_gen.get("apps", 0),
+               self._play_take is not None and self.play_take_out == out)
         if self._nat_sig.get(out) == sig:
             return
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
@@ -822,6 +865,8 @@ class EngineNative:
         self._native_live(p)
         self._native_fx(p)
         self._native_bus_live(p)
+        if self._play_take is not None and self.play_take_out == out:
+            p.take, p.take_radio = 1, float(self.radio_vol)
         for k, (h, s) in enumerate(staged):
             self._native_stage(p.stage[k], h, s)
         coef, tune = nativeengine.mono_tune()
