@@ -5531,6 +5531,7 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "需要最新版 AI 语音：请先更新。Kokoro 语音由它朗读。",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "上下拖动。双击：恢复为不变",
   "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "训练时显卡的计算出错了。点“继续”再试一次，或者改在 Google Colab 上免费训练。",
   "Can't train here": "这台电脑无法训练",
   "Needs AI voices": "需要 AI 语音",

@@ -5634,6 +5634,7 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Precisa das vozes de IA mais novas: atualize primeiro. São elas que leem as vozes Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "Arraste para cima ou para baixo. Clique duplo: volta para sem mudança",
   "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Os cálculos da sua placa de vídeo deram errado durante o treino. Aperte Continuar para tentar de novo, ou treine de graça no Google Colab.",
   "Can't train here": "Não dá para treinar aqui",
   "Needs AI voices": "Precisa das vozes de IA",
