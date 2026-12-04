@@ -5663,5 +5663,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Kendi eğittiğin sesler: Beatrice olanlar konuşmak için, RVC olanlar (.pth) sesler için.",
   "Your RVC model. Said on your PC, for sounds only.": "RVC modelin. Bilgisayarında çalışır, yalnızca sesler için.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” hazır: bir seste kullan (Sesi düzenle → Efektler → Ses).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Dönüştürüldü, ancak bu bilgisayarda bir deneme cümlesi söyleyemedi. Tekrar dene ya da başka bir model seç."
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Dönüştürüldü, ancak bu bilgisayarda bir deneme cümlesi söyleyemedi. Tekrar dene ya da başka bir model seç.",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Sesler hâlâ çalıyor, eski yolla, ve bilgisayarın meşgulken takılabilir. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
+  "The audio engine didn't start": "Ses motoru başlamadı"
 }

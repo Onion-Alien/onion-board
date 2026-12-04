@@ -5560,5 +5560,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "你自己訓練的聲音：Beatrice 聲音用來說話，RVC 聲音（.pth）用於音效。",
   "Your RVC model. Said on your PC, for sounds only.": "你的 RVC 模型。在你的電腦上執行，僅用於音效。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓「{name}」已就緒：在音效中使用它（編輯音效 → 效果 → 語音）。",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "已轉換，但在這台電腦上無法說出測試語句。請重試，或換一個模型。"
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "已轉換，但在這台電腦上無法說出測試語句。請重試，或換一個模型。",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "聲音仍可播放，但用的是舊方式，電腦忙碌時可能會卡頓。重新安裝 Onion Board 通常可以解決。",
+  "The audio engine didn't start": "音訊引擎沒有啟動"
 }

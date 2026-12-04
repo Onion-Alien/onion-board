@@ -5766,5 +5766,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Voci antrenate de tine: cele Beatrice pentru vorbit, cele RVC (.pth) pentru sunete.",
   "Your RVC model. Said on your PC, for sounds only.": "Modelul tău RVC. Rulează pe PC-ul tău, doar pentru sunete.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” e gata: folosește-o la un sunet (Editează sunetul → Efecte → Voce).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "S-a convertit, dar nu a putut spune o frază de test pe acest PC. Încearcă din nou sau alege alt model."
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "S-a convertit, dar nu a putut spune o frază de test pe acest PC. Încearcă din nou sau alege alt model.",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Sunetele se aud în continuare, în modul vechi, și pot sacada când PC-ul e ocupat. Reinstalarea Onion Board rezolvă de obicei asta.",
+  "The audio engine didn't start": "Motorul audio nu a pornit"
 }
