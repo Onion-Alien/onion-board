@@ -1707,7 +1707,6 @@
   "Only for AI voices installed with the Get AI voices button": "「AI ボイスを入手」ボタンでインストールした AI ボイスのみ",
   "Only others in the call get it, not your stream output": "通話の相手にだけ届き、配信出力には届きません",
   "Only your stream output gets it (music for your viewers), not the call": "配信出力にだけ届き（視聴者向けの音楽）、通話には届きません",
-  "Or type a line and it's spoken in the voice": "または文を入力すると、そのボイスで読み上げます",
   "Other pasted links": "ほかの貼り付けたリンク",
   "Others hear only the spoken voice, not your real one.": "相手には読み上げの声だけが聞こえ、本当の声は聞こえません。",
   "Others in the call and your stream output both get it": "通話の相手と配信出力の両方に届きます",
@@ -5175,7 +5174,6 @@
   "Remove effect": "エフェクトを削除",
   "Remove voice": "声を削除",
   "Add to": "追加先",
-  "AI": "AI",
   "Check your API key.": "APIキーを確認してください。",
   "Couldn't connect to {name}.": "{name} に接続できませんでした。",
   "Create a voice": "ボイスを作成",
@@ -5545,5 +5543,10 @@
   "Get free sounds": "無料のサウンドを入手",
   "Pick sound files on this PC": "このPCのサウンドファイルを選ぶ",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "すぐ使えるサウンドパック：ミーム、ゲーム、テレビなど。ワンクリックで追加",
-  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "「{name}」（{time}）をサウンドに追加しました。そこで右クリックすると名前変更やホットキー設定ができます。"
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "「{name}」（{time}）をサウンドに追加しました。そこで右クリックすると名前変更やホットキー設定ができます。",
+  "An AI makes it": "AI が作ります",
+  "Describe a voice": "ボイスを説明",
+  "Read by: {voice}": "読み上げ: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "どんな声にしたいかを書くと、キーを持っている AI サービスがエフェクトを選びます",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} が入力した文を読み上げます（AI ボイスやボイスチェンジャーがオンならそれも反映されます）。クリックで別のボイスを選べます。"
 }

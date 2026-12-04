@@ -1723,7 +1723,6 @@
   "Only for AI voices installed with the Get AI voices button": "Vain tekoälypuheäänille, jotka on asennettu Hae tekoälypuheäänet -painikkeella",
   "Only others in the call get it, not your stream output": "Vain muut puhelussa saavat sen, ei stream-ulostulosi",
   "Only your stream output gets it (music for your viewers), not the call": "Vain stream-ulostulosi saa sen (musiikkia katsojillesi), ei puhelu",
-  "Or type a line and it's spoken in the voice": "Tai kirjoita rivi, niin se puhutaan tällä puheäänellä",
   "Other pasted links": "Muut liitetyt linkit",
   "Others hear only the spoken voice, not your real one.": "Muut kuulevat vain puhutun äänen, eivät oikeaa puhettasi.",
   "Others in the call and your stream output both get it": "Sekä muut puhelussa että stream-ulostulosi saavat sen",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Poista tehoste",
   "Remove voice": "Poista ääni",
   "Add to": "Lisää kohteeseen",
-  "AI": "Tekoäly",
   "Check your API key.": "Tarkista API-avaimesi.",
   "Couldn't connect to {name}.": "Yhteyttä palveluun {name} ei saatu.",
   "Create a voice": "Luo ääni",
@@ -5648,5 +5646,10 @@
   "Get free sounds": "Hae ilmaisia ääniä",
   "Pick sound files on this PC": "Valitse äänitiedostoja tältä tietokoneelta",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Valmiit äänipaketit: meemit, pelit, TV ja muuta. Lisää yksi yhdellä klikkauksella",
-  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Lisättiin “{name}” ({time}) Ääniin, klikkaa sitä siellä oikealla nimetäksesi tai asettaaksesi pikanäppäimen."
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Lisättiin “{name}” ({time}) Ääniin, klikkaa sitä siellä oikealla nimetäksesi tai asettaaksesi pikanäppäimen.",
+  "An AI makes it": "Tekoäly tekee sen",
+  "Describe a voice": "Kuvaile ääni",
+  "Read by: {voice}": "Lukija: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Kerro, miltä sen pitäisi kuulostaa, niin tekoälypalvelu, johon sinulla on avain, valitsee efektit",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lukee kirjoittamasi (tekoälypuheääni tai äänenmuunnin muuttaa sitä myös, kun se on päällä). Klikkaa valitaksesi toisen puheäänen."
 }

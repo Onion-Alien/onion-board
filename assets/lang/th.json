@@ -1707,7 +1707,6 @@
   "Only for AI voices installed with the Get AI voices button": "เฉพาะเสียง AI ที่ติดตั้งด้วยปุ่ม รับเสียง AI",
   "Only others in the call get it, not your stream output": "เฉพาะคนอื่นในสายที่ได้รับ ไม่ใช่เอาต์พุตสตรีมของคุณ",
   "Only your stream output gets it (music for your viewers), not the call": "เฉพาะเอาต์พุตสตรีมของคุณที่ได้รับ (เพลงสำหรับผู้ชม) ไม่ใช่การโทร",
-  "Or type a line and it's spoken in the voice": "หรือพิมพ์ข้อความแล้วมันจะถูกพูดด้วยเสียงพูดนี้",
   "Other pasted links": "ลิงก์อื่นๆ ที่วาง",
   "Others hear only the spoken voice, not your real one.": "คนอื่นได้ยินเพียงเสียงพูด ไม่ใช่เสียงจริงของคุณ",
   "Others in the call and your stream output both get it": "ทั้งคนอื่นในสายและเอาต์พุตสตรีมของคุณได้รับ",
@@ -5175,7 +5174,6 @@
   "Remove effect": "เอาเอฟเฟกต์ออก",
   "Remove voice": "เอาเสียงออก",
   "Add to": "เพิ่มไปยัง",
-  "AI": "AI",
   "Check your API key.": "ตรวจสอบคีย์ API ของคุณ",
   "Couldn't connect to {name}.": "เชื่อมต่อกับ {name} ไม่ได้",
   "Create a voice": "สร้างเสียง",
@@ -5545,5 +5543,10 @@
   "Get free sounds": "รับเสียงฟรี",
   "Pick sound files on this PC": "เลือกไฟล์เสียงในพีซีเครื่องนี้",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "แพ็กเสียงสำเร็จรูป: มีม เกม ทีวี และอีกมากมาย เพิ่มได้ในคลิกเดียว",
-  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "เพิ่ม “{name}” ({time}) ลงใน เสียง แล้ว, คลิกขวาที่นั่นเพื่อเปลี่ยนชื่อหรือตั้งปุ่มลัด"
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "เพิ่ม “{name}” ({time}) ลงใน เสียง แล้ว, คลิกขวาที่นั่นเพื่อเปลี่ยนชื่อหรือตั้งปุ่มลัด",
+  "An AI makes it": "AI สร้างให้",
+  "Describe a voice": "อธิบายเสียง",
+  "Read by: {voice}": "อ่านโดย: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "บอกว่าอยากให้เสียงเป็นแบบไหน แล้วบริการ AI ที่คุณมีคีย์จะเลือกเอฟเฟกต์ให้",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} อ่านข้อความที่คุณพิมพ์ (เสียง AI หรือตัวเปลี่ยนเสียง ถ้าเปิดอยู่ ก็จะเปลี่ยนเสียงด้วย) คลิกเพื่อเลือกเสียงอื่น"
 }

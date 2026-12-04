@@ -236,6 +236,7 @@ class TrainSection(SourceSection):
             self, html.escape(_("⚠ Training stopped: {error}", error=why).removeprefix("⚠ ")),
             "error"))
         self._installing = False
+        self._update = False
         self._last_line = ""
         self.wizard = None
         self._gpu_found.connect(self._on_gpu)
@@ -420,10 +421,23 @@ class TrainSection(SourceSection):
                                        "model. Click it to talk in it.")), "ok")
 
     # ------------------------------------------------------------ get / remove
-    def _get(self):
+    def auto_update(self, offer) -> bool:
+        """A newer voice trainer is out and updates install themselves (the start's
+        update check: soundboard.addons.autoupdate): it goes in as Get would, keeping
+        its Python environment. Not while a voice trains or it's busy (False: the next
+        start has another go)."""
+        m = self.control.module
+        if m is None or not m.installed or self._installing or self.control.busy():
+            return False
+        self._get(offer)
+        return True
+
+    def _get(self, offer=None):
+        """Get (or repair) the add-on; with `offer`, swap that newer release in first."""
         if self._installing:
             return
         m = self.control.module
+        self._update = offer is not None
         self._installing = True
         self._last_line = ""
         busy.set_busy(self.b_get, True)
@@ -438,12 +452,13 @@ class TrainSection(SourceSection):
 
         def work():
             try:
-                info = m
-                if info is None:
-                    offer = traineraddon.latest()
-                    if offer is None:
-                        raise mods.ModuleError(_("there's no voice trainer to download yet"))
-                    info = traineraddon.install(traineraddon.fetch(offer, progress))
+                new = offer if offer is not None or m is not None else traineraddon.latest()
+                if new is not None:
+                    info = traineraddon.install(traineraddon.fetch(new, progress))
+                elif m is not None:
+                    info = m
+                else:
+                    raise mods.ModuleError(_("there's no voice trainer to download yet"))
                 busy.emit(self._install_note, _("setting up its Python environment…"),
                           owner=self)
                 ok = mods.install(info, lambda line: busy.emit(self._install_line, line,
@@ -470,7 +485,9 @@ class TrainSection(SourceSection):
         self.box.stop()
         self.modules_changed.emit()
         self._refresh()
-        if ok:
+        if ok and self._update:
+            log.info("the voice trainer updated itself")   # nothing new to press
+        elif ok:
             busy.toast(self, html.escape(_("The voice trainer is installed. Press Train a "
                                            "voice to start.")), "ok")
         else:

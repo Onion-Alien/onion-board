@@ -1714,7 +1714,6 @@
   "Only for AI voices installed with the Get AI voices button": "Seulement pour les voix IA installées avec le bouton Obtenir les voix IA",
   "Only others in the call get it, not your stream output": "Seuls les autres dans l'appel le reçoivent, pas ta sortie stream",
   "Only your stream output gets it (music for your viewers), not the call": "Seule ta sortie stream le reçoit (musique pour tes spectateurs), pas l'appel",
-  "Or type a line and it's spoken in the voice": "Ou tape une phrase et elle est dite avec la voix",
   "Other pasted links": "Autres liens collés",
   "Others hear only the spoken voice, not your real one.": "Les autres n'entendent que la voix parlée, pas ta vraie voix.",
   "Others in the call and your stream output both get it": "Les autres dans l'appel et ta sortie stream le reçoivent tous les deux",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Retirer l’effet",
   "Remove voice": "Retirer la voix",
   "Add to": "Ajouter à",
-  "AI": "IA",
   "Check your API key.": "Vérifie ta clé API.",
   "Couldn't connect to {name}.": "Impossible de se connecter à {name}.",
   "Create a voice": "Créer une voix",
@@ -5648,5 +5646,10 @@
   "Get free sounds": "Sons gratuits",
   "Pick sound files on this PC": "Choisis des fichiers son sur ce PC",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Des packs de sons prêts : mèmes, jeux vidéo, TV et plus. Ajoute-en un en un clic",
-  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "« {name} » ({time}) ajouté aux Sons, clic droit dessus pour le renommer ou lui donner un raccourci."
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "« {name} » ({time}) ajouté aux Sons, clic droit dessus pour le renommer ou lui donner un raccourci.",
+  "An AI makes it": "Une IA la crée",
+  "Describe a voice": "Décris une voix",
+  "Read by: {voice}": "Lue par : {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Dis comment elle doit sonner, et un service d'IA dont tu as une clé choisit les effets",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lit ce que tu tapes (une voix IA ou le changeur de voix, s'il est activé, le change aussi). Clique pour choisir une autre voix."
 }

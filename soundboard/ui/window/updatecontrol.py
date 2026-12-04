@@ -355,7 +355,8 @@ class UpdateControl(Controller):
     def _on_addons_update(self, found: autoupdate.Found):
         """The start's check found newer add-ons (autoupdate.check): they install
         themselves, each the way its own Update button does it. AI voices waits while
-        one of its voices is on (the next start has another go), and a downloaded
+        one of its voices is on and the voice trainer while a voice trains (the next start has
+        another go), and a downloaded
         language still missing its voice gets it."""
         mw = self.mw
         if not autoupdate.wanted(mw.cfg):
@@ -370,6 +371,10 @@ class UpdateControl(Controller):
         if found.ai is not None and ai is not None and hasattr(ai, "auto_update"):
             netlog.cause(autoupdate.FEATURE, "Installing a newer AI voices add-on by itself")
             ai.auto_update()
+        trained = getattr(ai, "sec_trained", None)
+        if found.trainer is not None and trained is not None:
+            netlog.cause(autoupdate.FEATURE, "Installing a newer voice trainer by itself")
+            trained.auto_update(found.trainer)
         installs = getattr(getattr(voice, "speech", None), "installs", None)
         if installs is not None and hasattr(installs, "auto_get_voice"):
             installs.auto_get_voice()

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from conftest import process_events
 from test_triggerstab import FakeHost, addon_zip, pkg  # noqa: F401 - fixtures
 
-from soundboard.addons import aiaddon, autoupdate, pocketaddon, watchaddon
+from soundboard.addons import aiaddon, autoupdate, pocketaddon, traineraddon, watchaddon
 from soundboard.core import updates
 from soundboard.online import net
 from soundboard.ui.triggers.triggerstab import TriggersTab
@@ -66,6 +66,22 @@ def test_check_skips_what_is_current_not_set_up_or_cannot_be_asked(monkeypatch):
     monkeypatch.setattr(aiaddon, "installed", lambda: _info("0.3.0"))
     monkeypatch.setattr(aiaddon, "latest", offline)
     assert autoupdate.check() == autoupdate.Found()       # logged, never raised
+
+
+def test_check_finds_a_newer_voice_trainer_only_for_a_set_up_download(monkeypatch):
+    monkeypatch.setattr(aiaddon, "installed", lambda: None)
+    monkeypatch.setattr(pocketaddon, "installed", lambda: None)
+    monkeypatch.setattr(traineraddon, "installed", lambda: _info("0.1.0"))
+    monkeypatch.setattr(traineraddon, "removable", lambda info: True)
+    monkeypatch.setattr(traineraddon, "latest", lambda: aiaddon.Offer("0.1.1"))
+    assert autoupdate.check().trainer.version == "0.1.1"
+    monkeypatch.setattr(traineraddon, "installed", lambda: _info("0.1.1"))
+    assert autoupdate.check().trainer is None                 # already the newest
+    monkeypatch.setattr(traineraddon, "installed", lambda: _info("0.1.0", installed=False))
+    assert autoupdate.check().trainer is None                 # downloaded but never set up
+    monkeypatch.setattr(traineraddon, "installed", lambda: _info("0.1.0"))
+    monkeypatch.setattr(traineraddon, "removable", lambda info: False)
+    assert autoupdate.check().trainer is None                 # came with the app
 
 
 def test_a_loaded_onion_watch_updates_itself_for_the_next_start(qapp, tmp_path, addon_zip):  # noqa: F811

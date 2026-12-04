@@ -122,6 +122,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     renamed = Signal(str, str)     # a saved voice's old and new name
     share_asked = Signal(str)      # right-click a saved voice -> Share to the store: its name
     test_asked = Signal(bool)      # Test voice on or off: the Voice tab tells the engine
+    design_wanted = Signal()       # Describe a voice: the Voice tab opens the AI's window
     # an imported code holding an AI voice or a setup (storevoices.Voice, notes) -> the
     # name it was added as, "" if not (the Voice tab adds those; None: not taken here)
     take_code: Callable[[object, list], str] | None = None
@@ -233,6 +234,18 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                         "again for another."))
         rt.set_detail(_("One of the voices shown"))
         rt.clicked.connect(lambda: (usage.used("voice-roll"), self.roll()))
+        # Describe a voice: an AI service you have a key for picks the effects for words
+        # you type (ui/voice/voicedesigndialog.py). After the die, while online
+        dt = self.design_tile = VoiceTile(_("Describe a voice"))
+        dt.setCheckable(False)
+        dt.star.hide()
+        icons.set_icon(dt, "chat", "muted", size=TILE_ART, gap=False)   # (follows the theme)
+        dt.setIconSize(QSize(TILE_ART, TILE_ART))
+        dt.setCursor(Qt.CursorShape.PointingHandCursor)
+        dt.setToolTip(_("Say what it should sound like, and an AI service you have a key "
+                        "for picks the effects"))
+        dt.set_detail(_("An AI makes it"))
+        dt.clicked.connect(self.design_wanted)
         net.on_change(self._net_changed)   # Offline mode / the voices switch: the animals
         for c in range(self.COLS):
             grid.setColumnStretch(c, 1)

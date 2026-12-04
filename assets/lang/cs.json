@@ -1762,7 +1762,6 @@
   "Only for AI voices installed with the Get AI voices button": "Jen pro AI hlasy nainstalované tlačítkem Získat AI hlasy",
   "Only others in the call get it, not your stream output": "Dostanou to jen ostatní v hovoru, ne tvůj výstup pro stream",
   "Only your stream output gets it (music for your viewers), not the call": "Dostane to jen tvůj výstup pro stream (hudba pro diváky), ne hovor",
-  "Or type a line and it's spoken in the voice": "Nebo napiš řádek a ten hlas ho vysloví",
   "Other pasted links": "Další vložené odkazy",
   "Others hear only the spoken voice, not your real one.": "Ostatní slyší jen vyslovovaný hlas, ne ten tvůj skutečný.",
   "Others in the call and your stream output both get it": "Dostanou to ostatní v hovoru i tvůj výstup pro stream",
@@ -5367,7 +5366,6 @@
   "Remove effect": "Odebrat efekt",
   "Remove voice": "Odebrat hlas",
   "Add to": "Přidat do",
-  "AI": "AI",
   "Check your API key.": "Zkontroluj klíč API.",
   "Couldn't connect to {name}.": "Nepodařilo se připojit k {name}.",
   "Create a voice": "Vytvořit hlas",
@@ -5751,5 +5749,10 @@
   "Get free sounds": "Získat zvuky zdarma",
   "Pick sound files on this PC": "Vyber zvukové soubory v tomto PC",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hotové zvukové balíčky: memy, hry, TV a další. Přidej jeden jedním kliknutím",
-  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "„{name}“ ({time}) přidáno do Zvuků, pravým klikem ho tam přejmenuješ nebo mu nastavíš zkratku."
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "„{name}“ ({time}) přidáno do Zvuků, pravým klikem ho tam přejmenuješ nebo mu nastavíš zkratku.",
+  "An AI makes it": "Vytvoří ho AI",
+  "Describe a voice": "Popiš hlas",
+  "Read by: {voice}": "Čte: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Řekni, jak má znít, a AI služba, ke které máš klíč, vybere efekty",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} čte, co napíšeš (AI hlas nebo měnič hlasu, když je zapnutý, ho taky změní). Klikni a vyber jiný hlas."
 }

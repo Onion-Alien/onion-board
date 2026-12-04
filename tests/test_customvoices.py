@@ -381,7 +381,7 @@ def test_voice_servers_list_switches_and_removes(vdir, server, qapp, monkeypatch
         p.show_tab("ai")
         process_events(qapp, lambda: False, timeout=1.5)
         assert asked == []
-        p.b_custom.click()
+        p.ai.add_tile.click()
         assert process_events(qapp, lambda: len(asked) == 2)
         p.custom.reject()
         k.switch.click()
@@ -465,10 +465,10 @@ def test_voice_server_picture(vdir, qapp, monkeypatch, modal_answers):
 
 
 def test_custom_voices_are_found_from_ai_voices_and_from_settings(window):  # noqa: F811
-    """Custom voices are a dialog (no tab of their own), opened from the Custom voices
-    button on the Voice tab's top bar (between AI and Import code), from Add voices
-    beside the Voice list and from Settings → Audio's card (from any other tab): each
-    shows AI voices with the dialog under it."""
+    """Custom voices are a dialog (no tab of their own), opened from Computer voices'
+    Add voices card, from Add voices beside the Voice list and from Settings → Audio's
+    card (from any other tab): each shows AI voices' Computer voices with the dialog
+    under it. No button of their own on the top bar."""
     from PySide6.QtWidgets import QPushButton
     from soundboard.ui.settings.settings import SettingsDialog
     w = window
@@ -477,14 +477,16 @@ def test_custom_voices_are_found_from_ai_voices_and_from_settings(window):  # no
     assert "custom" not in vp._tabs and "addons" not in vp._tabs
     assert vp.custom.isAncestorOf(s.custom_box) and not s.isAncestorOf(s.custom_box)
     bar = [vp._tab_flow.itemAt(i).widget() for i in range(vp._tab_flow.count())]
-    assert bar.index(vp.btn_voice_design) < bar.index(vp.b_custom) < bar.index(vp.btn_import_code)
-    assert not vp._ai_card.isAncestorOf(vp.b_custom) and not vp.custom.isVisible()
-    vp.b_custom.click()
+    assert not any(isinstance(b, QPushButton) and b.text() in ("Custom voices", "AI")
+                   for b in bar)
+    assert not vp.custom.isVisible()
+    vp.ai.add_tile.click()
     assert vp.custom.isVisible() and s.custom_box.isVisibleTo(vp.custom)
     vp.custom.reject()
     vp.show_tab("fx")
     s.b_add_voices.click()
     assert vp.current_tab() == "ai" and vp.custom.isVisible()
+    assert vp.ai.current_tab() == "computer"
     assert not s.btn_opts.isChecked()
     vp.custom.reject()
     vp.show_tab("fx")
@@ -511,7 +513,7 @@ def test_custom_voices_dialog_layout(window):  # noqa: F811
     words = [b.text() for b in long]
     for b, w in zip(long, words):   # a long language, or a wide font
         b.setText(w + " " + w)
-    vp.b_custom.click()
+    vp.ai.add_tile.click()
     try:
         assert vp.custom.isVisible()
         head = vp.custom.frame.heading
@@ -572,29 +574,49 @@ def test_voice_servers_are_cards_on_ai_voices(vdir, server, qapp, monkeypatch):
         p.deleteLater()
 
 
-def test_custom_voices_button_sits_on_top_bar_between_ai_and_import_code(qapp):
-    """Custom voices sits on the Voice tab's top bar between AI and Import code, keeping
-    its full label as the flow bar wraps on narrow widths."""
+def test_say_bar_read_by_names_the_voice_and_opens_computer_voices(vdir, server, qapp,
+                                                                  monkeypatch):
+    """The Say bar's Read by names the computer voice reading typed lines (what the
+    voice list has picked, a voice server too) and a click shows AI voices' Computer
+    voices to pick another. Narrow, it keeps just the name, then just its icon, before
+    the box is cut."""
     from soundboard.ui.voice.voicepanel import VoicePanel
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
-    vp = VoicePanel(FakeEngine(), None, {"tab": "ai"})
+    url, _seen = server
+    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
+    customvoices.save_server("Kokoro", url + "/v1/audio/speech", "af_bella")
+    vp = VoicePanel(FakeEngine(), None, {"voice": "", "tab": "fx"})
     try:
-        b = vp.b_custom
-        bar = [vp._tab_flow.itemAt(i).widget() for i in range(vp._tab_flow.count())]
-        assert bar.index(vp.btn_voice_design) + 1 == bar.index(b)
-        assert bar.index(b) + 1 == bar.index(vp.btn_import_code)
-        vp.resize(1200, 700)
+        s = vp.speech
+        r = s.b_reader
+        assert process_events(qapp, lambda: not s.installs._loading())
+        assert "Windows default" in r.accessibleName() and not r.icon().isNull()
+        s.cb_voice.setCurrentIndex(s.cb_voice.findData("custom:Kokoro"))
+        assert r.accessibleName() == "Read by: Kokoro (custom)"
+        assert "Kokoro (custom) reads what you type" in r.toolTip()
+        vp.resize(1400, 700)
         vp.show()
-        process_events(qapp, lambda: b.isVisibleTo(vp))
-        assert b.text() == "Custom voices"
-        vp.resize(330, 700)
-        process_events(qapp, lambda: b.width() >= b.sizeHint().width())
-        assert b.text() == "Custom voices"
-        assert b.toolTip() and b.accessibleName() == "Custom voices" and not b.icon().isNull()
+        assert process_events(qapp, lambda: r.text() == "Read by: Kokoro (custom)")
+        r.click()
+        assert vp.current_tab() == "ai" and vp.ai.current_tab() == "computer"
+        assert vp.ai._server_tiles["custom:Kokoro"].isChecked()
+        assert not vp.custom.isVisible()
+        vp.resize(560, 700)
+        room = s.ed.fontMetrics().horizontalAdvance("Type here")
+        assert process_events(qapp, lambda: r.text() in ("Kokoro (custom)", "")
+                              and s.ed.width() >= room)
+        assert not r.icon().isNull()   # its icon stays
     finally:
         vp.shutdown()
         vp.deleteLater()
+
+
+def test_short_voice_names_on_the_say_bar():
+    from soundboard.ui.voice.speechsay import READER_MAX, short_name
+    assert short_name("Amy") == "Amy"
+    long = short_name("A very long voice name indeed")
+    assert len(long) == READER_MAX and long.endswith("…")
 
 
 @pytest.mark.parametrize("old", ["custom", "addons"])

@@ -34,7 +34,7 @@ from soundboard.online import net
 from soundboard.speech import customvoices, spoken, tts, winvoices
 from soundboard.speech.live import SpeechController, clean_settings
 from soundboard.ui.kit import busy, icons
-from soundboard.ui.kit.panel import bar, fold_button, hint_label, icon_label, section_label
+from soundboard.ui.kit.panel import bar, fold_button, hint_label, section_label
 from soundboard.ui.kit.restyled import measured, on_restyle
 from soundboard.ui.voice.livevoice import MODELS, LiveVoice
 from soundboard.ui.voice.speechinstall import SpeechInstalls
@@ -69,6 +69,7 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
     live_changed = Signal(bool)     # "talk as a computer voice" started / stopped
     lang_changed = Signal()         # Speak in: another language picked (VoicePanel)
     custom_wanted = Signal()        # Add voices: VoicePanel opens its Custom voices dialog
+    voices_wanted = Signal()        # the Say bar's Read by: VoicePanel shows Computer voices
     clip_ready = Signal(object, str)   # Save as sound: the line's audio, its name
     _line_saved = Signal(object, str, str)   # its worker: audio (or None), name, error
 
@@ -420,7 +421,15 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         # ---- the Say bar (placed by VoicePanel at the top of the tab, out of the
         # crowded bottom): typing a line, then the voice's volume
         self.say_bar, row = bar()
-        row.addWidget(icon_label("speech", _("Or type a line and it's spoken in the voice")))
+        # Read by: the computer voice that reads the lines typed here; a click shows the
+        # voices to pick from (AI voices' Computer voices). Narrow, just its name, then
+        # just its icon (_fit_say_bar)
+        b_reader = self.b_reader = QPushButton()
+        b_reader.setProperty("quiet", True)
+        icons.set_icon(b_reader, "speech")
+        b_reader.setCursor(Qt.CursorShape.PointingHandCursor)
+        b_reader.clicked.connect(self.voices_wanted)
+        row.addWidget(b_reader)
         self.ed = QLineEdit()
         fit_placeholder(self.ed, _("Type a line and press Enter"), _("Type here"))
         self.ed.returnPressed.connect(self._say)
@@ -461,6 +470,8 @@ class SpeechPanel(SpeechSay, SpeechTiles, SpeechLangs, QWidget):
         self.say_bar.installEventFilter(self)   # narrow: Save as sound goes down to its +
 
         self.cb_voice.currentIndexChanged.connect(self._voice_picked)
+        self.cb_voice.currentIndexChanged.connect(self.show_reader)
+        self.show_reader()
         for sig in (self.sl_rate.valueChanged,
                     self.cb_model.currentIndexChanged,
                     self.chk_mute.toggled, self.chk_fx.toggled):

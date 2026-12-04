@@ -1723,7 +1723,6 @@
   "Only for AI voices installed with the Get AI voices button": "Μόνο για φωνές AI που εγκαταστάθηκαν με το κουμπί Πάρε φωνές AI",
   "Only others in the call get it, not your stream output": "Το παίρνουν μόνο οι άλλοι στην κλήση, όχι η έξοδος stream σου",
   "Only your stream output gets it (music for your viewers), not the call": "Το παίρνει μόνο η έξοδος stream σου (μουσική για τους θεατές σου), όχι η κλήση",
-  "Or type a line and it's spoken in the voice": "Ή γράψε μια ατάκα και τη λέει η φωνή",
   "Other pasted links": "Άλλοι επικολλημένοι σύνδεσμοι",
   "Others hear only the spoken voice, not your real one.": "Οι άλλοι ακούνε μόνο τη φωνή που μιλάει, όχι την πραγματική σου.",
   "Others in the call and your stream output both get it": "Το παίρνουν και οι άλλοι στην κλήση και η έξοδος stream σου",
@@ -5271,7 +5270,6 @@
   "Remove effect": "Αφαίρεση εφέ",
   "Remove voice": "Αφαίρεση φωνής",
   "Add to": "Προσθήκη σε",
-  "AI": "ΤΝ",
   "Check your API key.": "Έλεγξε το κλειδί API σου.",
   "Couldn't connect to {name}.": "Αδυναμία σύνδεσης στο {name}.",
   "Create a voice": "Δημιουργία φωνής",
@@ -5648,5 +5646,10 @@
   "Get free sounds": "Δωρεάν ήχοι",
   "Pick sound files on this PC": "Διάλεξε αρχεία ήχου σε αυτόν τον υπολογιστή",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Έτοιμα πακέτα ήχων: memes, gaming, TV και άλλα. Πρόσθεσε ένα με ένα κλικ",
-  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Προστέθηκε το «{name}» ({time}) στους Ήχους, κάνε δεξί κλικ εκεί για μετονομασία ή συντόμευση."
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Προστέθηκε το «{name}» ({time}) στους Ήχους, κάνε δεξί κλικ εκεί για μετονομασία ή συντόμευση.",
+  "An AI makes it": "Τη φτιάχνει ένα AI",
+  "Describe a voice": "Περίγραψε μια φωνή",
+  "Read by: {voice}": "Διαβάζει: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Πες πώς να ακούγεται, και μια υπηρεσία AI για την οποία έχεις κλειδί διαλέγει τα εφέ",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "Η φωνή {voice} διαβάζει ό,τι πληκτρολογείς (μια φωνή AI ή η αλλαγή φωνής, όταν είναι ενεργή, το αλλάζει κι αυτή). Κάνε κλικ για να διαλέξεις άλλη φωνή."
 }

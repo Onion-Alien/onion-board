@@ -1133,8 +1133,8 @@ def test_make_your_own_voice_is_the_last_tile_and_voices_have_pictures(panel):
     from soundboard.ui.voice import art
     p, _ = panel
     order = _grid_order(p.fx)
-    # your own mix's + card, then the die, after the last card
-    assert order[-2:] == ["Make your own voice", "Random voice"]
+    # your own mix's + card, then the die and Describe a voice (online), after the last card
+    assert order[-3:] == ["Make your own voice", "Random voice", "Describe a voice"]
     rt = p.fx.random_tile
     assert not rt.isCheckable() and rt not in p.fx.tiles.buttons() and not rt.star.isVisibleTo(rt)
     assert p.fx.btn_random.window() is p.fx.dlg     # Randomize lives in Edit voice

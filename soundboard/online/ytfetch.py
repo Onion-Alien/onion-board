@@ -619,10 +619,30 @@ def _gone() -> FetchError:
     return e
 
 
+def _not_live(e: Exception) -> bool:
+    """yt-dlp's UserNotLive: a channel's live page (tiktok.com/@name/live, a Twitch
+    channel) while nobody is streaming. Its words ("The channel is not currently live")
+    matched none of errors' patterns, so it showed as a problem to report."""
+    inner = getattr(e, "exc_info", None)
+    cause = inner[1] if isinstance(inner, tuple) and len(inner) > 1 else None
+    return "UserNotLive" in (type(e).__name__, type(cause).__name__)
+
+
+def _live_link(e: Exception) -> FetchError:
+    """The error for a _not_live link: a live stream can't be added, live or not."""
+    out = FetchError(_("Can't add a live stream, use Record instead."))
+    out.dl_why = "unsupported"   # errors.download_reason: the words are translated
+    out.raw = str(e)
+    out.kind = "UserNotLive"
+    return out
+
+
 def _readable(e: Exception) -> FetchError:
     """yt-dlp's error in plain words (errors.describe): no "[youtube] id:" prefix,
     command-line tips or "report this on yt-dlp's GitHub"; one we can't explain is
     marked for reporting to us. The original text stays in `.raw`."""
+    if _not_live(e):
+        return _live_link(e)
     p = errors.describe(e, downloader=True)
     text = p.text
     # through a proxy / Tor, "check your internet" was wrong when it's the proxy that
