@@ -80,10 +80,13 @@ extern "C" int ob_reverb_init(void *state, i64 bytes, int rate, int pre, const d
 extern "C" int ob_reverb_run(void *state, i64 bytes, const float *x, float *y, i64 n, double g,
                              double a, int pre, float mix, int combs, int aps);
 extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
+// native/engine/obvoice.cpp: the voice changer's chain (your voice, run by the pump)
+extern "C" int ob_vc_run(void *chain, float *x, int n);
+extern "C" int ob_vc_rate(void *chain);
 
 namespace {
 
-constexpr int ABI = 10;
+constexpr int ABI = 11;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -2494,7 +2497,7 @@ constexpr int DECLICK = 120;         // 2.5 ms: the offset ramp when the voice's
 constexpr double MIN_WAIT_S = 0.015; // an insert is waited for at least this long...
 constexpr double MAX_WAIT_S = 0.25;  // ...and never longer than this
 constexpr int URGENT = 3 * BLOCK + BLOCK / 2;   // the effect wants two blocks ahead when it reads
-enum { SRC_CLEAN = 0, SRC_INSERT = 1, SRC_SILENT = 2 };
+enum { SRC_CLEAN = 0, SRC_INSERT = 1, SRC_SILENT = 2, SRC_NATIVE = 3 };
 enum { OFF = 0, RUNNING = 1, BACK = 2 };
 enum { ST_EMITTED, ST_INSERTED, ST_LATE, ST_CLEAN, ST_LOST, ST_HANDBACKS, ST_N };
 
@@ -2524,11 +2527,14 @@ struct Pump {
     std::atomic<i64> qhead{0}, qtail{0};
     Result res[QCAP];                 // Python's answers, by seq
     std::atomic<int> f_insert{0}, f_changed{0}, f_dead{-1};
+    // your voice's effects, run here (obvoice.cpp's chain; nullptr: Python's insert or none)
+    std::atomic<void *> f_voice{nullptr};
+    std::atomic<i64> native_blocks{0};
     // the pump's own
     Block pend[PENDING];
     int pstart = 0, pn = 0;
     i64 seq = 0;
-    float voice[BLOCK * CH], out[BLOCK * CH], mono[BLOCK];
+    float voice[BLOCK * CH], out[BLOCK * CH], mono[BLOCK], vmono[BLOCK];
     float last_v[CH] = {0.0f, 0.0f};
     int last_src = -1;
     float prev_out = 0.0f;
@@ -2710,7 +2716,11 @@ void emit_ready(bool flush) {
         Block &b = P.pend[P.pstart];
         int n = b.n, src;
         bool ins = P.f_insert.load(std::memory_order_relaxed) != 0;
-        if (!ins) {
+        void *vc = P.f_voice.load(std::memory_order_acquire);
+        if (vc) {   // the voice changer runs here: nothing to wait for
+            src = SRC_NATIVE;
+            P.native_blocks.fetch_add(1, std::memory_order_relaxed);
+        } else if (!ins) {
             src = SRC_CLEAN;
             P.st[ST_CLEAN].fetch_add(1, std::memory_order_relaxed);
         } else {
@@ -2727,12 +2737,21 @@ void emit_ready(bool flush) {
                 P.st[ST_LATE].fetch_add(1, std::memory_order_relaxed);
             }
         }
-        if (src == SRC_CLEAN) {
+        if (src == SRC_CLEAN || src == SRC_NATIVE) {
             memcpy(P.voice, b.x, sizeof(float) * (size_t)n * CH);
             int dead = P.f_dead.load(std::memory_order_relaxed);   // EngineBus._mic_channels
             if (dead == 0 || dead == 1)
                 for (int i = 0; i < n; ++i)
                     P.voice[i * CH + dead] = P.voice[i * CH + 1 - dead];
+        }
+        if (src == SRC_NATIVE) {   // VoiceChain.process: the two channels' mean, changed
+            for (int i = 0; i < n; ++i)
+                P.vmono[i] = (P.voice[i * CH] + P.voice[i * CH + 1]) * 0.5f;
+            ob_vc_run(vc, P.vmono, n);
+            for (int i = 0; i < n; ++i) {
+                float v = finite_f(P.vmono[i]) ? clampf(P.vmono[i], -4.0f, 4.0f) : 0.0f;
+                P.voice[i * CH] = P.voice[i * CH + 1] = v;
+            }
         } else if (src == SRC_SILENT) {
             memset(P.voice, 0, sizeof(float) * (size_t)n * CH);
         }
@@ -3441,6 +3460,22 @@ OB_API void ob_mp_flags(int insert, int changed, int dead) {
     P.f_insert.store(insert != 0, std::memory_order_relaxed);
     P.f_changed.store(changed != 0, std::memory_order_relaxed);
     P.f_dead.store(dead == 0 || dead == 1 ? dead : -1, std::memory_order_relaxed);
+}
+
+// The voice changer's chain (obvoice.cpp, made at RATE) the pump runs your voice through
+// itself, or nullptr: Python's insert (ob_mp_flags) as before. The chain stays alive for as
+// long as it may be set. 1 = set, 0 = refused (not at RATE).
+OB_API int ob_mp_voice(void *chain) {
+    mp::Pump &P = mp::g_pump;
+    if (chain && ob_vc_rate(chain) != RATE)
+        return 0;
+    P.f_voice.store(chain, std::memory_order_release);
+    return 1;
+}
+
+// Blocks whose voice the pump's chain made.
+OB_API i64 ob_mp_voice_blocks() {
+    return mp::g_pump.native_blocks.load(std::memory_order_relaxed);
 }
 
 // (Python's thread) The next block of clean mic the pump took, into `x` (BLOCK frames of

@@ -876,7 +876,14 @@ class EngineBus:
             take.append(x.copy())
         heard = x[:, 0].copy() if listening else None   # the real mic, for the howl check
         chain = self.voice_chain
-        if chain is not None:   # after the meter: that judges the real mic
+        others = want_rec or take is not None or listening or send_obs
+        if (direct and getattr(self, "_nat_voice", False) and not others
+                and chain is not None and chain.tap is None):
+            # the native mic pump makes your voice itself (enginenative._native_pump_voice)
+            # and nothing else here wants it: no second run of the effects. Silence, never
+            # your own voice, is what Python has for a block the pump might still take
+            x = np.zeros_like(x)
+        elif chain is not None:   # after the meter: that judges the real mic
             x = chain.process(x, self.rates["mic"])
         if self.voice_level:   # after the voice changer: it levels what's sent
             lv = self._leveler

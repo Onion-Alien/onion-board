@@ -67,6 +67,8 @@ class Effect:
     # works only with something downloaded (the animals' recordings): a voice with it
     # isn't offered while the app can't download voices (needs_download below)
     needs_download: bool = False
+    # its C++ twin (voicefx.native.Twin), which VoiceChain runs in its place; None: Python
+    twin = None
 
     def __init__(self, rate: int, values: dict | None = None):
         self.rate = rate
@@ -483,6 +485,7 @@ class VoiceChain:
                 continue
             if hasattr(e, "beds"):
                 e.beds = self.beds  # pyright: ignore[reportAttributeAccessIssue] - the Background's
+            native.attach(e)   # (the C++ twin, if it has one: it keeps e's state from now on)
             new.append(e)
         if "voice_output" not in REGISTRY:
             new += self._layers(rate, wanted, old)
@@ -587,7 +590,8 @@ class VoiceChain:
                 total += self.source_fx.latency()
         for e in self._running():
             try:
-                total += max(0.0, float(e.latency()))
+                tw = getattr(e, "twin", None)   # (an add-on may skip Effect.__init__)
+                total += max(0.0, float(tw.latency(e) if tw is not None else e.latency()))
             except Exception:  # noqa: BLE001 - an add-on's: just not counted
                 pass
         return total
@@ -773,14 +777,19 @@ class VoiceChain:
         blend = bool(effects) and isinstance(effects[-1], builtin.VoiceOutput)
         for e in effects:
             try:
-                y = (e.finish(dry, m, rate, latency) if isinstance(e, builtin.VoiceOutput)
-                     else e.run(m, rate))
+                tw = getattr(e, "twin", None)
+                if isinstance(e, builtin.VoiceOutput):
+                    y = (tw.finish(e, dry, m, latency) if tw is not None
+                         else e.finish(dry, m, rate, latency))
+                else:
+                    y = tw.run(e, m) if tw is not None else e.run(m, rate)
                 if y.shape != m.shape or not np.isfinite(y).all():
                     raise ValueError(f"returned {y.shape} / non-finite audio")
                 m = y.astype(np.float32, copy=False)
                 if blend:
                     try:
-                        latency += max(0.0, float(e.latency()))
+                        latency += max(0.0, float(tw.latency(e) if tw is not None
+                                                  else e.latency()))
                     except Exception:  # noqa: BLE001 - an add-on's optional latency
                         pass
             except Exception as ex:  # noqa: BLE001
@@ -793,6 +802,7 @@ class VoiceChain:
 
 from soundboard.voicefx import builtin  # noqa: E402,F401  (registers the built-ins)
 from soundboard.voicefx import layers  # noqa: E402
+from soundboard.voicefx import native  # noqa: E402
 from soundboard.voicefx.builtin import PRESET_ICONS, PRESETS  # noqa: E402
 
 _shown: tuple[str, dict[str, str]] = ("", {})   # (language, shown_texts()) last built

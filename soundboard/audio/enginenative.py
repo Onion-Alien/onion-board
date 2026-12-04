@@ -194,6 +194,9 @@ class EngineNative:
         self._nat_mon_next: tuple | None = None
         self._nat_mon_gains: tuple = ("plain", True, 0)
         self._nat_mic_mon = False   # the mic is fed to the headphones' lane
+        # the native mic pump runs your voice's effects itself (voicefx.native.PumpVoice):
+        # Python's own run of them isn't needed for what's sent (EngineBus._mic)
+        self._nat_voice = False
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -838,15 +841,42 @@ class EngineNative:
 
     def _native_pump_flags(self) -> tuple[bool, bool, int | None]:
         """(the voice effects work on the mic, they change your voice, the mic's dead
-        channel): see nativeengine.NativeEngine.mic_flags."""
+        channel): see nativeengine.NativeEngine.mic_flags. The pump is told whether it makes
+        your voice itself (_native_pump_voice) first."""
         chain = self.voice_chain
+        self._native_pump_voice(chain)
         insert = bool(self.voice_level or (chain is not None and chain.active))
         changed = bool(chain is not None and chain.changes_voice)
         return insert, changed, self._mic_dead
 
+    def _native_pump_voice(self, chain) -> bool:
+        """Your voice's effects run in the pump itself when every one of them is in C++
+        (voicefx.native.PumpVoice; not with Keep my voice at one volume, which is Python's):
+        then a late Python block no longer means a block of silence. True while it does."""
+        from soundboard import voicefx
+        from soundboard.voicefx import native as vnative
+        nat = self.native
+        pv = vnative.pump_voice(nat) if nat is not None else None
+        on = bool(pv is not None and not self.voice_level
+                  and isinstance(chain, voicefx.VoiceChain) and pv.sync(chain))
+        if on != self._nat_voice:
+            assert nat is not None
+            if on and pv is not None:
+                pv.reset()   # (fresh, as new Python effects: no state left from before)
+                on = nat.mic_voice(pv.h)
+            else:
+                nat.mic_voice(None)
+            self._nat_voice = on
+            log.info("native mic pump: your voice's effects run %s",
+                     "in the pump" if on else "in Python")
+        return on
+
     def _native_pump_ended(self):
         nat = self.native
         if nat is not None:
+            if self._nat_voice:
+                nat.mic_voice(None)
+                self._nat_voice = False
             nat.close(LANES["main"])
 
     # ----------------------------------------------------------------- settings

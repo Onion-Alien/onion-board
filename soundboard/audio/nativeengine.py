@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 10
+ABI = 11
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -223,6 +223,22 @@ def _declare(lib):
         ("ob_mp_take", [vp, i, vp], i),
         ("ob_mp_insert", [i64, vp, i], i),
         ("ob_mp_stats", [vp], None),
+        ("ob_mp_voice", [vp], i),
+        ("ob_mp_voice_blocks", [], i64),
+        # the voice changer's effects (obvoice.cpp): voicefx.native
+        ("ob_vfx_abi", [], i),
+        ("ob_vfx_new", [i, i, vp, i], vp),
+        ("ob_vfx_free", [vp], None),
+        ("ob_vfx_run", [vp, vp, i, i, vp, vp, i], i),
+        ("ob_vfx_finish", [vp, vp, i, vp, vp, vp, i, c_double], i),
+        ("ob_vfx_latency", [vp, vp, i], c_double),
+        ("ob_vfx_stats", [vp, vp], None),
+        ("ob_vc_new", [i], vp),
+        ("ob_vc_free", [vp], None),
+        ("ob_vc_set", [vp, vp, vp, i, i], i),
+        ("ob_vc_reset", [vp], None),
+        ("ob_vc_run", [vp, vp, i], i),
+        ("ob_vc_rate", [vp], i),
     ):
         fn = getattr(lib, name)
         fn.argtypes, fn.restype = args, res
@@ -533,6 +549,15 @@ class NativeEngine:
 
     def mic_flags(self, insert: bool, changed: bool, dead: int | None):
         self.hold.ob_mp_flags(int(insert), int(changed), -1 if dead is None else int(dead))
+
+    def mic_voice(self, chain: int | None) -> bool:
+        """The pump runs your voice through this voicefx.native chain itself (made at RATE,
+        kept alive while set), or None: Python's insert, as before."""
+        return bool(self.hold.ob_mp_voice(chain or None))
+
+    def mic_voice_blocks(self) -> int:
+        """Blocks whose voice the pump's own chain made."""
+        return int(self.hold.ob_mp_voice_blocks())
 
     def mic_take(self, buf: np.ndarray) -> tuple[int, int, int]:
         """The next block the pump took into `buf` ((MIC_BLOCK, 2) float32): (frames, its
