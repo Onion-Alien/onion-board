@@ -163,8 +163,11 @@ def test_a_freed_layout_item_never_reaches_polish(qapp):
     labels = [QLabel(str(i)) for i in range(3)]
     for lbl in labels:
         row.addWidget(lbl)
-    addr = shiboken6.getCppPointer(row.itemAt(1))[0]   # (the old way, to find it)
-    assert widget_at(row, 1) is labels[1]
+    item = row.itemAt(1)                               # (the old way, to find it...
+    addr = shiboken6.getCppPointer(item)[0]
+    shiboken6.invalidate(item)                         # ...and its wrapper dropped)
+    del item
+    assert widget_at(row, 1) is labels[1]              # makes no wrapper of its own
     assert widget_at(row, 7) is None
     labels[1].deleteLater()                            # Qt frees its item itself
     QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
