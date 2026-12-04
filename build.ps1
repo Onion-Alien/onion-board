@@ -76,6 +76,10 @@ if ($InstallerOnly) {
     # which still run if this DLL is missing. Bundled as dsp\.
     & $py scripts\buildtools\build_dsp.py
     if ($LASTEXITCODE -ne 0) { throw "build_dsp.py failed" }
+    # The native playback engine (native\engine, miniaudio): off unless
+    # ONIONBOARD_NATIVE_ENGINE=1 (soundboard\audio\nativeengine.py). Bundled as engine\.
+    & $py scripts\buildtools\build_engine.py
+    if ($LASTEXITCODE -ne 0) { throw "build_engine.py failed" }
     # Its mic helper (soundboard\mic\michelper.py): the admin part alone, frozen with the effect
     # DLL, so after the first admin prompt the app sets the effect up without asking.
     & $py scripts\buildtools\build_michelper.py @cleanArg
@@ -108,6 +112,7 @@ if ($InstallerOnly) {
         --add-data "assets\lang;lang" `
         --add-binary "build\directmic\obmic.dll;directmic" `
         --add-binary "build\dsp\obdsp.dll;dsp" `
+        --add-binary "build\engine\obengine.dll;engine" `
         --add-data "build\michelper\obmichelper;michelper" `
         --add-binary "build\qjs\qjs.exe;qjs" --add-data "build\qjs\LICENSE.txt;qjs" `
         --add-binary "build\rnnoise\rnnoise.dll;rnnoise" --add-data "build\rnnoise\LICENSE.txt;rnnoise" `
