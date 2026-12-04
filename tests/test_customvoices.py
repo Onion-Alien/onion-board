@@ -789,8 +789,8 @@ def test_computer_voices_add_card_opens_custom_voices(vdir, qapp, monkeypatch):
         lay = ai.layout()
         order = [lay.itemAt(i).widget() for i in range(lay.count())]
         assert order.index(ai.sec_onion) < order.index(ai.sec_computer)
-        assert ai.ready_box.parentWidget() is ai.sec_onion
-        assert ai.missing.parentWidget() is ai.sec_onion
+        assert ai.ready_box.parentWidget() is ai.sec_onion.inside
+        assert ai.missing.parentWidget() is ai.sec_onion.inside
         assert ai.add_tile.isVisibleTo(p) and not ai._server_tiles
         assert not p.custom.isVisible()
         ai.add_tile.click()
