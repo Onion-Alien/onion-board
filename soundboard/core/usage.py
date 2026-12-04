@@ -4,7 +4,8 @@ Once a day the installed app sends one "still here" to the project's own server:
 version number and a short tag made from a random ID on this PC (the ID itself stays
 here), so the same person isn't counted twice and we can follow how people use the app over time
 (which tabs, which versions, whether they come back) to see what to improve.
-Also a one-off "first start" (with where they
+Also one `installed` from the installer's last step on a new install, then a one-off
+"first start" (with where they
 heard about the app, if they picked it on the installer's last page), and "updated" when
 *Update now* installs a new version. With the daily one: which tabs were opened since the
 last one (their names only). Soon after a start: how many problems there were since the
@@ -204,7 +205,7 @@ def hits(cfg, now: float, one: dict | None = None, extra=()) -> list[dict]:
         return out
     attrs, on = about(cfg, now)
     out.insert(0, event(DAILY, at=now, **attrs))
-    if not cfg.stats_sent:
+    if not cfg.stats_sent and not cfg.stats_first_sent:   # a quick quit may have sent it
         out.append(event("first_start", at=now, heard=heard_tag(cfg.stats_heard)))
     out += [event(TAB, at=now, tab=t) for t in cfg.stats_tabs if t in TABS]
     uses = _feature_uses(cfg)
@@ -844,6 +845,25 @@ def opt_out(where: str) -> bool:
     return send([event("opt_out", where=where)], timeout=OPT_OUT_TIMEOUT_S)
 
 
+INSTALLED_TIMEOUT_S = 5   # the installer waits on it: never long
+
+
+def installed(cfg) -> bool:
+    """The installer's last step on a new install with Count me in ticked (`--usage-count
+    on`): one `installed` event with this PC's tag, the same one its first start sends, so
+    a download that was installed but never started can be told from one never installed.
+    Only for a copy never counted before (an update or a reinstall over an old config
+    sends nothing) and only once, sent or not; never in Tor mode. Waits for the answer.
+    Call it after the count's switch is set, and save cfg after: it makes the ID."""
+    if (cfg.stats_sent or cfg.stats_first_sent or cfg.stats_installed or not enabled()
+            or _off(cfg) or net.mode() == net.TOR):
+        return False
+    install_id(cfg)
+    cfg.stats_installed = time.time()
+    netlog.cause(FEATURE, "Anonymous usage count (installed)")
+    return send([event("installed")], timeout=INSTALLED_TIMEOUT_S, **_tagged(cfg))
+
+
 def update_event(to: str) -> dict:
     """The event for *Update now* from this version to `to`."""
     return event("update_now", to=to)
@@ -1024,7 +1044,8 @@ def at_quit(cfg, app_dir: Path | None = None):
     someone used the app isn't lost when they never start it again (or closed it
     within a minute of starting). Only the events the next count would carry anyway:
     the features used (not features_now, which the daily count adds), the tabs opened and
-    the one-off and problem events waiting. Never the daily count
+    the one-off and problem events waiting, and the first-start event when the app is
+    closed before its first daily count. Never the daily count
     itself or its buckets, and nothing when nothing waits.
 
     Starts the send on a thread and returns finish(), or None when nothing goes. Call
@@ -1042,7 +1063,12 @@ def at_quit(cfg, app_dir: Path | None = None):
     tabs = [t for t in TABS if t in (cfg.stats_tabs if isinstance(cfg.stats_tabs, list)
                                      else [])]
     extra, taken, newest = _waiting(cfg, now, app_dir)
-    payload = [*(event(FEATURE_USED, at=now, count=n, feature=k) for k, n in uses.items()),
+    # closed before the first daily count (60 s in): the first start still counts, marked
+    # at_quit. Only at a real quit: a virus scanner's sandbox that kills the app isn't one
+    first = ([] if cfg.stats_sent or cfg.stats_first_sent else
+             [event("first_start", at=now, heard=heard_tag(cfg.stats_heard), at_quit=True)])
+    payload = [*first,
+               *(event(FEATURE_USED, at=now, count=n, feature=k) for k, n in uses.items()),
                *(event(TAB, at=now, tab=t) for t in tabs), *extra]
     if not payload:
         return None
@@ -1062,6 +1088,7 @@ def at_quit(cfg, app_dir: Path | None = None):
         cfg.stats_tabs = [k for k in cfg.stats_tabs if k not in tabs]
         cfg.stats_events = _without(cfg.stats_events, taken)
         cfg.stats_problems_seen = max(cfg.stats_problems_seen, newest)
+        cfg.stats_first_sent = cfg.stats_first_sent or bool(first)
         return True
     return finish
 

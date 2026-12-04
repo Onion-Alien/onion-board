@@ -64,7 +64,9 @@ def names(e: dict, version: str = __version__, os: str = "") -> list[str]:
     line = {
         "older": lambda: a["raw"],
         "tab.opened": lambda: f"tab/{a['tab']}",
-        "first_start": lambda: "first-start" + (f"/heard-{a['heard']}" if a.get("heard") else ""),
+        "first_start": lambda: "first-start" + (f"/heard-{a['heard']}" if a.get("heard") else "")
+        + ("/at-quit" if a.get("at_quit") else ""),
+        "installed": lambda: "installed",
         "step": lambda: f"step/{a['step']}",
         "opt_out": lambda: f"opt-out/{a['where']}",
         "uninstall": lambda: f"uninstall/{version}",
