@@ -2276,6 +2276,27 @@ def test_say_bar_has_no_volume_of_its_own(qapp, monkeypatch):
         p.deleteLater()
 
 
+def test_save_as_sound_words_dont_hold_the_say_bar_wide(qapp, monkeypatch):
+    """Narrow, Save as sound shows just its +: its words may not set the bar's floor.
+    While another tab showed, the Say bar wasn't fitted, and the words held the window
+    off the mini size (the Setup tab turned into the mini player at 450 px)."""
+    from soundboard.ui.voice.voicepanel import VoicePanel
+    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
+    p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}},
+                   {"voice": "Microsoft Zira Desktop"})
+    try:
+        s = p.speech
+        s._fit_say_bar()
+        b = s.b_keep
+        b.setText("")
+        floor = s.say_bar.minimumSizeHint().width()
+        b.setText(b.accessibleName())   # "Save as sound", as on a wide window
+        assert s.say_bar.minimumSizeHint().width() == floor
+        assert b.minimumWidth() < b.sizeHint().width()
+    finally:
+        p.shutdown()
+        p.deleteLater()
+
 def test_voice_reload_and_install_keep_focus(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
