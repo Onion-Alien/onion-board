@@ -6,7 +6,15 @@ menu) ends the app with "Cannot create window: no screens available", and window
 are already there have no screen to ask. Qt calls handleScreenChanges() from two places:
 WM_DISPLAYCHANGE on its hidden ScreenChangeObserver window, and WM_SETTINGCHANGE on any
 top-level Qt window. Both are held back while Windows lists no monitor, so Qt keeps the
-screens it had, and WM_DISPLAYCHANGE is passed on once there is one again."""
+screens it had, and WM_DISPLAYCHANGE is passed on once there is one again.
+
+That check runs a moment before Qt counts the monitors itself, and the monitors can go
+in between (Python's lock taken back after the check, monitors still going off one by
+one): Qt then dropped every screen all the same. So Qt's own count is answered too: its
+plugin's EnumDisplayMonitors goes through `_enum`, which, when Windows lists no monitor,
+gives Qt the stand-in Windows itself shows while every display is off ("WinDisc"). Qt
+keeps every screen it had for that one (QTBUG-33062) and drops it once a real monitor is
+back."""
 from __future__ import annotations
 
 import atexit
@@ -23,11 +31,16 @@ WM_SETTINGCHANGE, WM_DISPLAYCHANGE = 0x001A, 0x007E
 GWLP_WNDPROC = -4
 CLASS_PART = "ScreenChangeObserver"   # Qt's own hidden window ("Qt6112ScreenChange...")
 LOOK_MS = 1000   # how often to look for a monitor while there's none
+QT_PLUGIN = "qwindows.dll"   # Qt's Windows plugin: its own calls are answered (_enum)
+STAND_IN = 0x7FFF0F0F   # the stand-in monitor's handle: never one Windows gives out
+STAND_IN_NAME = "WinDisc"   # what Windows calls its monitor while every display is off
+STAND_IN_RECT = (0, 0, 1024, 768)
 
 _kept: dict[str, Any] = {}   # the window, Qt's own procedure, ours (kept alive), the timer
-# for crash reports: the spells without monitors it held Qt's screens through, and when
-# Windows last said the displays changed (time.monotonic(); 0: not this run)
-_seen = {"held": 0, "changed": 0.0}
+# for crash reports: the spells without monitors it held Qt's screens through, those Qt's
+# own count got the stand-in for, and when Windows last said the displays changed
+# (time.monotonic(); 0: not this run)
+_seen = {"held": 0, "stood_in": 0, "changed": 0.0, "standing_in": False}
 
 
 def status() -> dict:
@@ -35,7 +48,8 @@ def status() -> dict:
     many spells without monitors it held Qt's screens through, how many monitors Windows
     lists now and how long ago it last said the displays changed. Counts and seconds
     only: never a monitor's name, size or ID. Any thread."""
-    out: dict[str, Any] = {"keep": "yes" if _kept else "no", "held": _seen["held"]}
+    out: dict[str, Any] = {"keep": "yes" if _kept else "no", "held": _seen["held"],
+                           "stood_in": _seen["stood_in"]}
     if sys.platform == "win32":
         try:
             out["monitors"] = _monitors(_kept.get("user32") or _user32())
@@ -92,6 +106,130 @@ def _observer(u) -> int:
         return True
     u.EnumThreadWindows(ctypes.windll.kernel32.GetCurrentThreadId(), proc(one), 0)
     return found[0] if found else 0
+
+
+def _import_slot(module: str, dll: bytes, name: bytes) -> int:
+    """The address of `module`'s import of `dll`!`name` (0: not loaded, not imported,
+    or not a 64-bit module)."""
+    base = ctypes.windll.kernel32.GetModuleHandleW
+    base.restype = ctypes.c_void_p
+    at = base(module)
+    if not at:
+        return 0
+
+    def u32(off: int) -> int:
+        return ctypes.c_uint32.from_address(at + off).value
+
+    pe = u32(0x3C)
+    if ctypes.c_uint16.from_address(at + pe + 24).value != 0x20B:   # PE32+ only
+        return 0
+    imports = u32(pe + 24 + 112 + 8)   # the import directory
+    for i in range(4096):
+        entry = imports + i * 20
+        names, dll_name, slots = u32(entry), u32(entry + 12), u32(entry + 16)
+        if not dll_name:
+            return 0
+        if ctypes.string_at(at + dll_name).lower() != dll:
+            continue
+        for j in range(4096):
+            thunk = ctypes.c_uint64.from_address(at + (names or slots) + j * 8).value
+            if not thunk:
+                break
+            if not thunk >> 63 and ctypes.string_at(at + thunk + 2) == name:
+                return at + slots + j * 8
+    return 0
+
+
+def _address(fn) -> int:
+    """Where a ctypes function pointer points."""
+    return ctypes.cast(fn, ctypes.c_void_p).value or 0
+
+
+def _set_slot(slot: int, value: int) -> None:
+    from ctypes import wintypes as wt
+    protect = ctypes.windll.kernel32.VirtualProtect
+    protect.argtypes = (ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, ctypes.c_void_p)
+    old = wt.DWORD()
+    if not protect(slot, 8, 0x04, ctypes.byref(old)):   # PAGE_READWRITE
+        raise OSError("VirtualProtect failed")
+    ctypes.c_uint64.from_address(slot).value = value
+    protect(slot, 8, old.value, ctypes.byref(old))
+
+
+def _guard_qts_count() -> bool:
+    """Qt's plugin counts the monitors through `_enum` (see the module's docstring).
+    GetMonitorInfoW is only answered while the stand-in is out, so Qt's frequent
+    calls of it never wait on Python otherwise."""
+    from ctypes import wintypes as wt
+    enum_slot = _import_slot(QT_PLUGIN, b"user32.dll", b"EnumDisplayMonitors")
+    info_slot = _import_slot(QT_PLUGIN, b"user32.dll", b"GetMonitorInfoW")
+    if not enum_slot or not info_slot:
+        log.info("Qt's monitor count couldn't be reached")
+        return False
+    each_type = ctypes.WINFUNCTYPE(wt.BOOL, ctypes.c_void_p, ctypes.c_void_p,
+                                   ctypes.POINTER(wt.RECT), wt.LPARAM)
+    enum_type = ctypes.WINFUNCTYPE(wt.BOOL, ctypes.c_void_p, ctypes.c_void_p,
+                                   ctypes.c_void_p, wt.LPARAM)
+    info_type = ctypes.WINFUNCTYPE(wt.BOOL, ctypes.c_void_p, ctypes.c_void_p)
+    real_enum = enum_type(ctypes.c_uint64.from_address(enum_slot).value)
+    real_info_at = ctypes.c_uint64.from_address(info_slot).value
+    real_info = info_type(real_info_at)
+
+    class Info(ctypes.Structure):   # MONITORINFOEXW
+        _fields_ = [("cbSize", wt.DWORD), ("rcMonitor", wt.RECT), ("rcWork", wt.RECT),
+                    ("dwFlags", wt.DWORD), ("szDevice", wt.WCHAR * 32)]
+
+    def info(mon, out):
+        if mon == STAND_IN and out:
+            size = ctypes.c_uint32.from_address(out).value
+            fill = Info(cbSize=size, rcMonitor=wt.RECT(*STAND_IN_RECT),
+                        rcWork=wt.RECT(*STAND_IN_RECT), szDevice=STAND_IN_NAME)
+            ctypes.memmove(out, ctypes.byref(fill), min(size, ctypes.sizeof(Info)))
+            return True
+        return real_info(mon, out)
+
+    ours_info = info_type(info)
+
+    def stand_in(on: bool) -> None:
+        if on != _seen["standing_in"]:
+            _set_slot(info_slot, _address(ours_info) if on else real_info_at)
+            _seen["standing_in"] = on
+
+    def enum(dc, clip, each, data):
+        if dc:   # a monitor's DC is only good inside Windows' own call: never Qt's way
+            return real_enum(dc, clip, each, data)
+        try:
+            found = []
+
+            def one(mon, _dc, rect, _data):
+                found.append((mon, wt.RECT.from_buffer_copy(rect.contents)))
+                return True
+            ok = real_enum(None, clip, each_type(one), 0)
+            probe = Info(cbSize=ctypes.sizeof(Info))
+            real = [(m, r) for m, r in found if real_info(m, ctypes.addressof(probe))]
+            if not real and clip is None:   # no monitor: the stand-in
+                if not _seen["standing_in"]:
+                    _seen["stood_in"] += 1
+                    log.info("Windows has no monitor right now: Qt keeps its screens")
+                stand_in(True)
+                real, ok = [(STAND_IN, wt.RECT(*STAND_IN_RECT))], True
+            else:
+                stand_in(False)
+            call = each_type(each)
+            for mon, rect in real:
+                if not call(mon, None, ctypes.byref(rect), data):
+                    break
+            return ok
+        except Exception:  # noqa: BLE001 - never break Qt's count: Qt's own way then
+            log.debug("Qt's monitor count went its own way", exc_info=True)
+            return real_enum(dc, clip, each, data)
+
+    ours_enum = enum_type(enum)
+    _set_slot(enum_slot, _address(ours_enum))
+    _kept.update(enum_slot=enum_slot, enum_old=_address(real_enum),
+                 info_slot=info_slot, info_old=real_info_at, enum_ours=ours_enum,
+                 info_ours=ours_info)
+    return True
 
 
 def install() -> bool:
@@ -171,6 +309,10 @@ def _install() -> bool:
         app.installNativeEventFilter(filt)
         app.aboutToQuit.connect(uninstall)
     atexit.register(uninstall)   # Qt destroys the window after Python could answer it
+    try:
+        _guard_qts_count()
+    except Exception:  # noqa: BLE001 - the held messages still keep the screens
+        log.warning("couldn't answer Qt's monitor count", exc_info=True)
     return True
 
 
@@ -188,6 +330,10 @@ def uninstall() -> None:
                 app.removeNativeEventFilter(filt)
     if u.IsWindow(hwnd):
         u.SetWindowLongPtrW(hwnd, GWLP_WNDPROC, old)
+    if "enum_slot" in _kept:   # Qt counts the monitors its own way again
+        _set_slot(_kept["enum_slot"], _kept["enum_old"])
+        _set_slot(_kept["info_slot"], _kept["info_old"])
+        _seen["standing_in"] = False
     with contextlib.suppress(RuntimeError):   # Qt's side is gone already
         timer.stop()
     _kept.clear()
