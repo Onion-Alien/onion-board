@@ -1706,7 +1706,6 @@
   "Only for AI voices installed with the Get AI voices button": "Chỉ dành cho giọng AI được cài bằng nút Tải giọng AI",
   "Only others in the call get it, not your stream output": "Chỉ những người khác trong cuộc gọi nhận được, không phải đầu ra stream",
   "Only your stream output gets it (music for your viewers), not the call": "Chỉ đầu ra stream của bạn nhận được (nhạc cho người xem), không phải cuộc gọi",
-  "Or type a line and it's spoken in the voice": "Hoặc gõ một câu và nó sẽ được đọc bằng giọng này",
   "Other pasted links": "Các liên kết đã dán khác",
   "Others hear only the spoken voice, not your real one.": "Người khác chỉ nghe giọng đọc, không nghe giọng thật của bạn.",
   "Others in the call and your stream output both get it": "Cả những người trong cuộc gọi và đầu ra stream của bạn đều nhận được",
@@ -5174,7 +5173,6 @@
   "Remove effect": "Xóa hiệu ứng",
   "Remove voice": "Xóa giọng",
   "Add to": "Thêm vào",
-  "AI": "AI",
   "Check your API key.": "Hãy kiểm tra khóa API của bạn.",
   "Couldn't connect to {name}.": "Không thể kết nối với {name}.",
   "Create a voice": "Tạo giọng nói",
@@ -5543,5 +5541,10 @@
   "Add sound files": "Thêm tệp âm thanh",
   "Get free sounds": "Lấy âm thanh miễn phí",
   "Pick sound files on this PC": "Chọn tệp âm thanh trên PC này",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Gói âm thanh có sẵn: meme, game, TV và nhiều hơn nữa. Thêm một gói chỉ với một cú nhấp"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Gói âm thanh có sẵn: meme, game, TV và nhiều hơn nữa. Thêm một gói chỉ với một cú nhấp",
+  "An AI makes it": "Do AI tạo ra",
+  "Describe a voice": "Mô tả giọng",
+  "Read by: {voice}": "Đọc bởi: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Nói nó nên nghe thế nào, và một dịch vụ AI mà bạn có khóa sẽ chọn hiệu ứng",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} đọc những gì bạn gõ (giọng AI hoặc bộ đổi giọng, khi đang bật, cũng thay đổi nó). Nhấn để chọn giọng khác."
 }

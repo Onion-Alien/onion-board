@@ -1704,7 +1704,6 @@
   "Only for AI voices installed with the Get AI voices button": "Hanya untuk suara AI yang dipasang dengan butang Dapatkan suara AI",
   "Only others in the call get it, not your stream output": "Hanya orang lain dalam panggilan yang mendapatnya, bukan output strim anda",
   "Only your stream output gets it (music for your viewers), not the call": "Hanya output strim anda yang mendapatnya (muzik untuk penonton anda), bukan panggilan",
-  "Or type a line and it's spoken in the voice": "Atau taip baris dan ia dituturkan dalam suara",
   "Other pasted links": "Pautan tampal lain",
   "Others hear only the spoken voice, not your real one.": "Orang lain hanya mendengar suara yang dituturkan, bukan suara sebenar anda.",
   "Others in the call and your stream output both get it": "Orang lain dalam panggilan dan output strim anda kedua-duanya mendapatnya",
@@ -5174,7 +5173,6 @@
   "Remove effect": "Buang kesan",
   "Remove voice": "Buang suara",
   "Add to": "Tambah ke",
-  "AI": "AI",
   "Check your API key.": "Semak kunci API anda.",
   "Couldn't connect to {name}.": "Tidak dapat menyambung ke {name}.",
   "Create a voice": "Cipta suara",
@@ -5543,5 +5541,10 @@
   "Add sound files": "Tambah fail bunyi",
   "Get free sounds": "Dapatkan bunyi percuma",
   "Pick sound files on this PC": "Pilih fail bunyi pada PC ini",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pek bunyi sedia ada: meme, permainan, TV dan banyak lagi. Tambah satu dengan satu klik"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pek bunyi sedia ada: meme, permainan, TV dan banyak lagi. Tambah satu dengan satu klik",
+  "An AI makes it": "AI membuatnya",
+  "Describe a voice": "Terangkan suara",
+  "Read by: {voice}": "Dibaca oleh: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Katakan bunyinya yang anda mahu, dan perkhidmatan AI yang anda ada kuncinya memilih kesannya",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} membaca apa yang anda taip (suara AI atau penukar suara, jika hidup, turut mengubahnya). Klik untuk memilih suara lain."
 }

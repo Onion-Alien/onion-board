@@ -1,7 +1,7 @@
 {
   "id": "voice-trainer",
   "name": "Voice trainer",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "kind": "service",
   "description": "Trains an AI voice of your own from your clips on an NVIDIA graphics card, then runs it live on your CPU like the other AI voices.",
   "command": ["{python}", "{dir}/train.py"],
@@ -10,6 +10,7 @@
     ["{python}", "-m", "pip", "install", "--disable-pip-version-check", "-r", "{dir}/requirements.txt"],
     ["{python}", "{dir}/train.py", "--download"]
   ],
+  "keep": ["beatrice-trainer"],
   "provides": ["voice-trainer"],
   "credits": "Training code and pretrained weights: beatrice-trainer (MIT licence, Project Beatrice). PyTorch (BSD licence). pyworld (MIT licence)."
 }

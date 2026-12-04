@@ -167,3 +167,26 @@ def test_renaming_to_another_sounds_name_warns(window):  # noqa: F811
     d.load(window.meta("s1"))                      # reused for that sound: its own name
     assert not d.name_hint.isVisibleTo(d)
     d.deleteLater()
+
+def test_clear_shows_only_when_there_is_a_hotkey_to_clear(qapp, window):  # noqa: F811
+    """A Clear beside "Click to set" did nothing at all. It's there once a key is set,
+    and the row doesn't move when it comes and goes."""
+    window.meta("s0").hotkey = ""
+    d = _dialog(window)
+    d.show()
+    qapp.processEvents()
+    assert d.hk_clear.isHidden()
+    on_press = d.mode.mapTo(d, d.mode.rect().topLeft())
+    d._set_hk("ctrl+1")
+    qapp.processEvents()
+    assert not d.hk_clear.isHidden()
+    assert d.mode.mapTo(d, d.mode.rect().topLeft()) == on_press   # nothing moved
+    d.hk_clear.click()
+    assert d.hotkey == "" and d.hk_clear.isHidden()
+    d.reject()
+    d2 = _dialog(window, "s1")
+    window.meta("s1").hotkey = "f5"
+    d3 = _dialog(window, "s1")
+    assert d2.hk_clear.isHidden() and not d3.hk_clear.isHidden()
+    d2.reject()
+    d3.reject()

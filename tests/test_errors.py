@@ -336,3 +336,23 @@ def test_ffmpeg_decode_failures_carry_known_reasons_or_exit_code():
     crashed = run(-1073741515, "")
     assert errors.download_reason(crashed) == "other"
     assert getattr(crashed, "kind", "") == "ffmpeg-exit-3221225781"
+
+
+@pytest.mark.parametrize("helper", [False, True])
+def test_a_channels_live_page_while_its_off_air_says_live_streams_cant_be_added(helper):
+    """yt-dlp's UserNotLive ("The channel is not currently live", from a TikTok or
+    Twitch live page nobody is streaming on) had no plain words: it showed as a problem
+    to report and was counted as search-other. It's a live-stream link, refused like
+    one, here and through the download helper (its DownloadError wraps the class)."""
+    from yt_dlp.utils import UserNotLive
+    from soundboard.online import ytdl, ytworker
+    if helper:
+        err = ytdl._remote(ytworker.RemoteError(
+            "yt_dlp.utils.DownloadError", "ERROR: [tiktok:live] x: The channel is not "
+            "currently live", "UserNotLive"))
+    else:
+        err = UserNotLive()
+    out = ytdl._readable(err)
+    assert str(out) == "Can't add a live stream, use Record instead."
+    assert errors.download_reason(out) == "unsupported"
+    assert "Report it" not in errors.html(out)

@@ -1745,7 +1745,6 @@
   "Only for AI voices installed with the Get AI voices button": "सिर्फ़ AI आवाज़ें पाएँ बटन से इंस्टॉल की गई AI आवाज़ों के लिए",
   "Only others in the call get it, not your stream output": "सिर्फ़ कॉल में मौजूद दूसरों को मिलता है, आपके स्ट्रीम आउटपुट को नहीं",
   "Only your stream output gets it (music for your viewers), not the call": "सिर्फ़ आपके स्ट्रीम आउटपुट को मिलता है (दर्शकों के लिए म्यूज़िक), कॉल को नहीं",
-  "Or type a line and it's spoken in the voice": "या एक लाइन टाइप करें, वह इस आवाज़ में बोली जाएगी",
   "Other pasted links": "पेस्ट किए गए दूसरे लिंक",
   "Others hear only the spoken voice, not your real one.": "दूसरे सिर्फ़ बोली गई आवाज़ सुनते हैं, आपकी असली नहीं।",
   "Others in the call and your stream output both get it": "कॉल में मौजूद दूसरों और आपके स्ट्रीम आउटपुट, दोनों को मिलता है",
@@ -5270,7 +5269,6 @@
   "Remove effect": "इफ़ेक्ट हटाएँ",
   "Remove voice": "आवाज़ हटाएँ",
   "Add to": "इसमें जोड़ें",
-  "AI": "एआई",
   "Check your API key.": "अपनी API कुंजी जाँचें।",
   "Couldn't connect to {name}.": "{name} से कनेक्ट नहीं हो पाया।",
   "Create a voice": "आवाज़ बनाएँ",
@@ -5646,5 +5644,10 @@
   "Add sound files": "साउंड फ़ाइलें जोड़ें",
   "Get free sounds": "मुफ़्त साउंड पाएँ",
   "Pick sound files on this PC": "इस पीसी से साउंड फ़ाइलें चुनें",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "तैयार साउंड पैक: मीम्स, गेमिंग, टीवी और भी बहुत कुछ। एक क्लिक में जोड़ें"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "तैयार साउंड पैक: मीम्स, गेमिंग, टीवी और भी बहुत कुछ। एक क्लिक में जोड़ें",
+  "An AI makes it": "AI इसे बनाता है",
+  "Describe a voice": "आवाज़ बताएँ",
+  "Read by: {voice}": "पढ़ने वाली आवाज़: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "बताएँ कि यह कैसी सुनाई दे, और जिस AI सेवा की आपके पास कुंजी है वह इफ़ेक्ट चुनती है",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} आपकी टाइप की गई बातें पढ़ता है (AI आवाज़ या वॉइस चेंजर चालू हो तो वह भी इसे बदलता है)। दूसरी आवाज़ चुनने के लिए क्लिक करें।"
 }

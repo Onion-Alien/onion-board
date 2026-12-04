@@ -1713,7 +1713,6 @@
   "Only for AI voices installed with the Get AI voices button": "Solo per le voci IA installate con il pulsante Ottieni voci IA",
   "Only others in the call get it, not your stream output": "Lo ricevono solo gli altri nella chiamata, non la tua uscita stream",
   "Only your stream output gets it (music for your viewers), not the call": "Lo riceve solo la tua uscita stream (musica per i tuoi spettatori), non la chiamata",
-  "Or type a line and it's spoken in the voice": "Oppure scrivi una frase e la voce la dice",
   "Other pasted links": "Altri link incollati",
   "Others hear only the spoken voice, not your real one.": "Gli altri sentono solo la voce parlata, non la tua vera.",
   "Others in the call and your stream output both get it": "Lo ricevono sia gli altri nella chiamata sia la tua uscita stream",
@@ -5270,7 +5269,6 @@
   "Remove effect": "Rimuovi effetto",
   "Remove voice": "Rimuovi voce",
   "Add to": "Aggiungi a",
-  "AI": "IA",
   "Check your API key.": "Controlla la chiave API.",
   "Couldn't connect to {name}.": "Impossibile connettersi a {name}.",
   "Create a voice": "Crea una voce",
@@ -5646,5 +5644,10 @@
   "Add sound files": "Aggiungi file audio",
   "Get free sounds": "Ottieni suoni gratis",
   "Pick sound files on this PC": "Scegli file audio su questo PC",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pacchetti di suoni pronti: meme, gaming, TV e altro. Aggiungine uno con un clic"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pacchetti di suoni pronti: meme, gaming, TV e altro. Aggiungine uno con un clic",
+  "An AI makes it": "La crea un'IA",
+  "Describe a voice": "Descrivi una voce",
+  "Read by: {voice}": "Letta da: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Di' come deve suonare e un servizio IA di cui hai una chiave sceglie gli effetti",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} legge quello che scrivi (una voce IA o il modificatore di voce, se attivo, lo cambia anche lui). Clicca per scegliere un'altra voce."
 }

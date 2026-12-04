@@ -1743,7 +1743,6 @@
   "Only for AI voices installed with the Get AI voices button": "Para lang sa mga AI voice na na-install gamit ang Kunin ang mga AI voice button",
   "Only others in the call get it, not your stream output": "Ang iba lang sa call ang nakakakuha nito, hindi ang stream output mo",
   "Only your stream output gets it (music for your viewers), not the call": "Ang stream output mo lang ang nakakakuha nito (music para sa viewers mo), hindi ang call",
-  "Or type a line and it's spoken in the voice": "O mag-type ng linya at sasabihin ito sa voice na ito",
   "Other pasted links": "Ibang pinaste na link",
   "Others hear only the spoken voice, not your real one.": "Ang binibigkas na voice lang ang naririnig ng iba, hindi ang totoong boses mo.",
   "Others in the call and your stream output both get it": "Pareho itong nakukuha ng iba sa call at ng stream output mo",
@@ -5270,7 +5269,6 @@
   "Remove effect": "Alisin ang epekto",
   "Remove voice": "Alisin ang boses",
   "Add to": "Idagdag sa",
-  "AI": "AI",
   "Check your API key.": "Suriin ang iyong API key.",
   "Couldn't connect to {name}.": "Hindi makakonekta sa {name}.",
   "Create a voice": "Gumawa ng boses",
@@ -5646,5 +5644,10 @@
   "Add sound files": "Magdagdag ng sound file",
   "Get free sounds": "Kumuha ng libreng sound",
   "Pick sound files on this PC": "Pumili ng mga sound file sa PC na ito",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Mga handang sound pack: meme, gaming, TV at iba pa. Magdagdag ng isa sa isang click"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Mga handang sound pack: meme, gaming, TV at iba pa. Magdagdag ng isa sa isang click",
+  "An AI makes it": "Gagawin ito ng AI",
+  "Describe a voice": "Ilarawan ang boses",
+  "Read by: {voice}": "Binabasa ni: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Sabihin kung ano ang tunog nito, at pipili ng effects ang AI service na may key ka",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "Binabasa ni {voice} ang tina-type mo (binabago rin ito ng AI voice o ng voice changer kapag naka-on). I-click para pumili ng ibang boses."
 }

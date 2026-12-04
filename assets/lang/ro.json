@@ -1761,7 +1761,6 @@
   "Only for AI voices installed with the Get AI voices button": "Doar pentru vocile AI instalate cu butonul Ia voci AI",
   "Only others in the call get it, not your stream output": "Îl primesc doar ceilalți din apel, nu ieșirea ta pentru stream",
   "Only your stream output gets it (music for your viewers), not the call": "Îl primește doar ieșirea ta pentru stream (muzică pentru spectatori), nu apelul",
-  "Or type a line and it's spoken in the voice": "Sau scrie o replică și e rostită cu vocea",
   "Other pasted links": "Alte linkuri lipite",
   "Others hear only the spoken voice, not your real one.": "Ceilalți aud doar vocea rostită, nu pe a ta reală.",
   "Others in the call and your stream output both get it": "Îl primesc și ceilalți din apel, și ieșirea ta pentru stream",
@@ -5366,7 +5365,6 @@
   "Remove effect": "Elimină efectul",
   "Remove voice": "Elimină vocea",
   "Add to": "Adaugă la",
-  "AI": "IA",
   "Check your API key.": "Verifică cheia API.",
   "Couldn't connect to {name}.": "Nu s-a putut conecta la {name}.",
   "Create a voice": "Creează o voce",
@@ -5749,5 +5747,10 @@
   "Add sound files": "Adaugă fișiere audio",
   "Get free sounds": "Ia sunete gratuite",
   "Pick sound files on this PC": "Alege fișiere audio de pe acest PC",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pachete de sunete gata făcute: meme-uri, gaming, TV și altele. Adaugă unul dintr-un clic"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pachete de sunete gata făcute: meme-uri, gaming, TV și altele. Adaugă unul dintr-un clic",
+  "An AI makes it": "O face un AI",
+  "Describe a voice": "Descrie o voce",
+  "Read by: {voice}": "Citit de: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Spune cum să sune, iar un serviciu AI pentru care ai o cheie alege efectele",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} citește ce scrii (o voce AI sau schimbătorul de voce, când e pornit, îl schimbă și el). Dă clic ca să alegi altă voce."
 }

@@ -173,7 +173,7 @@ def test_dialog_puts_the_voice_on(voice_panel_fixture, monkeypatch, qapp):  # no
     voice_panel.resize(1040, 680)
     voice_panel.show()
     qapp.processEvents()
-    voice_panel.btn_voice_design.click()
+    voice_panel.fx.design_tile.click()
     dialog = voice_panel.findChild(VoiceDesignDialog)
     assert dialog.isVisible()
     # starts on the service with a key saved, filled in
@@ -208,7 +208,7 @@ def _filled_dialog(voice_panel, monkeypatch, qapp, urlopen):
     monkeypatch.setattr(aichat, "remember_key", lambda s, k: None)
     monkeypatch.setattr(aichat.net, "urlopen", urlopen)
     voice_panel.show()
-    voice_panel.btn_voice_design.click()
+    voice_panel.fx.design_tile.click()
     dialog = voice_panel.findChild(VoiceDesignDialog)
     dialog.service.setCurrentIndex(dialog.service.findData("openai"))
     dialog.key.setText(KEY)
@@ -324,3 +324,29 @@ def test_create_a_voice_over_your_own_mix_can_be_undone(voice_panel_fixture, mon
     qapp.processEvents()
     assert not fx.made_undo.active()   # the card was on Edit voice: it goes with it
     assert fx.rows["pitch"].state()["on"]   # and the new voice stays
+
+
+def test_describe_a_voice_is_a_card_after_make_your_own(  # noqa: F811
+        voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Describe a voice sits with Make your own voice on the voice changer's cards (it
+    makes your own mix too), not on the Voice tab's top bar; offline, or with another
+    group of cards picked, it's gone (it asks a service online)."""
+    from PySide6.QtWidgets import QPushButton
+    from soundboard.ui.voice.voicetiles import ALL, CUSTOM
+    voice_panel, _engine = voice_panel_fixture
+    fx = voice_panel.fx
+    monkeypatch.setattr("soundboard.online.net.offline", lambda: False)
+    bar = [voice_panel._tab_flow.itemAt(i).widget()
+           for i in range(voice_panel._tab_flow.count())]
+    assert not any(isinstance(b, QPushButton) and b.text() == "AI" for b in bar)
+    fx.show_group(ALL)
+    g = fx._tile_grid
+    t, mine = fx.design_tile, fx._tile[CUSTOM]
+    assert t.isVisibleTo(fx) and t.title == "Describe a voice" and t.star.isHidden()
+    row = lambda w: g.getItemPosition(g.indexOf(w))[0]   # noqa: E731
+    assert row(t) in (row(mine), row(mine) + 1)
+    positions = {g.getItemPosition(g.indexOf(w))[:2] for w in (t, fx.random_tile, mine)}
+    assert len(positions) == 3   # no two cards in one cell
+    monkeypatch.setattr("soundboard.online.net.offline", lambda: True)
+    fx._place_tiles()
+    assert not t.isVisibleTo(fx)

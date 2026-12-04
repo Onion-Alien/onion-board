@@ -1692,7 +1692,6 @@
   "Only for AI voices installed with the Get AI voices button": "Только для ИИ-голосов, установленных кнопкой «Скачать ИИ-голоса»",
   "Only others in the call get it, not your stream output": "Получают только другие в звонке, а не выход для стрима",
   "Only your stream output gets it (music for your viewers), not the call": "Получает только выход для стрима (музыка для зрителей), а не звонок",
-  "Or type a line and it's spoken in the voice": "Или напечатай фразу, и её произнесёт этот голос",
   "Other pasted links": "Другие вставленные ссылки",
   "Others hear only the spoken voice, not your real one.": "Другие слышат только озвученный голос, а не твой настоящий.",
   "Others in the call and your stream output both get it": "Получают и другие в звонке, и выход для стрима",
@@ -5366,7 +5365,6 @@
   "Remove effect": "Удалить эффект",
   "Remove voice": "Удалить голос",
   "Add to": "Добавить в",
-  "AI": "ИИ",
   "Check your API key.": "Проверь ключ API.",
   "Couldn't connect to {name}.": "Не удалось подключиться к {name}.",
   "Create a voice": "Создать голос",
@@ -5749,5 +5747,10 @@
   "Add sound files": "Добавить звуковые файлы",
   "Get free sounds": "Бесплатные звуки",
   "Pick sound files on this PC": "Выбери звуковые файлы на этом ПК",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готовые наборы звуков: мемы, игры, ТВ и не только. Добавь один в один клик"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готовые наборы звуков: мемы, игры, ТВ и не только. Добавь один в один клик",
+  "An AI makes it": "Его делает ИИ",
+  "Describe a voice": "Опиши голос",
+  "Read by: {voice}": "Читает: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Скажи, как он должен звучать, и ИИ-сервис, ключ от которого у тебя есть, подберёт эффекты",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} читает то, что ты пишешь (ИИ-голос или смена голоса, если включены, тоже его меняют). Нажми, чтобы выбрать другой голос."
 }

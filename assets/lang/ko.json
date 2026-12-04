@@ -1706,7 +1706,6 @@
   "Only for AI voices installed with the Get AI voices button": "AI 음성 받기 버튼으로 설치한 AI 음성에만 해당",
   "Only others in the call get it, not your stream output": "통화 상대에게만 가고, 방송 출력에는 가지 않음",
   "Only your stream output gets it (music for your viewers), not the call": "방송 출력에만 가고(시청자용 음악), 통화에는 가지 않음",
-  "Or type a line and it's spoken in the voice": "또는 문장을 입력하면 그 목소리로 말합니다",
   "Other pasted links": "기타 붙여넣은 링크",
   "Others hear only the spoken voice, not your real one.": "다른 사람에게는 실제 목소리가 아니라 말하는 음성만 들립니다.",
   "Others in the call and your stream output both get it": "통화 상대와 방송 출력 모두에 감",
@@ -5174,7 +5173,6 @@
   "Remove effect": "효과 제거",
   "Remove voice": "음성 제거",
   "Add to": "추가 대상",
-  "AI": "AI",
   "Check your API key.": "API 키를 확인하세요.",
   "Couldn't connect to {name}.": "{name}에 연결할 수 없어요.",
   "Create a voice": "목소리 만들기",
@@ -5543,5 +5541,10 @@
   "Add sound files": "사운드 파일 추가",
   "Get free sounds": "무료 사운드 받기",
   "Pick sound files on this PC": "이 PC에서 사운드 파일 선택",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "바로 쓰는 사운드 팩: 밈, 게임, TV 등. 클릭 한 번으로 추가"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "바로 쓰는 사운드 팩: 밈, 게임, TV 등. 클릭 한 번으로 추가",
+  "An AI makes it": "AI가 만들어요",
+  "Describe a voice": "목소리 설명하기",
+  "Read by: {voice}": "읽는 목소리: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "어떤 소리를 원하는지 말하면 키가 있는 AI 서비스가 효과를 골라요",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice}이(가) 입력한 문장을 읽어 줘요(AI 음성이나 보이스 체인저가 켜져 있으면 그것도 적용돼요). 다른 목소리를 고르려면 클릭하세요."
 }

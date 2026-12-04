@@ -1711,7 +1711,6 @@
   "Only for AI voices installed with the Get AI voices button": "Kun for AI-stemmer installeret med knappen Hent AI-stemmer",
   "Only others in the call get it, not your stream output": "Kun andre i opkaldet får det, ikke din stream-udgang",
   "Only your stream output gets it (music for your viewers), not the call": "Kun din stream-udgang får det (musik til dine seere), ikke opkaldet",
-  "Or type a line and it's spoken in the voice": "Eller skriv en linje, så bliver den sagt med stemmen",
   "Other pasted links": "Andre indsatte links",
   "Others hear only the spoken voice, not your real one.": "Andre hører kun den talte stemme, ikke din rigtige.",
   "Others in the call and your stream output both get it": "Både andre i opkaldet og din stream-udgang får det",
@@ -5270,7 +5269,6 @@
   "Remove effect": "Fjern effekt",
   "Remove voice": "Fjern stemme",
   "Add to": "Føj til",
-  "AI": "AI",
   "Check your API key.": "Tjek din API-nøgle.",
   "Couldn't connect to {name}.": "Kunne ikke oprette forbindelse til {name}.",
   "Create a voice": "Skab en stemme",
@@ -5646,5 +5644,10 @@
   "Add sound files": "Tilføj lydfiler",
   "Get free sounds": "Hent gratis lyde",
   "Pick sound files on this PC": "Vælg lydfiler på denne pc",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Færdige lydpakker: memes, gaming, tv og mere. Tilføj en med ét klik"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Færdige lydpakker: memes, gaming, tv og mere. Tilføj en med ét klik",
+  "An AI makes it": "En AI laver den",
+  "Describe a voice": "Beskriv en stemme",
+  "Read by: {voice}": "Læses af: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Sig hvordan den skal lyde, så vælger en AI-tjeneste, du har en nøgle til, effekterne",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} læser det, du skriver (en AI-stemme eller stemmeskifteren ændrer det også, når den er tændt). Klik for at vælge en anden stemme."
 }

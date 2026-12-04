@@ -427,6 +427,8 @@ class EditDialogParts(_Base):
     def _set_hk(self, combo):
         self.hotkey = combo
         self.hk_btn.setText(pretty_key(combo) or _("Click to set"))
+        if (clear := getattr(self, "hk_clear", None)) is not None:
+            clear.setVisible(bool(combo))
         if getattr(self, "adv", None) is not None:
             self.adv.hk.setText(self.hk_btn.text())
 

@@ -1763,7 +1763,6 @@
   "Only for AI voices installed with the Get AI voices button": "Tylko dla głosów AI zainstalowanych za pomocą przycisku Pobierz głosy AI",
   "Only others in the call get it, not your stream output": "Dostają to tylko inni w rozmowie, nie twoje wyjście streamu",
   "Only your stream output gets it (music for your viewers), not the call": "Dostaje to tylko twoje wyjście streamu (muzyka dla widzów), nie rozmowa",
-  "Or type a line and it's spoken in the voice": "Albo wpisz linijkę, a zostanie wypowiedziana tym głosem",
   "Other pasted links": "Inne wklejone linki",
   "Others hear only the spoken voice, not your real one.": "Inni słyszą tylko wypowiadany głos, nie twój prawdziwy.",
   "Others in the call and your stream output both get it": "Dostają to i inni w rozmowie, i twoje wyjście streamu",
@@ -5366,7 +5365,6 @@
   "Remove effect": "Usuń efekt",
   "Remove voice": "Usuń głos",
   "Add to": "Dodaj do",
-  "AI": "AI",
   "Check your API key.": "Sprawdź swój klucz API.",
   "Couldn't connect to {name}.": "Nie udało się połączyć z {name}.",
   "Create a voice": "Utwórz głos",
@@ -5749,5 +5747,10 @@
   "Add sound files": "Dodaj pliki dźwiękowe",
   "Get free sounds": "Pobierz darmowe dźwięki",
   "Pick sound files on this PC": "Wybierz pliki dźwiękowe z tego komputera",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Gotowe paczki dźwięków: memy, gry, TV i nie tylko. Dodaj jedną jednym kliknięciem"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Gotowe paczki dźwięków: memy, gry, TV i nie tylko. Dodaj jedną jednym kliknięciem",
+  "An AI makes it": "Tworzy go AI",
+  "Describe a voice": "Opisz głos",
+  "Read by: {voice}": "Czyta: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Powiedz, jak ma brzmieć, a usługa AI, do której masz klucz, wybierze efekty",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} czyta to, co wpiszesz (głos AI lub zmieniacz głosu, gdy jest włączony, też go zmienia). Kliknij, aby wybrać inny głos."
 }

@@ -1763,7 +1763,6 @@
   "Only for AI voices installed with the Get AI voices button": "Лише для ШІ-голосів, встановлених кнопкою «Завантажити ШІ-голоси»",
   "Only others in the call get it, not your stream output": "Отримують лише інші в дзвінку, а не вихід для стриму",
   "Only your stream output gets it (music for your viewers), not the call": "Отримує лише вихід для стриму (музика для глядачів), а не дзвінок",
-  "Or type a line and it's spoken in the voice": "Або надрукуйте фразу, і її промовить цей голос",
   "Other pasted links": "Інші вставлені посилання",
   "Others hear only the spoken voice, not your real one.": "Інші чують лише озвучений голос, а не ваш справжній.",
   "Others in the call and your stream output both get it": "Отримують і інші в дзвінку, і вихід для стриму",
@@ -5366,7 +5365,6 @@
   "Remove effect": "Видалити ефект",
   "Remove voice": "Видалити голос",
   "Add to": "Додати до",
-  "AI": "ШІ",
   "Check your API key.": "Перевір свій ключ API.",
   "Couldn't connect to {name}.": "Не вдалося під’єднатися до {name}.",
   "Create a voice": "Створити голос",
@@ -5749,5 +5747,10 @@
   "Add sound files": "Додати звукові файли",
   "Get free sounds": "Безкоштовні звуки",
   "Pick sound files on this PC": "Виберіть звукові файли на цьому ПК",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готові звукові паки: меми, ігри, ТБ і не тільки. Додайте один в один клік"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готові звукові паки: меми, ігри, ТБ і не тільки. Додайте один в один клік",
+  "An AI makes it": "Його робить ШІ",
+  "Describe a voice": "Опиши голос",
+  "Read by: {voice}": "Читає: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Скажи, як він має звучати, і ШІ-сервіс, ключ від якого в тебе є, підбере ефекти",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} читає те, що ти пишеш (ШІ-голос або зміна голосу, якщо ввімкнені, теж його змінюють). Натисни, щоб вибрати інший голос."
 }

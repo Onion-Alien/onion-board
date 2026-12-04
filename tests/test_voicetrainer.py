@@ -57,6 +57,31 @@ def test_addon_manifest_is_a_service_with_pinned_requirements():
         encoding="utf-8")
 
 
+
+def test_an_update_keeps_the_trainer_only_while_trainer_json_names_it(train_py, tmp_path,
+                                                                       monkeypatch):
+    info = json.loads((TRAINER / "module.json").read_text(encoding="utf-8"))
+    assert info["keep"] == ["beatrice-trainer"] == [train_py.TRAINER.name]
+    here, trainer = tmp_path, tmp_path / "beatrice-trainer"
+    monkeypatch.setattr(train_py, "HERE", here)
+    monkeypatch.setattr(train_py, "TRAINER", trainer)
+    monkeypatch.setattr(train_py, "TRAINER_MAIN", trainer / "beatrice_trainer" / "__main__.py")
+    for f in [train_py.TRAINER_MAIN] + [trainer / "assets" / "pretrained" / n
+                                        for n in train_py.PRETRAINED]:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x")
+
+    def names(sha):
+        (here / "trainer.json").write_text(json.dumps({"sha256": sha}), encoding="utf-8")
+    names(train_py.LEGACY_SHA)
+    assert train_py.trainer_ready()             # kept from a copy older than the stamp
+    names("ab" * 32)
+    assert not train_py.trainer_ready()         # a newer trainer: --download gets it
+    (trainer / train_py.STAMP).write_text("AB" * 32, encoding="utf-8")
+    assert train_py.trainer_ready()
+    (here / "trainer.json").unlink()
+    assert not train_py.trainer_ready()
+
 def test_progress_line_and_why_it_failed(train_py):
     m = train_py._TQDM.match("Training:  12%|#2        | 1234/10000 [01:02<07:30, 19.4it/s]")
     assert m and m["desc"] == "Training" and m["n"] == "1234" and m["total"] == "10000"
@@ -441,3 +466,37 @@ def test_time_words():
     assert tw.clock(75) == "1:15" and tw.clock(3725) == "1:02:05"
     assert tw.minutes(45) == "45 s" and tw.minutes(600) == "10 min"
     assert "1 h 5 min" in tw.time_left(3900) and tw.time_left(None)
+
+
+def test_a_newer_trainer_installs_itself_quietly_but_not_while_training(
+        section, tmp_path, qapp, monkeypatch):
+    from types import SimpleNamespace
+
+    from soundboard.addons import aiaddon, traineraddon
+    from soundboard.ui.kit import busy
+    c = section.control
+    c.gpu = vt.Gpu("RTX", 12.0, 8.6)
+    section.set_modules([fake_module(tmp_path)])
+    new = fake_module(tmp_path / "new")
+    new.version = "0.1.1"
+    calls, toasts = [], []
+    monkeypatch.setattr(traineraddon, "fetch",
+                        lambda offer, progress=None: calls.append(("fetch", offer.version))
+                        or tmp_path / "VoiceTrainer-module.zip")
+    monkeypatch.setattr(traineraddon, "install", lambda path: calls.append("swap") or new)
+    monkeypatch.setattr(mods, "install", lambda info, on_line, on_note=None:
+                        calls.append(("setup", info.version)) or True)
+    monkeypatch.setattr(busy, "toast", lambda *a, **k: toasts.append(a))
+
+    c.run = SimpleNamespace(running=True)              # a voice is training
+    assert not section.auto_update(aiaddon.Offer("0.1.1"))
+    c.run = None
+    assert section.auto_update(aiaddon.Offer("0.1.1"))
+    assert process_events(qapp, lambda: not section._installing)
+    assert calls == [("fetch", "0.1.1"), "swap", ("setup", "0.1.1")]
+    assert toasts == []                                # nothing new for the user to press
+
+    calls.clear()
+    section._get()                                     # Repair still sets up what's there
+    assert process_events(qapp, lambda: not section._installing)
+    assert calls == [("setup", "0.1.0")] and len(toasts) == 1

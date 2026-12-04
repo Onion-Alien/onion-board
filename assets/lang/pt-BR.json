@@ -1713,7 +1713,6 @@
   "Only for AI voices installed with the Get AI voices button": "Só para vozes de IA instaladas com o botão Pegar vozes de IA",
   "Only others in the call get it, not your stream output": "Só os outros na chamada recebem, não a sua saída de stream",
   "Only your stream output gets it (music for your viewers), not the call": "Só a sua saída de stream recebe (música para seus espectadores), não a chamada",
-  "Or type a line and it's spoken in the voice": "Ou digite uma frase e ela é falada com a voz",
   "Other pasted links": "Outros links colados",
   "Others hear only the spoken voice, not your real one.": "Os outros só ouvem a voz falada, não a sua de verdade.",
   "Others in the call and your stream output both get it": "Os outros na chamada e a sua saída de stream recebem",
@@ -5270,7 +5269,6 @@
   "Remove effect": "Remover efeito",
   "Remove voice": "Remover voz",
   "Add to": "Adicionar a",
-  "AI": "IA",
   "Check your API key.": "Confira sua chave de API.",
   "Couldn't connect to {name}.": "Não foi possível conectar a {name}.",
   "Create a voice": "Criar uma voz",
@@ -5646,5 +5644,10 @@
   "Add sound files": "Adicionar arquivos de som",
   "Get free sounds": "Pegar sons grátis",
   "Pick sound files on this PC": "Escolha arquivos de som neste PC",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pacotes de sons prontos: memes, games, TV e mais. Adicione um com um clique"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pacotes de sons prontos: memes, games, TV e mais. Adicione um com um clique",
+  "An AI makes it": "Uma IA cria",
+  "Describe a voice": "Descreva uma voz",
+  "Read by: {voice}": "Lida por: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Diga como ela deve soar, e um serviço de IA do qual você tem uma chave escolhe os efeitos",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lê o que você digita (uma voz de IA ou o modificador de voz, quando ligado, também muda isso). Clique para escolher outra voz."
 }

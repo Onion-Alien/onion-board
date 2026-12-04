@@ -1722,7 +1722,6 @@
   "Only for AI voices installed with the Get AI voices button": "Csak az AI hangok beszerzése gombbal telepített AI hangokhoz",
   "Only others in the call get it, not your stream output": "Csak a hívás többi résztvevője kapja meg, a stream kimeneted nem",
   "Only your stream output gets it (music for your viewers), not the call": "Csak a stream kimeneted kapja meg (zene a nézőidnek), a hívás nem",
-  "Or type a line and it's spoken in the voice": "Vagy írj be egy sort, és a hang kimondja",
   "Other pasted links": "Egyéb beillesztett linkek",
   "Others hear only the spoken voice, not your real one.": "Mások csak a kimondott hangot hallják, a valódit nem.",
   "Others in the call and your stream output both get it": "A hívás többi résztvevője és a stream kimeneted is megkapja",
@@ -5270,7 +5269,6 @@
   "Remove effect": "Effektus eltávolítása",
   "Remove voice": "Hang eltávolítása",
   "Add to": "Hozzáadás ehhez",
-  "AI": "MI",
   "Check your API key.": "Ellenőrizd az API-kulcsodat.",
   "Couldn't connect to {name}.": "Nem sikerült csatlakozni ehhez: {name}.",
   "Create a voice": "Hang létrehozása",
@@ -5646,5 +5644,10 @@
   "Add sound files": "Hangfájlok hozzáadása",
   "Get free sounds": "Ingyenes hangok",
   "Pick sound files on this PC": "Válassz hangfájlokat erről a gépről",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Kész hangcsomagok: mémek, gaming, TV és még sok más. Egy kattintással hozzáadhatod"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Kész hangcsomagok: mémek, gaming, TV és még sok más. Egy kattintással hozzáadhatod",
+  "An AI makes it": "Egy AI készíti",
+  "Describe a voice": "Írj le egy hangot",
+  "Read by: {voice}": "Felolvassa: {voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "Mondd el, milyennek kell hangzania, és egy AI szolgáltatás, amihez van kulcsod, kiválasztja az effekteket",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} felolvassa, amit beírsz (egy AI hang vagy a hangváltó, ha be van kapcsolva, azt is megváltoztatja). Kattints másik hang választásához."
 }

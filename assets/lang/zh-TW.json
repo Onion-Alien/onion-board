@@ -1706,7 +1706,6 @@
   "Only for AI voices installed with the Get AI voices button": "只適用於用「取得 AI 聲音」按鈕安裝的 AI 聲音",
   "Only others in the call get it, not your stream output": "只有通話中的其他人收到，直播輸出不會收到",
   "Only your stream output gets it (music for your viewers), not the call": "只有直播輸出收到（給觀眾聽的音樂），通話不會收到",
-  "Or type a line and it's spoken in the voice": "或輸入一句話，用這個聲音唸出來",
   "Other pasted links": "其他貼上的連結",
   "Others hear only the spoken voice, not your real one.": "別人只會聽到唸出來的聲音，聽不到你的真實聲音。",
   "Others in the call and your stream output both get it": "通話中的其他人和直播輸出都會收到",
@@ -5174,7 +5173,6 @@
   "Remove effect": "移除效果",
   "Remove voice": "移除聲音",
   "Add to": "新增至",
-  "AI": "AI",
   "Check your API key.": "請檢查你的 API 金鑰。",
   "Couldn't connect to {name}.": "無法連線至 {name}。",
   "Create a voice": "建立語音",
@@ -5543,5 +5541,10 @@
   "Add sound files": "新增音效檔案",
   "Get free sounds": "取得免費音效",
   "Pick sound files on this PC": "選擇這台電腦上的音效檔案",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "現成的音效包：迷因、遊戲、影視等。一鍵新增"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "現成的音效包：迷因、遊戲、影視等。一鍵新增",
+  "An AI makes it": "由 AI 製作",
+  "Describe a voice": "描述一個聲音",
+  "Read by: {voice}": "朗讀：{voice}",
+  "Say what it should sound like, and an AI service you have a key for picks the effects": "說出它該聽起來怎樣，你有金鑰的 AI 服務會挑選效果",
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} 朗讀你輸入的文字（開著 AI 聲音或變聲器時，也會被它們改變）。點一下選擇其他聲音。"
 }
