@@ -180,6 +180,9 @@ class TrainControl(QObject):
             return _("Training needs an NVIDIA graphics card.")
         if kind == "trainer":
             return _("The voice trainer isn't fully installed: press Repair.")
+        if kind == "numbers":
+            return _("Your graphics card's sums went wrong while training. Press Resume to "
+                     "try again, or train it for free on Google Colab instead.")
         return text or _("Something went wrong.")
 
     def _ended(self, job: vt.Job, code: int, stopped: bool):
