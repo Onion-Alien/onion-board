@@ -45,6 +45,7 @@ from soundboard.audio.engineparts import _aa_taps, loop_wrap, loop_xf
 from soundboard.voicefx.builtin.parts import _one_pole_lowpass, _Oversampled
 from soundboard.audio.eq import design as eq_design
 from soundboard.audio.engineparts import StreamResampler
+from soundboard.audio.sendfx import VoiceLeveler
 from soundboard.mic import destination, directmic
 
 if TYPE_CHECKING:
@@ -133,6 +134,7 @@ class EngineNative:
         _rec_done: Any
         mon_voice_only: bool
         mon_stream: Any
+        howl_stopped: bool
         ring_sent: Ring
         fifo_direct: Any
         ring_main: Ring
@@ -197,6 +199,10 @@ class EngineNative:
         # the native mic pump runs your voice's effects itself (voicefx.native.PumpVoice):
         # Python's own run of them isn't needed for what's sent (EngineBus._mic)
         self._nat_voice = False
+        # ...and the mic's way in: Keep my voice at one volume, and your voice into the
+        # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
+        self._nat_level = False
+        self._nat_hear = False
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -469,7 +475,8 @@ class EngineNative:
     def _native_tapped(self) -> bool:
         """Something reads the send mix besides its device: Also play on, a test
         recording, the send mix tap, headphones hearing what's sent."""
-        return bool(self.copies or self.main_tap is not None or self._rec_buf is not None
+        return bool(any(not isinstance(c, NativeCopy) for c in self.copies)
+                    or self.main_tap is not None or self._rec_buf is not None
                     or self._sent_want)
 
     def _native_tap(self, frames: int):
@@ -514,8 +521,9 @@ class EngineNative:
                 return
         if self._sent_want:   # the headphones hear what's sent
             self._feed_sent(y, len(y))
-        for c in self.copies:   # Also play on
-            c.write(y)
+        for c in self.copies:   # Also play on (a native copy has it from the lane itself)
+            if not isinstance(c, NativeCopy):
+                c.write(y)
         tap = self.main_tap
         if tap is not None:
             tap.append(y.copy())
@@ -845,20 +853,44 @@ class EngineNative:
         your voice itself (_native_pump_voice) first."""
         chain = self.voice_chain
         self._native_pump_voice(chain)
-        insert = bool(self.voice_level or (chain is not None and chain.active))
+        self._native_pump_entry()
+        insert = bool(chain is not None and chain.active)   # (the pump levels the rest)
         changed = bool(chain is not None and chain.changes_voice)
         return insert, changed, self._mic_dead
 
+    def _native_pump_entry(self):
+        """The mic's way in, run by the pump (EngineBus._mic's): Keep my voice at one volume
+        on the voice it sends, and while you hear yourself on headphones playing through the
+        native lane, your voice into it with the howl guard listening. A howl stops it, as
+        EngineBus._howling does."""
+        nat = self.native
+        if nat is None:
+            return
+        level = bool(self.voice_level)
+        if level != self._nat_level:
+            nat.mic_level(_LEVEL_TUNE if level else None)
+            self._nat_level = level
+        if nat.mic_howled():
+            self._nat_hear = False   # (the pump stopped feeding it and emptied the ring)
+            self.mic_check = self.voice_test = False
+            self.howl_stopped = True
+        hear = bool((self.mic_check or self.voice_test) and self.mon_stream is not None
+                    and nat.is_open(LANES["mon"]))
+        if hear != self._nat_hear:
+            nat.mic_hear(hear)
+            if not hear:   # stopped: an emptied ring isn't clock drift
+                nat.ring_end(LANES["mon"], nativeengine.RING_MIC, clear=True)
+            self._nat_hear = hear
+
     def _native_pump_voice(self, chain) -> bool:
         """Your voice's effects run in the pump itself when every one of them is in C++
-        (voicefx.native.PumpVoice; not with Keep my voice at one volume, which is Python's):
-        then a late Python block no longer means a block of silence. True while it does."""
+        (voicefx.native.PumpVoice): then a late Python block no longer means a block of
+        silence. True while it does."""
         from soundboard import voicefx
         from soundboard.voicefx import native as vnative
         nat = self.native
         pv = vnative.pump_voice(nat) if nat is not None else None
-        on = bool(pv is not None and not self.voice_level
-                  and isinstance(chain, voicefx.VoiceChain) and pv.sync(chain))
+        on = bool(pv is not None and isinstance(chain, voicefx.VoiceChain) and pv.sync(chain))
         if on != self._nat_voice:
             assert nat is not None
             if on and pv is not None:
@@ -877,6 +909,12 @@ class EngineNative:
             if self._nat_voice:
                 nat.mic_voice(None)
                 self._nat_voice = False
+            if self._nat_hear:   # (Python feeds the headphones again: EngineBus._mic)
+                nat.mic_hear(False)
+                self._nat_hear = False
+            if self._nat_level:
+                nat.mic_level(None)
+                self._nat_level = False
             nat.close(LANES["main"])
 
     # ----------------------------------------------------------------- settings
@@ -1127,6 +1165,8 @@ class EngineNative:
             p.limiter = int(self.limiter_on)
             p.soft = 1
             p.tap = int(self._native_tapped())
+            p.copies = sum(1 << (c.lane - nativeengine.LANE_COPY) for c in self.copies
+                           if isinstance(c, NativeCopy))
         elif out == "mon":
             self._native_mon_params(p, mic_on, dest_on, d)
         else:
@@ -1201,6 +1241,46 @@ class EngineNative:
             p.sounds = 1.0
 
 
+_LEVEL_TUNE = VoiceLeveler(nativeengine.RATE)._tune.copy()   # (the pump's leveler: the same)
+
+
+class NativeCopy:
+    """Setup -> Devices -> Also play on, played by the native engine: a lane of its own on
+    that device (LANE_COPY + k) with nothing on it but what the send lane plays, handed
+    over in C++ (Params.copies) into its RING_SENT, which follows the drift between the two
+    clocks. What Python's own send mix makes comes in through write(). As CableTap."""
+
+    def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False):
+        free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)
+                if not nat.is_open(k)]
+        if not free:
+            raise RuntimeError("no native lane left")
+        self.nat, self.lane, self.name = nat, free[0], name
+        self.rate = nativeengine.RATE
+        self._rs: StreamResampler | None = None
+        if not nat.open(self.lane, name, null=null):
+            raise RuntimeError(f"the native engine can't open {name!r}")
+        nat.params(self.lane, nativeengine.Params(sent=1.0, send=1.0, out=1.0))
+        nat.active(self.lane, True)
+
+    @property
+    def last_cb(self) -> float:
+        """(the watchdog: devicelist.CableTap's) now while its stream plays, else never."""
+        return time.monotonic() if self.nat.alive(self.lane) else 0.0
+
+    def write(self, mix: np.ndarray, rate: int = 0):
+        """(Python's send mix, at `rate`: the engine's main rate) into the lane's ring."""
+        if rate and rate != nativeengine.RATE:
+            rs = self._rs
+            if rs is None or rs.src != rate:
+                rs = self._rs = StreamResampler(rate, nativeengine.RATE)
+            mix = rs(mix)
+        self.nat.write(self.lane, nativeengine.RING_SENT, np.ascontiguousarray(mix, np.float32))
+
+    def close(self):
+        self.nat.close(self.lane)
+
+
 class MicPumpLink:
     """What DirectMicStream needs of the engine for the native mic pump."""
 
@@ -1225,4 +1305,4 @@ class MicPumpLink:
         return self._eng._native_pump_track(frames)
 
 
-__all__ = ["EngineNative", "LANES", "MicPumpLink"]
+__all__ = ["EngineNative", "LANES", "MicPumpLink", "NativeCopy"]

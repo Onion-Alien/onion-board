@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 import sounddevice as sd
 
 from soundboard.mic import directmic
-from soundboard.audio.enginenative import MicPumpLink
+from soundboard.audio.enginenative import MicPumpLink, NativeCopy
 from soundboard.core import errors
 from soundboard.audio.engineparts import (
     BUFFER,
@@ -225,8 +225,15 @@ class EngineDevices:
 
     def _open_copy(self, name: str):
         self._copy_try[name] = time.monotonic()
+        t = None
+        if self.native is not None:   # played by the native engine, fed in C++
+            try:
+                t = NativeCopy(self.native, name)
+            except Exception as e:  # noqa: BLE001 - Python's CableTap plays it
+                log.info("also sending into %s: through Python (%s)", name, e)
         try:
-            t = _eng.CableTap(name, BUFFER.get(self.latency, "low"))
+            if t is None:
+                t = _eng.CableTap(name, BUFFER.get(self.latency, "low"))
         except Exception as e:  # noqa: BLE001 - the rest still works; retried
             self._open_failed(name, e)
             return

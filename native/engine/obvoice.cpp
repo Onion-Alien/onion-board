@@ -4588,3 +4588,159 @@ OB_API int ob_vfx_butter(int order, int kind, double w0, double w1, double rate,
         return 0;
     return vfx::butter(order, kind, w0, w1, rate, (double(*)[6])out);
 }
+
+// ------------------------------------------------------------------ the howl guard
+// howl.HowlGuard: catches the squeal of a mic hearing its own speakers while you hear
+// yourself (the mic pump's: obengine.cpp). Fed the mic (mono, at `rate`); a howl is one loud,
+// pure note held HOLD_S, or the mic pinned at full scale for most of CLIP_S.
+
+namespace vfx {
+
+struct Howl {
+    static constexpr double LOUD = 0.1, PURE = 0.8, LOW_HZ = 250.0, HIGH_HZ = 8000.0,
+                            HOLD_S = 0.7, CLIP = 0.95, DENSE = 0.25, CLIP_S = 2.0,
+                            CLIP_SHARE = 0.9;
+    int rate = 0, n = 0, hop = 0, lo = 0, hi = 0, need = 0, clip_hops = 0;
+    int fill = 0, bin = -1, run = 0, clip_at = 0;
+    i64 hops = 0;
+    float *buf = nullptr, *win = nullptr, *xw = nullptr;
+    unsigned char *clips = nullptr;
+    cd *spec = nullptr;
+    Fft fft;
+
+    bool make(int r) {
+        rate = r;
+        n = rate >= 32000 ? 2048 : 1024;
+        hop = n / 2;
+        double hz = (double)rate / n;
+        lo = imax(1, (int)(LOW_HZ / hz));
+        hi = imin(n / 2, (int)(HIGH_HZ / hz) + 1);
+        double hop_s = (double)hop / rate;
+        need = imax(2, (int)pyround(HOLD_S / hop_s));
+        clip_hops = imax(2, (int)pyround(CLIP_S / hop_s));
+        buf = take<float>((size_t)n);
+        win = take<float>((size_t)n);
+        xw = take<float>((size_t)n);
+        clips = take<unsigned char>((size_t)clip_hops);
+        spec = take<cd>((size_t)(n / 2 + 1));
+        if (!buf || !win || !xw || !clips || !spec || !fft.make(n))
+            return false;
+        for (int j = 0; j < n; ++j)   // np.hanning(n), as float32
+            win[j] = (float)(0.5 - 0.5 * cos(2.0 * PI * j / (double)(n - 1)));
+        reset();
+        return true;
+    }
+    void free_all() {
+        ::free(buf), ::free(win), ::free(xw), ::free(clips), ::free(spec);
+        ::free(fft.tw), ::free(fft.a), ::free(fft.b);
+    }
+    void reset() {
+        fill = 0, bin = -1, run = 0, clip_at = 0, hops = 0;
+        memset(clips, 0, (size_t)clip_hops);
+    }
+    bool feed(const float *x, int len) {
+        bool howl = false;
+        int i = 0;
+        while (i < len) {
+            int t = imin(len - i, n - fill);
+            memcpy(buf + fill, x + i, sizeof(float) * (size_t)t);
+            fill += t;
+            i += t;
+            if (fill == n) {
+                howl = step() || howl;
+                memcpy(buf, buf + hop, sizeof(float) * (size_t)hop);   // half overlap
+                fill = hop;
+            }
+        }
+        return howl;
+    }
+    bool step() {
+        float top = 0.0f;
+        double ss = 0.0;
+        for (int j = 0; j < n; ++j) {
+            float a = fabsf(buf[j]);
+            if (a > top)
+                top = a;
+            ss += (double)buf[j] * buf[j];
+        }
+        hops++;
+        clips[clip_at] = top >= CLIP && sqrt(ss / n) >= DENSE;
+        clip_at = (clip_at + 1) % clip_hops;
+        if (hops >= clip_hops) {
+            int c = 0;
+            for (int j = 0; j < clip_hops; ++j)
+                c += clips[j];
+            if (c >= CLIP_SHARE * clip_hops)
+                return true;
+        }
+        if (top < LOUD) {
+            run = 0, bin = -1;
+            return false;
+        }
+        for (int j = 0; j < n; ++j)
+            xw[j] = buf[j] * win[j];
+        fft.rfft(xw, spec);
+        double total = 0.0, best = -1.0;
+        int k = 0;
+        for (int j = lo; j < hi; ++j) {
+            float a = (float)std::abs(spec[j]);
+            double p = (double)(a * a);
+            total += p;
+            if (p > best)
+                best = p, k = j - lo;
+        }
+        double note = 0.0;
+        for (int j = imax(0, k - 1); j < imin(hi - lo, k + 2); ++j) {
+            float a = (float)std::abs(spec[lo + j]);
+            note += (double)(a * a);
+        }
+        if (total <= 0.0 || note < PURE * total) {
+            run = 0, bin = -1;
+            return false;
+        }
+        // a ringing note sits in one bin; at a bin's edge it may flip to the next one.
+        // Measured from where the run started, so a slow slide (a whistle) can't creep
+        if (bin >= 0 && abs(k - bin) <= 1) {
+            run++;
+        } else {
+            run = 1, bin = k;
+        }
+        return run >= need;
+    }
+};
+
+}  // namespace vfx
+
+OB_API void *ob_howl_new(int rate) {
+    if (rate < 8000 || rate > 384000)
+        return nullptr;
+    vfx::Howl *g = new (std::nothrow) vfx::Howl();
+    if (g && !g->make(rate)) {
+        g->free_all();
+        delete g;
+        return nullptr;
+    }
+    return g;
+}
+
+OB_API void ob_howl_free(void *h) {
+    vfx::Howl *g = static_cast<vfx::Howl *>(h);
+    if (g) {
+        g->free_all();
+        delete g;
+    }
+}
+
+OB_API void ob_howl_reset(void *h) {
+    if (h)
+        static_cast<vfx::Howl *>(h)->reset();
+}
+
+// A block of the mic (mono): 1 = the stretch that just ended was a howl.
+OB_API int ob_howl_feed(void *h, const float *x, int n) {
+    vfx::Howl *g = static_cast<vfx::Howl *>(h);
+    if (!g || !x || n < 0)
+        return 0;
+    vfx::Denormals den;
+    return g->feed(x, n) ? 1 : 0;
+}

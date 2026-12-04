@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 11
+ABI = 12
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -42,6 +42,9 @@ IDLE_S = 30.0          # a sound not played on the engine for this long is let g
 # (being let go of, it plays from Python: the DLL ignores a play queued after its unload)
 FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
+# Also play on: a lane per device with nothing on it but what the send lane plays
+LANE_COPY, MAX_COPIES = 3, 4
+NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 RING_SENT = RING_AUX + 8   # what's sent, for headphones that hear it (Hear what they hear)
@@ -111,7 +114,7 @@ class Params(ctypes.Structure):
         ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
         ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
-        ("play_aux", c_float * MAX_AUX), ("out_late", c_int),
+        ("play_aux", c_float * MAX_AUX), ("out_late", c_int), ("copies", c_int),
     ]
 
     def __init__(self, **kw):
@@ -225,6 +228,13 @@ def _declare(lib):
         ("ob_mp_stats", [vp], None),
         ("ob_mp_voice", [vp], i),
         ("ob_mp_voice_blocks", [], i64),
+        ("ob_mp_level", [i, vp], None),
+        ("ob_mp_hear", [i], None),
+        ("ob_mp_howled", [], i),
+        ("ob_howl_new", [i], vp),
+        ("ob_howl_free", [vp], None),
+        ("ob_howl_reset", [vp], None),
+        ("ob_howl_feed", [vp, vp, i], i),
         # the voice changer's effects (obvoice.cpp): voicefx.native
         ("ob_vfx_abi", [], i),
         ("ob_vfx_new", [i, i, vp, i], vp),
@@ -283,15 +293,15 @@ class NativeEngine:
     def __init__(self, libs: tuple[Any, Any]):
         self.lib, self.hold = libs
         self.lock = threading.RLock()
-        self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(3)]
+        self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(NLANES)]
         # the device each lane plays on (None: closed; "" the default; "pulled": none,
         # ob_eng_render makes its blocks)
-        self.device: list[str | None] = [None, None, None]
+        self.device: list[str | None] = [None] * NLANES
         # id(array) -> [array, sound id, last played (monotonic)]: held while the DLL has it
         self._sounds: dict[int, list] = {}
         self._ids = itertools.count(1)
-        self._params: list[bytes | None] = [None, None, None]
-        self._active = [False, False, False]
+        self._params: list[bytes | None] = [None] * NLANES
+        self._active = [False] * NLANES
         self._reaped = 0.0
 
     # ------------------------------------------------------------------ devices
@@ -317,7 +327,7 @@ class NativeEngine:
     def close(self, lane: int | None = None):
         """Close one lane (None: all of them)."""
         with self.lock:
-            for k in (range(3) if lane is None else (lane,)):
+            for k in (range(NLANES) if lane is None else (lane,)):
                 self.lib.ob_eng_close(k)
                 self._opened(k, None)
 
@@ -358,7 +368,7 @@ class NativeEngine:
         if not force and now - self._reaped < 1.0:
             return
         self._reaped = now
-        none_open = all(d is None for d in self.device)
+        none_open = all(d is None for d in self.device[:LANE_COPY])   # (copies play no sounds)
         for key, (_data, sid, last) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
             if st == RELEASED:
@@ -553,6 +563,20 @@ class NativeEngine:
 
     def mic_flags(self, insert: bool, changed: bool, dead: int | None):
         self.hold.ob_mp_flags(int(insert), int(changed), -1 if dead is None else int(dead))
+
+    def mic_level(self, tune: np.ndarray | None):
+        """Keep my voice at one volume in the pump (sendfx.VoiceLeveler's 9 tuning numbers,
+        float64), or None: off."""
+        self.hold.ob_mp_level(0 if tune is None else 1,
+                              None if tune is None else tune.ctypes.data)
+
+    def mic_hear(self, on: bool):
+        """You hear yourself: the pump feeds LANE_HEAR's mic ring, with its howl guard."""
+        self.hold.ob_mp_hear(1 if on else 0)
+
+    def mic_howled(self) -> bool:
+        """Hearing yourself was stopped because the mic howled (once)."""
+        return bool(self.hold.ob_mp_howled())
 
     def mic_voice(self, chain: int | None) -> bool:
         """The pump runs your voice through this voicefx.native chain itself (made at RATE,

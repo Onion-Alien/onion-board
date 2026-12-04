@@ -83,13 +83,21 @@ extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 // native/engine/obvoice.cpp: the voice changer's chain (your voice, run by the pump)
 extern "C" int ob_vc_run(void *chain, float *x, int n);
 extern "C" int ob_vc_rate(void *chain);
+// ...its howl guard (howl.HowlGuard), and obdsp.cpp's leveler (sendfx.VoiceLeveler)
+extern "C" void *ob_howl_new(int rate);
+extern "C" void ob_howl_reset(void *h);
+extern "C" int ob_howl_feed(void *h, const float *x, int n);
+extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, double *st,
+                          const double *k);
 
 namespace {
 
-constexpr int ABI = 11;
+constexpr int ABI = 12;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
-constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
+constexpr int MAX_COPIES = 4;          // Also play on devices (LANE_COPY + k)
+constexpr int LANES = 3 + MAX_COPIES;  // LANE_SEND, LANE_HEAR, LANE_STREAM, the copies
+constexpr int LANE_HEAR = 1, LANE_COPY = 3;
 constexpr int MAX_VOICES = 64;         // per lane
 constexpr int MAX_SOUNDS = 1024;
 constexpr int QUEUE = 1024;            // commands per lane (a power of two)
@@ -306,6 +314,8 @@ struct Params {
     float play_aux[MAX_AUX];   // ...and each program at its own
     int out_late;        // the output's volume after the send limiter (the headphones hearing
                          // what others get: EngineBus._mon), not before it
+    int copies;          // Also play on: bit k = what the lane plays goes into LANE_COPY + k's
+                         // RING_SENT (a lane with nothing else, on that device)
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -523,10 +533,27 @@ struct Lane {
 Sound g_sounds[MAX_SOUNDS];
 Lane g_lanes[LANES];   // made when the library loads (no first-call guard on an audio thread)
 
+
 inline bool lane_ok(int lane) { return lane >= 0 && lane < LANES; }
 
 inline float clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
 inline bool finite_f(float x) { return x == x && x - x == 0.0f; }
+
+// `frames` frames (interleaved stereo at RATE) into one of a lane's rings (one writer per
+// ring at a time); the frames taken (fewer when it's full: the reader skips ahead).
+int ring_push(InRing &g, const float *x, int frames) {
+    i64 w = g.w.load(std::memory_order_relaxed);
+    i64 space = RING_CAP - (w - g.r.load(std::memory_order_acquire));
+    i64 n = frames < space ? frames : space;
+    for (i64 i = 0; i < n; ++i) {
+        float *d = g.buf + ((w + i) & (RING_CAP - 1)) * CH;
+        float l = x[2 * i], r = x[2 * i + 1];
+        d[0] = finite_f(l) ? l : 0.0f;
+        d[1] = finite_f(r) ? r : 0.0f;
+    }
+    g.w.store(w + n, std::memory_order_release);
+    return (int)n;
+}
 inline bool finite_d(double x) { return x == x && x - x == 0.0; }
 inline double clamp_d(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
@@ -2267,6 +2294,12 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     }
     if (p.tap)   // (as the lane makes it, its own fade aside: what's sent)
         take_write(L->tapr, L->tapb, n);
+    for (int k = 0; k < MAX_COPIES; ++k)   // Also play on (CableTap): the same, on each device
+        if ((p.copies >> k) & 1) {
+            Lane &C = g_lanes[LANE_COPY + k];
+            if (&C != L && C.mode.load(std::memory_order_acquire) != 0)
+                ring_push(C.rings[RING_SENT], L->tapb, n);
+        }
     return pk;
 }
 
@@ -2526,7 +2559,16 @@ struct Pump {
     Block q[QCAP];
     std::atomic<i64> qhead{0}, qtail{0};
     Result res[QCAP];                 // Python's answers, by seq
-    std::atomic<int> f_insert{0}, f_changed{0}, f_dead{-1};
+    std::atomic<int> f_insert{0}, f_changed{0};
+    // the mic's way in (EngineBus._mic), here: the dead-channel check, Keep my voice at one
+    // volume and hearing yourself (mic check, Test voice) with the howl guard
+    std::atomic<int> f_level{0}, f_hear{0}, howled{0};
+    double tune[9] = {0};             // sendfx.VoiceLeveler's (ob_mp_level)
+    double lv[5] = {0};               // ...its state
+    double pw[2] = {0.0, 0.0};        // each channel's power, averaged (_mic_channels)
+    int dead = -1, hear_was = 0;
+    void *howl = nullptr;             // made once, at RATE
+    float lvy[BLOCK * CH], heard[BLOCK];
     // your voice's effects, run here (obvoice.cpp's chain; nullptr: Python's insert or none)
     std::atomic<void *> f_voice{nullptr};
     std::atomic<i64> native_blocks{0};
@@ -2709,6 +2751,56 @@ void emit(const Block &b) {
     P.st[ST_EMITTED].fetch_add(1, std::memory_order_relaxed);
 }
 
+// EngineBus._mic_channels: a two-channel mic with one live input (an audio interface's input
+// 1, a headset adapter) has the live channel copied over the dead one. The dead one, or -1.
+constexpr double MIC_DEAD = 0.01, MIC_ALIVE = 0.05;
+int mic_channels(const float *x, int n) {
+    Pump &P = g_pump;
+    double p0 = 0.0, p1 = 0.0;
+    for (int i = 0; i < n; ++i) {
+        p0 += (double)x[i * CH] * x[i * CH];
+        p1 += (double)x[i * CH + 1] * x[i * CH + 1];
+    }
+    double *a = P.pw;
+    a[0] += (p0 - a[0]) * 0.05;   // ~0.2 s at 10 ms blocks
+    a[1] += (p1 - a[1]) * 0.05;
+    if (a[0] + a[1] > 1e-6 * n) {   // the mic hears something (about -60 dBFS)
+        int d = P.dead;
+        if (d >= 0 && a[d] > a[1 - d] * MIC_ALIVE)
+            d = -1;
+        if (d < 0)
+            d = a[0] < a[1] * MIC_DEAD ? 0 : a[1] < a[0] * MIC_DEAD ? 1 : -1;
+        P.dead = d;
+    }
+    return P.dead;
+}
+
+// You hear yourself (mic check, Test voice: ring_mon's): the voice as sent goes into the
+// headphones' lane, while the howl guard listens to the mic. A howl stops it at once
+// (EngineBus._howling); Python sees it in ob_mp_howled and unticks the switch.
+void hear(const Block &b, int n, int dead) {
+    Pump &P = g_pump;
+    Lane &H = g_lanes[LANE_HEAR];
+    int on = P.f_hear.load(std::memory_order_acquire) && H.mode.load(std::memory_order_acquire);
+    if (on) {
+        if (!P.hear_was && P.howl)
+            ob_howl_reset(P.howl);
+        int c = dead == 0 ? 1 : 0;   // the real mic, its first channel as fixed
+        for (int i = 0; i < n; ++i)
+            P.heard[i] = b.x[i * CH + c];
+        if (P.howl && ob_howl_feed(P.howl, P.heard, n)) {
+            ob_howl_reset(P.howl);
+            P.f_hear.store(0, std::memory_order_release);
+            P.howled.store(1, std::memory_order_release);
+            H.rings[RING_MIC].clear_req.store(1, std::memory_order_release);
+            on = 0;
+        } else {
+            ring_push(H.rings[RING_MIC], P.voice, n);
+        }
+    }
+    P.hear_was = on;
+}
+
 // Send the blocks whose voice is ready, or can't wait any longer (`flush`: all of them).
 void emit_ready(bool flush) {
     Pump &P = g_pump;
@@ -2737,9 +2829,9 @@ void emit_ready(bool flush) {
                 P.st[ST_LATE].fetch_add(1, std::memory_order_relaxed);
             }
         }
+        int dead = mic_channels(b.x, n);   // (every block: its averages go on)
         if (src == SRC_CLEAN || src == SRC_NATIVE) {
             memcpy(P.voice, b.x, sizeof(float) * (size_t)n * CH);
-            int dead = P.f_dead.load(std::memory_order_relaxed);   // EngineBus._mic_channels
             if (dead == 0 || dead == 1)
                 for (int i = 0; i < n; ++i)
                     P.voice[i * CH + dead] = P.voice[i * CH + 1 - dead];
@@ -2755,8 +2847,16 @@ void emit_ready(bool flush) {
         } else if (src == SRC_SILENT) {
             memset(P.voice, 0, sizeof(float) * (size_t)n * CH);
         }
+        // Keep my voice at one volume: after the voice changer, on what's sent. Python's
+        // insert has it in already (and while one is wanted, a late block stays as it is)
+        if ((src == SRC_NATIVE || (src == SRC_CLEAN && !ins))
+            && P.f_level.load(std::memory_order_acquire)) {
+            if (ob_leveler(P.voice, P.lvy, n, CH, RATE, P.lv, P.tune) > 0)
+                memcpy(P.voice, P.lvy, sizeof(float) * (size_t)n * CH);
+        }
         if (P.last_src >= 0 && src != P.last_src)
             declick(P.voice, n);
+        hear(b, n, dead);
         P.last_src = src;
         P.last_v[0] = P.voice[(n - 1) * CH];
         P.last_v[1] = P.voice[(n - 1) * CH + 1];
@@ -3276,18 +3376,7 @@ OB_API void ob_eng_active(int lane, int on) {
 OB_API int ob_eng_write(int lane, int ring, const float *x, int frames) {
     if (!lane_ok(lane) || ring < 0 || ring >= RINGS || !x || frames <= 0 || frames > MAX_BLOCK)
         return 0;
-    InRing &g = g_lanes[lane].rings[ring];
-    i64 w = g.w.load(std::memory_order_relaxed);
-    i64 space = RING_CAP - (w - g.r.load(std::memory_order_acquire));
-    i64 n = frames < space ? frames : space;
-    for (i64 i = 0; i < n; ++i) {
-        float *d = g.buf + ((w + i) & (RING_CAP - 1)) * CH;
-        float l = x[2 * i], r = x[2 * i + 1];
-        d[0] = finite_f(l) ? l : 0.0f;
-        d[1] = finite_f(r) ? r : 0.0f;
-    }
-    g.w.store(w + n, std::memory_order_release);
-    return (int)n;
+    return ring_push(g_lanes[lane].rings[ring], x, frames);
 }
 
 // The source stopped (1: what's queued fades out over 4 ms) or starts over (2: dropped).
@@ -3408,6 +3497,13 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     P.pstart = P.pn = 0;
     P.seq = 0;
     P.last_src = -1;
+    P.pw[0] = P.pw[1] = 0.0;   // the mic's way in starts over (as a new VoiceLeveler would)
+    P.dead = -1;
+    P.lv[0] = -60.0, P.lv[1] = 0.0, P.lv[2] = NAN, P.lv[3] = 0.0, P.lv[4] = 0.0;
+    P.hear_was = 0;
+    P.howled.store(0, std::memory_order_relaxed);
+    if (!P.howl)
+        P.howl = ob_howl_new(RATE);
     P.last_v[0] = P.last_v[1] = 0.0f;
     i64 wp = ld64(H_WRITE_POS);   // Python's last sample: the first block ramps from it
     P.prev_out = wp > 0 && wp <= POS_MAX ? ((const float *)(P.base + HEADER))[(wp - 1) & (CAPACITY - 1)]
@@ -3453,14 +3549,31 @@ OB_API int ob_mp_state() { return mp::g_pump.state.load(std::memory_order_acquir
 
 // The voice as Python has it: `insert` 1 = its voice effects work on the mic (wait for its
 // version of each block), `changed` 1 = others hear another voice (a late block's voice is
-// silence, never yours), `dead` 0 / 1 = that channel of the mic is dead (copied over from
-// the other one), -1 none.
-OB_API void ob_mp_flags(int insert, int changed, int dead) {
+// silence, never yours). (`dead` isn't read: the pump checks the mic's channels itself.)
+OB_API void ob_mp_flags(int insert, int changed, int /*dead*/) {
     mp::Pump &P = mp::g_pump;
     P.f_insert.store(insert != 0, std::memory_order_relaxed);
     P.f_changed.store(changed != 0, std::memory_order_relaxed);
-    P.f_dead.store(dead == 0 || dead == 1 ? dead : -1, std::memory_order_relaxed);
 }
+
+// Keep my voice at one volume (sendfx.VoiceLeveler, its 9 tuning numbers in `tune`): on, the
+// pump levels the voice it sends itself whenever no Python insert is wanted.
+OB_API void ob_mp_level(int on, const double *tune) {
+    mp::Pump &P = mp::g_pump;
+    if (on && tune)
+        for (int k = 0; k < 9; ++k)
+            P.tune[k] = tune[k];
+    P.f_level.store(on && tune ? 1 : 0, std::memory_order_release);
+}
+
+// You hear yourself (mic check, Test voice): the pump feeds the headphones' lane the voice
+// it sends, and its howl guard listens. Off: Python empties that ring (ob_eng_ring_end).
+OB_API void ob_mp_hear(int on) {
+    mp::g_pump.f_hear.store(on != 0, std::memory_order_release);
+}
+
+// 1 once: hearing yourself was stopped, the mic howled (EngineBus._howling).
+OB_API int ob_mp_howled() { return mp::g_pump.howled.exchange(0, std::memory_order_acq_rel); }
 
 // The voice changer's chain (obvoice.cpp, made at RATE) the pump runs your voice through
 // itself, or nullptr: Python's insert (ob_mp_flags) as before. The chain stays alive for as
