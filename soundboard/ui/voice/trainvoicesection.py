@@ -29,10 +29,8 @@ from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.speech import voicetrainer as vt
 from soundboard.ui.kit import busy, icons
-from soundboard.ui.kit.glowbutton import GlowButton
-from soundboard.ui.kit.meters import LoadingBar
-from soundboard.ui.kit.panel import Flow, hint_label, icon_button
-from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.kit.panel import hint_label, icon_button
+from soundboard.ui.voice.aivoicesections import GetBox, SourceSection, addon_status, art_tile
 
 log = logging.getLogger(__name__)
 
@@ -245,37 +243,34 @@ class TrainSection(SourceSection):
         self._install_note.connect(lambda t: self.lbl_install.setText(t))
         self._install_done.connect(self._on_install_done)
 
-        # why this PC can't train, and the free way round it
-        self.lbl_state = hint_label("")
+        # not set up (or this PC can't train): why, Get or the free way round it, and
+        # the install as it goes, in the same box as every add-on's
+        self.box = GetBox(art_tile("sliders"))
+        self.lbl_state = self.box.words
         self.lbl_state.setTextFormat(Qt.TextFormat.PlainText)
-        self.body.addWidget(self.lbl_state)
-        row = QWidget()
-        flow = Flow(row, gap=8)
-        self.b_colab = QPushButton(_("Train on Google Colab"))
+        self.b_colab = self.box.add_button(QPushButton(_("Train on Google Colab")))
         icons.set_icon(self.b_colab, "link")
         self.b_colab.setToolTip(_("A free notebook that trains the same kind of voice on "
                                   "Google's graphics cards, in your browser"))
         self.b_colab.clicked.connect(lambda: busy.open_url(vt.COLAB, self.b_colab, self.window()))
-        self.b_get = GlowButton(_("Get the voice trainer"))
+        self.b_get = self.box.add_button(QPushButton(_("Get the voice trainer")))
         icons.set_icon(self.b_get, "download")
         self.b_get.setToolTip(_("An optional add-on: about 3 GB with PyTorch for your graphics "
                                 "card, from this project's GitHub page and PyTorch's."))
         self.b_get.clicked.connect(lambda: self._get())
-        self.b_train = QPushButton(_("Train a voice"))
-        self.b_train.setObjectName("primary")
-        icons.set_icon(self.b_train, "plus", "on_accent")
-        self.b_train.clicked.connect(lambda: self.open_wizard(None))
-        for b in (self.b_train, self.b_get, self.b_colab):
-            flow.addWidget(b)
-        self.body.addWidget(row)
+        self.lbl_install = self.box.note
+        self.loading_bar = self.box.bar
+        self.body.addWidget(self.box)
 
-        # the add-on's install, as it goes
-        self.lbl_install = hint_label("")
-        self.lbl_install.hide()
-        self.body.addWidget(self.lbl_install)
-        self.loading_bar = LoadingBar()
-        self.loading_bar.hide()
-        self.body.addWidget(self.loading_bar)
+        # set up: what's still missing to use it, then Train a voice
+        self.lbl_note = hint_label("")
+        self.lbl_note.setTextFormat(Qt.TextFormat.PlainText)
+        self.lbl_note.hide()
+        self.body.addWidget(self.lbl_note)
+        self.b_train = QPushButton(_("Train a voice"))
+        icons.set_icon(self.b_train, "plus")
+        self.b_train.clicked.connect(lambda: self.open_wizard(None))
+        self.body.addWidget(self.b_train, 0, Qt.AlignmentFlag.AlignLeft)
 
         # the voices being trained, a row each
         self.jobs_box = QVBoxLayout()
@@ -284,12 +279,10 @@ class TrainSection(SourceSection):
         self.body.addLayout(self.jobs_box)
         self._rows: list[QWidget] = []
 
-        self.b_remove = QPushButton(_("Remove the voice trainer"))
-        self.b_remove.setProperty("quiet", True)
-        self.b_remove.setToolTip(_("Deletes the add-on and its 3 GB of PyTorch from this PC. "
-                                   "Voices you trained stay."))
-        self.b_remove.clicked.connect(self._remove)
-        self.body.addWidget(self.b_remove, 0, Qt.AlignmentFlag.AlignLeft)
+        self.b_remove = self.add_action(
+            "trash", _("Remove the voice trainer"), self._remove,
+            _("Deletes the add-on and its 3 GB of PyTorch from this PC. Voices you trained "
+              "stay."))
         self._refresh()
         threading.Thread(target=lambda: busy.emit(self._gpu_found, vt.nvidia(), owner=self),
                          name="voice-trainer-gpu", daemon=True).start()
@@ -328,8 +321,18 @@ class TrainSection(SourceSection):
             text = _("Get AI voices above too: they're what runs the voices you train.")
         else:
             text = ""
-        self.lbl_state.setText(text)
-        self.lbl_state.setVisible(bool(text))
+        set_up = ready and not problem and not checking and not self._installing
+        self.box.setVisible(not set_up)
+        self.lbl_state.setText("" if set_up else text)
+        self.lbl_state.setVisible(bool(text) and not set_up)
+        self.lbl_note.setText(text if set_up else "")
+        self.lbl_note.setVisible(bool(text) and set_up)
+        if checking:
+            self.set_status()
+        elif problem:
+            self.set_status(_("Can't train here"), "muted")
+        else:
+            self.set_status(*addon_status(m, ready, self._installing))
         offline = net.offline()
         self.b_colab.setVisible(bool(problem))
         self.b_get.setVisible(not checking and not problem and not ready and not offline)
@@ -424,10 +427,7 @@ class TrainSection(SourceSection):
         self._installing = True
         self._last_line = ""
         busy.set_busy(self.b_get, True)
-        self.lbl_install.show()
-        self.lbl_install.setText(_("asking GitHub for the add-on…"))
-        self.loading_bar.show()
-        self.loading_bar.start()
+        self.box.start(_("asking GitHub for the add-on…"))
         self._refresh()
 
         def progress(done: int, total: int):
@@ -467,9 +467,7 @@ class TrainSection(SourceSection):
     def _on_install_done(self, ok: bool, err: str):
         self._installing = False
         busy.set_busy(self.b_get, False)
-        self.loading_bar.stop()
-        self.loading_bar.hide()
-        self.lbl_install.hide()
+        self.box.stop()
         self.modules_changed.emit()
         self._refresh()
         if ok:
@@ -485,11 +483,11 @@ class TrainSection(SourceSection):
         if m is None or self.control.busy() or self._installing:
             return
 
-        def done(_r=None):
+        def done():
             self.modules_changed.emit()
             busy.toast(self, html.escape(_("The voice trainer is removed.")), "ok")
 
-        busy.run_busy(self.b_remove, _("Removing…"), lambda: traineraddon.remove(m), done)
+        self.removing(lambda: traineraddon.remove(m), done, self._refresh)
 
     def shutdown(self):
         self.control.shutdown()

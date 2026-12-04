@@ -28,10 +28,8 @@ from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.speech import clipvoices
 from soundboard.ui.kit import busy, icons, modalframe, theme
-from soundboard.ui.kit.glowbutton import GlowButton
 from soundboard.ui.kit.panel import hint_label, icon_button
-from soundboard.ui.kit.widgets import LoadingBar
-from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.voice.aivoicesections import GetBox, SourceSection, addon_status, art_tile
 from soundboard.ui.window.downloadparts import ElideLabel
 
 log = logging.getLogger(__name__)
@@ -183,44 +181,28 @@ class ClipVoiceSection(SourceSection):
     _added = Signal(object, str)       # (from the add worker) the clip, or an error
 
     def __init__(self, panel=None):
-        self._remove_btn = QPushButton(_("Remove add-on"))
-        self._remove_btn.setProperty("quiet", True)
-        self._remove_btn.setToolTip(_("Deletes the add-on and its voice model (about 820 MB) "
-                                      "from this PC. Your clips stay."))
         super().__init__(_("Sounds in a clip's voice"), "mic",
                          _("Give it about 10 seconds of someone talking, and your sounds "
-                           "can be said in that voice. Runs on your PC."),
-                         end=(self._remove_btn,))
+                           "can be said in that voice. Runs on your PC."))
+        self._remove_btn = self.add_action(
+            "trash", _("Remove add-on"), self._remove,
+            _("Deletes the add-on and its voice model (about 820 MB) from this PC. Your "
+              "clips stay."))
         self.panel = panel
         self.module: mods.ModuleInfo | None = None
         self._getting = False
         self._last_line = ""
-        self._remove_btn.clicked.connect(self._remove)
 
         # ---- not set up: what it is, Get, then the download's progress
-        self.missing = QFrame()
-        self.missing.setObjectName("voicebox")
-        mv = QVBoxLayout(self.missing)
-        mv.setContentsMargins(16, 12, 16, 12)
-        mv.setSpacing(10)
-        self.lbl_missing = hint_label("")
-        mv.addWidget(self.lbl_missing)
-        grow = QHBoxLayout()
-        grow.setSpacing(8)
-        self.b_get = GlowButton(_("Get voice from a clip"))
+        self.missing = GetBox(art_tile("mic"))
+        self.lbl_missing = self.missing.words
+        self.b_get = self.missing.add_button(QPushButton(_("Get voice from a clip")))
         icons.set_icon(self.b_get, "download")
         self.b_get.setToolTip(_("An optional add-on: about 820 MB, from this project's GitHub "
                                 "page."))
         self.b_get.clicked.connect(self._get)
-        grow.addWidget(self.b_get)
-        grow.addStretch(1)
-        mv.addLayout(grow)
-        self.lbl_progress = hint_label("")
-        self.lbl_progress.hide()
-        mv.addWidget(self.lbl_progress)
-        self.loading_bar = LoadingBar()
-        self.loading_bar.hide()
-        mv.addWidget(self.loading_bar)
+        self.lbl_progress = self.missing.note
+        self.loading_bar = self.missing.bar
         self.body.addWidget(self.missing)
 
         # ---- set up: how fast, your clips, Add a clip
@@ -271,6 +253,7 @@ class ClipVoiceSection(SourceSection):
         self.missing.setVisible(not ok)
         self.ready.setVisible(ok)
         self._remove_btn.setVisible(m is not None and not self._getting)
+        self.set_status(*addon_status(m, ok, self._getting))
         if not self._getting:
             self.b_get.setText(_("Repair") if (m is not None and m.broken) else
                                _("Get voice from a clip") if m is None else
@@ -315,12 +298,10 @@ class ClipVoiceSection(SourceSection):
         self._last_line = ""
         busy.set_busy(self.b_get, True)
         self.b_get.setText(_("Getting voice from a clip…"))
-        self._remove_btn.hide()
-        self.lbl_progress.setText(_("asking GitHub for the add-on…") if m is None
-                                  else _("starting…"))
-        self.lbl_progress.show()
-        self.loading_bar.show()
-        self.loading_bar.start()
+        self._remove_btn.setVisible(False)
+        self.set_status(*addon_status(m, False, True))
+        self.missing.start(_("asking GitHub for the add-on…") if m is None
+                           else _("starting…"))
 
         def progress(done: int, total: int):
             if total:
@@ -366,9 +347,7 @@ class ClipVoiceSection(SourceSection):
     def _get_done(self, ok: bool, err: str):
         self._getting = False
         busy.set_busy(self.b_get, False)
-        self.loading_bar.stop()
-        self.loading_bar.hide()
-        self.lbl_progress.hide()
+        self.missing.stop()
         self._changed()     # a fresh download is a new module folder
         self.refresh()
         if ok:
@@ -397,7 +376,7 @@ class ClipVoiceSection(SourceSection):
             self._changed()
             busy.toast(self, _("Voice from a clip is removed."), "ok")
 
-        busy.run_busy(self._remove_btn, _("Removing…"), go, done)
+        self.removing(go, done, self.refresh)
 
     # ------------------------------------------------------------ your clips
     def add_clip(self, path: str = ""):

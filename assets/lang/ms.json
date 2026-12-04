@@ -5531,5 +5531,11 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Perlukan suara AI yang terbaharu: kemas kininya dahulu. Suara AI yang membaca suara Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Pengiraan kad grafik anda tersilap semasa melatih. Tekan Sambung untuk cuba lagi, atau latihnya secara percuma di Google Colab sebaliknya."
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Pengiraan kad grafik anda tersilap semasa melatih. Tekan Sambung untuk cuba lagi, atau latihnya secara percuma di Google Colab sebaliknya.",
+  "Can't train here": "Tidak boleh melatih di sini",
+  "Needs AI voices": "Perlu suara AI",
+  "Needs an update": "Perlu dikemas kini",
+  "Needs repair": "Perlu dibaiki",
+  "Minimise {section}": "Kecilkan {section}",
+  "Show {section}": "Tunjukkan {section}"
 }

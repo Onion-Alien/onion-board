@@ -92,6 +92,11 @@ def clean_settings(raw) -> dict:
         kept = list(dict.fromkeys(f for f in favs if isinstance(f, str) and f))
         if kept:
             out["favorites"] = kept[:100]
+    folded = raw.get("folded")    # the card's minimised sections (AiVoicePanel's keys)
+    if isinstance(folded, list):
+        kept = list(dict.fromkeys(f for f in folded if isinstance(f, str) and f))
+        if kept:
+            out["folded"] = kept[:20]
     return out
 
 

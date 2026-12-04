@@ -324,6 +324,28 @@ def test_card_shows_every_voice_as_a_card_under_its_kind(qapp, app_dir, monkeypa
         p.deleteLater()
 
 
+def test_card_sections_minimise_and_stay_minimised(qapp, app_dir, monkeypatch):
+    from soundboard.speech import aivoice
+    p = ready_panel(app_dir, monkeypatch, {"folded": ["computer", "nope", 3]})
+    try:
+        assert p.sec_computer.is_folded() and not p.sec_onion.is_folded()
+        saved = []
+        p.changed.connect(saved.append)
+        p.sec_onion.fold.click()                       # the arrow at its heading's end
+        assert p.sec_onion.is_folded() and p.sec_onion.inside.isHidden()
+        assert p.sec_onion.fold.toolTip() == "Show Onion voices"
+        assert saved[-1]["folded"] == ["onion", "computer"]
+        p.sec_computer.fold.click()
+        p.sec_onion.fold.click()                       # open again: nothing kept
+        assert "folded" not in saved[-1]
+        assert p.sec_onion.fold.toolTip() == "Minimise Onion voices"
+        cleaned = aivoice.clean_settings({"folded": ["clip", "clip", "", 1]})
+        assert cleaned["folded"] == ["clip"]
+    finally:
+        p.shutdown()
+        p.deleteLater()
+
+
 def test_card_favorites_are_kept_in_the_order_starred(qapp, app_dir, monkeypatch):
     from soundboard.speech import aivoice
     p = ready_panel(app_dir, monkeypatch)
@@ -389,7 +411,7 @@ def test_card_makes_your_own_voices_with_a_copy_shipped_with_the_app(qapp, app_d
     try:
         p._refresh()
         assert p.make_tile.isEnabled() and p.b_make.isEnabled()
-        assert not p.b_remove.isHidden()           # Remove shows for this copy too
+        assert p.b_remove.isVisible()              # Remove shows for this copy too
         p.make_tile.click()
         assert made["id"] in p._tile and p.current_voice() == made["id"]
         assert (app_dir / "ai-voices" / "voices.json").read_bytes() == before

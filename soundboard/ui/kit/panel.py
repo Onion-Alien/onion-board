@@ -135,7 +135,9 @@ class _HeadingAlignment(QObject):
             return
         fm = self.title.fontMetrics()
         centre = fm.ascent() - (fm.capHeight() + 1) / 2
-        tops = {w: round(centre - (max(w.minimumHeight(), w.sizeHint().height()) - 1) / 2)
+        # (a part's height as laid out: a fixed-size button is never its taller hint)
+        tops = {w: round(centre - (min(max(w.minimumHeight(), w.sizeHint().height()),
+                                       w.maximumHeight()) - 1) / 2)
                 for w in self.boxes if w is not self.title}
         lead = max([0, *(-top for top in tops.values())])
         tops[self.title] = 0

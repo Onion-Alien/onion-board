@@ -5737,5 +5737,11 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Potřebuje nejnovější AI hlasy: nejdřív je aktualizuj. Ty čtou hlasy Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Při trénování se tvé grafické kartě pokazily výpočty. Stiskni Pokračovat a zkus to znovu, nebo místo toho trénuj zdarma v Google Colab."
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Při trénování se tvé grafické kartě pokazily výpočty. Stiskni Pokračovat a zkus to znovu, nebo místo toho trénuj zdarma v Google Colab.",
+  "Can't train here": "Tady trénovat nejde",
+  "Needs AI voices": "Potřebuje AI hlasy",
+  "Needs an update": "Potřebuje aktualizaci",
+  "Needs repair": "Potřebuje opravu",
+  "Minimise {section}": "Sbalit {section}",
+  "Show {section}": "Zobrazit {section}"
 }
