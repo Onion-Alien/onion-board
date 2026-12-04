@@ -22,8 +22,8 @@ for new installs and only runs in the installed app (never from source).
   its own code logged a warning or an error (never the line's text); and when a run of the
   app started and how long it ran, roughly. Never your sounds, file names, searches, links, mic names, error messages or anything
   you typed. The full list: [SECURITY.md, *The anonymous usage count*](../SECURITY.md#the-anonymous-usage-count-count-me-in).
-- **When:** once a day, on closing the app, and
-  once when you uninstall it.
+- **When:** once at the end of a new install (one `installed`, with the same random ID),
+  once a day, on closing the app, and once when you uninstall it.
 - **Where:** this project's own server, on Cloudflare
   (`onion-board-count.onion-alien.workers.dev`), over HTTPS. It doesn't keep your IP address.
   It's used only to fix errors and see which features need work.
