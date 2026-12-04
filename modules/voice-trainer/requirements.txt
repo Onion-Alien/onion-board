@@ -3,7 +3,7 @@
 # PyTorch with CUDA 12.8 (NVIDIA cards from the RTX 20 series on) comes from PyTorch's
 # own package index; everything else from PyPI. About 3 GB.
 --extra-index-url https://download.pytorch.org/whl/cu128
-torch==2.9.1+cu128
+torch==2.13.0
 torchaudio==2.9.1+cu128
 numpy==2.5.5
 soundfile==0.14.0
