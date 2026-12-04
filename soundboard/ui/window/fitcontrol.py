@@ -125,6 +125,10 @@ class FitControl(Controller):
         fit_check, fit_mixer = r.icon_only(mw.btn_check), self._fit_mixer
         self._strip_steps = [(12, "w", fit_check), (52, "w", fit_mixer)]   # (strip_changed)
         f.add(12, "w", fit_check, cross=False)
+        # "Sounds for others" turns into the speaker icon (its tooltip says the rest)
+        # before the sound's name beside the slider is cut: at about 1000 px the name
+        # read "Pick a sou…" while the words took 120 px
+        f.add(13, "w", r.label_icon(mw._transport_vol[1], "volume"), cross=False)
         f.add(14, "w", mw._show_np_time, cross=False)   # also hidden while it's blank
         f.add(45, "w", r.hide(mw.speed_btn), cross=False)
         f.add(30, "w", r.hide(mw.chk_monitor), cross=False)

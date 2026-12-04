@@ -81,3 +81,24 @@ def test_the_time_showing_up_leaves_the_name_its_room(window):  # noqa: F811
         _settle()
         assert w.np_name.width() >= ns.NAME_MIN, width
         assert w.seek.width() >= ns.SEEK_MIN - ns.pad_right, width
+
+
+def test_a_short_name_is_whole_where_sounds_for_others_turns_into_its_icon(window):  # noqa: F811
+    """At about 1000 px the words "Sounds for others" give way to the speaker icon (the
+    tooltip still says it), not the sound's name: it read "Pick a sou…" there."""
+    w = window
+    lbl = w._transport_vol[1]
+    words = lbl.text()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    w.show()
+    for width in range(900, 1140, 20):
+        for name in ("Pick a sound", "Airhorn test", "Long song test"):
+            _fit_for(w, name, width)
+            w._set_np_time("1:12 / 3:05")
+            _settle()
+            assert w.np_name.text() == name, (width, w.np_name.text())
+            assert w.chk_monitor.isVisible() or width < 960, width
+    assert lbl.text() == "" and not lbl.pixmap().isNull()   # the icon, at 900 px
+    assert lbl.toolTip() and lbl.accessibleName() == words
+    _fit_for(w, "Pick a sound", 1300)
+    assert lbl.text() == words and lbl.pixmap().isNull()   # wide again: the words

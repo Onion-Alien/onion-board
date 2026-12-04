@@ -357,6 +357,13 @@ def set_label_icon(label, name: str, color: str = "muted", size: int = 18):
     _labels[label] = (name, color, size)
 
 
+def clear_label_icon(label):
+    """Take set_label_icon's icon off a label again (a theme change no longer puts it
+    back), so it can show its text."""
+    _labels.pop(label, None)
+    label.setPixmap(QPixmap())
+
+
 _items: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()   # combo -> names
 
 
