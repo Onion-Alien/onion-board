@@ -6,7 +6,9 @@
 // at 48 kHz stereo; miniaudio resamples to the device's own rate. A lane mixes:
 //   - pad sounds: Python registers each sound's PCM once (ob_eng_load, a pointer to memory
 //     Python keeps alive, never copied) and sends play / stop / pause / seek / volume /
-//     speed through the lane's single-producer queue;
+//     speed through the lane's single-producer queue; they play at the live speed (a cubic
+//     read, lowpassed first when faster) through the live pitch shifter (Pitch: WSOLA, as
+//     engineparts.LivePitch), except the app's own playback (F_FIXED), as EngineRender does;
 //   - pushed audio: the radio, your mic and up to MAX_AUX captured programs, written by
 //     their own threads into the lane's lock-free rings (one writer and one reader each);
 //   - then the lane's chain, as soundboard/audio/enginebus.py runs it on the Python
@@ -63,10 +65,15 @@ extern "C" int ob_send_limiter(const float *x, float *out, i64 n, int la, int ho
 extern "C" int ob_smartmono(const double *coef, double *fstate, double *bands, double k,
                             double flip, double unflip, double max_gain, const float *x,
                             float *out, i64 n, double *work);
+extern "C" int ob_cubic(const float *src, i64 len, int ch, double pos0, double step, i64 off,
+                        i64 n, float g, int add, float *dst);
+extern "C" int ob_fir(const float *x, i64 len, int ch, const float *h, int taps, float *y);
+extern "C" int ob_splice(const float *cand, int ch, const float *mid, int ovl, int seek,
+                         double *work, i64 work_len);
 
 namespace {
 
-constexpr int ABI = 3;
+constexpr int ABI = 4;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -93,6 +100,15 @@ constexpr int LA = (int)(LOOKAHEAD_S * RATE), HOLD = (int)(HOLD_S * RATE);
 constexpr int LIM_WORK = 2 * LA + CHUNK + LA + CHUNK + HOLD - 1 + CHUNK + CHUNK +
                          2 * (2 * (HOLD + LA) + CHUNK + 2);
 constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sound
+// the live speed (EngineRender._render_speed): the lowpass read ahead of a faster read
+constexpr double MIN_SPEED = 0.25, MAX_SPEED = 4.0;
+constexpr int AA_MAX = 255;            // its taps, at most (engineparts._aa_taps)
+constexpr int WIN = (int)MAX_SPEED * CHUNK + 2 * AA_MAX + 16;   // frames one block reads
+// the live pitch (engineparts.LivePitch: voicefx PitchShift, stereo, at RATE)
+constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
+constexpr int PS_HIST = 16800;         // HIST_S of input kept while it's off
+constexpr int PS_INB = 32768, PS_STR = 65536, PS_NEW = 32768;   // frames
+constexpr int PS_WORK = (PS_SEEK + 2 * PS_OVL) * CH + PS_SEEK + 1;
 
 // a sound's state (Sound::state): Python moves FREE -> READY (load) and RELEASED -> FREE
 // (forget); the last lane to apply its unload moves READY -> RELEASED
@@ -108,7 +124,8 @@ struct Sound {
 };
 
 enum Op : int { PLAY = 1, STOP, PAUSE, SEEK, GAIN, SPEED, UNLOAD };
-enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4 };
+// F_FIXED: the app's own playback (engineparts.is_fixed): no live speed or pitch
+enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4, F_FIXED = 8 };
 
 struct Cmd {
     int op;
@@ -126,8 +143,8 @@ struct Voice {
     const void *data;
     i64 n;
     int i16;
-    int loop, preview;
-    i64 xf;         // loop crossfade frames (0: none)
+    int loop, preview, fixed;
+    i64 xf;       // loop crossfade frames (0: none)
     double pos;     // frames into the sound
     double speed;
     float gain, gnow;
@@ -176,6 +193,13 @@ struct Params {
     int pad_;
     double mono_coef[4 * 4 * 5];   // SmartMono's crossover bank at RATE
     double mono_tune[3];           // flip below, unflip above, max gain
+    double speed;        // the live speed of every sound but the app's own (F_FIXED)
+    double pitch_st;     // the live pitch on the sounds bus, semitones (EngineRender._sound_st)
+    int aa_n;            // the lowpass ahead of a read faster than 1 (0: none)
+    int pa_key;          // the pitch shifter's lowpass ahead of its resampler (-1: none)
+    float aa[AA_MAX];    // ...its taps (engineparts._aa_taps)
+    int pad2_;
+    Sos pa;              // ...its sections (PitchShift._add_stretched)
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -246,6 +270,31 @@ struct Ducker {
     int heard = 0;
 };
 
+// engineparts.LivePitch on the sounds bus (voicefx PitchShift with channels=2, Mix 100 %, no
+// formants, autotune or blur): WSOLA, then a cubic read back at the pitch ratio. While off it
+// only keeps the recent input, so switching on starts from real audio and crossfades in.
+struct Pitch {
+    int running = 0;
+    double ratio = 1.0;          // the ratio it runs at (held while it fades out)
+    int aa_key = -1;             // ...and its lowpass (Params.pa_key, pa) from then
+    Sos aa_sos{};
+    double wet_g = 0.0;          // 0 dry .. 1 wet
+    float hist[PS_HIST * CH];    // the recent input, a ring: hist_at is its oldest frame
+    int hist_at = 0;
+    float inb[PS_INB * CH];      // input waiting to be stretched
+    int inb_n = 0;
+    float mid[PS_OVL * CH];      // the last sequence's tail
+    double skip = 0.0;
+    float str[PS_STR * CH];      // stretched, waiting for the resampler (str[0]: before 0)
+    int str_n = 0;
+    double ph = 0.0;
+    Eq aa;                       // the lowpass (dsp.SmoothSos: switched on mid-stream)
+    float made[PS_NEW * CH], tmp[PS_NEW * CH];
+    double work[PS_WORK];
+    float fade_in[PS_OVL], fade_out[PS_OVL];
+    i64 pads = 0, slows = 0, overruns = 0;
+};
+
 enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_N = G_AUX + MAX_AUX };
 
 struct Lane {
@@ -266,6 +315,8 @@ struct Lane {
     Ducker duck;
     Mono mono;
     Limiter lim, safe;
+    Pitch pitch;
+    float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
     float act = 0.0f;           // the lane's own fade in / out (want_active)
@@ -380,6 +431,7 @@ void apply(Lane *L, const Cmd &m) {
         v->i16 = snd.i16;
         v->loop = (m.flag & F_LOOP) != 0;
         v->preview = (m.flag & F_PREVIEW) != 0;
+        v->fixed = (m.flag & F_FIXED) != 0;
         i64 xf = (i64)(LOOP_XF_S * RATE);
         v->xf = (v->loop && v->n > 4 * xf) ? xf : 0;
         v->pos = (double)(m.frame < 0 ? 0 : (m.frame >= v->n ? (v->n ? v->n - 1 : 0) : m.frame));
@@ -467,12 +519,90 @@ void take_commands(Lane *L) {
     }
 }
 
-// the lane's voices added into out (frames * 2, zeroed by the caller); returns how many play
-int mix_voices(Lane *L, float *out, int frames, int *sounding) {
+// a voice's gate (its fade) one frame on
+inline float gate_step(Voice &v) {
+    float g = v.gate;
+    if (g != v.target) {
+        g = v.target > g ? (g + v.step > v.target ? v.target : g + v.step)
+                         : (g - v.step < v.target ? v.target : g - v.step);
+        v.gate = g;
+    }
+    return g;
+}
+
+// a voice read at `sp` source frames per frame (EngineRender._render_speed): the frames the
+// block reads, lowpassed first when faster than 1 (`aa`: engineparts._aa_taps), then dsp.hermite
+// at each position; a one-shot's first and last frames continue the line past its ends. Adds
+// into out with the voice's envelope; returns its new position (n once a one-shot has ended).
+double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double sp, float g0,
+                     float dg, const float *aa, int aa_n) {
+    const i64 n = v.n;
+    if (n < 2)
+        return (double)n;
+    int m = frames;
+    if (!v.loop) {   // the frames before its end (numpy: searchsorted(pos, n - 1))
+        m = 0;
+        while (m < frames && p + sp * (double)m < (double)(n - 1))
+            ++m;
+    }
+    if (m) {
+        const i64 first = (i64)p, last = (i64)(p + sp * (double)(m - 1));
+        const bool lowpass = sp > 1.0 + 1e-4 && aa_n > 0;
+        const i64 pad = 1 + (lowpass ? aa_n / 2 : 0);
+        const i64 lo = first - pad, w = last + 2 + pad - lo;
+        if (w > WIN)
+            return p;   // (can't happen: the speed is held to MAX_SPEED and aa_n to AA_MAX)
+        float *raw = L->raw;
+        for (i64 k = 0; k < w; ++k) {
+            raw[2 * k] = at(v, lo + k, 0);
+            raw[2 * k + 1] = at(v, lo + k, 1);
+        }
+        const float *src = raw;
+        if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
+            src = L->filt;
+        for (int i = 0; i < m; ++i) {
+            float env = gate_step(v) * (g0 + dg * (float)(i + 1));
+            const double pos = p + sp * (double)i;
+            if (v.tail > 0.0f) {
+                float left = (float)((double)n - pos);
+                if (left < v.tail)
+                    env *= clampf(left / v.tail, 0.0f, 1.0f);
+            }
+            const i64 ip = (i64)pos;
+            const float f = (float)(pos - (double)ip);
+            const float hf = 0.5f * f;
+            const float *q = src + (ip - lo - 1) * CH;
+            for (int c = 0; c < CH; ++c) {
+                float p0 = q[c], p1 = q[CH + c], p2 = q[2 * CH + c], p3 = q[3 * CH + c];
+                if (!v.loop) {   // past either end: the line goes on (a ramp stays a ramp)
+                    if (ip == 0)
+                        p0 = 2.0f * p1 - p2;
+                    if (ip + 2 > n - 1)
+                        p3 = 2.0f * p2 - p1;
+                }
+                // (the same operations in the same order as dsp.hermite)
+                const float in = 3.0f * (p1 - p2) + p3 - p0;
+                const float mid = 2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3 + f * in;
+                out[2 * i + c] += (p1 + hf * (p2 - p0 + f * mid)) * env;
+            }
+            if (v.stopping && v.gate <= 0.0f)
+                break;
+        }
+    }
+    p += sp * (double)frames;   // (EngineRender._advance)
+    if (v.loop)
+        return wrap(v, p);
+    return p < (double)(n - 1) ? p : (double)n;
+}
+
+// the lane's voices of one kind added into out (frames * 2, zeroed by the caller): the pad
+// sounds at the live speed `live`, or with `fixed` the app's own playback (its own speed);
+// returns how many play
+int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double live,
+               const float *aa, int aa_n) {
     int active = 0;
-    *sounding = 0;
     for (auto &v : L->voices) {
-        if (!v.handle)
+        if (!v.handle || v.fixed != fixed)
             continue;
         if (v.stopping && (v.gate <= 0.0f || v.paused)) {
             free_voice(v);
@@ -486,38 +616,29 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding) {
             *sounding = 1;
         float g0 = v.gnow, g1 = v.gain;
         float dg = (g1 - g0) / (float)frames;
+        double sp = fixed ? v.speed : v.speed * live;
+        sp = sp < MIN_SPEED ? MIN_SPEED : (sp > MAX_SPEED ? MAX_SPEED : sp);
         double p = v.pos;
-        bool unit = v.speed == 1.0;
-        for (int i = 0; i < frames; ++i) {
-            if (!v.loop && p >= (double)v.n)
-                break;
-            float g = v.gate;
-            if (g != v.target) {
-                g = v.target > g ? (g + v.step > v.target ? v.target : g + v.step)
-                                 : (g - v.step < v.target ? v.target : g - v.step);
-                v.gate = g;
+        if (fabs(sp - 1.0) >= 1e-4) {
+            p = read_at_speed(L, v, out, frames, p, sp, g0, dg, aa, aa_n);
+        } else {
+            p = (double)(i64)p;   // (EngineRender._render reads whole frames at speed 1)
+            for (int i = 0; i < frames; ++i) {
+                if (!v.loop && p >= (double)v.n)
+                    break;
+                float env = gate_step(v) * (g0 + dg * (float)(i + 1));
+                if (v.tail > 0.0f) {
+                    float left = (float)((double)v.n - p);
+                    if (left < v.tail)
+                        env *= clampf(left / v.tail, 0.0f, 1.0f);
+                }
+                i64 k = (i64)p;
+                out[2 * i] += at(v, k, 0) * env;
+                out[2 * i + 1] += at(v, k, 1) * env;
+                p = wrap(v, p + 1.0);
+                if (v.stopping && v.gate <= 0.0f)
+                    break;
             }
-            float env = g * (g0 + dg * (float)(i + 1));
-            if (v.tail > 0.0f) {
-                float left = (float)((double)v.n - p);
-                if (left < v.tail)
-                    env *= clampf(left / v.tail, 0.0f, 1.0f);
-            }
-            float l, r;
-            i64 k = (i64)p;
-            if (unit) {
-                l = at(v, k, 0);
-                r = at(v, k, 1);
-            } else {
-                float f = (float)(p - (double)k);
-                l = at(v, k, 0) + (at(v, k + 1, 0) - at(v, k, 0)) * f;
-                r = at(v, k, 1) + (at(v, k + 1, 1) - at(v, k, 1)) * f;
-            }
-            out[2 * i] += l * env;
-            out[2 * i + 1] += r * env;
-            p = wrap(v, p + v.speed);
-            if (v.stopping && v.gate <= 0.0f)
-                break;
         }
         v.gnow = g1;
         v.pos = p;
@@ -798,7 +919,7 @@ void sos_both(const Sos &s, SosState &st, float *x, int n) {
 
 // dsp.SmoothSos as eq.EQ runs it: a new curve (or on / off) crossfades from the old one
 // over EQ_FADE samples, each running with its own memory meanwhile
-void eq_run(Lane *L, Eq &e, float *x, int n, bool want, int key, const Sos &sos) {
+void smooth_run(Eq &e, float *x, float *y, int n, bool want, int key, const Sos &sos) {
     bool on = want && sos.n > 0;
     int k = on ? key : -1;
     if (e.pos < 0 && (k != e.key)) {   // a new curve (or off, or on): fade to it
@@ -819,7 +940,6 @@ void eq_run(Lane *L, Eq &e, float *x, int n, bool want, int key, const Sos &sos)
     }
     if (!e.on && e.pos < 0)
         return;   // straight through
-    float *y = L->tmp;
     if (e.pos >= 0) {
         memcpy(y, x, sizeof(float) * (size_t)n * CH);
         if (e.old_on)
@@ -839,6 +959,10 @@ void eq_run(Lane *L, Eq &e, float *x, int n, bool want, int key, const Sos &sos)
         if (e.pos >= EQ_FADE)
             e.pos = -1;
     }
+}
+
+void eq_run(Lane *L, Eq &e, float *x, int n, bool want, int key, const Sos &sos) {
+    smooth_run(e, x, L->tmp, n, want, key, sos);
 }
 
 void mono_reset(Mono &m) {
@@ -1003,12 +1127,216 @@ void gated(Lane *L, float *m, int n, bool gate_on, bool sounding) {
 }
 
 // one piece (n <= CHUNK) of the lane's output into out
+// ------------------------------------------------------------------ the live pitch
+
+void ps_reset(Pitch &s) {
+    s.running = 0;
+    s.ratio = 1.0;
+    s.aa_key = -1;
+    std::memset(&s.aa_sos, 0, sizeof s.aa_sos);
+    s.wet_g = 0.0;
+    std::memset(s.hist, 0, sizeof s.hist);
+    s.hist_at = 0;
+    s.inb_n = 0;
+    std::memset(s.mid, 0, sizeof s.mid);
+    s.skip = 0.0;
+    s.str_n = 0;
+    s.ph = 0.0;
+    s.aa = Eq();
+    for (int i = 0; i < PS_OVL; ++i) {   // np.linspace(0, 1, ovl, endpoint=False) in float32
+        s.fade_in[i] = (float)((double)i * (1.0 / PS_OVL));
+        s.fade_out[i] = 1.0f - s.fade_in[i];
+    }
+    s.pads = s.slows = s.overruns = 0;
+}
+
+// input the stretcher needs on hand before it can cut the next sequence (PitchShift._need)
+int ps_need(double tempo) {
+    int a = PS_SEEK + PS_SEQ, b = (int)((double)(PS_SEQ - PS_OVL) * tempo) + 2;
+    return a > b ? a : b;
+}
+
+void ps_remember(Pitch &s, const float *x, int n) {
+    if (n >= PS_HIST) {
+        memcpy(s.hist, x + (size_t)(n - PS_HIST) * CH, sizeof s.hist);
+        s.hist_at = 0;
+        return;
+    }
+    int k = n < PS_HIST - s.hist_at ? n : PS_HIST - s.hist_at;
+    memcpy(s.hist + (size_t)s.hist_at * CH, x, sizeof(float) * (size_t)k * CH);
+    memcpy(s.hist, x + (size_t)k * CH, sizeof(float) * (size_t)(n - k) * CH);
+    s.hist_at = (s.hist_at + n) % PS_HIST;
+}
+
+// consume inb into s.made, (seq - ovl) frames a sequence at 1 / tempo the speed; returns
+// the frames made (PitchShift._stretch)
+int ps_stretch(Pitch &s, double tempo) {
+    const int body = PS_SEQ - PS_OVL, need = ps_need(tempo);
+    int made = 0, off = 0;
+    while (s.inb_n - off >= need) {
+        if (made + body > PS_NEW) {
+            ++s.overruns;
+            break;
+        }
+        int k = ob_splice(s.inb + (size_t)off * CH, CH, s.mid, PS_OVL, PS_SEEK, s.work, PS_WORK);
+        if (k < 0)
+            k = 0;
+        const float *q = s.inb + (size_t)(off + k) * CH;
+        float *o = s.made + (size_t)made * CH;
+        for (int i = 0; i < PS_OVL; ++i)
+            for (int c = 0; c < CH; ++c)
+                o[i * CH + c] = s.mid[i * CH + c] * s.fade_out[i] + q[i * CH + c] * s.fade_in[i];
+        memcpy(o + PS_OVL * CH, q + PS_OVL * CH, sizeof(float) * (size_t)(body - PS_OVL) * CH);
+        memcpy(s.mid, q + (size_t)body * CH, sizeof s.mid);
+        made += body;
+        double adv = (double)body * tempo + s.skip;
+        int i = (int)adv;
+        s.skip = adv - (double)i;
+        off += i;
+    }
+    if (off) {
+        s.inb_n -= off;
+        memmove(s.inb, s.inb + (size_t)off * CH, sizeof(float) * (size_t)s.inb_n * CH);
+    }
+    return made;
+}
+
+// what the stretcher made onto the resampler's queue, lowpassed while it reads faster than 1
+// (the lowpass fades in and out: PitchShift._add_stretched)
+void ps_add(Pitch &s, int k) {
+    bool up = s.ratio > 1.02;
+    if (up || s.aa.on || s.aa.pos >= 0)
+        smooth_run(s.aa, s.made, s.tmp, k, up, s.aa_key, s.aa_sos);
+    if (s.str_n + k > PS_STR) {
+        ++s.overruns;
+        k = PS_STR - s.str_n;
+    }
+    memcpy(s.str + (size_t)s.str_n * CH, s.made, sizeof(float) * (size_t)k * CH);
+    s.str_n += k;
+}
+
+// n frames read from the queue at `ratio` (PitchShift._resample)
+void ps_resample(Pitch &s, double ratio, int n, float *y) {
+    const double ph = s.ph;
+    i64 need = (i64)(1.0 + ph + (double)(n - 1) * ratio) + 3;
+    if (s.str_n < need && n > 1) {
+        // a little behind (the pitch went up): this block is read a touch slower to fit
+        double fit = ((double)s.str_n - 4.01 - ph) / (double)(n - 1);
+        if (fit >= 0.5 * ratio) {
+            ratio = fit;
+            need = (i64)(1.0 + ph + (double)(n - 1) * ratio) + 3;
+            ++s.slows;
+        }
+    }
+    if (s.str_n < need) {   // not ahead yet: it waits on silence
+        if (need > PS_STR) {
+            ++s.overruns;
+            need = PS_STR;
+        }
+        std::memset(s.str + (size_t)s.str_n * CH, 0, sizeof(float) * (size_t)(need - s.str_n) * CH);
+        s.str_n = (int)need;
+        ++s.pads;
+    }
+    if (ob_cubic(s.str, s.str_n, CH, 1.0 + ph, ratio, 0, n, 1.0f, 0, y) != 0)
+        std::memset(y, 0, sizeof(float) * (size_t)n * CH);
+    double nph = ph + (double)n * ratio;
+    i64 cut = (i64)nph;
+    if (cut > s.str_n)
+        cut = s.str_n;
+    s.str_n -= (int)cut;
+    memmove(s.str, s.str + (size_t)cut * CH, sizeof(float) * (size_t)s.str_n * CH);
+    s.ph = nph - (double)cut;
+}
+
+// start at s.ratio with the recent input already stretched, so the resampler's head start
+// is real audio, not silence (PitchShift._reset and _prime)
+void ps_prime(Pitch &s) {
+    const double ratio = s.ratio;
+    s.inb_n = 0;
+    std::memset(s.mid, 0, sizeof s.mid);
+    s.skip = 0.0;
+    const double head = (double)ps_need(1.0 / ratio) * ratio;
+    s.str_n = (int)head + 5;
+    std::memset(s.str, 0, sizeof(float) * (size_t)s.str_n * CH);
+    s.ph = 0.0;
+    const int headn = s.str_n;
+    i64 k = ps_need(1.0 / ratio) + (i64)((double)(headn + PS_SEQ) / ratio);
+    int take = (int)(k < PS_HIST ? k : PS_HIST);
+    int from = ((s.hist_at - take) % PS_HIST + PS_HIST) % PS_HIST;
+    int a = take < PS_HIST - from ? take : PS_HIST - from;
+    memcpy(s.inb, s.hist + (size_t)from * CH, sizeof(float) * (size_t)a * CH);
+    memcpy(s.inb + (size_t)a * CH, s.hist, sizeof(float) * (size_t)(take - a) * CH);
+    s.inb_n = take;
+    int made = ps_stretch(s, 1.0 / ratio);
+    if (made)
+        ps_add(s, made);
+    i64 keep = headn - (i64)((double)s.inb_n * ratio);
+    keep = keep < 0 ? 0 : (keep > s.str_n ? s.str_n : keep);
+    memmove(s.str, s.str + (size_t)(s.str_n - keep) * CH, sizeof(float) * (size_t)keep * CH);
+    s.str_n = (int)keep;
+}
+
+// the live pitch on the sounds bus, x in place (LivePitch.process): off, it only keeps the
+// recent input; switched on or off it crossfades over PS_XF
+void pitch_run(Pitch &s, const Params &p, float *x, int n) {
+    const double st = p.pitch_st;
+    const bool on = fabs(st) >= 0.01;
+    if (!on && !s.running) {
+        ps_remember(s, x, n);
+        return;
+    }
+    if (on) {
+        s.ratio = pow(2.0, st / 12.0);
+        s.aa_key = p.pa_key;
+        s.aa_sos = p.pa;
+        if (!s.running) {
+            s.running = 1;
+            ps_prime(s);
+        }
+    }
+    const double ratio = s.ratio;   // (switching off: it fades out at the old one)
+    ps_remember(s, x, n);
+    int room = PS_INB - s.inb_n, take = n < room ? n : room;
+    if (take < n)
+        ++s.overruns;
+    memcpy(s.inb + (size_t)s.inb_n * CH, x, sizeof(float) * (size_t)take * CH);
+    s.inb_n += take;
+    int made = ps_stretch(s, 1.0 / ratio);
+    if (made)
+        ps_add(s, made);
+    float *wet = s.tmp;
+    ps_resample(s, ratio, n, wet);
+    const double g0 = s.wet_g, target = on ? 1.0 : 0.0;
+    if (g0 == target) {
+        memcpy(x, wet, sizeof(float) * (size_t)n * CH);
+        return;
+    }
+    const double step = (1.0 / PS_XF) * (target > g0 ? 1.0 : -1.0);
+    float e = (float)g0;
+    for (int i = 0; i < n; ++i) {
+        double g = g0 + step * (double)(i + 1);
+        e = (float)(g < 0.0 ? 0.0 : (g > 1.0 ? 1.0 : g));
+        for (int c = 0; c < CH; ++c)
+            x[i * CH + c] = x[i * CH + c] + (wet[i * CH + c] - x[i * CH + c]) * e;
+    }
+    s.wet_g = (double)e;
+    if (!on && s.wet_g <= 0.0)
+        s.running = 0;
+}
+
 float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     float *bus = L->bus, *in = L->in;
     size_t bytes = sizeof(float) * (size_t)n * CH;
     memset(bus, 0, bytes);
     int sounding = 0;
-    *active += mix_voices(L, bus, n, &sounding);
+    // the pad sounds at the live speed, through the live pitch; then the app's own playback
+    // as it is (EngineRender._sounds)
+    float *snd = L->snd;
+    memset(snd, 0, bytes);
+    *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n);
+    pitch_run(L->pitch, p, snd, n);
+    memcpy(bus, snd, bytes);
+    *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
     // the sounds bus (EngineBus._bus): sounds, the radio, the programs
     vol(L, G_SOUNDS, bus, n, p.sounds);
     if (p.loud_bus)
@@ -1168,6 +1496,8 @@ Params default_params() {
     p.sounds = p.bus = p.send = p.out = 1.0f;
     p.loud_ceiling = 1.0f;
     p.mono_tune[0] = -0.35, p.mono_tune[1] = -0.10, p.mono_tune[2] = 1.4125;
+    p.speed = 1.0;
+    p.pa_key = -1;
     return p;
 }
 
@@ -1194,6 +1524,7 @@ void reset(Lane *L) {
         L->glide_set[k] = 0;
     L->eq_s = Eq();
     L->eq_v = Eq();
+    ps_reset(L->pitch);
     L->dest.key = -1;
     L->dest.pw_set = 0;
     L->dest.g = 1.0;
@@ -1209,6 +1540,8 @@ void reset(Lane *L) {
     std::memset(&d, 0, sizeof d);
     d.size = (int)sizeof(Params);
     d.sounds = d.bus = d.send = d.out = d.loud_ceiling = 1.0f;
+    d.speed = 1.0;
+    d.pa_key = -1;
     for (auto &sl : L->params.slot)
         sl = d;
     L->params.mid.store(1, std::memory_order_relaxed);
@@ -1836,7 +2169,7 @@ OB_API int ob_eng_play(int lane, u32 handle, int sound, float gain, int flags, i
     m.op = PLAY;
     m.handle = handle;
     m.sound = sound;
-    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED);
+    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED | F_FIXED);
     m.frame = start;
     m.a = clampf(gain, 0.0f, MAX_GAIN);
     m.b = clampf(fade_in, 0.0f, 60.0f);
@@ -1918,9 +2251,11 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         ((const Params *)params)->size != (int)sizeof(Params))
         return 0;
     const Params *p = (const Params *)params;
-    for (const Sos *s : {&p->eq, &p->lp, &p->bp, &p->cut, &p->ceil})
+    for (const Sos *s : {&p->eq, &p->lp, &p->bp, &p->cut, &p->ceil, &p->pa})
         if (s->n < 0 || s->n > MAX_SEC)
             return 0;
+    if (p->aa_n < 0 || p->aa_n > AA_MAX || (p->aa_n && !(p->aa_n & 1)))
+        return 0;
     ParamBox &pb = g_lanes[lane].params;
     Params &dst = pb.slot[pb.back];
     dst = *p;
@@ -1942,7 +2277,14 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     dst.bass = clampf(dst.bass, 0.0f, 1.0f);
     dst.comp = clampf(dst.comp, 0.0f, 1.0f);
     dst.duck_db = clampf(dst.duck_db, -60.0f, 0.0f);
-    for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil})
+    dst.speed = finite_d(dst.speed) ? (dst.speed < MIN_SPEED ? MIN_SPEED
+                                       : (dst.speed > MAX_SPEED ? MAX_SPEED : dst.speed)) : 1.0;
+    dst.pitch_st = finite_d(dst.pitch_st) ? (dst.pitch_st < -48.0 ? -48.0
+                                       : (dst.pitch_st > 48.0 ? 48.0 : dst.pitch_st)) : 0.0;
+    for (int k = 0; k < dst.aa_n; ++k)
+        if (!finite_f(dst.aa[k]))
+            dst.aa_n = 0;
+    for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil, &dst.pa})
         for (int k = 0; k < s->n; ++k)
             for (double &c : s->c[k])
                 if (!finite_d(c))

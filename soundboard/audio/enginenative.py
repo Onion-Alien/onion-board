@@ -8,7 +8,7 @@ on the same device. The Python stream keeps running, and every block its callbac
 whether the lane can play that output as it is now:
   - yes: the lane is heard (it fades in) and the Python stream's block fades to silence:
     Python running late is then a silent gap in a silent stream, nobody hears it;
-  - no (something the lane can't do yet: live effects, speed or pitch, a sound's own
+  - no (something the lane can't do yet: live effects, a sound's own
     live stage or volume line, a sound the lane couldn't take, the direct mic, mic check,
     the stream stopped): the lane fades out and Python's block is heard, from the same
     place, as before the engine existed.
@@ -36,7 +36,8 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from soundboard.audio import nativeengine
-from soundboard.audio.engineparts import loop_wrap, loop_xf
+from soundboard.audio.dsp import butter
+from soundboard.audio.engineparts import _aa_taps, loop_wrap, loop_xf
 from soundboard.audio.eq import design as eq_design
 from soundboard.audio.engineparts import StreamResampler
 from soundboard.mic import destination, directmic
@@ -47,6 +48,7 @@ if TYPE_CHECKING:
 log = logging.getLogger("soundboard.audio.engine")
 
 LANES = nativeengine.LANES
+MAX_ST = 36.0   # the live pitch a lane plays (with keep pitch's correction), semitones
 
 
 class EngineNative:
@@ -111,6 +113,7 @@ class EngineNative:
         level_obs: float
 
         def mic_only(self) -> bool: ...
+        def _sound_st(self) -> float: ...
         def _loud_ceiling(self) -> float: ...
         def _cb_seen(self, key: str) -> None: ...
 
@@ -128,6 +131,7 @@ class EngineNative:
         self._nat_err: set = set()                # outputs whose lane failed (logged once)
         self._nat_said: set = set()               # outputs a lane has played (logged once)
         self._nat_rs: StreamResampler | None = None   # the mic, to the lanes' rate
+        self._nat_pa: tuple = (None, None)       # the live pitch's lowpass: (key, sections)
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -177,7 +181,7 @@ class EngineNative:
                 continue
             h = nat.play(lane, data, self._native_gain(v, o), loop=v.loop, start=frame,
                          fade_in=v.fade_in, fade_out=v.fade_out, preview=v.preview,
-                         paused=wait)
+                         paused=wait, fixed=v.fixed)
             if h:
                 v.nat[o] = h
                 v.nat_epoch[o] = nat.epoch[lane]
@@ -351,9 +355,10 @@ class EngineNative:
 
     def _native_track(self, out: str, frames: int):
         """Python's side of a block the lane plays: every voice on `out` moves on as
-        EngineRender._render would move it (at speed 1, with no live stage or volume line:
-        _native_ok saw to that), the rings it would have read are drained, and the meters
-        read the lane's peak. Nothing is mixed."""
+        EngineRender._render would move it (at the live speed, with no live stage or volume
+        line: _native_ok saw to that), the rings it would have read are drained, and the
+        meters read the lane's peak. Nothing is mixed."""
+        speed = float(self.sound_speed)
         for v in self.voices:
             if out not in v.data or out in v.done:
                 continue
@@ -374,7 +379,7 @@ class EngineNative:
                 v.gate[out] = 0.0
                 continue
             v.gate[out] = 1.0
-            st = v.step.get(out, 1.0)
+            st = v.step.get(out, 1.0) * (1.0 if v.fixed else speed)
             p = v.pos[out]
             if abs(st - 1.0) < 1e-4:
                 p = int(p)
@@ -428,7 +433,8 @@ class EngineNative:
 
     def _native_common(self) -> bool:
         """Nothing is on that the lanes can't do yet (they all hand back to Python)."""
-        return (self.sound_speed == 1.0 and self.sound_pitch == 0.0 and not self.sound_fx
+        return (nativeengine.MIN_SPEED <= self.sound_speed <= nativeengine.MAX_SPEED
+                and abs(self._sound_st()) <= MAX_ST and not self.sound_fx
                 and not self.sound_voice and not self.radio_fx and not self.radio_pitch
                 and not self.apps_fx and not self.apps_pitch and not self._sfx
                 and self._play_take is None and not self.voice_test)
@@ -479,7 +485,7 @@ class EngineNative:
         lane = LANES[out]
         h = nat.play(lane, src, self._native_gain(v, out), loop=v.loop,
                      start=int(frac * len(src)), fade_out=v.fade_out, preview=v.preview,
-                     paused=v.paused)
+                     paused=v.paused, fixed=v.fixed)
         if not h:
             return False
         v.nat[out] = h
@@ -544,6 +550,27 @@ class EngineNative:
             nat.close(LANES["main"])
 
     # ----------------------------------------------------------------- settings
+    def _native_live(self, p: nativeengine.Params) -> tuple:
+        """The live speed and pitch into `p`: the speed, the lowpass ahead of a faster
+        read (engineparts._aa_taps), the pitch in semitones and the lowpass the pitch
+        shifter puts ahead of its resampler when it reads faster (PitchShift._add_stretched,
+        at the lanes' rate). Returns what they were made from."""
+        speed, st = float(self.sound_speed), float(self._sound_st())
+        p.speed, p.pitch_st = speed, st
+        if speed > 1.0 + 1e-4:
+            h = _aa_taps(speed)
+            p.aa_n = len(h)
+            p.aa[:len(h)] = [float(t) for t in h]
+        ratio = 2.0 ** (st / 12.0)
+        if abs(st) >= 0.01 and ratio > 1.02:
+            cut = 0.45 * nativeengine.RATE / ratio
+            key = round(cut)
+            if self._nat_pa[0] != key:
+                rows = butter(4, cut, btype="low", fs=nativeengine.RATE).astype(np.float32)
+                self._nat_pa = (key, nativeengine.sos(rows))
+            p.pa_key, p.pa = key, self._nat_pa[1]
+        return speed, st
+
     def _native_eq(self) -> tuple[int, Any]:
         """(key, sections) of the EQ's curve at the lanes' rate."""
         g = self.eq_gains
@@ -602,7 +629,8 @@ class EngineNative:
                self.mic_vol, mic_on, self.mic_gate, self.sending, self.mon_vol, self.obs_vol,
                self.obs_voice, self.limiter_on, self.send_mono, self.duck_db,
                None if self.eq_gains is None else tuple(self.eq_gains), self.eq_target,
-               d if dest_on else None, tuple(aux), self.mic_only() if main else False)
+               d if dest_on else None, tuple(aux), self.mic_only() if main else False,
+               self.sound_speed, self._sound_st())
         if self._nat_sig.get(out) == sig:
             return
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
@@ -611,6 +639,7 @@ class EngineNative:
                 if "main" in v.nat:
                     nat.gain(LANES["main"], v.nat["main"], self._native_gain(v, "main"))
         p = nativeengine.Params()
+        self._native_live(p)
         coef, tune = nativeengine.mono_tune()
         p.mono_coef[:] = [float(c) for c in coef]
         p.mono_tune[:] = [float(t) for t in tune]
