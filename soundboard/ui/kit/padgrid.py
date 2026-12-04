@@ -294,13 +294,13 @@ class PadGrid(QWidget):
                 p.hide()
             self.empty_text.setText(self.NO_MATCH if self.pads else self.HOW_TO)
             self.show_offer()
-            self._fit_empty()
             # across the whole width, however wide that is now (a fixed width here kept
             # the grid as wide as the window once was: a shrunk window showed nothing),
             # halfway down the page rather than stuck to its top
             grid.setAlignment(Qt.AlignmentFlag.AlignVCenter)
             grid.addWidget(self.empty, 0, 0)
             self.empty.show()
+            self._fit_empty()
             return
         grid.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.empty.hide()
@@ -330,7 +330,6 @@ class PadGrid(QWidget):
         empty = not self.pads
         self.btn_get.setVisible(empty and self.can_get())
         self.offer.setVisible(empty)
-        self.empty_box.setMinimumHeight(0 if empty else self.DROP_HINT_HEIGHT)
 
     def _fit_empty(self):
         """The empty board in the room it has: its buttons side by side only where both
@@ -350,13 +349,18 @@ class PadGrid(QWidget):
         view, ev = self.parentWidget(), self.empty.layout()
         if view is None or not isinstance(ev, QVBoxLayout):
             return
-        g = self.grid.contentsMargins()
-        base = g.top() + g.bottom() + self.empty_box.sizeHint().height()
+        g, box = self.grid.contentsMargins(), self.empty_box.layout()
+        content = box.sizeHint().height() if box is not None else 0
         bun = self.bun.sizeHint().height()
-        # roomy, then snug (no gap above Bun), then without Bun
-        for top, gap, with_bun in ((24, 12, True), (0, 2, True), (24, 12, False)):
-            if not with_bun or base + top + EMPTY_FOOT + gap + bun <= view.height():
+        # roomy; snug (no gap above Bun); the box only as tall as its words and
+        # buttons, not the drop box under the pads' height; then without Bun
+        for top, gap, with_bun, full in ((24, 12, True, True), (0, 2, True, True),
+                                         (0, 2, True, False), (24, 12, False, True)):
+            h = max(content, self.DROP_HINT_HEIGHT) if full else content
+            if not with_bun or g.top() + g.bottom() + top + EMPTY_FOOT + gap + bun + h \
+                    <= view.height():
                 break
+        self.empty_box.setMinimumHeight(self.DROP_HINT_HEIGHT if full else 0)
         ev.setContentsMargins(0, top, 0, EMPTY_FOOT)
         ev.setSpacing(gap)
         self.bun.setVisible(with_bun)
@@ -392,9 +396,13 @@ class PadGrid(QWidget):
             # clears the flag when the scroll area adopts it and on each restyle (a
             # theme change), so it's set again after those
             self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
-        view = self.parentWidget()
-        if e.type() == QEvent.Type.ParentChange and view is not None:
-            view.installEventFilter(self)   # (eventFilter: its height)
+        if e.type() == QEvent.Type.ParentChange:   # (only then: never while it's freed)
+            try:   # (a Qt override never raises; the grid may be being freed)
+                view = self.parentWidget()
+                if view is not None:
+                    view.installEventFilter(self)   # (eventFilter: its height)
+            except RuntimeError:
+                pass
         return done
 
     def paintEvent(self, e):

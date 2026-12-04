@@ -47,7 +47,8 @@ def test_empty_board_drop_box_matches_populated_board(qapp, width):
     try:
         empty = grid.drop_area()
         bunny = grid.bun.geometry().translated(grid.empty.pos())
-        instructions = grid.empty_text.geometry().translated(grid.empty.pos())
+        # (the box: its words and, on a board with no sounds, the buttons to a first one)
+        instructions = grid.empty_box.geometry().translated(grid.empty.pos())
         assert empty.top() > bunny.bottom()
         assert empty.top() == instructions.top()
         assert empty.height() == instructions.height()
