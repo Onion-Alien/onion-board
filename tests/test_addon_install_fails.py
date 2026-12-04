@@ -561,6 +561,47 @@ def test_an_update_keeps_the_environment_so_a_failed_step_leaves_it_working(tmp_
     assert sorted(p.name for p in base.parent.iterdir()) == ["modules"]   # no staging left
 
 
+
+def trainer_zip(tmp_path, version, keep) -> Path:
+    """A made-up voice trainer zip at `version`, its module.json "keep" set to `keep`."""
+    import json
+    import zipfile
+    dest = tmp_path / f"voice-trainer-{version}.zip"
+    with zipfile.ZipFile(dest, "w") as z:
+        z.writestr("voice-trainer/module.json", json.dumps({
+            "id": "voice-trainer", "name": "Voice trainer", "version": version,
+            "kind": "service", "command": ["{python}", "{dir}/train.py"], "keep": keep}))
+        z.writestr("voice-trainer/train.py", "")
+    return dest
+
+
+def test_an_update_keeps_the_folders_its_module_json_lists(tmp_path):
+    """The voice trainer's 445 MB beatrice-trainer came in again on every update."""
+    base = tmp_path / "appdata" / "modules"
+    v1 = modules.install_zip(trainer_zip(tmp_path, "1", []), "voice-trainer", "service", base)
+    set_up(v1.path)
+    for name in ("beatrice-trainer", "scratch", "evil"):
+        (v1.path / name).mkdir()
+        (v1.path / name / "weights.pt").write_bytes(b"downloaded by its install")
+    v2 = modules.install_zip(trainer_zip(tmp_path, "2", ["beatrice-trainer", "../evil", ".venv2"]),
+                             "voice-trainer", "service", base)
+    assert v2.keep == ["beatrice-trainer"]          # a path or a dot name is never one
+    kept = v2.path / "beatrice-trainer" / "weights.pt"
+    assert kept.read_bytes() == b"downloaded by its install"
+    assert not (v2.path / "scratch").exists() and not (tmp_path / "appdata" / "evil").exists()
+    assert v2.installed
+    assert sorted(p.name for p in base.parent.iterdir()) == ["modules"]
+
+
+def test_a_half_made_install_keeps_none_of_its_downloads(tmp_path):
+    base = tmp_path / "appdata" / "modules"
+    v1 = modules.install_zip(trainer_zip(tmp_path, "1", []), "voice-trainer", "service", base)
+    set_up(v1.path, half_made=True)
+    (v1.path / "beatrice-trainer").mkdir()
+    v2 = modules.install_zip(trainer_zip(tmp_path, "2", ["beatrice-trainer"]),
+                             "voice-trainer", "service", base)
+    assert not (v2.path / "beatrice-trainer").exists()
+
 def test_a_half_made_environment_isnt_kept_by_an_update(tmp_path):
     base = tmp_path / "appdata" / "modules"
     v1 = modules.install_zip(ai_zip(tmp_path, "1"), "ai-voices", "service", base)

@@ -57,6 +57,31 @@ def test_addon_manifest_is_a_service_with_pinned_requirements():
         encoding="utf-8")
 
 
+
+def test_an_update_keeps_the_trainer_only_while_trainer_json_names_it(train_py, tmp_path,
+                                                                       monkeypatch):
+    info = json.loads((TRAINER / "module.json").read_text(encoding="utf-8"))
+    assert info["keep"] == ["beatrice-trainer"] == [train_py.TRAINER.name]
+    here, trainer = tmp_path, tmp_path / "beatrice-trainer"
+    monkeypatch.setattr(train_py, "HERE", here)
+    monkeypatch.setattr(train_py, "TRAINER", trainer)
+    monkeypatch.setattr(train_py, "TRAINER_MAIN", trainer / "beatrice_trainer" / "__main__.py")
+    for f in [train_py.TRAINER_MAIN] + [trainer / "assets" / "pretrained" / n
+                                        for n in train_py.PRETRAINED]:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x")
+
+    def names(sha):
+        (here / "trainer.json").write_text(json.dumps({"sha256": sha}), encoding="utf-8")
+    names(train_py.LEGACY_SHA)
+    assert train_py.trainer_ready()             # kept from a copy older than the stamp
+    names("ab" * 32)
+    assert not train_py.trainer_ready()         # a newer trainer: --download gets it
+    (trainer / train_py.STAMP).write_text("AB" * 32, encoding="utf-8")
+    assert train_py.trainer_ready()
+    (here / "trainer.json").unlink()
+    assert not train_py.trainer_ready()
+
 def test_progress_line_and_why_it_failed(train_py):
     m = train_py._TQDM.match("Training:  12%|#2        | 1234/10000 [01:02<07:30, 19.4it/s]")
     assert m and m["desc"] == "Training" and m["n"] == "1234" and m["total"] == "10000"

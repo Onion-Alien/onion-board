@@ -38,6 +38,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TRAINER = HERE / "beatrice-trainer"
 TRAINER_MAIN = TRAINER / "beatrice_trainer" / "__main__.py"
+STAMP = "onionboard-sha256.txt"   # in TRAINER: the SHA-256 of the zip it came from
+# the trainer build every copy had before the stamp (never changes with trainer.json)
+LEGACY_SHA = "1c7f394d3a75f162a57e1c710ed6c834c2b31636a7eb6bc78f2017212e0e6599"
 PRETRAINED = ("104_3_checkpoint_00300000.pt", "122_checkpoint_03000000.pt",
               "151_checkpoint_libritts_r_200_02750000.pt.gz")
 STEPS = 10000             # the trainer's own default: a good voice from ~10 minutes of clips
@@ -64,9 +67,26 @@ def fail(kind: str, text: str) -> int:
 
 # ---------------------------------------------------------------- download
 
+def _wanted_sha() -> str:
+    try:
+        spec = json.loads((HERE / "trainer.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return str(spec.get("sha256", "")).lower() if isinstance(spec, dict) else ""
+
+
 def trainer_ready() -> bool:
-    return TRAINER_MAIN.is_file() and all(
-        (TRAINER / "assets" / "pretrained" / f).is_file() for f in PRETRAINED)
+    """beatrice-trainer is here, and it's the one trainer.json names: an update keeps the
+    old copy's (module.json "keep"), which only counts while trainer.json still names it.
+    A copy from before STAMP was written is the first trainer build (LEGACY_SHA)."""
+    if not (TRAINER_MAIN.is_file() and all(
+            (TRAINER / "assets" / "pretrained" / f).is_file() for f in PRETRAINED)):
+        return False
+    try:
+        have = (TRAINER / STAMP).read_text(encoding="utf-8").strip().lower()
+    except OSError:
+        have = LEGACY_SHA
+    return have == _wanted_sha()
 
 
 def _inside(base: Path, name: str) -> Path | None:
@@ -111,6 +131,7 @@ def download() -> int:
                 if dest is None:
                     return fail("download", "The download has a file outside its folder.")
             z.extractall(new)
+        (new / STAMP).write_text(want, encoding="utf-8")
         old = HERE / f"beatrice-trainer-old-{os.getpid()}"
         if TRAINER.exists():
             TRAINER.rename(old)
