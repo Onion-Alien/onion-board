@@ -42,7 +42,7 @@ import numpy as np
 
 from soundboard.core import pollthread
 from soundboard.mic import destination, directmic
-from soundboard.audio import livefx, mapped
+from soundboard.audio import livefx, mapped, nativeengine
 from soundboard.audio.howl import HowlGuard
 from soundboard.audio.eq import EQ
 from soundboard.audio.sendfx import Limiter, VoiceLeveler
@@ -556,8 +556,9 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             v.seek(start)
             for o in v.data:     # not shared yet: apply it now, so progress() is right
                 v._apply_seek(o)
-        if self._native_fits(v, data, src_rate, per_out):
-            self._native_start(v, data, start)
+        nat_data = self._native_source(sid, data, src_rate, per_out)
+        if nat_data is not None and self._native_fits(v, nat_data, nativeengine.RATE, per_out):
+            self._native_start(v, nat_data, start)
         with self.lock:
             # an output closed or reopened at another rate while we resampled: its
             # data is useless, and a voice waiting on it would never finish

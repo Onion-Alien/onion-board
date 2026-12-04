@@ -30,6 +30,7 @@
 // public domain or MIT-0 (its own header says so), vendored unchanged;
 // native/engine/miniaudio_impl.cpp compiles it.
 #include <atomic>
+#include <new>
 #include <initializer_list>
 #include <cstring>
 #include <math.h>
@@ -92,18 +93,18 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 12;
+constexpr int ABI = 13;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 4;          // Also play on devices (LANE_COPY + k)
 constexpr int LANES = 3 + MAX_COPIES;  // LANE_SEND, LANE_HEAR, LANE_STREAM, the copies
 constexpr int LANE_HEAR = 1, LANE_COPY = 3;
-constexpr int MAX_VOICES = 64;         // per lane
+constexpr int MAX_VOICES = 256;        // per lane
 constexpr int MAX_SOUNDS = 1024;
 constexpr int QUEUE = 1024;            // commands per lane (a power of two)
 constexpr int KILLS = 64;              // ob_eng_kill slots per lane
 constexpr int MAX_CMDS_PER_BLOCK = 256;
-constexpr int MAX_AUX = 8;             // captured programs
+constexpr int MAX_AUX = 32;            // captured programs
 constexpr int RING_RADIO = 0, RING_MIC = 1, RING_AUX = 2;
 constexpr int RING_SENT = RING_AUX + MAX_AUX;   // what's sent, for headphones that hear it
 constexpr int RINGS = RING_SENT + 1;
@@ -123,13 +124,15 @@ constexpr int LIM_WORK = 2 * LA + CHUNK + LA + CHUNK + HOLD - 1 + CHUNK + CHUNK 
                          2 * (2 * (HOLD + LA) + CHUNK + 2);
 constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sound
 // the live speed (EngineRender._render_speed): the lowpass read ahead of a faster read
-constexpr double MIN_SPEED = 0.25, MAX_SPEED = 4.0;
-constexpr int AA_MAX = 255;
-constexpr int MAX_LINE = 64;           // points in a sound's volume line (more: Python plays it)
+// (Redline's 0.1-10x live, times a sound's own 0.25-4x)
+constexpr double MIN_SPEED = 0.025, MAX_SPEED = 40.0;
+constexpr double MAX_ST = 80.0;   // semitones (Redline + Keep pitch reaches ~76)
+constexpr int AA_MAX = 1023;
+constexpr int MAX_LINE = 256;          // points in a sound's volume line (more: thinned first)
 constexpr int LINE_Q = 64;             // volume lines queued per lane (a power of two)
 constexpr int LINE_PEND = 16;          // lines held for a voice whose PLAY hasn't come yet
 constexpr double LINE_BEND = 2.5;      // volumeline.BEND
-constexpr int MAX_STAGED = 4;          // sounds with their own live stage, per lane (more: Python)
+constexpr int MAX_STAGED = 16;         // sounds with their own live stage, per lane (made when needed)
 constexpr int MAX_LIVE = 4;            // Live controls stages on one (soundfx.MAX_LIVE)
 constexpr int STAGE_WAIT = 50;         // blocks an F_STAGED voice waits for its StageSet
 constexpr float RING_FLOOR = 1e-3f;    // a staged one-shot's tail past its end: rings while
@@ -138,7 +141,8 @@ constexpr int WIN = (int)MAX_SPEED * CHUNK + 2 * AA_MAX + 16;   // frames one bl
 // the live pitch (engineparts.LivePitch: voicefx PitchShift, stereo, at RATE)
 constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
 constexpr int PS_HIST = 16800;         // HIST_S of input kept while it's off
-constexpr int PS_INB = 32768, PS_STR = 65536, PS_NEW = 32768;   // frames
+// (room for Redline's farthest: 36 st up at 0.1x with Keep pitch, a ratio of ~80)
+constexpr int PS_INB = 131072, PS_STR = 131072, PS_NEW = 65536;   // frames (down 80x: ~88k in per cut)
 constexpr int PS_WORK = (PS_SEEK + 2 * PS_OVL) * CH + PS_SEEK + 1;
 // the live effects (livefx.LiveFx at RATE)
 constexpr int FX_FADE = 1024;          // an effect fading out once its knob is at 0, a flush
@@ -316,6 +320,9 @@ struct Params {
                          // what others get: EngineBus._mon), not before it
     int copies;          // Also play on: bit k = what the lane plays goes into LANE_COPY + k's
                          // RING_SENT (a lane with nothing else, on that device)
+    int mic_apart;       // the mic effect's add mode: Windows keeps the real mic, so it isn't
+                         // added here (still gated and ducked under: EngineBus._send_bus)
+    int pad4_;
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -490,7 +497,9 @@ struct Lane {
     Limiter lim, safe;
     Pitch pitch;
     LiveFx fx;
-    Staged staged[MAX_STAGED];
+    // made the first time that many are sent (ob_eng_params, Python's thread), kept from then
+    std::atomic<Staged *> staged[MAX_STAGED] = {};
+    std::atomic<int> nstaged{0};
     // the radio's and the programs' (BUS_*): the pitch shifter is made the first time it's
     // off 0 and kept from then on, as EngineRender._live keeps its LivePitch
     Pitch bus_pitch[BUS_N];
@@ -1967,7 +1976,8 @@ void bus_live(Lane *L, const Params &p, int b, float *x, int n) {
 
 // its slots let go of once their voice is gone
 void stage_sweep(Lane *L) {
-    for (auto &sg : L->staged) {
+    for (int k = 0, m = L->nstaged.load(std::memory_order_acquire); k < m; ++k) {
+        Staged &sg = *L->staged[k].load(std::memory_order_relaxed);
         if (!sg.handle)
             continue;
         bool there = false;
@@ -1991,7 +2001,9 @@ Staged *stage_of(Lane *L, const Params &ps, Voice &v) {
             break;
         }
     Staged *sg = nullptr, *free_ = nullptr;
-    for (auto &c : L->staged) {
+    const int m = L->nstaged.load(std::memory_order_acquire);
+    for (int k = 0; k < m; ++k) {
+        Staged &c = *L->staged[k].load(std::memory_order_relaxed);
         if (c.handle == v.handle) {
             sg = &c;
             break;
@@ -2000,7 +2012,8 @@ Staged *stage_of(Lane *L, const Params &ps, Voice &v) {
             free_ = &c;
     }
     if (!sg && e && !free_) {   // all taken: a tail Python has let go of makes room
-        for (auto &c : L->staged) {
+        for (int k = 0; k < m; ++k) {
+            Staged &c = *L->staged[k].load(std::memory_order_relaxed);
             bool sent = false;
             for (const auto &o : ps.stage)
                 sent = sent || (o.handle && o.handle == c.handle);
@@ -2229,8 +2242,9 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         gated(L, L->mic, n, p.mic_gate != 0, sounding != 0);
         vol(L, G_MIC, L->mic, n, p.mic_on ? p.mic : 0.0f);
         eq_run(L, L->eq_v, L->mic, n, p.eq_voice != 0, p.eq_key, p.eq);
-        for (int i = 0; i < n * CH; ++i)
-            bus[i] += L->mic[i];
+        if (!p.mic_apart)
+            for (int i = 0; i < n * CH; ++i)
+                bus[i] += L->mic[i];
     }   // (nothing coming: the mic ring fades it in when it does, as Python's)
     if (L->play_now < play)
         L->play_now = play;
@@ -2410,8 +2424,8 @@ void reset(Lane *L) {
         fx_clear(L->bus_fx[b]);
         L->bus_fx[b].made = 0;
     }
-    for (auto &sg : L->staged)
-        sg.handle = 0;
+    for (int k = 0, m = L->nstaged.load(std::memory_order_acquire); k < m; ++k)
+        L->staged[k].load(std::memory_order_relaxed)->handle = 0;
     L->dest.key = -1;
     L->dest.pw_set = 0;
     L->dest.g = 1.0;
@@ -2518,7 +2532,7 @@ constexpr u32 MAGIC = 0x434D424F, VERSION = 2;
 constexpr int H_MAGIC = 0, H_VERSION = 4, H_RATE = 8, H_CAPACITY = 12, H_WRITE_POS = 16,
               H_BOARD_TICK = 24, H_MIC_CAPACITY = 48, H_PUBLISHER = 52, H_MIC_WRITE_POS = 56,
               H_MIC_RATE = 64, H_LEAD = 68, H_MIC_TICK = 72, H_SYNC_SEQ = 88, H_SYNC_WP = 96,
-              H_SYNC_MIC = 104;
+              H_SYNC_MIC = 104, H_MIC_GAIN = 44;
 // slot offsets (micring.SLOT)
 constexpr int S_OWNER = 0, S_TICK = 16, S_READ_POS = 24;
 constexpr int BLOCK = 480;           // micring.BLOCK: the clean mic taken this much at a time
@@ -2547,6 +2561,92 @@ struct Result {
     float y[BLOCK * CH];
 };
 
+// The clean mic at another rate (MIC_MIN..MIC_MAX), to RATE: a Kaiser-windowed sinc read from
+// a table, streamed (what soxr does for Python's StreamResampler, near enough: flat to 95 % of
+// the lower Nyquist, ~-90 dB past it). Output k is the input at k * step source frames.
+constexpr int MIC_MIN = 8000, MIC_MAX = 384000;
+struct Rs {
+    static constexpr int TAB = 256;      // table points per source frame
+    static constexpr int ZEROS = 24;     // the sinc's zero crossings each side
+    static constexpr int HALF_MAX = (int)(ZEROS * (double)MIC_MAX / RATE / 0.95) + 2;
+    static constexpr int HIST = 8192;    // frames kept: 2 * HALF_MAX + a block's worth, with room
+    int src = 0;                         // 0: none (the mic is at RATE)
+    double step = 1.0, scale = 1.0;      // source frames per output frame; the cutoff (<= 1)
+    int half = 0;
+    double t = 0.0;                      // the next output's position in buf
+    int hn = 0;                          // frames in buf
+    i64 made = 0;                        // frames given out since it started
+    float tab[2 * HALF_MAX * TAB + 2];
+    float buf[HIST * CH];
+};
+
+double bessel0(double x) {
+    double s = 1.0, t = 1.0;
+    for (int k = 1; k < 64; ++k) {
+        t *= (x / (2.0 * k)) * (x / (2.0 * k));
+        s += t;
+        if (t < 1e-17 * s)
+            break;
+    }
+    return s;
+}
+
+void rs_init(Rs &r, int src) {
+    r.src = src == RATE ? 0 : src;
+    r.t = 0.0, r.hn = 0, r.made = 0;
+    if (!r.src)
+        return;
+    r.step = (double)src / RATE;
+    r.scale = (src > RATE ? (double)RATE / src : 1.0) * 0.95;
+    r.half = (int)ceil(Rs::ZEROS / r.scale);
+    const double beta = 9.0, i0b = bessel0(beta);
+    const int n = 2 * r.half * Rs::TAB;
+    for (int i = 0; i <= n + 1; ++i) {
+        double u = (double)i / Rs::TAB - r.half, q = u / r.half;
+        double w = q * q < 1.0 ? bessel0(beta * sqrt(1.0 - q * q)) / i0b : 0.0;
+        double a = 3.14159265358979323846 * r.scale * u;
+        r.tab[i] = (float)(r.scale * (fabs(a) < 1e-12 ? 1.0 : sin(a) / a) * w);
+    }
+    // history of silence: output 0 is input frame 0, made once `half` frames past it came
+    memset(r.buf, 0, sizeof(float) * (size_t)r.half * CH);
+    r.hn = r.half;
+    r.t = r.half;
+}
+
+// Up to `max_out` frames out for the `n` frames in (at most what fits in its history: the
+// caller takes the clean mic in pieces that do). The count made.
+int rs_run(Rs &r, const float *x, int n, float *y, int max_out) {
+    if (r.hn + n > Rs::HIST)
+        n = Rs::HIST - r.hn;
+    memcpy(r.buf + (size_t)r.hn * CH, x, sizeof(float) * (size_t)n * CH);
+    r.hn += n;
+    int k = 0;
+    while (k < max_out && r.t + r.half < r.hn) {
+        int i0 = (int)ceil(r.t - r.half), i1 = (int)floor(r.t + r.half);
+        double a0 = 0.0, a1 = 0.0;
+        for (int i = i0; i <= i1; ++i) {
+            double pos = (r.t - i + r.half) * Rs::TAB;
+            int j = (int)pos;
+            double f = pos - j;
+            double h = r.tab[j] + (r.tab[j + 1] - r.tab[j]) * f;
+            a0 += h * r.buf[i * CH];
+            a1 += h * r.buf[i * CH + 1];
+        }
+        y[k * CH] = (float)a0;
+        y[k * CH + 1] = (float)a1;
+        ++k;
+        r.t += r.step;
+    }
+    r.made += k;
+    int drop = (int)floor(r.t) - r.half - 1;   // what no output reads any more
+    if (drop > 0) {
+        memmove(r.buf, r.buf + (size_t)drop * CH, sizeof(float) * (size_t)(r.hn - drop) * CH);
+        r.hn -= drop;
+        r.t -= drop;
+    }
+    return k;
+}
+
 struct Pump {
     std::atomic<int> state{OFF};
     std::atomic<int> run{0};
@@ -2560,6 +2660,16 @@ struct Pump {
     std::atomic<i64> qhead{0}, qtail{0};
     Result res[QCAP];                 // Python's answers, by seq
     std::atomic<int> f_insert{0}, f_changed{0};
+    // the mic effect's own level for the real mic (add mode, and replace mode's fill-ins:
+    // EngineBus._direct_mic_gain), before the gate: written each block times the send lane's
+    // gate (-1: not written)
+    std::atomic<float> f_gain{-1.0f};
+    int mic_rate = 0;                 // the clean mic's (0: not seen yet)
+    i64 mic0 = 0;                     // the clean-mic frame the resampler started at
+    Rs rs;
+    float rin[Rs::HIST * CH];
+    static constexpr int ROUT = 4 * BLOCK;   // (a piece's 48 kHz frames, cut into blocks)
+    float rout[ROUT * CH];
     // the mic's way in (EngineBus._mic), here: the dead-channel check, Keep my voice at one
     // volume and hearing yourself (mic check, Test voice) with the howl guard
     std::atomic<int> f_level{0}, f_hear{0}, howled{0};
@@ -2646,8 +2756,16 @@ i64 readers_pos() {
 bool take_mic() {
     Pump &P = g_pump;
     i64 now = tick_ms();
-    if (ld32(H_MIC_RATE) != (u32)RATE || !fresh(now - ld64(H_MIC_TICK), MIC_LIVE_MS))
+    u32 rate = ld32(H_MIC_RATE);
+    if (rate < (u32)MIC_MIN || rate > (u32)MIC_MAX || !fresh(now - ld64(H_MIC_TICK), MIC_LIVE_MS))
         return false;
+    if (!P.mic_rate) {   // (the first look: at another rate, resampled to RATE from here)
+        P.mic_rate = (int)rate;
+        P.mic0 = P.mic_pos;
+        rs_init(P.rs, (int)rate);
+    } else if (P.mic_rate != (int)rate) {
+        return false;   // (Python's pump starts over at the new one)
+    }
     if (ld32(H_PUBLISHER) != P.publisher)
         return false;
     i64 wp = ld64(H_MIC_WRITE_POS), gap = wp - P.mic_pos;
@@ -2655,31 +2773,56 @@ bool take_mic() {
         return false;
     const float *mic = (const float *)(P.base + HEADER + (size_t)CAPACITY * 4);
     double t = now_s();
+    // (at another rate: a piece is resampled whole, then goes out as blocks of up to BLOCK,
+    // so a mic's 10 ms make one block, not a block and a sliver)
+    const int most = P.rs.src ? (int)floor((Pump::ROUT - 4) * P.rs.step) : BLOCK;
     while (gap > 0 && P.pn < PENDING) {
-        int n = gap < BLOCK ? (int)gap : BLOCK;
-        Block &b = P.pend[(P.pstart + P.pn) % PENDING];
-        for (int i = 0; i < n; ++i) {
-            const float *m = mic + ((P.mic_pos + i) & (MIC_CAPACITY - 1)) * CH;
+        int m = gap < most ? (int)gap : most;
+        if (P.rs.src && PENDING - P.pn < (int)((m / P.rs.step + 2) / BLOCK) + 1)
+            break;   // (room for all it makes)
+        float *into = P.rs.src ? P.rin : P.pend[(P.pstart + P.pn) % PENDING].x;
+        for (int i = 0; i < m; ++i) {
+            const float *s = mic + ((P.mic_pos + i) & (MIC_CAPACITY - 1)) * CH;
             for (int c = 0; c < CH; ++c) {
-                float v = m[c];   // anyone signed in can write this file
-                b.x[i * CH + c] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
+                float v = s[c];   // anyone signed in can write this file
+                into[i * CH + c] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
             }
         }
-        b.n = n;
-        b.seq = P.seq++;
-        b.mic_end = P.mic_pos + n;
-        b.t = t;
-        P.mic_pos += n;
-        gap -= n;
-        P.pn++;
-        i64 h = P.qhead.load(std::memory_order_relaxed);
-        if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
-            Block &d = P.q[h & (QCAP - 1)];
-            d.seq = b.seq, d.mic_end = b.mic_end, d.n = n, d.t = t;
-            memcpy(d.x, b.x, sizeof(float) * (size_t)n * CH);
-            P.qhead.store(h + 1, std::memory_order_release);
-        } else {
-            P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
+        P.mic_pos += m;
+        gap -= m;
+        int made = m;
+        const float *from = nullptr;
+        i64 made0 = 0;
+        if (P.rs.src) {
+            made0 = P.rs.made;
+            made = rs_run(P.rs, P.rin, m, P.rout, Pump::ROUT);
+            from = P.rout;   // (its first few: none, still filling the filter)
+        }
+        for (int k = 0; k < made; k += BLOCK) {
+            int n = made - k < BLOCK ? made - k : BLOCK;
+            Block &b = P.pend[(P.pstart + P.pn) % PENDING];
+            i64 end = P.mic_pos;
+            if (from) {
+                memcpy(b.x, from + (size_t)k * CH, sizeof(float) * (size_t)n * CH);
+                // its last frame is the clean mic at (frames made) * step
+                end = P.mic0 + (i64)floor((double)(made0 + k + n) * P.rs.step);
+                if (end > P.mic_pos)
+                    end = P.mic_pos;
+            }
+            b.n = n;
+            b.seq = P.seq++;
+            b.mic_end = end;
+            b.t = t;
+            P.pn++;
+            i64 h = P.qhead.load(std::memory_order_relaxed);
+            if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
+                Block &d = P.q[h & (QCAP - 1)];
+                d.seq = b.seq, d.mic_end = b.mic_end, d.n = n, d.t = t;
+                memcpy(d.x, b.x, sizeof(float) * (size_t)n * CH);
+                P.qhead.store(h + 1, std::memory_order_release);
+            } else {
+                P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
+            }
         }
     }
     P.pos_pub.store(P.mic_pos, std::memory_order_release);
@@ -2721,6 +2864,13 @@ void emit(const Block &b) {
     L->mic_feed = P.voice;
     mix(L, P.out, n);
     L->mic_feed = nullptr;
+    float g = P.f_gain.load(std::memory_order_relaxed);
+    if (g >= 0.0f) {   // (EngineBus._direct_mic_gain: the gate is this lane's)
+        float v = g * L->gate;
+        u32 bits;
+        memcpy(&bits, &v, sizeof bits);
+        st32(H_MIC_GAIN, bits);
+    }
     for (int i = 0; i < n; ++i)   // as DirectMicStream._render: the two channels' mean
         P.mono[i] = (P.out[2 * i] + P.out[2 * i + 1]) * 0.5f;
     if (P.declick_out) {   // the first block after Python's: from its last sample
@@ -3294,7 +3444,19 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         if (e.pa.n < 0 || e.pa.n > MAX_SEC || e.fx.shelf.n < 0 || e.fx.shelf.n > MAX_SEC ||
             e.fx.crunch_lp.n < 0 || e.fx.crunch_lp.n > MAX_SEC)
             return 0;
-    ParamBox &pb = g_lanes[lane].params;
+    // a slot for each sound sent with its own stage, made here (never on the audio thread)
+    Lane &PL = g_lanes[lane];
+    int want = 0;
+    for (const StageSet &e : p->stage)
+        want += e.handle != 0;
+    for (int k = PL.nstaged.load(std::memory_order_relaxed); k < want; ++k) {
+        Staged *sg = new (std::nothrow) Staged();
+        if (!sg)
+            break;   // (then fewer: the rest play as they are)
+        PL.staged[k].store(sg, std::memory_order_relaxed);
+        PL.nstaged.store(k + 1, std::memory_order_release);
+    }
+    ParamBox &pb = PL.params;
     Params &dst = pb.slot[pb.back];
     dst = *p;
     // anything not a finite number would stay in the chain's filters for good
@@ -3317,15 +3479,15 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     dst.duck_db = clampf(dst.duck_db, -60.0f, 0.0f);
     dst.speed = finite_d(dst.speed) ? (dst.speed < MIN_SPEED ? MIN_SPEED
                                        : (dst.speed > MAX_SPEED ? MAX_SPEED : dst.speed)) : 1.0;
-    dst.pitch_st = finite_d(dst.pitch_st) ? (dst.pitch_st < -48.0 ? -48.0
-                                       : (dst.pitch_st > 48.0 ? 48.0 : dst.pitch_st)) : 0.0;
+    dst.pitch_st = finite_d(dst.pitch_st) ? (dst.pitch_st < -MAX_ST ? -MAX_ST
+                                       : (dst.pitch_st > MAX_ST ? MAX_ST : dst.pitch_st)) : 0.0;
     for (int k = 0; k < dst.aa_n; ++k)
         if (!finite_f(dst.aa[k]))
             dst.aa_n = 0;
     clean_fx(dst.fx);
     for (StageSet &e : dst.stage) {
-        e.speed = finite_d(e.speed) ? clamp_d(e.speed, 1.0 / 16.0, 16.0) : 1.0;
-        e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -48.0, 48.0) : 0.0;
+        e.speed = finite_d(e.speed) ? clamp_d(e.speed, MIN_SPEED, MAX_SPEED) : 1.0;
+        e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -MAX_ST, MAX_ST) : 0.0;
         e.gain = finite_d(e.gain) ? clamp_d(e.gain, 0.0, (double)MAX_GAIN) : 1.0;
         e.nfx = e.nfx < 0 ? 0 : (e.nfx > MAX_LIVE ? MAX_LIVE : e.nfx);
         for (int k = 0; k < e.aa_n; ++k)
@@ -3344,7 +3506,7 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         f = finite_f(f) ? clampf(f, 0.0f, MAX_GAIN) : 0.0f;
     dst.take_radio = finite_f(dst.take_radio) ? clampf(dst.take_radio, 0.0f, MAX_GAIN) : 0.0f;
     for (BusLive &e : dst.live) {
-        e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -48.0, 48.0) : 0.0;
+        e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -MAX_ST, MAX_ST) : 0.0;
         clean_sos(e.pa);
         clean_fx(e.fx);
     }
@@ -3488,6 +3650,7 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     }
     P.lane = lane;
     P.mic_pos = mic_pos;
+    P.mic_rate = 0;   // (seen on its first look: take_mic)
     P.pos_pub.store(mic_pos, std::memory_order_relaxed);
     P.publisher = ld32(H_PUBLISHER);
     P.qhead.store(0, std::memory_order_relaxed);
@@ -3554,6 +3717,38 @@ OB_API void ob_mp_flags(int insert, int changed, int /*dead*/) {
     mp::Pump &P = mp::g_pump;
     P.f_insert.store(insert != 0, std::memory_order_relaxed);
     P.f_changed.store(changed != 0, std::memory_order_relaxed);
+}
+
+// The mic effect's own level for the real mic, before the gate (EngineBus._direct_mic_gain): the
+// pump writes it times the send lane's gate with each block. < 0: it doesn't write it.
+OB_API void ob_mp_gain(float g) {
+    mp::g_pump.f_gain.store(finite_f(g) ? (g < 0.0f ? -1.0f : (g > 16.0f ? 16.0f : g)) : -1.0f,
+                            std::memory_order_relaxed);
+}
+
+// The clean mic at another rate, to RATE as the pump takes it (a test of the resampler alone):
+// n frames of x (stereo) at `src` in, up to max_out frames into y, as one stream from a fresh
+// start when `fresh`. The count made, -1 on bad arguments.
+OB_API int ob_mp_resample(int src, const float *x, int n, float *y, int max_out, int fresh) {
+    static mp::Rs r;
+    if (src < mp::MIC_MIN || src > mp::MIC_MAX || n < 0 || max_out < 0 || (n && !x) ||
+            (max_out && !y))
+        return -1;
+    if (fresh || r.src != (src == RATE ? 0 : src))
+        mp::rs_init(r, src);
+    if (!r.src) {
+        int k = n < max_out ? n : max_out;
+        memcpy(y, x, sizeof(float) * (size_t)k * CH);
+        return k;
+    }
+    int made = 0;
+    while (n > 0) {
+        int m = n < 4096 ? n : 4096;
+        made += mp::rs_run(r, x, m, y + (size_t)made * CH, max_out - made);
+        x += (size_t)m * CH;
+        n -= m;
+    }
+    return made;
 }
 
 // Keep my voice at one volume (sendfx.VoiceLeveler, its 9 tuning numbers in `tune`): on, the

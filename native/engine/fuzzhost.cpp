@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 7, RINGS = 11, ABI = 12;   // (3 outputs + 4 Also play on)
+constexpr int LANES = 7, RINGS = 35, ABI = 13;   // (3 outputs + 4 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -61,6 +61,8 @@ typedef i64 (*mp_stop_t)();
 typedef int (*mp_state_t)();
 typedef void (*mp_flags_t)(int, int, int);
 typedef void (*mp_level_t)(int, const double *);
+typedef void (*mp_gain_t)(float);
+typedef int (*mp_resample_t)(int, const float *, int, float *, int, int);
 typedef int (*mp_take_t)(float *, int, i64 *);
 typedef int (*mp_insert_t)(i64, const float *, int);
 typedef void (*mp_stats_t)(i64 *);
@@ -91,6 +93,8 @@ static mp_stop_t mp_stop;
 static mp_state_t mp_state;
 static mp_flags_t mp_flags;
 static mp_level_t mp_level;
+static mp_gain_t mp_gain;
+static mp_resample_t mp_resample;
 static lane_v_t mp_hear;
 static int0_t mp_howled;
 static mp_take_t mp_take;
@@ -199,7 +203,7 @@ struct Sos {
 };
 struct Params {
     int size, send_shape;
-    float sounds, radio, aux[8], bus, mic, send, out;
+    float sounds, radio, aux[32], bus, mic, send, out;
     int mic_on, mic_gate, loud_bus, loud_send;
     float loud_ceiling;
     int loud_out, eq_sounds, eq_voice, eq_key;
@@ -214,7 +218,7 @@ struct Params {
     double mono_tune[3];
     double speed, pitch_st;
     int aa_n, pa_key;
-    float aa[255];
+    float aa[1023];
     int pad2_;
     Sos pa;
     double fx_k[6], fx_volume;
@@ -228,7 +232,7 @@ struct Params {
         int nfx;
         double speed, pitch_st, gain;
         int aa_n, pa_key;
-        float aa[255];
+        float aa[1023];
         int pad_;
         Sos pa;
         struct {
@@ -236,7 +240,7 @@ struct Params {
             int on, shelf_key;
             Sos shelf, crunch_lp;
         } fx[4];
-    } stage[4];
+    } stage[16];
     struct BusLive {
         double pitch_st;
         int pa_key, gen;
@@ -248,9 +252,10 @@ struct Params {
     int take;
     float take_radio;
     int tap;
-    float sent, play_radio, play_aux[8];
+    float sent, play_radio, play_aux[32];
     int out_late;
     int copies;
+    int mic_apart, pad4_;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -311,10 +316,10 @@ static void make_params(Rng &r, Params &p) {
     if (r.below(10) == 0)
         p.mono_tune[r.below(3)] = r.hostile();
     // the live speed and pitch: mostly in range, now and then anything
-    p.speed = r.below(3) ? 1.0 : (r.below(8) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
-    p.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 72 : (double)r.hostile());
-    p.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(128) + 1 : r.below(600) - 100);
-    for (int k = 0; k < 255; ++k)
+    p.speed = r.below(3) ? 1.0 : (r.below(8) ? 0.025 + r.unit() * 39.975 : (double)r.hostile());
+    p.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 160 : (double)r.hostile());
+    p.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(512) + 1 : r.below(2400) - 100);
+    for (int k = 0; k < 1023; ++k)
         p.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
     p.pa_key = r.below(2) ? -1 : r.below(30000);
     make_sos(r, p.pa);
@@ -343,10 +348,10 @@ static void make_params(Rng &r, Params &p) {
         e.handle = r.below(8) ? last_handle.load() - r.below(6) : r.next();
         e.nfx = r.below(10) ? r.below(5) : r.below(20) - 5;
         e.speed = r.below(8) ? 0.5 + r.unit() * 1.5 : (double)r.hostile();
-        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 48 : (double)r.hostile());
+        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 160 : (double)r.hostile());
         e.gain = r.below(8) ? r.unit() * 3 : (double)r.hostile();
-        e.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(128) + 1 : r.below(600) - 100);
-        for (int k = 0; k < 255; ++k)
+        e.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(512) + 1 : r.below(2400) - 100);
+        for (int k = 0; k < 1023; ++k)
             e.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
         e.pa_key = r.below(2) ? -1 : r.below(30000);
         make_sos(r, e.pa);
@@ -362,7 +367,7 @@ static void make_params(Rng &r, Params &p) {
     }
     // the radio's and the programs' live pitch and effects
     for (auto &e : p.live) {
-        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 48 : (double)r.hostile());
+        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 160 : (double)r.hostile());
         e.pa_key = r.below(2) ? -1 : r.below(30000);
         e.gen = r.below(3);
         make_sos(r, e.pa);
@@ -392,8 +397,8 @@ constexpr int NB = 48;
 // a volume line for voice h: mostly a real one (rising seconds, levels and bends in range),
 // now and then too long, out of order or not numbers
 static void send_line(Rng &r, int lane, u32 h) {
-    static double pts[3 * 80];
-    int n = r.below(8) ? 2 + r.below(10) : r.below(80);
+    static double pts[3 * 300];
+    int n = r.below(8) ? 2 + r.below(10) : r.below(300);
     double t = 0.0;
     for (int k = 0; k < n; ++k) {
         bool hostile = r.below(20) == 0;
@@ -665,6 +670,17 @@ static void mic_side(uint64_t seed) {
                 mp_level(r.below(2), r.below(20) ? tune : nullptr);
                 mp_hear(r.below(2));
                 mp_howled();
+                mp_gain(r.below(4) ? r.unit() * 2 : (r.below(2) ? -1.0f : r.hostile()));
+            }
+            if (r.below(20) == 0) {   // the clean mic's resampler on its own
+                static float x[2 * 4096], y[2 * 8192];
+                for (float &v : x)
+                    v = r.below(50) ? (r.unit() - 0.5f) : r.hostile();
+                int rates[] = {8000, 11025, 16000, 22050, 44100, 48000, 96000, 192000, 384000};
+                int src = r.below(10) ? rates[r.below(9)] : (int)r.next();
+                // (the sizes stay inside the buffers: it can't see how long they are)
+                mp_resample(src, x, (int)r.below(4097) - (r.below(20) == 0 ? 5 : 0), y,
+                            (int)r.below(8193), r.below(3) == 0);
             }
         } else if (op < 92) {
             i64 st[8];
@@ -772,6 +788,8 @@ int main(int argc, char **argv) {
     GET(mp_state, mp_state_t, "ob_mp_state");
     GET(mp_flags, mp_flags_t, "ob_mp_flags");
     GET(mp_level, mp_level_t, "ob_mp_level");
+    GET(mp_gain, mp_gain_t, "ob_mp_gain");
+    GET(mp_resample, mp_resample_t, "ob_mp_resample");
     GET(mp_hear, lane_v_t, "ob_mp_hear");
     GET(mp_howled, int0_t, "ob_mp_howled");
     GET(mp_take, mp_take_t, "ob_mp_take");

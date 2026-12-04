@@ -646,8 +646,7 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
     def _native_try(self):
         """In a steady state on the clean mic: hand it to the native pump, if it can."""
         link = self._native
-        if (link is None or self._nat_on or self.mode != MODE_REPLACE or self.mic_rate != RATE
-                or time.perf_counter() < self._nat_retry):
+        if link is None or self._nat_on or time.perf_counter() < self._nat_retry:
             return
         r = None
         try:

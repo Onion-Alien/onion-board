@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 12
+ABI = 13
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -47,16 +47,16 @@ LANE_COPY, MAX_COPIES = 3, 4
 NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
-RING_SENT = RING_AUX + 8   # what's sent, for headphones that hear it (Hear what they hear)
-MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
+RING_SENT = RING_AUX + 32   # what's sent, for headphones that hear it (Hear what they hear)
+MAX_AUX = 32           # captured programs with a ring of their own
 F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED, F_LINE = 1, 2, 4, 8, 16, 32
-MAX_LINE = 64        # points in a sound's volume line a lane plays (more: Python)
+MAX_LINE = 256       # points in a sound's volume line a lane plays (more: thinned first)
 MIC_OFF, MIC_RUNNING, MIC_BACK = 0, 1, 2   # the mic pump's state
 MIC_BLOCK = 480        # the most frames of clean mic in one of its blocks
 MAX_SEC = 8
-AA_MAX = 255          # the live speed's lowpass taps, at most
-MIN_SPEED, MAX_SPEED = 0.25, 4.0   # the live speeds a lane plays (others: Python)
-MAX_STAGED = 4        # sounds with their own live stage on one lane (more: Python plays it)
+AA_MAX = 1023         # the live speed's lowpass taps, at most
+MIN_SPEED, MAX_SPEED = 0.025, 40.0   # Redline's 0.1-10x live, times a sound's own 0.25-4x
+MAX_STAGED = 16       # sounds with their own live stage on one lane
 MAX_LIVE = 4          # Live controls stages on one of them (soundfx.MAX_LIVE)
 
 
@@ -115,6 +115,7 @@ class Params(ctypes.Structure):
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
         ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
         ("play_aux", c_float * MAX_AUX), ("out_late", c_int), ("copies", c_int),
+        ("mic_apart", c_int), ("pad4_", c_int),
     ]
 
     def __init__(self, **kw):
@@ -229,6 +230,8 @@ def _declare(lib):
         ("ob_mp_voice", [vp], i),
         ("ob_mp_voice_blocks", [], i64),
         ("ob_mp_level", [i, vp], None),
+        ("ob_mp_gain", [f], None),
+        ("ob_mp_resample", [i, vp, i, vp, i, i], i),
         ("ob_mp_hear", [i], None),
         ("ob_mp_howled", [], i),
         ("ob_howl_new", [i], vp),
@@ -569,6 +572,11 @@ class NativeEngine:
         float64), or None: off."""
         self.hold.ob_mp_level(0 if tune is None else 1,
                               None if tune is None else tune.ctypes.data)
+
+    def mic_gain(self, g: float | None):
+        """The mic effect's own level for the real mic before the gate (EngineBus.
+        _direct_mic_gain), written by the pump with each block; None: not written."""
+        self.hold.ob_mp_gain(-1.0 if g is None else float(g))
 
     def mic_hear(self, on: bool):
         """You hear yourself: the pump feeds LANE_HEAR's mic ring, with its howl guard."""
