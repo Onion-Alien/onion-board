@@ -5647,5 +5647,6 @@
   "Add sound files": "Ajouter des fichiers son",
   "Get free sounds": "Sons gratuits",
   "Pick sound files on this PC": "Choisis des fichiers son sur ce PC",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Des packs de sons prêts : mèmes, jeux vidéo, TV et plus. Ajoute-en un en un clic"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Des packs de sons prêts : mèmes, jeux vidéo, TV et plus. Ajoute-en un en un clic",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "« {name} » ({time}) ajouté aux Sons, clic droit dessus pour le renommer ou lui donner un raccourci."
 }

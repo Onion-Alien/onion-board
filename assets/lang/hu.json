@@ -5647,5 +5647,6 @@
   "Add sound files": "Hangfájlok hozzáadása",
   "Get free sounds": "Ingyenes hangok",
   "Pick sound files on this PC": "Válassz hangfájlokat erről a gépről",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Kész hangcsomagok: mémek, gaming, TV és még sok más. Egy kattintással hozzáadhatod"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Kész hangcsomagok: mémek, gaming, TV és még sok más. Egy kattintással hozzáadhatod",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Hozzáadva a Hangokhoz: „{name}” ({time}), ott jobb klikkel átnevezheted vagy gyorsbillentyűt adhatsz neki."
 }

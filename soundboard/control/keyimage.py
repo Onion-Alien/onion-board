@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QWidget
 
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta
+from soundboard.ui.kit.seek import fmt_len
 
 SIZE = 144      # pixels: the biggest Stream Deck keys; it scales the picture down for the rest
 CARD = 96       # the card is laid out this big (as on the board) and drawn at SIZE
@@ -127,7 +128,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
                 w = fm.horizontalAdvance(hk) + 12
                 if w <= room.width():
                     badge = (hk, w)
-                    length = f"{self.meta.duration:.1f}s"
+                    length = fmt_len(self.meta.duration)
                     for text in (right, length if right.endswith(length) else "", ""):
                         if w + 6 + fm.horizontalAdvance(text) <= room.width():
                             break

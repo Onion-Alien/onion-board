@@ -5750,5 +5750,6 @@
   "Add sound files": "Додати звукові файли",
   "Get free sounds": "Безкоштовні звуки",
   "Pick sound files on this PC": "Виберіть звукові файли на цьому ПК",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готові звукові паки: меми, ігри, ТБ і не тільки. Додайте один в один клік"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Готові звукові паки: меми, ігри, ТБ і не тільки. Додайте один в один клік",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Додано «{name}» ({time}) у «Звуки»: клацніть там правою кнопкою, щоб перейменувати або задати гарячу клавішу."
 }

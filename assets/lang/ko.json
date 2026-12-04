@@ -5544,5 +5544,6 @@
   "Add sound files": "사운드 파일 추가",
   "Get free sounds": "무료 사운드 받기",
   "Pick sound files on this PC": "이 PC에서 사운드 파일 선택",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "바로 쓰는 사운드 팩: 밈, 게임, TV 등. 클릭 한 번으로 추가"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "바로 쓰는 사운드 팩: 밈, 게임, TV 등. 클릭 한 번으로 추가",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}”({time})을(를) 사운드에 추가했습니다, 거기서 우클릭해 이름을 바꾸거나 단축키를 지정하세요."
 }

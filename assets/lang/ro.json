@@ -5750,5 +5750,6 @@
   "Add sound files": "Adaugă fișiere audio",
   "Get free sounds": "Ia sunete gratuite",
   "Pick sound files on this PC": "Alege fișiere audio de pe acest PC",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pachete de sunete gata făcute: meme-uri, gaming, TV și altele. Adaugă unul dintr-un clic"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Pachete de sunete gata făcute: meme-uri, gaming, TV și altele. Adaugă unul dintr-un clic",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Am adăugat „{name}” ({time}) la Sunete, clic dreapta pe el acolo ca să-l redenumești sau să-i setezi o tastă rapidă."
 }

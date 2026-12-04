@@ -5647,5 +5647,6 @@
   "Add sound files": "Ses dosyası ekle",
   "Get free sounds": "Ücretsiz ses al",
   "Pick sound files on this PC": "Bu bilgisayardan ses dosyaları seç",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hazır ses paketleri: mimler, oyun, TV ve daha fazlası. Tek tıkla birini ekle"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hazır ses paketleri: mimler, oyun, TV ve daha fazlası. Tek tıkla birini ekle",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}” ({time}) Sesler'e eklendi: yeniden adlandırmak ya da kısayol tuşu atamak için orada sağ tıklayın."
 }

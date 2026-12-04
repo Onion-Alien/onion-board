@@ -5544,5 +5544,6 @@
   "Add sound files": "เพิ่มไฟล์เสียง",
   "Get free sounds": "รับเสียงฟรี",
   "Pick sound files on this PC": "เลือกไฟล์เสียงในพีซีเครื่องนี้",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "แพ็กเสียงสำเร็จรูป: มีม เกม ทีวี และอีกมากมาย เพิ่มได้ในคลิกเดียว"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "แพ็กเสียงสำเร็จรูป: มีม เกม ทีวี และอีกมากมาย เพิ่มได้ในคลิกเดียว",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "เพิ่ม “{name}” ({time}) ลงใน เสียง แล้ว, คลิกขวาที่นั่นเพื่อเปลี่ยนชื่อหรือตั้งปุ่มลัด"
 }

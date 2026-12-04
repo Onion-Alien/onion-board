@@ -5647,5 +5647,6 @@
   "Add sound files": "Προσθήκη αρχείων ήχου",
   "Get free sounds": "Δωρεάν ήχοι",
   "Pick sound files on this PC": "Διάλεξε αρχεία ήχου σε αυτόν τον υπολογιστή",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Έτοιμα πακέτα ήχων: memes, gaming, TV και άλλα. Πρόσθεσε ένα με ένα κλικ"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Έτοιμα πακέτα ήχων: memes, gaming, TV και άλλα. Πρόσθεσε ένα με ένα κλικ",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Προστέθηκε το «{name}» ({time}) στους Ήχους, κάνε δεξί κλικ εκεί για μετονομασία ή συντόμευση."
 }

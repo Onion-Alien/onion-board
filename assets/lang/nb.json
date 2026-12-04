@@ -5647,5 +5647,6 @@
   "Add sound files": "Legg til lydfiler",
   "Get free sounds": "Hent gratis lyder",
   "Pick sound files on this PC": "Velg lydfiler på denne PC-en",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Ferdige lydpakker: memes, gaming, TV og mer. Legg til en med ett klikk"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Ferdige lydpakker: memes, gaming, TV og mer. Legg til en med ett klikk",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "La til «{name}» ({time}) i Lyder, høyreklikk den der for å gi nytt navn eller velge hurtigtast."
 }

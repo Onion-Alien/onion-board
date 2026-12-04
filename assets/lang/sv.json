@@ -5647,5 +5647,6 @@
   "Add sound files": "Lägg till ljudfiler",
   "Get free sounds": "Hämta gratis ljud",
   "Pick sound files on this PC": "Välj ljudfiler på den här datorn",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Färdiga ljudpaket: memes, gaming, tv och mer. Lägg till ett med ett klick"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Färdiga ljudpaket: memes, gaming, tv och mer. Lägg till ett med ett klick",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "La till ”{name}” ({time}) i Ljud, högerklicka på det där för att byta namn eller ställa in en snabbtangent."
 }

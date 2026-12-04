@@ -5750,5 +5750,6 @@
   "Add sound files": "Přidat zvukové soubory",
   "Get free sounds": "Získat zvuky zdarma",
   "Pick sound files on this PC": "Vyber zvukové soubory v tomto PC",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hotové zvukové balíčky: memy, hry, TV a další. Přidej jeden jedním kliknutím"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Hotové zvukové balíčky: memy, hry, TV a další. Přidej jeden jedním kliknutím",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "„{name}“ ({time}) přidáno do Zvuků, pravým klikem ho tam přejmenuješ nebo mu nastavíš zkratku."
 }

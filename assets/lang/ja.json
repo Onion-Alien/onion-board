@@ -5544,5 +5544,6 @@
   "Add sound files": "サウンドファイルを追加",
   "Get free sounds": "無料のサウンドを入手",
   "Pick sound files on this PC": "このPCのサウンドファイルを選ぶ",
-  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "すぐ使えるサウンドパック：ミーム、ゲーム、テレビなど。ワンクリックで追加"
+  "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "すぐ使えるサウンドパック：ミーム、ゲーム、テレビなど。ワンクリックで追加",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "「{name}」（{time}）をサウンドに追加しました。そこで右クリックすると名前変更やホットキー設定ができます。"
 }
