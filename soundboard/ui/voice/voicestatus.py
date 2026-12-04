@@ -248,20 +248,38 @@ class VoiceStatusBar(QFrame):
         self.meter.set_level(0.0 if no_mic else level)
         if no_mic != self._no_mic:
             self._no_mic = no_mic
-            self.lbl_mic.setVisible(no_mic)
+            self.lbl_mic.setVisible(no_mic)   # (_fit folds it if there's no room)
             icons.set_label_icon(self.mic_icon, "mic", "warn_text" if no_mic else "muted")
             self._fit()
+
+    def _fold_words(self, drop: tuple):
+        """The words in `drop` give way (_fit): "No mic open" into the mic icon's
+        tooltip, "Voices" to the switch's own name and tooltip."""
+        folded = self.lbl_mic in drop
+        show_mic = bool(self._no_mic) and not folded
+        if self.lbl_mic.isHidden() == show_mic:
+            self.lbl_mic.setVisible(show_mic)
+        tip = _("No mic open") if self._no_mic and folded else _("Your mic level")
+        if self.mic_icon.toolTip() != tip:
+            self.mic_icon.setToolTip(tip)
+            self.mic_icon.setAccessibleName(tip)
+        show_master = self.master_label not in drop
+        if self.master_label.isHidden() == show_master:
+            self.master_label.setVisible(show_master)
 
     # ---- one row, or two when it's narrow
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._fit()
 
-    def _mic_min(self) -> int:
+    def _mic_min(self, drop: tuple = ()) -> int:
         """The mic row's narrowest: the Voices switch, Record, Reset, the icon and label
-        whole, the meter at its minimum."""
+        whole, the meter at its minimum. Its words count while there's no mic open,
+        folded or not (_fold_words); `drop`: without these."""
+        wanted = {self.lbl_mic: bool(self._no_mic), self.master_label: True}
         parts = [w for i in range(self._mic_row.count())
-                 if (w := widget_at(self._mic_row, i)) is not None and not w.isHidden()]
+                 if (w := widget_at(self._mic_row, i)) is not None and w not in drop
+                 and wanted.get(w, not w.isHidden())]
         return (sum(max(w.sizeHint().width(), w.minimumWidth()) for w in parts
                     if w is not self.meter)
                 + self.meter.minimumWidth() + self._mic_row.spacing() * (len(parts) - 1))
@@ -287,9 +305,15 @@ class VoiceStatusBar(QFrame):
             if (word if fits else "") != was:   # ...changed only when it must (no loop)
                 b.setText(word if fits else "")
         # still too tight (a wide theme font, a long language): the meter gives way
-        # before the "No mic open" words get cut
+        # before the "No mic open" words get cut; then those words fold into the mic
+        # icon, then "Voices" goes (the switch keeps its name): squeezed, Finnish's
+        # "Puheäänet" was cut and the meter ran over "Mikkiä ei ole…" at 450 px
+        folds = ((), (self.lbl_mic,), (self.lbl_mic, self.master_label))
+        self.meter.setMinimumWidth(METER_MIN // 3)
+        drop = next((d for d in folds if self._mic_min(d) <= room), folds[-1])
+        self._fold_words(drop)
         self.meter.setMinimumWidth(METER_MIN)
-        over = self._mic_min() - room
+        over = self._mic_min(drop) - room
         if over > 0:
             self.meter.setMinimumWidth(max(METER_MIN // 3, METER_MIN - over))
         line = sum(w.sizeHint().width() + 6 for w in self._row_widgets())   # one line
