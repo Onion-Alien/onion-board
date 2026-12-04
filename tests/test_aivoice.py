@@ -653,9 +653,8 @@ def _update_panel(tmp_path, monkeypatch, latest):
 
 
 def _press_update(qapp, p):
-    from soundboard.ui.kit import busy
-    p.b_update.click()
-    assert process_events(qapp, lambda: not busy.is_busy(p.b_update))
+    p.b_update.trigger()                    # (the Onion voices' ⋯ menu)
+    assert process_events(qapp, lambda: not p.installing())
 
 
 def test_update_gets_a_newer_release_then_sets_it_up(qapp, tmp_path, monkeypatch):
@@ -706,14 +705,13 @@ def test_update_whose_download_fails_leaves_the_copy_alone(qapp, tmp_path, monke
 
 def test_install_button_never_replaces_the_copy(qapp, tmp_path, monkeypatch):
     """Install and Repair finish the copy that's there; only Update asks GitHub."""
-    from soundboard.ui.kit import busy
 
     def never():
         raise AssertionError("asked for a newer version")
     p, info, _newer, _swapped, ran = _update_panel(tmp_path, monkeypatch, never)
     try:
         p._install()
-        assert process_events(qapp, lambda: not busy.is_busy(p.b_update))
+        assert process_events(qapp, lambda: not p.installing())
         assert [m.version for m in ran] == [info.version]
     finally:
         p.shutdown()

@@ -5633,5 +5633,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro-röster behöver den senaste AI-röster: uppdatera den först.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Behöver den senaste AI-röster: uppdatera den först. Den läser upp Kokoro-rösterna.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Kan inte träna här",
+  "Needs AI voices": "Behöver AI-röster",
+  "Needs an update": "Behöver uppdateras",
+  "Needs repair": "Behöver repareras",
+  "Minimise {section}": "Fäll ihop {section}",
+  "Show {section}": "Visa {section}"
 }

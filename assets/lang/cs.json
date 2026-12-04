@@ -5736,5 +5736,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Hlasy Kokoro potřebují nejnovější AI hlasy: nejdřív je aktualizuj.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Potřebuje nejnovější AI hlasy: nejdřív je aktualizuj. Ty čtou hlasy Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Tady trénovat nejde",
+  "Needs AI voices": "Potřebuje AI hlasy",
+  "Needs an update": "Potřebuje aktualizaci",
+  "Needs repair": "Potřebuje opravu",
+  "Minimise {section}": "Sbalit {section}",
+  "Show {section}": "Zobrazit {section}"
 }

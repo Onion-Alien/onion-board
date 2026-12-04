@@ -263,6 +263,10 @@ class ImportSection(SourceSection):
         else:
             self.note.hide()
         self.b_update.setVisible(old and not self.panel.installing())
+        self.set_status(*(("", "") if can else
+                          (_("Needs AI voices"), "muted") if ai is None else
+                          (_("Needs an update"), "warn") if old else
+                          (_("Needs repair"), "warn")))
 
     def _note(self, text: str, refused: bool = False):
         self.note.setText(text)

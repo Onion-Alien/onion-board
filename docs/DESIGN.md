@@ -146,6 +146,7 @@ spacing 8, buttons at their own width, then `addStretch(1)`.
 | Status card | `setupwizard.StatusCard`: badge, bold line, words, pill | "is it working?" in a guide: tinted ok / warn / busy, never a coloured word at the start of a sentence |
 | Filter chip | `QPushButton#filterchip`, checkable, in a `Flow(gap=8)` and an exclusive `QButtonGroup` | narrowing a grid by kind (Free packs): round pill, the picked one in the accent; "All" first |
 | Emoji tile | `QLabel#packart` with `packsdialog.emoji_art()` | an emoji standing for a thing (a pack): drawn as a picture on a soft accent square, 44 px on a card |
+| Add-on get box | `aivoicesections.GetBox` in a `SourceSection` (its pill says Not installed / Ready / Needs repair, Update and Remove in its ⋯ menu) | an optional add-on that isn't set up yet: picture, what it is and its size, one Get button, the download's progress; the card's one glowing button is its main add-on's, the others are default buttons |
 
 Keep a page's cards and tiles on the dialog's own edges (no extra page inset): their
 left edge is the button row's left, their right edge its right. A card in a page's column

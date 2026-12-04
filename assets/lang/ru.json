@@ -5736,5 +5736,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Голосам Kokoro нужна новейшая версия «ИИ-голосов»: сначала обнови её.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Нужна новейшая версия «ИИ-голосов»: сначала обнови её. Голоса Kokoro читает она.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} МБ · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Здесь не обучить",
+  "Needs AI voices": "Нужны ИИ-голоса",
+  "Needs an update": "Нужно обновить",
+  "Needs repair": "Нужно починить",
+  "Minimise {section}": "Свернуть: {section}",
+  "Show {section}": "Показать: {section}"
 }

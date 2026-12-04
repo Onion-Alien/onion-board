@@ -5633,5 +5633,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro sesleri Yapay zekâ seslerinin en yeni sürümünü ister: önce onu güncelle.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Yapay zekâ seslerinin en yeni sürümünü ister: önce onu güncelle. Kokoro seslerini o okur.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Burada eğitilemez",
+  "Needs AI voices": "Yapay zekâ sesleri gerekli",
+  "Needs an update": "Güncellenmeli",
+  "Needs repair": "Onarılmalı",
+  "Minimise {section}": "{section} küçült",
+  "Show {section}": "{section} göster"
 }

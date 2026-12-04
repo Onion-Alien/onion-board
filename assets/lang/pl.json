@@ -5736,5 +5736,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Głosy Kokoro wymagają najnowszych głosów AI: najpierw je zaktualizuj.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Wymaga najnowszych głosów AI: najpierw je zaktualizuj. To one czytają głosy Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Tu nie da się trenować",
+  "Needs AI voices": "Wymaga głosów AI",
+  "Needs an update": "Wymaga aktualizacji",
+  "Needs repair": "Wymaga naprawy",
+  "Minimise {section}": "Zwiń: {section}",
+  "Show {section}": "Pokaż: {section}"
 }

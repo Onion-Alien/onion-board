@@ -5633,5 +5633,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "A Kokoro hangokhoz a legújabb AI hangok kellenek: előbb frissítsd.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "A legújabb AI hangok kellenek hozzá: előbb frissítsd. Azok olvassák fel a Kokoro hangokat.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Itt nem lehet tanítani",
+  "Needs AI voices": "AI hangok kellenek",
+  "Needs an update": "Frissítés kell",
+  "Needs repair": "Javítás kell",
+  "Minimise {section}": "{section} összecsukása",
+  "Show {section}": "{section} megjelenítése"
 }

@@ -5736,5 +5736,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Vocile Kokoro au nevoie de cele mai noi voci AI: actualizează mai întâi.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Are nevoie de cele mai noi voci AI: actualizează mai întâi. Ele citesc vocile Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Nu se poate antrena aici",
+  "Needs AI voices": "Are nevoie de voci AI",
+  "Needs an update": "Trebuie actualizat",
+  "Needs repair": "Trebuie reparat",
+  "Minimise {section}": "Restrânge {section}",
+  "Show {section}": "Arată {section}"
 }

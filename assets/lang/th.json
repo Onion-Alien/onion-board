@@ -5530,5 +5530,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "เสียง Kokoro ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน เสียง AI เป็นตัวอ่านเสียง Kokoro",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "ฝึกบนเครื่องนี้ไม่ได้",
+  "Needs AI voices": "ต้องมีเสียง AI",
+  "Needs an update": "ต้องอัปเดต",
+  "Needs repair": "ต้องซ่อมแซม",
+  "Minimise {section}": "ย่อ {section}",
+  "Show {section}": "แสดง {section}"
 }

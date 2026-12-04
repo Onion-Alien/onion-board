@@ -6045,5 +6045,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "أصوات Kokoro تحتاج إلى أحدث أصوات الذكاء الاصطناعي: حدّثها أولًا.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "تحتاج إلى أحدث أصوات الذكاء الاصطناعي: حدّثها أولًا. فهي التي تقرأ أصوات Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "لا يمكن التدريب هنا",
+  "Needs AI voices": "يحتاج أصوات الذكاء الاصطناعي",
+  "Needs an update": "يحتاج إلى تحديث",
+  "Needs repair": "يحتاج إلى إصلاح",
+  "Minimise {section}": "تصغير {section}",
+  "Show {section}": "إظهار {section}"
 }

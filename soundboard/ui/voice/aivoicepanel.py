@@ -25,7 +25,8 @@ import threading
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout,
-                               QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget)
+                               QHBoxLayout, QLabel, QPushButton, QSlider, QSpacerItem, QVBoxLayout,
+                               QWidget)
 
 from soundboard.addons import aiaddon, addonmarks
 from soundboard.core import applog, errors, updates, usage
@@ -41,7 +42,6 @@ from soundboard.ui.kit.glowbutton import GlowButton
 from soundboard.ui.kit.panel import Flow, UndoBar, fold_button, hint_label, section_label
 from soundboard.ui.voice.groupbar import GroupBar
 from soundboard.ui.voice.voicefxpanel import PICKED_ART, TILE_ART, TILE_GAP, BigSwitch, VoiceTile
-from soundboard.ui.kit.widgets import LoadingBar
 from soundboard.ui.kit.wheelguard import no_wheel
 # the card's parts (callers import their names from here too)
 from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE,  # noqa: F401
@@ -50,7 +50,8 @@ from soundboard.ui.voice.aivoicecards import (ALL, FAVS, KINDS, KIND_ICONS, MAKE
                                               voice_kind)
 from soundboard.ui.voice.aivoicemine import AiVoiceMine
 from soundboard.ui.voice.aivoiceimport import ImportSection
-from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.voice.aivoicesections import (ROBOT_H, ROBOT_PAD, SECTION_GAP, GetBox,
+                                                 SourceSection, addon_status)
 from soundboard.ui.voice.computervoices import ComputerVoices
 from soundboard.ui.voice.pocketttssection import ClipVoicesSection
 from soundboard.ui.voice.trainvoicesection import TrainSection
@@ -375,56 +376,21 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.pitch_box.hide()
         self.keys: dict[str, str] = {}   # voice id -> its hotkey (the window fills it in)
 
-        self.missing = QWidget()
-        mv = QVBoxLayout(self.missing)
-        mv.setContentsMargins(0, 0, 0, 0)
-        mv.setSpacing(12)
-
-        setup_row = QHBoxLayout()
-        setup_row.setSpacing(16)
-        self.bun_robot = BunnyWidget(height=88, pad=14, robot=True)
-        setup_row.addWidget(self.bun_robot, 0, Qt.AlignmentFlag.AlignVCenter)
-
-        info = QVBoxLayout()
-        info.setSpacing(10)
-        # the words, the button and the progress stay together, centred beside Robo-Bun
-        # (spread over his height they left a gap between the words and the button)
-        info.addStretch(1)
-        self.lbl_missing = hint_label("")
-        info.addWidget(self.lbl_missing)
-
-        mrow = QHBoxLayout()
-        mrow.setSpacing(8)
-        self.b_install = GlowButton(_("Install AI voices"))
+        # ---- not set up: Robo-Bun, what it is, Get (the same box as every add-on's)
+        self.bun_robot = BunnyWidget(height=ROBOT_H, pad=ROBOT_PAD, robot=True)
+        self.missing = GetBox(self.bun_robot)
+        self.lbl_missing = self.missing.words
+        self.b_install = self.missing.add_button(GlowButton(_("Install AI voices")))
         icons.set_icon(self.b_install, "plus")
         self.b_install.setToolTip(_("One-time download, about 90 MB."))
         self.b_install.clicked.connect(lambda: self._install())
-        mrow.addWidget(self.b_install)
-        self.b_get = GlowButton(_("Get AI voices"))
-        icons.set_icon(self.b_get, "plus")
+        self.b_get = self.missing.add_button(GlowButton(_("Get AI voices")))
+        icons.set_icon(self.b_get, "download")
         self.b_get.setToolTip(_("An optional add-on: about 55 MB, from this project's GitHub "
                                 "page."))
         self.b_get.clicked.connect(self._get)
-        mrow.addWidget(self.b_get)
-        mrow.addStretch(1)
-        info.addLayout(mrow)
-
-        self.lbl_install = hint_label("")
-        self.lbl_install.hide()
-        info.addWidget(self.lbl_install)
-
-        self.loading_bar = LoadingBar()
-        self.loading_bar.hide()
-        info.addWidget(self.loading_bar)
-        info.addStretch(1)
-
-        setup_row.addLayout(info, 1)
-        # Robo-Bun and the install, in their own inner area
-        setup = QFrame()
-        setup.setObjectName("voicebox")
-        setup_row.setContentsMargins(8, 8, 16, 8)
-        setup.setLayout(setup_row)
-        mv.addWidget(setup)
+        self.lbl_install = self.missing.note
+        self.loading_bar = self.missing.bar
         self.sec_onion.body.insertWidget(0, self.missing)   # (shown instead of the voices)
 
         # ---- the add-on itself: what covers you if it stops, update, remove (there
@@ -449,41 +415,47 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         brow.addWidget(self.cb_backup, 1)
         brow.addStretch(1)
         ov.addLayout(brow)
-        self.b_update = QPushButton(_("Update AI voices"))
-        self.b_update.setToolTip(_("Gets a newer version if there is one, then runs its "
-                                   "install again."))
-        self.b_update.clicked.connect(lambda: self._install(update=True))
-        urow = QHBoxLayout()
-        urow.setSpacing(8)
-        urow.addWidget(self.b_update)
-        self.b_remove = QPushButton(_("Remove AI voices"))
-        self.b_remove.setToolTip(_("Deletes the add-on, its voice model and its Python "
-                                   "environment from this PC. Get it again any time."))
-        self.b_remove.clicked.connect(self._remove)
-        urow.addWidget(self.b_remove)
-        urow.addStretch(1)
-        ov.addLayout(urow)
+        self.b_update = self.sec_onion.add_action(
+            "reload", _("Update AI voices"), lambda: self._install(update=True),
+            _("Gets a newer version if there is one, then runs its install again."))
+        self.b_remove = self.sec_onion.add_action(
+            "trash", _("Remove AI voices"), self._remove,
+            _("Deletes the add-on, its voice model and its Python environment from this "
+              "PC. Get it again any time."))
         self.lbl_credits = hint_label("")
         ov.addWidget(self.lbl_credits)
         self.sec_onion.body.addWidget(self.opts)
         self.opts.hide()
-        v.addSpacing(12)   # (between two sources, more than between their parts)
+        gap = SECTION_GAP - v.spacing()   # (between two sources, more than between parts)
+        self._v = v
+        self._onion_gap = QSpacerItem(0, gap)   # (less under More options: _fit_gap)
+        v.addItem(self._onion_gap)
         v.addWidget(self.sec_import)
-        v.addSpacing(12)
+        v.addSpacing(gap)
         self.sec_trained = TrainSection(engine, lambda: self.ready())   # your own, trained
         self.sec_trained.voice_made.connect(lambda vid: (self.sec_import.store.reload(),
                                                          self._resync(), self.pick(vid)))
         self.sec_trained.modules_changed.connect(self.modules_changed.emit)
         v.addWidget(self.sec_trained)
-        v.addSpacing(12)
+        v.addSpacing(gap)
         from soundboard.ui.voice.clipvoicesection import ClipVoiceSection
         self.sec_clip = ClipVoiceSection(self)   # Sounds in a clip's voice: its own add-on
         v.addWidget(self.sec_clip)
-        v.addSpacing(12)
+        v.addSpacing(gap)
         v.addWidget(self.sec_computer)
         self.sec_clips = ClipVoicesSection(engine)   # Pocket TTS: type in a clip's voice
+        v.addSpacing(gap)
         v.addWidget(self.sec_clips)
+        # each section's minimise arrow: the folded ones stay folded after a restart
+        self._sections = {"onion": self.sec_onion, "import": self.sec_import,
+                          "trained": self.sec_trained, "clip": self.sec_clip,
+                          "computer": self.sec_computer, "typed": self.sec_clips}
+        for key, sec in self._sections.items():
+            sec.set_folded(key in self.s.get("folded", ()))
+            sec.folded.connect(lambda _on: self._save_folded())
+        self.sec_onion.folded.connect(lambda _on: self._fit_gap())
         self.btn_opts.toggled.connect(self.opts.setVisible)
+        self.btn_opts.toggled.connect(lambda _on: self._fit_gap())
         no_wheel(self.sl_pitch, self.cb_backup)
 
         self.chk_auto.toggled.connect(self._auto_toggled)
@@ -529,9 +501,13 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.b_remove.setVisible(m is not None and (aiaddon.removable(m) or m.installed
                                                     or model_downloaded(m)))
         self.btn_opts.setVisible(m is not None and not self._installing)
+        self.b_update.setEnabled(not self._installing and not self.ctl.running)
+        self.b_remove.setEnabled(not self._installing and not self.ctl.running)
+        self.sec_onion.set_status(*addon_status(m, ok, self._installing))
+        self._fit_gap()
         if net.offline():   # Offline mode: nothing here can be fetched (the card goes
             for b in (self.b_get, self.b_install, self.b_update):   # when not ready)
-                b.hide()
+                b.setVisible(False)
         if m is None:
             self.opts.hide()
             self.btn_opts.setChecked(False)
@@ -561,6 +537,26 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.b_start.setEnabled(usable)
         self.b_start.setToolTip("" if usable else self.lbl_missing.text())
         self.sec_import.refresh()
+
+    def _save_folded(self):
+        folded = [k for k, sec in self._sections.items() if sec.is_folded()]
+        if folded:
+            self.s["folded"] = folded
+        else:
+            self.s.pop("folded", None)
+        self._emit()
+
+    def _fit_gap(self):
+        """The gap under Onion voices, the same to the eye as between the others: when
+        the folded More options ends it, less its own padding under its words."""
+        b = self.btn_opts
+        pad = 0
+        if not b.isHidden() and not b.isChecked() and not self.sec_onion.is_folded():
+            pad = max(0, (b.sizeHint().height() - b.fontMetrics().height()) // 2)
+        gap = SECTION_GAP - self._v.spacing() - pad
+        if self._onion_gap.sizeHint().height() != gap:
+            self._onion_gap.changeSize(0, gap)
+            self._v.invalidate()
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
@@ -598,10 +594,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self._last_line = ""
         self._refresh()
         self.bun_robot.build()
-        self.lbl_install.show()
-        self.lbl_install.setText(_("asking GitHub for the add-on…"))
-        self.loading_bar.show()
-        self.loading_bar.start()
+        self.missing.start(_("asking GitHub for the add-on…"))
 
         def progress(done: int, total: int):
             if total:
@@ -642,7 +635,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
             self.modules_changed.emit()
             busy.toast(self, _("AI voices are removed."), "ok")
 
-        busy.run_busy(self.b_remove, _("Removing…"), go, done)
+        self.sec_onion.removing(go, done, self._refresh)
 
     # ------------------------------------------------------------ install
     def installing(self) -> bool:
@@ -692,15 +685,11 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self._done_note = done_note
         self.install_started.emit()
         self._refresh()
-        for b in (self.b_install, self.b_update):
-            busy.set_busy(b, True)
+        busy.set_busy(self.b_install, True)
         self.b_install.setText(_("Installing… (a few minutes)"))
         self._last_line = ""
         self.bun_robot.build()
-        self.lbl_install.show()
-        self.lbl_install.setText(_("starting…"))
-        self.loading_bar.show()
-        self.loading_bar.start()
+        self.missing.start(_("starting…"))
 
         def progress(done: int, total: int):
             if total:
@@ -732,24 +721,20 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
 
     def _on_install_done(self, ok: bool, err: str = ""):
         self._installing = False
-        for b in (self.b_install, self.b_update, self.b_get):
+        for b in (self.b_install, self.b_get):
             busy.set_busy(b, False)
-        self.b_update.setEnabled(not self.ctl.running)
         self.b_install.setText(_("Install AI voices"))
         self.b_get.setText(_("Get AI voices"))
-        self.loading_bar.stop()
-        self.loading_bar.hide()
+        last = self.lbl_install.text()
+        self.missing.stop()
         self.bun_robot.stop_building(ok)
         if ok:
-            self.lbl_install.hide()
             self.modules_changed.emit()     # a fresh download is a new module folder
             self._refresh()
             busy.toast(self, self._done_note
                        or _("AI voices are installed. Pick a voice to turn it on."), "ok")
         else:
             self._refresh()                 # the buttons come back to try again
-            last = self.lbl_install.text()
-            self.lbl_install.hide()
             busy.toast(self, html.escape(_(
                 "⚠ Install failed: {error}. Press it again to retry; if it keeps failing, "
                 "run install.bat in the add-on's folder to see why.",

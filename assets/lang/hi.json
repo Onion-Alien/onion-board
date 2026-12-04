@@ -5633,5 +5633,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro आवाज़ों को सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें।",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें। वही Kokoro आवाज़ें पढ़ती हैं।",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "यहाँ ट्रेन नहीं हो सकता",
+  "Needs AI voices": "AI आवाज़ें चाहिए",
+  "Needs an update": "अपडेट करना होगा",
+  "Needs repair": "ठीक करना होगा",
+  "Minimise {section}": "{section} छोटा करें",
+  "Show {section}": "{section} दिखाएँ"
 }

@@ -269,7 +269,7 @@ def test_section_offers_the_download_until_it_is_set_up(qapp, app_dir):
     s = _section()
     try:
         assert not s.missing.isHidden() and s.ready.isHidden()
-        assert s._remove_btn.isHidden()
+        assert not s._remove_btn.isVisible()     # (the ⋯ menu's Remove)
         assert "820 MB" in s.lbl_missing.text()
     finally:
         s.deleteLater()

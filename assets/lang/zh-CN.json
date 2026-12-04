@@ -5530,5 +5530,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro 语音需要最新版 AI 语音：请先更新。",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "需要最新版 AI 语音：请先更新。Kokoro 语音由它朗读。",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "这台电脑无法训练",
+  "Needs AI voices": "需要 AI 语音",
+  "Needs an update": "需要更新",
+  "Needs repair": "需要修复",
+  "Minimise {section}": "收起{section}",
+  "Show {section}": "展开{section}"
 }

@@ -5530,5 +5530,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro ボイスには最新の AI ボイスが必要です: 先に更新してください。",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "最新の AI ボイスが必要です: 先に更新してください。Kokoro ボイスは AI ボイスが読み上げます。",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "この PC では学習できません",
+  "Needs AI voices": "AI ボイスが必要",
+  "Needs an update": "更新が必要",
+  "Needs repair": "修復が必要",
+  "Minimise {section}": "{section} を折りたたむ",
+  "Show {section}": "{section} を表示"
 }

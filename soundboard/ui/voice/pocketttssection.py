@@ -17,7 +17,7 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
+from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
                                QToolButton, QVBoxLayout, QWidget)
 
@@ -27,14 +27,11 @@ from soundboard.core import applog, errors, updates
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.speech import pocketttsvoices as clips
-from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.kit import busy, fit, icons, theme
-from soundboard.ui.kit.glowbutton import GlowButton
 from soundboard.ui.kit.modalframe import ModalFrame
 from soundboard.ui.kit.panel import hint_label
-from soundboard.ui.kit.widgets import LoadingBar
 from soundboard.ui.voice.aivoicecards import ServerTile
-from soundboard.ui.voice.aivoicesections import SourceSection
+from soundboard.ui.voice.aivoicesections import GetBox, SourceSection, addon_status, art_tile
 from soundboard.ui.voice.voicefxpanel import TILE_ART, TILE_GAP, VoiceTile
 from soundboard.ui.voice.voicetiles import DETAIL_MIN_W, MAX_COLS
 
@@ -213,42 +210,19 @@ class ClipVoicesSection(SourceSection):
         self._install_done.connect(self._on_install_done)
         self._sampled.connect(self._on_sample)
 
-        # ---- not installed: Robo-Bun, what it is, and Get (as AI voices' own box)
-        self.missing = QFrame()
-        self.missing.setObjectName("voicebox")
-        row = QHBoxLayout(self.missing)
-        row.setContentsMargins(8, 8, 16, 8)
-        row.setSpacing(16)
-        self.bun_robot = BunnyWidget(height=88, pad=14, robot=True)
-        row.addWidget(self.bun_robot, 0, Qt.AlignmentFlag.AlignVCenter)
-        info = QVBoxLayout()
-        info.setSpacing(10)
-        info.addStretch(1)
-        self.lbl_missing = hint_label("")
-        info.addWidget(self.lbl_missing)
-        brow = QHBoxLayout()
-        brow.setSpacing(8)
-        self.b_get = GlowButton(_("Get Pocket TTS"))
-        icons.set_icon(self.b_get, "plus")
+        # ---- not installed: what it is, and Get (the same box as every add-on's)
+        self.missing = GetBox(art_tile(ICON))
+        self.lbl_missing = self.missing.words
+        self.b_get = self.missing.add_button(QPushButton(_("Get Pocket TTS")))
+        icons.set_icon(self.b_get, "download")
         self.b_get.setToolTip(_("An optional add-on: about 120 MB, from this project's "
                                 "GitHub page."))
         self.b_get.clicked.connect(self._get)
-        brow.addWidget(self.b_get)
-        self.b_install = GlowButton(_("Repair"))
+        self.b_install = self.missing.add_button(QPushButton(_("Repair")))
         icons.set_icon(self.b_install, "reload")
         self.b_install.clicked.connect(self._repair)
-        brow.addWidget(self.b_install)
-        brow.addStretch(1)
-        info.addLayout(brow)
-        self.lbl_install = hint_label("")
-        self.lbl_install.setTextFormat(Qt.TextFormat.PlainText)
-        self.lbl_install.hide()
-        info.addWidget(self.lbl_install)
-        self.loading_bar = LoadingBar()
-        self.loading_bar.hide()
-        info.addWidget(self.loading_bar)
-        info.addStretch(1)
-        row.addLayout(info, 1)
+        self.lbl_install = self.missing.note
+        self.loading_bar = self.missing.bar
         self.body.addWidget(self.missing)
 
         # ---- installed: a card per voice, then the + card
@@ -273,19 +247,12 @@ class ClipVoicesSection(SourceSection):
         self.lbl_sample.setTextFormat(Qt.TextFormat.PlainText)
         self.lbl_sample.hide()
         rv.addWidget(self.lbl_sample)
-        foot = QHBoxLayout()
-        foot.setSpacing(8)
         self.lbl_credits = hint_label(_("Speech model: Pocket TTS by Kyutai (CC BY 4.0). "
                                         "English only."))
-        foot.addWidget(self.lbl_credits, 1)
-        self.b_remove = QPushButton(_("Remove Pocket TTS"))
-        self.b_remove.setObjectName("danger")
-        self.b_remove.setProperty("quiet", True)
-        self.b_remove.setToolTip(_("Deletes the add-on (about 300 MB on your PC). Your "
-                                   "voices stay."))
-        self.b_remove.clicked.connect(self._remove_addon)
-        foot.addWidget(self.b_remove, 0, Qt.AlignmentFlag.AlignTop)
-        rv.addLayout(foot)
+        rv.addWidget(self.lbl_credits)
+        self.b_remove = self.add_action(
+            "trash", _("Remove Pocket TTS"), self._remove_addon,
+            _("Deletes the add-on (about 300 MB on your PC). Your voices stay."))
         self.body.addWidget(self.ready)
         self._cols = 0
         self.refresh()
@@ -314,6 +281,8 @@ class ClipVoicesSection(SourceSection):
         self.b_get.setVisible(m is None and not offline or self._installing)
         self.b_install.setVisible(m is not None and not ok and not self._installing)
         self.lbl_missing.setVisible(not self._installing)
+        self.b_remove.setVisible(m is not None and not self._installing)
+        self.set_status(*addon_status(m, ok, self._installing))
         if self._installing:
             return
         if m is None:
@@ -458,11 +427,7 @@ class ClipVoicesSection(SourceSection):
         self._show()
         busy.set_busy(self.b_get, True)
         self.b_get.setText(text)
-        self.bun_robot.build()
-        self.lbl_install.show()
-        self.lbl_install.setText(_("asking GitHub for the add-on…"))
-        self.loading_bar.show()
-        self.loading_bar.start()
+        self.missing.start(_("asking GitHub for the add-on…"))
 
     def _progress(self, done: int, total: int):
         if total:
@@ -521,10 +486,7 @@ class ClipVoicesSection(SourceSection):
         for b in (self.b_get, self.b_install):
             busy.set_busy(b, False)
         self.b_get.setText(_("Get Pocket TTS"))
-        self.loading_bar.stop()
-        self.loading_bar.hide()
-        self.lbl_install.hide()
-        self.bun_robot.stop_building(ok)
+        self.missing.stop()
         self.refresh()
         if ok:
             busy.toast(self.window(), _("Pocket TTS is installed. Press Make a voice to "
@@ -544,9 +506,9 @@ class ClipVoicesSection(SourceSection):
             clips.reader().close()      # its engine runs from the add-on's folder
             pockettts.remove()
 
-        def done(_r=None):
+        def done():
             self.refresh()
             busy.toast(self.window(), _("Pocket TTS is removed. Your clip voices are kept "
                                         "for when you get it again."), "ok")
 
-        busy.run_busy(self.b_remove, _("Removing…"), go, done)
+        self.removing(go, done, self._show)

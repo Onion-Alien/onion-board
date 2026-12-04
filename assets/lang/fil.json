@@ -5633,5 +5633,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kailangan ng mga Kokoro voice ang pinakabagong mga AI voice: i-update muna sila.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Kailangan ang pinakabagong mga AI voice: i-update muna sila. Sila ang nagbabasa ng mga Kokoro voice.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Hindi puwedeng mag-train dito",
+  "Needs AI voices": "Kailangan ng mga AI voice",
+  "Needs an update": "Kailangang i-update",
+  "Needs repair": "Kailangang ayusin",
+  "Minimise {section}": "I-minimize ang {section}",
+  "Show {section}": "Ipakita ang {section}"
 }

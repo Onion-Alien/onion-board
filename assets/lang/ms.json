@@ -5530,5 +5530,11 @@
   "Kokoro voices need the newest AI voices: update them first.": "Suara Kokoro perlukan suara AI yang terbaharu: kemas kininya dahulu.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Perlukan suara AI yang terbaharu: kemas kininya dahulu. Suara AI yang membaca suara Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Can't train here": "Tidak boleh melatih di sini",
+  "Needs AI voices": "Perlu suara AI",
+  "Needs an update": "Perlu dikemas kini",
+  "Needs repair": "Perlu dibaiki",
+  "Minimise {section}": "Kecilkan {section}",
+  "Show {section}": "Tunjukkan {section}"
 }
