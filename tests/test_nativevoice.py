@@ -77,16 +77,22 @@ def compare(etype: str, cfg: dict, cfg2: dict | None = None, rate: int = 48000,
 
 
 def moved(etype: str, cfg: dict) -> dict:
-    """cfg with its first setting moved (a slider dragged mid-call)."""
-    p = REGISTRY[etype].params[0]
+    """cfg with its first setting moved (a slider dragged mid-call; not one that turns on
+    the effect's own random numbers)."""
+    p = next(q for q in REGISTRY[etype].params if q.key not in RANDOM.get(etype, ()))
     out = dict(cfg)
     out[p.key] = p.clamp(float(cfg.get(p.key, p.default)) * 0.7 + p.hi * 0.1)
     return out
 
 
+# settings whose sound comes from the effect's own random numbers (the radio's hiss and
+# squelch, the robot's breath, when a glitch strikes): held to Python by level below
+RANDOM = {"radio": ("noise", "squelch"), "extra_radio": ("noise", "squelch"),
+          "robot": ("noise",), "extra_robot": ("noise",), "glitch": ("amount",)}
+
+
 def quiet_radio(t: str, c: dict) -> dict:
-    # the radio's hiss and squelch come from its own random numbers: held apart below
-    return dict(c, noise=0, squelch=0) if t in ("radio", "extra_radio") else c
+    return dict(c, **{k: 0 for k in RANDOM.get(t, ())})
 
 
 CASES = [(name, t, quiet_radio(t, c)) for name, p in PRESETS.items()
@@ -144,7 +150,7 @@ def test_every_setting_of_every_ported_effect_matches_python():
         base = {q.key: q.default for q in cls.params}
         base = quiet_radio(etype, base)
         for q in cls.params:
-            if etype in ("radio", "extra_radio") and q.key in ("noise", "squelch"):
+            if q.key in RANDOM.get(etype, ()):
                 continue
             for v in (q.lo, q.hi):
                 err, _ = compare(etype, dict(base, **{q.key: v}))
@@ -192,6 +198,82 @@ def test_the_radio_hiss_and_squelch_sound_the_same():
             assert abs(ra - rb) <= 0.08 * ra + 1e-4, (cfg, ra, rb)
 
 
+@pytest.mark.parametrize("etype,cfg,cfg2", [
+    ("robot", {"follow": 1, "noise": 0}, None),
+    ("robot", {"freq": 55, "noise": 0, "mix": 0.6}, {"freq": 300, "noise": 0, "mix": 1}),
+    ("monk", {"follow": 1, "calls": 0.7, "words": 0}, {"follow": 0.2, "note": -7, "words": 0.8}),
+    ("monk", {"follow": 0, "mix": 0.4}, None),
+    ("harmony", {"voices": 4, "level": 1}, {"voices": 2, "first": -12, "level": 0.3}),
+    ("harmony", {"voices": 2}, {"voices": 4, "third": 3, "fourth": -5}),
+    ("wah", {"rate": 8, "resonance": 8}, {"rate": 0.3, "depth": 0}),
+    ("flanger", {"rate": 5, "feedback": 0.9}, {"depth": 0.2, "feedback": 0}),
+    ("helmet", {"size": 0.5, "ring": 0.9}, {"size": 8}),
+    ("shout", {"threshold": -40, "drive": 30}, {"threshold": -3}),
+    ("bitcrush", {"bits": 2, "rate": 1000}, {"bits": 16, "rate": 24000, "mix": 0.3}),
+    ("ringmod", {"freq": 5}, {"freq": 2000, "mix": 0.5}),
+    ("growl", {"amount": 1, "tone": 300}, {"tone": 3000}),
+    ("polish", {"deess": 1, "warmth": 1, "ceiling": -12}, {"deess": 0, "warmth": 0}),
+    ("wobble", {"rate": 12, "vibrato": 40, "tremolo": 1}, {"vibrato": 0}),
+])
+@pytest.mark.parametrize("rate", [44100, 48000])
+def test_the_rest_of_the_voice_changer_matches_python(etype, cfg, cfg2, rate):
+    err, pk = compare(etype, cfg, cfg2, rate=rate)
+    assert pk > 0.01 and err < TOL, (err, pk)
+
+
+def test_the_robot_uses_less_cpu_like_python():
+    for light in (False, True):
+        err, pk = compare("robot", {"noise": 0}, light=light)
+        assert pk > 0.01 and err < TOL, (light, err, pk)
+    # and flipped mid-voice
+    rate = 48000
+    cls = REGISTRY["robot"]
+    a, b = cls(rate, {"noise": 0}), cls(rate, {"noise": 0})
+    tw = native.Twin(b, LIBS)
+    x = voice(rate)
+    half = len(x) // 2
+    ya = [a.run(x[:half].copy(), rate)]
+    yb = [tw.run(b, x[:half].copy())]
+    a.set_light(True)
+    b.set_light(True)
+    ya.append(a.run(x[half:].copy(), rate))
+    yb.append(tw.run(b, x[half:].copy()))
+    np.testing.assert_allclose(np.concatenate(yb), np.concatenate(ya), atol=TOL)
+
+
+def _level(etype: str, cfg: dict, secs: float = 4.0):
+    rate = 48000
+    cls = REGISTRY[etype]
+    a, b = cls(rate, cfg), cls(rate, cfg)
+    tw = native.Twin(b, LIBS)
+    x = voice(rate, secs)
+    ya = np.concatenate([a.run(x[s:e].copy(), rate) for s, e in blocks(len(x))])
+    yb = np.concatenate([tw.run(b, x[s:e].copy()) for s, e in blocks(len(x))])
+    return x, ya, yb
+
+
+def test_the_robot_breath_sounds_the_same():
+    """(Its own random numbers: the same level, not the same samples.)"""
+    for nz in (0.2, 1.0):
+        _, ya, yb = _level("robot", {"noise": nz})
+        ra, rb = (float(np.sqrt(np.mean(y ** 2))) for y in (ya, yb))
+        assert abs(ra - rb) <= 0.05 * ra, (nz, ra, rb)
+
+
+def test_glitches_come_as_often_as_python_s():
+    """How often a glitch strikes and how much of the voice it takes, over a long take:
+    the C++ one rolls its own dice, so the counts match, not the moments."""
+    runs = {"py": [], "cpp": []}
+    for _ in range(6):
+        x, ya, yb = _level("glitch", {"amount": 0.8, "length": 60}, secs=3.0)
+        for key, y in (("py", ya), ("cpp", yb)):
+            runs[key].append(float(np.mean(np.abs(y - x) > 1e-6)))
+    pa, pb = np.mean(runs["py"]), np.mean(runs["cpp"])
+    assert pa > 0.02 and abs(pa - pb) <= 0.5 * pa, (pa, pb)
+    _, ya, yb = _level("glitch", {"amount": 0})
+    np.testing.assert_array_equal(ya, yb)
+
+
 # ------------------------------------------------------------------ filter designs
 
 def _designs():
@@ -236,9 +318,11 @@ FULL = [n for n, p in PRESETS.items()
         if all(t in native.SLOT for t, c in p.items() if isinstance(c, dict))]
 
 
-def spec(name: str) -> dict:
+def spec(name: str, quiet: bool = False) -> dict:
+    """A preset as Edit voice saves it; `quiet`: with its random parts off (RANDOM)."""
     return {"enabled": True,
-            "effects": {t: dict(c, on=True) for t, c in PRESETS[name].items()}}
+            "effects": {t: dict(quiet_radio(t, c) if quiet else c, on=True)
+                        for t, c in PRESETS[name].items()}}
 
 
 def run_chain(chain: voicefx.VoiceChain, x: np.ndarray, rate: int, size: int = 480):
@@ -249,35 +333,30 @@ def run_chain(chain: voicefx.VoiceChain, x: np.ndarray, rate: int, size: int = 4
     return out
 
 
-def test_twenty_presets_are_all_in_cpp():
-    assert len(FULL) >= 20
+def test_most_presets_are_all_in_cpp():
+    assert len(FULL) >= 60
 
 
 @pytest.mark.parametrize("name", FULL)
 def test_each_whole_voice_sounds_the_same_three_ways(name):
-    """Python's chain, the chain with its C++ twins and the pump's own chain."""
+    """Python's chain, the chain with its C++ twins and the pump's own chain (with the
+    effects' own random numbers off: those are held by level above)."""
     rate = nativeengine.RATE
     x = voice(rate)
     native.use(None)
     py = voicefx.VoiceChain()
-    py.configure(spec(name))
+    py.configure(spec(name, quiet=True))
     want = run_chain(py, x, rate)
     assert all(e.twin is None for e in py._effects)
     native.use(LIBS)
     tw = voicefx.VoiceChain()
-    tw.configure(spec(name))
+    tw.configure(spec(name, quiet=True))
     got = run_chain(tw, x, rate)
     assert native.all_native(tw._effects)
     pv = native.PumpVoice(LIBS)
     assert pv.sync(tw)
     pv.reset()
     pump = np.concatenate([pv.run(x[s:s + 480]) for s in range(0, len(x), 480)])
-    if "radio" in PRESETS[name] and (PRESETS[name]["radio"].get("noise", 0)
-                                     or PRESETS[name]["radio"].get("squelch", 0)):
-        # hiss and squelch: their own random numbers, the same level
-        for y in (got, pump):
-            assert abs(np.sqrt(np.mean(y ** 2)) / np.sqrt(np.mean(want ** 2)) - 1) < 0.1
-        return
     assert np.abs(want).max() > 0.01
     np.testing.assert_allclose(got, want, atol=TOL * 5)
     np.testing.assert_allclose(pump, want, atol=TOL * 5)
@@ -316,7 +395,7 @@ def test_what_the_pump_cant_make_stays_python():
     run_chain(c, voice(48000, 0.05), 48000)
     assert pv.sync(c)
     s = spec("Chipmunk")
-    s["effects"]["wobble"] = {"on": True}   # (still Python's)
+    s["effects"]["cat"] = {"on": True}   # (still Python's)
     c.configure(s)
     run_chain(c, voice(48000, 0.05), 48000)
     assert not native.all_native(c._effects) and not pv.sync(c)
@@ -442,3 +521,37 @@ def test_python_skips_the_voice_the_pump_makes(eng):
     eng.mic_check = True   # something here hears it: Python makes it too
     y = eng._mic_direct(x.copy(), nativeengine.RATE)
     assert np.abs(y).max() > 0.01
+
+
+PHASE2 = ("wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "ringmod", "growl",
+          "polish", "robot", "monk", "harmony")
+
+
+@pytest.mark.parametrize("rate", [8000, 16000, 96000, 192000])
+def test_the_rest_matches_python_at_any_mic_rate(rate):
+    worst = []
+    for etype in PHASE2:
+        cfg = quiet_radio(etype, {})
+        err, _ = compare(etype, cfg, moved(etype, cfg), rate=rate)
+        if err >= TOL:
+            worst.append((etype, err))
+    assert not worst, worst
+
+
+def test_hostile_blocks_never_break_an_effect():
+    """Silence, full scale, clipped junk and odd block sizes (one sample, the C++ limit and
+    past it) through every effect: always a finite block of the same length."""
+    rate = 48000
+    rng = np.random.default_rng(9)
+    for etype in native.SLOTS:
+        if etype == "voice_output":
+            continue
+        cls = REGISTRY[etype]
+        cfg = {q.key: float(rng.uniform(q.lo, q.hi)) for q in cls.params}
+        e = cls(rate, cfg)
+        tw = native.Twin(e, LIBS)
+        for x in (np.zeros(480, np.float32), np.ones(1, np.float32),
+                  np.full(8192, -1, np.float32), np.sign(rng.standard_normal(8193)).astype(
+                      np.float32) * 4, voice(rate, 0.3)):
+            y = tw.run(e, x.copy())
+            assert y.shape == x.shape and np.isfinite(y).all(), etype

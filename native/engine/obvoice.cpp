@@ -1,12 +1,15 @@
-// The voice changer's most used effects in C++ (soundboard/voicefx/builtin): Compressor,
-// Tone, Radio, Distortion, Echo, Reverb, Chorus, Pitch, Parametric equalizer and Voice blend
-// & output, with the Effects pop-up's copies of Radio, Echo, Reverb and Autotune.
+// The voice changer's effects in C++ (soundboard/voicefx/builtin): Compressor, Tone, Radio,
+// Distortion, Echo, Reverb, Chorus, Pitch, Parametric equalizer, Voice blend & output,
+// Wobble, Flanger, Wah-wah, Helmet, Shout blowout, Bit crusher, Glitch, Ring modulator,
+// Monster growl, Studio polish, Robot, Singing monk and Harmony, with the Effects pop-up's
+// copies of Radio, Echo, Reverb, Autotune, Robot and Bit crusher.
 //
 // Each one is the Python effect's run() in C++, step for step: the same filters (designed
 // here the way soundboard/audio/dsp.py designs them, rounded to float32 like the Python's),
 // the same glides, the same float32 / double roundings where they show, and the kernels
 // both already share (native/dsp/obdsp.cpp: the compressor, echo line, reverb, chorus,
-// waveshaper, splice search, cubic read and YIN). tests/test_nativevoice.py holds each to
+// waveshaper, splice search, cubic read, YIN, wobble, flanger, bit crusher, vocoder, the
+// monk's buzz, de-esser and limiter). tests/test_nativevoice.py holds each to
 // its Python twin on the same input.
 //
 // Two ways in: one effect at a time (ob_vfx_*: the Python effect hands its block to its
@@ -58,7 +61,7 @@ extern "C" double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, d
 
 namespace vfx {
 
-constexpr int ABI = 1;
+constexpr int ABI = 2;
 constexpr int MAXB = 8192;          // the longest block one call runs (a longer one: in pieces)
 constexpr int MAXP = 12;            // settings of one effect
 constexpr int MAXS = 4;             // biquad sections in one filter
@@ -67,11 +70,15 @@ constexpr double PI = 3.141592653589793;
 
 // what Python's effect types are, in the chain's slots (voicefx/native.py SLOTS)
 enum Kind { K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS, K_PITCH, K_EQ,
-            K_OUTPUT, K_N };
-constexpr int SLOTS = 14;
+            K_OUTPUT, K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH, K_GLITCH, K_RING,
+            K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY, K_N };
+constexpr int SLOTS = 29;
 constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS,
-                                  K_PITCH, K_EQ, K_OUTPUT, K_RADIO, K_ECHO, K_REVERB, K_PITCH};
-constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2};
+                                  K_PITCH, K_EQ, K_OUTPUT, K_RADIO, K_ECHO, K_REVERB, K_PITCH,
+                                  K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH,
+                                  K_GLITCH, K_RING, K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY,
+                                  K_ROBOT, K_CRUSH};
+constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3, 4, 5, 6};
 
 // Very quiet tails turn into denormal floats: flushed to zero for the length of a call (as
 // obdsp.cpp's kernels do: the Python effects' filters flush them the same way)
@@ -1727,6 +1734,1192 @@ struct Pitch : Effect {
     }
 };
 
+// ------------------------------------------------------------------ the rest of the voice changer
+// (phase 2 of the port: Wobble, Flanger, Wah-wah, Helmet, Shout blowout, Bit crusher, Glitch,
+// Ring modulator, Monster growl, Studio polish, Robot, Singing monk and Harmony, with the
+// Effects pop-up's Robot and Bit crusher)
+
+extern "C" int ob_wobble(float *hist, i64 h, const float *x, float *y, i64 n, double *phase,
+                         double w, double depth, const double *depths, double trem,
+                         const double *trems);
+extern "C" int ob_flanger(const float *xf, float *yf, i64 h, i64 n, const double *delay,
+                          const float *fbs);
+extern "C" int ob_bitcrush(const float *x, float *y, i64 n, double *phase, float *held,
+                           double inc, const double *incs, float step, const float *steps,
+                           float mix, const float *mixes);
+extern "C" int ob_vocoder(const float *x, float *y, i64 n, const float *table, i64 size,
+                          double *phase, double step, double scale, double nz,
+                          const double *noise, const double *bank, int bands, int sections,
+                          double *bstate, const double *env, float *estate);
+extern "C" int ob_buzz(i64 n, int rate, int kind, const double *p, double *state, int count,
+                       const double *old, double *amps, const double *table, int rows, int cols,
+                       const double *hz, double *wave, double *gain, const float *add,
+                       float add_scale, float knee, float *out);
+extern "C" int ob_deess(const float *top, const float *rest, float *y, i64 n, int chunk, int rate,
+                        double *lvl, double *dg, double allow, double floor, double gate,
+                        double rise, double fall, double attack, double release);
+extern "C" int ob_limiter(const float *x, float *y, i64 n, int look, double ceiling, int rate,
+                          double attack, double release, double *lg, float *need_hist,
+                          float *min_hist, float *held, float *work, i64 work_len);
+
+// numpy's float32 sum (np.add.reduce: pairwise, eight running sums under 128), so a level
+// compared against a threshold lands on the same side as Python's
+float np_sum32(const float *a, int n) {
+    if (n < 8) {
+        float r = 0.0f;
+        for (int i = 0; i < n; ++i)
+            r += a[i];
+        return r;
+    }
+    if (n <= 128) {
+        float r[8];
+        for (int j = 0; j < 8; ++j)
+            r[j] = a[j];
+        int i = 8;
+        for (; i < n - (n % 8); i += 8)
+            for (int j = 0; j < 8; ++j)
+                r[j] += a[i + j];
+        float res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+        for (; i < n; ++i)
+            res += a[i];
+        return res;
+    }
+    int n2 = n / 2;
+    n2 -= n2 % 8;
+    return np_sum32(a, n2) + np_sum32(a + n2, n - n2);
+}
+
+// float(np.sqrt(np.mean(x * x))): the block's RMS as numpy works it out (float32 all along)
+double np_rms32(const float *x, int n, float *sq) {
+    for (int i = 0; i < n; ++i)
+        sq[i] = x[i] * x[i];
+    float m = np_sum32(sq, n) / (float)n;
+    return (double)sqrtf(m);
+}
+
+// numpy.linspace(a, b, n + 1)[1:] in float64
+void dglide(double a, double b, int n, double *out) {
+    double step = (b - a) / (double)n;
+    for (int i = 0; i < n; ++i)
+        out[i] = (double)(i + 1) * step + a;
+    if (n)
+        out[n - 1] = b;
+}
+
+// numpy's float32 tanh rounds like this to within an ulp
+inline float tanh32(float v) { return (float)tanh((double)v); }
+
+// parts._PitchTracker on the C++ YIN (obdsp's ob_yin, as Python runs it)
+struct Tracker {
+    int dec = 1, tmin = 2, tmax = 2, len = 0;
+    double sr = 0, f0 = 0;
+    float *hist = nullptr;
+    double *work = nullptr;
+    bool make(int rate) {
+        dec = imax(1, rate / 12000);
+        sr = (double)rate / dec;
+        tmin = imax(2, (int)(sr / 1000.0));
+        tmax = (int)(sr / 65.0) + 1;
+        len = 2 * tmax * dec;
+        hist = take<float>((size_t)len);
+        work = take<double>((size_t)(3 * (len / dec + 1)));
+        return hist && work;
+    }
+    void free_all() { ::free(hist), ::free(work); hist = nullptr, work = nullptr; }
+    void clear() {
+        memset(hist, 0, sizeof(float) * (size_t)len);
+        f0 = 0;
+    }
+    double update(const float *x, int n) {
+        if (n >= len) {
+            memcpy(hist, x + (n - len), sizeof(float) * (size_t)len);
+        } else {
+            memmove(hist, hist + n, sizeof(float) * (size_t)(len - n));
+            memcpy(hist + (len - n), x, sizeof(float) * (size_t)n);
+        }
+        f0 = ob_yin(hist, len, dec, tmin, tmax, sr, work);
+        if (f0 < 0)
+            f0 = 0;
+        return f0;
+    }
+};
+
+// a float32 glide or a float32 constant, as parts._glide gives either
+struct Glide32 {
+    bool ramp = false;
+    float v = 0;
+    float r[MAXB];
+    void set(double a, double b, int n) {
+        ramp = a != b;
+        if (ramp)
+            glide(a, b, n, r);
+        else
+            v = f32(b);
+    }
+    float at(int i) const { return ramp ? r[i] : v; }
+};
+
+// --- Wobble
+struct Wobble : Effect {
+    float *hist = nullptr;
+    int h = 0;
+    double phase = 0.0, depth = 0.0, trem = 0.0;
+    bool has = false;
+    double deps[MAXB], trs[MAXB];
+    float y[MAXB];
+    bool alloc() {
+        h = (int)(rate * 42.0 / 1000.0) + 2;
+        hist = take<float>((size_t)h);
+        return hist != nullptr;
+    }
+    ~Wobble() override { ::free(hist); }
+    void reset(const double *) override {
+        memset(hist, 0, sizeof(float) * (size_t)h);
+        phase = 0.0;
+        has = false;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        double dn = dmin(p[1], 42.0 - 1.5) * rate / 1000.0;
+        double d0 = has ? depth : dn, t0 = has ? trem : p[2];
+        has = true, depth = dn, trem = p[2];
+        bool gd = d0 != dn, gt = t0 != p[2];
+        if (gd)
+            dglide(d0, dn, n, deps);
+        if (gt)
+            dglide(t0, p[2], n, trs);
+        ob_wobble(hist, h, x, y, n, &phase, 2.0 * PI * p[0] / rate, gd ? 0.0 : dn,
+                  gd ? deps : nullptr, gt ? 0.0 : p[2], gt ? trs : nullptr);
+        memcpy(x, y, sizeof(float) * (size_t)n);
+    }
+};
+
+// --- Flanger
+struct Flanger : Effect {
+    int h = 0;
+    float *xf = nullptr, *yf = nullptr;
+    double phase = 0.0, depth = 0.0, fb = 0.0;
+    bool has_d = false, has_fb = false;
+    double delay[MAXB];
+    Glide32 fbs;
+    float fball[MAXB];
+    bool alloc() {
+        h = (int)(rate * 8.0 / 1000.0) + 2;
+        xf = take<float>((size_t)(h + MAXB));
+        yf = take<float>((size_t)(h + MAXB));
+        return xf && yf;
+    }
+    ~Flanger() override { ::free(xf), ::free(yf); }
+    void reset(const double *) override {
+        memset(xf, 0, sizeof(float) * (size_t)h);
+        memset(yf, 0, sizeof(float) * (size_t)h);
+        phase = 0.0;
+        has_d = has_fb = false;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        memcpy(xf + h, x, sizeof(float) * (size_t)n);
+        memset(yf + h, 0, sizeof(float) * (size_t)n);
+        double w = 2.0 * PI * p[0] / rate;
+        double dn = dmin(p[1], 8.0 - 1.0 - 0.1) * rate / 1000.0;
+        double d0 = has_d ? depth : dn;
+        has_d = true, depth = dn;
+        double base = 1.0 * rate / 1000.0;
+        double step = (dn - d0) / (double)n;
+        for (int i = 0; i < n; ++i) {
+            double ph = phase + w * (double)(i + 1);
+            double dep = d0 != dn ? (i == n - 1 ? dn : (double)(i + 1) * step + d0) : dn;
+            delay[i] = base + dep * (1.0 + sin(ph)) * 0.5;
+        }
+        double last = phase + w * (double)n;
+        phase = fmod(last, 2.0 * PI);
+        fbs.set(has_fb ? fb : p[2], p[2], n);
+        has_fb = true, fb = p[2];
+        for (int i = 0; i < n; ++i)
+            fball[i] = fbs.at(i);
+        ob_flanger(xf, yf, h, n, delay, fball);
+        float mix = f32(p[3]);
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] * (1.0f - mix) + yf[h + i] * mix;
+        memmove(xf, xf + n, sizeof(float) * (size_t)h);
+        memmove(yf, yf + n, sizeof(float) * (size_t)h);
+    }
+};
+
+// --- Wah-wah: the TPT state-variable filter, run sample by sample (Python works the same
+// recursion out in closed form, a cell of STEP samples at a time)
+struct Wah : Effect {
+    static constexpr int STEP = 32;
+    double phase = 0.0, ic1 = 0.0, ic2 = 0.0, mix = 0.0;
+    int rem = 0;
+    bool has_mix = false;
+    double a1 = 0, a2 = 0, a3 = 0, scale = 0;
+    Glide32 m;
+    void reset(const double *) override {
+        phase = ic1 = ic2 = 0.0;
+        rem = 0;
+        has_mix = false;
+    }
+    void design(const double *p) {
+        double hi = dmin(2400.0, rate * 0.42);
+        double lo = dmin(350.0, hi * 0.5);
+        double lfo = 0.5 + 0.5 * p[1] * sin(phase);
+        double fc = lo * pow(hi / lo, lfo);
+        double q = dmax(p[2], 1.0);
+        double k = 1.0 / q;
+        double g = tan(PI * dmin(fc, rate * 0.45) / rate);
+        a1 = 1.0 / (1.0 + g * (g + k));
+        a2 = g * a1;
+        a3 = g * a2;
+        scale = k * (1.0 + 0.12 * q);
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        float wet[MAXB];
+        for (int i = 0; i < n; ++i) {
+            if (rem == 0) {
+                design(p);
+                phase = fmod(phase + 2.0 * PI * p[0] * STEP / rate, 2.0 * PI);
+                rem = STEP;
+            }
+            double v0 = (double)x[i];
+            double v3 = v0 - ic2;
+            double v1 = a1 * ic1 + a2 * v3;
+            double v2 = ic2 + a2 * ic1 + a3 * v3;
+            ic1 = 2.0 * v1 - ic1;
+            ic2 = 2.0 * v2 - ic2;
+            wet[i] = f32(v1 * scale);
+            --rem;
+        }
+        m.set(has_mix ? mix : p[3], p[3], n);
+        has_mix = true, mix = p[3];
+        for (int i = 0; i < n; ++i) {
+            float g = m.at(i);
+            x[i] = x[i] * (1.0f - g) + wet[i] * g;
+        }
+    }
+};
+
+// --- Helmet: a short comb (parts._Line) fed back on itself
+struct Helmet : Effect {
+    float *line = nullptr, *line2 = nullptr;
+    int cap = 0, d = 0;
+    i64 at = 0;
+    float v[MAXB], o[MAXB];
+    bool alloc() {
+        cap = (int)(rate * 8.0 / 1000.0) + 2;
+        line = take<float>((size_t)cap), line2 = take<float>((size_t)cap);
+        return line && line2;
+    }
+    ~Helmet() override { ::free(line), ::free(line2); }
+    int len_of(const double *p) const { return imax(2, (int)(rate * p[0] / 1000.0)); }
+    void reset(const double *p) override {
+        d = len_of(p);
+        memset(line, 0, sizeof(float) * (size_t)cap);
+        at = 0;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        int nd = len_of(p), od = d;
+        i64 oat = at;
+        bool moved = false;
+        if (nd != d) {
+            memcpy(line2, line, sizeof(float) * (size_t)d);
+            int k = imin(nd, d);
+            for (int i = 0; i < k; ++i)
+                line[nd - k + i] = line2[(at + (d - k) + i) % d];
+            for (int i = 0; i < nd - k; ++i)
+                line[i] = 0.0f;
+            d = nd;
+            at = 0;
+            moved = true;
+        }
+        float fb = f32(p[1]), mix = f32(p[2]);
+        float wet_g = f32(1.0 - (double)fb * 0.7);
+        for (int i = 0; i < n;) {
+            int c = imin(d, n - i);
+            Echo::line_take(line, d, at, c, v);
+            if (moved) {
+                int k = imin(c, od);
+                Echo::line_take(line2, od, oat, k, o);
+                for (int j = 0; j < k; ++j)
+                    v[j] += (o[j] - v[j]) * f32((double)j * (-1.0 / (double)k) + 1.0);
+                moved = false;
+            }
+            for (int j = 0; j < c; ++j)
+                v[j] = x[i + j] + fb * v[j];
+            int k = imin(c, d - (int)at);
+            memcpy(line + at, v, sizeof(float) * (size_t)k);
+            if (c > k)
+                memcpy(line, v + k, sizeof(float) * (size_t)(c - k));
+            at = (at + c) % d;
+            for (int j = 0; j < c; ++j) {
+                float wet = v[j] * wet_g;
+                x[i + j] = x[i + j] * (1.0f - mix) + wet * mix;
+            }
+            i += c;
+        }
+    }
+};
+
+// --- Shout blowout
+struct Shout : Effect {
+    static constexpr int KEEP = 2000;
+    Filt bp;
+    double env = -90.0, amt = 0.0, g = 1.0, normal = 0.0;
+    bool has_g = false, has_normal = false;
+    double heard[KEEP], sorted_[KEEP];
+    int heard_n = 0, heard_at = 0;
+    Scratch s;
+    Glide32 a, gg;
+    float y[MAXB];
+    void reset(const double *) override {
+        bp = Filt();
+        env = -90.0, amt = 0.0;
+        has_g = has_normal = false;
+        heard_n = heard_at = 0;
+    }
+    double median() {
+        memcpy(sorted_, heard, sizeof(double) * (size_t)heard_n);
+        int m = heard_n;
+        // (insertion sort is too slow at 2000: a heap sort, no allocation)
+        auto sift = [&](int start, int end) {
+            int root = start;
+            while (2 * root + 1 <= end) {
+                int child = 2 * root + 1, sw = root;
+                if (sorted_[sw] < sorted_[child])
+                    sw = child;
+                if (child + 1 <= end && sorted_[sw] < sorted_[child + 1])
+                    sw = child + 1;
+                if (sw == root)
+                    return;
+                double t = sorted_[root];
+                sorted_[root] = sorted_[sw];
+                sorted_[sw] = t;
+                root = sw;
+            }
+        };
+        for (int st = (m - 2) / 2; st >= 0; --st)
+            sift(st, m - 1);
+        for (int end = m - 1; end > 0; --end) {
+            double t = sorted_[end];
+            sorted_[end] = sorted_[0];
+            sorted_[0] = t;
+            sift(0, end - 1);
+        }
+        if (m % 2)
+            return sorted_[m / 2];
+        return (sorted_[m / 2 - 1] + sorted_[m / 2]) / 2.0;   // (np.median's mean of the two)
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        float mx = 0.0f;
+        for (int i = 0; i < n; ++i)
+            mx = fabsf(x[i]) > mx ? fabsf(x[i]) : mx;
+        double level = 20.0 * log10((double)mx + 1e-9);
+        double tau = level > env ? 0.01 : 0.25;
+        env = level + (env - level) * exp(-(double)n / (rate * tau));
+        if (env > -55 && amt < 0.5) {
+            heard[heard_at] = env;
+            heard_at = (heard_at + 1) % KEEP;
+            if (heard_n < KEEP)
+                ++heard_n;
+            if (heard_n % 25 == 0) {
+                normal = median();
+                has_normal = true;
+            }
+        }
+        double kick = p[0];
+        if (has_normal && heard_n >= 100)
+            kick = dmin(kick, normal + 5 + (kick + 16) / 3);
+        double target = dmin(dmax((env - kick) / 4.0, 0.0), 1.0);
+        a.set(amt, target, n);
+        if (!a.ramp) {   // (linspace even when it stays put)
+            a.ramp = true;
+            glide(amt, target, n, a.r);
+        }
+        amt = target;
+        double key[1] = {0.0};
+        if (filt_new(bp, key, 1))
+            bp.none = !butter_sos(bp.sos, 2, BT_BAND, 500, dmin(4000, 0.45 * rate), rate);
+        filt_run(bp, x, y, n, s.a);
+        double gn = pow(10.0, p[1] / 20.0);
+        gg.set(has_g ? g : gn, gn, n);
+        has_g = true, g = gn;
+        for (int i = 0; i < n; ++i) {
+            float wet = tanh32(y[i] * gg.at(i)) * 0.5f;
+            float ai = a.at(i);
+            x[i] = x[i] * (1.0f - ai) + wet * ai;
+        }
+    }
+};
+
+// --- Bit crusher
+struct BitCrush : Effect {
+    static constexpr double GRID = (double)(1 << 20);
+    double phase = 0.0, step = 0, inc = 0, mix = 0;
+    float held = 0.0f;
+    bool has = false;
+    Glide32 st, mx;
+    float ga[MAXB];
+    double incs[MAXB];
+    float y[MAXB];
+    void reset(const double *) override {
+        phase = 0.0, held = 0.0f;
+        has = false;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        double sn = pow(2.0, 1.0 - p[0]);
+        double in = pyround(dmin(1.0, p[1] / rate) * GRID) / GRID, mn = p[2];
+        double s0 = has ? step : sn, i0 = has ? inc : in, m0 = has ? mix : mn;
+        has = true, step = sn, inc = in, mix = mn;
+        bool gi = in != i0;
+        if (gi) {
+            glide(i0, in, n, ga);
+            for (int i = 0; i < n; ++i)
+                incs[i] = pyround((double)ga[i] * GRID) / GRID;
+        }
+        st.set(s0, sn, n);
+        mx.set(m0, mn, n);
+        ob_bitcrush(x, y, n, &phase, &held, in, gi ? incs : nullptr, st.ramp ? 0.0f : st.v,
+                    st.ramp ? st.r : nullptr, mx.ramp ? 0.0f : mx.v, mx.ramp ? mx.r : nullptr);
+        memcpy(x, y, sizeof(float) * (size_t)n);
+    }
+};
+
+// --- Glitch (its own random numbers: how often and which kind match Python's odds, not
+// its samples)
+struct Glitch : Effect {
+    float *hist = nullptr, *slice = nullptr;
+    int len = 0, edge = 1, slice_n = 0;
+    bool playing = false;
+    i64 pos = 0, total = 0;
+    Rng rng;
+    float sq[MAXB];
+    bool alloc() {
+        len = (int)(rate * 0.5);
+        edge = imax(1, (int)(rate * 0.002));
+        hist = take<float>((size_t)len);
+        slice = take<float>((size_t)len);
+        return hist && slice;
+    }
+    ~Glitch() override { ::free(hist), ::free(slice); }
+    void reset(const double *) override {
+        memset(hist, 0, sizeof(float) * (size_t)len);
+        playing = false;
+        pos = total = 0;
+        rng.seed((uint64_t)(uintptr_t)this ^ 0x5851F42D4C957F2Dull);
+    }
+    void start(const double *p) {
+        double amount = p[0];
+        double want = p[1] / 1000.0 * (0.6 + 0.8 * rng.uniform()) * rate;
+        int n = (int)dmin(dmax(want, 4.0 * edge), (double)len);
+        double u = rng.uniform();
+        int kind = u < 0.55 ? 0 : u < 0.70 ? 1 : u < 0.85 ? 2 : 3;
+        int hi = 4 + (int)(4 * amount);
+        int repeats = 2 + (int)(rng.uniform() * (hi - 2));
+        const float *s = hist + (len - n);
+        if (kind == 1) {
+            for (int i = 0; i < n; ++i)
+                slice[i] = s[n - 1 - i];
+            repeats = imax(1, repeats / 2);
+        } else if (kind == 2) {
+            int m = (n + 1) / 2;
+            for (int i = 0; i < m; ++i)
+                slice[i] = s[2 * i];
+            n = m;
+            repeats *= 2;
+        } else if (kind == 3) {
+            memset(slice, 0, sizeof(float) * (size_t)n);
+            repeats = 1;
+        } else {
+            memcpy(slice, s, sizeof(float) * (size_t)n);
+        }
+        slice_n = n;
+        pos = 0;
+        total = (i64)n * repeats;
+        playing = true;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        if (n >= len) {
+            memcpy(hist, x + (n - len), sizeof(float) * (size_t)len);
+        } else {
+            memmove(hist, hist + n, sizeof(float) * (size_t)(len - n));
+            memcpy(hist + (len - n), x, sizeof(float) * (size_t)n);
+        }
+        if (!playing && p[0] > 0) {
+            bool talking = np_rms32(x, n, sq) > 0.004;
+            if (talking && rng.uniform() < p[0] * 4.0 * n / rate)
+                start(p);
+        }
+        if (!playing)
+            return;
+        double e = (double)(float)edge;
+        for (int k = 0; k < n; ++k) {
+            i64 i = pos + k;
+            bool on = i < total;
+            i64 j = i % slice_n;
+            double rep = (double)(j < slice_n - 1 - j ? j : slice_n - 1 - j) / e;
+            rep = rep < 0 ? 0 : rep > 1 ? 1 : rep;
+            double ww = (double)(i < total - 1 - i ? i : total - 1 - i) / e;
+            double w = on ? (ww < 0 ? 0 : ww > 1 ? 1 : ww) : 0.0;
+            x[k] = f32((double)x[k] * (1 - w) + (double)slice[j] * rep * w);
+        }
+        pos += n;
+        if (pos >= total)
+            playing = false;
+    }
+};
+
+// --- Ring modulator
+struct RingMod : Effect {
+    double phase = 0.0, f = 0.0, mix = 0.0;
+    bool has_mix = false;
+    Glide32 m;
+    double hz[MAXB];
+    void reset(const double *p) override {
+        phase = 0.0;
+        f = p[0];
+        has_mix = false;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        double fn = p[0], f0 = f;
+        f = fn;
+        if (f0 != fn)
+            dglide(f0, fn, n, hz);
+        double acc = 0.0, ph = phase;
+        m.set(has_mix ? mix : p[1], p[1], n);
+        has_mix = true, mix = p[1];
+        for (int i = 0; i < n; ++i) {
+            acc += (f0 != fn ? hz[i] : fn) / rate;
+            ph = phase + 2.0 * PI * acc;
+            float wet = x[i] * f32(sin(ph));
+            float g = m.at(i);
+            x[i] = x[i] * (1.0f - g) + wet * g;
+        }
+        phase = fmod(ph, 2.0 * PI);
+    }
+};
+
+// --- Monster growl
+struct Growl : Effect {
+    Filt track, tone;
+    double sign = 1.0, amount = 0.0;
+    int parity = 0;
+    bool has = false;
+    Scratch s;
+    Glide32 g;
+    float lo[MAXB], sub[MAXB];
+    void reset(const double *) override {
+        track = tone = Filt();
+        sign = 1.0, parity = 0;
+        has = false;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        double k0[1] = {0.0};
+        if (filt_new(track, k0, 1))
+            track.none = !butter_sos(track.sos, 2, BT_LOW, 350, 0, rate);
+        filt_run(track, x, lo, n, s.a);
+        float lv = (float)np_rms32(lo, n, sub) + 1e-9f;
+        double level = (double)lv;
+        float thr = f32(level * 0.3);   // (numpy compares float32 with the threshold as float32)
+        // the held sign (hysteresis), its rises, the square at half the voice's pitch
+        double s_last = sign;
+        int flips = parity;
+        for (int i = 0; i < n; ++i) {
+            double si = fabsf(lo[i]) > thr ? (lo[i] > 0 ? 1.0 : lo[i] < 0 ? -1.0 : 0.0) : 0.0;
+            if (i == 0 && si == 0.0)
+                si = sign;
+            if (si == 0.0)
+                si = s_last;
+            if (si - s_last > 0)
+                ++flips;
+            s_last = si;
+            sub[i] = x[i] * (flips % 2 == 0 ? 1.0f : -1.0f);
+        }
+        sign = s_last, parity = flips % 2;
+        double tn = p[1];
+        double key[1] = {pyround(tn)};
+        if (filt_new(tone, key, 1))
+            tone.none = !butter_sos(tone.sos, 2, BT_LOW, dmin(tn, rate * 0.45), 0, rate);
+        filt_run(tone, sub, sub, n, s.a);
+        double an = 1.6 * p[0];
+        g.set(has ? amount : an, an, n);
+        has = true, amount = an;
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] + sub[i] * g.at(i);
+    }
+};
+
+// --- Studio polish: de-ess, warmth, lookahead limiter (obdsp's kernels, as Python runs them)
+struct Polish : Effect {
+    Filt top_f, rest_f;
+    Sos top_sos, rest_sos;
+    double dg = 1.0, lvl = 0.0, drive = 0.0, lg = 1.0;
+    int look = 1;
+    float h[OS_TAPS], up[OS_TAPS - 1], down[OS_TAPS - 1];
+    float *need = nullptr, *mins = nullptr, *held = nullptr, *work = nullptr;
+    i64 work_len = 0;
+    Scratch s;
+    float top[MAXB], rest[MAXB], y[MAXB];
+    bool alloc() {
+        double hz = dmin(5000.0, 0.45 * rate);
+        double rows[MAXS][6];
+        int k = butter(2, BT_HIGH, hz, 0, rate, rows);
+        if (k != 1)
+            return false;
+        memcpy(rows[1], rows[0], sizeof rows[0]);
+        sos_from(top_sos, rows, 2);
+        if (butter(2, BT_LOW, hz, 0, rate, rows) != 1)
+            return false;
+        memcpy(rows[1], rows[0], sizeof rows[0]);
+        sos_from(rest_sos, rows, 2);
+        os_taps(h);
+        look = imax(1, (int)(rate * 0.0015));
+        need = take<float>((size_t)(2 * look));
+        mins = take<float>((size_t)look);
+        held = take<float>((size_t)look);
+        work_len = 2 * (i64)MAXB + 5 * (i64)look;
+        work = take<float>((size_t)work_len);
+        return need && mins && held && work;
+    }
+    ~Polish() override { ::free(need), ::free(mins), ::free(held), ::free(work); }
+    void reset(const double *p) override {
+        top_f = rest_f = Filt();
+        dg = 1.0, lvl = 0.0, lg = 1.0;
+        drive = 3 * p[1];
+        memset(up, 0, sizeof up);
+        memset(down, 0, sizeof down);
+        for (int i = 0; i < 2 * look - 1; ++i)
+            need[i] = 1.0f;
+        for (int i = 0; i < look - 1; ++i)
+            mins[i] = 1.0f;
+        memset(held, 0, sizeof(float) * (size_t)look);
+    }
+    double latency(const double *) const override {
+        return (double)look / rate + (OS_TAPS - 1) / (double)OS_FACTOR / rate;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        // de-ess (its filters always run)
+        double k0[1] = {0.0};
+        if (filt_new(top_f, k0, 1))
+            top_f.sos = top_sos, top_f.none = false;
+        if (filt_new(rest_f, k0, 1))
+            rest_f.sos = rest_sos, rest_f.none = false;
+        filt_run(top_f, x, top, n, s.a);
+        filt_run(rest_f, x, rest, n, s.a);
+        double amount = p[0];
+        if (!amount && dg == 1.0) {
+            for (int i = 0; i < n; ++i)
+                y[i] = rest[i] + top[i];
+        } else {
+            ob_deess(top, rest, y, n, imax(1, (int)(rate * 0.002)), rate, &lvl, &dg,
+                     amount ? pow(10.0, (-3 - 12 * amount) / 20) : 1e9, 0.25, pow(10.0, -45.0 / 20),
+                     0.005, 0.3, 1e-4, 0.03);
+        }
+        // warmth
+        double d = 3 * p[1], d0 = drive;
+        drive = d;
+        ob_shaper(h, OS_TAPS, OS_FACTOR, up, down, y, top, n, 1, d0, d, 1.0, 1.0);
+        // the limiter
+        double c = pow(10.0, p[2] / 20.0);
+        if (look > 1) {
+            ob_limiter(top, x, n, look, c, rate, 1e-5, 0.05, &lg, need, mins, held, work,
+                       work_len);
+        } else {
+            memcpy(x, top, sizeof(float) * (size_t)n);   // (a rate under 1334 Hz: never)
+        }
+    }
+};
+
+// --- Robot (channel vocoder; the buzz's cycle tables made by an inverse FFT, as Python's)
+struct Robot : Effect {
+    static constexpr int TABLE = 16384, TABLES = 16, MAXBANDS = 16;
+    int bands = 0;
+    double bank[MAXBANDS * 2 * 5];
+    int sections = 2;
+    double env[5];
+    double *bstate = nullptr;
+    float estate[2 * MAXBANDS * 2];
+    float *tables = nullptr;            // TABLES x (TABLE + 1)
+    int table_k[TABLES];
+    int ntables = 0;
+    Fft fft;
+    cd *spec = nullptr;
+    double *cyc = nullptr;
+    double phase = 0.0, f = 100.0;
+    Tracker tr;
+    bool tracking = false;
+    Rng rng;
+    double noise[MAXB];
+    float y[MAXB];
+    bool alloc() {
+        bstate = take<double>((size_t)MAXBANDS * 2 * 2 * 2);
+        tables = take<float>((size_t)TABLES * (TABLE + 1));
+        spec = take<cd>((size_t)TABLE / 2 + 1);
+        cyc = take<double>((size_t)TABLE);
+        if (!bstate || !tables || !spec || !cyc || !fft.make(TABLE) || !tr.make(rate))
+            return false;
+        Sos e;
+        if (!butter_sos(e, 1, BT_LOW, 40.0, 0, rate))
+            return false;
+        for (int j = 0; j < 5; ++j)
+            env[j] = e.c[0][j];
+        return true;
+    }
+    ~Robot() override {
+        ::free(bstate), ::free(tables), ::free(spec), ::free(cyc);
+        fft.free_all();
+        tr.free_all();
+    }
+    void make_bands(int nb) {
+        double hi = dmin(7500.0, rate * 0.42);
+        double lo = 120.0;
+        for (int i = 0; i < nb; ++i) {
+            // numpy.geomspace(lo, hi, nb + 1): 10 ** linspace(log10 lo, log10 hi), ends exact
+            auto edge = [&](int j) {
+                if (j == 0)
+                    return lo;
+                if (j == nb)
+                    return hi;
+                double a = log10(lo), b = log10(hi);
+                return pow(10.0, (double)j * ((b - a) / nb) + a);
+            };
+            Sos s;
+            butter_sos(s, 2, BT_BAND, edge(i), edge(i + 1), rate);
+            sections = s.n;
+            for (int k = 0; k < s.n; ++k)
+                for (int j = 0; j < 5; ++j)
+                    bank[(i * s.n + k) * 5 + j] = s.c[k][j];
+        }
+        bands = nb;
+        memset(bstate, 0, sizeof(double) * (size_t)MAXBANDS * 2 * 2 * 2);
+        memset(estate, 0, sizeof estate);
+    }
+    void reset(const double *p) override {
+        make_bands(16);
+        ntables = 0;
+        phase = 0.0;
+        f = p[0];
+        tracking = false;
+        tr.clear();
+        light = false;
+        rng.seed((uint64_t)(uintptr_t)this ^ 0x9E3779B97F4A7C15ull);
+    }
+    const float *table(int k) {
+        for (int i = 0; i < ntables; ++i)
+            if (table_k[i] == k)
+                return tables + (size_t)i * (TABLE + 1);
+        if (ntables >= TABLES)
+            ntables = 0;   // (Python clears its dict too)
+        int slot = ntables++;
+        table_k[slot] = k;
+        for (int j = 0; j <= TABLE / 2; ++j)
+            spec[j] = 0.0;
+        for (int j = 1; j <= k && j <= TABLE / 2; ++j)
+            spec[j] = cd(0.0, -0.5 * TABLE / j * (2 / PI));
+        fft.irfft(spec, cyc);
+        float *t = tables + (size_t)slot * (TABLE + 1);
+        for (int j = 0; j < TABLE; ++j)
+            t[j] = f32(cyc[j]);
+        t[TABLE] = f32(cyc[0]);
+        return t;
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        if (light_on != light) {
+            light = light_on;
+            make_bands(light ? 8 : 16);
+        }
+        if (p[1] >= 0.5) {
+            tracking = true;   // (made the first time, kept after: Python's _PitchTracker)
+            double f0 = tr.update(x, n);
+            if (f0 > 0) {
+                double sn = 440.0 * pow(2.0, pyround(12 * log2(f0 / 440.0)) / 12);
+                f = dmin(dmax(sn, 40.0), 400.0);
+            }
+        } else {
+            f = p[0];
+        }
+        if (!n)
+            return;
+        const float *t = table((int)(dmin(7500.0, rate * 0.42) / f));
+        double nz = p[2];
+        for (int i = 0; i < n; ++i)
+            noise[i] = rng.normal() * 0.35;
+        ob_vocoder(x, y, n, t, TABLE, &phase, 2 * PI * f / rate, TABLE / (2 * PI), nz, noise, bank,
+                   bands, sections, bstate, env, estate);
+        float mix = f32(p[3]);
+        if (mix >= 1.0f) {
+            memcpy(x, y, sizeof(float) * (size_t)n);
+            return;
+        }
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] * (1.0f - mix) + y[i] * mix;
+    }
+};
+// synth._MONK_DB: the monk vowels' levels in dB at MONK_HZ, one row per vowel ("oo" .. "ee")
+const double MONK_DB[11][72] = {
+    {-36, -36, -35, -35, -34, -34, -34, -34, -34, -34, -34, -34, -33, -33, -32, -31, -31, -31, -30, -29, -29, -29, -28, -27, -26, -25, -24, -23, -22, -21, -18, -15, -8, -5, -10, -18, -21, -16, -8, -11, -21, -26, -29, -34, -38, -43, -50, -65, -65, -67, -64, -47, -39, -33, -17, -21, -36, -47, -38, -31, -47, -56, -34, -34, -56, -73, -80, -83, -83, -88, -87, -86},
+    {-44, -43, -43, -42, -42, -41, -40, -40, -40, -39, -39, -39, -38, -38, -37, -36, -36, -35, -35, -34, -33, -32, -32, -31, -30, -29, -28, -27, -27, -26, -24, -22, -21, -19, -14, -5, -12, -20, -20, -11, -9, -21, -26, -30, -34, -39, -45, -56, -66, -64, -64, -49, -40, -34, -18, -21, -36, -47, -39, -32, -47, -56, -34, -34, -55, -72, -80, -81, -87, -85, -86, -84},
+    {-45, -45, -44, -43, -43, -43, -43, -44, -44, -43, -42, -41, -40, -39, -38, -39, -39, -39, -38, -37, -36, -36, -35, -34, -33, -31, -31, -30, -30, -29, -27, -26, -25, -23, -19, -13, -3, -10, -19, -21, -15, -9, -18, -26, -30, -35, -40, -47, -56, -68, -66, -48, -40, -34, -17, -22, -36, -48, -39, -31, -47, -56, -35, -34, -56, -73, -80, -86, -81, -90, -87, -84},
+    {-45, -45, -44, -43, -43, -42, -42, -41, -41, -40, -40, -39, -38, -38, -37, -37, -36, -36, -36, -35, -34, -33, -33, -32, -31, -30, -29, -29, -28, -28, -25, -24, -22, -20, -15, -6, -9, -16, -21, -22, -23, -22, -16, -10, -20, -28, -32, -37, -43, -52, -58, -48, -40, -33, -16, -22, -37, -48, -39, -31, -47, -55, -34, -34, -55, -73, -80, -82, -84, -87, -84, -89},
+    {-36, -36, -35, -35, -34, -34, -34, -34, -34, -34, -34, -34, -33, -32, -32, -32, -32, -32, -31, -30, -29, -29, -28, -27, -26, -25, -24, -23, -22, -21, -19, -13, -7, -5, -10, -18, -22, -25, -28, -31, -33, -33, -31, -28, -22, -10, -16, -27, -33, -38, -51, -49, -37, -31, -14, -26, -39, -51, -38, -31, -48, -56, -34, -35, -56, -72, -80, -85, -87, -89, -87, -82},
+    {-30, -29, -29, -28, -28, -27, -27, -28, -28, -28, -27, -27, -26, -26, -25, -25, -25, -25, -24, -23, -23, -22, -22, -21, -19, -16, -14, -13, -9, -3, -4, -13, -18, -22, -24, -27, -29, -31, -35, -39, -46, -56, -45, -39, -34, -30, -26, -12, -17, -29, -36, -45, -37, -28, -14, -29, -41, -52, -38, -32, -48, -56, -35, -35, -56, -72, -76, -82, -77, -81, -85, -86},
+    {-29, -29, -29, -29, -28, -28, -27, -26, -25, -25, -24, -24, -23, -23, -22, -21, -20, -19, -19, -18, -17, -14, -13, -10, -5, -1, -2, -8, -14, -17, -20, -22, -25, -28, -30, -33, -36, -38, -41, -44, -51, -56, -54, -49, -44, -39, -34, -29, -20, -11, -26, -33, -34, -27, -14, -30, -41, -53, -39, -32, -47, -56, -35, -34, -56, -73, -80, -85, -88, -78, -89, -88},
+    {-30, -30, -29, -28, -27, -26, -25, -24, -24, -23, -23, -22, -21, -20, -19, -18, -16, -15, -15, -14, -11, -6, -1, 0, -3, -6, -10, -15, -19, -21, -23, -25, -28, -31, -33, -36, -38, -41, -46, -50, -62, -74, -68, -61, -50, -44, -38, -34, -29, -15, -13, -29, -31, -27, -13, -29, -41, -53, -38, -31, -48, -55, -33, -33, -55, -73, -81, -80, -88, -81, -90, -85},
+    {-28, -28, -27, -26, -25, -25, -24, -23, -22, -21, -20, -19, -19, -18, -17, -16, -14, -12, -9, -6, -4, -1, 0, -3, -10, -14, -16, -18, -21, -23, -24, -27, -29, -32, -34, -37, -40, -43, -47, -53, -64, -68, -64, -69, -54, -47, -41, -36, -31, -23, -10, -25, -31, -30, -15, -26, -38, -50, -39, -31, -47, -55, -34, -33, -55, -71, -81, -83, -86, -85, -83, -90},
+    {-28, -27, -26, -25, -25, -24, -23, -22, -22, -21, -20, -19, -17, -16, -15, -14, -14, -12, -9, -5, -2, 0, -1, -6, -12, -15, -17, -18, -21, -24, -25, -27, -30, -32, -34, -38, -40, -43, -48, -54, -62, -64, -63, -70, -57, -47, -41, -36, -31, -24, -10, -24, -32, -32, -17, -23, -37, -48, -39, -31, -47, -55, -34, -34, -55, -73, -82, -83, -87, -83, -90, -90},
+    {-27, -26, -26, -25, -24, -23, -23, -22, -21, -21, -20, -19, -17, -15, -14, -14, -14, -12, -9, -5, -1, 0, -2, -6, -12, -15, -17, -18, -20, -23, -25, -27, -29, -32, -34, -38, -40, -43, -48, -55, -61, -63, -61, -68, -59, -47, -42, -37, -31, -24, -10, -23, -32, -34, -20, -18, -35, -45, -39, -31, -47, -55, -34, -34, -55, -72, -81, -83, -88, -86, -85, -79},
+};
+
+// --- Singing monk
+const int MONK_SCALE[6] = {0, 3, 5, 7, 10, 12};
+struct MonkHz {
+    double v[72];
+    MonkHz() {
+        // numpy.geomspace(60, 9000, 72) as float32, its float32 log, read as doubles
+        double a = log10(60.0), b = log10(9000.0);
+        for (int i = 0; i < 72; ++i) {
+            double h = i == 0 ? 60.0 : i == 71 ? 9000.0 : pow(10.0, (double)i * ((b - a) / 71) + a);
+            v[i] = (double)logf(f32(h));
+        }
+    }
+};
+
+const double *monk_loghz() {
+    static const MonkHz hz;   // (made once, thread-safe)
+    return hz.v;
+}
+
+struct Monk : Effect {
+    static constexpr double BASE = 130.81, VIB_HZ = 4.7, VIB_DEPTH = 0.015, GLIDE_S = 0.025,
+                            HOLD_S = 0.1, GAP_S = 0.12, GATE = 0.004, EE = 6.0, AA = 3.0, II = 5.0,
+                            YA_S = 0.05, MOUTH_S = 0.06, PAUSE_S = 0.4, PHRASE_S = 4.0,
+                            LONG_HOLD_S = 1.0;
+    static constexpr float KNEE = 0.9f;
+    Tracker tr;
+    int spec_n = 0;
+    float *hist = nullptr, *win = nullptr, *fw = nullptr;
+    cd *spec = nullptr;
+    Fft fft;
+    int band_lo = 0, band_hi = 0;   // the bins of 200..3500 Hz
+    Filt hiss;
+    double phase = 0, vib = 0, f = 0, target = 0, cand = 0, cand_n = 0, home = 0, amp = 0,
+           vowel = AA, peak = 0, dip = 0, since = 0, quiet = 1e9;
+    i64 heard = 0, filled = 0;
+    bool pitched = false;
+    double amps[2048], old[2048];
+    int count = 0;    // amps' harmonics (0: none yet)
+    double *work = nullptr;
+    Scratch s;
+    float hs[MAXB], wet[MAXB];
+    bool alloc() {
+        if (!tr.make(rate))
+            return false;
+        spec_n = 1 << (int)ceil(log2(rate * 0.021));
+        hist = take<float>((size_t)spec_n);
+        win = take<float>((size_t)spec_n);
+        fw = take<float>((size_t)spec_n);
+        spec = take<cd>((size_t)spec_n / 2 + 1);
+        work = take<double>((size_t)2 * MAXB);
+        if (!hist || !win || !fw || !spec || !work || !fft.make(spec_n))
+            return false;
+        for (int i = 0; i < spec_n; ++i)
+            win[i] = f32(0.5 - 0.5 * cos(2.0 * PI * i / (spec_n - 1)));
+        band_lo = band_hi = 0;
+        for (int k = 0; k <= spec_n / 2; ++k) {
+            double hz = (double)k * rate / spec_n;
+            if (hz > 200 && !band_lo)
+                band_lo = k;
+            if (hz < 3500)
+                band_hi = k;
+        }
+        return true;
+    }
+    ~Monk() override {
+        ::free(hist), ::free(win), ::free(fw), ::free(spec), ::free(work);
+        fft.free_all();
+        tr.free_all();
+    }
+    void reset(const double *) override {
+        tr.clear();
+        memset(hist, 0, sizeof(float) * (size_t)spec_n);
+        hiss = Filt();
+        phase = vib = f = target = cand = cand_n = home = amp = 0;
+        vowel = AA;
+        peak = dip = since = 0;
+        quiet = 1e9;
+        heard = filled = 0;
+        pitched = false;
+        count = 0;
+    }
+    double note_of(const double *p, double f0) {
+        double st = 12 * log2(f0);
+        ++heard;
+        if (heard == 1)
+            home = st;
+        else
+            home += (st > home ? 1.0 : st < home ? -1.0 : 0.0) *
+                    dmax(0.02, 2.0 / pow((double)heard, 0.75));
+        double semis = (st - home) * p[1];
+        double oct = 12 * floor(semis / 12);
+        double best = 0, bd = 1e300;
+        for (int i = 0; i < 6; ++i) {
+            double v = oct + MONK_SCALE[i], d = fabs(v - semis);
+            if (d < bd)
+                bd = d, best = v;
+        }
+        return BASE * pow(2.0, (p[0] + best) / 12);
+    }
+    double vowel_of() {
+        for (int i = 0; i < spec_n; ++i)
+            fw[i] = hist[i] * win[i];
+        fft.rfft(fw, spec);
+        double num = 0, den = 0;
+        for (int k = band_lo; k <= band_hi; ++k) {
+            double m = std::abs(spec[k]);
+            num += (double)k * rate / spec_n * m;
+            den += m;
+        }
+        double c = num / dmax(den, 1e-9);
+        double lc = log(dmax(c, 1.0));
+        double x0 = log(500.0), x1 = log(900.0), x2 = log(2000.0);
+        if (lc <= x0)
+            return 1;
+        if (lc >= x2)
+            return 9;
+        if (lc < x1)
+            return 1 + (lc - x0) / (x1 - x0) * 2;
+        return 3 + (lc - x1) / (x2 - x1) * 6;
+    }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        if (n >= spec_n) {
+            memcpy(hist, x + (n - spec_n), sizeof(float) * (size_t)spec_n);
+        } else {
+            memmove(hist, hist + n, sizeof(float) * (size_t)(spec_n - n));
+            memcpy(hist + (spec_n - n), x, sizeof(float) * (size_t)n);
+        }
+        double f0 = tr.update(x, n);
+        filled += n;
+        if (filled < tr.len)
+            f0 = 0.0;
+        double level = np_rms32(x, n, wet);
+        bool loud = level > GATE;
+        peak = dmax(peak, level);
+        dip = dmin(dip, level);
+        since += (double)n / rate;
+        double c = p[3];
+        double gap = quiet;
+        quiet = loud ? 0.0 : quiet + (double)n / rate;
+        bool fresh = loud && ((amp < GATE && (gap >= c * PAUSE_S || f == 0)) ||
+                              (since > GAP_S + c * (PHRASE_S - GAP_S) && dip < 0.5 * peak &&
+                               level > 2 * dip));
+        if (fresh || !loud)
+            peak = dip = level;
+        if (fresh) {
+            since = 0.0;
+            pitched = false;
+        }
+        if (loud && f0 > 0) {
+            double note = note_of(p, f0);
+            if (f == 0 || fresh || !pitched) {
+                pitched = true;
+                target = cand = note;
+                if (f == 0 || amp < GATE)
+                    f = note;
+                cand_n = 0.0;
+            } else if (note != cand) {
+                cand = note, cand_n = (double)n / rate;
+            } else if (note != target) {
+                cand_n += (double)n / rate;
+                if (cand_n >= HOLD_S + c * (LONG_HOLD_S - HOLD_S))
+                    target = note;
+            }
+        } else if (fresh && (f == 0 || amp < GATE)) {
+            f = target = cand = BASE * pow(2.0, p[0] / 12);
+            cand_n = 0.0;
+        }
+        if (f == 0) {
+            float g = f32(1 - p[4]);
+            for (int i = 0; i < n; ++i)
+                x[i] = x[i] * g;
+            return;
+        }
+        double goal = loud ? level * 1.4 : 0.0;
+        double tau = goal > amp ? 0.011 : 0.015;
+        double k = 1 - exp(-(double)n / rate / tau);
+        double amp0 = amp;
+        amp = amp + k * (goal - amp);
+        if (!loud) {
+            goal = II;
+        } else {
+            double v = fabs(vowel_of() - 3) / 4;
+            goal = AA + 0.35 * (v < 0 ? 0 : v > 1 ? 1 : v);
+            if (since < YA_S)
+                goal += (EE - goal) * (1 - since / YA_S);
+        }
+        vowel += (1 - exp(-(double)n / rate / MOUTH_S)) * (goal - vowel);
+        // his voice (ob_buzz, as synth.Monk._sing_native calls it)
+        double f_last = target + (f - target) * exp(-((double)n / rate) / GLIDE_S);
+        double top = dmin(7000.0, rate * 0.45);
+        int kn = imax(1, (int)(top / (f_last * 1.03)));
+        if (kn > 2048 || !(phase - phase == 0) || !(vib - vib == 0) || !(f - f == 0)) {
+            memset(x, 0, sizeof(float) * (size_t)n);
+            return;
+        }
+        double st[3] = {phase, vib, f};
+        double pp[8] = {f, target, GLIDE_S, VIB_HZ, VIB_DEPTH, amp0, amp, vowel};
+        double words = p[2];
+        const float *add = nullptr;
+        if (words > 0) {
+            double key[1] = {0.0};
+            if (filt_new(hiss, key, 1))
+                hiss.none = !butter_sos(hiss.sos, 2, BT_HIGH, 2500, 0, rate);
+            filt_run(hiss, x, hs, n, s.a);
+            add = hs;
+        }
+        const double *o = count == kn ? old : nullptr;
+        int over = ob_buzz(n, rate, 0, pp, st, kn, o, amps, &MONK_DB[0][0], 11, 72, monk_loghz(),
+                           work, work + MAXB, add, f32(2.5 * words), KNEE, wet);
+        memcpy(old, amps, sizeof(double) * (size_t)kn);
+        count = kn;
+        phase = st[0], vib = st[1], f = st[2];
+        if (over > 0) {
+            for (int i = 0; i < n; ++i) {
+                float a = fabsf(wet[i]);
+                if (a > KNEE) {
+                    float t = tanh32((a - KNEE) / (1.0f - KNEE));
+                    float v = KNEE + (1.0f - KNEE) * t;
+                    wet[i] = wet[i] < 0 ? -v : v;
+                }
+            }
+        }
+        float mix = f32(p[4]);
+        if (mix >= 1.0f) {
+            memcpy(x, wet, sizeof(float) * (size_t)n);
+            return;
+        }
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] * (1.0f - mix) + wet[i] * mix;
+    }
+};
+
+// --- Harmony: four pitch shifters on copies of your voice, your own voice held back to meet
+// them
+struct Harmony : Effect {
+    Pitch *sh[4] = {};
+    float *line = nullptr;
+    int len = 1;
+    i64 at = 0;
+    double gain[4];
+    bool has[4] = {}, started = false, fresh_[4] = {};
+    double pv[4][8];
+    Glide32 g;
+    float held[MAXB], y[MAXB];
+    bool alloc() {
+        for (auto &s : sh) {
+            s = new (std::nothrow) Pitch();
+            if (!s)
+                return false;
+            s->rate = rate;
+            s->kind = K_PITCH;
+            if (!s->alloc())
+                return false;
+        }
+        double low[8] = {-12, 0, 0, 0, 1, 1, 0, 0};
+        sh[0]->reset(low);
+        len = imax(1, (int)(sh[0]->latency(low) * rate));
+        line = take<float>((size_t)len);
+        return line != nullptr;
+    }
+    ~Harmony() override {
+        for (auto *s : sh)
+            delete s;
+        ::free(line);
+    }
+    void vals(const double *p, int i) {
+        double v[8] = {p[1 + i], 0, 0, 0, 1, 1, 0, 0};
+        memcpy(pv[i], v, sizeof v);
+    }
+    void reset(const double *p) override {
+        for (int i = 0; i < 4; ++i) {
+            vals(p, i);
+            sh[i]->reset(pv[i]);
+            has[i] = false;
+        }
+        memset(line, 0, sizeof(float) * (size_t)len);
+        at = 0;
+        started = false;
+    }
+    double latency(const double *) const override { return (double)len / rate; }
+    void run(const double *p, bool, float *x, int n) override {
+        if (!n)
+            return;
+        // held = the oldest n of (line + x); line = the newest len of it
+        for (int i = 0; i < n; ++i) {
+            if (i < len) {
+                held[i] = line[(at + i) % len];
+            } else {
+                held[i] = x[i - len];
+            }
+        }
+        if (n >= len) {
+            memcpy(line, x + (n - len), sizeof(float) * (size_t)len);
+            at = 0;
+        } else {
+            for (int i = 0; i < n; ++i)
+                line[(at + i) % len] = x[i];
+            at = (at + n) % len;
+        }
+        int cnt = (int)pyround(p[0]);
+        double each = p[5] / cnt;
+        for (int i = 0; i < 4; ++i) {
+            double want = i < cnt ? each : 0.0;
+            double was = has[i] ? gain[i] : (started ? 0.0 : want);
+            vals(p, i);
+            if (want == 0.0 && was == 0.0) {
+                if (has[i]) {   // just faded out: clean next time
+                    sh[i]->reset(pv[i]);
+                    has[i] = false;
+                }
+                continue;
+            }
+            g.set(was, want, n);
+            has[i] = true, gain[i] = want;
+            memcpy(y, x, sizeof(float) * (size_t)n);
+            sh[i]->run(pv[i], false, y, n);   // (Harmony never tells its shifters Use less CPU)
+            for (int j = 0; j < n; ++j)
+                held[j] += y[j] * g.at(j);
+        }
+        started = true;
+        memcpy(x, held, sizeof(float) * (size_t)n);
+    }
+};
+
+template <class T> T *made(int rate, bool &ok) {
+    T *r = new (std::nothrow) T();
+    if (r) {
+        r->rate = rate;
+        ok = r->alloc();
+    }
+    return r;
+}
+
 Effect *make(int kind, int rate) {
     if (rate < MIN_RATE || rate > MAX_RATE)
         return nullptr;
@@ -1743,6 +2936,19 @@ Effect *make(int kind, int rate) {
     case K_PITCH: { auto *r = new (std::nothrow) Pitch(); if (r) { r->rate = rate; ok = r->alloc(); } e = r; break; }
     case K_EQ: e = new (std::nothrow) VEq(); break;
     case K_OUTPUT: { auto *r = new (std::nothrow) VOut(); if (r) { r->rate = rate; ok = r->alloc(); } e = r; break; }
+    case K_WOBBLE: e = made<Wobble>(rate, ok); break;
+    case K_FLANGER: e = made<Flanger>(rate, ok); break;
+    case K_WAH: e = new (std::nothrow) Wah(); break;
+    case K_HELMET: e = made<Helmet>(rate, ok); break;
+    case K_SHOUT: e = new (std::nothrow) Shout(); break;
+    case K_CRUSH: e = new (std::nothrow) BitCrush(); break;
+    case K_GLITCH: e = made<Glitch>(rate, ok); break;
+    case K_RING: e = new (std::nothrow) RingMod(); break;
+    case K_GROWL: e = new (std::nothrow) Growl(); break;
+    case K_POLISH: e = made<Polish>(rate, ok); break;
+    case K_ROBOT: e = made<Robot>(rate, ok); break;
+    case K_MONK: e = made<Monk>(rate, ok); break;
+    case K_HARMONY: e = made<Harmony>(rate, ok); break;
     default: return nullptr;
     }
     if (!e)
