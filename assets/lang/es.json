@@ -5663,5 +5663,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Voces que entrenaste tú: las Beatrice para hablar, las RVC (.pth) para sonidos.",
   "Your RVC model. Said on your PC, for sounds only.": "Tu modelo RVC. Se dice en tu PC, solo para sonidos.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ «{name}» está lista: úsala en un sonido (Editar sonido → Efectos → Voz).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Se convirtió, pero no pudo decir una frase de prueba en este PC. Inténtalo de nuevo o elige otro modelo."
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Se convirtió, pero no pudo decir una frase de prueba en este PC. Inténtalo de nuevo o elige otro modelo.",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Los sonidos siguen sonando, a la manera antigua, y pueden entrecortarse cuando tu PC está ocupado. Reinstalar Onion Board suele solucionarlo.",
+  "The audio engine didn't start": "El motor de audio no se ha iniciado"
 }

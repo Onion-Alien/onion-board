@@ -5560,5 +5560,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Giọng bạn tự huấn luyện: giọng Beatrice để nói, giọng RVC (.pth) cho âm thanh.",
   "Your RVC model. Said on your PC, for sounds only.": "Mô hình RVC của bạn. Chạy trên PC của bạn, chỉ dành cho âm thanh.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” đã sẵn sàng: dùng nó cho một âm thanh (Sửa âm thanh → Hiệu ứng → Giọng nói).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Đã chuyển đổi xong, nhưng không nói được câu thử trên PC này. Hãy thử lại hoặc chọn mô hình khác."
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Đã chuyển đổi xong, nhưng không nói được câu thử trên PC này. Hãy thử lại hoặc chọn mô hình khác.",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Âm thanh vẫn phát, theo cách cũ, và có thể bị giật khi máy bạn đang bận. Cài lại Onion Board thường sẽ khắc phục được.",
+  "The audio engine didn't start": "Bộ máy âm thanh không khởi động"
 }

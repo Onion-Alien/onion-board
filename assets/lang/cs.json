@@ -5766,5 +5766,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Hlasy, které sis natrénoval: Beatrice na mluvení, RVC (.pth) pro zvuky.",
   "Your RVC model. Said on your PC, for sounds only.": "Tvůj model RVC. Běží na tvém PC, jen pro zvuky.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}“ je připravený: použij ho u zvuku (Upravit zvuk → Efekty → Hlas).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Převod proběhl, ale na tomto PC se nepodařilo říct zkušební větu. Zkus to znovu, nebo vyber jiný model."
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Převod proběhl, ale na tomto PC se nepodařilo říct zkušební větu. Zkus to znovu, nebo vyber jiný model.",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Zvuky se pořád přehrávají, starším způsobem, a když je počítač vytížený, můžou se sekat. Přeinstalování Onion Board to obvykle spraví.",
+  "The audio engine didn't start": "Zvukový engine se nespustil"
 }

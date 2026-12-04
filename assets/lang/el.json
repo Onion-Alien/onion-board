@@ -5663,5 +5663,7 @@
   "Voices you trained yourself: Beatrice ones to talk with, RVC ones (.pth) for sounds.": "Φωνές που εκπαίδευσες εσύ: οι Beatrice για να μιλάς, οι RVC (.pth) για ήχους.",
   "Your RVC model. Said on your PC, for sounds only.": "Το μοντέλο RVC σου. Τρέχει στον υπολογιστή σου, μόνο για ήχους.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Η «{name}» είναι έτοιμη: χρησιμοποίησέ τη σε έναν ήχο (Επεξεργασία ήχου → Εφέ → Φωνή).",
-  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Μετατράπηκε, αλλά δεν μπόρεσε να πει μια δοκιμαστική φράση σε αυτόν τον υπολογιστή. Δοκίμασε ξανά ή διάλεξε άλλο μοντέλο."
+  "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Μετατράπηκε, αλλά δεν μπόρεσε να πει μια δοκιμαστική φράση σε αυτόν τον υπολογιστή. Δοκίμασε ξανά ή διάλεξε άλλο μοντέλο.",
+  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Οι ήχοι παίζουν ακόμα, με τον παλιό τρόπο, και μπορεί να κολλάνε όταν ο υπολογιστής σου είναι φορτωμένος. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
+  "The audio engine didn't start": "Η μηχανή ήχου δεν ξεκίνησε"
 }
