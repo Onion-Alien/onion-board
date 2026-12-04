@@ -112,6 +112,7 @@ class EngineNative:
 
         def mic_only(self) -> bool: ...
         def _loud_ceiling(self) -> float: ...
+        def _cb_seen(self, key: str) -> None: ...
 
     def _native_init(self):
         # the native playback engine (nativeengine: off unless switched on)
@@ -421,6 +422,7 @@ class EngineNative:
         renders it, unwritten, as before)."""
         if not self._native_unread("main"):
             return False
+        self._cb_seen("main")   # (the stall watch: what's sent is being made)
         self._native_track("main", frames)
         return True
 

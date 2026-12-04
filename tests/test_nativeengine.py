@@ -762,7 +762,10 @@ def test_python_still_mixes_what_is_sent_while_something_reads_it(reader):
 def test_the_mic_pump_only_tracks_python_while_nothing_reads_its_mix():
     e = engine_native(direct=True)
     v = e.play("pad", tone(), 1.0)
+    e._last_cb["main"] = 0.0
     assert e._native_pump_track(B) and v.pos["main"] == B
+    # the stall watch sees what's sent being made (else it reopens the mic every 0.5 s)
+    assert time.monotonic() - e._last_cb["main"] < 1.0
     e.main_tap = []
     assert not e._native_pump_track(B) and v.pos["main"] == B
 
