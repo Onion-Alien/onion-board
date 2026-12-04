@@ -921,6 +921,64 @@ def test_every_tab_stays_the_whole_window_down_to_the_mini_size(window, qapp):
         window.fitctl._refit()
 
 
+def test_an_empty_board_offers_free_sounds_and_sound_files(window, qapp, monkeypatch):
+    """A new player has no sound files to drop: the empty board's drop box offers Get
+    free sounds (the Free sound packs page) and Add sound files (the file picker). Only
+    on a board with no sounds at all, and Get free sounds not in Offline mode with no
+    pack here."""
+    from soundboard.online import net
+    picked = []
+    monkeypatch.setattr(window.impctl, "add_dialog", lambda: picked.append(True))
+    window.show()
+    window.tabs.setCurrentWidget(window.sounds_page)
+    window.resize(1000, 700)
+    window.fitctl._refit()
+    grid = window.grid
+    assert not grid.offer.isVisibleTo(window)       # two sounds: just the board
+    window.cfg.sounds = []
+    window._rebuild_pads()
+    window.searchctl.apply_filter("")
+    qapp.processEvents()
+    assert grid.btn_get.isVisibleTo(window) and grid.btn_files.isVisibleTo(window)
+    grid.btn_files.click()
+    assert picked == [True]
+    grid.btn_get.click()
+    assert window.impctl.packs_open()
+    window.impctl.close_packs()
+    qapp.processEvents()
+    net.configure_features(offline=True)
+    try:
+        window.netctl._follow_switches()
+        assert not grid.btn_get.isVisibleTo(window)
+        assert grid.btn_files.isVisibleTo(window)
+    finally:
+        net.configure_features()
+        window.netctl._follow_switches()
+    assert grid.btn_get.isVisibleTo(window)
+
+
+def test_an_empty_board_keeps_its_buttons_in_sight(window, qapp):
+    """800x600 is short: the drop box and its buttons stay on the page (Bun sits
+    closer, or steps aside), never below the fold; a narrow board stacks the buttons."""
+    window.show()
+    window.tabs.setCurrentWidget(window.sounds_page)
+    window.cfg.sounds = []
+    window._rebuild_pads()
+    window.searchctl.apply_filter("")
+    grid = window.grid
+    view = grid.parentWidget()
+    for w, h in ((1180, 720), (800, 600), (700, 480), (560, 700)):
+        window.resize(w, h)
+        window.fitctl._refit()
+        qapp.processEvents()
+        for b in (grid.btn_get, grid.btn_files):
+            bottom = b.mapTo(view, b.rect().bottomLeft()).y()
+            assert 0 <= bottom <= view.height(), (w, h)
+            assert b.width() >= b.minimumSizeHint().width()
+            assert b.width() < grid.width() // 2 or grid.offer.layout().direction() \
+                == grid.offer.layout().Direction.TopToBottom, (w, h)
+
+
 def test_the_mini_player_shows_the_pads_whatever_is_in_the_search_box(window, qapp):
     """A web search's words stay in the search box, which also filters the pads: the
     mini player (no search box) was blank. And a board with every pad filtered out

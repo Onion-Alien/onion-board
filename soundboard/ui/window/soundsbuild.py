@@ -408,6 +408,10 @@ class SoundsPageBuild:
         mw.grid.files_dropped.connect(mw.impctl.import_files,
                                         Qt.ConnectionType.QueuedConnection)
         mw.grid.image_dropped.connect(mw.padctl.set_picture, Qt.ConnectionType.QueuedConnection)
+        # an empty board's buttons (a new player's first sound)
+        mw.grid.get_sounds.connect(lambda: mw.impctl.show_packs())
+        mw.grid.add_files.connect(lambda: mw.impctl.add_dialog())
+        mw.grid.can_get = mw.netctl.packs_reachable
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(mw.grid)

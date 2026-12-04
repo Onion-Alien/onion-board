@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import (QEvent, QPoint, QPointF, QRectF, QSize, Qt, Signal)
 from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen)
-from PySide6.QtWidgets import (QGridLayout, QLabel, QMainWindow, QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.sounds import paths, thumbs
-from soundboard.ui.kit import theme
+from soundboard.ui.kit import icons, theme
 from soundboard.sounds.library import AUDIO_EXTS
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.i18n import _
@@ -19,11 +21,18 @@ from soundboard.ui.kit.pad import (LIST_ROW_H, LIST_ROW_W, MINI_PAD_MIN_W, PAD_M
                                    PAD_SHRINK, Pad, SLIM_PAD_H, pad_height)
 
 
+EMPTY_FOOT = 4   # px under an empty board's drop box
+
+
 class PadGrid(QWidget):
     reorder = Signal(str, int)   # sound id, new index
     files_dropped = Signal(list)
     image_dropped = Signal(str, str)   # sound id, picture file dropped on its pad
     laid_out = Signal()   # after each relayout: slack() may have changed
+    # an empty board's two ways to its first sound (most new players have no sound
+    # files yet: dropping one was the only way shown)
+    get_sounds = Signal()   # Get free sounds: the Free sound packs page
+    add_files = Signal()    # Add sound files: the file picker
     HOW_TO = DROP_HINT = _("Drop sound files here")
     NO_MATCH = _("No sounds match the search\nor this category")
     DROP_HINT_HEIGHT = 110
@@ -50,7 +59,7 @@ class PadGrid(QWidget):
         self.empty = QWidget()
         self.empty.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         ev = QVBoxLayout(self.empty)
-        ev.setContentsMargins(0, 24, 0, 4)
+        ev.setContentsMargins(0, 24, 0, EMPTY_FOOT)   # (_fit_empty: less on a short board)
         ev.setSpacing(12)
         self.bun = BunnyWidget(
             height=130, pad=16, sad=0.9,
@@ -60,15 +69,52 @@ class PadGrid(QWidget):
             joy_lines=(_("yay!!"), _("↑ Add sounds!"), _("hehe!")), pong=True, naps=True,
             dances=True)
         ev.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignHCenter)
+        # the drop box (drawn round it in paintEvent): its words, and on a board with
+        # no sounds at all the two buttons that add one without a file to hand
+        self.empty_box = QWidget()
+        self.empty_box.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        # (its words alone: DROP_HINT_HEIGHT; with the buttons, as tall as they need)
+        self.empty_box.setMinimumHeight(self.DROP_HINT_HEIGHT)
+        # its own height, not the room left on the page (a tall gap opened inside)
+        self.empty_box.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        bv = QVBoxLayout(self.empty_box)
+        bv.setContentsMargins(12, 10, 12, 14)
+        bv.setSpacing(6)
+        bv.addStretch(1)
         self.empty_text = QLabel(self.HOW_TO)
         # short lines: fits the mini player
         self.empty_text.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_text.setWordWrap(True)   # and wraps rather than losing both ends
         self.empty_text.setObjectName("empty")
         self.empty_text.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.empty_text.setStyleSheet("padding:8px 12px; background:transparent;")
-        self.empty_text.setFixedHeight(self.DROP_HINT_HEIGHT)
-        ev.addWidget(self.empty_text)
+        self.empty_text.setStyleSheet("padding:0 12px; background:transparent;")
+        bv.addWidget(self.empty_text)
+        self.offer = QWidget()   # Get free sounds, Add sound files
+        self.offer.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        ov = QHBoxLayout(self.offer)
+        ov.setContentsMargins(0, 4, 0, 0)
+        ov.setSpacing(8)
+        ov.addStretch(1)
+        self.btn_get = QPushButton(_("Get free sounds"))
+        self.btn_get.setObjectName("primary")
+        self.btn_get.setToolTip(_("Ready-made sound packs: memes, gaming, TV and more. "
+                                  "Add one in a click"))
+        icons.set_icon(self.btn_get, "download", "on_accent")
+        self.btn_get.clicked.connect(self.get_sounds)
+        self.btn_files = QPushButton(_("Add sound files"))
+        self.btn_files.setToolTip(_("Pick sound files on this PC"))
+        icons.set_icon(self.btn_files, "music")
+        self.btn_files.clicked.connect(self.add_files)
+        # (centred, never stretched across: a narrow board stacks them, _fit_empty)
+        ov.addWidget(self.btn_get, 0, Qt.AlignmentFlag.AlignHCenter)
+        ov.addWidget(self.btn_files, 0, Qt.AlignmentFlag.AlignHCenter)
+        ov.addStretch(1)
+        bv.addWidget(self.offer)
+        bv.addStretch(1)
+        self.offer.hide()   # (relayout: a board with no sounds only)
+        # Free sound packs can be reached (Offline mode: netcontrol.packs_reachable)
+        self.can_get: Callable[[], bool] = lambda: True
+        ev.addWidget(self.empty_box)
         self._cols = 0
         self._n_shown = 0        # pads in the grid now (drop_area)
         self._shape = None       # (columns, pad width) last laid out
@@ -247,12 +293,14 @@ class PadGrid(QWidget):
             for p in self.pads:
                 p.hide()
             self.empty_text.setText(self.NO_MATCH if self.pads else self.HOW_TO)
+            self.show_offer()
             # across the whole width, however wide that is now (a fixed width here kept
             # the grid as wide as the window once was: a shrunk window showed nothing),
             # halfway down the page rather than stuck to its top
             grid.setAlignment(Qt.AlignmentFlag.AlignVCenter)
             grid.addWidget(self.empty, 0, 0)
             self.empty.show()
+            self._fit_empty()
             return
         grid.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         self.empty.hide()
@@ -275,6 +323,54 @@ class PadGrid(QWidget):
         for p in shown:
             QWidget.setTabOrder(prev, p)
             prev = p
+
+    def show_offer(self):
+        """The empty board's buttons: only with no sounds at all (a search that hides
+        them all isn't a way in), and Get free sounds only while packs can be had."""
+        empty = not self.pads
+        self.btn_get.setVisible(empty and self.can_get())
+        self.offer.setVisible(empty)
+
+    def _fit_empty(self):
+        """The empty board in the room it has: its buttons side by side only where both
+        fit, and Bun only where he leaves the drop box and its buttons in sight (a short
+        window, 800x600, had them below the fold)."""
+        if self.empty.isHidden():
+            return
+        row = self.offer.layout()
+        if isinstance(row, QHBoxLayout):
+            box, g = self.empty_box.layout(), self.grid.contentsMargins()
+            bm = box.contentsMargins() if box is not None else self.empty_box.contentsMargins()
+            room = (self.width() - g.left() - g.right() - bm.left() - bm.right())
+            shown = [b for b in (self.btn_get, self.btn_files) if not b.isHidden()]
+            need = sum(b.sizeHint().width() for b in shown) + row.spacing() * (len(shown) - 1)
+            row.setDirection(QHBoxLayout.Direction.LeftToRight if need <= room
+                             else QHBoxLayout.Direction.TopToBottom)
+        view, ev = self.parentWidget(), self.empty.layout()
+        if view is None or not isinstance(ev, QVBoxLayout):
+            return
+        g, box = self.grid.contentsMargins(), self.empty_box.layout()
+        content = box.sizeHint().height() if box is not None else 0
+        bun = self.bun.sizeHint().height()
+        # roomy; snug (no gap above Bun); the box only as tall as its words and
+        # buttons, not the drop box under the pads' height; then without Bun
+        for top, gap, with_bun, full in ((24, 12, True, True), (0, 2, True, True),
+                                         (0, 2, True, False), (24, 12, False, True)):
+            h = max(content, self.DROP_HINT_HEIGHT) if full else content
+            if not with_bun or g.top() + g.bottom() + top + EMPTY_FOOT + gap + bun + h \
+                    <= view.height():
+                break
+        self.empty_box.setMinimumHeight(self.DROP_HINT_HEIGHT if full else 0)
+        ev.setContentsMargins(0, top, 0, EMPTY_FOOT)
+        ev.setSpacing(gap)
+        self.bun.setVisible(with_bun)
+
+    def eventFilter(self, obj, e):
+        # the scroll area's view resized (taller or shorter, the same width: no
+        # resizeEvent of ours): the empty board fits itself again
+        if e.type() == QEvent.Type.Resize and obj is self.parentWidget():
+            self._fit_empty()
+        return False
 
     def tab_out(self, forward: bool) -> bool:
         """Tab (Shift+Tab) on a pad: focus the first control after (before) the pads."""
@@ -300,6 +396,13 @@ class PadGrid(QWidget):
             # clears the flag when the scroll area adopts it and on each restyle (a
             # theme change), so it's set again after those
             self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
+        if e.type() == QEvent.Type.ParentChange:   # (only then: never while it's freed)
+            try:   # (a Qt override never raises; the grid may be being freed)
+                view = self.parentWidget()
+                if view is not None:
+                    view.installEventFilter(self)   # (eventFilter: its height)
+            except RuntimeError:
+                pass
         return done
 
     def paintEvent(self, e):
@@ -350,9 +453,9 @@ class PadGrid(QWidget):
         """The same drop box below Bun on an empty board or below the last card row."""
         if not self.pads and not self.empty.isHidden():
             m = self.grid.contentsMargins()
-            top = self.empty.y() + self.empty_text.y()
-            return QRectF(m.left() + 2, top, self.width() - m.left() - m.right() - 4,
-                          self.DROP_HINT_HEIGHT)
+            box = self.empty_box
+            return QRectF(m.left() + 2, self.empty.y() + box.y(),
+                          self.width() - m.left() - m.right() - 4, box.height())
         if not self._n_shown or self._shape is None or self.rows():
             return None
         cols, w = self._shape
@@ -373,6 +476,7 @@ class PadGrid(QWidget):
             self._held = True   # laid out when it's let go (hold)
         else:
             self.relayout()
+        self._fit_empty()
 
     def hold(self, on: bool):
         """While the window's edge is dragged (livesize.LiveResize), the pads stay where
