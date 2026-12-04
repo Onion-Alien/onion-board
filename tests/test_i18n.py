@@ -482,3 +482,34 @@ def test_the_shipped_names_are_known_without_opening_a_file(monkeypatch):
     monkeypatch.setattr(i18n, "_own_name", lambda f: 1 / 0)
     monkeypatch.setattr(i18n, "_names", {})
     assert len(i18n.available()) == len(files) + 1
+
+
+def test_the_shipped_folder_is_listed_once_per_run(monkeypatch):
+    """Listing the lang folder held the window 10-30 s on PCs with a busy virus scanner
+    or a slow drive: the shipped catalogs never change while the app runs, so the
+    language list, the picker and every language switch share one listing."""
+    monkeypatch.setattr(i18n, "_shipped_files", None, raising=False)
+    listed = []
+    real = type(i18n.LANG_DIR).glob
+    monkeypatch.setattr(type(i18n.LANG_DIR), "glob",
+                        lambda self, pat: listed.append(self) or real(self, pat))
+    first = i18n.codes()
+    assert i18n.codes() == first and len(first) > 10
+    assert dict(i18n.available())["de"] == "Deutsch"
+    assert i18n.resolve("de-AT") == "de"
+    assert listed.count(i18n.LANG_DIR) == 1
+
+
+def test_a_failed_listing_is_tried_again(monkeypatch):
+    monkeypatch.setattr(i18n, "_shipped_files", None, raising=False)
+    real = type(i18n.LANG_DIR).glob
+    fail = [True]
+
+    def glob(self, pat):
+        if fail[0]:
+            raise OSError("busy")
+        return real(self, pat)
+    monkeypatch.setattr(type(i18n.LANG_DIR), "glob", glob)
+    assert i18n.codes() == [i18n.ENGLISH]
+    fail[0] = False
+    assert "de" in i18n.codes()
