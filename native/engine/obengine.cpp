@@ -93,7 +93,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 14;
+constexpr int ABI = 15;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 4;          // Also play on devices (LANE_COPY + k)
@@ -500,6 +500,7 @@ struct Lane {
     // made the first time that many are sent (ob_eng_params, Python's thread), kept from then
     std::atomic<Staged *> staged[MAX_STAGED] = {};
     std::atomic<void *> svoice{nullptr};   // a voice on the sounds (ob_eng_sound_voice)
+    std::atomic<int> open_way{-1};   // how its device opened (ob_eng_open_way)
     std::atomic<int> nstaged{0};
     // the radio's and the programs' (BUS_*): the pitch shifter is made the first time it's
     // off 0 and kept from then on, as EngineRender._live keeps its LivePitch
@@ -3131,18 +3132,39 @@ OB_API int ob_eng_max_aux() { return MAX_AUX; }
 // default), `null_backend` 1 = no real device (a timer pulls the mix: tests), `period_ms`
 // the block. 0 = playing; < 0 = not (-1 a bad lane, -2 no such device, -3 it wouldn't
 // open). Opening again closes first.
-OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms) {
-    if (!lane_ok(lane))
-        return -1;
-    Lane *L = &g_lanes[lane];
-    close_lane(L);
+// One way of opening a lane's device (ob_eng_open tries them in this order till one works)
+struct OpenWay {
+    int backend;          // 0: miniaudio's own order, else the one backend (ma_backend + 1)
+    int share;            // ma_share_mode
+    int period_ms;        // 0: as asked
+    int conservative;     // a performance profile that asks for less
+    int any_device;       // the default device in place of the named one
+};
+const OpenWay OPEN_WAYS[] = {
+    {0, ma_share_mode_shared, 0, 0, 0},                        // as asked
+    {0, ma_share_mode_shared, 40, 1, 0},                       // a bigger buffer
+#if defined(_WIN32)
+    {1 + ma_backend_dsound, ma_share_mode_shared, 40, 1, 0},   // DirectSound
+    {1 + ma_backend_winmm, ma_share_mode_shared, 40, 1, 0},    // WinMM (old Windows audio)
+#else
+    {1 + ma_backend_alsa, ma_share_mode_shared, 40, 1, 0},     // ALSA (under PulseAudio)
+#endif
+    {0, ma_share_mode_exclusive, 0, 0, 0},                     // exclusive mode
+    {0, ma_share_mode_shared, 0, 0, 1},                        // the default device
+};
+constexpr int OPEN_N = (int)(sizeof(OPEN_WAYS) / sizeof(OPEN_WAYS[0]));
+std::atomic<u32> g_open_fail{0};   // (tests) the ways that fail on purpose, one bit each
+
+// the lane's device opened one way: 0, -2 the named device isn't there, -3 it failed
+int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int period_ms) {
     ma_backend nul[] = {ma_backend_null};
-    if (ma_context_init(null_backend ? nul : nullptr, null_backend ? 1 : 0, nullptr, &L->ctx) !=
-        MA_SUCCESS)
+    ma_backend one[] = {(ma_backend)(w.backend - 1)};
+    const ma_backend *be = null_backend ? nul : (w.backend ? one : nullptr);
+    if (ma_context_init(be, be ? 1 : 0, nullptr, &L->ctx) != MA_SUCCESS)
         return -3;
     ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
     ma_device_id id;
-    if (name && *name && !null_backend) {
+    if (name && *name && !null_backend && !w.any_device) {
         ma_device_info *outs = nullptr;
         ma_uint32 n_out = 0;
         if (ma_context_get_devices(&L->ctx, &outs, &n_out, nullptr, nullptr) != MA_SUCCESS) {
@@ -3170,9 +3192,12 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
     }
     cfg.playback.format = ma_format_f32;
     cfg.playback.channels = CH;
+    cfg.playback.shareMode = (ma_share_mode)w.share;
     cfg.sampleRate = RATE;
-    cfg.periodSizeInMilliseconds = (ma_uint32)(period_ms > 0 && period_ms <= 200 ? period_ms : 10);
-    cfg.performanceProfile = ma_performance_profile_low_latency;
+    int ms = period_ms > 0 && period_ms <= 200 ? period_ms : 10;
+    cfg.periodSizeInMilliseconds = (ma_uint32)(w.period_ms > ms ? w.period_ms : ms);
+    cfg.performanceProfile = w.conservative ? ma_performance_profile_conservative
+                                            : ma_performance_profile_low_latency;
     cfg.dataCallback = on_data;
     cfg.notificationCallback = on_note;
     cfg.pUserData = L;
@@ -3191,6 +3216,60 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
     L->running.store(1, std::memory_order_release);
     return 0;
 }
+
+// Play the lane on the device `name` (empty: the default one). When it won't open as asked,
+// the engine tries again itself: a bigger buffer, other backends, exclusive mode, then the
+// default device (ob_eng_open_way says which one it took). A device that isn't there isn't
+// stood in for (the app says so instead). 0 = playing; -2 = no such device; -3 = it didn't
+// open any way.
+OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms) {
+    if (!lane_ok(lane))
+        return -1;
+    Lane *L = &g_lanes[lane];
+    int r = -3;
+    bool there = false;   // the named device was found (it won't open): the default may stand in
+    for (int k = 0; k < OPEN_N; ++k) {
+        close_lane(L);
+        L->open_way.store(-1, std::memory_order_relaxed);
+        if (OPEN_WAYS[k].any_device && (!(name && *name) || !there))
+            break;   // (asked for the default: tried already; a device not there: refused)
+        int got = (g_open_fail.load(std::memory_order_relaxed) >> k) & 1
+                      ? -3 : open_way(L, OPEN_WAYS[k], name, null_backend, period_ms);
+        if (got == 0) {
+            L->open_way.store(k, std::memory_order_relaxed);
+            return 0;
+        }
+        if (got == -3)
+            there = true;
+        if (k == 0 || got == -3)
+            r = got;
+    }
+    return r;
+}
+
+// The way the lane's device opened (0 as asked, 1 a bigger buffer, then ob_eng_open_ways'
+// names in order), -1 not open.
+OB_API int ob_eng_open_way(int lane) {
+    return lane_ok(lane) ? g_lanes[lane].open_way.load(std::memory_order_relaxed) : -1;
+}
+
+// The ways ob_eng_open tries, in order, as a "|"-separated list of names into `out`.
+OB_API int ob_eng_open_ways(char *out, int size) {
+    static const char *names =
+#if defined(_WIN32)
+        "as asked|a bigger buffer|DirectSound|WinMM|exclusive mode|the default device";
+#else
+        "as asked|a bigger buffer|ALSA|exclusive mode|the default device";
+#endif
+    int n = (int)strlen(names);
+    if (!out || size <= n)
+        return -1;
+    memcpy(out, names, (size_t)n + 1);
+    return n;
+}
+
+// (tests) Make the ways in `mask` (bit k: way k) fail on purpose.
+OB_API void ob_eng_open_fail(u32 mask) { g_open_fail.store(mask, std::memory_order_relaxed); }
 
 // Close the lane's stream (waits for its thread), then let go of its voices and start its
 // chain and rings over.

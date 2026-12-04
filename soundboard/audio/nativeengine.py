@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 14
+ABI = 15
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -229,6 +229,9 @@ def _declare(lib):
         ("ob_mp_stats", [vp], None),
         ("ob_mp_voice", [vp], i),
         ("ob_eng_sound_voice", [i, vp], i),
+        ("ob_eng_open_way", [i], i),
+        ("ob_eng_open_ways", [vp, i], i),
+        ("ob_eng_open_fail", [u], None),
         ("ob_mp_voice_blocks", [], i64),
         ("ob_mp_level", [i, vp], None),
         ("ob_mp_gain", [f], None),
@@ -316,11 +319,26 @@ class NativeEngine:
                                      PERIOD_MS)
             self._opened(lane, (name or "") if r == 0 else None)
         if r:
-            log.info("native engine lane %d: can't open %r (%d): Python plays it", lane, name, r)
-        else:
-            log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
-                     self.hold.ob_eng_device_rate(lane))
-        return r == 0
+            log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
+            return False
+        way = self.open_way(lane)
+        if way > 0:   # (the engine tried again itself: say how it got there)
+            log.warning("native engine lane %d: %r didn't open as asked; it plays with %s",
+                        lane, name or "default", self.open_ways()[way])
+        log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
+                 self.hold.ob_eng_device_rate(lane))
+        return True
+
+    def open_way(self, lane: int) -> int:
+        """How the lane's device opened: 0 as asked, else an index into open_ways(); -1 not
+        open."""
+        return int(self.hold.ob_eng_open_way(lane))
+
+    def open_ways(self) -> list[str]:
+        """The ways the engine tries to open a device, in order ("as asked" first)."""
+        buf = ctypes.create_string_buffer(256)
+        n = int(self.hold.ob_eng_open_ways(buf, len(buf)))
+        return buf.value.decode().split("|") if n > 0 else ["as asked"]
 
     def pull(self, lane: int) -> None:
         """The lane with no device: render() makes its blocks (tests, the mic pump)."""
