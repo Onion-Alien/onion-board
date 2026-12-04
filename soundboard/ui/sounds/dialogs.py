@@ -1213,6 +1213,11 @@ class EditDialog(EditDialogParts, QDialog):
         self.hk_clear = QPushButton(_("Clear"))
         self.hk_clear.setProperty("quiet", True)
         self.hk_clear.clicked.connect(lambda: self._set_hk(""))
+        # no hotkey, nothing to clear: hidden then, its place kept (nothing moves when
+        # a key is set)
+        keep = self.hk_clear.sizePolicy()
+        keep.setRetainSizeWhenHidden(True)
+        self.hk_clear.setSizePolicy(keep)
         self._set_hk(self.hotkey)
 
         self.mode = QComboBox()
