@@ -1048,7 +1048,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Under <b>Avanserte alternativer</b>, slå <b>AV</b>: <b>Støyreduksjon</b>, <b>Ekkokansellering</b> og <b>Automatisk volum-/forsterkningskontroll</b>.",
   "Undo": "Angre",
   "Undo the trim: play the whole sound": "Angre trimmingen: spill hele lyden",
-  "Unlock": "Lås opp",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Lås opp vanvittige hastigheter (opptil {redline:g}x) og tonehøyde (±{hi:g} st)",
   "Up next": "Neste i køen",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Neste i køen: «{name}» (+{n} til) · Stopp alt tømmer køen",

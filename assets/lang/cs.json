@@ -1068,7 +1068,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "V <b>Pokročilých možnostech</b> <b>VYPNI</b>: <b>Potlačení šumu</b>, <b>Potlačení ozvěny</b> a <b>Automatické řízení hlasitosti/zisku</b>.",
   "Undo": "Zpět",
   "Undo the trim: play the whole sound": "Zrušit ořez: přehrát celý zvuk",
-  "Unlock": "Odemknout",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Odemknout šílené rychlosti (až {redline:g}x) a výšku (±{hi:g} půltónů)",
   "Up next": "Další na řadě",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Další na řadě: „{name}“ (+{n} dalších) · Zastavit vše vyprázdní frontu",

@@ -1048,7 +1048,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Under <b>Avancerade alternativ</b>, stäng <b>AV</b>: <b>Brusreducering</b>, <b>Ekoreducering</b> och <b>Automatisk volym-/förstärkningskontroll</b>.",
   "Undo": "Ångra",
   "Undo the trim: play the whole sound": "Ångra trimningen: spela hela ljudet",
-  "Unlock": "Lås upp",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Lås upp galna hastigheter (upp till {redline:g}x) och tonhöjd (±{hi:g} st)",
   "Up next": "Härnäst",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Härnäst: ”{name}” (+{n} till) · Stoppa alla tömmer kön",

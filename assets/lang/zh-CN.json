@@ -399,7 +399,6 @@
   "Type something first": "请先输入内容",
   "Undo": "撤销",
   "Undo the trim: play the whole sound": "撤销裁剪：播放完整音效",
-  "Unlock": "解锁",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "解锁疯狂速度（最高 {redline:g} 倍）和音调（±{hi:g} 半音）",
   "Up next": "下一个",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "下一个：“{name}”（还有 {n} 个）· “全部停止”会清空队列",

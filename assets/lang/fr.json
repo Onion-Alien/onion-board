@@ -379,7 +379,6 @@
   "Type something first": "Tape d'abord quelque chose",
   "Undo": "Annuler",
   "Undo the trim: play the whole sound": "Annuler la coupe : jouer le son en entier",
-  "Unlock": "Débloquer",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Débloquer les vitesses délirantes (jusqu'à {redline:g}x) et la hauteur (±{hi:g} dt)",
   "Up next": "À suivre",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "À suivre : « {name} » (+{n} de plus) · Tout arrêter vide la file",

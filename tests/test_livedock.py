@@ -173,3 +173,36 @@ def test_open_in_a_short_window_scrolls_not_mini_player(window):  # noqa: F811
     window.resize(1280, 1000)   # room again: as tall as it asks for
     pump(14)
     assert dock.view.height() > 300
+
+
+def test_open_it_floats_over_the_pads_and_moves_nothing(window):  # noqa: F811
+    """Open, the Live controls are a panel over the pads, no wider than PANEL_W, right
+    above the player card that holds their header: the pads keep their place and size."""
+    from PySide6.QtCore import QPoint
+    from soundboard.ui.sounds.livedock import PANEL_W
+    dock = shown(window, 1280)
+    pads = window._pad_scroll
+    before = pads.geometry()
+    dock.set_open(True)
+    pump()
+    panel = dock.panel
+    assert panel.isVisible() and panel.width() <= PANEL_W
+    assert pads.geometry() == before
+    assert window.transport.isAncestorOf(dock.header)   # the card's top line
+    bottom = panel.mapTo(window, QPoint(0, panel.height())).y()
+    assert bottom <= window.transport.mapTo(window, QPoint(0, 0)).y()
+    assert panel.mapTo(window, QPoint(0, 0)).y() >= pads.mapTo(window, QPoint(0, 0)).y()
+    window.tabs.setCurrentWidget(window.radio_page)   # another tab: neither shows
+    pump()
+    assert not panel.isVisible() and not dock.isVisible()
+
+
+def test_no_scroll_bar_at_common_laptop_sizes(window):  # noqa: F811
+    """At 1366x768, 1280x720 and 1000x760 everything fits without a scroll bar (one
+    turned up for the last few pixels); only a window too small for it scrolls."""
+    dock = shown(window)
+    dock.set_open(True)
+    for size in ((1366, 768), (1280, 720), (1000, 760)):
+        window.resize(*size)
+        pump(14)
+        assert dock.view.verticalScrollBar().maximum() == 0, size

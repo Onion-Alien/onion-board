@@ -1055,7 +1055,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "Az <b>Advanced options</b> alatt kapcsold <b>KI</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> és <b>Automatic volume/gain control</b>.",
   "Undo": "Visszavonás",
   "Undo the trim: play the whole sound": "Vágás visszavonása: az egész hang szól",
-  "Unlock": "Feloldás",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Őrült sebességek (akár {redline:g}x) és hangmagasság (±{hi:g} félhang) feloldása",
   "Up next": "Következik",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Következik: „{name}” (+{n} további) · a Minden leállítása kiüríti a sort",

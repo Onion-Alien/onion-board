@@ -1068,7 +1068,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "La <b>Opțiuni avansate</b>, <b>OPREȘTE</b>: <b>Anularea zgomotului</b>, <b>Anularea ecoului</b> și <b>Controlul automat al volumului/amplificării</b>.",
   "Undo": "Anulează",
   "Undo the trim: play the whole sound": "Anulează tăierea: redă tot sunetul",
-  "Unlock": "Deblochează",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Deblochează viteze nebune (până la {redline:g}x) și tonul (±{hi:g} st)",
   "Up next": "Urmează",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Urmează: „{name}” (+încă {n}) · Oprește tot golește coada",

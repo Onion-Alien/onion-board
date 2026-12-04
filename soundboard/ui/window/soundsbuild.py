@@ -28,7 +28,7 @@ from soundboard.core import backup
 from soundboard import otherboards
 from soundboard.i18n import _
 from soundboard.sounds.library import PAD_COLORS
-from soundboard.ui.kit import a11y, icons
+from soundboard.ui.kit import a11y, icons, theme
 from soundboard.ui.window.fitcontrol import SEARCH_MAX_W, SEARCH_MIN_W
 from soundboard.ui.sounds.linkbar import LinkBar
 from soundboard.ui.sounds.padbatch import PadSelection
@@ -38,6 +38,7 @@ from soundboard.ui.kit.panel import (
     Flow,
     VolumeControl,
     bar,
+    panel_rule,
     vsep,
 )
 from soundboard.ui.window.playbackcontrol import CHIPS_GAP
@@ -527,11 +528,12 @@ class SoundsPageBuild:
         mw.speed_btn = SpeedPitchButton(
             "sounds", _("Changes every sound while it plays. Save as new pad keeps it "
                         "as a pad of its own."), inline=True)
-        # folded in under the pads (the button above opens and folds it)
+        # its header is the player card's top line; open, its panel floats over the pads
         mw.live_dock = LiveDock(mw.speed_btn)
         mw.speed_btn.dock = mw.live_dock
         mw.live_dock.reveal = lambda: mw.tabs.setCurrentWidget(mw.sounds_page)
-        mw._sounds_left.addWidget(mw.live_dock)
+        # over the pads; over the categories too only when it needs the room
+        mw.live_dock.float_over(page, mw._pad_scroll, mw.sounds_toolbar)
         mw.speed_btn.changed.connect(mw.editctl.speed_changed)
         mw.speed_btn.fx_changed.connect(mw.editctl.fx_changed)
         mw.speed_btn.opening.connect(mw.editctl.pad_opening)   # the playing pad's own
@@ -560,6 +562,23 @@ class SoundsPageBuild:
         mw._transport_vol = (sep, vol_icon, mw.vol_sound)
         # under the tabs, not in this page: the other tabs show it too while a sound
         # plays, so it can be paused or stopped from anywhere (_show_transport)
-        mw.transport = f
+        # one card along the foot: Live controls (Sounds tab only), what's playing (when
+        # it says more than the player does) and the player, with a line between each.
+        # Four loose strips before, the chips with no card of their own
+        f.setObjectName("transportrow")   # (the card is round it now)
+        f.setStyleSheet("QFrame#transportrow { background:transparent; border:none; }")
+        card = QFrame()
+        card.setObjectName("transport")
+        theme.vary_texture(card)
+        cv = QVBoxLayout(card)
+        cv.setContentsMargins(0, 2, 0, 0)
+        cv.setSpacing(0)
+        cv.addWidget(mw.live_dock)
+        mw._dock_rule = panel_rule()
+        cv.addWidget(mw._dock_rule)
+        mw.playing_row.setContentsMargins(12, 6, 12, 0)   # (Flow keeps no margins)
+        cv.addWidget(mw.playing_row)
+        cv.addWidget(f)
+        mw.transport = card
         mw.playctl._set_pp_icon("play")
         return page

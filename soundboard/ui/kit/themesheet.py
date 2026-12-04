@@ -227,6 +227,7 @@ QFrame#sidebar[compact="true"] QPushButton { padding-top:2px; padding-bottom:2px
 QPushButton#settings { padding:6px 14px; font-weight:600; }
 QPushButton#langbutton { padding-left:7px; }   /* ui/settings/langpick.py: the round coin sits near its edge */
 QFrame#transport, QFrame#deck { background:$panel; border-radius:12px; }
+QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (ui/sounds/livedock.py) */
 QDialog#transport { background:$panel; }
 QDialog[popover="true"] { background:$panel; border:1px solid $border; }
 QWidget#effectsbody, QWidget#effectchips { background:transparent; }
@@ -256,6 +257,9 @@ QFrame#toast QPushButton#toastclose { background:transparent; border:none; borde
 QFrame#toast QPushButton#toastclose:hover { background:$btn_hover; }
 QFrame#chip { background:$panel; border:1px solid transparent; border-radius:14px; }
 QFrame#chip[sel="true"] { border-color:$accent; }
+QFrame#transport QFrame#chip { background:$btn; }   /* in the player card: its own surface is $panel */
+QFrame#transport QFrame#chip:hover { background:$btn_hover; }
+QFrame#transport QPushButton#upnextchip { background:$btn; }
 QFrame#chip QPushButton { background:transparent; border:none; padding:2px 6px; }
 QPushButton#upnextchip { background:$panel; border:1px solid transparent; border-radius:14px;
     padding:0; }
@@ -737,6 +741,7 @@ QFrame#card, QFrame#setcard, QFrame#fxcard {
 QFrame#card[interactive="true"] { border-left:1px solid transparent; border-right:1px solid transparent; }
 QFrame#card[interactive="true"][hovered="true"] { background-color:$card_hi; border-color:$border_hi; }
 QFrame#transport, QFrame#deck { background:$glass; border-top:1px solid $edge; }
+QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* solid: it floats over the pads */
 QPushButton#primary, QFrame#card QPushButton#primary, QFrame#setcard QPushButton#primary {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,
         stop:1 $accent_end);

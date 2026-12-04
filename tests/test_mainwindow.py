@@ -609,39 +609,18 @@ def test_live_effects_drive_the_engine(window):
 
 def test_speed_redline_unlocks_the_silly_range(window):
     b, e = window.speed_btn, window.engine
-    assert b.speed.q.hi == 2.0 and b.red_box.isHidden()
+    assert b.speed.q.hi == 2.0 and not b.redline.isChecked()
     b.speed.set_value(10)                                    # locked: capped at 2x
     assert b.speed.value() == 2.0
     b.redline.setChecked(True)
-    assert not b.red_box.isHidden() and b.speed.q.hi == 10 and b.pitch.q.hi == 36
+    assert b.speed.q.hi == 10 and b.pitch.q.hi == 36
     b.set_values(8.0, -30, True)
     assert (e.sound_speed, e.sound_pitch) == (8.0, -30)
-    assert b.meter.speed == 8.0 and "8x" in b.text()
+    assert "8x" in b.text()
     b.redline.setChecked(False)                              # locking pulls it back in
     assert (e.sound_speed, e.sound_pitch) == (2.0, -12)
     b.set_values(5.0, 0, True)                               # a redline value unlocks it
     assert b.redline.isChecked() and e.sound_speed == 5.0
-    b.meter.grab()                                           # paints without errors
-
-
-def test_speed_popup_shrinks_back_when_redline_locks(window, qapp):
-    window.resize(1280, 900)
-    window.show()
-    b = window.speed_btn
-    b.click()   # (the Sounds tab's Live controls fold out)
-    for _ in range(6):
-        qapp.processEvents()
-    closed = b.pop.sizeHint().height()
-    b.redline.click()
-    for _ in range(6):
-        qapp.processEvents()
-    assert b.pop.sizeHint().height() >= closed                # room for the rev meter
-    assert b.red_box.geometry().bottom() < b.red_box.parentWidget().height()
-    b.redline.click()
-    for _ in range(6):
-        qapp.processEvents()
-    assert b.pop.sizeHint().height() == closed                # and gives it back
-    window.live_dock.set_open(False)
 
 
 def test_every_tab_has_its_own_label(window):

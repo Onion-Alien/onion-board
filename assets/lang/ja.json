@@ -399,7 +399,6 @@
   "Type something first": "まず何か入力してください",
   "Undo": "元に戻す",
   "Undo the trim: play the whole sound": "トリミングを元に戻す: サウンド全体を再生",
-  "Unlock": "解除",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "ありえない速度（最大 {redline:g}倍）とピッチ（±{hi:g} 半音）を解除",
   "Up next": "次に再生",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "次: 「{name}」（ほか {n} 件） · 「すべて停止」でキューを消去",

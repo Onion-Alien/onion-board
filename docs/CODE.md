@@ -291,7 +291,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/konami.py` | The Konami code typed in the main window: every Bun on screen cheers, a toast, and the Old School achievement |
 | `soundboard/ui/window/winwatch.py` | one event filter on the main window's own native window, for what watches the whole window (Space, the drop veil); no app-wide Python filter |
 | `soundboard/ui/sounds/speedpitch.py` | Live controls: speed, pitch and effects for Sounds (folded in under the pads), and pitch and effects pop-ups for Radio and Apps; the speed gauge turns red at 8x |
-| `soundboard/ui/sounds/livedock.py` | the Sounds tab's Live controls header under the pads, which folds the controls out and in |
+| `soundboard/ui/sounds/livedock.py` | the Sounds tab's Live controls: their header, the player card's top line, and the panel they open in over the pads |
 | `soundboard/ui/sounds/presettile.py` | a built-in effect preset as a picture tile (Sounds tab's Live controls) |
 | `soundboard/ui/sounds/soundpanel.py` | Live controls' speed, pitch, volume and effect knobs with their typed values, quick buttons and presets: one set of widgets for the Live controls pop-up and Edit sound |
 | `soundboard/audio/livefx.py` | live effects on every playing sound (the speed & pitch popup): bass, treble, muffle, reverb, echo, distortion and presets; not saved |

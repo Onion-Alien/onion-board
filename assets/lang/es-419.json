@@ -1048,7 +1048,6 @@
   "Under <b>Advanced options</b>, turn <b>OFF</b>: <b>Noise cancellation</b>, <b>Echo cancellation</b> and <b>Automatic volume/gain control</b>.": "En <b>Opciones avanzadas</b>, <b>DESACTIVA</b>: <b>Cancelación de ruido</b>, <b>Cancelación de eco</b> y <b>Control automático de volumen/ganancia</b>.",
   "Undo": "Deshacer",
   "Undo the trim: play the whole sound": "Deshacer el recorte: reproducir el sonido entero",
-  "Unlock": "Desbloquear",
   "Unlock silly speeds (up to {redline:g}x) and pitch (±{hi:g} st)": "Desbloquear velocidades locas (hasta {redline:g}x) y tono (±{hi:g} st)",
   "Up next": "A continuación",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "A continuación: “{name}” (+{n} más) · Detener todo vacía la cola",

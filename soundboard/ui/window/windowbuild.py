@@ -410,10 +410,9 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.netctl._search_follow_switch()
         net.on_change(mw.netctl._follow_switches)
 
-        # Now playing and Up next, over the player: on every tab, so a sound played from
-        # Community (or anywhere) that waits its turn is seen waiting, not lost
-        rv.addWidget(mw.playing_row)
-        # the Sounds tab's player; right under the page, where it sat inside it
+        # the Sounds tab's player, with Live controls' header and Now playing / Up next
+        # in its card: on every tab while a sound plays, so one played from Community
+        # (or anywhere) that waits its turn is seen waiting, not lost
         rv.addWidget(mw.transport)
         mw.tabs.currentChanged.connect(lambda _i: mw.transctl._show_transport())
         mw.transctl._show_transport()
