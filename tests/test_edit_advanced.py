@@ -32,7 +32,7 @@ def test_switching_keeps_the_draft_and_gives_everything_back(window):  # noqa: F
     assert d.advanced() and d.simple.isHidden() and not d.adv.isHidden()
     trim = eff.trim
     assert eff.trim_layout is d.adv.trim_box and trim.wave.big
-    assert eff.trim_page.layout().indexOf(eff.speed_slot) >= 0     # on Advanced's page
+    assert eff.speed_col.indexOf(eff.speed_slot) >= 0     # on Advanced's page
     assert eff.fx() == before                     # nothing lost on the way
     d.adv.switch.simple.click()
     assert not d.advanced() and not d.simple.isHidden()
