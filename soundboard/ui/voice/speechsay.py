@@ -204,6 +204,12 @@ class SpeechSay(_Panel):
         need = ed.fontMetrics().horizontalAdvance(_("Type here")) + 64
         # ...and the box's own icons at its end (history, long text)
         need += sum(t.sizeHint().width() for t in ed.findChildren(QToolButton))
+        # its floor is its icon alone: with its words it held the whole tab wider than
+        # the window could go, so this never got the narrower width to fit to
+        held = r.text()
+        r.setText("")
+        r.setMinimumWidth(r.sizeHint().width())
+        r.setText(held)
         steps = [(word, t) for t in texts] + [("", texts[-1])]
         want = steps[-1]
         for keep, read in steps:
