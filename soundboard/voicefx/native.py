@@ -1,7 +1,9 @@
-"""The voice changer's most used effects in C++ (native/engine/obvoice.cpp, in the native
-engine's DLL): Compressor, Tone, Radio, Distortion, Echo, Reverb, Chorus, Pitch (with
-Autotune), Parametric equalizer and Voice blend & output, and the Effects pop-up's copies
-of Radio, Echo, Reverb and Autotune.
+"""The voice changer's effects in C++ (native/engine/obvoice.cpp, in the native engine's
+DLL): Compressor, Tone, Radio, Distortion, Echo, Reverb, Chorus, Pitch (with Autotune),
+Parametric equalizer, Voice blend & output, Wobble, Flanger, Wah-wah, Helmet, Shout
+blowout, Bit crusher, Glitch, Ring modulator, Monster growl, Studio polish, Robot, Singing
+monk and Harmony, and the Effects pop-up's copies of Radio, Echo, Reverb, Autotune, Robot
+and Bit crusher.
 
 Two ways in:
 
@@ -14,8 +16,11 @@ Two ways in:
   native mic pump (obengine.cpp) runs your voice through a chain of its own on its own
   thread, so a late Python block no longer means a block of silence in what's sent.
 
-The rest of the voice changer (the other effects, Clean mic, the mixed-in voices, the AI
-voice) stays Python; a voice that uses any of them runs all in Python, as before. Without
+The rest of the voice changer (the animals, syllables and tunes, the Background, Clean mic,
+the mixed-in voices, the AI voice) stays Python; a voice that uses any of them runs all in
+Python, as before. A few effects roll their own random numbers (the radio's hiss and
+squelch, the robot's breath, when a glitch strikes): those match Python's by level and
+odds, not sample for sample. Without
 the DLL (or with ONIONBOARD_NATIVE_ENGINE=0) everything runs in Python.
 """
 from __future__ import annotations
@@ -33,12 +38,15 @@ log = logging.getLogger(__name__)
 # the C++ chain's slots (obvoice.cpp SLOTS / SLOT_KIND): Python's effect type -> its kind
 SLOTS = ("compressor", "tone", "radio", "distortion", "echo", "reverb", "chorus", "pitch",
          "voice_eq", "voice_output", "extra_radio", "extra_echo", "extra_reverb",
-         "extra_autotune")
-_KIND = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 4, 5, 7)
+         "extra_autotune", "wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "glitch",
+         "ringmod", "growl", "polish", "robot", "monk", "harmony", "extra_robot",
+         "extra_bitcrush")
+_KIND = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+         21, 22, 20, 15)
 SLOT = {t: k for k, t in enumerate(SLOTS)}
 K_OUTPUT = 9
 MAXP = 12      # settings of one effect (obvoice.cpp MAXP)
-ABI = 1
+ABI = 2
 
 _libs: Any = None     # (lib, hold), False once looked for and not there, None not looked yet
 
