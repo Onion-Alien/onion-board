@@ -19,7 +19,7 @@ import sys
 import threading
 import time
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Set
 
 from PySide6.QtCore import QObject, QTimer
 
@@ -51,6 +51,20 @@ GC_SWEEP_NOTE = "(a full garbage sweep over the whole app ran meanwhile: {took:.
 # holding the rest up. Windows wasn't running the app, or was reading it back from disk.
 NO_CPU_NOTE = "(the app used no CPU meanwhile)"
 NO_CPU_SHARE = 0.02   # of one core, over the time it was held up
+# A thread waiting for Python's lock (the GIL) spins a full core at the app's short
+# switch interval (app.SWITCH_S is under Windows' 1 ms wait), so it looks busy while the
+# thread holding the lock (often the window itself, in native code) is the stuck one.
+# Over the CPU sample the watch sleeps LOOKS short steps and notes how late each one
+# ends: past the step it waited for the lock. Python code hands the lock over every
+# SWITCH_S, a native call holding it doesn't: LATE_S or more on average means the lock
+# was held in long stretches, and every thread "busy" beside it was spinning for it, not
+# working (WAITING_NOTE). (A thread of ours in one long call that keeps the lock would
+# read as waiting too; ours keep it a block of sound at a time.)
+WAITING_NOTE = "likely waiting for Python's lock"
+LOOKS = 25          # sleeps the watch times over the CPU sample
+BUSY_SHARE = 0.3    # of a core: as usagereports.BUSY, a thread below it was no busy one
+LATE_S = 0.005      # the watch's average lateness that means the lock was held
+LATE_NOTE = "Watch waited for Python's lock: {ms:.0f} ms a time\n"
 
 
 class HangWatch(QObject):
@@ -63,6 +77,8 @@ class HangWatch(QObject):
         self.reports = 0
         self.saved = None               # the last freeze report's file
         self._ui = threading.get_ident()
+        self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
+        self.late = 0.0                 # the watch's average wait for the GIL (_cpu_use)
         self._stop = threading.Event()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
@@ -126,13 +142,17 @@ class HangWatch(QObject):
             log.warning("the window hasn't responded for %.0f s; it's doing:\n%s",
                         stuck, stack, extra=applog.COUNTED)   # as save_freeze's report
             faults = page_faults()
+            self.waiting, self.late = set(), 0.0
             cpu = self._cpu_use()
             if self._stop.is_set():
                 return
             if self._ui in cpu:
                 stack += f"\nWindow CPU: {cpu[self._ui]:.0%}\n"
+            if self.late >= LATE_S:
+                stack += LATE_NOTE.format(ms=self.late * 1000)
             stack += self._pc_memory(faults)
-            self.saved = applog.save_freeze(stuck, stack + self._others(frames, cpu))
+            self.saved = applog.save_freeze(stuck, stack + self._others(frames, cpu,
+                                                                        self.waiting))
             self.reports += 1           # last: a report counts once it's logged and saved
             self._wait_end(since)
             woke, cpu = self._clock(), time.process_time()
@@ -152,13 +172,26 @@ class HangWatch(QObject):
     def _cpu_use(self) -> dict[int, float]:
         """How busy each thread is (share of one core, over CPU_SAMPLE_S), by ident.
         A stuck window using no CPU waits on something (a lock, the disk, the GIL that
-        a busy thread holds); one at 100% is working itself. {} where unknown."""
+        a busy thread holds); one at 100% is working itself. {} where unknown. Also
+        notes in `late` how long the watch waited for the GIL on average, and in
+        `waiting` every thread when that was LATE_S or more (WAITING_NOTE). time.sleep
+        ends on a precise timer, at a moment that has nothing to do with the lock, so
+        its lateness is a fair sample of how long the lock was held."""
         ids = {t.ident: t.native_id for t in threading.enumerate()
                if t.native_id and t.ident is not None}
         before, t0 = cpu_times(ids), time.monotonic()
-        if not before or self._stop.wait(CPU_SAMPLE_S):
+        if not before:
             return {}
+        step, late = CPU_SAMPLE_S / LOOKS, 0.0
+        for _ in range(LOOKS):
+            t = time.perf_counter()
+            time.sleep(step)
+            late += max(0.0, time.perf_counter() - t - step)
+            if self._stop.is_set():
+                return {}
         after, dt = cpu_times(ids), time.monotonic() - t0
+        self.late = late / LOOKS
+        self.waiting = set(ids) if self.late >= LATE_S else set()
         return {i: max(0.0, after[i] - before[i]) / dt for i in before if i in after}
 
     def _pc_memory(self, faults_before: int | None) -> str:
@@ -174,9 +207,10 @@ class HangWatch(QObject):
             out += f"Page faults: {round(max(0, after - faults_before) / CPU_SAMPLE_S)}/s\n"
         return out
 
-    def _others(self, frames, cpu=None) -> str:
+    def _others(self, frames, cpu=None, waiting: Set[int] = frozenset()) -> str:
         """Every other thread's stack: a UI thread stuck in native code is often
-        waiting on one of these (the GIL, a lock)."""
+        waiting on one of these (the GIL, a lock). A thread in `waiting` was likely
+        only waiting for the GIL (WAITING_NOTE)."""
         names = {t.ident: t.name for t in threading.enumerate()}
         me = threading.get_ident()
         parts = ["", "Other threads", "-------------"]
@@ -184,6 +218,8 @@ class HangWatch(QObject):
             if ident in (self._ui, me):
                 continue
             use = f", {cpu[ident]:.0%} CPU" if cpu and ident in cpu else ""
+            if cpu and use and ident in waiting and cpu[ident] >= BUSY_SHARE:
+                use += f", {WAITING_NOTE}"
             parts.append(f'Thread "{names.get(ident, "?")}" ({ident}){use}:')
             parts.append("".join(traceback.format_stack(frame, limit=MAX_FRAMES)))
         return "\n".join(parts)

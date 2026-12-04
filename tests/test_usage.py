@@ -546,6 +546,14 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
     _freeze(f, "still frozen", 0, 'Thread "calm" (13), 2% CPU:\n'
             '  File "soundboard\\audio\\engine.py", line 9, in _loop\n')
     assert name(usage._report_event(f)).endswith("~threading.wait/never-ended/idle")
+    # a thread on the CPU that ran none of its Python (waiting for Python's lock that
+    # the window held) is never the one blamed; a thread that worked still is
+    waiter = ('Thread "mic" (14), 93% CPU, likely waiting for Python\'s lock:\n'
+              '  File "soundboard\\mic\\micring.py", line 709, in _loop\n')
+    _freeze(f, "12 s", 0, waiter)
+    assert name(usage._report_event(f)).endswith("/lasted-10-30s/busy-waiting")
+    _freeze(f, "12 s", 0, waiter + hog)
+    assert name(usage._report_event(f)).endswith("/busy-thread@soundboard/online/radio.py:400")
     # stuck in our own line (time.sleep has no frame): no library part
     _freeze(f, "12 s", 0, "", inner="")
     assert name(usage._report_event(f)) == ("freeze/1.9.28@soundboard/mic/voicesdk.py:80"
