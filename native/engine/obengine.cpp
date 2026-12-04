@@ -83,7 +83,7 @@ extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 
 namespace {
 
-constexpr int ABI = 6;
+constexpr int ABI = 7;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -214,6 +214,16 @@ struct StageSet {
     FxSet fx[MAX_LIVE];
 };
 
+// The radio's or the programs' live pitch and effects (EngineRender._live)
+enum { BUS_RADIO, BUS_APPS, BUS_N };
+struct BusLive {
+    double pitch_st;     // its pitch, semitones
+    int pa_key;          // the pitch shifter's lowpass (as Params.pa; -1: none)
+    int gen;             // flushes asked for (stop the radio: Engine._fx_gen[bus])
+    Sos pa;
+    FxSet fx;            // its effects (on 0: none)
+};
+
 // The lane's chain settings, from Python (nativeengine.Params mirrors it field by field)
 struct Params {
     int size;            // sizeof(Params): a mismatched build is refused
@@ -261,6 +271,7 @@ struct Params {
     Sos fx_rev_hp;
     float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
     StageSet stage[MAX_STAGED];   // the sounds playing with their own live stage
+    BusLive live[BUS_N];          // the radio's and the programs' live pitch and effects
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -423,6 +434,12 @@ struct Lane {
     Pitch pitch;
     LiveFx fx;
     Staged staged[MAX_STAGED];
+    // the radio's and the programs' (BUS_*): the pitch shifter is made the first time it's
+    // off 0 and kept from then on, as EngineRender._live keeps its LivePitch
+    Pitch bus_pitch[BUS_N];
+    int bus_pitch_made[BUS_N];
+    LiveFx bus_fx[BUS_N];
+    float apps[CHUNK * CH];
     float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
@@ -1745,16 +1762,16 @@ bool fx_idle(const LiveFx &f) {
 
 // the sounds bus's live effects (EngineRender._fx): made when a knob comes off its default,
 // dropped once they're all back and everything has faded out; stop all flushes them
-void fx_bus(LiveFx &f, const Params &p, float *x, int n) {
+void fx_bus(LiveFx &f, const FxSet &s, int gen, const Params &p, float *x, int n) {
     if (!f.made) {
-        if (!p.fx.on)
+        if (!s.on)
             return;
         fx_clear(f);
         f.made = 1;
-        f.gen = p.fx_gen;
+        f.gen = gen;
     }
-    if (f.gen != p.fx_gen) {
-        f.gen = p.fx_gen;
+    if (f.gen != gen) {
+        f.gen = gen;
         bool any = false;
         for (int k = 0; k < FX_N; ++k)
             any = any || f.has[k];
@@ -1763,9 +1780,22 @@ void fx_bus(LiveFx &f, const Params &p, float *x, int n) {
             f.resting = 0;
         }
     }
-    fx_process(f, p.fx, p, x, n);
-    if (!p.fx.on && fx_idle(f))
+    fx_process(f, s, p, x, n);
+    if (!s.on && fx_idle(f))
         f.made = 0;
+}
+
+// the radio's or the programs' live pitch and effects over x in place (EngineRender._live)
+void bus_live(Lane *L, const Params &p, int b, float *x, int n) {
+    const BusLive &e = p.live[b];
+    Pitch &ps = L->bus_pitch[b];
+    if (!L->bus_pitch_made[b] && e.pitch_st != 0.0) {
+        ps_reset(ps);
+        L->bus_pitch_made[b] = 1;
+    }
+    if (L->bus_pitch_made[b])
+        pitch_run(ps, e.pitch_st, e.pa_key, e.pa, x, n);
+    fx_bus(L->bus_fx[b], e.fx, e.gen, p, x, n);
 }
 
 // ------------------------------------------------------------------ a sound's own live stage
@@ -1939,7 +1969,7 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     memset(snd, 0, bytes);
     *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
-    fx_bus(L->fx, p, snd, n);
+    fx_bus(L->fx, p.fx, p.fx_gen, p, snd, n);
     memcpy(bus, snd, bytes);
     *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
     // the sounds bus (EngineBus._bus): sounds, the radio, the programs
@@ -1947,16 +1977,29 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     if (p.loud_bus)
         loud_boost(bus, n, p.loud_ceiling);
     if (ring_read(L->rings[RING_RADIO], in, n)) {
+        bus_live(L, p, BUS_RADIO, in, n);
         vol(L, G_RADIO, in, n, p.radio);
         for (int i = 0; i < n * CH; ++i)
             bus[i] += in[i];
     }
+    float *apps = L->apps;
+    bool any_app = false;
     for (int a = 0; a < MAX_AUX; ++a)
         if (ring_read(L->rings[RING_AUX + a], in, n)) {
             vol(L, G_AUX + a, in, n, p.aux[a]);
-            for (int i = 0; i < n * CH; ++i)
-                bus[i] += in[i];
+            if (!any_app) {
+                memcpy(apps, in, bytes);
+                any_app = true;
+            } else {
+                for (int i = 0; i < n * CH; ++i)
+                    apps[i] += in[i];
+            }
         }
+    if (any_app) {   // the programs' sum through their live pitch and effects
+        bus_live(L, p, BUS_APPS, apps, n);
+        for (int i = 0; i < n * CH; ++i)
+            bus[i] += apps[i];
+    }
     vol(L, G_BUS, bus, n, p.bus);
     // shaped for whoever listens (EngineBus._send_bus)
     eq_run(L, L->eq_s, bus, n, p.eq_sounds != 0, p.eq_key, p.eq);
@@ -2104,6 +2147,10 @@ Params default_params() {
     p.speed = 1.0;
     p.pa_key = -1;
     p.fx.volume = 1.0;
+    for (auto &e : p.live) {
+        e.pa_key = -1;
+        e.fx.volume = 1.0;
+    }
     return p;
 }
 
@@ -2132,6 +2179,11 @@ void reset(Lane *L) {
     L->eq_v = Eq();
     ps_reset(L->pitch);
     fx_clear(L->fx);
+    for (int b = 0; b < BUS_N; ++b) {
+        L->bus_pitch_made[b] = 0;
+        fx_clear(L->bus_fx[b]);
+        L->bus_fx[b].made = 0;
+    }
     for (auto &sg : L->staged)
         sg.handle = 0;
     L->dest.key = -1;
@@ -2152,6 +2204,10 @@ void reset(Lane *L) {
     d.speed = 1.0;
     d.pa_key = -1;
     d.fx.volume = 1.0;
+    for (auto &e : d.live) {
+        e.pa_key = -1;
+        e.fx.volume = 1.0;
+    }
     for (auto &sl : L->params.slot)
         sl = d;
     L->params.mid.store(1, std::memory_order_relaxed);
@@ -2897,6 +2953,10 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
                 f.crunch_lp.n > MAX_SEC)
                 return 0;
     }
+    for (const BusLive &e : p->live)
+        if (e.pa.n < 0 || e.pa.n > MAX_SEC || e.fx.shelf.n < 0 || e.fx.shelf.n > MAX_SEC ||
+            e.fx.crunch_lp.n < 0 || e.fx.crunch_lp.n > MAX_SEC)
+            return 0;
     ParamBox &pb = g_lanes[lane].params;
     Params &dst = pb.slot[pb.back];
     dst = *p;
@@ -2937,6 +2997,11 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         clean_sos(e.pa);
         for (FxSet &f : e.fx)
             clean_fx(f);
+    }
+    for (BusLive &e : dst.live) {
+        e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -48.0, 48.0) : 0.0;
+        clean_sos(e.pa);
+        clean_fx(e.fx);
     }
     for (float &f : dst.fx_os)
         if (!finite_f(f))

@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 6
+ABI = 7
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -78,6 +78,16 @@ class StageSet(ctypes.Structure):
                 ("fx", FxSet * MAX_LIVE)]
 
 
+class BusLive(ctypes.Structure):
+    """obengine.cpp's BusLive: the radio's or the programs' live pitch and effects."""
+
+    _fields_ = [("pitch_st", c_double), ("pa_key", c_int), ("gen", c_int), ("pa", Sos),
+                ("fx", FxSet)]
+
+
+BUS_RADIO, BUS_APPS = 0, 1
+
+
 class Params(ctypes.Structure):
     """obengine.cpp's Params, field for field: one lane's chain settings."""
 
@@ -97,6 +107,7 @@ class Params(ctypes.Structure):
         ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
         ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
         ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
+        ("live", BusLive * 2),
     ]
 
     def __init__(self, **kw):
@@ -107,6 +118,9 @@ class Params(ctypes.Structure):
         self.speed = 1.0
         self.pa_key = -1
         self.fx.volume = 1.0
+        for e in self.live:
+            e.pa_key = -1
+            e.fx.volume = 1.0
         for k, v in kw.items():
             if isinstance(v, (list, tuple)):
                 getattr(self, k)[:] = v

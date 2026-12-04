@@ -789,6 +789,69 @@ def test_speed_and_pitch_moved_mid_sound_are_the_python_ones():
         n.close()
 
 
+# (pitch, effects) steps for the radio's or the programs' live pitch and effects
+BUS_PLANS = {
+    "pitch": [(5.0, {}), (5.0, {}), (-7.0, {}), (0.0, {})],
+    "effects": [(0.0, {"bass": 6.0, "echo": 0.6}), (0.0, {"reverb": 0.7, "volume": 150.0}),
+                (0.0, {})],
+    "both, then a flush": [(3.0, {"crunch": 0.5, "echo": 0.7}), "flush",
+                           (-4.0, {"muffle": 0.4, "reverb": 0.5, "volume": 70.0})],
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(BUS_PLANS))
+@pytest.mark.parametrize("bus", ["radio", "apps"])
+@pytest.mark.parametrize("out", ["main", "mon"])
+def test_the_radio_and_programs_live_pitch_and_effects_are_the_python_ones(out, bus, plan):
+    """The radio's or the captured programs' (two of them, summed first) own live pitch and
+    effects (EngineRender._live): on, moved, off (each fades out), stopping the radio (a
+    flush), with a sound playing next to them through their own: what's sent and the
+    headphones against EngineBus."""
+    lane = nativeengine.LANES[out]
+    steps = list(BUS_PLANS[plan])
+    e = engine_for((out,))
+    e.dest = destination.resolve({"key": "discord"}) if out == "main" else None
+    e.radio_live = e.radio_monitor = True
+    n = nativeengine.NativeEngine(LIBS)
+    blocks = int(1.4 * SR) // B
+    radio = music(1.6, amp=0.3, seed=7)
+    progs = [music(1.6, amp=0.2, seed=9), music(1.6, amp=0.2, seed=11)]
+    srcs = []
+
+    def change(eng, i):
+        step = steps[min(i * len(steps) // blocks, len(steps) - 1)]
+        if step == "flush":
+            eng._fx_gen[bus] = eng._fx_gen.get(bus, 0) + 1
+            k = steps.index("flush")
+            steps[k] = steps[k - 1]   # (once)
+            step = steps[k]
+        st, fx = step
+        setattr(eng, f"{bus}_pitch", st)
+        setattr(eng, f"{bus}_fx", livefx.clean(fx))
+        sl = slice(i * B, (i + 1) * B)
+        if bus == "radio":
+            eng.feed_radio(radio[sl])
+        else:
+            for src, x in zip(srcs, progs):
+                eng.feed_aux(src, x[sl])
+    try:
+        n.close()
+        heard(n, lane)
+        e.native = n
+        if bus == "apps":
+            for k in ("game", "music"):
+                src = e.add_aux(k)
+                src.monitor = True
+                srcs.append(src)
+        e.play("song", music(0.5, amp=0.2, seed=3), 0.8)
+        a, b = run_engine(e, out, blocks * B, n, lane, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
 @pytest.mark.parametrize("speed", [0.5, 1.0, 1.00005, 1.3, 4.0])
 @pytest.mark.parametrize("loop", [False, True])
 def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, loop):
@@ -947,7 +1010,7 @@ def test_python_mixes_again_where_it_left_off_when_handed_back():
     for _ in range(4):
         block(e, "mon")
     assert v.pos["mon"] == 4 * B
-    e.sound_speed, e.radio_pitch = 1.25, 3.0   # (the radio's pitch: the lanes can't yet)
+    e.sound_speed, e.radio_pitch = 1.25, 40.0   # (past the pitch a lane plays)
     out = block(e, "mon")
     assert out.any() and not e.native.heard(HEAR)
     assert v.pos["mon"] == pytest.approx(4 * B + 1.25 * B, abs=2)
@@ -1022,8 +1085,8 @@ def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
 
 
 @pytest.mark.parametrize("setting", [
-    ("sound_speed", 6.0), ("sound_pitch", 40.0), ("apps_fx", {"echo": 1}),
-    ("radio_fx", {"echo": 1}), ("apps_pitch", 3.0), ("voice_test", True),
+    ("sound_speed", 6.0), ("sound_pitch", 40.0), ("radio_pitch", 40.0),
+    ("apps_pitch", -40.0), ("voice_test", True),
 ])
 def test_anything_a_lane_cant_do_is_played_by_python(setting):
     e = engine_native()
@@ -1072,7 +1135,7 @@ def test_it_goes_back_to_python_mid_play_and_returns_where_python_is():
     block(e, "mon")
     block(e, "mon")
     assert e.native.heard(HEAR)
-    e.radio_pitch = 3.0                  # something the lanes can't do yet
+    e.radio_pitch = 40.0                 # past the pitch a lane plays
     out = block(e, "mon")
     assert not e.native.heard(HEAR) and out.any()   # Python plays it from here
     block(e, "mon")

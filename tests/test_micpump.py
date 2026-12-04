@@ -424,7 +424,7 @@ def test_the_engine_lets_the_pump_play_only_what_the_lane_can(eng):
     assert link.ok(False)
     eng.sound_speed = 1.5   # the lane plays the live speed too
     assert link.ok(False)
-    eng.radio_pitch = 3.0   # the lane can't pitch the radio: Python's pump plays it
+    eng.radio_pitch = 40.0   # past the pitch a lane plays: Python's pump plays it
     assert not link.ok(False)
     eng.sound_speed, eng.radio_pitch = 1.0, 0.0
     eng.direct_mode = dm.MODE_ADD
