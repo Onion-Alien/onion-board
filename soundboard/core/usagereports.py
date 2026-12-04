@@ -126,20 +126,28 @@ def _lasted_s(head: str) -> int | None:
 def _busy(window: str, others: str) -> str:
     """Who was using the CPU while the window was stuck (hangwatch.py measures it):
     `busy-window` (working itself), `busy-thread@<our line>` (another thread was, and
-    the window likely waited on it: the GIL or a lock), `idle` (everyone waited: a
-    lock, the disk, the network, Windows). "" in a report without the numbers."""
+    the window likely waited on it: the GIL or a lock), `busy-waiting` (only threads
+    likely waiting for Python's lock were on the CPU: they spun for it while the window
+    or a native call held it, hangwatch.WAITING_NOTE), `idle` (everyone
+    waited: a lock, the disk, the network, Windows). "" in a report without the
+    numbers."""
     m = re.search(r"^Window CPU: (\d+)%", window, re.M)
     if not m:
         return ""
     if int(m.group(1)) >= BUSY * 100:
         return "busy-window"
-    best, where = BUSY * 100, None
+    best, where, waited = BUSY * 100, None, False
     for block in re.split(r'^(?=Thread ")', others, flags=re.M):
-        m = re.match(r'Thread ".*" \(\d+\), (\d+)% CPU:', block)
-        if m and int(m.group(1)) >= best:
+        m = re.match(r"Thread \".*\" \(\d+\), (\d+)% CPU(, likely waiting for Python's lock)?:",
+                     block)
+        if not m or int(m.group(1)) < BUSY * 100:
+            continue
+        if m.group(2):
+            waited = True
+        elif int(m.group(1)) >= best:
             best, where = int(m.group(1)), _where(block)
     if where is None:
-        return "idle"
+        return "busy-waiting" if waited else "idle"
     return "busy-thread" + (f"@{where}" if where else "")
 
 

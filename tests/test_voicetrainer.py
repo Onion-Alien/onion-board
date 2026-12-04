@@ -65,6 +65,79 @@ def test_progress_line_and_why_it_failed(train_py):
     assert train_py.why(["torch.OutOfMemoryError: CUDA out of memory. Tried"])[0] == "memory"
     assert train_py.why(["Traceback", "ValueError: boom"]) == ("other", "ValueError: boom")
     assert [train_py.batch_for(g) for g in (12, 8, 4)] == [8, 4, 2]
+    # one of the trainer's NaN checks (trainerrun.py tags them) is its own kind; any
+    # other bare check says nothing, so the card falls back to "Something went wrong."
+    assert train_py.why(["Traceback", f"AssertionError: {train_py.NOT_FINITE}"])[0] == "numbers"
+    assert train_py.why(["Traceback", "AssertionError"]) == ("other", "")
+
+
+def test_gtx_16_cards_train_in_full_precision(train_py, tmp_path, monkeypatch):
+    assert not train_py.half_ok("NVIDIA GeForce GTX 1630")
+    assert not train_py.half_ok("NVIDIA GeForce GTX 1660 SUPER")
+    assert train_py.half_ok("NVIDIA GeForce RTX 3060") and train_py.half_ok("")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "default_config.json").write_text('{"use_amp": true}')
+    monkeypatch.setattr(train_py, "TRAINER", tmp_path)
+    def amp(half):
+        cfg = train_py.write_config(tmp_path / "out", 100, 2, half)
+        return json.loads(cfg.read_text(encoding="utf-8"))["use_amp"]
+    assert amp(True) is True and amp(False) is False
+
+
+@pytest.mark.parametrize("card, halves", [("NVIDIA GeForce RTX 4070", [True, False]),
+                                          ("NVIDIA GeForce GTX 1660 Ti", [False])])
+def test_nan_in_half_precision_trains_again_in_full(train_py, tmp_path, monkeypatch, capsys,
+                                                    card, halves):
+    import sys
+    import types
+    fake = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True,
+                                                            get_device_name=lambda _i: card))
+    monkeypatch.setitem(sys.modules, "torch", fake)
+    monkeypatch.setattr(train_py, "trainer_ready", lambda: True)
+    monkeypatch.setattr(train_py, "write_config", lambda _o, _s, _b, half: half)
+    runs = []
+
+    def run(_data, _out, half, resume, _steps):
+        runs.append(half)
+        return (1, ["Traceback", f"AssertionError: {train_py.NOT_FINITE}"]) if half else (0, [])
+    monkeypatch.setattr(train_py, "run_trainer", run)
+    assert train_py.train(tmp_path / "d", tmp_path / "o", False, 100, 2, False) == 0
+    assert runs == halves
+    assert '"type": "done"' in capsys.readouterr().out
+
+
+def test_nan_in_full_precision_says_so(train_py, tmp_path, monkeypatch, capsys):
+    import sys
+    import types
+    fake = types.SimpleNamespace(cuda=types.SimpleNamespace(
+        is_available=lambda: True, get_device_name=lambda _i: "NVIDIA GeForce GTX 1630"))
+    monkeypatch.setitem(sys.modules, "torch", fake)
+    monkeypatch.setattr(train_py, "trainer_ready", lambda: True)
+    monkeypatch.setattr(train_py, "write_config", lambda *_a: None)
+    monkeypatch.setattr(train_py, "run_trainer", lambda *_a: (
+        1, [f"AssertionError: {train_py.NOT_FINITE}"]))
+    assert train_py.train(tmp_path / "d", tmp_path / "o", False, 100, 2, False) == 1
+    last = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert last["type"] == "error" and last["kind"] == "numbers"
+
+
+def test_trainerrun_tags_the_trainers_nan_checks():
+    import re
+    src = (TRAINER / "trainerrun.py").read_text(encoding="utf-8")
+    ns = {"re": re}
+    exec(src[src.index("NOT_FINITE ="):src.index("def _load")], ns)
+    exec(src[src.index("def _patched"):src.index("def _offline")], ns)
+    trainer = "\n".join([
+        'assert "soundfile" in torchaudio.list_audio_backends()',
+        "def repo_root() -> Path:", "    return Path('.')",
+        "        self.utmos = torch.hub.load(",
+        '            "tarepan/SpeechMOS:v1.0.0", "utmos22_strong", trust_repo=True',
+        "        ).eval()",
+        'res = {"utmos": self.utmos(wav, sr=16000).tolist()}',
+        "        assert y_hat.isfinite().all()", "        assert x.ndim == 2", ""])
+    out = ns["_patched"](trainer)
+    assert f'        assert y_hat.isfinite().all(), "{ns["NOT_FINITE"]}"' in out
+    assert "        assert x.ndim == 2\n" in out
 
 
 def test_prune_keeps_the_newest_checkpoint_while_training(train_py, tmp_path):

@@ -61,10 +61,56 @@ print("done", flush=True)
 '''
 
 
-def run(*args):
+# The monitors go between screenkeep's look and Qt's own count: its look still finds one,
+# so the message reaches Qt, and Qt's count finds none. Qt gets Windows' "WinDisc"
+# stand-in for its count instead, keeps its screens, and drops the stand-in once a
+# monitor is back.
+RACE = r'''
+import ctypes, sys
+from ctypes import wintypes as wt
+from PySide6.QtWidgets import QApplication, QWidget
+app = QApplication([])
+from soundboard.win import screenkeep
+assert screenkeep.install()
+before = [s.name() for s in app.screens()]
+assert before
+w = QWidget(); w.winId()
+u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+k.VirtualProtect.argtypes = (ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, ctypes.c_void_p)
+addr = ctypes.cast(u.EnumDisplayMonitors, ctypes.c_void_p).value
+old = wt.DWORD()
+assert k.VirtualProtect(addr, 8, 0x40, ctypes.byref(old))
+real = ctypes.string_at(addr, 6)
+hwnd = screenkeep._observer(screenkeep._user32())
+screenkeep._monitors = lambda _u: 1   # its look was a moment too early
+def change():
+    target = int(w.winId()) if "setting" in sys.argv else hwnd
+    u.SendMessageW(wt.HWND(target), 0x1A if "setting" in sys.argv else 0x7E, 32, 0)
+    app.processEvents()
+ctypes.memmove(addr, b"\xb8\x01\x00\x00\x00\xc3", 6)   # mov eax, 1; ret: no monitor
+change()
+print("screens", len(app.screens()), flush=True)
+x = QWidget(); x.winId()
+print("made", flush=True)
+names = [s.name() for s in app.screens()]
+assert names == [*before, "WinDisc"], names
+assert app.primaryScreen().name() == before[0] and w.screen().name() in before
+assert screenkeep.status()["stood_in"] == 1
+ctypes.memmove(addr, real, 6)   # a monitor is back
+change()
+assert [s.name() for s in app.screens()] == before
+screenkeep.uninstall()
+change()
+assert [s.name() for s in app.screens()] == before       # Qt's own count again
+print("done", flush=True)
+'''
+
+
+def run(*args, script=APP):
     env = {**os.environ, "QT_QPA_PLATFORM": "windows", "PYTHONPATH": str(ROOT)}
-    return subprocess.run([sys.executable, "-c", APP, *args], env=env, cwd=ROOT, timeout=60,
-                          capture_output=True, text=True, creationflags=0x08000000)
+    return subprocess.run([sys.executable, "-c", script, *args], env=env, cwd=ROOT,
+                          timeout=60, capture_output=True, text=True,
+                          creationflags=0x08000000)
 
 
 windows_only = pytest.mark.skipif(
@@ -82,6 +128,15 @@ def test_settingchange_on_a_window_also_keeps_qts_screens():
     """WM_SETTINGCHANGE goes to every top-level Qt window (QWindowsContext::windowsProc),
     not just Qt's hidden observer window."""
     r = run("keep", "setting")
+    assert "done" in r.stdout and r.returncode == 0, r.stdout + r.stderr[-2000:]
+
+
+@windows_only
+@pytest.mark.parametrize("message", ["display", "setting"])
+def test_monitors_gone_after_its_look_still_keep_qts_screens(message):
+    """Users' 2.11 crash reports: "Cannot create window: no screens available" with the
+    messages already held back. Qt's own count is what must never come back empty."""
+    r = run(message, script=RACE)
     assert "done" in r.stdout and r.returncode == 0, r.stdout + r.stderr[-2000:]
 
 

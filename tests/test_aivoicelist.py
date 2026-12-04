@@ -324,6 +324,32 @@ def test_card_shows_every_voice_as_a_card_under_its_kind(qapp, app_dir, monkeypa
         p.deleteLater()
 
 
+def test_card_has_a_tab_per_kind_of_voice_and_opens_on_the_last(qapp, app_dir,
+                                                                 monkeypatch):
+    from soundboard.speech import aivoice
+    p = ready_panel(app_dir, monkeypatch, {"tab": "clip"})
+    try:
+        shown = lambda: [k for k, pg in p._pages.items() if not pg.isHidden()]  # noqa: E731
+        assert list(p._tab_btns) == ["onion", "trained", "clip", "computer"]
+        assert p.current_tab() == "clip" and shown() == ["clip"]
+        assert p.sec_clip.parentWidget() is p._pages["clip"]
+        assert p.sec_clips.parentWidget() is p._pages["clip"]
+        assert p.sec_import.parentWidget() is p._pages["trained"]
+        assert p.sec_trained.parentWidget() is p._pages["trained"]
+        assert p.sec_computer.parentWidget() is p._pages["computer"]
+        saved = []
+        p.changed.connect(saved.append)
+        p._tab_btns["computer"].click()
+        assert shown() == ["computer"] and saved[-1]["tab"] == "computer"
+        p._tab_btns["onion"].click()                     # the first: nothing kept
+        assert shown() == ["onion"] and "tab" not in saved[-1]
+        assert aivoice.clean_settings({"tab": "nope"}).get("tab") is None
+        assert aivoice.clean_settings({"tab": "trained"})["tab"] == "trained"
+    finally:
+        p.shutdown()
+        p.deleteLater()
+
+
 def test_card_favorites_are_kept_in_the_order_starred(qapp, app_dir, monkeypatch):
     from soundboard.speech import aivoice
     p = ready_panel(app_dir, monkeypatch)
@@ -389,7 +415,7 @@ def test_card_makes_your_own_voices_with_a_copy_shipped_with_the_app(qapp, app_d
     try:
         p._refresh()
         assert p.make_tile.isEnabled() and p.b_make.isEnabled()
-        assert not p.b_remove.isHidden()           # Remove shows for this copy too
+        assert p.b_remove.isVisible()              # Remove shows for this copy too
         p.make_tile.click()
         assert made["id"] in p._tile and p.current_voice() == made["id"]
         assert (app_dir / "ai-voices" / "voices.json").read_bytes() == before

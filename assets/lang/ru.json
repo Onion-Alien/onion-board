@@ -5737,5 +5737,14 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Нужна новейшая версия «ИИ-голосов»: сначала обнови её. Голоса Kokoro читает она.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} МБ · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Drag up or down. Double-click: back to no change": "Тяни вверх или вниз. Двойной щелчок: без изменений"
+  "Drag up or down. Double-click: back to no change": "Тяни вверх или вниз. Двойной щелчок: без изменений",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Во время обучения расчёты видеокарты пошли не так. Нажми «Продолжить», чтобы попробовать снова, или обучи его бесплатно в Google Colab.",
+  "Can't train here": "Здесь не обучить",
+  "Needs AI voices": "Нужны ИИ-голоса",
+  "Needs an update": "Нужно обновить",
+  "Needs repair": "Нужно починить",
+  "Clip voices": "Голоса из клипа",
+  "Sounds and typed words in the voice of a short clip": "Звуки и набранный текст голосом из короткого клипа",
+  "Trained voices": "Обученные голоса",
+  "Voices you trained yourself: import one, or train one here": "Голоса, которые ты обучил сам: импортируй или обучи здесь"
 }

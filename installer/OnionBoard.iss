@@ -184,7 +184,8 @@ Filename: "{app}\{#AppExeName}.exe"; Parameters: "--keep-netlog"; \
 Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count off"; \
   StatusMsg: "Nearly done..."; \
   Tasks: not countme; Flags: runhidden waituntilterminated
-; It also passes on the last page's "Where did you hear about Onion Board?".
+; It also passes on the last page's "Where did you hear about Onion Board?", and on a new
+; install sends one "installed" count (waits at most 5 s; never for an update).
 Filename: "{app}\{#AppExeName}.exe"; Parameters: "--usage-count on{code:HeardArg}"; \
   StatusMsg: "Nearly done..."; \
   Tasks: countme; Check: not WizardSilent; Flags: runhidden waituntilterminated

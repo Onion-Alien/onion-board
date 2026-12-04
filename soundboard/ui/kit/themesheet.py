@@ -426,7 +426,7 @@ QListWidget#settingscategories::item { padding:4px; border-radius:8px; color:$mu
 QListWidget#settingscategories::item:selected { background:$nav_sel; color:$text_hi; }
 QListWidget#settingscategories::item:hover:!selected { background:$inset; color:$text; }
 QListWidget#editsections { background:transparent; border:none; outline:0; font-weight:600; }   /* Edit sound's sections, as Settings' list */
-QListWidget#editsections::item { padding:4px; border-radius:8px; color:$muted; }
+QListWidget#editsections::item { padding:0 6px; border-radius:6px; color:$muted; }
 QListWidget#editsections::item:selected { background:$nav_sel; color:$text_hi; }
 QListWidget#editsections::item:hover:!selected { background:$inset; color:$text; }
 QListWidget#editsections:focus { border:1px solid $accent; border-radius:8px; }   /* Tab onto it: seen */
@@ -535,6 +535,7 @@ QFrame#picked QLabel#pickedname { color:$text_hi; font-size:11pt; font-weight:70
 QFrame#picked QLabel#pickedkind { color:$muted; font-size:11pt; }
 /* Spacious controls only in Voice and Setup cards. */
 QFrame#card[roomy="true"] QPushButton { padding:9px 14px; min-height:18px; }
+QFrame#card[roomy="true"] QWidget#subtabs QPushButton#filterchip { padding:4px 12px; }
 /* Edit sound Advanced's button row (ui/sounds/editadvanced.py): a touch bigger */
 QPushButton[roomier="true"], QFrame#card QPushButton[roomier="true"] { padding:8px 13px; }
 /* the reset family (panel.reset_button): a slim muted link with the reset arrow, the
@@ -751,9 +752,19 @@ QPushButton#primary:focus, QFrame#card QPushButton#primary:focus,
 QFrame#setcard QPushButton#primary:focus { border:1px solid $text_hi; }
 /* a split button (Edit sound's Save ▾): two halves, square where they meet, a thin
    line between; each half keeps its own focus ring */
-QPushButton#primary[split="left"] { border-top-right-radius:0; border-bottom-right-radius:0; }
+QPushButton#primary[split="left"] { border-top-right-radius:0; border-bottom-right-radius:0;
+    border-right:none; }
 QPushButton#primary[split="right"] { border-top-left-radius:0; border-bottom-left-radius:0;
-    border-left:1px solid $accent_hover; padding-left:8px; padding-right:8px; }
+    border-left:1px solid rgba(255, 255, 255, 70); padding-left:8px; padding-right:8px; }
+/* (top to bottom, not corner to corner: a diagonal starts again in each half, so the
+   colour jumped where they meet) */
+QPushButton#primary[split] {
+    background:qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 $accent_top, stop:0.3 $accent,
+        stop:1 $accent_end); }
+QPushButton#primary[split]:hover {
+    background:qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 $accent_top_hi,
+        stop:0.3 $accent_hover, stop:1 $accent_end_hi); }
+QPushButton#primary[split]:pressed { background:$accent_press; }
 QPushButton#primary[split="right"]:focus { border:1px solid $text_hi; }
 QPushButton#transport_play {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,

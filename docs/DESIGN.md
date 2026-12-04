@@ -145,7 +145,9 @@ spacing 8, buttons at their own width, then `addStretch(1)`.
 | Fold pill | `choicetile.FoldPill(words, icon)` + a `QFrame#card` under it, shown when checked | a tip most people don't need: as wide as its words, chevron right after them |
 | Status card | `setupwizard.StatusCard`: badge, bold line, words, pill | "is it working?" in a guide: tinted ok / warn / busy, never a coloured word at the start of a sentence |
 | Filter chip | `QPushButton#filterchip`, checkable, in a `Flow(gap=8)` and an exclusive `QButtonGroup` | narrowing a grid by kind (Free packs): round pill, the picked one in the accent; "All" first |
+| Sub-tabs | filter chips with an icon in a `QWidget#subtabs` `Flow(gap=8)`, one exclusive `QButtonGroup`, each showing one page under the row (`AiVoicePanel`'s tabs) | a card that is far taller than the window split into 3-4 kinds of thing: smaller than the page tabs above it, so the two rows never read as one; the open one is remembered |
 | Emoji tile | `QLabel#packart` with `packsdialog.emoji_art()` | an emoji standing for a thing (a pack): drawn as a picture on a soft accent square, 44 px on a card |
+| Add-on get box | `aivoicesections.GetBox` in a `SourceSection` (its pill says Not installed / Ready / Needs repair, Update and Remove in its ⋯ menu) | an optional add-on that isn't set up yet: picture, what it is and its size, one Get button, the download's progress; the card's one glowing button is its main add-on's, the others are default buttons |
 
 Keep a page's cards and tiles on the dialog's own edges (no extra page inset): their
 left edge is the button row's left, their right edge its right. A card in a page's column

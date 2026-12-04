@@ -555,6 +555,7 @@ def test_voice_servers_are_cards_on_ai_voices(vdir, server, qapp, monkeypatch):
         assert process_events(qapp, lambda: "custom:Kokoro" in ai._server_tiles)
         p.resize(900, 700)
         p.show()
+        ai._tab_btns["computer"].click()   # Computer voices' own tab
         card = ai._server_tiles["custom:Kokoro"]
         assert card.isVisibleTo(p) and card.star.isHidden() and not card.isChecked()
         assert process_events(qapp, lambda: card.detail == "Online")
@@ -786,9 +787,8 @@ def test_computer_voices_add_card_opens_custom_voices(vdir, qapp, monkeypatch):
         p.show()
         for _ in range(5):
             qapp.processEvents()
-        lay = ai.layout()
-        order = [lay.itemAt(i).widget() for i in range(lay.count())]
-        assert order.index(ai.sec_onion) < order.index(ai.sec_computer)
+        assert ai.sec_computer.parentWidget() is ai._pages["computer"]
+        ai._tab_btns["computer"].click()   # its own tab
         assert ai.ready_box.parentWidget() is ai.sec_onion
         assert ai.missing.parentWidget() is ai.sec_onion
         assert ai.add_tile.isVisibleTo(p) and not ai._server_tiles

@@ -14,7 +14,7 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt, QTimer, Signal
 from shiboken6 import isValid as qt_valid
 from PySide6.QtGui import QFont, QImage, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
-                               QDialog, QFrame, QGridLayout,
+                               QBoxLayout, QDialog, QFrame, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMenu,
                                QProgressBar,
                                QPushButton, QScrollArea, QSizePolicy, QSlider,
@@ -53,6 +53,7 @@ HISTORY_MS = 400      # changes this close together are one Undo step (a drag)
 HISTORY_STEPS = 200   # Undo goes this far back
 ADV_W, ADV_H = 1320, 880       # the Advanced window, when the screen has room
 ADV_MIN_W, ADV_MIN_H = 720, 600
+COL_GAP = 32   # px between Advanced's two columns of sliders
 SIMPLE_W, SIMPLE_H = 690, 850     # Simple, when the screen has room
 SIMPLE_MIN_W = 440                # its rows wrap down to this
 
@@ -73,7 +74,7 @@ VOLUME_QUICK = (50, 100, 150, 200)
 def _page() -> tuple[QWidget, QVBoxLayout]:
     w = QWidget()
     v = QVBoxLayout(w)
-    v.setContentsMargins(0, 14, 8, 0)   # room under the dialog's tab bar
+    v.setContentsMargins(0, 4, 8, 0)   # (Advanced's sections: the panel has the room)
     v.setSpacing(8)
     return w, v
 
@@ -249,15 +250,31 @@ class EffectsPanel(QObject):
         name_of(self.boost).setFixedWidth(name_w)
         self.speed_slot = self._slot(self.speed, p.speed_quick)
         self.volume_slot = self._slot(self.volume, p.volume_quick)
-        self.knob_slot = self._slot(*self.knobs.values())
+        # the knobs in a grid: one column in Simple's card, two in Advanced's wide panel
+        self.knob_slot = QWidget()
+        self._knob_grid = QGridLayout(self.knob_slot)
+        self._knob_grid.setContentsMargins(0, 0, 0, 0)
+        self._knob_grid.setHorizontalSpacing(COL_GAP)
+        self._knob_grid.setVerticalSpacing(8)
+        self._two_cols = None
         # the preset clicked last, and what it goes back to (livefx.before_preset)
         self._before_preset: tuple[str, tuple[dict, tuple[float, float, bool]]] | None = None
 
-        # (Advanced's column, titled Speed & loudness: no headings inside, so it fits
-        # whole on a 1280 x 800 screen)
-        tv.setContentsMargins(0, 14, 8, 0)   # (its first row level with the others')
-        tv.addWidget(self.speed_slot)
-        tv.addWidget(self.pitch)
+        # (Advanced's Speed & loudness: the speed and pitch in one column, the loudness
+        # in the other, side by side when there's room (set_two_cols): full-width
+        # sliders were too long to aim)
+        self.trim_cols = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self.trim_cols.setSpacing(COL_GAP)
+        tv.addLayout(self.trim_cols)
+        tv.addStretch(1)
+        speed_col, loud_col = QWidget(), QWidget()
+        self.speed_col, self.loud_col = QVBoxLayout(speed_col), QVBoxLayout(loud_col)
+        for col_w, col in ((speed_col, self.speed_col), (loud_col, self.loud_col)):
+            col.setContentsMargins(0, 0, 0, 0)
+            col.setSpacing(8)
+            self.trim_cols.addWidget(col_w, 1, Qt.AlignmentFlag.AlignTop)
+        self.speed_col.addWidget(self.speed_slot)
+        self.speed_col.addWidget(self.pitch)
         # "+4.5 st from the speed" beside Keep pitch, not on a line of its own under
         # Pitch (kept empty while hidden, it left a hole in the column)
         keep_row = QHBoxLayout()
@@ -266,15 +283,14 @@ class EffectsPanel(QObject):
         keep_row.addWidget(self.pitch_note, 1)
         self.pitch_note.setContentsMargins(0, 0, 0, 0)
         self.pitch_note.setWordWrap(True)
-        tv.addLayout(keep_row)
-        tv.addSpacing(8)
-        tv.addWidget(self.volume_slot)
-        tv.addWidget(self.boost)
+        self.speed_col.addLayout(keep_row)
+        self.loud_col.addWidget(self.volume_slot)
+        self.loud_col.addWidget(self.boost)
         self.boost_hint = hint_label("")
-        tv.addWidget(self.boost_hint)
+        self.loud_col.addWidget(self.boost_hint)
         self.reverse = QCheckBox(_("Play backwards"))
-        tv.addWidget(self.reverse)
-        tv.addStretch(1)
+        self.loud_col.addWidget(self.reverse)
+        self.set_two_cols(False)
 
         v.addWidget(self.knob_slot)
         v.addWidget(p.preset_box)
@@ -333,6 +349,23 @@ class EffectsPanel(QObject):
         # (a click, on the one that's showing too)
         self.preset.activated.connect(lambda __: self._preset_picked(self.preset.currentData()))
         self._matching_preset()
+
+    def set_two_cols(self, on: bool):
+        """Speed & loudness and the knobs in two columns (Advanced, wide) or one."""
+        if on == self._two_cols:
+            return
+        self._two_cols = on
+        self.trim_cols.setDirection(QBoxLayout.Direction.LeftToRight if on
+                                    else QBoxLayout.Direction.TopToBottom)
+        knobs = list(self.knobs.values())
+        g = self._knob_grid
+        for k in knobs:
+            g.removeWidget(k)
+        rows = (len(knobs) + 1) // 2 if on else len(knobs)
+        for i, k in enumerate(knobs):
+            g.addWidget(k, i % rows, i // rows)
+        for c in range(2):
+            g.setColumnStretch(c, 1 if (on or c == 0) else 0)
 
     @staticmethod
     def _slot(*widgets: QWidget) -> QWidget:
@@ -1424,6 +1457,8 @@ class EditDialog(EditDialogParts, QDialog):
         self.btn_copy.triggered.connect(lambda: self._save(True))
         self.btn_save_more.clicked.connect(self._open_save_menu)
         save_pair.addWidget(self.btn_save_more)
+        # its icon made the arrow half 1 px taller than Save and Cancel
+        self.btn_save_more.setFixedHeight(self.btn_save.sizeHint().height())
         fl.addLayout(save_pair)
         # in Simple's Effects heading (Advanced: its Effects section): every effect off,
         # so a playing sound goes plain again at once (and a slow voice stops)
@@ -1635,8 +1670,8 @@ class EditDialog(EditDialogParts, QDialog):
         volume and knobs in Simple's cards, or back on Advanced's pages; and Reset
         effects beside whichever Effects heading is on show."""
         eff = self.effects
-        moves = ((eff.speed_slot, self.simple_speed, eff.trim_page.layout(), eff.pitch),
-                 (eff.volume_slot, self.simple_speed, eff.trim_page.layout(), eff.boost),
+        moves = ((eff.speed_slot, self.simple_speed, eff.speed_col, eff.pitch),
+                 (eff.volume_slot, self.simple_speed, eff.loud_col, eff.boost),
                  (eff.knob_slot, self.simple_fx, eff.fx_page.layout(), eff.panel.preset_box))
         for slot, simple, page, before in moves:
             parent = slot.parentWidget()
@@ -1651,6 +1686,8 @@ class EditDialog(EditDialogParts, QDialog):
             else:
                 simple.addWidget(slot)
             slot.show()
+        if not advanced:
+            eff.set_two_cols(False)   # (Advanced sets its own as it's sized)
         glow = getattr(self, "_reset_glow", None)
         if glow is not None:
             for head in (self._fx_head, self.adv.fx_head if self.adv is not None else None):

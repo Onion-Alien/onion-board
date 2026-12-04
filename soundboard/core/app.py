@@ -416,7 +416,8 @@ def set_usage_count(on: bool, heard: str = "") -> int:
     "Count me in" box. Off adds the usage count to the switched-off features in
     config.json before the app's first start, after one anonymous "opt-out/installer"
     if it was on until now (usage.opt_out: no ID); on takes it out
-    (only a box the user saw: a silent update never passes on). `heard` is the
+    (only a box the user saw: a silent update never passes on), and on a new install
+    sends one `installed` count (usage.installed). `heard` is the
     installer's "Where did you hear about Onion Board?", kept for the first-start
     event. Other settings are kept; nothing connects. No window. Returns 0 once it's
     saved, 1 if it couldn't be."""
@@ -440,6 +441,15 @@ def set_usage_count(on: bool, heard: str = "") -> int:
     cfg.net_off = [k for k in cfg.net_off if k != "usage_stats"] + ([] if on else ["usage_stats"])
     if heard:
         cfg.stats_heard = heard[:200]
+    if on:   # a new install: one `installed` count (usage.installed; nothing for an update)
+        try:
+            from soundboard.online import net
+            from soundboard.core import usage
+            net.configure_from(cfg)
+            log.info("--usage-count on: installed %s",
+                     "sent" if usage.installed(cfg) else "not sent")
+        except Exception:  # noqa: BLE001 - never in the installer's way
+            log.warning("--usage-count on: installed count failed", exc_info=True)
     if not cfg.save():
         print(f"FAIL: couldn't save {library.CONFIG_PATH}", file=sys.stderr)
         return 1

@@ -13,7 +13,7 @@ import threading
 from typing import TYPE_CHECKING
 
 import numpy as np
-from PySide6.QtCore import QEvent, QPoint, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QKeySequence
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFrame,
                                QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QLabel,
@@ -38,7 +38,10 @@ if TYPE_CHECKING:
     from soundboard.ui.sounds.dialogs import EditDialog
 
 WIDE_PX = 900       # from this wide, the section list; narrower, a picker over the panel
-NAV_W = 196         # px: the section list (as wide as Settings' own)
+NAV_W = 164         # px: the section list
+NAV_ROW_H = 30      # px: one section in it
+PANEL_MAX_W = 1100  # px: the section panel's widest (longer sliders were hard to aim)
+TWO_COLS_PX = 680   # px: from this wide, the panel's sliders sit in two columns
 ADV_THUMB = 40      # px: the pad's picture on the top line
 BODY_MIN_H = 200    # px: the sections' least height (the waveform gives way first)
 SECTIONS = ("speed", "fades", "effects", "eq", "splices")
@@ -364,6 +367,7 @@ class AdvancedView(QWidget):
 
         # the sections: a list beside one panel; narrow, a picker over the same panel
         self.body, bv = card()
+        self._body_lay = bv
         bv.setContentsMargins(8, 8, 4, 8)
         bh = QHBoxLayout()
         bh.setSpacing(12)
@@ -374,10 +378,11 @@ class AdvancedView(QWidget):
         self.nav.setObjectName("editsections")
         self.nav.setAccessibleName(_("Sections"))
         self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.nav.setIconSize(QSize(18, 18))
+        self.nav.setIconSize(QSize(16, 16))
+        self.nav.setSpacing(1)
         for key in SECTIONS:
             item = QListWidgetItem(icons.icon(SECTION_ICONS[key]), titles[key])
-            item.setSizeHint(QSize(NAV_W - 8, 38))
+            item.setSizeHint(QSize(NAV_W - 8, NAV_ROW_H))
             self.nav.addItem(item)
         self.nav.setFixedWidth(NAV_W)
         self.nav.currentRowChanged.connect(lambda r: self.show_section(SECTIONS[r]))
@@ -387,9 +392,14 @@ class AdvancedView(QWidget):
         self.nav_rule.setFixedWidth(1)
         self.nav_rule.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         bh.addWidget(self.nav_rule)
-        right = QVBoxLayout()
+        # the panel: no wider than PANEL_MAX_W, at the left (the rest stays empty)
+        self.section_panel = QWidget()
+        self.section_panel.setMaximumWidth(PANEL_MAX_W)
+        right = self._panel_lay = QVBoxLayout(self.section_panel)
+        right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(8)
-        bh.addLayout(right, 1)
+        bh.addWidget(self.section_panel, 100)
+        bh.addStretch(1)   # (only takes what's past PANEL_MAX_W, near enough)
         self.pick_row = QWidget()
         pr = QHBoxLayout(self.pick_row)
         pr.setContentsMargins(0, 0, 0, 0)
@@ -436,6 +446,11 @@ class AdvancedView(QWidget):
             self.holders[key].addWidget(s, 1)
         self.body.setMinimumHeight(BODY_MIN_H)
         v.addWidget(self.body, 3)
+        self.section_panel.installEventFilter(self)   # its width: one column or two
+        self._refit = QTimer(self)
+        self._refit.setSingleShot(True)
+        self._refit.setInterval(0)
+        self._refit.timeout.connect(self._fit_body)
         self.wide = True
 
         eff.add_effect.clicked.connect(self._pick_effect)
@@ -460,6 +475,7 @@ class AdvancedView(QWidget):
             if lab.objectName() == "section":
                 lab.hide()
         eff.eq.layout().setContentsMargins(0, EQ_TOP, 0, 0)
+        eff.eq.set_slim(True)
         eff.set_compact(True)
         self.d._show_line()
         self.hk.setText(d.hk_btn.text())
@@ -467,6 +483,8 @@ class AdvancedView(QWidget):
         self.splice_list.hook()
         self.set_wide(self.fits(width), force=True)
         self.show_section(self._section)
+        eff.set_two_cols(self.section_panel.width() >= TWO_COLS_PX)
+        self._fit_body()
 
     def detach(self):
         """Give the pages and the trim back to the Simple view."""
@@ -484,6 +502,7 @@ class AdvancedView(QWidget):
             if lab.objectName() == "section":
                 lab.show()
         eff.eq.layout().setContentsMargins(0, 0, 0, 0)
+        eff.eq.set_slim(False)
         eff.set_compact(False)
         if self.picker is not None:
             self.picker.close()
@@ -566,8 +585,28 @@ class AdvancedView(QWidget):
         self.nav.setVisible(wide)
         self.nav_rule.setVisible(wide)
         self.pick_row.setVisible(not wide)
+        self._fit_body()
         if had_focus:
             (self.nav if wide else self.picker_box).setFocus()
+
+    def _fit_body(self):
+        """The sections' card only as tall as its tallest section that doesn't scroll
+        (Speed & loudness, Fades, Equalizer): the waveform gets the rest. Effects and
+        Splices scroll in it."""
+        need = 0
+        width = self.stack.width()   # (a hidden page's own width is stale)
+        for key in ("speed", "fades", "eq"):
+            hl = self.holders[key]
+            item = hl.itemAt(0) if hl.count() else None
+            s = item.widget() if item is not None else None
+            w = s.widget() if isinstance(s, QScrollArea) else None
+            if w is not None:
+                need = max(need, w.heightForWidth(width) if w.hasHeightForWidth()
+                           else w.sizeHint().height())
+        m = self._body_lay.contentsMargins()
+        if not self.wide:   # the picker over the panel
+            need += self.pick_row.sizeHint().height() + self._panel_lay.spacing()
+        self.body.setMaximumHeight(max(BODY_MIN_H, need + m.top() + m.bottom() + 2))
 
     def fits(self, width: int) -> bool:
         """Room for the section list beside a panel that isn't squeezed."""
@@ -578,6 +617,10 @@ class AdvancedView(QWidget):
             if ((obj is self.splices and e.type() == QEvent.Type.LayoutRequest)
                     or (obj is self.editor and e.type() == QEvent.Type.Resize)):
                 self._fit_bar()   # (narrower, or a splice's Fade in / Fade out shown)
+            elif obj is self.section_panel and e.type() == QEvent.Type.Resize:
+                self.d.effects.set_two_cols(self.section_panel.width() >= TWO_COLS_PX)
+                self._fit_body()
+                self._refit.start()   # again once the columns have their new widths
         except Exception:  # noqa: BLE001
             pass
         return False

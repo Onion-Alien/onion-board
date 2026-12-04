@@ -5531,5 +5531,14 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Memerlukan Suara AI terbaru: perbarui dulu. Suara AI-lah yang membacakan suara Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Drag up or down. Double-click: back to no change": "Seret ke atas atau ke bawah. Klik dua kali: kembali tanpa perubahan"
+  "Drag up or down. Double-click: back to no change": "Seret ke atas atau ke bawah. Klik dua kali: kembali tanpa perubahan",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Perhitungan kartu grafis Anda kacau saat melatih. Tekan Lanjutkan untuk mencoba lagi, atau latih gratis di Google Colab sebagai gantinya.",
+  "Can't train here": "Tidak bisa melatih di sini",
+  "Needs AI voices": "Perlu suara AI",
+  "Needs an update": "Perlu diperbarui",
+  "Needs repair": "Perlu diperbaiki",
+  "Clip voices": "Suara dari klip",
+  "Sounds and typed words in the voice of a short clip": "Suara dan kata yang diketik dengan suara dari klip pendek",
+  "Trained voices": "Suara terlatih",
+  "Voices you trained yourself: import one, or train one here": "Suara yang kamu latih sendiri: impor atau latih di sini"
 }

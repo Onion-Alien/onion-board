@@ -5531,5 +5531,14 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "最新の AI ボイスが必要です: 先に更新してください。Kokoro ボイスは AI ボイスが読み上げます。",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Drag up or down. Double-click: back to no change": "上下にドラッグ。ダブルクリックで変更なしに戻す"
+  "Drag up or down. Double-click: back to no change": "上下にドラッグ。ダブルクリックで変更なしに戻す",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "学習中にグラフィックボードの計算がおかしくなりました。「再開」を押してもう一度試すか、代わりに Google Colab で無料で学習してください。",
+  "Can't train here": "この PC では学習できません",
+  "Needs AI voices": "AI ボイスが必要",
+  "Needs an update": "更新が必要",
+  "Needs repair": "修復が必要",
+  "Clip voices": "クリップのボイス",
+  "Sounds and typed words in the voice of a short clip": "短いクリップの声でサウンドや入力した文を再生",
+  "Trained voices": "学習したボイス",
+  "Voices you trained yourself: import one, or train one here": "自分で学習させたボイス：読み込むか、ここで学習"
 }

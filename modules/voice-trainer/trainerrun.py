@@ -11,7 +11,9 @@ is run in this module's own namespace, with these changes for this add-on:
   GitHub, code and weights, every time it starts) is left out. It only went to the
   TensorBoard log;
 - its folder is the one in ONIONBOARD_BEATRICE_TRAINER (it looks for a .git folder
-  otherwise, which the downloaded copy hasn't got).
+  otherwise, which the downloaded copy hasn't got);
+- its checks that the sums are still numbers (`assert x.isfinite().all()`) say so when
+  they fail, so train.py can tell them from its other checks (a bare AssertionError).
 
 On Windows each of its data loader's workers starts this file again as `__mp_main__`:
 the trainer's classes are defined here as it's imported, so a worker can unpickle them,
@@ -20,6 +22,7 @@ and its training only runs in the real `__main__`.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import types
 from pathlib import Path
@@ -29,6 +32,8 @@ import torch
 import torchaudio
 
 TRAINER = Path(os.environ.get("ONIONBOARD_BEATRICE_TRAINER", "beatrice-trainer")).resolve()
+NOT_FINITE = "onionboard: not finite"   # (train.py reads it)
+_FINITE_CHECK = re.compile(r"^(\s*assert \w+\.isfinite\(\)\.all\(\))$", re.M)
 
 
 def _load(uri, *_a, **_k):
@@ -58,6 +63,9 @@ def _patched(src: str) -> str:
         if src.count(old) != 1:
             raise SystemExit(f"this beatrice-trainer isn't the one the add-on knows ({old!r})")
         src = src.replace(old, new)
+    src, n = _FINITE_CHECK.subn(rf'\1, "{NOT_FINITE}"', src)   # (the same lines: tracebacks match)
+    if not n:
+        raise SystemExit("this beatrice-trainer isn't the one the add-on knows (no NaN checks)")
     return src
 
 

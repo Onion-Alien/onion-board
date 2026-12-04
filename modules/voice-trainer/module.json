@@ -1,7 +1,7 @@
 {
   "id": "voice-trainer",
   "name": "Voice trainer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "service",
   "description": "Trains an AI voice of your own from your clips on an NVIDIA graphics card, then runs it live on your CPU like the other AI voices.",
   "command": ["{python}", "{dir}/train.py"],

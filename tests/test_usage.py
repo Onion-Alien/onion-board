@@ -274,6 +274,49 @@ def test_unticking_sends_one_anonymous_opt_out(sent, app_dir, monkeypatch):
     assert _names(_body(sent[-1][0])["events"]) == ["opt-out/settings"]
 
 
+def test_a_new_install_sends_one_installed_count_with_its_id(sent, app_dir, monkeypatch):
+    """The installer's last step with Count me in ticked: one `installed` with the tag the
+    first start then sends too, so an install that never starts shows. Only once, and
+    never for a copy counted before (an update or a reinstall over old settings)."""
+    monkeypatch.setattr(app, "APP_DIR", app_dir)
+    monkeypatch.setattr(applog, "setup", lambda d: d / "log")
+    assert app.set_usage_count(True, "Reddit") == 0
+    ((req, feature),) = sent
+    body = _body(req)
+    assert feature == usage.FEATURE and _names(body["events"]) == ["installed"]
+    cfg = Config.load()
+    assert cfg.stats_id and cfg.stats_installed and body["install"] == usage.user_tag(cfg.stats_id)
+    usage.maybe_send(cfg)   # the app's first count: the same tag, and its first start
+    assert _body(sent[1][0])["install"] == body["install"]
+    assert "first-start/heard-reddit" in _names(_body(sent[1][0])["events"])
+    assert app.set_usage_count(True) == 0 and len(sent) == 2   # ticked again: nothing
+    Config(stats_sent=5.0, stats_id="a" * 32).save()   # a reinstall over old settings
+    assert app.set_usage_count(True) == 0 and len(sent) == 2
+
+
+@pytest.mark.parametrize("why", ["unticked", "offline", "tor", "no-stats", "source"])
+def test_the_installed_count_follows_every_switch(sent, app_dir, monkeypatch, why):
+    monkeypatch.setattr(app, "APP_DIR", app_dir)
+    monkeypatch.setattr(applog, "setup", lambda d: d / "log")
+    if why == "unticked":
+        assert app.set_usage_count(False) == 0
+        sent.clear()   # its one anonymous opt-out
+        assert not usage.installed(Config.load())
+    else:
+        if why == "offline":
+            Config(net_offline=True).save()
+        elif why == "tor":
+            Config(net_mode=net.TOR).save()
+            monkeypatch.setattr(net, "_mode", net.TOR)
+            monkeypatch.setattr(net, "configure_from", lambda cfg: None)
+        elif why == "no-stats":
+            monkeypatch.setenv("ONIONBOARD_NO_STATS", "1")
+        else:
+            monkeypatch.setattr(sys, "frozen", False, raising=False)
+        assert app.set_usage_count(True) == 0
+    assert sent == []
+
+
 def test_no_opt_out_in_tor_mode(sent, monkeypatch):
     """SECURITY.md: the opt-out is never sent in Tor mode, from Settings either (the
     installer's path already checked; Settings' switch didn't)."""
@@ -546,6 +589,14 @@ def test_a_freeze_says_its_caller_what_it_waited_in_how_long_and_who_was_busy(tm
     _freeze(f, "still frozen", 0, 'Thread "calm" (13), 2% CPU:\n'
             '  File "soundboard\\audio\\engine.py", line 9, in _loop\n')
     assert name(usage._report_event(f)).endswith("~threading.wait/never-ended/idle")
+    # a thread on the CPU that ran none of its Python (waiting for Python's lock that
+    # the window held) is never the one blamed; a thread that worked still is
+    waiter = ('Thread "mic" (14), 93% CPU, likely waiting for Python\'s lock:\n'
+              '  File "soundboard\\mic\\micring.py", line 709, in _loop\n')
+    _freeze(f, "12 s", 0, waiter)
+    assert name(usage._report_event(f)).endswith("/lasted-10-30s/busy-waiting")
+    _freeze(f, "12 s", 0, waiter + hog)
+    assert name(usage._report_event(f)).endswith("/busy-thread@soundboard/online/radio.py:400")
     # stuck in our own line (time.sleep has no frame): no library part
     _freeze(f, "12 s", 0, "", inner="")
     assert name(usage._report_event(f)) == ("freeze/1.9.28@soundboard/mic/voicesdk.py:80"
@@ -1103,6 +1154,28 @@ def test_a_quit_sends_what_waits_for_the_next_count(sent, app_dir):
     assert sent[0][1] == "usage_stats"
     assert cfg.stats_used == [] and cfg.stats_tabs == [] and cfg.stats_events == []
     assert cfg.stats_sent == 1e18                  # the daily count is still its own
+
+
+def test_a_quit_before_the_first_count_sends_the_first_start_once(sent, app_dir):
+    """Closed within the first minute: the first start still counts (marked at_quit), and
+    the next start's daily count doesn't send it again."""
+    cfg = Config(stats_problems_seen=1.0, stats_heard="YouTube")
+    finish = usage.at_quit(cfg, app_dir=app_dir)
+    assert finish() is True
+    assert _names(_body(sent[0][0])["events"]) == ["first-start/heard-youtube/at-quit"]
+    assert cfg.stats_first_sent and not cfg.stats_sent
+    assert usage.at_quit(cfg, app_dir=app_dir) is None   # a second quick quit: nothing waits
+    usage.maybe_send(cfg)   # the next start's daily count
+    assert not any(n.startswith("first-start") for n in _names(_body(sent[-1][0])["events"]))
+    assert cfg.stats_sent
+
+
+def test_a_quick_quit_that_cant_send_leaves_the_first_start_to_the_daily(sent, app_dir,
+                                                                        monkeypatch):
+    monkeypatch.setattr(usage, "send", lambda *a, **k: False)
+    cfg = Config(stats_problems_seen=1.0)
+    assert usage.at_quit(cfg, app_dir=app_dir)() is False
+    assert not cfg.stats_first_sent
 
 
 def test_a_quit_with_nothing_waiting_sends_nothing(sent, app_dir):

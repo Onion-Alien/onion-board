@@ -667,6 +667,11 @@ class Config:
     # the installer's "Where did you hear about Onion Board?", sent once with the
     # first-start event (usage.heard_tag tidies it, or drops it)
     stats_heard: str = ""
+    # when the installer's one `installed` count was tried (usage.installed), and whether
+    # the first-start event already went with a quit before the first daily count
+    # (usage.at_quit), so the daily count doesn't send it again
+    stats_installed: float = 0.0
+    stats_first_sent: bool = False
     # tabs opened since the last daily count, and the newest crash / freeze report
     # already counted (its file time)
     stats_tabs: list[str] = field(default_factory=list)

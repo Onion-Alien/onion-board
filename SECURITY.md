@@ -162,10 +162,12 @@ runs in the installed app: a copy running from source never sends it.
 
 **When:** once a day (the first start on a new day on your PC's clock, or a whole day
 since the last one), 60 s after start, and checked every 6 hours for an app left
-running; also once when you click *Update now*. And when you close the app, what waits
+running; also once when you click *Update now*, and once at the end of a new install
+(below). And when you close the app, what waits
 for the next count (tabs opened and features used since the last one, one-off and problem
 events, `run.end`) goes then, so a last day of use isn't lost: the same
-names the next count would send, never the daily count itself, and the close waits
+names the next count would send (and `first-start` if the app is closed before its
+first daily count, marked `at_quit`), never the daily count itself, and the close waits
 2 s at most (if it can't send, they wait for the next count as before).
 
 **Where and how:** one HTTPS POST to `onion-board-count.onion-alien.workers.dev/v2/events`,
@@ -227,6 +229,11 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
 
 **Once-only events:**
 
+- A new install with *Count me in* ticked: `installed`, sent by the installer's last
+  step (it runs `OnionBoard.exe --usage-count on`; the installer waits at most 5 s, and
+  not in Tor mode). It carries the same random ID the app's first start then uses, so an
+  install that never starts can be told apart. Never for an update, a reinstall over an
+  existing copy's settings, or a silent install.
 - The very first send: `first-start` (`first-start/heard-<where>` if you picked where you
   heard about the app on the installer's last page: YouTube, Reddit, Google, a friend,
   or a short name you typed under Other. YouTube, Reddit and Google have an optional box
@@ -508,8 +515,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   problem twice in one send is one event with a count. A freeze also says how long it lasted
   (`lasted-under-10s`, `lasted-10-30s`, `lasted-30s-2m`, `lasted-2m-plus` or
   `never-ended`) and whether the window itself was busy, another part of the app was
-  (with its line of Onion Board's code) or nothing was (`busy-window`,
-  `busy-thread@…`, `idle`), with its length in whole seconds when the report says it
+  (with its line of Onion Board's code), other parts only waited for Python's lock
+  meanwhile, or nothing was (`busy-window`, `busy-thread@…`, `busy-waiting`, `idle`),
+  with its length in whole seconds when the report says it
   (`lasted_s`). Each also has its **whole stack** (`trace`, up to 32 frames, the
   outermost and the deepest when it's longer): Onion Board's own frames as above, a
   library's as its module, line and function only (`numpy.core.fromnumeric:42:sum`,

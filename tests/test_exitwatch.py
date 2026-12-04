@@ -570,10 +570,11 @@ def test_qt_losing_every_screen_says_so_at_the_next_start(tmp_path, monkeypatch)
     attrs = event["attrs"]
     assert attrs["qt_fatal"] == "cannot-create-window-no-screens-available"
     assert attrs["screen_keep"] == "no" and attrs["screen_held"] == 0
+    assert attrs["screen_stood_in"] == 0
     assert attrs["screen_monitors"] == 0
     assert "screen_change_s" not in attrs   # only screenkeep hears the change
     assert names and not any(n in json.dumps(event) for n in names)
-    assert "Screens:  keep no, held 0, monitors 0" in path.read_text(encoding="utf-8")
+    assert "Screens:  keep no, held 0, stood_in 0, monitors 0" in path.read_text(encoding="utf-8")
 
 
 @windows_x64
@@ -611,3 +612,23 @@ def test_the_heartbeat_keeps_the_screens(app_dir, monkeypatch):
 ])
 def test_screen_attrs_send_only_counts_seconds_and_yes_no(screens, want):
     assert exitwatch.screen_attrs({"screens": screens}) == want
+
+
+def test_a_qt_fatal_names_our_line_in_the_built_app(monkeypatch):
+    r"""The built app names its code files from the bundle's root (`soundboard\ui\x.py`,
+    no folder in front). Qt's fatal still gets our line, or a report can't say which of
+    our calls made Qt give up."""
+    import traceback
+    frames = [traceback.FrameSummary("main.py", 84, "<module>"),
+              traceback.FrameSummary(r"soundboard\core\app.py", 924, "main"),
+              traceback.FrameSummary(r"soundboard\ui\window\windowtoasts.py", 12, "toast"),
+              traceback.FrameSummary(r"soundboard\core\applog.py", 227, "qt_handler"),
+              traceback.FrameSummary(r"C:\src\soundboard\core\exitwatch.py", 357, "x")]
+    monkeypatch.setattr(traceback, "extract_stack", lambda: frames)
+    assert exitwatch._own_frames() == ["soundboard/core/app.py:924:main",
+                                       "soundboard/ui/window/windowtoasts.py:12:toast"]
+    attrs = exitwatch.qt_fatal_attrs({"qt_fatal": {
+        "message": "Cannot create window: no screens available", "thread": "MainThread",
+        "frames": exitwatch._own_frames()}})
+    assert attrs["qt_where"] == "soundboard/ui/window/windowtoasts.py:12"
+    assert attrs["qt_fatal"] == "cannot-create-window-no-screens-available"

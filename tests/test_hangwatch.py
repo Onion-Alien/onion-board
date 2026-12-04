@@ -10,6 +10,7 @@ import pytest
 from PySide6.QtCore import QCoreApplication, QEvent
 
 from soundboard.core.hangwatch import HangWatch
+from conftest import real_pc_timing
 
 # Long enough that a busy machine (the full suite on every core) or another test's
 # leftover events can't pass for a freeze; the freeze below is twice as long.
@@ -62,9 +63,23 @@ def test_a_frozen_window_logs_what_it_was_doing_once(qapp, caplog, tmp_path, mon
         hw.stop()
 
 
+@pytest.fixture
+def app_switch():
+    """Python's lock handed over as often as in the app (app.SWITCH_S): there, a thread
+    running Python can't keep it from the watch for long, so a watch kept waiting
+    means a native call held it."""
+    from soundboard.core import app
+    old = sys.getswitchinterval()
+    sys.setswitchinterval(app.SWITCH_S)
+    yield
+    sys.setswitchinterval(old)
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="thread CPU times are read on Windows")
-def test_a_freeze_report_says_how_busy_each_thread_was(qapp, tmp_path, monkeypatch):
-    """A window asleep (waiting) uses no CPU; a thread spinning uses a whole core."""
+def test_a_freeze_report_says_how_busy_each_thread_was(qapp, tmp_path, monkeypatch,
+                                                       app_switch):
+    """A window asleep (waiting) uses no CPU; a thread spinning uses a whole core, and
+    as it runs its own Python, it isn't taken for one waiting for Python's lock."""
     from soundboard.core import applog
     monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
     go = threading.Event()
@@ -82,10 +97,54 @@ def test_a_freeze_report_says_how_busy_each_thread_was(qapp, tmp_path, monkeypat
         assert int(re.search(r"^Window CPU: (\d+)%", text, re.M).group(1)) < 30
         assert int(re.search(r'^Thread "spinner" \(\d+\), (\d+)% CPU:', text,
                              re.M).group(1)) >= 30
+        assert "Python's lock" not in text   # running its own Python: not waiting
     finally:
         hw.stop()
         go.set()
         worker.join()
+
+
+@real_pc_timing
+@pytest.mark.skipif(sys.platform != "win32", reason="thread CPU times are read on Windows")
+def test_a_thread_spinning_for_pythons_lock_is_not_blamed(qapp, tmp_path, monkeypatch,
+                                                          app_switch):
+    """One thread keeps Python's lock in native calls (as the window does stuck in Qt or
+    a page fault); another, a mic-feed-like loop, only waits for it and spins a core
+    doing so. The report marks it as waiting and the count doesn't blame its line."""
+    import ctypes
+
+    from soundboard.core import applog, usagereports
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    go = threading.Event()
+    keeps_lock = ctypes.PyDLL("kernel32").Sleep   # PyDLL: the call keeps the GIL
+
+    def holder():
+        while not go.is_set():
+            keeps_lock(40)
+            time.sleep(0.002)
+
+    def feed():
+        while not go.is_set():
+            time.sleep(0.0005)
+    workers = [threading.Thread(target=holder, name="holder", daemon=True),
+               threading.Thread(target=feed, name="feed", daemon=True)]
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    for w in workers:
+        w.start()
+    try:
+        frozen_in_a_long_wait(hw, HANG_S * 2)
+        text = hw.saved.read_text(encoding="utf-8")
+        assert re.search(r"^Watch waited for Python's lock: \d+ ms a time$", text, re.M)
+        head = re.search(r'^Thread "feed" .*$', text, re.M).group(0)
+        assert head.endswith("likely waiting for Python's lock:"), head
+        window, _, others = text.partition("\nOther threads\n")
+        assert usagereports._busy(window, others) == "busy-waiting"
+    finally:
+        hw.stop()
+        go.set()
+        for w in workers:
+            w.join()
 
 
 def waiting_in_a_worker(go):

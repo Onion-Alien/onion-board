@@ -5634,5 +5634,14 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "A legújabb AI hangok kellenek hozzá: előbb frissítsd. Azok olvassák fel a Kokoro hangokat.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Drag up or down. Double-click: back to no change": "Húzd fel vagy le. Dupla kattintás: vissza változás nélkülire"
+  "Drag up or down. Double-click: back to no change": "Húzd fel vagy le. Dupla kattintás: vissza változás nélkülire",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Tanítás közben elromlottak a videokártyád számításai. Nyomd meg a Folytatást, és próbáld újra, vagy tanítsd be helyette ingyen a Google Colabon.",
+  "Can't train here": "Itt nem lehet tanítani",
+  "Needs AI voices": "AI hangok kellenek",
+  "Needs an update": "Frissítés kell",
+  "Needs repair": "Javítás kell",
+  "Clip voices": "Klip-hangok",
+  "Sounds and typed words in the voice of a short clip": "Hangok és begépelt szöveg egy rövid klip hangján",
+  "Trained voices": "Tanított hangok",
+  "Voices you trained yourself: import one, or train one here": "Saját tanítású hangok: importálj egyet, vagy taníts itt"
 }

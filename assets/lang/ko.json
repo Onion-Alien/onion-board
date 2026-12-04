@@ -5531,5 +5531,14 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "최신 AI 음성이 필요합니다: 먼저 업데이트하세요. Kokoro 음성은 AI 음성이 읽어 줍니다.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Drag up or down. Double-click: back to no change": "위아래로 드래그. 더블 클릭: 변경 없음으로 되돌리기"
+  "Drag up or down. Double-click: back to no change": "위아래로 드래그. 더블 클릭: 변경 없음으로 되돌리기",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "학습 중에 그래픽 카드의 계산이 잘못됐습니다. 계속을 눌러 다시 시도하거나, 대신 Google Colab에서 무료로 학습하세요.",
+  "Can't train here": "여기서는 학습할 수 없음",
+  "Needs AI voices": "AI 음성 필요",
+  "Needs an update": "업데이트 필요",
+  "Needs repair": "복구 필요",
+  "Clip voices": "클립 음성",
+  "Sounds and typed words in the voice of a short clip": "짧은 클립의 목소리로 사운드와 입력한 글",
+  "Trained voices": "학습한 음성",
+  "Voices you trained yourself: import one, or train one here": "직접 학습한 음성: 가져오거나 여기서 학습"
 }

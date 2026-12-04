@@ -5634,5 +5634,14 @@
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Θέλει τις πιο νέες φωνές AI: ενημέρωσέ τες πρώτα. Αυτές διαβάζουν τις φωνές Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
   "{language} · Kokoro": "{language} · Kokoro",
-  "Drag up or down. Double-click: back to no change": "Σύρε πάνω ή κάτω. Διπλό κλικ: πίσω χωρίς αλλαγή"
+  "Drag up or down. Double-click: back to no change": "Σύρε πάνω ή κάτω. Διπλό κλικ: πίσω χωρίς αλλαγή",
+  "Your graphics card's sums went wrong while training. Press Resume to try again, or train it for free on Google Colab instead.": "Οι υπολογισμοί της κάρτας γραφικών σου χάλασαν κατά την εκπαίδευση. Πάτα Συνέχεια για να ξαναδοκιμάσεις ή εκπαίδευσέ την δωρεάν στο Google Colab.",
+  "Can't train here": "Δεν γίνεται εκπαίδευση εδώ",
+  "Needs AI voices": "Χρειάζεται φωνές AI",
+  "Needs an update": "Χρειάζεται ενημέρωση",
+  "Needs repair": "Χρειάζεται επισκευή",
+  "Clip voices": "Φωνές από κλιπ",
+  "Sounds and typed words in the voice of a short clip": "Ήχοι και γραπτές λέξεις με τη φωνή ενός σύντομου κλιπ",
+  "Trained voices": "Εκπαιδευμένες φωνές",
+  "Voices you trained yourself: import one, or train one here": "Φωνές που εκπαίδευσες εσύ: εισήγαγε μία ή εκπαίδευσε μία εδώ"
 }
