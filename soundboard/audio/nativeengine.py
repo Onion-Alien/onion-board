@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 3
+ABI = 4
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -45,10 +45,12 @@ LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
-F_LOOP, F_PREVIEW, F_PAUSED = 1, 2, 4
+F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED = 1, 2, 4, 8
 MIC_OFF, MIC_RUNNING, MIC_BACK = 0, 1, 2   # the mic pump's state
 MIC_BLOCK = 480        # the most frames of clean mic in one of its blocks
 MAX_SEC = 8
+AA_MAX = 255          # the live speed's lowpass taps, at most
+MIN_SPEED, MAX_SPEED = 0.25, 4.0   # the live speeds a lane plays (others: Python)
 
 
 class Sos(ctypes.Structure):
@@ -70,6 +72,8 @@ class Params(ctypes.Structure):
         ("duck_db", c_float), ("mono", c_int), ("limiter", c_int), ("safety", c_int),
         ("soft", c_int), ("pad_", c_int),
         ("mono_coef", c_double * 80), ("mono_tune", c_double * 3),
+        ("speed", c_double), ("pitch_st", c_double), ("aa_n", c_int), ("pa_key", c_int),
+        ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
     ]
 
     def __init__(self, **kw):
@@ -77,6 +81,8 @@ class Params(ctypes.Structure):
         self.size = ctypes.sizeof(Params)
         self.sounds = self.bus = self.send = self.out = 1.0
         self.loud_ceiling = 1.0
+        self.speed = 1.0
+        self.pa_key = -1
         for k, v in kw.items():
             if isinstance(v, (list, tuple)):
                 getattr(self, k)[:] = v
@@ -308,9 +314,10 @@ class NativeEngine:
     # ------------------------------------------------------------------ voices
     def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
              fade_in: float = 0.0, fade_out: float = 0.0, speed: float = 1.0,
-             preview: bool = False, paused: bool = False) -> int:
+             preview: bool = False, paused: bool = False, fixed: bool = False) -> int:
         """Start `data` (48 kHz stereo, see playable) on `lane`; its handle, or 0 (not
-        taken: Python plays it)."""
+        taken: Python plays it). `fixed`: the app's own playback, which the live speed and
+        pitch leave alone."""
         if not playable(data):
             return 0
         with self.lock:
@@ -322,7 +329,7 @@ class NativeEngine:
                 return 0
             h = next(self._ids) & 0xFFFFFFFF or next(self._ids)
             flags = ((F_LOOP if loop else 0) | (F_PREVIEW if preview else 0)
-                     | (F_PAUSED if paused else 0))
+                     | (F_PAUSED if paused else 0) | (F_FIXED if fixed else 0))
             ok = self.hold.ob_eng_play(lane, h, sid, float(gain), flags, int(start),
                                        float(fade_in), float(fade_out), float(speed))
             return h if ok else 0

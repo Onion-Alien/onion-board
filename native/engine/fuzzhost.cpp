@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 3;
+constexpr int LANES = 3, RINGS = 10, ABI = 4;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -204,6 +204,11 @@ struct Params {
     int mono, limiter, safety, soft, pad_;
     double mono_coef[80];
     double mono_tune[3];
+    double speed, pitch_st;
+    int aa_n, pa_key;
+    float aa[255];
+    int pad2_;
+    Sos pa;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -261,6 +266,14 @@ static void make_params(Rng &r, Params &p) {
     p.mono_tune[0] = -0.35, p.mono_tune[1] = -0.10, p.mono_tune[2] = 1.4125;
     if (r.below(10) == 0)
         p.mono_tune[r.below(3)] = r.hostile();
+    // the live speed and pitch: mostly in range, now and then anything
+    p.speed = r.below(3) ? 1.0 : (r.below(8) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
+    p.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 72 : (double)r.hostile());
+    p.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(128) + 1 : r.below(600) - 100);
+    for (int k = 0; k < 255; ++k)
+        p.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
+    p.pa_key = r.below(2) ? -1 : r.below(30000);
+    make_sos(r, p.pa);
 }
 
 constexpr int NB = 48;
@@ -300,7 +313,7 @@ static void python_side(double secs, uint64_t seed) {
                 if (!h)
                     ++h;
                 bool hostile = r.below(10) == 0;
-                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(8),
+                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(16),
                      r.below(4) ? r.below((int)b.frames) : (i64)r.next() - 100,
                      hostile ? r.hostile() : r.unit() * 0.05f,
                      hostile ? r.hostile() : r.unit() * 0.2f,
