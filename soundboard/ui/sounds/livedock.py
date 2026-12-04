@@ -7,10 +7,12 @@ The body is the Sounds tab's one SpeedPitchButton(inline=True).pop: the same wid
 the player bar's button used to pop up, made once (folding never makes them again or
 connects anything twice). Folded, the panel is hidden: it takes no Tab stops, and what
 plays keeps playing with the same speed, pitch and effects. Shut on every start; open
-or shut, it stays that way while you move round the app."""
+or shut, it stays that way while you move round the app. Open, a left click anywhere
+else in the window folds it, as a click outside a dialog closes it (kit/modals.py);
+the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPoint, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
@@ -114,6 +116,30 @@ class _View(QScrollArea):
         return QSize(0, 0)
 
 
+class _ClickOutside(QObject):
+    """On the app while the panel is open: a left press in the dock's window, off the
+    panel, the header and the player bar's button (those open and fold it themselves),
+    folds it, and the press goes on to what it was on. A press in another window (a
+    menu or a dialog the panel opened) leaves it open."""
+
+    def __init__(self, dock: LiveDock):
+        super().__init__(dock)
+        self.dock = dock
+
+    def eventFilter(self, obj, ev):   # noqa: N802 - Qt API
+        if (ev.type() == QEvent.Type.MouseButtonPress
+                and ev.button() == Qt.MouseButton.LeftButton and isinstance(obj, QWidget)):
+            dock = self.dock
+            # where it was, not who got it: a press the knob under it passes on reaches
+            # the page round the panel too
+            at = ev.globalPosition().toPoint()
+            if (dock.panel.isVisible() and obj.window() is dock.window()
+                    and not any(w.isVisible() and w.rect().contains(w.mapFromGlobal(at))
+                                for w in (dock.panel, dock, dock.btn))):
+                dock.set_open(False)
+        return False
+
+
 class LiveDock(QWidget):
     """The header, the top line of the player bar's card, and, open, the Live controls
     in a panel of their own floating over the pads right above it (`float_over`): no
@@ -150,6 +176,7 @@ class LiveDock(QWidget):
         self.view.setWidget(btn.pop)
         pl.addWidget(self.view)
         self.panel.hide()
+        self._outside = _ClickOutside(self)   # (its own object: gone with the dock)
         self._host = self._below = self._above = None
         self.header.toggled.connect(self._toggled)
         btn.pop.installEventFilter(self)   # its height changes: so does the panel's
@@ -193,6 +220,9 @@ class LiveDock(QWidget):
             self._place()   # (measured again now it's laid out)
         if inside and not on:   # the focus was in what folded away: back to the header
             self.header.setFocus(Qt.FocusReason.OtherFocusReason)
+        app = QApplication.instance()
+        if app is not None:   # watched only while open: folded, clicks cost nothing
+            (app.installEventFilter if on else app.removeEventFilter)(self._outside)
         self.toggled.emit(on)
 
     def room(self) -> int:
