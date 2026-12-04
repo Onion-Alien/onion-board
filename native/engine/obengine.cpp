@@ -14,8 +14,9 @@
 //     (destination.Processor), lowering the sounds while you talk (Ducker), phase-aware
 //     mono (SmartMono), the mic and its gate, the limiters. Python sends the chain's
 //     settings as one Params block through a triple buffer (ob_eng_params).
-// A lane can also run with no device (ob_eng_pull + ob_eng_render): the tests, and later
-// the mic effect's pump, pull blocks from it on their own thread.
+// A lane can also run with no device (ob_eng_pull + ob_eng_render): the tests pull blocks
+// from it on their own thread, and the mic effect's pump (ob_mp_*, at the end) runs the send
+// lane on its own thread, paced by the clean mic the effect publishes.
 //
 // The audio callback never calls into Python, never allocates, never locks and never waits.
 // What it owns (voices, chain state, ring read positions) is touched by it alone; what
@@ -30,6 +31,12 @@
 #include <initializer_list>
 #include <cstring>
 #include <math.h>
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <pthread.h>
+#include <time.h>
+#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -59,7 +66,7 @@ extern "C" int ob_smartmono(const double *coef, double *fstate, double *bands, d
 
 namespace {
 
-constexpr int ABI = 2;
+constexpr int ABI = 3;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -262,6 +269,8 @@ struct Lane {
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
     float act = 0.0f;           // the lane's own fade in / out (want_active)
+    // the mic effect's pump: this block's mic, handed in (nullptr: the mic ring's)
+    const float *mic_feed = nullptr, *mic_cur = nullptr;
     int have_params = 0;        // settings came since the lane opened
     std::atomic<int> want_active{0};
     // scratch
@@ -1018,7 +1027,13 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     vol(L, G_BUS, bus, n, p.bus);
     // shaped for whoever listens (EngineBus._send_bus)
     eq_run(L, L->eq_s, bus, n, p.eq_sounds != 0, p.eq_key, p.eq);
-    bool have_mic = ring_read(L->rings[RING_MIC], L->mic, n);
+    bool have_mic;
+    if (L->mic_cur) {   // the pump's: the mic block this block was made from, as it is
+        memcpy(L->mic, L->mic_cur, bytes);
+        have_mic = true;
+    } else {
+        have_mic = ring_read(L->rings[RING_MIC], L->mic, n);
+    }
     if (p.send_shape) {
         dest_run(L, p, bus, n);
         float *g = L->tmp;
@@ -1109,6 +1124,7 @@ void mix(Lane *L, float *out, int frames) {
     for (int at0 = 0; at0 < frames; at0 += CHUNK) {
         int n = frames - at0 < CHUNK ? frames - at0 : CHUNK;
         int a = 0;
+        L->mic_cur = L->mic_feed ? L->mic_feed + (size_t)at0 * CH : nullptr;
         float q = chain(L, p, out + (size_t)at0 * CH, n, &a);
         if (q > pk)
             pk = q;
@@ -1202,7 +1218,10 @@ void reset(Lane *L) {
     L->active.store(0, std::memory_order_relaxed);
 }
 
+void pump_off(int lane);   // the mic effect's pump (below)
+
 void close_lane(Lane *L) {
+    pump_off(L->id);   // it mixes this lane on its own thread: stopped first
     if (L->open) {
         ma_device_uninit(&L->dev);
         ma_context_uninit(&L->ctx);
@@ -1243,6 +1262,391 @@ struct Init {
         }
     }
 } g_init;
+
+// ------------------------------------------------------------------ the mic effect's pump
+//
+// What others hear goes into the mic effect (native/directmic/obmic.cpp) through its ring
+// file, paced by the clean mic the effect publishes into the same file (the layout:
+// soundboard/mic/directmic.py). Python's pump (micring.DirectMicStream) does it with the
+// GIL: whenever the UI held Python's lock past the effect's cushion, the effect filled the
+// gap with the clean mic (silence with a voice changer on) and the sounds dropped out.
+// This pump does it on its own thread with no Python: each block of clean mic is mixed
+// through the send lane (sounds, radio, programs, the whole chain) and written into the
+// ring. Python still gets every block, late or not (the meter, mic check, recordings) and
+// may hand back its voice effects' version of it (an insert): used when it comes before the
+// effect needs the block; otherwise that block's voice is the clean mic, or silence when
+// the voice is changed (no real voice let out), and the sounds go on either way. The
+// switch between them is an offset ramp, never a step.
+//
+// Python starts it from a steady state (the clean mic live, at RATE) and takes over again
+// once it stops, or hands back by itself (the clean mic stopped, another publisher, a gap):
+// Python's pump handles every (re)start, as before.
+namespace mp {
+
+constexpr int HEADER = 4096, CAPACITY = 1 << 16, MIC_CAPACITY = 1 << 15;
+constexpr int SLOT_OFFSET = 256, SLOTS = 16, SLOT_SIZE = 64;
+constexpr u32 MAGIC = 0x434D424F, VERSION = 2;
+// header offsets (micring.HEAD)
+constexpr int H_MAGIC = 0, H_VERSION = 4, H_RATE = 8, H_CAPACITY = 12, H_WRITE_POS = 16,
+              H_BOARD_TICK = 24, H_MIC_CAPACITY = 48, H_PUBLISHER = 52, H_MIC_WRITE_POS = 56,
+              H_MIC_RATE = 64, H_LEAD = 68, H_MIC_TICK = 72, H_SYNC_SEQ = 88, H_SYNC_WP = 96,
+              H_SYNC_MIC = 104;
+// slot offsets (micring.SLOT)
+constexpr int S_OWNER = 0, S_TICK = 16, S_READ_POS = 24;
+constexpr int BLOCK = 480;           // micring.BLOCK: the clean mic taken this much at a time
+constexpr int QCAP = 128;            // blocks queued for Python / its answers (a power of two)
+constexpr int PENDING = 64;          // blocks taken, waiting for their insert (0.64 s)
+constexpr i64 MIC_LIVE_MS = 150, ALIVE_MS = 250, AHEAD_MS = 50;   // micring's
+constexpr i64 POS_MAX = (i64)1 << 52;
+constexpr int DECLICK = 120;         // 2.5 ms: the offset ramp when the voice's source changes
+constexpr double MIN_WAIT_S = 0.015; // an insert is waited for at least this long...
+constexpr double MAX_WAIT_S = 0.25;  // ...and never longer than this
+constexpr int URGENT = 3 * BLOCK + BLOCK / 2;   // the effect wants two blocks ahead when it reads
+enum { SRC_CLEAN = 0, SRC_INSERT = 1, SRC_SILENT = 2 };
+enum { OFF = 0, RUNNING = 1, BACK = 2 };
+enum { ST_EMITTED, ST_INSERTED, ST_LATE, ST_CLEAN, ST_LOST, ST_HANDBACKS, ST_N };
+
+struct Block {
+    i64 seq, mic_end;
+    int n;
+    double t;                        // when it was taken (seconds, the pump's clock)
+    float x[BLOCK * CH];
+};
+
+struct Result {
+    std::atomic<i64> seq{-1};
+    int n = 0;
+    float y[BLOCK * CH];
+};
+
+struct Pump {
+    std::atomic<int> state{OFF};
+    std::atomic<int> run{0};
+    int lane = 0;
+    uint8_t *base = nullptr;
+    i64 mic_pos = 0;
+    u32 publisher = 0;
+    std::atomic<i64> pos_pub{0};
+    // to Python (one producer: the pump; one consumer: Python's thread)
+    Block q[QCAP];
+    std::atomic<i64> qhead{0}, qtail{0};
+    Result res[QCAP];                 // Python's answers, by seq
+    std::atomic<int> f_insert{0}, f_changed{0}, f_dead{-1};
+    // the pump's own
+    Block pend[PENDING];
+    int pstart = 0, pn = 0;
+    i64 seq = 0;
+    float voice[BLOCK * CH], out[BLOCK * CH], mono[BLOCK];
+    float last_v[CH] = {0.0f, 0.0f};
+    int last_src = -1;
+    float prev_out = 0.0f;
+    int declick_out = 0;
+    std::atomic<i64> st[ST_N];
+#if defined(_WIN32)
+    HANDLE th = nullptr;
+#else
+    pthread_t th;
+    int th_ok = 0;
+#endif
+};
+
+Pump g_pump;
+
+inline u32 ld32(int off) { return __atomic_load_n((u32 *)(g_pump.base + off), __ATOMIC_ACQUIRE); }
+inline i64 ld64(int off) {
+    return (i64)__atomic_load_n((uint64_t *)(g_pump.base + off), __ATOMIC_ACQUIRE);
+}
+inline void st32(int off, u32 v) { __atomic_store_n((u32 *)(g_pump.base + off), v, __ATOMIC_RELEASE); }
+inline void st64(int off, i64 v) {
+    __atomic_store_n((uint64_t *)(g_pump.base + off), (uint64_t)v, __ATOMIC_RELEASE);
+}
+
+// micring._tick: the clock the effect stamps the ring with
+inline i64 tick_ms() {
+#if defined(_WIN32)
+    return (i64)GetTickCount64();
+#else
+    timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (i64)t.tv_sec * 1000 + t.tv_nsec / 1000000;
+#endif
+}
+
+inline double now_s() {
+#if defined(_WIN32)
+    static LARGE_INTEGER f = [] { LARGE_INTEGER v; QueryPerformanceFrequency(&v); return v; }();
+    LARGE_INTEGER c;
+    QueryPerformanceCounter(&c);
+    return (double)c.QuadPart / (double)f.QuadPart;
+#else
+    timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (double)t.tv_sec + (double)t.tv_nsec * 1e-9;
+#endif
+}
+
+inline bool fresh(i64 age, i64 within) { return age > -AHEAD_MS && age < within; }
+
+// The freshest read position of the effect's instances still running (-1: none).
+i64 readers_pos() {
+    i64 now = tick_ms(), rp = -1;
+    for (int k = 0; k < SLOTS; ++k) {
+        int off = SLOT_OFFSET + k * SLOT_SIZE;
+        if (!ld32(off + S_OWNER) || !fresh(now - ld64(off + S_TICK), ALIVE_MS))
+            continue;
+        i64 r = ld64(off + S_READ_POS);
+        if (r > rp && r <= POS_MAX)
+            rp = r;
+    }
+    return rp;
+}
+
+// Take the clean mic that came in, a block at a time: queued for its insert and for Python.
+// False: hand back to Python (the mic stopped, another publisher or rate, a gap).
+bool take_mic() {
+    Pump &P = g_pump;
+    i64 now = tick_ms();
+    if (ld32(H_MIC_RATE) != (u32)RATE || !fresh(now - ld64(H_MIC_TICK), MIC_LIVE_MS))
+        return false;
+    if (ld32(H_PUBLISHER) != P.publisher)
+        return false;
+    i64 wp = ld64(H_MIC_WRITE_POS), gap = wp - P.mic_pos;
+    if (gap < 0 || gap > MIC_CAPACITY / 2 || wp > POS_MAX)
+        return false;
+    const float *mic = (const float *)(P.base + HEADER + (size_t)CAPACITY * 4);
+    double t = now_s();
+    while (gap > 0 && P.pn < PENDING) {
+        int n = gap < BLOCK ? (int)gap : BLOCK;
+        Block &b = P.pend[(P.pstart + P.pn) % PENDING];
+        for (int i = 0; i < n; ++i) {
+            const float *m = mic + ((P.mic_pos + i) & (MIC_CAPACITY - 1)) * CH;
+            for (int c = 0; c < CH; ++c) {
+                float v = m[c];   // anyone signed in can write this file
+                b.x[i * CH + c] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
+            }
+        }
+        b.n = n;
+        b.seq = P.seq++;
+        b.mic_end = P.mic_pos + n;
+        b.t = t;
+        P.mic_pos += n;
+        gap -= n;
+        P.pn++;
+        i64 h = P.qhead.load(std::memory_order_relaxed);
+        if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
+            Block &d = P.q[h & (QCAP - 1)];
+            d.seq = b.seq, d.mic_end = b.mic_end, d.n = n, d.t = t;
+            memcpy(d.x, b.x, sizeof(float) * (size_t)n * CH);
+            P.qhead.store(h + 1, std::memory_order_release);
+        } else {
+            P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
+        }
+    }
+    P.pos_pub.store(P.mic_pos, std::memory_order_release);
+    return true;
+}
+
+// Must block b go out now, insert or not? When waiting longer would make the effect late.
+bool urgent(const Block &b) {
+    double waited = now_s() - b.t;
+    if (waited >= MAX_WAIT_S)
+        return true;
+    if (waited < MIN_WAIT_S)
+        return false;
+    i64 rp = readers_pos();
+    if (rp < 0) {   // nobody reading the board right now: as long as the lead lasts
+        double lead = (double)ld32(H_LEAD) / RATE - 0.02;
+        return waited >= lead;
+    }
+    return ld64(H_WRITE_POS) - rp < URGENT;
+}
+
+// The voice changed source (clean, an insert, silence): it starts from where the last one
+// ended and moves onto the new one over DECLICK frames.
+void declick(float *v, int n) {
+    Pump &P = g_pump;
+    for (int c = 0; c < CH; ++c) {
+        float d = P.last_v[c] - v[c];
+        int m = n < DECLICK ? n : DECLICK;
+        for (int i = 0; i < m; ++i)
+            v[i * CH + c] += d * (1.0f - (float)(i + 1) / (float)DECLICK);
+    }
+}
+
+// Block b, with this voice, through the send lane and into the ring.
+void emit(const Block &b) {
+    Pump &P = g_pump;
+    Lane *L = &g_lanes[P.lane];
+    int n = b.n;
+    L->mic_feed = P.voice;
+    mix(L, P.out, n);
+    L->mic_feed = nullptr;
+    for (int i = 0; i < n; ++i)   // as DirectMicStream._render: the two channels' mean
+        P.mono[i] = (P.out[2 * i] + P.out[2 * i + 1]) * 0.5f;
+    if (P.declick_out) {   // the first block after Python's: from its last sample
+        P.declick_out = 0;
+        float d = P.prev_out - P.mono[0];
+        int m = n < DECLICK ? n : DECLICK;
+        for (int i = 0; i < m; ++i)   // (never past full scale on the way)
+            P.mono[i] = clampf(P.mono[i] + d * (1.0f - (float)(i + 1) / (float)DECLICK), -1.0f, 1.0f);
+    }
+    float *data = (float *)(P.base + HEADER);
+    i64 pos = ld64(H_WRITE_POS);
+    if (pos < 0 || pos > POS_MAX)   // junk (the effect ignores it): start counting over
+        pos = 0;
+    for (int i = 0; i < n; ++i)
+        data[(pos + i) & (CAPACITY - 1)] = P.mono[i];
+    st64(H_WRITE_POS, pos + n);
+    st64(H_BOARD_TICK, tick_ms());
+    P.prev_out = P.mono[n - 1];
+    // the sync pair (RingWriter.set_sync): ring frame pos + n is the audio for clean-mic
+    // frame mic_end, less what the limiter holds back
+    const Params &p = L->params.slot[L->params.front];
+    i64 mic = b.mic_end - (p.limiter ? LA : 0);
+    u32 s = ld32(H_SYNC_SEQ) | 1u;
+    st32(H_SYNC_SEQ, s);
+    st64(H_SYNC_WP, pos + n);
+    st64(H_SYNC_MIC, mic > 0 ? mic : 0);
+    st32(H_SYNC_SEQ, (s + 1) & 0xFFFFFFFEu);
+    P.st[ST_EMITTED].fetch_add(1, std::memory_order_relaxed);
+}
+
+// Send the blocks whose voice is ready, or can't wait any longer (`flush`: all of them).
+void emit_ready(bool flush) {
+    Pump &P = g_pump;
+    while (P.pn > 0) {
+        Block &b = P.pend[P.pstart];
+        int n = b.n, src;
+        bool ins = P.f_insert.load(std::memory_order_relaxed) != 0;
+        if (!ins) {
+            src = SRC_CLEAN;
+            P.st[ST_CLEAN].fetch_add(1, std::memory_order_relaxed);
+        } else {
+            Result &r = P.res[b.seq & (QCAP - 1)];
+            if (r.seq.load(std::memory_order_acquire) == b.seq && r.n == n) {
+                memcpy(P.voice, r.y, sizeof(float) * (size_t)n * CH);
+                src = SRC_INSERT;
+                P.st[ST_INSERTED].fetch_add(1, std::memory_order_relaxed);
+            } else {
+                if (!flush && !urgent(b))
+                    break;
+                // late: never the real voice in place of a changed one
+                src = P.f_changed.load(std::memory_order_relaxed) ? SRC_SILENT : SRC_CLEAN;
+                P.st[ST_LATE].fetch_add(1, std::memory_order_relaxed);
+            }
+        }
+        if (src == SRC_CLEAN) {
+            memcpy(P.voice, b.x, sizeof(float) * (size_t)n * CH);
+            int dead = P.f_dead.load(std::memory_order_relaxed);   // EngineBus._mic_channels
+            if (dead == 0 || dead == 1)
+                for (int i = 0; i < n; ++i)
+                    P.voice[i * CH + dead] = P.voice[i * CH + 1 - dead];
+        } else if (src == SRC_SILENT) {
+            memset(P.voice, 0, sizeof(float) * (size_t)n * CH);
+        }
+        if (P.last_src >= 0 && src != P.last_src)
+            declick(P.voice, n);
+        P.last_src = src;
+        P.last_v[0] = P.voice[(n - 1) * CH];
+        P.last_v[1] = P.voice[(n - 1) * CH + 1];
+        emit(b);
+        P.pstart = (P.pstart + 1) % PENDING;
+        P.pn--;
+    }
+}
+
+#if defined(_WIN32)
+struct Napper {
+    HANDLE t = CreateWaitableTimerExW(nullptr, nullptr, 0x2 /* HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
+    ~Napper() {
+        if (t)
+            CloseHandle(t);
+    }
+    void nap(int us) {
+        if (t) {
+            LARGE_INTEGER due;
+            due.QuadPart = -10LL * us;
+            if (SetWaitableTimer(t, &due, 0, nullptr, nullptr, FALSE)) {
+                WaitForSingleObject(t, 100);
+                return;
+            }
+        }
+        Sleep(1);
+    }
+};
+#else
+struct Napper {
+    void nap(int us) {
+        timespec d{0, (long)us * 1000};
+        nanosleep(&d, nullptr);
+    }
+};
+#endif
+
+void loop() {
+    Pump &P = g_pump;
+    Napper n;
+    bool back = false;
+    while (P.run.load(std::memory_order_acquire)) {
+        if (!take_mic()) {
+            back = true;
+            break;
+        }
+        emit_ready(false);
+        st64(H_BOARD_TICK, tick_ms());   // (micring.RingWriter.heartbeat)
+        n.nap(1000);
+    }
+    emit_ready(true);   // what was taken goes out: the clean mic stays in step
+    P.pos_pub.store(P.mic_pos, std::memory_order_release);
+    if (back)
+        P.st[ST_HANDBACKS].fetch_add(1, std::memory_order_relaxed);
+    P.state.store(back ? BACK : OFF, std::memory_order_release);
+}
+
+#if defined(_WIN32)
+DWORD WINAPI thread_main(LPVOID) {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    loop();
+    return 0;
+}
+#else
+void *thread_main(void *) {
+    loop();
+    return nullptr;
+}
+#endif
+
+void join() {
+    Pump &P = g_pump;
+#if defined(_WIN32)
+    if (P.th) {
+        WaitForSingleObject(P.th, INFINITE);
+        CloseHandle(P.th);
+        P.th = nullptr;
+    }
+#else
+    if (P.th_ok) {
+        pthread_join(P.th, nullptr);
+        P.th_ok = 0;
+    }
+#endif
+}
+
+}  // namespace mp
+
+// Stop the pump if it runs on `lane` (-1: whichever): it lets go of the ring file and the lane.
+void pump_off(int lane) {
+    mp::Pump &P = mp::g_pump;
+    if (lane >= 0 && P.lane != lane)
+        return;
+    P.run.store(0, std::memory_order_release);
+    mp::join();
+    if (P.base) {
+        g_lanes[P.lane].want_active.store(0, std::memory_order_relaxed);
+        P.base = nullptr;
+    }
+    P.state.store(mp::OFF, std::memory_order_release);
+}
 
 }  // namespace
 
@@ -1617,8 +2021,146 @@ OB_API int ob_eng_render(int lane, float *out, int frames) {
     if (!lane_ok(lane) || !out || frames <= 0 || frames > MAX_BLOCK)
         return -1;
     Lane *L = &g_lanes[lane];
-    if (L->mode.load(std::memory_order_acquire) != 2)
-        return -1;
+    if (L->mode.load(std::memory_order_acquire) != 2 || (mp::g_pump.base && mp::g_pump.lane == lane))
+        return -1;   // (the pump mixes it on its own thread)
     mix(L, out, frames);
     return 0;
+}
+
+// ------------------------------------------------------------------ the mic effect's pump
+
+// Start the pump on pulled lane `lane`, writing the mic effect's ring file mapped at `ring`
+// (micring.FILE_BYTES, kept mapped by the caller until ob_mp_stop), from clean-mic frame
+// `mic_pos` on. 0 = running; -2 already running, -1 bad arguments or the lane isn't pulled,
+// -3 the ring isn't this version's or not at RATE, -4 no thread.
+OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
+    using namespace mp;
+    Pump &P = g_pump;
+    if (P.state.load(std::memory_order_acquire) != OFF || P.base)
+        return -2;
+    if (!lane_ok(lane) || !ring || mic_pos < 0 || mic_pos > POS_MAX)
+        return -1;
+    Lane *L = &g_lanes[lane];
+    if (L->mode.load(std::memory_order_acquire) != 2)
+        return -1;
+    P.base = (uint8_t *)ring;
+    if (ld32(H_MAGIC) != MAGIC || ld32(H_VERSION) != VERSION || ld32(H_RATE) != (u32)RATE ||
+            ld32(H_CAPACITY) != (u32)CAPACITY || ld32(H_MIC_CAPACITY) != (u32)MIC_CAPACITY) {
+        P.base = nullptr;
+        return -3;
+    }
+    P.lane = lane;
+    P.mic_pos = mic_pos;
+    P.pos_pub.store(mic_pos, std::memory_order_relaxed);
+    P.publisher = ld32(H_PUBLISHER);
+    P.qhead.store(0, std::memory_order_relaxed);
+    P.qtail.store(0, std::memory_order_relaxed);
+    for (auto &r : P.res)
+        r.seq.store(-1, std::memory_order_relaxed);
+    P.pstart = P.pn = 0;
+    P.seq = 0;
+    P.last_src = -1;
+    P.last_v[0] = P.last_v[1] = 0.0f;
+    i64 wp = ld64(H_WRITE_POS);   // Python's last sample: the first block ramps from it
+    P.prev_out = wp > 0 && wp <= POS_MAX ? ((const float *)(P.base + HEADER))[(wp - 1) & (CAPACITY - 1)]
+                                         : 0.0f;
+    if (!finite_f(P.prev_out))
+        P.prev_out = 0.0f;
+    P.declick_out = 1;
+    for (auto &s : P.st)
+        s.store(0, std::memory_order_relaxed);
+    L->act = 1.0f;   // (no fade in: the ring's ramp does it, from Python's last sample)
+    L->want_active.store(1, std::memory_order_relaxed);
+    P.state.store(RUNNING, std::memory_order_release);
+    P.run.store(1, std::memory_order_release);
+#if defined(_WIN32)
+    P.th = CreateThread(nullptr, 0, thread_main, nullptr, 0, nullptr);
+    bool ok = P.th != nullptr;
+#else
+    P.th_ok = pthread_create(&P.th, nullptr, thread_main, nullptr) == 0;
+    bool ok = P.th_ok != 0;
+#endif
+    if (!ok) {
+        P.run.store(0, std::memory_order_release);
+        P.state.store(OFF, std::memory_order_release);
+        L->want_active.store(0, std::memory_order_relaxed);
+        P.base = nullptr;
+        return -4;
+    }
+    return 0;
+}
+
+// Stop it (it sends what it took first) and let go of the ring: the clean-mic frame Python
+// goes on from (-1: it wasn't started). Safe when it stopped by itself (ob_mp_state 2).
+OB_API i64 ob_mp_stop() {
+    mp::Pump &P = mp::g_pump;
+    if (!P.base)
+        return -1;
+    pump_off(-1);
+    return P.pos_pub.load(std::memory_order_acquire);
+}
+
+// 0 off, 1 running, 2 it handed back by itself (ob_mp_stop to let go of the ring).
+OB_API int ob_mp_state() { return mp::g_pump.state.load(std::memory_order_acquire); }
+
+// The voice as Python has it: `insert` 1 = its voice effects work on the mic (wait for its
+// version of each block), `changed` 1 = others hear another voice (a late block's voice is
+// silence, never yours), `dead` 0 / 1 = that channel of the mic is dead (copied over from
+// the other one), -1 none.
+OB_API void ob_mp_flags(int insert, int changed, int dead) {
+    mp::Pump &P = mp::g_pump;
+    P.f_insert.store(insert != 0, std::memory_order_relaxed);
+    P.f_changed.store(changed != 0, std::memory_order_relaxed);
+    P.f_dead.store(dead == 0 || dead == 1 ? dead : -1, std::memory_order_relaxed);
+}
+
+// (Python's thread) The next block of clean mic the pump took, into `x` (BLOCK frames of
+// stereo at most): its frames (0: none waiting), with info[0] its number and info[1] the
+// clean-mic frame it ends at.
+OB_API int ob_mp_take(float *x, int max_frames, i64 *info) {
+    using namespace mp;
+    Pump &P = g_pump;
+    if (!x || !info || max_frames < BLOCK)
+        return 0;
+    i64 t = P.qtail.load(std::memory_order_relaxed);
+    if (t == P.qhead.load(std::memory_order_acquire))
+        return 0;
+    const Block &b = P.q[t & (QCAP - 1)];
+    int n = b.n;
+    memcpy(x, b.x, sizeof(float) * (size_t)n * CH);
+    info[0] = b.seq;
+    info[1] = b.mic_end;
+    P.qtail.store(t + 1, std::memory_order_release);
+    return n;
+}
+
+// (Python's thread) Its voice effects' version of block `seq` (n frames of stereo): used if
+// it comes before the block has to go out. 1 = taken, 0 = not (a bad block).
+OB_API int ob_mp_insert(i64 seq, const float *y, int n) {
+    using namespace mp;
+    Pump &P = g_pump;
+    if (!y || seq < 0 || n <= 0 || n > BLOCK)
+        return 0;
+    Result &r = P.res[seq & (QCAP - 1)];
+    r.seq.store(-1, std::memory_order_release);
+    for (int i = 0; i < n * CH; ++i) {
+        float v = y[i];
+        r.y[i] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
+    }
+    r.n = n;
+    r.seq.store(seq, std::memory_order_release);
+    return 1;
+}
+
+// [blocks sent, with the insert, late (insert not there in time), with no insert wanted,
+//  lost to Python (it was too far behind), handed back, state, clean-mic position]
+OB_API void ob_mp_stats(i64 *out) {
+    using namespace mp;
+    Pump &P = g_pump;
+    if (!out)
+        return;
+    for (int k = 0; k < ST_N; ++k)
+        out[k] = P.st[k].load(std::memory_order_relaxed);
+    out[ST_N] = P.state.load(std::memory_order_acquire);
+    out[ST_N + 1] = P.pos_pub.load(std::memory_order_acquire);
 }

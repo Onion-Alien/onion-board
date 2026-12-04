@@ -15,7 +15,14 @@ the lane can play that output as it is now:
 The Python side keeps every voice's place, so going back and forth is a 10 ms crossfade.
 Pad sounds are handed to every lane they play on (Engine.play), the radio, captured
 programs and the mic are pushed into the lanes' rings by their own threads, and the
-chain's settings go to each lane as a Params block whenever they change."""
+chain's settings go to each lane as a Params block whenever they change.
+
+Straight into the mic (the mic effect, main_direct) there's no device to play: the send lane
+is pulled by the native mic pump instead (obengine.cpp), which DirectMicStream starts once
+it's on the clean mic and hands back to Python's pump whenever the lane can't do what's on
+(MicPumpLink, below). Your voice effects stay in Python there, as an insert: the pump uses
+their block if it comes in time, else that block's voice is the clean mic, or silence while
+your voice is changed."""
 from __future__ import annotations
 
 import logging
@@ -27,7 +34,7 @@ import numpy as np
 from soundboard.audio import nativeengine
 from soundboard.audio.eq import design as eq_design
 from soundboard.audio.engineparts import StreamResampler
-from soundboard.mic import destination
+from soundboard.mic import destination, directmic
 
 if TYPE_CHECKING:
     from soundboard.audio.engineparts import AuxSource, Voice
@@ -77,6 +84,10 @@ class EngineNative:
         dest: Any
         _sfx: dict
         _play_take: Any
+        direct_mode: int
+        voice_chain: Any
+        voice_level: bool
+        _mic_dead: int | None
 
         def mic_only(self) -> bool: ...
         def _loud_ceiling(self) -> float: ...
@@ -150,6 +161,8 @@ class EngineNative:
         if v.nat:
             v.nat_src = data
             v.nat_wait = wait
+        elif self.main_direct and "main" in v.data:   # the mic pump's lane may take it later
+            v.nat_src = data
 
     def _native_each(self, v: Voice, fn):
         nat = self.native
@@ -244,8 +257,8 @@ class EngineNative:
         """(output `out`'s Python callback, after its block is made) Which of the two
         plays this output now: see the module docstring."""
         nat = self.native
-        if nat is None:
-            return
+        if nat is None or (out == "main" and self.main_direct):
+            return   # (the mic pump plays it, or Python's pump: see MicPumpLink)
         lane = LANES[out]
         ok = False
         if nat.is_open(lane):
@@ -284,15 +297,16 @@ class EngineNative:
                 and not self.apps_fx and not self.apps_pitch and not self._sfx
                 and self._play_take is None and not self.voice_test)
 
-    def _native_ok(self, out: str) -> bool:
-        """The lane can play `out` as it is now (and its settings are sent)."""
+    def _native_ok(self, out: str, pump: bool = False) -> bool:
+        """The lane can play `out` as it is now (and its settings are sent). `pump`: asked
+        for the mic pump, which plays what's sent into the mic effect."""
         nat = self.native
         assert nat is not None
         lane = LANES[out]
         if not nat.alive(lane) or not self._native_common():
             return False
-        if out == "main" and self.main_direct:
-            return False   # (what's sent goes into the mic effect: Python's pump)
+        if out == "main" and self.main_direct and not pump:
+            return False   # (what's sent goes into the mic effect: its pump)
         if out == "mon" and (not self.monitor_sounds or self.mic_check):
             return False   # (previews alone, or hearing what's sent: Python mixes it)
         epoch = nat.epoch[lane]
@@ -322,7 +336,7 @@ class EngineNative:
         it): started there from where Python has it."""
         nat = self.native
         src = v.nat_src
-        if nat is None or src is None or v.nat_wait:
+        if nat is None or src is None or v.nat_wait or (v.warm is not None and not v.warm.done):
             return False
         d = v.data[out]
         frac = min(max(float(v.pos.get(out, 0)) / len(d), 0.0), 0.999) if len(d) else 0.0
@@ -350,6 +364,48 @@ class EngineNative:
             if not h or d is None or not len(d) or out in v.done:
                 continue
             nat.seek(lane, h, min(max(float(v.pos.get(out, 0)) / len(d), 0.0), 1.0))
+
+    # ----------------------------------------------------------------- the mic pump
+    def _native_pump_ok(self, starting: bool) -> bool:
+        """(the mic effect's feed thread) The native mic pump can play what's sent as it is
+        now. `starting`: the send lane is set up afresh first (pulled, its voices where
+        Python has them); otherwise only checked, and its settings sent."""
+        nat = self.native
+        if (nat is None or not self.main_direct or self.direct_mode != directmic.MODE_REPLACE
+                or self.rates["mic"] != nativeengine.RATE or self._nat_aux_full):
+            return False
+        lane = LANES["main"]
+        if not nat.lock.acquire(blocking=False):
+            return not starting   # (a device opening holds it: as the last block went)
+        try:
+            if starting:
+                nat.pull(lane)
+            ok = self._native_ok("main", pump=True)
+            if starting and not ok:
+                nat.close(lane)
+            return ok
+        except Exception:  # noqa: BLE001 - Python's pump plays it
+            if "pump" not in self._nat_err:
+                self._nat_err.add("pump")
+                log.exception("native mic pump: handed to Python")
+            if starting:
+                nat.close(lane)
+            return False
+        finally:
+            nat.lock.release()
+
+    def _native_pump_flags(self) -> tuple[bool, bool, int | None]:
+        """(the voice effects work on the mic, they change your voice, the mic's dead
+        channel): see nativeengine.NativeEngine.mic_flags."""
+        chain = self.voice_chain
+        insert = bool(self.voice_level or (chain is not None and chain.active))
+        changed = bool(chain is not None and chain.changes_voice)
+        return insert, changed, self._mic_dead
+
+    def _native_pump_ended(self):
+        nat = self.native
+        if nat is not None:
+            nat.close(LANES["main"])
 
     # ----------------------------------------------------------------- settings
     def _native_eq(self) -> tuple[int, Any]:
@@ -469,4 +525,25 @@ class EngineNative:
         self._nat_sig[out] = sig
 
 
-__all__ = ["EngineNative", "LANES"]
+class MicPumpLink:
+    """What DirectMicStream needs of the engine for the native mic pump."""
+
+    lane = LANES["main"]
+
+    def __init__(self, eng: Any):   # (an Engine: the mixins see it as any of them)
+        self._eng: EngineNative = eng
+        engine = eng.native
+        assert engine is not None
+        self.engine = engine
+
+    def ok(self, starting: bool) -> bool:
+        return self._eng._native_pump_ok(starting)
+
+    def flags(self) -> tuple[bool, bool, int | None]:
+        return self._eng._native_pump_flags()
+
+    def ended(self):
+        self._eng._native_pump_ended()
+
+
+__all__ = ["EngineNative", "LANES", "MicPumpLink"]

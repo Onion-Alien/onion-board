@@ -6,7 +6,12 @@
 //   - one thread per lane pushes the radio, the mic and captured programs into its rings
 //     (the radio's, the mic's and the capture threads), in bursts, with gaps and stops,
 //   - two more call what the Python audio threads may (kill, active, peak, voices,
-//     running, ring stats).
+//     running, ring stats),
+//   - one stands in for the mic effect and for Python's side of the mic pump: it publishes
+//     hostile clean mic into a fake ring file (junk, NaN, positions out of range, another
+//     publisher or rate, stalls), takes the pump's blocks and hands back inserts (some
+//     garbage, some late, some for blocks that never were), while the "Python" thread
+//     starts and stops the pump and pulls, opens and closes its lane under it.
 // Every sound sits right before a page nobody may touch, so a read past its end is a crash;
 // a sound the DLL says it let go of has all its pages locked at once, so a read after that
 // is a crash too. Checks every mix it renders stays finite and inside full scale.
@@ -26,8 +31,9 @@
 
 typedef int64_t i64;
 typedef uint32_t u32;
+typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 2;
+constexpr int LANES = 3, RINGS = 10, ABI = 3;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -48,6 +54,13 @@ typedef void (*ring_stats_t)(int, int, i64 *);
 typedef float (*peak_t)(int);
 typedef void (*stats_t)(int, i64 *);
 typedef int (*render_t)(int, float *, int);
+typedef int (*mp_start_t)(int, void *, i64);
+typedef i64 (*mp_stop_t)();
+typedef int (*mp_state_t)();
+typedef void (*mp_flags_t)(int, int, int);
+typedef int (*mp_take_t)(float *, int, i64 *);
+typedef int (*mp_insert_t)(i64, const float *, int);
+typedef void (*mp_stats_t)(i64 *);
 
 static int0_t abi, params_size;
 static open_t eopen;
@@ -68,6 +81,19 @@ static ring_stats_t ring_stats;
 static peak_t peak;
 static stats_t stats;
 static render_t render;
+static mp_start_t mp_start;
+static mp_stop_t mp_stop;
+static mp_state_t mp_state;
+static mp_flags_t mp_flags;
+static mp_take_t mp_take;
+static mp_insert_t mp_insert;
+static mp_stats_t mp_stats;
+// the mic effect's ring file (micring's layout)
+constexpr int RING_HEADER = 4096, RING_CAP = 1 << 16, RING_MIC_CAP = 1 << 15;
+constexpr size_t RING_BYTES = RING_HEADER + (size_t)RING_CAP * 4 + (size_t)RING_MIC_CAP * 8;
+static uint8_t *ring_file;
+static bool pump_on = false;   // started and not stopped (the "Python" thread's own)
+static int pump_lane = -1;
 
 static std::atomic<int> failed{0};
 static std::atomic<int> done{0};
@@ -307,8 +333,12 @@ static void python_side(double secs, uint64_t seed) {
             make_params(r, pbuf);
             params(lane, &pbuf, r.below(20) ? psize : psize - 4);
         } else if (op < 76) {   // the device goes away mid-sound, comes back (or pulled)
+            if (pump_on && lane == pump_lane && r.below(10))
+                lane = (lane + 1) % LANES;   // (now and then: the pump gets to send blocks)
             eclose(lane);
             mode[lane].store(0);
+            if (lane == pump_lane)   // (it stopped the pump first)
+                pump_on = false;
             bool all_closed = true;
             for (int k = 0; k < LANES; ++k)
                 if (mode[k].load())
@@ -331,7 +361,10 @@ static void python_side(double secs, uint64_t seed) {
         } else if (op < 82) {   // a pulled lane mixed here
             int n = r.below(8) ? 1 + r.below(4096) : (r.below(2) ? 0 : -5);
             int res = render(lane, blk, n);
-            if (mode[lane].load() == 2 && n > 0 && res != 0)
+            bool pumped = lane == pump_lane && pump_on;   // the pump mixes it: nobody else may
+            if (pumped && res == 0)
+                fail("a lane the mic pump runs rendered here too");
+            if (mode[lane].load() == 2 && n > 0 && res != 0 && !pumped)
                 fail("a pulled lane refused to render");
             if (mode[lane].load() != 2 && res == 0)
                 fail("a lane with a device rendered here");
@@ -339,6 +372,28 @@ static void python_side(double secs, uint64_t seed) {
                 check_mix(blk, n, "a rendered mix left full scale");
             if (render(lane, nullptr, 64) == 0 || render(lane, blk, 1 << 20) == 0)
                 fail("a bad render was accepted");
+        } else if (op < 83) {   // the mic pump starts or stops (or is asked wrongly)
+            if (!pump_on) {
+                i64 pos = (i64)__atomic_load_n((uint64_t *)(ring_file + 56), __ATOMIC_ACQUIRE);
+                int pl = r.below(8) ? 0 : r.below(5) - 1;
+                int res = mp_start(pl, r.below(30) ? ring_file : nullptr,
+                                   r.below(10) ? pos : (i64)r.next() << 20);
+                if (res == 0) {
+                    pump_on = true;
+                    pump_lane = pl;
+                }
+                else if (res == -2)
+                    fail("the pump said it ran while it was stopped");
+            } else if (r.below(40) == 0) {   // (it runs a while: blocks go out)
+                if (mp_stop() < -1)
+                    fail("the pump stopped at a negative clean-mic frame");
+                pump_on = false;
+                if (mp_state() != 0)
+                    fail("the pump still ran after it was stopped");
+            } else {
+                if (mp_start(0, ring_file, 0) != -2)
+                    fail("a second pump started");
+            }
         } else if (op < 85) {   // a source stops or starts over
             ring_end(lane, r.below(RINGS + 2) - 1, 1 + r.below(2));
         } else if (op < 88) {   // nonsense
@@ -365,6 +420,9 @@ static void python_side(double secs, uint64_t seed) {
         eclose(k);
         mode[k].store(0);
     }
+    pump_on = false;
+    if (mp_state() != 0 || mp_stop() != -1)
+        fail("the pump outlived its lane");
     for (auto &b : bufs) {
         if (b.id >= 0) {
             if (b.gone && state(b.id) != 2)
@@ -394,6 +452,79 @@ static void writer_side(int lane, uint64_t seed) {
             Sleep(r.below(12));   // a stall: the ring runs dry
         else
             std::this_thread::yield();
+    }
+}
+
+// The mic effect (publishing clean mic into the ring file) and Python's side of the pump.
+static void mic_side(uint64_t seed) {
+    Rng r{seed * 131 + 5};
+    static float x[2 * 1024];
+    static float blk[2 * 480];
+    u32 publisher = 7;
+    while (!done.load() && !failed.load()) {
+        int op = r.below(100);
+        uint8_t *h = ring_file;
+        if (op < 50) {   // a block of clean mic (now and then something odd)
+            int n = 1 + r.below(r.below(10) ? 480 : 1024);
+            u64 wp = __atomic_load_n((uint64_t *)(h + 56), __ATOMIC_ACQUIRE);
+            float *mic = (float *)(h + RING_HEADER + (size_t)RING_CAP * 4);
+            for (int i = 0; i < n; ++i)
+                for (int c = 0; c < 2; ++c)
+                    mic[((wp + i) & (RING_MIC_CAP - 1)) * 2 + c] =
+                        r.below(100) ? r.unit() - 0.5f : r.hostile();
+            int odd = r.below(60);
+            if (odd == 0)
+                publisher = r.next();
+            *(u32 *)(h + 52) = publisher;
+            *(u32 *)(h + 64) = odd == 1 ? 44100 : 48000;
+            u64 to = odd == 2 ? r.next() * 65536ull : (odd == 3 ? wp - 5 : wp + n);
+            __atomic_store_n((uint64_t *)(h + 56), to, __ATOMIC_RELEASE);
+            if (odd == 2 || odd == 3)   // (back to sense, as a new effect would start)
+                __atomic_store_n((uint64_t *)(h + 56), 0ull, __ATOMIC_RELEASE);
+            __atomic_store_n((uint64_t *)(h + 72), (uint64_t)GetTickCount64() -
+                             (odd == 4 ? 100000ull : 0ull), __ATOMIC_RELEASE);
+            // an instance of the effect reading (its slot), now and then gone
+            uint8_t *slot = h + 256 + 64 * r.below(16);
+            *(int32_t *)slot = r.below(5) ? 1 : 0;
+            __atomic_store_n((uint64_t *)(slot + 16), (uint64_t)GetTickCount64(), __ATOMIC_RELEASE);
+            __atomic_store_n((uint64_t *)(slot + 24),
+                             r.below(20) ? __atomic_load_n((uint64_t *)(h + 16), __ATOMIC_ACQUIRE) -
+                                           (u64)r.below(6000) : r.next() * 1000003ull,
+                             __ATOMIC_RELEASE);
+            if (r.below(8) == 0)
+                *(u32 *)(h + 68) = r.below(10) ? 1440 + r.below(6000) : r.next();   // the lead
+            Sleep(r.below(12) ? (r.below(2) ? 10 : 0) : 30 + r.below(200));   // and stalls
+        } else if (op < 75) {   // Python takes a block, hands back its insert (or doesn't)
+            i64 info[2] = {0, 0};
+            int n = mp_take(blk, r.below(20) ? 480 : r.below(600) - 50, r.below(30) ? info : nullptr);
+            if (n < 0 || n > 480)
+                fail("the pump handed over a block of a bad size");
+            if (n > 0 && r.below(4)) {
+                for (int i = 0; i < 2 * n; ++i)
+                    x[i] = r.below(100) ? blk[i] * 0.5f : r.hostile();
+                if (r.below(5) == 0)
+                    Sleep(r.below(40));   // late
+                i64 seq = r.below(10) ? info[0] : (i64)r.next() - (i64)r.below(3) * 0x7fffffffll;
+                mp_insert(seq, r.below(40) ? x : nullptr, r.below(20) ? n : r.below(2000) - 500);
+            }
+        } else if (op < 85) {
+            mp_flags(r.below(2), r.below(2), r.below(5) - 2);
+        } else if (op < 92) {
+            i64 st[8];
+            mp_stats(st);
+            if (st[6] < 0 || st[6] > 2)
+                fail("the pump's state out of range");
+            mp_state();
+        } else {   // what it wrote stays finite and inside full scale
+            const float *d = (const float *)(h + RING_HEADER);
+            for (int i = 0; i < 4096; ++i) {
+                float v = d[r.below(RING_CAP)];
+                if (!(v >= -1.0f && v <= 1.0f)) {
+                    fail("the pump wrote outside full scale");
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -476,18 +607,40 @@ int main(int argc, char **argv) {
     GET(peak, peak_t, "ob_eng_peak");
     GET(stats, stats_t, "ob_eng_stats");
     GET(render, render_t, "ob_eng_render");
+    GET(mp_start, mp_start_t, "ob_mp_start");
+    GET(mp_stop, mp_stop_t, "ob_mp_stop");
+    GET(mp_state, mp_state_t, "ob_mp_state");
+    GET(mp_flags, mp_flags_t, "ob_mp_flags");
+    GET(mp_take, mp_take_t, "ob_mp_take");
+    GET(mp_insert, mp_insert_t, "ob_mp_insert");
+    GET(mp_stats, mp_stats_t, "ob_mp_stats");
     if (abi() != ABI || params_size() != (int)sizeof(Params)) {
         fprintf(stderr, "ABI %d, settings of %d bytes\n", abi(), params_size());
         return 2;
     }
     double secs = atof(argv[2]);
     uint64_t seed = (uint64_t)strtoull(argv[3], nullptr, 10);
-    std::thread a(audio_side, seed), b(audio_side, seed + 1);
+    ring_file = (uint8_t *)VirtualAlloc(nullptr, RING_BYTES, MEM_COMMIT | MEM_RESERVE,
+                                        PAGE_READWRITE);
+    if (!ring_file)
+        return 2;
+    *(u32 *)(ring_file + 0) = 0x434D424F;   // magic, version, rate, capacity, mic capacity
+    *(u32 *)(ring_file + 4) = 2;
+    *(u32 *)(ring_file + 8) = 48000;
+    *(u32 *)(ring_file + 12) = RING_CAP;
+    *(u32 *)(ring_file + 48) = RING_MIC_CAP;
+    *(u32 *)(ring_file + 68) = 1440;
+    std::thread a(audio_side, seed), b(audio_side, seed + 1), m(mic_side, seed);
     std::thread w0(writer_side, 0, seed), w1(writer_side, 1, seed), w2(writer_side, 2, seed);
     python_side(secs, seed);
     done.store(1);
     a.join();
     b.join();
+    m.join();
+    i64 mst[8];
+    mp_stats(mst);
+    printf("mic pump: sent %lld, inserts %lld, late %lld, handed back %lld\n", (long long)mst[0],
+           (long long)mst[1], (long long)mst[2], (long long)mst[5]);
     w0.join();
     w1.join();
     w2.join();

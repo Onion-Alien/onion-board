@@ -802,7 +802,7 @@ class EngineBus:
         self.howl_stopped = True
         return True
 
-    def _mic(self, indata, direct: bool = False):
+    def _mic(self, indata, direct: bool = False) -> np.ndarray | None:
         rec = self._mic_rec
         want_rec = rec is not None and self._rec_buf is not None
         take = self._take
@@ -891,4 +891,5 @@ class EngineBus:
         elif self._obs_fed:
             self.ring_obs.clear()
         self._obs_fed = send_obs
+        return x if direct else None   # (the native mic pump's insert: MicPumpLink)
 

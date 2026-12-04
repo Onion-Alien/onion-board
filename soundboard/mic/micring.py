@@ -63,6 +63,8 @@ BATCH_S = 0.03              # with the cushion on, the clean mic is taken this m
                             # dry. (Batched work is cheaper too: a sound block of 30 ms costs
                             # about half per ms of one of 10.)
 RENDER_MAX = 4 * BLOCK      # most frames rendered in one engine call (a batch)
+NATIVE_RETRY_S = 1.0       # the native pump wouldn't start: not tried again for this long
+DECLICK = 120               # frames the ring's first block after the native pump ramps over
 BATCH_REST_S = 3.0          # the effect said the board was late: each block as it comes for
                             # this long. A batch uses 20 ms of the cushion, and while the UI
                             # thread is busy for 100 ms at a time (tab switches) the board
@@ -225,6 +227,15 @@ class RingWriter:
 
     def _get(self, name: str):
         return self._f_fields[name][0]
+
+    def address(self) -> int:
+        """Where the file is mapped (the native mic pump writes it there too)."""
+        return int(self.h.ctypes.data)
+
+    def last_sample(self) -> float:
+        """The last sample written (0 before any)."""
+        pos = self.write_pos
+        return float(self.data[(pos - 1) & (CAPACITY - 1)]) if 0 < pos <= 1 << 52 else 0.0
 
     def _set(self, name: str, value):
         self._f_fields[name][0] = value
@@ -394,13 +405,22 @@ class DirectMicStream:
     takes the mic itself, it looks every POLL_S from just before then; when the mic
     callback takes it, the thread only steps in if that's late. Without the effect
     (nobody records the mic) the thread keeps time itself, a whole block at a time,
-    so sounds still play at the right speed."""
+    so sounds still play at the right speed.
+
+    With `native` (enginenative.MicPumpLink: the native engine is on) the steady state is
+    handed to the native mic pump (obengine.cpp): it takes the clean mic, mixes the send lane
+    and writes the ring on its own thread, so a busy Python no longer makes holes. This
+    thread then takes each block it took, runs `mic_callback` on it (the voice effects, the
+    meter, mic check, recordings) and hands the voice back as an insert, used if it's in
+    time, and renders the same stretch here without writing it, so every voice keeps its
+    place for when Python takes over again (anything the lane can't do, the mic stopping).
+    Starting, restarting and every odd case stay here, as before."""
 
     samplerate = RATE
 
     def __init__(self, callback, path: Path | None = None, mic_callback=None,
                  mode: int = MODE_REPLACE, lead_s: float = LEAD_S, voice_delay=None,
-                 mic_stopped=None, batch_ok=None):
+                 mic_stopped=None, batch_ok=None, native=None):
         self._callback = callback
         self._mic_callback = mic_callback
         # () called (under `lock`) when the clean mic stops coming, or the stream closes
@@ -413,6 +433,12 @@ class DirectMicStream:
         # it also goes somewhere with a small cushion of its own (Engine._direct_batch_ok);
         # None = it may
         self._batch_ok = batch_ok
+        # the native mic pump (see the class docstring); None = Python's pump alone
+        self._native = native
+        self._nat_on = False         # it runs the steady state now
+        self._nat_retry = 0.0        # perf_counter: no new try before this
+        self._nat_buf = np.zeros((BLOCK, 2), np.float32)
+        self._declick = False        # Python's first block after it ramps from its last sample
         self._late_seen: int | None = None   # the effect's late count, all instances
         self._rest_until = 0.0      # perf_counter: no batches before this (BATCH_REST_S)
         if path is None:
@@ -465,6 +491,9 @@ class DirectMicStream:
         if t is not None and t is not threading.current_thread():
             t.join(1.0)
         self.active = False
+        with self._lock:   # (before the ring goes: the native pump writes into it)
+            if self._nat_on:
+                self._native_end(drain=False)
 
     def close(self):
         self.stop()
@@ -547,15 +576,26 @@ class DirectMicStream:
             log.debug("voice delay", exc_info=True)
             return 0.0
 
-    def _render(self, n: int, most: int = BLOCK):
+    def _render(self, n: int, most: int = BLOCK, write: bool = True):
+        """Render n frames with the engine's callback and write them (not `write`: the
+        native pump wrote this stretch; it's rendered only to keep every voice's place)."""
         buf = self._buf
         while n > 0:
             k = min(n, most)
             out = buf[:k]
             self._callback(out, k, None, None)
-            # the two channels' mean, as out.mean(axis=1) to the bit at a sixth of the cost
-            self._ring.write((out[:, 0] + out[:, 1]) * np.float32(0.5))
             n -= k
+            if not write:
+                continue
+            # the two channels' mean, as out.mean(axis=1) to the bit at a sixth of the cost
+            mono = (out[:, 0] + out[:, 1]) * np.float32(0.5)
+            if self._declick:   # right after the native pump: from its last sample
+                self._declick = False
+                m = min(k, DECLICK)
+                d = np.float32(self._ring.last_sample()) - mono[0]
+                mono[:m] = np.clip(mono[:m] + d * (1 - np.arange(1, m + 1, dtype=np.float32)
+                                                   / DECLICK), -1.0, 1.0)
+            self._ring.write(mono)
 
     def _batch(self, rate: int) -> int:
         """Clean-mic frames to wait for before taking them: BATCH_S's worth while the
@@ -598,7 +638,104 @@ class DirectMicStream:
         if 0 < short <= CAPACITY // 4:
             ring.write(np.zeros(short, np.float32))
 
+    # ------------------------------------------------------------ the native pump
+    def _native_try(self):
+        """In a steady state on the clean mic: hand it to the native pump, if it can."""
+        link = self._native
+        if (link is None or self._nat_on or self.mode != MODE_REPLACE or self.mic_rate != RATE
+                or time.perf_counter() < self._nat_retry):
+            return
+        r = None
+        try:
+            if not link.ok(True):   # (the lane set up from scratch, the voices where we are)
+                self._nat_retry = time.perf_counter() + NATIVE_RETRY_S / 4
+                return
+            link.engine.mic_flags(*link.flags())
+            r = link.engine.mic_start(link.lane, self._ring.address(), self._mic_pos)
+        except Exception:  # noqa: BLE001 - Python's pump goes on, as it always did
+            self._log_once("native pump start")
+        if r == 0:
+            self._nat_on = True
+            return
+        if r is not None and "start refused" not in self._logged:
+            self._logged.add("start refused")
+            log.info("native mic pump didn't start (%s): Python's pump goes on", r)
+        self._nat_retry = time.perf_counter() + NATIVE_RETRY_S
+        self._native_ended()
+
+    def _link(self):
+        link = self._native
+        assert link is not None   # (only called while it's on: _nat_on)
+        return link
+
+    def _native_ended(self):
+        try:
+            self._link().ended()
+        except Exception:  # noqa: BLE001
+            self._log_once("native pump end")
+
+    def _native_step(self) -> bool:
+        """With the native pump on: take what it took (inserts, the mirror). True while it
+        goes on; False once Python has taken over again (it stopped, or something came on
+        that the lane can't do)."""
+        link = self._link()
+        nat = link.engine
+        self._native_drain(insert=True)
+        ok = nat.mic_state() == 1   # nativeengine.MIC_RUNNING
+        if ok:
+            try:
+                ok = link.ok(False)
+                if ok:
+                    nat.mic_flags(*link.flags())
+            except Exception:  # noqa: BLE001
+                self._log_once("native pump check")
+                ok = False
+        if ok:
+            return True
+        self._native_end()
+        return False
+
+    def _native_drain(self, insert: bool):
+        nat = self._link().engine
+        buf = self._nat_buf
+        while True:
+            n, seq, end = nat.mic_take(buf)
+            if n <= 0:
+                return
+            x = buf[:n].copy()
+            if x.any():
+                self._zeros_since = None
+            elif self._zeros_since is None:
+                self._zeros_since = time.perf_counter()
+            self._fed_at, self._fed_period = time.perf_counter(), BLOCK_S
+            y = None
+            if self._mic_callback is not None:
+                try:
+                    y = self._mic_callback(x, RATE)
+                except Exception:  # noqa: BLE001 - that block keeps the plain voice
+                    self._log_once("mic callback")
+            if insert and isinstance(y, np.ndarray) and y.shape == x.shape:
+                nat.mic_insert(seq, y)
+            self._render(n, BLOCK, write=False)
+            self._mic_pos = end
+
+    def _native_end(self, drain: bool = True):
+        """Python takes over from the native pump: it sends what it took, then this goes on
+        from the clean-mic frame it stopped at."""
+        nat = self._link().engine
+        pos = nat.mic_stop()
+        if drain:
+            self._native_drain(insert=False)
+        self._nat_on = False
+        if pos >= 0:
+            self._mic_pos = pos
+        self._declick = True
+        self._native_ended()
+        self._start, self._made = time.perf_counter(), 0
+
     def _pump(self):
+        if self._nat_on and self._native_step():
+            return
         ring = self._ring
         now = _tick()
         # the rate read once, and that value checked and used: the ring is shared, so
@@ -656,6 +793,7 @@ class DirectMicStream:
             self._render(k, RENDER_MAX if batch > 1 else BLOCK)
             ring.set_sync(ring.write_pos, max(0, wp - int(round(self._delay() * rate / RATE))))
             self._start, self._made = time.perf_counter(), 0
+            self._native_try()
             return
         if self.mic_live:   # the mic stopped: keep time from here on our own
             self.mic_live = False
@@ -689,6 +827,8 @@ class DirectMicStream:
     def _wait(self) -> float:
         """How long the thread sleeps before it looks again."""
         now = time.perf_counter()
+        if self._nat_on:   # the native pump keeps time: take its blocks as they come
+            return POLL_S
         if self.mic_live:
             if self._fed_at is None:
                 return POLL_S
