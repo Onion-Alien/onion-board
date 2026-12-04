@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 6;
+constexpr int LANES = 3, RINGS = 10, ABI = 7;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -229,6 +229,14 @@ struct Params {
             Sos shelf, crunch_lp;
         } fx[4];
     } stage[4];
+    struct BusLive {
+        double pitch_st;
+        int pa_key, gen;
+        Sos pa;
+        double k[6], volume;
+        int on, shelf_key;
+        Sos shelf, crunch_lp;
+    } live[2];
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -337,6 +345,20 @@ static void make_params(Rng &r, Params &p) {
             make_sos(r, f.shelf);
             make_sos(r, f.crunch_lp);
         }
+    }
+    // the radio's and the programs' live pitch and effects
+    for (auto &e : p.live) {
+        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 48 : (double)r.hostile());
+        e.pa_key = r.below(2) ? -1 : r.below(30000);
+        e.gen = r.below(3);
+        make_sos(r, e.pa);
+        for (int k = 0; k < 6; ++k)
+            e.k[k] = r.below(2) ? 0.0 : (r.below(10) ? r.unit() * top[k] : (double)r.hostile());
+        e.volume = r.below(2) ? 1.0 : (r.below(10) ? r.unit() * 4 : (double)r.hostile());
+        e.on = r.below(3) != 0;
+        e.shelf_key = r.below(6);
+        make_sos(r, e.shelf);
+        make_sos(r, e.crunch_lp);
     }
 }
 

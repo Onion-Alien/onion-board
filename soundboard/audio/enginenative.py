@@ -468,9 +468,8 @@ class EngineNative:
         """Nothing is on that the lanes can't do yet (they all hand back to Python)."""
         return (nativeengine.MIN_SPEED <= self.sound_speed <= nativeengine.MAX_SPEED
                 and abs(self._sound_st()) <= MAX_ST
-                and not self.sound_voice and not self.radio_fx and not self.radio_pitch
-                and not self.apps_fx and not self.apps_pitch
-                and not any(isinstance(k, tuple) for k in self._sfx)
+                and not self.sound_voice
+                and abs(float(self.radio_pitch)) <= MAX_ST and abs(float(self.apps_pitch)) <= MAX_ST
                 and self._play_take is None and not self.voice_test)
 
     def _native_ok(self, out: str, pump: bool = False) -> bool:
@@ -697,6 +696,24 @@ class EngineNative:
         p.fx_os[:] = taps
         return knobs, vol, bool(fx), p.fx_gen
 
+    def _native_bus_live(self, p: nativeengine.Params) -> tuple:
+        """The radio's and the programs' live pitch and effects (EngineRender._live) into
+        `p`. Returns what they were made from."""
+        sig = []
+        for e, (st, fx, bus) in zip(p.live, ((self.radio_pitch, self.radio_fx, "radio"),
+                                              (self.apps_pitch, self.apps_fx, "apps"))):
+            st = float(st)
+            e.pitch_st = st
+            pa = self._nat_pitch_lp(st)
+            if pa is not None:
+                e.pa_key, e.pa = pa
+            else:
+                e.pa_key = -1
+            e.gen = int(self._fx_gen.get(bus, 0))
+            knobs, vol = self._nat_fxset(e.fx, fx)
+            sig.append((st, knobs, vol, bool(fx), e.gen))
+        return tuple(sig)
+
     def _native_eq(self) -> tuple[int, Any]:
         """(key, sections) of the EQ's curve at the lanes' rate."""
         g = self.eq_gains
@@ -759,7 +776,11 @@ class EngineNative:
                d if dest_on else None, tuple(aux), self.mic_only() if main else False,
                self.sound_speed, self._sound_st(), tuple(sorted(self.sound_fx.items())),
                self._fx_gen.get("sounds", 0),
-               tuple((h, _stage_key(s)) for h, s in staged))
+               tuple((h, _stage_key(s)) for h, s in staged),
+               float(self.radio_pitch), tuple(sorted(self.radio_fx.items())),
+               self._fx_gen.get("radio", 0),
+               float(self.apps_pitch), tuple(sorted(self.apps_fx.items())),
+               self._fx_gen.get("apps", 0))
         if self._nat_sig.get(out) == sig:
             return
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
@@ -770,6 +791,7 @@ class EngineNative:
         p = nativeengine.Params()
         self._native_live(p)
         self._native_fx(p)
+        self._native_bus_live(p)
         for k, (h, s) in enumerate(staged):
             self._native_stage(p.stage[k], h, s)
         coef, tune = nativeengine.mono_tune()
