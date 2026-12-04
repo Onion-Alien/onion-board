@@ -1,9 +1,9 @@
 {
   "id": "voice-import",
   "name": "Voice import",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "service",
-  "description": "Turns a voice model you trained with beatrice-trainer into one of your AI voices. Installed the first time you import a model (about 140 MB to download, 600 MB on this PC); converting happens on this PC.",
+  "description": "Turns a voice model you trained yourself into one of your voices: a beatrice-trainer one into an AI voice you can talk with, an RVC one (.pth) into a voice for sounds. Installed the first time you import a model (about 140 MB to download, 600 MB on this PC; an RVC import fetches about 230 MB more); converting happens on this PC.",
   "command": ["{python}", "{dir}/convert.py"],
   "install": [
     ["{base_python}", "-m", "venv", "{dir}/.venv"],
@@ -11,5 +11,5 @@
     ["{python}", "{dir}/convert.py", "--download"]
   ],
   "provides": ["voice-import"],
-  "credits": "Model code: beatrice-trainer (MIT licence, Project Beatrice), fetched when this is installed. PyTorch (BSD licence)."
+  "credits": "Model code: beatrice-trainer (MIT licence, Project Beatrice), fetched when this is installed. RVC voices: RVC's model code (MIT licence, RVC-Project), ContentVec (MIT licence) and FCPE (MIT licence), fetched before the first RVC import. PyTorch (BSD licence), ONNX Runtime (MIT licence)."
 }

@@ -22,13 +22,38 @@ it only runs while a model is being converted.
    the AI voices helper finds it through `ONIONBOARD_AI_MODELS` and
    `ONIONBOARD_IMPORTED_AI_VOICES`. Imported voices need AI voices 0.6.0 or newer.
 
-Only Beatrice 2 checkpoints (`checkpoint_….pt.gz`) for now; RVC models are refused with
-a message. Every import asks you to confirm you own the voice or have its owner's OK.
+Every import asks you to confirm you own the voice or have its owner's OK.
+
+## RVC voices (for sounds only)
+
+An RVC v1 or v2 model (`.pth`, or an `.onnx` that RVC exported) is imported as a voice
+for sounds (Edit sound → Effects → Voice), not for talking live: on a CPU it is too slow
+for that. Its `.index` file isn't used.
+
+1. The first RVC import runs `pip install -r requirements.txt` again (adds ONNX Runtime
+   to an older install), then `convert.py --download-rvc`: `rvc-shared.zip` (about
+   230 MB) from this project's `rvc-voices` GitHub release, checked against its SHA-256
+   in `convert.py`, unpacked into `rvc-shared\` (ContentVec, FCPE, RVC's model code).
+2. `convert.py --rvc <file> --out <folder>` (`rvc_export.py`) reads a `.pth` with
+   `torch.load(weights_only=True)` (a file that holds code is refused) and exports it to
+   `rvc.onnx` with RVC's own model code; an `.onnx` is test-run and copied.
+3. A sound is said with `rvc.py --say` (ONNX Runtime and numpy only): ContentVec
+   features, FCPE pitch, then the voice's `rvc.onnx`. Voices live in
+   `%APPDATA%\OnionBoard\ai-voice-models\rvc-…\` and `rvc-voices.json`, apart from the
+   AI voices helper's list.
+
+`scripts/buildtools/make_rvc_shared_zip.py` builds `rvc-shared.zip`.
 
 ## Licences
 
 - Model code: [beatrice-trainer] (MIT licence, Project Beatrice), downloaded at install
   with its `LICENSE`.
-- PyTorch and torchaudio: BSD-style licence. onnx: Apache 2.0. numpy: BSD.
+- RVC's model code ([RVC-Project]), [ContentVec] and [FCPE]: MIT licences, in
+  `rvc-shared\LICENSES.txt`.
+- PyTorch and torchaudio: BSD-style licence. onnx: Apache 2.0. ONNX Runtime: MIT.
+  numpy: BSD.
 
 [beatrice-trainer]: https://huggingface.co/fierce-cats/beatrice-trainer
+[RVC-Project]: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+[ContentVec]: https://github.com/auspicious3000/contentvec
+[FCPE]: https://github.com/CNChTu/FCPE

@@ -7,8 +7,11 @@
 
 The section's cards are the AI voices card's own (AiVoicePanel._tile, made by
 _fill_tiles from read_voices): this places them in its own grid (place()), so picking,
-hotkeys, Edit voice and sounds said in a voice all work the same. Only Beatrice models
-for now (aivoiceimport.inspect says what else was dropped).
+hotkeys, Edit voice and sounds said in a voice all work the same.
+
+An RVC model (.pth or .onnx, speech/rvcvoices.py) is for sounds only: its card is made
+here (rvc tiles: no live voice to pick), it's on Edit sound → Effects → Voice
+(add_rvc_to_catalog), and its first import also fetches the RVC files (~230 MB).
 """
 from __future__ import annotations
 
@@ -17,14 +20,15 @@ import logging
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QPoint, QSize, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout,
-                               QLabel, QLineEdit, QPushButton, QSizePolicy, QVBoxLayout,
-                               QWidget)
+                               QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy,
+                               QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
 from soundboard.i18n import _, ngettext
 from soundboard.speech import aivoiceimport as imp
+from soundboard.speech import rvcvoices
 from soundboard.ui.kit import busy, icons, theme
 from soundboard.ui.kit.modalframe import ModalDialog
 from soundboard.ui.kit.modals import keep_open
@@ -39,10 +43,27 @@ log = logging.getLogger(__name__)
 FILE_TYPES = "checkpoint_*.pt.gz beatrice_paraphernalia_*.toml *.pt.gz *.pt *.pth *.onnx"
 
 
+def add_rvc_to_catalog(cat) -> None:
+    """Edit sound → Effects → Voice: your RVC voices among the AI voices, once the
+    converter has the RVC files (cat.ai_ready then also means they can be used)."""
+    if rvcvoices.converter() is None:
+        return
+    mine = rvcvoices.voices()
+    if not mine:
+        return
+    if not cat.ai_ready:          # the Onion voices aren't set up: only these
+        cat.ai = []
+    cat.ai = list(cat.ai) + mine
+    cat.ai_ready = True
+
+
 def step_text(step: str) -> str:
     """What the section says while an import is at `step` (aivoiceimport.STEPS)."""
     return {
         "install": _("Setting up the converter (a few minutes, only the first time)…"),
+        "rvc-install": _("Getting the converter ready for RVC (only the first time)…"),
+        "rvc-download": _("Downloading the RVC files (about {size} MB, only the first "
+                          "time)…", size=rvcvoices.SHARED_MB),
         "load": _("Reading the model…"),
         "stream": _("Converting the voice (1 of 3)…"),
         "light": _("Converting the voice (2 of 3)…"),
@@ -54,14 +75,15 @@ def step_text(step: str) -> str:
 def refused_text(why: str) -> str:
     """Why a dropped or picked file can't be imported (aivoiceimport.Refused)."""
     return {
-        "rvc": _("RVC models can't be imported yet: only Beatrice voices for now."),
+        "index": _("That's an RVC model's search index. Pick the .pth file beside it "
+                   "instead."),
         "vst": _("That's a voice for the Beatrice VST. Pick the checkpoint_….pt.gz file "
                  "beside its folder instead."),
         "missing": _("That's the voice's folder, but its checkpoint_….pt.gz file isn't "
                      "beside it."),
         "size": _("That file is too small or too big to be a voice model."),
-    }.get(why, _("That isn't a voice model. Pick the checkpoint_….pt.gz file "
-                 "beatrice-trainer made."))
+    }.get(why, _("That isn't a voice model. Pick a .pth (RVC) or the checkpoint_….pt.gz "
+                 "file beatrice-trainer made."))
 
 
 def failed_text(why: str) -> str:
@@ -77,13 +99,20 @@ def failed_text(why: str) -> str:
         "not-beatrice": _("That isn't a Beatrice voice model. Pick the checkpoint_….pt.gz "
                           "file beatrice-trainer made."),
         "version": _("That model was made with a beatrice-trainer this can't read yet."),
+        "not-rvc": _("That isn't an RVC voice model. Pick the .pth file of an RVC voice."),
+        "rvc-version": _("That RVC model is a kind this can't read yet (only RVC v1 and "
+                         "v2 voices)."),
         "memory": _("Not enough free memory to convert it: close a big program and try "
                     "again."),
         "setup": _("The converter isn't set up right. Press Try again to set it up again."),
         "wont-run": _("It converted, but the AI voice couldn't run it. Update AI voices "
                       "and try again."),
+        "rvc-wont-run": _("It converted, but it couldn't say a test line on this PC. "
+                          "Try again, or pick another model."),
         "timeout": _("Converting took far too long, so it was stopped."),
         "disk": _("Not enough free space: each model needs about 80 MB."),
+        "rvc-disk": _("Not enough free space: each RVC model needs about {size} MB.",
+                      size=rvcvoices.MODEL_MB),
     }.get(why, _("That file couldn't be read. It may be damaged, or still downloading."))
 
 
@@ -99,7 +128,8 @@ class ImportDialog(ModalDialog):
     """The name and the permission tick, for one file, on the shared modal frame. The
     tick is never set for you and Import can't be pressed without it."""
 
-    def __init__(self, found: imp.Found, first: bool, parent: QWidget):
+    def __init__(self, found: imp.Found, first: bool, parent: QWidget,
+                 rvc_first: bool = False):
         super().__init__(parent, _("Import a voice model"))
         keep_open(self)   # (a typed name isn't lost to a click outside)
         f = self.frame
@@ -116,9 +146,15 @@ class ImportDialog(ModalDialog):
         f.add_widget(self.ok)
         f.add_widget(_wide_hint(_("Never import a voice made to sound like a real person "
                                   "without their OK.")))
+        if found.kind == "rvc":
+            f.add_widget(_wide_hint(_("RVC voices are for sounds only (Edit sound → "
+                                      "Effects → Voice): too slow to talk through live.")))
         if first:
             f.add_widget(_wide_hint(_("The first import sets up the converter: about 140 MB "
                                       "to download, 600 MB on this PC.")))
+        if found.kind == "rvc" and (first or rvc_first):
+            f.add_widget(_wide_hint(_("The first RVC import also downloads about {size} MB "
+                                      "of RVC files.", size=rvcvoices.SHARED_MB)))
         self.go = f.add_button(_("Import"), primary=True)
         cancel = f.add_button(_("Cancel"))
         self.go.clicked.connect(self.accept)
@@ -145,10 +181,12 @@ class ImportSection(SourceSection):
 
     def __init__(self, panel):
         super().__init__(_("Import a model"), "folder",
-                         _("Voices you trained yourself with beatrice-trainer, as AI voices "
-                           "you can talk with."))
+                         _("Voices you trained yourself: Beatrice ones to talk with, RVC "
+                           "ones (.pth) for sounds."))
         self.panel = panel
         self.store = imp.Store()
+        self.rvc = rvcvoices.Store()
+        self._rvc_tiles: dict[str, VoiceTile] = {}
         self.converter: mods.ModuleInfo | None = None
         self._busy = False
         self._cancel = threading.Event()
@@ -283,7 +321,7 @@ class ImportSection(SourceSection):
         for w in (*self._cards, self.add_tile):
             g.removeWidget(w)
         order = [v["id"] for v in self.store.voices if v["id"] in tiles]
-        self._cards = [tiles[i] for i in order]
+        self._cards = [tiles[i] for i in order] + self._make_rvc_tiles()
         for i, w in enumerate([*self._cards, self.add_tile]):
             g.addWidget(w, i // self._cols, i % self._cols)
             if w is not self.add_tile:
@@ -294,6 +332,50 @@ class ImportSection(SourceSection):
         for c in range(MAX_COLS + 1):   # spare width after the last card, not between
             g.setColumnStretch(c, 1 if c == min(self._cols, n) else 0)
         self._size_cards()
+
+    def _make_rvc_tiles(self) -> list[VoiceTile]:
+        """A card for each RVC voice: not one to pick (no live voice), it says where to
+        use it; right-click deletes it."""
+        from soundboard.ui.voice.aivoicecards import voice_icon
+        have = {v["id"] for v in self.rvc.voices
+                if (imp.models_dir() / v["model"]).is_dir()}
+        for vid in [i for i in self._rvc_tiles if i not in have]:
+            t = self._rvc_tiles.pop(vid)
+            self.grid.removeWidget(t)
+            t.hide()
+            t.deleteLater()
+        out = []
+        for v in self.rvc.voices:
+            if v["id"] not in have:
+                continue
+            t = self._rvc_tiles.get(v["id"])
+            if t is None:
+                t = self._rvc_tiles[v["id"]] = VoiceTile(v["name"])
+                t.setCheckable(False)
+                t.setIcon(voice_icon({"id": v["id"], "name": v["name"], "emoji": "🎙️"}))
+                t.setIconSize(QSize(TILE_ART, TILE_ART))
+                t.set_detail(_("For sounds only"))
+                t.setToolTip(_("RVC voice, for sounds only: pick it in Edit sound → "
+                               "Effects → Voice. Right-click to delete it."))
+                t.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+                t.customContextMenuRequested.connect(
+                    lambda pos, i=v["id"], w=t: self._rvc_menu(i, w.mapToGlobal(pos)))
+                t.clicked.connect(self._rvc_clicked)
+            else:
+                self.grid.removeWidget(t)
+            t.set_detailed(self.panel._detailed)
+            out.append(t)
+        return out
+
+    def _rvc_clicked(self):
+        self._note(_("RVC voices are for sounds: open a sound's Edit sound → Effects → "
+                     "Voice and pick it there."))
+
+    def _rvc_menu(self, vid: str, pos: QPoint):
+        m = QMenu(self)
+        m.addAction(icons.icon("trash", "danger_text"), _("Delete"),
+                    lambda: self.delete_rvc(vid))
+        m.exec(pos)
 
     def _size_cards(self):
         """As wide as the Onion voices' cards (as the panel's _size_servers)."""
@@ -336,11 +418,13 @@ class ImportSection(SourceSection):
             self._note(refused_text(e.why), refused=True)
             return
         self._note("")
-        if self.store.full():
+        if (self.rvc if found.kind == "rvc" else self.store).full():
             self._show_failed("full")
             return
+        conv = self.converter
         d = self._dialog = ImportDialog(
-            found, not (self.converter and self.converter.installed), self.window())
+            found, not (conv and conv.installed), self.window(),
+            rvc_first=found.kind == "rvc" and not (conv and rvcvoices.ready(conv)))
         d.finished.connect(lambda code: self._answered(d, found, code))
         d.open()
 
@@ -381,12 +465,19 @@ class ImportSection(SourceSection):
                     if not mods.install(conv, lambda _l: None):
                         self._finished.emit(False, [], "install")
                         return
-                voices = imp.run_import(conv, ai, found, name, self._stepped.emit,
-                                        self._cancel.is_set, self.store)
+                if found.kind == "rvc":
+                    voices = rvcvoices.run_import(conv, found, name, self._stepped.emit,
+                                                  self._cancel.is_set, self.rvc)
+                else:
+                    voices = imp.run_import(conv, ai, found, name, self._stepped.emit,
+                                            self._cancel.is_set, self.store)
                 self._finished.emit(True, voices, "")
             except imp.Failed as e:
                 log.warning("import failed (%s): %s", e.why, e.text)
-                self._finished.emit(False, [], e.why)
+                why = e.why
+                if found.kind == "rvc" and why in ("version", "disk", "wont-run"):
+                    why = "rvc-" + why
+                self._finished.emit(False, [], why)
             except Exception:  # noqa: BLE001
                 log.exception("import failed")
                 self._finished.emit(False, [], "bad-file")
@@ -398,17 +489,23 @@ class ImportSection(SourceSection):
         self.work.hide()
         if ok:
             self.store.reload()
+            self.rvc.reload()
             self.panel._resync()
             names = ", ".join(v["name"] for v in voices)
-            busy.toast(self.window(), html.escape(_("✓ “{name}” is ready: click it to talk "
-                                                    "in it.", name=names)), "ok")
+            if voices and rvcvoices.is_rvc(voices[0]["id"]):
+                text = _("✓ “{name}” is ready: use it on a sound (Edit sound → Effects → "
+                         "Voice).", name=names)
+            else:
+                text = _("✓ “{name}” is ready: click it to talk in it.", name=names)
+            busy.toast(self.window(), html.escape(text), "ok")
         elif why != "stopped":
             self._show_failed(why)
         self.refresh()
 
     def _show_failed(self, why: str):
         self.lbl_fail.setText(failed_text(why))
-        self.b_retry.setVisible(why not in ("full", "unsafe", "not-beatrice", "version"))
+        self.b_retry.setVisible(why not in ("full", "unsafe", "not-beatrice", "version",
+                                            "not-rvc", "rvc-version"))
         self.fail.show()
 
     # ------------------------------------------------------------ deleting
@@ -422,6 +519,18 @@ class ImportSection(SourceSection):
 
     def _undo(self, gone: list[dict]):
         if self.store.restore(gone):
+            self.panel._resync()
+
+    def delete_rvc(self, vid: str):
+        gone = self.rvc.remove(vid)
+        if not gone:
+            return
+        self.panel._resync()
+        self.undo_bar.show_for(_("Deleted “{name}”", name=gone[0]["name"]),
+                               lambda: self._undo_rvc(gone))
+
+    def _undo_rvc(self, gone: list[dict]):
+        if self.rvc.restore(gone):
             self.panel._resync()
 
     def busy(self) -> bool:

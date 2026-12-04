@@ -161,7 +161,7 @@ if ($InstallerOnly) {
     # AI voices, Pocket TTS and Voice from a clip don't: they're optional downloads
     # (soundboard\addons\aiaddon.py, pockettts.py and clipaddon.py; scripts\buildtools\make_*_zip.py).
     foreach ($m in Get-ChildItem modules -Directory | Where-Object Name -notin "ai-voices", "pocket-tts", "clip-voices") {
-        robocopy $m.FullName "dist\OnionBoard\modules\$($m.Name)" /E /XD .venv .python __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
+        robocopy $m.FullName "dist\OnionBoard\modules\$($m.Name)" /E /XD .venv .python __pycache__ rvc-shared /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "copying module $($m.Name) failed" }
     }
     $global:LASTEXITCODE = 0

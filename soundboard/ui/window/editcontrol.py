@@ -367,6 +367,8 @@ class EditControl(Controller):
             cat.star_ai = ai.set_favorite
         from soundboard.ui.voice.clipvoicesection import add_to_catalog
         add_to_catalog(cat)   # your clip voices, when that add-on is set up
+        from soundboard.ui.voice.aivoiceimport import add_rvc_to_catalog
+        add_rvc_to_catalog(cat)   # your imported RVC voices (sounds only)
         from soundboard.mic import voicesetups
         cat.setups = [(n, voicesetups.sound_voice(s)) for n, s in self._setups().setups.items()
                       if voicesetups.sound_voice(s)]   # (a language alone: not for sounds yet)
