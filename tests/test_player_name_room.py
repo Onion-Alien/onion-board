@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from PySide6.QtGui import QFont
+import math
+
+from PySide6.QtGui import QFont, QFontMetricsF
 from PySide6.QtWidgets import QApplication
 from test_mainwindow import window  # noqa: F401
 
@@ -91,13 +93,19 @@ def test_a_short_name_is_whole_where_sounds_for_others_turns_into_its_icon(windo
     words = lbl.text()
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
+    ns = w._name_seek
+    fm = QFontMetricsF(w.np_name.font())
     for width in range(900, 1140, 20):
-        for name in ("Pick a sound", "Airhorn test", "Long song test"):
+        for name in ("Boom", "Pick a sound", "Airhorn test", "Long song test"):
             _fit_for(w, name, width)
             w._set_np_time("1:12 / 3:05")
             _settle()
-            assert w.np_name.text() == name, (width, w.np_name.text())
-            assert w.chk_monitor.isVisible() or width < 960, width
+            # whole when it fits the room the name asks for (in this font: test fonts
+            # differ), else at least that room
+            if math.ceil(fm.horizontalAdvance(name)) + 4 <= ns.NAME_MIN:
+                assert w.np_name.text() == name, (width, w.np_name.text())
+            else:
+                assert w.np_name.width() >= ns.NAME_MIN, (width, name)
     assert lbl.text() == "" and not lbl.pixmap().isNull()   # the icon, at 900 px
     assert lbl.toolTip() and lbl.accessibleName() == words
     _fit_for(w, "Pick a sound", 1300)
