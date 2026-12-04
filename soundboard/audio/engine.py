@@ -47,7 +47,7 @@ from soundboard.audio.howl import HowlGuard
 from soundboard.audio.eq import EQ
 from soundboard.audio.sendfx import Limiter, VoiceLeveler
 from soundboard.audio.enginedevices import EngineDevices
-from soundboard.audio.enginenative import EngineNative
+from soundboard.audio.enginenative import EngineNative, NativeCopy
 from soundboard.audio.enginetakes import EngineTakes
 from soundboard.audio.soundcache import SoundCache
 # moved with the cache, still imported from here elsewhere
@@ -206,7 +206,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self.fifo_direct = DirectFifo()
         # Setup -> Devices -> Also play on: a copy of what others hear into each of these
         # (set_copy_devices). A new tuple each change: the audio thread reads it once.
-        self.copies: tuple[CableTap, ...] = ()
+        self.copies: tuple[CableTap | NativeCopy, ...] = ()
         self.copy_names: tuple[str, ...] = ()
         self._copy_try: dict[str, float] = {}
         # cable / copy devices already logged as failing to open: retried every RETRY_S,

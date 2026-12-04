@@ -206,7 +206,7 @@ def test_a_late_insert_with_your_own_voice_sends_the_clean_mic(nat, ring):
 
 
 def test_a_dead_mic_channel_is_copied_over(nat, ring):
-    nat.mic_flags(False, False, 1)   # the right channel is dead
+    nat.mic_flags(False, False, None)   # (the pump finds the dead channel itself)
     publish(ring, sine(0, B))
     pos = ring.mic_write_pos
     assert nat.mic_start(SEND, ring.address(), pos) == 0
@@ -220,6 +220,129 @@ def test_a_dead_mic_channel_is_copied_over(nat, ring):
     want = sine(pos, ring.write_pos)[:, 0]   # the mean of two live channels: not halved
     np.testing.assert_allclose(sent(ring)[B:], want[B:], atol=1e-5)
 
+
+def feed(ring, blocks, nat=None, lane=None, out=None):
+    """Publish these blocks of clean mic one by one, in step with the pump (and render a
+    pulled lane's block after each, into `out`, as its device would)."""
+    for x in blocks:
+        publish(ring, x)
+        time.sleep(B / SR)
+        if lane is not None:
+            y = nat.render(lane, B)
+            if out is not None:
+                out.append(y)
+    time.sleep(0.05)
+
+
+def test_it_finds_a_dead_channel_as_python_does(nat, ring):
+    """EngineBus._mic_channels, block for block: the right channel dies, comes back."""
+    from soundboard.audio.engine import Engine
+    e = Engine()
+    blocks = []
+    for k in range(60):
+        x = sine(k * B, B, amp=0.2)
+        x[:, 1] *= 0.0 if 10 <= k < 40 else 0.5   # dead for 0.3 s
+        blocks.append(x)
+    want = []
+    for x in blocks:
+        e._mic_channels(x.copy())
+        want.append(e._mic_dead)
+    pos = started(nat, ring)
+    feed(ring, blocks)
+    nat.mic_stop()
+    got = sent(ring)[:len(blocks) * B].reshape(len(blocks), B)
+    for k, (x, d) in enumerate(zip(blocks, want)):
+        m = x[:, 0] if d == 1 else x[:, 1] if d == 0 else x.mean(1)
+        np.testing.assert_allclose(got[k], m, atol=1e-5, err_msg=f"block {k}")
+    assert pos == B
+
+
+def test_the_pump_keeps_your_voice_at_one_volume_as_python_does(nat, ring):
+    """sendfx.VoiceLeveler on what's sent, block for block, with no Python insert at all."""
+    from soundboard.audio.enginenative import _LEVEL_TUNE
+    from soundboard.audio.sendfx import VoiceLeveler
+    blocks = []
+    for k in range(80):   # quiet talking, a pause, then loud
+        amp = 0.02 if k < 35 else 0.0 if k < 45 else 0.5
+        blocks.append(sine(k * B, B, f=220.0, amp=amp))
+    lv = VoiceLeveler(SR)
+    want = np.concatenate([lv.process(x.copy())[:, 0] for x in blocks])
+    nat.mic_flags(False, False, None)
+    nat.mic_level(_LEVEL_TUNE)
+    started(nat, ring)
+    feed(ring, blocks)
+    nat.mic_stop()
+    nat.mic_level(None)
+    np.testing.assert_allclose(sent(ring)[:len(want)], want, atol=1e-6)
+    assert np.abs(want[:30 * B]).max() > 0.03   # (it did turn the quiet voice up)
+
+
+def test_while_python_inserts_the_pump_leaves_the_levelling_to_it(nat, ring):
+    from soundboard.audio.enginenative import _LEVEL_TUNE
+    nat.mic_flags(True, False, None)
+    nat.mic_level(_LEVEL_TUNE)
+    ins = Inserter(nat, lambda x, seq: x * 0.5)
+    started(nat, ring)
+    feed(ring, [sine(k * B, B, amp=0.02) for k in range(30)])
+    ins.close()
+    nat.mic_stop()
+    nat.mic_level(None)
+    y = sent(ring)[10 * B:25 * B]
+    assert 0.009 < np.abs(y).max() < 0.011   # Python's version as it is: not lifted
+
+
+def test_you_hear_yourself_from_the_pump_until_it_howls(nat, ring):
+    """Mic check: the pump feeds the headphones' lane your voice; a steady loud note (the
+    mic hearing its own speakers) stops it, once, and the lane's mic ring is emptied."""
+    hear = nativeengine.LANE_HEAR
+    nat.pull(hear)
+    nat.params(hear, send_params())
+    nat.active(hear, True)
+    nat.mic_flags(False, False, None)
+    nat.mic_hear(True)
+    started(nat, ring)
+    heard: list = []
+    feed(ring, [sine(k * B, B, f=150.0 + 40 * np.sin(k), amp=0.05) for k in range(30)],
+         nat, hear, heard)
+    assert not nat.mic_howled()
+    assert 0.03 < np.abs(np.concatenate(heard[10:])).max() < 0.06
+    feed(ring, [sine((30 + k) * B, B, f=1000.0, amp=0.5) for k in range(120)],
+         nat, hear)   # a howl
+    assert nat.mic_howled() and not nat.mic_howled()   # (told once)
+    heard = []
+    feed(ring, [sine(k * B, B, amp=0.05) for k in range(20)], nat, hear, heard)
+    nat.mic_stop()
+    assert np.abs(np.concatenate(heard[5:])).max() < 1e-6   # not fed any more
+    nat.mic_hear(False)
+
+
+@pytest.mark.parametrize("what", ["talk", "note", "slide", "pinned", "quiet"])
+def test_the_pumps_howl_guard_hears_what_pythons_does(what):
+    from soundboard.audio.howl import HowlGuard
+    rate = SR
+    t = np.arange(rate * 3) / rate
+    rng = np.random.default_rng(2)
+    if what == "talk":
+        x = 0.3 * np.sin(2 * np.pi * (140 * t + 30 * np.sin(2 * np.pi * 0.7 * t)))
+        x *= np.sin(2 * np.pi * 0.4 * t) > -0.3
+    elif what == "note":
+        x = 0.5 * np.sin(2 * np.pi * 1200 * t)
+    elif what == "slide":
+        x = 0.5 * np.sin(2 * np.pi * (800 * t + 400 * t * t))
+    elif what == "pinned":
+        x = np.clip(rng.normal(0, 1.5, len(t)), -1, 1)
+    else:
+        x = 0.05 * np.sin(2 * np.pi * 1000 * t)
+    x = x.astype(np.float32)
+    py = HowlGuard(rate)
+    lib = LIBS[1]
+    h = lib.ob_howl_new(rate)
+    try:
+        for s in range(0, len(x), B):
+            b = np.ascontiguousarray(x[s:s + B])
+            assert bool(lib.ob_howl_feed(h, b.ctypes.data, len(b))) == py.feed(b), s
+    finally:
+        lib.ob_howl_free(h)
 
 def test_no_step_when_the_voice_switches_between_insert_and_clean(nat, ring):
     nat.mic_flags(True, False, None)
@@ -441,8 +564,8 @@ def test_the_engine_says_how_your_voice_is_treated(eng):
     link = MicPumpLink(eng)
     eng.voice_chain, eng.voice_level = None, False
     assert link.flags() == (False, False, None)
-    eng.voice_level = True
-    assert link.flags()[:2] == (True, False)
+    eng.voice_level = True   # Keep my voice at one volume: the pump's own, no insert
+    assert link.flags()[:2] == (False, False)
 
     class Chain:
         active, changes_voice = True, True
@@ -462,3 +585,53 @@ def test_the_mic_callback_hands_back_the_voice_it_made(eng):
     x = sine(0, B)
     y = eng._mic_direct(x.copy(), SR)
     assert isinstance(y, np.ndarray) and y.shape == x.shape
+
+
+def test_the_engine_hands_hearing_yourself_and_levelling_to_the_pump(eng, monkeypatch):
+    nat = eng.native
+    nat.pull(nativeengine.LANE_HEAR)
+    eng.mon_stream = object()
+    link = MicPumpLink(eng)
+    eng.mic_check, eng.voice_level = True, True
+    link.flags()
+    assert eng._nat_hear and eng._nat_level
+    eng.main_stream = object()
+    eng._mic_direct(sine(0, B), SR)
+    assert not eng._mon_fed   # (Python feeds nothing to the headphones: the pump does)
+    monkeypatch.setattr(nat, "mic_howled", lambda: True)   # the pump heard a howl
+    link.flags()
+    assert not eng.mic_check and eng.howl_stopped and not eng._nat_hear
+    monkeypatch.setattr(nat, "mic_howled", lambda: False)
+    eng.voice_level = False
+    link.flags()
+    assert not eng._nat_level
+    eng.mic_check = True
+    link.flags()
+    assert eng._nat_hear
+    link.ended()
+    assert not eng._nat_hear
+
+
+def test_also_play_on_opens_on_the_native_engine_or_python(eng, monkeypatch):
+    from soundboard.audio import engine as engmod
+    from soundboard.audio import enginedevices
+    made = []
+
+    class Tap:
+        def __init__(self, name, latency):
+            self.name, self.last_cb = name, 0.0
+            made.append(name)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(engmod, "CableTap", Tap)
+    real = enginedevices.NativeCopy
+    monkeypatch.setattr(enginedevices, "NativeCopy",
+                        lambda nat, name: real(nat, name, null=True))
+    eng.set_copy_devices(["Cable A"])
+    assert isinstance(eng.copies[0], real) and not made
+    eng.native = None   # no native engine: Python's
+    eng.set_copy_devices(["Cable A", "Cable B"])
+    assert made == ["Cable B"]
+    eng.copies[0].close()

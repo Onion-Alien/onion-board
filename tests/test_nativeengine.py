@@ -118,7 +118,70 @@ def test_sections_are_divided_by_a0():
 @needs_dll
 def test_the_settings_block_matches_the_dll():
     assert LIBS[1].ob_eng_params_size() == nativeengine.ctypes.sizeof(nativeengine.Params)
-    assert LIBS[1].ob_eng_lanes() == 3 and LIBS[1].ob_eng_max_aux() == nativeengine.MAX_AUX
+    assert LIBS[1].ob_eng_lanes() == nativeengine.NLANES
+    assert LIBS[1].ob_eng_max_aux() == nativeengine.MAX_AUX
+
+
+# ------------------------------------------------------------------- Also play on
+
+COPY = nativeengine.LANE_COPY
+
+
+@needs_dll
+def test_also_play_on_gets_what_the_send_lane_plays(nat):
+    """A copy lane (enginenative.NativeCopy) has nothing on it but what the send lane plays,
+    handed over in C++ as the send lane makes it: the same samples, a ring's lead later."""
+    heard(nat, SEND)
+    heard(nat, COPY)
+    nat.params(COPY, nativeengine.Params(sent=1.0))
+    nat.params(SEND, nativeengine.Params(copies=1, limiter=0))
+    x = tone(0.3, amp=0.3)
+    nat.play(SEND, x, 1.0)
+    sent, got = [], []
+    for _ in range(25):   # (block for block, as the two devices' threads would)
+        sent.append(nat.render(SEND, B))
+        got.append(nat.render(COPY, B))
+    sent, got = np.concatenate(sent), np.concatenate(got)
+    # (the ring keeps a lead, and fades in at its start): where the copy lines up
+    lag = min(range(0, 2400), key=lambda k: float(np.abs(got[k + 2400:k + 4800, 0]
+                                                          - sent[2400:4800, 0]).max()))
+    np.testing.assert_allclose(got[lag + 2400:lag + 9600], sent[2400:9600], atol=1e-6)
+    nat.params(SEND, nativeengine.Params(copies=0, limiter=0))   # taken off: nothing more
+    for _ in range(40):
+        nat.render(SEND, B)
+        y = nat.render(COPY, B)
+    assert np.abs(y).max() < 1e-6
+
+
+@needs_dll
+def test_a_native_copy_opens_plays_and_closes(nat):
+    from soundboard.audio.enginenative import NativeCopy
+    nat.pull(SEND)
+    a = NativeCopy(nat, "first", null=True)
+    b = NativeCopy(nat, "second", null=True)
+    assert (a.lane, b.lane) == (COPY, COPY + 1)
+    deadline = time.monotonic() + 2
+    while not nat.alive(a.lane) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert time.monotonic() - a.last_cb < 1.0
+    a.write(tone(0.05))   # Python's own send mix: into its ring
+    assert nat.ring_stats(a.lane, nativeengine.RING_SENT)[2] >= 0
+    a.close()
+    assert not nat.is_open(COPY) and a.last_cb == 0.0
+    c = NativeCopy(nat, "third", null=True)
+    assert c.lane == COPY   # (a freed lane is used again)
+    b.close()
+    c.close()
+
+
+@needs_dll
+def test_more_copies_than_lanes_go_to_python(nat):
+    from soundboard.audio.enginenative import NativeCopy
+    held = [NativeCopy(nat, f"c{k}", null=True) for k in range(nativeengine.MAX_COPIES)]
+    with pytest.raises(RuntimeError):
+        NativeCopy(nat, "one too many", null=True)
+    for c in held:
+        c.close()
 
 
 # ------------------------------------------------------------------- the mix

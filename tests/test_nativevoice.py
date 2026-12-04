@@ -563,12 +563,12 @@ def test_the_engine_hands_the_pump_a_voice_it_can_make(eng):
     run_chain(chain, voice(nativeengine.RATE, 0.02), nativeengine.RATE)
     eng.voice_chain, eng.voice_level = chain, False
     assert link.flags()[:2] == (True, True) and eng._nat_voice
-    eng.voice_level = True   # Keep my voice at one volume: Python's
+    eng.voice_level = True   # Keep my voice at one volume: the pump's too
     link.flags()
-    assert not eng._nat_voice
+    assert eng._nat_voice and eng._nat_level
     eng.voice_level = False
     link.flags()
-    assert eng._nat_voice
+    assert eng._nat_voice and not eng._nat_level
     link.ended()
     assert not eng._nat_voice
 

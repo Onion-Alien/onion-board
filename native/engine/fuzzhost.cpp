@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 11, ABI = 11;
+constexpr int LANES = 7, RINGS = 11, ABI = 12;   // (3 outputs + 4 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -60,6 +60,7 @@ typedef int (*mp_start_t)(int, void *, i64);
 typedef i64 (*mp_stop_t)();
 typedef int (*mp_state_t)();
 typedef void (*mp_flags_t)(int, int, int);
+typedef void (*mp_level_t)(int, const double *);
 typedef int (*mp_take_t)(float *, int, i64 *);
 typedef int (*mp_insert_t)(i64, const float *, int);
 typedef void (*mp_stats_t)(i64 *);
@@ -89,6 +90,9 @@ static mp_start_t mp_start;
 static mp_stop_t mp_stop;
 static mp_state_t mp_state;
 static mp_flags_t mp_flags;
+static mp_level_t mp_level;
+static lane_v_t mp_hear;
+static int0_t mp_howled;
 static mp_take_t mp_take;
 static mp_insert_t mp_insert;
 static mp_stats_t mp_stats;
@@ -246,6 +250,7 @@ struct Params {
     int tap;
     float sent, play_radio, play_aux[8];
     int out_late;
+    int copies;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -379,6 +384,7 @@ static void make_params(Rng &r, Params &p) {
     for (float &f : p.play_aux)
         f = r.below(10) ? r.unit() * 2 : r.hostile();
     p.out_late = r.below(2) ? 0 : (r.below(10) ? 1 : (int)r.next());
+    p.copies = r.below(3) ? 0 : (r.below(10) ? (int)r.below(16) : (int)r.next());
 }
 
 constexpr int NB = 48;
@@ -548,13 +554,13 @@ static void python_side(double secs, uint64_t seed) {
             unload(-7);
             forget(5000);
             play(lane, 1, 5000, 1, 0, 0, 0, 0, 1);
-            play(7, 1, 0, 1, 0, 0, 0, 0, 1);
+            play(LANES, 1, 0, 1, 0, 0, 0, 0, 1);
             play(lane, 0, 0, 1, 0, 0, 0, 0, 1);
             params(-1, &pbuf, psize);
             params(lane, nullptr, psize);
-            eopen(9, nullptr, 1, 10);
+            eopen(LANES + 2, nullptr, 1, 10);
             pull(-2);
-            eclose(5);
+            eclose(LANES + 2);
         } else {
             Sleep(r.below(3));
         }
@@ -652,6 +658,14 @@ static void mic_side(uint64_t seed) {
             }
         } else if (op < 85) {
             mp_flags(r.below(2), r.below(2), r.below(5) - 2);
+            if (r.below(3) == 0) {   // Keep my voice at one volume, hearing yourself
+                double tune[9];
+                for (double &t : tune)
+                    t = r.below(10) ? r.unit() * 40 - 30 : r.hostile();
+                mp_level(r.below(2), r.below(20) ? tune : nullptr);
+                mp_hear(r.below(2));
+                mp_howled();
+            }
         } else if (op < 92) {
             i64 st[8];
             mp_stats(st);
@@ -757,6 +771,9 @@ int main(int argc, char **argv) {
     GET(mp_stop, mp_stop_t, "ob_mp_stop");
     GET(mp_state, mp_state_t, "ob_mp_state");
     GET(mp_flags, mp_flags_t, "ob_mp_flags");
+    GET(mp_level, mp_level_t, "ob_mp_level");
+    GET(mp_hear, lane_v_t, "ob_mp_hear");
+    GET(mp_howled, int0_t, "ob_mp_howled");
     GET(mp_take, mp_take_t, "ob_mp_take");
     GET(mp_insert, mp_insert_t, "ob_mp_insert");
     GET(mp_stats, mp_stats_t, "ob_mp_stats");

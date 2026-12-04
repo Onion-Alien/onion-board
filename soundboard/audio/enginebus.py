@@ -40,6 +40,7 @@ from soundboard.audio.engineparts import (
 
 if TYPE_CHECKING:
     from soundboard.audio.devicelist import CableTap
+    from soundboard.audio.enginenative import NativeCopy
     from soundboard.audio.engineparts import DirectFifo, LivePitch, Ring, Voice
 
 log = logging.getLogger("soundboard.audio.engine")
@@ -72,7 +73,7 @@ class EngineBus:
         main_direct: bool
         direct_mode: int
         fifo_direct: DirectFifo
-        copies: tuple[CableTap, ...]
+        copies: tuple[CableTap | NativeCopy, ...]
         main_tap: list[np.ndarray] | None
         ring_main: Ring
         ring_mon: Ring
@@ -874,9 +875,12 @@ class EngineBus:
         raw = x[:, 0].copy() if want_rec else None
         if take is not None and not self._take_fx:
             take.append(x.copy())
-        heard = x[:, 0].copy() if listening else None   # the real mic, for the howl check
+        # the native mic pump feeds the headphones your voice itself, howl guard and all
+        # (enginenative._native_pump_entry): nothing of Python's needed for hearing yourself
+        pump_hears = direct and getattr(self, "_nat_hear", False)
+        heard = x[:, 0].copy() if listening and not pump_hears else None   # (the howl check)
         chain = self.voice_chain
-        others = want_rec or take is not None or listening or send_obs
+        others = want_rec or take is not None or (listening and not pump_hears) or send_obs
         if (direct and getattr(self, "_nat_voice", False) and not others
                 and chain is not None and chain.tap is None):
             # the native mic pump makes your voice itself (enginenative._native_pump_voice)
@@ -899,7 +903,7 @@ class EngineBus:
                 self.ring_main.write(self._rs_main(x))
             elif direct:   # straight into the mic: the same stretch goes out right after
                 self.fifo_direct.write(self._rs_main(x))
-        fed = listening and self.mon_stream is not None
+        fed = listening and self.mon_stream is not None and not pump_hears
         if fed and heard is not None and self._howling(heard):
             fed = False   # the mic hears its own playback (speakers): stop feeding it
         if self.native is not None:   # the native lanes' own copy (enginenative)
