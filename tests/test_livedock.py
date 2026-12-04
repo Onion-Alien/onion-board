@@ -141,3 +141,19 @@ def test_edit_sound_keeps_plain_preset_buttons():
     from soundboard.ui.sounds.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
     p = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK)
     assert all(type(b) is QPushButton for b in p.presets.values())
+
+
+def test_player_bar_click_leaves_no_focus_ring(window):  # noqa: F811
+    dock = shown(window)
+    sp = window.speed_btn
+    QTest.mouseClick(sp, Qt.MouseButton.LeftButton)
+    pump()
+    assert dock.is_open() and dock.header.hasFocus()
+    assert not dock.header._ring   # a click: no red edge round the header
+    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton)
+    pump()
+    assert not dock.is_open() and not dock.header._ring
+    sp.setFocus()
+    QTest.keyClick(sp, Qt.Key.Key_Space)
+    pump()
+    assert dock.is_open() and dock.header.hasFocus() and dock.header._ring   # keys: shown

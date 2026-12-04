@@ -1103,14 +1103,24 @@ class SpeedPitchButton(QPushButton):
                 self.undo_row.hide()
         return super().eventFilter(obj, ev)
 
+    def mousePressEvent(self, e):
+        self._by_mouse = True
+        super().mousePressEvent(e)
+
+    def keyPressEvent(self, e):
+        self._by_mouse = False
+        super().keyPressEvent(e)
+
     def _toggle(self):
         if self.inline:   # the player bar's button folds Live controls out and in
             if self.dock is not None:
+                ring = not getattr(self, "_by_mouse", False)   # clicked: no focus ring
+                self._by_mouse = False
                 if not self.dock.isVisible():   # another tab: to the Sounds tab, open
                     self.dock.reveal()
-                    self.dock.set_open(True, focus=True)
+                    self.dock.set_open(True, focus=True, ring=ring)
                 else:
-                    self.dock.set_open(not self.dock.is_open(), focus=True)
+                    self.dock.set_open(not self.dock.is_open(), focus=True, ring=ring)
             return
         # a click on this button while it's open closes the pop-up first (Qt does that
         # on the press): don't open it again on the release
