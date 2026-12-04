@@ -131,6 +131,7 @@ class EngineBus:
 
         def _native_block(self, out: str, outdata, frames: int) -> None: ...
         def _native_mic(self, x: np.ndarray, main: bool, obs: bool) -> None: ...
+        def _native_skip(self, out: str, frames: int) -> bool: ...
         def direct_stream(self) -> Any: ...
         def _sounds(self, out: str, frames: int, previews_only=False,
                     makeup=True, own=False) -> np.ndarray: ...
@@ -161,6 +162,9 @@ class EngineBus:
         if is_xrun(status):
             self.xruns[key] += 1
         try:
+            if self.native is not None and self._native_skip(key, frames):
+                outdata.fill(0)   # its lane plays it: Python only keeps its place
+                return
             work(outdata, frames)
             if self.native is not None:   # its lane may play this output (enginenative)
                 self._native_block(key, outdata, frames)

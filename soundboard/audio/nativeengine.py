@@ -1,13 +1,15 @@
 """The native playback engine (native/engine/obengine.cpp): what you hear mixed in C++ with
 no Python on the audio threads, or None when it's off or not there.
 
-Off unless ONIONBOARD_NATIVE_ENGINE=1. It has three lanes, one per output: the send device
+On unless ONIONBOARD_NATIVE_ENGINE=0 (or the DLL won't load: then Python plays everything,
+as before, and failed() says why). It has three lanes, one per output: the send device
 (LANE_SEND, what others hear), your headphones (LANE_HEAR) and the stream output
 (LANE_STREAM). Each plays on its own stream on the same device as the engine's Python one,
 and runs the same chain (enginebus.py): the pad sounds, the radio, captured programs and
 your mic pushed into its rings, the EQ, the voice chat shaping, ducking, mono, the limiters.
 The Python stream keeps running underneath it, silent, so either one can be heard from one
-block to the next (Engine._native_* say which, per output).
+block to the next (Engine._native_* say which, per output). While the lane is heard Python
+doesn't mix that output at all: it only keeps each sound's place (Engine._native_track).
 
 The DLL plays straight from each sound's own array: nothing is copied. This keeps each array
 alive until the DLL says it let go of it (a sound that's played on is unloaded after
@@ -124,8 +126,8 @@ def _path() -> Path:
 
 
 def wanted() -> bool:
-    """The switch: on only with ONIONBOARD_NATIVE_ENGINE=1."""
-    return os.environ.get(ENV, "").strip() == "1"
+    """The switch: on unless ONIONBOARD_NATIVE_ENGINE=0 (a way back to Python's mixer)."""
+    return os.environ.get(ENV, "").strip() != "0"
 
 
 def _declare(lib):
@@ -186,6 +188,8 @@ def load(path: Path | None = None) -> tuple[Any, Any] | None:
         if hold.ob_eng_params_size() != ctypes.sizeof(Params):
             raise OSError("its settings block doesn't match this app's")
     except (OSError, AttributeError) as ex:
+        global _WHY
+        _WHY = str(ex) or type(ex).__name__
         log.warning("native playback engine not loaded (%s): sounds play from Python", ex)
         return None
     return lib, hold
@@ -460,12 +464,19 @@ class NativeEngine:
 
 _ONE: NativeEngine | None = None
 _TRIED = False
+_WHY: str | None = None   # why the last load() failed
 _ONE_LOCK = threading.Lock()
+
+
+def failed() -> str | None:
+    """Why the engine is wanted but didn't load (the app tells the user once), else None:
+    it's running, switched off, or not tried yet."""
+    return _WHY if _TRIED and _ONE is None and wanted() else None
 
 
 def get() -> NativeEngine | None:
     """The engine when the switch is on and the DLL loads, else None (sounds play from
-    Python, as always)."""
+    Python's mixer, as before the engine existed)."""
     global _ONE, _TRIED
     if not wanted():
         return None

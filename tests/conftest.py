@@ -99,6 +99,9 @@ class _SilentOutputStream:
 if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
     import sounddevice
     sounddevice.OutputStream = _SilentOutputStream
+    # and no native engine lanes on real devices either: its tests drive it on pulled
+    # lanes or a stand-in (tests/test_nativeengine.py, tests/test_micpump.py)
+    os.environ["ONIONBOARD_NATIVE_ENGINE"] = "0"
 
 
 
