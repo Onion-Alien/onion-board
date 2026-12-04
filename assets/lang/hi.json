@@ -5633,5 +5633,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro आवाज़ों को सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें।",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "सबसे नई AI आवाज़ें चाहिए: पहले उन्हें अपडेट करें। वही Kokoro आवाज़ें पढ़ती हैं।",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "ऊपर या नीचे खींचें। डबल-क्लिक: वापस बिना बदलाव पर"
 }

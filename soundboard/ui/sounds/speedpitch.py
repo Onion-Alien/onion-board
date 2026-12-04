@@ -47,6 +47,7 @@ REDLINE_QUICK = (3.0, 4.0, 6.0, 8.0, 10.0)
 PITCH_RED_AT = 24.0                     # a stream's pitch meter: red past ±24 st
 PITCH_QUICK = (-24.0, -12.0, 12.0, 24.0, 36.0)
 RED = "#ff4d4f"
+FX_COLS = 3                             # effect knobs a row
 COL_W = 340                             # each column
 CARD_W = COL_W + 2 * 14 + 2             # (Sounds tab) a column in its card: padding, edge
 
@@ -511,7 +512,7 @@ class SpeedPitchButton(QPushButton):
         v.addLayout(cols)
         # the sliders, knobs and presets: the same widgets as Edit sound's (soundpanel)
         p = self.panel = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK, has_speed=self.has_speed,
-                                    tiles=inline)
+                                    tiles=inline, knobs=True)
         self.speed, self.pitch, self.volume, self.keep = p.speed, p.pitch, p.volume, p.keep
         self.pitch_note, self.fx, self.fx_presets, self.fx_note = (p.pitch_note, p.knobs,
                                                                    p.presets, p.fx_note)
@@ -603,13 +604,20 @@ class SpeedPitchButton(QPushButton):
         self._label()
 
     def _effects(self, box: QWidget):
-        """The right column: one slider per live effect, then presets that set them."""
+        """The right column: a knob per live effect, three a row, then presets that set them."""
         v = QVBoxLayout(box)
         v.setContentsMargins(*((14, 12, 14, 14) if self.inline else (0, 0, 0, 0)))
         v.setSpacing(8)
         v.addWidget(section_label(_("Effects")))
-        for s in self.fx.values():
-            v.addWidget(s)
+        grid = QGridLayout()
+        grid.setContentsMargins(0, 0, 0, 2)
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(6)
+        for i, s in enumerate(self.fx.values()):
+            grid.addWidget(s, i // FX_COLS, i % FX_COLS)
+        for c in range(FX_COLS):
+            grid.setColumnStretch(c, 1)
+        v.addLayout(grid)
         if not self.inline:   # (inline: picture tiles under both cards)
             v.addWidget(self.panel.preset_box)
         v.addWidget(self.fx_note)

@@ -5530,5 +5530,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "เสียง Kokoro ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "ต้องใช้เสียง AI เวอร์ชันใหม่ล่าสุด: อัปเดตก่อน เสียง AI เป็นตัวอ่านเสียง Kokoro",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "ลากขึ้นหรือลง ดับเบิลคลิก: กลับเป็นไม่เปลี่ยน"
 }

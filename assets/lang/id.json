@@ -5530,5 +5530,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Suara Kokoro memerlukan Suara AI terbaru: perbarui dulu.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Memerlukan Suara AI terbaru: perbarui dulu. Suara AI-lah yang membacakan suara Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "Seret ke atas atau ke bawah. Klik dua kali: kembali tanpa perubahan"
 }

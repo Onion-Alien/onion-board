@@ -5736,5 +5736,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Hlasy Kokoro potřebují nejnovější AI hlasy: nejdřív je aktualizuj.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Potřebuje nejnovější AI hlasy: nejdřív je aktualizuj. Ty čtou hlasy Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "Táhni nahoru nebo dolů. Dvojklik: zpět bez změny"
 }

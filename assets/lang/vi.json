@@ -5530,5 +5530,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Các giọng Kokoro cần bản Giọng AI mới nhất: hãy cập nhật trước.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Cần bản Giọng AI mới nhất: hãy cập nhật trước. Giọng AI là thứ đọc các giọng Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "Kéo lên hoặc xuống. Nhấp đúp: về không thay đổi"
 }

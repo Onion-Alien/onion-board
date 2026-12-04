@@ -6045,5 +6045,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "أصوات Kokoro تحتاج إلى أحدث أصوات الذكاء الاصطناعي: حدّثها أولًا.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "تحتاج إلى أحدث أصوات الذكاء الاصطناعي: حدّثها أولًا. فهي التي تقرأ أصوات Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "اسحب لأعلى أو لأسفل. نقرتان: بلا تغيير"
 }

@@ -5736,5 +5736,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Голосам Kokoro потрібна найновіша версія «ШІ-голосів»: спершу оновіть її.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Потрібна найновіша версія «ШІ-голосів»: спершу оновіть її. Саме вона читає голоси Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} МБ · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "Тягни вгору або вниз. Подвійне клацання: без змін"
 }

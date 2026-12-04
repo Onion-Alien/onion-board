@@ -5530,5 +5530,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro 음성에는 최신 AI 음성이 필요합니다: 먼저 업데이트하세요.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "최신 AI 음성이 필요합니다: 먼저 업데이트하세요. Kokoro 음성은 AI 음성이 읽어 줍니다.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "위아래로 드래그. 더블 클릭: 변경 없음으로 되돌리기"
 }

@@ -12,12 +12,14 @@ import math
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QValidator
-from PySide6.QtWidgets import (QAbstractSpinBox, QCheckBox, QDoubleSpinBox, QGridLayout,
-                               QHBoxLayout, QLabel, QPushButton, QWidget)
+from PySide6.QtWidgets import (QAbstractSpinBox, QBoxLayout, QCheckBox, QDoubleSpinBox,
+                               QGridLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget)
 
 from soundboard import voicefx
 from soundboard.audio import livefx
 from soundboard.i18n import _
+from soundboard.ui.kit.knob import Knob
+from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.sounds.presettile import MIN_W as MIN_TILE_W, PresetTile
 from soundboard.ui.kit.panel import hint_label
 from soundboard.ui.kit.widgets import widget_at
@@ -130,6 +132,37 @@ def name_of(s: ParamSlider) -> QWidget:
     return w
 
 
+def as_knob(s: ParamSlider) -> ParamSlider:
+    """A popup slider turned into a knob (kit.knob): its track becomes a round knob,
+    with the name over it and the typed value under it. The values, keys and
+    signals are the slider's own, so nothing else changes."""
+    old = s.slider
+    h = s.layout()
+    assert isinstance(old, QSlider) and isinstance(h, QBoxLayout)
+    k = Knob()
+    k.setRange(old.minimum(), old.maximum())
+    k.notch = getattr(old, "notch", None)
+    k.setValue(old.value())
+    k.setAccessibleName(voicefx.shown(s.q.label))
+    k.setToolTip(_("Drag up or down. Double-click: back to no change"))
+    k.valueChanged.connect(s._moved)
+    no_wheel(k)
+    h.replaceWidget(old, k)
+    old.deleteLater()
+    s.slider = k
+    h.setDirection(QBoxLayout.Direction.TopToBottom)
+    h.setSpacing(2)
+    centre = Qt.AlignmentFlag.AlignHCenter
+    name = s.name   # (name_of(s): the same label)
+    name.setMinimumWidth(0)
+    name.setMaximumWidth(16777215)
+    name.setAlignment(centre)
+    for w in (name, k, s.val):
+        h.setAlignment(w, centre)
+    s.val.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    return s
+
+
 def popup_slider(q: voicefx.Param, value: float, name_w: int = NAME_W) -> ParamSlider:
     """A ParamSlider laid out for the popup: no effect-row indent, a fixed name column
     so the sliders (and the quick buttons) line up, a value you can type (ValueBox).
@@ -194,9 +227,10 @@ class SoundPanel(QObject):
 
     def __init__(self, speed_q: voicefx.Param, pitch_q: voicefx.Param,
                  volume_q: voicefx.Param, volume_quick, narrow: bool = False,
-                 has_speed: bool = True, tiles: bool = False):
+                 has_speed: bool = True, tiles: bool = False, knobs: bool = False):
         """`tiles`: the presets as picture tiles (presettile.PresetTile, the Sounds tab's
-        Live controls), laid out by `flow_presets`; else small buttons, three a row."""
+        Live controls), laid out by `flow_presets`; else small buttons, three a row.
+        `knobs`: the effects as round knobs (as_knob), for an owner laying them out in a grid."""
         super().__init__()
         self.has_speed = has_speed
         self.speed = popup_slider(speed_q, speed_q.default)
@@ -238,10 +272,14 @@ class SoundPanel(QObject):
         self.knobs: dict[str, ParamSlider] = {}
         for q in livefx.PARAMS:
             k = self.knobs[q.key] = popup_slider(q, q.default)
+            if knobs:
+                as_knob(k)
             k.changed.connect(self.knobs_edited)
-        knob_w = max(FX_NAME_W, *(name_of(k).sizeHint().width() for k in self.knobs.values()))
-        for k in self.knobs.values():
-            name_of(k).setFixedWidth(knob_w)
+        if not knobs:
+            knob_w = max(FX_NAME_W, *(name_of(k).sizeHint().width()
+                                      for k in self.knobs.values()))
+            for k in self.knobs.values():
+                name_of(k).setFixedWidth(knob_w)
         self.preset_box = _clear(QWidget())
         grid = self._preset_grid = QGridLayout(self.preset_box)
         grid.setContentsMargins(0, 4, 0, 0)

@@ -5633,5 +5633,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Le voci Kokoro hanno bisogno delle Voci IA più recenti: prima aggiornale.",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "Servono le Voci IA più recenti: prima aggiornale. Sono loro a leggere le voci Kokoro.",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "Trascina su o giù. Doppio clic: torna a nessuna modifica"
 }

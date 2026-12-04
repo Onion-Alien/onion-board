@@ -5530,5 +5530,6 @@
   "Kokoro voices need the newest AI voices: update them first.": "Kokoro 语音需要最新版 AI 语音：请先更新。",
   "Needs the newest AI voices: update them first. They read Kokoro voices.": "需要最新版 AI 语音：请先更新。Kokoro 语音由它朗读。",
   "{quality} · Kokoro · {size} MB · {licence}": "{quality} · Kokoro · {size} MB · {licence}",
-  "{language} · Kokoro": "{language} · Kokoro"
+  "{language} · Kokoro": "{language} · Kokoro",
+  "Drag up or down. Double-click: back to no change": "上下拖动。双击：恢复为不变"
 }
