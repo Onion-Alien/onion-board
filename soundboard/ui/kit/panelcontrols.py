@@ -154,6 +154,9 @@ class VolumeControl(QWidget):
         self.changed.emit(pct / 100)
 
 
+EQ_SLIDER_H, EQ_SLIDER_SLIM_H = 96, 72   # px: the band sliders (set_slim: the short ones)
+
+
 class EqPanel(QWidget):
     """On/off, target, preset, curve and the seven band sliders.
     `changed(gains, enabled, target, preset)` fires on any change. `fold`: while the EQ
@@ -186,8 +189,9 @@ class EqPanel(QWidget):
         row.addWidget(self.cb_target)
         row.addStretch(1)
         pv.addLayout(row)
+        self._on_row = row
         self.body = QWidget()   # everything under the on/off row (folds away: `fold`)
-        bv = QVBoxLayout(self.body)
+        bv = self._body_lay = QVBoxLayout(self.body)
         bv.setContentsMargins(0, 0, 0, 0)
         bv.setSpacing(8)
         pv.addWidget(self.body)
@@ -215,7 +219,7 @@ class EqPanel(QWidget):
             val.setObjectName("eqlabel")
             s = QSlider(Qt.Orientation.Vertical)
             s.setRange(-EQ_MAX_DB * 2, EQ_MAX_DB * 2)   # half-dB steps
-            s.setFixedHeight(96)
+            s.setFixedHeight(EQ_SLIDER_H)
             s.setAccessibleName(_("{lab} Hz", lab=lab))   # its label is under it
             f = QLabel(lab)
             f.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -239,6 +243,20 @@ class EqPanel(QWidget):
             lambda _i: self._on_preset(self.cb_preset.currentData()))
         self.curve.reset.connect(self._reset)
         self._refresh(emit=False)
+
+    def set_slim(self, on: bool):
+        """Shorter (Edit sound's Advanced, under the waveform): the preset beside EQ on,
+        and shorter band sliders."""
+        bv = self._body_lay
+        for lay in (bv, self._on_row):
+            if (i := lay.indexOf(self.cb_preset)) >= 0:
+                lay.takeAt(i)
+        if on:
+            self._on_row.insertWidget(self._on_row.count() - 1, self.cb_preset)
+        else:
+            bv.insertWidget(0, self.cb_preset)
+        for s in self.sliders:
+            s.setFixedHeight(EQ_SLIDER_SLIM_H if on else EQ_SLIDER_H)
 
     # ---- state
     def gains(self) -> list[float]:
