@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 4;
+constexpr int LANES = 3, RINGS = 10, ABI = 5;
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -209,6 +209,12 @@ struct Params {
     float aa[255];
     int pad2_;
     Sos pa;
+    double fx_k[6], fx_volume;
+    int fx_on, fx_shelf_key;
+    Sos fx_shelf, fx_crunch_lp;
+    int fx_gen, pad3_;
+    Sos fx_echo_lp, fx_rev_hp;
+    float fx_os[48];
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -274,6 +280,24 @@ static void make_params(Rng &r, Params &p) {
         p.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
     p.pa_key = r.below(2) ? -1 : r.below(30000);
     make_sos(r, p.pa);
+    // the live effects: mostly off or in range, now and then anything
+    static const double top[6] = {18, 12, 1, 1, 1, 1};
+    p.fx_on = r.below(3) != 0;
+    for (int k = 0; k < 6; ++k)
+        p.fx_k[k] = r.below(2) ? 0.0 : (r.below(10) ? r.unit() * top[k] : (double)r.hostile());
+    p.fx_volume = r.below(2) ? 1.0 : (r.below(10) ? r.unit() * 4 : (double)r.hostile());
+    p.fx_shelf_key = r.below(6);
+    make_sos(r, p.fx_shelf);
+    make_sos(r, p.fx_crunch_lp);
+    p.fx_gen = r.below(3);
+    make_sos(r, p.fx_echo_lp);
+    if (r.below(4))   // (the echo's tone and the reverb's highpass: one section, usually)
+        p.fx_echo_lp.n = 1;
+    make_sos(r, p.fx_rev_hp);
+    if (r.below(4))
+        p.fx_rev_hp.n = 1;
+    for (int k = 0; k < 48; ++k)
+        p.fx_os[k] = r.below(50) ? (r.unit() - 0.2f) * 0.1f : r.hostile();
 }
 
 constexpr int NB = 48;

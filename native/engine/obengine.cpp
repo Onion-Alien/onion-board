@@ -70,10 +70,20 @@ extern "C" int ob_cubic(const float *src, i64 len, int ch, double pos0, double s
 extern "C" int ob_fir(const float *x, i64 len, int ch, const float *h, int taps, float *y);
 extern "C" int ob_splice(const float *cand, int ch, const float *mid, int ovl, int seek,
                          double *work, i64 work_len);
+extern "C" int ob_shaper(const float *h, int taps, int factor, float *up, float *down,
+                         const float *x, float *y, i64 n, int kind, double a0, double a1,
+                         double b0, double b1);
+extern "C" int ob_echo(float *line, i64 d, i64 *at, const float *x, float *y, i64 n, float mix,
+                       float fb, const double *sos, int sections, double *z);
+extern "C" i64 ob_reverb_bytes(int rate);
+extern "C" int ob_reverb_init(void *state, i64 bytes, int rate, int pre, const double *hp);
+extern "C" int ob_reverb_run(void *state, i64 bytes, const float *x, float *y, i64 n, double g,
+                             double a, int pre, float mix, int combs, int aps);
+extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 
 namespace {
 
-constexpr int ABI = 4;
+constexpr int ABI = 5;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -109,6 +119,16 @@ constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
 constexpr int PS_HIST = 16800;         // HIST_S of input kept while it's off
 constexpr int PS_INB = 32768, PS_STR = 65536, PS_NEW = 32768;   // frames
 constexpr int PS_WORK = (PS_SEEK + 2 * PS_OVL) * CH + PS_SEEK + 1;
+// the live effects (livefx.LiveFx at RATE)
+constexpr int FX_FADE = 1024;          // an effect fading out once its knob is at 0, a flush
+constexpr int REST_CHECK = 4800;       // silent samples between looks at whether it can rest
+constexpr float REST_FLOOR = 1e-6f;
+constexpr int OS_TAPS = 48, OS_FACTOR = 4;   // parts._Oversampled
+constexpr int ECHO_D = 14400;          // Echo's 300 ms
+constexpr int REV_PRE = 480;           // Reverb's 10 ms pre-delay
+constexpr int REV_WORDS = 16384;       // a reverb channel's state, in doubles (ob_reverb_bytes)
+enum { K_BASS, K_TREBLE, K_MUFFLE, K_REVERB, K_ECHO, K_CRUNCH, K_N };   // livefx.PARAMS
+enum { FX_CRUNCH, FX_ECHO, FX_REVERB, FX_N };
 
 // a sound's state (Sound::state): Python moves FREE -> READY (load) and RELEASED -> FREE
 // (forget); the last lane to apply its unload moves READY -> RELEASED
@@ -160,6 +180,16 @@ struct Sos {
     double c[MAX_SEC][5];
 };
 
+// One LiveFx's knobs (livefx.clean, missing = default) and the filters Python designs for them
+struct FxSet {
+    double k[K_N];       // bass, treble (dB), muffle, reverb, echo, crunch (0..1)
+    double volume;       // 1 = 100 %
+    int on;              // any knob off its default (an empty sound_fx: 0)
+    int shelf_key;       // a new shelf design: crossfaded to
+    Sos shelf;           // bass / treble / muffle as one cascade (n 0: flat)
+    Sos crunch_lp;       // Distortion's tone lowpass at the crunch amount
+};
+
 // The lane's chain settings, from Python (nativeengine.Params mirrors it field by field)
 struct Params {
     int size;            // sizeof(Params): a mismatched build is refused
@@ -200,6 +230,12 @@ struct Params {
     float aa[AA_MAX];    // ...its taps (engineparts._aa_taps)
     int pad2_;
     Sos pa;              // ...its sections (PitchShift._add_stretched)
+    FxSet fx;            // the live effects on the sounds bus (Engine.sound_fx)
+    int fx_gen;          // flushes asked for (stop all: Engine._fx_gen["sounds"])
+    int pad3_;
+    Sos fx_echo_lp;      // Echo's tone (7 kHz) and Reverb's highpass (150 Hz): fixed
+    Sos fx_rev_hp;
+    float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -244,6 +280,7 @@ struct Eq {
     Sos cur, old;
     SosState zc, zo;
     int on = 0, old_on = 0, key = -1, pos = -1;   // pos: samples into a fade, -1: none
+    int fresh = 0;   // the first design starts at once (dsp.SmoothSos.fresh), not faded to
 };
 
 struct Mono {
@@ -295,6 +332,36 @@ struct Pitch {
     i64 pads = 0, slows = 0, overruns = 0;
 };
 
+// livefx.LiveFx: the Effects knobs (bass, treble and muffle as one shelf; distortion, echo and
+// reverb, each a voicefx effect per channel, faded out over FX_FADE once its knob is at 0),
+// then the volume. It rests on silence once every tail has rung out.
+struct LiveFx {
+    int made = 0, gen = 0;
+    Eq shelf;
+    int has[FX_N];       // the effect is there (made the first time its knob is up)
+    double last[FX_N];   // its last amount (it fades out at that)
+    int gone[FX_N];      // samples into its fade-out, -1: none
+    int flush = -1;      // samples into a flush's fade, -1: none
+    double gain = 1.0;   // the volume the last block ended at
+    int resting = 0, still = 0;
+    double rest_k[K_N + 2];
+    // distortion (one Distortion per channel, the same settings)
+    float os_up[CH][OS_TAPS - 1], os_down[CH][OS_TAPS - 1];
+    double cg = 1.0, clevel = 0.5;
+    Eq crunch_lp;
+    double crunch_tone = -1.0;
+    int crunch_key = 0;
+    Sos crunch_sos;
+    // echo
+    float line[CH][ECHO_D];
+    i64 eat[CH];
+    double ez[CH][2];
+    // reverb
+    double rv[CH][REV_WORDS];
+    // scratch
+    float dry[CHUNK * CH], wet[CHUNK * CH], d[CHUNK * CH], t[CHUNK * CH], mi[CHUNK], mo[CHUNK];
+};
+
 enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_N = G_AUX + MAX_AUX };
 
 struct Lane {
@@ -316,6 +383,7 @@ struct Lane {
     Mono mono;
     Limiter lim, safe;
     Pitch pitch;
+    LiveFx fx;
     float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
@@ -922,12 +990,14 @@ void sos_both(const Sos &s, SosState &st, float *x, int n) {
 void smooth_run(Eq &e, float *x, float *y, int n, bool want, int key, const Sos &sos) {
     bool on = want && sos.n > 0;
     int k = on ? key : -1;
+    bool fresh = e.fresh != 0;
+    e.fresh = 0;
     if (e.pos < 0 && (k != e.key)) {   // a new curve (or off, or on): fade to it
         if (!(on == false && e.on == false)) {
             e.old = e.cur;
             e.zo = e.zc;
             e.old_on = e.on;
-            e.pos = 0;
+            e.pos = fresh ? -1 : 0;
         }
         e.key = k;
         e.on = on;
@@ -1324,6 +1394,307 @@ void pitch_run(Pitch &s, const Params &p, float *x, int n) {
         s.running = 0;
 }
 
+// ------------------------------------------------------------------ the live effects
+
+i64 g_rev_bytes = 0;   // ob_reverb_bytes(RATE): a reverb channel's state (0: none fits)
+
+void fx_clear(LiveFx &f) {
+    f.made = 0;
+    f.shelf = Eq();
+    for (int k = 0; k < FX_N; ++k) {
+        f.has[k] = 0;
+        f.last[k] = 0.0;
+        f.gone[k] = -1;
+    }
+    f.flush = -1;
+    f.gain = 1.0;
+    f.resting = f.still = 0;
+}
+
+// an effect made the first time its knob comes up (LiveFx._pair): from silence
+void fx_make(LiveFx &f, int key, double a, const Params &p) {
+    f.has[key] = 1;
+    if (key == FX_CRUNCH) {
+        std::memset(f.os_up, 0, sizeof f.os_up);
+        std::memset(f.os_down, 0, sizeof f.os_down);
+        f.cg = pow(10.0, (6.0 + 24.0 * a) / 20.0);   // (made at its amount: no glide in)
+        f.clevel = 0.5;
+        f.crunch_lp = Eq();
+        f.crunch_lp.fresh = 1;
+        f.crunch_tone = -1.0;
+    } else if (key == FX_ECHO) {
+        std::memset(f.line, 0, sizeof f.line);
+        std::memset(f.ez, 0, sizeof f.ez);
+        f.eat[0] = f.eat[1] = 0;
+    } else {
+        const Sos &hp = p.fx_rev_hp;
+        for (int c = 0; c < CH; ++c)
+            if (!g_rev_bytes || hp.n != 1 ||
+                ob_reverb_init(f.rv[c], g_rev_bytes, RATE, REV_PRE, hp.c[0]) != 0)
+                f.has[key] = 0;   // (can't: Python never sends it so; it stays dry)
+    }
+}
+
+inline void split(const float *x, float *m, int n, int c) {
+    for (int i = 0; i < n; ++i)
+        m[i] = x[i * CH + c];
+}
+
+inline void join(float *x, const float *m, int n, int c) {
+    for (int i = 0; i < n; ++i)
+        x[i * CH + c] = m[i];
+}
+
+// one effect at amount a over y (in place), as LiveFx._crunch / _echo / _reverb run it
+void fx_effect(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
+    if (!f.has[key])
+        fx_make(f, key, a, p);
+    if (!f.has[key])
+        return;
+    if (key == FX_CRUNCH) {   // Distortion: drive 6 + 24a dB, tone 9 - 3a kHz, level 0.5
+        double drive = 6.0 + 24.0 * a;
+        drive = drive < 0.0 ? 0.0 : (drive > 36.0 ? 36.0 : drive);
+        double g = pow(10.0, drive / 20.0), level = 0.5;
+        double g0 = f.cg, l0 = f.clevel;
+        f.cg = g;
+        f.clevel = level;
+        float *d = f.d;
+        for (int c = 0; c < CH; ++c) {
+            split(y, f.mi, n, c);
+            if (ob_shaper(p.fx_os, OS_TAPS, OS_FACTOR, f.os_up[c], f.os_down[c], f.mi, f.mo, n,
+                          0, g0, g, l0, level) != 0)
+                std::memset(f.mo, 0, sizeof(float) * (size_t)n);
+            join(d, f.mo, n, c);
+        }
+        double tone = 9000.0 - 3000.0 * a;
+        tone = tone < 1000.0 ? 1000.0 : (tone > 12000.0 ? 12000.0 : tone);
+        if (tone != f.crunch_tone) {   // (its design: sent for the knob's amount)
+            f.crunch_tone = tone;
+            f.crunch_sos = p.fx.crunch_lp;
+            ++f.crunch_key;
+        }
+        smooth_run(f.crunch_lp, d, f.t, n, true, f.crunch_key, f.crunch_sos);
+        const float wa = (float)(1.0 - a), wd = (float)a;
+        for (int i = 0; i < n * CH; ++i)
+            y[i] = y[i] * wa + d[i] * wd;
+    } else if (key == FX_ECHO) {   // Echo: 300 ms, repeats 0.25 + 0.4a, mix 0.75a, 7 kHz
+        double fb = 0.25 + 0.4 * a, mix = 0.75 * a;
+        fb = fb < 0.0 ? 0.0 : (fb > 0.9 ? 0.9 : fb);
+        mix = mix < 0.0 ? 0.0 : (mix > 1.0 ? 1.0 : mix);
+        const Sos &lp = p.fx_echo_lp;
+        for (int c = 0; c < CH; ++c) {
+            split(y, f.mi, n, c);
+            if (ob_echo(f.line[c], ECHO_D, &f.eat[c], f.mi, f.mo, n, (float)mix, (float)fb,
+                        lp.n > 0 ? &lp.c[0][0] : nullptr, lp.n > 0 ? lp.n : 0, f.ez[c]) != 0)
+                std::memcpy(f.mo, f.mi, sizeof(float) * (size_t)n);
+            for (double &z : f.ez[c])   // (its tone filter's memory is float32 in Python)
+                z = (double)(float)z;
+            join(y, f.mo, n, c);
+        }
+    } else {   // Reverb: size 0.5 + 0.35a, brightness 6 kHz, mix a
+        double size = 0.5 + 0.35 * a, mix = a;
+        size = size < 0.0 ? 0.0 : (size > 1.0 ? 1.0 : size);
+        mix = mix < 0.0 ? 0.0 : (mix > 1.0 ? 1.0 : mix);
+        const double g = 0.7 + 0.28 * size;
+        const double damp = exp(-2.0 * 3.141592653589793 * 6000.0 / (double)RATE);
+        for (int c = 0; c < CH; ++c) {
+            split(y, f.mi, n, c);
+            if (ob_reverb_run(f.rv[c], g_rev_bytes, f.mi, f.mo, n, g, damp, REV_PRE,
+                              (float)mix, 8, 4) != 0)
+                std::memcpy(f.mo, f.mi, sizeof(float) * (size_t)n);
+            join(y, f.mo, n, c);
+        }
+    }
+}
+
+// one knob (LiveFx._knob): at 0 its effect keeps running at its last amount while the output
+// crossfades back to the dry y over FX_FADE, then it's dropped
+void fx_knob(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
+    if (a != 0.0) {
+        f.gone[key] = -1;
+        f.last[key] = a;
+        fx_effect(f, key, a, p, y, n);
+        return;
+    }
+    if (!f.has[key])
+        return;
+    int pos = f.gone[key] < 0 ? 0 : f.gone[key];
+    float *w = f.wet;
+    memcpy(w, y, sizeof(float) * (size_t)n * CH);
+    fx_effect(f, key, f.last[key], p, w, n);
+    for (int i = 0; i < n; ++i) {
+        float r = 1.0f - ((float)pos + (float)(i + 1)) / (float)FX_FADE;
+        r = r < 0.0f ? 0.0f : (r > 1.0f ? 1.0f : r);
+        for (int c = 0; c < CH; ++c)
+            y[i * CH + c] = y[i * CH + c] + (w[i * CH + c] - y[i * CH + c]) * r;
+    }
+    if (pos + n >= FX_FADE) {
+        f.has[key] = 0;
+        f.gone[key] = -1;
+    } else {
+        f.gone[key] = pos + n;
+    }
+}
+
+bool under(const float *a, int n, float floor) {
+    for (int i = 0; i < n; ++i)
+        if (a[i] > floor || a[i] < -floor)
+            return false;
+    return true;
+}
+
+bool eq_rung_out(const Eq &e, float floor) {
+    if (e.pos >= 0)
+        return false;
+    if (!e.on)
+        return true;
+    for (int k = 0; k < e.cur.n; ++k)
+        for (int c = 0; c < CH; ++c)
+            for (double z : e.zc.z[k][c])
+                if (z > floor || z < -floor)
+                    return false;
+    return true;
+}
+
+// every tail and fade has run its course: silence in gives silence out (LiveFx._look)
+bool fx_rung_out(LiveFx &f) {
+    if (f.flush >= 0 || !eq_rung_out(f.shelf, REST_FLOOR))
+        return false;
+    for (int k = 0; k < FX_N; ++k)
+        if (f.gone[k] >= 0)
+            return false;
+    if (f.has[FX_CRUNCH] && !(under(&f.os_up[0][0], CH * (OS_TAPS - 1), REST_FLOOR) &&
+                              under(&f.os_down[0][0], CH * (OS_TAPS - 1), REST_FLOOR) &&
+                              eq_rung_out(f.crunch_lp, REST_FLOOR)))
+        return false;
+    if (f.has[FX_ECHO]) {
+        if (!under(&f.line[0][0], CH * ECHO_D, REST_FLOOR))
+            return false;
+        for (int c = 0; c < CH; ++c)
+            for (double z : f.ez[c])
+                if (z > REST_FLOOR || z < -REST_FLOOR)
+                    return false;
+    }
+    if (f.has[FX_REVERB])
+        for (int c = 0; c < CH; ++c)
+            if (ob_reverb_rung_out(f.rv[c], g_rev_bytes, REST_FLOOR) != 1)
+                return false;
+    return true;
+}
+
+void fx_snapshot(const FxSet &s, double *out) {
+    for (int k = 0; k < K_N; ++k)
+        out[k] = s.k[k];
+    out[K_N] = s.volume;
+    out[K_N + 1] = s.on;
+}
+
+bool fx_same(const LiveFx &f, const FxSet &s) {
+    double now[K_N + 2];
+    fx_snapshot(s, now);
+    for (int k = 0; k < K_N + 2; ++k)
+        if (now[k] != f.rest_k[k])
+            return false;
+    return true;
+}
+
+// the live effects over x in place (LiveFx.process)
+void fx_process(LiveFx &f, const FxSet &s, const Params &p, float *x, int n) {
+    bool silent = true;
+    for (int i = 0; i < n * CH; ++i)
+        if (x[i] != 0.0f) {
+            silent = false;
+            break;
+        }
+    if (silent && f.resting && fx_same(f, s))
+        return;
+    f.resting = 0;
+    float *dry = f.dry;
+    memcpy(dry, x, sizeof(float) * (size_t)n * CH);
+    smooth_run(f.shelf, dry, f.t, n, true, s.shelf_key, s.shelf);
+    memcpy(x, dry, sizeof(float) * (size_t)n * CH);
+    fx_knob(f, FX_CRUNCH, s.k[K_CRUNCH], p, x, n);
+    fx_knob(f, FX_ECHO, s.k[K_ECHO], p, x, n);
+    fx_knob(f, FX_REVERB, s.k[K_REVERB], p, x, n);
+    if (f.flush >= 0) {   // a flush: the effects fade back to the dry sound, then start over
+        int pos = f.flush;
+        for (int i = 0; i < n; ++i) {
+            float r = 1.0f - ((float)pos + (float)(i + 1)) / (float)FX_FADE;
+            r = r < 0.0f ? 0.0f : (r > 1.0f ? 1.0f : r);
+            for (int c = 0; c < CH; ++c)
+                x[i * CH + c] = dry[i * CH + c] + (x[i * CH + c] - dry[i * CH + c]) * r;
+        }
+        if (pos + n >= FX_FADE) {
+            for (int k = 0; k < FX_N; ++k) {
+                f.has[k] = 0;
+                f.gone[k] = -1;
+            }
+            f.flush = -1;
+        } else {
+            f.flush = pos + n;
+        }
+    }
+    // the volume, glided from the last block's; over 100 % its peaks are rounded off
+    const double was = f.gain, to = s.volume;
+    f.gain = to;
+    if (!(was == 1.0 && to == 1.0) && n) {
+        if (was == to) {
+            for (int i = 0; i < n * CH; ++i)
+                x[i] *= (float)to;
+        } else {
+            const double step = (to - was) / (double)n;
+            for (int i = 0; i < n; ++i) {
+                float r = i + 1 == n ? (float)to : (float)((double)(i + 1) * step + was);
+                x[i * CH] *= r;
+                x[i * CH + 1] *= r;
+            }
+        }
+        if ((was > to ? was : to) > 1.0)
+            for (int i = 0; i < n * CH; ++i)
+                x[i] = soft(x[i], 0.89f);
+    }
+    if (silent) {
+        f.still += n;
+        if (f.still >= REST_CHECK) {
+            f.still = 0;
+            if (fx_rung_out(f)) {
+                f.resting = 1;
+                fx_snapshot(s, f.rest_k);
+            }
+        }
+    } else {
+        f.still = 0;
+    }
+}
+
+// the sounds bus's live effects (EngineRender._fx): made when a knob comes off its default,
+// dropped once they're all back and everything has faded out; stop all flushes them
+void fx_bus(LiveFx &f, const Params &p, float *x, int n) {
+    if (!f.made) {
+        if (!p.fx.on)
+            return;
+        fx_clear(f);
+        f.made = 1;
+        f.gen = p.fx_gen;
+    }
+    if (f.gen != p.fx_gen) {
+        f.gen = p.fx_gen;
+        bool any = false;
+        for (int k = 0; k < FX_N; ++k)
+            any = any || f.has[k];
+        if (any) {
+            f.flush = 0;
+            f.resting = 0;
+        }
+    }
+    fx_process(f, p.fx, p, x, n);
+    bool idle = f.gain == 1.0 && !f.shelf.on && f.shelf.pos < 0;
+    for (int k = 0; k < FX_N; ++k)
+        idle = idle && !f.has[k];
+    if (!p.fx.on && idle)
+        f.made = 0;
+}
+
 float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     float *bus = L->bus, *in = L->in;
     size_t bytes = sizeof(float) * (size_t)n * CH;
@@ -1335,6 +1706,7 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     memset(snd, 0, bytes);
     *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n);
     pitch_run(L->pitch, p, snd, n);
+    fx_bus(L->fx, p, snd, n);
     memcpy(bus, snd, bytes);
     *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
     // the sounds bus (EngineBus._bus): sounds, the radio, the programs
@@ -1498,6 +1870,7 @@ Params default_params() {
     p.mono_tune[0] = -0.35, p.mono_tune[1] = -0.10, p.mono_tune[2] = 1.4125;
     p.speed = 1.0;
     p.pa_key = -1;
+    p.fx.volume = 1.0;
     return p;
 }
 
@@ -1525,6 +1898,7 @@ void reset(Lane *L) {
     L->eq_s = Eq();
     L->eq_v = Eq();
     ps_reset(L->pitch);
+    fx_clear(L->fx);
     L->dest.key = -1;
     L->dest.pw_set = 0;
     L->dest.g = 1.0;
@@ -1542,6 +1916,7 @@ void reset(Lane *L) {
     d.sounds = d.bus = d.send = d.out = d.loud_ceiling = 1.0f;
     d.speed = 1.0;
     d.pa_key = -1;
+    d.fx.volume = 1.0;
     for (auto &sl : L->params.slot)
         sl = d;
     L->params.mid.store(1, std::memory_order_relaxed);
@@ -1581,6 +1956,8 @@ bool same_name(const char *a, const char *b) {
 
 struct Init {
     Init() {
+        i64 rb = ob_reverb_bytes(RATE);
+        g_rev_bytes = rb > 0 && rb <= (i64)sizeof(double) * REV_WORDS ? rb : 0;
         Params d = default_params();
         for (int k = 0; k < LANES; ++k) {
             Lane &L = g_lanes[k];
@@ -2251,7 +2628,8 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         ((const Params *)params)->size != (int)sizeof(Params))
         return 0;
     const Params *p = (const Params *)params;
-    for (const Sos *s : {&p->eq, &p->lp, &p->bp, &p->cut, &p->ceil, &p->pa})
+    for (const Sos *s : {&p->eq, &p->lp, &p->bp, &p->cut, &p->ceil, &p->pa, &p->fx.shelf,
+                         &p->fx.crunch_lp, &p->fx_echo_lp, &p->fx_rev_hp})
         if (s->n < 0 || s->n > MAX_SEC)
             return 0;
     if (p->aa_n < 0 || p->aa_n > AA_MAX || (p->aa_n && !(p->aa_n & 1)))
@@ -2284,7 +2662,20 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     for (int k = 0; k < dst.aa_n; ++k)
         if (!finite_f(dst.aa[k]))
             dst.aa_n = 0;
-    for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil, &dst.pa})
+    // the live effects' knobs into their ranges (livefx.PARAMS, VOLUME)
+    static const double lo[K_N] = {-12, -12, 0, 0, 0, 0}, hi[K_N] = {18, 12, 1, 1, 1, 1};
+    for (int k = 0; k < K_N; ++k)
+        dst.fx.k[k] = finite_d(dst.fx.k[k]) ? (dst.fx.k[k] < lo[k] ? lo[k]
+                                               : (dst.fx.k[k] > hi[k] ? hi[k] : dst.fx.k[k]))
+                                            : 0.0;
+    dst.fx.volume = finite_d(dst.fx.volume) ? (dst.fx.volume < 0.0 ? 0.0
+                                               : (dst.fx.volume > 4.0 ? 4.0 : dst.fx.volume))
+                                            : 1.0;
+    for (float &f : dst.fx_os)
+        if (!finite_f(f))
+            f = 0.0f;
+    for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil, &dst.pa, &dst.fx.shelf,
+                   &dst.fx.crunch_lp, &dst.fx_echo_lp, &dst.fx_rev_hp})
         for (int k = 0; k < s->n; ++k)
             for (double &c : s->c[k])
                 if (!finite_d(c))
