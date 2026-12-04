@@ -5752,5 +5752,6 @@
   "Describe a voice": "Popiš hlas",
   "Read by: {voice}": "Čte: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Řekni, jak má znít, a AI služba, ke které máš klíč, vybere efekty",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} čte, co napíšeš (AI hlas nebo měnič hlasu, když je zapnutý, ho taky změní). Klikni a vyber jiný hlas."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} čte, co napíšeš (AI hlas nebo měnič hlasu, když je zapnutý, ho taky změní). Klikni a vyber jiný hlas.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "„{name}“ ({time}) přidáno do Zvuků, pravým klikem ho tam přejmenuješ nebo mu nastavíš zkratku."
 }

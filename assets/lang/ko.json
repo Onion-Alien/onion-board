@@ -5546,5 +5546,6 @@
   "Describe a voice": "목소리 설명하기",
   "Read by: {voice}": "읽는 목소리: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "어떤 소리를 원하는지 말하면 키가 있는 AI 서비스가 효과를 골라요",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice}이(가) 입력한 문장을 읽어 줘요(AI 음성이나 보이스 체인저가 켜져 있으면 그것도 적용돼요). 다른 목소리를 고르려면 클릭하세요."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice}이(가) 입력한 문장을 읽어 줘요(AI 음성이나 보이스 체인저가 켜져 있으면 그것도 적용돼요). 다른 목소리를 고르려면 클릭하세요.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}”({time})을(를) 사운드에 추가했습니다, 거기서 우클릭해 이름을 바꾸거나 단축키를 지정하세요."
 }

@@ -5546,5 +5546,6 @@
   "Describe a voice": "Mô tả giọng",
   "Read by: {voice}": "Đọc bởi: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Nói nó nên nghe thế nào, và một dịch vụ AI mà bạn có khóa sẽ chọn hiệu ứng",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} đọc những gì bạn gõ (giọng AI hoặc bộ đổi giọng, khi đang bật, cũng thay đổi nó). Nhấn để chọn giọng khác."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} đọc những gì bạn gõ (giọng AI hoặc bộ đổi giọng, khi đang bật, cũng thay đổi nó). Nhấn để chọn giọng khác.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Đã thêm “{name}” ({time}) vào Âm thanh, chuột phải vào nó ở đó để đổi tên hoặc đặt phím tắt."
 }

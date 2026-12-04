@@ -5546,5 +5546,6 @@
   "Describe a voice": "อธิบายเสียง",
   "Read by: {voice}": "อ่านโดย: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "บอกว่าอยากให้เสียงเป็นแบบไหน แล้วบริการ AI ที่คุณมีคีย์จะเลือกเอฟเฟกต์ให้",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} อ่านข้อความที่คุณพิมพ์ (เสียง AI หรือตัวเปลี่ยนเสียง ถ้าเปิดอยู่ ก็จะเปลี่ยนเสียงด้วย) คลิกเพื่อเลือกเสียงอื่น"
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} อ่านข้อความที่คุณพิมพ์ (เสียง AI หรือตัวเปลี่ยนเสียง ถ้าเปิดอยู่ ก็จะเปลี่ยนเสียงด้วย) คลิกเพื่อเลือกเสียงอื่น",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "เพิ่ม “{name}” ({time}) ลงใน เสียง แล้ว, คลิกขวาที่นั่นเพื่อเปลี่ยนชื่อหรือตั้งปุ่มลัด"
 }

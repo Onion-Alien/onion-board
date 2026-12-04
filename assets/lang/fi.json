@@ -5649,5 +5649,6 @@
   "Describe a voice": "Kuvaile ääni",
   "Read by: {voice}": "Lukija: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Kerro, miltä sen pitäisi kuulostaa, niin tekoälypalvelu, johon sinulla on avain, valitsee efektit",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lukee kirjoittamasi (tekoälypuheääni tai äänenmuunnin muuttaa sitä myös, kun se on päällä). Klikkaa valitaksesi toisen puheäänen."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lukee kirjoittamasi (tekoälypuheääni tai äänenmuunnin muuttaa sitä myös, kun se on päällä). Klikkaa valitaksesi toisen puheäänen.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Lisättiin “{name}” ({time}) Ääniin, klikkaa sitä siellä oikealla nimetäksesi tai asettaaksesi pikanäppäimen."
 }

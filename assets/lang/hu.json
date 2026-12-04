@@ -5649,5 +5649,6 @@
   "Describe a voice": "Írj le egy hangot",
   "Read by: {voice}": "Felolvassa: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Mondd el, milyennek kell hangzania, és egy AI szolgáltatás, amihez van kulcsod, kiválasztja az effekteket",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} felolvassa, amit beírsz (egy AI hang vagy a hangváltó, ha be van kapcsolva, azt is megváltoztatja). Kattints másik hang választásához."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} felolvassa, amit beírsz (egy AI hang vagy a hangváltó, ha be van kapcsolva, azt is megváltoztatja). Kattints másik hang választásához.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Hozzáadva a Hangokhoz: „{name}” ({time}), ott jobb klikkel átnevezheted vagy gyorsbillentyűt adhatsz neki."
 }

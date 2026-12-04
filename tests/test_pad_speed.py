@@ -450,6 +450,23 @@ def test_pad_footer_is_worked_out_only_when_it_changes(qapp, monkeypatch):
     assert len(calls) == 2 and pad._foot[1][1] == "⟳ 1.0s"
 
 
+@pytest.mark.parametrize("secs, shown", [(4.24, "4.2s"), (9.9, "9.9s"), (9.96, "0:10"),
+                                          (45.0, "0:45"), (185.3, "3:05"), (3725.0, "62:05")])
+def test_a_pads_length_reads_as_minutes_from_ten_seconds_on(qapp, secs, shown):
+    """A downloaded song's pad said "185.3s", and "59.0s" sat beside "1:06": from ten
+    seconds on every pad reads m:ss, as the player's time does."""
+    m = SoundMeta(id="p", name="Song", file="f", duration=secs)
+    pad = Pad(m, 200)
+    pad.state = "ready"
+    pad.grab()
+    assert pad._foot[1][1] == shown
+    m.loop = True
+    pad.grab()
+    assert pad._foot[1][1] == "⟳ " + shown
+    assert widgets.fmt_len(secs) == shown
+    assert widgets.fmt_pos(0, secs).endswith(" / " + shown)   # the player says the same
+
+
 def test_pad_colours_follow_the_theme(qapp, monkeypatch):
     from soundboard.ui.kit import theme
     first = widgets.pad_colours()

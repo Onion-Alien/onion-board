@@ -5649,5 +5649,6 @@
   "Describe a voice": "Beschrijf een stem",
   "Read by: {voice}": "Voorgelezen door: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Zeg hoe hij moet klinken, en een AI-dienst waar je een sleutel voor hebt kiest de effecten",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} leest voor wat je typt (een AI-stem of de stemvervormer verandert het ook als die aan staat). Klik om een andere stem te kiezen."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} leest voor wat je typt (een AI-stem of de stemvervormer verandert het ook als die aan staat). Klik om een andere stem te kiezen.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}” ({time}) toegevoegd aan Geluiden, rechtsklik het daar om te hernoemen of een sneltoets in te stellen."
 }

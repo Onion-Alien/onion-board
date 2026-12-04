@@ -5649,5 +5649,6 @@
   "Describe a voice": "Bir ses tarif et",
   "Read by: {voice}": "Okuyan: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Nasıl duyulması gerektiğini söyle, anahtarın olan bir yapay zekâ hizmeti efektleri seçsin",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} yazdıklarını okur (açıksa yapay zekâ sesi veya ses değiştirici de onu değiştirir). Başka bir ses seçmek için tıkla."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} yazdıklarını okur (açıksa yapay zekâ sesi veya ses değiştirici de onu değiştirir). Başka bir ses seçmek için tıkla.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}” ({time}) Sesler'e eklendi: yeniden adlandırmak ya da kısayol tuşu atamak için orada sağ tıklayın."
 }

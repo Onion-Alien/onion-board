@@ -5752,5 +5752,6 @@
   "Describe a voice": "Опиши голос",
   "Read by: {voice}": "Читає: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Скажи, як він має звучати, і ШІ-сервіс, ключ від якого в тебе є, підбере ефекти",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} читає те, що ти пишеш (ШІ-голос або зміна голосу, якщо ввімкнені, теж його змінюють). Натисни, щоб вибрати інший голос."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} читає те, що ти пишеш (ШІ-голос або зміна голосу, якщо ввімкнені, теж його змінюють). Натисни, щоб вибрати інший голос.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Додано «{name}» ({time}) у «Звуки»: клацніть там правою кнопкою, щоб перейменувати або задати гарячу клавішу."
 }

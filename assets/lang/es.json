@@ -5649,5 +5649,6 @@
   "Describe a voice": "Describe una voz",
   "Read by: {voice}": "Lee: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Di cómo debe sonar y un servicio de IA del que tengas una clave elige los efectos",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lee lo que escribes (una voz con IA o el cambiador de voz, si está activado, también lo cambia). Haz clic para elegir otra voz."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} lee lo que escribes (una voz con IA o el cambiador de voz, si está activado, también lo cambia). Haz clic para elegir otra voz.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}” ({time}) añadido a Sonidos: haz clic derecho en él para cambiarle el nombre o ponerle un atajo."
 }

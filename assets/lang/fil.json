@@ -5649,5 +5649,6 @@
   "Describe a voice": "Ilarawan ang boses",
   "Read by: {voice}": "Binabasa ni: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Sabihin kung ano ang tunog nito, at pipili ng effects ang AI service na may key ka",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "Binabasa ni {voice} ang tina-type mo (binabago rin ito ng AI voice o ng voice changer kapag naka-on). I-click para pumili ng ibang boses."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "Binabasa ni {voice} ang tina-type mo (binabago rin ito ng AI voice o ng voice changer kapag naka-on). I-click para pumili ng ibang boses.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Naidagdag ang “{name}” ({time}) sa Sounds, i-right-click ito doon para i-rename o mag-set ng hotkey."
 }

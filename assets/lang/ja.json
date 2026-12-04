@@ -5546,5 +5546,6 @@
   "Describe a voice": "ボイスを説明",
   "Read by: {voice}": "読み上げ: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "どんな声にしたいかを書くと、キーを持っている AI サービスがエフェクトを選びます",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} が入力した文を読み上げます（AI ボイスやボイスチェンジャーがオンならそれも反映されます）。クリックで別のボイスを選べます。"
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} が入力した文を読み上げます（AI ボイスやボイスチェンジャーがオンならそれも反映されます）。クリックで別のボイスを選べます。",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "「{name}」（{time}）をサウンドに追加しました。そこで右クリックすると名前変更やホットキー設定ができます。"
 }

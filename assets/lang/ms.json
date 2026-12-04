@@ -5546,5 +5546,6 @@
   "Describe a voice": "Terangkan suara",
   "Read by: {voice}": "Dibaca oleh: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Katakan bunyinya yang anda mahu, dan perkhidmatan AI yang anda ada kuncinya memilih kesannya",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} membaca apa yang anda taip (suara AI atau penukar suara, jika hidup, turut mengubahnya). Klik untuk memilih suara lain."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} membaca apa yang anda taip (suara AI atau penukar suara, jika hidup, turut mengubahnya). Klik untuk memilih suara lain.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}” ({time}) ditambah ke Bunyi, klik kanan di sana untuk menamakan semula atau menetapkan hotkey."
 }

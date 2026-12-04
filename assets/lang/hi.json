@@ -5649,5 +5649,6 @@
   "Describe a voice": "आवाज़ बताएँ",
   "Read by: {voice}": "पढ़ने वाली आवाज़: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "बताएँ कि यह कैसी सुनाई दे, और जिस AI सेवा की आपके पास कुंजी है वह इफ़ेक्ट चुनती है",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} आपकी टाइप की गई बातें पढ़ता है (AI आवाज़ या वॉइस चेंजर चालू हो तो वह भी इसे बदलता है)। दूसरी आवाज़ चुनने के लिए क्लिक करें।"
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} आपकी टाइप की गई बातें पढ़ता है (AI आवाज़ या वॉइस चेंजर चालू हो तो वह भी इसे बदलता है)। दूसरी आवाज़ चुनने के लिए क्लिक करें।",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "“{name}” ({time}) साउंड में जोड़ा गया, नाम बदलने या हॉटकी सेट करने के लिए वहाँ उस पर राइट-क्लिक करें।"
 }

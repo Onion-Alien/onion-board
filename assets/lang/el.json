@@ -5649,5 +5649,6 @@
   "Describe a voice": "Περίγραψε μια φωνή",
   "Read by: {voice}": "Διαβάζει: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Πες πώς να ακούγεται, και μια υπηρεσία AI για την οποία έχεις κλειδί διαλέγει τα εφέ",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "Η φωνή {voice} διαβάζει ό,τι πληκτρολογείς (μια φωνή AI ή η αλλαγή φωνής, όταν είναι ενεργή, το αλλάζει κι αυτή). Κάνε κλικ για να διαλέξεις άλλη φωνή."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "Η φωνή {voice} διαβάζει ό,τι πληκτρολογείς (μια φωνή AI ή η αλλαγή φωνής, όταν είναι ενεργή, το αλλάζει κι αυτή). Κάνε κλικ για να διαλέξεις άλλη φωνή.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Προστέθηκε το «{name}» ({time}) στους Ήχους, κάνε δεξί κλικ εκεί για μετονομασία ή συντόμευση."
 }

@@ -5752,5 +5752,6 @@
   "Describe a voice": "Descrie o voce",
   "Read by: {voice}": "Citit de: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Spune cum să sune, iar un serviciu AI pentru care ai o cheie alege efectele",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} citește ce scrii (o voce AI sau schimbătorul de voce, când e pornit, îl schimbă și el). Dă clic ca să alegi altă voce."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} citește ce scrii (o voce AI sau schimbătorul de voce, când e pornit, îl schimbă și el). Dă clic ca să alegi altă voce.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Am adăugat „{name}” ({time}) la Sunete, clic dreapta pe el acolo ca să-l redenumești sau să-i setezi o tastă rapidă."
 }

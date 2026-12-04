@@ -5649,5 +5649,6 @@
   "Describe a voice": "Опиши глас",
   "Read by: {voice}": "Чете: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Кажи как да звучи и AI услуга, за която имаш ключ, избира ефектите",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} чете каквото напишеш (AI глас или промяната на гласа, ако е включена, също го променя). Кликни, за да избереш друг глас."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} чете каквото напишеш (AI глас или промяната на гласа, ако е включена, също го променя). Кликни, за да избереш друг глас.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "„{name}“ ({time}) е добавен в Звуци: десен клик върху него там, за да го преименуваш или да зададеш бърз клавиш."
 }

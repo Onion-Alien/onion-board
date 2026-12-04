@@ -5546,5 +5546,6 @@
   "Describe a voice": "描述一個聲音",
   "Read by: {voice}": "朗讀：{voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "說出它該聽起來怎樣，你有金鑰的 AI 服務會挑選效果",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} 朗讀你輸入的文字（開著 AI 聲音或變聲器時，也會被它們改變）。點一下選擇其他聲音。"
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} 朗讀你輸入的文字（開著 AI 聲音或變聲器時，也會被它們改變）。點一下選擇其他聲音。",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "已將「{name}」（{time}）加入音效，在那裡按右鍵可以重新命名或設定快速鍵。"
 }

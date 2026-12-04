@@ -5649,5 +5649,6 @@
   "Describe a voice": "Beskriv en stemme",
   "Read by: {voice}": "Leses av: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Si hvordan den skal høres ut, så velger en AI-tjeneste du har en nøkkel til, effektene",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} leser det du skriver (en AI-stemme eller stemmeforvrengeren endrer det også når den er på). Klikk for å velge en annen stemme."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} leser det du skriver (en AI-stemme eller stemmeforvrengeren endrer det også når den er på). Klikk for å velge en annen stemme.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "La til «{name}» ({time}) i Lyder, høyreklikk den der for å gi nytt navn eller velge hurtigtast."
 }

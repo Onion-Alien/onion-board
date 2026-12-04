@@ -6061,5 +6061,6 @@
   "Describe a voice": "صِف صوتًا",
   "Read by: {voice}": "يقرأه: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "قل كيف يجب أن يبدو، وتختار خدمة ذكاء اصطناعي لديك مفتاح لها المؤثرات",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} يقرأ ما تكتبه (صوت الذكاء الاصطناعي أو مغيّر الصوت، إن كان أحدهما يعمل، يغيّره أيضًا). انقر لاختيار صوت آخر."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} يقرأ ما تكتبه (صوت الذكاء الاصطناعي أو مغيّر الصوت، إن كان أحدهما يعمل، يغيّره أيضًا). انقر لاختيار صوت آخر.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "أُضيف “{name}” ({time}) إلى الأصوات، انقر عليه بالزر الأيمن هناك لإعادة تسميته أو تعيين اختصار."
 }

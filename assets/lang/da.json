@@ -5649,5 +5649,6 @@
   "Describe a voice": "Beskriv en stemme",
   "Read by: {voice}": "Læses af: {voice}",
   "Say what it should sound like, and an AI service you have a key for picks the effects": "Sig hvordan den skal lyde, så vælger en AI-tjeneste, du har en nøgle til, effekterne",
-  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} læser det, du skriver (en AI-stemme eller stemmeskifteren ændrer det også, når den er tændt). Klik for at vælge en anden stemme."
+  "{voice} reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.": "{voice} læser det, du skriver (en AI-stemme eller stemmeskifteren ændrer det også, når den er tændt). Klik for at vælge en anden stemme.",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Tilføjede “{name}” ({time}) til Lyde, højreklik på den dér for at omdøbe eller sætte en genvejstast."
 }
