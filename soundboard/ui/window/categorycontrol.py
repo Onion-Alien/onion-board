@@ -33,6 +33,7 @@ from soundboard.ui.kit.pad import PAD_MIME
 from soundboard.ui.sounds.padbatch import count, fill_colour_menu
 from soundboard.ui.kit.panel import Flow
 from soundboard.ui.kit.widgets import InlineNameBox
+from soundboard.ui.kit.layouts import take_out, widgets_of
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -240,11 +241,12 @@ class CategoryControl(Controller):
         if cfg.subcategory not in subs:
             cfg.subcategory = ""
         flow = self._sub_flow
+        gone = widgets_of(flow)
         while flow.count():
-            it = flow.takeAt(0)
-            if it is not None and it.widget() is not None:
-                old = it.widget()   # hidden and let go of now: deleteLater alone leaves it
-                old.hide()          # drawn (full size) until the event loop frees it
+            take_out(flow)
+        for old in gone:
+            if old is not None:   # hidden and let go of now: deleteLater alone leaves it
+                old.hide()        # drawn (full size) until the event loop frees it
                 old.setParent(None)
                 old.deleteLater()
         self._sub_row.setVisible(bool(subs) and not self._cat_row.isHidden())

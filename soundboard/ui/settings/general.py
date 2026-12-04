@@ -10,6 +10,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.settings import Page, _button_row
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layouts import take_out, widgets_of
 
 
 class GeneralPage(Page):
@@ -72,9 +73,10 @@ class GeneralPage(Page):
 
     def _fill_app_setup(self):
         lay = self.dlg.app_setup_list
+        gone = widgets_of(lay)
         while lay.count():
-            item = lay.takeAt(0)
-            w = item.widget() if item is not None else None
+            take_out(lay)
+        for w in gone:
             if w is not None:
                 w.deleteLater()
         s = appsetup.settings(self.mw.cfg)
@@ -146,9 +148,10 @@ class GeneralPage(Page):
 
     def _fill_programs(self):
         lay = self.dlg.programs_list
+        gone = widgets_of(lay)
         while lay.count():
-            item = lay.takeAt(0)
-            w = item.widget() if item is not None else None
+            take_out(lay)
+        for w in gone:
             if w is not None:
                 w.deleteLater()
         rules = self.mw.cfg.category_programs

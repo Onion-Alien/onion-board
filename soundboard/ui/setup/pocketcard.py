@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QVBoxLayout, QWidget
 from soundboard.i18n import _
 from soundboard.ui.kit.panel import card, fold_button, hint_label
 from soundboard.ui.kit.widgets import widget_at
+from soundboard.ui.kit.layouts import take_out, widgets_of
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -81,9 +82,10 @@ class PocketCard(QObject):
     # ------------------------------------------------------------------ the fold
     def _clear(self):
         lay = self.body_lay
+        gone = widgets_of(lay)
         while lay.count():
-            item = lay.takeAt(0)
-            w = item.widget() if item is not None else None
+            take_out(lay)
+        for w in gone:
             if w is not None:
                 w.hide()
                 w.deleteLater()

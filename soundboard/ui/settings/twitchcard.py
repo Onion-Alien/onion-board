@@ -18,6 +18,7 @@ from soundboard.i18n import _
 from soundboard.online import twitch
 from soundboard.ui.kit import busy, icons, theme
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layouts import take_out, widgets_of
 from soundboard.ui.settings import _button_row
 
 RANDOM = "*"      # a picker's "A random sound"
@@ -271,9 +272,10 @@ class TwitchCard(QObject):
             for title, box in self.reward_pickers.items():
                 self._fill(box, picked(rule_for(self.mw, "redeem", title)))
             return
+        old = widgets_of(self.rewards_box)
         while self.rewards_box.count():
-            item = self.rewards_box.takeAt(0)
-            gone = item.widget() if item is not None else None
+            take_out(self.rewards_box)
+        for gone in old:
             if gone is not None:   # off the card now, not when the deletion comes round
                 gone.hide()
                 gone.setParent(None)
