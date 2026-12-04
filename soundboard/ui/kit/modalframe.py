@@ -30,6 +30,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.i18n import _
 from soundboard.ui.kit import fit, icons, theme
 from soundboard.ui.kit.panel import icon_button
+from soundboard.ui.kit.layouts import widget_at
 
 WIDTH = 480      # the panel's width (a pop-up card); dialogs stay <= 620 (DESIGN.md)
 NARROWEST = 320  # a pop-up card's panel squeezed into a narrow window (InfoCard.place_at)
@@ -238,8 +239,7 @@ def _scroll(w: QWidget, height: int) -> None:
         return
     if _least_height(lay, w.width()) <= height:
         return
-    item = lay.itemAt(0) if lay.count() == 1 else None
-    face = item.widget() if item is not None else None
+    face = widget_at(lay, 0) if lay.count() == 1 else None
     if isinstance(face, ModalFrame):
         face.scroll_body()
         w.setProperty(fit.SCROLLS, True)   # (fit: no wider, no taller than its room)

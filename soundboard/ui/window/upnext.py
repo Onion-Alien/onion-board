@@ -23,6 +23,7 @@ from soundboard.ui.kit import fit
 from soundboard.ui.kit import icons, panel
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.panel import icon_button
+from soundboard.ui.kit.layouts import take_out, widgets_of
 
 POPUP_W = 400        # the list's card: narrow, a long name still fits most of itself
 POPUP_ROWS = 9       # rows shown before the list scrolls
@@ -204,9 +205,10 @@ class UpNextPopup(QWidget):
         """Fill the list (again): every waiting sound, numbered, with its grip, ▶ and ✕."""
         self._drag = None   # a row being dragged is gone with the rest
         self._rows = []
+        gone = widgets_of(self.rows_v)
         while self.rows_v.count():
-            item = self.rows_v.takeAt(0)
-            w = item.widget() if item else None
+            take_out(self.rows_v)
+        for w in gone:
             if w:
                 w.setParent(None)
                 w.deleteLater()

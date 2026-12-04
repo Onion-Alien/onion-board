@@ -30,6 +30,7 @@ from soundboard.ui.kit.panellabels import steady_number
 from soundboard.ui.kit.seek import TIME_WIDEST
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import NameAndSeek, SeekSlider
+from soundboard.ui.kit.layouts import take_out, widgets_of
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -211,9 +212,10 @@ class EditPlayer(QFrame):
     def set_chips(self, groups: Sequence[tuple[str, list[str]]],
                   make_chip: Callable[[str], QFrame]):
         """`groups`: (Now playing / Paused, their sounds); make_chip(sid) one chip."""
+        gone = widgets_of(self._chips_hl)
         while self._chips_hl.count():
-            item = self._chips_hl.takeAt(0)
-            w = item.widget() if item else None
+            take_out(self._chips_hl)
+        for w in gone:
             if w:
                 w.deleteLater()
         self._chips = {}

@@ -27,6 +27,7 @@ from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.panellabels import hint_label, section_label
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.kit.layouts import take_out
 from soundboard.ui.kit.widgets import CrispSlider, EqCurve, Meter
 
 
@@ -250,7 +251,7 @@ class EqPanel(QWidget):
         bv = self._body_lay
         for lay in (bv, self._on_row):
             if (i := lay.indexOf(self.cb_preset)) >= 0:
-                lay.takeAt(i)
+                take_out(lay, i)
         if on:
             self._on_row.insertWidget(self._on_row.count() - 1, self.cb_preset)
         else:

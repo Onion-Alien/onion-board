@@ -34,6 +34,7 @@ from soundboard.ui.kit import busy, fit, icons
 from soundboard.ui.kit.modalframe import ModalFrame
 from soundboard.ui.kit.panel import HoverCard, hint_label, section_label
 from soundboard.ui.kit.panellayouts import CardGrid, Flow
+from soundboard.ui.kit.layouts import take_out
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.i18n import _, ngettext
 from shiboken6 import isValid as qt_valid
@@ -904,7 +905,7 @@ class PacksDialog(QDialog):
             else:
                 slots.append(p)   # its card is made by _step
         while self.list.count():
-            self.list.takeAt(0)
+            take_out(self.list)
         for c in old.values():   # packs no longer on offer (or changed)
             c.hide()
             c.deleteLater()

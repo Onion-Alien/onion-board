@@ -23,6 +23,7 @@ from soundboard.ui.setup.setupshow import SetupShow
 from soundboard.ui.kit.choicetile import FoldPill
 from soundboard.ui.kit.failreport import FailReport
 from soundboard.ui.kit.modalframe import ModalDialog
+from soundboard.ui.kit.layouts import take_out, widgets_of
 from soundboard.core import errors
 from soundboard.i18n import _
 from soundboard.ui.setup.wizardkit import (BUN_H, BUN_PAD, HEADER_GAP, NOWHERE,
@@ -303,9 +304,10 @@ class CableStep(WizardStep):
     def _show_other(self, on: bool):
         """The list of other places to send to: every output but your headphones (you'd
         hear everything twice), and nowhere. Filled when shown, after step 2's pick."""
+        gone = widgets_of(self.other_lay)
         while self.other_lay.count():
-            item = self.other_lay.takeAt(0)
-            w = item.widget() if item else None
+            take_out(self.other_lay)
+        for w in gone:
             if w is not None:
                 w.deleteLater()
         self.other_box.setVisible(on)
