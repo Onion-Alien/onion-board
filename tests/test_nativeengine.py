@@ -15,9 +15,9 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio import nativeengine
+from soundboard.audio import livefx, nativeengine
 from soundboard.audio.engine import SR, Engine
-from soundboard.audio.engineparts import loop_xf, span
+from soundboard.audio.engineparts import LivePitch, loop_xf, span
 from soundboard.audio.eq import EQ, design
 from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono
 from soundboard.mic import destination
@@ -118,7 +118,70 @@ def test_sections_are_divided_by_a0():
 @needs_dll
 def test_the_settings_block_matches_the_dll():
     assert LIBS[1].ob_eng_params_size() == nativeengine.ctypes.sizeof(nativeengine.Params)
-    assert LIBS[1].ob_eng_lanes() == 3 and LIBS[1].ob_eng_max_aux() == nativeengine.MAX_AUX
+    assert LIBS[1].ob_eng_lanes() == nativeengine.NLANES
+    assert LIBS[1].ob_eng_max_aux() == nativeengine.MAX_AUX
+
+
+# ------------------------------------------------------------------- Also play on
+
+COPY = nativeengine.LANE_COPY
+
+
+@needs_dll
+def test_also_play_on_gets_what_the_send_lane_plays(nat):
+    """A copy lane (enginenative.NativeCopy) has nothing on it but what the send lane plays,
+    handed over in C++ as the send lane makes it: the same samples, a ring's lead later."""
+    heard(nat, SEND)
+    heard(nat, COPY)
+    nat.params(COPY, nativeengine.Params(sent=1.0))
+    nat.params(SEND, nativeengine.Params(copies=1, limiter=0))
+    x = tone(0.3, amp=0.3)
+    nat.play(SEND, x, 1.0)
+    sent, got = [], []
+    for _ in range(25):   # (block for block, as the two devices' threads would)
+        sent.append(nat.render(SEND, B))
+        got.append(nat.render(COPY, B))
+    sent, got = np.concatenate(sent), np.concatenate(got)
+    # (the ring keeps a lead, and fades in at its start): where the copy lines up
+    lag = min(range(0, 2400), key=lambda k: float(np.abs(got[k + 2400:k + 4800, 0]
+                                                          - sent[2400:4800, 0]).max()))
+    np.testing.assert_allclose(got[lag + 2400:lag + 9600], sent[2400:9600], atol=1e-6)
+    nat.params(SEND, nativeengine.Params(copies=0, limiter=0))   # taken off: nothing more
+    for _ in range(40):
+        nat.render(SEND, B)
+        y = nat.render(COPY, B)
+    assert np.abs(y).max() < 1e-6
+
+
+@needs_dll
+def test_a_native_copy_opens_plays_and_closes(nat):
+    from soundboard.audio.enginenative import NativeCopy
+    nat.pull(SEND)
+    a = NativeCopy(nat, "first", null=True)
+    b = NativeCopy(nat, "second", null=True)
+    assert (a.lane, b.lane) == (COPY, COPY + 1)
+    deadline = time.monotonic() + 2
+    while not nat.alive(a.lane) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert time.monotonic() - a.last_cb < 1.0
+    a.write(tone(0.05))   # Python's own send mix: into its ring
+    assert nat.ring_stats(a.lane, nativeengine.RING_SENT)[2] >= 0
+    a.close()
+    assert not nat.is_open(COPY) and a.last_cb == 0.0
+    c = NativeCopy(nat, "third", null=True)
+    assert c.lane == COPY   # (a freed lane is used again)
+    b.close()
+    c.close()
+
+
+@needs_dll
+def test_more_copies_than_lanes_go_to_python(nat):
+    from soundboard.audio.enginenative import NativeCopy
+    held = [NativeCopy(nat, f"c{k}", null=True) for k in range(nativeengine.MAX_COPIES)]
+    with pytest.raises(RuntimeError):
+        NativeCopy(nat, "one too many", null=True)
+    for c in held:
+        c.close()
 
 
 # ------------------------------------------------------------------- the mix
@@ -595,6 +658,389 @@ def test_a_whole_output_is_the_python_one(out):
         n.close()
 
 
+def pitch_params(st):
+    """Params with the live pitch at `st` semitones, as Engine._native_live makes them."""
+    e = Engine()
+    e.sound_pitch = st
+    p = nativeengine.Params()
+    e._native_live(p)
+    return p
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", [[5.0], [-7.0], [24.0], [0, 0, 3, 3, 12, -5, 0, 0, 0, 2]],
+                         ids=["up", "down", "two octaves", "on, moved, off and on"])
+def test_the_live_pitch_is_the_python_one(nat, plan):
+    """The sounds bus's pitch shifter, held, moved, switched off (it fades out at the
+    old pitch) and on again (primed from what it kept meanwhile), against LivePitch."""
+    lp = LivePitch(SR)
+    x = music(2.0)
+    count = len(x) // B
+    heard(nat, HEAR)
+    nat.play(HEAR, x, 1.0)
+    a, b = [], []
+    for i in range(count):
+        st = plan[min(i * len(plan) // count, len(plan) - 1)]
+        nat.params(HEAR, pitch_params(st))
+        a.append(nat.render(HEAR, B))
+        b.append(lp.process(x[i * B:(i + 1) * B].copy(), st))
+    a, b = np.concatenate(a)[B:], np.concatenate(b)[B:]
+    assert np.abs(b).max() > 0.3
+    np.testing.assert_allclose(a, b, atol=1e-5)
+
+
+def run_engine(e, out, frames, n, lane, change=None):
+    """`out` made by EngineBus and by its lane, block by block (`change(e, i)` before
+    block i); both, after the first few blocks."""
+    work = {"main": e._main, "mon": e._mon, "obs": e._obs}[out]
+    py, nv = [], []
+    for i in range(frames // B):
+        if change is not None:
+            change(e, i)
+        assert e._native_ok(out)
+        o = np.zeros((B, 2), np.float32)
+        work(o, B)
+        py.append(o)
+        nv.append(n.render(lane, B))
+    return np.concatenate(nv)[4 * B:], np.concatenate(py)[4 * B:]
+
+
+@needs_dll
+@pytest.mark.parametrize("speed", [0.5, 0.8, 1.3, 2.0, 3.7])
+@pytest.mark.parametrize("kind", ["one-shot", "loop", "int16"])
+def test_the_live_speed_is_the_python_one(speed, kind):
+    """Sounds read at the live speed (faster ones lowpassed first, a one-shot's ends
+    continued), with keep pitch's correction through the pitch shifter, and the app's own
+    playback left at speed 1 and unshifted: the whole headphones output against EngineBus."""
+    e = engine_for(("mon",))
+    e.sound_speed, e.sound_keep_pitch = speed, True
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        n.close()
+        heard(n, HEAR)
+        e.native = n
+        x = music(0.4 if kind == "one-shot" else 0.15, amp=0.3)
+        if kind == "int16":
+            x = (x * 32767).astype(np.int16)
+        e.play("song", x, 0.9, loop=kind != "one-shot")
+        e.play("beep:preview", tone(0.6, 660.0, 0.1), 1.0)   # (the app's own: fixed)
+        a, b = run_engine(e, "mon", int(0.7 * SR), n, HEAR)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+FX_PLANS = {
+    "shelf": [{"bass": 9.0, "treble": -6.0}, {"bass": 9.0, "treble": 4.0, "muffle": 0.5}, {}],
+    "crunch": [{"crunch": 0.6}, {"crunch": 0.9}, {}],
+    "echo": [{"echo": 0.7}, {"echo": 0.3}, {}],
+    "reverb": [{"reverb": 0.8}, {"reverb": 0.4}, {}],
+    "all": [{"bass": 6.0, "crunch": 0.4, "echo": 0.5, "reverb": 0.6, "volume": 250.0},
+            {"bass": 6.0, "crunch": 0.4, "echo": 0.5, "reverb": 0.6, "volume": 60.0},
+            {"muffle": 0.3, "echo": 0.5, "volume": 100.0}, {}],
+    "flush": [{"echo": 0.8, "reverb": 0.7}, "flush", {"echo": 0.8, "reverb": 0.7}],
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(FX_PLANS))
+def test_the_live_effects_are_the_python_ones(plan):
+    """The Effects knobs on the sounds bus (livefx.LiveFx): turned on, moved, turned off
+    (each fades out), stop all (they fade back to dry and start over), the volume over and
+    under 100 %, and the silence after the sound, where it rests: the whole headphones
+    output against EngineBus."""
+    steps = list(FX_PLANS[plan])
+    e = engine_for(("mon",))
+    n = nativeengine.NativeEngine(LIBS)
+    blocks = int(1.6 * SR) // B
+
+    def change(e, i):
+        step = steps[min(i * len(steps) * 2 // blocks, len(steps) - 1)]
+        if step == "flush":
+            e._fx_gen["sounds"] = e._fx_gen.get("sounds", 0) + 1
+            step = {}
+            steps[steps.index("flush")] = steps[0]   # (once)
+        e.sound_fx = livefx.clean(step)
+
+    try:
+        n.close()
+        heard(n, HEAR)
+        e.native = n
+        e.play("song", music(0.7, amp=0.5), 0.9)
+        a, b = run_engine(e, "mon", blocks * B, n, HEAR, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-5)
+    finally:
+        n.close()
+
+
+# (block, sid, stage or None) steps: a sound's own live stage, as Edit sound sets it
+ECHOEY = (1.25, 3.0, ({"echo": 0.5}, {"bass": 6.0, "volume": 150.0}), 1.5)
+STAGE_PLANS = {
+    "from the start, rings out": [(0, "a", ECHOEY)],
+    "on mid-way, then off": [(10, "a", (0.8, -4.0, ({"reverb": 0.6},), 0.7)),
+                             (60, "a", None)],
+    "moved, a stage added and taken off": [
+        (0, "a", (1.0, 0.0, ({"crunch": 0.5},), 1.0)),
+        (30, "a", (1.0, 5.0, ({"crunch": 0.8}, {"muffle": 0.4}), 2.0)),
+        (70, "a", (1.0, 5.0, ({"crunch": 0.8},), 2.0))],
+    "two staged, one not, live speed and effects on": [
+        (0, "a", (1.1, -2.0, ({"echo": 0.4},), 1.0)),
+        (0, "b", (0.9, 0.0, ({"reverb": 0.5, "volume": 80.0},), 1.2))],
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(STAGE_PLANS))
+def test_a_sounds_own_live_stage_is_the_python_one(plan):
+    """Sounds playing with their own live stage (livefx.SoundStage: read faster, shifted,
+    each Live controls stage, the boost and the clip), set as they start or mid-way, moved
+    and taken off (it fades out), a one-shot's echo ringing out past its end: the whole
+    headphones output against EngineBus."""
+    steps = STAGE_PLANS[plan]
+    e = engine_for(("mon",))
+    if plan.startswith("two"):
+        e.sound_speed = 1.15
+        e.sound_fx = {"bass": 4.0, "echo": 0.3}
+    n = nativeengine.NativeEngine(LIBS)
+    blocks = int(1.6 * SR) // B
+
+    def change(e, i):
+        for at, sid, stage in steps:
+            if at == i and at:
+                e.set_sound_live(sid, stage)
+
+    try:
+        n.close()
+        heard(n, HEAR)
+        e.native = n
+        for at, sid, stage in steps:
+            if at == 0:
+                e.set_sound_live(sid, stage)
+        e.play("a", music(0.6, amp=0.4), 0.9)
+        e.play("b", music(0.5, amp=0.3, seed=2), 0.8, loop=True)
+        e.play("c", tone(0.4, 330.0, 0.2), 0.7)
+        a, b = run_engine(e, "mon", blocks * B, n, HEAR, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_speed_and_pitch_moved_mid_sound_are_the_python_ones():
+    """Dragging the speed and pitch while a song plays (keep pitch on, then off), on what's
+    sent, against EngineBus."""
+    e = engine_for(("main",))
+    e.dest = destination.resolve({"key": "discord"})
+    n = nativeengine.NativeEngine(LIBS)
+    plan = [(1.0, 0.0, True), (1.2, 0.0, True), (1.5, 3.0, True), (0.7, -2.0, True),
+            (0.7, -2.0, False), (2.5, 0.0, False), (1.0, 0.0, True)]
+
+    def change(eng, i):
+        eng.sound_speed, eng.sound_pitch, eng.sound_keep_pitch = plan[min(i // 6, len(plan) - 1)]
+    try:
+        n.close()
+        heard(n, SEND)
+        e.native = n
+        e.play("song", music(1.2, amp=0.3), 0.9)
+        a, b = run_engine(e, "main", int(0.9 * SR), n, SEND, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+# (pitch, effects) steps for the radio's or the programs' live pitch and effects
+BUS_PLANS = {
+    "pitch": [(5.0, {}), (5.0, {}), (-7.0, {}), (0.0, {})],
+    "effects": [(0.0, {"bass": 6.0, "echo": 0.6}), (0.0, {"reverb": 0.7, "volume": 150.0}),
+                (0.0, {})],
+    "both, then a flush": [(3.0, {"crunch": 0.5, "echo": 0.7}), "flush",
+                           (-4.0, {"muffle": 0.4, "reverb": 0.5, "volume": 70.0})],
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(BUS_PLANS))
+@pytest.mark.parametrize("bus", ["radio", "apps"])
+@pytest.mark.parametrize("out", ["main", "mon"])
+def test_the_radio_and_programs_live_pitch_and_effects_are_the_python_ones(out, bus, plan):
+    """The radio's or the captured programs' (two of them, summed first) own live pitch and
+    effects (EngineRender._live): on, moved, off (each fades out), stopping the radio (a
+    flush), with a sound playing next to them through their own: what's sent and the
+    headphones against EngineBus."""
+    lane = nativeengine.LANES[out]
+    steps = list(BUS_PLANS[plan])
+    e = engine_for((out,))
+    e.dest = destination.resolve({"key": "discord"}) if out == "main" else None
+    e.radio_live = e.radio_monitor = True
+    n = nativeengine.NativeEngine(LIBS)
+    blocks = int(1.4 * SR) // B
+    radio = music(1.6, amp=0.3, seed=7)
+    progs = [music(1.6, amp=0.2, seed=9), music(1.6, amp=0.2, seed=11)]
+    srcs = []
+
+    def change(eng, i):
+        step = steps[min(i * len(steps) // blocks, len(steps) - 1)]
+        if step == "flush":
+            eng._fx_gen[bus] = eng._fx_gen.get(bus, 0) + 1
+            k = steps.index("flush")
+            steps[k] = steps[k - 1]   # (once)
+            step = steps[k]
+        st, fx = step
+        setattr(eng, f"{bus}_pitch", st)
+        setattr(eng, f"{bus}_fx", livefx.clean(fx))
+        sl = slice(i * B, (i + 1) * B)
+        if bus == "radio":
+            eng.feed_radio(radio[sl])
+        else:
+            for src, x in zip(srcs, progs):
+                eng.feed_aux(src, x[sl])
+    try:
+        n.close()
+        heard(n, lane)
+        e.native = n
+        if bus == "apps":
+            for k in ("game", "music"):
+                src = e.add_aux(k)
+                src.monitor = True
+                srcs.append(src)
+        e.play("song", music(0.5, amp=0.2, seed=3), 0.8)
+        a, b = run_engine(e, out, blocks * B, n, lane, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+# a sound's volume line (SoundMeta.volume_line): seconds from its start (or, < 0, before
+# its end), level, bend
+LINE = ((0.0, 0.1, 0.0), (0.12, 1.0, 0.6), (0.3, 0.4, -0.8), (-0.15, 0.9, 0.3), (0.0, 0.0, 0.0))
+LINE_PLANS = {
+    "as it plays": dict(),
+    "at the live speed": dict(speed=1.37),
+    "slowed, with keep pitch": dict(speed=0.8, keep=True),
+    "with its own live stage": dict(stage=(1.2, 2.0, ({"echo": 0.4},), 1.3)),
+    "dragged mid-way, then taken off": dict(drag=True),
+    "with a fade-out it replaces": dict(fade_out=0.2),
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(LINE_PLANS))
+def test_a_sounds_volume_line_is_the_python_one(plan):
+    """A one-shot playing with its volume line (volumeline.gain over where it's read): as
+    it is, at the live speed, slowed, with its own live stage, a line dragged while it
+    plays and then taken off (its plain fades again), a line in place of its fade-out:
+    what's sent against EngineBus."""
+    cfg = LINE_PLANS[plan]
+    e = engine_for(("main",))
+    e.dest = destination.resolve({"key": "discord"})
+    e.sound_speed = cfg.get("speed", 1.0)
+    e.sound_keep_pitch = cfg.get("keep", False)
+    n = nativeengine.NativeEngine(LIBS)
+
+    def change(eng, i):
+        if not cfg.get("drag"):
+            return
+        if i == 20:
+            eng.set_line("song", [[0.0, 1.0, 0.0], [0.4, 0.2, 0.5], [0.0, 1.0, 0.0]])
+        elif i == 50:
+            eng.set_line("song", None)
+    try:
+        n.close()
+        heard(n, SEND)
+        e.native = n
+        v = e.play("song", music(0.9, amp=0.4), 0.9, line=LINE, fade_out=cfg.get("fade_out", 0.0))
+        assert v is not None and v.line is not None
+        if "stage" in cfg:
+            v.live = cfg["stage"]
+        a, b = run_engine(e, "main", int(1.2 * SR), n, SEND, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_a_line_is_refused_when_it_cant_be_read(nat):
+    """ob_eng_line: a line of one point, too many, out of order or not a number is refused
+    (Python plays that sound)."""
+    x = tone(0.2)
+    ok = np.array([[0.0, 0.0, 0.0], [0.1, 1.0, 0.0], [0.2, 0.0, 0.0]])
+    assert nat.play(HEAR, x, 1.0, line=ok)
+    for bad in (ok[:1], np.zeros((nativeengine.MAX_LINE + 1, 3)), ok[::-1],
+                np.array([[0.0, np.nan, 0.0], [0.1, 1.0, 0.0]])):
+        assert not nat.play(HEAR, x, 1.0, line=bad)
+
+
+@needs_dll
+@pytest.mark.parametrize("out", ["main", "mon"])
+def test_a_play_take_is_the_python_one(out):
+    """Record from what's playing (Engine.start_play_take): the sounds as you hear them and
+    the radio through its effects, at its volume, sent or not, no program, no mic. The
+    lane's take against the blocks EngineBus appends, block for block."""
+    lane = nativeengine.LANES[out]
+    e = engine_for((out,))
+    e.dest = destination.resolve({"key": "discord"}) if out == "main" else None
+    e.radio_live = False   # (not sent: still in the take)
+    e.radio_monitor = out == "mon"
+    e.radio_vol, e.sound_vol = 0.7, 1.3
+    e.radio_fx = livefx.clean({"echo": 0.5})
+    n = nativeengine.NativeEngine(LIBS)
+    radio = music(1.2, amp=0.3, seed=7)
+    prog = music(1.2, amp=0.3, seed=9)
+    try:
+        n.close()
+        heard(n, lane)
+        e.native = n
+        src = e.add_aux("game")
+        src.monitor = True
+        e.play("song", music(0.6, amp=0.3), 0.8)
+        take = e.start_play_take()
+        assert e.play_take_out == out
+        work = {"main": e._main, "mon": e._mon}[out]
+        got = []
+        for i in range(int(0.9 * SR) // B):
+            sl = slice(i * B, (i + 1) * B)
+            e.feed_radio(radio[sl])
+            e.feed_aux(src, prog[sl])
+            assert e._native_ok(out)
+            work(np.zeros((B, 2), np.float32), B)
+            n.render(lane, B)
+            got.append(n.take(lane))
+        a, b = np.concatenate(got), np.concatenate(e.stop_play_take())
+        assert len(a) == len(b) and np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-5)
+        assert take is not None
+    finally:
+        n.close()
+
+
+@pytest.mark.parametrize("speed", [0.5, 1.0, 1.00005, 1.3, 4.0])
+@pytest.mark.parametrize("loop", [False, True])
+def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, loop):
+    """While a lane plays an output, Python only moves each voice on (_native_track): to
+    the same place, and the same end, as its own mixing would."""
+    mixed, tracked = Engine(), Engine()
+    for e in (mixed, tracked):
+        e.mon_stream = FakeStream()
+        e.names["mon"] = "fake mon"
+        e.sound_speed = speed
+    x = tone(0.2)
+    vm = mixed.play("pad", x, 1.0, loop=loop)
+    vt = tracked.play("pad", x, 1.0, loop=loop)
+    vf = tracked.play("beep:preview", x, 1.0)   # (the app's own: always speed 1)
+    for _ in range(int(0.3 * SR) // B):
+        mixed._render("mon", B)
+        tracked._native_track("mon", B)
+        assert vt.pos["mon"] == pytest.approx(vm.pos["mon"], abs=1e-6)
+        assert ("mon" in vt.done) == ("mon" in vm.done)
+    assert vf.pos["mon"] == len(x) or "mon" in vf.done
+
+
 # ------------------------------------------------------------------- the routing
 
 class FakeNative:
@@ -638,6 +1084,29 @@ class FakeNative:
 
     def did(self, name, lane=None):
         return [c for c in self.calls if c[0] == name and (lane is None or c[1] == lane)]
+
+    def take(self, lane, frames=1 << 14):
+        """What the lane recorded of a play take: one block of a known level, once a take
+        is asked of it (Params.take)."""
+        p = {c[1]: c[2] for c in self.did("params")}.get(lane)
+        return np.full((B, 2), 0.5, np.float32) if p is not None and p.take else np.zeros((0, 2))
+
+    def tap(self, lane, frames=1 << 14):
+        """What the lane played, handed back: one block of a known level once asked
+        (Params.tap)."""
+        p = {c[1]: c[2] for c in self.did("params")}.get(lane)
+        return (np.full((B, 2), 0.25, np.float32) if p is not None and p.tap
+                else np.zeros((0, 2), np.float32))
+
+    def playing(self, lane):
+        return 0.125
+
+    def ring_stats(self, lane, ring):
+        return 0, 0, 1 << 20
+
+    def stats(self, lane):
+        self.n += 1   # (a block played each time it's asked)
+        return self.n, self.n * B, 0
 
 
 class FakeStream:
@@ -725,20 +1194,46 @@ def test_the_rings_python_would_read_are_drained_while_the_lane_plays():
     assert src.ring_mon.overflows == 0 and e.ring_rmon.overflows == 0
 
 
+def test_a_play_take_comes_from_the_lane_while_it_plays_and_never_twice():
+    e = engine_native()
+    e.play("pad", tone(2.0, amp=0.2), 1.0)
+    take = e.start_play_take()
+    assert e.play_take_out == "main"
+    for _ in range(3):   # (the lane comes in; its first block of the take starts it)
+        block(e, "main")
+    assert e.native.heard(nativeengine.LANE_SEND)
+    p = {c[1]: c[2] for c in e.native.did("params")}[nativeengine.LANE_SEND]
+    assert p.take and p.take_radio == pytest.approx(e.radio_vol)
+    took = len(take)
+    block(e, "main")
+    assert len(take) == took + 1 and float(take[-1].max()) == 0.5   # the lane's block
+    e.radio_pitch = 40.0   # handed back: Python's mix takes it
+    block(e, "main")
+    assert not e.native.heard(nativeengine.LANE_SEND) and float(take[-1].max()) != 0.5
+    e.radio_pitch = 0.0    # the lane again: what it made meanwhile is dropped, not taken twice
+    block(e, "main")
+    n = len(take)
+    block(e, "main")
+    assert len(take) == n + 1 and float(take[-1].max()) == 0.5
+    e.stop_play_take()
+    block(e, "main")
+    assert not {c[1]: c[2] for c in e.native.did("params")}[nativeengine.LANE_SEND].take
+
+
 def test_python_mixes_again_where_it_left_off_when_handed_back():
     e = engine_native()
     v = e.play("pad", tone(), 1.0)
     for _ in range(4):
         block(e, "mon")
     assert v.pos["mon"] == 4 * B
-    e.sound_speed = 1.25
+    e.sound_speed, e.radio_pitch = 1.25, 40.0   # (past the pitch a lane plays)
     out = block(e, "mon")
     assert out.any() and not e.native.heard(HEAR)
     assert v.pos["mon"] == pytest.approx(4 * B + 1.25 * B, abs=2)
 
 
 @pytest.mark.parametrize("reader", ["copies", "rec", "tap"])
-def test_python_still_mixes_what_is_sent_while_something_reads_it(reader):
+def test_what_reads_the_send_mix_gets_the_lanes_blocks(reader):
     e = engine_native()
     e.play("pad", tone(), 1.0)
     if reader == "copies":
@@ -755,11 +1250,37 @@ def test_python_still_mixes_what_is_sent_while_something_reads_it(reader):
     for _ in range(4):
         block(e, "main")
     assert e.native.heard(SEND)   # the lane is heard ...
+    assert {c[1]: c[2] for c in e.native.did("params")}[SEND].tap
     read = (got if reader == "copies" else e._rec_buf if reader == "rec" else e.main_tap)
-    assert len(read) >= 3 and read[-1].any()   # ... and the reader still gets Python's mix
+    n = len(read)
+    block(e, "main")
+    assert len(read) == n + 1 and float(read[-1].max()) == 0.25   # ... and its blocks come back
+    if reader == "rec":   # (10 blocks long: done, as Python's own recording ends)
+        for _ in range(12):
+            block(e, "main")
+        assert e._rec_buf is None and e._rec_done is not None
 
 
-def test_the_mic_pump_only_tracks_python_while_nothing_reads_its_mix():
+def test_the_send_mix_comes_back_once_when_python_mixed_meanwhile():
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    e.main_tap = []
+    for _ in range(3):
+        block(e, "main")
+    e.radio_pitch = 40.0   # handed back: Python's mix feeds it
+    block(e, "main")
+    assert not e.native.heard(SEND) and float(e.main_tap[-1].max()) != 0.25
+    e.radio_pitch = 0.0    # the lane again: what it made meanwhile is dropped, not fed twice
+    block(e, "main")
+    n = len(e.main_tap)
+    block(e, "main")
+    assert len(e.main_tap) == n + 1 and float(e.main_tap[-1].max()) == 0.25
+    e.main_tap = None
+    block(e, "main")
+    assert not {c[1]: c[2] for c in e.native.did("params")}[SEND].tap
+
+
+def test_the_mic_pump_only_tracks_python_and_hands_back_what_it_sent():
     e = engine_native(direct=True)
     v = e.play("pad", tone(), 1.0)
     e._last_cb["main"] = 0.0
@@ -767,7 +1288,9 @@ def test_the_mic_pump_only_tracks_python_while_nothing_reads_its_mix():
     # the stall watch sees what's sent being made (else it reopens the mic every 0.5 s)
     assert time.monotonic() - e._last_cb["main"] < 1.0
     e.main_tap = []
-    assert not e._native_pump_track(B) and v.pos["main"] == B
+    e._native_params("main")   # (as _native_pump_ok sends them)
+    assert e._native_pump_track(B) and v.pos["main"] == 2 * B
+    assert e._native_pump_track(B) and float(e.main_tap[-1].max()) == 0.25
 
 
 def test_pad_sounds_go_to_every_lane_they_play_on():
@@ -782,9 +1305,16 @@ def test_pad_sounds_go_to_every_lane_they_play_on():
     assert plays[nativeengine.LANE_SEND][3] == pytest.approx(0.7 * v.makeup(90))
     p = e.play("p", tone(), 1.0, preview=True)
     assert set(p.nat) == {"mon"} and e.native.calls[-1][4]["preview"]
-    # anything at another rate, or with a volume line, stays in Python
+    # anything at another rate, or with a volume line too long for a lane, stays in Python
     assert not e.play("r", tone(), 1.0, src_rate=44100).nat
-    assert not e.play("l", tone(), 1.0, line=((0.0, 1.0), (1.0, 0.5))).nat
+    long_line = [(0.0, 1.0, 0.0)] + [(k / 200, 0.5, 0.0) for k in range(1, 70)] + [(0.0, 0.0, 0.0)]
+    assert not e.play("l", tone(), 1.0, line=long_line).nat
+    # a line it can play goes with the sound, ahead of it
+    v = e.play("m", tone(), 1.0, line=((0.0, 0.0, 0.0), (0.1, 1.0, 0.0), (0.0, 0.0, 0.0)))
+    assert set(v.nat) == {"main", "mon", "obs"}
+    pts = e.native.calls[-1][4]["line"]
+    assert pts.shape == (3, 3) and pts[1].tolist() == [0.1, 1.0, 0.0]
+    assert pts[-1][0] == pytest.approx(len(tone()) / SR)
 
 
 def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
@@ -806,27 +1336,97 @@ def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
 
 
 @pytest.mark.parametrize("setting", [
-    ("sound_speed", 1.5), ("sound_pitch", 2.0), ("sound_fx", {"echo": 1}),
-    ("radio_fx", {"echo": 1}), ("apps_pitch", 3.0), ("voice_test", True),
+    ("sound_speed", 6.0), ("sound_pitch", 40.0), ("radio_pitch", 40.0),
+    ("apps_pitch", -40.0),
 ])
 def test_anything_a_lane_cant_do_is_played_by_python(setting):
     e = engine_native()
     e.play("pad", tone(), 1.0)
     setattr(e, *setting)
     for out in ("main", "mon", "obs"):
-        assert block(e, out).any() or out != "main" or setting[0] == "voice_test"
+        assert block(e, out).any() or out != "main"
         assert not e.native.heard(nativeengine.LANES[out])
 
 
-def test_the_headphones_hearing_whats_sent_stay_in_python():
+def test_the_live_effects_and_stop_all_stay_on_the_lanes():
     e = engine_native()
     e.play("pad", tone(), 1.0)
+    e.sound_fx = {"echo": 0.5, "volume": 150.0}
+    for out in ("main", "mon", "obs"):
+        block(e, out)
+        assert e.native.heard(nativeengine.LANES[out])
+    p = {c[1]: c[2] for c in e.native.did("params")}
+    assert p[HEAR].fx.on and p[HEAR].fx.k[4] == pytest.approx(0.5)
+    assert p[HEAR].fx.volume == pytest.approx(1.5)
+    e._fx_gen["sounds"] = e._fx_gen.get("sounds", 0) + 1   # (stop all: a flush)
+    block(e, "mon")
+    assert {c[1]: c[2] for c in e.native.did("params")}[HEAR].fx_gen == e._fx_gen["sounds"]
+
+
+@pytest.mark.parametrize("how, mode", [
+    (dict(mic_check=True), "hear"), (dict(mic_check=True, sending=False), "mine"),
+    (dict(mic_check=True, mon_voice_only=True), "voice"), (dict(voice_test=True), "voice"),
+    (dict(monitor_sounds=False), "previews"), (dict(mic_check=True, sent=True), "sent"),
+])
+def test_every_way_of_hearing_yourself_stays_on_the_headphones_lane(how, mode):
+    e = engine_native()
+    v = e.play("pad", tone(), 0.8)
+    p = e.play("p", tone(), 0.6, preview=True)
+    for k, val in how.items():
+        if k == "sent":
+            e._last_cb["main"] = time.monotonic()
+        else:
+            setattr(e, k, val)
+    for _ in range(4):   # (the old way fades out first, then the new one comes in)
+        block(e, "mon")
+        if "sent" in how:
+            e._last_cb["main"] = time.monotonic()
+    assert e.native.heard(HEAR) and e._nat_mon == mode and e._nat_mon_next is None
+    par = {c[1]: c[2] for c in e.native.did("params")}[HEAR]
+    assert par.out == pytest.approx(e.mon_vol) and par.safety
+    gains = {c[2]: c[3] for c in e.native.did("gain", HEAR)}
+    want = {"hear": 0.8, "mine": 0.8, "voice": 0.0, "previews": 0.0, "sent": 0.0}[mode]
+    assert gains.get(v.nat["mon"], 0.8) == pytest.approx(want)
+    assert gains.get(p.nat["mon"], 0.6) == pytest.approx(0.6)   # previews always play
+    assert bool(par.send_shape) == (mode == "hear")
+    assert bool(par.limiter) == (mode in ("hear", "mine"))
+    assert par.mic_on == int(mode in ("hear", "mine", "voice"))
+    assert par.sent == (1.0 if mode == "sent" else 0.0)
+    assert e._sent_want == (mode == "sent")
+    for k in how:   # back to your sounds as you hear them
+        if k != "sent":
+            setattr(e, k, {"sending": True, "monitor_sounds": True}.get(k, False))
+    for _ in range(4):
+        block(e, "mon")
+    assert e._nat_mon == "plain" and not e._sent_want
+    assert {c[2]: c[3] for c in e.native.did("gain", HEAR)}.get(v.nat["mon"], 0.8) == 0.8
+
+
+def test_switching_how_the_headphones_play_fades_through_silence():
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    block(e, "mon")
+    block(e, "mon")
     e.mic_check = True
     block(e, "mon")
-    assert not e.native.heard(HEAR)
-    e.mic_check, e.monitor_sounds = False, False
-    block(e, "mon")
-    assert not e.native.heard(HEAR)
+    par = {c[1]: c[2] for c in e.native.did("params")}[HEAR]
+    assert e._nat_mon == "plain" and par.out == 0.0   # the old way, faded out
+    for _ in range(3):   # (once the lane has played that block)
+        block(e, "mon")
+        if e._nat_mon == "hear":
+            break
+    par = {c[1]: c[2] for c in e.native.did("params")}[HEAR]
+    assert e._nat_mon == "hear" and par.out == pytest.approx(e.mon_vol)   # then the new one
+
+
+def test_the_playing_meter_comes_from_the_lane():
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    for _ in range(3):
+        block(e, "main")
+    e.level_play = 0.0
+    block(e, "main")
+    assert e.native.heard(SEND) and e.level_play == pytest.approx(0.125)
 
 
 def test_straight_into_the_mic_what_is_sent_stays_in_python():
@@ -841,24 +1441,51 @@ def test_it_goes_back_to_python_mid_play_and_returns_where_python_is():
     block(e, "mon")
     block(e, "mon")
     assert e.native.heard(HEAR)
-    e.sound_speed = 1.25                 # live speed moved: the lanes can't do that yet
+    e.radio_pitch = 40.0                 # past the pitch a lane plays
     out = block(e, "mon")
     assert not e.native.heard(HEAR) and out.any()   # Python plays it from here
     block(e, "mon")
-    e.sound_speed = 1.0
+    e.radio_pitch = 0.0
     block(e, "mon")
     assert e.native.heard(HEAR)
     seek = e.native.did("seek", HEAR)[-1]
     assert seek[3] == pytest.approx(v.pos["mon"] / len(v.data["mon"]), abs=B / SR)
 
 
-def test_a_sound_with_its_own_live_stage_hands_the_output_back():
+def test_a_sound_with_its_own_live_stage_stays_on_the_lanes():
+    e = engine_native()
+    v = e.play("pad", tone(), 1.0)
+    block(e, "mon")
+    e.set_sound_live("pad", (1.25, 2.0, ({"bass": 6.0}, {"echo": 0.5}), 1.5))
+    block(e, "mon")
+    assert e.native.heard(HEAR)
+    st = {c[1]: c[2] for c in e.native.did("params")}[HEAR].stage
+    assert st[0].handle == v.nat["mon"] and st[0].nfx == 2
+    assert (st[0].speed, st[0].pitch_st, st[0].gain) == pytest.approx((1.25, 2.0, 1.5))
+    assert st[0].fx[1].k[4] == pytest.approx(0.5) and st[0].aa_n > 0
+    assert not st[1].handle
+
+
+@pytest.mark.parametrize("stage", [
+    (1.0, 40.0, (), 1.0),                       # (a pitch past the lanes' range)
+    (6.0, 0.0, (), 1.0),                        # (a speed past it)
+])
+def test_a_live_stage_the_lanes_cant_play_hands_the_output_back(stage):
     e = engine_native()
     e.play("pad", tone(), 1.0)
     block(e, "mon")
-    e.set_sound_live("pad", (1.0, 0.0, ({"bass": 6.0},), 1.0))
+    e.set_sound_live("pad", stage)
     block(e, "mon")
     assert not e.native.heard(HEAR)
+
+
+def test_more_staged_sounds_than_the_lanes_hold_hand_the_output_back():
+    e = engine_native()
+    for k in range(nativeengine.MAX_STAGED + 1):
+        e.set_sound_live(f"pad{k}", (1.0, 1.0, (), 1.0))
+        e.play(f"pad{k}", tone(), 1.0)
+        block(e, "mon")
+        assert e.native.heard(HEAR) == (k < nativeengine.MAX_STAGED)
 
 
 def test_a_stopped_stream_hands_it_back_and_a_reopened_one_takes_it_again():
@@ -1018,3 +1645,223 @@ def test_switched_on_the_headphones_hear_the_pad_from_the_dll():
         assert v.pos["mon"] == 4800
     finally:
         n.close()
+
+
+# ------------------------------------------------------------------- hearing yourself (DLL)
+
+MON_PATHS = {   # EngineBus._mon's (check, voice, voice only, sent) for each lane mode
+    "hear": (True, False, False, False), "mine": (True, True, False, False),
+    "voice": (True, False, True, False), "previews": (False, False, False, False),
+    "sent": (True, False, False, True),
+}
+
+
+def mon_engine(mode, n):
+    """An engine whose headphones' lane plays `mode` from its first block (no fade: the
+    lane comes in already switched, and EngineBus starts on that path), with a song, a
+    preview and a program playing, the radio live and listened to, and the mic coming in."""
+    e = engine_for(("main", "mon"))
+    e.dest = destination.resolve({"key": "discord"})
+    e.eq_gains, e.eq_target = [4, 2, 0, -1, 2, 3, 1], "all"
+    e.duck_db, e.sound_vol, e.mic_gate = -12.0, 1.4, True
+    e.radio_live = e.radio_monitor = True
+    e.mon_vol = 0.9
+    if mode in ("hear", "sent"):
+        e.mic_check = True
+    elif mode == "mine":
+        e.mic_check, e.sending = True, False
+    elif mode == "voice":
+        e.voice_test = True
+    else:
+        e.monitor_sounds = False
+    e._last_cb["main"] = time.monotonic() if mode == "sent" else 0.0
+    n.close()
+    heard(n, HEAR)   # (its fade in, before anything that remembers what it played)
+    n.active(HEAR, False)   # (unheard: it switches at once)
+    e.native = n
+    assert e._native_ok("mon") and e._nat_mon == mode
+    n.active(HEAR, True)
+    e._mon_path = MON_PATHS[mode]
+    return e
+
+
+@needs_dll
+@pytest.mark.parametrize("mode", ["hear", "mine", "voice", "previews", "sent"])
+def test_every_way_of_hearing_yourself_is_the_python_one(mode):
+    """The headphones' lane in each way you hear yourself (mic check as others hear it, mic
+    check with only your voice out, Test voice, previews alone, what's sent itself) against
+    EngineBus._mon making the same block."""
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        e = mon_engine(mode, n)
+        src = e.add_aux("game")
+        src.monitor = True
+        e.play("song", music(1.0, amp=0.3), 0.9)
+        e.play("pv", music(1.0, amp=0.2, seed=4), 0.7, preview=True, only="mon")
+        rng = np.random.default_rng(5)
+        radio = music(1.2, amp=0.15, seed=7)
+        prog = music(1.2, amp=0.15, seed=9)
+        mic = (rng.standard_normal((int(1.2 * SR), 2)) * 0.02).astype(np.float32)
+        mic[SR // 3:SR // 2] *= 10.0
+        py, nv = [], []
+        for i in range(int(1.0 * SR) // B):
+            sl = slice(i * B, (i + 1) * B)
+            e.feed_radio(radio[sl])
+            e.feed_aux(src, prog[sl])
+            e._mic(mic[sl])
+            if mode == "sent":   # what's sent made by EngineBus: both rings get it
+                e._last_cb["main"] = time.monotonic()
+                e._main(np.zeros((B, 2), np.float32), B)
+            assert e._native_ok("mon") and e._nat_mon == mode
+            o = np.zeros((B, 2), np.float32)
+            e._mon(o, B)
+            py.append(o)
+            nv.append(n.render(HEAR, B))
+        a, b = np.concatenate(nv)[4 * B:], np.concatenate(py)[4 * B:]
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_switching_mic_check_on_mid_song_fades_and_lands_on_the_python_one():
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        e = mon_engine("previews", n)
+        e.monitor_sounds = True
+        e.play("song", tone(2.0, amp=0.3), 0.9)
+        mic = tone(2.0, f=200.0, amp=0.05)
+        nv, py = [], []
+        for i in range(int(1.5 * SR) // B):
+            if i == 30:
+                e.mic_check = True
+            e._mic(mic[i * B:(i + 1) * B])
+            assert e._native_ok("mon")
+            o = np.zeros((B, 2), np.float32)
+            e._mon(o, B)
+            py.append(o)
+            nv.append(n.render(HEAR, B))
+        a = np.concatenate(nv)
+        assert e._nat_mon == "hear"
+        # through silence, not a jump: the switch block's level falls, then comes back
+        lv = [float(np.abs(x).max()) for x in nv[28:40]]
+        assert min(lv) < 0.25 * max(lv)
+        assert np.abs(np.diff(a[:, 0])).max() < 0.1   # (a 440 Hz tone at 0.3: no click)
+        # ... and once the limiters have the same past, it's EngineBus's again
+        np.testing.assert_allclose(a[-SR // 4:], np.concatenate(py)[-SR // 4:], atol=2e-3)
+    finally:
+        n.close()
+
+
+class _Copy:
+    def __init__(self):
+        self.got = []
+
+    def write(self, x):
+        self.got.append(x.copy())
+
+
+@needs_dll
+def test_what_reads_the_send_mix_gets_exactly_what_the_send_lane_played():
+    """Also play on, the send mix tap and a test recording get the send lane's own blocks,
+    sample for sample."""
+    e = engine_for(("main",))
+    e.radio_live, e.radio_vol, e.sound_vol = True, 0.6, 1.2
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        n.close()
+        heard(n, SEND)
+        e.native = n
+        src = e.add_aux("game")
+        src.live = True
+        cp = _Copy()
+        e.copies, e.main_tap = (cp,), []
+        e.start_test_record(0.3)
+        e.play("song", music(1.0, amp=0.3), 0.9)
+        radio, prog = music(1.0, amp=0.2, seed=7), music(1.0, amp=0.2, seed=9)
+        played = []
+        for i in range(int(0.6 * SR) // B):
+            sl = slice(i * B, (i + 1) * B)
+            e.feed_radio(radio[sl])
+            e.feed_aux(src, prog[sl])
+            assert e._native_ok("main")
+            played.append(n.render(SEND, B))
+            e._native_track("main", B)
+        lane = np.concatenate(played[1:])
+        got = np.concatenate(cp.got)
+        assert len(got) == len(lane)
+        np.testing.assert_array_equal(got, lane)
+        np.testing.assert_array_equal(np.concatenate(e.main_tap), lane)
+        rec, rate = e.rec_done
+        assert rate == SR and len(rec) >= int(0.3 * SR) and e._rec_buf is None
+        np.testing.assert_array_equal(rec, lane[:len(rec)])
+    finally:
+        n.close()
+
+
+@needs_dll
+@pytest.mark.parametrize("out", ["main", "mon"])
+def test_the_playing_meter_is_the_python_one(out):
+    """What's playing before the mic (EngineBus._bus's `play`: sounds after their volume,
+    over 100 % too, the radio and a program at theirs), from each lane that has the meter
+    (the stream output has none)."""
+    e = engine_for((out,))
+    e.radio_live = e.radio_monitor = True
+    e.radio_vol, e.sound_vol = 0.6, 1.4
+    lane = nativeengine.LANES[out]
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        n.close()
+        heard(n, lane)
+        e.native = n
+        src = e.add_aux("game")
+        src.live = src.monitor = src.stream = True
+        e.play("song", music(0.5, amp=0.3), 0.9)
+        radio, prog = music(1.0, amp=0.4, seed=7), music(1.0, amp=0.3, seed=9)
+        work = {"main": e._main, "mon": e._mon, "obs": e._obs}[out]
+        meters = []
+        for i in range(int(0.8 * SR) // B):
+            sl = slice(i * B, (i + 1) * B)
+            e.feed_radio(radio[sl])
+            e.feed_aux(src, prog[sl])
+            assert e._native_ok(out)
+            e.level_play = 0.0
+            work(np.zeros((B, 2), np.float32), B)
+            n.render(lane, B)
+            meters.append((e.level_play, n.playing(lane)))
+        py_m, nat_m = np.array(meters[4:]).T
+        assert py_m.max() > 0.1 and py_m[-10:].max() > 0.1   # (radio and program, past the song)
+        np.testing.assert_allclose(nat_m, py_m, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_test_voice_leaves_what_is_sent_on_its_lane_without_your_mic():
+    e = engine_for(("main",))
+    e.voice_test = True
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        n.close()
+        heard(n, SEND)
+        e.native = n
+        e.play("song", music(0.5, amp=0.3), 0.9)
+        mic = (np.random.default_rng(2).standard_normal((SR, 2)) * 0.2).astype(np.float32)
+        a, b = run_engine_fed(e, n, mic)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+def run_engine_fed(e, n, mic):
+    py, nv = [], []
+    for i in range(int(0.4 * SR) // B):
+        e._mic(mic[i * B:(i + 1) * B])
+        assert e._native_ok("main")
+        o = np.zeros((B, 2), np.float32)
+        e._main(o, B)
+        py.append(o)
+        nv.append(n.render(SEND, B))
+    return np.concatenate(nv)[4 * B:], np.concatenate(py)[4 * B:]

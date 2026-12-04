@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 3
+ABI = 12
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -42,17 +42,55 @@ IDLE_S = 30.0          # a sound not played on the engine for this long is let g
 # (being let go of, it plays from Python: the DLL ignores a play queued after its unload)
 FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
+# Also play on: a lane per device with nothing on it but what the send lane plays
+LANE_COPY, MAX_COPIES = 3, 4
+NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
+RING_SENT = RING_AUX + 8   # what's sent, for headphones that hear it (Hear what they hear)
 MAX_AUX = 8            # captured programs with a ring of their own (more: Python plays them)
-F_LOOP, F_PREVIEW, F_PAUSED = 1, 2, 4
+F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED, F_LINE = 1, 2, 4, 8, 16, 32
+MAX_LINE = 64        # points in a sound's volume line a lane plays (more: Python)
 MIC_OFF, MIC_RUNNING, MIC_BACK = 0, 1, 2   # the mic pump's state
 MIC_BLOCK = 480        # the most frames of clean mic in one of its blocks
 MAX_SEC = 8
+AA_MAX = 255          # the live speed's lowpass taps, at most
+MIN_SPEED, MAX_SPEED = 0.25, 4.0   # the live speeds a lane plays (others: Python)
+MAX_STAGED = 4        # sounds with their own live stage on one lane (more: Python plays it)
+MAX_LIVE = 4          # Live controls stages on one of them (soundfx.MAX_LIVE)
 
 
 class Sos(ctypes.Structure):
     _fields_ = [("n", c_int), ("pad_", c_int), ("c", (c_double * 5) * MAX_SEC)]
+
+
+OS_TAPS = 48          # parts._Oversampled's lowpass taps (the live distortion's)
+
+
+class FxSet(ctypes.Structure):
+    """obengine.cpp's FxSet: the live effects' knobs and the filters Python designs."""
+
+    _fields_ = [("k", c_double * 6), ("volume", c_double), ("on", c_int),
+                ("shelf_key", c_int), ("shelf", Sos), ("crunch_lp", Sos)]
+
+
+class StageSet(ctypes.Structure):
+    """obengine.cpp's StageSet: one sound's own live stage (livefx.Stage) on a lane."""
+
+    _fields_ = [("handle", c_uint32), ("nfx", c_int), ("speed", c_double),
+                ("pitch_st", c_double), ("gain", c_double), ("aa_n", c_int), ("pa_key", c_int),
+                ("aa", c_float * AA_MAX), ("pad_", c_int), ("pa", Sos),
+                ("fx", FxSet * MAX_LIVE)]
+
+
+class BusLive(ctypes.Structure):
+    """obengine.cpp's BusLive: the radio's or the programs' live pitch and effects."""
+
+    _fields_ = [("pitch_st", c_double), ("pa_key", c_int), ("gen", c_int), ("pa", Sos),
+                ("fx", FxSet)]
+
+
+BUS_RADIO, BUS_APPS = 0, 1
 
 
 class Params(ctypes.Structure):
@@ -70,6 +108,13 @@ class Params(ctypes.Structure):
         ("duck_db", c_float), ("mono", c_int), ("limiter", c_int), ("safety", c_int),
         ("soft", c_int), ("pad_", c_int),
         ("mono_coef", c_double * 80), ("mono_tune", c_double * 3),
+        ("speed", c_double), ("pitch_st", c_double), ("aa_n", c_int), ("pa_key", c_int),
+        ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
+        ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
+        ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
+        ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
+        ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
+        ("play_aux", c_float * MAX_AUX), ("out_late", c_int), ("copies", c_int),
     ]
 
     def __init__(self, **kw):
@@ -77,6 +122,12 @@ class Params(ctypes.Structure):
         self.size = ctypes.sizeof(Params)
         self.sounds = self.bus = self.send = self.out = 1.0
         self.loud_ceiling = 1.0
+        self.speed = 1.0
+        self.pa_key = -1
+        self.fx.volume = 1.0
+        for e in self.live:
+            e.pa_key = -1
+            e.fx.volume = 1.0
         for k, v in kw.items():
             if isinstance(v, (list, tuple)):
                 getattr(self, k)[:] = v
@@ -149,6 +200,7 @@ def _declare(lib):
         ("ob_eng_users", [i], i),
         ("ob_eng_forget", [i], i),
         ("ob_eng_play", [i, u, i, f, i, i64, f, f, c_double], i),
+        ("ob_eng_line", [i, u, vp, i], i),
         ("ob_eng_stop", [i, u, f], i),
         ("ob_eng_pause", [i, u, i], i),
         ("ob_eng_seek", [i, u, f], i),
@@ -160,7 +212,10 @@ def _declare(lib):
         ("ob_eng_write", [i, i, vp, i], i),
         ("ob_eng_ring_end", [i, i, i], None),
         ("ob_eng_ring_stats", [i, i, vp], None),
+        ("ob_eng_take", [i, vp, i, vp], i),
+        ("ob_eng_tap", [i, vp, i, vp], i),
         ("ob_eng_peak", [i], f),
+        ("ob_eng_playing", [i], f),
         ("ob_eng_voices", [i], i),
         ("ob_eng_stats", [i, vp], None),
         ("ob_eng_render", [i, vp, i], i),
@@ -171,6 +226,33 @@ def _declare(lib):
         ("ob_mp_take", [vp, i, vp], i),
         ("ob_mp_insert", [i64, vp, i], i),
         ("ob_mp_stats", [vp], None),
+        ("ob_mp_voice", [vp], i),
+        ("ob_mp_voice_blocks", [], i64),
+        ("ob_mp_level", [i, vp], None),
+        ("ob_mp_hear", [i], None),
+        ("ob_mp_howled", [], i),
+        ("ob_howl_new", [i], vp),
+        ("ob_howl_free", [vp], None),
+        ("ob_howl_reset", [vp], None),
+        ("ob_howl_feed", [vp, vp, i], i),
+        # the voice changer's effects (obvoice.cpp): voicefx.native
+        ("ob_vfx_abi", [], i),
+        ("ob_vfx_new", [i, i, vp, i], vp),
+        ("ob_vfx_free", [vp], None),
+        ("ob_vfx_run", [vp, vp, i, i, vp, vp, i], i),
+        ("ob_vfx_finish", [vp, vp, i, vp, vp, vp, i, c_double], i),
+        ("ob_vfx_latency", [vp, vp, i], c_double),
+        ("ob_vfx_stats", [vp, vp], None),
+        ("ob_vc_new", [i], vp),
+        ("ob_vc_free", [vp], None),
+        ("ob_vc_set", [vp, vp, vp, i, i], i),
+        ("ob_vc_reset", [vp], None),
+        ("ob_vc_run", [vp, vp, i], i),
+        ("ob_vc_rate", [vp], i),
+        ("ob_vc_layer", [vp, i, vp, vp, i, i], i),
+        ("ob_vc_bank", [vp, i, i, vp, vp, vp, vp, i], i),
+        ("ob_vfx_bank", [vp, vp, vp, vp, vp, i], i),
+        ("ob_vfx_still", [i], None),
     ):
         fn = getattr(lib, name)
         fn.argtypes, fn.restype = args, res
@@ -211,15 +293,15 @@ class NativeEngine:
     def __init__(self, libs: tuple[Any, Any]):
         self.lib, self.hold = libs
         self.lock = threading.RLock()
-        self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(3)]
+        self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(NLANES)]
         # the device each lane plays on (None: closed; "" the default; "pulled": none,
         # ob_eng_render makes its blocks)
-        self.device: list[str | None] = [None, None, None]
+        self.device: list[str | None] = [None] * NLANES
         # id(array) -> [array, sound id, last played (monotonic)]: held while the DLL has it
         self._sounds: dict[int, list] = {}
         self._ids = itertools.count(1)
-        self._params: list[bytes | None] = [None, None, None]
-        self._active = [False, False, False]
+        self._params: list[bytes | None] = [None] * NLANES
+        self._active = [False] * NLANES
         self._reaped = 0.0
 
     # ------------------------------------------------------------------ devices
@@ -245,7 +327,7 @@ class NativeEngine:
     def close(self, lane: int | None = None):
         """Close one lane (None: all of them)."""
         with self.lock:
-            for k in (range(3) if lane is None else (lane,)):
+            for k in (range(NLANES) if lane is None else (lane,)):
                 self.lib.ob_eng_close(k)
                 self._opened(k, None)
 
@@ -286,7 +368,7 @@ class NativeEngine:
         if not force and now - self._reaped < 1.0:
             return
         self._reaped = now
-        none_open = all(d is None for d in self.device)
+        none_open = all(d is None for d in self.device[:LANE_COPY])   # (copies play no sounds)
         for key, (_data, sid, last) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
             if st == RELEASED:
@@ -308,9 +390,13 @@ class NativeEngine:
     # ------------------------------------------------------------------ voices
     def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
              fade_in: float = 0.0, fade_out: float = 0.0, speed: float = 1.0,
-             preview: bool = False, paused: bool = False) -> int:
+             preview: bool = False, paused: bool = False, fixed: bool = False,
+             staged: bool = False, line: np.ndarray | None = None) -> int:
         """Start `data` (48 kHz stereo, see playable) on `lane`; its handle, or 0 (not
-        taken: Python plays it)."""
+        taken: Python plays it). `fixed`: the app's own playback, which the live speed and
+        pitch leave alone. `staged`: it has its own live stage, which comes in the settings
+        (Params.stage): held where it is until then. `line`: its volume line (see
+        line()), sent ahead of it."""
         if not playable(data):
             return 0
         with self.lock:
@@ -322,10 +408,28 @@ class NativeEngine:
                 return 0
             h = next(self._ids) & 0xFFFFFFFF or next(self._ids)
             flags = ((F_LOOP if loop else 0) | (F_PREVIEW if preview else 0)
-                     | (F_PAUSED if paused else 0))
+                     | (F_PAUSED if paused else 0) | (F_FIXED if fixed else 0)
+                     | (F_STAGED if staged else 0))
+            if line is not None:
+                if not self._line(lane, h, line):
+                    return 0
+                flags |= F_LINE
             ok = self.hold.ob_eng_play(lane, h, sid, float(gain), flags, int(start),
                                        float(fade_in), float(fade_out), float(speed))
             return h if ok else 0
+
+    def line(self, lane: int, handle: int, pts: np.ndarray | None) -> bool:
+        """Voice `handle` follows this volume line from where it is: (n, 3) float64 rows of
+        volumeline.points placed over its sound (seconds from its start, level, bend), at
+        most MAX_LINE; None: its plain fades again."""
+        with self.lock:
+            return self._line(lane, handle, pts)
+
+    def _line(self, lane: int, handle: int, pts: np.ndarray | None) -> bool:
+        if pts is None:
+            return bool(self.hold.ob_eng_line(lane, handle, None, 0))
+        pts = np.ascontiguousarray(pts, np.float64)
+        return bool(self.hold.ob_eng_line(lane, handle, pts.ctypes.data, len(pts)))
 
     def stop(self, lane: int, handle: int, fade: float = 0.0) -> bool:
         with self.lock:
@@ -409,6 +513,25 @@ class NativeEngine:
         self.hold.ob_eng_stats(lane, ctypes.addressof(a))
         return int(a[0]), int(a[1]), int(a[2])
 
+    def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+        """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
+        float32 at RATE; Params.take). From one thread at a time."""
+        buf = np.empty((frames, 2), np.float32)
+        n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
+        return buf[:n]
+
+    def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+        """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
+        as it made it: Params.tap). From one thread at a time."""
+        buf = np.empty((frames, 2), np.float32)
+        n = self.hold.ob_eng_tap(lane, buf.ctypes.data, frames, None)
+        return buf[:n]
+
+    def playing(self, lane: int) -> float:
+        """The loudest of what played on the lane's last block before the mic (the
+        playing meter: EngineBus._bus's `play`)."""
+        return float(self.hold.ob_eng_playing(lane))
+
     def render(self, lane: int, frames: int) -> np.ndarray:
         """One block of a pulled lane's mix (see pull)."""
         out = np.zeros((frames, 2), np.float32)
@@ -440,6 +563,29 @@ class NativeEngine:
 
     def mic_flags(self, insert: bool, changed: bool, dead: int | None):
         self.hold.ob_mp_flags(int(insert), int(changed), -1 if dead is None else int(dead))
+
+    def mic_level(self, tune: np.ndarray | None):
+        """Keep my voice at one volume in the pump (sendfx.VoiceLeveler's 9 tuning numbers,
+        float64), or None: off."""
+        self.hold.ob_mp_level(0 if tune is None else 1,
+                              None if tune is None else tune.ctypes.data)
+
+    def mic_hear(self, on: bool):
+        """You hear yourself: the pump feeds LANE_HEAR's mic ring, with its howl guard."""
+        self.hold.ob_mp_hear(1 if on else 0)
+
+    def mic_howled(self) -> bool:
+        """Hearing yourself was stopped because the mic howled (once)."""
+        return bool(self.hold.ob_mp_howled())
+
+    def mic_voice(self, chain: int | None) -> bool:
+        """The pump runs your voice through this voicefx.native chain itself (made at RATE,
+        kept alive while set), or None: Python's insert, as before."""
+        return bool(self.hold.ob_mp_voice(chain or None))
+
+    def mic_voice_blocks(self) -> int:
+        """Blocks whose voice the pump's own chain made."""
+        return int(self.hold.ob_mp_voice_blocks())
 
     def mic_take(self, buf: np.ndarray) -> tuple[int, int, int]:
         """The next block the pump took into `buf` ((MIC_BLOCK, 2) float32): (frames, its

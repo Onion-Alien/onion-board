@@ -128,6 +128,9 @@ class Layer(Effect):
                 self.errors[etype] = str(ex)
                 failed(etype, ex)
                 continue
+            if etype != "voice_output":   # (its C++ twin only blends a chain's end)
+                from soundboard.voicefx import native
+                native.attach(e)
             new.append(e)
         self.effects = tuple(new)
         self.amount = _amount(entry.get("amount", 1.0))
@@ -143,7 +146,8 @@ class Layer(Effect):
         total = 0.0
         for e in self.effects:
             try:
-                total += max(0.0, float(e.latency()))
+                tw = getattr(e, "twin", None)
+                total += max(0.0, float(tw.latency(e) if tw is not None else e.latency()))
             except Exception:  # noqa: BLE001 - an add-on's: not counted
                 pass
         return total
@@ -152,7 +156,8 @@ class Layer(Effect):
         y = x
         for e in self.effects:
             try:
-                z = e.run(y, rate)
+                tw = getattr(e, "twin", None)   # (its C++ twin: voicefx.native)
+                z = tw.run(e, y) if tw is not None else e.run(y, rate)
                 if z.shape != y.shape or not np.isfinite(z).all():
                     raise ValueError(f"returned {z.shape} / non-finite audio")
                 y = z.astype(np.float32, copy=False)

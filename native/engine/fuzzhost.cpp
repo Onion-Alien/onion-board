@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 3, RINGS = 10, ABI = 3;
+constexpr int LANES = 7, RINGS = 11, ABI = 12;   // (3 outputs + 4 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -45,6 +45,8 @@ typedef int (*play_t)(int, u32, int, float, int, i64, float, float, double);
 typedef int (*hf_t)(int, u32, float);
 typedef int (*pause_t)(int, u32, int);
 typedef int (*speed_t)(int, u32, double);
+typedef int (*line_t)(int, u32, const double *, int);
+typedef int (*take_t)(int, float *, int, i64 *);
 typedef int (*kill_t)(int, u32);
 typedef int (*params_t)(int, const void *, int);
 typedef void (*active_t)(int, int);
@@ -58,6 +60,7 @@ typedef int (*mp_start_t)(int, void *, i64);
 typedef i64 (*mp_stop_t)();
 typedef int (*mp_state_t)();
 typedef void (*mp_flags_t)(int, int, int);
+typedef void (*mp_level_t)(int, const double *);
 typedef int (*mp_take_t)(float *, int, i64 *);
 typedef int (*mp_insert_t)(i64, const float *, int);
 typedef void (*mp_stats_t)(i64 *);
@@ -72,6 +75,8 @@ static play_t play;
 static hf_t stop, seek, gain_;
 static pause_t pause_;
 static speed_t speed;
+static line_t line_;
+static take_t take_, tap_;
 static kill_t kill;
 static params_t params;
 static active_t active;
@@ -85,6 +90,9 @@ static mp_start_t mp_start;
 static mp_stop_t mp_stop;
 static mp_state_t mp_state;
 static mp_flags_t mp_flags;
+static mp_level_t mp_level;
+static lane_v_t mp_hear;
+static int0_t mp_howled;
 static mp_take_t mp_take;
 static mp_insert_t mp_insert;
 static mp_stats_t mp_stats;
@@ -204,6 +212,45 @@ struct Params {
     int mono, limiter, safety, soft, pad_;
     double mono_coef[80];
     double mono_tune[3];
+    double speed, pitch_st;
+    int aa_n, pa_key;
+    float aa[255];
+    int pad2_;
+    Sos pa;
+    double fx_k[6], fx_volume;
+    int fx_on, fx_shelf_key;
+    Sos fx_shelf, fx_crunch_lp;
+    int fx_gen, pad3_;
+    Sos fx_echo_lp, fx_rev_hp;
+    float fx_os[48];
+    struct Stage {
+        u32 handle;
+        int nfx;
+        double speed, pitch_st, gain;
+        int aa_n, pa_key;
+        float aa[255];
+        int pad_;
+        Sos pa;
+        struct {
+            double k[6], volume;
+            int on, shelf_key;
+            Sos shelf, crunch_lp;
+        } fx[4];
+    } stage[4];
+    struct BusLive {
+        double pitch_st;
+        int pa_key, gen;
+        Sos pa;
+        double k[6], volume;
+        int on, shelf_key;
+        Sos shelf, crunch_lp;
+    } live[2];
+    int take;
+    float take_radio;
+    int tap;
+    float sent, play_radio, play_aux[8];
+    int out_late;
+    int copies;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -223,6 +270,8 @@ static void make_sos(Rng &r, Sos &s) {
         }
     }
 }
+
+static std::atomic<u32> last_handle{0};
 
 // Settings for a lane: mostly what Python sends, now and then any bytes at all (the DLL
 // refuses or cleans them).
@@ -261,10 +310,100 @@ static void make_params(Rng &r, Params &p) {
     p.mono_tune[0] = -0.35, p.mono_tune[1] = -0.10, p.mono_tune[2] = 1.4125;
     if (r.below(10) == 0)
         p.mono_tune[r.below(3)] = r.hostile();
+    // the live speed and pitch: mostly in range, now and then anything
+    p.speed = r.below(3) ? 1.0 : (r.below(8) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
+    p.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 72 : (double)r.hostile());
+    p.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(128) + 1 : r.below(600) - 100);
+    for (int k = 0; k < 255; ++k)
+        p.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
+    p.pa_key = r.below(2) ? -1 : r.below(30000);
+    make_sos(r, p.pa);
+    // the live effects: mostly off or in range, now and then anything
+    static const double top[6] = {18, 12, 1, 1, 1, 1};
+    p.fx_on = r.below(3) != 0;
+    for (int k = 0; k < 6; ++k)
+        p.fx_k[k] = r.below(2) ? 0.0 : (r.below(10) ? r.unit() * top[k] : (double)r.hostile());
+    p.fx_volume = r.below(2) ? 1.0 : (r.below(10) ? r.unit() * 4 : (double)r.hostile());
+    p.fx_shelf_key = r.below(6);
+    make_sos(r, p.fx_shelf);
+    make_sos(r, p.fx_crunch_lp);
+    p.fx_gen = r.below(3);
+    make_sos(r, p.fx_echo_lp);
+    if (r.below(4))   // (the echo's tone and the reverb's highpass: one section, usually)
+        p.fx_echo_lp.n = 1;
+    make_sos(r, p.fx_rev_hp);
+    if (r.below(4))
+        p.fx_rev_hp.n = 1;
+    for (int k = 0; k < 48; ++k)
+        p.fx_os[k] = r.below(50) ? (r.unit() - 0.2f) * 0.1f : r.hostile();
+    // sounds with their own live stage: the last few played, mostly
+    for (auto &e : p.stage) {
+        if (r.below(2))
+            continue;
+        e.handle = r.below(8) ? last_handle.load() - r.below(6) : r.next();
+        e.nfx = r.below(10) ? r.below(5) : r.below(20) - 5;
+        e.speed = r.below(8) ? 0.5 + r.unit() * 1.5 : (double)r.hostile();
+        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 48 : (double)r.hostile());
+        e.gain = r.below(8) ? r.unit() * 3 : (double)r.hostile();
+        e.aa_n = r.below(3) ? 0 : (r.below(8) ? 2 * r.below(128) + 1 : r.below(600) - 100);
+        for (int k = 0; k < 255; ++k)
+            e.aa[k] = r.below(50) ? (r.unit() - 0.5) * 0.1f : r.hostile();
+        e.pa_key = r.below(2) ? -1 : r.below(30000);
+        make_sos(r, e.pa);
+        for (auto &f : e.fx) {
+            for (int k = 0; k < 6; ++k)
+                f.k[k] = r.below(2) ? 0.0 : (r.below(10) ? r.unit() * top[k] : (double)r.hostile());
+            f.volume = r.below(2) ? 1.0 : (r.below(10) ? r.unit() * 4 : (double)r.hostile());
+            f.on = r.below(3) != 0;
+            f.shelf_key = r.below(6);
+            make_sos(r, f.shelf);
+            make_sos(r, f.crunch_lp);
+        }
+    }
+    // the radio's and the programs' live pitch and effects
+    for (auto &e : p.live) {
+        e.pitch_st = r.below(3) ? 0.0 : (r.below(8) ? (r.unit() - 0.5) * 48 : (double)r.hostile());
+        e.pa_key = r.below(2) ? -1 : r.below(30000);
+        e.gen = r.below(3);
+        make_sos(r, e.pa);
+        for (int k = 0; k < 6; ++k)
+            e.k[k] = r.below(2) ? 0.0 : (r.below(10) ? r.unit() * top[k] : (double)r.hostile());
+        e.volume = r.below(2) ? 1.0 : (r.below(10) ? r.unit() * 4 : (double)r.hostile());
+        e.on = r.below(3) != 0;
+        e.shelf_key = r.below(6);
+        make_sos(r, e.shelf);
+        make_sos(r, e.crunch_lp);
+    }
+    // a play take recorded from the lane (now and then anything)
+    p.take = r.below(3) ? 0 : (r.below(10) ? 1 : (int)r.next());
+    p.take_radio = r.below(10) ? r.unit() * 2 : r.hostile();
+    // what the lane plays handed back, what's sent heard, the playing meter's gains
+    p.tap = r.below(3) ? 0 : (r.below(10) ? 1 : (int)r.next());
+    p.sent = r.below(10) ? r.unit() * 2 : r.hostile();
+    p.play_radio = r.below(10) ? r.unit() * 2 : r.hostile();
+    for (float &f : p.play_aux)
+        f = r.below(10) ? r.unit() * 2 : r.hostile();
+    p.out_late = r.below(2) ? 0 : (r.below(10) ? 1 : (int)r.next());
+    p.copies = r.below(3) ? 0 : (r.below(10) ? (int)r.below(16) : (int)r.next());
 }
 
 constexpr int NB = 48;
-static std::atomic<u32> last_handle{0};
+
+// a volume line for voice h: mostly a real one (rising seconds, levels and bends in range),
+// now and then too long, out of order or not numbers
+static void send_line(Rng &r, int lane, u32 h) {
+    static double pts[3 * 80];
+    int n = r.below(8) ? 2 + r.below(10) : r.below(80);
+    double t = 0.0;
+    for (int k = 0; k < n; ++k) {
+        bool hostile = r.below(20) == 0;
+        t += r.unit() * 0.3;
+        pts[3 * k] = hostile ? (double)r.hostile() : t;
+        pts[3 * k + 1] = hostile ? (double)r.hostile() : r.unit();
+        pts[3 * k + 2] = hostile ? (double)r.hostile() : (r.unit() - 0.5) * 2.0;
+    }
+    line_(lane, h, r.below(30) ? pts : nullptr, n);
+}
 
 static void python_side(double secs, uint64_t seed) {
     Rng r{seed * 0x9E3779B97F4A7C15ull + 1};
@@ -300,7 +439,9 @@ static void python_side(double secs, uint64_t seed) {
                 if (!h)
                     ++h;
                 bool hostile = r.below(10) == 0;
-                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(8),
+                if (r.below(3) == 0)   // its volume line first (F_LINE: 32)
+                    send_line(r, lane, h);
+                play(lane, h, b.id, hostile ? r.hostile() : r.unit(), r.below(64),
                      r.below(4) ? r.below((int)b.frames) : (i64)r.next() - 100,
                      hostile ? r.hostile() : r.unit() * 0.05f,
                      hostile ? r.hostile() : r.unit() * 0.2f,
@@ -315,8 +456,16 @@ static void python_side(double secs, uint64_t seed) {
             seek(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
         } else if (op < 46) {
             gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
-        } else if (op < 49) {
+        } else if (op < 48) {
             speed(lane, h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
+        } else if (op < 49 && r.below(2)) {   // a play take read off a lane (or asked wrongly)
+            static float tk[2 * 20000];
+            i64 dropped = 0;
+            int want = r.below(20) ? r.below(20000) : r.below(40000) - 20000;
+            (r.below(2) ? take_ : tap_)(lane, want <= 20000 && want >= 0 ? tk : nullptr, want,
+                                        r.below(2) ? &dropped : nullptr);
+        } else if (op < 49) {   // a playing voice's line dragged (or one for no voice at all)
+            send_line(r, lane, r.below(8) ? h - r.below(4) : r.next());
         } else if (op < 57) {   // let go of a sound nothing plays, as nativeengine does
             if (b.id >= 0 && !b.gone && users(b.id) == 0 && unload(b.id))
                 b.gone = 1;
@@ -405,13 +554,13 @@ static void python_side(double secs, uint64_t seed) {
             unload(-7);
             forget(5000);
             play(lane, 1, 5000, 1, 0, 0, 0, 0, 1);
-            play(7, 1, 0, 1, 0, 0, 0, 0, 1);
+            play(LANES, 1, 0, 1, 0, 0, 0, 0, 1);
             play(lane, 0, 0, 1, 0, 0, 0, 0, 1);
             params(-1, &pbuf, psize);
             params(lane, nullptr, psize);
-            eopen(9, nullptr, 1, 10);
+            eopen(LANES + 2, nullptr, 1, 10);
             pull(-2);
-            eclose(5);
+            eclose(LANES + 2);
         } else {
             Sleep(r.below(3));
         }
@@ -509,6 +658,14 @@ static void mic_side(uint64_t seed) {
             }
         } else if (op < 85) {
             mp_flags(r.below(2), r.below(2), r.below(5) - 2);
+            if (r.below(3) == 0) {   // Keep my voice at one volume, hearing yourself
+                double tune[9];
+                for (double &t : tune)
+                    t = r.below(10) ? r.unit() * 40 - 30 : r.hostile();
+                mp_level(r.below(2), r.below(20) ? tune : nullptr);
+                mp_hear(r.below(2));
+                mp_howled();
+            }
         } else if (op < 92) {
             i64 st[8];
             mp_stats(st);
@@ -598,6 +755,9 @@ int main(int argc, char **argv) {
     GET(seek, hf_t, "ob_eng_seek");
     GET(gain_, hf_t, "ob_eng_gain");
     GET(speed, speed_t, "ob_eng_speed");
+    GET(line_, line_t, "ob_eng_line");
+    GET(take_, take_t, "ob_eng_take");
+    GET(tap_, take_t, "ob_eng_tap");
     GET(kill, kill_t, "ob_eng_kill");
     GET(params, params_t, "ob_eng_params");
     GET(active, active_t, "ob_eng_active");
@@ -611,6 +771,9 @@ int main(int argc, char **argv) {
     GET(mp_stop, mp_stop_t, "ob_mp_stop");
     GET(mp_state, mp_state_t, "ob_mp_state");
     GET(mp_flags, mp_flags_t, "ob_mp_flags");
+    GET(mp_level, mp_level_t, "ob_mp_level");
+    GET(mp_hear, lane_v_t, "ob_mp_hear");
+    GET(mp_howled, int0_t, "ob_mp_howled");
     GET(mp_take, mp_take_t, "ob_mp_take");
     GET(mp_insert, mp_insert_t, "ob_mp_insert");
     GET(mp_stats, mp_stats_t, "ob_mp_stats");

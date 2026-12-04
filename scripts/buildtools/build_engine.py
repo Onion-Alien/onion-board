@@ -6,7 +6,8 @@ runs.
 
 miniaudio is compiled in its own unit without our warning flags (it's vendored, unchanged).
 The send limiter and phase-aware mono come from native/dsp/obdsp.cpp, compiled in with the
-flags build_dsp.py gives it (the same maths as the Python stages' C++, to the bit).
+flags build_dsp.py gives it (the same maths as the Python stages' C++, to the bit), and the
+voice changer's effects from native/engine/obvoice.cpp, with the same flags.
 """
 from __future__ import annotations
 
@@ -29,16 +30,17 @@ LINK = (["-static", "-static-libgcc", "-static-libstdc++", "-Wl,--no-insert-time
         if WIN else ["-fPIC", "-static-libgcc", "-static-libstdc++"])
 LIBS = ["-lole32"] if WIN else ["-ldl", "-lpthread", "-lm"]
 DSP = ROOT / "native" / "dsp" / "obdsp.cpp"
+VOICE = SRC / "obvoice.cpp"   # the voice changer's effects, with obdsp's flags
 DSP_FLAGS = ["-O3", "-Wall", "-Wextra", "-ffp-contract=off", "-fno-math-errno", "-fopenmp-simd"]
 FUZZ = ["-g", "-fsanitize=undefined,float-cast-overflow", "-fsanitize-trap=all",
         "-fno-omit-frame-pointer"]
 
 
 def _objects(gxx: str, tag: str, extra: list[str]) -> list[str] | int:
-    """Compile the three units; returns the object files, or a failing exit code."""
+    """Compile the four units; returns the object files, or a failing exit code."""
     objs = []
     for src, flags in ((SRC / "miniaudio_impl.cpp", ["-w"]), (SRC / "obengine.cpp", OURS + extra),
-                       (DSP, DSP_FLAGS + extra)):
+                       (VOICE, DSP_FLAGS + extra), (DSP, DSP_FLAGS + extra)):
         obj = OUT / f"{src.stem}{tag}.o"
         pic = [] if WIN else ["-fPIC"]
         r = subprocess.run([gxx, *FLAGS, *pic, *flags, "-c", "-o", str(obj), str(src)],

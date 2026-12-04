@@ -40,6 +40,7 @@ from soundboard.audio.engineparts import (
 
 if TYPE_CHECKING:
     from soundboard.audio.devicelist import CableTap
+    from soundboard.audio.enginenative import NativeCopy
     from soundboard.audio.engineparts import DirectFifo, LivePitch, Ring, Voice
 
 log = logging.getLogger("soundboard.audio.engine")
@@ -72,7 +73,7 @@ class EngineBus:
         main_direct: bool
         direct_mode: int
         fifo_direct: DirectFifo
-        copies: tuple[CableTap, ...]
+        copies: tuple[CableTap | NativeCopy, ...]
         main_tap: list[np.ndarray] | None
         ring_main: Ring
         ring_mon: Ring
@@ -122,6 +123,8 @@ class EngineBus:
         play_take_out: str
         _send: dict[tuple[str, str], Any]
         _sfx: dict
+        _nat_take_py: bool
+        _nat_tap_py: bool
         _fx_gen: dict[str, int]
         _spitch: dict[str, LivePitch]
         _dests: dict
@@ -130,7 +133,9 @@ class EngineBus:
         native: Any
 
         def _native_block(self, out: str, outdata, frames: int) -> None: ...
-        def _native_mic(self, x: np.ndarray, main: bool, obs: bool) -> None: ...
+        def _native_mic(self, x: np.ndarray, main: bool, obs: bool,
+                        mon: bool = False) -> None: ...
+        def _native_sent(self, mix: np.ndarray | None, frames: int) -> None: ...
         def _native_skip(self, out: str, frames: int) -> bool: ...
         def direct_stream(self) -> Any: ...
         def _sounds(self, out: str, frames: int, previews_only=False,
@@ -261,6 +266,7 @@ class EngineBus:
             self.level_main = max(pk, self.level_main * 0.85)
         if self._sent_want:   # the headphones hear what's sent (_mon_sent)
             self._feed_sent(None if silent else mix, frames)
+        self._nat_tap_py = True   # (a lane taking over starts from here: enginenative)
         for c in self.copies:   # Also play on
             c.write(mix)
         tap = self.main_tap
@@ -406,6 +412,8 @@ class EngineBus:
             rs = self._rs_sent = StreamResampler(r["main"], r["mon"])
             self.ring_sent.configure(r["mon"])
         self.ring_sent.write(rs(np.zeros((frames, CH), np.float32) if mix is None else mix))
+        if self.native is not None:   # the headphones' lane's copy (enginenative)
+            self._native_sent(mix, frames)
 
     def _mon_sent(self, outdata, frames, out_vol: float):
         """Hear what they hear, while the send device plays: the headphones get the send
@@ -585,6 +593,7 @@ class EngineBus:
                 took += r * np.float32(self.radio_vol)
         if took is not None and take is not None:
             take.append(took)
+            self._nat_take_py = True   # (a lane taking over starts from here: enginenative)
         # the low cut's make-up goes only where the mode's shaping does: what's sent,
         # and the headphones while they hear it (the stream output is clean)
         lowcut = self._lowcut() if makeup else 0
@@ -834,6 +843,8 @@ class EngineBus:
                 if self._howl is not None:
                     self._howl.reset()
                 self._mon_fed = False
+                if self.native is not None:
+                    self._native_mic(raw_in[:0], False, False)
             if self._obs_fed:
                 self.ring_obs.clear()
                 self._obs_fed = False
@@ -864,9 +875,19 @@ class EngineBus:
         raw = x[:, 0].copy() if want_rec else None
         if take is not None and not self._take_fx:
             take.append(x.copy())
-        heard = x[:, 0].copy() if listening else None   # the real mic, for the howl check
+        # the native mic pump feeds the headphones your voice itself, howl guard and all
+        # (enginenative._native_pump_entry): nothing of Python's needed for hearing yourself
+        pump_hears = direct and getattr(self, "_nat_hear", False)
+        heard = x[:, 0].copy() if listening and not pump_hears else None   # (the howl check)
         chain = self.voice_chain
-        if chain is not None:   # after the meter: that judges the real mic
+        others = want_rec or take is not None or (listening and not pump_hears) or send_obs
+        if (direct and getattr(self, "_nat_voice", False) and not others
+                and chain is not None and chain.tap is None):
+            # the native mic pump makes your voice itself (enginenative._native_pump_voice)
+            # and nothing else here wants it: no second run of the effects. Silence, never
+            # your own voice, is what Python has for a block the pump might still take
+            x = np.zeros_like(x)
+        elif chain is not None:   # after the meter: that judges the real mic
             x = chain.process(x, self.rates["mic"])
         if self.voice_level:   # after the voice changer: it levels what's sent
             lv = self._leveler
@@ -882,11 +903,11 @@ class EngineBus:
                 self.ring_main.write(self._rs_main(x))
             elif direct:   # straight into the mic: the same stretch goes out right after
                 self.fifo_direct.write(self._rs_main(x))
-        if self.native is not None:   # the native lanes' own copy (enginenative)
-            self._native_mic(x, send_main and not self.main_direct, send_obs)
-        fed = listening and self.mon_stream is not None
+        fed = listening and self.mon_stream is not None and not pump_hears
         if fed and heard is not None and self._howling(heard):
             fed = False   # the mic hears its own playback (speakers): stop feeding it
+        if self.native is not None:   # the native lanes' own copy (enginenative)
+            self._native_mic(x, send_main and not self.main_direct, send_obs, fed)
         if fed:
             self.ring_mon.write(self._rs_mon(x))
         elif self._mon_fed:   # mic check stopped: an emptied ring isn't clock drift
