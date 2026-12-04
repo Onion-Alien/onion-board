@@ -19,7 +19,7 @@ from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.pixels import snap_to_pixels
 
 HEAD_H = 40         # the header row
-MIN_BODY = 220      # the open body never squeezes below this (it scrolls instead)
+MIN_BODY = 120      # the open body never squeezes below this (it scrolls instead)
 PAGE_SHARE = 0.62   # ...nor takes more than this much of the Sounds tab's height
 
 
@@ -103,6 +103,19 @@ class FoldHeader(QAbstractButton):
         p.end()
 
 
+class _View(QScrollArea):
+    """The scroll area round the body: asks for `want` px of height (the body's own, up
+    to a share of the page) but squeezes to MIN_BODY in a short window and scrolls, so
+    opening the Live controls never forces the mini player on a window the pads fit."""
+
+    def __init__(self):
+        super().__init__()
+        self.want = MIN_BODY
+
+    def sizeHint(self) -> QSize:
+        return QSize(super().sizeHint().width(), self.want)
+
+
 class LiveDock(QFrame):
     """The header and, open, the Live controls under it (a scroll area round them, so
     a short window keeps the header and some pads in view)."""
@@ -119,7 +132,7 @@ class LiveDock(QFrame):
         lay.setSpacing(0)
         self.header = FoldHeader(btn._sub)
         lay.addWidget(self.header)
-        self.view = QScrollArea()
+        self.view = _View()
         self.view.setObjectName("livescroll")
         self.view.setWidgetResizable(True)
         self.view.setFrameShape(QFrame.Shape.NoFrame)
@@ -166,7 +179,14 @@ class LiveDock(QFrame):
         room = page.height() if page is not None else 800
         need = self.btn.pop.sizeHint().height() + 2
         cap = max(MIN_BODY, round(room * PAGE_SHARE) - HEAD_H - 8)
-        self.view.setFixedHeight(min(need, cap))
+        want = min(need, cap)
+        # a height it asks for, not one it insists on: a fixed one became the window's
+        # minimum, and a window an inch too short for it turned into the mini player
+        self.view.setMinimumHeight(min(want, MIN_BODY))
+        self.view.setMaximumHeight(want)
+        if want != self.view.want:
+            self.view.want = want
+            self.view.updateGeometry()
 
     def eventFilter(self, obj, ev):
         if ev.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):

@@ -157,3 +157,19 @@ def test_player_bar_click_leaves_no_focus_ring(window):  # noqa: F811
     QTest.keyClick(sp, Qt.Key.Key_Space)
     pump()
     assert dock.is_open() and dock.header.hasFocus() and dock.header._ring   # keys: shown
+
+
+def test_open_in_a_short_window_scrolls_not_mini_player(window):  # noqa: F811
+    """Open in a window the pads fit, the body squeezes and scrolls: its height asked
+    for once (as a fixed one) became the window's minimum and forced the mini player."""
+    dock = shown(window)
+    dock.set_open(True)
+    pump()
+    for size in ((1247, 700), (1000, 600), (520, 480)):
+        window.resize(*size)
+        pump(14)
+        assert not window.fitctl.is_mini(), size
+        assert dock.view.isVisible() and dock.view.height() >= 100, size
+    window.resize(1280, 1000)   # room again: as tall as it asks for
+    pump(14)
+    assert dock.view.height() > 300
