@@ -83,7 +83,7 @@ extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 
 namespace {
 
-constexpr int ABI = 5;
+constexpr int ABI = 6;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int LANES = 3;               // LANE_SEND, LANE_HEAR, LANE_STREAM
@@ -112,7 +112,12 @@ constexpr int LIM_WORK = 2 * LA + CHUNK + LA + CHUNK + HOLD - 1 + CHUNK + CHUNK 
 constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sound
 // the live speed (EngineRender._render_speed): the lowpass read ahead of a faster read
 constexpr double MIN_SPEED = 0.25, MAX_SPEED = 4.0;
-constexpr int AA_MAX = 255;            // its taps, at most (engineparts._aa_taps)
+constexpr int AA_MAX = 255;
+constexpr int MAX_STAGED = 4;          // sounds with their own live stage, per lane (more: Python)
+constexpr int MAX_LIVE = 4;            // Live controls stages on one (soundfx.MAX_LIVE)
+constexpr int STAGE_WAIT = 50;         // blocks an F_STAGED voice waits for its StageSet
+constexpr float RING_FLOOR = 1e-3f;    // a staged one-shot's tail past its end: rings while
+constexpr double TAIL_S = 3.0;         // over this, for at most this long (enginerender)            // its taps, at most (engineparts._aa_taps)
 constexpr int WIN = (int)MAX_SPEED * CHUNK + 2 * AA_MAX + 16;   // frames one block reads
 // the live pitch (engineparts.LivePitch: voicefx PitchShift, stereo, at RATE)
 constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
@@ -144,8 +149,10 @@ struct Sound {
 };
 
 enum Op : int { PLAY = 1, STOP, PAUSE, SEEK, GAIN, SPEED, UNLOAD };
-// F_FIXED: the app's own playback (engineparts.is_fixed): no live speed or pitch
-enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4, F_FIXED = 8 };
+// F_FIXED: the app's own playback (engineparts.is_fixed): no live speed or pitch.
+// F_STAGED: it plays with its own live stage (Voice.live): held where it is until its
+// StageSet comes in the settings
+enum { F_LOOP = 1, F_PREVIEW = 2, F_PAUSED = 4, F_FIXED = 8, F_STAGED = 16 };
 
 struct Cmd {
     int op;
@@ -171,6 +178,7 @@ struct Voice {
     float gate, target, step;   // fade gain, where it heads, per frame
     float tail;     // frames of the fade-out before a one-shot's end (0: none)
     int stopping, paused;
+    int staged;     // waiting for its StageSet (F_STAGED): blocks waited
 };
 
 // A biquad cascade's coefficients, b0 b1 b2 a1 a2 per section (divided by a0)
@@ -188,6 +196,22 @@ struct FxSet {
     int shelf_key;       // a new shelf design: crossfaded to
     Sos shelf;           // bass / treble / muffle as one cascade (n 0: flat)
     Sos crunch_lp;       // Distortion's tone lowpass at the crunch amount
+};
+
+// One sound's own live stage (livefx.Stage, EngineRender._voice_stage): its voice, the speed
+// it's read at on top of the live speed, its pitch, Live controls stages and boost
+struct StageSet {
+    u32 handle;          // the voice it's for (0: none)
+    int nfx;             // its Live controls stages
+    double speed;        // read this much faster (times the live speed)
+    double pitch_st;     // its pitch shift, semitones
+    double gain;         // its boost (1: none)
+    int aa_n;            // the lowpass ahead of a faster read, at the speed it's read at
+    int pa_key;          // the pitch shifter's lowpass (as Params.pa)
+    float aa[AA_MAX];
+    int pad_;
+    Sos pa;
+    FxSet fx[MAX_LIVE];
 };
 
 // The lane's chain settings, from Python (nativeengine.Params mirrors it field by field)
@@ -236,6 +260,7 @@ struct Params {
     Sos fx_echo_lp;      // Echo's tone (7 kHz) and Reverb's highpass (150 Hz): fixed
     Sos fx_rev_hp;
     float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
+    StageSet stage[MAX_STAGED];   // the sounds playing with their own live stage
 };
 
 // Python writes into the back slot and swaps it with the middle; the audio thread swaps
@@ -364,6 +389,19 @@ struct LiveFx {
 
 enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_N = G_AUX + MAX_AUX };
 
+// A sound's own live stage running (livefx.SoundStage): one per staged voice
+struct Staged {
+    u32 handle;          // its voice (0: free)
+    int fresh;           // came on as the sound started: its gains from the first sample
+    int nfx;             // LiveFx in use (a stage taken off fades out first)
+    double gain;         // the boost the last block ended at
+    i64 ring;            // frames played on past a one-shot's end
+    StageSet set;        // what it was last sent (kept while its tail rings out)
+    Pitch pitch;
+    LiveFx fx[MAX_LIVE];
+    float buf[CHUNK * CH];
+};
+
 struct Lane {
     int id = 0;
     // the command queue: one producer (Python, under its own lock), one consumer
@@ -384,6 +422,7 @@ struct Lane {
     Limiter lim, safe;
     Pitch pitch;
     LiveFx fx;
+    Staged staged[MAX_STAGED];
     float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
     float gate = 1.0f;
@@ -500,6 +539,7 @@ void apply(Lane *L, const Cmd &m) {
         v->loop = (m.flag & F_LOOP) != 0;
         v->preview = (m.flag & F_PREVIEW) != 0;
         v->fixed = (m.flag & F_FIXED) != 0;
+        v->staged = (m.flag & F_STAGED) != 0;
         i64 xf = (i64)(LOOP_XF_S * RATE);
         v->xf = (v->loop && v->n > 4 * xf) ? xf : 0;
         v->pos = (double)(m.frame < 0 ? 0 : (m.frame >= v->n ? (v->n ? v->n - 1 : 0) : m.frame));
@@ -601,9 +641,10 @@ inline float gate_step(Voice &v) {
 // a voice read at `sp` source frames per frame (EngineRender._render_speed): the frames the
 // block reads, lowpassed first when faster than 1 (`aa`: engineparts._aa_taps), then dsp.hermite
 // at each position; a one-shot's first and last frames continue the line past its ends. Adds
-// into out with the voice's envelope; returns its new position (n once a one-shot has ended).
+// into out with the voice's envelope (`plain`: as it is, for its own live stage to run on);
+// returns its new position (n once a one-shot has ended).
 double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double sp, float g0,
-                     float dg, const float *aa, int aa_n) {
+                     float dg, const float *aa, int aa_n, bool plain = false) {
     const i64 n = v.n;
     if (n < 2)
         return (double)n;
@@ -629,9 +670,9 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
         if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
             src = L->filt;
         for (int i = 0; i < m; ++i) {
-            float env = gate_step(v) * (g0 + dg * (float)(i + 1));
             const double pos = p + sp * (double)i;
-            if (v.tail > 0.0f) {
+            float env = plain ? 1.0f : gate_step(v) * (g0 + dg * (float)(i + 1));
+            if (!plain && v.tail > 0.0f) {
                 float left = (float)((double)n - pos);
                 if (left < v.tail)
                     env *= clampf(left / v.tail, 0.0f, 1.0f);
@@ -653,7 +694,7 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
                 const float mid = 2.0f * p0 - 5.0f * p1 + 4.0f * p2 - p3 + f * in;
                 out[2 * i + c] += (p1 + hf * (p2 - p0 + f * mid)) * env;
             }
-            if (v.stopping && v.gate <= 0.0f)
+            if (!plain && v.stopping && v.gate <= 0.0f)
                 break;
         }
     }
@@ -663,12 +704,20 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
     return p < (double)(n - 1) ? p : (double)n;
 }
 
+struct Staged;
+Staged *stage_of(Lane *L, const Params &ps, Voice &v);
+void stage_sweep(Lane *L);
+bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int frames,
+                double sp, float g0, float dg);
+
 // the lane's voices of one kind added into out (frames * 2, zeroed by the caller): the pad
 // sounds at the live speed `live`, or with `fixed` the app's own playback (its own speed);
 // returns how many play
 int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double live,
-               const float *aa, int aa_n) {
+               const float *aa, int aa_n, const Params *ps = nullptr) {
     int active = 0;
+    if (ps)
+        stage_sweep(L);
     for (auto &v : L->voices) {
         if (!v.handle || v.fixed != fixed)
             continue;
@@ -680,13 +729,33 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
             ++active;
             continue;
         }
+        Staged *sg = nullptr;
+        if (ps && (sg = stage_of(L, *ps, v)) == nullptr && v.staged) {
+            if (++v.staged > STAGE_WAIT)   // (it never came: as it is)
+                v.staged = 0;
+            ++active;   // held where it is until its stage comes
+            continue;
+        }
+        v.staged = 0;
         if (!v.preview && !v.paused)
             *sounding = 1;
         float g0 = v.gnow, g1 = v.gain;
         float dg = (g1 - g0) / (float)frames;
         double sp = fixed ? v.speed : v.speed * live;
+        if (sg)
+            sp *= sg->set.speed;
         sp = sp < MIN_SPEED ? MIN_SPEED : (sp > MAX_SPEED ? MAX_SPEED : sp);
         double p = v.pos;
+        if (sg) {   // read as it is, its stage run on it, then its gain and fades
+            ++active;
+            if (!mix_staged(L, *ps, v, *sg, out, frames, sp, g0, dg))
+                free_voice(v);
+            else
+                v.gnow = g1;
+            if (!v.handle)
+                --active;
+            continue;
+        }
         if (fabs(sp - 1.0) >= 1e-4) {
             p = read_at_speed(L, v, out, frames, p, sp, g0, dg, aa, aa_n);
         } else {
@@ -1348,8 +1417,7 @@ void ps_prime(Pitch &s) {
 
 // the live pitch on the sounds bus, x in place (LivePitch.process): off, it only keeps the
 // recent input; switched on or off it crossfades over PS_XF
-void pitch_run(Pitch &s, const Params &p, float *x, int n) {
-    const double st = p.pitch_st;
+void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) {
     const bool on = fabs(st) >= 0.01;
     if (!on && !s.running) {
         ps_remember(s, x, n);
@@ -1357,8 +1425,8 @@ void pitch_run(Pitch &s, const Params &p, float *x, int n) {
     }
     if (on) {
         s.ratio = pow(2.0, st / 12.0);
-        s.aa_key = p.pa_key;
-        s.aa_sos = p.pa;
+        s.aa_key = pa_key;
+        s.aa_sos = pa;
         if (!s.running) {
             s.running = 1;
             ps_prime(s);
@@ -1446,7 +1514,7 @@ inline void join(float *x, const float *m, int n, int c) {
 }
 
 // one effect at amount a over y (in place), as LiveFx._crunch / _echo / _reverb run it
-void fx_effect(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
+void fx_effect(LiveFx &f, int key, double a, const FxSet &s, const Params &p, float *y, int n) {
     if (!f.has[key])
         fx_make(f, key, a, p);
     if (!f.has[key])
@@ -1470,7 +1538,7 @@ void fx_effect(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
         tone = tone < 1000.0 ? 1000.0 : (tone > 12000.0 ? 12000.0 : tone);
         if (tone != f.crunch_tone) {   // (its design: sent for the knob's amount)
             f.crunch_tone = tone;
-            f.crunch_sos = p.fx.crunch_lp;
+            f.crunch_sos = s.crunch_lp;
             ++f.crunch_key;
         }
         smooth_run(f.crunch_lp, d, f.t, n, true, f.crunch_key, f.crunch_sos);
@@ -1509,11 +1577,11 @@ void fx_effect(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
 
 // one knob (LiveFx._knob): at 0 its effect keeps running at its last amount while the output
 // crossfades back to the dry y over FX_FADE, then it's dropped
-void fx_knob(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
+void fx_knob(LiveFx &f, int key, double a, const FxSet &s, const Params &p, float *y, int n) {
     if (a != 0.0) {
         f.gone[key] = -1;
         f.last[key] = a;
-        fx_effect(f, key, a, p, y, n);
+        fx_effect(f, key, a, s, p, y, n);
         return;
     }
     if (!f.has[key])
@@ -1521,7 +1589,7 @@ void fx_knob(LiveFx &f, int key, double a, const Params &p, float *y, int n) {
     int pos = f.gone[key] < 0 ? 0 : f.gone[key];
     float *w = f.wet;
     memcpy(w, y, sizeof(float) * (size_t)n * CH);
-    fx_effect(f, key, f.last[key], p, w, n);
+    fx_effect(f, key, f.last[key], s, p, w, n);
     for (int i = 0; i < n; ++i) {
         float r = 1.0f - ((float)pos + (float)(i + 1)) / (float)FX_FADE;
         r = r < 0.0f ? 0.0f : (r > 1.0f ? 1.0f : r);
@@ -1613,9 +1681,9 @@ void fx_process(LiveFx &f, const FxSet &s, const Params &p, float *x, int n) {
     memcpy(dry, x, sizeof(float) * (size_t)n * CH);
     smooth_run(f.shelf, dry, f.t, n, true, s.shelf_key, s.shelf);
     memcpy(x, dry, sizeof(float) * (size_t)n * CH);
-    fx_knob(f, FX_CRUNCH, s.k[K_CRUNCH], p, x, n);
-    fx_knob(f, FX_ECHO, s.k[K_ECHO], p, x, n);
-    fx_knob(f, FX_REVERB, s.k[K_REVERB], p, x, n);
+    fx_knob(f, FX_CRUNCH, s.k[K_CRUNCH], s, p, x, n);
+    fx_knob(f, FX_ECHO, s.k[K_ECHO], s, p, x, n);
+    fx_knob(f, FX_REVERB, s.k[K_REVERB], s, p, x, n);
     if (f.flush >= 0) {   // a flush: the effects fade back to the dry sound, then start over
         int pos = f.flush;
         for (int i = 0; i < n; ++i) {
@@ -1667,6 +1735,14 @@ void fx_process(LiveFx &f, const FxSet &s, const Params &p, float *x, int n) {
     }
 }
 
+// nothing left on, nothing fading (LiveFx.idle)
+bool fx_idle(const LiveFx &f) {
+    bool idle = f.gain == 1.0 && !f.shelf.on && f.shelf.pos < 0;
+    for (int k = 0; k < FX_N; ++k)
+        idle = idle && !f.has[k];
+    return idle;
+}
+
 // the sounds bus's live effects (EngineRender._fx): made when a knob comes off its default,
 // dropped once they're all back and everything has faded out; stop all flushes them
 void fx_bus(LiveFx &f, const Params &p, float *x, int n) {
@@ -1688,11 +1764,168 @@ void fx_bus(LiveFx &f, const Params &p, float *x, int n) {
         }
     }
     fx_process(f, p.fx, p, x, n);
-    bool idle = f.gain == 1.0 && !f.shelf.on && f.shelf.pos < 0;
-    for (int k = 0; k < FX_N; ++k)
-        idle = idle && !f.has[k];
-    if (!p.fx.on && idle)
+    if (!p.fx.on && fx_idle(f))
         f.made = 0;
+}
+
+// ------------------------------------------------------------------ a sound's own live stage
+
+// its slots let go of once their voice is gone
+void stage_sweep(Lane *L) {
+    for (auto &sg : L->staged) {
+        if (!sg.handle)
+            continue;
+        bool there = false;
+        for (auto &v : L->voices)
+            if (v.handle == sg.handle) {
+                there = true;
+                break;
+            }
+        if (!there)
+            sg.handle = 0;
+    }
+}
+
+// the stage `v` plays with (nullptr: none), its slot taken the first time its StageSet comes
+// in (EngineRender._voice_stage: fresh when the sound is at its start)
+Staged *stage_of(Lane *L, const Params &ps, Voice &v) {
+    const StageSet *e = nullptr;
+    for (const auto &c : ps.stage)
+        if (c.handle && c.handle == v.handle) {
+            e = &c;
+            break;
+        }
+    Staged *sg = nullptr, *free_ = nullptr;
+    for (auto &c : L->staged) {
+        if (c.handle == v.handle) {
+            sg = &c;
+            break;
+        }
+        if (!c.handle && !free_)
+            free_ = &c;
+    }
+    if (!sg && e && !free_) {   // all taken: a tail Python has let go of makes room
+        for (auto &c : L->staged) {
+            bool sent = false;
+            for (const auto &o : ps.stage)
+                sent = sent || (o.handle && o.handle == c.handle);
+            if (sent)
+                continue;
+            for (auto &w : L->voices)
+                if (w.handle == c.handle)
+                    free_voice(w);
+            c.handle = 0;
+            free_ = &c;
+            break;
+        }
+    }
+    if (!sg) {
+        if (!e || !free_)
+            return nullptr;   // (none, or no slot to be had: Python plays them then)
+        sg = free_;
+        sg->handle = v.handle;
+        sg->fresh = v.pos == 0.0;
+        sg->nfx = 0;
+        sg->gain = 1.0;
+        sg->ring = 0;
+        ps_reset(sg->pitch);
+    }
+    if (e)   // (once Python lets go of it, the last one it sent: its tail rings on)
+        sg->set = *e;
+    return sg;
+}
+
+// livefx.SoundStage.process: the pitch, each Live controls stage, the boost, the clip
+void stage_run(Staged &sg, const Params &ps, float *x, int n) {
+    static const FxSet none = [] {
+        FxSet f{};
+        f.volume = 1.0;
+        return f;
+    }();
+    const StageSet &e = sg.set;
+    const bool fresh = sg.fresh != 0;
+    sg.fresh = 0;
+    if (fresh)
+        sg.gain = e.gain;
+    pitch_run(sg.pitch, e.pitch_st, e.pa_key, e.pa, x, n);
+    const int want = e.nfx < 0 ? 0 : (e.nfx > MAX_LIVE ? MAX_LIVE : e.nfx);
+    while (sg.nfx < want) {
+        LiveFx &f = sg.fx[sg.nfx];
+        fx_clear(f);
+        f.made = 1;
+        if (fresh)   // (its volume from the first sample, not glided to)
+            f.gain = e.fx[sg.nfx].volume;
+        ++sg.nfx;
+    }
+    for (int i = 0; i < sg.nfx; ++i)
+        fx_process(sg.fx[i], i < want ? e.fx[i] : none, ps, x, n);
+    while (sg.nfx > want && fx_idle(sg.fx[sg.nfx - 1]))
+        --sg.nfx;
+    const double was = sg.gain, to = e.gain;
+    sg.gain = to;
+    if (was != to && n) {   // glided over the block, like the volume
+        const double step = (to - was) / (double)n;
+        for (int i = 0; i < n; ++i) {
+            float r = i + 1 == n ? (float)to : (float)((double)(i + 1) * step + was);
+            x[i * CH] *= r;
+            x[i * CH + 1] *= r;
+        }
+    } else if (to != 1.0) {
+        for (int i = 0; i < n * CH; ++i)
+            x[i] *= (float)to;
+    }
+    for (int i = 0; i < n * CH; ++i)
+        x[i] = x[i] < -1.0f ? -1.0f : (x[i] > 1.0f ? 1.0f : x[i]);
+}
+
+// a staged voice into out (EngineRender._render's shaped path): read as it is at `sp`, its
+// stage run on that, then its gain, fade and the fade-out before its end. A one-shot past its
+// end plays on while its echo / reverb rings out. False: it's done.
+bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int frames,
+                double sp, float g0, float dg) {
+    float *b = sg.buf;
+    memset(b, 0, sizeof(float) * (size_t)frames * CH);
+    const double p0 = v.pos;
+    double p = p0;
+    const bool fast = sp > 1.0 + 1e-4;
+    if (fabs(sp - 1.0) >= 1e-4) {
+        p = read_at_speed(L, v, b, frames, p, sp, 1.0f, 0.0f, fast ? sg.set.aa : nullptr,
+                          fast ? sg.set.aa_n : 0, true);
+    } else {
+        p = (double)(i64)p;
+        for (int i = 0; i < frames; ++i) {
+            if (!v.loop && p >= (double)v.n)
+                break;
+            i64 k = (i64)p;
+            b[2 * i] = at(v, k, 0);
+            b[2 * i + 1] = at(v, k, 1);
+            p = wrap(v, p + 1.0);
+        }
+    }
+    v.pos = p;
+    stage_run(sg, ps, b, frames);
+    bool rings = false;
+    if (!v.loop && p >= (double)v.n) {   // past its end: its echo / reverb dies away
+        sg.ring += frames;
+        float top = 0.0f;
+        for (int i = 0; i < frames * CH; ++i)
+            top = fabsf(b[i]) > top ? fabsf(b[i]) : top;
+        rings = (double)sg.ring < TAIL_S * RATE && top >= RING_FLOOR;
+    }
+    const float pf = (float)p0, spf = (float)sp, nf = (float)v.n;
+    for (int i = 0; i < frames; ++i) {
+        float env = gate_step(v) * (g0 + dg * (float)(i + 1));
+        if (v.tail > 0.0f) {   // (along the sound as played, in float32 as Python has it)
+            float left = nf - (pf + spf * (float)i);
+            if (left < v.tail)
+                env *= clampf(left / v.tail, 0.0f, 1.0f);
+        }
+        out[2 * i] += b[2 * i] * env;
+        out[2 * i + 1] += b[2 * i + 1] * env;
+    }
+    if (v.stopping && v.gate <= 0.0f)
+        return false;
+    return v.loop || p < (double)v.n || rings;
 }
 
 float chain(Lane *L, const Params &p, float *out, int n, int *active) {
@@ -1704,8 +1937,8 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     // as it is (EngineRender._sounds)
     float *snd = L->snd;
     memset(snd, 0, bytes);
-    *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n);
-    pitch_run(L->pitch, p, snd, n);
+    *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
+    pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
     fx_bus(L->fx, p, snd, n);
     memcpy(bus, snd, bytes);
     *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
@@ -1899,6 +2132,8 @@ void reset(Lane *L) {
     L->eq_v = Eq();
     ps_reset(L->pitch);
     fx_clear(L->fx);
+    for (auto &sg : L->staged)
+        sg.handle = 0;
     L->dest.key = -1;
     L->dest.pw_set = 0;
     L->dest.g = 1.0;
@@ -2546,7 +2781,7 @@ OB_API int ob_eng_play(int lane, u32 handle, int sound, float gain, int flags, i
     m.op = PLAY;
     m.handle = handle;
     m.sound = sound;
-    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED | F_FIXED);
+    m.flag = flags & (F_LOOP | F_PREVIEW | F_PAUSED | F_FIXED | F_STAGED);
     m.frame = start;
     m.a = clampf(gain, 0.0f, MAX_GAIN);
     m.b = clampf(fade_in, 0.0f, 60.0f);
@@ -2623,6 +2858,25 @@ OB_API int ob_eng_kill(int lane, u32 handle) {
 
 // The lane's chain settings (a Params, `size` bytes: the caller's idea of its size must
 // match). From one thread at a time (Python's lock). 1 = taken.
+inline double clamp_d(double x, double lo, double hi) { return x < lo ? lo : (x > hi ? hi : x); }
+
+void clean_sos(Sos &s) {
+    for (int k = 0; k < s.n; ++k)
+        for (double &c : s.c[k])
+            if (!finite_d(c))
+                s.n = 0;
+}
+
+// a LiveFx's knobs into their ranges (livefx.PARAMS, VOLUME), its filters finite
+void clean_fx(FxSet &f) {
+    static const double lo[K_N] = {-12, -12, 0, 0, 0, 0}, hi[K_N] = {18, 12, 1, 1, 1, 1};
+    for (int k = 0; k < K_N; ++k)
+        f.k[k] = finite_d(f.k[k]) ? clamp_d(f.k[k], lo[k], hi[k]) : 0.0;
+    f.volume = finite_d(f.volume) ? clamp_d(f.volume, 0.0, 4.0) : 1.0;
+    clean_sos(f.shelf);
+    clean_sos(f.crunch_lp);
+}
+
 OB_API int ob_eng_params(int lane, const void *params, int size) {
     if (!lane_ok(lane) || !params || size != (int)sizeof(Params) ||
         ((const Params *)params)->size != (int)sizeof(Params))
@@ -2634,6 +2888,15 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
             return 0;
     if (p->aa_n < 0 || p->aa_n > AA_MAX || (p->aa_n && !(p->aa_n & 1)))
         return 0;
+    for (const StageSet &e : p->stage) {
+        if (e.aa_n < 0 || e.aa_n > AA_MAX || (e.aa_n && !(e.aa_n & 1)) || e.pa.n < 0 ||
+            e.pa.n > MAX_SEC)
+            return 0;
+        for (const FxSet &f : e.fx)
+            if (f.shelf.n < 0 || f.shelf.n > MAX_SEC || f.crunch_lp.n < 0 ||
+                f.crunch_lp.n > MAX_SEC)
+                return 0;
+    }
     ParamBox &pb = g_lanes[lane].params;
     Params &dst = pb.slot[pb.back];
     dst = *p;
@@ -2662,15 +2925,19 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     for (int k = 0; k < dst.aa_n; ++k)
         if (!finite_f(dst.aa[k]))
             dst.aa_n = 0;
-    // the live effects' knobs into their ranges (livefx.PARAMS, VOLUME)
-    static const double lo[K_N] = {-12, -12, 0, 0, 0, 0}, hi[K_N] = {18, 12, 1, 1, 1, 1};
-    for (int k = 0; k < K_N; ++k)
-        dst.fx.k[k] = finite_d(dst.fx.k[k]) ? (dst.fx.k[k] < lo[k] ? lo[k]
-                                               : (dst.fx.k[k] > hi[k] ? hi[k] : dst.fx.k[k]))
-                                            : 0.0;
-    dst.fx.volume = finite_d(dst.fx.volume) ? (dst.fx.volume < 0.0 ? 0.0
-                                               : (dst.fx.volume > 4.0 ? 4.0 : dst.fx.volume))
-                                            : 1.0;
+    clean_fx(dst.fx);
+    for (StageSet &e : dst.stage) {
+        e.speed = finite_d(e.speed) ? clamp_d(e.speed, 1.0 / 16.0, 16.0) : 1.0;
+        e.pitch_st = finite_d(e.pitch_st) ? clamp_d(e.pitch_st, -48.0, 48.0) : 0.0;
+        e.gain = finite_d(e.gain) ? clamp_d(e.gain, 0.0, (double)MAX_GAIN) : 1.0;
+        e.nfx = e.nfx < 0 ? 0 : (e.nfx > MAX_LIVE ? MAX_LIVE : e.nfx);
+        for (int k = 0; k < e.aa_n; ++k)
+            if (!finite_f(e.aa[k]))
+                e.aa_n = 0;
+        clean_sos(e.pa);
+        for (FxSet &f : e.fx)
+            clean_fx(f);
+    }
     for (float &f : dst.fx_os)
         if (!finite_f(f))
             f = 0.0f;
