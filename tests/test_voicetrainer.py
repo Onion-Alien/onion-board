@@ -441,3 +441,37 @@ def test_time_words():
     assert tw.clock(75) == "1:15" and tw.clock(3725) == "1:02:05"
     assert tw.minutes(45) == "45 s" and tw.minutes(600) == "10 min"
     assert "1 h 5 min" in tw.time_left(3900) and tw.time_left(None)
+
+
+def test_a_newer_trainer_installs_itself_quietly_but_not_while_training(
+        section, tmp_path, qapp, monkeypatch):
+    from types import SimpleNamespace
+
+    from soundboard.addons import aiaddon, traineraddon
+    from soundboard.ui.kit import busy
+    c = section.control
+    c.gpu = vt.Gpu("RTX", 12.0, 8.6)
+    section.set_modules([fake_module(tmp_path)])
+    new = fake_module(tmp_path / "new")
+    new.version = "0.1.1"
+    calls, toasts = [], []
+    monkeypatch.setattr(traineraddon, "fetch",
+                        lambda offer, progress=None: calls.append(("fetch", offer.version))
+                        or tmp_path / "VoiceTrainer-module.zip")
+    monkeypatch.setattr(traineraddon, "install", lambda path: calls.append("swap") or new)
+    monkeypatch.setattr(mods, "install", lambda info, on_line, on_note=None:
+                        calls.append(("setup", info.version)) or True)
+    monkeypatch.setattr(busy, "toast", lambda *a, **k: toasts.append(a))
+
+    c.run = SimpleNamespace(running=True)              # a voice is training
+    assert not section.auto_update(aiaddon.Offer("0.1.1"))
+    c.run = None
+    assert section.auto_update(aiaddon.Offer("0.1.1"))
+    assert process_events(qapp, lambda: not section._installing)
+    assert calls == [("fetch", "0.1.1"), "swap", ("setup", "0.1.1")]
+    assert toasts == []                                # nothing new for the user to press
+
+    calls.clear()
+    section._get()                                     # Repair still sets up what's there
+    assert process_events(qapp, lambda: not section._installing)
+    assert calls == [("setup", "0.1.0")] and len(toasts) == 1
