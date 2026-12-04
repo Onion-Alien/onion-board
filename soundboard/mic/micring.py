@@ -660,6 +660,9 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
             self._log_once("native pump start")
         if r == 0:
             self._nat_on = True
+            if "native pump on" not in self._logged:
+                self._logged.add("native pump on")
+                log.info("native mic pump runs what's sent")
             return
         if r is not None and "start refused" not in self._logged:
             self._logged.add("start refused")

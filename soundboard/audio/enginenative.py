@@ -125,6 +125,7 @@ class EngineNative:
         self._nat_aux_lock = threading.Lock()
         self._nat_aux_full: set = set()           # programs that found no slot free
         self._nat_err: set = set()                # outputs whose lane failed (logged once)
+        self._nat_said: set = set()               # outputs a lane has played (logged once)
         self._nat_rs: StreamResampler | None = None   # the mic, to the lanes' rate
 
     # ----------------------------------------------------------------- devices
@@ -299,6 +300,9 @@ class EngineNative:
                     if ok != nat.heard(lane):
                         if ok:
                             self._native_sync(out)
+                            if out not in self._nat_said:   # (once: an audio thread)
+                                self._nat_said.add(out)
+                                log.info("native lane %s plays it", out)
                         nat.active(lane, ok)
                 finally:
                     nat.lock.release()
