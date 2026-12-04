@@ -554,13 +554,13 @@ static void python_side(double secs, uint64_t seed) {
             unload(-7);
             forget(5000);
             play(lane, 1, 5000, 1, 0, 0, 0, 0, 1);
-            play(7, 1, 0, 1, 0, 0, 0, 0, 1);
+            play(LANES, 1, 0, 1, 0, 0, 0, 0, 1);
             play(lane, 0, 0, 1, 0, 0, 0, 0, 1);
             params(-1, &pbuf, psize);
             params(lane, nullptr, psize);
-            eopen(9, nullptr, 1, 10);
+            eopen(LANES + 2, nullptr, 1, 10);
             pull(-2);
-            eclose(5);
+            eclose(LANES + 2);
         } else {
             Sleep(r.below(3));
         }
