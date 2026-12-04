@@ -239,6 +239,10 @@ def _declare(lib):
         ("ob_vc_reset", [vp], None),
         ("ob_vc_run", [vp, vp, i], i),
         ("ob_vc_rate", [vp], i),
+        ("ob_vc_layer", [vp, i, vp, vp, i, i], i),
+        ("ob_vc_bank", [vp, i, i, vp, vp, vp, vp, i], i),
+        ("ob_vfx_bank", [vp, vp, vp, vp, vp, i], i),
+        ("ob_vfx_still", [i], None),
     ):
         fn = getattr(lib, name)
         fn.argtypes, fn.restype = args, res

@@ -61,7 +61,7 @@ extern "C" double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, d
 
 namespace vfx {
 
-constexpr int ABI = 2;
+constexpr int ABI = 3;
 constexpr int MAXB = 8192;          // the longest block one call runs (a longer one: in pieces)
 constexpr int MAXP = 12;            // settings of one effect
 constexpr int MAXS = 4;             // biquad sections in one filter
@@ -71,14 +71,21 @@ constexpr double PI = 3.141592653589793;
 // what Python's effect types are, in the chain's slots (voicefx/native.py SLOTS)
 enum Kind { K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS, K_PITCH, K_EQ,
             K_OUTPUT, K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH, K_GLITCH, K_RING,
-            K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY, K_N };
-constexpr int SLOTS = 29;
+            K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY, K_CAT, K_DOG, K_GOAT, K_SHEEP,
+            K_COW, K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE, K_KAZOO,
+            K_NASAL, K_ARCADE, K_BG, K_N };
+constexpr int SLOTS = 45;
+constexpr int MAXL = 8;                     // mixed-in voices (voicefx/layers.py MAX_LAYERS)
+constexpr int ENTRIES = SLOTS + MAXL;       // a spec's steps: effects, then layers
 constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS,
                                   K_PITCH, K_EQ, K_OUTPUT, K_RADIO, K_ECHO, K_REVERB, K_PITCH,
                                   K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH,
                                   K_GLITCH, K_RING, K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY,
-                                  K_ROBOT, K_CRUSH};
-constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3, 4, 5, 6};
+                                  K_ROBOT, K_CRUSH, K_CAT, K_DOG, K_GOAT, K_SHEEP, K_COW,
+                                  K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE,
+                                  K_KAZOO, K_NASAL, K_ARCADE, K_BG};
+constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3, 4, 5, 6,
+                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8};
 
 // Very quiet tails turn into denormal floats: flushed to zero for the length of a call (as
 // obdsp.cpp's kernels do: the Python effects' filters flush them the same way)
@@ -781,6 +788,7 @@ struct Effect {
     virtual void reset(const double *p) = 0;
     virtual void run(const double *p, bool light_on, float *x, int n) = 0;   // in place
     virtual double latency(const double *) const { return 0.0; }
+    virtual struct Banks *banks() { return nullptr; }   // what Python hands over (the critters)
     bool made = false;
 };
 
@@ -2911,6 +2919,1196 @@ struct Harmony : Effect {
     }
 };
 
+// ------------------------------------------------------------------ the voices that listen
+// The animals, Fart, Critter chatter, Drum kit, Whistle, Kazoo, Nasal hum, Arcade melody
+// (builtin/animals.py, syllables.py, tunes.py: your voice only listened to, a sound made or
+// played back in its place) and the Background (builtin/background.py).
+//
+// What they play that Python makes: the recorded calls, the made-up drum takes and the
+// background loops are Python's arrays, handed over as pointers (a Bank: ob_vfx_bank /
+// ob_vc_bank). Python keeps every set it handed over alive for a while after replacing it
+// (voicefx/native.py), so a call still playing here never reads freed memory.
+//
+// Their random numbers (which call, a blip's note, the breath) are this file's own: they
+// match Python's by odds, not draw for draw. ob_vfx_still makes every draw a fixed one, as
+// the tests' stand-in for numpy's generator does, so the rest is held to Python exactly.
+
+extern "C" int ob_harmonics(const double *ph, i64 n, int count, const double *old,
+                            const double *amps, double *wave);
+
+std::atomic<int> g_still{0};
+std::atomic<uint64_t> g_seeds{0};
+
+// the tests' fixed "normal" draws: the k-th one
+inline double still_z(i64 k) { return sin((double)k * 0.7071 + 0.3); }
+
+struct CRng {
+    Rng r;
+    i64 k = 0;
+    void seed() {
+        r.seed(g_seeds.fetch_add(1, std::memory_order_relaxed) * 0x9E3779B97F4A7C15ull ^
+               (uint64_t)(uintptr_t)this);
+        k = 0;
+    }
+    static bool still() { return g_still.load(std::memory_order_relaxed) != 0; }
+    double z() { return still() ? still_z(k++) : r.normal(); }                 // normal(0, 1)
+    double u01() { return still() ? 0.5 : r.uniform(); }                       // random()
+    double uni(double a, double b) { return a + (b - a) * (still() ? 0.5 : r.uniform()); }
+    int integers(int n) {
+        if (n <= 1 || still())
+            return 0;
+        int v = (int)(r.uniform() * n);
+        return v < n ? v : n - 1;
+    }
+};
+
+// numpy's float64 sum (pairwise, as np_sum32)
+double np_sum64(const double *a, int n) {
+    if (n < 8) {
+        double r = 0.0;
+        for (int i = 0; i < n; ++i)
+            r += a[i];
+        return r;
+    }
+    if (n <= 128) {
+        double r[8];
+        for (int j = 0; j < 8; ++j)
+            r[j] = a[j];
+        int i = 8;
+        for (; i < n - (n % 8); i += 8)
+            for (int j = 0; j < 8; ++j)
+                r[j] += a[i + j];
+        double res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+        for (; i < n; ++i)
+            res += a[i];
+        return res;
+    }
+    int n2 = n / 2;
+    n2 -= n2 % 8;
+    return np_sum64(a, n2) + np_sum64(a + n2, n - n2);
+}
+
+// numpy.linspace(a, b, n, endpoint=False) in float64, its i-th value
+inline double lin_open(double a, double b, int n, int i) {
+    double step = (b - a) / (double)n;
+    return step == 0.0 ? a + ((double)i / (double)n) * (b - a) : (double)i * step + a;
+}
+
+// ------------------------------------------------------------------ what Python hands over
+
+constexpr int MAXCALLS = 256;
+
+struct Bank {
+    int count = 0;
+    const float *ptr[MAXCALLS];
+    i64 len[MAXCALLS];
+    int tag[MAXCALLS];
+    double level[MAXCALLS];
+};
+
+// one writer (Python), one reader (the block): the newest set, triple-buffered
+struct Banks {
+    Bank box[3];
+    std::atomic<int> mid{1};
+    int back = 2, front = 0;
+    bool put(const i64 *ptrs, const i64 *lens, const int *tags, const double *levels, int count) {
+        if (count < 0 || count > MAXCALLS || (count && (!ptrs || !lens || !tags || !levels)))
+            return false;
+        for (int i = 0; i < count; ++i)
+            if (!ptrs[i] || lens[i] < 1 || !(levels[i] - levels[i] == 0.0))
+                return false;
+        Bank &b = box[back];
+        b.count = count;
+        for (int i = 0; i < count; ++i) {
+            b.ptr[i] = reinterpret_cast<const float *>((uintptr_t)ptrs[i]);
+            b.len[i] = lens[i];
+            b.tag[i] = tags[i];
+            b.level[i] = levels[i];
+        }
+        int old = mid.exchange(back | 4, std::memory_order_acq_rel);
+        back = old & 3;
+        return true;
+    }
+    const Bank &take() {
+        int m = mid.load(std::memory_order_acquire);
+        if (m & 4) {
+            m = mid.exchange(front, std::memory_order_acq_rel);
+            front = m & 3;
+        }
+        return box[front];
+    }
+};
+
+// animals._formants: the harmonics' levels at f through a mouth with these peaks (rows of
+// float32 centre Hz, width Hz, gain), the highs rolling off
+void formants(const double *f, int k, const float *peaks, int rows, double *out) {
+    for (int i = 0; i < k; ++i) {
+        double res = 0.0;
+        for (int r = 0; r < rows; ++r) {
+            const float *q = peaks + 3 * r;
+            double d = (f[i] - (double)q[0]) / (double)(0.5f * q[1]);
+            double v = (double)q[2] / (1.0 + d * d);
+            res = r == 0 ? v : res + v;
+        }
+        out[i] = (res + 0.02) / sqrt(1.0 + f[i] / 4000.0);
+    }
+}
+
+// syllables._Shots: sounds made whole played out block by block
+struct Shot {
+    const float *buf;
+    i64 len;
+    double pos, gain, age, step;
+};
+
+struct Shots {
+    Shot v[32];
+    int count = 0;
+    void start(const float *buf, i64 len, double gain, double step) {
+        if (count == 32) {
+            memmove(v, v + 1, sizeof(Shot) * 31);
+            --count;
+        }
+        v[count++] = Shot{buf, len, 0.0, gain, 0.0, step};
+    }
+    void louder(double want, double until) {
+        for (int i = 0; i < count; ++i)
+            if (v[i].age < until)
+                v[i].gain = dmax(v[i].gain, want);
+    }
+    // out (n, zeroed) += every shot's next n samples
+    void run(float *out, int n, int rate) {
+        int keep = 0;
+        for (int i = 0; i < count; ++i) {
+            Shot s = v[i];
+            float g = f32(s.gain);
+            if (s.step == 1.0) {
+                i64 p = (i64)s.pos;
+                i64 m = s.len - p;
+                if (m > n)
+                    m = n;
+                for (i64 j = 0; j < m; ++j)
+                    out[j] += s.buf[p + j] * g;
+            } else {
+                double end = (double)(s.len - 1);
+                for (int j = 0; j < n; ++j) {
+                    double idx = s.pos + s.step * (double)j;
+                    if (!(idx < end))
+                        break;
+                    i64 i0 = (i64)idx;
+                    float fr = f32(idx - (double)i0);
+                    out[j] += (s.buf[i0] * (1.0f - fr) + s.buf[i0 + 1] * fr) * g;
+                }
+            }
+            s.pos = s.pos + s.step * (double)n;
+            s.age += (double)n / rate;
+            if (s.pos < (double)(s.len - 1))
+                v[keep++] = s;
+        }
+        count = keep;
+    }
+};
+
+// --- the critters
+
+enum { V_CAT, V_DOG, V_GOAT, V_SHEEP, V_COW, V_DUCK, V_PIG, V_FARM, V_FART, V_CHATTER, V_DRUMS,
+       V_WHISTLE, V_KAZOO, V_NASAL, V_ARCADE };
+
+// their mouths, float32 like Python's: rows of three (centre Hz, width Hz, gain)
+const float CAT_MOUTHS[3 * 9] = {450, 250, 0.6f, 2700, 500, 1.0f, 4200, 700, 0.5f,
+                                 1200, 400, 1.0f, 2100, 500, 0.8f, 4300, 700, 0.5f,
+                                 600, 300, 1.0f, 1300, 400, 0.6f, 3800, 700, 0.3f};
+const float DOG_MOUTHS[2 * 9] = {350, 200, 1.0f, 800, 300, 0.6f, 2400, 600, 0.2f,
+                                 750, 300, 1.0f, 1350, 400, 0.9f, 2700, 600, 0.4f};
+const float FART_MOUTHS[2 * 9] = {220, 200, 1.0f, 550, 300, 0.6f, 1400, 500, 0.25f,
+                                  300, 250, 1.0f, 800, 400, 0.5f, 1800, 600, 0.2f};
+const float CHAT_VOWELS[5 * 9] = {1100, 400, 1.0f, 1900, 500, 0.7f, 3600, 700, 0.3f,
+                                  650, 300, 1.0f, 2600, 500, 0.8f, 3900, 700, 0.3f,
+                                  450, 250, 0.8f, 3200, 500, 1.0f, 4300, 700, 0.4f,
+                                  700, 300, 1.0f, 1200, 400, 0.6f, 3300, 700, 0.2f,
+                                  450, 250, 1.0f, 1000, 400, 0.5f, 3100, 700, 0.15f};
+const float KAZOO_PEAKS[4 * 3] = {550, 300, 0.5f, 1250, 450, 1.0f, 2600, 700, 0.8f,
+                                  4200, 1200, 0.35f};
+const float NASAL_PEAKS[3 * 3] = {300, 130, 1.2f, 1050, 260, 1.0f, 2350, 450, 0.45f};
+const double PENTA[5] = {0.0, 2, 4, 7, 9};
+const int MELODY[16] = {0, 7, 12, 10, 7, 5, 7, 3, 0, 3, 7, 10, 12, 10, 7, 5};
+// the Farm's: whose call each tag is (goat duck pig sheep cow, then the cowbell and donkey)
+const double FARM_HOLD[7] = {0.6, 0.18, 0.22, 0.65, 0.8, 0.2, 2.5};
+const double FARM_OFTEN[2] = {0.12, 0.08};
+// the Drum kit's: a recording's loudness against a made-up drum's
+const double REC_LEVEL[4] = {0.6, 0.6, 0.6, 0.35};
+
+enum { CALL_CAT, CALL_DOG, CALL_FART };
+enum { VOICE_PLAIN, VOICE_DOG, VOICE_LONG, VOICE_FART };
+
+struct CritCfg {
+    double base, hold, gap, open, close, rise, fall, vib_hz, vib_depth, breath, b_lo, b_hi, top;
+    const float *mouths;
+    int rows;
+    double bark, again, drop;
+    int call, voice;
+};
+
+CritCfg crit_cfg(int v) {
+    // _Critter's defaults, then each class's own (as Python's class attributes)
+    CritCfg c{500, 0.3, 0.12, 0.14, 0.22, 3.0, -6.0, 6.0, 0.012, 0.05, 2000, 7000, 9000,
+              CAT_MOUTHS, 3, 0.18, 0.32, -5.0, CALL_CAT, VOICE_PLAIN};
+    switch (v) {
+    case V_CAT: c.base = 560, c.hold = 0.6, c.gap = 0.35; break;
+    case V_GOAT: c.base = 420, c.hold = 0.6, c.gap = 0.35, c.vib_hz = 9.0, c.vib_depth = 0.05,
+                 c.voice = VOICE_LONG; break;
+    case V_SHEEP: c.base = 300, c.hold = 0.65, c.gap = 0.35, c.vib_hz = 7.0, c.vib_depth = 0.03,
+                  c.voice = VOICE_LONG; break;
+    case V_COW: c.base = 140, c.hold = 0.8, c.gap = 0.45, c.open = 0.3, c.close = 0.35,
+                c.rise = 2.0, c.fall = -4.0, c.voice = VOICE_LONG; break;
+    case V_FARM: c.base = 300, c.hold = 0.2, c.gap = 0.35, c.vib_hz = 7.0, c.vib_depth = 0.03,
+                 c.voice = VOICE_LONG; break;
+    case V_DOG: case V_DUCK: case V_PIG:
+        c.base = 330, c.hold = 0.18, c.mouths = DOG_MOUTHS, c.rows = 2, c.breath = 0.3,
+        c.b_lo = 500, c.b_hi = 3500, c.top = 6000, c.vib_depth = 0.0, c.call = CALL_DOG,
+        c.voice = VOICE_DOG;
+        if (v == V_DUCK)
+            c.base = 500, c.hold = 0.18, c.bark = 0.14, c.again = 0.26;
+        if (v == V_PIG)
+            c.base = 200, c.hold = 0.22, c.bark = 0.2, c.again = 0.34;
+        break;
+    case V_FART: c.base = 75, c.hold = 0.14, c.mouths = FART_MOUTHS, c.rows = 2, c.breath = 0.35,
+                 c.b_lo = 150, c.b_hi = 1500, c.top = 3000, c.vib_depth = 0.0, c.call = CALL_FART,
+                 c.voice = VOICE_FART; break;
+    case V_WHISTLE: c.base = 1250, c.vib_hz = 5.2, c.vib_depth = 0.006; break;
+    case V_KAZOO: c.base = 1.0, c.vib_hz = 5.0, c.vib_depth = 0.004; break;
+    case V_NASAL: c.base = 125, c.vib_hz = 4.2, c.vib_depth = 0.007; break;
+    case V_ARCADE: c.base = 440, c.vib_hz = 6.0, c.vib_depth = 0.004; break;
+    default: break;
+    }
+    return c;
+}
+
+constexpr double GATE = 0.004, MOST = 0.2, SETTLE_S = 0.04, MOUTH_S = 0.015, TUNE_S = 0.15,
+                 SWAP_S = 0.015, FOLLOW_ST = 7.0, PAUSE_S = 0.4, PHRASE_S = 4.0, CALL_RMS = 0.1,
+                 CALL_RATE = 48000.0;
+constexpr int MAXH = 2048;   // ob_buzz's most harmonics
+constexpr int SPEC = 1024;   // the Drum kit's spectrum
+constexpr int POOL = 8;      // Critter chatter's blips in flight
+
+struct Crit : Effect {
+    int var = 0;
+    CritCfg cfg;
+    Banks bank;
+    CRng rng;
+    Tracker tr;
+    i64 filled = 0, heard = 0;
+    double home = 0, rel = 0, level = 0, peak = 0, dip = 0, since = 1e9, quiet = 1e9, gap = 1e9;
+    bool talking = false;
+    double phase = 0, vib = 0, f = 0, amp = 0, mouth = 0;
+    int namps = 0;                       // 0: no last block's levels (None)
+    double amps_old[MAXH], amps_new[MAXH], fk[MAXH];
+    double st3[3] = {0, 0, 0};
+    double mouths_d[3 * 9];
+    Filt breath, words;
+    // recorded calls: [samples, position, step, gain, fade]
+    struct Play {
+        const float *rec;
+        i64 len;
+        double pos, step, gain;
+        i64 fade;
+    } playing[16];
+    int nplay = 0;
+    double played = 1e9, hold = 0.3;
+    int last = -1, last_kind = -1;
+    double held = 0;                     // Cat's / Fart's
+    double jit = 0, sub_phase = 0, flap = 0;
+    // Critter chatter
+    Shots shots;
+    double clock = 0, last_start = -1e9, free_at = 0;
+    bool pending = false;
+    float *pool[POOL] = {};
+    int pool_len = 0, pool_at = 0;
+    double *bph = nullptr, *bwave = nullptr;
+    // Drum kit
+    float hist[SPEC], win[SPEC], tw[SPEC], s2[SPEC / 2 + 1];
+    double fr[SPEC / 2 + 1], fs[SPEC / 2 + 1];
+    cd spec[SPEC / 2 + 1];
+    Fft fft;
+    double hit_at = 0, run_loud = 0, quiet_s = 0;
+    int run_hits = 0;
+    // tunes
+    bool has_st = false;
+    double st = 0, voiced = 0;
+    int note_idx = -1;
+    double note_age = 0, step_at = 0;
+    // a block's work
+    float a[MAXB], c[MAXB], d[MAXB], sq[MAXB];
+    double w0[MAXB], w1[MAXB], ph[MAXB], fa[MAXB];
+
+    Banks *banks() override { return &bank; }
+
+    bool alloc() {
+        cfg = crit_cfg(var);
+        for (int i = 0; i < cfg.rows * 9; ++i)
+            mouths_d[i] = (double)cfg.mouths[i];
+        if (!tr.make(rate))
+            return false;
+        if (var == V_CHATTER) {
+            pool_len = (int)(0.1 * rate) + 16;
+            for (float *&p : pool)
+                if (!(p = take<float>((size_t)pool_len)))
+                    return false;
+            bph = take<double>((size_t)pool_len);
+            bwave = take<double>((size_t)pool_len);
+            if (!bph || !bwave)
+                return false;
+        }
+        if (var == V_DRUMS) {
+            if (!fft.make(SPEC))
+                return false;
+            for (int j = 0; j < SPEC; ++j) {   // np.hanning: 0.5 + 0.5 cos(pi n / (M - 1))
+                double nn = (double)(1 - SPEC + 2 * j);
+                win[j] = f32(0.5 + 0.5 * cos(PI * nn / (double)(SPEC - 1)));
+            }
+            double val = 1.0 / ((double)SPEC * (1.0 / (double)rate));
+            for (int k = 0; k <= SPEC / 2; ++k)
+                fr[k] = (double)k * val;
+        }
+        return true;
+    }
+    ~Crit() override {
+        tr.free_all();
+        for (float *p : pool)
+            ::free(p);
+        ::free(bph), ::free(bwave);
+        fft.free_all();
+    }
+
+    void reset(const double *) override {
+        rng.seed();
+        tr.clear();
+        filled = heard = 0;
+        home = rel = level = peak = dip = 0;
+        since = gap = 1e9;
+        quiet = var == V_CAT || var == V_GOAT || var == V_SHEEP || var == V_COW || var == V_FARM
+                    ? 0.0 : 1e9;   // (Cat sets its own)
+        talking = false;
+        phase = vib = f = amp = mouth = 0;
+        namps = 0;
+        st3[0] = st3[1] = st3[2] = 0;
+        breath = Filt();
+        words = Filt();
+        nplay = 0;
+        played = 1e9;
+        hold = cfg.hold;
+        last = last_kind = -1;
+        held = jit = sub_phase = flap = 0;
+        shots.count = 0;
+        clock = 0, last_start = -1e9, free_at = 0, pending = false;
+        memset(hist, 0, sizeof hist);
+        hit_at = run_loud = quiet_s = 0;
+        run_hits = 0;
+        has_st = false;
+        st = voiced = 0;
+        note_idx = -1;
+        note_age = step_at = 0;
+    }
+
+    double sec(int n) const { return (double)n / rate; }
+
+    // _Critter._listen: your loudness and pitch this block; true when a syllable starts
+    bool listen(const float *x, int n) {
+        double f0 = tr.update(x, n);
+        filled += n;
+        if (filled < tr.len)
+            f0 = 0.0;
+        double lv = np_rms32(x, n, sq);
+        bool loud = lv > GATE;
+        peak = dmax(peak, lv);
+        dip = dmin(dip, lv);
+        since += sec(n);
+        bool fresh = loud && (!talking || (since > cfg.gap && dip < 0.5 * peak && lv > 2 * dip));
+        if (fresh || !loud)
+            peak = dip = lv;
+        if (loud) {
+            gap = !talking ? quiet : 0.0;
+            quiet = 0.0;
+        } else {
+            quiet += sec(n);
+        }
+        talking = loud;
+        if (fresh)
+            since = 0.0;
+        if (loud && f0 > 0 && since >= SETTLE_S) {
+            double s = 12 * log2(f0);
+            heard += 1;
+            if (heard == 1) {
+                home = s;
+            } else {
+                double sg = s > home ? 1.0 : s < home ? -1.0 : 0.0;
+                home += sg * dmax(0.02, 2.0 / pow((double)heard, 0.75));
+            }
+            rel = dmin(dmax(s - home, -12.0), 12.0);
+        }
+        double tau = lv > level ? 0.01 : 0.04;
+        level += (1 - exp(-(double)n / rate / tau)) * (lv - level);
+        if (var == V_FART)   // (Fart._listen: how long this syllable's been held)
+            held = talking && !fresh ? held + sec(n) : 0.0;
+        return fresh;
+    }
+
+    void mixed(float *x, const float *wet, int n, float m) {
+        if (m >= 1.0f) {
+            memcpy(x, wet, sizeof(float) * (size_t)n);
+            return;
+        }
+        float k = 1.0f - m;
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] * k + wet[i] * m;
+    }
+
+    void run(const double *p, bool, float *x, int n) override {
+        if (n <= 0)
+            return;
+        switch (var) {
+        case V_CHATTER: run_chatter(p, x, n); break;
+        case V_DRUMS: run_drums(p, x, n); break;
+        case V_WHISTLE: case V_KAZOO: case V_NASAL: run_tune(p, x, n); break;
+        case V_ARCADE: run_arcade(p, x, n); break;
+        default: run_animal(p, x, n); break;
+        }
+    }
+
+    // ---- the animals and Fart
+
+    bool has_recs(const Bank &b) const {
+        if (var != V_FARM)
+            return b.count > 0;
+        for (int i = 0; i < b.count; ++i)
+            if (b.tag[i] < 5)
+                return true;
+        return false;
+    }
+
+    void call(double s, bool loud, double r, double dt, double &semis, double &gain,
+              double &mo) {
+        if (s > 1e8) {
+            semis = r, gain = 0.0, mo = 0.0;
+            return;
+        }
+        if (cfg.call == CALL_CAT) {
+            if (loud) {
+                quiet = 0.0;
+                double o = dmin(s / cfg.open, 1.0);
+                held = o;
+                semis = r + cfg.rise * o, gain = 0.35 + 0.65 * dmin(s / 0.03, 1.0), mo = o;
+                return;
+            }
+            quiet += dt;
+            double cc = dmin(quiet / cfg.close, 1.0);
+            semis = r + cfg.rise * held + cfg.fall * cc, gain = 1.0 - cc,
+            mo = held + (2 - held) * dmin(1.5 * cc, 1.0);
+        } else if (cfg.call == CALL_DOG) {
+            if (loud && s >= cfg.again)
+                since = s = fmod(s, cfg.again);
+            double b = s / cfg.bark;
+            if (b >= 1) {
+                semis = r + cfg.drop, gain = 0.0, mo = 1.0;
+                return;
+            }
+            double attack = dmin(s / 0.006, 1.0);
+            gain = attack * (b < 0.25 ? 1.0 : exp(-(b - 0.25) * 4.5)) * 1.6;
+            jit = dmin(dmax(jit + rng.z() * 0.35, -0.8), 0.8);
+            semis = r + 2.0 + cfg.drop * b + jit, mo = dmin(s / 0.03, 1.0);
+        } else {
+            const double FART_S = 0.3;
+            if (loud) {
+                gain = dmin(s / 0.01, 1.0);
+            } else {
+                gain = s < FART_S ? dmax(0.0, 1.0 - (s - held) / 0.08) : 0.0;
+                gain = dmin(gain, dmax(0.0, 1.0 - s / FART_S * 0.5));
+            }
+            flap = dmin(dmax(flap + rng.z() * 0.5, -2.5), 2.5);
+            semis = r - 3.0 * dmin(s / 0.4, 1.0) + flap, gain = gain * 1.4,
+            mo = dmin(s / 0.1, 1.0);
+        }
+    }
+
+    void run_animal(const double *p, float *x, int n) {
+        bool fresh = listen(x, n);
+        const Bank &b = bank.take();
+        if (has_recs(b)) {
+            play(p, b, x, n, fresh);
+            return;
+        }
+        double semis, gain, mo;
+        call(since, talking, rel * p[1], sec(n), semis, gain, mo);
+        double f_goal = cfg.base * pow(2.0, (p[0] + semis) / 12);
+        double a_goal = gain * dmin(level, MOST) * 1.4;
+        float mix = f32(p[4]);
+        if (amp < 1e-5 && a_goal < 1e-5) {
+            amp = 0.0;
+            namps = 0;
+            float k = 1.0f - mix;
+            for (int i = 0; i < n; ++i)
+                x[i] = x[i] * k;
+            return;
+        }
+        double f0 = f != 0.0 ? f : f_goal;
+        f = f_goal;
+        double amp0 = amp;
+        amp = a_goal;
+        mouth += (1 - exp(-(double)n / rate / MOUTH_S)) * (mo - mouth);
+        int kn = imax(1, (int)(dmin(cfg.top, rate * 0.45) / (f_goal * 1.03)));
+        if (kn > MAXH)
+            kn = MAXH;
+        // _buzz_native: ob_buzz kind 1, as Python calls it
+        double pp[8] = {f0, f_goal, 1.0, cfg.vib_hz, cfg.vib_depth, amp0, amp, mouth};
+        st3[0] = phase, st3[1] = vib;
+        ob_buzz(n, rate, 1, pp, st3, kn, namps == kn ? amps_old : nullptr, amps_new, mouths_d,
+                cfg.rows, 9, nullptr, w0, w1, nullptr, 0.0f, 2.0f, nullptr);
+        memcpy(amps_old, amps_new, sizeof(double) * (size_t)kn);
+        namps = kn;
+        phase = st3[0], vib = st3[1];
+        // the breath
+        for (int i = 0; i < n; ++i)
+            a[i] = f32(rng.z());
+        if (breath.nkey < 0) {
+            double key = 1.0;
+            filt_new(breath, &key, 1);
+            breath.none = !butter_sos(breath.sos, 2, BT_BAND, cfg.b_lo,
+                                      dmin(cfg.b_hi, 0.45 * rate), rate);
+        }
+        filt_run(breath, a, a, n, c);
+        float bk = f32(2 * cfg.breath);
+        switch (cfg.voice) {
+        case VOICE_PLAIN:
+            for (int i = 0; i < n; ++i)
+                a[i] = f32((w0[i] + (double)(a[i] * bk)) * w1[i]);
+            break;
+        case VOICE_DOG: {
+            // rough: a growl an octave down under it, then pushed into a soft clip
+            double step = PI * f / rate, cs = 0.0, phv = 0.0;
+            for (int i = 0; i < n; ++i) {
+                cs += step;
+                phv = sub_phase + cs;
+                float sn = 0.5f * f32(sin(phv));
+                double rough = w0[i] + (double)sn * (1.0 + 0.5 * w0[i]);
+                float vv = f32(tanh(rough * (double)1.6f)) * 0.9f;
+                a[i] = f32((double)(vv + a[i] * bk) * w1[i]);
+            }
+            sub_phase = fmod(phv, 2 * PI);
+            break;
+        }
+        case VOICE_LONG:
+            for (int i = 0; i < n; ++i) {
+                float vv = f32(2.5 * tanh(w0[i] * (double)0.4f));
+                a[i] = f32((double)(vv + a[i] * bk) * w1[i]);
+            }
+            break;
+        default: {   // Fart: the buzz chopped by a fast, uneven flutter, then pushed rough
+            double step = 2 * PI * 28 / rate, cs = 0.0;
+            double u = rng.uni(0.0, 2 * PI);
+            for (int i = 0; i < n; ++i) {
+                cs += step;
+                float fl = f32(0.6 + 0.4 * sin(cs + u));
+                float vv = f32(tanh(w0[i] * (double)fl * (double)1.8f));
+                a[i] = f32((double)(vv + a[i] * bk) * w1[i]);
+            }
+            break;
+        }
+        }
+        mixed(x, a, n, mix);
+    }
+
+    double stepf(const double *p) const {
+        double s = p[0] + dmin(dmax(rel * p[1], -FOLLOW_ST), FOLLOW_ST);
+        return pow(2.0, s / 12) * CALL_RATE / rate;
+    }
+
+    int pick(const Bank &b) {
+        if (var != V_FARM) {
+            int k = rng.integers(b.count);
+            if (b.count > 1 && k == last)
+                k = (k + 1) % b.count;
+            return k;
+        }
+        bool have[7] = {};
+        for (int i = 0; i < b.count; ++i)
+            if (b.tag[i] >= 0 && b.tag[i] < 7)
+                have[b.tag[i]] = true;
+        double roll = rng.u01();
+        int kind = -1;
+        for (int e = 0; e < 2; ++e) {
+            if (have[5 + e] && roll < FARM_OFTEN[e]) {
+                kind = 5 + e;
+                break;
+            }
+            roll -= FARM_OFTEN[e];
+        }
+        if (kind < 0) {
+            int animals[5], na = 0;
+            for (int t = 0; t < 5; ++t)
+                if (have[t])
+                    animals[na++] = t;
+            int j = rng.integers(na);
+            kind = animals[j];
+            if (na > 1 && kind == last_kind)
+                kind = animals[(j + 1) % na];
+        }
+        last_kind = kind;
+        hold = FARM_HOLD[kind];
+        int picks[MAXCALLS], np_ = 0;
+        for (int i = 0; i < b.count; ++i)
+            if (b.tag[i] == kind)
+                picks[np_++] = i;
+        return picks[rng.integers(np_)];
+    }
+
+    // _Critter._play: the recorded calls
+    void play(const double *p, const Bank &b, float *x, int n, bool fresh) {
+        played += sec(n);
+        bool idle = nplay == 0;
+        double cc = p[2];
+        double hold_now = hold + cc * (PHRASE_S - hold);
+        bool phrase = fresh && gap >= cc * PAUSE_S && played >= hold;
+        if (talking && (fresh || idle) && (played >= hold_now || phrase)) {
+            i64 cut = (i64)(SWAP_S * rate);
+            for (int i = 0; i < nplay; ++i)
+                if (playing[i].fade > cut)
+                    playing[i].fade = cut;
+            int k = pick(b);
+            last = k, played = 0.0;
+            if (nplay == 16) {
+                memmove(playing, playing + 1, sizeof(Play) * 15);
+                --nplay;
+            }
+            playing[nplay++] = Play{b.ptr[k], b.len[k], 0.0, stepf(p), 0.0, (i64)1 << 30};
+        }
+        double want = dmin(dmax(level, GATE), MOST) / CALL_RMS;
+        memset(a, 0, sizeof(float) * (size_t)n);
+        int keep = 0;
+        const i64 NEVER = (i64)1 << 30;
+        for (int i = 0; i < nplay; ++i) {
+            Play v = playing[i];
+            if (v.pos < TUNE_S * CALL_RATE) {
+                v.gain = dmax(v.gain, want);
+                v.step = stepf(p);
+            }
+            double end = (double)(v.len - 1);
+            int m = 0;
+            float g0 = f32(v.gain);
+            for (; m < n; ++m) {
+                double idx = v.pos + v.step * (double)m;
+                if (!(idx < end))
+                    break;
+                i64 i0 = (i64)idx;
+                float fr_ = f32(idx - (double)i0);
+                float seg = v.rec[i0] * (1.0f - fr_) + v.rec[i0 + 1] * fr_;
+                float g = g0;
+                if (v.fade < NEVER) {
+                    double r = (double)(v.fade - m) / (SWAP_S * rate);
+                    g = f32((double)g0 * dmin(dmax(r, 0.0), 1.0));
+                }
+                a[m] += seg * g;
+            }
+            v.pos = v.pos + v.step * (double)n;
+            v.fade = v.fade < NEVER ? v.fade - n : v.fade;
+            if (m == n && v.fade > 0)
+                playing[keep++] = v;
+        }
+        nplay = keep;
+        mixed(x, a, n, f32(p[4]));
+    }
+
+    // ---- Critter chatter
+
+    // _blip: a new blip into a free pool slot; its samples and length
+    const float *blip(const double *p, int &m, double &secs) {
+        secs = rng.uni(0.05, 0.1);
+        m = imax(16, (int)(secs * rate));
+        if (m > pool_len)
+            m = pool_len;
+        double semis = p[0] + dmin(dmax(rel * p[1] * 1.5, -12.0), 12.0);
+        semis += rng.uni(-2.0, 2.0);
+        double notes[6];
+        double base = 12 * floor(semis / 12);
+        for (int i = 0; i < 5; ++i)
+            notes[i] = base + PENTA[i];
+        notes[5] = notes[0] + 12;
+        int best = 0;
+        for (int i = 1; i < 6; ++i)
+            if (fabs(notes[i] - semis) < fabs(notes[best] - semis))
+                best = i;
+        double f0 = 600.0 * pow(2.0, notes[best] / 12);
+        double cs = 0.0;
+        for (int i = 0; i < m; ++i) {
+            double t = (double)i / rate;
+            double fi = f0 * pow(2.0, (1.0 - 2.5 * t / secs) / 12);
+            cs += 2 * PI * fi / rate;
+            bph[i] = cs;
+        }
+        double top = dmin(7000.0, 0.45 * rate);
+        int kc = imax(1, (int)(top / (f0 * 1.1)));
+        if (kc > MAXH)
+            kc = MAXH;
+        for (int k = 0; k < kc; ++k)
+            fk[k] = (double)(k + 1) * f0;
+        int vowel = rng.integers(5);
+        formants(fk, kc, CHAT_VOWELS + 9 * vowel, 3, amps_new);
+        ob_harmonics(bph, m, kc, amps_new, amps_new, bwave);
+        int at = imax(1, (int)(0.006 * rate)), r = imax(1, (int)(0.35 * m));
+        for (int i = 0; i < m; ++i) {
+            double env = 1.0;
+            if (i >= m - r) {
+                int j = i - (m - r);
+                double ang = r > 1 ? (j == r - 1 ? PI : (double)j * (PI / (double)(r - 1))) : 0.0;
+                env = 0.5 + 0.5 * cos(ang);
+            } else if (i < at) {
+                env = at > 1 ? (i == at - 1 ? 1.0 : (double)i * (1.0 / (double)(at - 1))) : 0.0;
+            }
+            bwave[i] *= env;
+            bph[i] = bwave[i] * bwave[i];
+        }
+        double rms = sqrt(np_sum64(bph, m) / (double)m);
+        double div = dmax(rms, 1e-9);
+        float *out = pool[pool_at];
+        pool_at = (pool_at + 1) % POOL;
+        for (int i = 0; i < m; ++i)
+            out[i] = f32(bwave[i] / div);
+        return out;
+    }
+
+    // syllables._mix
+    void shot_mix(float *x, int n, float m) {
+        for (int i = 0; i < n; ++i)
+            a[i] = 0.0f;
+        if (shots.count)
+            shots.run(a, n, rate);
+        for (int i = 0; i < n; ++i)
+            a[i] = tanh32(a[i]);
+        mixed(x, a, n, m);
+    }
+
+    void run_chatter(const double *p, float *x, int n) {
+        bool fresh = listen(x, n);
+        clock += sec(n);
+        double want = dmin(dmax(level, GATE), MOST) * 1.6;
+        if (fresh && clock - last_start >= 0.05)
+            pending = true;
+        bool first = pending && (since >= 0.05 || !talking);
+        if (first || (talking && !pending && clock >= free_at)) {
+            pending = false;
+            int m;
+            double secs;
+            const float *buf = blip(p, m, secs);
+            shots.start(buf, m, want, 1.0);
+            last_start = clock;
+            free_at = clock + secs + 0.012;
+        }
+        shots.louder(want, 0.03);
+        shot_mix(x, n, f32(p[2]));
+    }
+
+    // ---- Drum kit
+
+    enum { KICK, SNARE, HAT, CRASH };
+
+    void hit(const Bank &b, const double *p, int drum, double want) {
+        int idx[MAXCALLS], cnt = 0;
+        for (int i = 0; i < b.count; ++i)
+            if (b.tag[i] == drum)
+                idx[cnt++] = i;
+        if (cnt) {
+            double step = pow(2.0, p[0] / 12) * CALL_RATE / rate;
+            int k = idx[rng.integers(cnt)];
+            shots.start(b.ptr[k], b.len[k], want * REC_LEVEL[drum] / CALL_RMS, step);
+            return;
+        }
+        for (int i = 0; i < b.count; ++i)
+            if (b.tag[i] == 4 + drum)
+                idx[cnt++] = i;
+        if (cnt) {
+            int k = idx[rng.integers(cnt)];
+            shots.start(b.ptr[k], b.len[k], want, 1.0);
+        }
+    }
+
+    int which() {
+        for (int j = 0; j < SPEC; ++j)
+            tw[j] = hist[j] * win[j];
+        fft.rfft(tw, spec);
+        const int bins = SPEC / 2 + 1;
+        for (int k = 0; k < bins; ++k) {
+            float mag = hypotf((float)spec[k].real(), (float)spec[k].imag());
+            s2[k] = mag * mag;
+        }
+        double total = (double)np_sum32(s2, bins);
+        if (total < 1e-12)
+            return KICK;
+        for (int k = 0; k < bins; ++k)
+            fs[k] = fr[k] * (double)s2[k];
+        double centre = np_sum64(fs, bins) / total;
+        float lowbuf[SPEC / 2 + 1];
+        int nl = 0;
+        for (int k = 0; k < bins; ++k)
+            if (fr[k] < 300)
+                lowbuf[nl++] = s2[k];
+        double low = (double)(np_sum32(lowbuf, nl) / (float)total);
+        if (centre > 3800)
+            return HAT;
+        if (centre > 1600 || low < 0.12)
+            return SNARE;
+        return KICK;
+    }
+
+    void run_drums(const double *p, float *x, int n) {
+        if (n >= SPEC) {
+            memcpy(hist, x + (n - SPEC), sizeof hist);
+        } else {
+            memmove(hist, hist + n, sizeof(float) * (size_t)(SPEC - n));
+            memcpy(hist + (SPEC - n), x, sizeof(float) * (size_t)n);
+        }
+        bool fresh = listen(x, n);
+        const Bank &b = bank.take();
+        double want = dmin(dmax(level, GATE), MOST) * 1.5;
+        if (fresh)
+            hit_at = 0.0;
+        bool again = talking && since - hit_at >= 0.3;
+        if (fresh || again) {
+            hit(b, p, which(), want);
+            hit_at = since;
+            run_hits += 1;
+            run_loud = dmax(run_loud, want);
+        }
+        quiet_s = talking ? 0.0 : quiet_s + sec(n);
+        if (quiet_s >= 0.2 && run_hits) {
+            if (run_hits >= 3)
+                hit(b, p, CRASH, run_loud * 0.7);
+            run_hits = 0, run_loud = 0.0;
+        }
+        shots.louder(want, 0.03);
+        shot_mix(x, n, f32(p[1]));
+    }
+
+    // ---- the tunes
+
+    // the glide, vibrato and phase of a held tone from st0 to st across the block (into ph);
+    // the last pitch in Hz
+    double tone_phase(double st0, int n) {
+        double dt = sec(n);
+        dglide(st0, st, n, fa);
+        double cs = 0.0, fl = 0.0;
+        for (int i = 0; i < n; ++i) {
+            double t = (double)(i + 1) / rate;
+            double fi = cfg.base * pow(2.0, fa[i] / 12);
+            fi = fi * (1 + cfg.vib_depth * sin(vib + 2 * PI * cfg.vib_hz * t));
+            cs += 2 * PI * fi / rate;
+            ph[i] = phase + cs;
+            fl = fi;
+        }
+        vib = fmod(vib + 2 * PI * cfg.vib_hz * dt, 2 * PI);
+        phase = fmod(ph[n - 1], 2 * PI);
+        return fl;
+    }
+
+    // _harmonics of ph with levels amps_new[:kc], gliding from the last block's
+    void harm(int kc, int n) {
+        const double *old = namps == kc ? amps_old : amps_new;
+        ob_harmonics(ph, n, kc, old, amps_new, w0);
+        memcpy(amps_old, amps_new, sizeof(double) * (size_t)kc);
+        namps = kc;
+    }
+
+    // the tune's sound into a (float32)
+    void sound(double fl, const float *x, int n) {
+        if (var == V_WHISTLE) {
+            for (int i = 0; i < n; ++i)
+                d[i] = f32(rng.z());
+            if (breath.nkey < 0) {
+                double key = 2.0;
+                filt_new(breath, &key, 1);
+                breath.none = !butter_sos(breath.sos, 2, BT_BAND, dmin(1500.0, 0.3 * rate),
+                                          dmin(7000.0, 0.45 * rate), rate);
+            }
+            filt_run(breath, d, d, n, c);
+            const float ka = f32(0.12 * 2.5);
+            for (int i = 0; i < n; ++i) {
+                double tone = sin(ph[i]) + 0.05 * sin(2 * ph[i]);
+                a[i] = f32(tone * 1.4 + (double)(d[i] * ka));
+            }
+            return;
+        }
+        if (var == V_ARCADE) {
+            double top = dmin(7000.0, rate * 0.45);
+            int kc = imax(1, imin(7, (int)(top / dmax(fl * 1.03, 1.0))));
+            float am[7], s = 0.0f;
+            for (int k = 0; k < kc; ++k) {
+                int kk = k + 1;
+                am[k] = kk % 2 == 1 ? f32(1.0 / kk) : 0.0f;
+                s += am[k] * am[k];
+            }
+            double norm = sqrt(0.5 * (double)s);
+            for (int k = 0; k < kc; ++k)
+                amps_new[k] = (double)am[k] / norm;
+            harm(kc, n);
+            for (int i = 0; i < n; ++i)
+                a[i] = f32(w0[i]);
+            (void)x;
+            return;
+        }
+        bool kazoo = var == V_KAZOO;
+        double top = dmin(kazoo ? 7500.0 : 4500.0, rate * 0.45);
+        int kc = imax(1, (int)(top / (kazoo ? fl * 1.03 : dmax(fl * 1.03, 1.0))));
+        if (kc > MAXH)
+            kc = MAXH;
+        for (int k = 0; k < kc; ++k)
+            fk[k] = (double)(k + 1) * fl;
+        formants(fk, kc, kazoo ? KAZOO_PEAKS : NASAL_PEAKS, kazoo ? 4 : 3, amps_new);
+        double ex = kazoo ? 0.15 : 0.35;
+        for (int k = 0; k < kc; ++k) {
+            amps_new[k] = amps_new[k] / pow((double)(k + 1), ex);
+            fk[k] = amps_new[k] * amps_new[k];
+        }
+        double norm = sqrt(0.5 * np_sum64(fk, kc));
+        if (kazoo || norm > 1e-12)
+            for (int k = 0; k < kc; ++k)
+                amps_new[k] = amps_new[k] / norm;
+        harm(kc, n);
+        if (kazoo) {
+            double flut = 1 + 0.08 * rng.z();
+            for (int i = 0; i < n; ++i)
+                a[i] = f32(tanh(w0[i] * 0.9) * 1.25 * flut);
+        } else {
+            for (int i = 0; i < n; ++i)
+                a[i] = f32(tanh(w0[i] * 0.85) * 1.25);
+        }
+    }
+
+    // _WordsTune._words into d; false: none (0)
+    bool words_in(const double *p, int wi, const float *x, int n) {
+        double w = p[wi];
+        if (w <= 0)
+            return false;
+        if (words.nkey < 0) {
+            double key = 3.0;
+            filt_new(words, &key, 1);
+            words.none = !butter_sos(words.sos, 2, BT_HIGH, dmin(2500.0, 0.4 * rate), 0, rate);
+        }
+        filt_run(words, x, d, n, c);
+        double cap = dmin(1.0, MOST / dmax(np_rms32(x, n, sq), 1e-9));
+        float k = f32(2.5 * w * cap);
+        for (int i = 0; i < n; ++i)
+            d[i] = d[i] * k;
+        return true;
+    }
+
+    // the end of a tune's block: wet = tanh(sound * gain + words), mixed
+    void tune_out(const double *p, int wi, int mi, double amp0, double fl, float *x, int n) {
+        sound(fl, x, n);
+        for (int i = 0; i < n; ++i)
+            a[i] = a[i] * f32(lin_open(amp0, amp, n, i));
+        if (wi >= 0 && words_in(p, wi, x, n))
+            for (int i = 0; i < n; ++i)
+                a[i] = a[i] + d[i];
+        else
+            for (int i = 0; i < n; ++i)
+                a[i] = a[i] + 0.0f;
+        for (int i = 0; i < n; ++i)
+            a[i] = tanh32(a[i]);
+        double mix = p[mi];
+        if (mix >= 1) {
+            memcpy(x, a, sizeof(float) * (size_t)n);
+            return;
+        }
+        float k = f32(1 - mix), m = f32(mix);
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] * k + a[i] * m;
+    }
+
+    void run_tune(const double *p, float *x, int n) {
+        listen(x, n);
+        double dt = sec(n);
+        double unvoiced = var == V_WHISTLE ? 0.3 : var == V_KAZOO ? 0.15 : 0.25;
+        double glide_s = var == V_NASAL ? 0.035 : 0.03;
+        int mi = var == V_WHISTLE ? 2 : 3, wi = var == V_WHISTLE ? -1 : 2;
+        bool pitched = talking && tr.f0 > 0 && filled >= tr.len;
+        double v_goal = pitched ? 1.0 : unvoiced;
+        voiced += (1 - exp(-dt / 0.02)) * (v_goal - voiced);
+        double goal = talking ? dmin(level, MOST) * 1.4 * voiced : 0.0;
+        if (amp < 1e-5 && goal < 1e-5) {
+            amp = 0.0, has_st = false;
+            float k = f32(1 - p[mi]);
+            for (int i = 0; i < n; ++i)
+                x[i] = x[i] * k;
+            return;
+        }
+        double base_st = 0.0;
+        if (var == V_KAZOO)
+            base_st = dmax(heard ? home : 0.0, 12 * log2(150.0));
+        double st_goal = base_st + p[0] + rel * p[1];
+        double st0 = has_st ? st : st_goal;
+        st = st0 + (1 - exp(-dt / glide_s)) * (st_goal - st0);
+        has_st = true;
+        double tau = goal > amp ? 0.012 : 0.04;
+        double amp0 = amp;
+        amp += (1 - exp(-dt / tau)) * (goal - amp);
+        double fl = tone_phase(st0, n);
+        tune_out(p, wi, mi, amp0, fl, x, n);
+    }
+
+    void run_arcade(const double *p, float *x, int n) {
+        bool fresh = listen(x, n);
+        double dt = sec(n);
+        if (fresh) {
+            note_idx = (note_idx + 1) % 16;
+            note_age = 0.0, step_at = 0.0;
+        } else if (talking && since - step_at >= 0.28) {
+            note_idx = (note_idx + 1) % 16;
+            note_age = 0.0, step_at = since;
+        } else {
+            note_age += dt;
+        }
+        double pluck = 0.55 + 0.45 * exp(-note_age / 0.07);
+        double goal = talking ? dmin(level, MOST) * 1.4 * pluck : 0.0;
+        if (amp < 1e-5 && goal < 1e-5) {
+            amp = 0.0, has_st = false;
+            float k = f32(1 - p[2]);
+            for (int i = 0; i < n; ++i)
+                x[i] = x[i] * k;
+            return;
+        }
+        int idx = imax(0, note_idx);
+        double st_goal = (double)MELODY[idx] + p[0];
+        double st0 = has_st ? st : st_goal;
+        st = st0 + (1 - exp(-dt / 0.003)) * (st_goal - st0);
+        has_st = true;
+        double tau = goal > amp ? 0.006 : 0.035;
+        double amp0 = amp;
+        amp += (1 - exp(-dt / tau)) * (goal - amp);
+        double fl = tone_phase(st0, n);
+        tune_out(p, 1, 2, amp0, fl, x, n);
+    }
+};
+
+template <int V> Effect *crit(int rate, bool &ok) {
+    Crit *r = new (std::nothrow) Crit();
+    if (r) {
+        r->var = V;
+        r->rate = rate;
+        ok = r->alloc();
+    }
+    return r;
+}
+
+// --- Background: loops made by Python (voicefx.backdrop) behind your voice
+
+struct Bg : Effect {
+    Banks bank;
+    double g_gate = 0, quiet = 0.4;
+    double lv[7] = {}, lpos[7] = {};
+    struct Snd {
+        int tag;
+        double level, pos;
+    } snd[MAXCALLS], nsnd_buf[MAXCALLS];
+    int nsnd = 0;
+    float y[MAXB], seg[MAXB], sq[MAXB];
+    Glide32 g;
+
+    Banks *banks() override { return &bank; }
+
+    void reset(const double *) override {
+        g_gate = 0.0, quiet = 0.4;
+        for (int k = 0; k < 7; ++k)
+            lv[k] = 0.0, lpos[k] = 0.0;
+        nsnd = 0;
+    }
+
+    // the next n samples of a loop made at 48 kHz, stepped to the mic's rate
+    void bed(double &pos, const float *loop, i64 size, int n) {
+        double step = 48000.0 / rate;
+        for (int i = 0; i < n; ++i) {
+            double idx = pos + step * (double)i;
+            i64 i0 = (i64)idx;
+            float fr = f32(idx - (double)i0);
+            float av = loop[i0 % size], bv = loop[(i0 + 1) % size];
+            seg[i] = av + (bv - av) * fr;
+        }
+        pos = fmod(pos + step * (double)n, (double)size);
+    }
+
+    void add(int n) {
+        for (int i = 0; i < n; ++i)
+            y[i] += seg[i] * g.at(i);
+    }
+
+    void run(const double *p, bool, float *x, int n) override {
+        const Bank &b = bank.take();
+        memset(y, 0, sizeof(float) * (size_t)n);
+        const double L = 0.08;
+        for (int k = 0; k < 7; ++k) {
+            double want = p[k], was = lv[k];
+            lv[k] = want;
+            if (want <= 0 && was <= 0)
+                continue;
+            int at = -1;
+            for (int i = 0; i < b.count; ++i)
+                if (b.tag[i] == k) {
+                    at = i;
+                    break;
+                }
+            if (at >= 0) {
+                g.set(was * was * L, want * want * L, n);
+                bed(lpos[k], b.ptr[at], b.len[at], n);
+                add(n);
+            } else {
+                lv[k] = 0.0;
+            }
+        }
+        int nn = 0;
+        for (int i = 0; i < b.count; ++i) {
+            if (b.tag[i] < 16)
+                continue;
+            Snd s{b.tag[i], 0.0, 0.0};
+            for (int j = 0; j < nsnd; ++j)
+                if (snd[j].tag == s.tag) {
+                    s = snd[j];
+                    break;
+                }
+            double want = b.level[i], was = s.level;
+            s.level = want;
+            if (!(want <= 0 && was <= 0)) {
+                g.set(was * was * L, want * want * L, n);
+                bed(s.pos, b.ptr[i], b.len[i], n);
+                add(n);
+            }
+            if (nn < MAXCALLS)
+                nsnd_buf[nn++] = s;
+        }
+        memcpy(snd, nsnd_buf, sizeof(Snd) * (size_t)nn);
+        nsnd = nn;
+        bool any = false;
+        for (int i = 0; i < n && !any; ++i)
+            any = y[i] != 0.0f;
+        if (!any)
+            return;
+        if (p[7] >= 0.5) {
+            double was = g_gate;
+            double level = 20 * log10(np_rms32(x, n, sq) + 1e-9);
+            if (level > -45)
+                quiet = 0.0;
+            else
+                quiet += (double)n / rate;
+            double want = quiet < 0.4 ? 1.0 : 0.0;
+            if (want > g_gate)
+                g_gate = want;
+            else
+                g_gate = dmax(want, g_gate - (double)n / rate / 0.5);
+            g.set(was, g_gate, n);
+            for (int i = 0; i < n; ++i)
+                y[i] = y[i] * g.at(i);
+        }
+        for (int i = 0; i < n; ++i)
+            x[i] = x[i] + y[i];
+    }
+};
+
 template <class T> T *made(int rate, bool &ok) {
     T *r = new (std::nothrow) T();
     if (r) {
@@ -2949,6 +4147,22 @@ Effect *make(int kind, int rate) {
     case K_ROBOT: e = made<Robot>(rate, ok); break;
     case K_MONK: e = made<Monk>(rate, ok); break;
     case K_HARMONY: e = made<Harmony>(rate, ok); break;
+    case K_CAT: e = crit<V_CAT>(rate, ok); break;
+    case K_DOG: e = crit<V_DOG>(rate, ok); break;
+    case K_GOAT: e = crit<V_GOAT>(rate, ok); break;
+    case K_SHEEP: e = crit<V_SHEEP>(rate, ok); break;
+    case K_COW: e = crit<V_COW>(rate, ok); break;
+    case K_DUCK: e = crit<V_DUCK>(rate, ok); break;
+    case K_PIG: e = crit<V_PIG>(rate, ok); break;
+    case K_FARM: e = crit<V_FARM>(rate, ok); break;
+    case K_FART: e = crit<V_FART>(rate, ok); break;
+    case K_CHATTER: e = crit<V_CHATTER>(rate, ok); break;
+    case K_DRUMS: e = crit<V_DRUMS>(rate, ok); break;
+    case K_WHISTLE: e = crit<V_WHISTLE>(rate, ok); break;
+    case K_KAZOO: e = crit<V_KAZOO>(rate, ok); break;
+    case K_NASAL: e = crit<V_NASAL>(rate, ok); break;
+    case K_ARCADE: e = crit<V_ARCADE>(rate, ok); break;
+    case K_BG: e = new (std::nothrow) Bg(); break;
     default: return nullptr;
     }
     if (!e)
@@ -2976,8 +4190,8 @@ bool good(const double *p, int nv, int kind) {
 struct Spec {
     int count = 0;
     int light = 0;
-    int slot[SLOTS];
-    double vals[SLOTS][MAXP];
+    int slot[ENTRIES];            // an effect's slot, or SLOTS + i: mixed-in voice i
+    double vals[ENTRIES][MAXP];   // (a mixed-in voice's: its amount)
 };
 
 struct Chain {
@@ -2992,6 +4206,14 @@ struct Chain {
     bool has = false;
     std::atomic<int> want_reset{0};
     float dry[MAXB], m[MAXB];
+    // mixed-in voices (layers.Layer): each a chain of its own (effects made as asked for),
+    // its amount and the line that delays what went in to line up with it
+    Chain *sub[MAXL] = {};
+    bool lpresent[MAXL] = {};
+    double lamount[MAXL] = {};
+    float *lline[MAXL] = {}, *lboth[MAXL] = {};
+    int ldl[MAXL] = {}, lcap[MAXL] = {};
+    float ly[MAXB];
 };
 
 constexpr int DIRTY = 4;
@@ -3001,6 +4223,8 @@ void chain_take(Chain &c) {
     if (c.want_reset.exchange(0, std::memory_order_acq_rel)) {
         for (bool &p : c.present)
             p = false;
+        for (bool &p : c.lpresent)
+            p = false;
     }
     int m = c.mid.load(std::memory_order_acquire);
     if (!(m & DIRTY))
@@ -3008,14 +4232,79 @@ void chain_take(Chain &c) {
     m = c.mid.exchange(c.front, std::memory_order_acq_rel);
     c.front = m & 3;
     const Spec &s = c.box[c.front];
-    bool now[SLOTS] = {};
+    bool now[ENTRIES] = {};
     for (int i = 0; i < s.count; ++i)
         now[s.slot[i]] = true;
     for (int k = 0; k < SLOTS; ++k)
         if (!now[k])
             c.present[k] = false;   // gone: made fresh if it comes back
+    for (int k = 0; k < MAXL; ++k)
+        if (!now[SLOTS + k])
+            c.lpresent[k] = false;
     c.cur = s;
     c.has = true;
+}
+
+void chain_run(Chain &c, float *x, int n);
+
+// the seconds a mixed-in voice's effects delay it (layers.Layer.latency), as last run
+double chain_latency(const Chain &c) {
+    double total = 0.0;
+    for (int i = 0; i < c.cur.count; ++i) {
+        const Effect *e = c.fx[c.cur.slot[i]];
+        if (e)
+            total += dmax(0.0, e->latency(c.cur.vals[i]));
+    }
+    return c.has ? total : 0.0;
+}
+
+// layers.Layer.run: mixed-in voice li over x (in place), blended by its amount
+void layer_run(Chain &c, int li, double amount, float *x, int n) {
+    Chain *sc = c.sub[li];
+    if (!sc)
+        return;
+    if (!c.lpresent[li]) {   // new (or back): as a new Layer
+        c.lamount[li] = 1.0;
+        c.ldl[li] = 0;
+        sc->want_reset.store(1, std::memory_order_release);
+        c.lpresent[li] = true;
+    }
+    float *y = c.ly;
+    memcpy(y, x, sizeof(float) * (size_t)n);
+    chain_run(*sc, y, n);
+    double a0 = c.lamount[li], a1 = amount;
+    c.lamount[li] = a1;
+    if (a0 >= 1.0 && a1 >= 1.0) {
+        c.ldl[li] = 0;
+        memcpy(x, y, sizeof(float) * (size_t)n);
+        return;
+    }
+    int delay = imax(0, (int)pyround(chain_latency(*sc) * c.rate));
+    if (delay > c.lcap[li])
+        delay = c.lcap[li];
+    const float *dry = x;
+    if (delay == 0) {
+        c.ldl[li] = 0;
+    } else {
+        float *line = c.lline[li], *both = c.lboth[li];
+        if (c.ldl[li] != delay) {
+            memset(line, 0, sizeof(float) * (size_t)delay);
+            c.ldl[li] = delay;
+        }
+        memcpy(both, line, sizeof(float) * (size_t)delay);
+        memcpy(both + delay, x, sizeof(float) * (size_t)n);
+        memcpy(line, both + n, sizeof(float) * (size_t)delay);
+        dry = both;
+    }
+    // numpy.linspace(a0, a1, n, dtype=float32), or a1
+    double step = n > 1 ? (a1 - a0) / (double)(n - 1) : 0.0;
+    for (int i = 0; i < n; ++i) {
+        float am = a0 == a1 ? f32(a1)
+                   : i == n - 1 && n > 1 ? f32(a1)
+                   : f32(step == 0.0 && n > 1 ? a0 + ((double)i / (double)(n - 1)) * (a1 - a0)
+                                              : (double)i * step + a0);
+        x[i] = dry[i] + (y[i] - dry[i]) * am;
+    }
 }
 
 void chain_run(Chain &c, float *x, int n) {
@@ -3023,11 +4312,22 @@ void chain_run(Chain &c, float *x, int n) {
     if (!c.has || !c.cur.count)
         return;
     const Spec &s = c.cur;
-    bool blend = SLOT_KIND[s.slot[s.count - 1]] == K_OUTPUT;
+    int tail = s.slot[s.count - 1];
+    bool blend = tail < SLOTS && SLOT_KIND[tail] == K_OUTPUT;
     memcpy(c.dry, x, sizeof(float) * (size_t)n);
     double lat = 0.0;
     for (int i = 0; i < s.count; ++i) {
         int k = s.slot[i];
+        if (k >= SLOTS) {   // a mixed-in voice
+            int li = k - SLOTS;
+            layer_run(c, li, s.vals[i][0], x, n);
+            for (int j = 0; j < n; ++j)
+                if (!finite_f(x[j]))
+                    x[j] = 0.0f;
+            if (blend && c.sub[li])
+                lat += dmax(0.0, chain_latency(*c.sub[li]));
+            continue;
+        }
         Effect *e = c.fx[k];
         if (!e)
             continue;
@@ -3133,30 +4433,22 @@ OB_API void *ob_vc_new(int rate) {
     return c;
 }
 
-OB_API void ob_vc_free(void *h) {
-    Chain *c = static_cast<Chain *>(h);
+void chain_free(Chain *c) {
     if (!c)
         return;
     for (Effect *e : c->fx)
         delete e;
+    for (int i = 0; i < MAXL; ++i) {
+        chain_free(c->sub[i]);
+        ::free(c->lline[i]), ::free(c->lboth[i]);
+    }
     delete c;
 }
 
-// (one writer) The chain's effects in order: slots[i] (voicefx/native.py SLOTS) with vals
-// (count rows of MAXP doubles, each row the effect's settings in Python's order). An effect
-// not in the last spec starts fresh. 1 taken, 0 refused.
-OB_API int ob_vc_set(void *h, const int *slots, const double *vals, int count, int light) {
-    Chain *c = static_cast<Chain *>(h);
-    if (!c || count < 0 || count > SLOTS || (count && (!slots || !vals)))
-        return 0;
-    bool seen[SLOTS] = {};
-    for (int i = 0; i < count; ++i) {
-        int k = slots[i];
-        if (k < 0 || k >= SLOTS || seen[k] || !good(vals + (size_t)i * MAXP, NPARAMS[SLOT_KIND[k]],
-                                                    SLOT_KIND[k]))
-            return 0;
-        seen[k] = true;
-    }
+OB_API void ob_vc_free(void *h) { chain_free(static_cast<Chain *>(h)); }
+
+// publish a spec (count rows; already checked) to chain c
+void spec_put(Chain *c, const int *slots, const double *vals, int count, int light) {
     Spec &s = c->box[c->back];
     s.count = count;
     s.light = light != 0;
@@ -3166,14 +4458,103 @@ OB_API int ob_vc_set(void *h, const int *slots, const double *vals, int count, i
     }
     int old = c->mid.exchange(c->back | DIRTY, std::memory_order_acq_rel);
     c->back = old & 3;
+}
+
+// (one writer) The chain's effects in order: slots[i] (voicefx/native.py SLOTS) with vals
+// (count rows of MAXP doubles, each row the effect's settings in Python's order). An effect
+// not in the last spec starts fresh. 1 taken, 0 refused.
+// Mixed-in voice i: slot SLOTS + i in a spec, its row's first value its amount (0..1), after
+// ob_vc_layer has given it its effects.
+OB_API int ob_vc_set(void *h, const int *slots, const double *vals, int count, int light) {
+    Chain *c = static_cast<Chain *>(h);
+    if (!c || count < 0 || count > ENTRIES || (count && (!slots || !vals)))
+        return 0;
+    bool seen[ENTRIES] = {};
+    for (int i = 0; i < count; ++i) {
+        int k = slots[i];
+        const double *v = vals + (size_t)i * MAXP;
+        if (k < 0 || k >= ENTRIES || seen[k])
+            return 0;
+        if (k >= SLOTS ? !(c->sub[k - SLOTS] && v[0] >= 0.0 && v[0] <= 1.0)
+                       : !good(v, NPARAMS[SLOT_KIND[k]], SLOT_KIND[k]))
+            return 0;
+        seen[k] = true;
+    }
+    spec_put(c, slots, vals, count, light);
     return 1;
 }
+
+// (one writer) Mixed-in voice `index`'s effects, as ob_vc_set takes them (no Voice blend &
+// output, no mixed-in voices of its own). Its chain and effects are made here the first time
+// they're asked for. 1 taken, 0 refused (no memory, a bad spec).
+OB_API int ob_vc_layer(void *h, int index, const int *slots, const double *vals, int count,
+                       int light) {
+    Chain *c = static_cast<Chain *>(h);
+    if (!c || index < 0 || index >= MAXL || count < 0 || count > SLOTS ||
+            (count && (!slots || !vals)))
+        return 0;
+    bool seen[SLOTS] = {};
+    for (int i = 0; i < count; ++i) {
+        int k = slots[i];
+        if (k < 0 || k >= SLOTS || seen[k] || SLOT_KIND[k] == K_OUTPUT ||
+                !good(vals + (size_t)i * MAXP, NPARAMS[SLOT_KIND[k]], SLOT_KIND[k]))
+            return 0;
+        seen[k] = true;
+    }
+    if (!c->sub[index]) {
+        int cap = 2 * c->rate;   // (it lines up with up to 2 s of its effects' delay)
+        float *line = take<float>((size_t)cap), *both = take<float>((size_t)cap + MAXB);
+        Chain *s = new (std::nothrow) Chain();
+        if (!line || !both || !s) {
+            ::free(line), ::free(both);
+            delete s;
+            return 0;
+        }
+        s->rate = c->rate;
+        c->lline[index] = line, c->lboth[index] = both, c->lcap[index] = cap;
+        c->sub[index] = s;
+    }
+    Chain *s = c->sub[index];
+    for (int i = 0; i < count; ++i) {
+        int k = slots[i];
+        if (!s->fx[k] && !(s->fx[k] = make(SLOT_KIND[k], c->rate)))
+            return 0;
+    }
+    spec_put(s, slots, vals, count, light);
+    return 1;
+}
+
+// (one writer per effect) What an effect plays that Python made (vfx::Bank): `count` arrays
+// of float32 samples (their addresses, lengths, a tag each and a level each). Python keeps
+// them alive (voicefx/native.py). layer -1: the chain's own effect in `slot`, else mixed-in
+// voice `layer`'s. 1 taken, 0 refused.
+OB_API int ob_vc_bank(void *h, int layer, int slot, const i64 *ptrs, const i64 *lens,
+                      const int *tags, const double *levels, int count) {
+    Chain *c = static_cast<Chain *>(h);
+    if (!c || layer < -1 || layer >= MAXL || slot < 0 || slot >= SLOTS)
+        return 0;
+    Chain *t = layer < 0 ? c : c->sub[layer];
+    Effect *e = t ? t->fx[slot] : nullptr;
+    Banks *b = e ? e->banks() : nullptr;
+    return b && b->put(ptrs, lens, tags, levels, count) ? 1 : 0;
+}
+
+// The same for one effect's twin.
+OB_API int ob_vfx_bank(void *h, const i64 *ptrs, const i64 *lens, const int *tags,
+                       const double *levels, int count) {
+    Effect *e = static_cast<Effect *>(h);
+    Banks *b = e ? e->banks() : nullptr;
+    return b && b->put(ptrs, lens, tags, levels, count) ? 1 : 0;
+}
+
+// Tests: every random draw of the critters a fixed one (on), or random again (off).
+OB_API void ob_vfx_still(int on) { g_still.store(on != 0, std::memory_order_relaxed); }
 
 // Every effect starts fresh on the next block (as new Python instances would).
 OB_API void ob_vc_reset(void *h) {
     Chain *c = static_cast<Chain *>(h);
     if (c)
-        c->want_reset.store(1, std::memory_order_release);
+        c->want_reset.store(1, std::memory_order_release);   // (its layers start fresh too)
 }
 
 // (one reader) A mono block through it, in place (n frames, any length).
