@@ -119,6 +119,43 @@ def test_the_audio_thread_never_waits_and_hears_silence_where_its_not_decoded(tm
     assert np.array_equal(s.frames(-10, 10)[10:], full[:10]) if 0 in s._core.pieces else True
 
 
+def test_a_seek_keeps_the_second_it_decoded_while_the_audio_thread_is_still_behind(tmp_path):
+    """A seek decodes its spot at once, but the audio thread's next read and the voice's
+    last told spot can still be where it played: the tidy-up mustn't let the new second
+    go (it played as silence until decoded again, ~0.3 s, at every seek)."""
+    p = song(tmp_path / "s.wav", 40.0)
+    s = stream.open_stream(meta_of(p))
+    s.warm(0)
+    s.want("v", 2 * SR)
+    s.frames(2 * SR, 2 * SR + 480)                # it plays at 2 s...
+    s.warm(30 * SR)                               # ...a seek to 30 s
+    s.frames(2 * SR + 480, 2 * SR + 960)          # (a block from before the jump)
+    s._core.tidy(time.monotonic())
+    assert 30 in s._core.pieces
+    full = decoded(p)
+    assert np.array_equal(s.frames(30 * SR, 30 * SR + 480), full[30 * SR:30 * SR + 480])
+
+
+def test_an_mp3_is_indexed_once_it_plays_so_a_seek_far_in_is_instant(tmp_path):
+    p = song(tmp_path / "s.mp3", 40.0, fmt="MP3")
+    s = stream.open_stream(meta_of(p))
+    core = s._core
+    s.warm(0)
+    core.decode(1)
+    assert core._play._f is not None and not core._play.indexed
+    at = core._play._f.tell()
+    core.index()
+    assert core._play.indexed and core._play._f.tell() == at   # back where it was
+    core.decode(2)                                # and it goes on with the same samples
+    ref = stream.open_stream(meta_of(p))
+    ref.warm(0)
+    ref._core.decode(1)
+    ref._core.decode(2)
+    assert np.array_equal(core.pieces[2], ref._core.pieces[2])
+    core.tidy(time.monotonic() + stream.IDLE_S + 1)   # idle: file closed, index gone
+    assert not core._play.indexed
+
+
 def test_the_decoder_keeps_ahead_of_where_it_plays_and_lets_go_behind(tmp_path, monkeypatch):
     p = song(tmp_path / "s.wav", 40.0)
     s = stream.open_stream(meta_of(p))
@@ -130,7 +167,7 @@ def test_the_decoder_keeps_ahead_of_where_it_plays_and_lets_go_behind(tmp_path, 
         time.sleep(0.01)
     assert all(k in s._core.pieces for k in range(stream.AHEAD_PIECES + 1))
     s.want("v", 35 * SR)                          # it jumped to the end
-    s._core.read_at = 35 * SR
+    s.warm(35 * SR)
     s._core.tidy(time.monotonic())
     assert 0 not in s._core.pieces                # far behind: let go
     s.done("v")

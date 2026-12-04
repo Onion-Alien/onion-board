@@ -748,6 +748,9 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             v = self._current(sid)
         if v is None:
             return False
+        for d in {id(d): d for d in v.data.values()}.values():
+            if mapped.is_stream(d) and len(d):   # its decoder goes there now, not at the
+                d.want(id(v), min(int(frac * len(d)), len(d) - 1), v.loop)   # next look
         # before the audio thread jumps there, on a worker (see play): past a short
         # wait it holds silent until that's in
         warming = mapped.warm_soon([(d, int(frac * len(d)))
