@@ -232,12 +232,23 @@ class NameAndSeek(QWidget):
 TIME_WIDEST = "888:88 / 888:88"
 
 
+# under this many seconds a length shows tenths ("4.2s"); from it on m:ss ("0:45"), on the
+# pads, in the player and in the "Added" message alike
+SHORT_S = 10
+
+
 def fmt_time(s: float) -> str:
     s = max(0, int(s))
     return f"{s // 60}:{s % 60:02d}"
 
 
+def fmt_len(s: float) -> str:
+    """A sound's length on its pad: tenths of a second under ten seconds ("4.2s"),
+    minutes and seconds from ten on ("0:45", "3:05"), the same as the player's time."""
+    return f"{max(s, 0):.1f}s" if round(s, 1) < SHORT_S else fmt_time(round(s))
+
+
 def fmt_pos(pos: float, total: float) -> str:
-    if total < 60:  # short clips: tenths of a second are more useful
+    if round(total, 1) < SHORT_S:  # short clips: tenths of a second are more useful
         return f"{max(pos, 0):.1f}s / {total:.1f}s"
-    return f"{fmt_time(pos)} / {fmt_time(total)}"
+    return f"{fmt_time(pos)} / {fmt_time(round(total))}"

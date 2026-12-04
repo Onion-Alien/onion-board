@@ -5646,6 +5646,7 @@
   "Get free sounds": "Hae ilmaisia ääniä",
   "Pick sound files on this PC": "Valitse äänitiedostoja tältä tietokoneelta",
   "Ready-made sound packs: memes, gaming, TV and more. Add one in a click": "Valmiit äänipaketit: meemit, pelit, TV ja muuta. Lisää yksi yhdellä klikkauksella",
+  "Added “{name}” ({time}) to Sounds: right-click it there to rename or set a hotkey.": "Lisättiin “{name}” ({time}) Ääniin, klikkaa sitä siellä oikealla nimetäksesi tai asettaaksesi pikanäppäimen.",
   "An AI makes it": "Tekoäly tekee sen",
   "Describe a voice": "Kuvaile ääni",
   "Read by: {voice}": "Lukija: {voice}",

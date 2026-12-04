@@ -17,7 +17,7 @@ from soundboard.ui.kit.layouts import (take_out, widget_at)  # noqa: F401
 from soundboard.ui.kit.meters import (EqCurve, LoadingBar, Meter,  # noqa: F401
                                       paint_now_playing)
 from soundboard.ui.kit.seek import (CrispSlider, EdgeMatch, NameAndSeek, SeekSlider,  # noqa: F401
-                                    fmt_pos, fmt_time)
+                                    fmt_len, fmt_pos, fmt_time)
 from soundboard.ui.kit.padgrid import (PadGrid, expand_dropped)  # noqa: F401
 from soundboard.ui.kit.pad import (HOVER_LIFT, HOVER_MS, LINK_PX, LIST_ROW_H,  # noqa: F401
                                    LIST_ROW_W, MINI_PAD_MIN_W, PAD_MIME, PAD_RADIUS, PAD_SHRINK,

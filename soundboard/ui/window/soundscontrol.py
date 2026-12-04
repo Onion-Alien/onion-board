@@ -32,6 +32,7 @@ from soundboard.sounds.library import (
 from soundboard.ui.kit import modalframe, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.crashdialog import free_dialog
+from soundboard.ui.kit.seek import SHORT_S, fmt_time
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 
 if TYPE_CHECKING:
@@ -170,9 +171,7 @@ class SoundsControl(Controller):
         usage.step(mw.cfg, "added-sound")
         worker.run(lambda: mw.engine.prepare(meta.id, data), name="prepare")
         self.add_to_board(meta)
-        mw.toast(_("Added “{name}” ({duration:.1f}s) to Sounds: right-click it there "
-                     "to rename or set a hotkey.",
-                     name=html.escape(meta.name), duration=meta.duration), "ok")
+        self._added_toast(meta)
         return meta
 
     def record_dialog(self, quick: bool = False):
@@ -281,9 +280,18 @@ class SoundsControl(Controller):
         usage.used("youtube")
         usage.step(mw.cfg, "added-sound")
         self.add_to_board(meta)
-        mw.toast(_("Added “{name}” ({duration:.1f}s) to Sounds: right-click it there "
-                     "to rename or set a hotkey.",
-                     name=html.escape(meta.name), duration=meta.duration), "ok")
+        self._added_toast(meta)
+
+    def _added_toast(self, meta: SoundMeta):
+        """"Added …" with its length as the pad shows it (seek.fmt_len)."""
+        name = html.escape(meta.name)
+        if round(meta.duration, 1) < SHORT_S:
+            text = _("Added “{name}” ({duration:.1f}s) to Sounds: right-click it there "
+                     "to rename or set a hotkey.", name=name, duration=meta.duration)
+        else:
+            text = _("Added “{name}” ({time}) to Sounds: right-click it there "
+                     "to rename or set a hotkey.", name=name, time=fmt_time(round(meta.duration)))
+        self.mw.toast(text, "ok")
 
     def on_reorder(self, sid, target):
         mw = self.mw

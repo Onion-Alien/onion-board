@@ -20,6 +20,7 @@ from soundboard.ui.kit import icons
 from soundboard.ui.settings import lite
 from soundboard.i18n import _
 from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.seek import fmt_len
 from soundboard.ui.kit.plaintext import plain_tip
 
 
@@ -375,7 +376,7 @@ class Pad(QAbstractButton):
             flags = ("FX " if m.fx else "") + ("⟳ " if m.loop else "") + \
                 {"overlap": "⧉ ", "toggle": "⏯ "}.get(m.mode, "") + \
                 (_("hold") + " " if m.hold else "")
-            right = _("paused") if self.paused else f"{flags}{m.duration:.1f}s"
+            right = _("paused") if self.paused else flags + fmt_len(m.duration)
             hk = _badge_text(m.hotkey)
             badge = None
             fm = QFontMetrics(f)
@@ -811,7 +812,7 @@ class Pad(QAbstractButton):
             m = self.meta
             flags = ("⟳ " if m.loop else "") + \
                 {"overlap": "⧉ ", "toggle": "⏯ "}.get(m.mode, "")
-            right = "" if self.paused else f"{flags}{m.duration:.1f}s"
+            right = "" if self.paused else flags + fmt_len(m.duration)
             rc = C["muted"]
         rw = (PAUSE_W if right == "" else fm.horizontalAdvance(right)) + 4
         self._link_rect = None
