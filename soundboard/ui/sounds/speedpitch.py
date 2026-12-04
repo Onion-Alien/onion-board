@@ -478,6 +478,9 @@ class SpeedPitchButton(QPushButton):
         srow.addWidget(self.busy_row, 4, 1)
         v.addLayout(srow)
         self._outer = v
+        if inline:   # above My presets until a wide room moves them onto its row (_reflow)
+            v.insertWidget(0, self._head_w)
+            self._head_wide = False
         if not inline:
             v.addWidget(self._rule())
 

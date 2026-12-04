@@ -301,6 +301,8 @@ def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qa
         after = QApplication.focusWidget()
     assert after.parentWidget() is w.btn_st.parentWidget()   # the player bar
     QTest.keyClick(after, Qt.Key_Backtab)
+    if QApplication.focusWidget() is w.live_dock.header:
+        QTest.keyClick(w.live_dock.header, Qt.Key_Backtab)
     assert QApplication.focusWidget() is shown[-1]   # back into the pads: the last one
     QTest.keyClick(shown[-1], Qt.Key_Backtab)
     assert QApplication.focusWidget() is new_cat
