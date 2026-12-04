@@ -8,7 +8,7 @@ on the same device. The Python stream keeps running, and every block its callbac
 whether the lane can play that output as it is now:
   - yes: the lane is heard (it fades in) and the Python stream's block fades to silence:
     Python running late is then a silent gap in a silent stream, nobody hears it;
-  - no (something the lane can't do yet: live effects, a sound's own
+  - no (something the lane can't do yet: a voice on the sounds, a sound's own
     live stage or volume line, a sound the lane couldn't take, the direct mic, mic check,
     the stream stopped): the lane fades out and Python's block is heard, from the same
     place, as before the engine existed.
@@ -37,7 +37,9 @@ import numpy as np
 
 from soundboard.audio import nativeengine
 from soundboard.audio.dsp import butter
+from soundboard.audio import livefx
 from soundboard.audio.engineparts import _aa_taps, loop_wrap, loop_xf
+from soundboard.voicefx.builtin.parts import _one_pole_lowpass, _Oversampled
 from soundboard.audio.eq import design as eq_design
 from soundboard.audio.engineparts import StreamResampler
 from soundboard.mic import destination, directmic
@@ -49,6 +51,21 @@ log = logging.getLogger("soundboard.audio.engine")
 
 LANES = nativeengine.LANES
 MAX_ST = 36.0   # the live pitch a lane plays (with keep pitch's correction), semitones
+
+
+_FIXED: tuple | None = None
+
+
+def _fixed_fx() -> tuple:
+    """The live effects' filters that never move, at the lanes' rate: Echo's 7 kHz tone,
+    Reverb's 150 Hz highpass and _Oversampled's lowpass taps (float32, as they use them)."""
+    global _FIXED
+    if _FIXED is None:
+        rate = nativeengine.RATE
+        _FIXED = (nativeengine.sos(_one_pole_lowpass(7000, rate)),
+                  nativeengine.sos(butter(2, 150, btype="high", fs=rate).astype(np.float32)),
+                  [float(t) for t in _Oversampled(rate).h])
+    return _FIXED
 
 
 class EngineNative:
@@ -67,6 +84,7 @@ class EngineNative:
         mic_muted: bool
         mic_vol: float
         mic_gate: bool
+        _fx_gen: dict[str, int]
         sending: bool
         sound_vol: float
         sound_speed: float
@@ -132,6 +150,8 @@ class EngineNative:
         self._nat_said: set = set()               # outputs a lane has played (logged once)
         self._nat_rs: StreamResampler | None = None   # the mic, to the lanes' rate
         self._nat_pa: tuple = (None, None)       # the live pitch's lowpass: (key, sections)
+        self._nat_fx: tuple = (None, 0, None, None)   # live effects: (shelf knobs, key,
+        # their sections, (crunch amount, its tone lowpass))
 
     # ----------------------------------------------------------------- devices
     def native_follow(self, out: str, name: str | None):
@@ -434,9 +454,10 @@ class EngineNative:
     def _native_common(self) -> bool:
         """Nothing is on that the lanes can't do yet (they all hand back to Python)."""
         return (nativeengine.MIN_SPEED <= self.sound_speed <= nativeengine.MAX_SPEED
-                and abs(self._sound_st()) <= MAX_ST and not self.sound_fx
+                and abs(self._sound_st()) <= MAX_ST
                 and not self.sound_voice and not self.radio_fx and not self.radio_pitch
-                and not self.apps_fx and not self.apps_pitch and not self._sfx
+                and not self.apps_fx and not self.apps_pitch
+                and not any(isinstance(k, tuple) for k in self._sfx)
                 and self._play_take is None and not self.voice_test)
 
     def _native_ok(self, out: str, pump: bool = False) -> bool:
@@ -571,6 +592,34 @@ class EngineNative:
             p.pa_key, p.pa = key, self._nat_pa[1]
         return speed, st
 
+    def _native_fx(self, p: nativeengine.Params) -> tuple:
+        """The live effects on the sounds bus (livefx.LiveFx) into `p`: their knobs, the
+        shelf's design (a new key when bass, treble or muffle move: it crossfades in), the
+        distortion's tone at its amount and the fixed filters, as LiveFx designs them.
+        Returns what they were made from."""
+        fx = self.sound_fx
+        rate = nativeengine.RATE
+        knobs = tuple(float(fx.get(q.key, 0.0)) for q in livefx.PARAMS)
+        vol = float(fx.get(livefx.VOLUME.key, livefx.VOLUME.default)) / 100.0
+        p.fx.k[:] = knobs
+        p.fx.volume, p.fx.on = vol, int(bool(fx))
+        shelf, key, rows, crunch = self._nat_fx
+        if knobs[:3] != shelf:
+            shelf, key = knobs[:3], key + 1
+            rows = nativeengine.sos(livefx._Shelf(rate).design(*shelf))
+        a = knobs[5]
+        if a and (crunch is None or crunch[0] != a):
+            crunch = (a, nativeengine.sos(_one_pole_lowpass(9000 - 3000 * a, rate)))
+        self._nat_fx = (shelf, key, rows, crunch)
+        p.fx.shelf_key, p.fx.shelf = key, rows
+        if crunch is not None:
+            p.fx.crunch_lp = crunch[1]
+        p.fx_gen = int(self._fx_gen.get("sounds", 0))
+        echo_lp, rev_hp, taps = _fixed_fx()
+        p.fx_echo_lp, p.fx_rev_hp = echo_lp, rev_hp
+        p.fx_os[:] = taps
+        return knobs, vol, bool(fx), p.fx_gen
+
     def _native_eq(self) -> tuple[int, Any]:
         """(key, sections) of the EQ's curve at the lanes' rate."""
         g = self.eq_gains
@@ -630,7 +679,8 @@ class EngineNative:
                self.obs_voice, self.limiter_on, self.send_mono, self.duck_db,
                None if self.eq_gains is None else tuple(self.eq_gains), self.eq_target,
                d if dest_on else None, tuple(aux), self.mic_only() if main else False,
-               self.sound_speed, self._sound_st())
+               self.sound_speed, self._sound_st(), tuple(sorted(self.sound_fx.items())),
+               self._fx_gen.get("sounds", 0))
         if self._nat_sig.get(out) == sig:
             return
         if main and lowcut != self._nat_lowcut:   # the sounds' make-up for the new cut
@@ -640,6 +690,7 @@ class EngineNative:
                     nat.gain(LANES["main"], v.nat["main"], self._native_gain(v, "main"))
         p = nativeengine.Params()
         self._native_live(p)
+        self._native_fx(p)
         coef, tune = nativeengine.mono_tune()
         p.mono_coef[:] = [float(c) for c in coef]
         p.mono_tune[:] = [float(t) for t in tune]

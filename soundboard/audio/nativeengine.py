@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 4
+ABI = 5
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -57,6 +57,16 @@ class Sos(ctypes.Structure):
     _fields_ = [("n", c_int), ("pad_", c_int), ("c", (c_double * 5) * MAX_SEC)]
 
 
+OS_TAPS = 48          # parts._Oversampled's lowpass taps (the live distortion's)
+
+
+class FxSet(ctypes.Structure):
+    """obengine.cpp's FxSet: the live effects' knobs and the filters Python designs."""
+
+    _fields_ = [("k", c_double * 6), ("volume", c_double), ("on", c_int),
+                ("shelf_key", c_int), ("shelf", Sos), ("crunch_lp", Sos)]
+
+
 class Params(ctypes.Structure):
     """obengine.cpp's Params, field for field: one lane's chain settings."""
 
@@ -74,6 +84,8 @@ class Params(ctypes.Structure):
         ("mono_coef", c_double * 80), ("mono_tune", c_double * 3),
         ("speed", c_double), ("pitch_st", c_double), ("aa_n", c_int), ("pa_key", c_int),
         ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
+        ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
+        ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS),
     ]
 
     def __init__(self, **kw):
@@ -83,6 +95,7 @@ class Params(ctypes.Structure):
         self.loud_ceiling = 1.0
         self.speed = 1.0
         self.pa_key = -1
+        self.fx.volume = 1.0
         for k, v in kw.items():
             if isinstance(v, (list, tuple)):
                 getattr(self, k)[:] = v

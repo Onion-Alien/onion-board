@@ -15,7 +15,7 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio import nativeengine
+from soundboard.audio import livefx, nativeengine
 from soundboard.audio.engine import SR, Engine
 from soundboard.audio.engineparts import LivePitch, loop_xf, span
 from soundboard.audio.eq import EQ, design
@@ -668,6 +668,50 @@ def test_the_live_speed_is_the_python_one(speed, kind):
         n.close()
 
 
+FX_PLANS = {
+    "shelf": [{"bass": 9.0, "treble": -6.0}, {"bass": 9.0, "treble": 4.0, "muffle": 0.5}, {}],
+    "crunch": [{"crunch": 0.6}, {"crunch": 0.9}, {}],
+    "echo": [{"echo": 0.7}, {"echo": 0.3}, {}],
+    "reverb": [{"reverb": 0.8}, {"reverb": 0.4}, {}],
+    "all": [{"bass": 6.0, "crunch": 0.4, "echo": 0.5, "reverb": 0.6, "volume": 250.0},
+            {"bass": 6.0, "crunch": 0.4, "echo": 0.5, "reverb": 0.6, "volume": 60.0},
+            {"muffle": 0.3, "echo": 0.5, "volume": 100.0}, {}],
+    "flush": [{"echo": 0.8, "reverb": 0.7}, "flush", {"echo": 0.8, "reverb": 0.7}],
+}
+
+
+@needs_dll
+@pytest.mark.parametrize("plan", list(FX_PLANS))
+def test_the_live_effects_are_the_python_ones(plan):
+    """The Effects knobs on the sounds bus (livefx.LiveFx): turned on, moved, turned off
+    (each fades out), stop all (they fade back to dry and start over), the volume over and
+    under 100 %, and the silence after the sound, where it rests: the whole headphones
+    output against EngineBus."""
+    steps = list(FX_PLANS[plan])
+    e = engine_for(("mon",))
+    n = nativeengine.NativeEngine(LIBS)
+    blocks = int(1.6 * SR) // B
+
+    def change(e, i):
+        step = steps[min(i * len(steps) * 2 // blocks, len(steps) - 1)]
+        if step == "flush":
+            e._fx_gen["sounds"] = e._fx_gen.get("sounds", 0) + 1
+            step = {}
+            steps[steps.index("flush")] = steps[0]   # (once)
+        e.sound_fx = livefx.clean(step)
+
+    try:
+        n.close()
+        heard(n, HEAR)
+        e.native = n
+        e.play("song", music(0.7, amp=0.5), 0.9)
+        a, b = run_engine(e, "mon", blocks * B, n, HEAR, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-5)
+    finally:
+        n.close()
+
+
 @needs_dll
 def test_speed_and_pitch_moved_mid_sound_are_the_python_ones():
     """Dragging the speed and pitch while a song plays (keep pitch on, then off), on what's
@@ -925,7 +969,7 @@ def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
 
 
 @pytest.mark.parametrize("setting", [
-    ("sound_speed", 6.0), ("sound_pitch", 40.0), ("sound_fx", {"echo": 1}),
+    ("sound_speed", 6.0), ("sound_pitch", 40.0), ("apps_fx", {"echo": 1}),
     ("radio_fx", {"echo": 1}), ("apps_pitch", 3.0), ("voice_test", True),
 ])
 def test_anything_a_lane_cant_do_is_played_by_python(setting):
@@ -935,6 +979,21 @@ def test_anything_a_lane_cant_do_is_played_by_python(setting):
     for out in ("main", "mon", "obs"):
         assert block(e, out).any() or out != "main" or setting[0] == "voice_test"
         assert not e.native.heard(nativeengine.LANES[out])
+
+
+def test_the_live_effects_and_stop_all_stay_on_the_lanes():
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    e.sound_fx = {"echo": 0.5, "volume": 150.0}
+    for out in ("main", "mon", "obs"):
+        block(e, out)
+        assert e.native.heard(nativeengine.LANES[out])
+    p = {c[1]: c[2] for c in e.native.did("params")}
+    assert p[HEAR].fx.on and p[HEAR].fx.k[4] == pytest.approx(0.5)
+    assert p[HEAR].fx.volume == pytest.approx(1.5)
+    e._fx_gen["sounds"] = e._fx_gen.get("sounds", 0) + 1   # (stop all: a flush)
+    block(e, "mon")
+    assert {c[1]: c[2] for c in e.native.did("params")}[HEAR].fx_gen == e._fx_gen["sounds"]
 
 
 def test_the_headphones_hearing_whats_sent_stay_in_python():
