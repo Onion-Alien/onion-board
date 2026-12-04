@@ -53,8 +53,22 @@ class FoldHeader(QAbstractButton):
         row.addWidget(self.chev)
         row.addWidget(self.title)
         row.addWidget(sub, 1)
+        self._ring = False   # the focus ring: only when the keyboard brought the focus here
         self.toggled.connect(self._chevron)
         self._chevron(False)
+
+    def set_ring(self, on: bool):
+        self._ring = on
+        self.update()
+
+    def focusInEvent(self, e):   # a mouse click (here or on the player bar's button) shows no ring
+        self._ring = e.reason() in (Qt.FocusReason.TabFocusReason,
+                                    Qt.FocusReason.BacktabFocusReason)
+        super().focusInEvent(e)
+
+    def focusOutEvent(self, e):
+        self._ring = False
+        super().focusOutEvent(e)
 
     def _chevron(self, on: bool):
         icons.set_label_icon(self.chev, "fold_open" if on else "fold", "accent", 16)
@@ -82,7 +96,7 @@ class FoldHeader(QAbstractButton):
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(t["card_hi"]))
             p.drawRoundedRect(r, 8, 8)
-        if self.hasFocus():   # the keyboard's spot (as a focused button: the accent edge)
+        if self.hasFocus() and self._ring:   # the keyboard's spot (the accent edge)
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(QColor(t["accent"]), 1.5))
             p.drawRoundedRect(r, 8, 8)
@@ -120,11 +134,14 @@ class LiveDock(QFrame):
     def is_open(self) -> bool:
         return self.header.isChecked()
 
-    def set_open(self, on: bool, focus: bool = False):
+    def set_open(self, on: bool, focus: bool = False, ring: bool = False):
+        """`focus`: the keyboard's spot moves to the header; `ring`: and shows (the
+        keyboard asked: a mouse click leaves no ring round the header)."""
         if on != self.header.isChecked():
             self.header.setChecked(on)   # (-> _toggled)
         if focus:
             self.header.setFocus(Qt.FocusReason.OtherFocusReason)
+            self.header.set_ring(ring)
 
     def _toggled(self, on: bool):
         fw = QApplication.focusWidget()
