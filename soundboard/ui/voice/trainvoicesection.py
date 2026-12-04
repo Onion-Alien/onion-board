@@ -223,7 +223,7 @@ class TrainSection(SourceSection):
     _install_done = Signal(bool, str)
 
     def __init__(self, engine=None, ai_ready=lambda: True):
-        super().__init__(_("My trained voices"), "mic",
+        super().__init__(_("My trained voices"), "sliders",
                          _("Train an AI voice from 10 minutes of clips of one voice. Needs "
                            "an NVIDIA graphics card."))
         self.engine = engine
