@@ -1,0 +1,7 @@
+{
+  "_about": "beatrice-trainer (MIT licence, Project Beatrice: huggingface.co/fierce-cats/beatrice-trainer), re-hosted on this project's voice-trainer release so every file is checked. commit: the trainer's own commit it was packed from (scripts/buildtools/make_voice_trainer_zip.py).",
+  "commit": "f34836de014b86956096878aecb8d3b17feaaa0b",
+  "url": "https://github.com/Onion-Alien/onion-board/releases/download/voice-trainer/BeatriceTrainer.zip",
+  "sha256": "1c7f394d3a75f162a57e1c710ed6c834c2b31636a7eb6bc78f2017212e0e6599",
+  "bytes": 445378897
+}

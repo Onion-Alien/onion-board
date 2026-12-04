@@ -1,0 +1,14 @@
+# Pinned: `pip install -r` runs automatically when the module is installed,
+# so an unpinned line would pull whatever version is newest that day.
+# PyTorch with CUDA 12.8 (NVIDIA cards from the RTX 20 series on) comes from PyTorch's
+# own package index; everything else from PyPI. About 3 GB.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.9.1+cu128
+torchaudio==2.9.1+cu128
+numpy==2.5.5
+soundfile==0.14.0
+tqdm==4.70.1
+# Windows wheels of pyworld (the trainer's pitch analysis) for Python 3.12-3.14
+pyworld-prebuilt==0.3.6.post1
+# for the export into an AI voice (tools/import_model.py)
+onnx==1.23.2
