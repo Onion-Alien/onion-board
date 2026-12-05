@@ -1736,6 +1736,61 @@ def test_opening_and_closing_an_output_takes_its_lane_along():
     assert e.native.did("close")[-1] == ("close", SEND)
 
 
+def fake_driver(monkeypatch):
+    """sounddevice with one stereo output that always opens (the lane may not)."""
+    from soundboard.audio import engine as eng
+
+    class Stream:
+        def __init__(self, **kw):
+            self.closed = False
+
+        def start(self):
+            pass
+
+        def stop(self):
+            pass
+
+        def abort(self):
+            pass
+
+        def close(self):
+            self.closed = True
+
+    monkeypatch.setattr(eng, "find_device", lambda kind, name: 3)
+    monkeypatch.setattr(eng.sd, "query_devices",
+                        lambda idx=None: {"default_samplerate": 48000, "max_output_channels": 2,
+                                          "max_input_channels": 1, "name": "Headphones"})
+    monkeypatch.setattr(eng.sd, "OutputStream", Stream)
+
+
+def test_an_output_whose_lane_wont_open_says_so_and_is_tried_again(monkeypatch):
+    # the lane plays the output: without it the stream would play silence and say nothing
+    fake_driver(monkeypatch)
+    e = engine_native()
+    e.native.open = lambda lane, name: False
+    e.set_mon_device("Headphones")
+    assert e.mon_stream is None and "isn't available" in e.errors["mon"]
+    assert e._key_due("mon", time.monotonic() + 60) == "retry"
+    e.native.open = lambda lane, name: True   # (free again)
+    e.set_mon_device("Headphones")
+    assert e.mon_stream is not None and "mon" not in e.errors
+
+
+def test_an_output_whose_lane_stopped_playing_is_opened_again():
+    e = engine_native()
+    e.names["mon"] = "Headphones"
+    e.mon_stream = FakeStream()
+    now = time.monotonic()
+    e._last_cb["mon"] = now   # (its stream's callback still runs)
+    assert e._key_due("mon", now) is None
+    e.native.live[HEAR] = False   # unplugged, or taken by another app
+    assert e._key_due("mon", now) is None   # (a moment's grace)
+    e._last_cb["mon"] = now + 2
+    assert e._key_due("mon", now + 2) == "lane"
+    e.native.live[HEAR] = True
+    assert e._key_due("mon", now + 3) is None and "mon" not in e._lane_down
+
+
 def test_a_lane_that_raises_is_silent_and_says_so_once(monkeypatch, caplog):
     e = engine_native()
     e.play("pad", tone(), 1.0)

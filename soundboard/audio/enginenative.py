@@ -245,18 +245,27 @@ class EngineNative:
         self._nat_sv_lock = threading.Lock()
 
     # ----------------------------------------------------------------- devices
-    def native_follow(self, out: str, name: str | None):
+    def native_follow(self, out: str, name: str | None) -> bool:
         """(device thread) Output `out`'s stream opened on `name` (None: closed): its lane
-        goes with it."""
+        goes with it. False: the lane wouldn't open there (the output plays nothing)."""
         nat = self.native
         if nat is None or out not in LANES:
-            return
+            return True
         lane = LANES[out]
         self._nat_sig.pop(out, None)
         if name is None:
             nat.close(lane)
-        else:
-            nat.open(lane, name)
+            return True
+        return nat.open(lane, name)
+
+    def native_down(self, out: str) -> bool:
+        """Output `out`'s lane was opened but its device has stopped (unplugged, taken by
+        another app): nothing plays there till it's opened again."""
+        nat = self.native
+        if nat is None or out not in LANES:
+            return False
+        lane = LANES[out]
+        return nat.is_open(lane) and not nat.alive(lane)
 
     # ----------------------------------------------------------------- voices
     def _native_fits(self, v: Voice, data, rate: int) -> bool:
