@@ -9,7 +9,8 @@ import pytest
 
 from soundboard.audio import dsp, livefx, nativedsp
 from soundboard.audio.reference.voicelegacy import Compressor, Distortion, Echo, Flanger, Reverb
-from soundboard.audio.reference.voicelegacy.parts import _envelope, _harmonics, _Oversampled, _PitchTracker
+from soundboard.audio.reference.voicelegacy.parts import (_envelope, _harmonics, _Oversampled,
+                                                        _PitchTracker)
 
 needs_dll = pytest.mark.skipif(nativedsp.LIB is None, reason="obdsp isn't built here")
 F32 = np.float32
