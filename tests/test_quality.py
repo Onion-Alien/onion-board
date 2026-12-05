@@ -147,12 +147,16 @@ def test_a_newer_versions_data_settings_are_kept_on_a_change():
     assert quality.change(patient=True)["from_newer"] == 3
 
 
-def test_settings_page_picks_the_save_format(window):  # noqa: F811
+def test_settings_page_picks_the_sound_quality(window):  # noqa: F811
     d = SettingsDialog(window, "data")
-    fmt = d._data_widgets["save_format"]
-    assert fmt.currentData() == "mp3"
-    fmt.setCurrentIndex(fmt.findData("flac"))
+    sq = d._data_widgets["sound_quality"]
+    assert [sq.itemData(i) for i in range(sq.count())] == list(quality.SOUND_QUALITIES)
+    assert sq.currentData() == "high"                         # the default: as always
+    sq.setCurrentIndex(sq.findData("original"))
     assert quality.current.save_format == "flac" and window.cfg.data["save_format"] == "flac"
+    sq.setCurrentIndex(sq.findData("small"))
+    assert window.cfg.data["save_format"] == "mp3" and window.cfg.data["mp3_quality"] == "small"
+    assert quality.current.sound_quality == "small"
     d.close()
 
 
@@ -227,3 +231,62 @@ def test_updates_shows_ffmpeg_working_when_opened_first(window, monkeypatch):  #
     _ff(monkeypatch, ffmpegget.OK)
     d = _data_page(window)   # straight to Updates: Data & quality never built
     assert d.ff_state.text() == "Working: version 9.0.1" and d.btn_ffmpeg.text() == "Reinstall"
+
+
+def _song(path, secs=6.0):
+    """A noisy stereo clip at SR: loud enough that the MP3 sizes differ like music's."""
+    import numpy as np
+    import soundfile as sf
+    rng = np.random.default_rng(1)
+    t = np.arange(int(library.SR * secs)) / library.SR
+    x = 0.3 * np.sin(2 * np.pi * 220 * t)[:, None] + 0.1 * rng.standard_normal((len(t), 2))
+    sf.write(path, x.astype(np.float32), library.SR)
+    return x.astype(np.float32)
+
+
+def test_the_mp3_quality_picks_the_files_size(app_dir, tmp_path):
+    import os
+    x = _song(tmp_path / "s.wav")
+    sizes = {}
+    for q in ("high", "good", "small", "tiny"):
+        quality.change(**quality.quality_fields(q))
+        sizes[q] = os.path.getsize(library.save_clip(x, q, "#1")[0].file)
+    assert sizes["high"] > sizes["good"] > sizes["small"] > sizes["tiny"]
+    quality.change(**quality.quality_fields("original"))
+    assert library.save_clip(x, "o", "#1")[0].file.endswith(".flac")
+    assert quality.current.sound_quality == "original"
+
+
+def test_a_file_from_the_pc_is_resaved_only_when_it_comes_out_smaller(app_dir, tmp_path):
+    """High (the default, as before): a WAV from the PC stays a WAV. Below it, a WAV is
+    saved as an MP3 at that size; a file already about that small stays as it is."""
+    from pathlib import Path
+    wav = tmp_path / "big.wav"
+    _song(wav)
+    assert quality.current.mp3_quality == "high"
+    assert library.import_file(str(wav), "#1")[0].file.endswith(".wav")
+    quality.change(**quality.quality_fields("good"))
+    meta = library.import_file(str(wav), "#1")[0]
+    assert meta.file.endswith(".mp3") and Path(meta.file).stat().st_size < wav.stat().st_size
+    small = Path(meta.file)                                   # an MP3 at "good" already
+    assert library.import_file(str(small), "#1")[0].file.endswith(".mp3")
+    assert not library.decoding.shrinks(small)
+    linked = library.import_file(str(wav), "#1", copy=False)[0]   # a link: never touched
+    assert linked.file == str(wav.absolute())
+
+
+def test_old_settings_keep_the_quality_they_had():
+    assert quality.from_raw({"save_format": "mp3"}).sound_quality == "high"
+    assert quality.from_raw({"save_format": "flac"}).sound_quality == "original"
+    assert quality.from_raw({"mp3_quality": "loud"}).mp3_quality == "high"
+
+
+def test_the_library_presets():
+    assert quality.preset_of("high", True) == "balanced"      # the defaults: as always
+    assert quality.preset_of(quality.Prefs().sound_quality, True) == "balanced"
+    assert quality.preset_of("original", True) == "best"
+    assert quality.preset_of("small", False) == "small"
+    assert quality.preset_of("good", True) == ""              # their own mix
+    assert quality.song_mb("tiny") < quality.song_mb("good") < quality.song_mb("original")
+    sizes = [quality.song_words(q) for q in quality.SOUND_QUALITIES]
+    assert len(set(sizes)) == len(sizes) and "." not in "".join(sizes)   # each its own

@@ -46,7 +46,9 @@ def test_addon_manifest_is_a_service_with_pinned_requirements():
     assert pins and all("==" in ln for ln in pins)
     # PyTorch's CUDA build comes from PyTorch's own index, nothing else from elsewhere
     assert [ln for ln in lines if ln.startswith("--")] == [
-        "--extra-index-url https://download.pytorch.org/whl/cu128"]
+        "--extra-index-url https://download.pytorch.org/whl/cu130"]
+    assert "torch==2.13.0+cu130" in pins
+    assert "torchaudio==2.11.0+cu130" in pins
     spec = json.loads((TRAINER / "trainer.json").read_text(encoding="utf-8"))
     assert len(spec["commit"]) == 40
     assert spec["url"] == "" or spec["url"].startswith(
@@ -224,6 +226,8 @@ def test_nvidia_reads_the_card_and_copes_with_old_drivers():
 def test_gpu_problem_says_why_in_plain_words():
     assert "NVIDIA" in vt.gpu_problem(None) and "Colab" in vt.gpu_problem(None)
     assert "too old" in vt.gpu_problem(vt.Gpu("GTX 1060", 6.0, 6.1))
+    assert "too old" in vt.gpu_problem(vt.Gpu("Tesla V100", 16.0, 7.0))
+    assert vt.gpu_problem(vt.Gpu("RTX 2060", 6.0, 7.5)) == ""
     assert "6 GB" in vt.gpu_problem(vt.Gpu("RTX 3050", 4.0, 8.6))
     assert vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 8.6)) == ""
     assert vt.gpu_problem(vt.Gpu("RTX 3060", 12.0, 0.0)) == ""   # an old driver: let it try

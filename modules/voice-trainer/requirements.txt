@@ -1,10 +1,11 @@
 # Pinned: `pip install -r` runs automatically when the module is installed,
 # so an unpinned line would pull whatever version is newest that day.
-# PyTorch with CUDA 12.8 (NVIDIA cards from the RTX 20 series on) comes from PyTorch's
+# PyTorch with CUDA 13.0 (NVIDIA cards from the RTX 20 series on) comes from PyTorch's
 # own package index; everything else from PyPI. About 3 GB.
---extra-index-url https://download.pytorch.org/whl/cu128
-torch==2.9.1+cu128
-torchaudio==2.9.1+cu128
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.13.0+cu130
+# TorchAudio 2.11 supports PyTorch 2.11 and later.
+torchaudio==2.11.0+cu130
 numpy==2.5.5
 soundfile==0.14.0
 tqdm==4.70.1

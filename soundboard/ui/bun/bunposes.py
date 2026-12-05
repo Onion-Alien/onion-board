@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPixmap
 
 from soundboard.ui.kit import theme
 from soundboard.ui.bun.bunshapes import _ellipse
@@ -30,22 +30,54 @@ POSES = {
     "restore": ("restore", {"look": -0.5}),
     "radio": ("radio", {"blink": 1.0}),
     "running": ("window", {"smug": True}),
+    # the sound library's choices (best, balanced, small files): a studio, a desk at
+    # home, out walking with a boombox
+    "studio": ("studio", {"look": 0.5, "mouth": 0.35}),
+    "desk": ("desk", {"blink": 1.0, "mouth": 0.4}),
+    "boombox": ("boombox", {"stand": True, "kick": 0.8, "mouth": 0.5, "nod": -6.0}),
 }
 PROP_NAMES = tuple(v[0] for v in POSES.values())
-BOTH = {"controller", "card", "bubble", "frame", "puzzle", "restore", "window"}
+BOTH = {"controller", "card", "bubble", "frame", "puzzle", "restore", "window", "studio",
+        "desk", "boombox"}
 # (viewer's left paw, right paw); None: that arm stays on his tummy
 PAWS = {"sing": ((26, 99), (87, 95)), "controller": ((36, 109), (64, 109)),
         "server": (None, (61, 103)), "mixer": (None, (80, 103)),
         "card": ((34, 104), (66, 104)), "bubble": ((31, 105), (69, 105)),
         "frame": ((31, 103), (69, 103)), "puzzle": ((22, 104), (78, 104)),
         "fixmic": (None, (64, 104)), "restore": ((36, 99), (64, 99)),
-        "radio": (None, (84, 107)), "window": ((30, 98), (70, 98))}
+        "radio": (None, (84, 107)), "window": ((30, 98), (70, 98)),
+        "studio": ((36, 106), (62, 104)), "desk": ((37, 104), (63, 104)),
+        "boombox": ((25, 101), (75, 101))}
+RED = QColor("#ff5b6e")
 
 
 def pose_args(name: str) -> tuple[str | None, dict]:
     """(prop, keywords) of pose `name`; an unknown name is plain Bun."""
     prop, kw = POSES.get(name, (None, {}))
     return prop, dict(kw)
+
+
+STAND_FOOT = 144.0   # a standing pose's lowest point on his canvas (his feet)
+
+
+def pose_pixmap(name: str, height: int, dpr: float = 1.0) -> QPixmap:
+    """Bun in pose `name` in the current theme, the whole picture `height` px tall: room
+    above him for an upright ear or a hat and either side for his props, and under him
+    for a standing pose's legs (so he's a little smaller standing up)."""
+    from soundboard.ui.bun.bunny import draw_bunny   # (bunny imports this module)
+    from soundboard.ui.bun.bunpalette import H, ROOM_SIDE, ROOM_TOP, W
+    prop, kw = pose_args(name)
+    bottom = STAND_FOOT if kw.get("stand") else H
+    s = height * dpr / (ROOM_TOP + bottom)
+    img = QImage(max(1, math.ceil((W + 2 * ROOM_SIDE) * s)), max(1, math.ceil(height * dpr)),
+                 QImage.Format.Format_ARGB32_Premultiplied)
+    img.fill(Qt.GlobalColor.transparent)
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    draw_bunny(p, QRectF(ROOM_SIDE * s, ROOM_TOP * s, W * s, H * s), prop, **kw)
+    p.end()
+    img.setDevicePixelRatio(dpr)
+    return QPixmap.fromImage(img)
 
 
 def _cols():
@@ -286,7 +318,109 @@ def draw_pose_prop(p: QPainter, prop: str, ink: QPen, fur: QColor):
         p.drawPath(moon)
         for x, y, k in ((94, 52, 1.0), (101, 41, 0.8)):
             _line(p, [(x, y), (x + 5 * k, y), (x, y + 5 * k), (x + 5 * k, y + 5 * k)], acc, 2.0)
+    elif prop == "studio":
+        _studio(p, ink, fur, acc, lt, dk)
+    elif prop == "desk":
+        _desk(p, ink, fur, acc, lt, dk)
+    elif prop == "boombox":
+        _boombox(p, ink, fur, acc, lt, dk)
     p.restore()
+
+
+def _speaker(p, x, y, w, h, ink, body, cone, tweeter=True):
+    """A box speaker: a woofer low down and (`tweeter`) a small one over it."""
+    p.setPen(ink)
+    p.setBrush(body)
+    p.drawRoundedRect(QRectF(x, y, w, h), 3, 3)
+    r = min(w, h) * 0.34
+    _ellipse(p, x + w / 2, y + h - r - 3.5, 2 * r, 2 * r, cone, ink)
+    _ellipse(p, x + w / 2, y + h - r - 3.5, r * 0.7, r * 0.7, body, None)
+    if tweeter:
+        _ellipse(p, x + w / 2, y + 6, r, r, cone, ink)
+
+
+def _studio(p, ink, fur, acc, lt, dk):
+    """Best quality: a recording studio. A monitor speaker on a stand at his side, a big
+    mic on a boom arm by his mouth, and both paws on a mixing desk's faders, its level
+    lights up into the red."""
+    _speaker(p, 0, 80, 17, 26, ink, dk, lt)                            # the monitor
+    p.setBrush(dk)
+    p.drawRoundedRect(QRectF(6.5, 106, 4, 8), 1.5, 1.5)                 # ... its stand
+    _line(p, [(100, 50), (97, 72), (92, 84)], ink.color(), 4.4)         # the boom arm,
+    _line(p, [(100, 50), (97, 72), (92, 84)], dk, 2.4)                  # outlined
+    p.save()
+    p.translate(88, 90)
+    p.rotate(-35)
+    p.setPen(ink)
+    p.setBrush(lt)
+    p.drawRoundedRect(QRectF(-6.5, -11, 13, 22), 6.5, 6.5)             # the mic
+    p.setPen(QPen(acc, 1.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    for dy in (-5, -1.5, 2):
+        p.drawLine(QPointF(-4.2, dy), QPointF(4.2, dy))
+    p.setPen(ink)
+    p.setBrush(dk)
+    p.drawRoundedRect(QRectF(-7.5, 7, 15, 4.5), 2, 2)                  # its mount
+    p.restore()
+    p.setPen(ink)
+    p.setBrush(acc)
+    p.drawRoundedRect(QRectF(16, 98, 74, 20), 4, 4)                    # the desk
+    p.setPen(QPen(dk, 2.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    for x in (26, 36, 46, 56, 66):                                      # fader slots
+        p.drawLine(QPointF(x, 102), QPointF(x, 114))
+    p.setPen(ink)
+    p.setBrush(lt)
+    for x, y in ((26, 110), (36, 104), (46, 107), (56, 109), (66, 103)):
+        p.drawRoundedRect(QRectF(x - 3, y - 1.8, 6, 3.6), 1, 1)        # their caps
+    p.setPen(Qt.PenStyle.NoPen)
+    for i, col in enumerate((GREEN, GREEN, GREEN, GOLD, RED)):          # the level lights
+        p.setBrush(col)
+        p.drawRoundedRect(QRectF(75, 113 - i * 3.0, 10, 2.2), 1, 1)
+    _paw(p, 36, 106, fur, ink)
+    _paw(p, 62, 104, fur, ink)
+
+
+def _desk(p, ink, fur, acc, lt, dk):
+    """Balanced: his desk at home. A keyboard under his paws and a small speaker each
+    side, on a wooden desk top."""
+    p.setPen(ink)
+    p.setBrush(QColor("#c98f5b"))
+    p.drawRoundedRect(QRectF(2, 109, 96, 9), 3, 3)                      # the desk top
+    _speaker(p, 2, 84, 15, 25, ink, dk, lt)
+    _speaker(p, 83, 84, 15, 25, ink, dk, lt)
+    p.setPen(ink)
+    p.setBrush(acc)
+    p.drawRoundedRect(QRectF(24, 98, 52, 13), 3, 3)                    # the keyboard
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(lt)
+    for row, y in enumerate((101.2, 105.2)):
+        for i in range(8 - row):
+            p.drawRoundedRect(QRectF(27.5 + row * 3 + i * 5.7, y, 4, 2.6), 0.8, 0.8)
+    _paw(p, 37, 104, fur, ink)
+    _paw(p, 63, 104, fur, ink)
+
+
+def _boombox(p, ink, fur, acc, lt, dk):
+    """Small files: out walking with a boombox, held up in front of him by its sides,
+    the music coming out of it."""
+    _line(p, [(36, 89), (38, 82), (62, 82), (64, 89)], ink.color(), 4.4)   # the handle,
+    _line(p, [(36, 89), (38, 82), (62, 82), (64, 89)], dk, 2.4)            # outlined
+    p.setPen(ink)
+    p.setBrush(acc)
+    p.drawRoundedRect(QRectF(22, 88, 56, 26), 5, 5)                    # the box
+    for x in (34, 66):                                                  # its speakers
+        _ellipse(p, x, 102, 17, 17, dk, ink)
+        _ellipse(p, x, 102, 8, 8, lt, None)
+    p.setBrush(PAPER)
+    p.drawRoundedRect(QRectF(44.5, 94, 11, 8), 1.5, 1.5)               # the tape
+    p.setBrush(lt)
+    p.setPen(Qt.PenStyle.NoPen)
+    for x in (45.5, 49, 52.5):
+        p.drawRoundedRect(QRectF(x, 106, 2.6, 3.2), 0.8, 0.8)          # its buttons
+    _paw(p, 24, 101, fur, ink)
+    _paw(p, 76, 101, fur, ink)
+    _note(p, 85, 80, acc, 0.8)
+    for y, w in ((118, 9), (124, 13), (130, 8)):                         # he's on the move
+        _line(p, [(16 - w, y), (16, y)], QColor(theme.T["muted"]), 2.0)
 
 
 def _oval(cx, cy, r) -> QPainterPath:
