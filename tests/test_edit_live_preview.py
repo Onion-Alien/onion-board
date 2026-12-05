@@ -8,7 +8,9 @@ from test_mainwindow import window  # noqa: F401
 
 from soundboard.audio import livefx, soundfx
 from soundboard.audio.engine import SR
+from soundboard.audio.sendfx import SafetyLimiter
 from soundboard.ui.window import editcontrol
+from enginemix import block
 
 
 def music(seconds=1.5):
@@ -21,7 +23,7 @@ def music(seconds=1.5):
 
 
 def played(e, sid, blocks=600):
-    return np.concatenate([e._render("mon", 480) for _ in range(blocks)])
+    return np.concatenate([block(e, "mon", 480) for _ in range(blocks)])
 
 
 @pytest.mark.parametrize("fx", [
@@ -29,16 +31,16 @@ def played(e, sid, blocks=600):
     {"live": [{"reverb": 0.7, "crunch": 0.4}, {"muffle": 0.5, "volume": 160.0}],
      "gain_db": 6.0},
 ])
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_live_stage_sounds_like_the_baked_sound(fx):
     """The same LiveFx code, run on the playing sound, gives what Save bakes: within
     -54 dB of it, its echo / reverb tail included (the bake trims that tail)."""
     x = music()
     baked = soundfx.render(x, fx)
     e = engine_with("mon")
+    e.mon_vol = 1.0
     e.set_sound_live("a", soundfx.live_split(fx)[1])
     v = e.play("a", x, 1.0)
-    y = played(e, "a")
+    y = played(e, "a")[SafetyLimiter(SR).la:]   # (the headphones' limiter is 3 ms behind)
     assert v.finished                          # the tail rang out, then it ended
     loud = np.flatnonzero(np.abs(y).max(1) > 1e-3)
     assert abs(loud[-1] - len(baked)) < 0.15 * SR   # about as long as the baked one
@@ -46,16 +48,15 @@ def test_the_live_stage_sounds_like_the_baked_sound(fx):
     assert np.abs(y[:n] - baked).max() < 2e-3
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_stage_reaches_the_playing_sound_and_fades_off():
     e = engine_with("mon")
     v = e.play("a", song(2.0), 1.0)
     p = e.play("a:preview", song(2.0), 1.0, preview=True)
-    e._render("mon", 480)
+    block(e, "mon", 480)
     stage = (1.0, 0.0, ({"bass": 6.0},), 1.0)
     e.set_sound_live("a", stage)
     assert v.live == stage and p.live is None    # (a preview is left alone)
-    e._render("mon", 480)
+    block(e, "mon", 480)
     e.set_sound_live("a", None)
     assert v.live == livefx.NO_STAGE and "a" not in e.sound_live
     v2 = e.play("a", song(2.0), 1.0, mode="overlap")
@@ -74,13 +75,12 @@ def test_set_later_leaves_the_playing_copy_its_stage():
     assert e._current("a").live is None
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_speed_reads_the_sound_faster():
     e = engine_with("mon")
     e.set_sound_live("a", (2.0, 0.0, (), 1.0))
     v = e.play("a", song(1.0), 1.0)
     for _ in range(25):                          # 0.25 s at 2x: half of it
-        e._render("mon", 480)
+        block(e, "mon", 480)
     assert v.progress() == pytest.approx(0.5, abs=0.02)
 
 
@@ -172,14 +172,13 @@ def test_volume_is_heard_at_once_and_cancel_puts_it_back(counted, qapp, monkeypa
     assert gains[-1] == ("s0", pytest.approx(win.gain_for(win.meta("s0"))))
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_volume_line_reaches_the_playing_sound_but_not_a_loop_or_preview():
     """Engine.set_line: the copy playing follows the new line from where it is."""
     e = engine_with("mon")
     v = e.play("a", song(2.0), 1.0)
     p = e.play("a:preview", song(2.0), 1.0, preview=True)
     loop = e.play("b", song(2.0), 1.0, loop=True)
-    before = np.abs(e._render("mon", 4800)).max()
+    before = np.abs(block(e, "mon", 4800)).max()
     quiet = [[0, 0.1, 0], [1, 0.1, 0]]
     e.set_line("a", quiet)
     e.set_line("b", quiet)
@@ -187,8 +186,8 @@ def test_a_volume_line_reaches_the_playing_sound_but_not_a_loop_or_preview():
     e.stop("a:preview")
     e.stop("b")
     for _ in range(5):
-        e._render("mon", 480)
-    assert np.abs(e._render("mon", 4800)).max() < before * 0.2   # a tenth as loud now
+        block(e, "mon", 480)
+    assert np.abs(block(e, "mon", 4800)).max() < before * 0.2   # a tenth as loud now
     e.set_line("a", [])
     assert v.line is None                         # the plain fades again
 
