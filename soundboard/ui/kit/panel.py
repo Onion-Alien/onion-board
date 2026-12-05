@@ -489,7 +489,8 @@ def paint_once_settled(w: QWidget):
         # page → scroll area are laid out again, one level per pass
         for _pass in range(6):
             QApplication.sendPostedEvents()
-        top.setUpdatesEnabled(True)
+        if qt_valid(top):   # (a delete waiting among them may have been carried out)
+            top.setUpdatesEnabled(True)
     QTimer.singleShot(0, top, done)   # after the other toggled slots fill it
 
 

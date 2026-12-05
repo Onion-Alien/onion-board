@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import TYPE_CHECKING, cast
+from collections.abc import Generator
+from typing import TYPE_CHECKING, Any, cast
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -20,6 +21,7 @@ from soundboard.online import net
 from soundboard.core import achievements, usage
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, icons
+from soundboard.ui.kit.steps import finish
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
@@ -43,8 +45,13 @@ log = logging.getLogger(__name__)
 # the voice changer, its hotkeys, the phone remote and Onion Watch run from them even
 # while another tab is open.
 LAZY = ("radio", "apps", "store", "pocket")
-# how long the circle is up before the tab is made (so it's drawn first)
-LAZY_WAIT_MS = 30
+# A tab's first open begins it once its circle is drawn; this long at most if no frame
+# comes (a hidden window)
+LAZY_WAIT_MS = 200
+# A tab's first open makes it a piece at a time, about this long a frame, so the circle
+# keeps turning and the window keeps answering. In one go, Radio held the window for
+# half a second on a fast PC and over 4 s on a busy one.
+STEP_S = 0.012
 
 TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
 TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
@@ -146,6 +153,11 @@ class TabControl(Controller):
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
         self._key_shortcuts: list[QShortcut] = []
+        # LAZY tabs being made a piece at a time (_make_steps), and the ones done, waiting
+        # to be put in (windowtabs._made_tab)
+        self._making: dict[str, Generator] = {}
+        self.made: dict[str, Any] = {}
+        self._make_start: dict[str, tuple[float, float]] = {}   # (began, longest piece)
 
     def _radio_live(self, on: bool):
         mw = self.mw
@@ -406,6 +418,9 @@ class TabControl(Controller):
         old = getattr(mw, key)
         if not isinstance(old, taboff.TabLoading):
             return old
+        making = self._making.pop(key, None)
+        if making is not None:   # being made a piece at a time: the rest now
+            finish(making)
         t0 = time.perf_counter()
         before = old.previousInFocusChain()   # where its page is in Tab's order: the
         while (before is not None and before is not old       # last control before it
@@ -423,18 +438,86 @@ class TabControl(Controller):
         for w in (new, *new.findChildren(QWidget)):   # names for icon-only buttons
             if isinstance(w, a11y.KINDS):              # (as the window's at the start)
                 a11y.label(w)
-        log.info("%s tab made on first open in %.0f ms", key,
-                 (time.perf_counter() - t0) * 1000)
+        took = (time.perf_counter() - t0) * 1000
+        began = self._make_start.pop(key, None)
+        if began is None:
+            log.info("%s tab made on first open in %.0f ms", key, took)
+        else:
+            log.info("%s tab made on first open in %.0f ms, a piece at a time "
+                     "(the longest %.0f ms, putting it in %.0f ms)", key,
+                     (time.perf_counter() - began[0]) * 1000, began[1] * 1000, took)
         return new
 
     def _open_lazy(self, i: int):
         """A tab opened: one not made yet (LAZY) shows its circle for a moment, then is
-        made, after the circle's first frame is on screen."""
+        made a piece at a time (_make_steps), its circle turning in between."""
         mw = self.mw
         key = TAB_KEYS[i] if 0 <= i < len(TAB_KEYS) else ""
-        if key in self.LAZY and isinstance(getattr(mw, key), taboff.TabLoading):
-            QTimer.singleShot(LAZY_WAIT_MS, mw, lambda: not mw._shut_down
-                              and self.load_tab(key))
+        loading = getattr(mw, key, None)
+        if (key in self.LAZY and isinstance(loading, taboff.TabLoading)
+                and key not in self._making and key not in self.made):
+            self._making[key] = self._make_steps(key)
+            # begun once the circle is on screen, or after a moment if no frame comes
+            # (a hidden or minimised window draws nothing)
+            go = lambda: QTimer.singleShot(0, mw, lambda: self._first_step(key))  # noqa: E731
+            if loading.drawn:
+                go()
+            else:
+                loading.painted.connect(go, Qt.ConnectionType.SingleShotConnection)
+            QTimer.singleShot(LAZY_WAIT_MS, mw, lambda: self._first_step(key))
+
+    def _first_step(self, key: str):
+        if key not in self._make_start:   # (not begun yet: the circle's frame or the wait)
+            self._step(key)
+
+    def _make_steps(self, key: str):
+        """Make the `key` tab a piece at a time, then style it (Qt does that for the whole
+        tab the first time it's shown, in one go) a few widgets at a time, in the place
+        it's shown in, still hidden. It's put in by load_tab."""
+        mw = self.mw
+        tab = yield from mw._new_tab(key)   # (on its own: nothing reaches it half-made)
+        yield
+        tab.hide()
+        if key == "radio":
+            mw.radio_page.addWidget(tab)   # (not the page shown: stays hidden)
+        elif (here := getattr(mw, key).parentWidget()) is not None:
+            tab.setParent(here)
+        yield
+        for w in reversed(tab.findChildren(QWidget)):   # the innermost first: each
+            w.ensurePolished()                          # call styles just one widget
+            yield
+        tab.ensurePolished()
+        self.made[key] = tab
+
+    def _step(self, key: str):
+        """The next pieces of a tab being made (_make_steps), for about STEP_S; once it's
+        all made, it's put in place of its circle."""
+        mw = self.mw
+        making = self._making.get(key)
+        if making is None or mw._shut_down:
+            return
+        start = time.perf_counter()
+        self._make_start.setdefault(key, (start, 0.0))
+        done = False
+        while not done and time.perf_counter() - start < STEP_S:
+            try:
+                next(making)
+            except StopIteration:
+                done = True
+        began, longest = self._make_start[key]
+        self._make_start[key] = (began, max(longest, time.perf_counter() - start))
+        if not done:
+            QTimer.singleShot(0, mw, lambda: self._step(key))
+            return
+        self._making.pop(key, None)
+        if isinstance(getattr(mw, key), taboff.TabLoading):
+            self.load_tab(key)
+        else:   # switched off while it was made
+            self._make_start.pop(key, None)
+            tab = self.made.pop(key, None)
+            if tab is not None:
+                tab.shutdown()
+                tab.deleteLater()
 
     def _swap_tab(self, key: str, now: bool = False):
         """Put a freshly made `key` tab (or its stand-in) in place of the one there:
