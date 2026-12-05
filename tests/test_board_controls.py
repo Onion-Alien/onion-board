@@ -587,7 +587,8 @@ def test_ticking_others_hear_it_moves_nothing_in_the_rail(window, qapp):
         qapp.processEvents()
         kids = [w.rail, *w.rail.findChildren(QWidget)]
         return ([(c.mapTo(w, QPoint(0, 0)), c.size()) for c in kids if c.isVisibleTo(w)],
-                w.mic_lbl.width(), w.chk_mic.mapTo(w, QPoint(0, 0)))
+                # (the title's box: its words and the volume ▾ after them, one width)
+                w.mic_lbl.parentWidget().width(), w.chk_mic.mapTo(w, QPoint(0, 0)))
 
     assert w.chk_mic.isChecked() and w.rail._compact
     before = geometry()
