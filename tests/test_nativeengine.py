@@ -1151,6 +1151,12 @@ LINE_PLANS = {
     "with its own live stage": dict(stage=(1.2, 2.0, ({"echo": 0.4},), 1.3)),
     "dragged mid-way, then taken off": dict(drag=True),
     "with a fade-out it replaces": dict(fade_out=0.2),
+    "a long bendy line, sought back and on": dict(line=tuple(
+        (round(0.9 * k / 255, 5), round(0.5 + 0.5 * np.sin(k * 0.7), 4),
+         round(float(np.sin(k * 1.3)), 3)) for k in range(256)), seek=True),
+    "a long bendy line, sped up and dragged": dict(line=tuple(
+        (round(0.9 * k / 255, 5), round(0.5 + 0.5 * np.cos(k * 0.4), 4),
+         round(float(np.cos(k)), 3)) for k in range(256)), speed=1.6, drag=True),
 }
 
 
@@ -1169,6 +1175,8 @@ def test_a_sounds_volume_line_is_the_python_one(plan):
     n = nativeengine.NativeEngine(LIBS)
 
     def change(eng, i):
+        if cfg.get("seek") and i in (30, 45):
+            eng.seek("song", 0.1 if i == 30 else 0.6)   # (back, then on past where it was)
         if not cfg.get("drag"):
             return
         if i == 20:
@@ -1179,7 +1187,8 @@ def test_a_sounds_volume_line_is_the_python_one(plan):
         n.close()
         heard(n, SEND)
         e.native = n
-        v = e.play("song", music(0.9, amp=0.4), 0.9, line=LINE, fade_out=cfg.get("fade_out", 0.0))
+        v = e.play("song", music(0.9, amp=0.4), 0.9, line=cfg.get("line", LINE),
+                   fade_out=cfg.get("fade_out", 0.0))
         assert v is not None and v.line is not None
         if "stage" in cfg:
             v.live = cfg["stage"]
@@ -1188,6 +1197,18 @@ def test_a_sounds_volume_line_is_the_python_one(plan):
         np.testing.assert_allclose(a, b, atol=1e-4)
     finally:
         n.close()
+
+
+@needs_dll
+def test_three_sounds_at_three_speeds_keep_their_filters(nat):
+    """Sounds read faster at speeds of their own each need their own lowpass: made once each,
+    not over and over as they take turns."""
+    misses = nat.lane_counters(HEAR)["aa_misses"]
+    for k, sp in enumerate((1.3, 1.7, 2.2)):
+        nat.play(HEAR, music(1.0, seed=k + 4), 0.3, speed=sp)
+    for _ in range(20):
+        assert np.abs(nat.render(HEAR, B)).max() > 0.0
+    assert nat.lane_counters(HEAR)["aa_misses"] == misses + 3
 
 
 @needs_dll

@@ -129,6 +129,7 @@ constexpr double MIN_SPEED = 0.025, MAX_SPEED = 40.0;
 constexpr double MAX_ST = 80.0;   // semitones (Redline + Keep pitch reaches ~76)
 constexpr double AA_DB = 70.0;         // (engineparts.AA_DB: aa_own)
 constexpr int AA_MAX = 1023;
+constexpr int AA_OWN = 8;              // speed filters kept per lane (aa_own), the oldest made over
 constexpr int MAX_LINE = 256;          // points in a sound's volume line (more: thinned first)
 constexpr int LINE_Q = 64;             // volume lines queued per lane (a power of two)
 constexpr int LINE_PEND = 16;          // lines held for a voice whose PLAY hasn't come yet
@@ -198,6 +199,12 @@ struct Line {
     double t[MAX_LINE], lv[MAX_LINE], c[MAX_LINE];
 };
 
+// where a voice last was on its line (line_gain): the part, and the bend of part e_i
+struct LineAt {
+    int i, e_i;
+    double e;
+};
+
 struct LineMsg {
     u32 handle;
     int pad_;
@@ -235,6 +242,7 @@ struct Voice {
     int staged;     // waiting for its StageSet (F_STAGED): blocks waited
     float tail0;    // its fade-out before the end as played (a volume line replaces it)
     Line line;      // its volume line (n 0: none)
+    LineAt lc;      // ...where it last was on it
 };
 
 // A biquad cascade's coefficients, b0 b1 b2 a1 a2 per section (divided by a0)
@@ -561,7 +569,7 @@ struct Lane {
     struct OwnAa {
         int key = -1, n = 0;
         float h[AA_MAX];
-    } aa_own[2];
+    } aa_own[AA_OWN];
     int aa_next = 0;
     // what Python reads
     std::atomic<float> peak{0.0f};
@@ -763,6 +771,8 @@ void ramp_to(Voice &v, float target, float secs) {
 
 void set_line(Voice &v, const Line &ln) {
     v.line = ln;
+    v.lc.i = 0;
+    v.lc.e_i = -1;
     v.tail = ln.n ? 0.0f : v.tail0;   // (a line does the fade out itself)
 }
 
@@ -794,27 +804,39 @@ void take_lines(Lane *L) {
     }
 }
 
-// the line's level at `sec` seconds into a sound `len` seconds long (volumeline.gain_of)
-inline float line_gain(const Line &ln, double sec) {
+// the line's level at `sec` seconds into a sound `len` seconds long (volumeline.gain_of).
+// `lc` remembers the part it was last in, so the next look starts there, not at point 0
+inline float line_gain(const Line &ln, double sec, LineAt &lc) {
     const int n = ln.n;
     double at = sec < 0.0 ? 0.0 : (sec > ln.t[n - 1] ? ln.t[n - 1] : sec);
-    int i = 0;   // searchsorted(ts, at, side="right") - 1, into [0, n - 2]
+    // searchsorted(ts, at, side="right") - 1, into [0, n - 2]. The points are in order
+    // (ob_eng_line), so the last answer is a place to go on from while its point is still at
+    // or before `at`; otherwise (a seek back, a loop) from the start
+    int i = lc.i;
+    if (i < 0 || i >= n || (i > 0 && !(ln.t[i] <= at)))
+        i = 0;
     while (i + 1 < n && ln.t[i + 1] <= at)
         ++i;
+    lc.i = i;
     if (i > n - 2)
         i = n - 2;
     const double span = ln.t[i + 1] - ln.t[i];
     double u = (at - ln.t[i]) / (span > 0.0 ? span : 1.0);
     u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
-    if (ln.c[i] != 0.0)
-        u = pow(u, pow(2.0, ln.c[i] * LINE_BEND));
+    if (ln.c[i] != 0.0) {
+        if (lc.e_i != i) {   // (each part's bend, worked out once)
+            lc.e = pow(2.0, ln.c[i] * LINE_BEND);
+            lc.e_i = i;
+        }
+        u = pow(u, lc.e);
+    }
     return (float)(ln.lv[i] + (ln.lv[i + 1] - ln.lv[i]) * u);
 }
 
 // the line's level at frame i of a block that starts at p0, read at sp (in float32 as
 // EngineRender._render has it: at = p_start + vspeed * arange, over per_s = RATE * step)
-inline float line_at(const Voice &v, float p0, float sp, int i) {
-    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)));
+inline float line_at(Voice &v, float p0, float sp, int i) {
+    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)), v.lc);
 }
 
 void apply(Lane *L, const Cmd &m) {
@@ -868,6 +890,8 @@ void apply(Lane *L, const Cmd &m) {
         }
         v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? (float)(m.c * RATE * m.speed) : 0.0f;
         v->line.n = 0;
+        v->lc.i = 0;
+        v->lc.e_i = -1;
         if (m.flag & F_LINE) {   // its line came first (ob_eng_line): it's queued or held
             take_lines(L);
             for (auto &p : L->lpend)
@@ -980,7 +1004,8 @@ const float *aa_own(Lane *L, double sp, int *n) {
             return c.h;
         }
     L->aa_miss.fetch_add(1, std::memory_order_relaxed);
-    auto &c = L->aa_own[L->aa_next++ & 1];
+    auto &c = L->aa_own[L->aa_next];
+    L->aa_next = (L->aa_next + 1) % AA_OWN;
     const double k = key / 1000.0, pi = 3.14159265358979323846;
     const double width = 0.2 / k, beta = 0.1102 * (AA_DB - 8.7);
     int taps = (int)ceil((AA_DB - 8.0) / (2.285 * 2.0 * pi * width)) | 1;
