@@ -48,6 +48,11 @@ Speed and pitch are independent: pitch is a high-quality resample (which also
 changes length), then a phase vocoder stretches the result to the length the
 speed asks for. With `tape` on and no extra pitch the stretch is skipped
 entirely, so nightcore / slowed versions are a pure resample.
+
+Every sample goes through C++: the resample is soxr's, the EQ dsp.SosRun's, the voice
+effects their C++ twins (voicefx.native; an add-on's own effect stays as it's written),
+and the stretch and the steps around it bakenative's (native/dsp/obdsp.cpp). This module
+only plans the work and hands the audio from one step to the next.
 """
 from __future__ import annotations
 
@@ -60,7 +65,7 @@ import math
 import numpy as np
 import soxr
 
-from soundboard.audio import dsp, eq, livefx, volumeline
+from soundboard.audio import bakenative, dsp, eq, livefx, volumeline
 from soundboard import voicefx
 from soundboard.audio.engine import SR
 
@@ -346,9 +351,9 @@ def _say(x: np.ndarray, voice: dict, cancel=None, progress=None) -> np.ndarray:
     if not ai or not len(x):
         return x
     from soundboard.speech import soundvoice
-    f = x.astype(F32) * F32(1 / 32767.0) if x.dtype == np.int16 else x.astype(F32)
+    f = bakenative.to_float(x)
     try:
-        y = soundvoice.render(f.mean(axis=1), SR, ai["id"], ai.get("pitch", 0.0),
+        y = soundvoice.render(bakenative.mono(f), SR, ai["id"], ai.get("pitch", 0.0),
                               cancel=cancel or (lambda: False), progress=progress)
     except soundvoice.Unavailable as e:
         if cancel is None or not cancel():
@@ -447,15 +452,15 @@ def own(y: np.ndarray, part: dict, scale: float) -> np.ndarray:
     f = clean({k: part[k] for k in PART_FX if k in part})
     if not is_neutral(f):
         n = max(1, int(round(len(y) / f["speed"])))
-        y = render(y / F32(scale), f)[:n] * F32(scale)
+        y = bakenative.scale(render(bakenative.scale(y, div=scale), f)[:n], mul=scale)
     vol = float(part.get("volume", 1.0))
     if abs(vol - 1.0) >= 1e-3:
-        y = y * F32(vol)
+        y = bakenative.scale(y, mul=vol)
     # its volume line (or the one its fades and their levels make)
     line = part_line(part)
     if line:
-        env = volumeline.gain(line, np.arange(len(y)) / SR, len(y) / SR)
-        y = y * env[:, None]
+        y = bakenative.scale(y)   # (writable float32: the line goes on in place)
+        bakenative.line(y, volumeline.points(line, len(y) / SR), SR)
     return y
 
 
@@ -512,27 +517,28 @@ def join(x: np.ndarray, splices: list[list[float]],
         a, b = min(int(round(a * SR)), len(x)), min(int(round(b * SR)), len(x))
         if b - a >= int(MIN_TRIM_S * SR):
             part = own_fx[i] if own_fx and i < len(own_fx) else {}
-            parts.append(own(x[a:b].astype(F32), part, scale) if part else x[a:b])
+            parts.append(own(bakenative.to_float(x[a:b], scale=False), part, scale)
+                         if part else x[a:b])
     if not parts:
         return x
     if len(parts) == 1:
         y = parts[0]
         if x.dtype == np.int16 and y.dtype != np.int16:
-            return np.round(np.clip(y, -32768, 32767)).astype(np.int16)
+            return bakenative.to_i16(y)
         return y
-    ramp = np.linspace(0.0, 1.0, int(JOIN_S * SR), endpoint=False, dtype=F32)[:, None]
-    n = len(ramp)
+    n = int(JOIN_S * SR)
     out = []
     for i, part in enumerate(parts):
-        y = part.astype(F32) if part.dtype != F32 else part.copy()
+        y = bakenative.to_float(part, scale=False)   # (a copy: the ramps go on in place)
         if i:
-            y[:n] *= ramp[:len(y)]
+            bakenative.ramp(y[:n], n)
         if i < len(parts) - 1:
-            y[-n:] *= ramp[::-1][-len(y[-n:]):]
+            m = min(n, len(y))
+            bakenative.ramp(y[len(y) - m:], n, n - m, down=True)
         out.append(y)
     y = np.concatenate(out)
     if x.dtype == np.int16:   # (a splice's own boost can go past full scale)
-        return np.round(np.clip(y, -32768, 32767)).astype(np.int16)
+        return bakenative.to_i16(y)
     return y
 
 
@@ -651,8 +657,7 @@ def _pieces(x: np.ndarray):
     """(n, 2) int16 or float audio as float32 pieces (int16 scaled to [-1, 1])."""
     chunk = CHUNK
     for i in range(0, len(x), chunk):
-        y = x[i:i + chunk]
-        yield y.astype(F32) * F32(1 / 32767.0) if y.dtype == np.int16 else y.astype(F32)
+        yield bakenative.to_float(x[i:i + chunk])
 
 
 def _exactly(pieces, n: int):
@@ -719,82 +724,23 @@ class _Window:
 
 def _stretch(pieces, n: int, factor: float, n_fft: int = 2048, hop: int = 512,
              chunk: int = 64):
-    """stretch() of the n frames the pieces hold, given out in pieces as they're done."""
+    """stretch() of the n frames the pieces hold, given out in pieces as they're done
+    (the frames' maths in C++: bakenative.Stretch; this only cuts the input up)."""
     out_len = int(round(n * factor))
     ha = hop / factor                        # analysis hop (fractional)
-    win = np.hanning(n_fft + 1)[:-1].astype(F32)
     src = _Window(pieces, n, n_fft)
     n_frames = int(np.ceil((n + n_fft) / ha)) + 1
     starts = np.minimum(np.round(np.arange(n_frames) * ha).astype(np.int64), n + n_fft)
     lead = int(round(n_fft * factor))         # the zero padding, stretched
+    run = bakenative.Stretch(n_fft, hop, chunk)
     sent = 0
-    # overlap-add accumulators for one chunk of frames plus the overlap it leaves;
-    # acc[0] is output-timeline position `base` (output frame 0 is `lead`)
-    acc = np.zeros((chunk * hop + n_fft, 2), np.float64)
-    wacc = np.zeros(chunk * hop + n_fft, np.float64)
-    bins = np.arange(n_fft // 2 + 1)
-    omega = 2 * np.pi * bins / n_fft         # expected phase advance per sample
-    idx = np.arange(n_fft)
-    win2 = win.astype(np.float64) ** 2
-    prev_ang = None
-    prev_phase = None
-    prev_start = 0
     for c0 in range(0, n_frames, chunk):
         st = starts[c0:c0 + chunk]
-        k = len(st)
         span = src.get(int(st[0]), int(st[-1]) + n_fft)
-        frames = span[(st - st[0])[:, None] + idx]         # (k, n_fft, 2)
-        spec = np.fft.rfft(frames * win[None, :, None], axis=1)
-        mid = spec[..., 0] + spec[..., 1]
-        ang = np.angle(mid)
-        mag = np.abs(spec)
-        # true hop between consecutive frames (the rounding makes it vary by a sample)
-        d = np.diff(np.concatenate([[prev_start], st])).astype(np.float64)
-        pa = np.vstack([ang[:1] if prev_ang is None else prev_ang[None], ang[:-1]])
-        dphi = ang - pa - omega[None] * d[:, None]
-        dphi = (dphi + np.pi) % (2 * np.pi) - np.pi
-        inst = omega[None] + dphi / np.maximum(d, 1)[:, None]
-        adv = inst * hop
-        if prev_phase is None:
-            adv[0] = ang[0]                                # first frame keeps its phase
-            base = 0.0
-        else:
-            base = prev_phase
-        phase = base + np.cumsum(adv, axis=0)
-        # identity phase locking: bins follow their nearest peak's rotation
-        mm = np.abs(mid)
-        peak = np.zeros_like(mm, dtype=bool)
-        peak[:, 1:-1] = (mm[:, 1:-1] >= mm[:, :-2]) & (mm[:, 1:-1] > mm[:, 2:])
-        peak[:, 0] = peak[:, -1] = True
-        ar = np.broadcast_to(bins, mm.shape)
-        left = np.maximum.accumulate(np.where(peak, ar, 0), axis=1)
-        right = np.where(peak, ar, bins[-1] + n_fft)[:, ::-1]
-        right = np.minimum.accumulate(right, axis=1)[:, ::-1]
-        right = np.minimum(right, bins[-1])
-        near = np.where((ar - left) <= (right - ar), left, right)
-        rows = np.arange(k)[:, None]
-        locked = phase[rows, near] + ang - ang[rows, near]
-        rot = np.exp(1j * locked)[..., None]
-        out = np.fft.irfft(mag * rot, n=n_fft, axis=1) * win[None, :, None]
-        for j in range(k):
-            o = j * hop
-            acc[o:o + n_fft] += out[j]
-            wacc[o:o + n_fft] += win2
-        prev_ang, prev_phase, prev_start = ang[-1], phase[-1], st[-1]
-        # everything before the next frame's start is final: normalise and give it out
-        base = c0 * hop
-        done = k * hop if c0 + k < n_frames else k * hop + n_fft
-        w = wacc[:done]
-        w[w < 1e-3] = 1.0
-        a, b = max(base, lead), min(base + done, lead + out_len)
-        if a < b:
-            yield (acc[a - base:b - base] / w[a - base:b - base, None]).astype(F32)
-            sent += b - a
-        keep = len(acc) - done
-        acc[:keep] = acc[done:].copy()
-        acc[keep:] = 0.0
-        wacc[:keep] = wacc[done:].copy()
-        wacc[keep:] = 0.0
+        y = run.run(span, st, c0, n_frames, lead, out_len)
+        if len(y):
+            yield y.copy()
+            sent += len(y)
     if sent < out_len:
         yield np.zeros((out_len - sent, 2), F32)
 
@@ -866,6 +812,23 @@ class _Broken(Exception):
         self.kind, self.chan = kind, chan
 
 
+def _make_effect(cls, cfg: dict):
+    """A voice effect for a sound's render, with its C++ twin (voicefx.native): the twin
+    runs it. An add-on's own effect has none and runs as it's written; the Voice blend &
+    output passes a sound through as it is (its twin only blends a mic chain's end)."""
+    from soundboard.voicefx import native
+    e = cls(SR, cfg)
+    if getattr(cls, "type", "") != "voice_output":
+        native.attach(e)
+    return e
+
+
+def _run_block(e, x: np.ndarray) -> np.ndarray:
+    """One block of mono audio through effect `e`, as the voice changer runs it."""
+    tw = getattr(e, "twin", None)   # (an add-on may skip Effect.__init__)
+    return tw.run(e, x) if tw is not None else e.run(x, SR)
+
+
 def _effects(pieces, fx: dict, skip: set):
     """The active voice effects over the pieces, then TAIL_S more for their tails,
     trimmed back to where it falls silent. Raises _Broken when one fails (the caller
@@ -883,7 +846,7 @@ def _effects(pieces, fx: dict, skip: set):
             e = None
             if (kind, c) not in skip:
                 try:
-                    e = cls(SR, cfg)
+                    e = _make_effect(cls, cfg)
                 except Exception:  # noqa: BLE001 - a module effect that can't even start
                     log.exception("sound effect %r failed to start; skipped", kind)
             inst.append(e)
@@ -911,8 +874,8 @@ def _effects(pieces, fx: dict, skip: set):
                 for i in range(0, len(col), BLOCK):
                     blk = col[i:i + BLOCK]
                     try:
-                        yb = np.asarray(e.run(blk, SR), dtype=F32)
-                        if yb.shape != blk.shape or not np.all(np.isfinite(yb)):
+                        yb = np.asarray(_run_block(e, blk), dtype=F32)
+                        if yb.shape != blk.shape or not bakenative.finite(yb):
                             raise ValueError(f"returned {yb.shape} / non-finite audio")
                     except Exception:  # noqa: BLE001 - a broken module effect is skipped
                         log.exception("sound effect %r failed; skipped", t)
@@ -931,20 +894,13 @@ def _effects(pieces, fx: dict, skip: set):
         if main < len(x):
             tail.append(x[main:])
         at += len(x)
-    x = np.concatenate(tail) if tail else np.zeros((0, 2), F32)
+    x = np.ascontiguousarray(np.concatenate(tail) if tail else np.zeros((0, 2), F32), F32)
     # trim the tail back to where it falls silent: below 1e-3, or to the level the
     # effects settle at once the sound is over (the Radio's static never stops, and
-    # would otherwise keep the whole TAIL_S pad). Decaying tails end well below
-    # 1e-3 inside the pad, so for them the threshold stays at 1e-3.
-    lvl = np.max(np.abs(x), axis=1)
-    floor = float(lvl[-int(0.25 * SR):].max()) if len(lvl) else 0.0
-    thr = max(1e-3, 2.0 * floor)
-    loud = np.flatnonzero(lvl > thr)
-    end = int(loud[-1]) + 1 if len(loud) else 0
-    if thr > 1e-3 and end < len(x):   # cut into a noise bed: fade it out, no click
-        k = min(int(0.02 * SR), len(x) - end)
-        x[end:end + k] *= np.linspace(1, 0, k, dtype=F32)[:, None]
-        end += k
+    # would otherwise keep the whole TAIL_S pad; cut into, it fades out, no click).
+    # Decaying tails end well below 1e-3 inside the pad, so for them the threshold
+    # stays at 1e-3.
+    end = bakenative.tail(x, SR)
     if end:
         yield x[:end]
 
@@ -969,13 +925,13 @@ def _render_pieces(data: np.ndarray, f: dict, skip: set, cancel=None, progress=N
         e = dsp.SosRun(sos)
         pieces = (e.run(p) for p in pieces)
     pieces = _effects(pieces, f, skip)
-    g = F32(10 ** (f["gain_db"] / 20)) if abs(f["gain_db"]) >= 1e-3 else None
+    g = float(F32(10 ** (f["gain_db"] / 20))) if abs(f["gain_db"]) >= 1e-3 else None
     done = 0
     for p in pieces:
         if progress is not None:
             done += len(p)
             progress(share + (1 - share) * min(1.0, done / max(1, n)))
-        yield np.clip(p * g if g is not None else p, -1.0, 1.0)
+        yield bakenative.scale(p, mul=g, clip=True)
 
 
 def render_into(data: np.ndarray, fx: dict | None, start, put, cancel=None,
@@ -1004,8 +960,7 @@ def render(data: np.ndarray, fx: dict | None) -> np.ndarray:
     render goes straight into its cache file instead (library.render_cached)."""
     f = clean(fx)
     if is_neutral(f):
-        x = trim(data, f)
-        return x.astype(F32) * F32(1 / 32767.0) if x.dtype == np.int16 else x.astype(F32)
+        return bakenative.to_float(trim(data, f))
     parts: list[np.ndarray] = []
     render_into(data, f, parts.clear, parts.append)
     x = np.concatenate(parts) if parts else np.zeros((0, 2), F32)
