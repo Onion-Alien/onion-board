@@ -1948,6 +1948,22 @@ def test_a_device_that_wont_open_as_asked_opens_another_way(nat, fails, caplog):
 
 
 @needs_dll
+@pytest.mark.parametrize("lane", [SEND, nativeengine.LANE_STREAM, nativeengine.LANE_COPY])
+def test_only_your_headphones_play_on_the_default_device_in_place_of_theirs(nat, lane):
+    """What others hear (or a copy of it) on your speakers, because its cable wouldn't open:
+    refused, the lane closed (the headphones may stand in, test above)."""
+    ways = nat.open_ways()
+    nat.hold.ob_eng_open_fail(0xFFFF & ~(1 << (len(ways) - 1)))   # (only the default opens)
+    try:
+        assert not nat.open(lane, "a cable", null=True)
+        assert nat.open_way(lane) == -1 and not nat.alive(lane)
+        assert nat.device[lane] is None
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close(lane)
+
+
+@needs_dll
 def test_every_way_failing_refuses_the_lane(nat):
     nat.hold.ob_eng_open_fail(0xFFFF)
     try:

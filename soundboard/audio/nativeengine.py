@@ -338,9 +338,17 @@ class NativeEngine:
             log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
         way = self.open_way(lane)
+        ways = self.open_ways()
+        if name and lane != LANE_HEAR and way == len(ways) - 1:
+            # the default device stood in for a named one: fine for your headphones, never
+            # for what others hear (a cable's send on your speakers) or a copy of it
+            self.close(lane)
+            log.warning("native engine lane %d: %r won't open; not playing it on the default "
+                        "device instead", lane, name)
+            return False
         if way > 0:   # (the engine tried again itself: say how it got there)
             log.warning("native engine lane %d: %r didn't open as asked; it plays with %s",
-                        lane, name or "default", self.open_ways()[way])
+                        lane, name or "default", ways[way])
         log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
                  self.hold.ob_eng_device_rate(lane))
         return True
