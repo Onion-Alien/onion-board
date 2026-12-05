@@ -794,7 +794,7 @@ struct Effect {
 
 // scratch shared by one effect's block (each effect owns its own: no sharing between threads)
 struct Scratch {
-    float a[MAXB], b[MAXB], c[MAXB];
+    float a[MAXB];
 };
 
 // --- Compressor
@@ -1335,7 +1335,7 @@ struct Pitch : Effect {
     int held = 0;
     double mix_g = 1.0;
     Filt aa;
-    // the formant stages (made when first wanted, then kept)
+    // the formant stages (made with the effect, switched on when first wanted)
     Stage fst, dst;
     bool fst_on = false, dst_on = false, fst_ok = false, dst_ok = false;
     // Blur
@@ -1353,7 +1353,7 @@ struct Pitch : Effect {
     bool has_note = false;
     double tune_note = 0.0;
     Scratch s;
-    float wet[MAXB], dry[MAXB], room[MAXB], env[MAXB], gm[MAXB];
+    float wet[MAXB], dry[MAXB], room[MAXB], gm[MAXB];
 
     bool alloc() {
         seq = (int)(rate * 30.0 / 1000), seek = (int)(rate * 10.0 / 1000), ovl = (int)(rate * 7.0 / 1000);
@@ -1838,13 +1838,17 @@ struct Tracker {
         memset(hist, 0, sizeof(float) * (size_t)len);
         f0 = 0;
     }
-    double update(const float *x, int n) {
+    // the history alone (no analysis): a block whose pitch nobody reads
+    void feed(const float *x, int n) {
         if (n >= len) {
             memcpy(hist, x + (n - len), sizeof(float) * (size_t)len);
         } else {
             memmove(hist, hist + n, sizeof(float) * (size_t)(len - n));
             memcpy(hist + (len - n), x, sizeof(float) * (size_t)n);
         }
+    }
+    double update(const float *x, int n) {
+        feed(x, n);
         f0 = ob_yin(hist, len, dec, tmin, tmax, sr, work);
         if (f0 < 0)
             f0 = 0;
@@ -3314,12 +3318,20 @@ struct Crit : Effect {
 
     // _Critter._listen: your loudness and pitch this block; true when a syllable starts
     bool listen(const float *x, int n) {
-        double f0 = tr.update(x, n);
+        double lv = np_rms32(x, n, sq);
+        bool loud = lv > GATE;
+        // the pitch is only read while you're loud (here and run_tune's `talking`): a quiet
+        // block just goes into the tracker's history, so the first word after it is right
+        double f0 = 0.0;
+        if (loud) {
+            f0 = tr.update(x, n);
+        } else {
+            tr.feed(x, n);
+            tr.f0 = 0.0;
+        }
         filled += n;
         if (filled < tr.len)
             f0 = 0.0;
-        double lv = np_rms32(x, n, sq);
-        bool loud = lv > GATE;
         peak = dmax(peak, lv);
         dip = dmin(dip, lv);
         since += sec(n);
@@ -4208,7 +4220,7 @@ struct Chain {
     bool has = false;
     std::atomic<int> want_reset{0};
     std::atomic<long long> ran{0};   // frames run (ob_vc_ran: a bank's set kept till well past)
-    float dry[MAXB], m[MAXB];
+    float dry[MAXB];
     // mixed-in voices (layers.Layer): each a chain of its own (effects made as asked for),
     // its amount and the line that delays what went in to line up with it
     Chain *sub[MAXL] = {};

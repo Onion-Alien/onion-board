@@ -856,6 +856,24 @@ def test_a_voice_on_the_sounds_with_python_only_effects_plays_without_it(monkeyp
     assert caplog.text.count("they play without it") == 1
 
 
+@needs_dll
+def test_a_voice_taken_off_the_sounds_lets_go_of_its_effects(monkeypatch):
+    import gc
+    import weakref
+    from soundboard.voicefx import native as vnative
+    monkeypatch.setattr(vnative, "_libs", LIBS)
+    e = engine_for(("mon",))
+    e.set_sound_voice(sound_voice_spec("Deep voice"))
+    does, chain = e._native_sound_voice_chain()
+    assert does and chain is not None
+    gone = [weakref.ref(chain)] + [weakref.ref(f) for f in chain._effects]
+    del chain
+    e.set_sound_voice({})
+    assert e._native_sound_voice_chain() == (False, None)
+    gc.collect()
+    assert all(r() is None for r in gone)
+
+
 FX_PLANS = {
     "shelf": [{"bass": 9.0, "treble": -6.0}, {"bass": 9.0, "treble": 4.0, "muffle": 0.5}, {}],
     "crunch": [{"crunch": 0.6}, {"crunch": 0.9}, {}],

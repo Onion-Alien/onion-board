@@ -952,6 +952,7 @@ class EngineNative:
         when one of its effects has no C++ twin: the sounds play without it then)."""
         spec, gen = self.sound_voice, self._sound_voice_gen
         if not spec:
+            self._nat_sv = None   # (lets go of the last voice's effects)
             return False, None
         with self._nat_sv_lock:
             got = self._nat_sv
@@ -984,6 +985,8 @@ class EngineNative:
             on = nat.sound_voice(lane, pv.h)
         else:
             nat.sound_voice(lane, None)
+            if pv is None:
+                vnative.sound_voice_off(lane)
             on = False
             if does:
                 self._native_once(("sv", self._sound_voice_gen), "the voice on your sounds "

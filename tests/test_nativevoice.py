@@ -736,6 +736,43 @@ def test_a_replaced_set_goes_once_enough_audio_has_run_past_it(recorded, monkeyp
     assert old() is None
 
 
+def test_the_pumps_chain_lets_go_of_a_voice_switched_off():
+    import gc
+    import weakref
+    pv = native.PumpVoice(LIBS)
+    c = voicefx.VoiceChain()
+    c.configure(spec("Chipmunk"))
+    run_chain(c, voice(48000, 0.05), 48000)
+    assert pv.sync(c)
+    gone = [weakref.ref(e) for e in c._effects]
+    c.enabled = False
+    assert not pv.sync(c)
+    del c
+    gc.collect()
+    assert all(r() is None for r in gone)
+
+
+def test_presets_cycled_on_the_pump_dont_pile_up_their_calls(recorded, monkeypatch):
+    import gc
+    import weakref
+    monkeypatch.setattr(native, "KEEP_S", 0.05)
+    pv = native.PumpVoice(LIBS)
+    c = voicefx.VoiceChain()
+    first = None
+    for _ in range(2):
+        for t in ("dog", "cat", "goat", "drums", "farm"):
+            c.configure({"enabled": True, "effects": {t: {"on": True}}})
+            run_chain(c, voice(48000, 0.02), 48000)
+            assert pv.sync(c)
+            assert list(pv._banks) == [(-1, native.SLOT[t])]
+            if first is None:
+                first = weakref.ref(pv._banks[(-1, native.SLOT[t])][3])   # (its pointers)
+            pv.run(np.zeros(4800, np.float32))   # (0.1 s run: past KEEP_S)
+    assert len(pv._kept) <= 2
+    gc.collect()
+    assert first() is None   # (the first set, handed back once C++ ran well past it)
+
+
 def test_the_pumps_chain_counts_what_it_ran():
     pv = native.PumpVoice(LIBS)
     assert pv._ran() == 0

@@ -351,6 +351,7 @@ class PumpVoice(_Keeps):
         """The chain's effects and settings handed to the pump's chain (when they changed);
         False when the pump can't make this voice (Python's insert does)."""
         if not self.runs(chain):
+            self._last = None   # (lets go of the effects it last held)
             return False
         from soundboard import voicefx
         effects = chain._effects
@@ -380,7 +381,18 @@ class PumpVoice(_Keeps):
                                    len(effects), int(light)):
             return False
         self._last = key   # (holds the effects and dicts: their identities stay theirs)
+        self._prune(effects)
         return True
+
+    def _prune(self, effects) -> None:
+        """(After a spec was taken.) The sets of effects no longer in the chain kept like a
+        replaced one (C++ may still be playing them), then let go."""
+        now = {(e.index, SLOT[type(f).type]) for e in effects if _is_layer(e)
+               for f in e.effects if type(f).type in BANKED}
+        now |= {(-1, SLOT[type(e).type]) for e in effects
+                if not _is_layer(e) and type(e).type in BANKED}
+        for at in [at for at in self._banks if at not in now]:
+            self._retire(self._banks.pop(at))
 
     def _feed(self, effects) -> bool:
         """What the effects play that Python made, handed over when it changed."""
@@ -429,6 +441,14 @@ def sound_voice(eng, lane: int) -> PumpVoice | None:
         except Exception as ex:  # noqa: BLE001 - the sounds play without their voice
             log.warning("native voice chain not made: %s", ex)
     return pv
+
+
+def sound_voice_off(lane: int) -> None:
+    """The lane's chain was taken off: it lets go of the effects it was last given (what
+    they play stays kept until it has run well past it)."""
+    pv = _sound.get(lane)
+    if pv is not None:
+        pv._last = None
 
 
 def pump_voice(eng) -> PumpVoice | None:
