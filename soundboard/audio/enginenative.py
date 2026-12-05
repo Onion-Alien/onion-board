@@ -231,6 +231,7 @@ class EngineNative:
         # for (mode, monitor_sounds, low cut)
         self._nat_mon = "plain"
         self._nat_mon_next: tuple | None = None
+        self._nat_mon_ways = 0   # ways it has gone over to (Params.bus_new: each starts clean)
         self._nat_mon_gains: tuple = ("plain", True, 0)
         self._nat_mic_mon = False   # the mic is fed to the headphones' lane
         # the native mic pump runs your voice's effects itself (voicefx.native.PumpVoice):
@@ -763,10 +764,12 @@ class EngineNative:
             self._nat_mon_next = None
         elif not nat.heard(lane):   # (nobody hears the lane: no fade needed)
             self._nat_mon, self._nat_mon_next = want, None
+            self._nat_mon_ways += 1
         elif nxt is None:   # the old way fades out first (_native_params: out 0)
             self._nat_mon_next = (want, nat.stats(lane)[0])
         elif nat.stats(lane)[0] >= nxt[1] + 2:   # the lane has played its fade-out
             self._nat_mon, self._nat_mon_next = want, None
+            self._nat_mon_ways += 1
         else:
             self._nat_mon_next = (want, nxt[1])
         if self._nat_mon_next is None:
@@ -1257,6 +1260,9 @@ class EngineNative:
         """The headphones' lane, the way it plays now (EngineBus._mon, _mon_voice,
         _mon_sent). Fading over to another way: this one, at volume 0."""
         mode = self._nat_mon
+        # the sounds' pitch, echo and reverb start clean in the new way: what played the old
+        # way doesn't ring on (over what's sent, which has its own; EngineBus keeps one each)
+        p.bus_new = self._nat_mon_ways
         p.out = 0.0 if self._nat_mon_next is not None else self.mon_vol
         p.loud_out = int(self.mon_vol > 1.0)
         p.safety = 1

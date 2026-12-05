@@ -321,7 +321,8 @@ struct Params {
     Sos pa;              // ...its sections (PitchShift._add_stretched)
     FxSet fx;            // the live effects on the sounds bus (Engine.sound_fx)
     int fx_gen;          // flushes asked for (stop all: Engine._fx_gen["sounds"])
-    int pad3_;
+    int bus_new;         // a count: when it moves, the sounds' pitch and effects start over
+                         // at once (the headphones gone over to another way)
     Sos fx_echo_lp;      // Echo's tone (7 kHz) and Reverb's highpass (150 Hz): fixed
     Sos fx_rev_hp;
     float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
@@ -515,6 +516,7 @@ struct Lane {
     // the chain (the audio thread's alone)
     float glide[G_N];
     int glide_set[G_N];
+    int bus_new = 0;     // Params.bus_new last seen (the audio thread's)
     Eq eq_s, eq_v;
     Dest dest;
     Ducker duck;
@@ -2327,6 +2329,14 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     // as it is (EngineRender._sounds)
     float *snd = L->snd;
     memset(snd, 0, bytes);
+    if (p.bus_new != L->bus_new) {   // nothing of the old way rings on
+        L->bus_new = p.bus_new;
+        ps_reset(L->pitch);
+        L->fx.made = 0;   // (fx_bus clears it when it's next on)
+        for (auto &v : L->voices)   // at their new gains at once (the lane comes in from
+            if (v.handle)           // silence), not gliding there through the clean effects
+                v.gnow = v.gain;
+    }
     *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
     fx_bus(L->fx, p.fx, p.fx_gen, p, snd, n);
