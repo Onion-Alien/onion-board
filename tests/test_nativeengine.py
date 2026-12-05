@@ -18,7 +18,7 @@ import pytest
 
 from soundboard.audio import livefx, nativeengine
 from soundboard.audio.engine import SR, Engine
-from soundboard.audio.engineparts import LivePitch, loop_xf, span
+from soundboard.audio.engineparts import loop_xf, span
 from soundboard.audio.eq import design
 from soundboard.audio.reference.mixlegacy import EQ, Ducker, Processor
 from soundboard.audio.sendfx import Limiter, SafetyLimiter, SmartMono
@@ -831,27 +831,25 @@ def pitch_params(st):
 
 
 @needs_dll
-@pytest.mark.parametrize("plan", [[5.0], [-7.0], [24.0], [48.0], [-48.0],
-                                  [0, 0, 3, 3, 12, -5, 0, 0, 0, 2]],
-                         ids=["up", "down", "two octaves", "four up", "four down",
-                              "on, moved, off and on"])
-def test_the_live_pitch_is_the_python_one(nat, plan):
-    """The sounds bus's pitch shifter, held, moved, switched off (it fades out at the
-    old pitch) and on again (primed from what it kept meanwhile), against LivePitch."""
-    lp = LivePitch(SR)
-    x = music(2.0)
-    count = len(x) // B
-    heard(nat, HEAR)
+@pytest.mark.parametrize("block", [128, 256, 1024])
+def test_a_big_pitch_jump_up_leaves_no_hole(nat, block):
+    """A big step up (a click on the slider, a preset) on a held tone: the head start was
+    sized for the old pitch, ran dry a few blocks later and played silence (a click,
+    10-25 ms of it). It now starts afresh at the new pitch, crossfading."""
+    x = tone(6.0, f=220.0)
+    rng = np.random.default_rng(3)
     nat.play(HEAR, x, 1.0)
-    a, b = [], []
-    for i in range(count):
-        st = plan[min(i * len(plan) // count, len(plan) - 1)]
+    out, st, nxt = [], 0.0, 0
+    for i in range(len(x) // block):
+        if i * block >= nxt:
+            st = float(rng.choice([-12, -7, -5, 0, 3, 7, 12, 19, 24, 36]))
+            nxt += int(rng.uniform(0.15, 0.5) * SR)
         nat.params(HEAR, pitch_params(st))
-        a.append(nat.render(HEAR, B))
-        b.append(lp.process(x[i * B:(i + 1) * B].copy(), st))
-    a, b = np.concatenate(a)[B:], np.concatenate(b)[B:]
-    assert np.abs(b).max() > 0.25
-    np.testing.assert_allclose(a, b, atol=1e-5)
+        out.append(nat.render(HEAR, block))
+    y = np.abs(np.concatenate(out)[int(0.3 * SR):, 0]) < 1e-4
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], y.astype(np.int8), [0]])))
+    longest = int((edges[1::2] - edges[::2]).max()) if len(edges) else 0
+    assert longest < 0.005 * SR   # (a 220 Hz tone never sits at 0 that long)
 
 
 @needs_dll
@@ -1163,30 +1161,6 @@ def test_volume_only_stages_make_no_pitch_buffers():
         for lane in lanes:
             k = n.lane_counters(lane)
             assert k["stage_pitch_bufs"] == k["stage_slots"]
-    finally:
-        n.close()
-
-
-@needs_dll
-def test_speed_and_pitch_moved_mid_sound_are_the_python_ones():
-    """Dragging the speed and pitch while a song plays (keep pitch on, then off), on what's
-    sent, against EngineBus."""
-    e = engine_for(("main",))
-    e.dest = destination.resolve({"key": "discord"})
-    n = nativeengine.NativeEngine(LIBS)
-    plan = [(1.0, 0.0, True), (1.2, 0.0, True), (1.5, 3.0, True), (0.7, -2.0, True),
-            (0.7, -2.0, False), (2.5, 0.0, False), (1.0, 0.0, True)]
-
-    def change(eng, i):
-        eng.sound_speed, eng.sound_pitch, eng.sound_keep_pitch = plan[min(i // 6, len(plan) - 1)]
-    try:
-        n.close()
-        heard(n, SEND)
-        e.native = n
-        e.play("song", music(1.2, amp=0.3), 0.9)
-        a, b = run_engine(e, "main", int(0.9 * SR), n, SEND, change)
-        assert np.abs(b).max() > 0.05
-        np.testing.assert_allclose(a, b, atol=1e-4)
     finally:
         n.close()
 
