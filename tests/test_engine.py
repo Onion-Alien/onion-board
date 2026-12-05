@@ -31,6 +31,20 @@ def tone(seconds=0.5):
     return np.stack([np.sin(2 * np.pi * 440 * t)] * 2, 1).astype(np.float32) * 0.5
 
 
+def mic_sent(e) -> list[np.ndarray]:
+    """What the mic hands the send lane from now on (enginenative._native_mic), block by
+    block: the mic as sent, after its way in, the voice changer and the leveler."""
+    got: list[np.ndarray] = []
+    real = e._native_mic
+
+    def spy(x, main, obs, mon=False):
+        if main:
+            got.append(np.array(x, np.float32))
+        return real(x, main, obs, mon)
+    e._native_mic = spy
+    return got
+
+
 def engine_with(*outs, send_stage=False):
     """An engine with fake output streams. The send stage (limiter delay, mono
     crossovers) is off unless asked for, so render tests can compare exact samples;
@@ -312,7 +326,6 @@ def test_computer_voice_mode_keeps_the_real_voice_out_of_the_cable():
     from soundboard.voicefx import VoiceChain
     e = Engine()
     e.main_stream = object()             # stands in for an open cable output
-    e.ring_main.prefill = 0
     e.voice_chain = chain = VoiceChain()
     heard = []
     chain.tap = lambda m, rate: heard.append(m.copy())
@@ -542,17 +555,19 @@ def test_failed_start_closes_the_stream_and_keeps_the_rate(monkeypatch):
 
 
 def test_opening_one_output_leaves_the_other_playing(monkeypatch):
+    from soundboard.audio.nativeengine import LANES, RING_RADIO
     e = Engine()
     e.mon_stream = FakeStream()
-    ring = e.ring_rmon
-    ring.write(np.full((4800, 2), 0.1, np.float32))
+    mix(e, "mon", np.zeros((480, 2), np.float32))   # (the headphones' lane, pulled)
+    e._native_radio(np.full((4800, 2), 0.1, np.float32), (False, True, False))
+    queued = lambda: e.native.ring_stats(LANES["mon"], RING_RADIO)[2]  # noqa: E731
+    assert queued() == 4800
     e.set_main_device("no such device")          # fails (a retry every few seconds)...
-    assert ring.count == 4800                    # ...without resetting the headphones
+    assert queued() == 4800                      # ...without resetting the headphones
     fake_devices(monkeypatch, rate=44100)
     e.set_main_device("cable")                   # opens at a new rate
     assert e.main_stream is not None and e.rates["main"] == 44100
-    assert e.ring_rmain.max_fill == int(44100 * e.ring_rmain.max_s)
-    assert ring.count == 4800                    # the other output is still untouched
+    assert queued() == 4800                      # the other output is still untouched
 
 
 def test_reopened_output_resumes_sounds_still_playing_on_the_other(monkeypatch):
@@ -817,12 +832,11 @@ def test_a_broken_block_from_a_program_is_silenced():
     a = eng.AuxSource("app", {"main": SR, "mon": SR})
     x = np.full((960, 2), 0.1, np.float32)
     x[5, 0], x[9, 1] = np.nan, np.inf
-    a.feed(x, True, True)
-    assert np.isfinite(a.level)
-    got = a.ring_main.read(480)
-    assert got is None or np.isfinite(got).all()
+    got = a.feed(x, True, True)                  # (what the lanes get)
+    assert np.isfinite(a.level) and np.isfinite(got).all()
     y = np.array([[np.nan, -np.inf], [0.2, 0.2]], np.float32)
-    assert np.isfinite(eng.finite(y)).all() and y[1, 0] == np.float32(0.2)
+    from soundboard.audio.engineparts import finite
+    assert np.isfinite(finite(y)).all() and y[1, 0] == np.float32(0.2)
 
 
 def test_a_broken_mic_block_never_switches_the_voice_off():
@@ -833,7 +847,7 @@ def test_a_broken_mic_block_never_switches_the_voice_off():
     from soundboard.voicefx import PRESETS, VoiceChain
     e = Engine()
     e.main_stream = object()             # stands in for an open cable output
-    e.ring_main.prefill = 0
+    sent = mic_sent(e)
     e.voice_chain = chain = VoiceChain()
     chain.configure({"enabled": True, "effects": {
         t: {"on": True, **p} for t, p in PRESETS["Walkie-talkie"].items()}})
@@ -852,8 +866,7 @@ def test_a_broken_mic_block_never_switches_the_voice_off():
     stereo[3, 1] = np.nan
     e._mic(stereo)                       # a two-channel mic: its channel check too
     assert np.isfinite(e._mic_pow).all() and not chain.errors
-    sent = e.ring_main.read(480 * 5)
-    assert sent is not None and np.isfinite(sent).all()
+    assert len(sent) == 6 and np.isfinite(np.concatenate(sent)).all()
 
 
 @pytest.mark.parametrize("name", [
@@ -1004,7 +1017,7 @@ def test_a_mic_live_on_one_channel_goes_out_on_both():
     """An audio interface's input 1 (or a headset adapter) is live on the left only:
     voice chat's mono mix used to halve it, and mic check was one-sided."""
     e = engine_with("main")
-    e.ring_main.prefill = 0
+    sent = mic_sent(e)
     t = np.arange(480) / SR
     voice = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
     block = np.zeros((480, 2), np.float32)
@@ -1013,20 +1026,20 @@ def test_a_mic_live_on_one_channel_goes_out_on_both():
     for _ in range(30):
         e._mic(block)
     assert np.array_equal(block, raw)            # PortAudio's own buffer is left alone
-    out = e.ring_main.read(480)
+    out = sent[-1]
     assert np.allclose(out[:, 0], out[:, 1]) and np.abs(out[:, 1]).max() > 0.25
 
 
 def test_a_real_stereo_mic_is_left_as_it_is():
     e = engine_with("main")
-    e.ring_main.prefill = 0
+    sent = mic_sent(e)
     t = np.arange(480) / SR
     block = np.stack([0.3 * np.sin(2 * np.pi * 220 * t),
                       0.1 * np.sin(2 * np.pi * 330 * t)], 1).astype(np.float32)
     for _ in range(30):
         e._mic(block)
     assert e._mic_dead is None
-    out = e.ring_main.read(480)
+    out = sent[-1]
     assert not np.allclose(out[:, 0], out[:, 1])
 
 
@@ -1045,7 +1058,8 @@ def test_stopping_mic_check_isnt_taken_for_clock_drift():
         for _ in range(5):
             e._mic(block)
             mix(e, "mon", out, 480)
-    assert e.ring_mon.underruns == 0 and not e.ring_mon.track_drift
+    from soundboard.audio.nativeengine import LANES, RING_MIC
+    assert e.native.ring_stats(LANES["mon"], RING_MIC)[:2] == (0, 0)   # no gap, no skip
 
 
 def test_mic_check_hears_the_limiter_too():
@@ -1090,12 +1104,9 @@ def test_radio_and_programs_get_their_own_live_pitch_and_effects(bus):
         e = engine_with("mon")
         for k, v in settings.items():
             setattr(e, k, v)
-        if bus == "radio":
-            e.ring_rmon.prefill = 0
-        else:
+        if bus != "radio":
             src = e.add_aux("prog")
             src.monitor = True
-            src.ring_mon.prefill = 0
         out, got = np.zeros((480, 2), np.float32), []
         for i in range(0, len(x), 480):
             if bus == "radio":

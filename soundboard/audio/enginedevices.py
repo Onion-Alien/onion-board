@@ -24,17 +24,11 @@ from soundboard.audio.engineparts import (
     DIRECT_STALL_S,
     GAP_NOTE_S,
     MIC_BUFFER,
-    MIC_RING_BIG_S,
-    MIC_RING_S,
-    SENT_RING_BIG_S,
-    SENT_RING_S,
     RESTART_QUIET_S,
     RETRY_S,
-    SR,
     STALL_DUMP_MAX,
     STALL_S,
     DEVICES,
-    StreamResampler,
     _holding_devices,
     close_quietly,
     start_or_close,
@@ -45,7 +39,7 @@ if TYPE_CHECKING:
     import threading
     from typing import Any
     import numpy as np
-    from soundboard.audio.engineparts import AuxSource, DeviceWorker, DirectFifo, Ring, Voice
+    from soundboard.audio.engineparts import AuxSource, DeviceWorker, Voice
 
 # the engine's logger, as before the move (log lines and filters keep their name)
 log = logging.getLogger("soundboard.audio.engine")
@@ -97,14 +91,6 @@ class EngineDevices:
         aux: tuple[AuxSource, ...]
         direct_mode: Any
         direct_lead_s: float
-        fifo_direct: DirectFifo
-        ring_main: Ring
-        ring_mon: Ring
-        ring_obs: Ring
-        ring_sent: Ring
-        ring_rmain: Ring
-        ring_rmon: Ring
-        ring_robs: Ring
 
         def _cb_main(self, outdata, frames, t, status) -> None: ...
         def _cb_mon(self, outdata, frames, t, status) -> None: ...
@@ -115,7 +101,6 @@ class EngineDevices:
         def direct_stream(self) -> Any: ...
         def _mic_direct(self, x: np.ndarray, rate: int) -> np.ndarray | None: ...
         def _mic_direct_stopped(self) -> None: ...
-        def _reconfigure_mic_resamplers(self) -> None: ...
 
     KEYS = ("main", "mon", "mic", "obs")
 
@@ -124,20 +109,9 @@ class EngineDevices:
     # ----------------------------------------------------------------- streams
     def set_block(self, seconds: float):
         """Every stream's block from the next (re)open: `seconds` (lite mode's
-        LITE_BLOCK_S), or 0 for the driver's own (10 ms on Windows). The mic rings get
-        the cushion, ceiling and clock fits that block needs (MIC_RING_BIG_S); they
-        start over empty, as at any reopen. change_block does this and the streams, on
-        the device thread."""
+        LITE_BLOCK_S), or 0 for the driver's own (10 ms on Windows). change_block does
+        this and the streams, on the device thread."""
         self.block_s = seconds
-        big = seconds > 0.01
-        for r in (self.ring_main, self.ring_mon, self.ring_obs):
-            r.prefill_s, r.max_s = MIC_RING_BIG_S if big else MIC_RING_S
-            r.est_scale = seconds / 0.01 if big else 1.0
-            r.configure(r.rate)
-        s = SENT_RING_BIG_S if big else SENT_RING_S
-        self.ring_sent.prefill_s, self.ring_sent.max_s, self.ring_sent.grow_to_s = s
-        self.ring_sent.est_scale = seconds / 0.01 if big else 1.0
-        self.ring_sent.configure(self.ring_sent.rate)
 
     def _blocksize(self, rate: int) -> int:
         """sounddevice's blocksize for a stream at `rate` (0: whatever the driver gives)."""
@@ -202,7 +176,6 @@ class EngineDevices:
                                  native=None if self.native is None else MicPumpLink(self))
         except FileNotFoundError:
             raise RuntimeError(_("Onion Board isn't attached to your mic yet")) from None
-        self.fifo_direct.clear()
         self._cushioned = False   # a new stream starts at LEAD_S (check_streams re-cushions)
         self._last_cb["main"] = time.monotonic()
         self._fresh.add("main")
@@ -350,11 +323,7 @@ class EngineDevices:
 
     def _out_opened(self, key: str, rate: int):
         self._stream_opened(key)
-        if rate != self.rates[key]:
-            self.rates[key] = rate
-            self._reconfigure_out(key)
-        else:   # same rate: only drop what was queued for the old stream
-            self._clear_out(key)
+        self.rates[key] = rate
         self._resume_voices(key, rate)
 
     def _set_out(self, key: str, name: str | None, callback, what: str):
@@ -410,11 +379,9 @@ class EngineDevices:
                                    latency=MIC_BUFFER.get(self.latency, "low"),
                                    blocksize=self._blocksize(rate),
                                    callback=self._cb_mic)
-                # the mic callback resamples with these from its first block, so they're
-                # set before start (cheap: no ring is touched) and undone if it fails
-                if rate != old_rate:
-                    self.rates["mic"] = rate
-                    self._reconfigure_mic_resamplers()
+                # the mic callback reads the rate from its first block, so it's set before
+                # start and undone if it fails
+                self.rates["mic"] = rate
                 self._last_cb["mic"] = time.monotonic()
                 s.start()
                 self._stream_opened("mic")
@@ -427,9 +394,7 @@ class EngineDevices:
                 self.errors["mic"] = errors.plain(e)
                 if s is not None:
                     self._close_quietly(s, "mic")
-                if self.rates["mic"] != old_rate:
-                    self.rates["mic"] = old_rate
-                    self._reconfigure_mic_resamplers()
+                self.rates["mic"] = old_rate
 
     def _rewind_voices(self, key: str, seconds: float):
         """Output `key`'s stream was dropped with `seconds` of sound queued that nobody
@@ -714,26 +679,6 @@ class EngineDevices:
         can raise "dictionary changed size during iteration". Copying a str-keyed
         dict never releases the GIL, so the copy itself can't be torn."""
         return dict(self.errors)
-
-    def _reconfigure_out(self, key: str):
-        """Rebuild what feeds output `key` for its (new) rate. Only that output's
-        rings are reset: the other output plays on without a gap."""
-        r = self.rates
-        setattr(self, f"_rs_{key}", StreamResampler(r["mic"], r[key]))
-        setattr(self, f"_rs_r{key}", StreamResampler(SR, r[key]))
-        for ring in (getattr(self, f"ring_{key}"), getattr(self, f"ring_r{key}")):
-            ring.configure(r[key])
-        for a in self.aux:
-            a.configure(r, (key,))
-
-    def _clear_out(self, key: str):
-        """Drop everything queued for output `key` (its stream was reopened)."""
-        rings = [getattr(self, f"ring_{key}"), getattr(self, f"ring_r{key}")]
-        rings += [getattr(a, f"ring_{key}") for a in self.aux]
-        if key in ("main", "mon"):   # the send mix on its way to the headphones
-            rings.append(self.ring_sent)
-        for ring in rings:
-            ring.clear()
 
     def _close(self, attr):
         s = getattr(self, attr)

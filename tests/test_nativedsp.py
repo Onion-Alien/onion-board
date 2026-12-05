@@ -38,11 +38,11 @@ def switch(monkeypatch):
     # dsp's filters have no Python version of their own any more: the Python side runs
     # the numpy reference copies (soundboard/audio/reference/filters.py) in their place
     from soundboard.audio import engineparts, reference, sendfx
-    from soundboard.audio.reference import filters as ref
+    from soundboard.audio.reference import enginelegacy, filters as ref
     from soundboard.voicefx.builtin import pitch, polish
     swaps = [(dsp, "_plan", ref.plan)] + [
         (mod, name, getattr(ref, name))
-        for mod in (dsp, engineparts, reference, sendfx, pitch, polish)
+        for mod in (dsp, engineparts, enginelegacy, reference, sendfx, pitch, polish)
         for name in ("running_min", "hermite") if hasattr(mod, name)]
     dsp_real = [getattr(mod, name) for mod, name, _ in swaps]
 
@@ -789,7 +789,7 @@ def song(n, rate=48000, seed=3):
 def test_ring_drift_stretch_matches_python(switch, fast):
     """A writer whose clock runs off the reader's: every read stretches, across the
     ring's end and with the ring too short for the frame after the read."""
-    from soundboard.audio.engineparts import Ring
+    from soundboard.audio.reference.enginelegacy import Ring
     x = song(48000 * 4)
 
     def feed(r):

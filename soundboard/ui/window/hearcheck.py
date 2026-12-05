@@ -21,7 +21,6 @@ class HearCheck(WindowParts):
 
     # ------------------------------------------------------------------ test mode
     def on_mic_check(self, on):
-        self.engine.ring_mon.clear()
         self.engine.mic_check = on
         text = _("Stop hearing it") if on else _("Hear what they hear")
         short = _("Stop") if on else _("Listen")

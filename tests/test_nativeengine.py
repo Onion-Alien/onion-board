@@ -574,7 +574,7 @@ def test_an_unknown_device_is_refused():
 def test_a_ring_waits_for_its_cushion_then_plays_what_came(nat):
     """The radio's ring against engineparts.Ring set up as the engine's: the same wait
     for the cushion, fade-in, drift catch-up and stretch."""
-    from soundboard.audio.engineparts import Ring
+    from soundboard.audio.reference.enginelegacy import Ring
     x = tone(0.3, f=300)
     ring = Ring(prefill_s=0.1, max_s=0.6, track_drift=True, grow_to_s=0.3)
     nat.params(HEAR, nativeengine.Params(radio=1.0))

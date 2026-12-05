@@ -1,10 +1,11 @@
 """The engine's stream callbacks: the outputs' (the send device, the headphones and the
 stream output), whose blocks the native engine plays (enginenative: Python only keeps
-each sound's place and the meters), and the mic's, with the mic block and what it feeds
-and the howl guard. Each callback is a thin guard around the work (an exception that
-escaped one would end its stream). Part of soundboard.audio.engine. Python's own block
-mixers, the reference the native engine is tested against, are soundboard.audio.reference
-(the app never imports it).
+each sound's place and the meters), and the mic's, with the mic block (its way in is
+C++: nativeengine.mic_in) and what it feeds, and the howl guard (C++: howl.HowlGuard).
+Each callback is a thin guard around the work (an exception that escaped one would end
+its stream). Part of soundboard.audio.engine. Python's own block mixers, the reference
+the native engine is tested against, are soundboard.audio.reference (the app never
+imports it).
 """
 from __future__ import annotations
 
@@ -23,18 +24,14 @@ from soundboard.audio.sendfx import (
 )
 from soundboard.core import errors
 from soundboard.audio.engineparts import (
-    CH,
-    peak,
-    finite,
-    finite_peak,
+    MIC_RING_S,
     is_xrun,
     AuxSource,
-    StreamResampler,
 )
 
 if TYPE_CHECKING:
     from soundboard.audio.enginenative import NativeCopy
-    from soundboard.audio.engineparts import DirectFifo, Ring, Voice
+    from soundboard.audio.engineparts import Voice
 
 log = logging.getLogger("soundboard.audio.engine")
 
@@ -69,20 +66,8 @@ class EngineBus:
         obs_stream: Any
         main_direct: bool
         direct_mode: int
-        fifo_direct: DirectFifo
         copies: tuple[NativeCopy, ...]
         main_tap: list[np.ndarray] | None
-        ring_main: Ring
-        ring_mon: Ring
-        ring_obs: Ring
-        ring_sent: Ring
-        ring_rmain: Ring
-        ring_rmon: Ring
-        ring_robs: Ring
-        _rs_main: StreamResampler
-        _rs_mon: StreamResampler
-        _rs_obs: StreamResampler
-        _rs_sent: StreamResampler
         _sent_want: bool
         _sent_since: float
         sending: bool
@@ -109,7 +94,15 @@ class EngineBus:
         dest: Any
         _gate: dict[str, float]
         _quiet: dict[str, int]
-        _mic_pow: list[float]
+        _mic_pow: np.ndarray
+        _mic_dead_a: np.ndarray
+        _mic_dead: int | None
+        _mon_fed: bool
+        _howl: HowlGuard | None
+        _leveler: VoiceLeveler | None
+        level_mic: float
+        mic_check: bool
+        howl_stopped: bool
         _mic_rec: list[np.ndarray] | None
         _take: list[np.ndarray] | None
         _take_fx: bool
@@ -219,27 +212,20 @@ class EngineBus:
                 and time.monotonic() - self._last_cb["main"] < self.SENT_STALE_S)
 
     def _feed_sent(self, mix: np.ndarray | None, frames: int):
-        """_main's block of what's sent (None: silence) on its way to the headphones,
-        at their rate."""
-        r = self.rates
-        rs = self._rs_sent
-        if rs.src != r["main"] or rs.dst != r["mon"]:
-            rs = self._rs_sent = StreamResampler(r["main"], r["mon"])
-            self.ring_sent.configure(r["mon"])
-        self.ring_sent.write(rs(np.zeros((frames, CH), np.float32) if mix is None else mix))
-        if self.native is not None:   # the headphones' lane's copy (enginenative)
-            self._native_sent(mix, frames)
+        """The send lane's block of what's sent (None: silence) on its way to the
+        headphones' lane (enginenative)."""
+        self._native_sent(mix, frames)
 
     def device_delay(self) -> float | None:
         """Seconds your mic and send device add on their own (what the drivers report,
-        plus the mic ring's cushion), or None while they aren't open."""
+        plus the native mic ring's cushion), or None while they aren't open."""
         try:
             mic, out = self.mic_stream, self.main_stream
             if mic is None or out is None:
                 return None
             # one-way streams: a float each (a tuple is for duplex ones)
             return (float(mic.latency) + float(out.latency)   # pyright: ignore[reportArgumentType]
-                    + self.ring_main.prefill_s)
+                    + MIC_RING_S[0])
         except Exception:  # noqa: BLE001 - a stream closing meanwhile
             return None
 
@@ -272,36 +258,13 @@ class EngineBus:
             on = on and not (chain is not None and getattr(chain, "changes_voice", True))
         d.set_mic_gain(self.mic_vol * self._gate.get("main", 1.0) if on else 0.0)
 
-    MIC_DEAD = 0.01   # a mic channel under this share of the other's power (-20 dB) is dead
-    MIC_ALIVE = 0.05  # ...and alive again above this (-13 dB): no flapping in between
-
-    def _mic_channels(self, x: np.ndarray) -> np.ndarray:
-        """A two-channel mic with one live input (an audio interface's input 1, a
-        headset adapter): the live channel is copied over the dead one. Otherwise
-        voice chat's mono mix would halve it (-6 dB), and mic check is one-sided."""
-        p = np.einsum("ij,ij->j", x, x)   # each channel's power, in one go
-        a = self._mic_pow
-        a[0] += (float(p[0]) - a[0]) * 0.05   # ~0.2 s at 10 ms blocks
-        a[1] += (float(p[1]) - a[1]) * 0.05
-        if a[0] + a[1] > 1e-6 * len(x):   # the mic hears something (about -60 dBFS)
-            d = self._mic_dead
-            if d is not None and a[d] > a[1 - d] * self.MIC_ALIVE:
-                d = None
-            if d is None:
-                d = 0 if a[0] < a[1] * self.MIC_DEAD else 1 if a[1] < a[0] * self.MIC_DEAD else None
-            self._mic_dead = d
-        d = self._mic_dead
-        if d is not None:
-            x[:, d] = x[:, 1 - d]
-        return x
-
     def _howling(self, heard) -> bool:
         """Hear what they hear on speakers: the mic picks the speakers up, and loud
         enough the loop squeals (soundboard.audio.howl). Once it does, mic_check goes off
         here, at once; the UI sees howl_stopped, unticks the switch and says why."""
         g = self._howl
         if g is None or g.rate != self.rates["mic"]:
-            g = self._howl = HowlGuard(self.rates["mic"])
+            g = self._howl = HowlGuard(self.native, self.rates["mic"])
         if not g.feed(heard):
             return False
         g.reset()
@@ -310,58 +273,40 @@ class EngineBus:
         return True
 
     def _mic(self, indata, direct: bool = False) -> np.ndarray | None:
+        nat = self.native
+        if nat is None:   # nothing is heard or sent without it (Engine.__init__ said so)
+            return None
         rec = self._mic_rec
         want_rec = rec is not None and self._rec_buf is not None
         take = self._take
         listening = self.mic_check or self.voice_test
         send_main = self.main_stream is not None and (not self.main_direct or direct)
         send_obs = self.obs_voice and self.obs_stream is not None
-        need_audio = want_rec or take is not None or listening or send_main or send_obs
 
-        # Fast path when nothing consumes processed mic audio (e.g. direct-mic idle or
-        # no send/monitor/recording): avoid copying, dead-channel math, voice chain and
-        # VoiceLeveler 100 times/sec; still update the mic meter and drain stale rings.
-        if not need_audio:
-            raw_in = indata[:, :2] if indata.shape[1] >= 2 else indata
-            if np.isfinite(raw_in).all():
-                pk = peak(raw_in)
-            else:
-                pk = finite_peak(raw_in.astype(np.float32, copy=True))
-            self.level_mic = max(pk, self.level_mic * 0.85)
-            if self._mon_fed:
-                self.ring_mon.clear()
-                if self._howl is not None:
-                    self._howl.reset()
-                self._mon_fed = False
-                if self.native is not None:
-                    self._native_mic(raw_in[:0], False, False)
-            if self._obs_fed:
-                self.ring_obs.clear()
-                self._obs_fed = False
-            return
-
+        # the mic's way in, in C++ (nativeengine.mic_in): two channels, a NaN / Inf from
+        # the mic made silent (a driver's effect, or the clean mic in the ring file, which
+        # anyone signed in can write: it broke voice effects for the session and stuck in
+        # what's sent), a dead channel of two filled from the live one (voice chat's mono
+        # mix would halve it, and mic check is one-sided), and the meter's peak after that
         frames = len(indata)
         buf = getattr(self, "_mic_buf", None)
         if buf is None or buf.shape != (frames, 2):
             buf = self._mic_buf = np.empty((frames, 2), dtype=np.float32)
-        two = indata.shape[1] >= 2
-        if two:
-            np.copyto(buf, indata[:, :2], casting="unsafe")
-        else:
-            col = indata[:, 0]
-            buf[:, 0] = col
-            buf[:, 1] = col
-        x = buf
-        # a NaN / Inf from the mic (a driver's effect, or the clean mic in the ring
-        # file, which anyone signed in can write) broke voice effects for the session
-        # (bypassed: the real voice went out), and stuck in what's sent and in the
-        # dead-channel check's averages
-        if two:   # (the dead-channel fix can change the peak: measured after it)
-            x = self._mic_channels(finite(x))
-            pk = peak(x)
-        else:
-            pk = finite_peak(x)
+        if indata.dtype != np.float32 or not indata.flags.c_contiguous:
+            indata = np.ascontiguousarray(indata, np.float32)
+        pk = nat.mic_in(indata, buf, self._mic_pow, self._mic_dead_a)
+        d = int(self._mic_dead_a[0])
+        self._mic_dead = d if d >= 0 else None
         self.level_mic = max(pk, self.level_mic * 0.85)
+        if not (want_rec or take is not None or listening or send_main or send_obs):
+            # nothing takes your voice: no voice changer or leveler 100 times a second
+            if self._mon_fed:
+                if self._howl is not None:
+                    self._howl.reset()
+                self._mon_fed = False
+                self._native_mic(buf[:0], False, False)
+            return None
+        x = buf
         raw = x[:, 0].copy() if want_rec else None
         if take is not None and not self._take_fx:
             take.append(x.copy())
@@ -388,27 +333,14 @@ class EngineBus:
             rec.append(np.stack([raw, x[:, 0]], 1))
         if take is not None and self._take_fx:
             take.append(x.copy())
-        if send_main:
-            if not self.main_direct:
-                self.ring_main.write(self._rs_main(x))
-            elif direct:   # straight into the mic: the same stretch goes out right after
-                self.fifo_direct.write(self._rs_main(x))
         fed = listening and self.mon_stream is not None and not pump_hears
         if fed and heard is not None and self._howling(heard):
             fed = False   # the mic hears its own playback (speakers): stop feeding it
-        if self.native is not None:   # the native lanes' own copy (enginenative)
-            self._native_mic(x, send_main and not self.main_direct, send_obs, fed)
-        if fed:
-            self.ring_mon.write(self._rs_mon(x))
-        elif self._mon_fed:   # mic check stopped: an emptied ring isn't clock drift
-            self.ring_mon.clear()
-            if self._howl is not None:
-                self._howl.reset()
+        # the native lanes' rings: the send lane's (straight into the mic: the pump's
+        # insert, returned), the stream output's, the headphones' while you hear yourself
+        self._native_mic(x, send_main and not self.main_direct, send_obs, fed)
+        if not fed and self._mon_fed and self._howl is not None:
+            self._howl.reset()   # (mic check stopped)
         self._mon_fed = fed
-        if send_obs:
-            self.ring_obs.write(self._rs_obs(x))
-        elif self._obs_fed:
-            self.ring_obs.clear()
-        self._obs_fed = send_obs
         return x if direct else None   # (the native mic pump's insert: MicPumpLink)
 

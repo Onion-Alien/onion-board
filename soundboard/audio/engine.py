@@ -64,10 +64,6 @@ from soundboard.audio.engineparts import (
     DeviceWorker,
     START_FADE_S,
     _hard_start,
-    SENT_RING_S,
-    Ring,
-    DirectFifo,
-    StreamResampler,
     peak,
     AuxSource,
     Voice,
@@ -200,7 +196,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.direct_lead_s = directmic.LEAD_S
         self._cushioned = False   # the mic effect reads CUSHION_S behind (cushion)
         self._calm_since = 0.0    # since when nothing plays and the mic is quiet
-        self.fifo_direct = DirectFifo()
         # Setup -> Devices -> Also play on: a copy of what others hear into each of these
         # (set_copy_devices). A new tuple each change: the audio thread reads it once.
         self.copies: tuple[NativeCopy, ...] = ()
@@ -222,29 +217,12 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._touched_lock = threading.Lock()
         self._shut = False   # shutdown() ran: the watchdog never reopens a device again
 
-        # the mic's clock is its own device's: drift tracking switches itself on if it
-        # turns out to wander from the output's (see Ring.auto_drift)
-        self.ring_main = Ring(auto_drift=True)
-        self.ring_mon = Ring(auto_drift=True)
-        self.ring_obs = Ring(auto_drift=True)
-        self._rs_main = StreamResampler(SR, SR)
-        self._rs_mon = StreamResampler(SR, SR)
-        self._rs_obs = StreamResampler(SR, SR)
-
         # internet radio (Radio tab): decoded by Qt Multimedia on the system clock,
-        # which isn't the output devices' clock (up to ~1.5% apart), so these rings
-        # track drift instead of glitching every few seconds. It arrives in bursty
-        # chunks from the UI thread, so it gets a bigger cushion than the mic, and the
-        # cushion grows when it runs dry. Its own volume and switches.
+        # which isn't the output devices' clock (up to ~1.5% apart): the native lanes'
+        # radio rings track drift and grow their cushion. Its own volume and switches.
         self.radio_vol = 1.0
         self.radio_live = False       # radio -> others
         self.radio_monitor = True     # radio -> your headphones
-        self.ring_rmain = Ring(prefill_s=0.1, max_s=0.6, track_drift=True, grow_to_s=0.3)
-        self.ring_rmon = Ring(prefill_s=0.1, max_s=0.6, track_drift=True, grow_to_s=0.3)
-        self.ring_robs = Ring(prefill_s=0.1, max_s=0.6, track_drift=True, grow_to_s=0.3)
-        self._rs_rmain = StreamResampler(SR, SR)
-        self._rs_rmon = StreamResampler(SR, SR)
-        self._rs_robs = StreamResampler(SR, SR)
         self._radio_heard = 0.0
         self.aux: tuple[AuxSource, ...] = ()   # captured programs (Apps tab), see AuxSource
 
@@ -263,18 +241,16 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._rec_buf: list[np.ndarray] | None = None
         self._rec_frames_left = 0
         self._rec_done: tuple[list | np.ndarray, int] | None = None   # see rec_done
-        self._mic_pow = [0.0, 0.0]   # each mic channel's recent power (_mic_channels)
-        self._mic_dead: int | None = None   # the mic channel found dead, if one is
-        self._mon_fed = False        # the mic wrote to ring_mon last block (mic check)
-        # Hear what they hear: the headphones play the send mix itself, as _main made it,
-        # instead of mixing it all over again (_mon_sent). Two devices, two clocks: the
-        # ring bridges them with an adaptive cushion so bunched mic blocks don't starve it
-        self.ring_sent = Ring(prefill_s=SENT_RING_S[0], max_s=SENT_RING_S[1],
-                              grow_to_s=SENT_RING_S[2], auto_drift=True)
-        self._rs_sent = StreamResampler(SR, SR)
-        self._sent_want = False      # _mon reads ring_sent (or is about to): _main fills it
-        self._sent_since = 0.0       # when _main was asked to fill it
-        self._obs_fed = False        # ...and to ring_obs (your voice on the stream output)
+        # each mic channel's recent power and the channel found dead, if one is (the mic's
+        # way in: nativeengine.mic_in, kept here between blocks)
+        self._mic_pow = np.zeros(2, np.float64)
+        self._mic_dead: int | None = None
+        self._mic_dead_a = np.full(1, -1, np.int32)
+        self._mon_fed = False        # the mic fed the headphones' lane last block (mic check)
+        # Hear what they hear: the headphones play the send mix itself, as the send lane
+        # made it (its RING_SENT), instead of mixing it all over again
+        self._sent_want = False      # the headphones' lane reads it (or is about to)
+        self._sent_since = 0.0       # since when it's wanted
         self._mic_rec: list[np.ndarray] | None = None          # mic during a test (see _mic)
         # Record a sound: the mic's blocks while set to a list (start_mic_take); the UI
         # thread moves them to disk as they come. Separate from the test's _mic_rec
@@ -320,7 +296,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             if rate != self.rates["mic"]:
                 log.info("mic rate %d -> %d (the mic effect's)", self.rates["mic"], rate)
                 self.rates["mic"] = rate
-                self._reconfigure_mic_resamplers()
             self._last_cb["mic"] = time.monotonic()
             return self._mic(x, direct=True)
         except Exception as e:  # noqa: BLE001
@@ -335,13 +310,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         if rate != self.rates["mic"]:
             log.info("mic rate %d -> %d (the mic's own)", self.rates["mic"], rate)
             self.rates["mic"] = rate
-            self._reconfigure_mic_resamplers()
-
-    def _reconfigure_mic_resamplers(self):
-        r = self.rates
-        self._rs_main = StreamResampler(r["mic"], r["main"])
-        self._rs_mon = StreamResampler(r["mic"], r["mon"])
-        self._rs_obs = StreamResampler(r["mic"], r["obs"])
 
     # ----------------------------------------------------------------- radio input
     def feed_radio(self, x: np.ndarray):
@@ -357,15 +325,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             tap.append(np.array(x, np.float32))   # (a copy: the decoder may reuse x)
         if lvl > 0.003:
             self._radio_heard = time.monotonic()
-        if self.main_stream is not None:
-            self.ring_rmain.write(self._rs_rmain(x))
-        if self.mon_stream is not None:
-            self.ring_rmon.write(self._rs_rmon(x))
-        if self.obs_stream is not None:
-            self.ring_robs.write(self._rs_robs(x))
-        if self.native is not None:
-            self._native_radio(x, (self.main_stream is not None, self.mon_stream is not None,
-                                   self.obs_stream is not None))
+        self._native_radio(x, (self.main_stream is not None, self.mon_stream is not None,
+                               self.obs_stream is not None))
 
     def radio_on_air(self) -> bool:
         """True while the radio is audibly going out to others (drives auto push-to-talk)."""
@@ -458,9 +419,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             x = sv.process(x, SR)
         outs = (self.main_stream is not None, self.mon_stream is not None,
                 self.obs_stream is not None)
-        src.feed(x, *outs)
-        if self.native is not None:
-            self._native_aux(src, x, outs)
+        x = src.feed(x, *outs)
+        self._native_aux(src, x, outs)
 
     def aux_on_air(self) -> bool:
         """True while any captured program is audibly going out to others."""
@@ -730,11 +690,24 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 self.native.stop_all(0.0)
             self._flush_fx("sounds")
 
+    def ring_counts(self) -> dict[str, tuple[int, int]]:
+        """(times it ran dry, times it skipped ahead) of the native lanes' radio rings (the
+        send device's and the headphones') and the send lane's mic ring, for the log."""
+        nat = self.native
+        out = {"radio": (0, 0), "mic": (0, 0)}
+        if nat is None:
+            return out
+        dry = skip = 0
+        for o in ("main", "mon"):
+            d, s, _ = nat.ring_stats(nativeengine.LANES[o], nativeengine.RING_RADIO)
+            dry, skip = dry + d, skip + s
+        out["radio"] = (dry, skip)
+        out["mic"] = nat.ring_stats(nativeengine.LANES["main"], nativeengine.RING_MIC)[:2]
+        return out
+
     def stop_radio(self):
         """The radio stopped: what's still queued for it fades out over a few ms
         instead of playing on, and so do its live effects' tails."""
-        for ring in (self.ring_rmain, self.ring_rmon, self.ring_robs):
-            ring.fade_out()
         self._native_radio_end()
         self._flush_fx("radio")
 
