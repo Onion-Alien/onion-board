@@ -137,11 +137,13 @@ class FoldHeader(QAbstractButton):
         p = QPainter(self)
         snap_to_pixels(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        tab = self.tab_path()
         if getattr(self, "_over", False) or self.isDown():
+            # Keep the highlight around the labels, inside the tab's outer curve.
+            right = self.tab_width() - TAB_CURVE - TAB_PAD + 10
+            highlight = QRectF(5, 5, right - 5, self.height() - 10)
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(t["card_hi"]))
-            p.drawPath(tab)
+            p.drawRoundedRect(highlight, 8, 8)
         if self.hasFocus() and self._ring:   # the keyboard's spot (the accent edge)
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(QColor(t["accent"]), 1.5))

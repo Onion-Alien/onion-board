@@ -1,0 +1,1 @@
+- The Live controls tab highlights just around its labels when you hover or press it.
