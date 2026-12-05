@@ -33,8 +33,9 @@ A mode pre-shapes the sounds bus for that pipeline:
            that would cancel in a plain average don't
 
 Built-in modes are one per voice chat engine; custom ones (Settings) let you
-describe any other codec by the same knobs. The engine runs one Processor per
-output (it keeps filter state), all reading the same Dest.
+describe any other codec by the same knobs. The engine runs one per output in C++
+(native/engine/obengine.cpp's Dest, keeping its filter state), all reading the same Dest;
+this module designs the filters. The Python it's tested against: reference.mixlegacy.
 """
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from soundboard.audio.dsp import butter, lfilter, sos_response, sosfilt
+from soundboard.audio.dsp import butter, sos_response
 from soundboard.i18n import _
 
 F32 = np.float32
@@ -53,6 +54,8 @@ CEILINGS = (0, 16000, 12000, 8000, 6000, 4000)   # 0 = none; the rest are codec 
 LOWCUTS = (0, 60, 70, 80, 90)                     # 0 = none; Hz
 CUT_ORDER = 8                                     # the low cut's Butterworth order
 MAKEUP_MAX_DB = 12.0                              # most a sound is given back for its cut
+BASS_SPLIT = 100.0          # Hz: below this the chat's high-pass will eat it
+BASS_BAND = (100.0, 350.0)  # where the generated harmonics are placed
 
 
 @dataclass(frozen=True)
@@ -235,8 +238,8 @@ def _designs(bass: bool, lowcut: int, ceiling: int, rate: int) -> tuple:
     lp = bp = cut = ceil = None
     if bass:
         # steep split so the midrange never reaches the saturator
-        lp = butter(4, Processor.BASS_SPLIT / nyq, "low")
-        bp = butter(4, [Processor.BASS_BAND[0] / nyq, min(Processor.BASS_BAND[1] / nyq, 0.95)],
+        lp = butter(4, BASS_SPLIT / nyq, "low")
+        bp = butter(4, [BASS_BAND[0] / nyq, min(BASS_BAND[1] / nyq, 0.95)],
                     "band")
     if lowcut and lowcut < nyq * 0.9:
         cut = _cut_sos(lowcut, rate)
@@ -315,119 +318,5 @@ def makeup(share: float) -> float:
     return float(min(1.0 / math.sqrt(max(1.0 - share, 1.0 / (cap * cap))), cap))
 
 
-# --------------------------------------------------------------------------- DSP
-
-class _Sos:
-    """A stateful second-order-section filter (sosfilt with kept memory)."""
-
-    def __init__(self, sos: np.ndarray):
-        self.sos = np.asarray(sos, F32)
-        self.zi = None
-
-    def __call__(self, x: np.ndarray) -> np.ndarray:
-        if self.zi is None:
-            self.zi = np.zeros((len(self.sos), 2, x.shape[1]), F32)
-        y, self.zi = sosfilt(self.sos, x, axis=0, zi=self.zi)
-        return y
-
-
-class Processor:
-    """Runs one Dest on one output's sounds bus. Re-designs its filters when the
-    Dest changes; keeps state otherwise so switching a knob doesn't click."""
-
-    BASS_SPLIT = 100.0          # Hz: below this the chat's high-pass will eat it
-    BASS_BAND = (100.0, 350.0)  # where the generated harmonics are placed
-    BASS_GAIN = 1.0             # harmonics level at bass = 1
-    ENV_S = 0.015               # the sub-bass envelope the saturator is normalised by
-    COMP_THRESHOLD_DB = -20.0   # RMS, after the sound's levelling
-    ATTACK_S, RELEASE_S = 0.03, 0.30
-    GATE_DB = -50.0             # quieter than this the compressor holds its gain
-
-    def __init__(self, rate: int):
-        self.rate = int(rate)
-        self.dest: Dest | None = None
-        self._lp = self._bp = self._cut = self._ceil = None
-        self._env_zi = np.zeros(1)
-        self._mono = None
-        self._pw = None   # compressor's smoothed power
-        self.g = 1.0      # compressor gain
-
-    def _design(self, d: Dest):
-        # (the audio thread: apply() designed them already, this only looks them up)
-        lp, bp, cut, ceil = (None if c is None else _Sos(c)
-                             for c in _designs(d.bass > 0, d.lowcut, d.ceiling, self.rate))
-        self._lp, self._bp, self._cut, self._ceil = lp, bp, cut, ceil
-        if lp is not None:
-            self._env_zi = np.zeros(1)
-        self.dest = d
-
-    def process(self, x: np.ndarray, d: Dest | None) -> np.ndarray:
-        if d is None or not d.active:
-            self.dest = None
-            self.g = 1.0
-            self._pw = None
-            return x
-        if d != self.dest:
-            keep = self.dest is not None and (d.bass > 0) == (self.dest.bass > 0) \
-                and d.ceiling == self.dest.ceiling and d.lowcut == self.dest.lowcut
-            old = self._lp, self._bp, self._cut, self._ceil, self._env_zi
-            self._design(d)
-            if keep:                 # only amounts changed: keep filter memory
-                self._lp, self._bp, self._cut, self._ceil, self._env_zi = old
-        if x.dtype != F32:
-            x = x.astype(F32)
-        if d.bass > 0:
-            x = x + self._harmonics(x, d.bass)
-        if self._cut is not None:
-            x = self._cut(x)
-        if self._ceil is not None:
-            x = self._ceil(x)
-        if d.comp > 0:
-            x = self._compress(x, d.comp)
-        if d.mono:
-            if self._mono is None:
-                from soundboard.audio.sendfx import SmartMono
-                self._mono = SmartMono(self.rate)
-            x = self._mono.process(x)
-        return np.ascontiguousarray(x, dtype=F32)
-
-    def _harmonics(self, x: np.ndarray, amount: float) -> np.ndarray:
-        """The sub-bass's 2nd..4th harmonics, (n, 1) to add to both channels.
-        The band is divided by its own envelope before the saturator, so a quiet bass
-        line gets the same harmonics as a loud one (just quieter): |u| makes the even
-        ones (mostly the 2nd, an octave up), tanh the odd ones."""
-        lp, bp = self._lp, self._bp
-        assert lp is not None and bp is not None   # _design made them: bass > 0
-        low = lp(x.mean(axis=1, keepdims=True))[:, 0]
-        a = math.exp(-1.0 / (self.rate * self.ENV_S))
-        env, self._env_zi = lfilter([1.0 - a], [1.0, -a], np.abs(low), zi=self._env_zi)
-        env = np.maximum(env, 1e-5)
-        u = low / env
-        drive = (np.abs(u) + 0.5 * np.tanh(1.5 * u)) * env
-        return bp(drive.astype(F32)[:, None]) * F32(self.BASS_GAIN * amount)
-
-    def _compress(self, x: np.ndarray, amount: float) -> np.ndarray:
-        """Block-wise RMS compressor (one gain per block, ramped; no sample loop).
-        amount 0..1 -> ratio 1..4:1 above COMP_THRESHOLD_DB. No make-up: the sound's
-        levelling and the limiter set the loudness; this only evens it out."""
-        n = len(x)
-        pw = float(np.mean(np.square(x, dtype=np.float64)))
-        if 10 * math.log10(pw + 1e-20) < self.GATE_DB:   # a pause: hold, don't wind up
-            g = self.g
-        else:
-            if self._pw is None:
-                self._pw = pw
-            tau = self.ATTACK_S if pw > self._pw else self.RELEASE_S
-            k = math.exp(-n / (self.rate * tau))
-            self._pw = k * self._pw + (1 - k) * pw
-            level = 10 * math.log10(self._pw + 1e-20)
-            over = level - self.COMP_THRESHOLD_DB
-            ratio = 1.0 + 3.0 * amount
-            g = 10 ** (-over * (1 - 1 / ratio) / 20) if over > 0 else 1.0
-        ramp = np.linspace(self.g, g, n + 1, dtype=F32)[1:]
-        self.g = float(g)
-        return x * ramp[:, None]
-
-
-__all__ = ["BUILTIN", "BUILTIN_BY_KEY", "CEILINGS", "LOWCUTS", "OFF", "Dest", "Processor",
+__all__ = ["BUILTIN", "BUILTIN_BY_KEY", "CEILINGS", "LOWCUTS", "OFF", "Dest",
            "all_modes", "apply", "cut_shares", "makeup", "resolve"]
