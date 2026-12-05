@@ -4,6 +4,7 @@ from conftest import process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 from soundboard.ui.kit.widgets import fit_placeholder
+from soundboard.ui.window.fitcontrol import MINI_SIZE
 
 
 def test_the_longest_hint_that_fits(qapp):
@@ -26,13 +27,13 @@ def test_narrow_boxes_say_whole_words(window, qapp):  # noqa: F811
     w = window
     w.show()
     checked = 0
-    for width in (440, 900, 1280):
+    for width in (MINI_SIZE.width() - 10, 900, 1280):
         w.resize(width, 700)
         for page, box in ((w.sounds_page, w.search), (w.voice, w.voice.speech.ed)):
             w.tabs.setCurrentWidget(page)
             process_events(qapp, lambda: False, 0.2)
             if not box.isVisible():
-                continue   # 440 px is the mini player: the box is fitted when it shows
+                continue   # the mini player: the box is fitted when it shows
             hint = box.placeholderText()
             assert box.fontMetrics().horizontalAdvance(hint) < box.width() - 30, (width, hint)
             checked += 1
