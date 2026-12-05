@@ -317,6 +317,10 @@ class NativeEngine:
         self.device: list[str | None] = [None] * NLANES
         # id(array) -> [array, sound id, last played (monotonic)]: held while the DLL has it
         self._sounds: dict[Any, list] = {}
+        # (key, array, sound id): being let go of while a lane that isn't mixing (a device
+        # unplugged or asleep, a pulled lane not rendered) still has the unload queued; held
+        # until it's applied (the lane mixes again or is closed). Played meanwhile: afresh.
+        self._leaving: list[tuple[Any, Any, int]] = []
         self._ids = itertools.count(1)
         self._params: list[bytes | None] = [None] * NLANES
         self._active = [False] * NLANES
@@ -399,7 +403,7 @@ class NativeEngine:
         e = self._sounds.get(id(data))
         if e is not None and e[0] is data:
             if e[2] < 0 and not self._let_go(id(data), e):
-                return -1   # (being let go of: the lane tries again next block)
+                self._leave(id(data), e)   # (a lane still holds it: loaded afresh)
             if e[2] >= 0:
                 e[2] = time.monotonic()
                 return e[1]
@@ -417,7 +421,7 @@ class NativeEngine:
         e = self._sounds.get(key)
         if e is not None and e[0]._core is core:
             if e[2] < 0 and not self._let_go(key, e):
-                return -1   # (being let go of: the lane tries again next block)
+                self._leave(key, e)   # (a lane still holds it: loaded afresh)
             if e[2] >= 0:
                 e[2] = time.monotonic()
                 return e[1]
@@ -473,6 +477,12 @@ class NativeEngine:
         del self._sounds[key]
         return True
 
+    def _leave(self, key, e: list):
+        """A sound being let go of that a lane still holds (it hasn't mixed since): kept
+        apart until it lets go, so the next press loads the same array again."""
+        self._leaving.append((key, e[0], e[1]))
+        del self._sounds[key]
+
     def _forget(self, key, sid: int) -> bool:
         """ob_eng_forget, and a paged sound's stream told no more (its page table goes)."""
         with self._page_lock:
@@ -502,12 +512,22 @@ class NativeEngine:
         none_open = all(d is None for d in self.device[:LANE_COPY])   # (copies play no sounds)
         with self._page_lock:
             self._retire()
+        still = []
+        for key, data, sid in self._leaving:
+            st = int(self.hold.ob_eng_state(sid))
+            if st == RELEASED:
+                self._forget(key, sid)
+            elif st == READY:
+                still.append((key, data, sid))
+        self._leaving = still
         for key, (_data, sid, last) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
             if st == RELEASED:
                 self._forget(key, sid)
                 del self._sounds[key]
             elif st == READY and (none_open or (
+                    # (none while one is stuck: a lane that doesn't mix would hold each)
+                    not self._leaving and
                     0 <= last < now - IDLE_S and not self.hold.ob_eng_users(sid))):
                 if self.hold.ob_eng_unload(sid):
                     self._sounds[key][2] = -1.0   # (RELEASED once every lane has let go)
@@ -518,7 +538,7 @@ class NativeEngine:
                 del self._sounds[key]
 
     def held(self) -> int:
-        return len(self._sounds)
+        return len(self._sounds) + len(self._leaving)
 
     # ------------------------------------------------------------------ voices
     def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
