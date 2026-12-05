@@ -240,6 +240,7 @@ class EngineNative:
         # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
         self._nat_level = False
         self._nat_hear = False
+        self._nat_gain: float | None = None   # the mic effect's own level last sent (mic_gain)
         # a voice on the sounds, run by each lane's own C++ chain (_native_sound_voice)
         self._nat_sv: tuple | None = None   # (gen, does anything, its VoiceChain or None)
         self._nat_sv_on: dict[int, int | None] = {}   # lane -> the gen its chain is set to
@@ -898,7 +899,10 @@ class EngineNative:
                   and (self.sending or self.mic_only()))
             if self.direct_mode == directmic.MODE_REPLACE:
                 on = on and not changed
-            nat.mic_gain(float(self.mic_vol) if on else 0.0)
+            g = float(self.mic_vol) if on else 0.0
+            if g != self._nat_gain:
+                nat.mic_gain(g)
+                self._nat_gain = g
         return insert, changed, self._mic_dead
 
     def _native_pump_entry(self):
@@ -1004,6 +1008,7 @@ class EngineNative:
                 nat.mic_level(None)
                 self._nat_level = False
             nat.mic_gain(None)   # (EngineBus._direct_mic_gain sets it again)
+            self._nat_gain = None
             nat.close(LANES["main"])
 
     # ----------------------------------------------------------------- settings

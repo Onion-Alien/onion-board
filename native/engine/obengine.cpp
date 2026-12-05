@@ -3124,16 +3124,16 @@ i64 readers_pos() {
     return rp;
 }
 
-// A block for Python's thread (its voice effects, the meter, the voices' places).
-void to_python(const Block &b, bool zeros) {
+// A block for Python's thread (its voice effects, the meter, the voices' places). One that
+// isn't live (the pump's own clock) only keeps time: Python never reads its samples, so none
+// are written.
+void to_python(const Block &b) {
     Pump &P = g_pump;
     i64 h = P.qhead.load(std::memory_order_relaxed);
     if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
         Block &d = P.q[h & (QCAP - 1)];
         d.seq = b.seq, d.mic_end = b.mic_end, d.n = b.n, d.t = b.t, d.live = b.live;
-        if (zeros)
-            memset(d.x, 0, sizeof(float) * (size_t)b.n * CH);
-        else
+        if (b.live)
             memcpy(d.x, b.x, sizeof(float) * (size_t)b.n * CH);
         P.qhead.store(h + 1, std::memory_order_release);
         ring_bell();
@@ -3257,7 +3257,7 @@ bool take_mic() {
             b.t = t;
             b.live = 1;
             P.pn++;
-            to_python(b, false);
+            to_python(b);
         }
     }
     P.pos_pub.store(P.mic_pos, std::memory_order_release);
@@ -3485,6 +3485,8 @@ struct Napper {
                 return;
             }
         }
+        // no high-resolution timer: one scheduler tick (up to ~15.6 ms) whatever was asked,
+        // so a longer idle nap never makes it later than it already was here
         Sleep(1);
     }
 };
@@ -3512,38 +3514,47 @@ void stopped() {
     P.c_made = 0;
 }
 
+// The pump's naps: 1 ms while there's work coming; idle (no clean mic, nothing waiting for an
+// insert) until the next block of its own clock is due, at most IDLE_READ_US while the effect
+// reads (a mic that comes back is seen that much later) and IDLE_US while nobody does
+constexpr int NAP_US = 1000, IDLE_READ_US = 5000, IDLE_US = 10000;
+
 // No clean mic: the pump's own clock, as DirectMicStream keeps it. While the effect reads
 // the ring, a whole block ahead as soon as one is started; with nobody reading, whole
-// blocks as they come due. A stall (sleep, a hang) isn't caught up.
-void clock() {
+// blocks as they come due. A stall (sleep, a hang) isn't caught up. Returns how long it may
+// nap (us) before the next block is due.
+int clock() {
     Pump &P = g_pump;
-    i64 due = (i64)((now_s() - P.c_start) * RATE);
+    const double t0 = now_s();
+    i64 due = (i64)((t0 - P.c_start) * RATE);
     if (due - P.c_made > RATE / 5)
         P.c_made = due - BLOCK;
     i64 need = due - P.c_made;
-    if (need <= 0)
-        return;
     i64 now = tick_ms();
-    if (readers_pos() >= 0 || fresh(now - ld64(H_MIC_TICK), ALIVE_MS))   // (effect_alive)
-        need += (BLOCK - need % BLOCK) % BLOCK;
-    else
-        need -= need % BLOCK;
+    const bool alive = readers_pos() >= 0 || fresh(now - ld64(H_MIC_TICK), ALIVE_MS);   // (effect_alive)
+    if (need > 0)
+        need += alive ? (BLOCK - need % BLOCK) % BLOCK : -(need % BLOCK);
     Block &b = P.cblk;
-    double t = now_s();
     while (need > 0) {
         int k = need < BLOCK ? (int)need : BLOCK;
         b.n = k;
         b.seq = P.seq++;
         b.mic_end = P.mic_pos;
-        b.t = t;
+        b.t = t0;
         b.live = 0;
-        to_python(b, true);   // (only to keep the voices' places: no clean mic in it)
+        to_python(b);   // (only to keep the voices' places: no clean mic in it)
         emit(b);
         P.last_src = SRC_SILENT;   // (the voice comes back from silence)
         P.last_v[0] = P.last_v[1] = 0.0f;
         P.c_made += k;
         need -= k;
     }
+    // the next block is due once the clock passes what's made (read ahead) or a whole block
+    // past it (nobody reading)
+    const double next = P.c_start + (double)(P.c_made + (alive ? 1 : BLOCK)) / RATE;
+    const double us = ceil((next - now_s()) * 1e6);
+    const int most = alive ? IDLE_READ_US : IDLE_US;
+    return us <= NAP_US ? NAP_US : (us >= most ? most : (int)us);
 }
 
 void loop() {
@@ -3551,16 +3562,19 @@ void loop() {
     Napper n;
     while (P.run.load(std::memory_order_acquire)) {
         P.wakes.fetch_add(1, std::memory_order_relaxed);
+        int us = NAP_US;
         if (take_mic()) {
             P.live_wakes.fetch_add(1, std::memory_order_relaxed);
             emit_ready(false);
         } else {
             if (P.live_rate.load(std::memory_order_relaxed))
                 stopped();
-            clock();
+            int idle = clock();
+            if (P.pn == 0)   // (nothing waiting for an insert: stopped() sent it all)
+                us = idle;
         }
         st64(H_BOARD_TICK, tick_ms());   // (micring.RingWriter.heartbeat)
-        n.nap(1000);
+        n.nap(us);
     }
     emit_ready(true);   // what was taken goes out: the clean mic stays in step
     P.pos_pub.store(P.mic_pos, std::memory_order_release);
@@ -4631,7 +4645,7 @@ OB_API i64 ob_mp_voice_blocks() {
 // (Python's thread) The next block of clean mic the pump took, into `x` (BLOCK frames of
 // stereo at most): its frames (0: none waiting), with info[0] its number, info[1] the
 // clean-mic frame it ends at and info[2] 1 if it is clean mic (0: the pump's own clock,
-// silence: only to keep the voices' places).
+// only to keep the voices' places: no samples are written into `x`).
 OB_API int ob_mp_take(float *x, int max_frames, i64 *info) {
     using namespace mp;
     Pump &P = g_pump;
@@ -4642,7 +4656,8 @@ OB_API int ob_mp_take(float *x, int max_frames, i64 *info) {
         return 0;
     const Block &b = P.q[t & (QCAP - 1)];
     int n = b.n;
-    memcpy(x, b.x, sizeof(float) * (size_t)n * CH);
+    if (b.live)   // (not live: no samples, `x` is left as it was)
+        memcpy(x, b.x, sizeof(float) * (size_t)n * CH);
     info[0] = b.seq;
     info[1] = b.mic_end;
     info[2] = b.live;
