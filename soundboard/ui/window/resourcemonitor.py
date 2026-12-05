@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout
 
 from soundboard import __version__
 from soundboard.audio import mapped
-from soundboard.core import feedback, hangwatch, uigc
+from soundboard.core import debugrun, feedback, hangwatch, uigc
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
 from soundboard.sounds import paths, thumbs
@@ -272,6 +272,7 @@ def freed_text(freed: int | None) -> str:
 class ResourceMonitor(QWidget):
     sampled = Signal(object, object, object)
     library_sampled = Signal(object)
+    detailed = Signal(object, object, object)
 
     def __init__(self, control: ResourceControl):
         super().__init__(control.mw, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
@@ -320,6 +321,15 @@ class ResourceMonitor(QWidget):
         self._library_size = QLabel("—")
         grid.addWidget(self._library_size, 3, 1, 1, 2, Qt.AlignmentFlag.AlignTrailing)
         body.addLayout(grid)
+        self._details = None
+        self._detailing = False
+        self._parts = None
+        if debugrun.ON:   # a debug run: what uses it all, part by part (resourcedetail)
+            from soundboard.ui.window.resourcedetail import Details
+            self._details = Details()
+            body.addSpacing(4)
+            body.addWidget(self._details)
+            self.detailed.connect(self._show_details)
 
         interval_label = QLabel(_("Auto-release RAM"))
         interval_label.setWordWrap(True)
@@ -375,7 +385,8 @@ class ResourceMonitor(QWidget):
         self.ensurePolished()
         if room.width() < self.minimumSizeHint().width():
             room = screen
-        self.setFixedWidth(max(self.minimumSizeHint().width(), min(340, room.width())))
+        widest = 340 if self._details is None else 620
+        self.setFixedWidth(max(self.minimumSizeHint().width(), min(widest, room.width())))
         self.adjustSize()
         self._place(anchor, room, above)
         self.show()
@@ -425,6 +436,8 @@ class ResourceMonitor(QWidget):
         self._cpu_usage = None
         self._cpu_bar.setValue(0)
         self._cpu_value.setText("—")
+        if self._details is not None:
+            self._details.clear()
         super().hideEvent(event)
 
     def _sample(self):
@@ -442,6 +455,18 @@ class ResourceMonitor(QWidget):
                     _sounds_in_ram(spans, cache_bytes))
 
         worker.start(run, self.sampled, "resource-sample", error=(None, None, None), owner=self)
+        if self._details is not None and not self._detailing:
+            from soundboard.ui.window import resourcedetail
+            self._detailing = True
+            self._parts = parts = resourcedetail.parts(mw)
+            worker.start(lambda: resourcedetail.measure(parts), self.detailed,
+                         "resource-detail", error=(None, None, None), owner=self)
+
+    def _show_details(self, snap, private, sizes):
+        self._detailing = False
+        if (snap is not None and self.isVisible() and self._details is not None
+                and self._parts is not None):
+            self._details.show_measure(snap, private, sizes, self._parts)
 
     def _show_sample(self, times, app_ram, sound_ram=None):
         self._sampling = False
@@ -487,6 +512,8 @@ class ResourceMonitor(QWidget):
             lines.append(f"- Sounds in RAM: {self._sound_bytes / 2**20:.1f} MiB")
         if self._library_bytes is not None:
             lines.append(f"- Sounds folder: {self._library_bytes / 2**20:.1f} MiB")
+        if self._details is not None:
+            lines += self._details.report_lines()
         self.close()
         mw = self._control.mw
         if len(lines) > 1:
