@@ -388,6 +388,18 @@ def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
 
 
 @needs_dll
+def test_a_staged_sound_stopped_before_its_stage_came_is_never_heard(nat):
+    """A sound with its own live stage waits (silent) for it; stopped meanwhile, it goes
+    without a sound (it once played its fade-out when the wait ran out, ~0.5 s later)."""
+    h = nat.play(HEAR, tone(2.0), 1.0, staged=True, fade_out=0.05)
+    assert h
+    assert not nat.render(HEAR, 4 * 480).any()   # waiting: its stage never comes here
+    nat.stop(HEAR, h, 0.05)
+    assert not nat.render(HEAR, 80 * 480).any()
+    assert nat.voices(HEAR) == 0
+
+
+@needs_dll
 def test_closing_every_lane_lets_go_of_everything(nat):
     nat.play(HEAR, tone(), 1.0, loop=True)
     settle(nat)
