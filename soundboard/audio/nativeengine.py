@@ -105,7 +105,7 @@ class Params(ctypes.Structure):
         ("mono_coef", c_double * 80), ("mono_tune", c_double * 3),
         ("speed", c_double), ("pitch_st", c_double), ("aa_n", c_int), ("pa_key", c_int),
         ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
-        ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
+        ("fx", FxSet), ("fx_gen", c_int), ("bus_new", c_int), ("fx_echo_lp", Sos),
         ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
         ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
@@ -668,6 +668,11 @@ class NativeEngine:
 
     def peak(self, lane: int) -> float:
         return float(self.hold.ob_eng_peak(lane))
+
+    def mixing(self, lane: int) -> int:
+        """The lane's mixing count: up by one as each block starts and as it ends (odd while
+        one is under way). Settings sent before it's read are in every block started after."""
+        return self._mixing()[lane]
 
     def voices(self, lane: int) -> int:
         return int(self.hold.ob_eng_voices(lane))

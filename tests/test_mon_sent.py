@@ -72,7 +72,6 @@ def db(x):
     return 20 * np.log10(max(float(np.sqrt(np.mean(x.astype(np.float64) ** 2))), 1e-12))
 
 
-@NOT_YET_EXACT
 def test_the_headphones_hear_exactly_what_is_sent_a_cushion_later():
     e = engine()
     e.play("song", song(), 1.0)

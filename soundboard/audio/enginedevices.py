@@ -64,7 +64,8 @@ class EngineDevices:
         latency: str
         native: Any
 
-        def native_follow(self, out: str, name: str | None) -> None: ...
+        def native_follow(self, out: str, name: str | None) -> bool: ...
+        def native_down(self, out: str) -> bool: ...
         block_s: float
         names: dict[str, Any]
         rates: dict[str, int]
@@ -81,6 +82,7 @@ class EngineDevices:
         cb_gap_max: dict[str, float]
         _fresh: set[str]
         _stall_mark: dict[str, float]
+        _lane_down: dict[str, float]
         _gaps_noted: float
         _direct_seen: float
         _direct_grace: float
@@ -177,7 +179,13 @@ class EngineDevices:
         self._out_opened(key, rate)
         log.info("opened %s output: %s @ %d Hz (latency %s)", key, name, rate, self.latency)
         if self.native is not None:   # its native lane, on the same device (enginenative)
-            self.native_follow(key, str(sd.query_devices(idx)["name"]))
+            if not self.native_follow(key, str(sd.query_devices(idx)["name"])):
+                # the lane plays it, so without it nothing would: shown and retried as a
+                # device that won't open, not left silent
+                close_quietly(s, key)
+                raise RuntimeError(_(
+                    "That audio device isn't available (unplugged, or another app has it to "
+                    "itself)."))
         return s
 
     def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
@@ -352,6 +360,7 @@ class EngineDevices:
     def _set_out(self, key: str, name: str | None, callback, what: str):
         self._close(f"{key}_stream")
         self.errors.pop(key, None)
+        self._lane_down.pop(key, None)
         self.names[key] = name
         if key == "main":
             self.main_direct = name == directmic.DEVICE
@@ -537,8 +546,8 @@ class EngineDevices:
         self.set_copy_devices(copies)
 
     def _key_due(self, key: str, now: float) -> str | None:
-        """'retry' (didn't open, and RETRY_S is up), 'stall' (its callback stopped) or
-        None, for stream `key`."""
+        """'retry' (didn't open, and RETRY_S is up), 'stall' (its callback stopped), 'lane'
+        (its native lane's device stopped) or None, for stream `key`."""
         if not self.names[key]:
             return None
         if getattr(self, f"{key}_stream") is None:
@@ -555,7 +564,14 @@ class EngineDevices:
         # reopened for a stall and not one callback since (a monitor's speakers asleep, a
         # headset switched off): as a device that won't open, not every STALL_S for hours
         limit = RETRY_S if self._never_ran(key) else STALL_S
-        return "stall" if now - self._last_cb[key] > limit else None
+        if now - self._last_cb[key] > limit:
+            return "stall"
+        # its native lane's device stopped while the stream's callback goes on: as stalled
+        if self.native is not None and self.native_down(key):
+            since = self._lane_down.setdefault(key, now)
+            return "lane" if now - since > STALL_S else None
+        self._lane_down.pop(key, None)
+        return None
 
     def _never_ran(self, key: str) -> bool:
         """`key` was reopened after a stall, and its callback hasn't run since."""
@@ -682,8 +698,12 @@ class EngineDevices:
                 self._stall_mark[key] = self._last_cb[key]
                 touched.append(key)
             else:
+                if why == "lane":
+                    log.log(self._fault_level(), "%s device stopped playing; reopening %s",
+                            key, name)
+                    touched.append(key)
                 setter(name)
-                if key not in self.errors:
+                if key not in self.errors and why == "retry":
                     log.info("%s device came back: %s", key, name)
                     touched.append(key)
         return touched

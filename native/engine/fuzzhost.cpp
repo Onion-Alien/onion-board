@@ -255,7 +255,7 @@ struct Params {
     double fx_k[6], fx_volume;
     int fx_on, fx_shelf_key;
     Sos fx_shelf, fx_crunch_lp;
-    int fx_gen, pad3_;
+    int fx_gen, bus_new;
     Sos fx_echo_lp, fx_rev_hp;
     float fx_os[48];
     struct Stage {
