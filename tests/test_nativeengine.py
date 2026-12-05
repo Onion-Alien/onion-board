@@ -1370,6 +1370,22 @@ def test_the_mic_pump_only_tracks_python_and_hands_back_what_it_sent():
     assert e._native_pump_track(B) and float(e.main_tap[-1].max()) == 0.25
 
 
+def test_an_also_play_on_device_added_while_sending_gets_the_send_lane():
+    """Setup -> Devices -> Also play on, a device added (or taken off) while the send lane
+    already plays: its new copies bits reach C++ (else the new device stays silent)."""
+    from soundboard.audio.enginenative import NativeCopy
+    e = engine_native()
+    block(e, "main")
+    c = object.__new__(NativeCopy)
+    c.lane = nativeengine.LANE_COPY + 1
+    e.copies = (c,)
+    block(e, "main")
+    assert [x[2] for x in e.native.did("params") if x[1] == SEND][-1].copies == 2
+    e.copies = ()
+    block(e, "main")
+    assert [x[2] for x in e.native.did("params") if x[1] == SEND][-1].copies == 0
+
+
 def test_pad_sounds_go_to_every_lane_they_play_on():
     e = engine_native()
     e.dest = destination.resolve({"key": "discord"})
