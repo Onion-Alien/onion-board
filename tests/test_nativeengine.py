@@ -430,6 +430,13 @@ def test_plays_on_the_null_backend_and_survives_closing_mid_sound():
 
 @needs_dll
 def test_an_unknown_device_is_refused():
+    import sounddevice as sd
+    try:
+        outputs = [d for d in sd.query_devices() if d["max_output_channels"] > 0]
+    except Exception:
+        outputs = []
+    if not outputs:   # (miniaudio falls back to its null device with no sound card)
+        pytest.skip("no output device on this machine")
     n = nativeengine.NativeEngine(LIBS)
     real_open = nativeengine.NativeEngine.open.__wrapped__   # (conftest opens null devices)
     try:
