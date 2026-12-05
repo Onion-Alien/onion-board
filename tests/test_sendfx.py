@@ -159,23 +159,21 @@ def test_engine_sends_mono_and_limited():
     assert rms(y[SR // 2:]) > 0.3            # the anti-phase bass came through
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_ducks_sounds_under_the_mic():
     e = engine_with("main", send_stage=True)
     e.duck_db = -20.0
-    e.ring_main.prefill = 0
     e.play("a", np.full((SR * 2, 2), 0.1, np.float32), 1.0, loop=True)
     out = np.zeros((BLOCK, 2), np.float32)
     for _ in range(40):                                   # silent mic: full level
-        e.ring_main.write(np.zeros((BLOCK, 2), np.float32))
+        e._mic(np.zeros((BLOCK, 2), np.float32))
         mix(e, "main", out, BLOCK)
     before = rms(out)
     for i in range(40):                                   # talking
-        e.ring_main.write(_talk(0.05, seed=i))
+        e._mic(_talk(0.05, seed=i))
         mix(e, "main", out, BLOCK)
     e.mic_vol = 0.0     # measure the sounds alone on the last block
     for i in (98, 99):  # (the mic fades out over the first)
-        e.ring_main.write(_talk(0.05, seed=i))
+        e._mic(_talk(0.05, seed=i))
         mix(e, "main", out, BLOCK)
     assert db(rms(out[-200:]) / before) < -15   # past the limiter's delay: sounds alone
 

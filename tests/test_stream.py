@@ -215,7 +215,6 @@ def ready(s, frames=None):
         s._core.decode(k)
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("loop", [False, True])
 def test_the_engine_plays_a_stream_exactly_like_the_array(tmp_path, loop):
     p = song(tmp_path / "s.wav", 31.0)
@@ -238,7 +237,6 @@ def test_the_engine_plays_a_stream_exactly_like_the_array(tmp_path, loop):
     assert np.allclose(out["stream"], out["array"], atol=1e-6)
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_stream_on_a_44k_device_is_read_at_its_rate_never_copied(tmp_path):
     p = song(tmp_path / "s.wav", 31.0)
     s = stream.open_stream(meta_of(p))

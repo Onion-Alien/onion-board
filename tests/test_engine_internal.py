@@ -7,7 +7,7 @@ import pytest
 from soundboard.audio.engine import SR, Engine, is_fixed
 from soundboard.mic.testcheck import analyze
 from soundboard.voicefx import VoiceChain
-from enginemix import mix
+from enginemix import fresh_lanes, mix
 
 
 class FakeStream:
@@ -74,10 +74,10 @@ def test_live_speed_still_applies_to_sounds_playing_alongside():
     assert abs(snd.pos["mon"] - 9600) < 2 and cue.pos["mon"] == 4800
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_live_effects_shape_the_sounds_but_not_the_apps_own_playback():
     def level(sid, fx):
         e = engine_with("main", "mon")
+        fresh_lanes(e.native)
         e.sound_fx = fx
         e.play(sid, sine(8000, 0.5), 1.0, preview=sid.startswith("__"))
         out = np.zeros((480, 2), np.float32)
@@ -89,7 +89,7 @@ def test_live_effects_shape_the_sounds_but_not_the_apps_own_playback():
         return float(np.sqrt(np.mean(y ** 2))), e
     dry, _ = level("a", {})
     muffled, e = level("a", {"muffle": 1.0})
-    assert muffled < 0.1 * dry and "mon" in e._sfx
+    assert muffled < 0.1 * dry
     cue, _ = level("__cue__", {"muffle": 1.0})
     assert cue > 0.8 * dry
 

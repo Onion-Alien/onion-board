@@ -54,7 +54,6 @@ def test_effects_preview_audio_is_freed_after_it_stops():
         assert not e._cache and e._cache_bytes == 0
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
 def test_library_sounds_stay_cached_while_the_library_holds_them():
     e = _engine(44100)
     data = _song()
@@ -63,7 +62,6 @@ def test_library_sounds_stay_cached_while_the_library_holds_them():
     gc.collect()
     e.playing()
     assert e.cut_shares("pad1", data) is shares
-    assert e._cached("pad1", data, 44100, SR) is not None
 
 
 @pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
@@ -112,29 +110,17 @@ def test_a_long_song_on_disk_is_not_copied_into_ram_at_load(tmp_path):
         assert not e._cache and e._cache_bytes == 0, rate
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
-def test_its_first_press_plays_at_once_and_makes_the_copy_for_next_time(tmp_path):
+def test_every_press_plays_the_song_from_disk_with_no_copy(tmp_path):
+    """The lanes play at 48 kHz and the device converts: a 44.1 kHz headset's copy
+    would only sit in RAM."""
     e = _engine(44100)
     song = _mapped_song(tmp_path)
     e.prepare("song", song)
-    v = e.play("song", song, 1.0)
-    assert v.data["mon"] is song and v.step["mon"] == SR / 44100   # reads the source
-    end = time.monotonic() + 10
-    while e._cached("song", song, 44100, SR) is None and time.monotonic() < end:
-        time.sleep(0.01)
-    copy = e._cached("song", song, 44100, SR)
-    assert copy is not None and abs(len(copy) - len(song) * 44100 / SR) <= 2
-    _finish(e)
-    v = e.play("song", song, 1.0)
-    assert v.data["mon"] is copy and "mon" not in v.step
-
-
-@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
-def test_short_sounds_in_ram_are_still_copied_at_load():
-    e = _engine(44100)
-    clip = (_song(0.5) * 32767).astype(np.int16)
-    e.prepare("clip", clip)
-    assert e._cached("clip", clip, 44100, SR) is not None
+    for _ in range(2):
+        v = e.play("song", song, 1.0)
+        assert v.data["mon"] is song   # reads the source
+        _finish(e)
+    assert e._cached("song", song, 44100, SR) is None and e._cache_bytes == 0
 
 
 def test_the_native_engine_keeps_no_copies_at_another_rate():
