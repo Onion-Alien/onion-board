@@ -5664,7 +5664,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Din RVC-model. Laves på din pc, kun til lyde.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” er klar: brug den på en lyd (Redigér lyd → Effekter → Stemme).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Den blev konverteret, men kunne ikke sige en testsætning på denne pc. Prøv igen, eller vælg en anden model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Lydene spiller stadig, på den gamle måde, og kan hakke, når din pc har travlt. Geninstaller Onion Board, så plejer det at blive løst.",
   "The audio engine didn't start": "Lydmotoren startede ikke",
   "Exact": "Præcis",
   "Exact volume": "Præcis lydstyrke",
@@ -5674,5 +5673,6 @@
   "Quieter": "Lavere",
   "Volume presets and an exact volume": "Lydstyrke-forvalg og præcis lydstyrke",
   "Back to “{name}”": "Tilbage til “{name}”",
-  "Double-click to rename it.": "Dobbeltklik for at omdøbe den."
+  "Double-click to rename it.": "Dobbeltklik for at omdøbe den.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dine lyde kan ikke spille, før den starter. Geninstaller Onion Board, så plejer det at blive løst."
 }

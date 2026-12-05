@@ -5561,7 +5561,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Model RVC anda. Berjalan pada PC anda, untuk bunyi sahaja.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” sedia: gunakannya pada bunyi (Edit bunyi → Kesan → Suara).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Sudah ditukar, tetapi tidak dapat menyebut ayat ujian pada PC ini. Cuba lagi atau pilih model lain.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Bunyi masih dimainkan, dengan cara lama, dan mungkin tersekat-sekat apabila PC anda sibuk. Memasang semula Onion Board biasanya membetulkannya.",
   "The audio engine didn't start": "Enjin audio tidak bermula",
   "Exact": "Tepat",
   "Exact volume": "Kelantangan tepat",
@@ -5571,5 +5570,6 @@
   "Quieter": "Lebih perlahan",
   "Volume presets and an exact volume": "Pratetap kelantangan dan kelantangan tepat",
   "Back to “{name}”": "Kembali kepada “{name}”",
-  "Double-click to rename it.": "Klik dua kali untuk menamakannya semula."
+  "Double-click to rename it.": "Klik dua kali untuk menamakannya semula.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya."
 }

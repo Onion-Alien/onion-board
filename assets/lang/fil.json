@@ -5664,7 +5664,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ang RVC model mo. Tumatakbo sa PC mo, para sa sounds lang.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Handa na ang “{name}”: gamitin ito sa isang sound (I-edit ang sound → Effects → Voice).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Tumutugtog pa rin ang mga sound, sa lumang paraan, at puwedeng mag-stutter kapag busy ang PC mo. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
   "The audio engine didn't start": "Hindi nagsimula ang audio engine",
   "Exact": "Eksakto",
   "Exact volume": "Eksaktong volume",
@@ -5674,5 +5673,6 @@
   "Quieter": "Mas mahina",
   "Volume presets and an exact volume": "Mga preset ng volume at eksaktong volume",
   "Back to “{name}”": "Ibalik sa “{name}”",
-  "Double-click to rename it.": "I-double-click para palitan ang pangalan."
+  "Double-click to rename it.": "I-double-click para palitan ang pangalan.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Hindi tutugtog ang mga sound mo hangga't hindi ito nagsisimula. Kadalasang naaayos ito sa pag-reinstall ng Onion Board."
 }

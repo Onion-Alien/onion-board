@@ -5561,7 +5561,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "あなたの RVC モデル。お使いの PC で動き、サウンド専用です。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓「{name}」の準備ができました：サウンドで使ってください（サウンドを編集 → エフェクト → ボイス）。",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "変換はできましたが、この PC でテスト文を話せませんでした。もう一度試すか、別のモデルを選んでください。",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "サウンドは以前の方式で再生されますが、PC が重いときに途切れることがあります。Onion Board を再インストールすると、たいてい直ります。",
   "The audio engine didn't start": "オーディオエンジンが起動しませんでした",
   "Exact": "正確",
   "Exact volume": "正確な音量",
@@ -5571,5 +5570,6 @@
   "Quieter": "小さく",
   "Volume presets and an exact volume": "音量プリセットと正確な音量",
   "Back to “{name}”": "「{name}」に戻す",
-  "Double-click to rename it.": "ダブルクリックで名前を変更できます。"
+  "Double-click to rename it.": "ダブルクリックで名前を変更できます。",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。"
 }

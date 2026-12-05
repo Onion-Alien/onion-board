@@ -14,6 +14,12 @@ def test_a_failed_engine_gets_one_card_that_stays(window, monkeypatch):  # noqa:
     assert "Reinstalling Onion Board" in text
 
 
-def test_no_card_while_the_engine_runs_or_is_switched_off(monkeypatch):
-    monkeypatch.setenv(nativeengine.ENV, "0")
-    assert nativeengine.failed() is None
+def test_no_card_while_the_engine_runs_or_before_it_is_tried(monkeypatch):
+    monkeypatch.setattr(nativeengine, "_TRIED", False)
+    monkeypatch.setattr(nativeengine, "_WHY", "it's version 1, this app needs 3")
+    assert nativeengine.failed() is None   # (not tried yet)
+    monkeypatch.setattr(nativeengine, "_TRIED", True)
+    monkeypatch.setattr(nativeengine, "_ONE", object())
+    assert nativeengine.failed() is None   # (running)
+    monkeypatch.setattr(nativeengine, "_ONE", None)
+    assert nativeengine.failed() == "it's version 1, this app needs 3"
