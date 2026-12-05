@@ -122,6 +122,21 @@ void glide(double a, double b, int n, float *out) {
         out[n - 1] = f32(b);
 }
 
+// a float32 glide or a float32 constant, as parts._glide gives either
+struct Glide32 {
+    bool ramp = false;
+    float v = 0;
+    float r[MAXB];
+    void set(double a, double b, int n) {
+        ramp = a != b;
+        if (ramp)
+            glide(a, b, n, r);
+        else
+            v = f32(b);
+    }
+    float at(int i) const { return ramp ? r[i] : v; }
+};
+
 // ------------------------------------------------------------------ filter design
 // (dsp.butter, dsp.matched_biquad: the same maths, rounded to float32 at the end like the
 // Python's `.astype(F32)`)
@@ -1050,6 +1065,9 @@ struct Echo : Effect {
     Filt lp;
     Scratch s;
     float del[MAXB], y[MAXB];
+    double fb_was = 0.0, mix_was = 0.0;
+    bool has_fm = false;
+    Glide32 fbs, mixs;
     bool alloc() {
         cap = (int)(rate * 1.0) + 2;
         line = take<float>((size_t)cap), line2 = take<float>((size_t)cap);
@@ -1062,6 +1080,7 @@ struct Echo : Effect {
         memset(line, 0, sizeof(float) * (size_t)cap);
         at = 0;
         lp = Filt();
+        has_fm = false;
     }
     // the oldest c samples into out (c <= d)
     static void line_take(const float *ln, int dd, i64 a, int c, float *out) {
@@ -1087,7 +1106,9 @@ struct Echo : Effect {
             at = 0;
             moved = true;
         }
-        float fb = f32(p[1]), mix = f32(p[2]);
+        fbs.set(has_fm ? fb_was : p[1], p[1], n);   // last block's to this block's
+        mixs.set(has_fm ? mix_was : p[2], p[2], n);
+        has_fm = true, fb_was = p[1], mix_was = p[2];
         double tone = p[3];
         bool dark = tone < 12000 || !lp.s.idle();
         for (int i = 0; i < n;) {
@@ -1111,8 +1132,8 @@ struct Echo : Effect {
             }
             for (int j = 0; j < c; ++j) {
                 float in = x[i + j];
-                x[i + j] = in + mix * del[j];
-                del[j] = in + fb * del[j];
+                x[i + j] = in + mixs.at(i + j) * del[j];
+                del[j] = in + fbs.at(i + j) * del[j];
             }
             // put: replace the oldest c with the newest
             int k = imin(c, d - (int)at);
@@ -1164,10 +1185,11 @@ struct Reverb : Effect {
 struct Chorus : Effect {
     float *hist = nullptr, *buf = nullptr;
     int h = 0;
-    double phase = 0.0, depth = 0.0;
-    bool has_depth = false;
+    double phase = 0.0, depth = 0.0, mix_was = 0.0;
+    bool has_depth = false, has_mix = false;
     double depths[MAXB];
     float y[MAXB];
+    Glide32 mixs;
     bool alloc() {
         h = (int)(rate * 20.0 / 1000.0) + 2;
         hist = take<float>((size_t)h);
@@ -1178,7 +1200,7 @@ struct Chorus : Effect {
     void reset(const double *) override {
         memset(hist, 0, sizeof(float) * (size_t)h);
         phase = 0.0;
-        has_depth = false;
+        has_depth = has_mix = false;
     }
     void run(const double *p, bool, float *x, int n) override {
         if (!n)
@@ -1195,16 +1217,21 @@ struct Chorus : Effect {
             depths[n - 1] = dn;
         }
         double w = 2.0 * PI * p[0] / rate;
+        mixs.set(has_mix ? mix_was : p[2], p[2], n);
+        has_mix = true, mix_was = p[2];
         if (voices == 2) {
+            // gliding: the wet half alone (mix 1), blended here
             ob_chorus(hist, h, x, y, n, &phase, w, gl ? 0.0 : dn, gl ? depths : nullptr,
-                      1.0 * rate / 1000.0, f32(p[2]));
+                      1.0 * rate / 1000.0, mixs.ramp ? 1.0f : mixs.v);
+            if (mixs.ramp)
+                for (int i = 0; i < n; ++i)
+                    y[i] = x[i] * (1.0f - mixs.r[i]) + y[i] * mixs.r[i];
             memcpy(x, y, sizeof(float) * (size_t)n);
             return;
         }
         memcpy(buf, hist, sizeof(float) * (size_t)h);
         memcpy(buf + h, x, sizeof(float) * (size_t)n);
-        float mix = f32(p[2]);
-        float scale = mix * f32(1.0 / voices);
+        float per = f32(1.0 / voices);
         for (int i = 0; i < n; ++i) {
             double ph = phase + w * (double)(i + 1);
             double base = (double)(h - 1) + (double)i - 1.0 * rate / 1000.0;
@@ -1217,7 +1244,8 @@ struct Chorus : Effect {
                 double f = pos - (double)k;
                 wet += (double)buf[k] * (1 - f) + (double)buf[k + 1] * f;
             }
-            y[i] = x[i] * (1.0f - mix) + f32(wet) * scale;
+            float mix = mixs.at(i);
+            y[i] = x[i] * (1.0f - mix) + f32(wet) * (mix * per);
         }
         double last = phase + w * (double)n;
         phase = fmod(last, 2.0 * PI);
@@ -1253,17 +1281,17 @@ struct VEq : Effect {
 
 // --- Voice blend & output: the dry voice lined up with the effects before it, blended
 struct VOut : Effect {
-    float *line = nullptr;
+    float *line = nullptr, *line2 = nullptr;
     int cap = 0, d = 0;
     i64 at = 0;
     double mix = 1.0, gain = 1.0;
-    float al[MAXB], am[MAXB], vo[MAXB];
+    float al[MAXB], am[MAXB], vo[MAXB], ol[MAXB];
     bool alloc() {
         cap = (int)(rate * 2.0) + 2;
-        line = take<float>((size_t)cap);
-        return line != nullptr;
+        line = take<float>((size_t)cap), line2 = take<float>((size_t)cap);
+        return line && line2;
     }
-    ~VOut() override { ::free(line); }
+    ~VOut() override { ::free(line), ::free(line2); }
     void reset(const double *p) override {
         d = 0;
         at = 0;
@@ -1277,14 +1305,34 @@ struct VOut : Effect {
             delay = cap;
         const float *dr = dry;
         if (delay) {
-            if (d != delay) {
+            int od = 0;
+            i64 oat = at;
+            if (d != delay) {   // as Echo's: the newest min(d, delay) samples kept, at 0
+                if (d) {
+                    memcpy(line2, line, sizeof(float) * (size_t)d);
+                    int k = imin(delay, d);
+                    for (int i = 0; i < k; ++i)
+                        line[delay - k + i] = line2[(at + (d - k) + i) % d];
+                    for (int i = 0; i < delay - k; ++i)
+                        line[i] = 0.0f;
+                    od = d;
+                } else {
+                    memset(line, 0, sizeof(float) * (size_t)delay);
+                }
                 d = delay;
                 at = 0;
-                memset(line, 0, sizeof(float) * (size_t)d);
             }
             for (int a = 0; a < n; a += d) {
                 int c = imin(d, n - a);
                 Echo::line_take(line, d, at, c, al + a);
+                if (od) {   // take_after: from the old line's take, crossfaded
+                    int k = imin(c, od);
+                    Echo::line_take(line2, od, oat, k, ol);
+                    for (int j = 0; j < k; ++j)
+                        al[a + j] += (ol[j] - al[a + j])
+                                     * f32((double)j * (-1.0 / (double)k) + 1.0);
+                    od = 0;
+                }
                 int k = imin(c, d - (int)at);
                 memcpy(line + at, dry + a, sizeof(float) * (size_t)k);
                 if (c > k)
@@ -1868,21 +1916,6 @@ struct Tracker {
     }
 };
 
-// a float32 glide or a float32 constant, as parts._glide gives either
-struct Glide32 {
-    bool ramp = false;
-    float v = 0;
-    float r[MAXB];
-    void set(double a, double b, int n) {
-        ramp = a != b;
-        if (ramp)
-            glide(a, b, n, r);
-        else
-            v = f32(b);
-    }
-    float at(int i) const { return ramp ? r[i] : v; }
-};
-
 // --- Wobble
 struct Wobble : Effect {
     float *hist = nullptr;
@@ -1923,10 +1956,10 @@ struct Wobble : Effect {
 struct Flanger : Effect {
     int h = 0;
     float *xf = nullptr, *yf = nullptr;
-    double phase = 0.0, depth = 0.0, fb = 0.0;
-    bool has_d = false, has_fb = false;
+    double phase = 0.0, depth = 0.0, fb = 0.0, mix_was = 0.0;
+    bool has_d = false, has_fb = false, has_mix = false;
     double delay[MAXB];
-    Glide32 fbs;
+    Glide32 fbs, mixs;
     float fball[MAXB];
     bool alloc() {
         h = (int)(rate * 8.0 / 1000.0) + 2;
@@ -1939,7 +1972,7 @@ struct Flanger : Effect {
         memset(xf, 0, sizeof(float) * (size_t)h);
         memset(yf, 0, sizeof(float) * (size_t)h);
         phase = 0.0;
-        has_d = has_fb = false;
+        has_d = has_fb = has_mix = false;
     }
     void run(const double *p, bool, float *x, int n) override {
         if (!n)
@@ -1964,9 +1997,12 @@ struct Flanger : Effect {
         for (int i = 0; i < n; ++i)
             fball[i] = fbs.at(i);
         ob_flanger(xf, yf, h, n, delay, fball);
-        float mix = f32(p[3]);
-        for (int i = 0; i < n; ++i)
+        mixs.set(has_mix ? mix_was : p[3], p[3], n);
+        has_mix = true, mix_was = p[3];
+        for (int i = 0; i < n; ++i) {
+            float mix = mixs.at(i);
             x[i] = x[i] * (1.0f - mix) + yf[h + i] * mix;
+        }
         memmove(xf, xf + n, sizeof(float) * (size_t)h);
         memmove(yf, yf + n, sizeof(float) * (size_t)h);
     }
@@ -2033,6 +2069,9 @@ struct Helmet : Effect {
     int cap = 0, d = 0;
     i64 at = 0;
     float v[MAXB], o[MAXB];
+    double mix_was = 0.0;
+    bool has_mix = false;
+    Glide32 mixs;
     bool alloc() {
         cap = (int)(rate * 8.0 / 1000.0) + 2;
         line = take<float>((size_t)cap), line2 = take<float>((size_t)cap);
@@ -2044,6 +2083,7 @@ struct Helmet : Effect {
         d = len_of(p);
         memset(line, 0, sizeof(float) * (size_t)cap);
         at = 0;
+        has_mix = false;
     }
     void run(const double *p, bool, float *x, int n) override {
         int nd = len_of(p), od = d;
@@ -2060,8 +2100,10 @@ struct Helmet : Effect {
             at = 0;
             moved = true;
         }
-        float fb = f32(p[1]), mix = f32(p[2]);
+        float fb = f32(p[1]);
         float wet_g = f32(1.0 - (double)fb * 0.7);
+        mixs.set(has_mix ? mix_was : p[2], p[2], n);
+        has_mix = true, mix_was = p[2];
         for (int i = 0; i < n;) {
             int c = imin(d, n - i);
             Echo::line_take(line, d, at, c, v);
@@ -2080,7 +2122,7 @@ struct Helmet : Effect {
                 memcpy(line, v + k, sizeof(float) * (size_t)(c - k));
             at = (at + c) % d;
             for (int j = 0; j < c; ++j) {
-                float wet = v[j] * wet_g;
+                float wet = v[j] * wet_g, mix = mixs.at(i + j);
                 x[i + j] = x[i + j] * (1.0f - mix) + wet * mix;
             }
             i += c;
@@ -2095,7 +2137,7 @@ struct Shout : Effect {
     double env = -90.0, amt = 0.0, g = 1.0, normal = 0.0;
     bool has_g = false, has_normal = false;
     double heard[KEEP], sorted_[KEEP];
-    int heard_n = 0, heard_at = 0;
+    int heard_n = 0, heard_at = 0, heard_since = 0;
     Scratch s;
     Glide32 a, gg;
     float y[MAXB];
@@ -2103,7 +2145,7 @@ struct Shout : Effect {
         bp = Filt();
         env = -90.0, amt = 0.0;
         has_g = has_normal = false;
-        heard_n = heard_at = 0;
+        heard_n = heard_at = heard_since = 0;
     }
     double median() {
         memcpy(sorted_, heard, sizeof(double) * (size_t)heard_n);
@@ -2151,7 +2193,8 @@ struct Shout : Effect {
             heard_at = (heard_at + 1) % KEEP;
             if (heard_n < KEEP)
                 ++heard_n;
-            if (heard_n % 25 == 0) {
+            if (++heard_since >= 25) {   // (the length stops at KEEP: count instead)
+                heard_since = 0;
                 normal = median();
                 has_normal = true;
             }
@@ -2490,6 +2533,9 @@ struct Robot : Effect {
     Rng rng;
     double noise[MAXB];
     float y[MAXB];
+    double mix_was = 0.0;
+    bool has_mix = false;
+    Glide32 mixs;
     bool alloc() {
         bstate = take<double>((size_t)MAXBANDS * 2 * 2 * 2);
         tables = take<float>((size_t)TABLES * (TABLE + 1));
@@ -2541,6 +2587,7 @@ struct Robot : Effect {
         tracking = false;
         tr.clear();
         light = false;
+        has_mix = false;
         rng.seed((uint64_t)(uintptr_t)this ^ 0x9E3779B97F4A7C15ull);
     }
     const float *table(int k) {
@@ -2585,13 +2632,16 @@ struct Robot : Effect {
             noise[i] = rng.normal() * 0.35;
         ob_vocoder(x, y, n, t, TABLE, &phase, 2 * PI * f / rate, TABLE / (2 * PI), nz, noise, bank,
                    bands, sections, bstate, env, estate);
-        float mix = f32(p[3]);
-        if (mix >= 1.0f) {
+        mixs.set(has_mix ? mix_was : p[3], p[3], n);
+        has_mix = true, mix_was = p[3];
+        if (!mixs.ramp && mixs.v >= 1.0f) {
             memcpy(x, y, sizeof(float) * (size_t)n);
             return;
         }
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < n; ++i) {
+            float mix = mixs.at(i);
             x[i] = x[i] * (1.0f - mix) + y[i] * mix;
+        }
     }
 };
 // synth._MONK_DB: the monk vowels' levels in dB at MONK_HZ, one row per vowel ("oo" .. "ee")

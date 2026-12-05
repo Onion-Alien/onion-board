@@ -56,12 +56,16 @@ class VoiceOutput(Effect):
         """Align the original with the preceding effects before blending."""
         delay = max(0, round(latency * rate))
         if delay:
-            if self._dry is None or len(self._dry) != delay:
+            old = None
+            if self._dry is None:
                 self._dry = _Line(delay)
+            elif len(self._dry) != delay:   # an effect's delay came or went: no gap
+                old, self._dry = self._dry, self._dry.resized(delay)
             aligned = np.empty_like(dry)
             for a in range(0, len(dry), delay):
                 n = min(delay, len(dry) - a)
-                aligned[a:a + n] = self._dry.take(n)
+                aligned[a:a + n] = self._dry.take_after(old, n)
+                old = None
                 self._dry.put(dry[a:a + n])
             dry = aligned
         else:
