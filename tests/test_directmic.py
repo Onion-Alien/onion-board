@@ -2565,7 +2565,7 @@ def test_stream_knows_how_long_the_mic_sent_only_silence(ring_file, monkeypatch)
 
 
 def test_direct_fifo_pads_once_then_keeps_up():
-    from soundboard.audio.engine import DirectFifo
+    from soundboard.audio.reference.enginelegacy import DirectFifo
     f = DirectFifo()
     assert f.read(480) is None
     f.write(np.ones((470, 2), np.float32))   # a resampler's start-up: 10 short
@@ -2583,7 +2583,7 @@ def test_direct_fifo_keeps_a_late_wake_up_whole():
     """The board's thread woke 100 ms late: it writes all that mic at once and renders
     it in 10 ms reads. Every frame goes out, in order (dropping all but the last read
     cut holes in the voice whenever the PC was busy)."""
-    from soundboard.audio.engine import DirectFifo
+    from soundboard.audio.reference.enginelegacy import DirectFifo
     f = DirectFifo()
     x = np.arange(4800, dtype=np.float32)[:, None].repeat(2, axis=1)
     f.write(x)
@@ -2599,7 +2599,6 @@ def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     e = Engine()
     e.rates["main"] = e.rates["mon"] = e.rates["obs"] = 48000
     e._mic_dev_rate = e.rates["mic"] = 44100   # the mic device's rate
-    e._reconfigure_mic_resamplers()
     s = ReferencePump(lambda out, *a: out.fill(0), ring_file,
                            mic_callback=e._mic_direct, mic_stopped=e._mic_direct_stopped)
     w = dm.RingWriter(ring_file)
@@ -2610,12 +2609,11 @@ def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
         s.pump()          # (finds where the mic is)
         _publish(w, block)
         s.pump()
-        assert s.mic_live and e.rates["mic"] == 48000 and e._rs_main.src == 48000
+        assert s.mic_live and e.rates["mic"] == 48000
         w.h[0]["mic_tick"] = dm._tick() - 10 * dm.MIC_LIVE_MS   # the clean mic stops
         s.pump()
         assert not s.mic_live
         assert e.rates["mic"] == 44100
-        assert all((r.src, r.dst) == (44100, 48000) for r in (e._rs_main, e._rs_mon, e._rs_obs))
         _publish(w, block)   # live again, then the stream closes while it is
         s.pump()
         _publish(w, block)
@@ -2624,7 +2622,7 @@ def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     finally:
         w.close()
         s.close()
-    assert e.rates["mic"] == 44100 and e._rs_main.src == 44100
+    assert e.rates["mic"] == 44100
 
 
 def test_the_device_mic_is_taken_under_the_feeds_lock(ring_file):

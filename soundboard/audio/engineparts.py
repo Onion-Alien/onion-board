@@ -1,10 +1,11 @@
-"""The engine's plain parts: the buffers between audio clocks (Ring, DirectFifo), the
-stream resampler, the sounds' Voice, the captured programs' AuxSource, the live pitch
-shifter, the device thread, and the small sample helpers the mix uses.
+"""The engine's plain parts: the stream resampler (what's pushed to the native engine, to
+its rate), the sounds' Voice, the captured programs' AuxSource, the live pitch shifter and
+peak rounding livefx uses, the device thread, and the small sample helpers.
 
-Moved out of soundboard.audio.engine as they were; that module still imports every name, so
-`from soundboard.audio.engine import Ring` keeps working. Nothing here opens a device or
-reads the device list (that's devicelist.py; tests swap its names in engine).
+Moved out of soundboard.audio.engine as they were; that module still imports every name.
+Nothing here opens a device or reads the device list (that's devicelist.py; tests swap
+its names in engine). The rings between audio clocks that were here are the tests'
+reference now (soundboard.audio.reference.enginelegacy): the native lanes have their own.
 """
 from __future__ import annotations
 
@@ -22,8 +23,7 @@ import numpy as np
 import soxr
 
 from soundboard.mic import destination
-from soundboard.audio import mapped, nativedsp
-from soundboard.audio.dsp import hermite
+from soundboard.audio import mapped
 from soundboard.core import debugrun, pollthread
 from soundboard.voicefx.builtin import PitchShift
 
@@ -324,350 +324,6 @@ def _hard_start(data: np.ndarray) -> bool:
     return bool(np.max(np.abs(data[0].astype(np.float32))) > lim)
 
 
-class Ring:
-    """Low-latency ring buffer bridging two audio clocks (mic -> output)."""
-
-    # Drift tracking (opt-in): when the writer's clock runs a little slower or faster
-    # than the output device's, the ring slowly drains or fills and eventually glitches.
-    # With track_drift, each read takes slightly fewer/more frames than asked and
-    # stretches them to fit, steering the fill back to the prefill level. At most
-    # ±DRIFT_MAX speed (about 1/3 of a semitone); real clock drift needs ~0.01–0.1%.
-    DRIFT_MAX = 0.02
-    # Running dry or skipping ahead is a jump in the waveform, heard as a crack. The
-    # frames around it are faded over this long instead, so it's a soft dip.
-    FADE_S = 0.004
-    # auto_drift's early estimate: the writer's frames against the reader's, fitted
-    # every EST_CHECK_S once there are EST_MIN_S of them. Tracking starts after two fits
-    # in a row say the same side, by at least DRIFT_MIN and well beyond their own noise
-    # (a ring that is on time never starts: no stretching, no pitch wobble).
-    EST_CHECK_S, EST_MIN_S, EST_MAX_S = 1.0, 2.0, 30.0
-    DRIFT_MIN = 0.00005
-    MIC_KP, MIC_KI = 0.004, 0.000005   # the mic rings' drift controller (see _mic_err)
-
-    def __init__(self, rate: int = SR, prefill_s: float = 0.015, max_s: float = 0.08,
-                 track_drift: bool = False, grow_to_s: float = 0.0, auto_drift: bool = False):
-        self.lock = threading.Lock()
-        self.prefill_s, self.max_s = prefill_s, max_s
-        self.track_drift = track_drift
-        # auto_drift: start without drift tracking, and switch it on as soon as the
-        # writer's clock is measured to be off (a wireless headset's mic or a USB
-        # interface against the output clock), before the ring ever runs dry or
-        # skips; failing that, once it has had to skip or refill twice
-        self.auto_drift = auto_drift
-        # grow_to_s: a writer that stalls now and then (the radio) gets a bigger
-        # cushion each time the ring runs dry, up to this, so it stops skipping
-        self.grow_to_s = grow_to_s
-        self.underruns = 0   # ran dry while playing (a gap)
-        self.overflows = 0   # skipped ahead to cut latency (a jump)
-        self.est_scale = 1.0   # auto_drift's fits take this many times longer (set_block)
-        self.configure(rate)
-
-    def configure(self, rate: int):
-        with self.lock:
-            self.cap = max(rate // 2, int(rate * self.max_s * 2))
-            self.buf = np.zeros((self.cap, CH), np.float32)
-            self.prefill = int(rate * self.prefill_s)   # jitter cushion before (re)starting
-            self.max_fill = int(rate * self.max_s)      # beyond this, skip ahead (latency)
-            self.max_prefill = max(self.prefill, int(rate * self.grow_to_s))
-            self.base_prefill = self.prefill
-            self._calm = 0                 # frames read since it last ran dry
-            self._calm_after = rate * 30   # ...before a grown cushion shrinks back a step
-            self.fade = max(1, int(rate * self.FADE_S))
-            self._stop_left = 0   # frames left of a fade_out()
-            self._fade_in = True
-            self.r = self.w = self.count = 0
-            self.primed = False
-            self.ratio = 1.0     # current read speed (drift tracking)
-            self._acc = 0.0      # fractional frames carried between reads
-            self._integ = 0.0    # learned clock offset
-            self._last = np.zeros((1, CH), np.float32)   # the frame before the next read
-            self.rate = rate
-            self._est_reset()
-
-    def _est_reset(self):
-        """Start the clock estimate over (a gap, a skip, a restart: the old fit is moot)."""
-        self._wrote = 0          # frames written since the estimate started
-        self._ex = 0             # frames read since then (the reader's clock)
-        self._sums = [0.0] * 6   # n, Σx, Σd, Σxx, Σxd, Σdd with d = written - read
-        self._est_next = int(self.rate * self.EST_MIN_S * self.est_scale)
-        self._est_side = 0       # the side the last fit came out on (+1 fast, -1 slow)
-        self.drift_est = 1.0     # the last fit's writer/reader clock ratio
-
-    def _mic_err(self, n: int) -> float:
-        """The drift controller's error for a mic ring, aimed at the fill a read finds
-        right after priming: the cushion plus the read (aimed at the bare cushion, it
-        read the ring dry again and again: the mic's is only 1.5 blocks, 1.25 at lite
-        mode's 20 ms blocks). The fill a
-        read finds swings by a whole block as the two clocks' blocks slide past each
-        other (every 20 s at 0.05% apart), so the mic's gains are gentler than the
-        radio's: with those it wobbled by up to 1% (now 0.05%, 0.35% at worst). (Averaging
-        the fill instead lags the loop, and it swings.) The integral is slow (MIC_KI):
-        tracking often starts with the fill at the top of that swing, and a faster one
-        took it for drift and wound up to 4x the real offset, reading the ring dry (a
-        0.2% fast mic clicked ~10 s in, in half the runs). The seed and kp carry the
-        start; the integral only trims what's left, over ~30 s."""
-        aim = self.prefill + n
-        return min(max((self.count - aim) / aim, -1.0), 1.0)   # (np.clip: ~5 us a number)
-
-    def _estimate(self, n: int):
-        """After a read of n frames: fit the writer's clock against the reader's and
-        switch drift tracking on, seeded with the fit, once it's clearly off."""
-        self._ex += n
-        x, d = float(self._ex), float(self._wrote - self._ex)
-        sm = self._sums
-        sm[0] += 1
-        sm[1] += x
-        sm[2] += d
-        sm[3] += x * x
-        sm[4] += x * d
-        sm[5] += d * d
-        if self._ex < self._est_next:
-            return
-        self._est_next = self._ex + int(self.rate * self.EST_CHECK_S * self.est_scale)
-        k, sx, sd, sxx, sxd, sdd = sm
-        vxx, vxd, vdd = sxx - sx * sx / k, sxd - sx * sd / k, sdd - sd * sd / k
-        if k < 8 or vxx <= 0:
-            return
-        slope = vxd / vxx                                 # writer/reader ratio - 1
-        se = (max(vdd - slope * vxd, 0.0) / (k - 2) / vxx) ** 0.5
-        self.drift_est = 1.0 + slope
-        side = (slope > 0) - (slope < 0)
-        if abs(slope) < max(self.DRIFT_MIN, 6 * se):
-            side = 0
-        if side and side == self._est_side:
-            lim = self.DRIFT_MAX
-            self._integ = min(max(slope, -lim), lim)   # read at the writer's pace
-            self.track_drift = True
-        self._est_side = side
-        if self._ex >= self.rate * self.EST_MAX_S:   # on time so far: start a fresh fit
-            self._est_reset()
-
-    def _glitched(self):
-        """Count toward switching drift tracking on (auto_drift)."""
-        self._est_reset()
-        if self.auto_drift and not self.track_drift and self.underruns + self.overflows >= 2:
-            self.track_drift = True
-
-    def clear(self):
-        with self.lock:
-            self._clear()
-
-    def _clear(self):
-        self.r = self.w = self.count = 0
-        self.primed = False
-        self._fade_in = True
-        self._stop_left = 0
-        self._est_reset()
-
-    def keep(self, n: int):
-        """Drop all but the newest n frames (before it starts playing)."""
-        with self.lock:
-            drop = max(0, self.count - n)
-            self.r = (self.r + drop) % self.cap
-            self.count -= drop
-
-    def fade_out(self):
-        """The source stopped: the next reads play what's queued for `fade` more
-        frames, fading to silence, and drop the rest (no hard edge, no play-out)."""
-        with self.lock:
-            if self.count and self.primed:
-                self._stop_left = self.fade
-            else:
-                self._clear()
-
-    def write(self, x: np.ndarray):
-        with self.lock:
-            n = len(x)
-            if n == 0:
-                return
-            if n >= self.cap:
-                x, n = x[-self.cap:], self.cap
-            end = self.w + n
-            if end <= self.cap:
-                self.buf[self.w:end] = x
-            else:
-                k = self.cap - self.w
-                self.buf[self.w:] = x[:k]
-                self.buf[: n - k] = x[k:]
-            self.w = end % self.cap
-            self.count = min(self.count + n, self.cap)
-            if self.primed:
-                self._wrote += n
-            if self.count > self.max_fill:   # (always so once unread frames were overwritten)
-                # keep the newest `prefill` frames: they end at w (r + count only
-                # equals w if nothing unread was overwritten, so count back from w)
-                self.r = (self.w - self.prefill) % self.cap
-                self.count = self.prefill
-                self.overflows += 1
-                self._glitched()
-                self._fade_in = True
-
-    def read(self, n: int) -> np.ndarray | None:
-        return self._take(n, make=True)
-
-    def skip(self, n: int):
-        """read(n) with the frames thrown away: the ring moves on (fill, drift
-        tracking, priming) exactly as a read would, but no block is made, copied or
-        stretched. For a ring kept drained while its frames aren't heard."""
-        self._take(n, make=False)
-
-    def _take(self, n: int, make: bool) -> np.ndarray | None:
-        with self.lock:
-            if self._stop_left:
-                k = min(n, self.count, self._stop_left)
-                out = None
-                if make:
-                    out = np.zeros((n, CH), np.float32)
-                    g = (self._stop_left - np.arange(1, k + 1)) / np.float32(self.fade)
-                    out[:k] = self._peek(k) * g.astype(np.float32)[:, None]
-                self.r = (self.r + k) % self.cap
-                self.count -= k
-                self._stop_left -= k
-                if k < n or not self._stop_left:
-                    self._clear()
-                return out
-            if not self.primed:
-                if self.count < self.prefill + n:
-                    return None
-                self.primed = True
-                self._fade_in = True
-                self._est_reset()
-            m = n
-            if self.track_drift:
-                # PI control: the integral learns the steady clock offset, so the fill
-                # settles back at the full prefill cushion instead of hovering near empty
-                lim = self.DRIFT_MAX
-                if self.auto_drift:
-                    err, kp, ki = self._mic_err(n), self.MIC_KP, self.MIC_KI
-                else:
-                    err = min(max((self.count - self.prefill) / max(self.prefill, 1),
-                                  -1.0), 1.0)
-                    kp, ki = lim * 0.5, 0.0002
-                self._integ = min(max(self._integ + err * ki, -lim), lim)
-                want = 1.0 + min(max(err * kp + self._integ, -lim), lim)
-                self.ratio += (want - self.ratio) * 0.05          # glide, no audible warble
-                self._acc += n * self.ratio
-                m = max(1, int(self._acc))
-                self._acc -= m
-            if self.count < m:
-                # ran dry: play out what's left, fading to silence, then wait for
-                # the cushion to refill (a bigger one next time if it can grow)
-                self.primed = False
-                self._acc = 0.0
-                self._calm = 0
-                self.underruns += 1
-                self._glitched()
-                self.prefill = min(self.max_prefill, int(self.prefill * 1.5))
-                k = min(self.count, n)
-                if not k:
-                    return None
-                out = None
-                if make:
-                    out = np.zeros((n, CH), np.float32)
-                    out[:k] = self._peek(k) * np.linspace(1, 0, k, dtype=np.float32)[:, None]
-                self.r = (self.r + k) % self.cap
-                self.count -= k
-                return out
-            if not make:
-                out = None
-            elif m == n:
-                out = self._peek(n)
-            elif nativedsp.LIB is not None:   # the stretch below, read from the ring itself
-                out = nativedsp.ring_cubic(self.buf, self.r, min(m + 2, self.count), self._last,
-                                           m, n)
-            else:  # stretch m frames to n (cubic, with a frame either side for the joints)
-                src = self._peek(min(m + 2, self.count))
-                while len(src) < m + 2:
-                    src = np.concatenate([src, src[-1:]])
-                src = np.concatenate([self._last, src])      # src[k + 1] is frame k
-                pos = np.arange(n, dtype=np.float64) * (m / n)
-                i = pos.astype(np.int64) + 1
-                f = (pos - (i - 1)).astype(np.float32)[:, None]
-                out = hermite(src[i - 1], src[i], src[i + 1], src[i + 2], f)
-            self._last = self._peek_at(m - 1)
-            self.r = (self.r + m) % self.cap
-            self.count -= m
-            if self._fade_in:   # (re)starting or after a skip: no hard edge
-                self._fade_in = False
-                if out is not None:
-                    k = min(self.fade, n)
-                    out[:k] *= np.linspace(0, 1, k, dtype=np.float32)[:, None]
-            if self.auto_drift and not self.track_drift:
-                self._estimate(n)
-            self._calm_down(n)
-            return out
-
-    def _calm_down(self, n: int):
-        """Thirty seconds without running dry: a quarter of the cushion grown since
-        (prefill over base_prefill) goes back, so one bad moment doesn't cost latency
-        for the rest of the session. Drift tracking drains the fill at its usual 2 %
-        at most, so nothing is heard; without it the smaller cushion applies from the
-        next priming."""
-        self._calm += n
-        if self.prefill > self.base_prefill and self._calm >= self._calm_after:
-            self._calm = 0
-            less = self.prefill - (self.prefill - self.base_prefill + 3) // 4
-            self.prefill = max(less, self.base_prefill)
-
-    def _peek_at(self, k: int) -> np.ndarray:
-        """Frame k after the read position, as (1, CH)."""
-        return self.buf[(self.r + k) % self.cap][None, :].copy()
-
-    def _peek(self, n: int) -> np.ndarray:
-        end = self.r + n
-        if end <= self.cap:
-            return self.buf[self.r:end].copy()
-        k = self.cap - self.r
-        return np.concatenate([self.buf[self.r:], self.buf[: n - k]])
-
-
-class DirectFifo:
-    """The clean mic on its way to what others hear, in "straight into my mic" mode.
-    Writer and reader run on the same clock (the mic's) one right after the other, so
-    unlike Ring there's no cushion: a read takes what's there. Short (a resampler's
-    start-up delay), it's padded once with silence at the front; then every read finds
-    what it needs.
-
-    One write can be many reads long: when the board's thread wakes late it takes all
-    the mic that came in meanwhile (40 ms, 100 ms...) and renders the same stretch in
-    10 ms reads. That's all audio still to be sent, never a pile-up; dropping it there
-    cut 20-40 ms holes out of the voice whenever the PC was busy. Only what's left over
-    from earlier writes and never read (a stall) is stale: over MAX_S, it's dropped when
-    the next write comes in."""
-
-    MAX_S = 0.03
-
-    def __init__(self, rate: int = SR):
-        self.rate = rate
-        self.parts: list[np.ndarray] = []
-        self.count = 0
-
-    def clear(self):
-        self.parts, self.count = [], 0
-
-    def write(self, x: np.ndarray):
-        if not len(x):
-            return
-        if self.count > self.MAX_S * self.rate:   # a stall's leftovers: too late to send
-            self.clear()
-        self.parts.append(x)
-        self.count += len(x)
-
-    def read(self, n: int) -> np.ndarray | None:
-        if not self.count:
-            return None
-        buf = self.parts[0] if len(self.parts) == 1 else np.concatenate(self.parts)
-        if len(buf) >= n:
-            out, rest = buf[:n], buf[n:]
-        else:
-            out = np.zeros((n, buf.shape[1]), np.float32)
-            out[n - len(buf):] = buf
-            rest = buf[:0]
-        self.parts = [rest] if len(rest) else []
-        self.count = len(rest)
-        return out
-
-
 class StreamResampler:
     """Chunk-by-chunk resampler for live mic audio (identity when rates match)."""
 
@@ -777,10 +433,10 @@ class LivePitch:
 # --------------------------------------------------------------------------- voices
 
 class AuxSource:
-    """A pushed 48 kHz stereo source with its own rings, volume and switches: one
-    per program captured by the Apps tab. Pushed from the capture's own thread (a
-    ring has one writer), read by the output callbacks. Comes and goes at runtime:
-    Engine.aux is a tuple replaced under the lock, like the voices."""
+    """A pushed 48 kHz stereo source with its volume and switches: one per program
+    captured by the Apps tab. Pushed from the capture's own thread into the native
+    lanes' rings (enginenative._native_aux). Comes and goes at runtime: Engine.aux is
+    a tuple replaced under the lock, like the voices."""
 
     MAKEUP_WINDOW_S = 4.0   # how much of its recent audio the make-up is measured on
     MAKEUP_EVERY_S = 2.0    # ...and how often
@@ -792,14 +448,6 @@ class AuxSource:
         self.stream = True      # -> the stream output (Apps tab: Call + stream / Stream only)
         self.monitor = False    # -> your headphones (the program already plays there)
         self.level = 0.0
-        # the program's audio clock is its device's, not ours: track drift; and a
-        # program that goes quiet stops sending at all, so start again quickly
-        self.ring_main = Ring(prefill_s=0.05, max_s=0.6, track_drift=True, grow_to_s=0.25)
-        self.ring_mon = Ring(prefill_s=0.05, max_s=0.6, track_drift=True, grow_to_s=0.25)
-        self.ring_obs = Ring(prefill_s=0.05, max_s=0.6, track_drift=True, grow_to_s=0.25)
-        self._rs_main = StreamResampler(SR, SR)
-        self._rs_mon = StreamResampler(SR, SR)
-        self._rs_obs = StreamResampler(SR, SR)
         self._heard = 0.0
         # the power each destination low cut takes from it (destination.cut_shares),
         # measured on its last few seconds now and then: its make-up gain, as a
@@ -808,21 +456,10 @@ class AuxSource:
         self._hist = np.zeros((int(SR * self.MAKEUP_WINDOW_S), CH), np.float32)
         self._hist_w = self._hist_n = self._since = 0
         self._gain: dict = {}   # out -> the make-up gain it's gliding at
-        if rates:
-            self.configure(rates)
 
-    def configure(self, rates: dict, outs=("main", "mon", "obs")):
-        if "main" in outs:
-            self._rs_main = StreamResampler(SR, rates["main"])
-            self.ring_main.configure(rates["main"])
-        if "mon" in outs:
-            self._rs_mon = StreamResampler(SR, rates["mon"])
-            self.ring_mon.configure(rates["mon"])
-        if "obs" in outs and "obs" in rates:
-            self._rs_obs = StreamResampler(SR, rates["obs"])
-            self.ring_obs.configure(rates["obs"])
-
-    def feed(self, x: np.ndarray, main: bool, mon: bool, obs: bool = False):
+    def feed(self, x: np.ndarray, main: bool, mon: bool, obs: bool = False) -> np.ndarray:
+        """(the capture's thread) Its meter and make-up measure; `x` as the lanes get it
+        (a broken block made silent)."""
         lvl = peak(x)
         if not np.isfinite(lvl):   # a program's capture can hand over a broken block
             x = finite(np.array(x, dtype=np.float32))
@@ -832,12 +469,7 @@ class AuxSource:
             self._heard = time.monotonic()
         if main:
             self._measure(x)
-        if main:
-            self.ring_main.write(self._rs_main(x))
-        if mon:
-            self.ring_mon.write(self._rs_mon(x))
-        if obs:
-            self.ring_obs.write(self._rs_obs(x))
+        return x
 
     def on_air(self) -> bool:
         return self.live and self.vol > 0 and time.monotonic() - self._heard < 0.5

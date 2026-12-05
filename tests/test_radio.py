@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QWidget
 from conftest import closed_port, process_events
 from soundboard.online import radio
 from soundboard.audio.engine import SR, Engine
+from soundboard.audio.nativeengine import LANES, RING_RADIO
 from soundboard.sounds.library import Config
 from soundboard.online.radio import RadioDirectory, RadioPlayer, Station
 from enginemix import mix
@@ -2066,9 +2067,11 @@ def test_stopping_the_tab_silences_what_the_engine_had_buffered(qapp, tab, serve
     tab.engine = eng
     s = tab._stations["uuid-0"]
     s.url = server.base + "/stream.wav"
-    tab.play(s)
-    assert process_events(qapp, lambda: eng.ring_rmon.count > SR // 5, timeout=15)
     out = np.zeros((480, 2), np.float32)
+    mix(eng, "mon", out, 480)   # (the headphones' lane, pulled)
+    tab.play(s)
+    queued = lambda: eng.native.ring_stats(LANES["mon"], RING_RADIO)[2]  # noqa: E731
+    assert process_events(qapp, lambda: queued() > SR // 5, timeout=15)
     mix(eng, "mon", out, 480)
     assert np.abs(out).max() > 0.05                 # playing
     tab.stop()

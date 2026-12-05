@@ -8,7 +8,7 @@ from conftest import said
 from test_engine import engine_with
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.audio import howl
+from soundboard.audio import howl, nativeengine
 from soundboard.audio.howl import HowlGuard
 from enginemix import mix
 
@@ -18,8 +18,9 @@ RNG = np.random.default_rng(1)
 
 
 def first_howl(sig, rate=SR, block=480):
-    """Seconds into `sig` the guard first says it's howling, or None."""
-    g = HowlGuard(rate)
+    """Seconds into `sig` the guard (the C++ one the engine runs) first says it's
+    howling, or None."""
+    g = HowlGuard(nativeengine.get(), rate)
     for i in range(0, len(sig), block):
         if g.feed(sig[i:i + block]):
             return i / rate
@@ -98,7 +99,6 @@ def test_the_engine_stops_playing_the_mic_back_once_it_squeals():
             break
     assert not e.mic_check and e.howl_stopped
     assert i * 480 / SR < 1.5
-    e.ring_mon.prefill = 0
     e._mic(np.zeros((480, 1), np.float32))
     mix(e, "mon", out, 480)
     assert np.abs(out).max() < 1e-3               # the mic is no longer played back

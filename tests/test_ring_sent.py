@@ -1,4 +1,5 @@
-"""Regression tests for Engine.ring_sent's headphone monitor cushion."""
+"""Engine.ring_sent's headphone monitor cushion (the reference mixers': obengine.cpp's RING_SENT
+has the same numbers)."""
 from __future__ import annotations
 
 import numpy as np
@@ -13,7 +14,7 @@ from soundboard.audio.engineparts import (
 )
 
 
-def test_ring_sent_absorbs_bunched_mic_blocks():
+def test_ring_sent_absorbs_bunched_mic_blocks(reference_mixers):
     """With Straight into my mic, _main is paced by clean mic blocks that often arrive
     two 10 ms blocks at a time (20 ms gap, then 20 ms burst). ring_sent must absorb
     that jitter without running dry on the headphones."""
@@ -41,7 +42,7 @@ def test_ring_sent_absorbs_bunched_mic_blocks():
     assert r.underruns == 0
 
 
-def test_ring_sent_grows_cushion_on_underrun_and_keeps_it_across_set_block():
+def test_ring_sent_grows_cushion_on_underrun_and_keeps_it_across_set_block(reference_mixers):
     """A transient stall grows ring_sent's prefill up to grow_to_s, and set_block
     preserves ring_sent's larger cushion instead of resetting it to MIC_RING_S."""
     eng = Engine()

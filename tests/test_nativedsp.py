@@ -879,7 +879,7 @@ def test_voice_leveler_matches_python(switch, channels, sizes):
 def test_ring_drift_stretch_matches_python(switch, fast):
     """A writer whose clock runs off the reader's: every read stretches, across the
     ring's end and with the ring too short for the frame after the read."""
-    from soundboard.audio.engineparts import Ring
+    from soundboard.audio.reference.enginelegacy import Ring
     x = song(48000 * 4)
 
     def feed(r):

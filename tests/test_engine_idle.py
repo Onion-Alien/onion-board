@@ -46,23 +46,27 @@ def test_merged_peak_pass_matches_the_separate_ones():
 
 
 def test_mono_and_stereo_mics_read_the_same_level_as_before(monkeypatch):
-    """The mic callback's merged level pass: a mono mic, and a stereo one with a dead
-    channel, with a NaN now and then, give the level the separate passes did, and what
-    goes out stays finite."""
-    from soundboard.audio import enginebus as eng
-    from soundboard.audio.engineparts import finite, peak
+    """The mic's way in (C++: nativeengine.mic_in): a mono mic, and a stereo one with a
+    dead channel, with a NaN now and then, give the level Python's passes did
+    (reference.enginelegacy), and what goes out stays finite."""
+    from soundboard.audio.engineparts import finite, finite_peak, peak
+    from soundboard.audio.reference.enginelegacy import LegacyFeeds
 
-    def run(ch):
-        e = Engine()
-        e.main_stream, e.mon_stream = FakeStream(), FakeStream()
+    def blocks(ch):
         rng = np.random.default_rng(ch)
-        sent, levels = [], []
         for b in range(120):
             x = (rng.standard_normal((N, ch)) * 0.1).astype(np.float32)
             if ch == 2:
                 x[:, 1] *= 0.001   # (a dead channel: the live one is copied over it)
             if b % 13 == 5:
                 x[3, 0] = np.nan
+            yield x
+
+    def run(ch):
+        e = Engine()
+        e.main_stream, e.mon_stream = FakeStream(), FakeStream()
+        sent, levels = [], []
+        for x in blocks(ch):
             e._mic(x)
             buf = np.zeros((N, 2), np.float32)
             mix(e, "main", buf, N)
@@ -70,9 +74,21 @@ def test_mono_and_stereo_mics_read_the_same_level_as_before(monkeypatch):
             levels.append(e.level_mic)
         return np.concatenate(sent), levels
 
+    class Py:   # Python's old passes
+        MIC_DEAD, MIC_ALIVE = LegacyFeeds.MIC_DEAD, LegacyFeeds.MIC_ALIVE
+        _mic_channels = LegacyFeeds._mic_channels
+
+        def __init__(self):
+            self._mic_pow, self._mic_dead = [0.0, 0.0], None
+
     for ch in (1, 2):
         a, la = run(ch)
-        with monkeypatch.context() as mp:   # the separate passes, as before
-            mp.setattr(eng, "finite_peak", lambda x: peak(finite(x)))
-            _, lb = run(ch)
-        assert la == lb and np.isfinite(a).all() and np.abs(a).max() > 0.05
+        py, lvl, lb = Py(), 0.0, []
+        for x in blocks(ch):
+            y = np.empty((N, 2), np.float32)
+            y[:] = x[:, :2] if ch == 2 else x[:, :1]
+            pk = peak(py._mic_channels(finite(y))) if ch == 2 else finite_peak(y)
+            lvl = max(pk, lvl * 0.85)
+            lb.append(lvl)
+        np.testing.assert_allclose(la, lb, rtol=1e-6)
+        assert np.isfinite(a).all() and np.abs(a).max() > 0.05

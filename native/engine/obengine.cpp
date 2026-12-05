@@ -4864,3 +4864,55 @@ OB_API void ob_mp_stats(i64 *out) {
     out[ST_N] = P.state.load(std::memory_order_acquire);
     out[ST_N + 1] = P.pos_pub.load(std::memory_order_acquire);
 }
+
+// The mic's way in on its own stream (EngineBus._mic, with no mic pump): a block of `frames`
+// frames of `ch` interleaved channels from the device into `out` as two channels (a mono
+// mic on both), any NaN / Inf made silent (a driver's effect, or a clean mic someone wrote
+// into the ring file, would stay in the voice effects and what's sent for good). A two-
+// channel mic with one dead input gets the live one copied over it, as the pump's
+// mic_channels does: `pw` (2) and `dead` (-1: none) are the caller's, kept between blocks.
+// Gives the block's peak (after the fix), for the mic meter; -1 for bad arguments.
+OB_API float ob_mic_in(const float *in, int frames, int ch, float *out, double *pw, int *dead) {
+    if (!in || !out || !pw || !dead || frames < 0 || ch < 1)
+        return -1.0f;
+    float pk = 0.0f;
+    if (ch == 1) {
+        for (int i = 0; i < frames; ++i) {
+            float v = in[i];
+            v = finite_f(v) ? v : 0.0f;
+            out[i * CH] = out[i * CH + 1] = v;
+            float a = v < 0.0f ? -v : v;
+            pk = a > pk ? a : pk;
+        }
+        return pk;
+    }
+    double p0 = 0.0, p1 = 0.0;
+    for (int i = 0; i < frames; ++i) {
+        float l = in[(i64)i * ch], r = in[(i64)i * ch + 1];
+        l = finite_f(l) ? l : 0.0f;
+        r = finite_f(r) ? r : 0.0f;
+        out[i * CH] = l;
+        out[i * CH + 1] = r;
+        p0 += (double)l * l;
+        p1 += (double)r * r;
+    }
+    pw[0] += (p0 - pw[0]) * 0.05;   // ~0.2 s at 10 ms blocks
+    pw[1] += (p1 - pw[1]) * 0.05;
+    int d = *dead;
+    if (pw[0] + pw[1] > 1e-6 * frames) {   // the mic hears something (about -60 dBFS)
+        if (d >= 0 && pw[d] > pw[1 - d] * mp::MIC_ALIVE)
+            d = -1;
+        if (d < 0)
+            d = pw[0] < pw[1] * mp::MIC_DEAD ? 0 : pw[1] < pw[0] * mp::MIC_DEAD ? 1 : -1;
+        *dead = d;
+    }
+    for (int i = 0; i < frames; ++i) {
+        if (d == 0 || d == 1)
+            out[i * CH + d] = out[i * CH + 1 - d];
+        for (int c = 0; c < CH; ++c) {
+            float a = out[i * CH + c] < 0.0f ? -out[i * CH + c] : out[i * CH + c];
+            pk = a > pk ? a : pk;
+        }
+    }
+    return pk;
+}
