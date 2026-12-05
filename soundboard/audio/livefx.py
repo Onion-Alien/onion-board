@@ -13,7 +13,12 @@ blocks of zeros pass straight through, and the memory waits as it is until a blo
 with sound in it, a moved knob or a flush.
 
 `Engine.sound_fx` holds the amounts ({key: value}, missing = 0), swapped whole by
-the UI and read once per block on the audio thread."""
+the UI and read once per block on the audio thread.
+
+What you hear live is the native engine's copy of this code (native/engine/obengine.cpp's
+LiveFx and SoundStage, held to it by the tests). In the app this Python runs where a sound is
+baked (soundboard.audio.soundfx: Live controls stages and boost); live, it is the tests'
+reference (soundboard.audio.reference)."""
 from __future__ import annotations
 
 import math

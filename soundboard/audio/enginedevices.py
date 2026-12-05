@@ -4,8 +4,8 @@ stream that stalled or failed to open (on the device thread, DeviceWorker).
 
 A mixin Engine inherits, so every `self.` lookup is the same as before. Nothing here
 runs per audio block: the stream callbacks and what they call are in enginebus.py.
-`find_device` and `CableTap` are looked up in soundboard.audio.engine when called (tests
-swap them there).
+`find_device` and `CableTap` (the tests' reference mixers' copies) are looked up in
+soundboard.audio.engine when called (tests swap them there).
 """
 from __future__ import annotations
 
@@ -61,6 +61,7 @@ class EngineDevices:
     if TYPE_CHECKING:   # the engine's own (Engine.__init__, the audio path), used here
         lock: threading.Lock
         voices: tuple[Voice, ...]
+        PY_MIX: bool
         latency: str
         native: Any
 
@@ -108,7 +109,6 @@ class EngineDevices:
         def _cb_mon(self, outdata, frames, t, status) -> None: ...
         def _cb_obs(self, outdata, frames, t, status) -> None: ...
         def _cb_mic(self, indata, frames, t, status) -> None: ...
-        def _direct_voice_delay(self) -> float: ...
         def _direct_batch_ok(self) -> bool: ...
         def _check_cushion(self, now: float) -> None: ...
         def direct_stream(self) -> Any: ...
@@ -181,16 +181,18 @@ class EngineDevices:
             self.native_follow(key, str(sd.query_devices(idx)["name"]))
         return s
 
+    def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
+        """The stream itself (the tests' reference mixers have their own: ReferencePump)."""
+        return directmic.DirectMicStream(callback, **kw)
+
     def _open_direct(self, callback):
         """What others hear -> straight into the real mic (soundboard.mic.directmic)."""
         try:
-            s = directmic.DirectMicStream(callback, mic_callback=self._mic_direct,
-                                          mic_stopped=self._mic_direct_stopped,
-                                          mode=self.direct_mode, lead_s=self.direct_lead_s,
-                                          voice_delay=self._direct_voice_delay,
-                                          batch_ok=self._direct_batch_ok,
-                                          native=(None if self.native is None
-                                                  else MicPumpLink(self)))
+            s = self._new_direct(callback, mic_callback=self._mic_direct,
+                                 mic_stopped=self._mic_direct_stopped,
+                                 mode=self.direct_mode, lead_s=self.direct_lead_s,
+                                 batch_ok=self._direct_batch_ok,
+                                 native=None if self.native is None else MicPumpLink(self))
         except FileNotFoundError:
             raise RuntimeError(_("Onion Board isn't attached to your mic yet")) from None
         self.fifo_direct.clear()
@@ -225,15 +227,13 @@ class EngineDevices:
 
     def _open_copy(self, name: str):
         self._copy_try[name] = time.monotonic()
-        t = None
-        if self.native is not None:   # played by the native engine, fed in C++
-            try:
-                t = NativeCopy(self.native, name)
-            except Exception as e:  # noqa: BLE001 - Python's CableTap plays it
-                log.info("also sending into %s: through Python (%s)", name, e)
         try:
-            if t is None:
+            if self.native is not None:   # a lane of the native engine's, fed in C++
+                t = NativeCopy(self.native, name)   # (past MAX_COPIES: refused, logged)
+            elif self.PY_MIX:   # (the tests' reference mixers write it themselves)
                 t = _eng.CableTap(name, BUFFER.get(self.latency, "low"))
+            else:
+                raise RuntimeError("no native playback engine")
         except Exception as e:  # noqa: BLE001 - the rest still works; retried
             self._open_failed(name, e)
             return

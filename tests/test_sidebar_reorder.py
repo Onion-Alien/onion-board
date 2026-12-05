@@ -132,6 +132,23 @@ def test_moving_before_the_hold_is_up_never_moves_the_tab(sidebar, qapp):
     assert changes == [] and [b.index for b in rail.buttons] == [0, 1, 2, 3]
 
 
+def test_a_hold_that_wobbles_past_the_drag_distance_still_drags(sidebar, qapp):
+    """A fast mouse in a resting hand moves more than the drag distance in a second: as
+    long as it stays on the tab, it's still a hold."""
+    rail, _tabs, _extra = sidebar
+    sounds, _radio, _apps, voice = rail.buttons
+    QTest.mousePress(sounds, Qt.LeftButton)
+    centre = sounds.rect().center()
+    for dx, dy in ((6, 3), (-5, 6), (8, -4), (-7, -5)):   # each past the drag distance
+        move_to(qapp, sounds, sounds.mapToGlobal(centre + QPoint(dx, dy)))
+        assert rail._drop_y is None and not sounds._dragging
+    sounds._press_at -= HOLD_TO_MOVE_S
+    local = move_to(qapp, sounds, voice.mapToGlobal(QPoint(10, voice.height() - 1)))
+    assert sounds._dragging and rail._drop_y is not None
+    QTest.mouseRelease(sounds, Qt.LeftButton, pos=local)
+    assert [b.index for b in rail.buttons] == [1, 2, 3, 0]
+
+
 def test_sloppy_click_that_slides_a_little_still_clicks(sidebar, qapp):
     rail, tabs, _extra = sidebar
     apps = rail.buttons[2]
