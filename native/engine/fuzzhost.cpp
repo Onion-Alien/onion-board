@@ -11,7 +11,10 @@
 //     hostile clean mic into a fake ring file (junk, NaN, positions out of range, another
 //     publisher or rate, stalls), takes the pump's blocks and hands back inserts (some
 //     garbage, some late, some for blocks that never were), while the "Python" thread
-//     starts and stops the pump and pulls, opens and closes its lane under it.
+//     starts and stops the pump and pulls, opens and closes its lane under it,
+//   - one drives the voice chain on its own chains and effects (obvoice.cpp's ob_vc_* and
+//     ob_vfx_*): hostile rates, settings far outside the sliders' ranges, NaN, banks with
+//     bad tags, layers, resets and blocks of any length, with hostile samples now and then.
 // Every sound sits right before a page nobody may touch, so a read past its end is a crash;
 // a sound the DLL says it let go of has all its pages locked at once, so a read after that
 // is a crash too. Checks every mix it renders stays finite and inside full scale.
@@ -77,6 +80,19 @@ typedef int (*mp_insert_t)(i64, const float *, int);
 typedef void (*mp_stats_t)(i64 *);
 typedef int (*counters_t)(i64 *, int);
 typedef int (*lane_counters_t)(int, i64 *, int);
+typedef void (*vc_free_t)(void *);
+typedef int (*vc_set_t)(void *, const int *, const double *, int, int);
+typedef int (*vc_layer_t)(void *, int, const int *, const double *, int, int);
+typedef int (*vc_bank_t)(void *, int, int, const i64 *, const i64 *, const int *,
+                         const double *, int);
+typedef int (*vc_run_t)(void *, float *, int);
+typedef void *(*vfx_new_t)(int, int, const double *, int);
+typedef int (*vfx_run_t)(void *, const double *, int, int, const float *, float *, int);
+typedef int (*vfx_finish_t)(void *, const double *, int, const float *, const float *, float *,
+                            int, double);
+typedef double (*vfx_latency_t)(void *, const double *, int);
+typedef int (*vfx_bank_t)(void *, const i64 *, const i64 *, const int *, const double *, int);
+typedef void (*vfx_stats_t)(void *, i64 *);
 
 static int0_t abi, params_size;
 static open_t eopen;
@@ -123,6 +139,19 @@ static load_paged_t load_paged;
 static page_t page_;
 static mixing_t mixing;
 static page_misses_t page_misses;
+static int0_t vfx_abi;
+static vc_free_t vc_free, vfx_free;
+static vc_set_t vc_set;
+static vc_layer_t vc_layer;
+static vc_bank_t vc_bank;
+static vc_run_t vc_run;
+static vc_free_t vc_reset_;
+static vfx_new_t vfx_new;
+static vfx_run_t vfx_run;
+static vfx_finish_t vfx_finish;
+static vfx_latency_t vfx_latency;
+static vfx_bank_t vfx_bank;
+static vfx_stats_t vfx_stats;
 // the mic effect's ring file (micring's layout)
 constexpr int RING_HEADER = 4096, RING_CAP = 1 << 16, RING_MIC_CAP = 1 << 15;
 constexpr size_t RING_BYTES = RING_HEADER + (size_t)RING_CAP * 4 + (size_t)RING_MIC_CAP * 8;
@@ -815,6 +844,228 @@ static void audio_side(uint64_t seed) {
     }
 }
 
+// ------------------------------------------------------------------ the voice chain
+// obvoice.cpp's tables (ob_vfx_abi says they still match)
+constexpr int VFX_ABI = 4, VK_N = 39, VK_OUTPUT = 9, VSLOTS = 45, VMAXL = 8,
+              VENTRIES = VSLOTS + VMAXL, VMAXP = 12, VMAXB = 8192;
+constexpr int VSLOT_KIND[VSLOTS] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  2,  4,  5,  7,  10,
+                                    11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 20, 15, 23,
+                                    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38};
+constexpr int VNPARAMS[VK_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3,
+                                4, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8};
+
+// what a bank points at: never freed, so a chain may play it as long as it likes
+constexpr int VBANK_N = 6;
+static float *vbank[VBANK_N];
+static i64 vbank_len[VBANK_N];
+
+// a setting: mostly plausible, sometimes far outside any slider's range, rarely not finite
+static double vvalue(Rng &r) {
+    static const double scale[] = {1.0, 12.0, 100.0, 1000.0, 20000.0};
+    switch (r.below(60)) {
+    case 0: return 1e9;
+    case 1: return -1e9;
+    case 2: return 2147483647.0;
+    case 3: return 1e300;
+    case 4: return -1.0;
+    case 5: return 0.0;
+    default: return (double)(r.unit() * 1.2f - 0.1f) * scale[r.below(5)];
+    }
+}
+
+static int vrate(Rng &r) {
+    static const int rates[] = {8000, 16000, 22050, 44100, 48000, 96000, 192000,
+                                0,    -48000, 7999, 192001, 2147483647};
+    return r.below(3) ? 48000 : rates[r.below(12)];
+}
+
+static void vrow(Rng &r, double *row, int nv, bool hostile) {
+    for (int k = 0; k < VMAXP; ++k)
+        row[k] = k < nv ? vvalue(r) : 0.0;
+    if (hostile && nv)
+        row[r.below(nv)] = r.below(2) ? NAN : INFINITY;
+}
+
+static void vblock(Rng &r, float *x, int n) {
+    for (int i = 0; i < n; ++i)
+        x[i] = r.unit() * 2.0f - 1.0f;
+    if (n && !r.below(20))
+        for (int k = 0; k < 4; ++k)
+            x[r.below(n)] = r.hostile();
+}
+
+static int vlen(Rng &r) {
+    switch (r.below(8)) {
+    case 0: return 0;
+    case 1: return 1 + r.below(16);
+    case 2: return r.below(3 * VMAXB);
+    default: return 480;
+    }
+}
+
+// a bank of up to `max` calls, tags anywhere from -3 to 20 (a negative one must be refused)
+static int vbank_of(Rng &r, i64 *ptrs, i64 *lens, int *tags, double *levels, bool &bad) {
+    int count = r.below(9);
+    bad = false;
+    for (int i = 0; i < count; ++i) {
+        int k = r.below(VBANK_N);
+        ptrs[i] = (i64)(uintptr_t)vbank[k];
+        lens[i] = 1 + (i64)r.below((int)vbank_len[k]);
+        tags[i] = r.below(8) ? r.below(8) : r.below(24) - 3;
+        levels[i] = r.unit() * 2.0f;
+        bad = bad || tags[i] < 0;
+    }
+    return count;
+}
+
+static void voice_side(uint64_t seed) {
+    Rng r{seed * 131 + 17};
+    for (int k = 0; k < VBANK_N; ++k) {
+        vbank_len[k] = 1 + r.below(48000);
+        vbank[k] = (float *)malloc(sizeof(float) * (size_t)vbank_len[k]);
+        if (!vbank[k]) {
+            fail("malloc");
+            return;
+        }
+        for (i64 i = 0; i < vbank_len[k]; ++i)
+            vbank[k][i] = r.unit() * 2.0f - 1.0f;
+    }
+    float *x = (float *)malloc(sizeof(float) * 3 * VMAXB), *y = (float *)malloc(
+        sizeof(float) * 3 * VMAXB), *dry = (float *)malloc(sizeof(float) * 3 * VMAXB);
+    if (!x || !y || !dry) {
+        fail("malloc");
+        return;
+    }
+    void *chain[2] = {nullptr, nullptr};
+    void *fx[4] = {};
+    int fx_kind[4] = {};
+    static double vals[VENTRIES * VMAXP];
+    int slots[VENTRIES];
+    i64 ptrs[8], lens[8];
+    int tags[8];
+    double levels[8];
+    bool layered[2][VMAXL] = {};
+    while (!done.load() && !failed.load()) {
+        int op = r.below(12);
+        int c = r.below(2);
+        if (op == 0 || !chain[c]) {   // a chain at any rate: only real ones may be made
+            if (chain[c])
+                vc_free(chain[c]);
+            for (bool &l : layered[c])
+                l = false;
+            int rate = vrate(r);
+            chain[c] = vc_new(rate);
+            bool real = rate >= 8000 && rate <= 192000;
+            if (chain[c] && !real)
+                fail("ob_vc_new took a rate it can't run at");
+            if (!chain[c] && real)
+                fail("ob_vc_new refused a real rate");
+            if (!chain[c])
+                chain[c] = vc_new(48000);
+        } else if (op <= 3) {   // a spec: some effects, maybe layers, maybe a bad value
+            int count = r.below(r.below(4) ? 6 : VENTRIES + 2);
+            bool seen[VENTRIES] = {}, bad = count > VENTRIES;
+            for (int i = 0; i < count && i < VENTRIES; ++i) {
+                int k = r.below(r.below(8) ? VSLOTS : VENTRIES);
+                if (seen[k] && r.below(4))
+                    k = r.below(VSLOTS);
+                bad = bad || seen[k];
+                seen[k] = true;
+                slots[i] = k;
+                double *row = vals + (size_t)i * VMAXP;
+                if (k < VSLOTS) {
+                    bool hostile = !r.below(40);
+                    vrow(r, row, VNPARAMS[VSLOT_KIND[k]], hostile);
+                    bad = bad || hostile;
+                } else {
+                    row[0] = r.below(10) ? r.unit() : vvalue(r);
+                    bad = bad || !layered[c][k - VSLOTS] || !(row[0] >= 0.0 && row[0] <= 1.0);
+                }
+            }
+            int took = vc_set(chain[c], slots, vals, count > VENTRIES ? VENTRIES + 1 : count,
+                              r.below(2));
+            if (took && bad)
+                fail("ob_vc_set took a spec it should have refused");
+        } else if (op == 4) {   // a mixed-in voice's effects
+            int index = r.below(VMAXL + 2) - 1;
+            int count = r.below(5);
+            bool seen[VSLOTS] = {}, bad = index < 0 || index >= VMAXL;
+            for (int i = 0; i < count; ++i) {
+                int k = r.below(VSLOTS);
+                bad = bad || seen[k] || VSLOT_KIND[k] == VK_OUTPUT;
+                seen[k] = true;
+                slots[i] = k;
+                vrow(r, vals + (size_t)i * VMAXP, VNPARAMS[VSLOT_KIND[k]], false);
+            }
+            int took = vc_layer(chain[c], index, slots, vals, count, r.below(2));
+            if (took && bad)
+                fail("ob_vc_layer took a spec it should have refused");
+            if (took && !bad)
+                layered[c][index] = true;
+        } else if (op == 5) {   // a bank for any slot, the chain's or a layer's
+            bool bad;
+            int count = vbank_of(r, ptrs, lens, tags, levels, bad);
+            int layer = r.below(VMAXL + 2) - 2;
+            if (vc_bank(chain[c], layer, r.below(VSLOTS + 2) - 1, ptrs, lens, tags, levels,
+                        count) && bad)
+                fail("ob_vc_bank took a negative tag");
+        } else if (op == 6) {
+            vc_reset_(chain[c]);
+        } else if (op <= 8) {
+            int n = vlen(r);
+            vblock(r, x, n);
+            if (vc_run(chain[c], x, n) != 0)
+                fail("ob_vc_run refused a block");
+        } else {   // one effect on its own
+            int j = r.below(4);
+            if (!fx[j] || !r.below(30)) {
+                if (fx[j])
+                    vfx_free(fx[j]);
+                int kind = r.below(VK_N + 2) - 1;
+                int nv = kind >= 0 && kind < VK_N ? VNPARAMS[kind] : r.below(VMAXP);
+                vrow(r, vals, nv, !r.below(30));
+                fx[j] = vfx_new(kind, vrate(r), vals, nv);
+                fx_kind[j] = kind;
+                continue;
+            }
+            int kind = fx_kind[j], nv = VNPARAMS[kind];
+            vrow(r, vals, nv, !r.below(40));
+            int n = vlen(r);
+            vblock(r, x, n);
+            i64 st[2];
+            switch (r.below(5)) {
+            case 0:
+                vfx_latency(fx[j], vals, nv);
+                break;
+            case 1: {
+                bool bad;
+                int count = vbank_of(r, ptrs, lens, tags, levels, bad);
+                if (vfx_bank(fx[j], ptrs, lens, tags, levels, count) && bad)
+                    fail("ob_vfx_bank took a negative tag");
+                break;
+            }
+            case 2:
+                vfx_stats(fx[j], st);
+                break;
+            default:
+                if (kind == VK_OUTPUT) {
+                    vblock(r, dry, n);
+                    vfx_finish(fx[j], vals, nv, dry, x, y, n,
+                               r.below(10) ? r.unit() * 0.5 : vvalue(r));
+                } else {
+                    vfx_run(fx[j], vals, nv, r.below(2), x, r.below(2) ? x : y, n);
+                }
+            }
+        }
+    }
+    for (void *f : fx)
+        if (f)
+            vfx_free(f);
+    for (void *ch : chain)
+        if (ch)
+            vc_free(ch);
+}
+
 #define GET(var, type, name)                                     \
     var = (type)(void *)GetProcAddress(dll, name);               \
     if (!var) {                                                  \
@@ -890,6 +1141,24 @@ int main(int argc, char **argv) {
     GET(mp_stats, mp_stats_t, "ob_mp_stats");
     GET(counters, counters_t, "ob_eng_counters");
     GET(lane_counters, lane_counters_t, "ob_eng_lane_counters");
+    GET(vfx_abi, int0_t, "ob_vfx_abi");
+    GET(vc_free, vc_free_t, "ob_vc_free");
+    GET(vc_set, vc_set_t, "ob_vc_set");
+    GET(vc_layer, vc_layer_t, "ob_vc_layer");
+    GET(vc_bank, vc_bank_t, "ob_vc_bank");
+    GET(vc_run, vc_run_t, "ob_vc_run");
+    GET(vc_reset_, vc_free_t, "ob_vc_reset");
+    GET(vfx_new, vfx_new_t, "ob_vfx_new");
+    GET(vfx_free, vc_free_t, "ob_vfx_free");
+    GET(vfx_run, vfx_run_t, "ob_vfx_run");
+    GET(vfx_finish, vfx_finish_t, "ob_vfx_finish");
+    GET(vfx_latency, vfx_latency_t, "ob_vfx_latency");
+    GET(vfx_bank, vfx_bank_t, "ob_vfx_bank");
+    GET(vfx_stats, vfx_stats_t, "ob_vfx_stats");
+    if (vfx_abi() != VFX_ABI) {
+        fprintf(stderr, "voice chain ABI %d\n", vfx_abi());
+        return 2;
+    }
     if (abi() != ABI || params_size() != (int)sizeof(Params)) {
         fprintf(stderr, "ABI %d, settings of %d bytes\n", abi(), params_size());
         return 2;
@@ -907,12 +1176,14 @@ int main(int argc, char **argv) {
     *(u32 *)(ring_file + 48) = RING_MIC_CAP;
     *(u32 *)(ring_file + 68) = 1440;
     std::thread a(audio_side, seed), b(audio_side, seed + 1), m(mic_side, seed);
+    std::thread v(voice_side, seed);
     std::thread w0(writer_side, 0, seed), w1(writer_side, 1, seed), w2(writer_side, 2, seed);
     python_side(secs, seed);
     done.store(1);
     a.join();
     b.join();
     m.join();
+    v.join();
     i64 mst[9];
     mp_stats(mst);
     printf("mic pump: sent %lld, inserts %lld, late %lld, on its own clock %lld\n",

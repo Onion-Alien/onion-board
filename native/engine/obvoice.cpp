@@ -1056,7 +1056,10 @@ struct Echo : Effect {
         return line && line2;
     }
     ~Echo() override { ::free(line), ::free(line2); }
-    int len_of(const double *p) const { return imax(1, (int)(rate * p[0] / 1000.0)); }
+    // held inside the one-second line, whatever the delay asked for
+    int len_of(const double *p) const {
+        return imin(cap - 2, imax(1, (int)(rate * dmin(p[0], 1000.0) / 1000.0)));
+    }
     void reset(const double *p) override {
         d = len_of(p);
         memset(line, 0, sizeof(float) * (size_t)cap);
@@ -2039,7 +2042,10 @@ struct Helmet : Effect {
         return line && line2;
     }
     ~Helmet() override { ::free(line), ::free(line2); }
-    int len_of(const double *p) const { return imax(2, (int)(rate * p[0] / 1000.0)); }
+    // held inside the 8 ms line, whatever the delay asked for
+    int len_of(const double *p) const {
+        return imin(cap - 2, imax(2, (int)(rate * dmin(p[0], 8.0) / 1000.0)));
+    }
     void reset(const double *p) override {
         d = len_of(p);
         memset(line, 0, sizeof(float) * (size_t)cap);
@@ -3031,7 +3037,7 @@ struct Banks {
         if (count < 0 || count > MAXCALLS || (count && (!ptrs || !lens || !tags || !levels)))
             return false;
         for (int i = 0; i < count; ++i)
-            if (!ptrs[i] || lens[i] < 1 || !(levels[i] - levels[i] == 0.0))
+            if (!ptrs[i] || lens[i] < 1 || tags[i] < 0 || !(levels[i] - levels[i] == 0.0))
                 return false;
         Bank &b = box[back];
         b.count = count;
@@ -3405,7 +3411,7 @@ struct Crit : Effect {
         if (var != V_FARM)
             return b.count > 0;
         for (int i = 0; i < b.count; ++i)
-            if (b.tag[i] < 5)
+            if (b.tag[i] >= 0 && b.tag[i] < 5)
                 return true;
         return false;
     }
@@ -4477,6 +4483,8 @@ Effect *slot_fx(Chain *c, int k) {
 // A chain at `rate`. Its effects are made as specs and banks first ask for them (a chain is
 // ~34 MB with all 45 made, and a voice uses a few). nullptr: no memory.
 OB_API void *ob_vc_new(int rate) {
+    if (rate < MIN_RATE || rate > MAX_RATE)   // it sizes the chain's buffers (as make's)
+        return nullptr;
     Chain *c = new (std::nothrow) Chain();
     if (!c)
         return nullptr;
