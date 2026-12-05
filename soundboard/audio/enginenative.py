@@ -748,7 +748,10 @@ class EngineNative:
                     nat.ring_end(lane, nativeengine.RING_SENT, clear=True)   # its reader drops it)
                 self._sent_since = time.monotonic()
                 self._sent_want = True
-            if cur != "sent" and nat.heard(lane):
+            fading_in = self._nat_mon_next is not None and self._nat_mon_next[0] == "sent"
+            # (once it's filled and the fade has begun, it goes on: main hands its blocks
+            # over in bunches, so the cushion dips between them and would call it off again)
+            if cur != "sent" and nat.heard(lane) and not fading_in:
                 queued = nat.ring_stats(lane, nativeengine.RING_SENT)[2]
                 if (queued < int(0.025 * nativeengine.RATE) + 480
                         and time.monotonic() - self._sent_since <= self.SENT_FILL_S):
