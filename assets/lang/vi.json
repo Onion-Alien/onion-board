@@ -5562,5 +5562,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” đã sẵn sàng: dùng nó cho một âm thanh (Sửa âm thanh → Hiệu ứng → Giọng nói).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Đã chuyển đổi xong, nhưng không nói được câu thử trên PC này. Hãy thử lại hoặc chọn mô hình khác.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Âm thanh vẫn phát, theo cách cũ, và có thể bị giật khi máy bạn đang bận. Cài lại Onion Board thường sẽ khắc phục được.",
-  "The audio engine didn't start": "Bộ máy âm thanh không khởi động"
+  "The audio engine didn't start": "Bộ máy âm thanh không khởi động",
+  "Exact": "Chính xác",
+  "Exact volume": "Âm lượng chính xác",
+  "Louder": "To hơn",
+  "Max": "Tối đa",
+  "Quiet": "Nhỏ",
+  "Quieter": "Nhỏ hơn",
+  "Volume presets and an exact volume": "Mức âm lượng có sẵn và âm lượng chính xác"
 }

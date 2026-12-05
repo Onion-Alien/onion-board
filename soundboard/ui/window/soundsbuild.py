@@ -45,6 +45,7 @@ from soundboard.ui.window.playbackcontrol import CHIPS_GAP
 from soundboard.ui.kit.playbutton import PlayButton
 from soundboard.ui.sounds.livedock import LiveDock
 from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+from soundboard.ui.window.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
     NameAndSeek,
@@ -552,6 +553,11 @@ class SoundsPageBuild:
         vol_icon.setToolTip(vol_tip)
         th.addWidget(vol_icon)
         mw.vol_sound = VolumeControl(c.sound_vol, tip=vol_tip)
+        # on the title, as a dropdown's ▾: after the % box it sat 80 px off (the box is
+        # as wide as "1000%")
+        mw.vol_presets = VolumePresetsButton(mw.vol_sound)   # Quiet / Normal / Max, exact %
+        mw.vol_presets.attach_title(vol_icon)
+        th.addWidget(mw.vol_presets)
         mw.vol_sound.changed.connect(lambda v: mw.set_option("sound_vol", v))
         mw.vol_sound.changed.connect(lambda v: mw.playctl.sound_volume_changed(v))
         th.addWidget(mw.vol_sound)
@@ -559,7 +565,7 @@ class SoundsPageBuild:
         mw.chk_monitor.setChecked(c.monitor_sounds)
         mw.chk_monitor.toggled.connect(lambda b: mw.set_option("monitor_sounds", b))
         th.addWidget(mw.chk_monitor)
-        mw._transport_vol = (sep, vol_icon, mw.vol_sound)
+        mw._transport_vol = (sep, vol_icon, mw.vol_sound, mw.vol_presets)
         # under the tabs, not in this page: the other tabs show it too while a sound
         # plays, so it can be paused or stopped from anywhere (_show_transport)
         # one card along the foot: Live controls (Sounds tab only), what's playing (when

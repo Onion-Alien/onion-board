@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Handa na ang “{name}”: gamitin ito sa isang sound (I-edit ang sound → Effects → Voice).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Tumutugtog pa rin ang mga sound, sa lumang paraan, at puwedeng mag-stutter kapag busy ang PC mo. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
-  "The audio engine didn't start": "Hindi nagsimula ang audio engine"
+  "The audio engine didn't start": "Hindi nagsimula ang audio engine",
+  "Exact": "Eksakto",
+  "Exact volume": "Eksaktong volume",
+  "Louder": "Mas malakas",
+  "Max": "Max",
+  "Quiet": "Mahina",
+  "Quieter": "Mas mahina",
+  "Volume presets and an exact volume": "Mga preset ng volume at eksaktong volume"
 }

@@ -62,6 +62,16 @@ class _Pct(QSpinBox):
     def __init__(self):
         super().__init__()
         self.setKeyboardTracking(False)
+        # a value between whole numbers (0.5 %, from the volume pop-up's box), shown as
+        # it is while the box holds the whole number nearest it: None = the box's own
+        self.exact: float | None = None
+
+    def textFromValue(self, v: int) -> str:
+        if self.exact is not None and round(self.exact) == v:
+            text = self.locale().toString(self.exact, "f", 2)
+            dot = self.locale().decimalPoint()
+            return text.rstrip("0").rstrip(dot) if dot in text else text
+        return super().textFromValue(v)
 
     def _typed(self, text: str) -> str:
         return text.removesuffix(self.suffix()).strip()
@@ -124,15 +134,30 @@ class VolumeControl(QWidget):
         h.addWidget(self.spin)
         no_wheel(self.slider, self.spin)
 
-        pct0 = int(round(value * 100))
-        self.slider.setValue(min(pct0, slider_max))
-        self.spin.setValue(pct0)
-        self._paint(pct0)
+        self.set_value(value, emit=False)
         self.slider.valueChanged.connect(self._from_slider)
         self.spin.valueChanged.connect(self._from_spin)
 
     def value(self) -> float:
+        if self.spin.exact is not None:
+            return self.spin.exact / 100
         return self.spin.value() / 100
+
+    def set_value(self, gain: float, emit: bool = True):
+        """Set it from elsewhere (the volume pop-up): `gain` 1.0 = 100 %, between whole
+        percents too (0.005 = 0.5 %, shown as it is). `emit`: tell `changed`."""
+        pct = round(min(max(gain, 0.0), self.spin.maximum() / 100) * 100, 2)
+        whole = int(round(pct))
+        self.spin.exact = None if pct == whole else pct
+        for w, v in ((self.slider, min(whole, self.slider_max)), (self.spin, whole)):
+            w.blockSignals(True)
+            w.setValue(v)
+            w.blockSignals(False)
+        # (the same whole number as before: the box wouldn't redraw its words)
+        self.spin.lineEdit().setText(self.spin.textFromValue(whole) + self.spin.suffix())
+        self._paint(whole)
+        if emit:
+            self.changed.emit(pct / 100)
 
     def _paint(self, pct):
         col = ("" if pct <= 100 else f"color:{theme.status('warn' if pct <= 300 else 'error')};")
@@ -141,6 +166,7 @@ class VolumeControl(QWidget):
             self.spin.setStyleSheet(sheet)
 
     def _from_slider(self, pct):
+        self.spin.exact = None
         self.spin.blockSignals(True)
         self.spin.setValue(pct)
         self.spin.blockSignals(False)
@@ -148,6 +174,7 @@ class VolumeControl(QWidget):
         self.changed.emit(pct / 100)
 
     def _from_spin(self, pct):
+        self.spin.exact = None
         self.slider.blockSignals(True)
         self.slider.setValue(min(pct, self.slider_max))
         self.slider.blockSignals(False)

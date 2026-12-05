@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” hazır: bir seste kullan (Sesi düzenle → Efektler → Ses).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Dönüştürüldü, ancak bu bilgisayarda bir deneme cümlesi söyleyemedi. Tekrar dene ya da başka bir model seç.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Sesler hâlâ çalıyor, eski yolla, ve bilgisayarın meşgulken takılabilir. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
-  "The audio engine didn't start": "Ses motoru başlamadı"
+  "The audio engine didn't start": "Ses motoru başlamadı",
+  "Exact": "Tam",
+  "Exact volume": "Tam ses düzeyi",
+  "Louder": "Daha yüksek",
+  "Max": "Maks.",
+  "Quiet": "Sessiz",
+  "Quieter": "Daha kısık",
+  "Volume presets and an exact volume": "Hazır ses düzeyleri ve tam ses düzeyi"
 }

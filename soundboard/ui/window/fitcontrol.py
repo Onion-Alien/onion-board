@@ -121,6 +121,9 @@ class FitControl(Controller):
                                                    r.touch(mw.pad_view_toggle))), cross=False)
         # the label and the dropdown go together: a lone "Clean" said nothing (the full
         # picker is on the Setup tab)
+        # the volume pop-up's ▾ is the first thing to go (the title opens the pop-up too):
+        # later, freeing its 24 px put back the steps before it on every border drag
+        f.add(9, "w", mw.vol_presets.set_compact, cross=False)
         # the ear button shrinks to its icon first: the level bar is the live part
         fit_check, fit_mixer = r.icon_only(mw.btn_check), self._fit_mixer
         self._strip_steps = [(12, "w", fit_check), (52, "w", fit_mixer)]   # (strip_changed)

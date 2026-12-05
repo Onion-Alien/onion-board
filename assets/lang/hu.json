@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” kész: használd egy hangnál (Hang szerkesztése → Effektek → Hang).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Az átalakítás sikerült, de ezen a gépen nem tudott kimondani egy tesztmondatot. Próbáld újra, vagy válassz másik modellt.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "A hangok továbbra is szólnak, a régebbi módon, és akadozhatnak, ha a géped leterhelt. Az Onion Board újratelepítése általában megoldja.",
-  "The audio engine didn't start": "A hangmotor nem indult el"
+  "The audio engine didn't start": "A hangmotor nem indult el",
+  "Exact": "Pontos",
+  "Exact volume": "Pontos hangerő",
+  "Louder": "Hangosabb",
+  "Max": "Max",
+  "Quiet": "Halk",
+  "Quieter": "Halkabb",
+  "Volume presets and an exact volume": "Hangerő-előbeállítások és pontos hangerő"
 }

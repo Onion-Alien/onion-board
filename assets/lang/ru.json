@@ -5768,5 +5768,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ «{name}» готов: используйте его для звука («Изменить звук → Эффекты → Голос»).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Модель преобразована, но не смогла сказать тестовую фразу на этом ПК. Попробуйте ещё раз или выберите другую модель.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Звуки по-прежнему играют, по-старому, и могут заикаться, когда ПК загружен. Переустановка Onion Board обычно это исправляет.",
-  "The audio engine didn't start": "Аудиодвижок не запустился"
+  "The audio engine didn't start": "Аудиодвижок не запустился",
+  "Exact": "Точно",
+  "Exact volume": "Точная громкость",
+  "Louder": "Громче",
+  "Max": "Макс.",
+  "Quiet": "Тихо",
+  "Quieter": "Тише",
+  "Volume presets and an exact volume": "Готовые уровни и точная громкость"
 }

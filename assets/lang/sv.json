@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” är klar: använd den på ett ljud (Redigera ljud → Effekter → Röst).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Den konverterades, men kunde inte säga en testmening på den här datorn. Försök igen eller välj en annan modell.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Ljuden spelas fortfarande, på det äldre sättet, och kan hacka när datorn är upptagen. Att installera om Onion Board brukar lösa det.",
-  "The audio engine didn't start": "Ljudmotorn startade inte"
+  "The audio engine didn't start": "Ljudmotorn startade inte",
+  "Exact": "Exakt",
+  "Exact volume": "Exakt volym",
+  "Louder": "Högre",
+  "Max": "Max",
+  "Quiet": "Tyst",
+  "Quieter": "Lägre",
+  "Volume presets and an exact volume": "Volymval och exakt volym"
 }

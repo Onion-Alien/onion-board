@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from soundboard.ui.bun.logowidget import LogoWidget
     from soundboard.ui.sounds.padbatch import PadSelection
     from soundboard.ui.kit.panel import EqPanel, Flow, ViewToggle, VolumeControl
+    from soundboard.ui.window.volpresets import VolumePresetsButton
     from soundboard.ui.kit.failreport import FailReport
     from soundboard.ui.kit.playbutton import PlayButton
     from soundboard.ui.kit.topbar import TopBar
@@ -268,6 +269,7 @@ class WindowParts(_Window):
     vol_mic: VolumeControl
     vol_mon: VolumeControl
     vol_sound: VolumeControl
+    vol_presets: VolumePresetsButton
     _up_next_chip: Any
     _up_next_popup: Any
     wordmark: QLabel

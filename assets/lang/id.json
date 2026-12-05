@@ -5562,5 +5562,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” siap: gunakan pada sebuah suara (Edit suara → Efek → Suara).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Sudah dikonversi, tetapi tidak bisa mengucapkan kalimat uji di PC ini. Coba lagi, atau pilih model lain.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Suara tetap diputar, dengan cara lama, dan bisa tersendat saat PC-mu sibuk. Menginstal ulang Onion Board biasanya memperbaikinya.",
-  "The audio engine didn't start": "Mesin audio tidak berjalan"
+  "The audio engine didn't start": "Mesin audio tidak berjalan",
+  "Exact": "Tepat",
+  "Exact volume": "Volume tepat",
+  "Louder": "Lebih keras",
+  "Max": "Maks",
+  "Quiet": "Pelan",
+  "Quieter": "Lebih pelan",
+  "Volume presets and an exact volume": "Preset volume dan volume tepat"
 }

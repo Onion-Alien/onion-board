@@ -5562,5 +5562,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” 준비 완료: 사운드에 써 보세요(사운드 편집 → 효과 → 음성).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "변환은 됐지만 이 PC에서 테스트 문장을 말하지 못했어요. 다시 시도하거나 다른 모델을 고르세요.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "사운드는 이전 방식으로 계속 재생되지만, PC가 바쁠 때 끊길 수 있어요. Onion Board를 다시 설치하면 대개 해결돼요.",
-  "The audio engine didn't start": "오디오 엔진이 시작되지 않았어요"
+  "The audio engine didn't start": "오디오 엔진이 시작되지 않았어요",
+  "Exact": "정확히",
+  "Exact volume": "정확한 볼륨",
+  "Louder": "크게",
+  "Max": "최대",
+  "Quiet": "작게",
+  "Quieter": "작게 하기",
+  "Volume presets and an exact volume": "볼륨 프리셋과 정확한 볼륨"
 }
