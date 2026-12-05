@@ -51,11 +51,12 @@ def nat():
 
 
 @pytest.fixture
-def ring(ring_file):
+def ring(ring_file, nat):
     w = dm.RingWriter(ring_file)
     w.set_lead(0.03)
     yield w
-    w.close()
+    nat.mic_stop()   # (its thread reads the ring: stopped before that's let go of, as
+    w.close()        # DirectMicStream does; a test that ends with it running crashed here)
 
 
 def sine(start: int, n: int, f: float = 300.0, amp: float = 0.3) -> np.ndarray:
