@@ -42,7 +42,7 @@ import numpy as np
 
 from soundboard.core import pollthread
 from soundboard.mic import destination, directmic
-from soundboard.audio import livefx, mapped, nativeengine
+from soundboard.audio import livefx, mapped
 from soundboard.audio.howl import HowlGuard
 from soundboard.audio.eq import EQ
 from soundboard.audio.sendfx import Limiter, VoiceLeveler
@@ -540,10 +540,14 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
                     self._resample_soon(sid, data, rates_used[o], src_rate)
                 d, step[o] = data, src_rate / rates_used[o]
             per_out[o] = d
+        # what the lanes play it from: one of those, or a 48 kHz copy of its own
+        nat_src = self._native_source(sid, data, src_rate, per_out)
+        warm = {id(d): d for d in per_out.values()}
+        if nat_src is not None:
+            warm.setdefault(id(nat_src[0]), nat_src[0])
         # a long sound on disk: its first second is read in first, on a worker (a slow
         # disk froze the window here); past a short wait it starts once that's in
-        warming = mapped.warm_soon([(d, int(start * len(d)))
-                                    for d in {id(d): d for d in per_out.values()}.values()])
+        warming = mapped.warm_soon([(d, int(start * len(d))) for d in warm.values()])
         line = tuple(tuple(p) for p in line) if line and not loop else None
         if fade_in <= 0 and (start > 0 or _hard_start(data)):
             fade_in = START_FADE_S   # starts mid-waveform: a tiny rise instead of a pop
@@ -556,9 +560,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             v.seek(start)
             for o in v.data:     # not shared yet: apply it now, so progress() is right
                 v._apply_seek(o)
-        nat_data = self._native_source(sid, data, src_rate, per_out)
-        if nat_data is not None and self._native_fits(v, nat_data, nativeengine.RATE, per_out):
-            self._native_start(v, nat_data, start)
+        if nat_src is not None and self._native_fits(v, *nat_src):
+            self._native_start(v, nat_src[0], start, nat_src[1])
         with self.lock:
             # an output closed or reopened at another rate while we resampled: its
             # data is useless, and a voice waiting on it would never finish
@@ -572,7 +575,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             self.voices = self.voices + (v,)
         if "main" in v.data:
             self.cushion(True)
-        if any(mapped.on_disk(d) for d in v.data.values()):
+        if any(mapped.on_disk(d) for d, _ in self._ahead_items(v)):
             self._follow()
         return v
 
@@ -610,7 +613,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
                     Engine._untell(told, set())
                     return
                 live = [v for v in eng.voices if not v.finished
-                        and any(mapped.on_disk(d) for d in v.data.values())]
+                        and any(mapped.on_disk(d) for d, _ in Engine._ahead_items(v))]
                 eng._ahead_idle = not live
                 if not live:
                     wake.clear()   # (a press's _follow sets it again, under this lock)
@@ -622,19 +625,19 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
                 continue
             keys = set()
             for v in live:
-                for o, d in list(v.data.items()):
+                for d, at in Engine._ahead_items(v):
                     key = (id(v), id(d))
                     if key in keys or not len(d):
                         continue
                     if mapped.is_stream(d):
                         keys.add(key)
                         told[key] = weakref.ref(d)
-                        d.want(id(v), int(v.pos.get(o, 0)) % len(d), v.loop)
+                        d.want(id(v), int(at) % len(d), v.loop)
                         continue
                     if not mapped.is_mapped(d):
                         continue
                     keys.add(key)
-                    p = int(v.pos.get(o, 0)) % len(d)
+                    p = int(at) % len(d)
                     lo, hi = asked.get(key, (-1, -1))
                     if not (lo <= p and hi - p > span // 2):   # behind, past half, or a seek
                         mapped.prefetch(d, p, wrap=v.loop)
@@ -649,6 +652,18 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
                 time.sleep(READ_AHEAD_EVERY_S)
             except OSError:   # Windows' high-resolution timer can fail: a coarser wait
                 threading.Event().wait(READ_AHEAD_EVERY_S)
+
+    @staticmethod
+    def _ahead_items(v) -> list:
+        """(array, frame) for each array `v` is played from: its outputs', and the lanes'
+        own when that's another (a 48 kHz sound on disk while every output runs at
+        another rate), at the same share of the way through."""
+        items = [(d, v.pos.get(o, 0)) for o, d in list(v.data.items())]
+        src = v.nat_src
+        if src is not None and items and not any(d is src for d, _ in items):
+            d0, p0 = items[0]
+            items.append((src, p0 / len(d0) * len(src) if len(d0) else 0))
+        return items
 
     @staticmethod
     def _untell(told: dict, keep: set):

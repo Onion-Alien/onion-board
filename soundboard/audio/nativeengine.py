@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 17
+ABI = 18
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -43,7 +43,7 @@ IDLE_S = 30.0          # a sound not played on the engine for this long is let g
 FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 # Also play on: a lane per device with nothing on it but what the send lane plays
-LANE_COPY, MAX_COPIES = 3, 4
+LANE_COPY, MAX_COPIES = 3, 8
 NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
