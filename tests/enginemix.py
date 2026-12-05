@@ -31,7 +31,7 @@ def mix(e, out: str, outdata: np.ndarray, frames: int | None = None,
         return outdata
     nat = e.native
     lane = LANES[out]
-    if out == "main" and e.main_direct and status is _DIRECT:
+    if out == "main" and e.main_direct:   # (no output callback: the pump plays it)
         return _pump(e, outdata, frames)
     if nat.device[lane] != "pulled":
         nat.pull(lane)
