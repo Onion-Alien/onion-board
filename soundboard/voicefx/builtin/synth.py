@@ -46,6 +46,7 @@ class Robot(Effect):
         self.rng = np.random.default_rng(1)
         self.tracker: _PitchTracker | None = None
         self.f = float(self.p["freq"])
+        self.mix = None     # last block's, to glide from
 
     TABLE = 16384  # samples in a cycle of the buzz, read with linear interpolation: its
                    # top harmonic (187 at 40 Hz) gets 88 samples a cycle, ~-95 dB off
@@ -141,8 +142,13 @@ class Robot(Effect):
             wet = self._wet_native(x, rate)
         else:
             wet = self._wet_py(x, rate)
-        mix = F32(self.p["mix"])
-        return wet if mix >= 1 else x * (1 - mix) + wet * mix
+        if not n:
+            return wet
+        mix = self.p["mix"]
+        mix, self.mix = _glide(mix if self.mix is None else self.mix, mix, n), mix
+        if not isinstance(mix, np.ndarray) and mix >= 1:
+            return wet
+        return x * (1 - mix) + wet * mix
 
 
 # The singing monk's vowels, measured off the Delay Lama plugin's output (a held note

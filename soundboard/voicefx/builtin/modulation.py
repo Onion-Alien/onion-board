@@ -30,22 +30,27 @@ class Chorus(Effect):
         self.hist = np.zeros(self.h, F32)
         self.phase = 0.0
         self.depth = None
+        self.mix = None     # last block's, to glide from
 
     def run(self, x, rate):
         n = len(x)
         if not n:
             return x
         voices = int(round(self.p["voices"]))
+        mix = self.p["mix"]
+        mix, self.mix = _glide(mix if self.mix is None else self.mix, mix, n), mix
+        ramp = isinstance(mix, np.ndarray)
         depth = min(self.p["depth"], self.MAX_MS - 1.5) * rate / 1000
         # a new depth moves the read position: glide there, or it jumps (a click)
         d0, self.depth = (depth if self.depth is None else self.depth), depth
         if d0 != depth:
             depth = np.linspace(d0, depth, n + 1)[1:]
         if nativedsp.HOLD is not None and voices == 2:   # preserve the two-voice fast path
+            # gliding: the wet half alone (mix 1), blended here
             y, self.phase = nativedsp.chorus(self.hist, x, self.phase,
                                              2 * np.pi * self.p["rate"] / rate, depth,
-                                             1.0 * rate / 1000, float(F32(self.p["mix"])))
-            return y
+                                             1.0 * rate / 1000, 1.0 if ramp else float(mix))
+            return x * (1 - mix) + y * mix if ramp else y
         buf = np.concatenate([self.hist, x])
         self.hist = buf[-self.h:].copy()
         ph = self.phase + 2 * np.pi * self.p["rate"] / rate * np.arange(1, n + 1)
@@ -59,7 +64,6 @@ class Chorus(Effect):
             i = pos.astype(np.int64)
             f = pos - i
             wet += buf[i] * (1 - f) + buf[i + 1] * f
-        mix = F32(self.p["mix"])
         return x * (1 - mix) + wet.astype(F32) * (mix * F32(1 / voices))
 
 
@@ -89,6 +93,7 @@ class Flanger(Effect):
         self.phase = 0.0
         self.depth = None
         self.fb = None
+        self.mix = None
 
     def run(self, x, rate):
         n = len(x)
@@ -125,7 +130,8 @@ class Flanger(Effect):
             i += c
         self.xh = xf[-self.h:].copy()
         self.yh = yf[-self.h:].copy()
-        mix = F32(self.p["mix"])
+        mix = self.p["mix"]
+        mix, self.mix = _glide(mix if self.mix is None else self.mix, mix, n), mix
         return x * (1 - mix) + yf[self.h:] * mix
 
 
