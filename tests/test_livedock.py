@@ -258,3 +258,24 @@ def test_header_is_a_tab_on_the_card(window):  # noqa: F811
     pump()
     if not head.isVisible():   # no header on the other tabs: the card as it was
         assert w._tab_cut.cut_path() is None
+
+def test_now_playing_pill_follows_the_picked_sound(window):  # noqa: F811
+    """The tab says what's picked in a pill; nothing picked, no pill. Narrow, the
+    name is cut short and "All sounds" stays whole."""
+    w = window
+    dock = shown(w, 1400)
+    head = dock.header
+    w._set_np_name("Pick a sound")
+    pump()
+    assert head.pill.isHidden()
+    tab = head.tab_width()
+    w._set_np_name("Don Toliver - FWU")
+    pump()
+    assert not head.pill.isHidden()
+    assert head.pill_name.text() == "Don Toliver - FWU"
+    assert head.tab_width() > tab
+    w._set_np_name("A really long sound name that never seems to end at all")
+    w.resize(520, 900)
+    pump()
+    assert head.sub.width() >= head.sub.sizeHint().width()
+    assert head.tab_width() <= head.width()

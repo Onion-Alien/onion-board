@@ -19,7 +19,9 @@ from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayou
 
 from soundboard.i18n import _
 from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit.panel import vsep
 from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.plaintext import plain_tip
 
 HEAD_H = 40         # the header row
 MIN_BODY = 120      # the open panel never squeezes below this (it scrolls instead)
@@ -29,6 +31,7 @@ STACK_W = 470       # too narrow for the two cards side by side: one card's widt
 TAB_PAD = 15        # the tab's room right of "All sounds" (the hover's 11 + its gap)
 HOVER_GAP = 4       # the hover's room inside the tab's edges, the same on all four sides
 CARD_R = 12         # the player card's corners (themesheet.py: QFrame#transport)
+PILL_TEXT_W = 200   # the Now playing pill's name at most, then "…"
 
 
 class FoldHeader(QAbstractButton):
@@ -56,15 +59,76 @@ class FoldHeader(QAbstractButton):
         self.title.setObjectName("tabcardtitle")   # DESIGN.md: Large
         self.sub = sub
         sub.setParent(self)
-        for w in (self.chev, self.title, sub):
+        # "Now playing" and the picked sound's name in a pill, after what they change
+        self.sep_sub = vsep()
+        self.sep_sub.setFixedHeight(16)
+        self.sep_np = vsep()
+        self.sep_np.setFixedHeight(16)
+        self.np_title = QLabel(_("Now playing"))
+        self.np_title.setObjectName("muted")
+        self.pill = QFrame()
+        self.pill.setObjectName("nowpill")
+        self.pill.setFixedHeight(26)
+        pl = self._pill_row = QHBoxLayout(self.pill)
+        pl.setContentsMargins(10, 0, 10, 0)
+        pl.setSpacing(8)
+        self.pill_name = QLabel()
+        self.pill_name.setObjectName("nowpillname")
+        self.pill_name.setTextFormat(Qt.TextFormat.PlainText)   # sound names are user text
+        self.pill_dot = QLabel("\u25cf")   # the dot: it plays
+        self.pill_dot.setObjectName("nowpilldot")
+        pl.addWidget(self.pill_name)
+        pl.addWidget(self.pill_dot)
+        for w in (self.chev, self.title, sub, self.sep_sub, self.sep_np, self.np_title,
+                  self.pill, self.pill_name, self.pill_dot):
             w.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         row.addWidget(self.chev)
         row.addWidget(self.title)
-        row.addWidget(sub, 1)
+        row.addSpacing(2)
+        row.addWidget(self.sep_sub)
+        row.addSpacing(2)
+        row.addWidget(sub)
+        row.addSpacing(2)
+        row.addWidget(self.sep_np)
+        row.addSpacing(2)
+        row.addWidget(self.np_title)
+        row.addWidget(self.pill)
+        row.addStretch(1)
+        self._np = ""
+        self.set_playing("")
         self._ring = False   # the focus ring: only when the keyboard brought the focus here
         self._card: QWidget | None = None   # the card it sits on (TabCut sets it)
         self.toggled.connect(self._chevron)
         self._chevron(False)
+
+    def set_playing(self, name: str):
+        """The picked sound's name in the Now playing pill; blank hides the pill."""
+        self._np = name
+        self.pill.setToolTip(plain_tip(name) if name else "")
+        self._fit_pill()
+
+    def _fit_pill(self):
+        """The pill's name cut to the room the row has left (never squeezing "All
+        sounds"); no room for even a few letters, the pill and its title go."""
+        name = self._np
+        room = self.width() - self._words_w() if self.width() > 1 else PILL_TEXT_W
+        sp = self._row.spacing()
+        m = self._pill_row.contentsMargins()
+        fixed = (5 * sp + 5 + self.np_title.sizeHint().width() + m.left() + m.right()
+                 + self._pill_row.spacing() + self.pill_dot.sizeHint().width()
+                 + self._row.contentsMargins().right())
+        text_w = min(PILL_TEXT_W, room - fixed)
+        fits = bool(name) and text_w >= 40
+        if fits:
+            self.pill_name.setText(self.pill_name.fontMetrics().elidedText(
+                name, Qt.TextElideMode.ElideRight, text_w))
+        for w in (self.sep_np, self.np_title, self.pill):
+            w.setVisible(fits)
+        self.update()
+
+    def resizeEvent(self, e):   # noqa: N802 - Qt API
+        super().resizeEvent(e)
+        self._fit_pill()
 
     def set_ring(self, on: bool):
         self._ring = on
@@ -89,14 +153,24 @@ class FoldHeader(QAbstractButton):
             return
         super().keyPressEvent(e)
 
-    def tab_width(self) -> int:
-        """The tab's width: the chevron, the title and what they change, then room for
-        its curve. The header row is the card's width, the tab only this much of it."""
+    def _words_w(self) -> int:
+        """The chevron, the title and what they change: the tab without Now playing."""
         m = self._row.contentsMargins()
         sp = self._row.spacing()
         w = m.left() + self.chev.width() + sp + self.title.sizeHint().width()
-        if self.sub.isVisible() and self.sub.text():
-            w += sp + self.sub.fontMetrics().horizontalAdvance(self.sub.text())
+        if not self.sub.isHidden() and self.sub.text():
+            # title | 2 | divider | 2 | sub: four gaps, the two spacings and the line
+            w += 4 * sp + 5 + self.sub.fontMetrics().horizontalAdvance(self.sub.text())
+        return w
+
+    def tab_width(self) -> int:
+        """The tab's width: the chevron, the title and what they change, then room for
+        its curve (and Now playing, when it shows). The header row is the card's width,
+        the tab only this much of it."""
+        w = self._words_w()
+        if not self.pill.isHidden():   # sub | 2 | divider | 2 | Now playing | pill
+            w += (5 * self._row.spacing() + 5 + self.np_title.sizeHint().width()
+                  + self.pill.sizeHint().width())
         return min(w + TAB_PAD, self.width())
 
     def tab_top(self) -> int:
@@ -223,10 +297,31 @@ class TabCut(QWidget):
         path.closeSubpath()
         return path
 
+    def outline_path(self) -> QPainterPath:
+        """The card's edge, round the tab and on beside it (the card's own edge is off
+        while it has the tab: themesheet.py, QFrame#transport[tabbed])."""
+        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+        edge = QPainterPath()
+        edge.addRoundedRect(r, CARD_R, CARD_R)
+        cut = self.cut_path()
+        return edge if cut is None else edge.subtracted(cut)
+
     def paintEvent(self, _e):
-        path = self.cut_path()
-        if path is None:
+        if not self.header.isVisible():
             return
+        path = self.cut_path()
+        if path is not None:
+            self._paint_cut(path)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        edge = (theme.polish_tokens(theme.T, False)["edge"] if theme.polished()
+                else theme.T["border"])   # the card's own edge colour (themesheet.py)
+        p.setPen(QPen(QColor(edge), 1))
+        p.drawPath(self.outline_path())
+        p.end()
+
+    def _paint_cut(self, path: QPainterPath):
         win = self.window()
         at = self.mapTo(win, QPoint(0, 0))
         bg = QPixmap(self.size() * self.devicePixelRatioF())
