@@ -39,7 +39,8 @@ after a change under `native\engine\` or `native\dsp\`):
 `.venv\Scripts\python scripts\buildtools\build_engine.py` writes `build\engine\obengine.dll`.
 Without it the app still opens, says the playback engine is missing, and plays nothing.
 `.venv\Scripts\python scripts\buildtools\build_dsp.py` writes `build\dsp\obdsp.dll`, the
-audio maths behind effects and bakes; without it their slower Python versions run.
+audio maths every filter and effect runs on (the app needs it: there's no Python stand-in;
+the tests build it themselves when it's missing or older than its C++).
 
 *Straight into my mic* runs from source too once the effect is built:
 `.venv\Scripts\python scripts\directmic\build_directmic.py` writes `build\directmic\obmic.dll`
