@@ -1958,3 +1958,39 @@ def run_engine_fed(e, n, mic):
         py.append(o)
         nv.append(n.render(SEND, B))
     return np.concatenate(nv)[4 * B:], np.concatenate(py)[4 * B:]
+
+
+@needs_dll
+@pytest.mark.parametrize("fails", [0b1, 0b11, 0b11111, 0xFFFF & ~(1 << 2)])
+def test_a_device_that_wont_open_as_asked_opens_another_way(nat, fails, caplog):
+    """The engine tries again itself (a bigger buffer, other backends, exclusive mode, then
+    the default device) and says which way it took; only when none works is it refused."""
+    ways = nat.open_ways()
+    assert ways[0] == "as asked" and ways[-1] == "the default device"
+    nat.hold.ob_eng_open_fail(fails)
+    try:
+        ok = nat.open(HEAR, "some speakers", null=True)
+        first = next((k for k in range(len(ways)) if not fails >> k & 1), None)
+        if first is None:
+            assert not ok and nat.open_way(HEAR) == -1
+        else:
+            assert ok and nat.open_way(HEAR) == first
+            assert f"it plays with {ways[first]}" in caplog.text
+            nat.play(HEAR, tone(), 1.0)
+            time.sleep(0.1)
+            assert nat.alive(HEAR)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close(HEAR)
+
+
+@needs_dll
+def test_every_way_failing_refuses_the_lane(nat):
+    nat.hold.ob_eng_open_fail(0xFFFF)
+    try:
+        assert not nat.open(HEAR, "some speakers", null=True)
+        assert nat.open_way(HEAR) == -1 and not nat.alive(HEAR)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+    assert nat.open(HEAR, "some speakers", null=True) and nat.open_way(HEAR) == 0
+    nat.close(HEAR)
