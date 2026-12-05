@@ -76,6 +76,7 @@ def test_radio_switched_off_and_on_swaps_its_fit_steps(window, qapp):
     qapp.sendPostedEvents(None, QEvent.DeferredDelete)   # the old Radio tab is gone
     net.configure_features()
     window.netctl._radio_follow_switch()
+    window.tabctl.load_tab("radio")   # (made when it's next opened)
     qapp.sendPostedEvents(None, QEvent.DeferredDelete)
     ids = {id(s[2]) for s in window.fitctl._fit.steps}
     assert window._radio_steps and all(id(s[2]) in ids for s in window._radio_steps)

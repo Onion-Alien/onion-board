@@ -284,6 +284,16 @@ def _a_private_network(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_engine_failure_left_over(monkeypatch):
+    """A native engine load tried by one test (and failed: no engine build here) stayed
+    for the rest of the run, so every window made later put up "The audio engine didn't
+    start" 1.5 s in, in front of whatever that test was checking (test_engine_card sets
+    it)."""
+    from soundboard.audio import nativeengine
+    monkeypatch.setattr(nativeengine, "_WHY", None)
+
+
+@pytest.fixture(autouse=True)
 def _no_connection_failure_left_over():
     """netconfig keeps the last refused or failed connection for a minute, and a
     "couldn't reach the site" through Tor or a proxy is shown as that reason: one an

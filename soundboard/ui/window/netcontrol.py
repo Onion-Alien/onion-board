@@ -112,24 +112,27 @@ class NetControl(Controller):
         mw.btn_install.setEnabled(allowed)
         mw.btn_install.setToolTip("" if allowed else net.off_message("setup_downloads"))
 
-    def _radio_follow_switch(self):
+    def _radio_follow_switch(self, now: bool = False):
         """Radio switched off: the tab becomes the "off" panel (a playing station
-        stops); switched back on, the tab is built again."""
+        stops); switched back on, the tab is built again when it's next opened (or
+        `now`: its first open, TabControl.load_tab)."""
         mw = self.mw
         on = net.allowed("radio") and mw.tabctl.tab_on("radio")
-        if on == (type(mw.radio).__name__ == "RadioTab"):
+        kind = type(mw.radio).__name__
+        if on == (kind == "RadioTab" or (kind == "TabLoading" and not now)):
             return
         old, playing = mw.radio, mw.radio.is_active()
         old.shutdown()
         if hasattr(mw.fitctl, "_fit"):   # undone while the old tab's widgets still exist
             mw.fitctl._fit.remove(mw._radio_steps)
-        mw.radio = mw._make_radio()
+        mw.radio = mw._make_radio(now=now)
         mw.radio_page.removeWidget(old)
         old.deleteLater()
         if hasattr(mw.fitctl, "_fit"):
             mw._radio_steps = mw.radio.fit_steps()
             mw.fitctl._fit.extend(mw._radio_steps)
-            mw.fitctl._refit()
+            if not now or mw.isVisible():   # (hidden, a fit measures nothing real)
+                mw.fitctl._refit()
         mw.tabctl._radio_live(False)
         if playing:
             mw.toast(html.escape(_("Radio was switched off, so the station stopped.")))

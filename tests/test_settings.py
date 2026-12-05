@@ -453,7 +453,8 @@ def test_switching_radio_off_swaps_the_tab_and_stops_a_station(window, monkeypat
         assert window.radio_page.currentWidget() is window.radio
     finally:
         net.configure_features()
-    assert isinstance(window.radio, RadioTab)   # back on: built again
+    window.tabctl.load_tab("radio")   # back on: built again when it's next opened
+    assert isinstance(window.radio, RadioTab)
 
 
 def test_remote_page_copies_an_ai_prompt_with_the_key_only_when_ticked(window):  # noqa: F811
@@ -954,7 +955,8 @@ def test_tab_moves_from_the_category_list_into_the_page_and_out_again(window, qa
             first = QApplication.focusWidget()
             page = d.tabs.currentWidget()
             assert first is not d.categories, d.categories.item(row).text()
-            assert page.isAncestorOf(first), (d.categories.item(row).text(), first)
+            toasts = [t.text() for t in window.findChildren(QLabel, "toasttext") if t.isVisible()]
+            assert page.isAncestorOf(first), (d.categories.item(row).text(), first, toasts)
             QTest.keyClick(first, Qt.Key_Backtab)
             assert QApplication.focusWidget() is d.categories
             QTest.keyClick(d.categories, Qt.Key_Tab)

@@ -8,17 +8,18 @@ UI thread."""
 from __future__ import annotations
 
 import logging
+import time
 from typing import TYPE_CHECKING, cast
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QWidget
 
 from soundboard.control import winkeys
 from soundboard.online import net
 from soundboard.core import achievements, usage
 from soundboard.i18n import _
-from soundboard.ui.kit import icons
+from soundboard.ui.kit import a11y, icons
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
@@ -37,6 +38,14 @@ log = logging.getLogger(__name__)
 # The tabs, in order: each one is a thing you can play (or, last, the setup). The
 # tooltip says what it's for in a few words.
 # the tabs' keys (never translated: settings, Tabs on/off, the usage count) and labels
+# made only when first opened (a circle going round until then: taboff.TabLoading), so
+# a board that never opens them never pays for them. Voice and Triggers are always made:
+# the voice changer, its hotkeys, the phone remote and Onion Watch run from them even
+# while another tab is open.
+LAZY = ("radio", "apps", "store", "pocket")
+# how long the circle is up before the tab is made (so it's drawn first)
+LAZY_WAIT_MS = 30
+
 TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
 TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
         (_("Radio"), _("Internet radio stations from around the world")),
@@ -115,8 +124,24 @@ def qt_keys(combo: str) -> QKeySequence | None:
     return QKeySequence(key | mod)
 
 
+def _tab_order_after(before: QWidget, page: QWidget):
+    """A page made after the window: Qt put its controls at the end of Tab's order, so
+    Tab from the side rail skipped it. They go back where the page is (after `before`)."""
+    chain: list[QWidget] = []
+    w: QWidget | None = page
+    while w is not None and (w is page or page.isAncestorOf(w)):   # (together, at the end)
+        if w.focusPolicy() != Qt.FocusPolicy.NoFocus:
+            chain.append(w)
+        w = w.nextInFocusChain()
+        if w is page:
+            break
+    for first, second in zip((before, *chain), chain):
+        QWidget.setTabOrder(first, second)
+
+
 class TabControl(Controller):
     """The tabs of one MainWindow (``mw``)."""
+    LAZY = LAZY
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
@@ -374,8 +399,46 @@ class TabControl(Controller):
             usage.step(mw.cfg, f"added-{key}-tab")
         mw.tab_switched.emit(key, on)
 
-    def _swap_tab(self, key: str):
-        """Put a freshly made `key` tab (or its stand-in) in place of the one there."""
+    def load_tab(self, key: str):
+        """The `key` tab, made now if it's still the circle going round (LAZY): the real
+        one, or what stands in while it's switched off."""
+        mw = self.mw
+        old = getattr(mw, key)
+        if not isinstance(old, taboff.TabLoading):
+            return old
+        t0 = time.perf_counter()
+        before = old.previousInFocusChain()   # where its page is in Tab's order: the
+        while (before is not None and before is not old       # last control before it
+               and before.focusPolicy() == Qt.FocusPolicy.NoFocus):
+            before = before.previousInFocusChain()
+        if key == "radio":
+            mw.netctl._radio_follow_switch(now=True)
+        else:
+            self._swap_tab(key, now=True)
+        new = getattr(mw, key)
+        if hasattr(mw.fitctl, "_fit"):   # fits kept for the old page's sizes are stale
+            mw.fitctl._fit.changes += 1
+        if before is not None:
+            _tab_order_after(before, new)
+        for w in (new, *new.findChildren(QWidget)):   # names for icon-only buttons
+            if isinstance(w, a11y.KINDS):              # (as the window's at the start)
+                a11y.label(w)
+        log.info("%s tab made on first open in %.0f ms", key,
+                 (time.perf_counter() - t0) * 1000)
+        return new
+
+    def _open_lazy(self, i: int):
+        """A tab opened: one not made yet (LAZY) shows its circle for a moment, then is
+        made, after the circle's first frame is on screen."""
+        mw = self.mw
+        key = TAB_KEYS[i] if 0 <= i < len(TAB_KEYS) else ""
+        if key in self.LAZY and isinstance(getattr(mw, key), taboff.TabLoading):
+            QTimer.singleShot(LAZY_WAIT_MS, mw, lambda: not mw._shut_down
+                              and self.load_tab(key))
+
+    def _swap_tab(self, key: str, now: bool = False):
+        """Put a freshly made `key` tab (or its stand-in) in place of the one there:
+        made at once with `now`, else (LAZY) when it's first opened."""
         mw = self.mw
         i, old = TAB_INDEX[key], getattr(mw, key)
         if key == "triggers":
@@ -384,7 +447,7 @@ class TabControl(Controller):
         steps = mw.fitctl._tab_steps.pop(key, []) if hasattr(mw.fitctl, "_fit") else []
         if steps:
             mw.fitctl._fit.remove(steps)
-        new = mw._make_tab(key)
+        new = mw._make_tab(key, now=now)
         setattr(mw, key, new)
         bar = mw.tabs.tabBar()
         text, tip, name = mw.tabs.tabText(i), mw.tabs.tabToolTip(i), bar.accessibleTabName(i)
@@ -409,7 +472,8 @@ class TabControl(Controller):
             if key == "voice":
                 voice = cast("VoicePanel | taboff.TabOff", new)
                 mw.fitctl._stack_cols = (*mw.fitctl._stack_cols[:1], *voice.stack_steps())
-            mw.fitctl._refit()
+            if not now or mw.isVisible():   # (hidden, a fit measures nothing real)
+                mw.fitctl._refit()
 
     def _count_tab(self, i: int):
         mw = self.mw

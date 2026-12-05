@@ -477,6 +477,7 @@ def test_store_tab_in_the_window(window, qapp, tmp_path):
     window.tabctl.set_tab_on("store", False)
     assert not isinstance(window.store, storetab.StoreTab)
     window.tabctl.set_tab_on("store", True)
+    window.tabctl.load_tab("store")   # (made when it's first opened)
     assert isinstance(window.store, storetab.StoreTab)
     # the tab's "Add" goes through the window's own importer (a file dropped on it)
     f = tmp_path / "Store horn.wav"
