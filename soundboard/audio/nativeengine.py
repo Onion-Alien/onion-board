@@ -529,6 +529,16 @@ class NativeEngine:
             elif st != READY:
                 del self._sounds[key]
 
+    def tidy(self) -> None:
+        """(the watchdog, about once a second) What _reap lets go of, also while nothing
+        is pressed: the sounds and stream seconds no lane plays any more. Skipped while
+        a lane holds the lock."""
+        if self.lock.acquire(blocking=False):
+            try:
+                self._reap()
+            finally:
+                self.lock.release()
+
     def held(self) -> int:
         return len(self._sounds) + len(self._leaving)
 
