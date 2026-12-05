@@ -308,13 +308,18 @@ def playable(data: Any) -> bool:
 
 class NativeEngine:
     """One per process: the DLL's state is global. Everything but kill, active, write,
-    peak and alive runs one at a time (`lock`). The Python outputs' callbacks only try for
-    it (enginenative._native_lane): a device opening (100 ms and more) holds it, and
-    they keep the last block's choice meanwhile instead of waiting."""
+    peak and alive runs one at a time (`lock`). A lane's device opening or closing (100 ms
+    and more) runs outside it, one at a time per lane (`_busy`): the other lanes play and
+    take presses meanwhile, and that lane refuses them (play gives 0: tried again) until
+    it's open. The Python outputs' callbacks only try for the lock
+    (enginenative._native_lane) and keep the last block's choice while it's held."""
 
     def __init__(self, libs: tuple[Any, Any]):
         self.lib, self.hold = libs
         self.lock = threading.RLock()
+        # a lane whose device is opening or closing outside the lock (see _claim)
+        self._busy = [False] * NLANES
+        self._dev_free = threading.Condition(self.lock)
         self.epoch = [int(self.hold.ob_eng_epoch(k)) for k in range(NLANES)]
         # the device each lane plays on (None: closed; "" the default; "pulled": none,
         # ob_eng_render makes its blocks)
@@ -340,9 +345,14 @@ class NativeEngine:
     def open(self, lane: int, name: str | None, null: bool = False) -> bool:
         """Play `lane` on `name` (None: the default device; `null`: no real device, tests)."""
         with self.lock:
+            self._claim((lane,))
+        r = -3
+        try:   # (the slow part: tries up to every way, without the lock)
             r = self.lib.ob_eng_open(lane, (name or "").encode("utf-8"), 1 if null else 0,
                                      PERIOD_MS)
-            self._opened(lane, (name or "") if r == 0 else None)
+        finally:
+            with self.lock:
+                self._done((lane,), (name or "") if r == 0 else None)
         if r:
             log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
@@ -376,15 +386,41 @@ class NativeEngine:
     def pull(self, lane: int) -> None:
         """The lane with no device: render() makes its blocks (tests, the mic pump)."""
         with self.lock:
+            self._wait_free((lane,))
             self.lib.ob_eng_pull(lane)
             self._opened(lane, "pulled")
 
     def close(self, lane: int | None = None):
         """Close one lane (None: all of them)."""
+        lanes = tuple(range(NLANES)) if lane is None else (lane,)
         with self.lock:
-            for k in (range(NLANES) if lane is None else (lane,)):
+            self._claim(lanes)
+        try:   # (waits for each stream's thread: without the lock)
+            for k in lanes:
                 self.lib.ob_eng_close(k)
-                self._opened(k, None)
+        finally:
+            with self.lock:
+                self._done(lanes, None)
+
+    def _wait_free(self, lanes) -> None:
+        """(under the lock) Until no other thread is opening or closing these lanes."""
+        while any(self._busy[k] for k in lanes):
+            self._dev_free.wait()
+
+    def _claim(self, lanes) -> None:
+        """(under the lock) These lanes' devices are opened or closed now, by this thread
+        and without the lock: closed meanwhile, so nothing else touches them in the DLL."""
+        self._wait_free(lanes)
+        for k in lanes:
+            self._busy[k] = True
+            self.device[k] = None
+
+    def _done(self, lanes, device: str | None) -> None:
+        """(under the lock) _claim's lanes opened on `device` (None: closed)."""
+        for k in lanes:
+            self._busy[k] = False
+            self._opened(k, device)
+        self._dev_free.notify_all()
 
     def _opened(self, lane: int, device: str | None):
         self.epoch[lane] = int(self.hold.ob_eng_epoch(lane))
@@ -600,7 +636,7 @@ class NativeEngine:
         volumeline.points placed over its sound (seconds from its start, level, bend), at
         most MAX_LINE; None: its plain fades again."""
         with self.lock:
-            return self._line(lane, handle, pts)
+            return not self._busy[lane] and self._line(lane, handle, pts)
 
     def _line(self, lane: int, handle: int, pts: np.ndarray | None) -> bool:
         if pts is None:
@@ -610,7 +646,7 @@ class NativeEngine:
 
     def stop(self, lane: int, handle: int, fade: float = 0.0) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_stop(lane, handle, float(fade)))
+            return not self._busy[lane] and bool(self.hold.ob_eng_stop(lane, handle, float(fade)))
 
     def stop_all(self, fade: float = 0.0):
         with self.lock:
@@ -620,19 +656,20 @@ class NativeEngine:
 
     def pause(self, lane: int, handle: int, on: bool) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_pause(lane, handle, int(bool(on))))
+            return not self._busy[lane] and bool(
+                self.hold.ob_eng_pause(lane, handle, int(bool(on))))
 
     def seek(self, lane: int, handle: int, frac: float) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_seek(lane, handle, float(frac)))
+            return not self._busy[lane] and bool(self.hold.ob_eng_seek(lane, handle, float(frac)))
 
     def gain(self, lane: int, handle: int, gain: float) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_gain(lane, handle, float(gain)))
+            return not self._busy[lane] and bool(self.hold.ob_eng_gain(lane, handle, float(gain)))
 
     def speed(self, lane: int, handle: int, speed: float) -> bool:
         with self.lock:
-            return bool(self.hold.ob_eng_speed(lane, handle, float(speed)))
+            return not self._busy[lane] and bool(self.hold.ob_eng_speed(lane, handle, float(speed)))
 
     # ------------------------------------------------------------------ the chain
     def params(self, lane: int, p: Params) -> bool:
@@ -641,6 +678,8 @@ class NativeEngine:
         if k == self._params[lane]:
             return False
         with self.lock:
+            if self._busy[lane]:
+                return False   # (opening: sent afresh once it's open, see _opened)
             if not self.hold.ob_eng_params(lane, ctypes.byref(p), ctypes.sizeof(p)):
                 raise ValueError("the engine refused these settings")
             self._params[lane] = k
@@ -770,6 +809,8 @@ class NativeEngine:
         if it wasn't running. Waits for its thread (a block, at most), without Python's lock
         (one at a time with closing its lane, which stops it too)."""
         with self.lock:
+            # (a lane opening or closing stops the pump too, if it's on that lane)
+            self._wait_free(range(NLANES))
             return int(self.lib.ob_mp_stop())
 
     def mic_state(self) -> int:
