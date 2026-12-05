@@ -54,6 +54,7 @@ def test_effects_preview_audio_is_freed_after_it_stops():
         assert not e._cache and e._cache_bytes == 0
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
 def test_library_sounds_stay_cached_while_the_library_holds_them():
     e = _engine(44100)
     data = _song()
@@ -111,6 +112,7 @@ def test_a_long_song_on_disk_is_not_copied_into_ram_at_load(tmp_path):
         assert not e._cache and e._cache_bytes == 0, rate
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
 def test_its_first_press_plays_at_once_and_makes_the_copy_for_next_time(tmp_path):
     e = _engine(44100)
     song = _mapped_song(tmp_path)
@@ -127,6 +129,7 @@ def test_its_first_press_plays_at_once_and_makes_the_copy_for_next_time(tmp_path
     assert v.data["mon"] is copy and "mon" not in v.step
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
 def test_short_sounds_in_ram_are_still_copied_at_load():
     e = _engine(44100)
     clip = (_song(0.5) * 32767).astype(np.int16)

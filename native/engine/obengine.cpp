@@ -3078,6 +3078,10 @@ bool take_mic() {
     const int most = P.rs.src ? (int)floor((Pump::ROUT - 4) * P.rs.step) : BLOCK;
     while (gap > 0 && P.pn < PENDING) {
         int m = gap < most ? (int)gap : most;
+        if (P.rs.src && m > Rs::HIST - P.rs.hn)
+            m = Rs::HIST - P.rs.hn;   // (rin and the filter's history hold HIST frames: a very fast mic)
+        if (m <= 0)
+            break;
         if (P.rs.src && PENDING - P.pn < (int)((m / P.rs.step + 2) / BLOCK) + 1)
             break;   // (room for all it makes)
         float *into = P.rs.src ? P.rin : P.pend[(P.pstart + P.pn) % PENDING].x;
