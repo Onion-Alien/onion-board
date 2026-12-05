@@ -248,7 +248,7 @@ struct Voice {
     int stopping, paused;
     int staged;     // waiting for its StageSet (F_STAGED): blocks waited
     float tail0;    // its fade-out before the end as played (a volume line replaces it)
-    Line line;      // its volume line (n 0: none)
+    int line_n;     // points in its volume line (0: none): the line is Lane::vline[its slot]
     LineAt lc;      // ...where it last was on it
 };
 
@@ -460,9 +460,12 @@ struct Pitch {
     // is asked for (pitch_make), never on an audio thread; until then it only remembers
     std::atomic<PitchBuf *> buf{nullptr};
     int inb_n = 0;
+    int inb_at = 0;              // inb's frames before this are used up (moved down only when
+                                 // the end would run out: ps_room)
     float mid[PS_OVL * CH];      // the last sequence's tail
     double skip = 0.0;
     int str_n = 0;
+    int str_at = 0;              // str's queue starts at this frame (as inb_at)
     double ph = 0.0;
     Eq aa;                       // the lowpass (dsp.SmoothSos: switched on mid-stream)
     double work[PS_WORK];
@@ -511,6 +514,7 @@ struct Staged {
     double gain;         // the boost the last block ended at
     i64 ring;            // frames played on past a one-shot's end
     StageSet set;        // what it was last sent (kept while its tail rings out)
+    i64 set_seq = 0;     // the lane's settings snapshot (Lane::ps_seq) `set` was copied from
     Pitch pitch;
     LiveFx fx[MAX_LIVE];
     float buf[CHUNK * CH];
@@ -524,6 +528,9 @@ struct Lane {
     std::atomic<u32> tail{0};   // next to read (consumer)
     std::atomic<u32> kills[KILLS];
     Voice voices[MAX_VOICES];   // the audio thread's alone
+    // voices[k]'s volume line (read only while its line_n > 0): kept out of Voice so the
+    // voice scans stay in a compact table
+    Line vline[MAX_VOICES];
     // volume lines: one producer (Python, under its lock), one consumer, like the commands
     LineMsg lq[LINE_Q];
     std::atomic<u32> lhead{0}, ltail{0};
@@ -569,6 +576,8 @@ struct Lane {
     // the mic effect's pump: this block's mic, handed in (nullptr: the mic ring's)
     const float *mic_feed = nullptr, *mic_cur = nullptr;
     int have_params = 0;        // settings came since the lane opened
+    i64 ps_seq = 1;             // the settings snapshot in use: up by one each time new ones
+                                // are taken (the audio thread's)
     std::atomic<int> want_active{0};
     // scratch
     float bus[CHUNK * CH], snd[CHUNK * CH], in[CHUNK * CH], mic[CHUNK * CH], tmp[CHUNK * CH];
@@ -777,8 +786,12 @@ void ramp_to(Voice &v, float target, float secs) {
     v.step = 1.0f / frames;
 }
 
-void set_line(Voice &v, const Line &ln) {
-    v.line = ln;
+// voice v's volume line (v is one of L->voices)
+inline Line &line_of(Lane *L, Voice &v) { return L->vline[&v - L->voices]; }
+
+void set_line(Lane *L, Voice &v, const Line &ln) {
+    line_of(L, v) = ln;
+    v.line_n = ln.n;
     v.lc.i = 0;
     v.lc.e_i = -1;
     v.tail = ln.n ? 0.0f : v.tail0;   // (a line does the fade out itself)
@@ -792,7 +805,7 @@ void take_lines(Lane *L) {
         bool found = false;
         for (auto &v : L->voices)
             if (v.handle && v.handle == m.handle) {
-                set_line(v, m.line);
+                set_line(L, v, m.line);
                 found = true;
             }
         if (!found) {
@@ -848,8 +861,8 @@ inline float line_gain(const Line &ln, double sec, LineAt &lc) {
 
 // the line's level at frame i of a block that starts at p0, read at sp (in float32 as
 // EngineRender._render has it: at = p_start + vspeed * arange, over per_s = RATE * step)
-inline float line_at(Voice &v, float p0, float sp, int i) {
-    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)), v.lc);
+inline float line_at(Lane *L, Voice &v, float p0, float sp, int i) {
+    return line_gain(line_of(L, v), (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)), v.lc);
 }
 
 void apply(Lane *L, const Cmd &m) {
@@ -902,14 +915,14 @@ void apply(Lane *L, const Cmd &m) {
             v->step = 0.0f;
         }
         v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? (float)(m.c * RATE * m.speed) : 0.0f;
-        v->line.n = 0;
+        v->line_n = 0;
         v->lc.i = 0;
         v->lc.e_i = -1;
         if (m.flag & F_LINE) {   // its line came first (ob_eng_line): it's queued or held
             take_lines(L);
             for (auto &p : L->lpend)
                 if (p.handle == m.handle) {
-                    set_line(*v, p.line);
+                    set_line(L, *v, p.line);
                     p.handle = 0;
                     break;
                 }
@@ -1087,8 +1100,8 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
                 if (left < v.tail)
                     env *= clampf(left / v.tail, 0.0f, 1.0f);
             }
-            if (!plain && v.line.n)
-                env *= line_at(v, pf, spf, i);
+            if (!plain && v.line_n)
+                env *= line_at(L, v, pf, spf, i);
             const i64 ip = (i64)pos;
             const float f = (float)(pos - (double)ip);
             const float hf = 0.5f * f;
@@ -1198,8 +1211,8 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
                     if (left < v.tail)
                         env *= clampf(left / v.tail, 0.0f, 1.0f);
                 }
-                if (v.line.n)
-                    env *= line_at(v, pf, spf, i);
+                if (v.line_n)
+                    env *= line_at(L, v, pf, spf, i);
                 i64 k = (i64)p;
                 out[2 * i] += at(v, k, 0) * env;
                 out[2 * i + 1] += at(v, k, 1) * env;
@@ -1677,6 +1690,12 @@ bool duck_run(Lane *L, const float *mic, int n, float depth_db, float *g) {
     if (fabs(g1 - target) < 0.05)
         g1 = target;
     k.gain_db = g1;
+    if (g1 == g0) {   // held: one gain for the whole block (the same bits the ramp gives)
+        const float h = (float)pow(10.0, g0 / 20.0);
+        for (int i = 0; i < n; ++i)
+            g[i] = h;
+        return true;
+    }
     for (int i = 0; i < n; ++i)
         g[i] = (float)pow(10.0, (g0 + (g1 - g0) * (double)(i + 1) / (double)n) / 20.0);
     return true;
@@ -1754,9 +1773,11 @@ void ps_reset(Pitch &s) {
     std::memset(s.hist, 0, sizeof s.hist);
     s.hist_at = 0;
     s.inb_n = 0;
+    s.inb_at = 0;
     std::memset(s.mid, 0, sizeof s.mid);
     s.skip = 0.0;
     s.str_n = 0;
+    s.str_at = 0;
     s.ph = 0.0;
     s.aa = Eq();
     for (int i = 0; i < PS_OVL; ++i) {   // np.linspace(0, 1, ovl, endpoint=False) in float32
@@ -1784,6 +1805,15 @@ void ps_remember(Pitch &s, const float *x, int n) {
     s.hist_at = (s.hist_at + n) % PS_HIST;
 }
 
+// a queue of `n` frames from frame `at` of `q` (cap frames) with room for `more` after it:
+// moved down to the start only when its end would run past the buffer, not every block
+inline void ps_room(float *q, int cap, int &at, int n, i64 more) {
+    if (at && (i64)at + n + more > cap) {
+        memmove(q, q + (size_t)at * CH, sizeof(float) * (size_t)n * CH);
+        at = 0;
+    }
+}
+
 // consume inb into s.made, (seq - ovl) frames a sequence at 1 / tempo the speed; returns
 // the frames made (PitchShift._stretch)
 int ps_stretch(Pitch &s, double tempo) {
@@ -1795,10 +1825,11 @@ int ps_stretch(Pitch &s, double tempo) {
             ++s.overruns;
             break;
         }
-        int k = ob_splice(b.inb + (size_t)off * CH, CH, s.mid, PS_OVL, PS_SEEK, s.work, PS_WORK);
+        const float *in = b.inb + (size_t)(s.inb_at + off) * CH;
+        int k = ob_splice(in, CH, s.mid, PS_OVL, PS_SEEK, s.work, PS_WORK);
         if (k < 0)
             k = 0;
-        const float *q = b.inb + (size_t)(off + k) * CH;
+        const float *q = in + (size_t)k * CH;
         float *o = b.made + (size_t)made * CH;
         for (int i = 0; i < PS_OVL; ++i)
             for (int c = 0; c < CH; ++c)
@@ -1811,10 +1842,10 @@ int ps_stretch(Pitch &s, double tempo) {
         s.skip = adv - (double)i;
         off += i;
     }
-    if (off) {
-        s.inb_n -= off;
-        memmove(b.inb, b.inb + (size_t)off * CH, sizeof(float) * (size_t)s.inb_n * CH);
-    }
+    s.inb_at += off;
+    s.inb_n -= off;
+    if (!s.inb_n)
+        s.inb_at = 0;
     return made;
 }
 
@@ -1829,7 +1860,8 @@ void ps_add(Pitch &s, int k) {
         ++s.overruns;
         k = PS_STR - s.str_n;
     }
-    memcpy(b.str + (size_t)s.str_n * CH, b.made, sizeof(float) * (size_t)k * CH);
+    ps_room(b.str, PS_STR, s.str_at, s.str_n, k);
+    memcpy(b.str + (size_t)(s.str_at + s.str_n) * CH, b.made, sizeof(float) * (size_t)k * CH);
     s.str_n += k;
 }
 
@@ -1852,18 +1884,23 @@ void ps_resample(Pitch &s, double ratio, int n, float *y) {
             ++s.overruns;
             need = PS_STR;
         }
-        std::memset(b.str + (size_t)s.str_n * CH, 0, sizeof(float) * (size_t)(need - s.str_n) * CH);
+        ps_room(b.str, PS_STR, s.str_at, s.str_n, need - s.str_n);
+        std::memset(b.str + (size_t)(s.str_at + s.str_n) * CH, 0,
+                    sizeof(float) * (size_t)(need - s.str_n) * CH);
         s.str_n = (int)need;
         ++s.pads;
     }
-    if (ob_cubic(b.str, s.str_n, CH, 1.0 + ph, ratio, 0, n, 1.0f, 0, y) != 0)
+    if (ob_cubic(b.str + (size_t)s.str_at * CH, s.str_n, CH, 1.0 + ph, ratio, 0, n, 1.0f, 0, y) !=
+        0)
         std::memset(y, 0, sizeof(float) * (size_t)n * CH);
     double nph = ph + (double)n * ratio;
     i64 cut = (i64)nph;
     if (cut > s.str_n)
         cut = s.str_n;
+    s.str_at += (int)cut;   // (the frame before the queue's start stays below it, as before)
     s.str_n -= (int)cut;
-    memmove(b.str, b.str + (size_t)cut * CH, sizeof(float) * (size_t)s.str_n * CH);
+    if (!s.str_n)
+        s.str_at = 0;
     s.ph = nph - (double)cut;
 }
 
@@ -1873,8 +1910,10 @@ void ps_prime(Pitch &s) {
     PitchBuf &b = *s.buf.load(std::memory_order_relaxed);
     const double ratio = s.ratio;
     s.inb_n = 0;
+    s.inb_at = 0;
     std::memset(s.mid, 0, sizeof s.mid);
     s.skip = 0.0;
+    s.str_at = 0;
     const double head = (double)ps_need(1.0 / ratio) * ratio;
     s.str_n = (int)head + 5 < PS_STR - PS_NEW ? (int)head + 5 : PS_STR - PS_NEW;
     std::memset(b.str, 0, sizeof(float) * (size_t)s.str_n * CH);
@@ -1892,7 +1931,9 @@ void ps_prime(Pitch &s) {
         ps_add(s, made);
     i64 keep = headn - (i64)((double)s.inb_n * ratio);
     keep = keep < 0 ? 0 : (keep > s.str_n ? s.str_n : keep);
-    memmove(b.str, b.str + (size_t)(s.str_n - keep) * CH, sizeof(float) * (size_t)keep * CH);
+    memmove(b.str, b.str + (size_t)(s.str_at + s.str_n - keep) * CH,
+            sizeof(float) * (size_t)keep * CH);
+    s.str_at = 0;
     s.str_n = (int)keep;
 }
 
@@ -1919,7 +1960,8 @@ void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) 
     int room = PS_INB - s.inb_n, take = n < room ? n : room;
     if (take < n)
         ++s.overruns;
-    memcpy(pb->inb + (size_t)s.inb_n * CH, x, sizeof(float) * (size_t)take * CH);
+    ps_room(pb->inb, PS_INB, s.inb_at, s.inb_n, take);
+    memcpy(pb->inb + (size_t)(s.inb_at + s.inb_n) * CH, x, sizeof(float) * (size_t)take * CH);
     s.inb_n += take;
     int made = ps_stretch(s, 1.0 / ratio);
     if (made)
@@ -2343,10 +2385,15 @@ Staged *stage_of(Lane *L, const Params &ps, Voice &v) {
         sg->nfx = 0;
         sg->gain = 1.0;
         sg->ring = 0;
+        sg->set_seq = 0;   // (a new sound in the slot: its settings copied below)
         ps_reset(sg->pitch);
     }
-    if (e)   // (once Python lets go of it, the last one it sent: its tail rings on)
+    // (once Python lets go of it, the last one it sent: its tail rings on). Copied only
+    // when the settings snapshot moved: within one, the same handle finds the same entry
+    if (e && sg->set_seq != L->ps_seq) {
         sg->set = *e;
+        sg->set_seq = L->ps_seq;
+    }
     return sg;
 }
 
@@ -2436,8 +2483,8 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
             if (left < v.tail)
                 env *= clampf(left / v.tail, 0.0f, 1.0f);
         }
-        if (v.line.n)
-            env *= line_at(v, pf, spf, i);
+        if (v.line_n)
+            env *= line_at(L, v, pf, spf, i);
         out[2 * i] += b[2 * i] * env;
         out[2 * i + 1] += b[2 * i + 1] * env;
     }
@@ -2706,6 +2753,7 @@ void mix_in(Lane *L, float *out, int frames) {
     // seen here; EngineNative times the headphones' switch by it)
     if (pb.mid.load(std::memory_order_seq_cst) & ParamBox::DIRTY) {
         pb.front = pb.mid.exchange(pb.front, std::memory_order_acq_rel) & 3;
+        ++L->ps_seq;
         if (!L->have_params) {   // the first real settings: no glide from the defaults
             L->have_params = 1;
             for (int k = 0; k < G_N; ++k)
