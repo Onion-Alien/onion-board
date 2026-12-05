@@ -388,6 +388,31 @@ def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
 
 
 @needs_dll
+def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
+    """A lane that stopped mixing (a device unplugged or asleep) never applies an unload:
+    the pad still plays everywhere else (loaded afresh), and no more are let go meanwhile."""
+    heard(nat, SEND)
+    x, y = tone(0.02), tone(0.02, 880.0)
+    for lane in (HEAR, SEND):
+        nat.play(lane, x, 1.0)
+        nat.play(lane, y, 1.0)
+        nat.render(lane, SR // 10)
+    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
+    nat._reaped = 0.0
+    nat._reap()                    # both asked to go; SEND (stalled) never takes it
+    settle(nat, HEAR)
+    assert nat.play(HEAR, x, 1.0)  # (was refused: the pad stayed silent)
+    assert nat.render(HEAR, 480).any()
+    nat._reaped = 0.0
+    nat._reap()
+    assert nat.held() == 3         # x twice (old and new), y once; the new x not let go
+    settle(nat, SEND)              # SEND mixes again: the old ones go
+    nat._reaped = 0.0
+    nat._reap()
+    assert not nat._leaving
+
+
+@needs_dll
 def test_a_staged_sound_stopped_before_its_stage_came_is_never_heard(nat):
     """A sound with its own live stage waits (silent) for it; stopped meanwhile, it goes
     without a sound (it once played its fade-out when the wait ran out, ~0.5 s later)."""
@@ -1355,6 +1380,22 @@ def test_the_mic_pump_only_tracks_python_and_hands_back_what_it_sent():
     e._native_params("main")   # (as _native_pump_ok sends them)
     assert e._native_pump_track(B) and v.pos["main"] == 2 * B
     assert e._native_pump_track(B) and float(e.main_tap[-1].max()) == 0.25
+
+
+def test_an_also_play_on_device_added_while_sending_gets_the_send_lane():
+    """Setup -> Devices -> Also play on, a device added (or taken off) while the send lane
+    already plays: its new copies bits reach C++ (else the new device stays silent)."""
+    from soundboard.audio.enginenative import NativeCopy
+    e = engine_native()
+    block(e, "main")
+    c = object.__new__(NativeCopy)
+    c.lane = nativeengine.LANE_COPY + 1
+    e.copies = (c,)
+    block(e, "main")
+    assert [x[2] for x in e.native.did("params") if x[1] == SEND][-1].copies == 2
+    e.copies = ()
+    block(e, "main")
+    assert [x[2] for x in e.native.did("params") if x[1] == SEND][-1].copies == 0
 
 
 def test_pad_sounds_go_to_every_lane_they_play_on():
