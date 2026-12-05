@@ -1,5 +1,5 @@
-"""The Sounds tab's volume pop-up (ui/window/volpresets.py): opens from the ▾ beside
-Sounds for others, closes on Escape or a click outside, its presets and its exact box
+"""The volume pop-ups (ui/window/volpresets.py): open from the ▾ beside
+Sounds for others or My mic, close on Escape or a click outside, its presets and its exact box
 set the same volume as the bar's slider, to two decimals; its arrow buttons and the
 mouse wheel over it step 0.1 % under 10 %, 1 % above."""
 from PySide6.QtCore import QPoint, QPointF, Qt
@@ -188,3 +188,202 @@ def test_a_renamed_title_survives_the_narrow_icon(window):  # noqa: F811
     _fit_for(w, "Pick a sound", 1500)
     _settle()
     assert title.text() == "My very loud soundboard"
+
+
+def test_mic_popup_sets_the_mic_volume(window):  # noqa: F811
+    """My mic's ▾ opens its own pop-up, headed My mic: its presets and exact box set the
+    mic's volume (its slider and % follow), not the sounds'."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.show()
+    _fit_for(w, "Pick a sound", 1900)   # (the test font is wider: titles at 1500 went)
+    _settle()
+    b = w.mic_presets
+    sounds0 = w.cfg.sound_vol
+    assert b.isVisible() and b.pop.windowTitle() == "My mic"
+    QTest.mouseClick(b, Qt.MouseButton.LeftButton)
+    pump()
+    assert b.pop.isVisible()
+    assert [round(p) for _b, p in b.buttons] == [50, 100, 300]
+    b.buttons[0][0].click()
+    pump()
+    assert abs(w.cfg.mic_vol - 0.5) < 1e-9 and w.vol_mic.slider.value() == 50
+    assert [x.isChecked() for x, _p in b.buttons] == [True, False, False]
+    b.box.lineEdit().selectAll()
+    QTest.keyClicks(b.box, "0.25")
+    QTest.keyClick(b.box, Qt.Key.Key_Return)
+    pump()
+    assert abs(w.cfg.mic_vol - 0.0025) < 1e-9 and w.vol_mic.spin.text() == "0.25%"
+    b.up_btn.click()
+    pump()
+    assert b.box.text() == "0.35%"
+    assert w.cfg.sound_vol == sounds0
+    QTest.keyClick(b.pop, Qt.Key.Key_Escape)
+    pump()
+    assert not b.pop.isVisible()
+    # its slider moved by hand: the pop-up shows the new value
+    w.vol_mic.slider.setValue(120)
+    b._hidden_at = 0
+    b.open_pop()
+    pump()
+    assert b.box.text() == "120.00%"
+    b.pop.hide()
+
+
+def test_narrow_strip_my_mic_title_opens_it(window):  # noqa: F811
+    """The mic's ▾ goes first in a narrow window (the strip gets no wider for it), and
+    the title, or its icon once the titles have gone, opens the pop-up instead."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.show()
+    b = w.mic_presets
+    _fit_for(w, "Pick a sound", 1900)
+    _settle()
+    assert b.isVisible()
+    for width in (1100, 900, 760):
+        _fit_for(w, "Pick a sound", width)
+        _settle()
+        assert not b.isVisible(), width
+        target = w.mic_lbl if w.mic_lbl.isVisible() else w.mic_icon
+        if not target.isVisible():
+            continue   # (one group at a time and it isn't the mic's: its tab brings it)
+        b._hidden_at = 0
+        QTest.mouseClick(target, Qt.MouseButton.LeftButton)
+        QTest.qWait(QApplication.doubleClickInterval() + 80)   # (the title: a double-click?)
+        pump()
+        assert b.pop.isVisible(), width
+        b.pop.hide()
+    _fit_for(w, "Pick a sound", 1900)
+    _settle()
+    assert b.isVisible()
+
+
+def test_mic_arrow_never_without_its_title_words(window):  # noqa: F811
+    """Across a width sweep the mic's ▾ is only ever beside the words My mic: once the
+    strip drops its titles, the ▾ has gone too (and comes back with them)."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.show()
+    b = w.mic_presets
+    for width in [*range(1900, 439, -80), *range(460, 1901, 80)]:
+        _fit_for(w, "Pick a sound", width)
+        _settle()
+        assert not (b.isVisible() and not w.mic_lbl.isVisible()), width
+        # (the titles gone: nothing empty left before Others hear it)
+        box = w.mic_lbl.parentWidget()
+        assert box.isVisible() == w.mic_lbl.isVisible(), width
+    assert b.isVisible() and w.mic_lbl.isVisible()
+
+
+def test_mic_title_renames_and_muted_still_says_so(window):  # noqa: F811
+    """A double-click on My mic renames it, as Sounds for others: kept in the config, in
+    the pop-up's heading and on the strip's tab. Muted, the title says Mic muted (the
+    warning stays), then the name again; the reset button puts My mic back."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.show()
+    _fit_for(w, "Pick a sound", 1900)
+    _settle()
+    b, title = w.mic_presets, w.mic_lbl
+    r = b.rename
+    QTest.mouseDClick(title, Qt.MouseButton.LeftButton)
+    pump()
+    QTest.qWait(QApplication.doubleClickInterval() + 50)
+    assert not b.pop.isVisible(), "a double-click is no click"
+    assert r.edit.isVisible() and not title.isVisible() and not r.reset.isVisible()
+    r.edit.selectAll()
+    QTest.keyClicks(r.edit, "Discord voice")
+    QTest.keyClick(r.edit, Qt.Key.Key_Return)
+    pump()
+    assert title.isVisible() and title.text() == "Discord voice"
+    assert w.cfg.mic_vol_name == "Discord voice"
+    assert b._pop_title.text() == "Discord voice"
+    assert w._deck_tabs[0].toolTip() == "Discord voice"
+    assert w.cfg.sound_vol_name == "", "the other title is its own"
+    # muted: Mic muted, then its name again
+    w.chk_mic.setChecked(False)
+    pump()
+    assert title.text() == "Mic muted"
+    w.chk_mic.setChecked(True)
+    pump()
+    assert title.text() == "Discord voice"
+    # Escape: as it was
+    r.start()
+    QTest.keyClicks(r.edit, "nope")
+    QTest.keyClick(r.edit, Qt.Key.Key_Escape)
+    pump()
+    assert title.text() == "Discord voice" and w.cfg.mic_vol_name == "Discord voice"
+    # the reset button: My mic again
+    r.start()
+    pump()
+    assert r.reset.isVisible()
+    QTest.mouseClick(r.reset, Qt.MouseButton.LeftButton)
+    pump()
+    assert title.text() == "My mic" and w.cfg.mic_vol_name == ""
+    assert b._pop_title.text() == "My mic"
+    # a single click on the title still opens the pop-up; one on its icon at once
+    QTest.qWait(QApplication.doubleClickInterval() + 50)
+    QTest.mouseClick(title, Qt.MouseButton.LeftButton)
+    QTest.qWait(QApplication.doubleClickInterval() + 80)
+    assert b.pop.isVisible()
+    b.pop.hide()
+    b._hidden_at = 0
+    QTest.mouseClick(w.mic_icon, Qt.MouseButton.LeftButton)
+    pump()
+    assert b.pop.isVisible()
+    b.pop.hide()
+
+
+def test_a_renamed_mic_title_is_kept(window):  # noqa: F811
+    """The name comes back from the config with the window, and a mute moves nothing
+    beside the title (Others hear it stays put: no refit on a mute)."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.show()
+    _fit_for(w, "Pick a sound", 1900)
+    _settle()
+    r = w.mic_presets.rename
+    r.start()
+    r.finish("A rather long mic name")
+    pump()
+    assert w.cfg.mic_vol_name == "A rather long mic name"
+    at = w.chk_mic.mapTo(w, w.chk_mic.rect().topLeft())
+    w.chk_mic.setChecked(False)
+    pump()
+    assert w.mic_lbl.text() == "Mic muted"
+    assert w.chk_mic.mapTo(w, w.chk_mic.rect().topLeft()) == at
+    w.chk_mic.setChecked(True)
+    pump()
+    from soundboard.ui.window.volpresets import TitleRename
+    again = TitleRename(w.mic_lbl, "My mic", w.cfg.mic_vol_name, lambda _n: None,
+                        lambda: None)
+    assert again.shown() == "A rather long mic name"
+
+
+def test_mic_arrow_sits_right_after_the_words(window):  # noqa: F811
+    """The ▾ follows My mic's words (the room kept for Mic muted goes after it), with
+    a short name, a long one, and muted, and Others hear it doesn't move for any."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.show()
+    _fit_for(w, "Pick a sound", 1900)
+    _settle()
+    b, lbl, r = w.mic_presets, w.mic_lbl, w.mic_presets.rename
+
+    def gap():
+        return b.mapTo(w, b.rect().topLeft()).x() - lbl.mapTo(w, lbl.rect().topRight()).x()
+
+    assert 0 < gap() <= 8, gap()
+    at = w.chk_mic.mapTo(w, w.chk_mic.rect().topLeft())
+    w.chk_mic.setChecked(False)
+    pump()
+    assert 0 < gap() <= 8 and w.chk_mic.mapTo(w, w.chk_mic.rect().topLeft()) == at
+    w.chk_mic.setChecked(True)
+    r.start()
+    r.finish("A rather long mic name")
+    _settle()
+    assert 0 < gap() <= 8, gap()
+    r.start()
+    r.finish("")
+    _settle()
+    assert lbl.text() == "My mic" and 0 < gap() <= 8

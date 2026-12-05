@@ -436,6 +436,7 @@ class Config:
     sound_vol: float = 1.0
     sound_vol_name: str = ""          # Sounds for others renamed (double-click), "" = ours
     mic_vol: float = 1.0
+    mic_vol_name: str = ""            # My mic renamed (double-click), "" = ours
     mon_vol: float = 0.7
     mic_enabled: bool = True
     monitor_sounds: bool = True
