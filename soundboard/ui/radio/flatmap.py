@@ -44,7 +44,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import oops
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.radio.mapparts import (LAT_BOTTOM, LAT_TOP, SPREAD_S, _fill, _glow_image,
-                                          _Loading, _mix, _sizes, _spread_out)
+                                          _Loading, _mix, plan_points)
 from soundboard.ui.radio.maptiles import SLICE_GAP_MS, MapTiles
 from soundboard.ui.radio.maplabels import MapLabels
 # (callers import these from here too)
@@ -208,17 +208,16 @@ class FlatMap(MapTiles, MapLabels, QWidget):
             self._start_reveal()
         self._redraw()
 
-    def set_points(self, points: list[dict]):
-        # the least listened first, so the popular dots are drawn on top
-        pts = sorted(points, key=lambda d: d.get("k", 0))
+    def set_points(self, points: list[dict], plan: dict | None = None):
+        """The stations on the map; `plan`: plan_points(points), when a thread has
+        worked it out already."""
+        plan = plan if plan is not None else plan_points(points)
+        pts = plan["pts"]
         first = bool(pts) and not self._points
         self._points = pts
         self._index = {d["id"]: i for i, d in enumerate(pts)}
-        self._lon = np.array([d["lo"] for d in pts], float)
-        self._lat = np.array([d["la"] for d in pts], float)
-        k = np.array([d.get("k", 0) for d in pts], float)
-        self._r, self._hot = _sizes(k)
-        self._off = _spread_out(self._lon * SPREAD_S, -self._lat * SPREAD_S, self._r)
+        self._lon, self._lat = plan["lon"], plan["lat"]
+        self._r, self._hot, self._off = plan["r"], plan["hot"], plan["off"]
         self._hover = -1
         if pts:
             self._msg = ""
@@ -236,6 +235,24 @@ class FlatMap(MapTiles, MapLabels, QWidget):
         self._reveal_wait = False
         self._reveal_t0 = time.monotonic() + NAMES_FIRST_S
         self._reveal.start()
+
+    def ready(self) -> bool:
+        """All drawn, nothing still on its way: the land, the stations (or why there are
+        none) and the tiles for its size. Asked while it's made behind a tab's loading
+        circle (RadioTab.prepare), so it comes on whole, not a piece at a time."""
+        if self._msg:
+            return True
+        return (self._land_set and not self._rings and bool(self._points)
+                and not self.busy())
+
+    drawing_hidden = False   # its tiles drawn although hidden (RadioTab.prepare)
+
+    def skip_reveal(self):
+        """Its first stations shown at once, not faded in: it was made behind the
+        loading circle, and the circle was the wait."""
+        self._reveal_wait = False
+        self._reveal_t0 = None
+        self._reveal.stop()
 
     def revealing(self) -> bool:
         """The first stations still to fade in, or fading in (REVEAL_S)."""

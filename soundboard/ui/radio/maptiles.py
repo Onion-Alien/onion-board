@@ -220,7 +220,7 @@ class MapTiles(_Base):
         levels = {base, self._stable[0] if self._stable else None}
         for key in [key for key in self._pics if key[0] not in levels]:
             del self._pics[key]
-        if self._settle.isActive() or not self.isVisible():
+        if self._settle.isActive() or not self._drawable():
             self._queue = []   # still zooming: nothing's drawn till it stops
             return
         mid = QPointF(self.width() / 2, self.height() / 2)
@@ -237,13 +237,18 @@ class MapTiles(_Base):
         if self._queue and not self._slice.isActive():
             self._slice.start()
 
+    def _drawable(self) -> bool:
+        """Tiles are drawn while it's on screen, or made behind its tab's loading
+        circle (FlatMap.drawing_hidden): then it comes on with them all there."""
+        return self.isVisible() or getattr(self, "drawing_hidden", False)
+
     def _all_tiles(self, level: tuple) -> list[tuple[int, int]]:
         _w, _h, nx, ny = self._grid(level)
         return [(i, j) for j in range(ny) for i in range(nx)]
 
     def _draw_slice(self):
         """Draw the next tiles for about SLICE_S, then let the others run."""
-        if not self.isVisible():   # off screen: drawn afresh when it shows
+        if not self._drawable():   # off screen: drawn afresh when it shows
             self._stop_build()
             return
         live = (self._level(), self._base_level())

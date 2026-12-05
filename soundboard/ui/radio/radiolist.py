@@ -28,6 +28,7 @@ from soundboard.ui.kit import icons
 from soundboard.ui.kit.panel import Flow as _Flow
 from soundboard.ui.kit.panel import EmptyList, RoundedFrame
 from soundboard.ui.kit.restyled import on_restyle
+from soundboard.ui.kit.steps import finish
 from soundboard.ui.kit.widgets import paint_now_playing, take_out
 
 if TYPE_CHECKING:
@@ -430,8 +431,13 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
 """)
 
     def _make_station_panel(self) -> QFrame:
+        return finish(self.station_panel_steps())
+
+    def station_panel_steps(self):
+        """_make_station_panel a piece at a time (kit.steps: the tab's first open)."""
         self.tab.station_panel = panel = _StationPanel()
         panel.setObjectName("stations")
+        self._style_panel()   # first, while it's empty: its widgets come styled
         v = QVBoxLayout(panel)
         v.setContentsMargins(10, 8, 6, 4)
         v.setSpacing(8)
@@ -460,6 +466,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         # as wide as its words
         seg.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         v.addWidget(seg)
+        yield
 
         # genre chips
         self.tab.genre_box = QWidget()
@@ -478,6 +485,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
             self.tab._genre_btns[g] = b
             flow.addWidget(b)
         v.addWidget(self.tab.genre_box)
+        yield
 
         # country | quality | sort, then "312 of 3,000 stations"  ·  Clear filters
         self.tab.filter_box = QWidget()
@@ -502,6 +510,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         for label, _key in SORTS:
             self.tab.cmb_sort.addItem(label)
         self.tab.cmb_sort.activated.connect(lambda _i: self._show_list())
+        yield
         self.tab.filter_row = _FilterRow([self.tab.cmb_country, self.tab.cmb_quality,
                                           self.tab.cmb_sort])
         fv.addWidget(self.tab.filter_row)
@@ -522,6 +531,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         rule.setObjectName("rule")
         rule.setFixedHeight(1)
         v.addWidget(rule)
+        yield
 
         self.tab.list = EmptyList(icon="radio")   # says why it's empty, centred (_show_list)
         self.tab.list.setAccessibleName(_("Stations"))
@@ -535,7 +545,6 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         self.tab.list.itemActivated.connect(self.tab._on_activated)          # double-click / Enter
         self.tab.list.currentItemChanged.connect(self.tab._on_current)
         v.addWidget(self.tab.list, 1)
-        self._style_panel()
         return panel
 
     def _style_panel(self):

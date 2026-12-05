@@ -113,7 +113,7 @@ class TabLoading(TabOff):
         self.drawn = False
         v = QVBoxLayout(self)
         v.addStretch(1)
-        self.spinner = _Spinner(self, ring=36)
+        self.spinner = _Spinner(self, ring=36, always=True)
         self.spinner.setAccessibleName(_("Loading…"))
         v.addWidget(self.spinner, 0, Qt.AlignmentFlag.AlignCenter)
         v.addStretch(1)

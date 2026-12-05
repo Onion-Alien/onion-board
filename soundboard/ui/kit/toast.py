@@ -101,11 +101,14 @@ def animations_on() -> bool:
 class _Spinner(QWidget):
     """The "busy" card's icon: an arc going round (still when animations are off).
     `ring` is the circle's width: 13 on a toast, bigger on a tab still loading
-    (taboff.TabLoading)."""
+    (taboff.TabLoading). `always`: it goes round with Windows' animation effects off
+    too (only Lite mode stops it): a still circle on a page that's loading looks like
+    the app has hung."""
 
-    def __init__(self, parent=None, ring: int = 13):
+    def __init__(self, parent=None, ring: int = 13, always: bool = False):
         super().__init__(parent)
         self._ring = ring
+        self._always = always
         if ring == 13:
             self.setFixedSize(18, LINE)
         else:
@@ -121,7 +124,7 @@ class _Spinner(QWidget):
         self.update()
 
     def showEvent(self, ev):
-        if animations_on():
+        if animations_on() or (self._always and not lite.on()):
             self._timer.start()
         super().showEvent(ev)
 
