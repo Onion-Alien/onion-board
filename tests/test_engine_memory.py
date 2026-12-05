@@ -35,7 +35,7 @@ def _finish(e):
 
 
 def test_effects_preview_audio_is_freed_after_it_stops(monkeypatch):
-    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)   # (the engine keeps it 30 s for a replay)
+    monkeypatch.setattr(nativeengine, "PREVIEW_IDLE_S", 0.0)   # (a preview is kept 1 s)
     for rate in (SR, 44100):
         e = _engine(rate)
         data = _song()
@@ -56,6 +56,47 @@ def test_effects_preview_audio_is_freed_after_it_stops(monkeypatch):
         assert dead() is None, rate
         assert "pad1~fx" not in e._shares
         assert not e._cache and e._cache_bytes == 0
+
+
+def _played_long_ago(e, seconds=2.0):
+    """Every sound's last press moved `seconds` back (its preview's short wait is over)."""
+    for ent in e.native._sounds.values():
+        ent[2] -= seconds
+
+
+def _played_and_stopped(preview):
+    e = _engine()
+    data = _song()
+    dead = weakref.ref(data)
+    assert e.play("pad1", data, 1.0, preview=preview) is not None
+    for _ in range(3):
+        block(e, "mon")
+    _finish(e)
+    _played_long_ago(e)
+    e.native._reap(force=True)          # one look, IDLE_S left at 30 s
+    return e, data, dead
+
+
+def test_a_finished_preview_is_unloaded_at_the_next_look():
+    e, data, dead = _played_and_stopped(preview=True)
+    assert [ent[2] for ent in e.native._sounds.values()] == [-1.0]   # asked to go
+    del data
+    for lane in nativeengine.LANES.values():
+        e.native.render(lane, 480)       # each lane lets go of it
+    e.native._reap(force=True)
+    uigc.let_go()
+    gc.collect()
+    e.playing()
+    assert e.native.held() == 0 and dead() is None
+
+
+def test_a_pad_played_the_same_way_stays_for_its_idle_time():
+    e, data, dead = _played_and_stopped(preview=False)
+    for lane in nativeengine.LANES.values():
+        e.native.render(lane, 480)
+    e.native._reap(force=True)
+    assert e.native.held() == 1 and [ent[2] >= 0 for ent in e.native._sounds.values()] == [True]
+    assert dead() is data
 
 
 def test_library_sounds_stay_cached_while_the_library_holds_them():

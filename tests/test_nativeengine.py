@@ -427,6 +427,61 @@ def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
     assert not nat._leaving
 
 
+def _long_ago(n, seconds=2.0):
+    for e in n._sounds.values():
+        if e[2] >= 0:
+            e[2] -= seconds
+
+
+@needs_dll
+def test_a_preview_just_pressed_isnt_let_go_of_before_its_lane_plays_it(nat):
+    """Its lane counts it as playing only from its next block: a look in between mustn't
+    unload it (that would cut it off)."""
+    h = nat.play(HEAR, tone(), 1.0, preview=True)
+    nat._reaped = 0.0
+    nat._reap()
+    assert nat.render(HEAR, 480).any() and nat.voices(HEAR) == 1
+    _long_ago(nat)                 # playing: its lane holds it
+    nat._reaped = 0.0
+    nat._reap()
+    assert nat.render(HEAR, 480).any() and h
+
+
+@needs_dll
+def test_a_stalled_lane_holds_back_the_previews_unloads_till_it_mixes(nat):
+    """A lane that stopped mixing keeps every unload from finishing: the next previews stay
+    loaded (pressed again, they play the same copy) and go once it mixes again."""
+    heard(nat, SEND)
+    p, q = tone(0.02), tone(0.02, 880.0)
+    nat.play(HEAR, p, 1.0, preview=True)
+    nat.render(HEAR, SR // 10)
+    _long_ago(nat)
+    nat._reaped = 0.0
+    nat._reap()                    # p asked to go; SEND (stalled) never takes it
+    settle(nat, HEAR)
+    nat.play(HEAR, q, 1.0, preview=True)
+    nat.render(HEAR, SR // 10)
+    _long_ago(nat)
+    nat._reaped = 0.0
+    nat._reap()                    # p still held: q isn't asked
+    sid = nat._sounds[id(q)][1]
+    assert nat._sounds[id(q)][2] >= 0
+    assert nat.play(HEAR, q, 1.0, preview=True) and nat._sounds[id(q)][1] == sid
+    nat.render(HEAR, SR // 10)
+    settle(nat, SEND)              # SEND mixes again: p goes, then q
+    nat._reaped = 0.0
+    nat._reap()
+    assert id(p) not in nat._sounds and not nat._leaving
+    _long_ago(nat)
+    nat._reaped = 0.0
+    nat._reap()
+    settle(nat, HEAR)
+    settle(nat, SEND)
+    nat._reaped = 0.0
+    nat._reap()
+    assert nat.held() == 0
+
+
 @needs_dll
 def test_a_take_holds_only_what_came(nat):
     """A recording keeps every block take() hands back: each its own few frames, not a
