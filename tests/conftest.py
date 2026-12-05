@@ -208,6 +208,14 @@ def _build_the_engine():
                            cwd=ROOT, timeout=300, check=True)
         except (OSError, subprocess.SubprocessError) as e:
             print(f"\ncan't build {built.name} ({e}): tests that play sound fail")
+    # the audio maths has no Python stand-in: without it nothing filters, so don't run
+    # at all (this process imported nativedsp before the build above: load it again)
+    if nativedsp.LIB is None:
+        nativedsp.LIB, nativedsp.HOLD = nativedsp._load()
+    if nativedsp.LIB is None:
+        import pytest
+        raise pytest.UsageError(f"{nativedsp.NAME} didn't build or load: run "
+                                "scripts/buildtools/build_dsp.py (needs g++) and look at its error")
 
 
 def pytest_configure(config):
