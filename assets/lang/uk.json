@@ -5411,7 +5411,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board запускається швидше, а вставлене посилання YouTube одразу показує картку, тож Відтворити й Додати починають раніше.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Хвойно-зелений, ягідно-червоний і золотий зі сніжинками, а ще святкові вбрання для Bun і Hoot. Обери її до кінця грудня, і вона залишиться з тобою назавжди.",
   "Resource monitor and lighter storage": "Монітор ресурсів і економніше сховище",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни кнопку AI у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу.",
   "Replaced “My own mix” with the new voice": "«Мій мікс» замінено новим голосом",
   "Cleaning up…": "Очищую…",
   "Repairing…": "Виправляю…",
@@ -5795,5 +5794,6 @@
   "Your own mix: it's under Choose myself.": "Свій варіант: він у «Оберу сам».",
   "Your sound library": "Ваша бібліотека звуків",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Ваші звуки в безпеці, навіть якщо оригінальний файл перемістять чи видалять. Займає додаткове місце.",
-  "About {mb} MB a song as an MP3.": "Близько {mb} МБ на пісню у форматі MP3."
+  "About {mb} MB a song as an MP3.": "Близько {mb} МБ на пісню у форматі MP3.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни «Опиши голос» у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу."
 }

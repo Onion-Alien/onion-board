@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board arranca más rápido y al pegar un enlace de YouTube muestra su tarjeta al momento para que Reproducir y Añadir empiecen antes.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Verde pino, rojo baya y dorado con copos de nieve, además de atuendos festivos para Bun y Hoot. Elígelo antes de que acabe diciembre y será tuyo para siempre.",
   "Resource monitor and lighter storage": "Monitor de recursos y almacenamiento más ligero",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Usa el botón AI en Voz para crear una voz con una descripción breve, prueba 20 voces de IA nuevas y 21 ajustes sin conexión, y consulta todo el flujo de señal en Editar voz.",
   "Replaced “My own mix” with the new voice": "Se ha sustituido «Mi propia mezcla» por la voz nueva",
   "Cleaning up…": "Limpiando…",
   "Repairing…": "Reparando…",
@@ -5692,5 +5691,6 @@
   "Your own mix: it's under Choose myself.": "Tu propia mezcla: está en Elegir yo.",
   "Your sound library": "Tu biblioteca de sonidos",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Tus sonidos están a salvo aunque el archivo original se mueva o se borre. Ocupa espacio extra.",
-  "About {mb} MB a song as an MP3.": "Unos {mb} MB por canción en MP3."
+  "About {mb} MB a song as an MP3.": "Unos {mb} MB por canción en MP3.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Haz clic en Describe una voz en Voz para crear una voz con una descripción breve, prueba 20 voces de IA nuevas y 21 ajustes sin conexión, y consulta todo el flujo de señal en Editar voz."
 }

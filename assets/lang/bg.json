@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board стартира по-бързо, а поставянето на линк от YouTube показва картата му веднага, за да започнат Пусни и Добави по-скоро.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Борово зелено, горско червено и златно със снежинки, плюс празнични костюми за Bun и Hoot. Избери я преди края на декември и остава твоя завинаги.",
   "Resource monitor and lighter storage": "Монитор на ресурсите и по-леко съхранение",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Използвай бутона AI в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас.",
   "Replaced “My own mix” with the new voice": "„Моят микс“ е заменен с новия глас",
   "Cleaning up…": "Почистване…",
   "Repairing…": "Поправяне…",
@@ -5692,5 +5691,6 @@
   "Your own mix: it's under Choose myself.": "Собствен микс: виж под Избери сам.",
   "Your sound library": "Твоята звукова библиотека",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Звуците ти са в безопасност, ако оригиналният файл бъде преместен или изтрит. Заема допълнително място.",
-  "About {mb} MB a song as an MP3.": "Около {mb} MB на песен като MP3."
+  "About {mb} MB a song as an MP3.": "Около {mb} MB на песен като MP3.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни „Опиши глас“ в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас."
 }

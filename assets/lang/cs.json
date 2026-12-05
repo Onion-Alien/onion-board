@@ -5411,7 +5411,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board se spouští rychleji a po vložení odkazu na YouTube se hned zobrazí karta, takže Přehrát i Přidat začnou dřív.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Borovicově zelená, bobulově červená a zlatá se sněhovými vločkami a sváteční oblečky pro Buna a Hoota. Vyber si ho do konce prosince a zůstane ti napořád.",
   "Resource monitor and lighter storage": "Sledování prostředků a úspornější úložiště",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Tlačítkem AI v kartě Hlas vytvoříš hlas z krátkého popisu, vyzkoušíš 20 nových AI hlasů a 21 offline předvoleb a v Upravit hlas uvidíš celou cestu signálu.",
   "Replaced “My own mix” with the new voice": "„Můj vlastní mix“ nahradil nový hlas",
   "Cleaning up…": "Uklízím…",
   "Repairing…": "Opravuji…",
@@ -5795,5 +5794,6 @@
   "Your own mix: it's under Choose myself.": "Vlastní mix: najdeš ho pod Vybrat sám.",
   "Your sound library": "Tvoje knihovna zvuků",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Tvoje zvuky jsou v bezpečí, i když se původní soubor přesune nebo smaže. Zabere místo navíc.",
-  "About {mb} MB a song as an MP3.": "Asi {mb} MB na skladbu jako MP3."
+  "About {mb} MB a song as an MP3.": "Asi {mb} MB na skladbu jako MP3.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Tlačítkem „Popiš hlas“ v kartě Hlas vytvoříš hlas z krátkého popisu, vyzkoušíš 20 nových AI hlasů a 21 offline předvoleb a v Upravit hlas uvidíš celou cestu signálu."
 }

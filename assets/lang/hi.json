@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board तेज़ी से खुलता है, और YouTube लिंक पेस्ट करते ही उसका कार्ड दिखता है ताकि चलाएँ और जोड़ें जल्दी शुरू हों।",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "पाइन हरा, बेरी लाल और सुनहरा रंग बर्फ के कणों के साथ, साथ ही Bun और Hoot के त्योहारी कपड़े। दिसंबर खत्म होने से पहले चुनें और यह हमेशा के लिए आपका रहेगा।",
   "Resource monitor and lighter storage": "रिसोर्स मॉनिटर और हल्का स्टोरेज",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "छोटे विवरण से आवाज़ बनाने के लिए वॉइस में AI बटन इस्तेमाल करें, 20 नई AI आवाज़ें और 21 नए ऑफ़लाइन प्रीसेट आज़माएँ, और आवाज़ संपादित करें में पूरा सिग्नल फ़्लो देखें।",
   "Replaced “My own mix” with the new voice": "“मेरा अपना मिक्स” की जगह नई आवाज़ आ गई",
   "Cleaning up…": "सफ़ाई हो रही है…",
   "Repairing…": "ठीक हो रहा है…",
@@ -5692,5 +5691,6 @@
   "Your own mix: it's under Choose myself.": "आपका अपना मेल: यह खुद चुनें में है।",
   "Your sound library": "आपकी साउंड लाइब्रेरी",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "मूल फ़ाइल हटाई या डिलीट की जाए तब भी आपके साउंड सुरक्षित रहते हैं। ज़्यादा जगह लेता है।",
-  "About {mb} MB a song as an MP3.": "लगभग {mb} MB प्रति गाना MP3 के रूप में।"
+  "About {mb} MB a song as an MP3.": "लगभग {mb} MB प्रति गाना MP3 के रूप में।",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "छोटे विवरण से आवाज़ बनाने के लिए वॉइस में \"आवाज़ बताएँ\" पर क्लिक करें, 20 नई AI आवाज़ें और 21 नए ऑफ़लाइन प्रीसेट आज़माएँ, और आवाज़ संपादित करें में पूरा सिग्नल फ़्लो देखें।"
 }

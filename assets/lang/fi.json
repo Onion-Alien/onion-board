@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board käynnistyy nopeammin, ja YouTube-linkin liittäminen näyttää kortin heti, joten Toista ja Lisää käynnistyvät nopeammin.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Männynvihreä, marjanpunainen ja kulta lumihiutaleilla sekä juhla-asut Bunille ja Hootille. Valitse se ennen joulukuun loppua, niin se jää sinulle pysyvästi.",
   "Resource monitor and lighter storage": "Resurssivalvonta ja kevyempi tallennus",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden AI-painikkeella, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa.",
   "Replaced “My own mix” with the new voice": "”Oma sekoitus” vaihdettiin uuteen ääneen",
   "Cleaning up…": "Siivotaan…",
   "Repairing…": "Korjataan…",
@@ -5692,5 +5691,6 @@
   "Your own mix: it's under Choose myself.": "Oma yhdistelmäsi: löytyy kohdasta Valitsen itse.",
   "Your sound library": "Äänikirjastosi",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Äänesi ovat turvassa, vaikka alkuperäinen tiedosto siirrettäisiin tai poistettaisiin. Vie lisätilaa.",
-  "About {mb} MB a song as an MP3.": "Noin {mb} Mt / kappale MP3:na."
+  "About {mb} MB a song as an MP3.": "Noin {mb} Mt / kappale MP3:na.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden Kuvaile ääni -kohdasta, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa."
 }

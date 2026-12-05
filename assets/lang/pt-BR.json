@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "O Onion Board abre mais rápido, e colar um link do YouTube mostra o cartão na hora para Tocar e Adicionar começarem mais cedo.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Verde pinheiro, vermelho fruta e dourado com flocos de neve, além de roupas festivas para Bun e Hoot. Escolha antes do fim de dezembro e ele fica seu para sempre.",
   "Resource monitor and lighter storage": "Monitor de recursos e armazenamento mais leve",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Use o botão AI em Voz para montar uma voz a partir de uma breve descrição, teste 20 novas vozes de IA e 21 presets offline e veja todo o fluxo de sinal em Editar voz.",
   "Replaced “My own mix” with the new voice": "“Minha mistura” foi trocada pela nova voz",
   "Cleaning up…": "Limpando…",
   "Repairing…": "Reparando…",
@@ -5692,5 +5691,6 @@
   "Your own mix: it's under Choose myself.": "Sua própria combinação: está em Escolher eu mesmo.",
   "Your sound library": "Sua biblioteca de sons",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Seus sons ficam seguros se o arquivo original for movido ou apagado. Usa espaço extra.",
-  "About {mb} MB a song as an MP3.": "Cerca de {mb} MB por música como MP3."
+  "About {mb} MB a song as an MP3.": "Cerca de {mb} MB por música como MP3.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Clique em Descreva uma voz em Voz para montar uma voz a partir de uma breve descrição, teste 20 novas vozes de IA e 21 presets offline e veja todo o fluxo de sinal em Editar voz."
 }

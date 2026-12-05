@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board starter hurtigere, og når du indsætter et YouTube-link, vises kortet med det samme, så Afspil og Tilføj går hurtigere i gang.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Fyrregrøn, bærrød og guld med snefnug plus juletøj til Bun og Hoot. Vælg det inden årets udgang, så er det dit for altid.",
   "Resource monitor and lighter storage": "Ressourceovervågning og lettere lager",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Brug AI-knappen i Stemme til at lave en stemme ud fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye offline-forudindstillinger, og se hele signalvejen i Rediger stemme.",
   "Replaced “My own mix” with the new voice": "„Mit eget mix“ er skiftet ud med den nye stemme",
   "Cleaning up…": "Rydder op…",
   "Repairing…": "Reparerer…",
@@ -5692,5 +5691,6 @@
   "Your own mix: it's under Choose myself.": "Dit eget mix: det ligger under Vælg selv.",
   "Your sound library": "Dit lydbibliotek",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Dine lyde er sikre, hvis den originale fil flyttes eller slettes. Fylder ekstra.",
-  "About {mb} MB a song as an MP3.": "Cirka {mb} MB pr. sang som MP3."
+  "About {mb} MB a song as an MP3.": "Cirka {mb} MB pr. sang som MP3.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik på Beskriv en stemme i Stemme for at lave en stemme ud fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye offline-forudindstillinger, og se hele signalvejen i Rediger stemme."
 }

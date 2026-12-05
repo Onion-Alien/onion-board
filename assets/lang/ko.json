@@ -5217,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board가 더 빠르게 켜지고, YouTube 링크를 붙여넣으면 카드가 바로 떠서 재생과 추가가 더 빨리 시작돼요.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "소나무 초록, 베리 레드, 골드와 눈송이, 그리고 Bun과 Hoot의 연말 의상까지. 12월이 끝나기 전에 선택하면 평생 소장할 수 있어요.",
   "Resource monitor and lighter storage": "리소스 모니터와 더 가벼운 저장 공간",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 AI 버튼으로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요.",
   "Replaced “My own mix” with the new voice": "‘나만의 믹스’를 새 목소리로 바꿨어요",
   "Cleaning up…": "정리하는 중…",
   "Repairing…": "복구하는 중…",
@@ -5589,5 +5588,6 @@
   "Your own mix: it's under Choose myself.": "나만의 조합: 직접 고르기에 있습니다.",
   "Your sound library": "내 사운드 라이브러리",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "원본 파일을 옮기거나 삭제해도 사운드는 안전합니다. 추가 공간을 씁니다.",
-  "About {mb} MB a song as an MP3.": "곡당 약 {mb} MB (MP3 기준)."
+  "About {mb} MB a song as an MP3.": "곡당 약 {mb} MB (MP3 기준).",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 '목소리 설명하기'로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요."
 }

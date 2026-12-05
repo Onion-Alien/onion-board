@@ -5217,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board 啟動更快，貼上 YouTube 連結後卡片立即顯示，播放與加入都能更快開始。",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "松綠、莓紅與金色搭配雪花，還有 Bun 與 Hoot 的節日裝扮。在十二月底前選用即可永久保留。",
   "Resource monitor and lighter storage": "資源監視器與更輕量的儲存空間",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的 AI 按鈕就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。",
   "Replaced “My own mix” with the new voice": "已用新聲音取代「我的混音」",
   "Cleaning up…": "正在清理…",
   "Repairing…": "正在修復…",
@@ -5589,5 +5588,6 @@
   "Your own mix: it's under Choose myself.": "你自己的組合：在「自己選」裡。",
   "Your sound library": "你的音效庫",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "即使原始檔案被移動或刪除，你的音效也很安全。會多佔用空間。",
-  "About {mb} MB a song as an MP3.": "每首歌約 {mb} MB（MP3 格式）。"
+  "About {mb} MB a song as an MP3.": "每首歌約 {mb} MB（MP3 格式）。",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的「描述一個聲音」就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。"
 }
