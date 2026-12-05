@@ -66,10 +66,16 @@ def test_the_app_as_it_starts_never_loads_the_reference():
     assert int(r.stdout.split()[0]) > 300   # (it did import the app)
 
 
-def test_the_reference_plugs_into_engine_for_the_tests():
-    """conftest installs it: an Engine with no native engine mixes in Python, and the app's
-    own callback (silent without one) is kept for the tests of it."""
-    from soundboard.audio import reference
+def test_engine_plays_on_the_native_engine_unless_a_test_asks_for_the_reference():
+    """An Engine in a test is the app's own (its lanes play it), and only a test that
+    takes reference_mixers has Python's block mixers on it, for that test alone."""
     from soundboard.audio.engine import Engine
-    assert Engine.PY_MIX and Engine._main is reference.ReferenceMix._main
-    assert reference.APP_CB_OUT is not None and Engine._cb_out is not reference.APP_CB_OUT
+    assert not hasattr(Engine, "_main")
+    assert Engine().native is not None
+
+
+def test_the_reference_plugs_into_engine_for_one_test(reference_mixers):
+    from soundboard.audio.engine import Engine
+    assert Engine._main is reference_mixers.ReferenceMix._main
+    assert reference_mixers.APP_CB_OUT is not None
+    assert Engine._cb_out is not reference_mixers.APP_CB_OUT

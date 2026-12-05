@@ -12,6 +12,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.core import backup, trash
 from soundboard.audio import eq, mapped, soundfx
 from soundboard.sounds import library
+from enginemix import mix
 
 
 def test_setting_defaults_and_roundtrips(app_dir):
@@ -20,6 +21,7 @@ def test_setting_defaults_and_roundtrips(app_dir):
     assert not library.Config.from_raw(cfg.to_raw()).copy_local_sounds
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("speed", [0.75, 1.0, 1.5])
 @pytest.mark.parametrize("use_map", [False, True])
 def test_link_and_copy_share_cache_effects_and_live_playback(app_dir, monkeypatch, speed, use_map):
@@ -49,7 +51,7 @@ def test_link_and_copy_share_cache_effects_and_live_playback(app_dir, monkeypatc
         blocks = []
         for __ in range(30):
             out = np.zeros((480, 2), np.float32)
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
             blocks.append(out)
         heard.append(np.concatenate(blocks))
     np.testing.assert_array_equal(*heard)

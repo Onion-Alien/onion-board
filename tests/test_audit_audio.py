@@ -10,6 +10,7 @@ from soundboard.audio import appaudio, livefx
 from soundboard.mic import cableformat
 from soundboard.mic.destination import Dest
 from soundboard.audio.engine import CH, SR, Engine, Ring, Voice
+from enginemix import mix
 
 
 class FakeStream:
@@ -43,10 +44,11 @@ def _obs_out(dest):
     v.cut_share = {80: 0.75}           # makeup x2 while an 80 Hz cut is on
     out = np.zeros((480, CH), np.float32)
     for _ in range(5):
-        e._obs(out, 480)
+        mix(e, "obs", out, 480)
     return out.copy()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_stream_output_gets_no_makeup_without_the_cut():
     plain = _obs_out(None)
     cut = _obs_out(Dest("t", "t", lowcut=80))
@@ -54,6 +56,7 @@ def test_stream_output_gets_no_makeup_without_the_cut():
     assert np.allclose(plain, cut)     # the stream output never runs _dest
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_hear_my_voice_preview_gets_no_makeup():
     def run(dest):
         e = engine_with("mon")
@@ -67,6 +70,7 @@ def test_hear_my_voice_preview_gets_no_makeup():
     assert np.allclose(run(None), run(Dest("t", "t", lowcut=80)))
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_sends_still_get_the_makeup():
     e = engine_with("main")
     e.dest = Dest("t", "t", lowcut=80)

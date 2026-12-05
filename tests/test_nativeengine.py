@@ -23,6 +23,9 @@ from soundboard.audio.eq import EQ, design
 from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono
 from soundboard.mic import destination
 
+# the whole outputs are held to Python's reference mixers (soundboard/audio/reference)
+pytestmark = pytest.mark.usefixtures("reference_mixers")
+
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 needs_dll = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
 SEND, HEAR, STREAM = nativeengine.LANE_SEND, nativeengine.LANE_HEAR, nativeengine.LANE_STREAM
@@ -428,8 +431,9 @@ def test_plays_on_the_null_backend_and_survives_closing_mid_sound():
 @needs_dll
 def test_an_unknown_device_is_refused():
     n = nativeengine.NativeEngine(LIBS)
+    real_open = nativeengine.NativeEngine.open.__wrapped__   # (conftest opens null devices)
     try:
-        assert not n.open(HEAR, "no such device anywhere 1234567890")
+        assert not real_open(n, HEAR, "no such device anywhere 1234567890")
         assert n.device[HEAR] is None and not n.play(HEAR, tone(), 1.0)
     finally:
         n.close()

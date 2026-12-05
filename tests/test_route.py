@@ -13,6 +13,7 @@ from soundboard.ui.setup import setupwizard, wizardkit
 from soundboard.ui.window.routecontrol import ROUTE_DEVICE
 from conftest import devices_done
 from test_setupwizard import devices, resume, wizard  # noqa: F401  (fake devices)
+from enginemix import mix
 
 CABLE = "CABLE Input (VB-Audio Virtual Cable)"
 PHONES = "Headphones (USB)"
@@ -451,6 +452,7 @@ def test_also_send_row_can_be_the_clean_stream_mix(win, monkeypatch, devices):  
     d.close()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_copies_open_close_retry_and_get_the_send_mix(monkeypatch):
     made, fail = [], {"B"}
 
@@ -473,7 +475,7 @@ def test_engine_copies_open_close_retry_and_get_the_send_mix(monkeypatch):
         e.set_copy_devices(["A", "B"])
         assert [t.name for t in e.copies] == ["A"] and e.copies_down() == ["B"]
         out = np.zeros((480, 2), np.float32)
-        e._main(out, 480)
+        mix(e, "main", out, 480)
         assert len(made[0].got) == 1 and np.array_equal(made[0].got[0], out)
         fail.clear()
         later = engine.time.monotonic() + engine.RETRY_S
@@ -492,6 +494,7 @@ def test_engine_copies_open_close_retry_and_get_the_send_mix(monkeypatch):
     assert e.copies == () and all(t.closed for t in made)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_missing_cable_is_warned_about_once_not_every_retry(monkeypatch, caplog):
     """A 1.9.7 freeze ended in this warning's write: it was logged every RETRY_S, on
     the UI thread, for as long as the cable was missing."""

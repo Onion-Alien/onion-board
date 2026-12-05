@@ -9,6 +9,7 @@ import pytest
 
 from soundboard.audio.engine import SR, Engine
 from soundboard.mic import directmic
+from enginemix import mix
 
 BLOCK = 480
 
@@ -49,9 +50,9 @@ def run(e, blocks, each=None):
     for i in range(blocks):
         if each is not None:
             each(i)
-        e._cb_main(om, BLOCK, None, None)
+        mix(e, "main", om, BLOCK, None)
         mains.append(om.copy())
-        e._cb_mon(oh, n_mon, None, None)
+        mix(e, "mon", oh, n_mon, None)
         mons.append(oh.copy())
     return np.concatenate(mains), np.concatenate(mons)
 
@@ -67,6 +68,7 @@ def db(x):
     return 20 * np.log10(max(float(np.sqrt(np.mean(x.astype(np.float64) ** 2))), 1e-12))
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_headphones_hear_exactly_what_is_sent_a_cushion_later():
     e = engine()
     e.play("song", song(), 1.0)
@@ -78,6 +80,7 @@ def test_the_headphones_hear_exactly_what_is_sent_a_cushion_later():
     assert db(b - a) < db(a) - 100          # the same samples (only float rounding)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_what_the_headphones_heard_before_is_the_same_mix():
     # the old way (each output mixing its own) and the new one play the same song
     # through the same effects, pitch, limiter: the same audio, the new one later
@@ -91,6 +94,7 @@ def test_what_the_headphones_heard_before_is_the_same_mix():
     assert db(b - a) < db(a) - 90           # float rounding only (measured: -96 dB)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_preview_and_a_headphones_only_sound_are_heard_on_top_but_not_sent():
     e = engine()
     run(e, 30)
@@ -108,6 +112,7 @@ def test_a_preview_and_a_headphones_only_sound_are_heard_on_top_but_not_sent():
         assert at(mon[BLOCK * 10:], hz) > 50 * at(main[BLOCK * 10:], hz)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_radio_you_listen_to_but_do_not_send_stays_in_the_headphones():
     e = engine()
     e.radio_live, e.radio_monitor = False, True
@@ -156,6 +161,7 @@ def test_a_sound_that_ends_on_main_ends_in_the_headphones():
     assert "main" in v.done and "mon" in v.done and v.finished
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_stalled_send_device_leaves_the_headphones_mixing_their_own():
     e = engine()
     e.play("song", song(), 1.0)
@@ -165,7 +171,7 @@ def test_a_stalled_send_device_leaves_the_headphones_mixing_their_own():
     oh = np.zeros((BLOCK, 2), np.float32)
     y = []
     for _ in range(40):
-        e._mon(oh, BLOCK)
+        mix(e, "mon", oh, BLOCK)
         y.append(oh.copy())
     assert not e._mon_path[3] and not e._sent_want
     assert db(np.concatenate(y)[-BLOCK * 20:]) > -40   # still hearing the song
@@ -177,10 +183,11 @@ def test_with_no_send_device_the_headphones_mix_it_themselves():
     e.play("song", song(), 1.0, only="mon")
     oh = np.zeros((BLOCK, 2), np.float32)
     for _ in range(30):
-        e._cb_mon(oh, BLOCK, None, None)
+        mix(e, "mon", oh, BLOCK, None)
     assert not e._mon_path[3] and db(oh) > -40
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("main_rate,mon_rate", [(48000, 44100), (44100, 48000)])
 def test_different_rates_play_the_same_loudness_at_the_headphones_rate(main_rate, mon_rate):
     e = engine(rates={"main": main_rate, "mon": mon_rate})
@@ -192,6 +199,7 @@ def test_different_rates_play_the_same_loudness_at_the_headphones_rate(main_rate
     assert e.ring_sent.rate == mon_rate and e.ring_sent.underruns == 0
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_mic_effect_adding_the_mic_itself_still_puts_your_voice_in_the_headphones():
     # add mode: Windows keeps the real mic, main's mix has none of it
     e = engine()

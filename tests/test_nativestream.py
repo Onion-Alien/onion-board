@@ -130,7 +130,7 @@ def test_forgetting_a_stream_tells_it_no_more(nat, s):
 
 
 @pytest.mark.parametrize("speed", [0.5, 1.0, 1.7])
-def test_a_streamed_song_through_the_engine_is_the_python_one(s, speed):
+def test_a_streamed_song_through_the_engine_is_the_python_one(s, speed, reference_mixers):
     """The whole headphones output with a long song read from its file, at the live speed,
     against EngineBus making it."""
     e = Engine()

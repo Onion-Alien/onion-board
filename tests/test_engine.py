@@ -10,6 +10,7 @@ from soundboard.audio import engine as eng
 from soundboard.audio import reference, soundcache
 from soundboard.audio.engine import SR, Engine, is_xrun
 from soundboard.audio.engineparts import CUT_KEEP_S, MIC_BUFFER
+from enginemix import mix
 
 
 class FakeStream:
@@ -85,11 +86,11 @@ def test_render_plays_data_then_finishes_and_is_pruned():
     d = tone(0.02)                               # 960 frames
     v = e.play("a", d, 1.0)
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.allclose(out, d[:480])
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert v.finished
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.all(out == 0)
     e.playing()
     assert v not in e.voices
@@ -106,9 +107,9 @@ def test_stop_fades_out_within_one_block():
     e = engine_with("main")
     e.play("a", tone(), 1.0)
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     e.stop("a")
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     fade = int(reference.FADE_S * SR)
     assert abs(out[0, 0]) > 0 and np.all(out[fade:] == 0)
     assert np.all(np.abs(out[fade - 1]) < 0.01)
@@ -119,12 +120,12 @@ def test_loop_wraps_and_pause_holds_position():
     d = tone(0.005)                              # 240 frames, shorter than a block
     v = e.play("a", d, 1.0, loop=True)
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.allclose(out[:240], d) and np.allclose(out[240:], d)
     e.set_paused("a", True)
-    e._main(out, 480)                            # fade to silence
+    mix(e, "main", out, 480)                            # fade to silence
     p = v.pos["main"]
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.all(out == 0) and v.pos["main"] == p
 
 
@@ -153,7 +154,7 @@ def test_int16_data_renders_scaled_like_float():
     e.play("f", d, 0.5)
     e.play("i", i16, 0.5, mode="overlap")
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.allclose(out, d[:480], atol=1e-3)          # 0.5 + 0.5 = the same tone once
 
 
@@ -196,6 +197,7 @@ def test_resample_cache_is_keyed_on_the_array_object_not_its_address():
 
 # ---------------------------------------------------------------- guards
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_callback_exception_is_contained_counted_and_logged(caplog):
     e = engine_with("main")
     e.play("a", tone(), 1.0)
@@ -203,7 +205,7 @@ def test_callback_exception_is_contained_counted_and_logged(caplog):
     out = np.ones((480, 2), np.float32)
     with caplog.at_level("ERROR"):
         for _ in range(3):
-            e._cb_main(out, 480, None, None)
+            mix(e, "main", out, 480, None)
     assert np.all(out == 0)
     assert e.cb_errors["main"] == 3
     assert "main" in e.errors
@@ -218,8 +220,8 @@ def test_xrun_flags_are_counted():
     assert is_xrun(flags) and not is_xrun(priming) and not is_xrun(None)
     e = engine_with("main")
     out = np.zeros((480, 2), np.float32)
-    e._cb_main(out, 480, None, flags)
-    e._cb_main(out, 480, None, priming)
+    mix(e, "main", out, 480, flags)
+    mix(e, "main", out, 480, priming)
     assert e.xruns["main"] == 1
 
 
@@ -272,6 +274,7 @@ def test_close_marks_voices_done_on_that_output():
     assert not e.any_playing() and e.quiet()     # but holds no push-to-talk meanwhile
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_sounds_only_keeps_the_mic_out_of_the_cable():
     e = Engine()
     e.main_stream = object()             # stands in for an open cable output
@@ -280,11 +283,11 @@ def test_sounds_only_keeps_the_mic_out_of_the_cable():
     e._mic(np.full((480, 1), 0.5, np.float32))
     assert e.level_mic > 0.4             # the mic is still heard (meter, live voice)
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert not out.any()                 # but nothing of it reaches the cable
     e.mic_enabled = True
     e._mic(np.full((480, 1), 0.5, np.float32))
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert out.any()
 
 
@@ -302,41 +305,43 @@ def test_computer_voice_mode_keeps_the_real_voice_out_of_the_cable():
     out = np.zeros((480, 2), np.float32)
     for _ in range(5):
         e._mic(np.full((480, 1), 0.5, np.float32))
-        e._main(out, 480)
+        mix(e, "main", out, 480)
         assert not out.any()             # the cable gets silence while you talk
     assert heard and heard[0].max() == 0.5   # but the recognizer hears you
     e.play("tts", tone(), 1.0, mode="overlap")
     e._mic(np.full((480, 1), 0.5, np.float32))
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert out.any()                     # the robot voice does go out
 
 
 # ---------------------------------------------------------------- aux sources (captured programs)
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_aux_source_goes_to_the_cable_and_only_to_headphones_when_asked():
     e = engine_with("main", "mon")
     src = e.add_aux(("app", "music.exe"))
     src.ring_main.prefill = src.ring_mon.prefill = 0
     e.feed_aux(src, np.full((480, 2), 0.25, np.float32))
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert out.any() and src.level > 0.2                    # live by default: others hear it
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert not out.any()                                     # not in your headphones by default
     src.monitor = True
     e.feed_aux(src, np.full((480, 2), 0.25, np.float32))
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert out.any()
     src.live = False
     e.feed_aux(src, np.full((480, 2), 0.25, np.float32))
     out.fill(0)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert out[0, 0] > 0.2 and out[-1, 0] == 0             # switched off: it fades, no click
     e.feed_aux(src, np.full((480, 2), 0.25, np.float32))
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert not out.any()                                     # ...and then it's gone
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_aux_source_volume_on_air_and_removal():
     e = engine_with("main")
     src = e.add_aux("a")
@@ -346,13 +351,13 @@ def test_aux_source_volume_on_air_and_removal():
     e.feed_aux(src, np.full((480, 2), 0.5, np.float32))
     assert e.aux_on_air()
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert abs(float(out[:, 0].max()) - 0.25) < 0.02
     e.add_aux("a")                                           # same key replaces, never doubles
     assert [a.key for a in e.aux] == ["a"]
     e.remove_aux("a")
     assert e.aux == () and not e.aux_on_air()
-    e._main(out, 480)                                        # nothing to read: silence
+    mix(e, "main", out, 480)                                        # nothing to read: silence
     assert not out.any()
 
 
@@ -376,7 +381,7 @@ def test_a_sent_program_gets_its_bass_level_back_like_a_sound():
     assert src.gain("main", 0) < g                         # no mode, no make-up
     e.dest = None
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)                                      # and none is used without one
+    mix(e, "main", out, 480)                                      # and none is used without one
 
 
 # ---------------------------------------------------------------- audit fixes
@@ -388,17 +393,18 @@ def test_cancelled_test_record_never_finishes():
     e.cancel_test_record()
     assert not e.recording
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)                            # a block after cancelling...
+    mix(e, "main", out, 480)                            # a block after cancelling...
     assert e.rec_done is None                    # ...is not taken for a finished test
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_test_record_finishes_after_its_length():
     e = engine_with("main")
     e.start_test_record(0.02)                    # 960 frames
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert e.recording and e.rec_done is None
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert not e.recording and e.rec_done[0].shape == (960, 2)
 
 
@@ -454,6 +460,7 @@ def fake_devices(monkeypatch, rate=44100, start_fails=False):
     return made
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_device_that_refuses_stereo_gets_windows_to_map_it(monkeypatch):
     # SteelSeries Sonar's Gaming device is 7.1: a plain stereo WASAPI open of it fails
     # with "Invalid number of channels" (the user's headphones stayed silent); open it
@@ -525,6 +532,7 @@ def test_failed_start_closes_the_stream_and_keeps_the_rate(monkeypatch):
     assert e.main_stream is None and e.mic_stream is None
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_opening_one_output_leaves_the_other_playing(monkeypatch):
     e = Engine()
     e.mon_stream = FakeStream()
@@ -539,6 +547,7 @@ def test_opening_one_output_leaves_the_other_playing(monkeypatch):
     assert ring.count == 4800                    # the other output is still untouched
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_reopened_output_resumes_sounds_still_playing_on_the_other(monkeypatch):
     e = engine_with("main", "mon")
     v = e.play("a", tone(1.0), 1.0, loop=True)
@@ -557,6 +566,7 @@ def test_reopened_output_resumes_sounds_still_playing_on_the_other(monkeypatch):
     assert np.abs(e._render("mon", 480)).max() > 0.4
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_device_rescan_keeps_sounds_playing_where_they_were(monkeypatch):
     """Plugging in headphones rescans the devices, which closes every stream at
     once: the sounds used to end there."""
@@ -586,6 +596,7 @@ def test_a_device_rescan_keeps_sounds_playing_where_they_were(monkeypatch):
     assert v.step["main"] == pytest.approx(SR / 44100)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_cut_sound_whose_device_never_comes_back_ends(monkeypatch):
     e = engine_with("main")
     v = e.play("a", tone(2.0), 1.0)
@@ -596,6 +607,7 @@ def test_a_cut_sound_whose_device_never_comes_back_ends(monkeypatch):
     assert v.finished and "a" not in e.playing()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_sound_stopped_while_cut_ends_at_once():
     e = engine_with("main")
     v = e.play("a", tone(2.0), 1.0)
@@ -605,6 +617,7 @@ def test_a_sound_stopped_while_cut_ends_at_once():
     assert v.finished and "a" not in e.playing()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_reopened_output_at_another_rate_keeps_the_sound_playing(monkeypatch):
     """The headphones moved to a device at another rate in the middle of a sound
     (Windows' default output switched to a 96 kHz one): the sound used to stop there.
@@ -631,6 +644,7 @@ def test_reopened_output_at_another_rate_keeps_the_sound_playing(monkeypatch):
     assert "mon" not in v.done and v.step["mon"] == pytest.approx(1.0)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_windows_refusing_a_start_once_is_tried_again(monkeypatch):
     """Right after Windows' default output moved to a device, Windows refused to start
     it once ("Unanticipated host error"): the headphones showed an error until the
@@ -663,11 +677,11 @@ def test_seek_survives_a_render_in_flight():
     v = e.play("a", tone(1.0), 1.0)
     n = len(v.data["main"])
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     v.seek(0.5)                                  # as if the UI seeks mid-block...
     v.pos["main"] = 960                          # ...and the block then writes its pos back
     assert abs(v.progress() - 0.5) < 0.01        # the pending seek is what the UI sees
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert v.pos["main"] == n // 2 + 480         # applied at the top of the next block
     assert not v.seek_to
 
@@ -675,7 +689,7 @@ def test_seek_survives_a_render_in_flight():
 def test_empty_looped_sound_finishes():
     e = engine_with("main")
     v = e.play("a", np.zeros((0, 2), np.float32), 1.0, loop=True)
-    e._main(np.zeros((480, 2), np.float32), 480)
+    mix(e, "main", np.zeros((480, 2), np.float32), 480)
     assert v.finished and not e.any_playing()
 
 
@@ -709,6 +723,7 @@ def test_play_gives_up_when_every_output_went_away_or_changed_rate(monkeypatch):
     assert e.voices == ()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_eq_and_destination_drop_their_state_when_turned_off():
     e = engine_with("main")
     x = np.zeros((64, 2), np.float32)
@@ -721,6 +736,7 @@ def test_eq_and_destination_drop_their_state_when_turned_off():
     assert e._eqs == {} and e._dests == {}
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_low_cut_gives_each_sound_back_its_own_sub_bass():
     """With a mode that cuts the sub-bass, a bass-heavy sound is turned up by what the
     cut takes from *it*; a sound with no sub-bass playing alongside isn't."""
@@ -752,6 +768,7 @@ def test_a_low_cut_gives_each_sound_back_its_own_sub_bass():
 
 # ---------------------------------------------------------------- the logo's "playing" level
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_play_level_counts_everything_playing_but_not_the_mic():
     """The header logo and the taskbar icon glow with level_play: the radio and a
     captured program count even when only you hear them; your voice doesn't."""
@@ -759,22 +776,23 @@ def test_play_level_counts_everything_playing_but_not_the_mic():
     e.ring_main.prefill = 0
     out = np.zeros((480, 2), np.float32)
     e._mic(np.full((480, 1), 0.5, np.float32))
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert out.any() and e.level_main > 0.4 and e.level_play == 0   # talking: not playing
     e.radio_live = False                                             # radio for you only
     e.ring_rmain.prefill = e.ring_rmon.prefill = 0
     e.feed_radio(np.full((480, 2), 0.25, np.float32))
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert e.level_play > 0.2
     e.level_play = 0.0
     src = e.add_aux("prog")
     src.live = False                                                 # a program, not sent
     src.ring_main.prefill = src.ring_mon.prefill = 0
     e.feed_aux(src, np.full((480, 2), 0.3, np.float32))
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert e.level_play > 0.25
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_mic_gate_mutes_the_mic_only_while_a_sound_plays():
     e = engine_with("main")
     mic = np.full((480, 2), 0.5, np.float32)
@@ -796,6 +814,7 @@ def test_mic_gate_mutes_the_mic_only_while_a_sound_plays():
     assert mic_level() > 0.4
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_mic_gate_opens_when_the_sound_ends_on_that_output():
     """Stop all with the gate on: the sound ended on the mic's output, but the
     headphones' stream hadn't taken its last block yet. The gate waited for every
@@ -889,6 +908,7 @@ def _wait_resampled(e, key, timeout=10.0):
     assert key in e._cache
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_play_never_resamples_on_the_calling_thread(monkeypatch):
     """A 44.1 kHz device and a sound not resampled yet: the press plays at once from
     the source (read at the output's rate) and the copy is made on a thread."""
@@ -898,7 +918,7 @@ def test_play_never_resamples_on_the_calling_thread(monkeypatch):
     v = e.play("a", x, 1.0)
     assert v.data["main"] is x and v.step["main"] == pytest.approx(SR / 44100)
     out = np.zeros((4410, 2), np.float32)
-    e._main(out, 4410)   # 0.1 s at 44.1 kHz: still the 440 Hz tone, same level
+    mix(e, "main", out, 4410)   # 0.1 s at 44.1 kHz: still the 440 Hz tone, same level
     ref = eng.resample(x, SR, 44100)[:4410]
     assert np.max(np.abs(out[200:] - ref[200:])) < 0.01
     assert v.pos["main"] == pytest.approx(4410 * SR / 44100, abs=1)
@@ -914,10 +934,10 @@ def test_a_stepped_voice_ends_and_seeks_like_any_other():
     v = e.play("a", x, 1.0, fade_out=0.05)
     assert e.state("a") is not None
     e.seek("a", 0.5)
-    e._main(np.zeros((441, 2), np.float32), 441)
+    mix(e, "main", np.zeros((441, 2), np.float32), 441)
     assert 0.5 <= v.progress() < 0.6
     for _ in range(20):
-        e._main(np.zeros((441, 2), np.float32), 441)
+        mix(e, "main", np.zeros((441, 2), np.float32), 441)
     assert v.finished
 
 
@@ -988,7 +1008,7 @@ def test_callback_keeps_pace_beside_busy_python():
         took = []
         for _ in range(60):
             t = time.perf_counter()
-            e._cb_main(out, 480, None, 0)
+            mix(e, "main", out, 480, 0)
             took.append(time.perf_counter() - t)
             time.sleep(0.003)
     finally:
@@ -998,20 +1018,21 @@ def test_callback_keeps_pace_beside_busy_python():
     assert np.median(took) < 0.005   # 10 ms is the whole budget; it was 15 ms
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_hear_my_voice_alone_leaves_the_sounds_out_of_your_headphones():
     e = engine_with("main", "mon")
     e.mic_check = e.mon_voice_only = True
     e.ring_mon.prefill = 0
     e.play("s", tone(), 1.0)
     out = np.zeros((480, 2), np.float32)
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert not out.any()                      # a sound playing: not heard here
     for _ in range(2):                        # (the first block fades in)
         e._mic(np.full((480, 1), 0.25, np.float32))
-        e._mon(out, 480)
+        mix(e, "mon", out, 480)
     assert out.max() == pytest.approx(0.25 * e.mic_vol * e.mon_vol, rel=0.05)
     e.mon_voice_only = False                  # the mixer's Hear what they hear: everything
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert out.any()
 
 
@@ -1062,14 +1083,15 @@ def test_stopping_mic_check_isnt_taken_for_clock_drift():
         e.mic_check = True
         for _ in range(5):
             e._mic(block)
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
         e.mic_check = False
         for _ in range(5):
             e._mic(block)
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
     assert e.ring_mon.underruns == 0 and not e.ring_mon.track_drift
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_mic_check_hears_the_limiter_too():
     e = engine_with("main", "mon", send_stage=True)
     e.mic_check = True
@@ -1077,21 +1099,23 @@ def test_mic_check_hears_the_limiter_too():
     e.play("s", (tone(1.0) * 32767).astype(np.int16), 1.0)
     out = np.zeros((480, 2), np.float32)
     for _ in range(20):
-        e._mon(out, 480)
+        mix(e, "mon", out, 480)
     assert ("mon", "Limiter") in e._send
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_finished_test_recording_is_joined_off_the_audio_thread():
     e = engine_with("main")
     e.start_test_record(0.02)
     out = np.zeros((480, 2), np.float32)
-    e._main(out, 480)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
+    mix(e, "main", out, 480)
     assert isinstance(e._rec_done[0], list)      # the callback only handed it over
     data, rate = e.rec_done
     assert data.shape == (960, 2) and rate == e.rates["main"]
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_quiet_sounds_bus_skips_its_filters_then_wakes_for_a_sound(monkeypatch):
     """With nothing playing, the send stage stops filtering silence after QUIET_S (a
     voice chat mode cost ~1 ms of every 10 ms block on zeros); a sound brings it back
@@ -1108,12 +1132,12 @@ def test_quiet_sounds_bus_skips_its_filters_then_wakes_for_a_sound(monkeypatch):
     monkeypatch.setattr(destination.Processor, "process", counted)
     out = np.zeros((480, 2), np.float32)
     for _ in range(int(e.QUIET_S * SR / 480) + 5):
-        e._main(out, 480)
+        mix(e, "main", out, 480)
     n = len(calls)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert len(calls) == n and np.all(out == 0)    # skipped: only silence
     e.play("a", tone(0.05), 1.0)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert len(calls) == n + 1 and np.abs(out).max() > 0.01
 
 
@@ -1141,7 +1165,7 @@ def test_radio_and_programs_get_their_own_live_pitch_and_effects(bus):
                 e.feed_radio(x[i:i + 480])
             else:
                 e.feed_aux(src, x[i:i + 480])
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
             got.append(out.copy())
         return float(np.abs(np.concatenate(got)[-480 * 10:]).max())
 
@@ -1169,7 +1193,7 @@ def test_spam_clicking_hear_what_they_hear_doesnt_click():
     for i in range(80):
         if i >= 10 and i % 2 == 0:   # click, click, click... every 20 ms
             e.mic_check = not e.mic_check
-        e._mon(out, 480)
+        mix(e, "mon", out, 480)
         heard.append(out.copy())
     x = np.concatenate(heard)
     assert np.abs(x).max() > 0.2                     # the song is heard throughout
@@ -1178,6 +1202,7 @@ def test_spam_clicking_hear_what_they_hear_doesnt_click():
     assert np.abs(np.diff(x, axis=0)).max() < 0.02
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_whos_listening_shapes_what_is_sent_not_your_own_playback():
     """A mode's shaping (low cut, ceiling, mono) is for what others get: your
     headphones play the sounds as mixed, and hear the shaping only with Hear what
@@ -1195,7 +1220,7 @@ def test_whos_listening_shapes_what_is_sent_not_your_own_playback():
         e.play("s", song, 1.0)
         out = np.zeros((480, 2), np.float32)
         for _ in range(4):   # past the fades
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
         return out.copy()
     plain = heard(None)
     game = destination.BUILTIN_BY_KEY["game"]

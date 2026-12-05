@@ -904,6 +904,7 @@ def test_also_play_on_opens_on_the_native_engine_or_python(eng, monkeypatch):
     eng.set_copy_devices(["Cable A"])
     assert isinstance(eng.copies[0], real) and not made
     eng.native = None   # no native engine: Python's
+    monkeypatch.setattr(type(eng), "PY_MIX", True)   # (the reference mixers' own copies)
     eng.set_copy_devices(["Cable A", "Cable B"])
     assert made == ["Cable B"]
     eng.copies[0].close()

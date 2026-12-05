@@ -99,18 +99,21 @@ class _SilentOutputStream:
 if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
     import sounddevice
     sounddevice.OutputStream = _SilentOutputStream
-    # and no native engine lanes on real devices either: an Engine made here has none (its
-    # tests drive one on pulled lanes or a stand-in: tests/test_nativeengine.py,
-    # tests/test_micpump.py), so Python's reference mixers play it (below)
-    from soundboard.audio import nativeengine as _nativeengine
-    _nativeengine._TRIED, _nativeengine._ONE = True, None
 
-# Python's block mixers, which the app no longer has, play every Engine made without a
-# native engine: most engine tests check what's mixed with them, and the native engine's
-# tests compare its lanes with them block for block (soundboard/audio/reference)
-from soundboard.audio import reference as _reference  # noqa: E402
-from soundboard.audio.engine import Engine as _Engine  # noqa: E402
-_reference.install(_Engine)
+# Every Engine a test makes plays on the real native engine (build/engine/obengine.dll:
+# scripts/buildtools/build_engine.py; pytest_configure builds it when it's missing). Its
+# lanes never reach a real device: one opened for an output plays on miniaudio's null
+# device, and tests read what a lane mixes by pulling it (tests/enginemix.py).
+from soundboard.audio import nativeengine as _nativeengine  # noqa: E402
+
+if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
+    _real_open = _nativeengine.NativeEngine.open
+
+    def _null_open(self, lane, name, null=False):
+        return _real_open(self, lane, name, null=True)
+
+    _null_open.__wrapped__ = _real_open   # (a test of opening a real device's refusal)
+    _nativeengine.NativeEngine.open = _null_open
 
 
 
@@ -185,7 +188,21 @@ real_pc_mouse = pytest.mark.skipif(bool(os.environ.get("CI")),
                                    reason="needs a real cursor: hosted runners have none")
 
 
+def _build_the_engine():
+    """The native engine's DLL, built once when it's missing (about 20 s, needs g++: CI's
+    test jobs build it first). Never in a test worker: the run that starts them does it."""
+    if "PYTEST_XDIST_WORKER" in os.environ or _nativeengine._path().is_file():
+        return
+    import subprocess
+    script = ROOT / "scripts" / "buildtools" / "build_engine.py"
+    try:
+        subprocess.run([sys.executable, str(script)], cwd=ROOT, timeout=300, check=True)
+    except (OSError, subprocess.SubprocessError) as e:
+        print(f"\ncan't build the native engine ({e}): tests that play sound fail")
+
+
 def pytest_configure(config):
+    _build_the_engine()
     config.addinivalue_line("markers", "real_this_pc: the relay refuses radio 127.x "
                             "(net.NEVER_THIS_PC) as in the app")
     config.addinivalue_line("markers", "windows: needs Windows itself (its registry, "
@@ -253,6 +270,62 @@ def qapp():
         from soundboard.core.uigc import UiCollector
         app._collector = UiCollector(parent=app, freeze=False, quiet_ms=0)   # (every 100 ms)
     return app
+
+
+_ENGINE_LIBS: list = []   # (the DLL, loaded once)
+
+
+class _GoneDLL:
+    """What a finished test's NativeEngine calls instead of the DLL: an Engine it left
+    running (a window's output streams keep calling back) must not touch the lanes the
+    next test plays on. Every call does nothing and returns 0."""
+
+    def __getattr__(self, name):
+        return lambda *a, **k: 0
+
+
+@pytest.fixture(autouse=True)
+def _a_fresh_native_engine():
+    """Each test's Engines share one native engine (as the app's do), its lanes cleared at
+    the start and closed at the end: nothing a test played is still in a lane for the next
+    one. Each output's lane starts pulled (no device: tests/enginemix.py reads it) until an
+    output opened for real moves it to the null device. Without the DLL an Engine has
+    none, as the app without it."""
+    if not _ENGINE_LIBS:
+        _ENGINE_LIBS.append(_nativeengine.load() if _nativeengine._path().is_file() else None)
+    n = _nativeengine.NativeEngine(_ENGINE_LIBS[0]) if _ENGINE_LIBS[0] else None
+    if n is not None:
+        n.close()
+        for lane in _nativeengine.LANES.values():
+            n.pull(lane)
+            # heard, its own 10 ms fade in played out on silence: as a device open a while,
+            # whose lane was on before the test's first sound
+            n.active(lane, True)
+            n.render(lane, 480)
+    _nativeengine._TRIED, _nativeengine._ONE = True, n
+    yield n
+    if n is not None:
+        n.close()
+        n.lib = n.hold = _GoneDLL()
+
+
+@pytest.fixture
+def reference_mixers(monkeypatch):
+    """Python's block mixers, which the app no longer has (soundboard/audio/reference),
+    plugged into Engine for this test only: e._main / e._mon / e._obs make an output's
+    block in Python, the reference a native lane's block is compared with. An Engine made
+    in the test has no native engine (a parity test hands it one itself)."""
+    from soundboard.audio import reference
+    from soundboard.audio.engine import Engine
+    monkeypatch.setattr(_nativeengine, "_ONE", None)
+    monkeypatch.setattr(Engine, "PY_MIX", True)
+    monkeypatch.setattr(reference, "APP_CB_OUT", reference.APP_CB_OUT or Engine._cb_out)
+    for name, val in vars(reference.ReferenceMix).items():
+        if not name.startswith("__"):
+            monkeypatch.setattr(Engine, name, val, raising=False)
+    monkeypatch.setattr(Engine, "_cb_out", reference._cb_out)
+    monkeypatch.setattr(Engine, "_new_direct", reference._new_direct)
+    return reference
 
 
 @pytest.fixture(autouse=True)

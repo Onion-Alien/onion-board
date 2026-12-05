@@ -8,6 +8,7 @@ from soundboard.audio import livefx
 from soundboard.mic import destination
 from soundboard.audio.engine import SR, Engine
 from soundboard.audio.sendfx import Limiter, SafetyLimiter
+from enginemix import mix
 
 N = 480   # one 10 ms block
 
@@ -81,6 +82,7 @@ def play(sid="a", **kw):
     return lambda e: e.play(sid, song(), 0.8, **kw)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_shortcut_is_used_while_nothing_plays():
     calls = []
     _, _, e = run(True, {}, setup=lambda e: setattr(
@@ -89,10 +91,12 @@ def test_the_shortcut_is_used_while_nothing_plays():
     assert 0 < len(calls) < 2 * 60
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_sound_after_a_long_quiet_comes_out_the_same():
     same({150: play()})
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_sound_after_quiet_in_a_voice_chat_mode_with_everything_on():
     def setup(e):
         e.dest = destination.BUILTIN_BY_KEY["discord"]
@@ -103,12 +107,14 @@ def test_a_sound_after_quiet_in_a_voice_chat_mode_with_everything_on():
     same({100: play(), 200: play("b", fade_in=0.05)}, setup=setup)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_stopping_and_starting_again_comes_out_the_same():
     def stop(e):
         e.stop("a")
     same({10: play(loop=True), 60: stop, 140: play(), 150: stop, 230: play()})
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_live_pitch_switched_on_while_quiet_starts_the_same():
     def pitch(e):
         e.sound_pitch = 3.0
@@ -127,6 +133,7 @@ def test_live_pitch_switched_on_while_quiet_starts_the_same():
     assert e._spitch["main"].shift.running
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_live_effects_and_speed_after_quiet_come_out_the_same():
     def fx(e):
         e.sound_fx = {"muffle": 0.7}
@@ -143,6 +150,7 @@ def _fx_on(e):
     e.sound_fx = {"bass": 6.0, "reverb": 0.5, "echo": 0.5, "crunch": 0.5}
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_effects_left_on_let_the_mixer_rest_once_their_tails_are_gone():
     """Left on with nothing playing they kept filtering zeros on every output, and
     kept the shortcut off."""
@@ -156,17 +164,19 @@ def test_effects_left_on_let_the_mixer_rest_once_their_tails_are_gone():
     assert calls                             # it took a moment to know, then
     calls.clear()
     buf = np.zeros((N, 2), np.float32)
-    e._main(buf, N)
+    mix(e, "main", buf, N)
     assert not calls and not buf.any()
 
 
 TAIL = 800      # blocks (8 s): the reverb and echo have rung out by then
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_sound_after_the_effects_rested_comes_out_the_same():
     same({5: play(), TAIL: play("b")}, setup=_fx_on, blocks=TAIL + 200)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_knob_or_stop_all_while_the_effects_rest_comes_out_the_same():
     def knob(e):
         e.sound_fx = {"reverb": 0.9, "volume": 60.0}
@@ -180,6 +190,7 @@ def test_a_knob_or_stop_all_while_the_effects_rest_comes_out_the_same():
     same({0: _fx_on, 5: play(), TAIL: bare, TAIL + 50: play("b")}, blocks=TAIL + 200)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_sound_after_the_effects_rested_matches_running_them_all_along(monkeypatch):
     steps = {5: play(), TAIL: play("b")}
 
@@ -205,6 +216,7 @@ def test_a_sound_after_the_effects_rested_matches_running_them_all_along(monkeyp
     assert np.abs(old["main"] - new["main"]).max() < 0.005
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_radio_arriving_after_quiet_comes_out_the_same():
     t = np.arange(SR) / SR
     r = (0.5 * np.sin(2 * np.pi * 330 * t)[:, None] * np.ones((1, 2))).astype(np.float32)
@@ -215,6 +227,7 @@ def test_the_radio_arriving_after_quiet_comes_out_the_same():
     same({120: radio})
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_mic_check_muting_and_volumes_while_quiet_come_out_the_same():
     def check(e):
         e.mic_check = True
@@ -232,15 +245,18 @@ def test_mic_check_muting_and_volumes_while_quiet_come_out_the_same():
     same({80: check, 120: uncheck, 150: mute, 180: unmute, 200: play()}, blocks=280)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_no_mic_and_mic_off_come_out_the_same():
     same({150: play()}, mic=False)
     same({150: play()}, setup=lambda e: setattr(e, "mic_enabled", False))
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_straight_into_my_mic_comes_out_the_same():
     same({150: play()}, direct=True)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_stream_output_and_the_taps_are_the_same():
     def taps(e):
         e.main_tap = []
@@ -250,6 +266,7 @@ def test_the_stream_output_and_the_taps_are_the_same():
     assert e.main_tap and len(e.main_tap) == 200
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_stream_output_skips_the_mixer_while_nothing_plays(monkeypatch):
     """_obs mixed, EQ'd and limited silence every block while the stream output was
     open: it now takes the same idle shortcut as the send device and the headphones."""
@@ -317,7 +334,7 @@ def test_quiet_headphones_at_any_rate_write_silence(rate):
     e.rates["mon"] = rate
     buf = np.full((441, 2), 7.0, np.float32)
     for _ in range(100):
-        e._mon(buf, 441)
+        mix(e, "mon", buf, 441)
     assert not buf.any() and e.level_mon < 1e-6
 
 
@@ -340,6 +357,7 @@ def test_merged_peak_passes_match_the_separate_ones():
     assert finite_peak(empty) == limit_peak(empty) == 0.0
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_mono_and_stereo_mics_go_out_the_same_as_before(monkeypatch):
     """The mic callback's merged level pass: a mono mic, and a stereo one with a dead
     channel, with a NaN now and then, give the level and samples sent they did with
@@ -360,7 +378,7 @@ def test_mono_and_stereo_mics_go_out_the_same_as_before(monkeypatch):
                 x[3, 0] = np.nan
             e._mic(x)
             buf = np.zeros((N, 2), np.float32)
-            e._main(buf, N)
+            mix(e, "main", buf, N)
             sent.append(buf)
             levels.append((e.level_mic, e.level_main))
         return np.concatenate(sent), levels
