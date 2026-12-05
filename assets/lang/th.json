@@ -5655,5 +5655,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "เกินขีดจำกัดแล้ว: ทุกเสียงใหม่ที่คุณเพิ่มจะถามว่าจะทำอย่างไรกับเสียงนั้น",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "เมื่อเสียงใหม่ทำให้คลังเสียงของคุณเกินขีดจำกัดนี้ Onion Board จะเก็บเสียงนั้นไว้และถามว่าจะทำอย่างไร",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "เสียงของคุณจะเล่นไม่ได้จนกว่าเอนจินจะทำงาน ติดตั้ง Onion Board ใหม่มักจะแก้ปัญหานี้ได้",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "กด \"อธิบายเสียง\" ในแท็บเสียงเพื่อสร้างเสียงจากคำบรรยายสั้นๆ ลองเสียง AI ใหม่ 20 เสียงและพรีเซ็ตออฟไลน์ใหม่ 21 แบบ พร้อมดูเส้นทางสัญญาณทั้งหมดในหน้าแก้ไขเสียง"
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "กด \"อธิบายเสียง\" ในแท็บเสียงเพื่อสร้างเสียงจากคำบรรยายสั้นๆ ลองเสียง AI ใหม่ 20 เสียงและพรีเซ็ตออฟไลน์ใหม่ 21 แบบ พร้อมดูเส้นทางสัญญาณทั้งหมดในหน้าแก้ไขเสียง",
+  "Repeat": "เล่นซ้ำ",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "เสียงที่กำลังเล่นอยู่และเสียงที่คุณเล่นต่อจากนี้ จะเริ่มใหม่ทุกครั้งที่จบ จนกว่าคุณจะหยุด"
 }

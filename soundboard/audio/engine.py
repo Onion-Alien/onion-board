@@ -671,11 +671,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                     n += 1
         log.debug("stop %s: %d voice(s)", sid, n)
 
-    def swap(self, sid: str, data: np.ndarray, at=None) -> bool:
+    def swap(self, sid: str, data: np.ndarray, at=None, loop: bool | None = None) -> bool:
         """The sound playing as `sid` goes on with `data` (it with other effects) from
         the same share of the way through, on the same outputs, paused or not: a quick
         crossfade, not a restart. `at(frac)`: where in `data` to go on from instead,
-        for how far through the old one is (a trim moved). False: it isn't playing."""
+        for how far through the old one is (a trim moved). `loop`: it loops from now
+        on (True) or ends at its end (False); None keeps what it did. False: it isn't
+        playing."""
         with self.lock:
             v = self._current(sid)
             if v is None or v.preview:
@@ -683,7 +685,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             frac, paused, outs = v.progress(), v.paused, tuple(v.data)
             if at is not None:
                 frac = at(frac)
-            gain, loop, fade_out, line = v.gain, v.loop, v.fade_out, v.line
+            gain, fade_out, line = v.gain, v.fade_out, v.line
+            loop = v.loop if loop is None else loop
             for old in self.voices:
                 if old.sid == sid and not old.stopping:
                     old.fade_out = SWAP_FADE_S   # not the sound's own (long) fade-out

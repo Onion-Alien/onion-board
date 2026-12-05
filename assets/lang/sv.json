@@ -5771,5 +5771,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Över gränsen: varje nytt ljud du lägger till frågar vad som ska hända med det.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "När ett nytt ljud tar ditt bibliotek över detta behåller Onion Board det och frågar vad som ska hända.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dina ljud kan inte spelas förrän den startar. Att installera om Onion Board brukar lösa det.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicka på Beskriv en röst i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicka på Beskriv en röst i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst.",
+  "Repeat": "Upprepa",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ljudet som spelas nu och de du spelar sedan börjar om varje gång de tar slut, tills du stoppar dem"
 }

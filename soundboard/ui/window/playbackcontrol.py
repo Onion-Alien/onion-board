@@ -61,6 +61,7 @@ class PlaybackControl(Controller):
         self._count_save.timeout.connect(mw._save_now)
         self.shuffle = ShuffleBag()       # the random-sound hotkeys
         self._last_sid: str | None = None   # the last sound played (its replay hotkey)
+        self.repeat = False   # Live controls' Repeat: every pad sound loops till stopped
         self._queue: list[str] = []       # sounds waiting for the ones playing to finish
         self._stopped_at = (0.0, "")       # (when, which) a ■ for one sound last stopped
         self._cool: dict[str, float] = {}   # sid -> time.monotonic() its cooldown ends
@@ -151,7 +152,7 @@ class PlaybackControl(Controller):
         self.select(sid)
         self._last_sid = sid
         mw.cachectl.used(sid)
-        v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop,
+        v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeat,
                              mode=PRESS_MODE.get(m.mode, m.mode),
                              fade_in=0.0 if lined(m) else m.fade_in, fade_out=m.fade_out,
                              line=m.volume_line or None,
@@ -250,6 +251,18 @@ class PlaybackControl(Controller):
         t = time.monotonic()
         return any(sid in loading and sid in mw._meta and t - w < WANTED_S
                    for sid, w in self._wanted.items())
+
+    def set_repeat(self, on: bool):
+        """Live controls' Repeat: the pad sounds playing now go on looping until they're
+        stopped (on), or end at the end of the time round they're on (off), with no
+        restart; the ones played while it's on loop too. A pad set to loop keeps
+        looping either way."""
+        mw = self.mw
+        self.repeat = on
+        for sid in mw.engine.playing():
+            m, data = mw.meta(sid), mw.audio.get(sid)
+            if sid != LINK_ID and m is not None and data is not None and not m.loop:
+                mw.engine.swap(sid, data, loop=on)
 
     def _board_song_playing(self, playing=None) -> bool:
         """Is one of the board's sounds playing or paused? A web search's Play waits
@@ -354,10 +367,11 @@ class PlaybackControl(Controller):
         m, data = mw.meta(sid), mw.audio.get(sid)
         if m and data is not None:
             frac = 0.0 if mw.start_frac >= 0.995 else mw.start_frac
-            mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop, mode="restart", start=frac,
-                             fade_in=m.fade_in if frac == 0 and not lined(m) else 0.0,
-                             fade_out=m.fade_out,
-                             line=m.volume_line or None)
+            mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeat,
+                           mode="restart", start=frac,
+                           fade_in=m.fade_in if frac == 0 and not lined(m) else 0.0,
+                           fade_out=m.fade_out,
+                           line=m.volume_line or None)
             mw.tickctl._wake()
         elif m and sid in mw.cachectl.sleeping:   # a long one asleep: read in, then it plays
             self.play(sid)
