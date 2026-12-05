@@ -1,0 +1,1 @@
+- A voice with animal calls, drums or a background, turned off for a few minutes right after you changed it, could crash the app when you turned it back on.
