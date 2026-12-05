@@ -14,6 +14,11 @@ VB-Cable — so all rate conversion is done here with soxr instead):
   obs  (output, optional) = sounds + radio / programs (when live) [+ mic] -> a device
        OBS captures: what others get, without the voice chat shaping, as its own track
 
+Every one of those mixes is made by the native playback engine (native/engine/obengine.cpp,
+soundboard.audio.enginenative): one lane per output on the same device. The Python streams
+keep running, silent, as the clocks Python keeps each sound's place by; nothing is mixed
+in Python (its mixers are only the tests' reference: soundboard.audio.reference).
+
 Sounds are stored at SR and resampled (cached) to each output's rate. Every
 playing Voice keeps its own position per output, so the two output devices
 run on independent clocks without drift or glitches.
@@ -23,8 +28,9 @@ their data at a fractional rate (like a tape), and a pitch shifter on the sounds
 bus corrects the pitch back (`sound_keep_pitch`) and adds `sound_pitch`. The
 app's own playback (test recording, cue beeps, the setup tune, previews) is
 `fixed`: played at speed 1 and mixed in after the pitch shifter. The live
-effects (`sound_fx`: bass, reverb, echo… soundboard.audio.livefx) come after the pitch.
-Per-sound effects are baked in ahead of time instead (soundboard.audio.soundfx).
+effects (`sound_fx`: bass, reverb, echo…, the C++ twins of soundboard.audio.livefx)
+come after the pitch. Per-sound effects are baked in ahead of time instead
+(soundboard.audio.soundfx).
 """
 from __future__ import annotations
 
@@ -379,10 +385,12 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
     # ----------------------------------------------------------------- cushion
     def cushion(self, on: bool = True):
         """Straight into the mic: while something plays, the effect reads CUSHION_S
-        behind the board instead of LEAD_S. The board renders on Python threads, which
-        wait whenever the UI thread is in one long Qt call (a window or tab shown the
-        first time, an add-on installed: 60-200 ms), and with only LEAD_S queued the
-        sound skipped each time. The effect plays your plain mic while it falls back."""
+        behind the board instead of LEAD_S. The native mic pump mixes the blocks, but what
+        Python still hands it (your voice's effects when not all of them run in C++, the
+        radio and captured programs) comes from Python threads, which wait whenever the UI
+        thread is in one long Qt call (a window or tab shown the first time, an add-on
+        installed: 60-200 ms); with only LEAD_S queued those gaps were heard. The effect
+        plays your plain mic while it falls back."""
         s = self.direct_stream()
         if s is None or on == self._cushioned:
             return
