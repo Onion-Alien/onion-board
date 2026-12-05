@@ -139,6 +139,7 @@ constexpr int MAX_LINE = 256;          // points in a sound's volume line (more:
 constexpr int LINE_Q = 64;             // volume lines queued per lane (a power of two)
 constexpr int LINE_PEND = 16;          // lines held for a voice whose PLAY hasn't come yet
 constexpr double LINE_BEND = 2.5;      // volumeline.BEND
+constexpr int LINE_TAB = 128;          // volumeline.TAB: a bent part's curve, looked up between these steps
 constexpr int MAX_STAGED = 16;         // sounds with their own live stage, per lane (made when needed)
 constexpr int MAX_LIVE = 4;            // Live controls stages on one (soundfx.MAX_LIVE)
 constexpr int STAGE_WAIT = 50;         // blocks an F_STAGED voice waits for its StageSet
@@ -205,9 +206,10 @@ struct Line {
 };
 
 // where a voice last was on its line (line_gain): the part, and the bend of part e_i
+// (its curve at LINE_TAB + 1 even steps, so a sample costs a lookup, not a pow())
 struct LineAt {
     int i, e_i;
-    double e;
+    double tab[LINE_TAB + 1];
 };
 
 struct LineMsg {
@@ -383,6 +385,7 @@ struct InRing {
     int primed = 0, fade_in = 1, drift = 0;
     i64 prefill = 0, base_prefill = 0, max_fill = 0, max_prefill = 0, fade = 1, stop_left = 0;
     double ratio = 1.0, acc = 0.0, integ = 0.0, kp = 0.0, ki = 0.0;
+    i64 calm = 0;   // frames read since it last ran dry (the grown cushion shrinks back)
     int mic_aim = 0;
     float last[CH] = {0.0f, 0.0f};
     // auto drift (the mic's, Ring auto_drift): following the writer's clock starts once a
@@ -841,12 +844,17 @@ inline float line_gain(const Line &ln, double sec, LineAt &lc) {
     const double span = ln.t[i + 1] - ln.t[i];
     double u = (at - ln.t[i]) / (span > 0.0 ? span : 1.0);
     u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
-    if (ln.c[i] != 0.0) {
+    if (ln.c[i] != 0.0) {   // volumeline.shape
         if (lc.e_i != i) {   // (each part's bend, worked out once)
-            lc.e = pow(2.0, ln.c[i] * LINE_BEND);
+            const double e = pow(2.0, ln.c[i] * LINE_BEND);
+            for (int k = 0; k <= LINE_TAB; ++k)
+                lc.tab[k] = pow((double)k / (double)LINE_TAB, e);
             lc.e_i = i;
         }
-        u = pow(u, lc.e);
+        const double x = u * (double)LINE_TAB;
+        int j = (int)x;
+        j = j > LINE_TAB - 1 ? LINE_TAB - 1 : j;
+        u = lc.tab[j] + (lc.tab[j + 1] - lc.tab[j]) * (x - (double)j);
     }
     return (float)(ln.lv[i] + (ln.lv[i + 1] - ln.lv[i]) * u);
 }
@@ -1247,6 +1255,7 @@ void ring_setup(InRing &g, int kind) {
     g.base_prefill = g.prefill = (i64)(RATE * pre);
     g.max_fill = (i64)(RATE * mx);
     g.max_prefill = (i64)(RATE * grow) > g.prefill ? (i64)(RATE * grow) : g.prefill;
+    g.calm = 0;
     g.fade = (i64)(RATE * 0.004);
     g.ratio = 1.0;
     g.acc = g.integ = 0.0;
@@ -1392,6 +1401,7 @@ bool ring_read(InRing &g, float *out, int n) {
     if (count < m) {   // ran dry: play out what's left, fading, then wait for a cushion
         g.primed = 0;
         g.acc = 0.0;
+        g.calm = 0;
         g.underruns.fetch_add(1, std::memory_order_relaxed);
         glitched(g, r + count);
         i64 grown = (i64)(g.prefill * 1.5);
@@ -1435,6 +1445,15 @@ bool ring_read(InRing &g, float *out, int n) {
     }
     if (g.auto_drift && !g.drift)
         estimate(g, wnow, n);
+    // thirty seconds without a gap: a quarter of the extra cushion goes back (Ring._calm_down).
+    // The drift loop takes the fill down at 2 % at most, so nothing is heard; a ring without
+    // drift tracking uses the smaller cushion from its next priming.
+    g.calm += n;
+    if (g.prefill > g.base_prefill && g.calm >= (i64)RATE * 30) {
+        g.calm = 0;
+        const i64 less = g.prefill - (g.prefill - g.base_prefill + 3) / 4;
+        g.prefill = less > g.base_prefill ? less : g.base_prefill;
+    }
     return true;
 }
 
@@ -2084,9 +2103,25 @@ void fx_effect(LiveFx &f, int key, double a, const FxSet &s, const Params &p, fl
 // crossfades back to the dry y over FX_FADE, then it's dropped
 void fx_knob(LiveFx &f, int key, double a, const FxSet &s, const Params &p, float *y, int n) {
     if (a != 0.0) {
-        f.gone[key] = -1;
+        const int pos = f.gone[key];   // > 0: it was fading out, this far along
         f.last[key] = a;
-        fx_effect(f, key, a, s, p, y, n);
+        if (pos <= 0) {
+            f.gone[key] = -1;
+            fx_effect(f, key, a, s, p, y, n);
+            return;
+        }
+        // raised again mid fade-out: back up the same ramp from where it had got to,
+        // instead of jumping straight to the full wet sound (a click)
+        float *w = f.wet;
+        memcpy(w, y, sizeof(float) * (size_t)n * CH);
+        fx_effect(f, key, a, s, p, w, n);
+        for (int i = 0; i < n; ++i) {
+            float r = 1.0f - ((float)pos - (float)(i + 1)) / (float)FX_FADE;
+            r = r < 0.0f ? 0.0f : (r > 1.0f ? 1.0f : r);
+            for (int c = 0; c < CH; ++c)
+                y[i * CH + c] = y[i * CH + c] + (w[i * CH + c] - y[i * CH + c]) * r;
+        }
+        f.gone[key] = pos - n > 0 ? pos - n : -1;
         return;
     }
     if (!f.has[key])

@@ -281,6 +281,7 @@ class Shout(Effect):
         self.amt = 0.0
         self.g = None       # the crunch's gain last block
         self.heard = collections.deque(maxlen=2000)   # your level while talking
+        self.heard_since = 0   # levels added since the last median
         self.normal = None  # how loud you normally talk (their median)
 
     def run(self, x, rate):
@@ -290,7 +291,9 @@ class Shout(Effect):
         self.env = level + (self.env - level) * float(np.exp(-n / (rate * tau)))
         if self.env > self.SPEECH_DB and self.amt < 0.5:   # shouting isn't "normal"
             self.heard.append(self.env)
-            if len(self.heard) % 25 == 0:
+            self.heard_since += 1
+            if self.heard_since >= 25:   # (counted: the length stops at 2000)
+                self.heard_since = 0
                 self.normal = float(np.median(self.heard))
         kick = self.p["threshold"]
         if self.normal is not None and len(self.heard) >= 100:
@@ -323,6 +326,7 @@ class Helmet(Effect):
     def __init__(self, rate, values=None):
         super().__init__(rate, values)
         self.hist = _Line(self._len())
+        self.mix = None     # last block's, to glide from
 
     def _len(self) -> int:
         return max(2, int(self.rate * self.p["size"] / 1000))
@@ -331,7 +335,8 @@ class Helmet(Effect):
         d, old = self._len(), None
         if d != len(self.hist):
             old, self.hist = self.hist, self.hist.resized(d)
-        fb, mix = F32(self.p["ring"]), F32(self.p["mix"])
+        fb, mix = F32(self.p["ring"]), self.p["mix"]
+        mix, self.mix = _glide(mix if self.mix is None else self.mix, mix, len(x)), mix
         out = np.empty_like(x)
         hist, n, i = self.hist, len(x), 0
         while i < n:

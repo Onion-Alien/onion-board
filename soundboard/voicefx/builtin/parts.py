@@ -23,6 +23,11 @@ def _glide(old: float, new: float, n: int):
     return np.linspace(old, new, n + 1, dtype=F32)[1:]
 
 
+def _part(g, i: int, c: int):
+    """Samples i to i + c of a _glide (the scalar itself when it stays put)."""
+    return g[i:i + c] if isinstance(g, np.ndarray) else g
+
+
 def _biquad(kind: str, f0: float, rate: int, gain_db: float, q: float = 0.707) -> np.ndarray:
     """One EQ band as a (1, 6) sos row: 'peak', 'lowshelf' or 'highshelf', matched to
     its analog shape up to Nyquist (dsp.matched_biquad)."""

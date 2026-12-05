@@ -226,7 +226,11 @@ QFrame#sidebar[compact="true"] QToolButton#railtab,
 QFrame#sidebar[compact="true"] QPushButton { padding-top:2px; padding-bottom:2px; }
 QPushButton#settings { padding:6px 14px; font-weight:600; }
 QPushButton#langbutton { padding-left:7px; }   /* ui/settings/langpick.py: the round coin sits near its edge */
-QFrame#transport, QFrame#deck { background:$panel; border-radius:12px; }
+QFrame#transport, QFrame#deck { background:$panel; border:1px solid $border; border-radius:12px; }
+QFrame#transport[tabbed="true"] { border:none; }   /* livedock.TabCut draws its edge round the tab */
+QFrame#nowpill { background:transparent; border:1px solid $accent; border-radius:13px; }   /* Live controls' Now playing (ui/sounds/livedock.py) */
+QLabel#nowpillname { color:$text_hi; }
+QLabel#nowpilldot { color:$danger_text; font-size:7pt; }
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (ui/sounds/livedock.py) */
 QDialog#transport { background:$panel; }
 QDialog[popover="true"] { background:$panel; border:1px solid $border; }
@@ -741,8 +745,8 @@ QFrame#card, QFrame#setcard, QFrame#fxcard {
     background:$panel; border:1px solid $surface_border; }
 QFrame#card[interactive="true"] { border-left:1px solid transparent; border-right:1px solid transparent; }
 QFrame#card[interactive="true"][hovered="true"] { background-color:$card_hi; border-color:$border_hi; }
-QFrame#transport, QFrame#deck { background:$glass; border-top:1px solid $edge; }
-QFrame#transport[tabbed="true"] { border-top:none; }   /* the Live controls tab on its top (ui/sounds/livedock.py) */
+QFrame#transport, QFrame#deck { background:$glass; border:1px solid $edge; }
+QFrame#transport[tabbed="true"] { border:none; }   /* the Live controls tab on its top (ui/sounds/livedock.py) */
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* solid: it floats over the pads */
 QPushButton#primary, QFrame#card QPushButton#primary, QFrame#setcard QPushButton#primary {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,
