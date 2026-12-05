@@ -46,7 +46,7 @@ from typing import Any
 
 import numpy as np
 
-from soundboard.core import pollthread
+from soundboard.core import debugrun, pollthread
 from soundboard.mic import directmic
 from soundboard.audio import livefx, mapped
 from soundboard.audio.howl import HowlGuard
@@ -91,6 +91,7 @@ from soundboard.audio.enginebus import EngineBus
 log = logging.getLogger(__name__)
 
 SWAP_FADE_S = 0.04   # swap(): the crossfade from a playing sound to it with new effects
+SEEK_LOOK_S = 1.0    # a debug run: how long after a seek it looks where the sound really is
 # a sound on disk longer than this is never copied at another device's rate: it plays
 # read at that rate (Voice.step). A 2-hour song's copy took 17 s, 1.2 GB of RAM and
 # held the GIL for seconds at a time (the app froze, the audio cut out)
@@ -491,6 +492,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             # not fall through to the send device (everyone in the call would hear them)
             outs = {"mon"} if "mon" in outs else set()
         if not outs or not self._can_play():
+            log.debug("play %s: not played (outputs %s)", sid, sorted(outs))
             return None   # (no native engine: nothing would be heard; said at start)
         with self.lock:
             existing = [v for v in self.voices if v.sid == sid and not v.stopping]
@@ -499,6 +501,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                     v.stopping = True
                     self._native_stop(v)
                 if mode == "toggle" and existing:
+                    log.debug("play %s (toggle): stopped %d playing", sid, len(existing))
                     return None
             if mode == "solo":   # other pads only: not previews, cues, TTS or checks
                 for v in self.voices:
@@ -550,8 +553,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                     v.done.add(o)
             if v.finished:
                 self._native_stop(v, 0.0)
+                log.debug("play %s: its outputs closed meanwhile", sid)
                 return None
             self.voices = self.voices + (v,)
+        if debugrun.ON:
+            log.debug("play %s: voice %x mode=%s loop=%s preview=%s start=%.4f frames=%d "
+                      "rate=%d outs=%s native=%s warming=%s", sid, id(v), mode, loop, preview,
+                      start, len(data), src_rate, sorted(v.data), v.nat, warming is not None)
         if "main" in v.data:
             self.cushion(True)
         if any(mapped.on_disk(d) for d, _ in self._ahead_items(v)):
@@ -655,10 +663,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
 
     def stop(self, sid: str):
         with self.lock:
+            n = 0
             for v in self.voices:
                 if v.sid == sid:
                     v.stopping = True
                     self._native_stop(v)
+                    n += 1
+        log.debug("stop %s: %d voice(s)", sid, n)
 
     def swap(self, sid: str, data: np.ndarray, at=None) -> bool:
         """The sound playing as `sid` goes on with `data` (it with other effects) from
@@ -707,6 +718,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
     def stop_all(self):
         """Stop everything now: the panic button skips the sounds' own fade-outs, and
         the live echo / reverb tails fade out at once too (livefx FADE)."""
+        log.debug("stop all: %d voice(s)", len(self.voices))
         with self.lock:
             for v in self.voices:
                 v.fade_out = 0.0
@@ -733,15 +745,21 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
 
     def set_paused(self, sid: str, paused: bool):
         with self.lock:
+            n = 0
             for v in self.voices:
                 if v.sid == sid and not v.stopping:
                     v.paused = paused
                     self._native_pause(v, paused)
+                    n += 1
+        log.debug("%s %s: %d voice(s)", "pause" if paused else "resume", sid, n)
 
     def seek(self, sid: str, frac: float) -> bool:
         with self.lock:
             v = self._current(sid)
         if v is None:
+            if debugrun.ON:
+                log.debug("seek %s to %.4f: no voice playing it (playing: %s)", sid, frac,
+                          [(x.sid, x.stopping, x.finished) for x in self.voices])
             return False
         for d in {id(d): d for d in v.data.values()}.values():
             if mapped.is_stream(d) and len(d):   # its decoder goes there now, not at the
@@ -750,12 +768,38 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # wait it holds silent until that's in
         warming = mapped.warm_soon([(d, int(frac * len(d)))
                                     for d in {id(d): d for d in v.data.values()}.values()])
+        dropped = self._native_dropped(v) if debugrun.ON else None
         with self.lock:
             if warming is not None:
                 v.warm = warming
+            was = v.progress() if dropped is not None else 0.0
             v.seek(frac)
-            self._native_seek(v, frac)
+            lanes = self._native_seek(v, frac)
+        if dropped is not None:
+            log.debug("seek %s to %.4f: voice %x was at %.4f, frames %s, warming %s, "
+                      "native lanes (handle, took it) %s, paused %s", sid, frac, id(v), was,
+                      {o: len(d) for o, d in v.data.items()}, warming is not None, lanes,
+                      v.paused)
+            debugrun.later(SEEK_LOOK_S, self._seek_look, v, frac, dropped)
         return True
+
+    def _seek_look(self, v: Voice, frac: float, dropped: dict):
+        """(a debug run, SEEK_LOOK_S after a seek) Where the voice really is: did the
+        audio thread take the seek (Voice.seek_took), is it still pending (seek_to), held
+        while its sound is read in (warm), or did a native lane drop the command?"""
+        w = v.warm
+        outs = {}
+        for o, d in list(v.data.items()):
+            n = len(d)
+            p = v.pos.get(o, 0)
+            outs[o] = (f"at {p / n if n else 0.0:.4f}", f"pending {v.seek_to.get(o)}",
+                       f"took {(v.seek_took or {}).get(o)}", "done" if o in v.done else "live")
+        log.debug("seek look %x (asked %.4f %.0f s ago): progress %.4f, per output %s, "
+                  "warm %s, native %s wait=%s, lane drops %s -> %s, paused %s stopping %s "
+                  "finished %s", id(v), frac, SEEK_LOOK_S, v.progress(), outs,
+                  "none" if w is None else ("done" if w.done else "still reading"),
+                  dict(v.nat), v.nat_wait, dropped, self._native_dropped(v), v.paused,
+                  v.stopping, v.finished)
 
     def state(self, sid: str) -> tuple[float, bool] | None:
         """(progress 0..1, paused) of the newest live voice for sid, or None."""
@@ -773,6 +817,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             for v in live:
                 v.paused = not resume
                 self._native_pause(v, not resume)
+            log.debug("%s all: %d voice(s)", "resume" if resume else "pause", len(live))
             return bool(live) and not resume
 
     def set_gain(self, sid: str, gain: float):

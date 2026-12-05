@@ -386,8 +386,19 @@ class EngineNative:
     def _native_pause(self, v: Voice, paused: bool):
         self._native_each(v, lambda nat, lane, h: nat.pause(lane, h, paused))
 
-    def _native_seek(self, v: Voice, frac: float):
-        self._native_each(v, lambda nat, lane, h: nat.seek(lane, h, frac))
+    def _native_seek(self, v: Voice, frac: float) -> dict:
+        """out -> (its lane's handle, whether the lane took the seek)."""
+        nat = self.native
+        if nat is None:
+            return {}
+        return {o: (h, nat.seek(LANES[o], h, frac)) for o, h in list(v.nat.items())}
+
+    def _native_dropped(self, v: Voice) -> dict:
+        """(a debug run's look) out -> the commands its lane has dropped so far."""
+        nat = self.native
+        if nat is None:
+            return {}
+        return {o: nat.stats(LANES[o])[2] for o in list(v.nat)}
 
     def _native_regain(self, v: Voice):
         for o, h in list(v.nat.items()):

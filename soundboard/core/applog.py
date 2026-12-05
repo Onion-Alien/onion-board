@@ -15,7 +15,8 @@ wants to send one (`recent()`). Only an error that closes the app shows its dial
 or the app would just vanish. The report itself is never sent automatically: the
 dialog copies it and opens the issue page, and the user decides what to post.
 
-Set ONIONBOARD_DEBUG=1 to log at DEBUG level.
+A debug run (ONIONBOARD_DEBUG=1, debugrun.py) adds its own, bigger log beside this one;
+this one stays at INFO either way.
 """
 from __future__ import annotations
 
@@ -92,16 +93,17 @@ def setup(app_dir: Path, keep_log: bool | None = None) -> Path:
     path, written or not."""
     app_dir.mkdir(parents=True, exist_ok=True)
     path = app_dir / LOG_NAME
-    level = logging.DEBUG if os.environ.get("ONIONBOARD_DEBUG") else logging.INFO
     root = logging.getLogger()
-    root.setLevel(level)
+    root.setLevel(logging.INFO)
     for h in list(root.handlers):
         root.removeHandler(h)
         h.close()
     _state["log_path"] = path
     root.addHandler(_handler(path, wanted(app_dir) if keep_log is None else keep_log))
     if sys.stderr is not None:   # a console is attached (python.exe): mirror there too
-        root.addHandler(logging.StreamHandler(sys.stderr))
+        mirror = logging.StreamHandler(sys.stderr)
+        mirror.setLevel(logging.INFO)   # (a debug run's DEBUG lines go to its own log)
+        root.addHandler(mirror)
     return path
 
 
@@ -113,10 +115,10 @@ class _Background(logging.handlers.QueueHandler):
 
     FLUSH_S = 2.0   # flush() waits at most this long for the writer to catch up
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, max_bytes: int = 1_000_000, backups: int = 2):
         super().__init__(queue.Queue())
         self.file = logging.handlers.RotatingFileHandler(
-            path, maxBytes=1_000_000, backupCount=2, encoding="utf-8")
+            path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
         self.file.setFormatter(logging.Formatter("%(message)s"))   # already formatted
         self.listener = logging.handlers.QueueListener(self.queue, self.file)
         self.listener.start()
@@ -142,6 +144,7 @@ class _Background(logging.handlers.QueueHandler):
 def _handler(path: Path, keep_log: bool) -> logging.Handler:
     h = _Background(path) if keep_log else _Memory()
     h.setFormatter(logging.Formatter(FORMAT))
+    h.setLevel(logging.INFO)   # (a debug run's DEBUG lines go to its own log)
     return h
 
 
@@ -164,7 +167,7 @@ def keep(on: bool) -> None:
         return
     root = logging.getLogger()
     old = next(h for h in root.handlers
-               if isinstance(h, (_Memory, _Background)))
+               if isinstance(h, (_Memory, _Background)) and not getattr(h, "debug_run", False))
     new = _handler(Path(path), on)
     if not on:
         assert isinstance(new, _Memory)

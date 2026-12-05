@@ -7,6 +7,7 @@ the UI thread."""
 from __future__ import annotations
 
 import html
+import logging
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -32,6 +33,8 @@ from soundboard.ui.kit.widgets import fmt_pos
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
+
+log = logging.getLogger(__name__)
 
 # an effects preview of a sound longer than this renders only its first PREVIEW_S
 # (soundfx.preview_part): a 2-hour song's pitch shift took minutes to start playing
@@ -85,6 +88,8 @@ class PlaybackControl(Controller):
         mw = self.mw
         m = mw.meta(sid)
         data = mw.audio.get(sid)
+        log.debug("play pressed: %s now=%s known=%s loaded=%s", sid, now, m is not None,
+                  data is not None)
         if m is None:
             return
         if not now and data is not None:
@@ -466,9 +471,13 @@ class PlaybackControl(Controller):
         mw = self.mw
         self._seeking = False
         if not mw.current:
+            log.debug("seek bar let go: no sound picked")
             return
         frac = (slider or mw.seek).value() / 1000
-        if not mw.engine.seek(mw.current, frac):
+        found = mw.engine.seek(mw.current, frac)
+        log.debug("seek bar let go: %s to %.3f, %s", mw.current, frac,
+                  "sent to its voice" if found else "not playing: ▶ starts there")
+        if not found:
             mw.start_frac = frac   # not playing: ▶ will start from here
 
     def preview(self, sid, volume=None, fx=None, fades=None, done=None, at: float = 0.0,

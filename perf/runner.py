@@ -282,7 +282,9 @@ def child_env(profile: Path, instance: str, real_window: bool, extra: dict) -> d
     for d in ("Roaming", "Local", "Temp"):
         (profile / d).mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
-    for k in ("PYTHONHOME", "PYTHONSTARTUP", "QT_SCALE_FACTOR"):
+    # (never a debug run: its extra logging would be in every number measured)
+    for k in ("PYTHONHOME", "PYTHONSTARTUP", "QT_SCALE_FACTOR", "ONIONBOARD_DEBUG",
+              "ONIONBOARD_DEBUG_FROZEN"):
         env.pop(k, None)
     fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
     env.update({

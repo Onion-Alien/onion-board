@@ -199,6 +199,7 @@ class HotkeyControl(Controller):
     def on_hotkey_released(self, action: str):
         """A hotkey or MIDI pad was let go: a hold-to-play sound stops, and an overlay
         in hold mode opened by a MIDI pad closes (a key's release it watches itself)."""
+        log.debug("hotkey let go: %s", action)
         mw = self.mw
         m = mw._meta.get(action)
         if action == "__voicehold__":
@@ -358,6 +359,7 @@ class HotkeyControl(Controller):
         free_dialog(d)
 
     def on_hotkey(self, action):
+        log.debug("hotkey: %s", action)
         mw = self.mw
         if action == "__hotkeys__":
             self.toggle_hotkeys()

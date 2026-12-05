@@ -672,6 +672,9 @@ def _not_a_dev_pc(monkeypatch):
     """The developer's PCs set ONIONBOARD_NO_STATS (no usage count from them): the
     tests run as on anyone's PC, so the usage count tests see it sent."""
     monkeypatch.delenv("ONIONBOARD_NO_STATS", raising=False)
+    # nor as a debug run (debugrun.py): its log and filters stay off in every test
+    monkeypatch.delenv("ONIONBOARD_DEBUG", raising=False)
+    monkeypatch.delenv("ONIONBOARD_DEBUG_FROZEN", raising=False)
 
 
 @pytest.fixture(autouse=True)
