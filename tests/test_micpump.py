@@ -64,12 +64,12 @@ def sine(start: int, n: int, f: float = 300.0, amp: float = 0.3) -> np.ndarray:
     return np.stack([m, m], 1)
 
 
-def publish(w: dm.RingWriter, x: np.ndarray, publisher: int = 7):
-    """Stand in for the effect: append clean mic (frames, 2) at 48 kHz."""
+def publish(w: dm.RingWriter, x: np.ndarray, publisher: int = 7, rate: int = SR):
+    """Stand in for the effect: append clean mic (frames, 2) at `rate`."""
     pos = w.mic_write_pos
     w.mic[np.arange(pos, pos + len(x)) % dm.MIC_CAPACITY] = x
     h = w.h[0]
-    h["publisher"], h["mic_rate"] = publisher, SR
+    h["publisher"], h["mic_rate"] = publisher, rate
     h["mic_write_pos"] = pos + len(x)
     h["mic_tick"] = dm._tick()
 
@@ -110,7 +110,7 @@ class Inserter:
     def _run(self):
         buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
         while not self.stop.is_set():
-            k, seq, _end = self.n.mic_take(buf)
+            k, seq, _end, _live = self.n.mic_take(buf)
             if not k:
                 time.sleep(0.001)
                 continue
@@ -493,34 +493,88 @@ def test_the_send_lane_leaves_the_mic_out_in_add_mode(eng):
     assert seen == [1, 0]
 
 
-def test_it_hands_back_when_the_clean_mic_stops(nat, ring):
+def wait_for(cond, secs: float = 2.0) -> bool:
+    deadline = time.perf_counter() + secs
+    while not cond() and time.perf_counter() < deadline:
+        time.sleep(0.005)
+    return cond()
+
+
+def test_it_keeps_time_when_the_clean_mic_stops_and_takes_it_back_when_it_comes(nat, ring):
     started(nat, ring)
+    assert nat.mic_live() == SR
     Effect(ring).run(0.1)
-    deadline = time.perf_counter() + 2.0
-    while nat.mic_state() != nativeengine.MIC_BACK and time.perf_counter() < deadline:
-        time.sleep(0.01)
-    assert nat.mic_state() == nativeengine.MIC_BACK
-    assert nat.mic_stats()["handbacks"] == 1
-    assert nat.mic_stop() == ring.mic_write_pos
-    assert nat.mic_state() == nativeengine.MIC_OFF
+    assert wait_for(lambda: nat.mic_live() == 0)   # (it stopped: the pump's own clock)
+    h = ring.h[0]
+    assert int(h["sync_wp"]) == 0 and int(h["sync_mic"]) == 0   # (the sync pair is cleared)
+    st0, wp0, t0 = nat.mic_stats(), ring.write_pos, time.perf_counter()
+    time.sleep(0.4)
+    st, wp, t = nat.mic_stats(), ring.write_pos, time.perf_counter()
+    assert nat.mic_state() == nativeengine.MIC_RUNNING and st["handbacks"] == 0
+    # nobody reads the ring: whole blocks as they come due, at the mic's speed
+    made = wp - wp0
+    assert made % B == 0 and abs(made - (t - t0) * SR) <= 3 * B, (made, t - t0)
+    assert st["clock"] - st0["clock"] == made // B and st["sent"] - st0["sent"] == made // B
+    # back (from another effect, a new publisher): on the clean mic again, from where it is
+    eff = Effect(ring)
+    eff.t.start()
+    try:
+        assert wait_for(lambda: nat.mic_live() == SR)
+        clock = nat.mic_stats()["clock"]
+        time.sleep(0.2)
+        st = nat.mic_stats()
+        assert st["clock"] == clock and st["handbacks"] == 0
+        assert int(h["sync_wp"]) > 0   # (the clean mic's sync pair again)
+    finally:
+        eff.stop.set()
+        eff.t.join()
+    assert nat.mic_state() == nativeengine.MIC_RUNNING
+
+
+def test_it_keeps_the_ring_a_block_ahead_of_a_reader_without_the_clean_mic(nat, ring):
+    """The effect still reads the ring (an instance alive) but publishes no clean mic."""
+    assert nat.mic_start(SEND, ring.address(), -1) == 0
+    assert nat.mic_live() == 0
+    slot = ring.slots[0:1]
+    slot["owner"], slot["lead"] = 1, 1440
+    t0, made0 = time.perf_counter(), ring.write_pos
+    worst = 0
+    while time.perf_counter() - t0 < 0.4:
+        now = int((time.perf_counter() - t0) * SR)
+        slot["tick"], slot["read_pos"] = dm._tick(), made0 + now
+        time.sleep(0.003)
+        if time.perf_counter() - t0 > 0.05:
+            worst = min(worst, ring.write_pos - (made0 + int((time.perf_counter() - t0) * SR)))
+    assert worst > -B // 2, worst   # (never behind where the reader is)
+    assert nat.mic_stats()["clock"] > 0
 
 
 @pytest.mark.parametrize("what", ["publisher", "rate", "gap"])
-def test_it_hands_back_on_anything_odd(nat, ring, what):
+def test_it_starts_over_on_anything_odd(nat, ring, what):
+    """Another effect, another rate, a jump: it starts over there, as Python's pump does,
+    and goes on."""
     started(nat, ring)
     h = ring.h[0]
+    rate = SR
     if what == "publisher":
         publish(ring, sine(0, B), publisher=8)
-    elif what == "rate":   # (after its first look: it takes the rate it starts on)
-        time.sleep(0.05)
-        publish(ring, sine(0, B))
-        h["mic_rate"] = 44100
+    elif what == "rate":
+        rate = 44100
     else:
         h["mic_write_pos"] = int(h["mic_write_pos"]) + dm.MIC_CAPACITY
-    deadline = time.perf_counter() + 1.0
-    while nat.mic_state() != nativeengine.MIC_BACK and time.perf_counter() < deadline:
-        time.sleep(0.005)
-    assert nat.mic_state() == nativeengine.MIC_BACK
+    sent0 = nat.mic_stats()["sent"]
+    t0 = time.perf_counter()
+    k = 0
+    while time.perf_counter() - t0 < 0.3:   # (the clean mic goes on at its rate)
+        k += 1
+        while (d := t0 + k * 0.01 - time.perf_counter()) > 0:
+            time.sleep(d)
+        publish(ring, sine(0, rate // 100), publisher=8 if what == "publisher" else 7,
+                rate=rate)
+    st = nat.mic_stats()
+    assert nat.mic_state() == nativeengine.MIC_RUNNING and st["handbacks"] == 0
+    assert nat.mic_live() == rate
+    assert st["sent"] - sent0 >= 20 and st["clock"] == 0, st
     nat.mic_stop()
 
 
@@ -623,6 +677,67 @@ def test_the_stream_hands_its_steady_state_to_the_pump_and_takes_it_back(ring_fi
         s.close()
         w.close()
     assert sum(seen) >= rendered[0] - 2 * B
+    assert nat.mic_state() == nativeengine.MIC_OFF
+
+
+def test_the_pump_goes_on_while_the_clean_mic_stops_and_comes_back(ring_file, nat):
+    """The clean mic stops (the call ended, the effect left): the board's mic is back on its
+    own device (mic_stopped), and the pump keeps sending its sounds on its own clock; then it
+    comes back, at another rate. The pump runs the whole time."""
+    stops = []
+    s = dm.DirectMicStream(lambda out, f, t, st: out.fill(0), path=ring_file,
+                           mic_callback=lambda x, r: x, lead_s=0.03, native=Link(nat),
+                           mic_stopped=lambda: stops.append(1))
+    w = dm.RingWriter(ring_file)
+    eff = Effect(w)
+    try:
+        s.start()
+        eff.t.start()
+        assert wait_for(lambda: s._nat_on and s.mic_live)
+        eff.stop.set()
+        eff.t.join()
+        assert wait_for(lambda: not s.mic_live)
+        assert stops == [1] and s._nat_on
+        wp = w.write_pos
+        time.sleep(0.2)
+        assert w.write_pos - wp >= 15 * B   # (the sounds still go out, on time)
+        t0, k = time.perf_counter(), 0
+        while time.perf_counter() - t0 < 0.3:   # back, at 44.1 kHz
+            k += 1
+            while (d := t0 + k * 0.01 - time.perf_counter()) > 0:
+                time.sleep(d)
+            publish(w, sine(0, 441), rate=44100)
+        assert s.mic_live and s.mic_rate == 44100 and s._nat_on
+        assert stops == [1] and nat.mic_stats()["handbacks"] == 0
+    finally:
+        eff.stop.set()
+        s.close()
+        w.close()
+    assert nat.mic_state() == nativeengine.MIC_OFF
+
+
+def test_the_stream_hands_the_pump_its_clock_with_no_clean_mic(ring_file, nat):
+    """No clean mic ever came (an effect that only reads, or nobody yet): the pump takes over
+    keeping time too, and picks the clean mic up once it comes."""
+    s = dm.DirectMicStream(lambda out, f, t, st: out.fill(0), path=ring_file,
+                           mic_callback=lambda x, r: x, lead_s=0.03, native=Link(nat))
+    w = dm.RingWriter(ring_file)
+    eff = Effect(w)
+    try:
+        s.start()
+        assert wait_for(lambda: s._nat_on)
+        assert not s.mic_live and nat.mic_live() == 0
+        wp = w.write_pos
+        time.sleep(0.2)
+        assert w.write_pos - wp >= 15 * B and nat.mic_stats()["clock"] >= 15
+        eff.t.start()
+        assert wait_for(lambda: s.mic_live)
+        assert s._nat_on and nat.mic_live() == SR
+    finally:
+        eff.stop.set()
+        eff.t.join()
+        s.close()
+        w.close()
     assert nat.mic_state() == nativeengine.MIC_OFF
 
 

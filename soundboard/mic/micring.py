@@ -413,9 +413,11 @@ class DirectMicStream:
     thread then takes each block it took, runs `mic_callback` on it (the voice effects, the
     meter, mic check, recordings) and hands the voice back as an insert, used if it's in
     time, and renders the same stretch here without writing it, so every voice keeps its
-    place for when Python takes over again (anything the lane can't do, the mic stopping):
-it only moves the voices on, no mixing, unless something reads Python's mix.
-    Starting, restarting and every odd case stay here, as before."""
+    place for when Python takes over again (anything the lane can't do):
+    it only moves the voices on, no mixing, unless something reads Python's mix. The pump
+    also keeps time itself while the clean mic isn't coming, and starts over on it when it
+    comes back, at a new rate or from another effect, as this does; `mic_live` follows it.
+    Starting before the pump is on stays here."""
 
     samplerate = RATE
 
@@ -644,7 +646,8 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
 
     # ------------------------------------------------------------ the native pump
     def _native_try(self):
-        """In a steady state on the clean mic: hand it to the native pump, if it can."""
+        """In a steady state, on the clean mic or keeping time without it: hand it to the
+        native pump, if it can."""
         link = self._native
         if link is None or self._nat_on or time.perf_counter() < self._nat_retry:
             return
@@ -654,7 +657,9 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
                 self._nat_retry = time.perf_counter() + NATIVE_RETRY_S / 4
                 return
             link.engine.mic_flags(*link.flags())
-            r = link.engine.mic_start(link.lane, self._ring.address(), self._mic_pos)
+            # (-1: no clean mic, the pump keeps time itself until it comes)
+            r = link.engine.mic_start(link.lane, self._ring.address(),
+                                      self._mic_pos if self.mic_live else -1)
         except Exception:  # noqa: BLE001 - Python's pump goes on, as it always did
             self._log_once("native pump start")
         if r == 0:
@@ -694,6 +699,7 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
         link = self._link()
         nat = link.engine
         self._native_drain(insert=True)
+        self._native_live(nat.mic_live())
         ok = nat.mic_state() == 1   # nativeengine.MIC_RUNNING
         if ok:
             try:
@@ -708,13 +714,31 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
         self._native_end()
         return False
 
+    def _native_live(self, rate: int):
+        """The native pump takes the clean mic at `rate`, or (0) it stopped coming and the
+        pump keeps time itself: what _pump does when that happens, here too (the board's
+        mic goes back to its own device, or comes off it)."""
+        if rate:
+            if not self.mic_live or rate != self.mic_rate:   # (it started over on the mic)
+                self.mic_live, self.mic_rate = True, rate
+                self._publisher = int(self._ring._get("publisher"))
+                self._zeros_since = None
+        elif self.mic_live:
+            self.mic_live = False
+            self._zeros_since = None
+            self._fed_at = None
+            self._stopped()
+
     def _native_drain(self, insert: bool):
         nat = self._link().engine
         buf = self._nat_buf
         while True:
-            n, seq, end = nat.mic_take(buf)
+            n, seq, end, live = nat.mic_take(buf)
             if n <= 0:
                 return
+            if not live:   # (its own clock: nothing of the mic in it, only time going on)
+                self._render(n, BLOCK, write=False)
+                continue
             x = buf[:n].copy()
             if x.any():
                 self._zeros_since = None
@@ -834,6 +858,7 @@ it only moves the voices on, no mixing, unless something reads Python's mix.
         if need > 0:
             self._made += need
             self._render(need)
+            self._native_try()
         else:
             ring.heartbeat()
 
