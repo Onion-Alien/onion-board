@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import threading
 from typing import Any
 
 import numpy as np
@@ -412,6 +413,7 @@ class PumpVoice(_Keeps):
 
 _pump: PumpVoice | None = None
 _pump_failed = False
+_pump_lock = threading.Lock()
 
 
 _sound: dict[int, PumpVoice] = {}
@@ -433,16 +435,17 @@ def pump_voice(eng) -> PumpVoice | None:
     """The pump's chain, made in nativeengine.NativeEngine `eng`'s DLL, or None (it has no
     voice effects)."""
     global _pump, _pump_failed
-    if _pump is None and not _pump_failed:
-        got = (eng.lib, eng.hold)
-        try:
-            if int(eng.hold.ob_vfx_abi()) != ABI:
-                raise OSError("its voice effects are another version")
-            _pump = PumpVoice(got)
-        except Exception as ex:  # noqa: BLE001 - Python's insert makes the voice
-            log.warning("native voice chain not made: %s", ex)
-        _pump_failed = _pump is None
-    return _pump
+    with _pump_lock:   # (two threads at once made two chains, one never freed)
+        if _pump is None and not _pump_failed:
+            got = (eng.lib, eng.hold)
+            try:
+                if int(eng.hold.ob_vfx_abi()) != ABI:
+                    raise OSError("its voice effects are another version")
+                _pump = PumpVoice(got)
+            except Exception as ex:  # noqa: BLE001 - Python's insert makes the voice
+                log.warning("native voice chain not made: %s", ex)
+            _pump_failed = _pump is None
+        return _pump
 
 
 __all__ = ["SLOTS", "Twin", "attach", "all_native", "native_layer", "PumpVoice", "pump_voice",
