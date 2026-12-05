@@ -72,8 +72,8 @@ if ($InstallerOnly) {
     # MinGW-w64 (winget install BrechtSanders.WinLibs.POSIX.UCRT), bundled as directmic\.
     & $py scripts\directmic\build_directmic.py
     if ($LASTEXITCODE -ne 0) { throw "build_directmic.py failed (is MinGW-w64's g++ installed?)" }
-    # The audio maths in C++ (native\dsp): faster than the Python versions it stands in for,
-    # which still run if this DLL is missing. Bundled as dsp\.
+    # The audio maths in C++ (native\dsp): every filter and effect runs on it, and there's
+    # no Python stand-in, so the build stops without it. Bundled as dsp\.
     & $py scripts\buildtools\build_dsp.py
     if ($LASTEXITCODE -ne 0) { throw "build_dsp.py failed" }
     # The native playback engine (native\engine, miniaudio), loaded by

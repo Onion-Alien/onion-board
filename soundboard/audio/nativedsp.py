@@ -1,16 +1,17 @@
-"""The C++ audio maths (native/dsp/obdsp.cpp), or None when it isn't there.
+"""The C++ audio maths (native/dsp/obdsp.cpp): `LIB` and `HOLD`, None when it isn't there.
 
 `LIB` releases Python's lock for the call, `HOLD` keeps it. Waiting to get the lock back
 can cost more than a short filter does (another thread may hold it for a whole switch
 interval), so calls that take a few microseconds hold it, and only a long one lets go.
 
-Everything has a Python version, which runs when the DLL is missing or won't load: a run
-from source, or a platform it isn't built for. ONIONBOARD_NO_NATIVE_DSP=1 asks for that."""
+The app needs it: every sample goes through it, and there's no Python version to fall
+back on. A copy without it (a broken install) plays nothing and says to reinstall; dsp's
+filters raise (need()). From source, scripts/buildtools/build_dsp.py builds it (the tests
+do that themselves, tests/conftest.py)."""
 from __future__ import annotations
 
 import ctypes
 import logging
-import os
 import sys
 from ctypes import c_double, c_float, c_int, c_int64, c_void_p
 from pathlib import Path
@@ -77,15 +78,14 @@ def _declare(lib):
         ("ob_splice", [vp, ci, vp, ci, ci, vp, i64], ci),
         ("ob_fir", [vp, i64, ci, vp, ci, vp], ci),
         ("ob_fir_some", [vp, i64, vp, ci, i64, i64, vp], ci),
+        ("ob_running_min", [vp, ci, i64, i64, vp], ci),
+        ("ob_hermite", [vp, vp, vp, vp, ci, vp, ci, i64, vp], ci),
     ):
         f = getattr(lib, name)
         f.argtypes, f.restype = args, res
 
 
 def _load():
-    if os.environ.get("ONIONBOARD_NO_NATIVE_DSP"):
-        log.info("native audio maths switched off: using the Python versions")
-        return None, None
     path = _path()
     try:
         lib, hold = ctypes.CDLL(str(path)), ctypes.PyDLL(str(path))
@@ -94,9 +94,8 @@ def _load():
         if lib.ob_abi() != ABI:
             raise OSError(f"it's version {lib.ob_abi()}, this app needs {ABI}")
     except (OSError, AttributeError) as ex:
-        # expected from source; in an installed copy it means more CPU, not a broken app
-        log.log(logging.WARNING if getattr(sys, "frozen", False) else logging.INFO,
-                "native audio maths not loaded (%s): using the Python versions", ex)
+        log.error("native audio maths not loaded (%s): no sound until it's there (from "
+                  "source: scripts/buildtools/build_dsp.py; installed: reinstall)", ex)
         return None, None
     return lib, hold
 
@@ -104,6 +103,17 @@ def _load():
 LIB: Any
 HOLD: Any
 LIB, HOLD = _load()
+
+
+class Missing(RuntimeError):
+    """The DLL isn't loaded, so there's nothing to run the samples."""
+
+
+def need() -> None:
+    """Raise Missing unless the DLL is loaded."""
+    if LIB is None:
+        raise Missing(f"the audio maths ({NAME}) isn't loaded: reinstall Onion Board, or "
+                      "from source run scripts/buildtools/build_dsp.py")
 
 
 def check(code: int) -> None:
@@ -624,3 +634,41 @@ def buzz(n: int, rate: int, kind: int, p: np.ndarray, state: np.ndarray, count: 
                         None if out is None else out.ctypes.data)
     check(over)
     return amps, over
+
+
+def _as_float(a: Any) -> np.ndarray:
+    a = np.asarray(a)
+    return a if a.dtype in (np.float32, np.float64) else a.astype(np.float64)
+
+
+def running_min(x: np.ndarray, size: int) -> np.ndarray:
+    """dsp.running_min: out[i] = min(x[i : i + size]), len(x) - size + 1 values, in x's
+    dtype (float32 / float64 run as they are; anything else as float64 and back, exact for
+    the integers audio has)."""
+    x = np.asarray(x)
+    n = len(x)
+    if size < 1 or size > n:
+        raise ValueError("size must be between 1 and len(x)")
+    if size == 1:
+        return x.copy()
+    need()
+    w = np.ascontiguousarray(_as_float(x))
+    out = np.empty(n - size + 1, w.dtype)
+    check(HOLD.ob_running_min(w.ctypes.data, w.itemsize, n, int(size), out.ctypes.data))
+    return out if out.dtype == x.dtype else out.astype(x.dtype)
+
+
+def hermite(p0: Any, p1: Any, p2: Any, p3: Any, f: Any) -> Any:
+    """dsp.hermite: Catmull-Rom between p1 and p2 at fraction f, elementwise; the arguments
+    broadcast like numpy's and the result has numpy's dtype (the p's, or wider for f)."""
+    ps = [_as_float(p) for p in (p0, p1, p2, p3)]
+    fa = _as_float(f)
+    pt = np.result_type(*ps)
+    shape = np.broadcast_shapes(fa.shape, *(p.shape for p in ps))
+    ps = [np.ascontiguousarray(np.broadcast_to(p, shape), pt) for p in ps]
+    fa = np.ascontiguousarray(np.broadcast_to(fa, shape))
+    out = np.empty(shape, np.result_type(pt, fa.dtype))
+    need()
+    check(HOLD.ob_hermite(*(p.ctypes.data for p in ps), pt.itemsize, fa.ctypes.data,
+                          fa.itemsize, out.size, out.ctypes.data))
+    return out[()] if out.ndim == 0 else out
