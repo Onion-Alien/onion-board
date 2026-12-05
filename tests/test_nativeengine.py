@@ -388,6 +388,31 @@ def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
 
 
 @needs_dll
+def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
+    """A lane that stopped mixing (a device unplugged or asleep) never applies an unload:
+    the pad still plays everywhere else (loaded afresh), and no more are let go meanwhile."""
+    heard(nat, SEND)
+    x, y = tone(0.02), tone(0.02, 880.0)
+    for lane in (HEAR, SEND):
+        nat.play(lane, x, 1.0)
+        nat.play(lane, y, 1.0)
+        nat.render(lane, SR // 10)
+    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
+    nat._reaped = 0.0
+    nat._reap()                    # both asked to go; SEND (stalled) never takes it
+    settle(nat, HEAR)
+    assert nat.play(HEAR, x, 1.0)  # (was refused: the pad stayed silent)
+    assert nat.render(HEAR, 480).any()
+    nat._reaped = 0.0
+    nat._reap()
+    assert nat.held() == 3         # x twice (old and new), y once; the new x not let go
+    settle(nat, SEND)              # SEND mixes again: the old ones go
+    nat._reaped = 0.0
+    nat._reap()
+    assert not nat._leaving
+
+
+@needs_dll
 def test_closing_every_lane_lets_go_of_everything(nat):
     nat.play(HEAR, tone(), 1.0, loop=True)
     settle(nat)
