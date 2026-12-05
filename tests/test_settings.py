@@ -955,7 +955,8 @@ def test_tab_moves_from_the_category_list_into_the_page_and_out_again(window, qa
             first = QApplication.focusWidget()
             page = d.tabs.currentWidget()
             assert first is not d.categories, d.categories.item(row).text()
-            assert page.isAncestorOf(first), (d.categories.item(row).text(), first)
+            toasts = [t.text() for t in window.findChildren(QLabel, "toasttext") if t.isVisible()]
+            assert page.isAncestorOf(first), (d.categories.item(row).text(), first, toasts)
             QTest.keyClick(first, Qt.Key_Backtab)
             assert QApplication.focusWidget() is d.categories
             QTest.keyClick(d.categories, Qt.Key_Tab)
