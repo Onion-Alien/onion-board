@@ -748,6 +748,10 @@ static void writer_side(int lane, uint64_t seed) {
         int n = r.below(10) ? 1 + r.below(1024) : r.below(9000) - 100;
         for (int i = 0; i < 2 * 9000; ++i)
             x[i] = r.below(200) ? r.unit() * 2 - 1 : r.hostile();
+        // (the headphones' mic ring is the mic pump's while you hear yourself, which the
+        // Python side turns on: its mic thread writes it only while the pump doesn't)
+        if (lane == 1 && ring == 1)
+            ring = 0;
         write_(lane, ring, r.below(50) ? x : nullptr, n);
         if (r.below(4) == 0)
             Sleep(r.below(12));   // a stall: the ring runs dry
