@@ -292,15 +292,13 @@ class LinkBar(QFrame):
 
     def play_now(self, solo: bool = False) -> bool:
         """Play it now: over a link that's playing, not after it (Play once queues). A
-        download already running for another link finishes first, then this one's goes.
+        link that needs downloading takes the usual place in the Play download queue.
         `solo`: it plays as a pad's press does (the Community tab), stopping the sounds
         playing, as a pad's press stops a link."""
         if not self.url:
             return False
         self._now, self._now_solo = self.url, solo
-        ok = self.play_once()
-        self.move_to_front(self.url)
-        return ok
+        return self.play_once()
 
     def play_audio(self, data, gain: float, title: str, url: str, now: bool) -> bool:
         """Audio got elsewhere (a Community upload, `url` its key), played the way a
@@ -318,8 +316,8 @@ class LinkBar(QFrame):
 
     def _queue(self, kind: str) -> bool:
         """Another sound's download is running: an Add waits at the back of the queue,
-        a Play goes next. Clicking both Add and Play on a waiting link merges them into
-        one Add-then-Play entry so it downloads once and plays from that."""
+        a Play joins after earlier Plays and before Adds. Clicking both Add and Play
+        on a waiting link merges them into one download."""
         if self.url == self._busy_url and kind == self._busy:
             return True   # already running: don't import the same sound twice
         existing = next((i for i, q in enumerate(self._queue_list) if q["url"] == self.url),
@@ -332,27 +330,23 @@ class LinkBar(QFrame):
             q["kind"] = "add"
             q["also_play"] = True
             if kind == "play":
+                # It joins the Plays based on when Play was clicked, even if Add was early.
                 self._queue_list.pop(existing)
-                at = max((i + 1 for i, x in enumerate(self._queue_list)
-                          if x["kind"] == "play" or x.get("also_play")), default=0)
-                self._queue_list.insert(at, q)
-            self.queue_updated.emit(list(self._queue_list))
-            self.queued.emit(self.url, kind)
-            return True
-        pick = {"url": self.url, "title": self.title, "kind": kind, "seconds": self._secs}
-        if kind == "play":
-            # a Play goes before the Adds waiting (the running download keeps going)
-            # and after the Plays already waiting, so they play in the order clicked
-            at = max((i + 1 for i, q in enumerate(self._queue_list)
-                      if q["kind"] == "play" or q.get("also_play")), default=0)
-            self._queue_list.insert(at, pick)
-        elif len(self._queue_list) >= MAX_QUEUED:
+                self._queue_list.append(q)
+        elif kind == "add" and len(self._queue_list) >= MAX_QUEUED:
             busy.toast(self.window(), _("Queue is full"), "warn")
             return False
         else:
-            self._queue_list.append(pick)
+            self._queue_list.append(
+                {"url": self.url, "title": self.title, "kind": kind, "seconds": self._secs})
+        if kind == "play":
+            # Restore Play priority even if a waiting Add was manually moved to the front.
+            # The stable sort keeps the order within each group.
+            self._queue_list.sort(key=lambda q: q["kind"] == "add" and not q.get("also_play"))
         self.queue_updated.emit(list(self._queue_list))
         self.queued.emit(self.url, kind)
+        if existing is not None:
+            return True
         usage.used("dl-queue")
         name = html.escape(self.title or self._host())
         self._say(_("<b>{name}</b> is next: waiting for the download before it to finish…",
