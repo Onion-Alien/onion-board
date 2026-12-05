@@ -369,6 +369,9 @@ class Ring:
             self.prefill = int(rate * self.prefill_s)   # jitter cushion before (re)starting
             self.max_fill = int(rate * self.max_s)      # beyond this, skip ahead (latency)
             self.max_prefill = max(self.prefill, int(rate * self.grow_to_s))
+            self.base_prefill = self.prefill
+            self._calm = 0                 # frames read since it last ran dry
+            self._calm_after = rate * 30   # ...before a grown cushion shrinks back a step
             self.fade = max(1, int(rate * self.FADE_S))
             self._stop_left = 0   # frames left of a fade_out()
             self._fade_in = True
@@ -551,6 +554,7 @@ class Ring:
                 # the cushion to refill (a bigger one next time if it can grow)
                 self.primed = False
                 self._acc = 0.0
+                self._calm = 0
                 self.underruns += 1
                 self._glitched()
                 self.prefill = min(self.max_prefill, int(self.prefill * 1.5))
@@ -590,7 +594,20 @@ class Ring:
                     out[:k] *= np.linspace(0, 1, k, dtype=np.float32)[:, None]
             if self.auto_drift and not self.track_drift:
                 self._estimate(n)
+            self._calm_down(n)
             return out
+
+    def _calm_down(self, n: int):
+        """Thirty seconds without running dry: a quarter of the cushion grown since
+        (prefill over base_prefill) goes back, so one bad moment doesn't cost latency
+        for the rest of the session. Drift tracking drains the fill at its usual 2 %
+        at most, so nothing is heard; without it the smaller cushion applies from the
+        next priming."""
+        self._calm += n
+        if self.prefill > self.base_prefill and self._calm >= self._calm_after:
+            self._calm = 0
+            less = self.prefill - (self.prefill - self.base_prefill + 3) // 4
+            self.prefill = max(less, self.base_prefill)
 
     def _peek_at(self, k: int) -> np.ndarray:
         """Frame k after the read position, as (1, CH)."""

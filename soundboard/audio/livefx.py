@@ -234,11 +234,20 @@ class LiveFx:
     def _knob(self, key: str, a: float, y: np.ndarray, run) -> np.ndarray:
         """One effect knob: `run(a, y)` is its output at amount `a`. Once the knob
         hits 0 it keeps running at its last amount while the output crossfades back
-        to the dry `y` (dropping it at once clicked and cut the echo's tail off)."""
+        to the dry `y` (dropping it at once clicked and cut the echo's tail off).
+        Raised again mid fade-out, it backs up the same ramp from where it had got
+        to, rather than jumping straight to the full wet sound (a click)."""
         if a:
-            self._gone.pop(key, None)
+            pos = self._gone.pop(key, 0)
             self._last[key] = a
-            return run(a, y)
+            if pos <= 0:
+                return run(a, y)
+            n = len(y)
+            wet = run(a, y)
+            ramp = np.clip(1 - (pos - np.arange(1, n + 1, dtype=F32)) / F32(FADE), 0, 1)
+            if pos - n > 0:
+                self._gone[key] = pos - n
+            return (y + (wet - y) * ramp[:, None]).astype(F32, copy=False)
         if key not in self._fx:
             return y
         pos = self._gone.get(key, 0)
