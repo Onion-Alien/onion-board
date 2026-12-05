@@ -133,7 +133,7 @@ EDIT_SETTINGS = ("name", "colour", "picture", "hotkey", "press", "loop", "hold",
                  "volume", "trim", "speed", "pitch", "keep-pitch", "knobs", "boost",
                  "reverse", "eq", "effects", "voice", "fades", "wait", "cooldown")
 # Settings' pages (settings.SettingsDialog's page keys, without Show advanced)
-SETTINGS_PAGES = ("audio", "appearance", "hotkeys", "tabs", "general", "about",
+SETTINGS_PAGES = ("audio", "appearance", "hotkeys", "tabs", "storage", "general", "about",
                   "overlay", "privacy", "connection", "data", "updates", "help",
                   "remote", "achievements")
 # what else is counted, only ever these names (see the docstring)
