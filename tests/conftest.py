@@ -310,11 +310,15 @@ def _a_fresh_native_engine():
     from soundboard.audio.engine import Engine
     real_init = Engine.__init__
 
+    made = []
+
     def init(self, *a, **k):   # (the app has one Engine: a test's next one starts clear)
         real_init(self, *a, **k)
         if n is not None and getattr(self, "native", None) is n:
-            from enginemix import fresh_lanes
-            fresh_lanes(n)
+            if made:   # (the first one has the lanes as they were cleared above)
+                from enginemix import fresh_lanes
+                fresh_lanes(n)
+            made.append(True)
     Engine.__init__ = init
     try:
         yield n
