@@ -32,6 +32,7 @@ TAB_PAD = 15        # the tab's room right of "All sounds" (the hover's 11 + its
 HOVER_GAP = 4       # the hover's room inside the tab's edges, the same on all four sides
 CARD_R = 12         # the player card's corners (themesheet.py: QFrame#transport)
 PILL_TEXT_W = 200   # the Now playing pill's name at most, then "…"
+PILL_GAP = 8        # the tab's room right of the pill
 
 
 class FoldHeader(QAbstractButton):
@@ -167,11 +168,12 @@ class FoldHeader(QAbstractButton):
         """The tab's width: the chevron, the title and what they change, then room for
         its curve (and Now playing, when it shows). The header row is the card's width,
         the tab only this much of it."""
-        w = self._words_w()
-        if not self.pill.isHidden():   # sub | 2 | divider | 2 | Now playing | pill
+        w = self._words_w() + TAB_PAD
+        if not self.pill.isHidden():   # sub | 2 | divider | 2 | Now playing | pill, then
+            # the pill's gap above and below on its right too
             w += (5 * self._row.spacing() + 5 + self.np_title.sizeHint().width()
-                  + self.pill.sizeHint().width())
-        return min(w + TAB_PAD, self.width())
+                  + self.pill.sizeHint().width() - TAB_PAD + PILL_GAP)
+        return min(w, self.width())
 
     def tab_top(self) -> int:
         """How far the card's top edge is above this row (the tab starts there)."""
