@@ -343,6 +343,10 @@ class NativeEngine:
             r = self.lib.ob_eng_open(lane, (name or "").encode("utf-8"), 1 if null else 0,
                                      PERIOD_MS)
             self._opened(lane, (name or "") if r == 0 else None)
+        if r == -4:
+            log.warning("native engine lane %d: more than one device is called %r; not "
+                        "guessing which", lane, name)
+            return False
         if r:
             log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
