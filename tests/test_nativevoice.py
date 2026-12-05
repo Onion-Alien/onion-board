@@ -75,11 +75,12 @@ def twins(monkeypatch):
     monkeypatch.setattr(critters, "fetch", lambda *a, **k: None)
     monkeypatch.setattr(critters, "stretch_later", lambda *a, **k: None)
     DICE[0] = True
+    # put back what the next file finds (not "looked for and not there": that sticks)
+    monkeypatch.setattr(native, "_libs", native._libs)
     native.use(LIBS)
     LIBS[1].ob_vfx_still(1)
     voicefx.set_light(False)
     yield
-    native.use(None)
     LIBS[1].ob_vfx_still(0)
     voicefx.set_light(False)
 
