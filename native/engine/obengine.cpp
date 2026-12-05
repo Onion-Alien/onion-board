@@ -93,10 +93,10 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 17;
+constexpr int ABI = 18;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
-constexpr int MAX_COPIES = 4;          // Also play on devices (LANE_COPY + k)
+constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
 constexpr int LANES = 3 + MAX_COPIES;  // LANE_SEND, LANE_HEAR, LANE_STREAM, the copies
 constexpr int LANE_HEAR = 1, LANE_COPY = 3;
 constexpr int MAX_VOICES = 256;        // per lane
@@ -127,6 +127,7 @@ constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sou
 // (Redline's 0.1-10x live, times a sound's own 0.25-4x)
 constexpr double MIN_SPEED = 0.025, MAX_SPEED = 40.0;
 constexpr double MAX_ST = 80.0;   // semitones (Redline + Keep pitch reaches ~76)
+constexpr double AA_DB = 70.0;         // (engineparts.AA_DB: aa_own)
 constexpr int AA_MAX = 1023;
 constexpr int MAX_LINE = 256;          // points in a sound's volume line (more: thinned first)
 constexpr int LINE_Q = 64;             // volume lines queued per lane (a power of two)
@@ -222,7 +223,8 @@ struct Voice {
     int loop, preview, fixed;
     i64 xf;       // loop crossfade frames (0: none)
     double pos;     // frames into the sound
-    double speed;
+    double speed;   // its frames read per lane frame before the live speed: a sound at another
+                    // rate read as it is (its rate / RATE: EngineRender._render's step)
     float gain, gnow;
     float gate, target, step;   // fade gain, where it heads, per frame
     float tail;     // frames of the fade-out before a one-shot's end (0: none)
@@ -540,6 +542,12 @@ struct Lane {
     // scratch
     float bus[CHUNK * CH], snd[CHUNK * CH], in[CHUNK * CH], mic[CHUNK * CH], tmp[CHUNK * CH];
     double dw[4 * CHUNK];
+    // the lowpass for a voice read faster than 1 at a step of its own (aa_own), by its speed
+    struct OwnAa {
+        int key = -1, n = 0;
+        float h[AA_MAX];
+    } aa_own[2];
+    int aa_next = 0;
     // what Python reads
     std::atomic<float> peak{0.0f};
     std::atomic<float> play{0.0f};   // what's playing, before the mic (EngineBus._bus's)
@@ -703,9 +711,9 @@ inline float line_gain(const Line &ln, double sec) {
 }
 
 // the line's level at frame i of a block that starts at p0, read at sp (in float32 as
-// EngineRender._render has it: at = p_start + vspeed * arange, over per_s)
+// EngineRender._render has it: at = p_start + vspeed * arange, over per_s = RATE * step)
 inline float line_at(const Voice &v, float p0, float sp, int i) {
-    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)RATE));
+    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)));
 }
 
 void apply(Lane *L, const Cmd &m) {
@@ -757,7 +765,7 @@ void apply(Lane *L, const Cmd &m) {
             v->gate = v->target = 1.0f;
             v->step = 0.0f;
         }
-        v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? m.c * RATE : 0.0f;
+        v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? (float)(m.c * RATE * m.speed) : 0.0f;
         v->line.n = 0;
         if (m.flag & F_LINE) {   // its line came first (ob_eng_line): it's queued or held
             take_lines(L);
@@ -846,6 +854,49 @@ inline float gate_step(Voice &v) {
         v.gate = g;
     }
     return g;
+}
+
+// engineparts._aa_taps(sp): the lowpass ahead of a read at sp (> 1) for a voice at a step of
+// its own (a sound at another rate), as Python makes it for that voice's own speed; Params' (and
+// a stage's) are for the live speed alone. Made on the lane's thread when its speed changes.
+double bessel_i0(double x) {   // (numpy.kaiser's)
+    double sum = 1.0, term = 1.0, q = x * x / 4.0;
+    for (int k = 1; k < 200 && term > 1e-17 * sum; ++k) {
+        term *= q / ((double)k * (double)k);
+        sum += term;
+    }
+    return sum;
+}
+
+const float *aa_own(Lane *L, double sp, int *n) {
+    const int key = (int)floor(sp * 1000.0 + 0.5);   // round(speed, 3)
+    for (auto &c : L->aa_own)
+        if (c.key == key) {
+            *n = c.n;
+            return c.h;
+        }
+    auto &c = L->aa_own[L->aa_next++ & 1];
+    const double k = key / 1000.0, pi = 3.14159265358979323846;
+    const double width = 0.2 / k, beta = 0.1102 * (AA_DB - 8.7);
+    int taps = (int)ceil((AA_DB - 8.0) / (2.285 * 2.0 * pi * width)) | 1;
+    if (taps > AA_MAX)
+        taps = AA_MAX;
+    const double i0b = bessel_i0(beta);
+    float sum = 0.0f;
+    for (int i = 0; i < taps; ++i) {
+        const double t = (double)(i - taps / 2) / k;
+        const double sinc = t == 0.0 ? 1.0 : sin(pi * t) / (pi * t);
+        const double r = taps > 1 ? 2.0 * i / (double)(taps - 1) - 1.0 : 0.0;
+        const double win = bessel_i0(beta * sqrt(fmax(0.0, 1.0 - r * r))) / i0b;
+        c.h[i] = (float)(sinc / k * win);
+        sum += c.h[i];
+    }
+    for (int i = 0; i < taps; ++i)
+        c.h[i] /= sum;
+    c.key = key;
+    c.n = taps;
+    *n = taps;
+    return c.h;
 }
 
 // a voice read at `sp` source frames per frame (EngineRender._render_speed): the frames the
@@ -973,7 +1024,9 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
             continue;
         }
         if (fabs(sp - 1.0) >= 1e-4) {
-            p = read_at_speed(L, v, out, frames, p, sp, g0, dg, aa, aa_n);
+            int an = aa_n;
+            const float *a = (v.speed != 1.0 && sp > 1.0 + 1e-4) ? aa_own(L, sp, &an) : aa;
+            p = read_at_speed(L, v, out, frames, p, sp, g0, dg, a, an);
         } else {
             const float pf = (float)p, spf = (float)sp;
             p = (double)(i64)p;   // (EngineRender._render reads whole frames at speed 1)
@@ -2131,8 +2184,9 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
     double p = p0;
     const bool fast = sp > 1.0 + 1e-4;
     if (fabs(sp - 1.0) >= 1e-4) {
-        p = read_at_speed(L, v, b, frames, p, sp, 1.0f, 0.0f, fast ? sg.set.aa : nullptr,
-                          fast ? sg.set.aa_n : 0, true);
+        int an = fast ? sg.set.aa_n : 0;
+        const float *a = !fast ? nullptr : (v.speed != 1.0 ? aa_own(L, sp, &an) : sg.set.aa);
+        p = read_at_speed(L, v, b, frames, p, sp, 1.0f, 0.0f, a, an, true);
     } else {
         p = (double)(i64)p;
         for (int i = 0; i < frames; ++i) {

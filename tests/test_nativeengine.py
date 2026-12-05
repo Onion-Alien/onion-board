@@ -331,14 +331,14 @@ def test_bad_calls_are_refused(nat):
     assert not h.ob_eng_play(HEAR, 1, 0, float("nan"), 0, 0, 0.0, 0.0, 1.0)
     assert not h.ob_eng_play(HEAR, 1, 0, 1.0, 0, 0, 0.0, 0.0, 9.0)          # speed
     assert not h.ob_eng_play(HEAR, 1, 0, 1.0, 0, -5, 0.0, 0.0, 1.0)         # start
-    assert not h.ob_eng_play(7, 1, 0, 1.0, 0, 0, 0.0, 0.0, 1.0)             # lane
+    assert not h.ob_eng_play(nativeengine.NLANES, 1, 0, 1.0, 0, 0, 0.0, 0.0, 1.0)             # lane
     assert h.ob_eng_load(None, 10, 0) == -1
     assert h.ob_eng_load(x.ctypes.data, 0, 0) == -1
     assert h.ob_eng_load(x.ctypes.data, 10, 7) == -1
     assert not h.ob_eng_seek(HEAR, 5, float("inf"))
     assert not h.ob_eng_kill(HEAR, 0)
     assert h.ob_eng_state(5000) == -1
-    assert h.ob_eng_open(9, None, 1, 10) == -1
+    assert h.ob_eng_open(nativeengine.NLANES + 2, None, 1, 10) == -1
     assert not h.ob_eng_write(HEAR, 99, x.ctypes.data, 10)
     assert not h.ob_eng_params(HEAR, None, 4)
     p = nativeengine.Params()
