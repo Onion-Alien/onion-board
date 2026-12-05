@@ -562,6 +562,9 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.mini_name.setText(text)   # hides itself when it has no room
         for p in self.editctl.players():
             p.set_name(text, self.np_name.toolTip())
+        dock = getattr(self, "live_dock", None)
+        if dock is not None:   # the Live controls tab's Now playing pill
+            dock.header.set_playing("" if text == _("Pick a sound") else text)
         if text == _("Pick a sound"):   # nothing picked: no time either
             self._set_np_time("")
 
