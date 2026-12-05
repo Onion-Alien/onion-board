@@ -29,7 +29,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 18
+ABI = 19
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -217,6 +217,7 @@ def _declare(lib):
         ("ob_mp_start", [i, vp, i64], i),
         ("ob_mp_stop", [], i64),
         ("ob_mp_state", [], i),
+        ("ob_mp_wait", [i], i),
         ("ob_mp_live", [], i),
         ("ob_mp_flags", [i, i, i], None),
         ("ob_mp_take", [vp, i, vp], i),
@@ -685,6 +686,11 @@ class NativeEngine:
     def mic_state(self) -> int:
         """MIC_OFF, MIC_RUNNING or MIC_BACK (it handed back by itself: mic_stop)."""
         return int(self.hold.ob_mp_state())
+
+    def mic_wait(self, secs: float) -> bool:
+        """Wait, without Python's lock, until the pump hands over a block (mic_take) or
+        `secs` pass. False: it can't wait here (not started, or not on this system)."""
+        return int(self.lib.ob_mp_wait(max(0, int(secs * 1000)))) >= 0
 
     def mic_live(self) -> int:
         """The rate it takes the clean mic at, or 0: the clean mic isn't coming, the pump
