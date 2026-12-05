@@ -391,9 +391,15 @@ gitleaks, ruff and pytest:
   (`scripts/pick_tests.py`: tests that import a changed module or name a changed file;
   all of them when `conftest.py`, `pyproject.toml`, the requirements, the workflow or a
   hub (`ui/window/mainwindow.py`, `engine.py`, `library.py`, `settings.py`) changes; none for
-  a change no test is about, like the changelog). A newer push cancels the unfinished run.
+  a change no test is about, like the changelog), without the slow ones: each test that
+  took a second or more in a full run, listed in `scripts/slow_tests.json`
+  (`pytest --quick` leaves them out). They're a quarter of the tests but over 90% of
+  the time, so a PR's run takes minutes instead of a quarter of an hour. Label a PR
+  `full-tests` to run them on it too. A newer push cancels the unfinished run.
+  `python scripts/pick_tests.py --refresh-times DIR...` remakes the list (and the job
+  split) from a few full runs' `times-*` reports.
 - **On main after a merge**, and when the workflow is run by hand on a branch: the
-  whole suite.
+  whole suite, slow tests included.
 - **Every night** the whole suite runs on main, and its `flaky-trend` job fails when a
   test needed a rerun that didn't the night before (the run's summary lists them).
 
