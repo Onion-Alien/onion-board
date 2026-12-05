@@ -770,9 +770,11 @@ static void mic_side(uint64_t seed) {
             u64 wp = __atomic_load_n((uint64_t *)(h + 56), __ATOMIC_ACQUIRE);
             float *mic = (float *)(h + RING_HEADER + (size_t)RING_CAP * 4);
             for (int i = 0; i < n; ++i)
-                for (int c = 0; c < 2; ++c)
-                    mic[((wp + i) & (RING_MIC_CAP - 1)) * 2 + c] =
-                        r.below(100) ? r.unit() - 0.5f : r.hostile();
+                for (int c = 0; c < 2; ++c) {   // (the pump reads them as atomics)
+                    float v = r.below(100) ? r.unit() - 0.5f : r.hostile();
+                    __atomic_store(&mic[((wp + i) & (RING_MIC_CAP - 1)) * 2 + c], &v,
+                                   __ATOMIC_RELAXED);
+                }
             int odd = r.below(60);
             if (odd == 0)
                 publisher = r.next();
