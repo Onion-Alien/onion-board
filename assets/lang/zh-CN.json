@@ -5569,5 +5569,7 @@
   "Max": "最大",
   "Quiet": "安静",
   "Quieter": "调小",
-  "Volume presets and an exact volume": "音量预设和精确音量"
+  "Volume presets and an exact volume": "音量预设和精确音量",
+  "Back to “{name}”": "恢复为“{name}”",
+  "Double-click to rename it.": "双击即可重命名。"
 }

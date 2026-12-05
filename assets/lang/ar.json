@@ -6084,5 +6084,7 @@
   "Max": "أقصى",
   "Quiet": "هادئ",
   "Quieter": "أخفض",
-  "Volume presets and an exact volume": "إعدادات صوت جاهزة ومستوى دقيق"
+  "Volume presets and an exact volume": "إعدادات صوت جاهزة ومستوى دقيق",
+  "Back to “{name}”": "العودة إلى ”{name}“",
+  "Double-click to rename it.": "انقر نقرًا مزدوجًا لإعادة التسمية."
 }

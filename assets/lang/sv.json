@@ -5672,5 +5672,7 @@
   "Max": "Max",
   "Quiet": "Tyst",
   "Quieter": "Lägre",
-  "Volume presets and an exact volume": "Volymval och exakt volym"
+  "Volume presets and an exact volume": "Volymval och exakt volym",
+  "Back to “{name}”": "Tillbaka till ”{name}”",
+  "Double-click to rename it.": "Dubbelklicka för att byta namn."
 }

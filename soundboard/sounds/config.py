@@ -433,6 +433,7 @@ class Config:
     # engine.Engine.set_copy_devices)
     also_send: list[str] = field(default_factory=list)
     sound_vol: float = 1.0
+    sound_vol_name: str = ""          # Sounds for others renamed (double-click), "" = ours
     mic_vol: float = 1.0
     mon_vol: float = 0.7
     mic_enabled: bool = True

@@ -5775,5 +5775,7 @@
   "Max": "Макс.",
   "Quiet": "Тихо",
   "Quieter": "Тихіше",
-  "Volume presets and an exact volume": "Готові рівні й точна гучність"
+  "Volume presets and an exact volume": "Готові рівні й точна гучність",
+  "Back to “{name}”": "Повернути «{name}»",
+  "Double-click to rename it.": "Двічі клацни, щоб перейменувати."
 }

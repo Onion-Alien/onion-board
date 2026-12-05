@@ -5672,5 +5672,7 @@
   "Max": "Max",
   "Quiet": "Faible",
   "Quieter": "Moins fort",
-  "Volume presets and an exact volume": "Volumes rapides et volume précis"
+  "Volume presets and an exact volume": "Volumes rapides et volume précis",
+  "Back to “{name}”": "Revenir à « {name} »",
+  "Double-click to rename it.": "Double-clique pour le renommer."
 }

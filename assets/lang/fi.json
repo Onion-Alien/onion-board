@@ -5672,5 +5672,7 @@
   "Max": "Maks.",
   "Quiet": "Hiljainen",
   "Quieter": "Hiljemmalle",
-  "Volume presets and an exact volume": "Äänenvoimakkuuden pikavalinnat ja tarkka arvo"
+  "Volume presets and an exact volume": "Äänenvoimakkuuden pikavalinnat ja tarkka arvo",
+  "Back to “{name}”": "Takaisin: ”{name}”",
+  "Double-click to rename it.": "Nimeä uudelleen kaksoisnapsauttamalla."
 }

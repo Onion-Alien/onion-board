@@ -5672,5 +5672,7 @@
   "Max": "Maks",
   "Quiet": "Stille",
   "Quieter": "Lavere",
-  "Volume presets and an exact volume": "Volumvalg og nøyaktig volum"
+  "Volume presets and an exact volume": "Volumvalg og nøyaktig volum",
+  "Back to “{name}”": "Tilbake til «{name}»",
+  "Double-click to rename it.": "Dobbeltklikk for å gi nytt navn."
 }

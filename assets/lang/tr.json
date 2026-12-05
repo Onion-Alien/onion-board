@@ -5672,5 +5672,7 @@
   "Max": "Maks.",
   "Quiet": "Sessiz",
   "Quieter": "Daha kısık",
-  "Volume presets and an exact volume": "Hazır ses düzeyleri ve tam ses düzeyi"
+  "Volume presets and an exact volume": "Hazır ses düzeyleri ve tam ses düzeyi",
+  "Back to “{name}”": "“{name}” adına dön",
+  "Double-click to rename it.": "Yeniden adlandırmak için çift tıkla."
 }

@@ -118,16 +118,19 @@ def icon_only(button: QPushButton) -> Callable[[bool], None]:
 
 
 def label_icon(label: QLabel, name: str) -> Callable[[bool], None]:
-    """A label's words become an icon; its tooltip and accessible name still say them."""
+    """A label's words become an icon; its tooltip and accessible name still say them.
+    The words it gets back are its "full_text" property when it has one (a title the
+    user renamed meanwhile), else the ones it had."""
     full = label.text()
-    label.setAccessibleName(full)
+    if not label.accessibleName():
+        label.setAccessibleName(full)
 
     def apply(compact: bool):
         if compact:
             icons.set_label_icon(label, name)
         else:
             icons.clear_label_icon(label)
-            label.setText(full)
+            label.setText(label.property("full_text") or full)
         touch(label)
     return apply
 

@@ -5672,5 +5672,7 @@
   "Max": "Max",
   "Quiet": "Zacht",
   "Quieter": "Zachter",
-  "Volume presets and an exact volume": "Volumevoorkeuzes en exact volume"
+  "Volume presets and an exact volume": "Volumevoorkeuzes en exact volume",
+  "Back to “{name}”": "Terug naar ‘{name}’",
+  "Double-click to rename it.": "Dubbelklik om de naam te wijzigen."
 }

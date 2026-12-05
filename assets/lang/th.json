@@ -5569,5 +5569,7 @@
   "Max": "สูงสุด",
   "Quiet": "เบา",
   "Quieter": "เบาลง",
-  "Volume presets and an exact volume": "ระดับเสียงสำเร็จรูปและระดับเสียงที่แน่นอน"
+  "Volume presets and an exact volume": "ระดับเสียงสำเร็จรูปและระดับเสียงที่แน่นอน",
+  "Back to “{name}”": "กลับเป็น “{name}”",
+  "Double-click to rename it.": "ดับเบิลคลิกเพื่อเปลี่ยนชื่อ"
 }
