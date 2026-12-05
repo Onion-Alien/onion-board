@@ -29,7 +29,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 19
+ABI = 20
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -213,6 +213,8 @@ def _declare(lib):
         ("ob_eng_playing", [i], f),
         ("ob_eng_voices", [i], i),
         ("ob_eng_stats", [i, vp], None),
+        ("ob_eng_counters", [vp, i], i),
+        ("ob_eng_lane_counters", [i, vp, i], i),
         ("ob_eng_render", [i, vp, i], i),
         ("ob_mp_start", [i, vp, i64], i),
         ("ob_mp_stop", [], i64),
@@ -682,6 +684,31 @@ class NativeEngine:
         a = (c_int64 * 3)()
         self.hold.ob_eng_stats(lane, ctypes.addressof(a))
         return int(a[0]), int(a[1]), int(a[2])
+
+    COUNTERS = ("lanes_made", "lanes_open", "big_blocks", "big_bytes", "pitch_bufs",
+                "pump_wakes", "pump_live_wakes")
+    LANE_COUNTERS = ("mode", "stage_slots", "stage_pitch_bufs", "callback_max_ns",
+                     "late_callbacks", "aa_misses", "idle_skips", "limiter_skips")
+    CALLBACK_BINS = 16
+
+    def counters(self) -> dict[str, int]:
+        """What the engine holds and how often the mic pump wakes (for measuring only):
+        COUNTERS' names to their values."""
+        a = (c_int64 * len(self.COUNTERS))()
+        n = self.hold.ob_eng_counters(ctypes.addressof(a), len(a))
+        return {k: int(a[j]) for j, k in enumerate(self.COUNTERS[:n])}
+
+    def lane_counters(self, lane: int) -> dict:
+        """A lane's numbers (for measuring only): LANE_COUNTERS' names to their values, and
+        "callback_us", the callbacks by time (entry k: from 2**k to 2**(k+1) microseconds).
+        Empty if the lane was never used."""
+        a = (c_int64 * (len(self.LANE_COUNTERS) + self.CALLBACK_BINS))()
+        n = self.hold.ob_eng_lane_counters(lane, ctypes.addressof(a), len(a))
+        if n <= 0:
+            return {}
+        out = {k: int(a[j]) for j, k in enumerate(self.LANE_COUNTERS)}
+        out["callback_us"] = [int(v) for v in a[len(self.LANE_COUNTERS):n]]
+        return out
 
     def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)

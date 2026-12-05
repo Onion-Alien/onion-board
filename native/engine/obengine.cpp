@@ -93,7 +93,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 19;
+constexpr int ABI = 20;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -157,6 +157,7 @@ constexpr int REV_PRE = 480;           // Reverb's 10 ms pre-delay
 constexpr int REV_WORDS = 16384;       // a reverb channel's state, in doubles (ob_reverb_bytes)
 enum { K_BASS, K_TREBLE, K_MUFFLE, K_REVERB, K_ECHO, K_CRUNCH, K_N };   // livefx.PARAMS
 enum { FX_CRUNCH, FX_ECHO, FX_REVERB, FX_N };
+constexpr int CB_BINS = 16;            // a callback's time, log2 of microseconds (ob_eng_lane_counters)
 
 // a sound's state (Sound::state): Python moves FREE -> READY (load) and RELEASED -> FREE
 // (forget); the last lane to apply its unload moves READY -> RELEASED
@@ -564,6 +565,11 @@ struct Lane {
     std::atomic<float> play{0.0f};   // what's playing, before the mic (EngineBus._bus's)
     std::atomic<int> active{0};
     std::atomic<i64> callbacks{0}, frames{0}, dropped{0};
+    // only for measuring (ob_eng_lane_counters), written by the audio thread alone
+    std::atomic<i64> cb_max_ns{0}, late{0}, aa_miss{0}, idle_skips{0}, lim_skips{0};
+    std::atomic<i64> cb_hist[CB_BINS] = {};
+    i64 last_ns = 0;            // when the last callback started (0: none since it was reset)
+    int last_frames = 0;
     // odd while it mixes, one more each time it starts or ends: a sound's second taken back
     // is freed once every lane has been out of mix() since (ob_eng_mixing)
     std::atomic<uint64_t> mixing{0};
@@ -587,21 +593,46 @@ std::atomic<int> g_epoch[LANES];   // one more each time a lane closes (made or 
 // the lane if it's been made (any thread)
 inline Lane *lane_if(int k) { return g_lane[k].load(std::memory_order_acquire); }
 
+// only for measuring (ob_eng_counters): big blocks held and their bytes, pitch buffers made
+std::atomic<i64> g_big_n{0}, g_big_bytes{0}, g_pitch_bufs{0};
+
 // `bytes` of zeroes (nullptr: no memory): straight from the system for anything big, so its
 // untouched pages cost nothing in RAM
 void *big_alloc(size_t bytes) {
 #if defined(_WIN32)
-    return VirtualAlloc(nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    void *p = VirtualAlloc(nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 #else
-    return calloc(1, bytes);
+    void *p = calloc(1, bytes);
 #endif
+    if (p) {
+        g_big_n.fetch_add(1, std::memory_order_relaxed);
+        g_big_bytes.fetch_add((i64)bytes, std::memory_order_relaxed);
+    }
+    return p;
 }
-void big_free(void *p) {
+void big_free(void *p, size_t bytes) {
+    if (!p)
+        return;
+    g_big_n.fetch_sub(1, std::memory_order_relaxed);
+    g_big_bytes.fetch_sub((i64)bytes, std::memory_order_relaxed);
 #if defined(_WIN32)
-    if (p)
-        VirtualFree(p, 0, MEM_RELEASE);
+    VirtualFree(p, 0, MEM_RELEASE);
 #else
     free(p);
+#endif
+}
+
+// a steady clock in nanoseconds (callback timing)
+inline i64 clock_ns() {
+#if defined(_WIN32)
+    static const double ns = [] { LARGE_INTEGER v; QueryPerformanceFrequency(&v); return 1e9 / (double)v.QuadPart; }();
+    LARGE_INTEGER c;
+    QueryPerformanceCounter(&c);
+    return (i64)((double)c.QuadPart * ns);
+#else
+    timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (i64)t.tv_sec * 1000000000 + t.tv_nsec;
 #endif
 }
 
@@ -615,7 +646,7 @@ template <class R> bool ring_make(R &g) {
         return false;
     float *none = nullptr;
     if (!g.buf.compare_exchange_strong(none, b, std::memory_order_acq_rel))
-        big_free(b);   // (another thread made it first)
+        big_free(b, sizeof(float) * (size_t)RING_CAP * CH);   // (another thread made it first)
     return true;
 }
 
@@ -628,7 +659,9 @@ void pitch_make(Pitch &s) {
         return;   // (then it stays off)
     PitchBuf *none = nullptr;
     if (!s.buf.compare_exchange_strong(none, b, std::memory_order_acq_rel))
-        big_free(b);
+        big_free(b, sizeof(PitchBuf));
+    else
+        g_pitch_bufs.fetch_add(1, std::memory_order_relaxed);
 }
 
 
@@ -940,6 +973,7 @@ const float *aa_own(Lane *L, double sp, int *n) {
             *n = c.n;
             return c.h;
         }
+    L->aa_miss.fetch_add(1, std::memory_order_relaxed);
     auto &c = L->aa_own[L->aa_next++ & 1];
     const double k = key / 1000.0, pi = 3.14159265358979323846;
     const double width = 0.2 / k, beta = 0.1102 * (AA_DB - 8.7);
@@ -2514,7 +2548,22 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
 void mix_in(Lane *L, float *out, int frames);
 void mix(Lane *L, float *out, int frames) {
     L->mixing.fetch_add(1, std::memory_order_seq_cst);
+    const i64 t0 = clock_ns();
+    // late: a device's callback more than 1.5 blocks after the last one started (miniaudio
+    // doesn't report underruns; a pulled lane runs whenever it's asked, so isn't counted)
+    if (L->last_ns && L->mode.load(std::memory_order_relaxed) == 1 &&
+            (t0 - L->last_ns) * 2 > (i64)L->last_frames * 3 * (1000000000 / RATE))
+        L->late.fetch_add(1, std::memory_order_relaxed);
+    L->last_ns = t0;
+    L->last_frames = frames;
     mix_in(L, out, frames);
+    const i64 dt = clock_ns() - t0;
+    if (dt > L->cb_max_ns.load(std::memory_order_relaxed))
+        L->cb_max_ns.store(dt, std::memory_order_relaxed);
+    int bin = 0;
+    for (i64 us = dt / 1000; us > 1 && bin < CB_BINS - 1; us >>= 1)
+        ++bin;
+    L->cb_hist[bin].fetch_add(1, std::memory_order_relaxed);
     L->mixing.fetch_add(1, std::memory_order_seq_cst);
 }
 
@@ -2665,6 +2714,7 @@ void reset(Lane *L) {
     L->peak.store(0.0f, std::memory_order_relaxed);
     L->play.store(0.0f, std::memory_order_relaxed);
     L->active.store(0, std::memory_order_relaxed);
+    L->last_ns = 0;
 }
 
 void pump_off(int lane);   // the mic effect's pump (below)
@@ -2724,7 +2774,7 @@ Lane *lane_get(int k) {
     Lane *none = nullptr;
     if (!g_lane[k].compare_exchange_strong(none, L, std::memory_order_acq_rel)) {
         L->~Lane();
-        big_free(mem);
+        big_free(mem, sizeof(Lane));
         return none;   // (another thread made it first)
     }
     return L;
@@ -2935,6 +2985,7 @@ struct Pump {
     float gate_live = 1.0f;           // the send lane's gate as the clean mic last went
     Block cblk;                       // a block of the pump's own clock
     std::atomic<i64> st[ST_N];
+    std::atomic<i64> wakes{0}, live_wakes{0};   // passes of its loop, ...with the clean mic coming
 #if defined(_WIN32)
     HANDLE th = nullptr;
 #else
@@ -3433,7 +3484,9 @@ void loop() {
     Pump &P = g_pump;
     Napper n;
     while (P.run.load(std::memory_order_acquire)) {
+        P.wakes.fetch_add(1, std::memory_order_relaxed);
         if (take_mic()) {
+            P.live_wakes.fetch_add(1, std::memory_order_relaxed);
             emit_ready(false);
         } else {
             if (P.live_rate.load(std::memory_order_relaxed))
@@ -4237,6 +4290,61 @@ OB_API void ob_eng_stats(int lane, i64 *out) {
     out[0] = L.callbacks.load(std::memory_order_relaxed);
     out[1] = L.frames.load(std::memory_order_relaxed);
     out[2] = L.dropped.load(std::memory_order_relaxed);
+}
+
+// Numbers for measuring (none of them change what plays), the first `n` of: [lanes made,
+// lanes open, big blocks held, their bytes, pitch buffers made, mic pump passes, ...with the
+// clean mic coming]. Returns how many it wrote.
+OB_API int ob_eng_counters(i64 *out, int n) {
+    if (!out || n <= 0)
+        return 0;
+    i64 v[7] = {0};
+    for (int k = 0; k < LANES; ++k)
+        if (Lane *L = lane_if(k)) {
+            ++v[0];
+            v[1] += L->mode.load(std::memory_order_acquire) != 0;
+        }
+    v[2] = g_big_n.load(std::memory_order_relaxed);
+    v[3] = g_big_bytes.load(std::memory_order_relaxed);
+    v[4] = g_pitch_bufs.load(std::memory_order_relaxed);
+    v[5] = mp::g_pump.wakes.load(std::memory_order_relaxed);
+    v[6] = mp::g_pump.live_wakes.load(std::memory_order_relaxed);
+    int m = n < 7 ? n : 7;
+    for (int k = 0; k < m; ++k)
+        out[k] = v[k];
+    return m;
+}
+
+// A lane's, the first `n` of: [mode (0 closed, 1 a device, 2 pulled), stage slots made,
+// ...with a pitch buffer, longest callback (ns), late callbacks, speed filters made (cache
+// misses), blocks whose voice scans were skipped, limiter blocks skipped, then CB_BINS counts
+// of callback time: bin k is [2^k, 2^(k+1)) us (bin 0 under 2 us, the last one and over)].
+// Returns how many it wrote (0: no such lane yet).
+OB_API int ob_eng_lane_counters(int lane, i64 *out, int n) {
+    if (!out || n <= 0 || !lane_ok(lane))
+        return 0;
+    Lane *L = lane_if(lane);
+    if (!L)
+        return 0;
+    constexpr int N = 8 + CB_BINS;
+    i64 v[N] = {0};
+    v[0] = L->mode.load(std::memory_order_acquire);
+    int ns = L->nstaged.load(std::memory_order_acquire);
+    v[1] = ns;
+    for (int k = 0; k < ns; ++k)
+        if (Staged *sg = L->staged[k].load(std::memory_order_acquire))
+            v[2] += sg->pitch.buf.load(std::memory_order_acquire) != nullptr;
+    v[3] = L->cb_max_ns.load(std::memory_order_relaxed);
+    v[4] = L->late.load(std::memory_order_relaxed);
+    v[5] = L->aa_miss.load(std::memory_order_relaxed);
+    v[6] = L->idle_skips.load(std::memory_order_relaxed);
+    v[7] = L->lim_skips.load(std::memory_order_relaxed);
+    for (int k = 0; k < CB_BINS; ++k)
+        v[8 + k] = L->cb_hist[k].load(std::memory_order_relaxed);
+    int m = n < N ? n : N;
+    for (int k = 0; k < m; ++k)
+        out[k] = v[k];
+    return m;
 }
 
 // The lane's mix with no device (ob_eng_pull): one block into `out` (frames * 2 floats),

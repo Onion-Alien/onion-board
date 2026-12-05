@@ -98,6 +98,28 @@ def test_the_settings_block_matches_the_dll():
     assert LIBS[1].ob_eng_max_aux() == nativeengine.MAX_AUX
 
 
+@needs_dll
+def test_the_counters_count(nat):
+    c = nat.counters()
+    assert set(c) == set(nat.COUNTERS)
+    assert c["lanes_made"] >= c["lanes_open"] >= 1 and c["big_blocks"] >= 1
+    assert c["big_bytes"] > 0
+    k = nat.lane_counters(HEAR)
+    assert k["mode"] == 2 and len(k["callback_us"]) == nat.CALLBACK_BINS
+    before = sum(k["callback_us"])
+    nat.render(HEAR, B)
+    nat.render(HEAR, B)
+    k = nat.lane_counters(HEAR)
+    assert sum(k["callback_us"]) == before + 2
+    assert k["callback_max_ns"] > 0 and k["late_callbacks"] == 0   # (a pulled lane is never late)
+    # a sound at a speed of its own, read faster: its filter made once, then kept
+    misses = k["aa_misses"]
+    nat.play(HEAR, tone(), 1.0, speed=1.5)
+    for _ in range(4):
+        nat.render(HEAR, B)
+    assert nat.lane_counters(HEAR)["aa_misses"] == misses + 1
+
+
 # ------------------------------------------------------------------- Also play on
 
 COPY = nativeengine.LANE_COPY

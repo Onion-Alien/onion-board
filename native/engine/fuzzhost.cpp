@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 11, RINGS = 35, ABI = 19;   // (3 outputs + 8 Also play on)
+constexpr int LANES = 11, RINGS = 35, ABI = 20;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -75,6 +75,8 @@ typedef int (*mp_resample_t)(int, const float *, int, float *, int, int);
 typedef int (*mp_take_t)(float *, int, i64 *);
 typedef int (*mp_insert_t)(i64, const float *, int);
 typedef void (*mp_stats_t)(i64 *);
+typedef int (*counters_t)(i64 *, int);
+typedef int (*lane_counters_t)(int, i64 *, int);
 
 static int0_t abi, params_size;
 static open_t eopen;
@@ -115,6 +117,8 @@ static int0_t mp_howled;
 static mp_take_t mp_take;
 static mp_insert_t mp_insert;
 static mp_stats_t mp_stats;
+static counters_t counters;
+static lane_counters_t lane_counters;
 static load_paged_t load_paged;
 static page_t page_;
 static mixing_t mixing;
@@ -794,6 +798,12 @@ static void audio_side(uint64_t seed) {
             stats(lane, st);
             running(lane);
             epoch(lane);
+            i64 c[24];
+            if (counters(c, 24) != 7 || c[1] < 0 || c[1] > c[0] || c[0] > LANES)
+                fail("engine counters");
+            int m = lane_counters(lane, c, 24);
+            if (m != 0 && (m != 24 || c[0] < 0 || c[0] > 2 || c[2] > c[1] || c[3] < 0))
+                fail("lane counters");
         } else if (op == 5) {
             i64 st[3] = {0, 0, 0};
             ring_stats(lane, r.below(RINGS + 2) - 1, st);
@@ -878,6 +888,8 @@ int main(int argc, char **argv) {
     GET(mp_take, mp_take_t, "ob_mp_take");
     GET(mp_insert, mp_insert_t, "ob_mp_insert");
     GET(mp_stats, mp_stats_t, "ob_mp_stats");
+    GET(counters, counters_t, "ob_eng_counters");
+    GET(lane_counters, lane_counters_t, "ob_eng_lane_counters");
     if (abi() != ABI || params_size() != (int)sizeof(Params)) {
         fprintf(stderr, "ABI %d, settings of %d bytes\n", abi(), params_size());
         return 2;
