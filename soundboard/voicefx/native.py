@@ -1,5 +1,5 @@
 """The voice changer's effects in C++ (native/engine/obvoice.cpp, in the native engine's
-DLL): Compressor, Tone, Radio, Distortion, Echo, Reverb, Chorus, Pitch (with Autotune),
+DLL): Compressor, Tone, Radio, Distortion, Echo, Reverb, Chorus, Pitch (with Autotune), Pitch wave,
 Parametric equalizer, Voice blend & output, Wobble, Flanger, Wah-wah, Helmet, Shout
 blowout, Bit crusher, Glitch, Ring modulator, Monster growl, Studio polish, Robot, Singing
 monk, Harmony, the animals (Cat, Dog, Goat, Sheep, Cow, Duck, Pig, Farm), Fart, Critter
@@ -50,15 +50,16 @@ SLOTS = ("compressor", "tone", "radio", "distortion", "echo", "reverb", "chorus"
          "extra_autotune", "wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "glitch",
          "ringmod", "growl", "polish", "robot", "monk", "harmony", "extra_robot",
          "extra_bitcrush", "cat", "dog", "goat", "sheep", "cow", "duck", "pig", "farm", "fart",
-         "chatter", "drums", "whistle", "kazoo", "nasal_hum", "arcade_melody", "backdrop")
+         "chatter", "drums", "whistle", "kazoo", "nasal_hum", "arcade_melody", "backdrop",
+         "pitch_wave")
 _KIND = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-         21, 22, 20, 15, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38)
+         21, 22, 20, 15, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39)
 SLOT = {t: k for k, t in enumerate(SLOTS)}
 K_OUTPUT = 9
 MAXP = 12      # settings of one effect (obvoice.cpp MAXP)
 MAX_LAYERS = 8   # mixed-in voices the pump's chain runs (obvoice.cpp MAXL)
 MAXCALLS = 256   # arrays in one bank (obvoice.cpp MAXCALLS)
-ABI = 4
+ABI = 5
 
 # What's handed over, by effect type: the recorded calls (animals, Fart), the drums (Drum
 # kit: tags 0-3 recorded kick/snare/hat/crash, 4-7 made-up ones), the loops (Background:

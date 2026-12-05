@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import functools
+import math
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -468,6 +469,57 @@ class PitchShift(Effect):
 
 
 # --------------------------------------------------------------------------- growl
+
+class PitchWave(PitchShift):
+    """PitchShift with its semitones swept: low at the start, high half a swing later."""
+
+    type = "pitch_wave"
+    params = (Param("low", "Lowest pitch", -12, 12, -6, " st", 0.5, ("lower", "higher")),
+              Param("high", "Highest pitch", -12, 24, 6, " st", 0.5, ("lower", "higher")),
+              Param("cycle", "One swing takes", 0.5, 20, 4, " s", 0.5, ("quick", "slow")))
+
+    def __init__(self, rate, values=None):
+        super().__init__(rate, values)
+        self.pos = 0.0
+
+    @staticmethod
+    def _as_pitch(st: float) -> dict:
+        return {"semitones": st, "natural": 0.0, "size": 0.0, "tune": 0.0, "mix": 1.0,
+                "gap": 1.0, "blur": 0.0, "under": 0.0}
+
+    @staticmethod
+    def now_st(w: dict, at: float) -> float:
+        lo, hi = w["low"], w["high"]
+        if abs(lo) < 0.01 and abs(hi) < 0.01:
+            return 0.0
+        st = lo + (hi - lo) * 0.5 * (1.0 - math.cos(2.0 * math.pi * at))
+        if abs(st) < 0.01:   # (passing 0 st mustn't switch the shifter off)
+            st = 0.01 if hi >= lo else -0.01
+        return st
+
+    def latency(self) -> float:
+        w = self.p
+        lo, hi = w["low"], w["high"]
+        st = 0.0 if abs(lo) < 0.01 and abs(hi) < 0.01 else min(lo, hi)
+        if abs(st) < 0.01 and st != 0.0:
+            st = 0.01
+        self.p = self._as_pitch(st)
+        try:
+            return super().latency()
+        finally:
+            self.p = w
+
+    def run(self, x, rate):
+        w = self.p
+        self.p = self._as_pitch(self.now_st(w, self.pos))
+        try:
+            y = super().run(x, rate)
+        finally:
+            self.p = w
+        self.pos += len(x) / (max(w["cycle"], 0.05) * self.rate)
+        self.pos -= math.floor(self.pos)
+        return y
+
 
 class Harmony(Effect):
     """Two to four more voices at set intervals from yours (a chord of you): a pitch

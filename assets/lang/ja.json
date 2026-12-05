@@ -5657,5 +5657,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブの「ボイスを説明」から短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
   "Repeat": "リピート",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "今鳴っているサウンドと次に鳴らすサウンドは、終わるたびに最初から再生されます。止めるまで続きます"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "今鳴っているサウンドと次に鳴らすサウンドは、終わるたびに最初から再生されます。止めるまで続きます",
+  "Highest pitch": "いちばん高いピッチ",
+  "Lowest pitch": "いちばん低いピッチ",
+  "One swing takes": "1往復の長さ",
+  "Pitch wave": "ピッチウェーブ",
+  "Rollercoaster": "ジェットコースター",
+  "Swings up and down": "上がったり下がったり",
+  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。"
 }

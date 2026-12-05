@@ -5657,5 +5657,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它啟動之前，你的聲音無法播放。重新安裝 Onion Board 通常可以解決。",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的「描述一個聲音」就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。",
   "Repeat": "重複",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "正在播放的聲音和你接下來播放的聲音，每次結束都會重新開始，直到你停止"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "正在播放的聲音和你接下來播放的聲音，每次結束都會重新開始，直到你停止",
+  "Highest pitch": "最高音高",
+  "Lowest pitch": "最低音高",
+  "One swing takes": "擺動一次用時",
+  "Pitch wave": "音高波浪",
+  "Rollercoaster": "雲霄飛車",
+  "Swings up and down": "忽高忽低",
+  "Your pitch slowly swings low, high, low, high while you talk.": "說話時，你的音高會慢慢低、高、低、高地來回擺動。"
 }

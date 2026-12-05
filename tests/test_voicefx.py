@@ -1763,3 +1763,33 @@ def test_effects_made_ahead_for_another_rate_are_not_used():
     c.configure(spec_for(robot={"mix": 0}))    # made for 48 kHz
     c.process(block, 44100)                    # but the mic restarted at 44.1 kHz
     assert [(e.type, e.rate) for e in c._effects] == [("robot", 44100)]
+
+
+def _hz(y: np.ndarray, rate: int = RATE) -> float:
+    """A steady tone's frequency, from its upward zero crossings."""
+    up = np.flatnonzero((y[:-1] <= 0) & (y[1:] > 0))
+    return (len(up) - 1) * rate / (up[-1] - up[0])
+
+
+def test_pitch_wave_swings_low_then_high_then_low():
+    """Pitch wave: the lowest pitch at the start, the highest half a swing later, then
+    back down, round and round, without ever switching off at 0 st on the way."""
+    e = REGISTRY["pitch_wave"](RATE, {"low": -12, "high": 12, "cycle": 2})
+    y = run_blocks(e, sine(220, 4.0), 480)
+    at = {t: _hz(y[int((t - 0.05) * RATE):int((t + 0.05) * RATE)]) for t in (0.1, 1.0, 2.0, 3.0)}
+    assert at[0.1] < 130                 # an octave down: ~110 Hz
+    assert 380 < at[1.0] < 480           # an octave up: ~440 Hz
+    assert at[2.0] < 130 and 380 < at[3.0] < 480   # and again
+    w = y[RATE // 10:].reshape(-1, RATE // 50)            # 20 ms windows after the start
+    assert np.sqrt((w ** 2).mean(1)).min() > 0.15           # no dip where it passes 0 st
+
+
+def test_pitch_wave_off_when_both_ends_are_zero():
+    x = sine(300, 0.2)
+    e = REGISTRY["pitch_wave"](RATE, {"low": 0, "high": 0})
+    assert np.array_equal(run_blocks(e, x, 480), x)
+
+
+def test_rollercoaster_voice_uses_pitch_wave():
+    p = voicefx.PRESETS["Rollercoaster"]
+    assert p["pitch_wave"] == {"low": -6, "high": 6, "cycle": 4}

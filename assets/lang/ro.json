@@ -5889,5 +5889,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Apasă pe Descrie o voce în Voce ca să creezi o voce dintr-o scurtă descriere, încearcă 20 de voci AI noi și 21 de preseturi offline și vezi tot traseul semnalului în Editare voce.",
   "Repeat": "Repetă",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Sunetul care se redă acum și cele pe care le pornești după el reîncep de fiecare dată când se termină, până le oprești"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Sunetul care se redă acum și cele pe care le pornești după el reîncep de fiecare dată când se termină, până le oprești",
+  "Highest pitch": "Cel mai înalt ton",
+  "Lowest pitch": "Cel mai jos ton",
+  "One swing takes": "O legănare durează",
+  "Pitch wave": "Val de ton",
+  "Rollercoaster": "Montagne russe",
+  "Swings up and down": "Urcă și coboară",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tonul vocii urcă și coboară încet cât vorbești: jos, sus, jos, sus."
 }

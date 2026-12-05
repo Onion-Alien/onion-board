@@ -63,6 +63,12 @@ def shown_texts() -> dict[str, str]:
         "Higher or lower; a cartoon or a real-sounding person; a bigger or smaller throat; "
         "autotune.": _("Higher or lower; a cartoon or a real-sounding person; a bigger or "
                        "smaller throat; autotune."),
+        "Pitch wave": _("Pitch wave"),
+        "Your pitch slowly swings low, high, low, high while you talk.":
+            _("Your pitch slowly swings low, high, low, high while you talk."),
+        "Lowest pitch": _("Lowest pitch"),
+        "Highest pitch": _("Highest pitch"),
+        "One swing takes": _("One swing takes"),
         "Monster growl": _("Monster growl"),
         "Adds a rough voice an octave below yours.":
             _("Adds a rough voice an octave below yours."),
@@ -304,6 +310,7 @@ def shown_texts() -> dict[str, str]:
         "Cave": _("Cave"),
         "Podcast voice": _("Podcast voice"),
         "Drunk": _("Drunk"),
+        "Rollercoaster": _("Rollercoaster"),
         "Choir": _("Choir"),
         "Goblin": _("Goblin"),
         "Fairy": _("Fairy"),

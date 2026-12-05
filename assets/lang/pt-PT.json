@@ -5773,5 +5773,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Os teus sons não podem tocar até ele arrancar. Reinstalar o Onion Board costuma resolver.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Clica em Descreve uma voz em Voz para criar uma voz a partir de uma breve descrição, experimenta 20 novas vozes de IA e 21 predefinições offline e vê todo o fluxo de sinal em Editar voz.",
   "Repeat": "Repetir",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "O som que está a tocar e os que tocares a seguir recomeçam sempre que terminam, até os parares"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "O som que está a tocar e os que tocares a seguir recomeçam sempre que terminam, até os parares",
+  "Highest pitch": "Tom mais agudo",
+  "Lowest pitch": "Tom mais grave",
+  "One swing takes": "Uma volta demora",
+  "Pitch wave": "Onda de tom",
+  "Rollercoaster": "Montanha-russa",
+  "Swings up and down": "Sobe e desce",
+  "Your pitch slowly swings low, high, low, high while you talk.": "O teu tom sobe e desce devagar enquanto falas: grave, agudo, grave, agudo."
 }

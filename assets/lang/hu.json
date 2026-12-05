@@ -5773,5 +5773,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Amíg el nem indul, a hangjaid nem tudnak szólni. Az Onion Board újratelepítése általában megoldja.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kattints a Hang fülön az „Írj le egy hangot” lehetőségre egy hang létrehozásához rövid leírásból, próbálj ki 20 új AI hangot és 21 új offline preset-et, és nézd meg a teljes jelláncot a Hang szerkesztésében.",
   "Repeat": "Ismétlés",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "A most szóló hang és a később lejátszottak minden végük után újraindulnak, amíg le nem állítod őket"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "A most szóló hang és a később lejátszottak minden végük után újraindulnak, amíg le nem állítod őket",
+  "Highest pitch": "Legmagasabb hang",
+  "Lowest pitch": "Legmélyebb hang",
+  "One swing takes": "Egy hullám ideje",
+  "Pitch wave": "Hangmagasság-hullám",
+  "Rollercoaster": "Hullámvasút",
+  "Swings up and down": "Fel-le hullámzik",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Beszéd közben a hangod lassan hullámzik: mély, magas, mély, magas."
 }

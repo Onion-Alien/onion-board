@@ -70,6 +70,22 @@ class PitchShift(Effect):
             return stereopitch.PitchShift(rate, values, channels)
         return super().__new__(cls)
 
+@register
+class PitchWave(Effect):
+    """The Pitch effect with its pitch swept slowly up and down between two ends, round
+    and round (low, middle, high, middle, low, ...), while you talk: goofy on its own,
+    or on top of any other voice. A sine, a new pitch every block (the shifter's ratio
+    moves block by block), and it keeps going through silence. Its C++ twin is
+    obvoice.cpp's PitchWave, Pitch's shifter underneath."""
+
+    type = "pitch_wave"
+    name = "Pitch wave"
+    description = "Your pitch slowly swings low, high, low, high while you talk."
+    params = (Param("low", "Lowest pitch", -12, 12, -6, " st", 0.5, ("lower", "higher")),
+              Param("high", "Highest pitch", -12, 24, 6, " st", 0.5, ("lower", "higher")),
+              Param("cycle", "One swing takes", 0.5, 20, 4, " s", 0.5, ("quick", "slow")))
+
+
 # --------------------------------------------------------------------------- growl
 
 

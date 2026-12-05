@@ -5773,5 +5773,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Je geluiden kunnen pas spelen als hij draait. Onion Board opnieuw installeren lost dit meestal op.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik op Beschrijf een stem in Stem om een stem te maken op basis van een korte beschrijving, probeer 20 nieuwe AI-stemmen en 21 nieuwe offline presets, en bekijk de volledige signaalweg in Stem bewerken.",
   "Repeat": "Herhalen",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Het geluid dat nu speelt en de geluiden die je daarna afspeelt, beginnen opnieuw zodra ze klaar zijn, tot je ze stopt"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Het geluid dat nu speelt en de geluiden die je daarna afspeelt, beginnen opnieuw zodra ze klaar zijn, tot je ze stopt",
+  "Highest pitch": "Hoogste toonhoogte",
+  "Lowest pitch": "Laagste toonhoogte",
+  "One swing takes": "Eén schommel duurt",
+  "Pitch wave": "Toonhoogtegolf",
+  "Rollercoaster": "Achtbaan",
+  "Swings up and down": "Gaat op en neer",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Je toonhoogte schommelt langzaam laag, hoog, laag, hoog terwijl je praat."
 }

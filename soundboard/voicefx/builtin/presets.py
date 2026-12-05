@@ -110,6 +110,10 @@ PRESETS: dict[str, dict[str, dict]] = {
               "wobble": {"rate": 0.7, "vibrato": 35, "tremolo": 0.35},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 9},
               "tone": {"bass": 2, "mid": 0, "presence": -4, "treble": -7}},
+    # funny: the pitch swings slowly from half an octave down to half an octave up and
+    # back, round and round, while you talk
+    "Rollercoaster": {"pitch_wave": {"low": -6, "high": 6, "cycle": 4},
+                      "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # a choir of you: you, a fifth and an octave above, in a hall
     "Choir": {"harmony": {"first": 7, "second": 12, "level": 1},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 13},
@@ -411,4 +415,4 @@ PRESET_ICONS = {"Chipmunk": "🐿️", "Deep voice": "🐻", "High voice": "🎵
                 "Farm": "🚜",
                 "Ear destroyer": "💥", "Glitch": "👾", "8-bit": "🕹️", "Virtual idol": "🎧",
                 "80s robot": "📼", "Critter chatter": "🐹", "Fart": "💨", "Drum kit": "🥁",
-                "Whistle": "😗", "Kazoo": "🎺"}
+                "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢"}

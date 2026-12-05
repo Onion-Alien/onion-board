@@ -5773,5 +5773,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Hindi tutugtog ang mga sound mo hangga't hindi ito nagsisimula. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "I-click ang Ilarawan ang boses sa Boses para bumuo ng boses mula sa maikling paglalarawan, subukan ang 20 bagong AI na boses at 21 bagong offline preset, at tingnan ang buong signal flow sa I-edit ang boses.",
   "Repeat": "Ulitin",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ang tunog na tumutugtog ngayon at ang mga susunod mong patugtugin ay magsisimula ulit tuwing matatapos, hanggang itigil mo"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ang tunog na tumutugtog ngayon at ang mga susunod mong patugtugin ay magsisimula ulit tuwing matatapos, hanggang itigil mo",
+  "Highest pitch": "Pinakamataas na pitch",
+  "Lowest pitch": "Pinakamababang pitch",
+  "One swing takes": "Isang ugoy ay tumatagal ng",
+  "Pitch wave": "Pitch wave",
+  "Rollercoaster": "Roller coaster",
+  "Swings up and down": "Umaakyat at bumababa",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Dahan-dahang umaakyat at bumababa ang pitch mo habang nagsasalita ka."
 }

@@ -5657,5 +5657,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 '목소리 설명하기'로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요.",
   "Repeat": "반복",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "지금 재생 중인 사운드와 다음에 재생하는 사운드가 끝날 때마다 처음부터 다시 재생돼요. 멈출 때까지 계속돼요"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "지금 재생 중인 사운드와 다음에 재생하는 사운드가 끝날 때마다 처음부터 다시 재생돼요. 멈출 때까지 계속돼요",
+  "Highest pitch": "가장 높은 피치",
+  "Lowest pitch": "가장 낮은 피치",
+  "One swing takes": "한 번 오르내리는 시간",
+  "Pitch wave": "피치 웨이브",
+  "Rollercoaster": "롤러코스터",
+  "Swings up and down": "오르락내리락",
+  "Your pitch slowly swings low, high, low, high while you talk.": "말하는 동안 피치가 천천히 낮게, 높게, 낮게, 높게 오르내립니다."
 }

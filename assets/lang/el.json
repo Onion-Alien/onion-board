@@ -5773,5 +5773,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Πάτα «Περίγραψε μια φωνή» στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής.",
   "Repeat": "Επανάληψη",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ο ήχος που παίζει τώρα και όσοι παίξεις μετά ξεκινούν ξανά κάθε φορά που τελειώνουν, μέχρι να τους σταματήσεις"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ο ήχος που παίζει τώρα και όσοι παίξεις μετά ξεκινούν ξανά κάθε φορά που τελειώνουν, μέχρι να τους σταματήσεις",
+  "Highest pitch": "Υψηλότερος τόνος",
+  "Lowest pitch": "Χαμηλότερος τόνος",
+  "One swing takes": "Ένα κύμα διαρκεί",
+  "Pitch wave": "Κύμα τόνου",
+  "Rollercoaster": "Τρενάκι του λούνα παρκ",
+  "Swings up and down": "Ανεβαίνει και κατεβαίνει",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Ο τόνος σου ανεβοκατεβαίνει αργά, χαμηλά, ψηλά, χαμηλά, ψηλά, όσο μιλάς."
 }

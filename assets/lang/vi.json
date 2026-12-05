@@ -5657,5 +5657,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Âm thanh của bạn không thể phát cho đến khi nó khởi động. Cài lại Onion Board thường sẽ khắc phục được.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Bấm Mô tả giọng trong mục Giọng để tạo giọng từ mô tả ngắn, thử 20 giọng AI mới và 21 bộ cài sẵn ngoại tuyến, đồng thời xem toàn bộ luồng tín hiệu trong Sửa giọng.",
   "Repeat": "Lặp lại",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Âm thanh đang phát và những âm bạn phát tiếp theo sẽ bắt đầu lại mỗi khi kết thúc, cho đến khi bạn dừng"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Âm thanh đang phát và những âm bạn phát tiếp theo sẽ bắt đầu lại mỗi khi kết thúc, cho đến khi bạn dừng",
+  "Highest pitch": "Cao độ cao nhất",
+  "Lowest pitch": "Cao độ thấp nhất",
+  "One swing takes": "Một lần đung đưa mất",
+  "Pitch wave": "Sóng cao độ",
+  "Rollercoaster": "Tàu lượn siêu tốc",
+  "Swings up and down": "Lên xuống",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Cao độ giọng bạn từ từ đung đưa trầm, cao, trầm, cao khi bạn nói."
 }

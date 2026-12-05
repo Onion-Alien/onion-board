@@ -8,7 +8,8 @@ class of a built-in effect type, so a test can run the same effect both ways and
 """
 from __future__ import annotations
 
-from soundboard.audio.reference.voicelegacy.pitch import Growl, Harmony, PitchShift
+from soundboard.audio.reference.voicelegacy.pitch import (Growl, Harmony, PitchShift,
+                                                           PitchWave)
 from soundboard.audio.reference.voicelegacy.synth import Monk, RingMod, Robot
 from soundboard.audio.reference.voicelegacy.animals import (
     Cat, Cow, Dog, Duck, Farm, Goat, Pig, Sheep)
@@ -27,7 +28,8 @@ from soundboard.audio.reference.voicelegacy.polish import Polish
 from soundboard.audio.reference.voicelegacy.advanced import VoiceEqualizer, VoiceOutput
 
 LEGACY = {cls.type: cls for cls in (
-    PitchShift, Harmony, Growl, Robot, Monk, RingMod, Cat, Dog, Goat, Sheep, Cow, Duck, Pig,
+    PitchShift, PitchWave, Harmony, Growl, Robot, Monk, RingMod, Cat, Dog, Goat, Sheep, Cow,
+    Duck, Pig,
     Farm, Chatter, Fart, Drums, Whistle, Kazoo, NasalHum, ArcadeMelody, Compressor, Tone, Radio,
     Distortion, Shout, Helmet, Glitch, BitCrush, Chorus, Flanger, Wobble, Wah, Echo, Reverb,
     ExtraRobot, ExtraRadio, ExtraEcho, ExtraReverb, ExtraAutotune, ExtraBitCrush, Background,

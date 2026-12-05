@@ -5889,5 +5889,12 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dokud se nespustí, tvoje zvuky nemůžou hrát. Přeinstalování Onion Board to obvykle spraví.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Tlačítkem „Popiš hlas“ v kartě Hlas vytvoříš hlas z krátkého popisu, vyzkoušíš 20 nových AI hlasů a 21 offline předvoleb a v Upravit hlas uvidíš celou cestu signálu.",
   "Repeat": "Opakovat",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Zvuk, který teď hraje, i ty, které pustíš potom, začnou znovu pokaždé, když skončí, dokud je nezastavíš"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Zvuk, který teď hraje, i ty, které pustíš potom, začnou znovu pokaždé, když skončí, dokud je nezastavíš",
+  "Highest pitch": "Nejvyšší výška",
+  "Lowest pitch": "Nejnižší výška",
+  "One swing takes": "Jedno zhoupnutí trvá",
+  "Pitch wave": "Vlna výšky",
+  "Rollercoaster": "Horská dráha",
+  "Swings up and down": "Houpe se nahoru a dolů",
+  "Your pitch slowly swings low, high, low, high while you talk.": "Výška hlasu se při mluvení pomalu houpe: nízko, vysoko, nízko, vysoko."
 }
