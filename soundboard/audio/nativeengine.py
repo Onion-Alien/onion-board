@@ -698,7 +698,7 @@ class NativeEngine:
         n = self.hold.ob_eng_counters(ctypes.addressof(a), len(a))
         return {k: int(a[j]) for j, k in enumerate(self.COUNTERS[:n])}
 
-    def lane_counters(self, lane: int) -> dict:
+    def lane_counters(self, lane: int) -> dict[str, Any]:
         """A lane's numbers (for measuring only): LANE_COUNTERS' names to their values, and
         "callback_us", the callbacks by time (entry k: from 2**k to 2**(k+1) microseconds).
         Empty if the lane was never used."""
@@ -706,7 +706,7 @@ class NativeEngine:
         n = self.hold.ob_eng_lane_counters(lane, ctypes.addressof(a), len(a))
         if n <= 0:
             return {}
-        out = {k: int(a[j]) for j, k in enumerate(self.LANE_COUNTERS)}
+        out: dict[str, Any] = {k: int(a[j]) for j, k in enumerate(self.LANE_COUNTERS)}
         out["callback_us"] = [int(v) for v in a[len(self.LANE_COUNTERS):n]]
         return out
 
