@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 15
+ABI = 16
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -223,6 +223,7 @@ def _declare(lib):
         ("ob_mp_start", [i, vp, i64], i),
         ("ob_mp_stop", [], i64),
         ("ob_mp_state", [], i),
+        ("ob_mp_live", [], i),
         ("ob_mp_flags", [i, i, i], None),
         ("ob_mp_take", [vp, i, vp], i),
         ("ob_mp_insert", [i64, vp, i], i),
@@ -566,7 +567,8 @@ class NativeEngine:
     # DLL's own thread, paced by the clean mic; micring.DirectMicStream drives it)
     def mic_start(self, lane: int, ring_addr: int, mic_pos: int) -> int:
         """Start the pump on pulled `lane`, writing the ring file mapped at `ring_addr`,
-        from clean-mic frame `mic_pos`: 0, or why not (< 0)."""
+        from clean-mic frame `mic_pos` (-1: the clean mic isn't coming, it keeps time
+        itself until it does): 0, or why not (< 0)."""
         with self.lock:
             if self.device[lane] != "pulled":
                 return -1
@@ -582,6 +584,11 @@ class NativeEngine:
     def mic_state(self) -> int:
         """MIC_OFF, MIC_RUNNING or MIC_BACK (it handed back by itself: mic_stop)."""
         return int(self.hold.ob_mp_state())
+
+    def mic_live(self) -> int:
+        """The rate it takes the clean mic at, or 0: the clean mic isn't coming, the pump
+        keeps time itself (the board's mic is back on its own device)."""
+        return int(self.hold.ob_mp_live())
 
     def mic_flags(self, insert: bool, changed: bool, dead: int | None):
         self.hold.ob_mp_flags(int(insert), int(changed), -1 if dead is None else int(dead))
@@ -619,12 +626,13 @@ class NativeEngine:
         """Blocks whose voice the pump's own chain made."""
         return int(self.hold.ob_mp_voice_blocks())
 
-    def mic_take(self, buf: np.ndarray) -> tuple[int, int, int]:
+    def mic_take(self, buf: np.ndarray) -> tuple[int, int, int, bool]:
         """The next block the pump took into `buf` ((MIC_BLOCK, 2) float32): (frames, its
-        number, the clean-mic frame it ends at); frames 0: none waiting."""
-        info = (c_int64 * 2)()
+        number, the clean-mic frame it ends at, whether it's clean mic: False, silence made
+        on the pump's own clock); frames 0: none waiting."""
+        info = (c_int64 * 3)()
         n = int(self.hold.ob_mp_take(buf.ctypes.data, len(buf), ctypes.addressof(info)))
-        return n, int(info[0]), int(info[1])
+        return n, int(info[0]), int(info[1]), bool(info[2])
 
     def mic_insert(self, seq: int, y: np.ndarray) -> bool:
         """The voice effects' version of block `seq`, (n, 2) float32."""
@@ -634,10 +642,10 @@ class NativeEngine:
         return bool(self.hold.ob_mp_insert(int(seq), y.ctypes.data, len(y)))
 
     def mic_stats(self) -> dict[str, int]:
-        a = (c_int64 * 8)()
+        a = (c_int64 * 9)()
         self.hold.ob_mp_stats(ctypes.addressof(a))
-        return dict(zip(("sent", "inserted", "late", "clean", "lost", "handbacks", "state",
-                         "mic_pos"), (int(v) for v in a)))
+        return dict(zip(("sent", "inserted", "late", "clean", "lost", "handbacks", "clock",
+                         "state", "mic_pos"), (int(v) for v in a)))
 
 
 _ONE: NativeEngine | None = None
