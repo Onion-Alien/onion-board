@@ -2,7 +2,8 @@
 
 Train an AI voice of your own from about 10 minutes of clips of one voice, then talk
 in it live like the other AI voices. Training needs an **NVIDIA graphics card** (RTX 20
-series or newer, 6 GB of graphics memory or more); the voice it makes runs on your CPU.
+series or newer, 6 GB of graphics memory or more) and a driver that supports CUDA 13.0.
+The voice it makes runs on your CPU.
 No NVIDIA card: the Voice tab says so and links the free community notebook that trains
 the same kind of voice on Google Colab instead
 ([w-okada/beatrice-trainer-colab](https://github.com/w-okada/beatrice-trainer-colab)).
@@ -11,14 +12,15 @@ It isn't part of Onion Board or its installer. The Voice tab's *Get the voice tr
 (AI voices > My trained voices) downloads it (`VoiceTrainer-module.zip` from this
 project's `voice-trainer` release, checked against GitHub's SHA-256), and *Remove the
 voice trainer* deletes it again; voices you trained stay. Its install (`install.bat`
-does the same) makes its own `.venv` with PyTorch for CUDA 12.8 from PyTorch's own
-package index and the other pinned packages from PyPI (about 3 GB), then downloads
-beatrice-trainer, its code and pretrained weights, from the same release
+does the same) makes its own `.venv` with PyTorch and TorchAudio for CUDA 13.0 from
+PyTorch's own package index and the other pinned packages from PyPI (about 3 GB), then
+downloads beatrice-trainer, its code and pretrained weights, from the same release
 (`train.py --download`, checked against the SHA-256 in `trainer.json`). Nothing of it
 runs inside the app. An update (the app installs a newer one by itself) keeps the
-`.venv` and `beatrice-trainer` (module.json's `"keep"`), so only the add-on's own code
-comes in; the trainer is downloaded again only when `trainer.json` names a new one
-(its SHA-256 is written into `beatrice-trainer\onionboard-sha256.txt`).
+`.venv` and `beatrice-trainer` (module.json's `"keep"`), then runs the install again:
+pip brings the `.venv` to the new pins, and the trainer is downloaded again only when
+`trainer.json` names a new one (its SHA-256 is written into
+`beatrice-trainer\onionboard-sha256.txt`).
 
 ## How it works
 

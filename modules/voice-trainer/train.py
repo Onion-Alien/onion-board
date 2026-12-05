@@ -46,7 +46,6 @@ PRETRAINED = ("104_3_checkpoint_00300000.pt", "122_checkpoint_03000000.pt",
 STEPS = 10000             # the trainer's own default: a good voice from ~10 minutes of clips
 SAVE_EVERY = 500          # steps between checkpoints: what Stop can lose
 WORKERS = 4               # data loader processes (the trainer's default, 16, takes the PC)
-MIN_CAPABILITY = 7.0      # CUDA compute capability this PyTorch build runs on (RTX 20xx up)
 # Cards whose half-precision sums come out as NaN in this trainer: it stops on its first
 # step. They train in full precision (slower, the same voice)
 NO_HALF = ("GTX 16",)
