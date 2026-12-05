@@ -418,6 +418,32 @@ jobs:
         if: matrix.part == 'checks'
         run: .venv\Scripts\python scripts/buildtools/fuzz_engine.py 30 2
 
+  # The playback engine's lock-free parts (the command queue, kill slots, the settings'
+  # triple buffer, page retirement, the rings) under ThreadSanitizer: the fuzz build above
+  # catches undefined behaviour but not data races or a too-weak memory order. MinGW has no
+  # TSan, so this builds the engine and its stress host on Linux (null backend and pulled
+  # lanes, no sound card) and stresses it; the first race report fails the job. Only when
+  # the pick job says the change touches the native code.
+  engine-tsan:
+    needs: pick
+    if: ${{ needs.pick.result == 'success' && needs.pick.outputs.mic == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+      # the runner's kernel randomises mmap with more bits than TSan's shadow memory allows
+      - name: Let ThreadSanitizer map its memory
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Build the playback engine under ThreadSanitizer
+        run: python scripts/buildtools/build_engine.py --tsan
+      - name: Stress it (30 s)
+        env:
+          TSAN_OPTIONS: halt_on_error=1 second_deadlock_stack=1
+        run: python scripts/buildtools/fuzz_engine.py 30 2 --lib tsan
+
   # The nightly's flaky tests (passed on a rerun) against the last nightly's: a new one
   # fails this job, so a flake shows up the night it starts instead of hiding behind
   # --reruns. The list it saves (flaky-all) is what the next night compares with.
@@ -470,9 +496,9 @@ jobs:
 
   # One check named `test` whatever the split: passed when every Windows job did, or
   # when the change needs no tests; failed when ruff, the pick or the type check did,
-  # so it can't pass over a lint or type error.
+  # so it can't pass over a lint or type error (or a race the engine-tsan job found).
   test:
-    needs: [pick, windows, types, mic-effect]
+    needs: [pick, windows, types, mic-effect, engine-tsan]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -481,9 +507,10 @@ jobs:
           WINDOWS: ${{ needs.windows.result }}
           TYPES: ${{ needs.types.result }}
           MIC: ${{ needs.mic-effect.result }}
+          TSAN: ${{ needs.engine-tsan.result }}
           MATRIX: ${{ needs.pick.outputs.matrix }}
         run: |
-          echo "pick: $PICK, types: $TYPES, mic effect: $MIC, Windows jobs: $WINDOWS ($MATRIX)"
+          echo "pick: $PICK, types: $TYPES, mic effect: $MIC, engine TSan: $TSAN, Windows jobs: $WINDOWS ($MATRIX)"
           if [ "$PICK" != success ]; then
             echo "ruff or the test pick failed: see the pick job"; exit 1
           fi
@@ -492,6 +519,9 @@ jobs:
           fi
           if [ "$MIC" != success ] && [ "$MIC" != skipped ]; then
             echo "the mic effect's checks failed: see the mic-effect job"; exit 1
+          fi
+          if [ "$TSAN" != success ] && [ "$TSAN" != skipped ]; then
+            echo "ThreadSanitizer found a race in the engine: see the engine-tsan job"; exit 1
           fi
           if [ "$MATRIX" != "[]" ] && [ "$WINDOWS" != success ]; then
             echo "a Windows test job didn't pass"; exit 1

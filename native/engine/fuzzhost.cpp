@@ -18,8 +18,50 @@
 // scripts/buildtools/fuzz_engine.py runs it.
 //
 //   fuzzhost <obengine_fuzz.dll> <seconds> <seed>         exit 0 = clean
+//
+// Also builds on Linux (scripts/buildtools/build_engine.py --tsan), against the engine under
+// ThreadSanitizer: the few Windows calls below are stood in for with their POSIX equivalents.
+#if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <dlfcn.h>
+#include <sched.h>
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+
+typedef void *HMODULE;
+typedef unsigned long DWORD;
+struct SYSTEM_INFO {
+    DWORD dwPageSize;
+};
+enum { MEM_COMMIT = 0, MEM_RESERVE = 0, MEM_RELEASE = 0 };
+enum { PAGE_READWRITE = PROT_READ | PROT_WRITE, PAGE_NOACCESS = PROT_NONE };
+
+static void GetSystemInfo(SYSTEM_INFO *s) { s->dwPageSize = (DWORD)sysconf(_SC_PAGESIZE); }
+static unsigned long long GetTickCount64() {   // (the engine's tick_ms clock)
+    timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (unsigned long long)t.tv_sec * 1000 + (unsigned long long)t.tv_nsec / 1000000;
+}
+static DWORD GetTickCount() { return (DWORD)GetTickCount64(); }
+static void Sleep(DWORD ms) {
+    if (ms)
+        usleep((useconds_t)ms * 1000);
+    else
+        sched_yield();
+}
+static HMODULE LoadLibraryA(const char *path) { return dlopen(path, RTLD_NOW); }
+#define GetProcAddress dlsym
+static void *VirtualAlloc(void *, size_t bytes, int, int prot) {
+    void *p = mmap(nullptr, bytes, prot, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    return p == MAP_FAILED ? nullptr : p;
+}
+static int VirtualProtect(void *p, size_t bytes, int prot, DWORD *) {
+    return mprotect(p, bytes, prot) == 0;
+}
+#endif
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -219,7 +261,11 @@ static void lock(Buf &b) {   // the DLL let go: any read now is a crash
 }
 
 static void drop(Buf &b) {
+#if defined(_WIN32)
     VirtualFree(b.base, 0, MEM_RELEASE);
+#else
+    munmap(b.base, b.span + si.dwPageSize);
+#endif
     b = Buf();
 }
 
