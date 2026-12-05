@@ -98,6 +98,28 @@ def test_the_settings_block_matches_the_dll():
     assert LIBS[1].ob_eng_max_aux() == nativeengine.MAX_AUX
 
 
+@needs_dll
+def test_the_counters_count(nat):
+    c = nat.counters()
+    assert set(c) == set(nat.COUNTERS)
+    assert c["lanes_made"] >= c["lanes_open"] >= 1 and c["big_blocks"] >= 1
+    assert c["big_bytes"] > 0
+    k = nat.lane_counters(HEAR)
+    assert k["mode"] == 2 and len(k["callback_us"]) == nat.CALLBACK_BINS
+    before = sum(k["callback_us"])
+    nat.render(HEAR, B)
+    nat.render(HEAR, B)
+    k = nat.lane_counters(HEAR)
+    assert sum(k["callback_us"]) == before + 2
+    assert k["callback_max_ns"] > 0 and k["late_callbacks"] == 0   # (a pulled lane is never late)
+    # a sound at a speed of its own, read faster: its filter made once, then kept
+    misses = k["aa_misses"]
+    nat.play(HEAR, tone(), 1.0, speed=1.5)
+    for _ in range(4):
+        nat.render(HEAR, B)
+    assert nat.lane_counters(HEAR)["aa_misses"] == misses + 1
+
+
 # ------------------------------------------------------------------- Also play on
 
 COPY = nativeengine.LANE_COPY
@@ -654,6 +676,41 @@ def test_the_safety_limiter_is_the_python_one(nat):
 
 
 @needs_dll
+@pytest.mark.parametrize("which", ["limiter", "safety"])
+def test_a_limiter_resting_through_silence_is_the_python_one(nat, which):
+    """Cutting hard, then a second of silence (where it rests and isn't run), then loud
+    again: the same samples as Python's, which runs it all the way."""
+    lane, params, py = ((SEND, nativeengine.Params(limiter=1), Limiter(SR)) if which == "limiter"
+                        else (HEAR, nativeengine.Params(safety=1), SafetyLimiter(SR)))
+    x = np.concatenate([music(0.5, amp=1.0), np.zeros((SR, 2), np.float32),
+                        music(0.5, amp=1.0, seed=3)])
+    skips = nat.lane_counters(lane).get("limiter_skips", 0)
+    a, b = run_both(nat, lane, params, py.process, x=x)
+    np.testing.assert_array_equal(a, b)
+    assert np.abs(a[-SR // 4:]).max() > 0.1
+    assert nat.lane_counters(lane)["limiter_skips"] > skips + 50
+
+
+@needs_dll
+def test_a_sound_after_a_quiet_spell_is_heard_from_its_first_sample(nat):
+    """An output with nothing on it doesn't look through its voices; a sound sent then is
+    heard from its very first sample."""
+    k0 = nat.lane_counters(HEAR)["idle_skips"]
+    for _ in range(20):
+        assert not nat.render(HEAR, B).any()
+    assert nat.lane_counters(HEAR)["idle_skips"] >= k0 + 20
+    x = tone(0.2)
+    nat.play(HEAR, x, 1.0)
+    np.testing.assert_allclose(nat.render(HEAR, B), x[:B], atol=1e-6)
+    assert nat.voices(HEAR) == 1
+    nat.play(HEAR, x, 1.0, paused=True)   # (a voice held paused isn't nothing: still looked at)
+    k1 = nat.lane_counters(HEAR)["idle_skips"]
+    for _ in range(30):
+        nat.render(HEAR, B)
+    assert nat.voices(HEAR) == 1 and nat.lane_counters(HEAR)["idle_skips"] == k1
+
+
+@needs_dll
 def test_phase_aware_mono_is_the_python_one(nat):
     a, b = run_both(nat, SEND, mono_params(send_shape=1, mono=1), SmartMono(SR).process)
     np.testing.assert_array_equal(a, b)
@@ -968,6 +1025,9 @@ STAGE_PLANS = {
     "two staged, one not, live speed and effects on": [
         (0, "a", (1.1, -2.0, ({"echo": 0.4},), 1.0)),
         (0, "b", (0.9, 0.0, ({"reverb": 0.5, "volume": 80.0},), 1.2))],
+    "volume only, then pitched, then volume only again": [
+        (0, "a", (1.0, 0.0, (), 1.5)), (25, "a", (1.0, 4.0, (), 1.5)),
+        (60, "a", (1.0, 0.0, (), 1.5))],
 }
 
 
@@ -1004,6 +1064,47 @@ def test_a_sounds_own_live_stage_is_the_python_one(plan):
         a, b = run_engine(e, "mon", blocks * B, n, HEAR, change)
         assert np.abs(b).max() > 0.05
         np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_volume_only_stages_make_no_pitch_buffers():
+    """A sound's own stage that only changes its volume needs no pitch shifter: no 4 MiB
+    pitch buffer on any output. Once one is pitched, every slot on that output has one."""
+    e = engine_for()
+    n = nativeengine.NativeEngine(LIBS)
+    outs = {"main": e._main, "mon": e._mon, "obs": e._obs}
+    lanes = [nativeengine.LANES[o] for o in outs]
+
+    def blocks(k):
+        for _ in range(k):
+            for out, work in outs.items():
+                assert e._native_ok(out)   # (sends the lane its settings)
+                work(np.zeros((B, 2), np.float32), B)
+            for lane in lanes:
+                n.render(lane, B)
+    try:
+        n.close()
+        for lane in lanes:
+            heard(n, lane)
+        e.native = n
+        bufs = n.counters()["pitch_bufs"]
+        e.set_sound_live("a", (1.0, 0.0, (), 1.5))
+        e.set_sound_live("b", (1.2, 0.0, ({"echo": 0.3},), 0.8))
+        e.play("a", music(0.3), 0.9)
+        e.play("b", music(0.3, seed=2), 0.9)
+        blocks(6)
+        slots = [n.lane_counters(lane)["stage_slots"] for lane in lanes]
+        assert min(slots) >= 2
+        assert n.counters()["pitch_bufs"] == bufs or all(
+            n.lane_counters(lane)["stage_pitch_bufs"] == slots[k]   # (pitched here before)
+            for k, lane in enumerate(lanes))
+        e.set_sound_live("a", (1.0, 3.0, (), 1.5))
+        blocks(3)
+        for lane in lanes:
+            k = n.lane_counters(lane)
+            assert k["stage_pitch_bufs"] == k["stage_slots"]
     finally:
         n.close()
 
@@ -1105,6 +1206,12 @@ LINE_PLANS = {
     "with its own live stage": dict(stage=(1.2, 2.0, ({"echo": 0.4},), 1.3)),
     "dragged mid-way, then taken off": dict(drag=True),
     "with a fade-out it replaces": dict(fade_out=0.2),
+    "a long bendy line, sought back and on": dict(line=tuple(
+        (round(0.9 * k / 255, 5), round(0.5 + 0.5 * np.sin(k * 0.7), 4),
+         round(float(np.sin(k * 1.3)), 3)) for k in range(256)), seek=True),
+    "a long bendy line, sped up and dragged": dict(line=tuple(
+        (round(0.9 * k / 255, 5), round(0.5 + 0.5 * np.cos(k * 0.4), 4),
+         round(float(np.cos(k)), 3)) for k in range(256)), speed=1.6, drag=True),
 }
 
 
@@ -1123,6 +1230,8 @@ def test_a_sounds_volume_line_is_the_python_one(plan):
     n = nativeengine.NativeEngine(LIBS)
 
     def change(eng, i):
+        if cfg.get("seek") and i in (30, 45):
+            eng.seek("song", 0.1 if i == 30 else 0.6)   # (back, then on past where it was)
         if not cfg.get("drag"):
             return
         if i == 20:
@@ -1133,7 +1242,8 @@ def test_a_sounds_volume_line_is_the_python_one(plan):
         n.close()
         heard(n, SEND)
         e.native = n
-        v = e.play("song", music(0.9, amp=0.4), 0.9, line=LINE, fade_out=cfg.get("fade_out", 0.0))
+        v = e.play("song", music(0.9, amp=0.4), 0.9, line=cfg.get("line", LINE),
+                   fade_out=cfg.get("fade_out", 0.0))
         assert v is not None and v.line is not None
         if "stage" in cfg:
             v.live = cfg["stage"]
@@ -1142,6 +1252,18 @@ def test_a_sounds_volume_line_is_the_python_one(plan):
         np.testing.assert_allclose(a, b, atol=1e-4)
     finally:
         n.close()
+
+
+@needs_dll
+def test_three_sounds_at_three_speeds_keep_their_filters(nat):
+    """Sounds read faster at speeds of their own each need their own lowpass: made once each,
+    not over and over as they take turns."""
+    misses = nat.lane_counters(HEAR)["aa_misses"]
+    for k, sp in enumerate((1.3, 1.7, 2.2)):
+        nat.play(HEAR, music(1.0, seed=k + 4), 0.3, speed=sp)
+    for _ in range(20):
+        assert np.abs(nat.render(HEAR, B)).max() > 0.0
+    assert nat.lane_counters(HEAR)["aa_misses"] == misses + 3
 
 
 @needs_dll
