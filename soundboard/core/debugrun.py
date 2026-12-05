@@ -80,6 +80,12 @@ def stop() -> None:
         except Exception:  # noqa: BLE001 - only ever a debug aid
             pass
         _state["filter"] = None
+    t = _state.pop("ram", None)
+    if t is not None:
+        try:
+            t.stop()
+        except Exception:  # noqa: BLE001 - only ever a debug aid
+            pass
 
 
 def later(seconds: float, fn, *args) -> None:
@@ -98,6 +104,63 @@ def later(seconds: float, fn, *args) -> None:
     t.daemon = True
     t.name = "debug-look"
     t.start()
+
+
+# -- what the app holds in RAM ------------------------------------------------------
+
+RAM_EVERY_S = 60
+
+
+def _mb(n) -> str:
+    return "?" if n is None else f"{n / 2**20:.1f} MB"
+
+
+def watch_ram(window) -> None:
+    """A debug run: a RAM line now and every minute (`ram_line`), so a log shows what
+    grew and when. Not a debug run: nothing."""
+    if not ON or _state.get("ram") is not None:
+        return
+    from PySide6.QtCore import QTimer
+    t = QTimer(window)
+    t.setInterval(RAM_EVERY_S * 1000)
+    t.timeout.connect(lambda: ram_line("every minute", window))
+    t.start()
+    _state["ram"] = t
+    ram_line("start", window)
+
+
+def ram_line(why: str, window) -> None:
+    """A debug run: log what the app holds in RAM. The board's sounds are listed here
+    (the UI thread: the dict changes on it); Windows is asked on a short thread."""
+    if not ON:
+        return
+    try:
+        from soundboard.audio import mapped
+        from soundboard.ui.window.resourcemonitor import _audio_spans
+        audio = list(window.audio.values())
+        spans = _audio_spans(audio)
+        streams = [a for a in audio if mapped.is_stream(a)]
+        decoded = sum(a.nbytes for a in streams)
+        open_streams = sum(1 for a in streams if a.nbytes)
+        device_copies = int(window.engine._cache_bytes)
+    except Exception:  # noqa: BLE001 - only ever a debug aid
+        log.debug("RAM line skipped", exc_info=True)
+        return
+
+    def measure():
+        from soundboard.core import hangwatch
+        from soundboard.ui.window.resourcemonitor import _sounds_in_ram
+        counters = hangwatch._read_process_counters()
+        log.debug("RAM (%s): app %s (Task Manager), committed %s, sounds in RAM %s; "
+                  "%d sounds, %d long songs with %s decoded, device copies %s; "
+                  "python blocks %d, threads %d", why,
+                  _mb(hangwatch.private_working_set()),
+                  _mb(counters.pagefile if counters is not None else None),
+                  _mb(_sounds_in_ram(spans, device_copies)), len(audio), open_streams,
+                  _mb(decoded), _mb(device_copies), sys.getallocatedblocks(),
+                  threading.active_count())
+
+    later(0, measure)
 
 
 # -- what the user does in the window ----------------------------------------------
