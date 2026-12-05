@@ -325,6 +325,7 @@ class NativeEngine:
         self._params: list[bytes | None] = [None] * NLANES
         self._active = [False] * NLANES
         self._reaped = 0.0
+        self._bufs: dict[str, np.ndarray] = {}   # take/tap's scratch (_scratch)
         # paged sounds (a stream's decoded seconds, read in place): id(core) -> [core, sound
         # ids]; the seconds taken back, held until no lane can still be reading them
         self._page_lock = threading.Lock()
@@ -342,9 +343,17 @@ class NativeEngine:
             log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
         way = self.open_way(lane)
+        ways = self.open_ways()
+        if name and lane != LANE_HEAR and way == len(ways) - 1:
+            # the default device stood in for a named one: fine for your headphones, never
+            # for what others hear (a cable's send on your speakers) or a copy of it
+            self.close(lane)
+            log.warning("native engine lane %d: %r won't open; not playing it on the default "
+                        "device instead", lane, name)
+            return False
         if way > 0:   # (the engine tried again itself: say how it got there)
             log.warning("native engine lane %d: %r didn't open as asked; it plays with %s",
-                        lane, name or "default", self.open_ways()[way])
+                        lane, name or "default", ways[way])
         log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
                  self.hold.ob_eng_device_rate(lane))
         return True
@@ -529,6 +538,16 @@ class NativeEngine:
             elif st != READY:
                 del self._sounds[key]
 
+    def tidy(self) -> None:
+        """(the watchdog, about once a second) What _reap lets go of, also while nothing
+        is pressed: the sounds and stream seconds no lane plays any more. Skipped while
+        a lane holds the lock."""
+        if self.lock.acquire(blocking=False):
+            try:
+                self._reap()
+            finally:
+                self.lock.release()
+
     def held(self) -> int:
         return len(self._sounds) + len(self._leaving)
 
@@ -661,16 +680,23 @@ class NativeEngine:
     def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
         float32 at RATE; Params.take). From one thread at a time."""
-        buf = np.empty((frames, 2), np.float32)
+        buf = self._scratch("take", frames)
         n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
-        return buf[:n]
+        return buf[:n].copy()   # (just what came: a recording keeps every one)
 
     def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
         as it made it: Params.tap). From one thread at a time."""
-        buf = np.empty((frames, 2), np.float32)
+        buf = self._scratch("tap", frames)
         n = self.hold.ob_eng_tap(lane, buf.ctypes.data, frames, None)
-        return buf[:n]
+        return buf[:n].copy()
+
+    def _scratch(self, kind: str, frames: int) -> np.ndarray:
+        """(take/tap: each from one thread at a time) a buffer of at least `frames`."""
+        buf = self._bufs.get(kind)
+        if buf is None or len(buf) < frames:
+            buf = self._bufs[kind] = np.empty((frames, 2), np.float32)
+        return buf[:frames]
 
     def playing(self, lane: int) -> float:
         """The loudest of what played on the lane's last block before the mic (the

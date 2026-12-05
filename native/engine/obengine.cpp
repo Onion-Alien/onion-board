@@ -2658,6 +2658,7 @@ void close_lane(Lane *L) {
     }
     L->mode.store(0, std::memory_order_release);
     L->running.store(0, std::memory_order_release);
+    L->open_way.store(-1, std::memory_order_relaxed);
     reset(L);
     g_epoch[L->id].fetch_add(1, std::memory_order_acq_rel);
 }

@@ -367,6 +367,21 @@ def test_a_played_on_sound_is_let_go_of(nat, monkeypatch):
 
 
 @needs_dll
+def test_what_no_lane_plays_is_let_go_of_without_another_press(nat, monkeypatch):
+    """The watchdog's tidy() unloads and forgets what was played on long ago: its memory
+    doesn't wait for the next press."""
+    nat.play(HEAR, tone(0.02), 1.0)
+    nat.render(HEAR, SR // 10)
+    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
+    nat._reaped = 0.0
+    nat.tidy()                     # asks the lane to unload it
+    settle(nat)
+    nat._reaped = 0.0
+    nat.tidy()
+    assert nat.held() == 0
+
+
+@needs_dll
 def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
     heard(nat, SEND)
     x = tone(0.02)
@@ -410,6 +425,20 @@ def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
     nat._reaped = 0.0
     nat._reap()
     assert not nat._leaving
+
+
+@needs_dll
+def test_a_take_holds_only_what_came(nat):
+    """A recording keeps every block take() hands back: each its own few frames, not a
+    view into a 128 KB buffer."""
+    nat.params(HEAR, nativeengine.Params(take=1))
+    nat.play(HEAR, tone(), 1.0)
+    nat.render(HEAR, B)
+    a, b = nat.take(HEAR), nat.take(HEAR)
+    nat.render(HEAR, B)
+    c = nat.take(HEAR)
+    assert len(a) == B and len(b) == 0 and len(c) == B
+    assert a.base is None and a.nbytes == B * 8 and not np.shares_memory(a, c)
 
 
 @needs_dll
@@ -1163,6 +1192,9 @@ def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, l
 
 class FakeNative:
     """Stands in for NativeEngine: notes what the engine asks of it."""
+
+    def tidy(self):
+        pass
 
     def __init__(self):
         self.device = ["fake main", "fake mon", "fake obs"]
@@ -1998,6 +2030,22 @@ def test_a_device_that_wont_open_as_asked_opens_another_way(nat, fails, caplog):
     finally:
         nat.hold.ob_eng_open_fail(0)
         nat.close(HEAR)
+
+
+@needs_dll
+@pytest.mark.parametrize("lane", [SEND, nativeengine.LANE_STREAM, nativeengine.LANE_COPY])
+def test_only_your_headphones_play_on_the_default_device_in_place_of_theirs(nat, lane):
+    """What others hear (or a copy of it) on your speakers, because its cable wouldn't open:
+    refused, the lane closed (the headphones may stand in, test above)."""
+    ways = nat.open_ways()
+    nat.hold.ob_eng_open_fail(0xFFFF & ~(1 << (len(ways) - 1)))   # (only the default opens)
+    try:
+        assert not nat.open(lane, "a cable", null=True)
+        assert nat.open_way(lane) == -1 and not nat.alive(lane)
+        assert nat.device[lane] is None
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close(lane)
 
 
 @needs_dll
