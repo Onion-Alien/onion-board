@@ -241,7 +241,6 @@ class WindowParts(_Window):
     sounds_toolbar: QFrame
     speed_btn: SpeedPitchButton
     live_dock: Any
-    _dock_rule: QWidget   # the line between the Live controls header and Now playing
     _tab_cut: QWidget   # the window behind the card beside that header (livedock.TabCut)
     _sounds_left: Any
     stop_btn: QPushButton

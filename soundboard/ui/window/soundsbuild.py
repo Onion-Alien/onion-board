@@ -38,7 +38,6 @@ from soundboard.ui.kit.panel import (
     Flow,
     VolumeControl,
     bar,
-    panel_rule,
     vsep,
 )
 from soundboard.ui.window.playbackcontrol import CHIPS_GAP
@@ -570,7 +569,7 @@ class SoundsPageBuild:
         # under the tabs, not in this page: the other tabs show it too while a sound
         # plays, so it can be paused or stopped from anywhere (_show_transport)
         # one card along the foot: Live controls (Sounds tab only), what's playing (when
-        # it says more than the player does) and the player, with a line between each.
+        # it says more than the player does) and the player, one block.
         # Four loose strips before, the chips with no card of their own
         f.setObjectName("transportrow")   # (the card is round it now)
         f.setStyleSheet("QFrame#transportrow { background:transparent; border:none; }")
@@ -581,8 +580,6 @@ class SoundsPageBuild:
         cv.setContentsMargins(0, 2, 0, 0)
         cv.setSpacing(0)
         cv.addWidget(mw.live_dock)
-        mw._dock_rule = panel_rule()
-        cv.addWidget(mw._dock_rule)
         mw.playing_row.setContentsMargins(12, 6, 12, 0)   # (Flow keeps no margins)
         cv.addWidget(mw.playing_row)
         cv.addWidget(f)
