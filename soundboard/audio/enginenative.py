@@ -1162,6 +1162,8 @@ class EngineNative:
         mic_on = self.mic_enabled and not self.mic_muted and not self.voice_test
         aux = self._native_aux_gains(out, lowcut if main else 0)
         staged = self._native_staged(out)
+        copies = sum(1 << (c.lane - nativeengine.LANE_COPY) for c in self.copies
+                     if isinstance(c, NativeCopy)) if main else 0
         sig = (self.sound_vol, self.radio_vol, self.radio_live, self.radio_monitor,
                self.mic_vol, mic_on, self.mic_gate, self.sending, self.mon_vol, self.obs_vol,
                self.obs_voice, self.limiter_on, self.send_mono, self.duck_db,
@@ -1180,7 +1182,7 @@ class EngineNative:
                 self.mon_voice_only, self.main_direct, self.direct_mode, self.voice_test)
                if out == "mon" else (self.main_direct, self.direct_mode) if main else None,
                tuple(a.vol for a in self.aux),
-               self._sound_voice_gen if self.sound_voice else None)
+               self._sound_voice_gen if self.sound_voice else None, copies)
         if self._nat_sig.get(out) == sig:
             return
         self._native_sound_voice(out)
@@ -1232,8 +1234,7 @@ class EngineNative:
             p.limiter = int(self.limiter_on)
             p.soft = 1
             p.tap = int(self._native_tapped())
-            p.copies = sum(1 << (c.lane - nativeengine.LANE_COPY) for c in self.copies
-                           if isinstance(c, NativeCopy))
+            p.copies = copies
             # the mic effect's add mode: Windows keeps your real mic (EngineBus._send_bus's
             # add_mic), so the pump's mic only gates and ducks
             p.mic_apart = int(self.main_direct and self.direct_mode != directmic.MODE_REPLACE)

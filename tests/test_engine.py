@@ -976,7 +976,8 @@ def test_a_prepare_still_running_when_the_sound_is_removed_keeps_nothing(monkeyp
     monkeypatch.setattr(eng.destination, "cut_shares", real_shares)
     monkeypatch.setattr(soundcache, "resample", real_resample)
     e.prepare("a", x)                  # back again (undo): kept as usual
-    assert "a" in e._shares and ("a", 44100) in e._cache
+    # (a copy at the device's 44.1 kHz only where one plays: the native lanes play 48 kHz)
+    assert "a" in e._shares and (("a", 44100) in e._cache) == e.copy_plays(44100)
 
 
 def test_callback_keeps_pace_beside_busy_python():

@@ -274,6 +274,7 @@ def test_the_read_ahead_goes_on_when_its_sleep_fails(app_dir, map_all, monkeypat
     assert e._ahead_idle and e._ahead_on       # parked, kept for the next press
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (copies at another rate: only they read them)
 def test_a_very_long_sound_is_never_copied_at_another_rate(app_dir, map_all, monkeypatch):
     """It plays read at the device's rate: a 2-hour song's copy took 17 s and 1.2 GB."""
     from soundboard.audio import engine as E

@@ -462,6 +462,29 @@ def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
     assert abs(int(h["sync_mic"]) - end) < rate // 50
 
 
+def test_a_very_fast_mic_that_arrives_in_big_pieces_goes_out_whole(nat, ring):
+    # 384 kHz, 40 ms at a time: more than the resampler holds in one go (it once wrote past it)
+    rate = 384000
+    nat.mic_flags(False, False, None)
+    publish_at(ring, sine_at(0, rate // 100, rate), rate)
+    pos = ring.mic_write_pos
+    assert nat.mic_start(SEND, ring.address(), pos) == 0
+    t0 = time.perf_counter()
+    for k in range(1, 11):
+        while (d := t0 + k * 0.04 - time.perf_counter()) > 0:
+            time.sleep(d)
+        publish_at(ring, sine_at(ring.mic_write_pos, rate // 25, rate), rate)
+    time.sleep(0.1)
+    end = nat.mic_stop()
+    assert end == ring.mic_write_pos
+    out = sent(ring)
+    assert abs(len(out) - (end - pos) * SR / rate) < 0.01 * SR
+    mid = out[len(out) // 4: 3 * len(out) // 4]
+    j0 = len(out) // 4
+    t = pos / rate + (np.arange(len(mid)) + j0) / SR
+    np.testing.assert_allclose(mid, 0.3 * np.sin(2 * np.pi * 300.0 * t), atol=0.01)
+
+
 def test_add_mode_keeps_the_mic_out_and_writes_its_gated_level(nat, ring):
     nat.params(SEND, send_params(mic_apart=1, mic_gate=1))
     nat.mic_gain(0.8)
