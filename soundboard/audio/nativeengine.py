@@ -325,6 +325,7 @@ class NativeEngine:
         self._params: list[bytes | None] = [None] * NLANES
         self._active = [False] * NLANES
         self._reaped = 0.0
+        self._bufs: dict[str, np.ndarray] = {}   # take/tap's scratch (_scratch)
         # paged sounds (a stream's decoded seconds, read in place): id(core) -> [core, sound
         # ids]; the seconds taken back, held until no lane can still be reading them
         self._page_lock = threading.Lock()
@@ -671,16 +672,23 @@ class NativeEngine:
     def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
         float32 at RATE; Params.take). From one thread at a time."""
-        buf = np.empty((frames, 2), np.float32)
+        buf = self._scratch("take", frames)
         n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
-        return buf[:n]
+        return buf[:n].copy()   # (just what came: a recording keeps every one)
 
     def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
         as it made it: Params.tap). From one thread at a time."""
-        buf = np.empty((frames, 2), np.float32)
+        buf = self._scratch("tap", frames)
         n = self.hold.ob_eng_tap(lane, buf.ctypes.data, frames, None)
-        return buf[:n]
+        return buf[:n].copy()
+
+    def _scratch(self, kind: str, frames: int) -> np.ndarray:
+        """(take/tap: each from one thread at a time) a buffer of at least `frames`."""
+        buf = self._bufs.get(kind)
+        if buf is None or len(buf) < frames:
+            buf = self._bufs[kind] = np.empty((frames, 2), np.float32)
+        return buf[:frames]
 
     def playing(self, lane: int) -> float:
         """The loudest of what played on the lane's last block before the mic (the
