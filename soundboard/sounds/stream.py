@@ -555,6 +555,8 @@ class _Core:
                     self._read_it.close()
                 self._read_it = None
                 self._read.close()
+                self._read_buf = np.zeros((0, 2), F32)
+                self._read_pos = -1
             finally:
                 self._read_lock.release()
 
@@ -609,7 +611,10 @@ class _Core:
                 self._read.close()
                 raise
             x = np.concatenate(parts) if len(parts) > 1 else parts[0]
-            out, self._read_buf = x[:b - a], x[b - a:]
+            out = x[:b - a]
+            # A copy: even an empty slice of x would keep the whole read alive.
+            self._read_buf = (x[b - a:].copy() if len(x) > b - a
+                              else np.zeros((0, 2), F32))
             self._read_pos = b
             if len(out) < b - a:
                 out = np.concatenate([out, np.zeros((b - a - len(out), 2), F32)])
