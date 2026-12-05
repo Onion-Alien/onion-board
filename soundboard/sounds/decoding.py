@@ -729,14 +729,19 @@ def _sampled_peaks(data: np.ndarray, n: int) -> np.ndarray:
 
 
 # Audio the library makes itself (a download, a recording) is kept as Settings > Data
-# & quality says (quality.SAVE_FORMATS). MP3 by default: it plays in anything, and is
+# & quality's Sound quality says (quality.SAVE_FORMATS). MP3 by default: it plays in
+# anything, and is
 # ~a quarter of a FLAC that holds no more than the compressed download did. ~V2 VBR
 # (~190 kbps on music). libsndfile's MP3 starts on time and keeps the length (no
 # encoder gap before a pad's hit). FLAC where it can't write MP3 (an old system
 # libsndfile). Only the saved file: a sound plays from its cache, made at import from
 # the audio as it came.
+# The MP3's size is the Sound quality choice (quality.MP3_QUALITIES; "high", the default,
+# is the ~V2 every MP3 was saved at before there was a choice).
 _CAN_MP3 = "MP3" in sf.available_formats()
-MP3_QUALITY = 0.2   # libsndfile's compression_level: 0 best .. 1 smallest
+MP3_QUALITY = 0.2   # libsndfile's compression_level at "high": 0 best .. 1 smallest
+SHRINK_OVER = 1.25  # a file from the PC is re-saved only when it's this much bigger than
+#                     the picked quality would make it (a 128k MP3 stays one at "good")
 
 
 def stored_ext() -> str:
@@ -744,10 +749,37 @@ def stored_ext() -> str:
     return ".mp3" if quality.current.save_format == "mp3" and _CAN_MP3 else ".flac"
 
 
+def _mp3_setting() -> tuple[float, str, int]:
+    from soundboard.online import quality
+    return quality.MP3_QUALITIES.get(quality.current.mp3_quality,
+                                     quality.MP3_QUALITIES["high"])
+
+
+def shrinks(path: str | Path) -> bool:
+    """A plain audio file added from the PC that the picked Sound quality would save
+    smaller: only below "high" (there, as before, a file from the PC stays as it is),
+    and only when it would come out SHRINK_OVER times smaller or more. Reads the file's
+    header for its length; a file it can't read that way stays as it is."""
+    from soundboard.online import quality
+    q = quality.current
+    if q.save_format != "mp3" or q.mp3_quality == "high" or not _CAN_MP3:
+        return False
+    try:
+        secs = sf.info(str(path)).duration
+        size = Path(path).stat().st_size
+    except Exception:  # noqa: BLE001  (not one libsndfile reads: kept as it is)
+        return False
+    if secs <= 0:
+        return False
+    return size * 8 / secs / 1000 > _mp3_setting()[2] * SHRINK_OVER
+
+
 def _stored_writer(dest: Path) -> sf.SoundFile:
     """An open writer for library audio ((n, 2) at SR), in the format `dest`'s extension says."""
     if dest.suffix.lower() == ".mp3":
-        return sf.SoundFile(dest, "w", SR, 2, format="MP3", compression_level=MP3_QUALITY)
+        level, mode, _kbps = _mp3_setting()
+        return sf.SoundFile(dest, "w", SR, 2, format="MP3", compression_level=level,
+                            bitrate_mode=mode)
     return sf.SoundFile(dest, "w", SR, 2, subtype="PCM_16")
 
 

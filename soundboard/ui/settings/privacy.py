@@ -99,9 +99,10 @@ class PrivacyPage(Page):
                                 "files are about a third of the size (around 0.5 MB a minute "
                                 "instead of 1.5 MB) and still sound fine on a pad."),
                               icon="download")
-        save_hint = _("Downloads and recordings are saved as this in your Sounds folder. "
-                      "MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. "
-                      "Files you add from your PC stay as they are.")
+        save_hint = _("Downloads and recordings are saved at this quality. Original keeps "
+                      "every sound exactly as it came; the others are MP3s, each one smaller. "
+                      "At Good, Small and Tiny, files you add from your PC are made smaller "
+                      "too when that saves room.")
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Quality")), 0, 0)
@@ -113,16 +114,18 @@ class PrivacyPage(Page):
         dl.setMinimumWidth(min(dl.sizeHint().width(), 170))   # (more: too wide at 440 px)
         grid.addWidget(dl, 0, 1)
         no_wheel(dl)
-        grid.addWidget(QLabel(_("Save sounds as")), 1, 0)
-        fmt = QComboBox()
-        fmt.setAccessibleName(_("Save sounds as"))
-        for key, label in quality.SAVE_FORMATS.items():
-            fmt.addItem(label, key)
-        fmt.setToolTip(save_hint)
-        fmt.currentIndexChanged.connect(lambda _i: self._data_set(save_format=fmt.currentData()))
-        fmt.setMinimumWidth(min(fmt.sizeHint().width(), 170))
-        grid.addWidget(fmt, 1, 1)
-        no_wheel(fmt)
+        grid.addWidget(QLabel(_("Sound quality")), 1, 0)
+        sq = QComboBox()
+        sq.setAccessibleName(_("Sound quality"))
+        for key, label in quality.SOUND_QUALITIES.items():   # the setup guide's levels
+            sq.addItem(label, key)
+            sq.setItemData(sq.count() - 1, quality.song_words(key), Qt.ItemDataRole.ToolTipRole)
+        sq.setToolTip(save_hint)
+        sq.currentIndexChanged.connect(
+            lambda _i: self._data_set(**quality.quality_fields(sq.currentData())))
+        sq.setMinimumWidth(min(sq.sizeHint().width(), 170))
+        grid.addWidget(sq, 1, 1)
+        no_wheel(sq)
         grid.setColumnStretch(2, 1)
         cv.addLayout(grid)
         hint = QLabel(save_hint)
@@ -130,7 +133,7 @@ class PrivacyPage(Page):
         hint.setWordWrap(True)
         cv.addWidget(hint)
         self.dlg._data_widgets["download"] = dl
-        self.dlg._data_widgets["save_format"] = fmt
+        self.dlg._data_widgets["sound_quality"] = sq
         has_ff = library._ffmpeg() is not None
         self.dlg._data_widgets["save_video"] = self._option(
             cv, _("Also save the video"),
