@@ -347,3 +347,31 @@ def test_it_opens_while_windows_has_no_screen(window, qapp, monkeypatch):  # noq
         assert monitor.isVisible()
     finally:
         monitor.close()
+
+
+def test_debug_run_shows_what_uses_cpu_and_ram(window, qapp, monkeypatch):  # noqa: F811
+    from soundboard.core import debugrun
+    monkeypatch.setattr(debugrun, "ON", True)
+    window.resourcectl._monitor = None   # (built again: the details are made on build)
+    window.show()
+    window.resourcectl.show_monitor(window.btn_about, above=True)
+    monitor = window.resourcectl._monitor
+    details = monitor._details
+    assert details is not None and monitor.width() > 340
+    assert wait_for(qapp, lambda: details.ram.lines and details.threads.lines, timeout=4.0)
+    assert details.threads.lines[0][0].endswith("threads")
+    assert len(details.threads.lines) > 1
+    assert details.ram.lines[0][0] == "Total (Task Manager)"
+    reports = []
+    monkeypatch.setattr(busy, "open_url", lambda url, **_kwargs: reports.append(url) or True)
+    QTest.mouseClick(monitor._report, Qt.MouseButton.LeftButton)
+    text = qapp.clipboard().text()
+    assert "#### CPU by thread" in text and "#### RAM by part" in text
+
+
+def test_normal_run_has_no_details(window):  # noqa: F811
+    window.resourcectl._monitor = None
+    window.show()
+    window.resourcectl.show_monitor(window.btn_about, above=True)
+    assert window.resourcectl._monitor._details is None
+    window.resourcectl._monitor.close()
