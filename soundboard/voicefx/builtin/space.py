@@ -8,7 +8,8 @@ from soundboard.audio import nativedsp
 from soundboard.audio.dsp import butter, lfilter
 from soundboard.voicefx import Effect, Param, register
 
-from soundboard.voicefx.builtin.parts import F32, _Filter, _Line, _one_pole_lowpass, _under
+from soundboard.voicefx.builtin.parts import (F32, _Filter, _Line, _glide, _one_pole_lowpass,
+                                              _part, _under)
 from soundboard.voicefx.builtin.pitch import PitchShift
 from soundboard.voicefx.builtin.retro import BitCrush
 from soundboard.voicefx.builtin.synth import Robot
@@ -31,6 +32,7 @@ class Echo(Effect):
         self.lp = _Filter()
         self._rows_of = self._rows = None   # the tone filter as the C++ reads it
         self._narrow = True                 # its memory is float32 between blocks
+        self.fb = self.mix = None           # last block's, to glide from
 
     def _len(self) -> int:
         return max(1, int(self.rate * self.p["delay"] / 1000))
@@ -42,9 +44,14 @@ class Echo(Effect):
         d, old = self._len(), None
         if d != len(self.hist):      # delay slider moved: the echoes carry on
             old, self.hist = self.hist, self.hist.resized(d)
-        fb, mix, tone = F32(self.p["feedback"]), F32(self.p["mix"]), self.p["tone"]
+        n = len(x)
+        fb, mix, tone = self.p["feedback"], self.p["mix"], self.p["tone"]
+        # a moved knob glides across the block (a step clicks on a held sound)
+        fb = _glide(fb if self.fb is None else self.fb, fb, n)
+        mix = _glide(mix if self.mix is None else self.mix, mix, n)
+        self.fb, self.mix = self.p["feedback"], self.p["mix"]
         out = np.empty_like(x)
-        hist, n, i = self.hist, len(x), 0
+        hist, i = self.hist, 0
         # each repeat comes back a little darker; at the top of the range the filter
         # fades out (switching it off at once clicked) and is then skipped
         dark = tone < 12000 or not self.lp.f.idle
@@ -58,8 +65,8 @@ class Echo(Effect):
             if dark:
                 delayed = self.lp.run(delayed, tone, lambda: (
                     _one_pole_lowpass(tone, rate) if tone < 12000 else None))
-            out[i:i + c] = x[i:i + c] + mix * delayed
-            hist.put(x[i:i + c] + fb * delayed)
+            out[i:i + c] = x[i:i + c] + _part(mix, i, c) * delayed
+            hist.put(x[i:i + c] + _part(fb, i, c) * delayed)
             i += c
         return out
 
@@ -68,6 +75,8 @@ class Echo(Effect):
         settled. The state is the same arrays the Python above uses, so a block that
         isn't usual (a moved knob) just goes that way. None: this one isn't."""
         if nativedsp.LIB is None or old is not None or n > d or not n or x.dtype != F32:
+            return None
+        if isinstance(fb, np.ndarray) or isinstance(mix, np.ndarray):   # gliding
             return None
         sos = z = None
         if dark:
