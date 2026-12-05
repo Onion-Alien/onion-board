@@ -29,6 +29,7 @@ from soundboard.audio.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from soundboard.online.radio import RadioDirectory, RadioPlayer, Station
 from soundboard.ui.kit import appstate, busy, icons
+from soundboard.ui.kit.steps import finish
 from soundboard.ui.kit.panel import (CONTROL_H, EmptyList, RoundedFrame, VolumeControl, bar,
                                      icon_label, vsep)
 # the station list and its filters live in radiolist.py; their names stay importable here
@@ -155,8 +156,17 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
     list: EmptyList
 
     def __init__(self, engine, cfg, save_cb, meter_cls, directory: RadioDirectory | None = None,
-                 globe: bool = True):
+                 globe: bool = True, steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, a tab's first open)."""
         super().__init__()
+        gen = self._build(engine, cfg, save_cb, directory, globe)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, engine, cfg, save_cb, directory, globe):
         self.engine, self.cfg, self._save = engine, cfg, save_cb
         self.listctl = StationList(self)   # the station list and its filters
         if not isinstance(cfg.radio, dict):
@@ -224,6 +234,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self._type_timer.setSingleShot(True)
         self._type_timer.setInterval(TYPE_DELAY_MS)
         self._type_timer.timeout.connect(self.listctl._show_list)
+        yield
 
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 8, 0, 0)
@@ -247,6 +258,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         for w in (self.search, self.btn_refresh):
             w.setFixedHeight(CONTROL_H)
         v.addLayout(top)
+        yield
 
         # ---- globe | station list
         self.split = QSplitter(Qt.Orientation.Horizontal)
@@ -262,13 +274,16 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self.globe_layout = QVBoxLayout(self.globe_box)
         self.globe_layout.setContentsMargins(0, 0, 0, 0)
         self.split.addWidget(self.globe_box)
+        yield
         self.split.addWidget(self.listctl._make_station_panel())
+        yield
         self.split.setStretchFactor(0, 3)
         self.split.setStretchFactor(1, 2)
         if not globe:
             self.globe_box.hide()
         self._search_hint()
         v.addWidget(self.split, 1)
+        yield
 
         self.info = QLabel()
         self.info.setWordWrap(True)
@@ -298,6 +313,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         ah.addWidget(self.btn_ask_me)
         self.ask_bar.hide()
         v.addWidget(self.ask_bar)
+        yield
 
         # ---- control bar: play, random, star | live ... record | volume | hear
         bar_, bh = bar()
@@ -337,11 +353,13 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         icons.set_icon(self.btn_rec, "record", "danger_text", "#ffffff", size=14)
         self.btn_rec.toggled.connect(self._on_rec)
         bh.addWidget(self.btn_rec)
+        yield
         # Live controls: the radio's pitch and effects (no speed: it's a live stream)
         self.fx_btn = SpeedPitchButton("radio")
         self.fx_btn.changed.connect(lambda _s, p, _k: setattr(self.engine, "radio_pitch", p))
         self.fx_btn.fx_changed.connect(lambda fx: setattr(self.engine, "radio_fx", fx))
         bh.addWidget(self.fx_btn)
+        yield
         sep2 = vsep()
         bh.addWidget(sep2)
         tip = _("Radio volume (for them and for you). The dot shows audio activity.")
@@ -363,6 +381,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self.chk_hear.toggled.connect(self._on_hear)
         bh.addWidget(self.chk_hear)
         v.addWidget(bar_)
+        yield
 
         # Send as last chosen (asked on the first station played)
         self._on_live(cfg.radio.get("send") is True, remember=False)
@@ -383,6 +402,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)   # runs while shown, or while recording
         appstate.slow_in_background(self, self.timer, 50)   # behind a game: 4 a second
+        yield
         self._refresh_info()
         self._update_buttons()
 

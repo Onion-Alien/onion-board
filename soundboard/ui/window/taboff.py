@@ -104,17 +104,25 @@ class TabLoading(TabOff):
     swapped for the real tab the first time it's opened (TabControl.load_tab). A board
     that never opens the tab never builds it, so it costs no memory. Until then it
     answers the window as an idle tab would."""
+    painted = Signal()   # its first frame is drawn: the tab can be begun
 
     def __init__(self, key: str):
         super().__init__()
         from soundboard.ui.kit.toast import _Spinner
         self.key = key
+        self.drawn = False
         v = QVBoxLayout(self)
         v.addStretch(1)
         self.spinner = _Spinner(self, ring=36)
         self.spinner.setAccessibleName(_("Loading…"))
         v.addWidget(self.spinner, 0, Qt.AlignmentFlag.AlignCenter)
         v.addStretch(1)
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        if not self.drawn:
+            self.drawn = True
+            self.painted.emit()
 
 
 class VoiceOff(TabOff):

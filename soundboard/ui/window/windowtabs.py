@@ -4,7 +4,7 @@ the Onion Watch add-on."""
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Literal, overload
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 from PySide6.QtCore import QTimer
 
@@ -13,6 +13,7 @@ from soundboard.core import achievements
 from soundboard.online import net
 from soundboard.core import usage
 from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit.steps import finish
 from soundboard.ui.window import taboff
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import Meter
@@ -32,6 +33,41 @@ log = logging.getLogger("soundboard.ui.window.mainwindow")
 class WindowTabs(WindowParts):
     """MainWindow's tabs and their hooks (a mixin)."""
 
+    def _new_tab(self, key: str):
+        """The Radio, Apps, Store or Pocket tab, bare (not wired to the window yet), made
+        a piece at a time: a generator that yields between pieces and returns the tab
+        (TabControl.load_tab drives it a few pieces a frame)."""
+        if key == "radio":
+            from soundboard.ui.radio.radiopanel import RadioTab
+            yield
+            tab = RadioTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
+            yield from tab.build_steps
+            del tab.build_steps
+            return tab
+        if key == "apps":
+            from soundboard.ui.apps.appspanel import AppsTab
+            yield
+            apps = AppsTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
+            yield from apps.build_steps
+            del apps.build_steps
+            return apps
+        if key == "pocket":
+            from soundboard.ui.pocket.pockettab import PocketTab
+            yield
+            # (self is the MainWindow this mixin makes)
+            return PocketTab(self)  # pyright: ignore[reportArgumentType]
+        from soundboard.ui.store.storetab import StoreTab
+        yield
+        return StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
+                        self._store_sample, lambda: self.setctl.open_settings("privacy"),
+                        self._save_later, self._store_link, self._voice_hooks(),
+                        self._store_link_state, self.linkbar.play_audio)
+
+    def _made_tab(self, key: str) -> Any:
+        """The `key` tab made ahead in steps (TabControl.load_tab), or made now."""
+        made = self.tabctl.made.pop(key, None)
+        return made if made is not None else finish(self._new_tab(key))
+
     def _make_radio(self, now: bool = False):
         """The Radio tab, or with Radio switched off in Settings > Privacy & security a
         panel saying so: then no directory, player or web view is made at all. (The
@@ -41,14 +77,14 @@ class WindowTabs(WindowParts):
         if net.allowed("radio") and self.tabctl.tab_on("radio") and not now:
             r = taboff.TabLoading("radio")
         elif net.allowed("radio") and self.tabctl.tab_on("radio"):
-            from soundboard.ui.radio.radiopanel import RadioTab
-            r = RadioTab(self.engine, self.cfg, self._save_later, Meter)
+            r = self._made_tab("radio")
             r.clip_ready.connect(self.soundctl.on_clip)
         else:
             r = taboff.RadioOff()
             r.open_settings.connect(lambda: self.setctl.open_settings("privacy"))
         r.active_changed.connect(self.tabctl._radio_live)
-        self.radio_page.addWidget(r)
+        if self.radio_page.indexOf(r) < 0:   # (one made ahead is in already, hidden)
+            self.radio_page.addWidget(r)
         self.radio_page.setCurrentWidget(r)
         return r
 
@@ -118,21 +154,12 @@ class WindowTabs(WindowParts):
             v.room_changed.connect(self.fitctl.voice_room_changed)
             v.live_tabs_changed.connect(self.fitctl.voice_room_changed)
         elif key == "apps":
-            from soundboard.ui.apps.appspanel import AppsTab
-            v = AppsTab(self.engine, self.cfg, self._save_later, Meter)
+            v = self._made_tab("apps")
             v.clip_ready.connect(self.soundctl.on_clip)
             self.tab_info["apps"] = v.info
-        elif key == "pocket":
-            from soundboard.ui.pocket.pockettab import PocketTab
-            # (nothing live on it: no live dot; self is the MainWindow this mixin makes)
-            return PocketTab(self)  # pyright: ignore[reportArgumentType]
-        elif key == "store":
-            from soundboard.ui.store.storetab import StoreTab
-            v = StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
-                         self._store_sample, lambda: self.setctl.open_settings("privacy"),
-                         self._save_later, self._store_link, self._voice_hooks(),
-                         self._store_link_state, self.linkbar.play_audio)
-            return v
+        elif key in ("pocket", "store"):
+            # (Pocket: nothing live on it, no live dot)
+            return self._made_tab(key)
         else:
             # the Onion Watch add-on, or Hoot and its download button until it's
             # installed; loaded by load_triggers

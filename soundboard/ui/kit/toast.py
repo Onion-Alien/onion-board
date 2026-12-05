@@ -34,6 +34,7 @@ from __future__ import annotations
 import logging
 import re
 import sys
+import time
 from collections.abc import Callable
 
 import shiboken6
@@ -114,7 +115,9 @@ class _Spinner(QWidget):
         self._timer = QTimer(self, interval=33, timeout=self._step)   # pyright: ignore[reportCallIssue]
 
     def _step(self):
-        self._angle = (self._angle + 12) % 360
+        # by the clock, not a step a tick: on a busy PC ticks come late, and the arc
+        # still goes round at its pace (about once a second)
+        self._angle = int(time.monotonic() * 360) % 360
         self.update()
 
     def showEvent(self, ev):
