@@ -35,11 +35,23 @@ def diff_db(a, b):
 def switch(monkeypatch):
     """A callable: True runs what follows in C++, False in Python."""
     real = (nativedsp.LIB, nativedsp.HOLD)
+    # dsp's filters have no Python version of their own any more: the Python side runs
+    # the numpy reference copies (soundboard/audio/reference/filters.py) in their place
+    from soundboard.audio import engineparts, reference, sendfx
+    from soundboard.audio.reference import filters as ref
+    from soundboard.voicefx.builtin import pitch, polish
+    swaps = [(dsp, "_plan", ref.plan)] + [
+        (mod, name, getattr(ref, name))
+        for mod in (dsp, engineparts, reference, sendfx, pitch, polish)
+        for name in ("running_min", "hermite") if hasattr(mod, name)]
+    dsp_real = [getattr(mod, name) for mod, name, _ in swaps]
 
     def use(native: bool):
         lib, hold = real if native else (None, None)
         monkeypatch.setattr(nativedsp, "LIB", lib)
         monkeypatch.setattr(nativedsp, "HOLD", hold)
+        for (mod, name, py), fn in zip(swaps, dsp_real):
+            monkeypatch.setattr(mod, name, fn if native else py)
         dsp._plans.clear()
     yield use
     dsp._plans.clear()
@@ -567,7 +579,8 @@ def test_a_long_call_lets_other_threads_run():
 
 
 def test_it_runs_without_the_dll(switch):
-    """A run from source, or a DLL that wouldn't load: the Python versions, same calls."""
+    """The Python side of the switch (the effects' own Python, dsp's filters through the
+    numpy reference copies): the same calls work."""
     switch(False)
     e = Reverb(48000, {})
     assert e.native is None
@@ -590,7 +603,8 @@ def _hermite_read(src, pos0, step, off, n):
     f = (pos - pos.astype(np.int64)).astype(F32)
     if src.ndim == 2:
         f = f[:, None]
-    return dsp.hermite(src[i - 1], src[i], src[i + 1], src[i + 2], f)
+    from soundboard.audio.reference.filters import hermite
+    return hermite(src[i - 1], src[i], src[i + 1], src[i + 2], f)
 
 
 @needs_dll
