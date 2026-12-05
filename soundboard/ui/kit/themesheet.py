@@ -742,6 +742,7 @@ QFrame#card, QFrame#setcard, QFrame#fxcard {
 QFrame#card[interactive="true"] { border-left:1px solid transparent; border-right:1px solid transparent; }
 QFrame#card[interactive="true"][hovered="true"] { background-color:$card_hi; border-color:$border_hi; }
 QFrame#transport, QFrame#deck { background:$glass; border-top:1px solid $edge; }
+QFrame#transport[tabbed="true"] { border-top:none; }   /* the Live controls tab on its top (ui/sounds/livedock.py) */
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* solid: it floats over the pads */
 QPushButton#primary, QFrame#card QPushButton#primary, QFrame#setcard QPushButton#primary {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,

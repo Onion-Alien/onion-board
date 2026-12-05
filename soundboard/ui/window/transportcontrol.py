@@ -46,7 +46,6 @@ class TransportControl(Controller):
         dock = getattr(mw, "live_dock", None)   # its header: the card's top line there
         if dock is not None and dock.isHidden() == sounds:
             dock.setVisible(sounds)
-            mw._dock_rule.setVisible(sounds)
         if sounds:
             want = True
         else:

@@ -26,8 +26,8 @@ MIN_BODY = 120      # the open panel never squeezes below this (it scrolls inste
 PANEL_W = 800       # the open panel's widest: two cards side by side, no wider
 PANEL_GAP = 8       # between the panel and the page's edges
 STACK_W = 470       # too narrow for the two cards side by side: one card's width
-TAB_PAD = 22        # the tab's room right of "All sounds" before its curve starts
-TAB_CURVE = 30      # how far the tab's right edge runs as it curves down into the card
+TAB_PAD = 15        # the tab's room right of "All sounds" (the hover's 11 + its gap)
+HOVER_GAP = 4       # the hover's room inside the tab's edges, the same on all four sides
 CARD_R = 12         # the player card's corners (themesheet.py: QFrame#transport)
 
 
@@ -62,6 +62,7 @@ class FoldHeader(QAbstractButton):
         row.addWidget(self.title)
         row.addWidget(sub, 1)
         self._ring = False   # the focus ring: only when the keyboard brought the focus here
+        self._card: QWidget | None = None   # the card it sits on (TabCut sets it)
         self.toggled.connect(self._chevron)
         self._chevron(False)
 
@@ -96,25 +97,31 @@ class FoldHeader(QAbstractButton):
         w = m.left() + self.chev.width() + sp + self.title.sizeHint().width()
         if self.sub.isVisible() and self.sub.text():
             w += sp + self.sub.fontMetrics().horizontalAdvance(self.sub.text())
-        return min(w + TAB_PAD + TAB_CURVE, self.width())
+        return min(w + TAB_PAD, self.width())
+
+    def tab_top(self) -> int:
+        """How far the card's top edge is above this row (the tab starts there)."""
+        card = self._card
+        return self.mapTo(card, QPoint(0, 0)).y() if card is not None else 0
 
     def tab_path(self, h: float | None = None) -> QPainterPath:
-        """The tab's outline in the header: straight up its left side, round at the top
-        left as the card is, and curving down on the right."""
+        """The tab's outline in the header: straight sides, its top corners round as
+        the card's are, from the card's top edge down to the row's foot."""
         h = self.height() if h is None else h
+        top = float(-self.tab_top())
         right = float(self.tab_width())
-        c = min(TAB_CURVE, right / 3)
         path = QPainterPath(QPointF(0, h))
-        path.lineTo(0, CARD_R)
-        path.quadTo(0, 0, CARD_R, 0)
-        path.lineTo(right - c, 0)
-        path.cubicTo(right - c / 2, 0, right - c / 2, h, right, h)
+        path.lineTo(0, top + CARD_R)
+        path.quadTo(0, top, CARD_R, top)
+        path.lineTo(right - CARD_R, top)
+        path.quadTo(right, top, right, top + CARD_R)
+        path.lineTo(right, h)
         path.closeSubpath()
         return path
 
     def hitButton(self, pos: QPoint) -> bool:   # noqa: N802 - Qt API
         # (the empty card beside the tab is not the button)
-        return pos.x() < self.tab_width() - TAB_CURVE / 2
+        return pos.x() < self.tab_width()
 
     def event(self, e):   # the hover look only over the tab itself
         if e.type() in (QEvent.Type.HoverMove, QEvent.Type.HoverEnter, QEvent.Type.HoverLeave):
@@ -137,11 +144,15 @@ class FoldHeader(QAbstractButton):
         p = QPainter(self)
         snap_to_pixels(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        tab = self.tab_path()
         if getattr(self, "_over", False) or self.isDown():
+            # A rounded box in the tab, the same gap from all four of the tab's edges
+            # (its top is the card's top, above this row).
+            g = HOVER_GAP
+            top = -self.tab_top() + g
+            box = QRectF(g, top, self.tab_width() - 2 * g, self.height() - g - top)
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(t["card_hi"]))
-            p.drawPath(tab)
+            p.drawRoundedRect(box, CARD_R - g, CARD_R - g)
         if self.hasFocus() and self._ring:   # the keyboard's spot (the accent edge)
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(QColor(t["accent"]), 1.5))
@@ -159,6 +170,7 @@ class TabCut(QWidget):
         super().__init__(card)
         self.card = card
         self.header = header
+        header._card = card   # (its hover follows the tab as the card shows it)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._tab = -1
         card.installEventFilter(self)
@@ -175,31 +187,39 @@ class TabCut(QWidget):
         elif t in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.Hide,
                    QEvent.Type.Paint):   # (the sub's text changed: it repaints)
             tab = self.header.tab_width() if self.header.isVisible() else -1
+            tabbed = tab > 0   # the card's top edge line off: the tab's top is plain
+            if self.card.property("tabbed") != tabbed:
+                self.card.setProperty("tabbed", tabbed)
+                self.card.style().unpolish(self.card)
+                self.card.style().polish(self.card)
             if t != QEvent.Type.Paint or tab != self._tab:
                 self._tab = tab
                 self.update()
         return False
 
     def cut_path(self) -> QPainterPath | None:
-        """The card's top right, beside the tab: from the tab's curve to the card's
-        right edge, down to the header's foot, with the card's corner below it."""
+        """The card's top right, beside the tab: from the tab's straight right side to
+        the card's right edge, down to the header's foot, with round corners where it
+        meets the tab's top and the card below."""
         h = self.header
         if not h.isVisible():
             return None
         tab = h.tab_width()
         w = float(self.width())
-        if tab + 2 * CARD_R + TAB_CURVE > w:   # no room beside it: the card as it was
+        if tab + 3 * CARD_R > w:   # no room beside it: the card as it was
             return None
         top = h.mapTo(self.card, QPoint(0, 0))
         foot = float(top.y() + h.height())
-        c = min(TAB_CURVE, tab / 3)
+        r = min(CARD_R, foot / 2)
         x = top.x() + float(tab)
-        path = QPainterPath(QPointF(x - c, 0))
+        path = QPainterPath(QPointF(x - r, 0))
         path.lineTo(w, 0)
         path.lineTo(w, foot + CARD_R)
         path.quadTo(w, foot, w - CARD_R, foot)
-        path.lineTo(x, foot)
-        path.cubicTo(x - c / 2, foot, x - c / 2, 0, x - c, 0)
+        path.lineTo(x + r, foot)
+        path.quadTo(x, foot, x, foot - r)
+        path.lineTo(x, r)
+        path.quadTo(x, 0, x - r, 0)
         path.closeSubpath()
         return path
 
