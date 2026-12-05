@@ -43,6 +43,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#if defined(__x86_64__) || defined(_M_X64)
+#include <xmmintrin.h>
+#endif
 
 #include "miniaudio_config.h"
 #include "miniaudio.h"
@@ -69,6 +72,8 @@ extern "C" int ob_smartmono(const double *coef, double *fstate, double *bands, d
 extern "C" int ob_cubic(const float *src, i64 len, int ch, double pos0, double step, i64 off,
                         i64 n, float g, int add, float *dst);
 extern "C" int ob_fir(const float *x, i64 len, int ch, const float *h, int taps, float *y);
+extern "C" int ob_fir_some(const float *x, i64 len, const float *h, int taps, i64 k0, i64 k1,
+                           float *y);
 extern "C" int ob_splice(const float *cand, int ch, const float *mid, int ovl, int seek,
                          double *work, i64 work_len);
 extern "C" int ob_shaper(const float *h, int taps, int factor, float *up, float *down,
@@ -1071,8 +1076,13 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
             raw[2 * k + 1] = at(v, lo + k, 1);
         }
         const float *src = raw;
-        if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
+        // at 4x and up most filtered frames are never read: make only the ones that are
+        const bool some = lowpass && sp >= 4.0;
+        if (some)
             src = L->filt;
+        else if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
+            src = L->filt;
+        i64 made = 0;   // (some) raw frames below this are already filtered
         const float pf = (float)p, spf = (float)sp;
         for (int i = 0; i < m; ++i) {
             const double pos = p + sp * (double)i;
@@ -1087,7 +1097,14 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
             const i64 ip = (i64)pos;
             const float f = (float)(pos - (double)ip);
             const float hf = 0.5f * f;
-            const float *q = src + (ip - lo - 1) * CH;
+            const i64 k0 = ip - lo - 1;   // the four frames this output reads
+            if (some) {
+                const i64 from = k0 > made ? k0 : made;
+                if (ob_fir_some(raw, w, aa, aa_n, from, k0 + 4, L->filt) != 0)
+                    return p;   // (can't happen: the pad keeps every read frame inside)
+                made = k0 + 4;
+            }
+            const float *q = src + k0 * CH;
             for (int c = 0; c < CH; ++c) {
                 float p0 = q[c], p1 = q[CH + c], p2 = q[2 * CH + c], p3 = q[3 * CH + c];
                 if (!v.loop) {   // past either end: the line goes on (a ramp stays a ramp)
@@ -2653,9 +2670,23 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     return pk;
 }
 
+// Very quiet tails turn into denormal floats, which cost a hundred times as much per
+// operation: flushed to zero for the length of a call, and put back after it (as obdsp.cpp's;
+// a device's callback already runs so, the pump and a pulled lane's caller don't).
+struct Denormals {
+#if defined(__x86_64__) || defined(_M_X64)
+    unsigned old;
+    Denormals() : old(_mm_getcsr()) { _mm_setcsr(old | 0x8040); }
+    ~Denormals() { _mm_setcsr(old); }
+#else
+    Denormals() {}
+#endif
+};
+
 // one block of the lane: the whole audio thread's work
 void mix_in(Lane *L, float *out, int frames);
 void mix(Lane *L, float *out, int frames) {
+    Denormals den;
     L->mixing.fetch_add(1, std::memory_order_seq_cst);
     const i64 t0 = clock_ns();
     // late: a device's callback more than 1.5 blocks after the last one started (miniaudio
@@ -3520,9 +3551,13 @@ void emit_ready(bool flush) {
 #if defined(_WIN32)
 struct Napper {
     HANDLE t = CreateWaitableTimerExW(nullptr, nullptr, 0x2 /* HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
+    // no high-resolution timer: a 1 ms system tick while the pump runs, so Sleep(1) is ~1 ms
+    bool coarse = !t && timeBeginPeriod(1) == TIMERR_NOERROR;
     ~Napper() {
         if (t)
             CloseHandle(t);
+        if (coarse)
+            timeEndPeriod(1);
     }
     void nap(int us) {
         if (t) {
@@ -3533,8 +3568,9 @@ struct Napper {
                 return;
             }
         }
-        // no high-resolution timer: one scheduler tick (up to ~15.6 ms) whatever was asked,
-        // so a longer idle nap never makes it later than it already was here
+        // no high-resolution timer: one scheduler tick (1 ms with the period raised above,
+        // else up to ~15.6 ms) whatever was asked, so a longer idle nap never makes it later
+        // than it already was here
         Sleep(1);
     }
 };
@@ -3631,13 +3667,41 @@ void loop() {
 }
 
 #if defined(_WIN32)
+// The pump paces what is sent: scheduled as pro audio (MMCSS) where avrt.dll is there, else
+// at the highest ordinary priority. Loaded at run time, as miniaudio loads it.
+struct ProAudio {
+    typedef HANDLE(WINAPI *SetFn)(LPCWSTR, LPDWORD);
+    typedef BOOL(WINAPI *RevertFn)(HANDLE);
+    HMODULE avrt = LoadLibraryW(L"avrt.dll");
+    HANDLE task = nullptr;
+    ProAudio() {
+        DWORD idx = 0;
+        SetFn set = avrt ? (SetFn)(void (*)())GetProcAddress(avrt, "AvSetMmThreadCharacteristicsW")
+                         : nullptr;
+        task = set ? set(L"Pro Audio", &idx) : nullptr;
+        if (!task)
+            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    }
+    ~ProAudio() {
+        RevertFn revert = avrt && task
+            ? (RevertFn)(void (*)())GetProcAddress(avrt, "AvRevertMmThreadCharacteristics")
+            : nullptr;
+        if (revert)
+            revert(task);
+        if (avrt)
+            FreeLibrary(avrt);
+    }
+};
+
 DWORD WINAPI thread_main(LPVOID) {
-    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+    Denormals den;   // (its own work between mixes: the resampler, the hand-over)
+    ProAudio sched;
     loop();
     return 0;
 }
 #else
 void *thread_main(void *) {
+    Denormals den;
     loop();
     return nullptr;
 }
@@ -3710,7 +3774,8 @@ const OpenWay OPEN_WAYS[] = {
 constexpr int OPEN_N = (int)(sizeof(OPEN_WAYS) / sizeof(OPEN_WAYS[0]));
 std::atomic<u32> g_open_fail{0};   // (tests) the ways that fail on purpose, one bit each
 
-// the lane's device opened one way: 0, -2 the named device isn't there, -3 it failed
+// the lane's device opened one way: 0, -2 the named device isn't there, -3 it failed, -4 more
+// than one device has that name (which one is meant can't be told)
 int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int period_ms) {
     ma_backend nul[] = {ma_backend_null};
     ma_backend one[] = {(ma_backend)(w.backend - 1)};
@@ -3726,17 +3791,28 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
             ma_context_uninit(&L->ctx);
             return -3;
         }
-        int found = -1;
-        for (ma_uint32 i = 0; i < n_out && found < 0; ++i)
-            if (same_name(outs[i].name, name))
-                found = (int)i;
-        // a name one list cut short (some hosts stop at 31 or 63 characters)
+        int found = -1, hits = 0;
+        for (ma_uint32 i = 0; i < n_out; ++i)
+            if (same_name(outs[i].name, name)) {
+                if (found < 0)
+                    found = (int)i;
+                ++hits;
+            }
+        // else a name one list cut short (some hosts stop at 31 or 63 characters)
         size_t len = strlen(name);
-        for (ma_uint32 i = 0; i < n_out && found < 0 && len >= 24; ++i) {
+        for (ma_uint32 i = 0; i < n_out && hits == 0 && len >= 24; ++i) {
             size_t m = strlen(outs[i].name);
             if (m >= 24 && (m < len ? strncmp(outs[i].name, name, m) == 0
-                                    : strncmp(outs[i].name, name, len) == 0))
-                found = (int)i;
+                                    : strncmp(outs[i].name, name, len) == 0)) {
+                if (found < 0)
+                    found = (int)i;
+                ++hits;
+            }
+        }
+        // (no prefix pass when an exact one matched: that one wins)
+        if (hits > 1) {   // two devices answer to this name: say so rather than guess
+            ma_context_uninit(&L->ctx);
+            return -4;
         }
         if (found < 0) {
             ma_context_uninit(&L->ctx);
@@ -3753,6 +3829,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     cfg.periodSizeInMilliseconds = (ma_uint32)(w.period_ms > ms ? w.period_ms : ms);
     cfg.performanceProfile = w.conservative ? ma_performance_profile_conservative
                                             : ma_performance_profile_low_latency;
+    cfg.wasapi.usage = ma_wasapi_usage_pro_audio;   // (miniaudio registers its thread with MMCSS)
     cfg.dataCallback = on_data;
     cfg.notificationCallback = on_note;
     cfg.pUserData = L;
@@ -3776,7 +3853,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
 // the engine tries again itself: a bigger buffer, other backends, exclusive mode, then the
 // default device (ob_eng_open_way says which one it took). A device that isn't there isn't
 // stood in for (the app says so instead). 0 = playing; -2 = no such device; -3 = it didn't
-// open any way.
+// open any way; -4 = more than one device has that name.
 OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms) {
     if (!lane_ok(lane))
         return -1;
@@ -3797,6 +3874,8 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
             L->open_way.store(k, std::memory_order_relaxed);
             return 0;
         }
+        if (got == -4)
+            return -4;   // (no other way can tell them apart either)
         if (got == -3)
             there = true;
         if (k == 0 || got == -3)
