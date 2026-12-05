@@ -316,7 +316,8 @@ class LinkBar(QFrame):
 
     def _queue(self, kind: str) -> bool:
         """Another sound's download is running: an Add waits at the back of the queue,
-        a Play joins after earlier Plays and before Adds. Clicking both Add and Play
+        a Play goes after the Plays already waiting and before the Adds (a pick moved
+        to the front in the download bar stays ahead of it). Clicking both Add and Play
         on a waiting link merges them into one download."""
         if self.url == self._busy_url and kind == self._busy:
             return True   # already running: don't import the same sound twice
@@ -327,22 +328,18 @@ class LinkBar(QFrame):
             if q["kind"] == kind or (kind == "play" and q.get("also_play")):
                 return True
             # The other action is already queued for this link: merge into one Add + Play.
-            q["kind"] = "add"
-            q["also_play"] = True
-            if kind == "play":
-                # It joins the Plays based on when Play was clicked, even if Add was early.
+            q["kind"], q["also_play"] = "add", True
+            if kind == "play" and not q.get("front"):
+                # it takes a Play's place, by when Play was clicked
                 self._queue_list.pop(existing)
-                self._queue_list.append(q)
+                self._queue_list.insert(self._play_spot(), q)
         elif kind == "add" and len(self._queue_list) >= MAX_QUEUED:
             busy.toast(self.window(), _("Queue is full"), "warn")
             return False
         else:
-            self._queue_list.append(
-                {"url": self.url, "title": self.title, "kind": kind, "seconds": self._secs})
-        if kind == "play":
-            # Restore Play priority even if a waiting Add was manually moved to the front.
-            # The stable sort keeps the order within each group.
-            self._queue_list.sort(key=lambda q: q["kind"] == "add" and not q.get("also_play"))
+            pick = {"url": self.url, "title": self.title, "kind": kind, "seconds": self._secs}
+            at = self._play_spot() if kind == "play" else len(self._queue_list)
+            self._queue_list.insert(at, pick)
         self.queue_updated.emit(list(self._queue_list))
         self.queued.emit(self.url, kind)
         if existing is not None:
@@ -352,6 +349,13 @@ class LinkBar(QFrame):
         self._say(_("<b>{name}</b> is next: waiting for the download before it to finish…",
                     name=name))
         return True
+
+    def _play_spot(self) -> int:
+        """Where a new Play waits: after the Plays already waiting and the picks moved
+        to the front, before the other Adds."""
+        return max((i + 1 for i, q in enumerate(self._queue_list)
+                    if q["kind"] == "play" or q.get("also_play") or q.get("front")),
+                   default=0)
 
     def cancel(self, url: str = ""):
         """The download bar's Cancel: the running download (`url` "" or its link), or
@@ -372,11 +376,14 @@ class LinkBar(QFrame):
                     self.done.emit(url, "play", False)
 
     def move_to_front(self, url: str):
-        """A waiting pick clicked in the download bar's list: it goes next."""
+        """A waiting pick clicked in the download bar's list: it goes next, and a Play
+        clicked later doesn't push it back (_play_spot)."""
         i = next((i for i, q in enumerate(self._queue_list) if q["url"] == url), None)
-        if not i:   # not waiting, or next already
+        if i is None:
             return
-        self._queue_list.insert(0, self._queue_list.pop(i))
+        q = self._queue_list.pop(i)
+        q["front"] = True
+        self._queue_list.insert(0, q)
         self.queue_updated.emit(list(self._queue_list))
 
     def cancel_all(self):

@@ -242,7 +242,7 @@ def test_community_play_joins_after_earlier_plays_and_before_waiting_add(net, mo
     assert net.added == ["Shrek", "Random"]
 
 
-def test_play_click_restores_priority_after_an_add_was_moved_forward(net):
+def test_a_later_play_leaves_an_add_moved_to_the_front_there(net):
     net.click(A, play=False)
     net.click(B, play=True)
     net.click(C, play=False)
@@ -250,9 +250,18 @@ def test_play_click_restores_priority_after_an_add_was_moved_forward(net):
     assert net.bar().waiting == [C, B]
 
     net.click(D, play=True)
-    assert net.bar().waiting == [B, D, C]
+    assert net.bar().waiting == [C, B, D]
     net.land(A)
-    assert net.bar().url == B
+    assert net.bar().url == C
+
+
+def test_a_play_goes_after_a_moved_add_but_before_the_others(net):
+    net.click(A, play=False)
+    net.click(B, play=False)
+    net.click(C, play=False)
+    net.w.download_bar.front_requested.emit(C)
+    net.click(D, play=True)
+    assert net.bar().waiting == [C, D, B]
 
 
 def test_a_full_queue_refuses_more_and_cancel_starts_the_next(net, monkeypatch):
