@@ -5773,10 +5773,8 @@
   "Volume presets and an exact volume": "Volume prestabilite și volum exact",
   "Back to “{name}”": "Înapoi la „{name}”",
   "Double-click to rename it.": "Dublu clic pentru a-l redenumi.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta.",
   "About {mb} MB a song": "Cam {mb} MB pe melodie",
   "Balanced": "Echilibrat",
-  "Choose myself: quality, copy or link": "Aleg eu: calitate, copiere sau link",
   "Copy files from my PC into Onion Board": "Copiază fișierele de pe PC-ul meu în Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Descărcările și înregistrările se salvează la această calitate. Original păstrează fiecare sunet exact cum a venit; celelalte sunt MP3-uri, fiecare mai mic. La Bun, Mic și Minuscul, fișierele adăugate de pe PC sunt și ele micșorate când asta economisește spațiu.",
   "Every sound is kept exactly as it came. Takes the most room.": "Fiecare sunet e păstrat exact cum a venit. Ocupă cel mai mult spațiu.",
@@ -5795,5 +5793,99 @@
   "Your own mix: it's under Choose myself.": "Combinația ta: e la Aleg eu.",
   "Your sound library": "Biblioteca ta de sunete",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Sunetele tale sunt în siguranță dacă fișierul original e mutat sau șters. Ocupă spațiu în plus.",
-  "About {mb} MB a song as an MP3.": "Cam {mb} MB pe melodie ca MP3."
+  "About {mb} MB a song as an MP3.": "Cam {mb} MB pe melodie ca MP3.",
+  "Choose myself: quality, copy or link, space limit": "Aleg eu: calitate, copie sau link, limită de spațiu",
+  "Couldn't make it smaller. It's on your board as it was.": "Nu l-am putut micșora. E pe panoul tău așa cum era.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Gata: {n} sunet e mai mic acum, s-au eliberat {size}.",
+    "Gata: {n} sunete sunt mai mici acum, s-au eliberat {size}.",
+    "Gata: {n} de sunete sunt mai mici acum, s-au eliberat {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Eliberează cam {size} salvând din nou {n} sunet la această calitate. Fișierul vechi ajunge în Coșul de reciclare.",
+    "Eliberează cam {size} salvând din nou {n} sunete la această calitate. Fișierele vechi ajung în Coșul de reciclare.",
+    "Eliberează cam {size} salvând din nou {n} de sunete la această calitate. Fișierele vechi ajung în Coșul de reciclare."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Eliberează cam {size}. Prietenii tăi din chatul vocal nu vor auzi nicio diferență.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "A fost salvat din nou la calitatea {quality} și eliberează cam {size}. Fișierul vechi ajunge în Coșul de reciclare, deci îl poți recupera de acolo.",
+    "Au fost salvate din nou la calitatea {quality} și eliberează cam {size}. Fișierele vechi ajung în Coșul de reciclare, deci le poți recupera de acolo.",
+    "Au fost salvate din nou la calitatea {quality} și eliberează cam {size}. Fișierele vechi ajung în Coșul de reciclare, deci le poți recupera de acolo."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Îl lasă cum e. Schimbă limita oricând din Setări > Stocare.",
+  "Link to the file instead": [
+    "Link către fișier",
+    "Link către fișiere",
+    "Link către fișiere"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Link către {n} fișier de pe PC: nu ocupă loc aici.",
+    "Link către {n} fișiere de pe PC: nu ocupă loc aici.",
+    "Link către {n} de fișiere de pe PC: nu ocupă loc aici."
+  ],
+  "Looking at your sounds…": "Mă uit la sunetele tale…",
+  "No limit": "Fără limită",
+  "No sounds yet. The ones you add are kept here.": "Încă nu ai sunete. Cele pe care le adaugi sunt păstrate aici.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Alege Bun, Mic sau Minuscul mai sus ca să micșorezi sunetele pe care le ai.",
+  "Raise the limit to {limit}": "Ridică limita la {limit}",
+  "Remove the limit": "Scoate limita",
+  "Save it as a small MP3": [
+    "Salvează-l ca MP3 mic",
+    "Salvează-le ca MP3-uri mici",
+    "Salvează-le ca MP3-uri mici"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Salvat ca MP3 mic: cu {size} mai mic.",
+  "Saving it as a small MP3…": [
+    "Se salvează ca MP3 mic…",
+    "Se salvează ca MP3-uri mici…",
+    "Se salvează ca MP3-uri mici…"
+  ],
+  "Shrink": "Micșorează",
+  "Shrink sounds I already have": "Micșorează sunetele pe care le am deja",
+  "Shrink {n} sound?": [
+    "Micșorezi {n} sunet?",
+    "Micșorezi {n} sunete?",
+    "Micșorezi {n} de sunete?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Sunetele tale se micșorează… Poți folosi aplicația în continuare.",
+  "Space limit": "Limită de spațiu",
+  "Space limit raised to {limit}.": "Limita de spațiu a fost ridicată la {limit}.",
+  "Stopped. Your sounds are as they were.": "Oprit. Sunetele tale au rămas cum erau.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Oprit. {n} sunet a fost micșorat, s-au eliberat {size}.",
+    "Oprit. {n} sunete au fost micșorate, s-au eliberat {size}.",
+    "Oprit. {n} de sunete au fost micșorate, s-au eliberat {size}."
+  ],
+  "Storage": "Stocare",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Nu ocupă loc aici. Nu mai merge dacă fișierul de pe PC e mutat sau șters.",
+    "Nu ocupă loc aici. Nu mai merg dacă fișierele de pe PC sunt mutate sau șterse.",
+    "Nu ocupă loc aici. Nu mai merg dacă fișierele de pe PC sunt mutate sau șterse."
+  ],
+  "The space limit is off.": "Limita de spațiu e oprită.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Acest {n} sunet nou ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. E deja pe panoul tău. Cum să încapă?",
+    "Aceste {n} sunete noi ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. Sunt deja pe panoul tău. Cum să încapă?",
+    "Aceste {n} de sunete noi ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. Sunt deja pe panoul tău. Cum să încapă?"
+  ],
+  "Your library is full": "Biblioteca ta e plină",
+  "Your sounds are already this small.": "Sunetele tale sunt deja atât de mici.",
+  "Your sounds can take as much room as they need.": "Sunetele tale pot ocupa cât spațiu au nevoie.",
+  "of {limit}": "din {limit}",
+  "used, no limit": "folosit, fără limită",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} cu link de pe PC",
+    "{n} cu link de pe PC",
+    "{n} cu link de pe PC"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} sunet păstrat în Onion Board",
+    "{n} sunete păstrate în Onion Board",
+    "{n} de sunete păstrate în Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. E deja pe panoul tău. Cum să încapă?",
+  "Over your limit: each new sound you add asks what to do with it.": "Peste limită: fiecare sunet nou pe care îl adaugi te întreabă ce să facă cu el.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Când un sunet nou duce biblioteca ta peste limita asta, Onion Board îl păstrează și te întreabă ce să facă.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta."
 }

@@ -5567,10 +5567,8 @@
   "Volume presets and an exact volume": "볼륨 프리셋과 정확한 볼륨",
   "Back to “{name}”": "“{name}”(으)로 되돌리기",
   "Double-click to rename it.": "더블클릭해서 이름을 바꿀 수 있어요.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요.",
   "About {mb} MB a song": "곡당 약 {mb} MB",
   "Balanced": "균형",
-  "Choose myself: quality, copy or link": "직접 고르기: 품질, 복사 또는 링크",
   "Copy files from my PC into Onion Board": "내 PC의 파일을 Onion Board로 복사",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "다운로드와 녹음은 이 품질로 저장됩니다. 원본은 모든 사운드를 받은 그대로 보관하고, 나머지는 단계마다 더 작은 MP3입니다. 좋음, 작게, 아주 작게에서는 PC에서 추가한 파일도 공간이 절약될 때 더 작게 만듭니다.",
   "Every sound is kept exactly as it came. Takes the most room.": "모든 사운드를 받은 그대로 보관합니다. 공간을 가장 많이 씁니다.",
@@ -5589,5 +5587,73 @@
   "Your own mix: it's under Choose myself.": "나만의 조합: 직접 고르기에 있습니다.",
   "Your sound library": "내 사운드 라이브러리",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "원본 파일을 옮기거나 삭제해도 사운드는 안전합니다. 추가 공간을 씁니다.",
-  "About {mb} MB a song as an MP3.": "곡당 약 {mb} MB (MP3 기준)."
+  "About {mb} MB a song as an MP3.": "곡당 약 {mb} MB (MP3 기준).",
+  "Choose myself: quality, copy or link, space limit": "직접 고르기: 품질, 복사 또는 링크, 공간 제한",
+  "Couldn't make it smaller. It's on your board as it was.": "더 작게 만들지 못했습니다. 보드에는 원래대로 있습니다.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "완료: 사운드 {n}개가 작아져서 {size}를 확보했습니다."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "이 품질로 사운드 {n}개를 다시 저장해 약 {size}를 확보합니다. 기존 파일은 Windows 휴지통으로 갑니다."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "약 {size}를 확보합니다. 음성 채팅 친구들은 차이를 못 느낍니다.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "{quality} 품질로 다시 저장했고, 약 {size}를 확보했습니다. 기존 파일은 Windows 휴지통으로 가므로 거기서 되돌릴 수 있습니다."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "그대로 둡니다. 제한은 설정 > 저장 공간에서 언제든 바꿀 수 있습니다.",
+  "Link to the file instead": [
+    "대신 파일 링크로 추가"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "PC에 있는 파일 {n}개에 링크했습니다. 여기서는 공간을 차지하지 않습니다."
+  ],
+  "Looking at your sounds…": "사운드를 살펴보는 중…",
+  "No limit": "제한 없음",
+  "No sounds yet. The ones you add are kept here.": "아직 사운드가 없습니다. 추가한 사운드가 여기에 보관됩니다.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "위에서 좋음, 작게, 아주 작게 중 하나를 고르면 지금 있는 사운드를 더 작게 만들 수 있습니다.",
+  "Raise the limit to {limit}": "제한을 {limit}(으)로 올리기",
+  "Remove the limit": "제한 없애기",
+  "Save it as a small MP3": [
+    "작은 MP3로 저장"
+  ],
+  "Saved as a small MP3: {size} smaller.": "작은 MP3로 저장했습니다. {size} 줄었습니다.",
+  "Saving it as a small MP3…": [
+    "작은 MP3로 저장하는 중…"
+  ],
+  "Shrink": "줄이기",
+  "Shrink sounds I already have": "이미 있는 사운드 줄이기",
+  "Shrink {n} sound?": [
+    "사운드 {n}개를 줄일까요?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "사운드를 줄이는 중… 앱은 계속 쓸 수 있습니다.",
+  "Space limit": "공간 제한",
+  "Space limit raised to {limit}.": "공간 제한을 {limit}(으)로 올렸습니다.",
+  "Stopped. Your sounds are as they were.": "중지했습니다. 사운드는 그대로입니다.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "중지했습니다. 사운드 {n}개가 작아졌고 {size}를 확보했습니다."
+  ],
+  "Storage": "저장 공간",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "여기서는 공간을 차지하지 않습니다. PC의 파일을 옮기거나 삭제하면 작동하지 않습니다."
+  ],
+  "The space limit is off.": "공간 제한이 꺼져 있습니다.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "새 사운드 {n}개가 {size}라서 사운드가 총 {used}가 되어 제한 {limit}을(를) 넘었습니다. 이미 보드에는 들어 있습니다. 어떻게 할까요?"
+  ],
+  "Your library is full": "라이브러리가 가득 찼습니다",
+  "Your sounds are already this small.": "사운드가 이미 이만큼 작습니다.",
+  "Your sounds can take as much room as they need.": "사운드가 필요한 만큼 공간을 쓸 수 있습니다.",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "사용 중, 제한 없음",
+  "{n} GB": "{n}GB",
+  "{n} linked from your PC": [
+    "PC에서 링크됨: {n}개"
+  ],
+  "{n} sound kept in Onion Board": [
+    "Onion Board에 보관됨: {n}개"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}”은(는) {size}라서 사운드가 총 {used}가 되어 제한 {limit}을(를) 넘었습니다. 이미 보드에는 들어 있습니다. 어떻게 할까요?",
+  "Over your limit: each new sound you add asks what to do with it.": "제한을 넘었습니다. 새 사운드를 추가할 때마다 어떻게 할지 물어봅니다.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "새 사운드 때문에 라이브러리가 이 크기를 넘으면 Onion Board가 사운드를 그대로 두고 어떻게 할지 물어봅니다.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요."
 }

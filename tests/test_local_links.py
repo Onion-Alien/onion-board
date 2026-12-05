@@ -117,7 +117,7 @@ def test_local_import_obeys_setting_and_zip_keeps_file(window, qapp, tmp_path, c
 
 
 def test_settings_toggle_applies_and_survives_reload(window):  # noqa: F811
-    d = window.setctl.open_settings("data")
+    d = window.setctl.open_settings("storage")
     assert d.back_btn is not None
     assert d.copy_local_sounds.isChecked()   # on by default
     d.copy_local_sounds.setChecked(False)

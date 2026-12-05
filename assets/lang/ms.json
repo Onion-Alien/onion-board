@@ -5567,10 +5567,8 @@
   "Volume presets and an exact volume": "Pratetap kelantangan dan kelantangan tepat",
   "Back to “{name}”": "Kembali kepada “{name}”",
   "Double-click to rename it.": "Klik dua kali untuk menamakannya semula.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya.",
   "About {mb} MB a song": "Kira-kira {mb} MB satu lagu",
   "Balanced": "Seimbang",
-  "Choose myself: quality, copy or link": "Pilih sendiri: kualiti, salin atau paut",
   "Copy files from my PC into Onion Board": "Salin fail dari PC saya ke Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Muat turun dan rakaman disimpan pada kualiti ini. Asal menyimpan setiap bunyi tepat seperti asalnya; yang lain ialah MP3, setiap satu lebih kecil. Pada Baik, Kecil dan Sangat kecil, fail yang anda tambah dari PC juga dikecilkan jika itu menjimatkan ruang.",
   "Every sound is kept exactly as it came. Takes the most room.": "Setiap bunyi disimpan tepat seperti asalnya. Guna ruang paling banyak.",
@@ -5589,5 +5587,73 @@
   "Your own mix: it's under Choose myself.": "Campuran anda sendiri: ada di bawah Pilih sendiri.",
   "Your sound library": "Pustaka bunyi anda",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Bunyi anda selamat jika fail asal dialihkan atau dipadam. Guna ruang tambahan.",
-  "About {mb} MB a song as an MP3.": "Kira-kira {mb} MB satu lagu sebagai MP3."
+  "About {mb} MB a song as an MP3.": "Kira-kira {mb} MB satu lagu sebagai MP3.",
+  "Choose myself: quality, copy or link, space limit": "Pilih sendiri: kualiti, salin atau pautan, had ruang",
+  "Couldn't make it smaller. It's on your board as it was.": "Tidak dapat dikecilkan. Ia kekal pada papan anda seperti asal.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Siap: {n} bunyi kini lebih kecil, {size} dibebaskan."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Membebaskan kira-kira {size} dengan menyimpan semula {n} bunyi pada kualiti ini. Fail lama pergi ke Recycle Bin."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Membebaskan kira-kira {size}. Rakan anda dalam sembang suara tidak akan dengar bezanya.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Disimpan semula pada kualiti {quality}, membebaskan kira-kira {size}. Fail lama pergi ke Recycle Bin, jadi anda boleh dapatkannya semula dari sana."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Dikekalkan seperti asal. Tukar had bila-bila masa di Tetapan > Storan.",
+  "Link to the file instead": [
+    "Pautkan ke fail itu sebaliknya"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Dipautkan ke {n} fail pada PC anda: tidak memakan ruang di sini."
+  ],
+  "Looking at your sounds…": "Memeriksa bunyi anda…",
+  "No limit": "Tiada had",
+  "No sounds yet. The ones you add are kept here.": "Belum ada bunyi. Bunyi yang anda tambah disimpan di sini.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Pilih Baik, Kecil atau Sangat kecil di atas untuk mengecilkan bunyi yang anda ada.",
+  "Raise the limit to {limit}": "Naikkan had kepada {limit}",
+  "Remove the limit": "Buang had",
+  "Save it as a small MP3": [
+    "Simpan sebagai MP3 kecil"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Disimpan sebagai MP3 kecil: {size} lebih kecil.",
+  "Saving it as a small MP3…": [
+    "Menyimpan sebagai MP3 kecil…"
+  ],
+  "Shrink": "Kecilkan",
+  "Shrink sounds I already have": "Kecilkan bunyi yang saya sudah ada",
+  "Shrink {n} sound?": [
+    "Kecilkan {n} bunyi?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Mengecilkan bunyi anda… Anda boleh terus guna apl.",
+  "Space limit": "Had ruang",
+  "Space limit raised to {limit}.": "Had ruang dinaikkan kepada {limit}.",
+  "Stopped. Your sounds are as they were.": "Dihentikan. Bunyi anda kekal seperti asal.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Dihentikan. {n} bunyi telah dikecilkan, {size} dibebaskan."
+  ],
+  "Storage": "Storan",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Tidak memakan ruang di sini. Ia berhenti berfungsi jika fail pada PC anda dialihkan atau dipadam."
+  ],
+  "The space limit is off.": "Had ruang dimatikan.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "{n} bunyi baharu ini memakan {size}, jadi bunyi anda kini memakan {used}: melebihi had {limit} anda. Ia sudah ada pada papan anda. Bagaimana ia patut dimuatkan?"
+  ],
+  "Your library is full": "Pustaka anda penuh",
+  "Your sounds are already this small.": "Bunyi anda sudah sekecil ini.",
+  "Your sounds can take as much room as they need.": "Bunyi anda boleh memakan ruang sebanyak yang diperlukan.",
+  "of {limit}": "daripada {limit}",
+  "used, no limit": "digunakan, tiada had",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} dipautkan dari PC anda"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} bunyi disimpan dalam Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” memakan {size}, jadi bunyi anda kini memakan {used}: melebihi had {limit} anda. Ia sudah ada pada papan anda. Bagaimana ia patut dimuatkan?",
+  "Over your limit: each new sound you add asks what to do with it.": "Melebihi had: setiap bunyi baharu yang anda tambah akan bertanya apa yang perlu dibuat.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Apabila bunyi baharu membuat pustaka anda melepasi had ini, Onion Board menyimpannya dan bertanya apa yang perlu dibuat.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya."
 }

@@ -5567,10 +5567,8 @@
   "Volume presets and an exact volume": "ระดับเสียงสำเร็จรูปและระดับเสียงที่แน่นอน",
   "Back to “{name}”": "กลับเป็น “{name}”",
   "Double-click to rename it.": "ดับเบิลคลิกเพื่อเปลี่ยนชื่อ",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "เสียงของคุณจะเล่นไม่ได้จนกว่าเอนจินจะทำงาน ติดตั้ง Onion Board ใหม่มักจะแก้ปัญหานี้ได้",
   "About {mb} MB a song": "ประมาณ {mb} MB ต่อเพลง",
   "Balanced": "สมดุล",
-  "Choose myself: quality, copy or link": "เลือกเอง: คุณภาพ คัดลอก หรือลิงก์",
   "Copy files from my PC into Onion Board": "คัดลอกไฟล์จากพีซีของฉันเข้า Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "ไฟล์ที่ดาวน์โหลดและไฟล์ที่อัดจะบันทึกด้วยคุณภาพนี้ ต้นฉบับจะเก็บทุกเสียงไว้ตามเดิมทุกอย่าง ส่วนระดับอื่นเป็น MP3 ที่เล็กลงไปทีละขั้น ที่ระดับ ดี, เล็ก และ จิ๋ว ไฟล์ที่คุณเพิ่มจากพีซีจะถูกทำให้เล็กลงด้วยถ้าช่วยประหยัดพื้นที่",
   "Every sound is kept exactly as it came. Takes the most room.": "ทุกเสียงถูกเก็บไว้ตามเดิมทุกอย่าง ใช้พื้นที่มากที่สุด",
@@ -5589,5 +5587,73 @@
   "Your own mix: it's under Choose myself.": "แบบของคุณเอง: อยู่ใน เลือกเอง",
   "Your sound library": "คลังเสียงของคุณ",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "เสียงของคุณปลอดภัยแม้ไฟล์ต้นฉบับจะถูกย้ายหรือลบ ใช้พื้นที่เพิ่ม",
-  "About {mb} MB a song as an MP3.": "ประมาณ {mb} MB ต่อเพลง เป็น MP3"
+  "About {mb} MB a song as an MP3.": "ประมาณ {mb} MB ต่อเพลง เป็น MP3",
+  "Choose myself: quality, copy or link, space limit": "เลือกเอง: คุณภาพ, คัดลอกหรือลิงก์, ขีดจำกัดพื้นที่",
+  "Couldn't make it smaller. It's on your board as it was.": "ย่อไม่สำเร็จ ยังอยู่บนบอร์ดของคุณเหมือนเดิม",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "เสร็จแล้ว: ย่อเสียง {n} รายการให้เล็กลงแล้ว คืนพื้นที่ {size}"
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "คืนพื้นที่ประมาณ {size} โดยบันทึกเสียง {n} รายการใหม่ด้วยคุณภาพนี้ ไฟล์เดิมจะไปอยู่ในถังรีไซเคิล"
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "คืนพื้นที่ประมาณ {size} เพื่อนในแชตเสียงจะไม่รู้สึกถึงความต่าง",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "บันทึกใหม่ด้วยคุณภาพ {quality} แล้ว คืนพื้นที่ประมาณ {size} ไฟล์เดิมอยู่ในถังรีไซเคิล กู้คืนได้จากที่นั่น"
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "คงไว้ตามเดิม เปลี่ยนขีดจำกัดได้ทุกเมื่อที่ การตั้งค่า > พื้นที่เก็บข้อมูล",
+  "Link to the file instead": [
+    "ลิงก์ไปยังไฟล์แทน"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "ลิงก์ไปยังไฟล์ {n} ไฟล์บนพีซีของคุณ: ไม่ใช้พื้นที่ที่นี่"
+  ],
+  "Looking at your sounds…": "กำลังตรวจเสียงของคุณ…",
+  "No limit": "ไม่จำกัด",
+  "No sounds yet. The ones you add are kept here.": "ยังไม่มีเสียง เสียงที่คุณเพิ่มจะเก็บไว้ที่นี่",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "เลือก ดี, เล็ก หรือ จิ๋ว ด้านบน เพื่อย่อเสียงที่คุณมีอยู่ให้เล็กลง",
+  "Raise the limit to {limit}": "เพิ่มขีดจำกัดเป็น {limit}",
+  "Remove the limit": "เอาขีดจำกัดออก",
+  "Save it as a small MP3": [
+    "บันทึกเป็น MP3 ขนาดเล็ก"
+  ],
+  "Saved as a small MP3: {size} smaller.": "บันทึกเป็น MP3 ขนาดเล็กแล้ว: เล็กลง {size}",
+  "Saving it as a small MP3…": [
+    "กำลังบันทึกเป็น MP3 ขนาดเล็ก…"
+  ],
+  "Shrink": "ย่อขนาด",
+  "Shrink sounds I already have": "ย่อเสียงที่ฉันมีอยู่",
+  "Shrink {n} sound?": [
+    "ย่อเสียง {n} รายการ?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "กำลังย่อเสียงของคุณ… ใช้แอปต่อได้ตามปกติ",
+  "Space limit": "ขีดจำกัดพื้นที่",
+  "Space limit raised to {limit}.": "เพิ่มขีดจำกัดพื้นที่เป็น {limit} แล้ว",
+  "Stopped. Your sounds are as they were.": "หยุดแล้ว เสียงของคุณเหมือนเดิม",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "หยุดแล้ว ย่อเสียงไปแล้ว {n} รายการ คืนพื้นที่ {size}"
+  ],
+  "Storage": "พื้นที่เก็บข้อมูล",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "ไม่ใช้พื้นที่ที่นี่ จะใช้งานไม่ได้ถ้าไฟล์บนพีซีของคุณถูกย้ายหรือลบ"
+  ],
+  "The space limit is off.": "ปิดขีดจำกัดพื้นที่อยู่",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "เสียงใหม่ {n} รายการนี้ใช้พื้นที่ {size} ตอนนี้เสียงของคุณจึงใช้ {used} ซึ่งเกินขีดจำกัด {limit} ของคุณ เสียงนี้อยู่บนบอร์ดของคุณแล้ว จะให้จัดการอย่างไร?"
+  ],
+  "Your library is full": "คลังเสียงของคุณเต็มแล้ว",
+  "Your sounds are already this small.": "เสียงของคุณเล็กขนาดนี้อยู่แล้ว",
+  "Your sounds can take as much room as they need.": "เสียงของคุณใช้พื้นที่ได้เท่าที่ต้องการ",
+  "of {limit}": "จาก {limit}",
+  "used, no limit": "ใช้ไปแล้ว ไม่จำกัด",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} รายการลิงก์จากพีซีของคุณ"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} เสียงเก็บไว้ใน Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” ใช้พื้นที่ {size} ตอนนี้เสียงของคุณจึงใช้ {used} ซึ่งเกินขีดจำกัด {limit} ของคุณ เสียงนี้อยู่บนบอร์ดของคุณแล้ว จะให้จัดการอย่างไร?",
+  "Over your limit: each new sound you add asks what to do with it.": "เกินขีดจำกัดแล้ว: ทุกเสียงใหม่ที่คุณเพิ่มจะถามว่าจะทำอย่างไรกับเสียงนั้น",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "เมื่อเสียงใหม่ทำให้คลังเสียงของคุณเกินขีดจำกัดนี้ Onion Board จะเก็บเสียงนั้นไว้และถามว่าจะทำอย่างไร",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "เสียงของคุณจะเล่นไม่ได้จนกว่าเอนจินจะทำงาน ติดตั้ง Onion Board ใหม่มักจะแก้ปัญหานี้ได้"
 }

@@ -936,6 +936,13 @@ def test_count_me_in_eye_opens_the_table(window):  # noqa: F811
         d.close()
 
 
+def _hide_toasts():
+    from soundboard.ui.kit.toast import _Toast
+    for w in QApplication.allWidgets():
+        if isinstance(w, _Toast) and w.isVisible():
+            w.hide()
+
+
 @pytest.mark.parametrize("rtl", [False, True])
 def test_tab_moves_from_the_category_list_into_the_page_and_out_again(window, qapp, rtl):  # noqa: F811
     """Keyboard and screen-reader users: Tab from the category list goes into the open
@@ -951,6 +958,7 @@ def test_tab_moves_from_the_category_list_into_the_page_and_out_again(window, qa
             d.categories.setCurrentRow(row)
             d.categories.setFocus()
             qapp.processEvents()
+            _hide_toasts()   # (one that comes up on a slow PC takes Tab's focus: not this test's)
             QTest.keyClick(d.categories, Qt.Key_Tab)
             first = QApplication.focusWidget()
             page = d.tabs.currentWidget()

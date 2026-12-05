@@ -405,6 +405,7 @@ class SoundMeta:
 @dataclass
 class Config:
     copy_local_sounds: bool = True   # new local imports get their own copy (False: a link)
+    library_cap_gb: int = 0   # the library's space limit (sounds.space.STEPS_GB); 0 = none
     packs_tidied: int = 0   # free packs put right once (importpacks.tidy_free_packs)
     version: int = CONFIG_VERSION
     route: str = "cable"      # where what others hear goes: ROUTES ("mic": see mic_first)

@@ -172,6 +172,8 @@ class SoundsControl(Controller):
         worker.run(lambda: mw.engine.prepare(meta.id, data), name="prepare")
         self.add_to_board(meta)
         self._added_toast(meta)
+        from soundboard.ui.sounds import libraryfull
+        libraryfull.after_add(mw, [meta])
         return meta
 
     def record_dialog(self, quick: bool = False):
@@ -281,6 +283,8 @@ class SoundsControl(Controller):
         usage.step(mw.cfg, "added-sound")
         self.add_to_board(meta)
         self._added_toast(meta)
+        from soundboard.ui.sounds import libraryfull
+        libraryfull.after_add(mw, [meta])
 
     def _added_toast(self, meta: SoundMeta):
         """"Added …" with its length as the pad shows it (seek.fmt_len)."""

@@ -2152,3 +2152,15 @@ def test_esc_never_closes_the_guide(qapp, wizard, devices):
     assert not library.Config.load().setup_done
     wiz.btn_close.click()
     assert library.Config.load().setup_done
+
+
+def test_library_steps_choose_myself_has_the_space_limit(wizard):
+    from soundboard.sounds import space
+    w, wiz = wizard
+    assert wiz.limit_slider.gb() == 0                  # No limit, as before
+    assert "as much room" in wiz.limit_words.text()
+    wiz.limit_slider.slider.setValue(space.STEPS_GB.index(10))
+    assert w.cfg.library_cap_gb == 10
+    assert "asks what to do" in wiz.limit_words.text()
+    wiz._pick_library("small")                         # a preset leaves the limit alone
+    assert w.cfg.library_cap_gb == 10 and wiz.limit_slider.gb() == 10

@@ -5773,10 +5773,8 @@
   "Volume presets and an exact volume": "Готові рівні й точна гучність",
   "Back to “{name}”": "Повернути «{name}»",
   "Double-click to rename it.": "Двічі клацни, щоб перейменувати.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Поки він не запуститься, твої звуки не можуть грати. Перевстановлення Onion Board зазвичай це виправляє.",
   "About {mb} MB a song": "Близько {mb} МБ на пісню",
   "Balanced": "Баланс",
-  "Choose myself: quality, copy or link": "Оберу сам: якість, копія чи посилання",
   "Copy files from my PC into Onion Board": "Копіювати файли з ПК до Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Завантаження та записи зберігаються в цій якості. «Оригінал» зберігає кожен звук точно таким, яким він був; решта — MP3, кожен наступний менший. При «Добрий», «Малий» і «Крихітний» файли, які ви додаєте з ПК, теж зменшуються, якщо це економить місце.",
   "Every sound is kept exactly as it came. Takes the most room.": "Кожен звук зберігається точно таким, яким був. Займає найбільше місця.",
@@ -5795,5 +5793,99 @@
   "Your own mix: it's under Choose myself.": "Свій варіант: він у «Оберу сам».",
   "Your sound library": "Ваша бібліотека звуків",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Ваші звуки в безпеці, навіть якщо оригінальний файл перемістять чи видалять. Займає додаткове місце.",
-  "About {mb} MB a song as an MP3.": "Близько {mb} МБ на пісню у форматі MP3."
+  "About {mb} MB a song as an MP3.": "Близько {mb} МБ на пісню у форматі MP3.",
+  "Choose myself: quality, copy or link, space limit": "Оберу сам: якість, копія чи посилання, ліміт місця",
+  "Couldn't make it smaller. It's on your board as it was.": "Не вдалося зменшити. Залишився як був.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Готово: {n} звук тепер менший, звільнено {size}.",
+    "Готово: {n} звуки тепер менші, звільнено {size}.",
+    "Готово: {n} звуків тепер менші, звільнено {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Звільнить близько {size}: {n} звук буде збережено знову з цією якістю. Старий файл піде до кошика.",
+    "Звільнить близько {size}: {n} звуки буде збережено знову з цією якістю. Старі файли підуть до кошика.",
+    "Звільнить близько {size}: {n} звуків буде збережено знову з цією якістю. Старі файли підуть до кошика."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Звільнить близько {size}. Друзі у голосовому чаті різниці не почують.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Збережено знову (якість: {quality}), звільнено близько {size}. Старий файл у кошику, звідти його можна повернути.",
+    "Збережено знову (якість: {quality}), звільнено близько {size}. Старі файли у кошику, звідти їх можна повернути.",
+    "Збережено знову (якість: {quality}), звільнено близько {size}. Старі файли у кошику, звідти їх можна повернути."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Залишає як є. Ліміт можна змінити будь-коли: Налаштування > Сховище.",
+  "Link to the file instead": [
+    "Посилатися на файл",
+    "Посилатися на файли",
+    "Посилатися на файли"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Посилання на {n} файл на вашому ПК: місця тут не займає.",
+    "Посилання на {n} файли на вашому ПК: місця тут не займають.",
+    "Посилання на {n} файлів на вашому ПК: місця тут не займають."
+  ],
+  "Looking at your sounds…": "Дивлюся ваші звуки…",
+  "No limit": "Без ліміту",
+  "No sounds yet. The ones you add are kept here.": "Звуків поки немає. Додані зберігаються тут.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Оберіть вище «Добрий», «Малий» або «Крихітний», щоб зменшити наявні звуки.",
+  "Raise the limit to {limit}": "Підняти ліміт до {limit}",
+  "Remove the limit": "Прибрати ліміт",
+  "Save it as a small MP3": [
+    "Зберегти як маленький MP3",
+    "Зберегти як маленькі MP3",
+    "Зберегти як маленькі MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Збережено як маленький MP3: на {size} менше.",
+  "Saving it as a small MP3…": [
+    "Зберігаю як маленький MP3…",
+    "Зберігаю як маленькі MP3…",
+    "Зберігаю як маленькі MP3…"
+  ],
+  "Shrink": "Зменшити",
+  "Shrink sounds I already have": "Зменшити мої звуки",
+  "Shrink {n} sound?": [
+    "Зменшити {n} звук?",
+    "Зменшити {n} звуки?",
+    "Зменшити {n} звуків?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Зменшую ваші звуки… Застосунком можна користуватися.",
+  "Space limit": "Ліміт місця",
+  "Space limit raised to {limit}.": "Ліміт місця піднято до {limit}.",
+  "Stopped. Your sounds are as they were.": "Зупинено. Ваші звуки залишилися як були.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Зупинено. {n} звук зменшено, звільнено {size}.",
+    "Зупинено. {n} звуки зменшено, звільнено {size}.",
+    "Зупинено. {n} звуків зменшено, звільнено {size}."
+  ],
+  "Storage": "Сховище",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Місця тут не займає. Перестане працювати, якщо файл на вашому ПК перемістять або видалять.",
+    "Місця тут не займають. Перестануть працювати, якщо файли на вашому ПК перемістять або видалять.",
+    "Місця тут не займають. Перестануть працювати, якщо файли на вашому ПК перемістять або видалять."
+  ],
+  "The space limit is off.": "Ліміт місця вимкнено.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "{n} новий звук займає {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Він уже доданий. Як його вмістити?",
+    "{n} нові звуки займають {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Вони вже додані. Як їх вмістити?",
+    "{n} нових звуків займають {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Вони вже додані. Як їх вмістити?"
+  ],
+  "Your library is full": "Ваша бібліотека заповнена",
+  "Your sounds are already this small.": "Ваші звуки вже такі малі.",
+  "Your sounds can take as much room as they need.": "Ваші звуки можуть займати стільки місця, скільки потрібно.",
+  "of {limit}": "з {limit}",
+  "used, no limit": "зайнято, без ліміту",
+  "{n} GB": "{n} ГБ",
+  "{n} linked from your PC": [
+    "за посиланням з ПК: {n}",
+    "за посиланням з ПК: {n}",
+    "за посиланням з ПК: {n}"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} звук зберігається в Onion Board",
+    "{n} звуки зберігаються в Onion Board",
+    "{n} звуків зберігаються в Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» займає {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Він уже доданий. Як його вмістити?",
+  "Over your limit: each new sound you add asks what to do with it.": "Ліміт перевищено: для кожного нового звуку застосунок спитає, що з ним робити.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Коли новий звук виводить бібліотеку за цю межу, Onion Board зберігає його й питає, що робити.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Поки він не запуститься, твої звуки не можуть грати. Перевстановлення Onion Board зазвичай це виправляє."
 }

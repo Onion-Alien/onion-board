@@ -5567,10 +5567,8 @@
   "Volume presets and an exact volume": "音量预设和精确音量",
   "Back to “{name}”": "恢复为“{name}”",
   "Double-click to rename it.": "双击即可重命名。",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它启动之前，你的声音无法播放。重新安装 Onion Board 通常可以解决。",
   "About {mb} MB a song": "每首歌约 {mb} MB",
   "Balanced": "均衡",
-  "Choose myself: quality, copy or link": "自己选：音质、复制或链接",
   "Copy files from my PC into Onion Board": "把电脑上的文件复制到 Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "下载和录音都按这个音质保存。“原始”会把每个音效原样保留；其他都是 MP3，一档比一档小。选“良好”、“小”和“极小”时，从电脑添加的文件如果能省空间也会被压小。",
   "Every sound is kept exactly as it came. Takes the most room.": "每个音效都原样保留。占用空间最多。",
@@ -5589,5 +5587,73 @@
   "Your own mix: it's under Choose myself.": "你自己的组合：在“自己选”里。",
   "Your sound library": "你的音效库",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "即使原文件被移动或删除，你的音效也安全。会多占用空间。",
-  "About {mb} MB a song as an MP3.": "每首歌约 {mb} MB（MP3 格式）。"
+  "About {mb} MB a song as an MP3.": "每首歌约 {mb} MB（MP3 格式）。",
+  "Choose myself: quality, copy or link, space limit": "自己选：音质、复制或链接、空间上限",
+  "Couldn't make it smaller. It's on your board as it was.": "没能压缩。它在你的面板上保持原样。",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "完成：{n} 个音效变小了，释放了 {size}。"
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "用这个音质重新保存 {n} 个音效，可释放约 {size}。旧文件会进入 Windows 回收站。"
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "可释放约 {size}。语音聊天里的朋友听不出区别。",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "已用{quality}音质重新保存，释放了约 {size}。旧文件会进入 Windows 回收站，你可以从那里找回来。"
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "保持原样。你可以随时在 设置 > 存储 里修改上限。",
+  "Link to the file instead": [
+    "改为链接文件"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "已链接到你电脑上的 {n} 个文件：它们在这里不占空间。"
+  ],
+  "Looking at your sounds…": "正在查看你的音效…",
+  "No limit": "无上限",
+  "No sounds yet. The ones you add are kept here.": "还没有音效。你添加的音效会保存在这里。",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "在上面选择“良好”“小”或“极小”，就能压缩你现有的音效。",
+  "Raise the limit to {limit}": "把上限提高到 {limit}",
+  "Remove the limit": "取消上限",
+  "Save it as a small MP3": [
+    "保存为小体积 MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "已保存为小体积 MP3：小了 {size}。",
+  "Saving it as a small MP3…": [
+    "正在保存为小体积 MP3…"
+  ],
+  "Shrink": "压缩",
+  "Shrink sounds I already have": "压缩我已有的音效",
+  "Shrink {n} sound?": [
+    "压缩 {n} 个音效？"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "正在压缩你的音效… 你可以继续使用应用。",
+  "Space limit": "空间上限",
+  "Space limit raised to {limit}.": "空间上限已提高到 {limit}。",
+  "Stopped. Your sounds are as they were.": "已停止。你的音效保持原样。",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "已停止。{n} 个音效已变小，释放了 {size}。"
+  ],
+  "Storage": "存储",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "在这里不占空间。如果电脑上的文件被移动或删除，它们就会失效。"
+  ],
+  "The space limit is off.": "空间上限已关闭。",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "这 {n} 个新音效占 {size}，你的音效现在共占 {used}：超过了 {limit} 的上限。它们已经在你的面板上了。该怎么处理？"
+  ],
+  "Your library is full": "你的音效库满了",
+  "Your sounds are already this small.": "你的音效已经这么小了。",
+  "Your sounds can take as much room as they need.": "你的音效想占多少空间都可以。",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "已用，无上限",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "从电脑链接了 {n} 个"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} 个保存在 Onion Board 里"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}”占 {size}，你的音效现在共占 {used}：超过了 {limit} 的上限。它已经在你的面板上了。该怎么处理？",
+  "Over your limit: each new sound you add asks what to do with it.": "已超出上限：你每添加一个新音效，都会先问你怎么处理。",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "当新音效让你的音效库超过这个大小时，Onion Board 会先保留它，再问你怎么处理。",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它启动之前，你的声音无法播放。重新安装 Onion Board 通常可以解决。"
 }

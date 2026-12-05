@@ -5670,10 +5670,8 @@
   "Volume presets and an exact volume": "Готови нива и точна сила на звука",
   "Back to “{name}”": "Обратно към „{name}“",
   "Double-click to rename it.": "Щракни два пъти, за да го преименуваш.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Звуците ти не могат да се пускат, докато не стартира. Преинсталирането на Onion Board обикновено оправя това.",
   "About {mb} MB a song": "Около {mb} MB на песен",
   "Balanced": "Балансиран",
-  "Choose myself: quality, copy or link": "Избери сам: качество, копие или линк",
   "Copy files from my PC into Onion Board": "Копирай файлове от моя компютър в Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Изтеглянията и записите се пазят в това качество. Оригинал запазва всеки звук точно както е дошъл; другите са MP3, всяко по-малко. При Добър, Малък и Мъничък файловете, които добавяш от компютъра си, също се смаляват, когато това пести място.",
   "Every sound is kept exactly as it came. Takes the most room.": "Всеки звук се пази точно както е дошъл. Заема най-много място.",
@@ -5692,5 +5690,86 @@
   "Your own mix: it's under Choose myself.": "Собствен микс: виж под Избери сам.",
   "Your sound library": "Твоята звукова библиотека",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Звуците ти са в безопасност, ако оригиналният файл бъде преместен или изтрит. Заема допълнително място.",
-  "About {mb} MB a song as an MP3.": "Около {mb} MB на песен като MP3."
+  "About {mb} MB a song as an MP3.": "Около {mb} MB на песен като MP3.",
+  "Choose myself: quality, copy or link, space limit": "Избери сам: качество, копие или линк, лимит на мястото",
+  "Couldn't make it smaller. It's on your board as it was.": "Не успях да го смаля. На таблото ти е както си беше.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Готово: {n} звук е по-малък, освободени са {size}.",
+    "Готово: {n} звука са по-малки, освободени са {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Освобождава около {size}, като запише {n} звук отново в това качество. Старият файл отива в кошчето на Windows.",
+    "Освобождава около {size}, като запише {n} звука отново в това качество. Старите файлове отиват в кошчето на Windows."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Освобождава около {size}. Приятелите ти в гласовия чат няма да чуят разлика.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Записан е отново в качество {quality} и освобождава около {size}. Старият файл отива в кошчето на Windows, така че можеш да го вземеш оттам.",
+    "Записани са отново в качество {quality} и освобождават около {size}. Старите файлове отиват в кошчето на Windows, така че можеш да ги вземеш оттам."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Оставя го както е. Смени лимита когато искаш от Настройки > Съхранение.",
+  "Link to the file instead": [
+    "Линк към файла вместо това",
+    "Линк към файловете вместо това"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Свързан с {n} файл на компютъра ти: не заема място тук.",
+    "Свързани с {n} файла на компютъра ти: не заемат място тук."
+  ],
+  "Looking at your sounds…": "Разглеждам звуците ти…",
+  "No limit": "Без лимит",
+  "No sounds yet. The ones you add are kept here.": "Още няма звуци. Тези, които добавиш, се пазят тук.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Избери Добър, Малък или Мъничък по-горе, за да смалиш звуците, които имаш.",
+  "Raise the limit to {limit}": "Вдигни лимита на {limit}",
+  "Remove the limit": "Махни лимита",
+  "Save it as a small MP3": [
+    "Запиши като малък MP3",
+    "Запиши като малки MP3-та"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Записан като малък MP3: с {size} по-малко.",
+  "Saving it as a small MP3…": [
+    "Записвам като малък MP3…",
+    "Записвам като малки MP3-та…"
+  ],
+  "Shrink": "Смали",
+  "Shrink sounds I already have": "Смали звуците, които вече имам",
+  "Shrink {n} sound?": [
+    "Да смаля ли {n} звук?",
+    "Да смаля ли {n} звука?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Звуците ти се смаляват… Можеш да продължиш да ползваш приложението.",
+  "Space limit": "Лимит на мястото",
+  "Space limit raised to {limit}.": "Лимитът на мястото е вдигнат на {limit}.",
+  "Stopped. Your sounds are as they were.": "Спряно. Звуците ти са както бяха.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Спряно. {n} звук е смален, освободени са {size}.",
+    "Спряно. {n} звука са смалени, освободени са {size}."
+  ],
+  "Storage": "Съхранение",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Не заема място тук. Спира да работи, ако файлът на компютъра ти бъде преместен или изтрит.",
+    "Не заемат място тук. Спират да работят, ако файловете на компютъра ти бъдат преместени или изтрити."
+  ],
+  "The space limit is off.": "Лимитът на мястото е изключен.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Този {n} нов звук заема {size}, така че звуците ти вече заемат {used}: повече от лимита ти от {limit}. Вече е на таблото ти. Как да се събере?",
+    "Тези {n} нови звука заемат {size}, така че звуците ти вече заемат {used}: повече от лимита ти от {limit}. Вече са на таблото ти. Как да се съберат?"
+  ],
+  "Your library is full": "Библиотеката ти е пълна",
+  "Your sounds are already this small.": "Звуците ти вече са толкова малки.",
+  "Your sounds can take as much room as they need.": "Звуците ти могат да заемат колкото място им трябва.",
+  "of {limit}": "от {limit}",
+  "used, no limit": "използвани, без лимит",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} с линк от компютъра ти",
+    "{n} с линк от компютъра ти"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} звук се пази в Onion Board",
+    "{n} звука се пазят в Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}“ заема {size}, така че звуците ти вече заемат {used}: повече от лимита ти от {limit}. Вече е на таблото ти. Как да се събере?",
+  "Over your limit: each new sound you add asks what to do with it.": "Над лимита: всеки нов звук, който добавиш, пита какво да се прави с него.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Когато нов звук надвиши този размер на библиотеката ти, Onion Board го запазва и пита какво да прави.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Звуците ти не могат да се пускат, докато не стартира. Преинсталирането на Onion Board обикновено оправя това."
 }

@@ -5670,10 +5670,8 @@
   "Volume presets and an exact volume": "Έτοιμες εντάσεις και ακριβής ένταση",
   "Back to “{name}”": "Επιστροφή σε «{name}»",
   "Double-click to rename it.": "Διπλό κλικ για μετονομασία.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
   "About {mb} MB a song": "Περίπου {mb} MB ανά τραγούδι",
   "Balanced": "Ισορροπημένο",
-  "Choose myself: quality, copy or link": "Επιλέγω μόνος μου: ποιότητα, αντιγραφή ή link",
   "Copy files from my PC into Onion Board": "Αντιγραφή αρχείων από το PC μου στο Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Οι λήψεις και οι ηχογραφήσεις αποθηκεύονται σε αυτή την ποιότητα. Το Πρωτότυπο κρατά κάθε ήχο ακριβώς όπως ήρθε· τα άλλα είναι MP3, το καθένα μικρότερο. Στα Καλό, Μικρό και Μικροσκοπικό, τα αρχεία που προσθέτεις από το PC σου γίνονται κι αυτά μικρότερα όταν έτσι γλιτώνεις χώρο.",
   "Every sound is kept exactly as it came. Takes the most room.": "Κάθε ήχος κρατιέται ακριβώς όπως ήρθε. Πιάνει τον περισσότερο χώρο.",
@@ -5692,5 +5690,86 @@
   "Your own mix: it's under Choose myself.": "Δικός σου συνδυασμός: θα τον βρεις στο Επιλέγω μόνος μου.",
   "Your sound library": "Η βιβλιοθήκη ήχων σου",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Οι ήχοι σου είναι ασφαλείς αν το αρχικό αρχείο μετακινηθεί ή διαγραφεί. Πιάνει επιπλέον χώρο.",
-  "About {mb} MB a song as an MP3.": "Περίπου {mb} MB ανά τραγούδι ως MP3."
+  "About {mb} MB a song as an MP3.": "Περίπου {mb} MB ανά τραγούδι ως MP3.",
+  "Choose myself: quality, copy or link, space limit": "Επιλέγω μόνος μου: ποιότητα, αντιγραφή ή link, όριο χώρου",
+  "Couldn't make it smaller. It's on your board as it was.": "Δεν μίκρυνε. Είναι στον πίνακά σου όπως ήταν.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Έτοιμο: {n} ήχος μίκρυνε, ελευθερώθηκαν {size}.",
+    "Έτοιμο: {n} ήχοι μίκρυναν, ελευθερώθηκαν {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Ελευθερώνει περίπου {size} αποθηκεύοντας ξανά {n} ήχο σε αυτή την ποιότητα. Το παλιό αρχείο πάει στον Κάδο Ανακύκλωσης.",
+    "Ελευθερώνει περίπου {size} αποθηκεύοντας ξανά {n} ήχους σε αυτή την ποιότητα. Τα παλιά αρχεία πάνε στον Κάδο Ανακύκλωσης."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Ελευθερώνει περίπου {size}. Οι φίλοι σου στο φωνητικό δεν θα ακούσουν διαφορά.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Αποθηκεύτηκε ξανά σε ποιότητα {quality} και ελευθερώνει περίπου {size}. Το παλιό αρχείο πάει στον Κάδο Ανακύκλωσης, οπότε μπορείς να το πάρεις πίσω από εκεί.",
+    "Αποθηκεύτηκαν ξανά σε ποιότητα {quality} και ελευθερώνουν περίπου {size}. Τα παλιά αρχεία πάνε στον Κάδο Ανακύκλωσης, οπότε μπορείς να τα πάρεις πίσω από εκεί."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Μένει όπως είναι. Άλλαξε το όριο όποτε θες από τις Ρυθμίσεις > Χώρος αποθήκευσης.",
+  "Link to the file instead": [
+    "Link στο αρχείο",
+    "Link στα αρχεία"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Έγινε link σε {n} αρχείο στον υπολογιστή σου: δεν πιάνει χώρο εδώ.",
+    "Έγινε link σε {n} αρχεία στον υπολογιστή σου: δεν πιάνουν χώρο εδώ."
+  ],
+  "Looking at your sounds…": "Ελέγχω τους ήχους σου…",
+  "No limit": "Χωρίς όριο",
+  "No sounds yet. The ones you add are kept here.": "Δεν υπάρχουν ήχοι ακόμα. Αυτούς που προσθέτεις θα τους κρατάμε εδώ.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Διάλεξε Καλό, Μικρό ή Μικροσκοπικό παραπάνω για να μικρύνεις τους ήχους που έχεις.",
+  "Raise the limit to {limit}": "Αύξηση ορίου στα {limit}",
+  "Remove the limit": "Αφαίρεση ορίου",
+  "Save it as a small MP3": [
+    "Αποθήκευση ως μικρό MP3",
+    "Αποθήκευση ως μικρά MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Αποθηκεύτηκε ως μικρό MP3: {size} λιγότερα.",
+  "Saving it as a small MP3…": [
+    "Αποθήκευση ως μικρό MP3…",
+    "Αποθήκευση ως μικρά MP3…"
+  ],
+  "Shrink": "Σμίκρυνση",
+  "Shrink sounds I already have": "Σμίκρυνση των ήχων που έχω ήδη",
+  "Shrink {n} sound?": [
+    "Να μικρύνει {n} ήχος;",
+    "Να μικρύνουν {n} ήχοι;"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Οι ήχοι σου μικραίνουν… Μπορείς να συνεχίσεις να χρησιμοποιείς την εφαρμογή.",
+  "Space limit": "Όριο χώρου",
+  "Space limit raised to {limit}.": "Το όριο χώρου ανέβηκε στα {limit}.",
+  "Stopped. Your sounds are as they were.": "Σταμάτησε. Οι ήχοι σου είναι όπως ήταν.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Σταμάτησε. Μίκρυνε {n} ήχος, ελευθερώθηκαν {size}.",
+    "Σταμάτησε. Μίκρυναν {n} ήχοι, ελευθερώθηκαν {size}."
+  ],
+  "Storage": "Χώρος αποθήκευσης",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Δεν πιάνει χώρο εδώ. Σταματά να δουλεύει αν το αρχείο στον υπολογιστή σου μετακινηθεί ή διαγραφεί.",
+    "Δεν πιάνουν χώρο εδώ. Σταματούν να δουλεύουν αν τα αρχεία στον υπολογιστή σου μετακινηθούν ή διαγραφούν."
+  ],
+  "The space limit is off.": "Το όριο χώρου είναι κλειστό.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Αυτός ο {n} νέος ήχος πιάνει {size}, οπότε οι ήχοι σου πιάνουν τώρα {used}: περισσότερο από το όριό σου των {limit}. Είναι ήδη στον πίνακά σου. Πώς να χωρέσει;",
+    "Αυτοί οι {n} νέοι ήχοι πιάνουν {size}, οπότε οι ήχοι σου πιάνουν τώρα {used}: περισσότερο από το όριό σου των {limit}. Είναι ήδη στον πίνακά σου. Πώς να χωρέσουν;"
+  ],
+  "Your library is full": "Η βιβλιοθήκη σου είναι γεμάτη",
+  "Your sounds are already this small.": "Οι ήχοι σου είναι ήδη τόσο μικροί.",
+  "Your sounds can take as much room as they need.": "Οι ήχοι σου μπορούν να πιάνουν όσο χώρο χρειάζονται.",
+  "of {limit}": "από {limit}",
+  "used, no limit": "σε χρήση, χωρίς όριο",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} με link από τον υπολογιστή σου",
+    "{n} με link από τον υπολογιστή σου"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} ήχος κρατιέται στο Onion Board",
+    "{n} ήχοι κρατιούνται στο Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» πιάνει {size}, οπότε οι ήχοι σου πιάνουν τώρα {used}: περισσότερο από το όριό σου των {limit}. Είναι ήδη στον πίνακά σου. Πώς να χωρέσει;",
+  "Over your limit: each new sound you add asks what to do with it.": "Πάνω από το όριο: κάθε νέος ήχος που προσθέτεις ρωτά τι να γίνει.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Όταν ένας νέος ήχος ξεπερνά αυτό το όριο της βιβλιοθήκης σου, το Onion Board τον κρατά και ρωτά τι να κάνει.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει."
 }

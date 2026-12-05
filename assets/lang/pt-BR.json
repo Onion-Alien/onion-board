@@ -5670,10 +5670,8 @@
   "Volume presets and an exact volume": "Volumes rápidos e volume exato",
   "Back to “{name}”": "Voltar para “{name}”",
   "Double-click to rename it.": "Clique duas vezes para renomear.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Seus sons não podem tocar até ele iniciar. Reinstalar o Onion Board costuma resolver.",
   "About {mb} MB a song": "Cerca de {mb} MB por música",
   "Balanced": "Equilibrado",
-  "Choose myself: quality, copy or link": "Escolher eu mesmo: qualidade, cópia ou link",
   "Copy files from my PC into Onion Board": "Copiar arquivos do meu PC para o Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Downloads e gravações são salvos nesta qualidade. Original guarda cada som exatamente como veio; os outros são MP3s, cada um menor. Em Bom, Pequeno e Minúsculo, os arquivos que você adiciona do seu PC também ficam menores quando isso economiza espaço.",
   "Every sound is kept exactly as it came. Takes the most room.": "Cada som é guardado exatamente como veio. Ocupa mais espaço.",
@@ -5692,5 +5690,86 @@
   "Your own mix: it's under Choose myself.": "Sua própria combinação: está em Escolher eu mesmo.",
   "Your sound library": "Sua biblioteca de sons",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Seus sons ficam seguros se o arquivo original for movido ou apagado. Usa espaço extra.",
-  "About {mb} MB a song as an MP3.": "Cerca de {mb} MB por música como MP3."
+  "About {mb} MB a song as an MP3.": "Cerca de {mb} MB por música como MP3.",
+  "Choose myself: quality, copy or link, space limit": "Escolher eu mesmo: qualidade, cópia ou link, limite de espaço",
+  "Couldn't make it smaller. It's on your board as it was.": "Não deu para deixar menor. Ele continua na sua soundboard como estava.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Pronto: {n} som ficou menor, {size} liberados.",
+    "Pronto: {n} sons ficaram menores, {size} liberados."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Libera cerca de {size} ao salvar {n} som de novo nesta qualidade. O arquivo antigo vai para a Lixeira.",
+    "Libera cerca de {size} ao salvar {n} sons de novo nesta qualidade. Os arquivos antigos vão para a Lixeira."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Libera cerca de {size}. Seus amigos no chat de voz não vão notar diferença.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Ele foi salvo de novo na qualidade {quality} e libera cerca de {size}. O arquivo antigo vai para a Lixeira, então dá para recuperá-lo de lá.",
+    "Eles foram salvos de novo na qualidade {quality} e liberam cerca de {size}. Os arquivos antigos vão para a Lixeira, então dá para recuperá-los de lá."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Deixa como está. Dá para mudar o limite quando quiser em Configurações > Armazenamento.",
+  "Link to the file instead": [
+    "Usar um link para o arquivo",
+    "Usar links para os arquivos"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Linkado a {n} arquivo no seu PC: não ocupa espaço aqui.",
+    "Linkados a {n} arquivos no seu PC: não ocupam espaço aqui."
+  ],
+  "Looking at your sounds…": "Olhando seus sons…",
+  "No limit": "Sem limite",
+  "No sounds yet. The ones you add are kept here.": "Nenhum som ainda. Os que você adicionar ficam guardados aqui.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Escolha Bom, Pequeno ou Minúsculo acima para deixar menores os sons que você já tem.",
+  "Raise the limit to {limit}": "Aumentar o limite para {limit}",
+  "Remove the limit": "Remover o limite",
+  "Save it as a small MP3": [
+    "Salvar como um MP3 pequeno",
+    "Salvar como MP3s pequenos"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Salvo como um MP3 pequeno: {size} a menos.",
+  "Saving it as a small MP3…": [
+    "Salvando como um MP3 pequeno…",
+    "Salvando como MP3s pequenos…"
+  ],
+  "Shrink": "Reduzir",
+  "Shrink sounds I already have": "Reduzir os sons que já tenho",
+  "Shrink {n} sound?": [
+    "Reduzir {n} som?",
+    "Reduzir {n} sons?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Reduzindo seus sons… Você pode continuar usando o app.",
+  "Space limit": "Limite de espaço",
+  "Space limit raised to {limit}.": "Limite de espaço aumentado para {limit}.",
+  "Stopped. Your sounds are as they were.": "Parado. Seus sons estão como estavam.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Parado. {n} som foi reduzido, {size} liberados.",
+    "Parado. {n} sons foram reduzidos, {size} liberados."
+  ],
+  "Storage": "Armazenamento",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Não ocupa espaço aqui. Para de funcionar se o arquivo no seu PC for movido ou apagado.",
+    "Não ocupam espaço aqui. Param de funcionar se os arquivos no seu PC forem movidos ou apagados."
+  ],
+  "The space limit is off.": "O limite de espaço está desligado.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Este {n} som novo ocupa {size}, então seus sons agora ocupam {used}: mais que o seu limite de {limit}. Ele já está na sua soundboard. Como deve caber?",
+    "Estes {n} sons novos ocupam {size}, então seus sons agora ocupam {used}: mais que o seu limite de {limit}. Eles já estão na sua soundboard. Como devem caber?"
+  ],
+  "Your library is full": "Sua biblioteca está cheia",
+  "Your sounds are already this small.": "Seus sons já são pequenos assim.",
+  "Your sounds can take as much room as they need.": "Seus sons podem ocupar o espaço que precisarem.",
+  "of {limit}": "de {limit}",
+  "used, no limit": "usados, sem limite",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} linkado do seu PC",
+    "{n} linkados do seu PC"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} som guardado no Onion Board",
+    "{n} sons guardados no Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” ocupa {size}, então seus sons agora ocupam {used}: mais que o seu limite de {limit}. Ele já está na sua soundboard. Como deve caber?",
+  "Over your limit: each new sound you add asks what to do with it.": "Acima do limite: cada som novo que você adicionar pergunta o que fazer com ele.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Quando um som novo leva sua biblioteca além disso, o Onion Board guarda o som e pergunta o que fazer.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Seus sons não podem tocar até ele iniciar. Reinstalar o Onion Board costuma resolver."
 }

@@ -5670,10 +5670,8 @@
   "Volume presets and an exact volume": "Hazır ses düzeyleri ve tam ses düzeyi",
   "Back to “{name}”": "“{name}” adına dön",
   "Double-click to rename it.": "Yeniden adlandırmak için çift tıkla.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
   "About {mb} MB a song": "Şarkı başına yaklaşık {mb} MB",
   "Balanced": "Dengeli",
-  "Choose myself: quality, copy or link": "Kendim seçeyim: kalite, kopya ya da bağlantı",
   "Copy files from my PC into Onion Board": "Bilgisayarımdaki dosyaları Onion Board'a kopyala",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "İndirmeler ve kayıtlar bu kalitede kaydedilir. Orijinal her sesi geldiği gibi tutar; diğerleri MP3'tür ve her biri bir öncekinden küçüktür. İyi, Küçük ve Minik seviyelerinde, bilgisayarınızdan eklediğiniz dosyalar da yer kazandıracaksa küçültülür.",
   "Every sound is kept exactly as it came. Takes the most room.": "Her ses geldiği gibi tutulur. En çok yeri kaplar.",
@@ -5692,5 +5690,86 @@
   "Your own mix: it's under Choose myself.": "Kendi karışımınız: Kendim seçeyim altında.",
   "Your sound library": "Ses kitaplığınız",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Orijinal dosya taşınsa veya silinse de sesleriniz güvende kalır. Ek yer kaplar.",
-  "About {mb} MB a song as an MP3.": "MP3 olarak şarkı başına yaklaşık {mb} MB."
+  "About {mb} MB a song as an MP3.": "MP3 olarak şarkı başına yaklaşık {mb} MB.",
+  "Choose myself: quality, copy or link, space limit": "Kendim seçeyim: kalite, kopya ya da bağlantı, alan sınırı",
+  "Couldn't make it smaller. It's on your board as it was.": "Küçültülemedi. Panonuzda olduğu gibi duruyor.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Bitti: {n} ses küçüldü, {size} yer açıldı.",
+    "Bitti: {n} ses küçüldü, {size} yer açıldı."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Bu kalitede {n} sesi yeniden kaydederek yaklaşık {size} yer açar. Eski dosya Geri Dönüşüm Kutusu'na gider.",
+    "Bu kalitede {n} sesi yeniden kaydederek yaklaşık {size} yer açar. Eski dosyalar Geri Dönüşüm Kutusu'na gider."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Yaklaşık {size} yer açar. Sesli sohbetteki arkadaşlarınız farkı duymaz.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Yeniden {quality} kalitesinde kaydedildi, yaklaşık {size} yer açıldı. Eski dosya Geri Dönüşüm Kutusu'na gider, oradan geri alabilirsiniz.",
+    "Yeniden {quality} kalitesinde kaydedildi, yaklaşık {size} yer açıldı. Eski dosyalar Geri Dönüşüm Kutusu'na gider, oradan geri alabilirsiniz."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Olduğu gibi bırakır. Sınırı istediğiniz zaman Ayarlar > Depolama bölümünden değiştirebilirsiniz.",
+  "Link to the file instead": [
+    "Bunun yerine dosyaya bağlantı ver",
+    "Bunun yerine dosyalara bağlantı ver"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Bilgisayarınızdaki {n} dosyaya bağlandı: burada yer kaplamaz.",
+    "Bilgisayarınızdaki {n} dosyaya bağlandı: burada yer kaplamaz."
+  ],
+  "Looking at your sounds…": "Sesleriniz inceleniyor…",
+  "No limit": "Sınır yok",
+  "No sounds yet. The ones you add are kept here.": "Henüz ses yok. Eklediğiniz sesler burada tutulur.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Mevcut seslerinizi küçültmek için yukarıdan İyi, Küçük ya da Minik'i seçin.",
+  "Raise the limit to {limit}": "Sınırı {limit} yap",
+  "Remove the limit": "Sınırı kaldır",
+  "Save it as a small MP3": [
+    "Küçük bir MP3 olarak kaydet",
+    "Küçük MP3'ler olarak kaydet"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Küçük bir MP3 olarak kaydedildi: {size} küçüldü.",
+  "Saving it as a small MP3…": [
+    "Küçük bir MP3 olarak kaydediliyor…",
+    "Küçük MP3'ler olarak kaydediliyor…"
+  ],
+  "Shrink": "Küçült",
+  "Shrink sounds I already have": "Elimdeki sesleri küçült",
+  "Shrink {n} sound?": [
+    "{n} ses küçültülsün mü?",
+    "{n} ses küçültülsün mü?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Sesleriniz küçültülüyor… Uygulamayı kullanmaya devam edebilirsiniz.",
+  "Space limit": "Alan sınırı",
+  "Space limit raised to {limit}.": "Alan sınırı {limit} yapıldı.",
+  "Stopped. Your sounds are as they were.": "Durduruldu. Sesleriniz önceki gibi duruyor.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Durduruldu. {n} ses küçültüldü, {size} yer açıldı.",
+    "Durduruldu. {n} ses küçültüldü, {size} yer açıldı."
+  ],
+  "Storage": "Depolama",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Burada yer kaplamaz. Bilgisayarınızdaki dosya taşınır ya da silinirse çalışmaz.",
+    "Burada yer kaplamaz. Bilgisayarınızdaki dosyalar taşınır ya da silinirse çalışmaz."
+  ],
+  "The space limit is off.": "Alan sınırı kapalı.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Bu {n} yeni ses {size} yer kaplıyor, yani sesleriniz artık {used} tutuyor: {limit} sınırınızdan fazla. Zaten panonuzda. Nasıl sığdıralım?",
+    "Bu {n} yeni ses {size} yer kaplıyor, yani sesleriniz artık {used} tutuyor: {limit} sınırınızdan fazla. Zaten panonuzda. Nasıl sığdıralım?"
+  ],
+  "Your library is full": "Kitaplığınız dolu",
+  "Your sounds are already this small.": "Sesleriniz zaten bu kadar küçük.",
+  "Your sounds can take as much room as they need.": "Sesleriniz ihtiyaç duydukları kadar yer kaplayabilir.",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "kullanıldı, sınır yok",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} bilgisayarınızdan bağlandı",
+    "{n} bilgisayarınızdan bağlandı"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} ses Onion Board'da tutuluyor",
+    "{n} ses Onion Board'da tutuluyor"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” {size} yer kaplıyor, yani sesleriniz artık {used} tutuyor: {limit} sınırınızdan fazla. Zaten panonuzda. Nasıl sığdıralım?",
+  "Over your limit: each new sound you add asks what to do with it.": "Sınır aşıldı: eklediğiniz her yeni ses için ne yapılacağı sorulur.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Yeni bir ses kitaplığınızı bunun ötesine taşıdığında Onion Board onu tutar ve ne yapacağını sorar.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir."
 }

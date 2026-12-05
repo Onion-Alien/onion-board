@@ -5670,10 +5670,8 @@
   "Volume presets and an exact volume": "Lydstyrke-forvalg og præcis lydstyrke",
   "Back to “{name}”": "Tilbage til “{name}”",
   "Double-click to rename it.": "Dobbeltklik for at omdøbe den.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dine lyde kan ikke spille, før den starter. Geninstaller Onion Board, så plejer det at blive løst.",
   "About {mb} MB a song": "Cirka {mb} MB pr. sang",
   "Balanced": "Balanceret",
-  "Choose myself: quality, copy or link": "Vælg selv: kvalitet, kopi eller link",
   "Copy files from my PC into Onion Board": "Kopiér filer fra min pc til Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Downloads og optagelser gemmes i denne kvalitet. Original beholder hver lyd præcis, som den kom; de andre er MP3'er, hver især mindre. Ved God, Lille og Bitte lille bliver filer, du tilføjer fra din pc, også gjort mindre, når det sparer plads.",
   "Every sound is kept exactly as it came. Takes the most room.": "Hver lyd gemmes præcis, som den kom. Fylder mest.",
@@ -5692,5 +5690,86 @@
   "Your own mix: it's under Choose myself.": "Dit eget mix: det ligger under Vælg selv.",
   "Your sound library": "Dit lydbibliotek",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Dine lyde er sikre, hvis den originale fil flyttes eller slettes. Fylder ekstra.",
-  "About {mb} MB a song as an MP3.": "Cirka {mb} MB pr. sang som MP3."
+  "About {mb} MB a song as an MP3.": "Cirka {mb} MB pr. sang som MP3.",
+  "Choose myself: quality, copy or link, space limit": "Vælg selv: kvalitet, kopiér eller link, pladsgrænse",
+  "Couldn't make it smaller. It's on your board as it was.": "Det lykkedes ikke at gøre den mindre. Den ligger på dit board, som den var.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Færdig: {n} lyd er mindre nu, {size} frigjort.",
+    "Færdig: {n} lyde er mindre nu, {size} frigjort."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Frigør cirka {size} ved at gemme {n} lyd igen i denne kvalitet. Den gamle fil havner i papirkurven.",
+    "Frigør cirka {size} ved at gemme {n} lyde igen i denne kvalitet. De gamle filer havner i papirkurven."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Frigør cirka {size}. Dine venner i voicechatten kan ikke høre forskel.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Den er gemt igen i kvaliteten {quality}, hvilket frigør cirka {size}. Den gamle fil havner i papirkurven, så du kan hente den tilbage derfra.",
+    "De er gemt igen i kvaliteten {quality}, hvilket frigør cirka {size}. De gamle filer havner i papirkurven, så du kan hente dem tilbage derfra."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Beholder den, som den er. Du kan ændre grænsen når som helst under Indstillinger > Lagring.",
+  "Link to the file instead": [
+    "Link til filen i stedet",
+    "Link til filerne i stedet"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Linket til {n} fil på din pc: den fylder ikke noget her.",
+    "Linket til {n} filer på din pc: de fylder ikke noget her."
+  ],
+  "Looking at your sounds…": "Kigger på dine lyde…",
+  "No limit": "Ingen grænse",
+  "No sounds yet. The ones you add are kept here.": "Ingen lyde endnu. Dem, du tilføjer, gemmes her.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Vælg God, Lille eller Bitte lille ovenfor for at gøre de lyde, du har, mindre.",
+  "Raise the limit to {limit}": "Hæv grænsen til {limit}",
+  "Remove the limit": "Fjern grænsen",
+  "Save it as a small MP3": [
+    "Gem den som en lille MP3",
+    "Gem dem som små MP3'er"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Gemt som en lille MP3: {size} mindre.",
+  "Saving it as a small MP3…": [
+    "Gemmer den som en lille MP3…",
+    "Gemmer dem som små MP3'er…"
+  ],
+  "Shrink": "Gør mindre",
+  "Shrink sounds I already have": "Gør lyde, jeg allerede har, mindre",
+  "Shrink {n} sound?": [
+    "Gør {n} lyd mindre?",
+    "Gør {n} lyde mindre?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Gør dine lyde mindre… Du kan blive ved med at bruge appen.",
+  "Space limit": "Pladsgrænse",
+  "Space limit raised to {limit}.": "Pladsgrænsen er hævet til {limit}.",
+  "Stopped. Your sounds are as they were.": "Stoppet. Dine lyde er, som de var.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Stoppet. {n} lyd blev gjort mindre, {size} frigjort.",
+    "Stoppet. {n} lyde blev gjort mindre, {size} frigjort."
+  ],
+  "Storage": "Lagring",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Fylder ikke noget her. Den holder op med at virke, hvis filen på din pc flyttes eller slettes.",
+    "Fylder ikke noget her. De holder op med at virke, hvis filerne på din pc flyttes eller slettes."
+  ],
+  "The space limit is off.": "Pladsgrænsen er slået fra.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Denne {n} nye lyd fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. Den er allerede på dit board. Hvordan skal den passe ind?",
+    "Disse {n} nye lyde fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. De er allerede på dit board. Hvordan skal de passe ind?"
+  ],
+  "Your library is full": "Dit bibliotek er fuldt",
+  "Your sounds are already this small.": "Dine lyde er allerede så små.",
+  "Your sounds can take as much room as they need.": "Dine lyde kan fylde, så meget de har brug for.",
+  "of {limit}": "af {limit}",
+  "used, no limit": "brugt, ingen grænse",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} linket fra din pc",
+    "{n} linket fra din pc"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} lyd gemt i Onion Board",
+    "{n} lyde gemt i Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. Den er allerede på dit board. Hvordan skal den passe ind?",
+  "Over your limit: each new sound you add asks what to do with it.": "Over din grænse: hver ny lyd, du tilføjer, spørger, hvad der skal ske med den.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Når en ny lyd får dit bibliotek over denne grænse, beholder Onion Board den og spørger, hvad der skal ske.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dine lyde kan ikke spille, før den starter. Geninstaller Onion Board, så plejer det at blive løst."
 }
