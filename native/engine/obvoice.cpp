@@ -330,7 +330,7 @@ void matched(int kind, double f0, double gain_db, double rate, double q, double 
     cd r0 = (-den[1] + disc) / (2.0 * den[0]), r1 = (-den[1] - disc) / (2.0 * den[0]);
     cd z0 = std::exp(r0 * w), z1 = std::exp(r1 * w);
     double a1 = -(z0 + z1).real(), a2 = (z0 * z1).real();
-    static thread_local double A[GRID][3], B[GRID], target[GRID], cosv[GRID], wt[GRID];
+    double A[GRID][3], B[GRID], target[GRID], cosv[GRID], wt[GRID];   // ~14 KB: on the stack
     double lo = log10(2.0 * PI * 10.0 / rate), hi = log10(PI);
     double step = (hi - lo) / (double)(GRID - 1);
     for (int i = 0; i < GRID; ++i) {
@@ -542,18 +542,23 @@ struct Fft {
         cd t[64];
         for (int k = 0; k < m; ++k) {
             for (int q = 0; q < p; ++q) {
-                cd w = tw[(i64)q * k * unit % n];
+                cd w = tw[q * k * unit];   // q < p, k < m, unit = n / (p * m): always below n
                 if (inv)
                     w = std::conj(w);
                 t[q] = out[q * m + k] * w;
             }
+            const int np = n / p;
             for (int r = 0; r < p; ++r) {
                 cd s = 0.0;
+                int idx = 0;   // (q * r) % p, stepped: q * r * (n / p) % n == idx * (n / p)
                 for (int q = 0; q < p; ++q) {
-                    cd w = tw[(i64)q * r * (n / p) % n];
+                    cd w = tw[idx * np];
                     if (inv)
                         w = std::conj(w);
                     s += t[q] * w;
+                    idx += r;
+                    if (idx >= p)
+                        idx -= p;
                 }
                 out[k + r * m] = s;
             }
@@ -669,16 +674,25 @@ struct Stage {
         // the first `lifter` cepstrum coefficients: (w_k / n) cos(2 pi k j / n) summed
         for (int j = 0; j < lifter; ++j) {
             double s = 0.0;
+            int step = j % n, idx = 0;   // (k * j) % n, stepped as k rises
             for (int k = 0; k < bins; ++k) {
                 double wk = (k == 0 || k == bins - 1) ? 1.0 : 2.0;
-                s += mag[k] * (wk * cosn[(i64)k * j % n] / (double)n);
+                s += mag[k] * (wk * cosn[idx] / (double)n);
+                idx += step;
+                if (idx >= n)
+                    idx -= n;
             }
             cep[j] = s;
         }
         for (int k = 0; k < bins; ++k) {
             double s = 0.0;
-            for (int j = 0; j < lifter; ++j)
-                s += cep[j] * ((j == 0 ? 1.0 : 2.0) * cosn[(i64)k * j % n]);
+            int step = k % n, idx = 0;   // (k * j) % n, stepped as j rises
+            for (int j = 0; j < lifter; ++j) {
+                s += cep[j] * ((j == 0 ? 1.0 : 2.0) * cosn[idx]);
+                idx += step;
+                if (idx >= n)
+                    idx -= n;
+            }
             env[k] = s;
         }
         for (int k = 0; k < bins; ++k) {
@@ -2471,7 +2485,7 @@ struct Polish : Effect {
 
 // --- Robot (channel vocoder; the buzz's cycle tables made by an inverse FFT, as Python's)
 struct Robot : Effect {
-    static constexpr int TABLE = 16384, TABLES = 16, MAXBANDS = 16;
+    static constexpr int TABLE = 16384, TABLES = 16, MAXBANDS = 16, KCAP = 256;
     int bands = 0;
     double bank[MAXBANDS * 2 * 5];
     int sections = 2;
@@ -2481,6 +2495,9 @@ struct Robot : Effect {
     float *tables = nullptr;            // TABLES x (TABLE + 1)
     int table_k[TABLES];
     int ntables = 0;
+    // the tables warm() made ahead on a writer's thread, by harmonic count (k < KCAP: a buzz
+    // of 30 Hz and up): never wiped or changed once published, so run() only reads them
+    std::atomic<float *> ready[KCAP] = {};
     Fft fft;
     cd *spec = nullptr;
     double *cyc = nullptr;
@@ -2506,6 +2523,8 @@ struct Robot : Effect {
     }
     ~Robot() override {
         ::free(bstate), ::free(tables), ::free(spec), ::free(cyc);
+        for (auto &r : ready)
+            ::free(r.load(std::memory_order_relaxed));
         fft.free_all();
         tr.free_all();
     }
@@ -2543,7 +2562,65 @@ struct Robot : Effect {
         light = false;
         rng.seed((uint64_t)(uintptr_t)this ^ 0x9E3779B97F4A7C15ull);
     }
+    // one cycle of the buzz with harmonics 1..k into t (TABLE + 1), as Python's _table
+    static void fill(Fft &ft, cd *sp, double *cy, int k, float *t) {
+        for (int j = 0; j <= TABLE / 2; ++j)
+            sp[j] = 0.0;
+        for (int j = 1; j <= k && j <= TABLE / 2; ++j)
+            sp[j] = cd(0.0, -0.5 * TABLE / j * (2 / PI));
+        ft.irfft(sp, cy);
+        for (int j = 0; j < TABLE; ++j)
+            t[j] = f32(cy[j]);
+        t[TABLE] = f32(cy[0]);
+    }
+    // (a writer's thread, never the audio thread) every table run() can ask for with these
+    // settings, made now: the knob's, and with follow-my-pitch on, one for each note it can
+    // snap to. Its own scratch, so it can run while the audio thread runs the effect.
+    void warm(const double *p) {
+        double hi = dmin(7500.0, rate * 0.42);
+        Fft ft;
+        cd *sp = nullptr;
+        double *cy = nullptr;
+        bool bad = false;
+        auto one = [&](double fr) {
+            double kd = hi / fr;
+            if (bad || !(kd >= 0.0 && kd < (double)KCAP))
+                return;
+            int k = (int)kd;
+            if (ready[k].load(std::memory_order_acquire))
+                return;
+            if (!ft.n) {
+                sp = take<cd>((size_t)TABLE / 2 + 1);
+                cy = take<double>((size_t)TABLE);
+                if (!sp || !cy || !ft.make(TABLE)) {
+                    bad = true;   // (no memory: run() makes it, as before)
+                    return;
+                }
+            }
+            float *t = take<float>((size_t)TABLE + 1);
+            if (!t) {
+                bad = true;
+                return;
+            }
+            fill(ft, sp, cy, k, t);
+            float *none = nullptr;
+            if (!ready[k].compare_exchange_strong(none, t, std::memory_order_acq_rel))
+                ::free(t);   // (another writer made it first)
+        };
+        one(p[0]);
+        if (p[1] >= 0.5)   // run()'s snap: 440 * 2^(st / 12) held to 40..400 Hz
+            for (int st = -44; st <= 1; ++st)
+                one(dmin(dmax(440.0 * pow(2.0, (double)st / 12), 40.0), 400.0));
+        ft.free_all();
+        ::free(sp), ::free(cy);
+    }
     const float *table(int k) {
+        if (k >= 0 && k < KCAP) {
+            const float *w = ready[k].load(std::memory_order_acquire);
+            if (w)
+                return w;
+        }
+        // not made ahead (no writer warmed these settings): made here, as Python does
         for (int i = 0; i < ntables; ++i)
             if (table_k[i] == k)
                 return tables + (size_t)i * (TABLE + 1);
@@ -2551,15 +2628,8 @@ struct Robot : Effect {
             ntables = 0;   // (Python clears its dict too)
         int slot = ntables++;
         table_k[slot] = k;
-        for (int j = 0; j <= TABLE / 2; ++j)
-            spec[j] = 0.0;
-        for (int j = 1; j <= k && j <= TABLE / 2; ++j)
-            spec[j] = cd(0.0, -0.5 * TABLE / j * (2 / PI));
-        fft.irfft(spec, cyc);
         float *t = tables + (size_t)slot * (TABLE + 1);
-        for (int j = 0; j < TABLE; ++j)
-            t[j] = f32(cyc[j]);
-        t[TABLE] = f32(cyc[0]);
+        fill(fft, spec, cyc, k, t);
         return t;
     }
     void run(const double *p, bool light_on, float *x, int n) override {
@@ -2653,6 +2723,7 @@ struct Monk : Effect {
     bool alloc() {
         if (!tr.make(rate))
             return false;
+        monk_loghz();   // (its table made here, off the audio thread)
         spec_n = 1 << (int)ceil(log2(rate * 0.021));
         hist = take<float>((size_t)spec_n);
         win = take<float>((size_t)spec_n);
@@ -4200,6 +4271,13 @@ Effect *make(int kind, int rate) {
     return e;
 }
 
+// (the writers' side, never the audio thread) what an effect would otherwise make on the
+// audio thread for these settings, made now
+void warm_fx(Effect *e, const double *v) {
+    if (e && e->kind == K_ROBOT)
+        static_cast<Robot *>(e)->warm(v);
+}
+
 bool good(const double *p, int nv, int kind) {
     if (!p || kind < 0 || kind >= K_N || nv != NPARAMS[kind])
         return false;
@@ -4404,6 +4482,7 @@ OB_API void *ob_vfx_new(int kind, int rate, const double *vals, int nv) {
     Effect *e = make(kind, rate);
     if (e)
         e->reset(vals);
+    warm_fx(e, vals);
     return e;
 }
 
@@ -4541,6 +4620,9 @@ OB_API int ob_vc_set(void *h, const int *slots, const double *vals, int count, i
     for (int i = 0; i < count; ++i)   // (made before the reader can see them in the spec)
         if (slots[i] < SLOTS && !slot_fx(c, slots[i]))
             return 0;
+    for (int i = 0; i < count; ++i)
+        if (slots[i] < SLOTS)
+            warm_fx(c->fx[slots[i]].load(std::memory_order_acquire), vals + (size_t)i * MAXP);
     spec_put(c, slots, vals, count, light);
     return 1;
 }
@@ -4579,6 +4661,8 @@ OB_API int ob_vc_layer(void *h, int index, const int *slots, const double *vals,
     for (int i = 0; i < count; ++i)
         if (!slot_fx(s, slots[i]))
             return 0;
+    for (int i = 0; i < count; ++i)
+        warm_fx(s->fx[slots[i]].load(std::memory_order_acquire), vals + (size_t)i * MAXP);
     spec_put(s, slots, vals, count, light);
     return 1;
 }
