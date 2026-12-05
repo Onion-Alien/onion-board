@@ -296,6 +296,7 @@ class VoiceChain:
         self._built = 0
         self._ready: tuple[int, int, tuple[Effect, ...]] | None = None
         self._light = False   # Use less CPU as the effects were last told
+        self._lazy = False    # (settings_only) its twins make their C++ effect when first run
         self.tap: Callable[[np.ndarray, int], None] | None = None
         self.replace = False
         self.source = None
@@ -445,6 +446,15 @@ class VoiceChain:
             self.clean_error = errors.plain(ex)
             log.error("Clean mic failed to start", exc_info=ex)
 
+    def settings_only(self, rate: int):
+        """(The settings thread, after configure.) Its effects made for `rate` as the first
+        mic block would make them, without running them and without their C++ twins'
+        effects (each made only if it's ever run or asked for its latency): a chain whose
+        settings are handed to another one (voicefx.native.PumpVoice.sync)."""
+        self._lazy = True
+        self._rate, self._built = rate, self._gen
+        self._rebuild(rate)
+
     def _rebuild(self, rate: int):
         """(Audio thread, in process.) The effects the spec asks for, made for `rate`:
         those configure made ahead if they fit, else made here."""
@@ -485,7 +495,7 @@ class VoiceChain:
                 continue
             if hasattr(e, "beds"):
                 e.beds = self.beds  # pyright: ignore[reportAttributeAccessIssue] - the Background's
-            native.attach(e)   # (the C++ twin, if it has one: it keeps e's state from now on)
+            native.attach(e, self._lazy)   # (its C++ twin, if it has one: it keeps e's state)
             new.append(e)
         if "voice_output" not in REGISTRY:
             new += self._layers(rate, wanted, old)
@@ -508,7 +518,7 @@ class VoiceChain:
                 self.errors[f"layer{n}:{etype}"] = errors.plain(ex)
                 log.error("voice effect %r of layer %d failed to start; bypassed", etype, n,
                           exc_info=ex)
-            lay.update(entry, mix.get("order"), failed)
+            lay.update(entry, mix.get("order"), failed, self._lazy)
             if lay.effects:
                 out.append(lay)
         return out

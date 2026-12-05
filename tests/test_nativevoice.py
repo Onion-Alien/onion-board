@@ -736,6 +736,24 @@ def test_a_replaced_set_goes_once_enough_audio_has_run_past_it(recorded, monkeyp
     assert old() is None
 
 
+@pytest.mark.parametrize("name", ["Deep voice", "Chipmunk", "Cave"])
+def test_a_settings_only_chain_shows_the_same_latency(name):
+    """Its twins make their C++ effect when asked for the latency (the Voice tab's)."""
+    rate = nativeengine.RATE
+    a = voicefx.VoiceChain()
+    a.configure(spec(name))
+    a.settings_only(rate)
+    assert all(e.twin is not None and e.twin.h is None for e in a._effects)
+    b = voicefx.VoiceChain()
+    b.configure(spec(name))
+    run_chain(b, np.zeros(8, np.float32), rate)
+    assert a.latency() == pytest.approx(b.latency())
+    if name != "Cave":
+        assert a.latency() > 0
+    pv = native.PumpVoice(LIBS)   # (and hands its settings over like a run one)
+    assert pv.sync(a)
+
+
 def test_the_pumps_chain_lets_go_of_a_voice_switched_off():
     import gc
     import weakref
