@@ -5819,8 +5819,8 @@
     "Link către fișiere",
     "Link către fișiere"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Link către fișierul de pe PC: nu ocupă loc aici.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Link către {n} fișier de pe PC: nu ocupă loc aici.",
     "Link către {n} fișiere de pe PC: nu ocupă loc aici.",
     "Link către {n} de fișiere de pe PC: nu ocupă loc aici."
   ],

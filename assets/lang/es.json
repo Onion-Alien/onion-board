@@ -5712,8 +5712,8 @@
     "Enlazar al archivo en su lugar",
     "Enlazar a los archivos en su lugar"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Enlazado al archivo de tu PC: no ocupa espacio aquí.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Enlazado a {n} archivo de tu PC: no ocupa espacio aquí.",
     "Enlazados a {n} archivos de tu PC: no ocupan espacio aquí."
   ],
   "Looking at your sounds…": "Revisando tus sonidos…",

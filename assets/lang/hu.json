@@ -5712,8 +5712,8 @@
     "Link a fájlra",
     "Link a fájlokra"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Linkelve a gépeden lévő fájlra: itt nem foglal helyet.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "{n} gépen lévő fájlra linkelve: itt nem foglal helyet.",
     "{n} gépen lévő fájlra linkelve: itt nem foglalnak helyet."
   ],
   "Looking at your sounds…": "Hangjaid vizsgálata…",

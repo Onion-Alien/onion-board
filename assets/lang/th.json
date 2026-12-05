@@ -5605,7 +5605,7 @@
   "Link to the file instead": [
     "ลิงก์ไปยังไฟล์แทน"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "ลิงก์ไปยังไฟล์ {n} ไฟล์บนพีซีของคุณ: ไม่ใช้พื้นที่ที่นี่"
   ],
   "Looking at your sounds…": "กำลังตรวจเสียงของคุณ…",

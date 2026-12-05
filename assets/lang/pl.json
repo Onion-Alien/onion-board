@@ -5819,7 +5819,7 @@
     "Użyj linków do plików",
     "Użyj linków do plików"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "Link do {n} pliku na twoim komputerze: nie zajmuje tu miejsca.",
     "Linki do {n} plików na twoim komputerze: nie zajmują tu miejsca.",
     "Linki do {n} plików na twoim komputerze: nie zajmują tu miejsca."

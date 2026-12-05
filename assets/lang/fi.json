@@ -5712,8 +5712,8 @@
     "Linkitä tiedostoon sen sijaan",
     "Linkitä tiedostoihin sen sijaan"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Linkitetty tietokoneesi tiedostoon: se ei vie tilaa täällä.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Linkitetty {n} tiedostoon tietokoneellasi: se ei vie tilaa täällä.",
     "Linkitetty {n} tiedostoon tietokoneellasi: ne eivät vie tilaa täällä."
   ],
   "Looking at your sounds…": "Katsotaan ääniäsi…",

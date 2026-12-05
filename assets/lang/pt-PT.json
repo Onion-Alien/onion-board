@@ -5712,8 +5712,8 @@
     "Usar antes uma ligação ao ficheiro",
     "Usar antes ligações aos ficheiros"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Ligado ao ficheiro no teu PC: não ocupa espaço aqui.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Ligado a {n} ficheiro no teu PC: não ocupa espaço aqui.",
     "Ligados a {n} ficheiros no teu PC: não ocupam espaço aqui."
   ],
   "Looking at your sounds…": "A ver os teus sons…",

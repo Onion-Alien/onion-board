@@ -5605,7 +5605,7 @@
   "Link to the file instead": [
     "改为链接文件"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "已链接到你电脑上的 {n} 个文件：它们在这里不占空间。"
   ],
   "Looking at your sounds…": "正在查看你的音效…",

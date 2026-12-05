@@ -5712,8 +5712,8 @@
     "Faire un lien vers le fichier à la place",
     "Faire un lien vers les fichiers à la place"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Lié au fichier sur ton PC : il ne prend pas de place ici.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Lié à {n} fichier sur ton PC : il ne prend pas de place ici.",
     "Lié à {n} fichiers sur ton PC : ils ne prennent pas de place ici."
   ],
   "Looking at your sounds…": "Examen de tes sons…",

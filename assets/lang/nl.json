@@ -5712,8 +5712,8 @@
     "Liever een link naar het bestand",
     "Liever links naar de bestanden"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Gelinkt aan het bestand op je pc: het neemt hier geen ruimte in.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Gelinkt aan {n} bestand op je pc: het neemt hier geen ruimte in.",
     "Gelinkt aan {n} bestanden op je pc: ze nemen hier geen ruimte in."
   ],
   "Looking at your sounds…": "Je geluiden bekijken…",

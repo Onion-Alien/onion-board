@@ -5605,8 +5605,8 @@
   "Link to the file instead": [
     "Pautkan ke fail itu sebaliknya"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Dipautkan ke fail pada PC anda: ia tidak memakan ruang di sini."
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Dipautkan ke {n} fail pada PC anda: tidak memakan ruang di sini."
   ],
   "Looking at your sounds…": "Memeriksa bunyi anda…",
   "No limit": "Tiada had",

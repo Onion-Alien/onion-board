@@ -5605,7 +5605,7 @@
   "Link to the file instead": [
     "Liên kết tới file thay vào đó"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "Đã liên kết tới {n} file trên PC của bạn: không chiếm dung lượng ở đây."
   ],
   "Looking at your sounds…": "Đang xem các âm thanh của bạn…",

@@ -5712,8 +5712,8 @@
     "Bunun yerine dosyaya bağlantı ver",
     "Bunun yerine dosyalara bağlantı ver"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Bilgisayarınızdaki dosyaya bağlandı: burada yer kaplamaz.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Bilgisayarınızdaki {n} dosyaya bağlandı: burada yer kaplamaz.",
     "Bilgisayarınızdaki {n} dosyaya bağlandı: burada yer kaplamaz."
   ],
   "Looking at your sounds…": "Sesleriniz inceleniyor…",

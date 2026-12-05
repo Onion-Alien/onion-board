@@ -5605,7 +5605,7 @@
   "Link to the file instead": [
     "대신 파일 링크로 추가"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "PC에 있는 파일 {n}개에 링크했습니다. 여기서는 공간을 차지하지 않습니다."
   ],
   "Looking at your sounds…": "사운드를 살펴보는 중…",

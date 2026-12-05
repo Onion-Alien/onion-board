@@ -5712,7 +5712,7 @@
     "इसके बजाय फ़ाइल से लिंक करें",
     "इसके बजाय फ़ाइलों से लिंक करें"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "आपके PC की {n} फ़ाइल से लिंक है: यह यहाँ जगह नहीं लेती।",
     "आपके PC की {n} फ़ाइलों से लिंक हैं: ये यहाँ जगह नहीं लेतीं।"
   ],

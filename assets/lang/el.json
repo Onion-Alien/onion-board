@@ -5712,8 +5712,8 @@
     "Link στο αρχείο",
     "Link στα αρχεία"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Έγινε link στο αρχείο στον υπολογιστή σου: δεν πιάνει χώρο εδώ.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Έγινε link σε {n} αρχείο στον υπολογιστή σου: δεν πιάνει χώρο εδώ.",
     "Έγινε link σε {n} αρχεία στον υπολογιστή σου: δεν πιάνουν χώρο εδώ."
   ],
   "Looking at your sounds…": "Ελέγχω τους ήχους σου…",

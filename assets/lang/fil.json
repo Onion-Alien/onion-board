@@ -5712,8 +5712,8 @@
     "I-link na lang sa file",
     "I-link na lang sa mga file"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Naka-link sa file sa PC mo: hindi ito kumukuha ng espasyo dito.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Naka-link sa {n} file sa PC mo: hindi ito kumukuha ng espasyo dito.",
     "Naka-link sa {n} file sa PC mo: hindi sila kumukuha ng espasyo dito."
   ],
   "Looking at your sounds…": "Tinitingnan ang mga sound mo…",

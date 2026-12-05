@@ -5605,7 +5605,7 @@
   "Link to the file instead": [
     "代わりにファイルへのリンクにする"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "PC 上の {n} 個のファイルにリンクしました。ここでは容量を使いません。"
   ],
   "Looking at your sounds…": "サウンドを確認しています…",

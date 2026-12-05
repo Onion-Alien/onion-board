@@ -5819,7 +5819,7 @@
     "Odkázat na soubory",
     "Odkázat na soubory"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
+  "Linked to {n} file on your PC: it takes no room here.": [
     "Odkaz na {n} soubor na tvém PC: tady nezabírá místo.",
     "Odkazy na {n} soubory na tvém PC: tady nezabírají místo.",
     "Odkazy na {n} souborů na tvém PC: tady nezabírají místo."

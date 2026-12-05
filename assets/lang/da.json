@@ -5712,8 +5712,8 @@
     "Link til filen i stedet",
     "Link til filerne i stedet"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Linket til filen på din pc: den fylder ikke noget her.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Linket til {n} fil på din pc: den fylder ikke noget her.",
     "Linket til {n} filer på din pc: de fylder ikke noget her."
   ],
   "Looking at your sounds…": "Kigger på dine lyde…",

@@ -218,7 +218,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
             moved += 1
             _drop_copy(copy)
         self.mw._save_now()
-        self.mw.toast(ngettext("Linked to the file on your PC: it takes no room here.",
+        self.mw.toast(ngettext("Linked to {n} file on your PC: it takes no room here.",
                                "Linked to {n} files on your PC: they take no room here.",
                                moved), "ok")
         _refresh_storage(self.mw)

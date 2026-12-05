@@ -5712,8 +5712,8 @@
     "Usa invece un link al file",
     "Usa invece un link ai file"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Collegato al file sul tuo PC: qui non occupa spazio.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Collegato a {n} file sul tuo PC: qui non occupa spazio.",
     "Collegati a {n} file sul tuo PC: qui non occupano spazio."
   ],
   "Looking at your sounds…": "Controllo i tuoi suoni…",

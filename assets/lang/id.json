@@ -5605,8 +5605,8 @@
   "Link to the file instead": [
     "Tautkan ke file saja"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Ditautkan ke file di PC Anda: tidak memakai ruang di sini."
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Ditautkan ke {n} file di PC Anda: tidak memakai ruang di sini."
   ],
   "Looking at your sounds…": "Memeriksa suara Anda…",
   "No limit": "Tanpa batas",

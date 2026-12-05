@@ -5712,8 +5712,8 @@
     "Stattdessen mit der Datei verlinken",
     "Stattdessen mit den Dateien verlinken"
   ],
-  "Linked to the file on your PC: it takes no room here.": [
-    "Mit der Datei auf deinem PC verlinkt: braucht hier keinen Platz.",
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Mit {n} Datei auf deinem PC verlinkt: braucht hier keinen Platz.",
     "Mit {n} Dateien auf deinem PC verlinkt: brauchen hier keinen Platz."
   ],
   "Looking at your sounds…": "Deine Sounds werden angeschaut…",
