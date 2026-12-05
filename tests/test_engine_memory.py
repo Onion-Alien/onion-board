@@ -129,3 +129,17 @@ def test_short_sounds_in_ram_are_still_copied_at_load():
     clip = (_song(0.5) * 32767).astype(np.int16)
     e.prepare("clip", clip)
     assert e._cached("clip", clip, 44100, SR) is not None
+
+
+def test_the_native_engine_keeps_no_copies_at_another_rate():
+    """The lanes play every sound at 48 kHz (the device resamples): a 44.1 kHz headset's
+    copy of each song would only sit in RAM."""
+    e = _engine(44100)
+    e.PY_MIX = False   # (the app: the native engine plays it, not the reference mixers)
+    data = _song()
+    e.prepare("pad1", data)
+    assert e._cached("pad1", data, 44100, 48000) is None and e._cache_bytes == 0
+    assert e.copy_plays(48000) and not e.copy_plays(44100)
+    e.PY_MIX = True   # the reference mixers read those copies
+    e.prepare("pad1", data)
+    assert e._cached("pad1", data, 44100, 48000) is not None
