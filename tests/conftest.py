@@ -189,16 +189,23 @@ real_pc_mouse = pytest.mark.skipif(bool(os.environ.get("CI")),
 
 
 def _build_the_engine():
-    """The native engine's DLL, built once when it's missing (about 20 s, needs g++: CI's
-    test jobs build it first). Never in a test worker: the run that starts them does it."""
-    if "PYTEST_XDIST_WORKER" in os.environ or _nativeengine._path().is_file():
+    """The native engine's DLL and the audio maths' (obdsp, which the app's Python stages
+    use: the engine's own maths to the bit), each built once when it's missing (about 25 s,
+    needs g++: CI's test jobs build them first). Never in a test worker: the run that
+    starts them does it."""
+    if "PYTEST_XDIST_WORKER" in os.environ:
         return
     import subprocess
-    script = ROOT / "scripts" / "buildtools" / "build_engine.py"
-    try:
-        subprocess.run([sys.executable, str(script)], cwd=ROOT, timeout=300, check=True)
-    except (OSError, subprocess.SubprocessError) as e:
-        print(f"\ncan't build the native engine ({e}): tests that play sound fail")
+    from soundboard.audio import nativedsp
+    for built, name in ((_nativeengine._path(), "build_engine.py"),
+                        (nativedsp._path(), "build_dsp.py")):
+        if built.is_file():
+            continue
+        try:
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "buildtools" / name)],
+                           cwd=ROOT, timeout=300, check=True)
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"\ncan't build {built.name} ({e}): tests that play sound fail")
 
 
 def pytest_configure(config):

@@ -108,8 +108,9 @@ opt out).
 They're safe to run while someone is using the PC.
 
 Every `Engine` a test makes plays on the real native playback engine
-(`build\engine\obengine.dll`): the first test run builds it when it's missing (about
-20 s, `scripts\buildtools\build_engine.py`, needs MinGW-w64's g++). Its lanes never open
+(`build\engine\obengine.dll`, with the audio maths' `build\dsp\obdsp.dll`): the first
+test run builds them when they're missing (about 25 s, `scripts\buildtools\build_engine.py`
+and `build_dsp.py`, needs MinGW-w64's g++). Its lanes never open
 a real device: a test reads what a lane mixes with `tests/enginemix.py`'s `mix()`.
 
 **The mic effect** (`native/directmic/`, `soundboard/mic/directmic.py`) has checks of its

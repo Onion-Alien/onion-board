@@ -243,13 +243,16 @@ jobs:
           python -m venv .venv
           .venv\Scripts\python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
       # The native playback engine every Engine in the tests plays on (tests/conftest.py),
-      # built with the image's MinGW-w64 g++ (~20 s) and kept until its sources change
+      # and the audio maths in C++ the app's Python stages use (obdsp: the engine's own maths
+      # to the bit), built with the image's MinGW-w64 g++ (~25 s), kept until they change
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         id: engine
         with:
-          path: build/engine/obengine.dll
-          key: obengine-${{ runner.os }}-${{ hashFiles('native/engine/**', 'native/dsp/**', 'scripts/buildtools/build_engine.py', 'scripts/directmic/build_directmic.py', 'soundboard/__init__.py') }}
-      - name: Build the playback engine
+          path: |
+            build/engine/obengine.dll
+            build/dsp/obdsp.dll
+          key: obengine-obdsp-${{ runner.os }}-${{ hashFiles('native/engine/**', 'native/dsp/**', 'scripts/buildtools/build_engine.py', 'scripts/buildtools/build_dsp.py', 'scripts/directmic/build_directmic.py', 'soundboard/__init__.py') }}
+      - name: Build the playback engine and the audio maths
         if: steps.engine.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
@@ -257,6 +260,8 @@ jobs:
           if (-not (Test-Path $gxx)) { $gxx = (Get-Command g++ -ErrorAction Stop).Source }
           $env:MINGW_GXX = $gxx
           .venv\Scripts\python scripts/buildtools/build_engine.py
+          if ($LASTEXITCODE) { exit 1 }
+          .venv\Scripts\python scripts/buildtools/build_dsp.py
           if ($LASTEXITCODE) { exit 1 }
       # A test worker that dies outright ("worker 'gw0' crashed", no traceback: a heap
       # corruption fast-fail is past faulthandler) leaves a Windows crash dump here,
@@ -520,8 +525,11 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
-      # the native playback engine the tests' Engines play on (tests/conftest.py)
-      - run: .venv/bin/python scripts/buildtools/build_engine.py
+      # the native playback engine the tests' Engines play on (tests/conftest.py), and the
+      # audio maths in C++
+      - run: |
+          .venv/bin/python scripts/buildtools/build_engine.py
+          .venv/bin/python scripts/buildtools/build_dsp.py
       - run: |
           set -o pipefail
           .venv/bin/python -m pytest --durations=20 --reruns 2 -rfER $TESTS | tee pytest.log

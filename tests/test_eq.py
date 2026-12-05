@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from soundboard.audio import dsp, eq
 
@@ -116,6 +117,7 @@ def test_turning_the_eq_off_and_on_fades_instead_of_clicking():
     assert not f.idle
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_engine_fades_its_eq_out_before_dropping_it():
     from soundboard.audio.engine import Engine
     e = Engine.__new__(Engine)

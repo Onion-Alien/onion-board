@@ -244,6 +244,7 @@ def test_a_new_set_up_clears_the_old_verdict(window, monkeypatch):  # noqa: F811
     w._attaching = False
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_probe_plays_through_the_real_mixer():
     """The probe is mono; the mix is stereo. Played as it was, the first block raised in
     the audio callback ("operands could not be broadcast together with shapes (480,2)
