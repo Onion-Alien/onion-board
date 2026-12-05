@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 13
+ABI = 16
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -223,11 +223,16 @@ def _declare(lib):
         ("ob_mp_start", [i, vp, i64], i),
         ("ob_mp_stop", [], i64),
         ("ob_mp_state", [], i),
+        ("ob_mp_live", [], i),
         ("ob_mp_flags", [i, i, i], None),
         ("ob_mp_take", [vp, i, vp], i),
         ("ob_mp_insert", [i64, vp, i], i),
         ("ob_mp_stats", [vp], None),
         ("ob_mp_voice", [vp], i),
+        ("ob_eng_sound_voice", [i, vp], i),
+        ("ob_eng_open_way", [i], i),
+        ("ob_eng_open_ways", [vp, i], i),
+        ("ob_eng_open_fail", [u], None),
         ("ob_mp_voice_blocks", [], i64),
         ("ob_mp_level", [i, vp], None),
         ("ob_mp_gain", [f], None),
@@ -315,11 +320,26 @@ class NativeEngine:
                                      PERIOD_MS)
             self._opened(lane, (name or "") if r == 0 else None)
         if r:
-            log.info("native engine lane %d: can't open %r (%d): Python plays it", lane, name, r)
-        else:
-            log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
-                     self.hold.ob_eng_device_rate(lane))
-        return r == 0
+            log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
+            return False
+        way = self.open_way(lane)
+        if way > 0:   # (the engine tried again itself: say how it got there)
+            log.warning("native engine lane %d: %r didn't open as asked; it plays with %s",
+                        lane, name or "default", self.open_ways()[way])
+        log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
+                 self.hold.ob_eng_device_rate(lane))
+        return True
+
+    def open_way(self, lane: int) -> int:
+        """How the lane's device opened: 0 as asked, else an index into open_ways(); -1 not
+        open."""
+        return int(self.hold.ob_eng_open_way(lane))
+
+    def open_ways(self) -> list[str]:
+        """The ways the engine tries to open a device, in order ("as asked" first)."""
+        buf = ctypes.create_string_buffer(256)
+        n = int(self.hold.ob_eng_open_ways(buf, len(buf)))
+        return buf.value.decode().split("|") if n > 0 else ["as asked"]
 
     def pull(self, lane: int) -> None:
         """The lane with no device: render() makes its blocks (tests, the mic pump)."""
@@ -547,7 +567,8 @@ class NativeEngine:
     # DLL's own thread, paced by the clean mic; micring.DirectMicStream drives it)
     def mic_start(self, lane: int, ring_addr: int, mic_pos: int) -> int:
         """Start the pump on pulled `lane`, writing the ring file mapped at `ring_addr`,
-        from clean-mic frame `mic_pos`: 0, or why not (< 0)."""
+        from clean-mic frame `mic_pos` (-1: the clean mic isn't coming, it keeps time
+        itself until it does): 0, or why not (< 0)."""
         with self.lock:
             if self.device[lane] != "pulled":
                 return -1
@@ -563,6 +584,11 @@ class NativeEngine:
     def mic_state(self) -> int:
         """MIC_OFF, MIC_RUNNING or MIC_BACK (it handed back by itself: mic_stop)."""
         return int(self.hold.ob_mp_state())
+
+    def mic_live(self) -> int:
+        """The rate it takes the clean mic at, or 0: the clean mic isn't coming, the pump
+        keeps time itself (the board's mic is back on its own device)."""
+        return int(self.hold.ob_mp_live())
 
     def mic_flags(self, insert: bool, changed: bool, dead: int | None):
         self.hold.ob_mp_flags(int(insert), int(changed), -1 if dead is None else int(dead))
@@ -591,16 +617,22 @@ class NativeEngine:
         kept alive while set), or None: Python's insert, as before."""
         return bool(self.hold.ob_mp_voice(chain or None))
 
+    def sound_voice(self, lane: int, chain: int | None) -> bool:
+        """The lane runs its pad sounds through this voicefx.native chain (made at RATE, kept
+        alive while set, one per lane), or None: no voice on the sounds."""
+        return bool(self.hold.ob_eng_sound_voice(lane, chain or None))
+
     def mic_voice_blocks(self) -> int:
         """Blocks whose voice the pump's own chain made."""
         return int(self.hold.ob_mp_voice_blocks())
 
-    def mic_take(self, buf: np.ndarray) -> tuple[int, int, int]:
+    def mic_take(self, buf: np.ndarray) -> tuple[int, int, int, bool]:
         """The next block the pump took into `buf` ((MIC_BLOCK, 2) float32): (frames, its
-        number, the clean-mic frame it ends at); frames 0: none waiting."""
-        info = (c_int64 * 2)()
+        number, the clean-mic frame it ends at, whether it's clean mic: False, silence made
+        on the pump's own clock); frames 0: none waiting."""
+        info = (c_int64 * 3)()
         n = int(self.hold.ob_mp_take(buf.ctypes.data, len(buf), ctypes.addressof(info)))
-        return n, int(info[0]), int(info[1])
+        return n, int(info[0]), int(info[1]), bool(info[2])
 
     def mic_insert(self, seq: int, y: np.ndarray) -> bool:
         """The voice effects' version of block `seq`, (n, 2) float32."""
@@ -610,10 +642,10 @@ class NativeEngine:
         return bool(self.hold.ob_mp_insert(int(seq), y.ctypes.data, len(y)))
 
     def mic_stats(self) -> dict[str, int]:
-        a = (c_int64 * 8)()
+        a = (c_int64 * 9)()
         self.hold.ob_mp_stats(ctypes.addressof(a))
-        return dict(zip(("sent", "inserted", "late", "clean", "lost", "handbacks", "state",
-                         "mic_pos"), (int(v) for v in a)))
+        return dict(zip(("sent", "inserted", "late", "clean", "lost", "handbacks", "clock",
+                         "state", "mic_pos"), (int(v) for v in a)))
 
 
 _ONE: NativeEngine | None = None

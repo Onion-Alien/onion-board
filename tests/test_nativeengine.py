@@ -754,6 +754,51 @@ def test_the_live_speed_is_the_python_one(speed, kind):
         n.close()
 
 
+
+def sound_voice_spec(preset):
+    from soundboard import voicefx
+    return {"enabled": True, "effects": {t: dict(c, on=True)
+                                         for t, c in voicefx.PRESETS[preset].items()}}
+
+
+@needs_dll
+@pytest.mark.parametrize("preset", ["Deep voice", "Cathedral", "Male voice", "Megaphone"])
+def test_a_voice_on_the_sounds_is_the_python_one(preset, monkeypatch):
+    """The Live controls setup's voice on your sounds, run by each lane's own C++ chain:
+    on, changed to another voice, off and on again, against EngineBus doing the same."""
+    from soundboard.voicefx import native as vnative
+    monkeypatch.setattr(vnative, "_libs", LIBS)   # (the voice effects' C++, as the app has it)
+    e = engine_for(("mon",))
+    n = nativeengine.NativeEngine(LIBS)
+    try:
+        n.close()
+        heard(n, HEAR)
+        e.native = n
+        e.sound_speed, e.sound_pitch = 1.3, 2.0   # (after the live speed and pitch)
+        e.play("song", music(0.3, amp=0.3), 0.9, loop=True)
+        e.play("beep:preview", tone(0.6, 660.0, 0.1), 1.0)   # (the app's own: no voice)
+        plan = {0: sound_voice_spec(preset), 30: sound_voice_spec("Chipmunk"), 60: {},
+                75: sound_voice_spec(preset)}
+
+        def change(e, i):
+            if i in plan:
+                e.set_sound_voice(plan[i])
+        a, b = run_engine(e, "mon", int(1.0 * SR), n, HEAR, change)
+        assert np.abs(b).max() > 0.05
+        np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+def test_a_voice_on_the_sounds_with_python_only_effects_is_played_by_python(monkeypatch):
+    from soundboard.voicefx import native as vnative
+    e = engine_native()
+    e.play("pad", tone(), 1.0)
+    monkeypatch.setattr(vnative, "all_native", lambda effects: False)
+    e.set_sound_voice(sound_voice_spec("Deep voice"))
+    assert not e._native_common()
+
+
 FX_PLANS = {
     "shelf": [{"bass": 9.0, "treble": -6.0}, {"bass": 9.0, "treble": 4.0, "muffle": 0.5}, {}],
     "crunch": [{"crunch": 0.6}, {"crunch": 0.9}, {}],
@@ -1082,6 +1127,9 @@ class FakeNative:
         self.n += 1
         self.calls.append(("play", lane, self.n, gain, {**kw, "frames": len(data)}))
         return self.n
+
+    def sound_voice(self, lane, chain):
+        return True
 
     def is_open(self, lane):
         return self.device[lane] is not None
@@ -1910,3 +1958,39 @@ def run_engine_fed(e, n, mic):
         py.append(o)
         nv.append(n.render(SEND, B))
     return np.concatenate(nv)[4 * B:], np.concatenate(py)[4 * B:]
+
+
+@needs_dll
+@pytest.mark.parametrize("fails", [0b1, 0b11, 0b11111, 0xFFFF & ~(1 << 2)])
+def test_a_device_that_wont_open_as_asked_opens_another_way(nat, fails, caplog):
+    """The engine tries again itself (a bigger buffer, other backends, exclusive mode, then
+    the default device) and says which way it took; only when none works is it refused."""
+    ways = nat.open_ways()
+    assert ways[0] == "as asked" and ways[-1] == "the default device"
+    nat.hold.ob_eng_open_fail(fails)
+    try:
+        ok = nat.open(HEAR, "some speakers", null=True)
+        first = next((k for k in range(len(ways)) if not fails >> k & 1), None)
+        if first is None:
+            assert not ok and nat.open_way(HEAR) == -1
+        else:
+            assert ok and nat.open_way(HEAR) == first
+            assert f"it plays with {ways[first]}" in caplog.text
+            nat.play(HEAR, tone(), 1.0)
+            time.sleep(0.1)
+            assert nat.alive(HEAR)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+        nat.close(HEAR)
+
+
+@needs_dll
+def test_every_way_failing_refuses_the_lane(nat):
+    nat.hold.ob_eng_open_fail(0xFFFF)
+    try:
+        assert not nat.open(HEAR, "some speakers", null=True)
+        assert nat.open_way(HEAR) == -1 and not nat.alive(HEAR)
+    finally:
+        nat.hold.ob_eng_open_fail(0)
+    assert nat.open(HEAR, "some speakers", null=True) and nat.open_way(HEAR) == 0
+    nat.close(HEAR)

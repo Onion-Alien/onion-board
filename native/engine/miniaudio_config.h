@@ -10,6 +10,8 @@
 #define MA_ENABLE_ONLY_SPECIFIC_BACKENDS
 #if defined(_WIN32)
 #define MA_ENABLE_WASAPI
+#define MA_ENABLE_DSOUND   // (ob_eng_open's other ways, when WASAPI won't open a device)
+#define MA_ENABLE_WINMM
 #else
 #define MA_ENABLE_PULSEAUDIO
 #define MA_ENABLE_ALSA

@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 7, RINGS = 35, ABI = 13;   // (3 outputs + 4 Also play on)
+constexpr int LANES = 7, RINGS = 35, ABI = 16;   // (3 outputs + 4 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -59,9 +59,14 @@ typedef int (*render_t)(int, float *, int);
 typedef int (*mp_start_t)(int, void *, i64);
 typedef i64 (*mp_stop_t)();
 typedef int (*mp_state_t)();
+typedef int (*mp_live_t)();
 typedef void (*mp_flags_t)(int, int, int);
 typedef void (*mp_level_t)(int, const double *);
 typedef void (*mp_gain_t)(float);
+typedef void *(*vc_new_t)(int);
+typedef int (*sound_voice_t)(int, void *);
+typedef void (*open_fail_t)(unsigned);
+typedef int (*lane_way_t)(int);
 typedef int (*mp_resample_t)(int, const float *, int, float *, int, int);
 typedef int (*mp_take_t)(float *, int, i64 *);
 typedef int (*mp_insert_t)(i64, const float *, int);
@@ -91,9 +96,15 @@ static render_t render;
 static mp_start_t mp_start;
 static mp_stop_t mp_stop;
 static mp_state_t mp_state;
+static mp_live_t mp_live;
 static mp_flags_t mp_flags;
 static mp_level_t mp_level;
 static mp_gain_t mp_gain;
+static vc_new_t vc_new;
+static sound_voice_t sound_voice;
+static open_fail_t open_fail;
+static lane_way_t open_way;
+static void *svc[LANES], *svc_foreign;   // (a voice on the sounds: one per lane, never freed)
 static mp_resample_t mp_resample;
 static lane_v_t mp_hear;
 static int0_t mp_howled;
@@ -422,8 +433,14 @@ static void python_side(double secs, uint64_t seed) {
     DWORD t0 = GetTickCount();
     for (int k = 0; k < LANES; ++k) {
         if (r.below(2)) {
+            unsigned fails = r.below(2) ? 0u : (unsigned)r.below(32);   // (never every way)
+            open_fail(fails);
             if (eopen(k, nullptr, 1, 1 + r.below(20)) != 0)
                 fail("the null backend wouldn't open");
+            int way = open_way(k);
+            if (way < 0 || ((fails >> way) & 1u) || (way > 0 && !((fails >> (way - 1)) & 1u)))
+                fail("the lane opened a way it shouldn't have");
+            open_fail(0);
             mode[k].store(1);
         } else {
             pull(k);
@@ -460,7 +477,14 @@ static void python_side(double secs, uint64_t seed) {
         } else if (op < 42) {
             seek(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
         } else if (op < 46) {
-            gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
+            if (r.below(8) == 0) {   // a voice on the sounds on, off, or one made at another rate
+                int k = r.below(4);
+                if (sound_voice(lane, k == 0 ? nullptr : (k == 1 ? svc_foreign : svc[lane]))
+                    != (k != 1))
+                    fail("a voice on the sounds was refused, or one at another rate taken");
+            } else {
+                gain_(lane, h - r.below(4), r.below(6) ? r.unit() : r.hostile());
+            }
         } else if (op < 48) {
             speed(lane, h - r.below(4), r.below(6) ? 0.25 + r.unit() * 3.75 : (double)r.hostile());
         } else if (op < 49 && r.below(2)) {   // a play take read off a lane (or asked wrongly)
@@ -530,8 +554,9 @@ static void python_side(double secs, uint64_t seed) {
             if (!pump_on) {
                 i64 pos = (i64)__atomic_load_n((uint64_t *)(ring_file + 56), __ATOMIC_ACQUIRE);
                 int pl = r.below(8) ? 0 : r.below(5) - 1;
+                // (from Python's clean-mic frame, on its own clock (-1), or nonsense)
                 int res = mp_start(pl, r.below(30) ? ring_file : nullptr,
-                                   r.below(10) ? pos : (i64)r.next() << 20);
+                                   r.below(10) ? (r.below(3) ? pos : -1) : (i64)r.next() << 20);
                 if (res == 0) {
                     pump_on = true;
                     pump_lane = pl;
@@ -649,10 +674,12 @@ static void mic_side(uint64_t seed) {
                 *(u32 *)(h + 68) = r.below(10) ? 1440 + r.below(6000) : r.next();   // the lead
             Sleep(r.below(12) ? (r.below(2) ? 10 : 0) : 30 + r.below(200));   // and stalls
         } else if (op < 75) {   // Python takes a block, hands back its insert (or doesn't)
-            i64 info[2] = {0, 0};
+            i64 info[3] = {0, 0, 0};
             int n = mp_take(blk, r.below(20) ? 480 : r.below(600) - 50, r.below(30) ? info : nullptr);
             if (n < 0 || n > 480)
                 fail("the pump handed over a block of a bad size");
+            if (n > 0 && info[2] != 0 && info[2] != 1)
+                fail("the pump's block was neither clean mic nor its own clock");
             if (n > 0 && r.below(4)) {
                 for (int i = 0; i < 2 * n; ++i)
                     x[i] = r.below(100) ? blk[i] * 0.5f : r.hostile();
@@ -683,9 +710,11 @@ static void mic_side(uint64_t seed) {
                             (int)r.below(8193), r.below(3) == 0);
             }
         } else if (op < 92) {
-            i64 st[8];
+            i64 st[9];
             mp_stats(st);
-            if (st[6] < 0 || st[6] > 2)
+            if (mp_live() < 0 || mp_live() > 384000)
+                fail("the pump's clean-mic rate out of range");
+            if (st[7] < 0 || st[7] > 2)
                 fail("the pump's state out of range");
             mp_state();
         } else {   // what it wrote stays finite and inside full scale
@@ -786,9 +815,17 @@ int main(int argc, char **argv) {
     GET(mp_start, mp_start_t, "ob_mp_start");
     GET(mp_stop, mp_stop_t, "ob_mp_stop");
     GET(mp_state, mp_state_t, "ob_mp_state");
+    GET(mp_live, mp_live_t, "ob_mp_live");
     GET(mp_flags, mp_flags_t, "ob_mp_flags");
     GET(mp_level, mp_level_t, "ob_mp_level");
     GET(mp_gain, mp_gain_t, "ob_mp_gain");
+    GET(vc_new, vc_new_t, "ob_vc_new");
+    GET(sound_voice, sound_voice_t, "ob_eng_sound_voice");
+    GET(open_fail, open_fail_t, "ob_eng_open_fail");
+    GET(open_way, lane_way_t, "ob_eng_open_way");
+    for (void *&c : svc)
+        c = vc_new(48000);
+    svc_foreign = vc_new(44100);
     GET(mp_resample, mp_resample_t, "ob_mp_resample");
     GET(mp_hear, lane_v_t, "ob_mp_hear");
     GET(mp_howled, int0_t, "ob_mp_howled");
@@ -818,10 +855,10 @@ int main(int argc, char **argv) {
     a.join();
     b.join();
     m.join();
-    i64 mst[8];
+    i64 mst[9];
     mp_stats(mst);
-    printf("mic pump: sent %lld, inserts %lld, late %lld, handed back %lld\n", (long long)mst[0],
-           (long long)mst[1], (long long)mst[2], (long long)mst[5]);
+    printf("mic pump: sent %lld, inserts %lld, late %lld, on its own clock %lld\n",
+           (long long)mst[0], (long long)mst[1], (long long)mst[2], (long long)mst[6]);
     w0.join();
     w1.join();
     w2.join();
