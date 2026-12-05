@@ -717,6 +717,29 @@ def test_speed_lowpass_matches_numpy(speed, ch):
 
 
 @needs_dll
+@pytest.mark.parametrize("speed", [4.0, 4.3, 10.0, 40.0])
+def test_fir_some_matches_fir_bit_for_bit(speed):
+    """ob_fir_some (the fast reader's filter, 4x and up) gives ob_fir's exact bits on every
+    frame of its main region, and refuses frames near the zero-padded ends."""
+    from soundboard.audio.engineparts import _aa_taps
+    h = np.ascontiguousarray(_aa_taps(speed))
+    half = len(h) // 2
+    x = signal(2 * len(h) + 300, stereo=True).copy()
+    want = nativedsp.fir(x, h)
+    got = np.full_like(x, np.nan)
+    lib = nativedsp.HOLD
+    for k0 in range(half, len(x) - half, 7):   # in pieces, as the reader asks
+        k1 = min(k0 + 7, len(x) - half)
+        assert lib.ob_fir_some(x.ctypes.data, len(x), h.ctypes.data, len(h), k0, k1,
+                               got.ctypes.data) == 0
+    assert np.array_equal(got[half:len(x) - half], want[half:len(x) - half])
+    assert lib.ob_fir_some(x.ctypes.data, len(x), h.ctypes.data, len(h), half - 1, half,
+                           got.ctypes.data) != 0
+    assert lib.ob_fir_some(x.ctypes.data, len(x), h.ctypes.data, len(h), len(x) - half,
+                           len(x) - half + 1, got.ctypes.data) != 0
+
+
+@needs_dll
 @pytest.mark.parametrize("rate", [48000, 44100, 16000])
 @pytest.mark.parametrize("channels", [0, 1, 2])
 def test_splice_search_picks_the_same_point_as_python(rate, channels):

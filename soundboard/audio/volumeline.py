@@ -17,6 +17,7 @@ import math
 import numpy as np
 
 BEND = 2.5          # a curve of 1 raises the part's 0..1 to the power 2 ** BEND
+TAB = 128           # ...looked up at this many even steps along the part (shape)
 MIN_GAP_S = 0.01    # points closer than this in time would make a step
 
 
@@ -91,8 +92,15 @@ def store(pts, length: float) -> list[list[float]]:
 
 
 def shape(u, curve: float):
-    """0..1 along a part to 0..1 of the way from its level to the next one's."""
-    return u ** (2.0 ** (curve * BEND)) if curve else u
+    """0..1 along a part to 0..1 of the way from its level to the next one's: the
+    power curve at TAB + 1 even steps, straight between them (the engine looks each
+    sample up there instead of a power per sample; the two read the same)."""
+    if not curve:
+        return u
+    tab = (np.arange(TAB + 1, dtype=np.float64) / TAB) ** (2.0 ** (curve * BEND))
+    x = np.asarray(u, np.float64) * TAB
+    j = np.minimum(x.astype(np.int64), TAB - 1)
+    return tab[j] + (tab[j + 1] - tab[j]) * (x - j)
 
 
 def gain(line, at: np.ndarray, length: float) -> np.ndarray:

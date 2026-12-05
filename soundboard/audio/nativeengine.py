@@ -353,6 +353,10 @@ class NativeEngine:
         finally:
             with self.lock:
                 self._done((lane,), (name or "") if r == 0 else None)
+        if r == -4:
+            log.warning("native engine lane %d: more than one device is called %r; not "
+                        "guessing which", lane, name)
+            return False
         if r:
             log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
