@@ -3340,7 +3340,10 @@ bool take_mic() {
         for (int i = 0; i < m; ++i) {
             const float *s = mic + ((P.mic_pos + i) & (MIC_CAPACITY - 1)) * CH;
             for (int c = 0; c < CH; ++c) {
-                float v = s[c];   // anyone signed in can write this file
+                // anyone signed in can write this file, and the effect writes it whenever it
+                // likes (a ring it laps): read as a relaxed atomic, then checked
+                float v;
+                __atomic_load(s + c, &v, __ATOMIC_RELAXED);
                 into[i * CH + c] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
             }
         }
@@ -3568,7 +3571,10 @@ void emit_ready(bool flush) {
         // insert has it in already (and while one is wanted, a late block stays as it is)
         if ((src == SRC_NATIVE || (src == SRC_CLEAN && !ins))
             && P.f_level.load(std::memory_order_acquire)) {
-            if (ob_leveler(P.voice, P.lvy, n, CH, RATE, P.lv, P.tune) > 0)
+            double tune[9];   // (Python's thread may set them meanwhile: ob_mp_level)
+            for (int k = 0; k < 9; ++k)
+                __atomic_load(&P.tune[k], &tune[k], __ATOMIC_RELAXED);
+            if (ob_leveler(P.voice, P.lvy, n, CH, RATE, P.lv, tune) > 0)
                 memcpy(P.voice, P.lvy, sizeof(float) * (size_t)n * CH);
         }
         if (P.last_src >= 0 && src != P.last_src)
@@ -4774,8 +4780,8 @@ OB_API int ob_mp_resample(int src, const float *x, int n, float *y, int max_out,
 OB_API void ob_mp_level(int on, const double *tune) {
     mp::Pump &P = mp::g_pump;
     if (on && tune)
-        for (int k = 0; k < 9; ++k)
-            P.tune[k] = tune[k];
+        for (int k = 0; k < 9; ++k)   // (the pump reads them as it goes: atomics)
+            __atomic_store(&P.tune[k], &tune[k], __ATOMIC_RELAXED);
     P.f_level.store(on && tune ? 1 : 0, std::memory_order_release);
 }
 
