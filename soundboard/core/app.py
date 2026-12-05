@@ -676,6 +676,8 @@ def main():
     usagereports.set_last_run(last_run[0])   # its unsent reports are counted as its own
     log_path = applog.setup(APP_DIR)
     applog.install_hooks(log_path, __version__)
+    from soundboard.core import debugrun
+    debugrun.setup(APP_DIR)   # ONIONBOARD_DEBUG=1 only: its own log, at DEBUG
     usagelog.install()   # warnings and errors, for the usage count
     if earlystart.last_run is None:
         exitwatch.arm_early(APP_DIR)   # faulthandler on before the window is built (native crashes)
@@ -725,6 +727,7 @@ def main():
     from soundboard.ui.kit import weblinks
     weblinks.install()   # links open the browser without the relay's proxy settings
     applog.ui_ready()
+    debugrun.watch_ui(app)   # (a debug run only: every click and key)
     from soundboard.win import screenkeep
     screenkeep.install()   # every monitor off for a moment: Qt keeps its screens
     if "--restart-after" in sys.argv:   # restarted by the app (Settings > Reset)
@@ -785,6 +788,7 @@ def main():
     # Windows logging off / shutting down while the window is hidden in the tray never
     # calls closeEvent: still let go of push-to-talk and save the settings
     app.aboutToQuit.connect(w.shutdown)
+    debugrun.watch_window(w)   # (a debug run only: every tab switch)
     bootmark.stage("ready")
     took["window_s"], took["devices_s"] = _time.monotonic() - at, w.devctl.start_s
     from soundboard.audio import warmup

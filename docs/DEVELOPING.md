@@ -352,8 +352,16 @@ Get-Process OnionBoard -ErrorAction SilentlyContinue      # is it running?
 
 ## 6. Debugging a user's problem
 
-- Log: `%APPDATA%\OnionBoard\onionboard.log` (rotating, 3 × 1 MB). Set
-  `ONIONBOARD_DEBUG=1` for more detail. Module logs: `module-<id>.log` beside it.
+- Log: `%APPDATA%\OnionBoard\onionboard.log` (rotating, 3 × 1 MB). Module logs:
+  `module-<id>.log` beside it.
+- A debug run: start a source copy with `ONIONBOARD_DEBUG=1` and it also writes
+  `onionboard-debug.log` beside the normal log (3 × 20 MB): the app's own lines at DEBUG,
+  every click, key, slider press / release and tab switch, every play / stop / pause /
+  seek, and a second after each seek where the sound really is (did the audio thread take
+  it). The normal log stays as it is; without the variable nothing extra runs. An
+  installed copy ignores it unless `ONIONBOARD_DEBUG_FROZEN=1` is set too. Never set it
+  for tests, perf runs or release checks (`perf/runner.py` clears it).
+  Code: `soundboard/core/debugrun.py`.
 - Config: `%APPDATA%\OnionBoard\config.json`, with backups `config.json.1`–`.3`.
 - Decoded-audio cache: `%APPDATA%\OnionBoard\cache\` (safe to delete).
 - A source copy run from inside the temp folder (a throwaway git worktree) uses

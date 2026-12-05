@@ -24,7 +24,7 @@ import soxr
 from soundboard.mic import destination
 from soundboard.audio import mapped, nativedsp
 from soundboard.audio.dsp import hermite
-from soundboard.core import pollthread
+from soundboard.core import debugrun, pollthread
 from soundboard.voicefx.builtin import PitchShift
 
 # the engine's logger, as before the move (log lines and filters keep their name)
@@ -885,6 +885,9 @@ class Voice:
     # applies it at the start of its next block, since it writes `pos` and `gate`
     # back at the end of every block and would otherwise undo a seek made meanwhile
     seek_to: dict = field(default_factory=dict)
+    # a debug run only (debugrun.ON): out -> the last seek the audio thread took there,
+    # (frac, how many it has taken), for Engine's look a second after a seek
+    seek_took: dict | None = None
     rates: dict = field(default_factory=dict)   # out -> the rate its data was made at
     fixed: bool = False        # the app's own playback: no live speed / pitch (is_fixed)
     # power share each destination low cut takes from this sound (destination.cut_shares):
@@ -959,6 +962,10 @@ class Voice:
         if frac is not None:
             self.pos[out] = int(frac * len(self.data[out]))
             self.gate[out] = 0.0   # fade in from the new spot (no click)
+            if debugrun.ON:   # a note only: the audio thread never logs
+                took = self.seek_took if self.seek_took is not None else {}
+                took[out] = (frac, took.get(out, (0.0, 0))[1] + 1)
+                self.seek_took = took
 
     def progress(self) -> float:
         # an output that's done stops moving (and never takes its seek): read a live one
