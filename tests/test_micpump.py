@@ -188,6 +188,10 @@ def test_python_waits_for_the_pumps_next_block_instead_of_looking(nat, ring):
 
 
 def test_an_insert_in_time_is_what_goes_out(nat, ring):
+    # a lead long enough that the pump waits its longest (0.25 s) for each insert: with the
+    # fixture's 30 ms it gives Python 15 ms, which a busy test machine misses now and then
+    # (that block goes out silent, as it should, but this test is about the ones in time)
+    ring.set_lead(0.5)
     nat.mic_flags(True, True, None)
     ins = Inserter(nat, lambda x, seq: x * 0.5)
     pos = started(nat, ring)
@@ -388,8 +392,9 @@ def test_no_step_when_the_voice_switches_between_insert_and_clean(nat, ring):
 
 
 def publish_at(w: dm.RingWriter, x: np.ndarray, rate: int, publisher: int = 7):
-    publish(w, x, publisher)
-    w.h[0]["mic_rate"] = rate
+    # (the rate goes in before the write position, as the effect does: written after, the
+    # pump could see the new frames at 48 kHz for a moment, start over and drop them)
+    publish(w, x, publisher, rate)
 
 
 def sine_at(start: int, n: int, rate: int, f: float = 300.0, amp: float = 0.3) -> np.ndarray:
