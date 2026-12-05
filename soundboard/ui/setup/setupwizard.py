@@ -7,7 +7,8 @@ launch (and from the Setup tab's Step-by-step guide button any time after).
                                            device or nowhere)
   3. Tell Discord / your game / OBS       (the one setting outside the app)
 
-Between them, every time: "Make it yours" (a look and a language) and the handy switches:
+Between them, every time: "Make it yours" (a look and a language), "Your sound library"
+(how much room sounds take: librarystep) and the handy switches:
 the tabs (OPTIONAL_TABS) and a "Set up Discord" switch that opens the Discord guide (and
 Discord) once they finish. On the very first launch (Config.use_mode is "" just then) those
 switches are the last step, without step 3's page.
@@ -16,8 +17,8 @@ Every choice is applied to the engine as it's made, so the level bar and the tes
 sound use the real devices. The window's own device boxes are refreshed at the end.
 
 This file is the guide's frame (the steps, Back / Next, its motion); each step's page
-is a mixin of its own: devicestep, cablestep, discordstep and lookstep (the first
-launch's), built from wizardkit's sizes and wizardparts' widgets.
+is a mixin of its own: devicestep, cablestep, discordstep, lookstep and librarystep,
+built from wizardkit's sizes and wizardparts' widgets.
 """
 from __future__ import annotations
 
@@ -45,6 +46,7 @@ from soundboard.ui.setup import cablestep
 from soundboard.ui.setup.cablestep import CableStep, RESTART_NEEDED
 from soundboard.ui.setup.devicestep import DeviceStep
 from soundboard.ui.setup.discordstep import DiscordStep
+from soundboard.ui.setup.librarystep import LibraryStep
 from soundboard.ui.setup.lookstep import LookStep
 from soundboard.ui.setup.miclater import mic_later
 from soundboard.ui.setup.wizardkit import (CONTENT_W, MARGIN, NAV_GAP, SETTLE_MS, _bad,
@@ -75,9 +77,9 @@ ENTER_MS, ENTER_DELAY_MS, RISE = 340, 360, 24   # in: fades up from RISE px lowe
 LEAVE_MS, SINK = 180, 12                         # out: fades, sinking a little
 
 
-class SetupWizard(LookStep, DeviceStep, CableStep, DiscordStep, QDialog):
+class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, QDialog):
     KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
-    PAGES = 5
+    PAGES = 6
     _discord_read = Signal(object, object)   # worker -> UI: (files' signature, settings)
 
     def __init__(self, win, resumed: bool = False, install_cable: bool = False):
@@ -117,13 +119,14 @@ class SetupWizard(LookStep, DeviceStep, CableStep, DiscordStep, QDialog):
         self._user_picked: set[str] = set()   # the ones they actually clicked
         self._chose_cable = False   # "Virtual cable instead" clicked here
         self._dev_since: float | None = None   # when the mic step was shown (its test count)
-        # the steps: the speakers and mic, the driver, the look, the switches, then Discord's
-        # page (on the first launch its page stays built, for its words, but isn't a step:
-        # the switches are the last one)
+        # the steps: the speakers and mic, the driver, the look, the sound library, the
+        # switches, then Discord's page (on the first launch its page stays built, for its
+        # words, but isn't a step: the switches are the last one)
         self._ask_use = win.cfg.use_mode == ""
         self.dev_index, self.send_index = 0, 1
-        self.look_index, self.switch_index, self.discord_index = 2, 3, 4
-        self.PAGES = 4 if self._ask_use else 5
+        self.look_index, self.library_index = 2, 3
+        self.switch_index, self.discord_index = 4, 5
+        self.PAGES = 5 if self._ask_use else 6
         self._lang_pending = False   # a language picked there: Finish restarts into it
         # Discord's own settings, read live on the last step (discordcfg)
         self._discord_sig: tuple | None = None
@@ -159,6 +162,7 @@ class SetupWizard(LookStep, DeviceStep, CableStep, DiscordStep, QDialog):
         self.stack.addWidget(self._page_devices())
         self.stack.addWidget(self._page_cable())
         self.stack.addWidget(self._page_look())
+        self.stack.addWidget(self._page_library())
         self.stack.addWidget(self._page_switches())
         self.stack.addWidget(self._page_discord())
         for i in range(self.stack.count()):   # the pages' edges are the dialog's: their
@@ -571,7 +575,8 @@ class SetupWizard(LookStep, DeviceStep, CableStep, DiscordStep, QDialog):
             self.setup_show._stop()
         page = self.stack.currentIndex()
         if r != QDialog.DialogCode.Accepted and 0 <= page < self.PAGES:
-            name = "look" if page == self.look_index else PAGE_NAMES[min(page, 2)]
+            name = ("look" if page in (self.look_index, self.library_index)
+                    else PAGE_NAMES[min(page, 2)])
             usage.used(f"setup-closed-{name}")   # where people give up
         tour = self._ask_use   # the very first launch: Bun's tour of the empty board next
         if page == self.switch_index or r == QDialog.DialogCode.Accepted:

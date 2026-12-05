@@ -348,6 +348,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/setup/cablestep.py` | the guide's *where your sounds go* step: the mic effect, the virtual cable's installer (and the restart it may need, `resume_after_restart`) or another way out; *Switch to the virtual cable?* |
 | `soundboard/ui/setup/discordstep.py` | the guide's last step: what to pick in Discord (or a game, Steam, OBS), read back from Discord's own settings on a kept thread |
 | `soundboard/ui/setup/lookstep.py` | the guide's first-launch steps (*Make it yours*): the tabs to start with, a language, a look, the privacy switches and *Set up Discord for me* |
+| `soundboard/ui/setup/librarystep.py` | the guide's *Your sound library* step: three choices with Bun (Best quality, Balanced, Save space: `quality.LIBRARY_PRESETS`) and *Choose myself* with the Sound quality and copy-or-link from the PC |
 | `soundboard/ui/setup/wizardkit.py` | the guide's shared sizes (tiles, margins, gaps, Bun's size) and small builders (`_header`, `_label`, `_card`) the steps and the chat guides use |
 | `soundboard/ui/setup/wizardparts.py` | the guide's own widgets: the step bar, the page stack that fades between steps, its scroll area and the cable step's status card |
 | `soundboard/ui/setup/testtune.py` | the guide's test sound: a short 8-bit fanfare made in numpy |
