@@ -7,6 +7,7 @@ import pytest
 
 from soundboard.sim import codecsim
 from soundboard.audio import sendfx
+from soundboard.audio.reference import mixlegacy
 from soundboard.audio.sendfx import Ducker, Limiter, SmartMono
 from tests.test_engine import engine_with
 from enginemix import mix
@@ -31,7 +32,7 @@ def rms(x):
 
 def test_forward_min():
     x = np.array([5, 4, 3, 9, 1, 2, 8, 7, 6], float)
-    assert list(sendfx._forward_min(x, 2)[:7]) == [3, 3, 1, 1, 1, 2, 6]
+    assert list(mixlegacy._forward_min(x, 2)[:7]) == [3, 3, 1, 1, 1, 2, 6]
 
 
 @pytest.mark.parametrize("n", [480, 441, 64, 1024])
@@ -306,4 +307,4 @@ def test_mean_square_is_numpys_mean():
     for shape in ((480, 2), (441, 1), (7, 2), (1, 1)):
         for _ in range(200):
             x = (rng.standard_normal(shape) * rng.uniform(1e-5, 2)).astype(np.float32)
-            assert sendfx._mean_square(x) == float(np.mean(np.square(x, dtype=np.float64)))
+            assert mixlegacy._mean_square(x) == float(np.mean(np.square(x, dtype=np.float64)))

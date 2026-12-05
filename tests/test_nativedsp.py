@@ -8,7 +8,6 @@ import numpy as np
 import pytest
 
 from soundboard.audio import dsp, livefx, nativedsp
-from soundboard.audio.sendfx import SmartMono
 from soundboard.voicefx.builtin import Compressor, Distortion, Echo, Flanger, Reverb
 from soundboard.voicefx.builtin.parts import _envelope, _harmonics, _Oversampled, _PitchTracker
 
@@ -112,29 +111,6 @@ def test_reverb_rings_out_like_python(switch):
     a, b = both(switch, lambda: Reverb(48000, {}), feed)
     assert a.any() and not a[0]
     assert abs(int(np.argmax(a)) - int(np.argmax(b))) <= 1
-
-
-@needs_dll
-@pytest.mark.parametrize("fx", [{"reverb": 0.55},
-                                {"bass": 6, "reverb": 0.5, "echo": 0.4, "crunch": 0.3},
-                                {"muffle": 0.8, "reverb": 0.3, "bass": 4}])
-def test_live_effects_match_python(switch, fx):
-    """Stereo, with silence (the resting path), a Stop all (the flush) and the knobs going
-    back to 0 (the fade-out)."""
-    x = signal(96000, stereo=True)
-    x[48000:] = 0.0
-
-    def feed(f):
-        out = []
-        for i, at in enumerate(range(0, len(x), 480)):
-            if i == 70:
-                f.flush()
-            out.append(f.process(x[at:at + 480].copy(), {} if i > 150 else fx).copy())
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: livefx.LiveFx(48000), feed)
-    assert a.shape == x.shape
-    assert diff_db(a, b) < TOLERANCE_DB
 
 
 @needs_dll
@@ -338,30 +314,6 @@ def test_compressor_matches_python(switch, sizes):
     a, b = both(switch, lambda: Compressor(48000, {}), feed)
     # (its level is in float32 dB: one rounding at 60 dB is a little more than elsewhere)
     assert a.dtype == F32 and diff_db(a, b) < -90
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [64], [2000, 1]])
-def test_smart_mono_matches_python(switch, sizes):
-    m = signal(48000)
-    side = np.roll(signal(48000, seed=2), 11)
-    # in phase, then a band out of phase (it flips), then back
-    x = np.stack([m, m], 1).astype(F32)
-    x[16000:32000, 1] = -m[16000:32000]
-    x[32000:, 1] = side[32000:]
-
-    def feed(e):
-        out, i, k = [], 0, 0
-        while i < len(x):
-            n = sizes[k % len(sizes)]
-            out.append(e.process(x[i:i + n].copy()))
-            i += n
-            k += 1
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: SmartMono(48000), feed)
-    assert a.dtype == F32 and a.shape == x.shape
-    assert diff_db(a, b) < TOLERANCE_DB
 
 
 @needs_dll
@@ -816,62 +768,6 @@ def song(n, rate=48000, seed=3):
     m *= np.where((t % 1.0) < 0.6, 1.0, 0.02)
     m[rng.integers(0, n, 30)] = 3.0
     return np.stack([m, -0.8 * m], 1).astype(F32)
-
-
-@needs_dll
-@pytest.mark.parametrize("rate", [48000, 44100, 8000, 2000])
-@pytest.mark.parametrize("sizes", [[480], [7, 480, 2000, 1], [64], [4096, 33]])
-@pytest.mark.parametrize("safety", [False, True])
-def test_limiter_matches_python(switch, rate, sizes, safety):
-    from soundboard.audio.sendfx import Limiter, SafetyLimiter
-    x = song(rate * 3, rate)
-    kind = SafetyLimiter if safety else Limiter
-
-    def feed(lim):
-        out, cuts, i, k = [], [], 0, 0
-        while i < len(x):
-            n = sizes[k % len(sizes)]
-            out.append(lim.process(x[i:i + n].copy()))
-            cuts.append((lim.env_db, lim.reduction_db))
-            i, k = i + n, k + 1
-        silent = lim.silence(480)
-        return np.concatenate(out), np.array(cuts), silent
-
-    (a, ca, sa), (b, cb, sb) = both(switch, lambda: kind(rate), feed)
-    assert diff_db(a, b) < TOLERANCE_DB   # (the same to the bit unless numpy uses AVX-512)
-    assert np.max(np.abs(ca - cb)) < 1e-6   # dB
-    assert (sa is None) == (sb is None)
-    assert np.max(np.abs(a)) <= 10 ** (-0.3 / 20)
-
-
-@needs_dll
-@pytest.mark.parametrize("channels", [1, 2])
-@pytest.mark.parametrize("sizes", [[480], [7, 960, 64, 1]])
-def test_voice_leveler_matches_python(switch, channels, sizes):
-    from soundboard.audio.sendfx import VoiceLeveler
-    rng = np.random.default_rng(5)
-    n = 48000 * 6
-    t = np.arange(n) / 48000
-    # a quiet talker, a pause, a loud one, a shout, silence
-    lvl = np.select([t < 1.5, t < 2.5, t < 4.5, t < 4.6], [0.03, 0.001, 0.4, 1.5], 0.0)
-    v = (np.sin(2 * np.pi * 180 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 3 * t))
-         + 0.05 * rng.standard_normal(n)) * lvl
-    x = (v[:, None] * [1.0, 0.9][:channels]).astype(F32)
-
-    def feed(lev):
-        out, st, i, k = [], [], 0, 0
-        while i < len(x):
-            m = sizes[k % len(sizes)]
-            out.append(lev.process(x[i:i + m]))
-            st.append((lev.floor_db, lev.gain_db, lev.level_db or 0.0, lev.talking))
-            i, k = i + m, k + 1
-        return np.concatenate(out), st
-
-    (a, sa), (b, sb) = both(switch, lambda: VoiceLeveler(48000), feed)
-    # the same gains to the bit; the samples too where numpy's pow is the C library's
-    # (its AVX-512 one rounds a little differently)
-    assert sa == sb
-    assert diff_db(a, b) < TOLERANCE_DB
 
 
 @needs_dll

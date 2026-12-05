@@ -19,8 +19,9 @@ import pytest
 from soundboard.audio import livefx, nativeengine
 from soundboard.audio.engine import SR, Engine
 from soundboard.audio.engineparts import LivePitch, loop_xf, span
-from soundboard.audio.eq import EQ, design
-from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono
+from soundboard.audio.eq import design
+from soundboard.audio.reference.mixlegacy import EQ, Ducker, Processor
+from soundboard.audio.sendfx import Limiter, SafetyLimiter, SmartMono
 from soundboard.mic import destination
 
 # the whole outputs are held to Python's reference mixers (soundboard/audio/reference)
@@ -733,7 +734,7 @@ CUSTOM = destination.Dest("custom", "custom", ceiling=8000, bass=0.5, comp=0.8, 
 @pytest.mark.parametrize("dest", [d for d in destination.all_modes(None) if d.active] + [CUSTOM],
                          ids=lambda d: d.key)
 def test_every_destination_mode_is_the_python_one(nat, dest):
-    proc = destination.Processor(SR)
+    proc = Processor(SR)
     lp, bp, cut, ceil = destination._designs(dest.bass > 0, dest.lowcut, dest.ceiling, SR)
     p = mono_params(send_shape=1, dest_on=1, dest_key=1, bass=dest.bass, comp=dest.comp,
                     dest_mono=int(dest.mono), lp=nativeengine.sos(lp), bp=nativeengine.sos(bp),

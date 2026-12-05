@@ -1,6 +1,7 @@
 import numpy as np
 
 from soundboard.audio import dsp, eq
+from soundboard.audio.reference.mixlegacy import EQ
 
 
 def test_flat_designs_to_nothing():
@@ -27,7 +28,7 @@ def test_every_preset_is_stable_at_every_common_rate():
     noise = (rng.standard_normal((48000, 2)) * 0.5).astype(np.float32)
     for name, gains in eq.PRESETS.items():
         for rate in (44100, 48000, 96000):
-            f = eq.EQ(rate)
+            f = EQ(rate)
             y = f.process(noise, gains)
             assert y.dtype == np.float32, name
             assert np.all(np.isfinite(y)), name
@@ -39,7 +40,7 @@ def test_float32_matches_float64_reference():
     rng = np.random.default_rng(1)
     x = (rng.standard_normal((4800, 2)) * 0.3).astype(np.float32)
     gains = eq.PRESETS["Voice — deep radio host"]      # includes the 60 Hz shelf
-    y32 = eq.EQ(48000).process(x, gains)
+    y32 = EQ(48000).process(x, gains)
     y64 = dsp.sosfilt(eq._rows(gains, 48000), x.astype(np.float64), axis=0)
     assert np.max(np.abs(y32 - y64)) < 1e-3
 
@@ -48,19 +49,19 @@ def test_state_carries_between_blocks_without_a_seam():
     gains = eq.PRESETS["Music — club / loud"]
     t = np.arange(9600) / 48000
     x = np.stack([np.sin(2 * np.pi * 200 * t)] * 2, 1).astype(np.float32)
-    whole = eq.EQ(48000).process(x, gains)
-    f = eq.EQ(48000)
+    whole = EQ(48000).process(x, gains)
+    f = EQ(48000)
     parts = np.concatenate([f.process(x[:4800], gains), f.process(x[4800:], gains)])
     # float32 state: the split rounds differently by up to ~1e-5 (-98 dB), and how much
     # depends on the CPU's vector path (it failed on one CI runner, passed on the next).
     # A real seam, the state lost at the split, is ~0.77.
     assert np.allclose(whole, parts, atol=1e-4)
-    lost = eq.EQ(48000).process(x[4800:], gains)
+    lost = EQ(48000).process(x[4800:], gains)
     assert np.abs(lost - whole[4800:]).max() > 0.1   # ...which this test would catch
 
 
 def test_switching_off_then_on_restarts_state_cleanly():
-    f = eq.EQ(48000)
+    f = EQ(48000)
     x = np.ones((100, 2), np.float32)
     f.process(x, eq.PRESETS["Music — bass boost"])
     for _ in range(11):                      # off: fades to dry over ~1024 samples
@@ -87,7 +88,7 @@ def test_a_change_fades_over_its_full_length_even_in_small_blocks():
     before, after = [0, 0, 0, 0, 0, 0, 0], [12, 12, 0, 0, 0, 0, 0]
 
     def run(block):
-        f, out = eq.EQ(48000), []
+        f, out = EQ(48000), []
         for i in range(0, 4800, block):
             out.append(f.process(x[i:i + block], before))
         for i in range(4800, 9600, block):
@@ -104,7 +105,7 @@ def test_turning_the_eq_off_and_on_fades_instead_of_clicking():
     re-enabled EQ started at full strength: both clicked on a bass boost."""
     x = _sine(19200)
     boost = [12, 12, 0, 0, 0, 0, 0]
-    f, out = eq.EQ(48000, fade_in=True), []
+    f, out = EQ(48000, fade_in=True), []
     for i in range(0, 19200, 64):
         gains = boost if i < 4800 or i >= 9600 else None    # on, off, on again
         out.append(f.process(x[i:i + 64], gains))
@@ -140,7 +141,7 @@ def test_moving_a_slider_doesnt_click():
     t = np.arange(4800) / 48000
     x = np.stack([np.sin(2 * np.pi * 80 * t)] * 2, 1).astype(np.float32) * 0.5
     before, after = [0, 0, 0, 0, 0, 0, 0.5], [12, 12, 0, 0, 0, 0, 0.5]
-    f = eq.EQ(48000)
+    f = EQ(48000)
     y = np.concatenate([f.process(x[:2400], before), f.process(x[2400:], after)])[:, 0]
     # the same change made abruptly: the new coefficients pick up the old state
     a, z = dsp.sosfilt(eq.design(before, 48000), x[:2400], axis=0,
@@ -155,7 +156,7 @@ def test_moving_a_slider_doesnt_click():
 
 def test_turning_bands_flat_fades_back_to_the_dry_signal():
     x = np.full((3000, 2), 0.25, np.float32)
-    f = eq.EQ(48000)
+    f = EQ(48000)
     f.process(x, eq.PRESETS["Music — bass boost"])
     y = f.process(x, eq.PRESETS["Flat (off)"])          # fades out over this block
     assert np.allclose(y[-1], 0.25, atol=1e-6)
