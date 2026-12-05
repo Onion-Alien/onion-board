@@ -75,7 +75,7 @@ def test_chatter_blips_once_per_short_syllable_and_more_for_a_long_one():
     assert _onsets(y, 0.05) >= 4                       # a long one babbles on
 
 
-def test_chatter_is_high_and_follows_your_tune():
+def test_chatter_is_high_and_follows_your_tune(legacy_fx):
     def pitch(f0):
         e = REGISTRY["chatter"](RATE, {"note": 0, "follow": 1, "mix": 1})
         e.JITTER_ST = 0.0
@@ -90,7 +90,7 @@ def test_chatter_is_high_and_follows_your_tune():
     assert up > flat * 1.2                            # you went up: so did it
 
 
-def test_fart_plays_a_recording_per_syllable(monkeypatch):
+def test_fart_plays_a_recording_per_syllable(monkeypatch, legacy_fx):
     t = np.arange(int(0.25 * RATE)) / RATE
     tone = (np.sin(2 * np.pi * 300 * t) * critters.CALL_RMS * np.sqrt(2)).astype(np.float32)
     monkeypatch.setitem(critters._calls, "fart", (tone, tone.copy(), tone.copy()))
@@ -127,7 +127,7 @@ def test_picking_fart_or_drums_fetches_their_recordings(monkeypatch):
                    for s in critters.SOURCES[kind])
 
 
-def test_drums_play_the_recorded_kit_once_its_in(monkeypatch):
+def test_drums_play_the_recorded_kit_once_its_in(monkeypatch, legacy_fx):
     for k, hz in (("kick", 80), ("snare", 300), ("hat", 900), ("crash", 600)):
         t = np.arange(int(0.3 * RATE)) / RATE
         rec = (np.sin(2 * np.pi * hz * t) * critters.CALL_RMS * np.sqrt(2)).astype(np.float32)
@@ -140,7 +140,7 @@ def test_drums_play_the_recorded_kit_once_its_in(monkeypatch):
     assert np.max(np.abs(y)) < 1.0
 
 
-def test_drums_pick_the_drum_by_how_the_syllable_starts():
+def test_drums_pick_the_drum_by_how_the_syllable_starts(legacy_fx):
     rng = np.random.default_rng(1)
 
     def first_hit(burst):
@@ -160,7 +160,7 @@ def test_drums_pick_the_drum_by_how_the_syllable_starts():
     assert first_hit(snap) == "snare"
 
 
-def test_drums_hit_once_a_syllable_and_crash_when_you_stop():
+def test_drums_hit_once_a_syllable_and_crash_when_you_stop(legacy_fx):
     e = REGISTRY["drums"](RATE, defaults("drums"))
     x = np.concatenate([_syllables(4, secs=0.15, gap=0.3), np.zeros(RATE, np.float32)])
     y = run_blocks(e, x, 480)
@@ -183,7 +183,7 @@ def test_whistle_is_high_and_kazoo_buzzes_at_your_pitch():
 
 
 @pytest.mark.parametrize("kind", ["whistle", "kazoo"])
-def test_tune_voices_follow_your_tune(kind):
+def test_tune_voices_follow_your_tune(kind, legacy_fx):
     e = REGISTRY[kind](RATE, defaults(kind))
     e.home, e.heard = 12 * np.log2(160), 1000         # your usual pitch: 160 Hz
     t = np.arange(int(RATE * 2)) / RATE

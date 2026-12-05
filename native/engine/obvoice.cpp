@@ -4945,3 +4945,16 @@ OB_API int ob_howl_feed(void *h, const float *x, int n) {
     vfx::Denormals den;
     return g->feed(x, n) ? 1 : 0;
 }
+
+// A whole clip (mono, n frames, in place) through chain h, `block` frames at a time, the way
+// a voice was run over a clip block by block (voicefx.VoiceChain.render): the effects that
+// read a block at a time hear the same blocks. One call for the clip. 0 done, -1 refused.
+OB_API int ob_vc_render(void *h, float *x, long long n, int block) {
+    vfx::Chain *c = static_cast<vfx::Chain *>(h);
+    if (!c || !x || n < 0 || block < 1 || block > vfx::MAXB)
+        return -1;
+    vfx::Denormals den;
+    for (long long a = 0; a < n; a += block)
+        vfx::chain_run(*c, x + a, static_cast<int>(n - a < block ? n - a : block));
+    return 0;
+}

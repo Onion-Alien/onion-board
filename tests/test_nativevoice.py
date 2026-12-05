@@ -1,5 +1,6 @@
 """The voice changer's effects in C++ (native/engine/obvoice.cpp, voicefx.native): each one
-held to its Python on the same input, block by block, with its settings moved half-way;
+held to its Python (soundboard/audio/reference/voicelegacy, what the app ran before) on the
+same input, block by block, with its settings moved half-way;
 the filter designs held to dsp's; whole voices (every preset, and mixed-in voices) through
 VoiceChain with and without the twins and through the pump's own chain; and the native mic
 pump making the voice itself (no Python insert).
@@ -20,11 +21,19 @@ import pytest
 
 from soundboard import voicefx
 from soundboard.audio import dsp, nativeengine
+from soundboard.audio.reference.voicelegacy import LEGACY
 from soundboard.voicefx import PRESETS, REGISTRY, native
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
 TOL = 2e-5   # (float32 maths in both; the worst seen is ~3e-7)
+_BUILT_IN = {t: REGISTRY[t] for t in LEGACY}
+
+
+def python_side(on: bool) -> None:
+    """Chains made from now on build the built-in effects as their Python (on) or as the
+    app's, run in C++ (off). Put back after every test."""
+    REGISTRY.update(LEGACY if on else _BUILT_IN)
 
 
 class Still:
@@ -60,7 +69,7 @@ DICE = [True]   # the critters' draws fixed (a test that wants them random sets 
 
 @pytest.fixture(autouse=True)
 def twins(monkeypatch):
-    from soundboard.voicefx.builtin import animals
+    from soundboard.audio.reference.voicelegacy import animals
     made = animals._Critter.__init__
 
     def init(self, rate, values=None):
@@ -81,6 +90,7 @@ def twins(monkeypatch):
     LIBS[1].ob_vfx_still(1)
     voicefx.set_light(False)
     yield
+    python_side(False)
     LIBS[1].ob_vfx_still(0)
     voicefx.set_light(False)
 
@@ -118,7 +128,7 @@ def compare(etype: str, cfg: dict, cfg2: dict | None = None, rate: int = 48000,
             size: int | None = None, light: bool = False) -> tuple[float, float]:
     """(the worst difference, Python's peak) of effect `etype` run in Python and in C++."""
     cls = REGISTRY[etype]
-    a, b = cls(rate, cfg), cls(rate, cfg)
+    a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
     if light:
         a.set_light(True)
         b.set_light(True)
@@ -224,7 +234,7 @@ def test_the_voice_blend_and_output_matches_python(latency):
     cls = REGISTRY["voice_output"]
     for cfg, cfg2 in (({"mix": 1, "level": 0}, {"mix": 0.3, "level": -9}),
                       ({"mix": 0, "level": 6}, {"mix": 1, "level": -24})):
-        a, b = cls(rate, cfg), cls(rate, cfg)
+        a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
         tw = native.Twin(b, LIBS)
         dry = voice(rate)
         wet = voice(rate, seed=5)[::-1].copy()
@@ -246,7 +256,7 @@ def test_the_radio_hiss_and_squelch_sound_the_same():
     for cfg in ({"noise": 60, "squelch": 0}, {"noise": 0, "squelch": 80},
                 {"noise": 50, "squelch": 50}):
         cls = REGISTRY["radio"]
-        a, b = cls(rate, cfg), cls(rate, cfg)
+        a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
         tw = native.Twin(b, LIBS)
         x = voice(rate, 3.0)
         ya = np.concatenate([a.run(x[s:e].copy(), rate) for s, e in blocks(len(x))])
@@ -287,7 +297,7 @@ def test_the_robot_uses_less_cpu_like_python():
     # and flipped mid-voice
     rate = 48000
     cls = REGISTRY["robot"]
-    a, b = cls(rate, {"noise": 0}), cls(rate, {"noise": 0})
+    a, b = LEGACY[cls.type](rate, {"noise": 0}), cls(rate, {"noise": 0})
     tw = native.Twin(b, LIBS)
     x = voice(rate)
     half = len(x) // 2
@@ -303,7 +313,7 @@ def test_the_robot_uses_less_cpu_like_python():
 def _level(etype: str, cfg: dict, secs: float = 4.0):
     rate = 48000
     cls = REGISTRY[etype]
-    a, b = cls(rate, cfg), cls(rate, cfg)
+    a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
     tw = native.Twin(b, LIBS)
     x = voice(rate, secs)
     ya = np.concatenate([a.run(x[s:e].copy(), rate) for s, e in blocks(len(x))])
@@ -400,12 +410,12 @@ def test_each_whole_voice_sounds_the_same_three_ways(name):
     effects' own random numbers off: those are held by level above)."""
     rate = nativeengine.RATE
     x = voice(rate)
-    native.use(None)
+    python_side(True)
     py = voicefx.VoiceChain()
     py.configure(spec(name, quiet=True))
     want = run_chain(py, x, rate)
     assert all(e.twin is None for e in py._effects)
-    native.use(LIBS)
+    python_side(False)
     tw = voicefx.VoiceChain()
     tw.configure(spec(name, quiet=True))
     got = run_chain(tw, x, rate)
@@ -422,23 +432,25 @@ def test_each_whole_voice_sounds_the_same_three_ways(name):
 def test_the_pump_chain_follows_a_moved_slider():
     rate = nativeengine.RATE
     x = voice(rate)
-    native.use(None)
+    half = len(x) // 2 // 480 * 480
+    python_side(True)
     py = voicefx.VoiceChain()
     py.configure(spec("Cave"))
-    native.use(LIBS)
+    want = run_chain(py, x[:half], rate)
+    python_side(False)
     tw = voicefx.VoiceChain()
     tw.configure(spec("Cave"))
     pv = native.PumpVoice(LIBS)
-    half = len(x) // 2 // 480 * 480
-    want = run_chain(py, x[:half], rate)
     run_chain(tw, x[:8], rate)   # (the twins made)
     assert pv.sync(tw)
     pump = np.concatenate([pv.run(x[s:s + 480]) for s in range(0, half, 480)])
     s2 = spec("Cave")
     s2["effects"]["reverb"]["size"] = 20
+    python_side(True)
     py.configure(s2)
-    tw.configure(s2)
     want = np.concatenate([want, run_chain(py, x[half:], rate)])
+    python_side(False)
+    tw.configure(s2)
     run_chain(tw, np.zeros(8, np.float32), rate)   # (the new settings swapped in)
     assert pv.sync(tw)
     pump = np.concatenate([pump] + [pv.run(x[s:s + 480]) for s in range(half, len(x), 480)])
@@ -511,7 +523,7 @@ def test_the_pump_makes_your_voice_without_python(tmp_path):
         assert st["late"] == 0 and st["sent"] >= 25, st
         assert nat.mic_voice_blocks() - before == st["sent"]
         # what's sent is that voice made from the clean mic, from its first frame
-        native.use(None)
+        python_side(True)
         py = voicefx.VoiceChain()
         py.configure(spec("Male voice"))
         clean = sine(pos, ring.write_pos)[:, 0]
@@ -686,7 +698,7 @@ def test_calls_that_come_in_mid_word_are_picked_up(monkeypatch):
     from soundboard.voicefx import critters
     monkeypatch.setattr(critters, "_calls", {})
     rate = 48000
-    a, b = REGISTRY["cat"](rate, {}), REGISTRY["cat"](rate, {})
+    a, b = LEGACY["cat"](rate, {}), REGISTRY["cat"](rate, {})
     tw = native.Twin(b, LIBS)
     x = voice(rate)
     ya, yb = np.zeros_like(x), np.zeros_like(x)
@@ -816,7 +828,7 @@ def test_the_background_matches_python(rate, talk):
     """Its loops (and board sounds) behind your voice, sliders and sounds changing."""
     rng = np.random.default_rng(4)
     cfg = {"rain": 0.6, "wind": 0.3, "crowd": 1.0, "talk": talk}
-    a, b = REGISTRY["backdrop"](rate, cfg), REGISTRY["backdrop"](rate, cfg)
+    a, b = LEGACY["backdrop"](rate, cfg), REGISTRY["backdrop"](rate, cfg)
     tw = native.Twin(b, LIBS)
     beds1, beds2 = _beds(rng, 3), _beds(rng, 1)
     x = voice(rate)
@@ -852,13 +864,13 @@ def test_mixed_in_voices_sound_the_same_three_ways():
     rate = nativeengine.RATE
     x = voice(rate)
     half = len(x) // 2 // 480 * 480
-    native.use(None)
+    python_side(True)
     py = voicefx.VoiceChain()
     py.configure(_layered(0.5))
     want = run_chain(py, x[:half], rate)
     py.configure(_layered(0.8))   # (its amount moved: a glide)
     want = np.concatenate([want, run_chain(py, x[half:], rate)])
-    native.use(LIBS)
+    python_side(False)
     tw = voicefx.VoiceChain()
     tw.configure(_layered(0.5))
     got = run_chain(tw, x[:half], rate)
@@ -888,13 +900,13 @@ def _three_ways(specs: list[dict]):
     rate = nativeengine.RATE
     x = voice(rate, 3.0)
     cut = [len(x) * i // len(specs) // 480 * 480 for i in range(len(specs))] + [len(x)]
-    native.use(None)
+    python_side(True)
     py = voicefx.VoiceChain()
     want = []
     for i, s in enumerate(specs):
         py.configure(s)
         want.append(run_chain(py, x[cut[i]:cut[i + 1]], rate))
-    native.use(LIBS)
+    python_side(False)
     tw = voicefx.VoiceChain()
     pv = native.PumpVoice(LIBS)
     pump = []
@@ -937,7 +949,7 @@ def test_pitch_switched_off_then_on_again_is_python_s():
     on = {q.key: q.default for q in REGISTRY["pitch"].params}
     on.update(semitones=4, tune=0.6)
     off = dict(on, semitones=0, tune=0, size=0)
-    a, b = REGISTRY["pitch"](rate, on), REGISTRY["pitch"](rate, on)
+    a, b = LEGACY["pitch"](rate, on), REGISTRY["pitch"](rate, on)
     tw = native.Twin(b, LIBS)
     x = voice(rate, 3.0)
     ya, yb = np.zeros_like(x), np.zeros_like(x)
@@ -969,11 +981,11 @@ def test_the_pump_plays_the_recorded_calls(recorded):
     x = voice(rate)
     s = spec("Farm") if "Farm" in PRESETS else {"enabled": True,
                                                 "effects": {"farm": {"on": True}}}
-    native.use(None)
+    python_side(True)
     py = voicefx.VoiceChain()
     py.configure(s)
     want = run_chain(py, x, rate)
-    native.use(LIBS)
+    python_side(False)
     tw = voicefx.VoiceChain()
     tw.configure(s)
     run_chain(tw, x[:8], rate)
@@ -987,7 +999,7 @@ def test_the_pump_plays_the_recorded_calls(recorded):
 
 def _loudness(etype: str, cfg: dict, cpp: bool, secs: float = 6.0) -> float:
     rate = 48000
-    e = REGISTRY[etype](rate, cfg)
+    e = (REGISTRY if cpp else LEGACY)[etype](rate, cfg)
     tw = native.Twin(e, LIBS) if cpp else None
     x = voice(rate, secs, seed=3)
     y = np.concatenate([tw.run(e, x[s:s + 480].copy()) if tw else e.run(x[s:s + 480].copy(),
@@ -1031,7 +1043,7 @@ def test_the_farm_picks_like_python(recorded):
     talk *= np.sin(2 * np.pi * 150 * tt).astype(np.float32)
 
     def share(cpp: bool) -> np.ndarray:
-        e = REGISTRY["farm"](rate, {})
+        e = (REGISTRY if cpp else LEGACY)["farm"](rate, {})
         tw = native.Twin(e, LIBS) if cpp else None
         y = np.concatenate([tw.run(e, talk[s:s + 480].copy()) if tw else
                             e.run(talk[s:s + 480].copy(), rate)
@@ -1043,3 +1055,57 @@ def test_the_farm_picks_like_python(recorded):
         return got / got.sum()
     py, cpp = share(False), share(True)
     assert np.abs(py - cpp).max() < 0.1, (py, cpp)
+
+
+@pytest.mark.parametrize("name", ["Chipmunk", "Cave", "Robot", "Male voice"])
+def test_a_whole_line_renders_in_one_cpp_call_like_python(name, monkeypatch):
+    """VoiceChain.render (the computer voice's lines, the AI voice preview) runs the whole
+    voice as one C++ chain: the same as Python's effects one after another."""
+    rate = 48000
+    x = voice(rate, 1.5)
+    calls = []
+    real = native.render
+    monkeypatch.setattr(native, "render", lambda *a, **k: calls.append(1) or real(*a, **k))
+    python_side(True)
+    py = voicefx.VoiceChain()
+    py.configure(spec(name, quiet=True))
+    want = py.render(x, rate)
+    python_side(False)
+    c = voicefx.VoiceChain()
+    c.configure(spec(name, quiet=True))
+    got = c.render(x, rate)
+    assert calls and got.shape == x.shape and np.abs(want).max() > 0.01
+    np.testing.assert_allclose(got, want, atol=TOL * 5)
+
+
+def test_a_rendered_line_with_mixed_in_voices_is_python_s():
+    rate = nativeengine.RATE
+    x = voice(rate, 1.5)
+    python_side(True)
+    py = voicefx.VoiceChain()
+    py.configure(_layered(0.6))
+    want = py.render(x, rate)
+    python_side(False)
+    c = voicefx.VoiceChain()
+    c.configure(_layered(0.6))
+    got = c.render(x, rate)
+    np.testing.assert_allclose(got, want, atol=TOL * 5)
+
+
+def test_a_line_with_an_add_on_effect_still_renders(monkeypatch):
+    class Half(voicefx.Effect):   # (an add-on's effect: its own Python)
+        type = "zz_half"
+        name = "Half"
+
+        def run(self, x, rate):
+            return x * np.float32(0.5)
+    monkeypatch.setitem(REGISTRY, "zz_half", Half)
+    s = spec("Chipmunk", quiet=True)
+    c = voicefx.VoiceChain()
+    c.configure(s)
+    x = voice(48000, 1.0)
+    full = c.render(x, 48000)
+    s["effects"]["zz_half"] = {"on": True}
+    c.configure(s)
+    assert native.render(c._effects or [Half(48000)], x, 48000) is None
+    np.testing.assert_allclose(c.render(x, 48000), full * 0.5, atol=TOL * 5)

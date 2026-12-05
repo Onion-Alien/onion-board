@@ -76,21 +76,34 @@ def libs():
     global _libs
     if _libs is None:
         eng = nativeengine.get()
+        pair = (eng.lib, eng.hold) if eng is not None else nativeengine.load()
         got = None
-        if eng is not None:
+        if pair is not None:
             try:
-                if int(eng.hold.ob_vfx_abi()) == ABI:
-                    got = (eng.lib, eng.hold)
-            except (AttributeError, OSError) as ex:   # (an older DLL: Python runs them)
-                log.warning("native voice effects not there: %s", ex)
+                if int(pair[1].ob_vfx_abi()) == ABI:
+                    got = _declare(pair)
+                else:
+                    log.error("native voice effects are another version: none run")
+            except (AttributeError, OSError) as ex:   # (an older DLL: none run)
+                log.error("native voice effects not there: %s", ex)
         _libs = got or False
     return _libs or None
+
+
+def _declare(pair):
+    """(lib, hold) with the voice changer's own calls declared (nativeengine declares the
+    rest)."""
+    for lib in pair:
+        lib.ob_vc_render.argtypes = (ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int64,
+                                     ctypes.c_int)
+        lib.ob_vc_render.restype = ctypes.c_int
+    return pair
 
 
 def use(got) -> None:
     """Twins from these (lib, hold) from now on; None: none (tests)."""
     global _libs
-    _libs = got or False
+    _libs = _declare(got) if got else False
 
 
 def ported(e) -> bool:
@@ -281,6 +294,22 @@ class Twin(_Keeps):
         return int(a[0]), int(a[1])
 
 
+def twin_of(e) -> Twin:
+    """Built-in effect `e`'s C++ twin, made now if it has none yet. Raises when `e` isn't
+    a built-in (an add-on's effect runs its own run()) or the DLL isn't there (then
+    nothing plays at all: soundboard.audio.nativeengine)."""
+    tw = getattr(e, "twin", None)
+    if tw is None:
+        if not ported(e):
+            raise NotImplementedError(f"{type(e).__name__} has no run()")
+        got = libs()
+        if got is None:
+            raise RuntimeError("the voice changer needs Onion Board's audio engine "
+                               "(reinstall Onion Board)")
+        tw = e.twin = Twin(e, got)
+    return tw
+
+
 def attach(e, lazy: bool = False) -> None:
     """Give effect `e` its C++ twin (made for its rate), when it has one and the DLL is
     there; its existing twin is kept (it carries the effect's state). `lazy`: the twin's
@@ -292,8 +321,8 @@ def attach(e, lazy: bool = False) -> None:
         return
     try:
         e.twin = Twin(e, got, lazy)
-    except Exception as ex:  # noqa: BLE001 - the Python effect runs instead
-        log.warning("voice effect %r stays in Python: %s", type(e).type, ex)
+    except Exception as ex:  # noqa: BLE001 - tried again when it first runs (twin_of)
+        log.warning("voice effect %r has no C++ twin yet: %s", type(e).type, ex)
 
 
 def _is_layer(e) -> bool:
@@ -338,11 +367,12 @@ class PumpVoice(_Keeps):
     """The native mic pump's own chain (at nativeengine.RATE): your voice's effects, run
     in C++ on the pump's thread. One per process, never freed (the pump may hold it)."""
 
-    def __init__(self, got):
+    def __init__(self, got, rate: int = 0):
         self.lib, self.hold = got
-        self.h = self.hold.ob_vc_new(nativeengine.RATE)
+        rate = rate or nativeengine.RATE
+        self.h = self.hold.ob_vc_new(rate)
         if not self.h:
-            raise MemoryError("no C++ voice chain")
+            raise MemoryError(f"no C++ voice chain at {rate} Hz")
         self._last: tuple | None = None
         self._slots = np.zeros(len(SLOTS) + MAX_LAYERS, np.int32)
         self._vals = np.zeros((len(SLOTS) + MAX_LAYERS, MAXP))
@@ -350,7 +380,7 @@ class PumpVoice(_Keeps):
         self._lvals = np.zeros((len(SLOTS), MAXP))
         self._banks: dict[tuple[int, int], tuple] = {}   # (layer or -1, slot) -> handed over
         self._kept: list = []
-        self._rate = nativeengine.RATE
+        self._rate = rate
 
     def _ran(self) -> int:
         return int(self.hold.ob_vc_ran(self.h))
@@ -370,8 +400,11 @@ class PumpVoice(_Keeps):
             self._last = None   # (lets go of the effects it last held)
             return False
         from soundboard import voicefx
-        effects = chain._effects
-        light = voicefx.light()
+        return self.take(chain._effects, voicefx.light())
+
+    def take(self, effects, light: bool) -> bool:
+        """These effects (each with its twin, or a mixed-in voice native_layer can run) and
+        their settings handed to the chain, when they changed; False when it refused."""
         key = _spec_key(effects, light)
         if _same_key(self._last, key):
             return self._feed(effects)
@@ -439,6 +472,47 @@ class PumpVoice(_Keeps):
         return y
 
 
+class OwnChain(PumpVoice):
+    """A C++ chain of its own at any rate, freed with it: a whole voice run in one C++ call
+    (render)."""
+
+    def __del__(self):
+        h, self.h = getattr(self, "h", None), None
+        if h:
+            self.hold.ob_vc_free(h)
+
+
+def render(effects, x: np.ndarray, rate: int, light: bool = False,
+           block: int = 1024) -> np.ndarray | None:
+    """Mono `x` through `effects` (fresh ones, made for `rate`: what VoiceChain.render makes)
+    as one C++ chain, `block` frames at a time, the whole clip in one call (Python's lock
+    let go: ob_vc_render); None when one of
+    them can't run in it (an add-on's effect, a mixed-in voice with its own Voice blend &
+    output: the caller runs those one by one) or the DLL isn't there."""
+    got = libs()
+    if got is None or not effects:
+        return None
+    for e in effects:
+        if _is_layer(e):
+            for f in e.effects:
+                attach(f, lazy=True)
+        else:
+            attach(e, lazy=True)
+    if not all_native(effects):
+        return None
+    try:
+        chain = OwnChain(got, rate)
+    except MemoryError as ex:
+        log.warning("voice not rendered in C++: %s", ex)
+        return None
+    if not chain.take(effects, light):
+        return None
+    y = np.ascontiguousarray(x, np.float32).copy()
+    if chain.lib.ob_vc_render(chain.h, y.ctypes.data, len(y), int(block)):
+        return None
+    return y
+
+
 _pump: PumpVoice | None = None
 _pump_failed = False
 _pump_lock = threading.Lock()
@@ -484,5 +558,5 @@ def pump_voice(eng) -> PumpVoice | None:
         return _pump
 
 
-__all__ = ["SLOTS", "Twin", "attach", "all_native", "native_layer", "PumpVoice", "pump_voice",
-           "libs", "use", "ported", "BANKED"]
+__all__ = ["SLOTS", "Twin", "twin_of", "render", "OwnChain", "attach", "all_native",
+           "native_layer", "PumpVoice", "pump_voice", "libs", "use", "ported", "BANKED"]

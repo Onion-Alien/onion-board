@@ -1155,3 +1155,7 @@ def _ffmpeg_works(monkeypatch):
     monkeypatch.setattr(ffmpegget, "_download_once", no)
 
 
+
+
+# the built-in voice effects as their Python reference, for a test that reads their insides
+from legacyfx import legacy_fx  # noqa: E402,F401  (a fixture)

@@ -1,15 +1,12 @@
-"""Built-in voice effects: plain numpy DSP (filters from soundboard.audio.dsp), cheap enough
-for the mic callback.
-
-Every effect works on 1-D float32 blocks and keeps its own memory between blocks.
-Recursive delays (echo, reverb) are computed in chunks no longer than their delay,
-so each chunk only depends on output that already exists: whole-array numpy maths
-instead of a per-sample Python loop.
+"""Built-in voice effects: what each one is called, its settings and what it downloads.
+The sound itself is made in C++ (native/engine/obvoice.cpp, through voicefx.native): every
+built-in effect's run() is its C++ twin's. The Python they were first written in is kept
+for the tests in soundboard/audio/reference/voicelegacy.
 
 The effects run in the order they are registered, which is the order of the imports
 below (pitch first, room last): a voice is shaped, then squashed, then band-limited
 and driven, then put in a space. Each module is one family of effects; `parts` holds
-the building blocks they share, and the voices in `presets` are built from them.
+designs they share, and the voices in `presets` are built from them.
 """
 from __future__ import annotations
 
