@@ -538,7 +538,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         for o in outs:
             d = self._cached(sid, data, rates_used[o], src_rate)
             if d is None:
-                if not (mapped.is_stream(data)
+                if not (mapped.is_stream(data) or not self.copy_plays(rates_used[o])
                         or (mapped.is_mapped(data) and len(data) > NO_COPY_S * src_rate)):
                     self._resample_soon(sid, data, rates_used[o], src_rate)
                 d, step[o] = data, src_rate / rates_used[o]
