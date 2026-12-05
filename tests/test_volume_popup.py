@@ -118,9 +118,73 @@ def test_narrow_bar_the_speaker_icon_opens_it(window):  # noqa: F811
     _settle()
     assert title.text() == "" and title.isVisible() and not b.isVisible()
     QTest.mouseClick(title, Qt.MouseButton.LeftButton)
-    pump()
+    QTest.qWait(QApplication.doubleClickInterval() + 80)   # (a double-click could follow)
     assert b.pop.isVisible()
     b.pop.hide()
     _fit_for(w, "Pick a sound", 1500)
     _settle()
     assert title.text() and b.isVisible()
+
+
+def test_double_click_renames_the_title_and_reset_puts_it_back(window):  # noqa: F811
+    """A double-click on Sounds for others puts a name box there: Enter keeps the name
+    (in the config, and in the pop-up's heading), Escape keeps the old one, and the reset
+    button beside the box (shown while the name is yours) goes back to the app's words.
+    A double-click doesn't also open the pop-up."""
+    w = window
+    w.resize(1500, 860)
+    w.show()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    pump()
+    b, title = w.vol_presets, w._transport_vol[1]
+    r = b.rename
+    QTest.mouseDClick(title, Qt.MouseButton.LeftButton)
+    pump()
+    QTest.qWait(QApplication.doubleClickInterval() + 50)
+    assert not b.pop.isVisible(), "a double-click is no click"
+    assert r.edit.isVisible() and not title.isVisible()
+    assert not r.reset.isVisible(), "the app's own name: nothing to reset"
+    r.edit.selectAll()
+    QTest.keyClicks(r.edit, "Loud stuff")
+    QTest.keyClick(r.edit, Qt.Key.Key_Return)
+    pump()
+    assert title.isVisible() and title.text() == "Loud stuff"
+    assert w.cfg.sound_vol_name == "Loud stuff"
+    assert b._pop_title.text() == "Loud stuff"
+    # Escape: as it was
+    r.start()
+    QTest.keyClicks(r.edit, "nope")
+    QTest.keyClick(r.edit, Qt.Key.Key_Escape)
+    pump()
+    assert title.text() == "Loud stuff" and w.cfg.sound_vol_name == "Loud stuff"
+    # double-click again: the reset button is there, and puts the app's words back
+    r.start()
+    pump()
+    assert r.reset.isVisible()
+    QTest.mouseClick(r.reset, Qt.MouseButton.LeftButton)
+    pump()
+    assert title.text() == "Sounds for others" and w.cfg.sound_vol_name == ""
+    assert not r.edit.isVisible() and not r.reset.isVisible()
+    # a single click still opens the pop-up, once a double-click can't follow
+    QTest.qWait(QApplication.doubleClickInterval() + 50)
+    QTest.mouseClick(title, Qt.MouseButton.LeftButton)
+    QTest.qWait(QApplication.doubleClickInterval() + 80)
+    assert b.pop.isVisible()
+    b.pop.hide()
+
+
+def test_a_renamed_title_survives_the_narrow_icon(window):  # noqa: F811
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.tabs.setCurrentWidget(w.sounds_page)
+    w.show()
+    title = w._transport_vol[1]
+    w.vol_presets.rename.finish(None)
+    w.vol_presets.rename.name = "My very loud soundboard"
+    w.vol_presets.rename.show_name()
+    _fit_for(w, "Pick a sound", 900)
+    _settle()
+    assert title.text() == "" and title.accessibleName() == "My very loud soundboard"
+    _fit_for(w, "Pick a sound", 1500)
+    _settle()
+    assert title.text() == "My very loud soundboard"

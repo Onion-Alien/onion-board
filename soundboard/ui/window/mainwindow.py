@@ -667,7 +667,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                            "achievements",   # (a page built afresh: SETTINGS_LIVE_PAGES)
                            "voice_fx", "voice_clip_height",
                            "voice_clips_expanded", "discord_talk",
-                           "sound_vol", "mic_vol", "mon_vol", "monitor_sounds",
+                           "sound_vol", "sound_vol_name", "mic_vol", "mon_vol", "monitor_sounds",
                            "pad_width", "pad_sort", "pad_view", "list_rows",
                            "subcategory", "subcategories",
                            "app_view", "app_card_width", "app_clip_group", "app_clip_height",

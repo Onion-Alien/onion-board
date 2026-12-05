@@ -4,17 +4,25 @@ with Quiet / Normal / Max and a box that takes an exact volume to two decimals
 Its two arrow buttons, the arrow keys and the mouse wheel over it (no click first)
 step it: 0.1 % at a time under 10 %, 1 % from there up.
 It sets the same volume as the slider beside it (`VolumeControl.set_value`).
-A click outside it, Escape or the ▾ again closes it."""
+A click outside it, Escape or the ▾ again closes it.
+
+The title beside it (*Sounds for others*) opens it on a click, and a double-click
+renames it (`TitleRename`): any words of yours, kept in the config, with a reset
+button beside the box to go back to the app's own words."""
 from __future__ import annotations
 
 import time
 
-from PySide6.QtCore import QEvent, QPoint, Qt
-from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QDialog, QDoubleSpinBox,
-                               QHBoxLayout, QLabel, QPushButton, QVBoxLayout)
+from collections.abc import Callable
+
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
+from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QBoxLayout, QDialog,
+                               QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+                               QVBoxLayout)
 
 from soundboard.i18n import _
 from soundboard.ui.kit import fit, icons
+from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.panelcontrols import VolumeControl
 from soundboard.ui.window.responsive import touch
 
@@ -25,6 +33,8 @@ def presets() -> list[tuple[str, float]]:
     """(name, %) for each preset button."""
     return [(_("Quiet"), 50.0), (_("Normal"), 100.0), (_("Max"), TOP)]
 
+
+NAME_MAX = 40       # letters a title of your own may have
 
 FINE_BELOW = 10.0   # % under which a step is FINE, not 1 %
 FINE = 0.1
@@ -55,6 +65,125 @@ class _ExactBox(QDoubleSpinBox):
         e.accept()   # never scrolls what's under the pop-up
 
 
+class TitleRename:
+    """A bar title (*Sounds for others*) you can rename: a double-click puts a name box
+    in its place, with a reset button beside it while the name is one of yours. Enter or
+    a click away keeps what's typed (an empty box: the app's words again), Escape keeps
+    the old name, the reset button goes back to the app's words. `save(name)` gets ""
+    for the app's words. A single click runs `click`, once a double-click can't follow.
+
+    The label's words are its "full_text" property too, the ones responsive.label_icon
+    puts back when a narrow window gave it its icon instead."""
+
+    def __init__(self, label: QLabel, default: str, name: str,
+                 save: Callable[[str], None], click: Callable[[], None]):
+        self.label, self.default, self.save, self.click = label, default, save, click
+        self.name = name.strip()[:NAME_MAX] if isinstance(name, str) else ""
+        self.edit: QLineEdit | None = None
+        self.reset: QPushButton | None = None
+        self._double_at = 0.0   # (the release after a double-click is no click)
+        self._click_timer = QTimer(label)
+        self._click_timer.setSingleShot(True)
+        self._click_timer.timeout.connect(click)
+        self.show_name()
+
+    def shown(self) -> str:
+        return self.name or self.default
+
+    def show_name(self):
+        text = self.shown()
+        self.label.setProperty("full_text", text)
+        self.label.setAccessibleName(text)
+        if self.label.pixmap().isNull():   # (its icon, in a narrow window: words later)
+            self.label.setText(text)
+        touch(self.label)
+
+    def mouse(self, ev) -> bool:
+        """The label's mouse events (from an event filter): True when taken."""
+        t = ev.type()
+        if t == QEvent.Type.MouseButtonDblClick and ev.button() == Qt.MouseButton.LeftButton:
+            self._click_timer.stop()
+            self._double_at = time.monotonic()
+            self.start()
+            return True
+        if t == QEvent.Type.MouseButtonRelease and ev.button() == Qt.MouseButton.LeftButton:
+            if time.monotonic() - self._double_at > QApplication.doubleClickInterval() / 1000:
+                # a click: unless a second one makes it a double-click
+                self._click_timer.start(QApplication.doubleClickInterval())
+            return True
+        return False
+
+    def _build(self):
+        bar = self.label.parentWidget()
+        lay = bar.layout() if bar is not None else None
+        assert isinstance(lay, QBoxLayout)   # (a title in a row: the box goes beside it)
+        at = lay.indexOf(self.label)
+        e = self.edit = QLineEdit()
+        e.setObjectName("inlinename")
+        e.setMaxLength(NAME_MAX)
+        e.setPlaceholderText(self.default)
+        e.setAccessibleName(_("Name"))
+        e.returnPressed.connect(lambda: self.finish(e.text()))
+        e.installEventFilter(_EditKeys(self, e))
+        r = self.reset = icon_button("reload", _("Back to “{name}”", name=self.default),
+                                     size=14)
+        r.setFixedSize(24, 24)
+        r.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # a click keeps the box's focus
+        r.clicked.connect(lambda: self.finish(""))
+        lay.insertWidget(at + 1, e)
+        lay.insertWidget(at + 2, r)
+        e.hide()
+        r.hide()
+
+    def start(self):
+        if self.edit is None:
+            self._build()
+        e, r = self.edit, self.reset
+        assert e is not None and r is not None
+        e.setText(self.shown())   # selected: typing replaces it
+        e.setFixedWidth(max(140, self.label.width() + 24))
+        self.label.hide()
+        e.show()
+        r.setVisible(bool(self.name))
+        e.selectAll()
+        e.setFocus(Qt.FocusReason.MouseFocusReason)
+
+    def finish(self, text: str | None):
+        """None: as it was (Escape)."""
+        e, r = self.edit, self.reset
+        if e is None or r is None or not e.isVisible():
+            return
+        e.hide()
+        r.hide()
+        self.label.show()
+        if text is not None:
+            text = text.strip()[:NAME_MAX]
+            self.name = "" if text == self.default else text
+            self.save(self.name)
+        self.show_name()
+
+
+class _EditKeys(QObject):
+    """Escape (and a click away) for TitleRename's box."""
+
+    def __init__(self, owner: TitleRename, edit: QLineEdit):
+        super().__init__(edit)
+        self.owner = owner
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t == QEvent.Type.ShortcutOverride and ev.key() in (
+                Qt.Key.Key_Escape, Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            ev.accept()   # the box's, not the window's shortcuts
+            return True
+        if t == QEvent.Type.KeyPress and ev.key() == Qt.Key.Key_Escape:
+            self.owner.finish(None)
+            return True
+        if t == QEvent.Type.FocusOut and ev.reason() != Qt.FocusReason.PopupFocusReason:
+            self.owner.finish(obj.text())
+        return False
+
+
 class VolumePresetsButton(QPushButton):
     """The ▾ that opens the pop-up for `vol` (the Sounds for others volume)."""
 
@@ -62,6 +191,7 @@ class VolumePresetsButton(QPushButton):
         super().__init__()
         self._room = True   # off while the title is only its speaker icon (set_compact)
         self._title: QLabel | None = None
+        self.rename: TitleRename | None = None
         self.vol = vol
         self.setObjectName("iconbutton")
         self.setProperty("quiet", True)
@@ -84,8 +214,9 @@ class VolumePresetsButton(QPushButton):
         v.setContentsMargins(12, 10, 12, 12)
         v.setSpacing(8)
 
-        title = QLabel(_("Sounds for others"))
+        title = self._pop_title = QLabel(_("Sounds for others"))
         title.setStyleSheet("font-weight:700;")
+        title.setTextFormat(Qt.TextFormat.PlainText)   # (a name of yours, as typed)
         v.addWidget(title)
 
         row = QHBoxLayout()
@@ -134,13 +265,25 @@ class VolumePresetsButton(QPushButton):
         self.clicked.connect(self._toggle)
         vol.changed.connect(lambda _g: self._show_value())
 
-    def attach_title(self, title: QLabel):
+    def attach_title(self, title: QLabel, name: str = "",
+                     save: Callable[[str], None] | None = None):
         """The bar's *Sounds for others* opens it too: a narrower window hides this ▾
         first (set_compact), then turns the title into its speaker icon; either way the
-        title is the way in."""
+        title is the way in. A double-click renames it (TitleRename): `name` is the
+        one kept, "" for the app's words; `save(name)` keeps a new one."""
+        self.rename = TitleRename(title, _("Sounds for others"), name,
+                                  save or (lambda _n: None), self._toggle)
+        self.rename.save = self._renamed(self.rename.save)
+        self._pop_title.setText(self.rename.shown())
         self._title = title
         title.setCursor(Qt.CursorShape.PointingHandCursor)
         title.installEventFilter(self)
+
+    def _renamed(self, save: Callable[[str], None]) -> Callable[[str], None]:
+        def both(name: str):
+            save(name)
+            self._pop_title.setText(name or _("Sounds for others"))
+        return both
 
     def set_compact(self, compact: bool):
         """No room for the ▾ (or room again): it goes (or comes back), before the title's
@@ -182,9 +325,7 @@ class VolumePresetsButton(QPushButton):
     def eventFilter(self, obj, ev):
         if obj is self.pop and ev.type() == QEvent.Type.Hide:
             self._hidden_at = time.monotonic()
-        elif (obj is self._title and ev.type() == QEvent.Type.MouseButtonRelease
-              and ev.button() == Qt.MouseButton.LeftButton):
-            self._toggle()
+        elif obj is self._title and self.rename is not None and self.rename.mouse(ev):
             return True
         return super().eventFilter(obj, ev)
 
@@ -202,14 +343,16 @@ class VolumePresetsButton(QPushButton):
         if lay is not None:
             lay.activate()
         self.pop.adjustSize()
-        pos = self.mapToGlobal(QPoint(0, 0))
+        # beside the ▾, or the title while a narrow bar has no room for the ▾
+        at = self if self.isVisible() or self._title is None else self._title
+        pos = at.mapToGlobal(QPoint(0, 0))
         area = (QApplication.screenAt(pos) or self.screen()
                 or QApplication.primaryScreen()).availableGeometry()
         y = pos.y() - self.pop.height() - 4     # above the bar, unless there's no room
         if y < area.top():
-            y = pos.y() + self.height() + 4
+            y = pos.y() + at.height() + 4
         y = max(area.top(), min(y, area.bottom() - self.pop.height() + 1))
-        x = pos.x() + self.width() - self.pop.width()   # its right edge on the ▾'s
+        x = pos.x() + at.width() - self.pop.width()   # its right edge on the ▾'s
         x = max(area.left(), min(x, area.right() - self.pop.width() + 1))
         self.pop.move(x, y)
         self.pop.show()

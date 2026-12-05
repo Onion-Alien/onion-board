@@ -243,7 +243,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/windowbuild.py` | building the main window's parts (`MainWindow.builder`): the frame (tab rail, tabs, mixer strip, the bars on top); the pages come from the mixins it inherits (below); runs once while the window is made |
 | `soundboard/ui/window/playerbuild.py` | building the mini player and the mixer strip (`PlayerBuild`, a mixin `WindowBuilder` inherits) |
 | `soundboard/ui/window/soundsbuild.py` | building the Sounds page: its toolbar, the search box, the pads and the bars around them (`SoundsPageBuild`, a mixin `WindowBuilder` inherits) |
-| `soundboard/ui/window/volpresets.py` | the ▾ beside *Sounds for others*: a pop-up with Quiet / Normal / Max and an exact volume to two decimals (arrow buttons, wheel) |
+| `soundboard/ui/window/volpresets.py` | the ▾ beside *Sounds for others*: a pop-up with Quiet / Normal / Max and an exact volume to two decimals (arrow buttons, wheel); `TitleRename`, the double-click rename of that title |
 | `soundboard/ui/window/setupbuild.py` | building the Setup page: its cards and the step-by-step guide (`SetupPageBuild`, a mixin `WindowBuilder` inherits) |
 | `soundboard/ui/window/dropveil.py` | the veil over the window while files are dragged in: "Drop to add 4 files" |
 | `soundboard/ui/window/themecover.py` | a still of the window with Bun over it while a theme switch restyles every widget, faded in and out (the kit's `style/cover.py`): never a half-styled frame or a flash |

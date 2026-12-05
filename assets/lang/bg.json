@@ -5672,5 +5672,7 @@
   "Max": "Макс.",
   "Quiet": "Тихо",
   "Quieter": "По-тихо",
-  "Volume presets and an exact volume": "Готови нива и точна сила на звука"
+  "Volume presets and an exact volume": "Готови нива и точна сила на звука",
+  "Back to “{name}”": "Обратно към „{name}“",
+  "Double-click to rename it.": "Щракни два пъти, за да го преименуваш."
 }

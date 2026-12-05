@@ -550,13 +550,14 @@ class SoundsPageBuild:
                     "Type up to 1000% in the box.")
         vol_icon = QLabel(_("Sounds for others"))
         vol_icon.setObjectName("decktitle")
-        vol_icon.setToolTip(vol_tip)
+        vol_icon.setToolTip(vol_tip + "\n" + _("Double-click to rename it."))
         th.addWidget(vol_icon)
         mw.vol_sound = VolumeControl(c.sound_vol, tip=vol_tip)
         # on the title, as a dropdown's ▾: after the % box it sat 80 px off (the box is
         # as wide as "1000%")
         mw.vol_presets = VolumePresetsButton(mw.vol_sound)   # Quiet / Normal / Max, exact %
-        mw.vol_presets.attach_title(vol_icon)
+        mw.vol_presets.attach_title(vol_icon, c.sound_vol_name,
+                                    lambda n: mw.set_option("sound_vol_name", n))
         th.addWidget(mw.vol_presets)
         mw.vol_sound.changed.connect(lambda v: mw.set_option("sound_vol", v))
         mw.vol_sound.changed.connect(lambda v: mw.playctl.sound_volume_changed(v))

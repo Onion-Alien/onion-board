@@ -5569,5 +5569,7 @@
   "Max": "최대",
   "Quiet": "작게",
   "Quieter": "작게 하기",
-  "Volume presets and an exact volume": "볼륨 프리셋과 정확한 볼륨"
+  "Volume presets and an exact volume": "볼륨 프리셋과 정확한 볼륨",
+  "Back to “{name}”": "“{name}”(으)로 되돌리기",
+  "Double-click to rename it.": "더블클릭해서 이름을 바꿀 수 있어요."
 }

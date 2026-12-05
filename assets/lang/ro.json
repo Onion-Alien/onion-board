@@ -5775,5 +5775,7 @@
   "Max": "Max",
   "Quiet": "Încet",
   "Quieter": "Mai încet",
-  "Volume presets and an exact volume": "Volume prestabilite și volum exact"
+  "Volume presets and an exact volume": "Volume prestabilite și volum exact",
+  "Back to “{name}”": "Înapoi la „{name}”",
+  "Double-click to rename it.": "Dublu clic pentru a-l redenumi."
 }

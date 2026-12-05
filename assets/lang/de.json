@@ -5672,5 +5672,7 @@
   "Max": "Max",
   "Quiet": "Leise",
   "Quieter": "Leiser",
-  "Volume presets and an exact volume": "Lautstärke-Vorgaben und genaue Lautstärke"
+  "Volume presets and an exact volume": "Lautstärke-Vorgaben und genaue Lautstärke",
+  "Back to “{name}”": "Zurück zu „{name}“",
+  "Double-click to rename it.": "Doppelklick zum Umbenennen."
 }

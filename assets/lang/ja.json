@@ -5569,5 +5569,7 @@
   "Max": "最大",
   "Quiet": "小さめ",
   "Quieter": "小さく",
-  "Volume presets and an exact volume": "音量プリセットと正確な音量"
+  "Volume presets and an exact volume": "音量プリセットと正確な音量",
+  "Back to “{name}”": "「{name}」に戻す",
+  "Double-click to rename it.": "ダブルクリックで名前を変更できます。"
 }

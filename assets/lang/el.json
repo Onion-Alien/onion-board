@@ -5672,5 +5672,7 @@
   "Max": "Μέγ.",
   "Quiet": "Χαμηλά",
   "Quieter": "Πιο σιγά",
-  "Volume presets and an exact volume": "Έτοιμες εντάσεις και ακριβής ένταση"
+  "Volume presets and an exact volume": "Έτοιμες εντάσεις και ακριβής ένταση",
+  "Back to “{name}”": "Επιστροφή σε «{name}»",
+  "Double-click to rename it.": "Διπλό κλικ για μετονομασία."
 }
