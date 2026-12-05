@@ -15,16 +15,16 @@ def engine() -> Engine:
     e = Engine()
     e.dest, e.limiter_on, e.send_mono = None, False, False   # no shaping, exact samples
     e.duck_db = 0.0
-    e.main_stream = object()
-    e.names["main"] = "fake main"
+    e.main_stream, e.mon_stream = object(), object()
+    e.names["main"], e.names["mon"] = "fake main", "fake headphones"
     return e
 
 
 def sent(e: Engine, mic: float) -> float:
     """What the last of a few blocks sends out, with the mic at `mic`."""
     out = np.zeros((BLOCK, 2), np.float32)
-    for _ in range(6):   # past every glide
-        e.ring_main.write(np.full((BLOCK, 2), mic, np.float32))
+    for _ in range(15):   # past the mic ring's cushion and every glide
+        e._mic(np.full((BLOCK, 2), mic, np.float32))
         mix(e, "main", out, BLOCK)
     return float(np.abs(out).max())
 
@@ -32,13 +32,13 @@ def sent(e: Engine, mic: float) -> float:
 def heard(e: Engine, mic: float) -> float:
     """The loudest sample of the last of a few blocks in your headphones."""
     out = np.zeros((BLOCK, 2), np.float32)
-    for _ in range(12):   # past every glide and the path fade
-        e.ring_mon.write(np.full((BLOCK, 2), mic, np.float32))
+    for _ in range(20):   # past the mic ring's cushion, every glide and the path fade
+        e._mic(np.full((BLOCK, 2), mic, np.float32))
+        mix(e, "main", np.zeros((BLOCK, 2), np.float32), BLOCK)
         mix(e, "mon", out, BLOCK)
     return float(np.abs(out).max())
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_nobody_hears_your_mic_while_testing_but_you_do():
     e = engine()
     e.mic_vol = 1.0
@@ -58,7 +58,6 @@ def test_your_sounds_still_go_out_while_testing():
     assert abs(sent(e, 0.5) - 0.25) < 0.05   # the sound alone, no mic on top
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("off", ["sending", "mic_enabled"])
 def test_you_hear_it_with_your_mic_not_going_out_too(off):
     """Others hear off, Send my mic off: testing doesn't need either, and sends nothing."""

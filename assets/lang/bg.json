@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board стартира по-бързо, а поставянето на линк от YouTube показва картата му веднага, за да започнат Пусни и Добави по-скоро.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Борово зелено, горско червено и златно със снежинки, плюс празнични костюми за Bun и Hoot. Избери я преди края на декември и остава твоя завинаги.",
   "Resource monitor and lighter storage": "Монитор на ресурсите и по-леко съхранение",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Използвай бутона AI в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас.",
   "Replaced “My own mix” with the new voice": "„Моят микс“ е заменен с новия глас",
   "Cleaning up…": "Почистване…",
   "Repairing…": "Поправяне…",
@@ -5771,5 +5770,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}“ заема {size}, така че звуците ти вече заемат {used}: повече от лимита ти от {limit}. Вече е на таблото ти. Как да се събере?",
   "Over your limit: each new sound you add asks what to do with it.": "Над лимита: всеки нов звук, който добавиш, пита какво да се прави с него.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Когато нов звук надвиши този размер на библиотеката ти, Onion Board го запазва и пита какво да прави.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Звуците ти не могат да се пускат, докато не стартира. Преинсталирането на Onion Board обикновено оправя това."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Звуците ти не могат да се пускат, докато не стартира. Преинсталирането на Onion Board обикновено оправя това.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни „Опиши глас“ в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас."
 }

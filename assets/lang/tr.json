@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board daha hızlı açılır ve YouTube bağlantısı yapıştırdığında kartı anında görünür; böylece Çal ve Ekle daha çabuk başlar.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Çam yeşili, böğürtlen kırmızısı ve altın renginde kar taneleri, ayrıca Bun ve Hoot için yılbaşı kostümleri. Aralık bitmeden seç, sonsuza dek senin olsun.",
   "Resource monitor and lighter storage": "Kaynak izleyicisi ve daha hafif depolama",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kısa bir tarifle ses oluşturmak için Ses sekmesindeki AI düğmesini kullan, 20 yeni yapay zekâ sesini ve 21 yeni çevrimdışı ön ayarı dene, Sesi düzenle ekranında tüm sinyal akışını gör.",
   "Replaced “My own mix” with the new voice": "“Kendi karışımım” yeni sesle değiştirildi",
   "Cleaning up…": "Temizleniyor…",
   "Repairing…": "Onarılıyor…",
@@ -5771,5 +5770,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” {size} yer kaplıyor, yani sesleriniz artık {used} tutuyor: {limit} sınırınızdan fazla. Zaten panonuzda. Nasıl sığdıralım?",
   "Over your limit: each new sound you add asks what to do with it.": "Sınır aşıldı: eklediğiniz her yeni ses için ne yapılacağı sorulur.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Yeni bir ses kitaplığınızı bunun ötesine taşıdığında Onion Board onu tutar ve ne yapacağını sorar.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kısa bir tarifle ses oluşturmak için Ses sekmesindeki \"Bir ses tarif et\" seçeneğini kullan, 20 yeni yapay zekâ sesini ve 21 yeni çevrimdışı ön ayarı dene, Sesi düzenle ekranında tüm sinyal akışını gör."
 }

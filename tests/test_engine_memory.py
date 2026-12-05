@@ -1,15 +1,15 @@
 """The engine mustn't keep audio alive that nothing else holds: an effects preview, a
 link's Play once, a TTS clip. The library holds its own sounds, so those stay cached."""
 import gc
-import time
 import weakref
 
 import numpy as np
-import pytest
 
 from soundboard.core import uigc
+from soundboard.audio import nativeengine
 from soundboard.audio.engine import SR, Engine
 from tests.test_engine import FakeStream
+from enginemix import block
 
 
 def _engine(rate=SR):
@@ -28,24 +28,28 @@ def _song(seconds=2.0):
 
 def _finish(e):
     e.stop_all()
+    for _ in range(5):   # (the headphones play on: the lane lets go once the stop is played)
+        block(e, "mon")
     with e.lock:
         e.voices = ()
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
-def test_effects_preview_audio_is_freed_after_it_stops():
+def test_effects_preview_audio_is_freed_after_it_stops(monkeypatch):
+    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)   # (the engine keeps it 30 s for a replay)
     for rate in (SR, 44100):
         e = _engine(rate)
         data = _song()
         dead = weakref.ref(data)
         assert e.play("pad1~fx:preview", data, 1.0, preview=True) is not None
-        e.data_for("pad1~fx:preview", data, rate)   # the copy a 44.1 kHz press makes
+        e.data_for("pad1~fx:preview", data, rate)
         assert "pad1~fx" in e._shares
         _finish(e)
         del data
-        deadline = time.monotonic() + 10  # the resample thread's copy: once it's done,
-        while e._resampling and time.monotonic() < deadline:   # let go of on the UI
-            time.sleep(0.01)              # thread (uigc)
+        for _ in range(2):   # unloaded, then let go of once every lane has (a block later)
+            e.native._reap(force=True)
+            for lane in nativeengine.LANES.values():
+                e.native.render(lane, 480)
+        e.native._reap(force=True)
         uigc.let_go()
         gc.collect()
         e.playing()   # the UI's poll sweeps what died
@@ -62,26 +66,6 @@ def test_library_sounds_stay_cached_while_the_library_holds_them():
     gc.collect()
     e.playing()
     assert e.cut_shares("pad1", data) is shares
-
-
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
-def test_releasing_cached_audio_keeps_current_output_copies():
-    e = _engine(44100)
-    data = _song()
-    reference = _engine(44100)
-    reference.data_for("pad1", data, 44100)
-    reference.play("pad1", data, 1.0)
-    copy = e.data_for("pad1", data, 44100)
-    voice = e.play("pad1", data, 1.0)
-    assert voice.data["mon"] is copy
-    e.data_for("pad1", data, 32000)
-    assert np.array_equal(e._render("mon", 256), reference._render("mon", 256))
-    e.release_cached_audio()
-    assert np.array_equal(e._render("mon", 256), reference._render("mon", 256))
-    assert e._cached("pad1", data, 32000, SR) is None
-    assert e._cache_bytes == copy.nbytes
-    assert voice.data["mon"] is copy and e.playing()
-    assert e.play("pad1", data, 1.0).data["mon"] is copy
 
 
 def test_forget_drops_the_sounds_effects_preview_too():

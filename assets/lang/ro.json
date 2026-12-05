@@ -5411,7 +5411,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board pornește mai repede, iar lipirea unui link YouTube afișează cardul imediat, așa că Redă și Adaugă pornesc mai devreme.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Verde de brad, roșu de fructe de pădure și auriu cu fulgi de zăpadă, plus ținute de sărbătoare pentru Bun și Hoot. Alege-o până la sfârșitul lui decembrie și rămâne a ta pe vecie.",
   "Resource monitor and lighter storage": "Monitor de resurse și stocare mai ușoară",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Folosește butonul AI din Voce ca să creezi o voce dintr-o scurtă descriere, încearcă 20 de voci AI noi și 21 de preseturi offline și vezi tot traseul semnalului în Editare voce.",
   "Replaced “My own mix” with the new voice": "„Mixul meu” a fost înlocuit cu vocea nouă",
   "Cleaning up…": "Se curăță…",
   "Repairing…": "Se repară…",
@@ -5887,5 +5886,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. E deja pe panoul tău. Cum să încapă?",
   "Over your limit: each new sound you add asks what to do with it.": "Peste limită: fiecare sunet nou pe care îl adaugi te întreabă ce să facă cu el.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Când un sunet nou duce biblioteca ta peste limita asta, Onion Board îl păstrează și te întreabă ce să facă.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Apasă pe Descrie o voce în Voce ca să creezi o voce dintr-o scurtă descriere, încearcă 20 de voci AI noi și 21 de preseturi offline și vezi tot traseul semnalului în Editare voce."
 }
