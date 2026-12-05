@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from urllib.parse import quote
 
+from shiboken6 import isValid as qt_valid
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
@@ -172,6 +173,8 @@ class RadioDirectory(QObject):
             # directory: when that was the last hold, the directory went mid-way through
             # and freed the reply a second time (Qt aborted). So it's the network
             # manager's to free now, not the directory's.
+            if not qt_valid(reply):   # the window closed mid-way: freed with the
+                return                # directory, its answer goes nowhere
             reply.setParent(_the_nam(direct))
             reply.deleteLater()
             if reply.error() != QNetworkReply.NetworkError.NoError:

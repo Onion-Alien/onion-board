@@ -453,7 +453,8 @@ def test_switching_radio_off_swaps_the_tab_and_stops_a_station(window, monkeypat
         assert window.radio_page.currentWidget() is window.radio
     finally:
         net.configure_features()
-    assert isinstance(window.radio, RadioTab)   # back on: built again
+    window.tabctl.load_tab("radio")   # back on: built again when it's next opened
+    assert isinstance(window.radio, RadioTab)
 
 
 def test_remote_page_copies_an_ai_prompt_with_the_key_only_when_ticked(window):  # noqa: F811

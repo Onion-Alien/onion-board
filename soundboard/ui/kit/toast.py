@@ -98,11 +98,17 @@ def animations_on() -> bool:
 
 
 class _Spinner(QWidget):
-    """The "busy" card's icon: an arc going round (still when animations are off)."""
+    """The "busy" card's icon: an arc going round (still when animations are off).
+    `ring` is the circle's width: 13 on a toast, bigger on a tab still loading
+    (taboff.TabLoading)."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, ring: int = 13):
         super().__init__(parent)
-        self.setFixedSize(18, LINE)
+        self._ring = ring
+        if ring == 13:
+            self.setFixedSize(18, LINE)
+        else:
+            self.setFixedSize(ring + 6, ring + 6)
         self._angle = 0
         # (PySide takes properties and signals as keywords; the stubs don't know)
         self._timer = QTimer(self, interval=33, timeout=self._step)   # pyright: ignore[reportCallIssue]
@@ -124,8 +130,12 @@ class _Spinner(QWidget):
         p = QPainter(self)
         snap_to_pixels(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = QRectF(2.5, (self.height() - 13) / 2, 13, 13)
-        pen = QPen(QColor(theme.T.get("border_hi", "#888")), 2.2)
+        d = self._ring
+        r = QRectF((self.width() - d) / 2 if d != 13 else 2.5, (self.height() - d) / 2, d, d)
+        ring = QColor(theme.T.get("border_hi", "#888"))
+        if d != 13:   # a page's: the ring faint, so the arc stands out in every theme
+            ring.setAlpha(70)
+        pen = QPen(ring, 2.2 if d == 13 else d / 10)
         p.setPen(pen)
         p.drawEllipse(r)
         pen.setColor(QColor(theme.T.get("accent", "#7c5cff")))

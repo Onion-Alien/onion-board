@@ -99,6 +99,24 @@ class _FxOff(QObject):
         return savedvoices.Store().merge(raw)
 
 
+class TabLoading(TabOff):
+    """A tab not made yet (TabControl.LAZY): an empty page with a circle going round,
+    swapped for the real tab the first time it's opened (TabControl.load_tab). A board
+    that never opens the tab never builds it, so it costs no memory. Until then it
+    answers the window as an idle tab would."""
+
+    def __init__(self, key: str):
+        super().__init__()
+        from soundboard.ui.kit.toast import _Spinner
+        self.key = key
+        v = QVBoxLayout(self)
+        v.addStretch(1)
+        self.spinner = _Spinner(self, ring=36)
+        self.spinner.setAccessibleName(_("Loading…"))
+        v.addWidget(self.spinner, 0, Qt.AlignmentFlag.AlignCenter)
+        v.addStretch(1)
+
+
 class VoiceOff(TabOff):
     """The Voice tab switched off: the mic goes out unchanged."""
 

@@ -385,6 +385,11 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
               "here. Nothing to install on the phone.")))
         tab =mw.cfg.tab if 0 <= mw.cfg.tab < mw.tabs.count() else 0
         mw.tabs.setCurrentIndex(tab if mw.tabs.isTabVisible(tab) else 0)
+        # the tab it opens on is made now, behind the loading screen; the others made
+        # only when first opened (TabControl.LAZY)
+        if TAB_KEYS[mw.tabs.currentIndex()] in mw.tabctl.LAZY:
+            mw.tabctl.load_tab(TAB_KEYS[mw.tabs.currentIndex()])
+        mw.tabs.currentChanged.connect(mw.tabctl._open_lazy)
         mw.tabctl._focus_open_tab()
         mw.tabs.currentChanged.connect(lambda i: mw.set_option("tab", i))
         mw.tabs.currentChanged.connect(mw.tabctl._count_tab)   # names only (usage.py)

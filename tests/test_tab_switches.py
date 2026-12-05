@@ -40,6 +40,7 @@ def test_off_hides_the_tab_and_on_builds_it_again(window):
     assert w.tabs.count() == len(TABS)    # every tab keeps its place
     for key, cls in REAL.items():
         w.tabctl.set_tab_on(key, True)
+        w.tabctl.load_tab(key)   # (Radio, Apps, Store, Pocket: made when first opened)
         i = TAB_INDEX[key]
         assert isinstance(getattr(w, key), cls) and w.tabs.isTabVisible(i)
         page = w.radio_page if key == "radio" else getattr(w, key)
@@ -308,6 +309,8 @@ def test_importing_settings_switches_the_tabs_live(window, qapp):
     assert not window.tabs.isTabVisible(TAB_INDEX["voice"])
     assert window.engine.voice_chain is None
     window.impctl._apply_backup_settings({"tabs_off": []})
+    assert isinstance(window.radio, taboff.TabLoading)   # made when it's first opened
+    window.tabctl.load_tab("radio")
     assert isinstance(window.voice, VoicePanel) and isinstance(window.radio, RadioTab)
     assert window.tabs.isTabVisible(TAB_INDEX["voice"])
     assert window.engine.voice_chain is window.voice.chain
@@ -396,6 +399,7 @@ def test_off_on_cycles_leave_nothing_behind(window, qapp, fake_watch):
     for key in taboff.KEYS:   # once round, so every count below is a settled one
         w.tabctl.set_tab_on(key, False)
         w.tabctl.set_tab_on(key, True)
+        w.tabctl.load_tab(key)   # (Radio, Apps, Store, Pocket: as if opened)
     w.load_triggers()         # (already in: does nothing)
 
     def counts():
@@ -433,6 +437,7 @@ def test_off_on_cycles_leave_nothing_behind(window, qapp, fake_watch):
             w.tabctl.set_tab_on(key, False)
             assert w.engine.voice_chain is (None if key == "voice" else w.voice.chain)
             w.tabctl.set_tab_on(key, True)
+            w.tabctl.load_tab(key)   # (Radio, Apps, Store, Pocket: as if opened)
             assert isinstance(getattr(w, key), REAL[key])
             if key == "triggers":   # switched back on: Onion Watch is loaded again at once
                 assert not w.triggers.pending and w.triggers.panel is not None
@@ -476,6 +481,9 @@ def test_off_from_the_start_then_on_and_off_again(qapp, app_dir, monkeypatch, fa
         for _ in range(2):
             for key, cls in REAL.items():
                 w.tabctl.set_tab_on(key, True)
+                if key in w.tabctl.LAZY:   # made when it's first opened
+                    assert isinstance(getattr(w, key), taboff.TabLoading)
+                    w.tabctl.load_tab(key)
                 assert isinstance(getattr(w, key), cls)
                 assert w.tabs.isTabVisible(TAB_INDEX[key])
             assert w.engine.voice_chain is w.voice.chain
