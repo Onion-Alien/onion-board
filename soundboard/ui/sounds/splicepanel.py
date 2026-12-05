@@ -13,7 +13,6 @@ import tempfile
 import threading
 from pathlib import Path
 
-import numpy as np
 import soundfile as sf
 from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QPainter
@@ -22,7 +21,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QGraphicsDropShadowEffect,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
-from soundboard.audio import soundfx
+from soundboard.audio import bakenative, soundfx
 from soundboard.audio.engine import SR
 from soundboard.core import usage
 from soundboard.i18n import _, ngettext
@@ -352,17 +351,10 @@ class SpliceBar(QWidget):
 
         def work():
             try:
-                x = soundfx.render(load_original(meta), fx) * gain
-                ends = np.ones(len(x), np.float32)   # the sound's fades, as it plays
-                for k, rising in ((min(int(fi * SR), len(x)), True),
-                                  (min(int(fo * SR), len(x)), False)):
-                    if k > 0:
-                        ramp = np.linspace(0, 1, k, dtype=np.float32)
-                        if rising:
-                            ends[:k] = ramp
-                        else:
-                            ends[len(x) - k:] = np.minimum(ends[len(x) - k:], ramp[::-1])
-                x = np.clip(x * ends[:, None], -1.0, 1.0)
+                x = soundfx.render(load_original(meta), fx)
+                # the sound's volume and fades, as it plays (in C++, in place)
+                x = bakenative.fades(x, gain, min(int(fi * SR), len(x)),
+                                     min(int(fo * SR), len(x)))
                 folder = Path(tempfile.gettempdir()) / "OnionBoard clips"
                 folder.mkdir(exist_ok=True)
                 path = folder / f"{safe_name(name)}.wav"

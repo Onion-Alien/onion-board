@@ -7,8 +7,9 @@ Nyquist (dsp.matched_biquad), so the 6 kHz and 12 kHz bands sound the same at
 slider or switching a preset crossfades from the old curve to the new over ~20 ms
 (dsp.SmoothSos): no clicks or thumps, even on the bass shelf.
 
-One EQ instance per audio path (it keeps filter memory between blocks), all
-sharing the same band gains.
+The filter itself runs in C++ (native/engine/obengine.cpp's Eq, on each output's sounds
+bus and mic): this module designs it. The Python filter it's tested against is
+reference.mixlegacy.EQ.
 """
 from __future__ import annotations
 
@@ -72,41 +73,3 @@ def response_db(gains: list[float], freqs: np.ndarray, rate: int = 48000) -> np.
         return np.zeros_like(freqs, dtype=float)
     h = dsp.sos_response(_rows(gains, rate), freqs, rate)
     return 20 * np.log10(np.abs(h) + 1e-12)
-
-
-class EQ:
-    """Stateful stereo EQ for one audio path at one sample rate."""
-
-    def __init__(self, rate: int, fade_in: bool = False):
-        """`fade_in`: switched on mid-stream, so the first block fades in from the dry
-        signal instead of jumping to the EQ'd one."""
-        self.rate = rate
-        self._filter = dsp.SmoothSos()
-        self._filter.fresh = not fade_in
-        self._sos = None
-        self._gains = None
-
-    @property
-    def idle(self) -> bool:
-        """Off (or flat) and done fading: passing audio through untouched."""
-        return self._filter.idle
-
-    def process(self, x: np.ndarray, gains: list[float] | None) -> np.ndarray:
-        """`gains` None: off. The EQ'd sound fades back to the dry one (a switch
-        straight to it clicked), then the audio passes through untouched (idle)."""
-        if gains is None:
-            self._sos = self._gains = None
-            if self._filter.idle:
-                return x
-            if x.dtype != np.float32:
-                x = x.astype(np.float32)
-            return self._filter.run(x, None, axis=0)
-        if gains != self._gains:
-            self._gains = list(gains)
-            self._sos = design(self._gains, self.rate)
-        if self._sos is None and self._filter.idle:
-            return self._filter.run(x, None)       # flat: straight through
-        if x.dtype != np.float32:
-            x = x.astype(np.float32)
-        # float32 in, float32 sos and state -> float32 out, no conversion
-        return self._filter.run(x, self._sos, axis=0)

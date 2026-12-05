@@ -4916,3 +4916,146 @@ OB_API float ob_mic_in(const float *in, int frames, int ch, float *out, double *
     }
     return pk;
 }
+
+// ------------------------------------------------------------------ the live effects on their own
+// One livefx.LiveFx outside the lanes, on Python's thread: what a sound's Save bakes (soundfx) and
+// the start-up warm-up run, the same fx_process the sounds bus runs, over a block of any length.
+
+namespace {
+
+struct SoloFx {
+    LiveFx f;
+    Params p;            // only fx_echo_lp, fx_rev_hp and fx_os are read
+    double busy_vol;     // the volume a block's pieces glide to (scratch)
+};
+
+}  // namespace
+
+// echo_lp, rev_hp, os: the fixed filters (Params.fx_echo_lp, fx_rev_hp, fx_os); volume: the
+// sound's own volume it starts at (1 = 100 %). nullptr: bad arguments or no memory.
+OB_API void *ob_fx_new(const Sos *echo_lp, const Sos *rev_hp, const float *os, double volume) {
+    if (!echo_lp || !rev_hp || !os || echo_lp->n < 0 || echo_lp->n > MAX_SEC || rev_hp->n != 1 ||
+        !(volume >= 0.0 && volume <= 16.0))
+        return nullptr;
+    SoloFx *s = new (std::nothrow) SoloFx();
+    if (!s)
+        return nullptr;
+    fx_clear(s->f);
+    s->f.made = 1;
+    s->f.gain = volume;
+    s->p.fx_echo_lp = *echo_lp;
+    s->p.fx_rev_hp = *rev_hp;
+    std::memcpy(s->p.fx_os, os, sizeof(float) * OS_TAPS);
+    return s;
+}
+
+OB_API void ob_fx_free(void *h) {
+    delete static_cast<SoloFx *>(h);
+}
+
+// LiveFx.process: x (n stereo frames) through the effects set by s into y. rest 0: never rests
+// (LiveFx.REST = False). 1 = y written, 0 = resting (zeros in, y not written: it's x), -1 = bad.
+OB_API int ob_fx_run(void *h, const FxSet *s, const float *x, float *y, i64 n, int rest) {
+    if (!h || !s || !x || !y || n < 0 || s->shelf.n < 0 || s->shelf.n > MAX_SEC ||
+        s->crunch_lp.n < 0 || s->crunch_lp.n > MAX_SEC)
+        return -1;
+    SoloFx &o = *static_cast<SoloFx *>(h);
+    LiveFx &f = o.f;
+    if (rest && f.resting && fx_same(f, *s)) {
+        bool silent = true;
+        for (i64 i = 0; i < n * CH && silent; ++i)
+            silent = x[i] == 0.0f;
+        if (silent)
+            return 0;
+    }
+    if (n)
+        std::memcpy(y, x, sizeof(float) * (size_t)n * CH);
+    // the pieces' volumes on the block's one glide (LiveFx._volume ramps over the whole block)
+    const double was = f.gain, to = s->volume;
+    FxSet piece = *s;
+    for (i64 at = 0; at < n; at += CHUNK) {
+        const int m = (int)(n - at < CHUNK ? n - at : CHUNK);
+        piece.volume = at + m == n ? to : was + (to - was) * (double)(at + m) / (double)n;
+        const bool flushing = f.flush >= 0;
+        fx_process(f, piece, o.p, y + at * CH, m);
+        if (flushing && f.flush < 0)   // a flush ended inside the block: the effects start
+            piece.k[K_CRUNCH] = piece.k[K_ECHO] = piece.k[K_REVERB] = 0.0;   // at the next one
+        if (!rest)
+            f.resting = f.still = 0;
+    }
+    if (f.resting)   // (rested on a piece's volume: it's the block's own one now)
+        fx_snapshot(*s, f.rest_k);
+    return 1;
+}
+
+// LiveFx.flush: the echo and reverb tails fade out, then every effect starts from silence
+OB_API void ob_fx_flush(void *h) {
+    if (!h)
+        return;
+    LiveFx &f = static_cast<SoloFx *>(h)->f;
+    bool any = false;
+    for (int k = 0; k < FX_N; ++k)
+        any = any || f.has[k];
+    if (any) {
+        f.flush = 0;
+        f.resting = 0;
+    }
+}
+
+// bit 0: idle (LiveFx.idle), bit 1: resting at s (LiveFx.resting; s nullptr: at anything)
+OB_API int ob_fx_state(void *h, const FxSet *s) {
+    if (!h)
+        return 0;
+    LiveFx &f = static_cast<SoloFx *>(h)->f;
+    return (fx_idle(f) ? 1 : 0) | (f.resting && (!s || fx_same(f, *s)) ? 2 : 0);
+}
+
+// sendfx.Ducker.process at any rate, on Python's thread. st: floor_db, gain_db, held (s),
+// heard, talking (5 doubles, updated). mic: m samples of the mic block (any channels), nullptr
+// or m 0: none. n: the block's frames. ramp 0: only the state moves. Returns 0: gain 1 all
+// along (g untouched), 1: g[0] all along, 2: g[0..n) a ramp; -1: bad arguments.
+OB_API int ob_duck(double *st, const float *mic, i64 m, i64 n, int rate, double depth_db,
+                   int ramp, float *g) {
+    if (!st || n < 0 || m < 0 || rate <= 0 || (m && !mic) || (ramp && n && !g))
+        return -1;
+    const double dt = (double)n / (double)rate;
+    double &floor_db = st[0], &gain_db = st[1], &held = st[2];
+    bool talking = false;
+    if (mic && m) {
+        double sq = 0.0;
+        for (i64 i = 0; i < m; ++i)
+            sq += (double)mic[i] * (double)mic[i];
+        const double lvl = 10.0 * log10(sq / (double)m + 1e-12);
+        if (st[3] == 0.0) {   // the first mic block: the floor starts from it
+            st[3] = 1.0;
+            floor_db = lvl;
+        }
+        if (lvl < floor_db)
+            floor_db += (lvl - floor_db) * (dt / 0.2 < 1.0 ? dt / 0.2 : 1.0);
+        else
+            floor_db += (lvl - floor_db) < 3.0 * dt ? lvl - floor_db : 3.0 * dt;   // 3 dB/s
+        const double need = floor_db + 12.0 > -50.0 ? floor_db + 12.0 : -50.0;
+        talking = lvl > need;
+    }
+    st[4] = talking ? 1.0 : 0.0;
+    held = talking ? 0.35 : (held - dt > 0.0 ? held - dt : 0.0);
+    const double target = (depth_db < 0.0 && held > 0.0) ? depth_db : 0.0;
+    const double g0 = gain_db;
+    if (target == 0.0 && g0 == 0.0)
+        return 0;
+    const double tau = target < g0 ? 0.03 : 0.4;
+    double g1 = target + (g0 - target) * exp(-dt / tau);
+    if (fabs(g1 - target) < 0.05)
+        g1 = target;
+    gain_db = g1;
+    if (!ramp)
+        return 0;
+    if (g1 == g0) {
+        g[0] = (float)pow(10.0, g1 / 20.0);
+        return 1;
+    }
+    const double step = (g1 - g0) / (double)n;   // (np.linspace's steps, its end exact)
+    for (i64 i = 0; i < n; ++i)
+        g[i] = (float)pow(10.0, (i + 1 == n ? g1 : (double)(i + 1) * step + g0) / 20.0);
+    return 2;
+}

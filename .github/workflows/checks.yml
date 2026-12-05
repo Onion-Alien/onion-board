@@ -164,7 +164,7 @@ jobs:
           # main after a merge); the nightly and a manual run always
           mic=true
           if [ "$changed" != ALL ] && ! grep -qE \
-              '^(native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/test_directmic\.py|tests/test_native(dsp|engine|voice)\.py|tests/test_micpump\.py|soundboard/audio/native(dsp|engine)\.py|soundboard/voicefx/native\.py|soundboard/audio/enginenative\.py|soundboard/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
+              '^(native/|scripts/directmic/(build|check|fuzz)_directmic\.py|scripts/buildtools/(build|fuzz)_(dsp|engine)\.py|tests/test_directmic\.py|tests/test_native(dsp|engine|voice)\.py|tests/test_micpump\.py|soundboard/audio/native(dsp|engine|fx)\.py|tests/test_mixnative\.py|soundboard/voicefx/native\.py|soundboard/audio/enginenative\.py|soundboard/mic/(directmic|micbase|micring|micstate|micadmin)\.py|\.github/workflows/checks\.yml)' <<< "$changed"; then
             mic=false
           fi
           echo "mic=$mic" >> "$GITHUB_OUTPUT"
@@ -407,7 +407,7 @@ jobs:
         if: matrix.part == 'tests'
         env:
           QT_QPA_PLATFORM: offscreen
-        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_livefx.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py
+        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_livefx.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py tests/test_mixnative.py
       - name: Fuzz (60 s)
         if: matrix.part == 'checks'
         run: .venv\Scripts\python scripts/directmic/fuzz_directmic.py 60 2

@@ -25,7 +25,7 @@ _lock = threading.Lock()
 def _warm() -> None:
     import soxr
 
-    from soundboard.audio import livefx
+    from soundboard.audio import nativefx
     from soundboard.audio.engineparts import CH, SR
 
     block = np.ascontiguousarray(
@@ -34,20 +34,19 @@ def _warm() -> None:
     # the same NumPy warnings a real toggle would raise (a filter design's divide), but
     # on this thread only, so warming up doesn't print them at every start
     with np.errstate(all="ignore"):
-        # every live effect on one sound at once: the shelf (bass / treble / muffle),
-        # distortion, echo, reverb and the over-100 % volume limiter. Two blocks: a few
-        # effects only build their state once they're first asked for.
-        fx = {"bass": 4.0, "treble": 3.0, "muffle": 20.0, "crunch": 50.0,
-              "echo": 40.0, "reverb": 40.0, "volume": 150.0}
-        lf = livefx.LiveFx(SR)
-        for _ in range(2):
-            lf.process(block, fx)
-
-        # the pitch shifter and a live stage, as a sound's own live stage runs them
-        stage = livefx.SoundStage(SR)
-        st = (1.0, 4.0, ({"bass": 4.0},), 1.0)
-        for _ in range(2):
-            stage.process(block, st)
+        # every live effect on one sound at once, in the engine's C++ (nativefx: the code
+        # the sounds bus runs, paged in): the shelf (bass / treble / muffle), distortion,
+        # echo, reverb and the over-100 % volume limiter. Two blocks: a few effects only
+        # build their state once they're first asked for.
+        fx = {"bass": 4.0, "treble": 3.0, "muffle": 0.2, "crunch": 0.5,
+              "echo": 0.4, "reverb": 0.4, "volume": 150.0}
+        try:
+            lf = nativefx.LiveFx(SR)
+        except nativefx.NativeMissing:
+            lf = None   # (nothing plays without the engine: nothing to warm)
+        if lf is not None:
+            for _ in range(2):
+                lf.process(block, fx)
 
         # a sample-rate change, as the engine resamples (tape speed, a device off 48 kHz)
         rs = soxr.ResampleStream(SR, 44100, CH, dtype="float32", quality="HQ")

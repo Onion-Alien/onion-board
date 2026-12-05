@@ -281,8 +281,8 @@ class _Reader:
 
     def _kept(self, j: int) -> Generator[np.ndarray, None, None]:
         """The kept parts back to back (soundfx.trim / join) from frame j of them on."""
+        from soundboard.audio import bakenative
         p = self.plan
-        ramp = np.linspace(0.0, 1.0, p.ramp, endpoint=False, dtype=F32)
         for a, b, r_in, r_out in p.parts:
             size = b - a
             if j >= size:
@@ -296,14 +296,14 @@ class _Reader:
                     if len(x) > left:
                         x = x[:left]
                     if r_in or r_out:
-                        x = x.copy()
+                        x = np.array(x, F32)   # (a copy: the ramps go on in place)
                         if r_in and at < p.ramp:   # rises from silence over its first JOIN_S
                             k = min(p.ramp - at, len(x))
-                            x[:k] *= ramp[at:at + k, None]
+                            bakenative.ramp(x[:k], p.ramp, at)
                         if r_out and at + len(x) > size - p.ramp:   # falls over its last
                             lo = max(at, size - p.ramp)
-                            t = np.arange(lo, at + len(x)) - (size - p.ramp)
-                            x[lo - at:] *= ramp[::-1][t][:, None]
+                            bakenative.ramp(x[lo - at:], p.ramp, lo - (size - p.ramp),
+                                            down=True)
                     at += len(x)
                     left -= len(x)
                     yield x
@@ -324,7 +324,7 @@ class _Reader:
 
     def run(self, k: int) -> Generator[np.ndarray, None, None]:
         """The stream from frame k to its end, in pieces of any size."""
-        from soundboard.audio import dsp
+        from soundboard.audio import bakenative, dsp
         p = self.plan
         k = min(max(int(k), 0), p.n)
         if p.sos is not None:
@@ -342,10 +342,8 @@ class _Reader:
                 x, skip = x[d:], skip - d
                 if not len(x):
                     continue
-            if p.gain is not None:
-                x = x * p.gain
-            if p.clip:
-                x = np.clip(x, -1.0, 1.0)
+            if p.gain is not None or p.clip:   # (in C++, on a copy: x may be the file's)
+                x = bakenative.scale(np.array(x, F32), mul=p.gain, clip=p.clip)
             yield np.ascontiguousarray(x, dtype=F32)
 
 
