@@ -1,7 +1,9 @@
 """Long sounds played straight from their own files (soundboard.sounds.stream): the same
 samples as the decoded copy they replace, never a wait on the audio thread, silence
 where a second isn't decoded yet, and no decoded copy of them left in the cache."""
+import gc
 import time
+import weakref
 from types import SimpleNamespace
 
 import numpy as np
@@ -435,6 +437,49 @@ def test_a_stream_reads_like_an_array_for_everything_else(tmp_path):
     assert np.array_equal(np.asarray(part), full[10 * SR:10 * SR + int(3 * 1.2 * SR)])
     with pytest.raises(AttributeError):
         _ = s.flags               # never read whole just to look at its memory layout
+
+
+def test_a_whole_read_is_let_go_once_its_caller_drops_it(tmp_path):
+    """The read-ahead leftover is its own copy: it never keeps the whole song alive."""
+    p = song(tmp_path / "s.wav", 40.0)
+    s = stream.open_stream(meta_of(p))
+    x = np.asarray(s)
+    assert len(x) == len(s)
+    base = weakref.ref(x.base if x.base is not None else x)
+    del x
+    gc.collect()
+    assert base() is None
+    s.read(SR, SR + 100)                       # a part read keeps only its small leftover
+    assert s._core._read_buf.base is None
+    s._core.tidy(time.monotonic() + stream.IDLE_S + 1)
+    assert len(s._core._read_buf) == 0 and s._core._read_pos == -1
+
+
+def test_a_read_past_what_the_file_holds_is_padded_with_silence(tmp_path):
+    p = song(tmp_path / "s.wav", 40.0)
+    s = stream.open_stream(meta_of(p))
+    full = decoded(p)
+    core = s._core
+    n = core.n
+    core.n = n + 1000                          # it said it was longer than it decodes to
+    got = core.read(n - 500, n + 1000)
+    assert got.shape == (1500, 2)
+    assert np.array_equal(got[:500], full[n - 500:n]) and not got[500:].any()
+
+
+def test_part_back_to_back_and_seek_reads_match_the_file(tmp_path):
+    p = song(tmp_path / "s.wav", 40.0)
+    s = stream.open_stream(meta_of(p))
+    full = decoded(p)
+    core = s._core
+    a = 5 * SR + 17
+    for n in (100, 4800, 1, 3 * SR + 5, 777):     # back to back: each starts where the last ended
+        assert np.array_equal(core.read(a, a + n), full[a:a + n]), (a, n)
+        a += n
+    for a, n in ((30 * SR + 3, 2000), (2, 500), (30 * SR + 3, 2000), (len(full) - 300, 300)):
+        assert np.array_equal(core.read(a, a + n), full[a:a + n]), (a, n)   # seeks
+    s._core.tidy(time.monotonic() + stream.IDLE_S + 1)
+    assert np.array_equal(core.read(a, a + n), full[a:a + n])   # after it let go: reopens
 
 
 def test_old_storage_settings_load_and_save_as_they_were(app_dir):
