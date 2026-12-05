@@ -150,7 +150,6 @@ class EngineNative:
         eq_gains: list[float] | None
         eq_target: str
         dest: Any
-        _sfx: dict
         _play_take: Any
         play_take_out: str
         direct_mode: int
@@ -755,7 +754,10 @@ class EngineNative:
                     nat.ring_end(lane, nativeengine.RING_SENT, clear=True)   # its reader drops it)
                 self._sent_since = time.monotonic()
                 self._sent_want = True
-            if cur != "sent" and nat.heard(lane):
+            fading_in = self._nat_mon_next is not None and self._nat_mon_next[0] == "sent"
+            # (once it's filled and the fade has begun, it goes on: main hands its blocks
+            # over in bunches, so the cushion dips between them and would call it off again)
+            if cur != "sent" and nat.heard(lane) and not fading_in:
                 queued = nat.ring_stats(lane, nativeengine.RING_SENT)[2]
                 if (queued < int(0.025 * nativeengine.RATE) + 480
                         and time.monotonic() - self._sent_since <= self.SENT_FILL_S):
@@ -1330,7 +1332,7 @@ class NativeCopy:
     """Setup -> Devices -> Also play on, played by the native engine: a lane of its own on
     that device (LANE_COPY + k) with nothing on it but what the send lane plays, handed
     over in C++ (Params.copies) into its RING_SENT, which follows the drift between the two
-    clocks. What Python's own send mix makes comes in through write(). As CableTap."""
+    clocks. (write(): the tests' reference mixers hand it their send mix.)"""
 
     def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False):
         free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)
@@ -1347,7 +1349,7 @@ class NativeCopy:
 
     @property
     def last_cb(self) -> float:
-        """(the watchdog: devicelist.CableTap's) now while its stream plays, else never."""
+        """(for the watchdog) now while its stream plays, else never."""
         return time.monotonic() if self.nat.alive(self.lane) else 0.0
 
     def write(self, mix: np.ndarray, rate: int = 0):

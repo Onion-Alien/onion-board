@@ -933,27 +933,14 @@ def test_the_engine_hands_hearing_yourself_and_levelling_to_the_pump(eng, monkey
     assert not eng._nat_hear
 
 
-def test_also_play_on_opens_on_the_native_engine_or_python(eng, monkeypatch):
-    from soundboard.audio import engine as engmod
+def test_also_play_on_opens_a_lane_of_the_native_engine(eng, monkeypatch):
     from soundboard.audio import enginedevices
-    made = []
-
-    class Tap:
-        def __init__(self, name, latency):
-            self.name, self.last_cb = name, 0.0
-            made.append(name)
-
-        def close(self):
-            pass
-
-    monkeypatch.setattr(engmod, "CableTap", Tap)
     real = enginedevices.NativeCopy
     monkeypatch.setattr(enginedevices, "NativeCopy",
                         lambda nat, name: real(nat, name, null=True))
     eng.set_copy_devices(["Cable A"])
-    assert isinstance(eng.copies[0], real) and not made
-    eng.native = None   # no native engine: Python's
-    monkeypatch.setattr(type(eng), "PY_MIX", True)   # (the reference mixers' own copies)
+    assert isinstance(eng.copies[0], real)
+    eng.native = None   # no native engine: nothing to play it, so no copy
     eng.set_copy_devices(["Cable A", "Cable B"])
-    assert made == ["Cable B"]
+    assert [c.name for c in eng.copies] == ["Cable A"]
     eng.copies[0].close()

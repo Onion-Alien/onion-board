@@ -6,7 +6,6 @@ import os
 import numpy as np
 
 from soundboard.mic import destination, sharestore
-from soundboard.audio import engine as eng
 from soundboard.audio.engine import SR, Engine
 
 
@@ -20,7 +19,7 @@ def _mapped(path, seconds=3.0, amp=0.3):
 def _counting(monkeypatch):
     calls = []
     real = destination.cut_shares
-    monkeypatch.setattr(eng.destination, "cut_shares",
+    monkeypatch.setattr(destination, "cut_shares",
                         lambda d, r, *a, **k: calls.append(1) or real(d, r, *a, **k))
     return calls
 

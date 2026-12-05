@@ -248,6 +248,7 @@ def _declare(lib):
         ("ob_vfx_stats", [vp, vp], None),
         ("ob_vc_new", [i], vp),
         ("ob_vc_free", [vp], None),
+        ("ob_vc_ran", [vp], c_int64),
         ("ob_vc_set", [vp, vp, vp, i, i], i),
         ("ob_vc_reset", [vp], None),
         ("ob_vc_run", [vp, vp, i], i),

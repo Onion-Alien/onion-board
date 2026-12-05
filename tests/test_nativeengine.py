@@ -16,7 +16,7 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio import livefx, nativeengine, reference
+from soundboard.audio import livefx, nativeengine
 from soundboard.audio.engine import SR, Engine
 from soundboard.audio.engineparts import LivePitch, loop_xf, span
 from soundboard.audio.eq import EQ, design
@@ -67,28 +67,6 @@ def nat():
 def settle(n, lane=HEAR):
     """A block so queued commands are applied."""
     return n.render(lane, 1)
-
-
-def test_a_dll_that_wont_load_says_why_and_nothing_plays(monkeypatch, tmp_path, caplog):
-    """The app as it ships (no reference mixers): it starts, says why once, takes no sound
-    and leaves every output silent, without an error."""
-    monkeypatch.setattr(nativeengine, "_path", lambda: tmp_path / "nothing.dll")
-    monkeypatch.setattr(nativeengine, "_ONE", None)
-    monkeypatch.setattr(nativeengine, "_TRIED", False)
-    monkeypatch.setattr(nativeengine, "_WHY", None)
-    monkeypatch.setattr(Engine, "PY_MIX", False)
-    monkeypatch.setattr(Engine, "_cb_out", reference.APP_CB_OUT)   # (the app's own)
-    assert nativeengine.failed() is None   # (not tried yet)
-    with caplog.at_level(logging.ERROR, logger="soundboard"):
-        e = engine_for()
-    assert e.native is None and nativeengine.failed()
-    assert "no native playback engine" in caplog.text
-    assert e.play("pad", tone(), 1.0) is None and not e.voices
-    for cb in (e._cb_main, e._cb_mon, e._cb_obs):
-        o = np.ones((B, 2), np.float32)
-        cb(o, B, None, None)
-        assert not o.any()
-    assert not any(e.cb_errors.values())
 
 
 def test_a_missing_dll_isnt_loaded(tmp_path):

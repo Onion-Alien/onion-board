@@ -47,10 +47,9 @@ from typing import Any
 import numpy as np
 
 from soundboard.core import pollthread
-from soundboard.mic import destination, directmic
+from soundboard.mic import directmic
 from soundboard.audio import livefx, mapped
 from soundboard.audio.howl import HowlGuard
-from soundboard.audio.eq import EQ
 from soundboard.audio.sendfx import VoiceLeveler
 from soundboard.audio.enginedevices import EngineDevices
 from soundboard.audio.enginenative import EngineNative, NativeCopy
@@ -70,7 +69,6 @@ from soundboard.audio.engineparts import (
     DirectFifo,
     StreamResampler,
     peak,
-    LivePitch,
     AuxSource,
     Voice,
 )
@@ -79,16 +77,15 @@ from soundboard.audio.engineparts import (  # noqa: F401
     STALL_S, RETRY_S, BUFFER, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
     soft_limit,
     _AA_CACHE,
-    loud_boost, limit_peak, I16_SCALE, frames_of, loop_wrap, loop_xf,
+    loud_boost, I16_SCALE, frames_of, loop_wrap, loop_xf,
 )
 from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono  # noqa: F401
 
 # its parts; all they have is reached through this module too (engine.find_device,
-# engine.CableTap, ...): see _Parts
+# engine.output_stream, ...): see _Parts
 from soundboard.audio import devicelist, enginebus, nativeengine
 from soundboard.audio.devicelist import *  # noqa: F403
 from soundboard.audio.enginebus import *  # noqa: F403
-from soundboard.audio.devicelist import CableTap
 from soundboard.audio.enginebus import EngineBus
 
 log = logging.getLogger(__name__)
@@ -154,8 +151,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.eq_gains: list[float] | None = None   # None = EQ off
         self.eq_target = "voice"                   # 'voice' | 'sounds' | 'all'
         self.dest = None                           # destination.Dest shaping the sounds bus
-        self._dests: dict[str, destination.Processor] = {}
-        self._eqs: dict[tuple[str, str], EQ] = {}
         self.mic_check = False    # headphones also get your mic (= exactly what others hear)
         self.mon_voice_only = False   # ...but only your (changed) voice: the Voice tab's
         # Test voice: your changed voice in your headphones only, your mic silent for others
@@ -173,15 +168,11 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.limiter_on = True    # hold the send device's peaks at sendfx.CEILING_DB
         self._send: dict[tuple[str, str], Any] = {}   # (out, kind) -> its sendfx stage
         self._quiet: dict[str, int] = {}   # out -> frames of silence on its sounds bus
-        self._idle_n: dict[str, int] = {}  # out -> frames its sounds bus skipped (_bus_idle)
-        self._glides: dict = {}   # (out, what) -> the volume its last block ended at (_vol)
         self.sound_speed = 1.0        # live playback speed of every sound (0.25..4)
         self.sound_pitch = 0.0        # live pitch of every sound, semitones
         self.sound_keep_pitch = True  # speed changes leave the pitch alone
         self.sound_fx: dict = {}      # live effects on every sound (livefx), {} = none
         self.sound_live: dict[str, tuple] = {}   # sid -> its own livefx.Stage (set_sound_live)
-        self._spitch: dict[str, LivePitch] = {}
-        self._sfx: dict = {}          # out or (out, bus) -> livefx.LiveFx
         self._fx_gen: dict[str, int] = {}   # bus -> flushes asked for (stop_all, stop_radio)
         # the same live pitch / effects on the radio and on the Apps tab's programs
         # (one setting for all of them): no speed, they're live streams
@@ -189,13 +180,11 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.radio_fx: dict = {}
         self.apps_pitch = 0.0
         self.apps_fx: dict = {}
-        self._lpitch: dict[tuple[str, str], LivePitch] = {}
         # a voice setup from Live controls (soundboard.mic.livesetup): its voice changer
         # live on the sounds (one chain per output), the whole setup where the radio and
         # each captured program come in (one StreamVoice each)
         self.sound_voice: dict = {}   # a VoiceChain spec, {} = none
         self._sound_voice_gen = 0
-        self._svoice: dict[str, Any] = {}   # out -> (VoiceChain, gen it was set up for)
         self.radio_voice: Any = None   # livesetup.StreamVoice, or None
         self._apps_setup: tuple = (None, None, None, None)   # (setup, AI module, on_event, lang)
         self._aux_voice: dict = {}   # aux key -> livesetup.StreamVoice
@@ -212,7 +201,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.fifo_direct = DirectFifo()
         # Setup -> Devices -> Also play on: a copy of what others hear into each of these
         # (set_copy_devices). A new tuple each change: the audio thread reads it once.
-        self.copies: tuple[CableTap | NativeCopy, ...] = ()
+        self.copies: tuple[NativeCopy, ...] = ()
         self.copy_names: tuple[str, ...] = ()
         self._copy_try: dict[str, float] = {}
         # cable / copy devices already logged as failing to open: retried every RETRY_S,
@@ -275,8 +264,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._mic_pow = [0.0, 0.0]   # each mic channel's recent power (_mic_channels)
         self._mic_dead: int | None = None   # the mic channel found dead, if one is
         self._mon_fed = False        # the mic wrote to ring_mon last block (mic check)
-        self._mon_path = (False, False, False, False)   # what _mon played last block (see there)
-        self._mon_ramp = False       # _mon's send stage starts from silence next block
         # Hear what they hear: the headphones play the send mix itself, as _main made it,
         # instead of mixing it all over again (_mon_sent). Two devices, two clocks: the
         # ring bridges them with an adaptive cushion so bunched mic blocks don't starve it
@@ -284,7 +271,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                               grow_to_s=SENT_RING_S[2], auto_drift=True)
         self._rs_sent = StreamResampler(SR, SR)
         self._sent_want = False      # _mon reads ring_sent (or is about to): _main fills it
-        self._sent_on = False        # _mon plays from it
         self._sent_since = 0.0       # when _main was asked to fill it
         self._obs_fed = False        # ...and to ring_obs (your voice on the stream output)
         self._mic_rec: list[np.ndarray] | None = None          # mic during a test (see _mic)
@@ -300,12 +286,14 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # check compares it with what Discord plays back); None = off
         self.main_tap: list[np.ndarray] | None = None
         self._native_init()   # the native playback engine (enginenative)
-        if self.native is None and not self.PY_MIX:
+        if not self._can_play():
             log.error("no native playback engine (%s): sounds, the radio and programs "
                       "won't play", nativeengine.failed())
 
-    # True only in the tests: Python's reference mixers play (soundboard.audio.reference)
-    PY_MIX = False
+    def _can_play(self) -> bool:
+        """A sound can be heard: the native engine plays them all. (The tests' reference
+        mixers, soundboard.audio.reference, play them without it.)"""
+        return self.native is not None
 
     # ----------------------------------------------------------------- direct mic
     # (called on the direct-mic stream every block: opening it is in enginedevices.py)
@@ -461,19 +449,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             sv = self._aux_voice[key] = StreamVoice(on_event)
         sv.set_setup(setup, module, lang)
 
-    def _sound_voice_fx(self, out: str, x: np.ndarray) -> np.ndarray:
-        """The Live controls setup's voice changer on `out`'s sounds."""
-        spec, gen = self.sound_voice, self._sound_voice_gen
-        got = self._svoice.get(out)
-        if got is None or got[1] != gen:
-            chain = got[0] if got is not None else None
-            if chain is None:
-                from soundboard import voicefx
-                chain = voicefx.VoiceChain()
-            chain.configure(spec)
-            self._svoice[out] = got = (chain, gen)
-        return got[0].process(x, self.rates[out])
-
     def feed_aux(self, src: AuxSource, x: np.ndarray):
         """Push a chunk ((n, 2) float32 at SR) of a captured program's audio."""
         sv = self._aux_voice.get(src.key)
@@ -514,7 +489,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             # previews are for your ears only; with no headphone device open they must
             # not fall through to the send device (everyone in the call would hear them)
             outs = {"mon"} if "mon" in outs else set()
-        if not outs or (self.native is None and not self.PY_MIX):
+        if not outs or not self._can_play():
             return None   # (no native engine: nothing would be heard; said at start)
         with self.lock:
             existing = [v for v in self.voices if v.sid == sid and not v.stopping]

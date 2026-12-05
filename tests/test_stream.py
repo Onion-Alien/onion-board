@@ -11,6 +11,7 @@ import soxr
 
 from soundboard.audio import eq, soundfx
 from soundboard.audio import engine as eng
+from soundboard.mic import destination
 from soundboard.audio.engine import SR
 from soundboard.sounds import cachefiles, decoding, library, stream
 from soundboard.sounds.config import SoundMeta
@@ -301,7 +302,7 @@ def test_cut_shares_of_a_stream_are_kept_with_its_file(tmp_path, app_dir):
     s = stream.open_stream(meta_of(p))
     e = engine_with("main")
     got = e.cut_shares("s1", s, wait=True)
-    want = eng.destination.cut_shares(decoded(p), SR)
+    want = destination.cut_shares(decoded(p), SR)
     assert got.keys() == want.keys()
     assert all(abs(got[k] - want[k]) < 1e-3 for k in got)
     from soundboard.mic import sharestore
