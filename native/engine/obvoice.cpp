@@ -794,7 +794,7 @@ struct Effect {
 
 // scratch shared by one effect's block (each effect owns its own: no sharing between threads)
 struct Scratch {
-    float a[MAXB], b[MAXB], c[MAXB];
+    float a[MAXB];
 };
 
 // --- Compressor
@@ -1318,7 +1318,7 @@ const int KEY_NOTES[7] = {0, 2, 3, 5, 7, 8, 10};
 struct Pitch : Effect {
     int seq = 0, seek = 0, ovl = 0, xf = 1, lifter = 8, fsize = 0;
     float *fade_in = nullptr, *fade_out = nullptr;
-    float *hist = nullptr;  int hist_n = 0;
+    float *hist = nullptr;  int hist_n = 0, hist_at = 0;   // (a ring: the oldest at hist_at)
     float *dhist = nullptr; int dhist_n = 0;
     float *inb = nullptr;   int inb_n = 0, inb_cap = 0;
     float *mid = nullptr;
@@ -1335,7 +1335,7 @@ struct Pitch : Effect {
     int held = 0;
     double mix_g = 1.0;
     Filt aa;
-    // the formant stages (made when first wanted, then kept)
+    // the formant stages (made with the effect, switched on when first wanted)
     Stage fst, dst;
     bool fst_on = false, dst_on = false, fst_ok = false, dst_ok = false;
     // Blur
@@ -1353,7 +1353,7 @@ struct Pitch : Effect {
     bool has_note = false;
     double tune_note = 0.0;
     Scratch s;
-    float wet[MAXB], dry[MAXB], room[MAXB], env[MAXB], gm[MAXB];
+    float wet[MAXB], dry[MAXB], room[MAXB], gm[MAXB];
 
     bool alloc() {
         seq = (int)(rate * 30.0 / 1000), seek = (int)(rate * 10.0 / 1000), ovl = (int)(rate * 7.0 / 1000);
@@ -1408,6 +1408,7 @@ struct Pitch : Effect {
     }
     void reset(const double *p) override {
         memset(hist, 0, sizeof(float) * (size_t)hist_n);
+        hist_at = 0;
         memset(dhist, 0, sizeof(float) * (size_t)dhist_n);
         running = blend = false;
         wet_g = 0.0, ratio = 1.0, mixv = 1.0, formant = 1.0;
@@ -1488,21 +1489,32 @@ struct Pitch : Effect {
         }
         str_append(made, m);
     }
+    // the last hist_n samples heard, written at a moving index (no shifting every block)
     void remember(const float *x, int n) {
         if (n >= hist_n) {
             memcpy(hist, x + (n - hist_n), sizeof(float) * (size_t)hist_n);
+            hist_at = 0;
             return;
         }
-        memmove(hist, hist + n, sizeof(float) * (size_t)(hist_n - n));
-        memcpy(hist + (hist_n - n), x, sizeof(float) * (size_t)n);
+        int k = imin(n, hist_n - hist_at);
+        memcpy(hist + hist_at, x, sizeof(float) * (size_t)k);
+        memcpy(hist, x + k, sizeof(float) * (size_t)(n - k));
+        hist_at = (hist_at + n) % hist_n;
+    }
+    // the history's samples [from, from + count) in time order (0: the oldest) into out
+    void hist_copy(float *out, int from, int count) const {
+        int at = (hist_at + from) % hist_n;
+        int k = imin(count, hist_n - at);
+        memcpy(out, hist + at, sizeof(float) * (size_t)k);
+        memcpy(out + k, hist, sizeof(float) * (size_t)(count - k));
     }
     void prime(double r, const double *p) {
         reset_stretch(r, p);
-        memcpy(dhist, hist + (hist_n - dhist_n), sizeof(float) * (size_t)dhist_n);
+        hist_copy(dhist, hist_n - dhist_n, dhist_n);
         int head = str_n;
         int k = need(1.0 / r) + (int)((double)(head + seq) / r);
         int take_n = imin(k, hist_n);
-        memcpy(inb, hist + (hist_n - take_n), sizeof(float) * (size_t)take_n);
+        hist_copy(inb, hist_n - take_n, take_n);
         inb_n = take_n;
         int m = stretch(1.0 / r);
         if (m)
@@ -1574,7 +1586,7 @@ struct Pitch : Effect {
         double tune = p[P_TUNE];
         if (tune > 0) {
             int rn = hist_n + n;
-            memcpy(recent, hist, sizeof(float) * (size_t)hist_n);
+            hist_copy(recent, 0, hist_n);
             memcpy(recent + hist_n, x, sizeof(float) * (size_t)n);
             int lag = need(1.0 / dmax(base, 1e-3)) - t_window / 2;
             int end = imin(rn, imax(t_window, rn - imax(lag, 0)));
@@ -1838,13 +1850,17 @@ struct Tracker {
         memset(hist, 0, sizeof(float) * (size_t)len);
         f0 = 0;
     }
-    double update(const float *x, int n) {
+    // the history alone (no analysis): a block whose pitch nobody reads
+    void feed(const float *x, int n) {
         if (n >= len) {
             memcpy(hist, x + (n - len), sizeof(float) * (size_t)len);
         } else {
             memmove(hist, hist + n, sizeof(float) * (size_t)(len - n));
             memcpy(hist + (len - n), x, sizeof(float) * (size_t)n);
         }
+    }
+    double update(const float *x, int n) {
+        feed(x, n);
         f0 = ob_yin(hist, len, dec, tmin, tmax, sr, work);
         if (f0 < 0)
             f0 = 0;
@@ -3314,12 +3330,20 @@ struct Crit : Effect {
 
     // _Critter._listen: your loudness and pitch this block; true when a syllable starts
     bool listen(const float *x, int n) {
-        double f0 = tr.update(x, n);
+        double lv = np_rms32(x, n, sq);
+        bool loud = lv > GATE;
+        // the pitch is only read while you're loud (here and run_tune's `talking`): a quiet
+        // block just goes into the tracker's history, so the first word after it is right
+        double f0 = 0.0;
+        if (loud) {
+            f0 = tr.update(x, n);
+        } else {
+            tr.feed(x, n);
+            tr.f0 = 0.0;
+        }
         filled += n;
         if (filled < tr.len)
             f0 = 0.0;
-        double lv = np_rms32(x, n, sq);
-        bool loud = lv > GATE;
         peak = dmax(peak, lv);
         dip = dmin(dip, lv);
         since += sec(n);
@@ -4208,14 +4232,15 @@ struct Chain {
     bool has = false;
     std::atomic<int> want_reset{0};
     std::atomic<long long> ran{0};   // frames run (ob_vc_ran: a bank's set kept till well past)
-    float dry[MAXB], m[MAXB];
+    float dry[MAXB];
     // mixed-in voices (layers.Layer): each a chain of its own (effects made as asked for),
-    // its amount and the line that delays what went in to line up with it
+    // its amount and the line that delays what went in to line up with it (a ring of
+    // lcap + MAXB samples, written at lw: up to lcap of delay behind a block)
     Chain *sub[MAXL] = {};
     bool lpresent[MAXL] = {};
     double lamount[MAXL] = {};
-    float *lline[MAXL] = {}, *lboth[MAXL] = {};
-    int ldl[MAXL] = {}, lcap[MAXL] = {};
+    float *lring[MAXL] = {};
+    int ldl[MAXL] = {}, lcap[MAXL] = {}, lw[MAXL] = {};
     float ly[MAXB];
 };
 
@@ -4286,19 +4311,26 @@ void layer_run(Chain &c, int li, double amount, float *x, int n) {
     int delay = imax(0, (int)pyround(chain_latency(*sc) * c.rate));
     if (delay > c.lcap[li])
         delay = c.lcap[li];
-    const float *dry = x;
+    // dry: x delayed by `delay` (the ring's last `delay` samples, then x), read from `at`
+    const float *ring = nullptr;
+    int size = c.lcap[li] + MAXB, at = 0;
     if (delay == 0) {
         c.ldl[li] = 0;
     } else {
-        float *line = c.lline[li], *both = c.lboth[li];
-        if (c.ldl[li] != delay) {
-            memset(line, 0, sizeof(float) * (size_t)delay);
+        float *r = c.lring[li];
+        int w = c.lw[li];
+        at = w - delay < 0 ? w - delay + size : w - delay;
+        if (c.ldl[li] != delay) {   // a new delay: what's behind it starts silent
+            int k = imin(delay, size - at);
+            memset(r + at, 0, sizeof(float) * (size_t)k);
+            memset(r, 0, sizeof(float) * (size_t)(delay - k));
             c.ldl[li] = delay;
         }
-        memcpy(both, line, sizeof(float) * (size_t)delay);
-        memcpy(both + delay, x, sizeof(float) * (size_t)n);
-        memcpy(line, both + n, sizeof(float) * (size_t)delay);
-        dry = both;
+        int k = imin(n, size - w);
+        memcpy(r + w, x, sizeof(float) * (size_t)k);
+        memcpy(r, x + k, sizeof(float) * (size_t)(n - k));
+        c.lw[li] = w + n >= size ? w + n - size : w + n;
+        ring = r;
     }
     // numpy.linspace(a0, a1, n, dtype=float32), or a1
     double step = n > 1 ? (a1 - a0) / (double)(n - 1) : 0.0;
@@ -4307,7 +4339,13 @@ void layer_run(Chain &c, int li, double amount, float *x, int n) {
                    : i == n - 1 && n > 1 ? f32(a1)
                    : f32(step == 0.0 && n > 1 ? a0 + ((double)i / (double)(n - 1)) * (a1 - a0)
                                               : (double)i * step + a0);
-        x[i] = dry[i] + (y[i] - dry[i]) * am;
+        float d = x[i];
+        if (ring) {
+            d = ring[at];
+            if (++at == size)
+                at = 0;
+        }
+        x[i] = d + (y[i] - d) * am;
     }
 }
 
@@ -4453,7 +4491,7 @@ void chain_free(Chain *c) {
         delete f.load(std::memory_order_relaxed);
     for (int i = 0; i < MAXL; ++i) {
         chain_free(c->sub[i]);
-        ::free(c->lline[i]), ::free(c->lboth[i]);
+        ::free(c->lring[i]);
     }
     delete c;
 }
@@ -4526,15 +4564,15 @@ OB_API int ob_vc_layer(void *h, int index, const int *slots, const double *vals,
     }
     if (!c->sub[index]) {
         int cap = 2 * c->rate;   // (it lines up with up to 2 s of its effects' delay)
-        float *line = take<float>((size_t)cap), *both = take<float>((size_t)cap + MAXB);
+        float *ring = take<float>((size_t)cap + MAXB);
         Chain *s = new (std::nothrow) Chain();
-        if (!line || !both || !s) {
-            ::free(line), ::free(both);
+        if (!ring || !s) {
+            ::free(ring);
             delete s;
             return 0;
         }
         s->rate = c->rate;
-        c->lline[index] = line, c->lboth[index] = both, c->lcap[index] = cap;
+        c->lring[index] = ring, c->lcap[index] = cap, c->lw[index] = 0;
         c->sub[index] = s;
     }
     Chain *s = c->sub[index];

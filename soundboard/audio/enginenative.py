@@ -956,6 +956,7 @@ class EngineNative:
         when one of its effects has no C++ twin: the sounds play without it then)."""
         spec, gen = self.sound_voice, self._sound_voice_gen
         if not spec:
+            self._nat_sv = None   # (lets go of the last voice's effects)
             return False, None
         with self._nat_sv_lock:
             got = self._nat_sv
@@ -964,8 +965,12 @@ class EngineNative:
                 from soundboard.voicefx import native as vnative
                 chain = voicefx.VoiceChain()
                 chain.configure(spec)
-                chain.process(np.zeros((8, 2), np.float32), nativeengine.RATE)   # (made)
+                chain.settings_only(nativeengine.RATE)   # (no C++ copies: the lanes make theirs)
                 effects = chain._effects if chain.enabled else ()
+                if effects and not vnative.all_native(effects):
+                    # an effect that fails on silence is left out, as on its first block
+                    chain.process(np.zeros((8, 2), np.float32), nativeengine.RATE)
+                    effects = chain._effects if chain.enabled else ()
                 # (no effects: VoiceChain.process hands the sounds back as they are)
                 got = self._nat_sv = (gen, bool(effects),
                                       chain if vnative.all_native(effects) else None)
@@ -988,6 +993,8 @@ class EngineNative:
             on = nat.sound_voice(lane, pv.h)
         else:
             nat.sound_voice(lane, None)
+            if pv is None:
+                vnative.sound_voice_off(lane)
             on = False
             if does:
                 self._native_once(("sv", self._sound_voice_gen), "the voice on your sounds "
