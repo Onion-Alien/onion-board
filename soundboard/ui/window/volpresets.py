@@ -1,6 +1,6 @@
 """The Sounds tab's volume pop-up: a ▾ beside *Sounds for others* opens a small card
 with Quiet / Normal / Max and a box that takes an exact volume to two decimals
-(0.50 %: the slider's whole percents stopped at 1 %, still too loud for some).
+(0.50 %: the slider's whole percents stopped at 1 %, still too loud for one player).
 Its two arrow buttons, the arrow keys and the mouse wheel over it (no click first)
 step it: 0.1 % at a time under 10 %, 1 % from there up.
 It sets the same volume as the slider beside it (`VolumeControl.set_value`).
@@ -16,13 +16,14 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QDialog, QDoubleS
 from soundboard.i18n import _
 from soundboard.ui.kit import fit, icons
 from soundboard.ui.kit.panelcontrols import VolumeControl
+from soundboard.ui.window.responsive import touch
 
 TOP = 300.0   # % the box takes: as far as the slider goes
 
 
 def presets() -> list[tuple[str, float]]:
     """(name, %) for each preset button."""
-    return [(_("Quiet"), 2.0), (_("Normal"), 100.0), (_("Max"), TOP)]
+    return [(_("Quiet"), 50.0), (_("Normal"), 100.0), (_("Max"), TOP)]
 
 
 FINE_BELOW = 10.0   # % under which a step is FINE, not 1 %
@@ -59,6 +60,8 @@ class VolumePresetsButton(QPushButton):
 
     def __init__(self, vol: VolumeControl):
         super().__init__()
+        self._room = True   # off while the title is only its speaker icon (set_compact)
+        self._title: QLabel | None = None
         self.vol = vol
         self.setObjectName("iconbutton")
         self.setProperty("quiet", True)
@@ -131,6 +134,26 @@ class VolumePresetsButton(QPushButton):
         self.clicked.connect(self._toggle)
         vol.changed.connect(lambda _g: self._show_value())
 
+    def attach_title(self, title: QLabel):
+        """The bar's *Sounds for others* opens it too: a narrower window hides this ▾
+        first (set_compact), then turns the title into its speaker icon; either way the
+        title is the way in."""
+        self._title = title
+        title.setCursor(Qt.CursorShape.PointingHandCursor)
+        title.installEventFilter(self)
+
+    def set_compact(self, compact: bool):
+        """No room for the ▾ (or room again): it goes (or comes back), before the title's
+        words give way, so the bar is no wider than before it had one."""
+        self._room = not compact
+        group_shown = not self.vol.isHidden()
+        super().setVisible(self._room and group_shown)
+        touch(self)   # the bar's layouts measure again (responsive.hide does the same)
+
+    def setVisible(self, visible: bool):
+        # (responsive.hide shows and hides the volume group, this with it)
+        super().setVisible(visible and self._room)
+
     def _arrow(self, icon: str, tip: str, step: int) -> QPushButton:
         b = QPushButton()
         b.setObjectName("volstep")
@@ -159,6 +182,10 @@ class VolumePresetsButton(QPushButton):
     def eventFilter(self, obj, ev):
         if obj is self.pop and ev.type() == QEvent.Type.Hide:
             self._hidden_at = time.monotonic()
+        elif (obj is self._title and ev.type() == QEvent.Type.MouseButtonRelease
+              and ev.button() == Qt.MouseButton.LeftButton):
+            self._toggle()
+            return True
         return super().eventFilter(obj, ev)
 
     def _toggle(self):

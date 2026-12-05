@@ -104,3 +104,23 @@ def test_bar_shows_a_fraction_as_it_is(window):  # noqa: F811
     window.vol_sound.spin.setValue(40)   # typed in the bar: whole numbers again
     assert abs(window.cfg.sound_vol - 0.40) < 1e-9
     assert window.vol_sound.spin.text() == "40%"
+
+
+def test_narrow_bar_the_speaker_icon_opens_it(window):  # noqa: F811
+    """The ▾ gives way before Sounds for others' words do (the bar is no wider than before
+    it had one), and the title, words or speaker icon, opens the pop-up instead."""
+    from test_player_name_room import _fit_for, _settle
+    w = window
+    w.tabs.setCurrentWidget(w.sounds_page)
+    w.show()
+    b, title = w.vol_presets, w._transport_vol[1]
+    _fit_for(w, "Pick a sound", 900)
+    _settle()
+    assert title.text() == "" and title.isVisible() and not b.isVisible()
+    QTest.mouseClick(title, Qt.MouseButton.LeftButton)
+    pump()
+    assert b.pop.isVisible()
+    b.pop.hide()
+    _fit_for(w, "Pick a sound", 1500)
+    _settle()
+    assert title.text() and b.isVisible()
