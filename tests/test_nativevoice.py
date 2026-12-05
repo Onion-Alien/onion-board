@@ -881,6 +881,77 @@ def test_mixed_in_voices_sound_the_same_three_ways():
     np.testing.assert_allclose(np.concatenate(pump), want, atol=TOL * 5)
 
 
+def _three_ways(specs: list[dict]):
+    """Python's chain and the pump's own chain, through `specs` one after another (each for
+    an equal share of the voice): the pump's output, Python's."""
+    rate = nativeengine.RATE
+    x = voice(rate, 3.0)
+    cut = [len(x) * i // len(specs) // 480 * 480 for i in range(len(specs))] + [len(x)]
+    native.use(None)
+    py = voicefx.VoiceChain()
+    want = []
+    for i, s in enumerate(specs):
+        py.configure(s)
+        want.append(run_chain(py, x[cut[i]:cut[i + 1]], rate))
+    native.use(LIBS)
+    tw = voicefx.VoiceChain()
+    pv = native.PumpVoice(LIBS)
+    pump = []
+    for i, s in enumerate(specs):
+        tw.configure(s)
+        run_chain(tw, np.zeros(8, np.float32), rate)
+        assert pv.sync(tw)
+        if not i:
+            pv.reset()
+        pump += [pv.run(x[j:j + 480]) for j in range(cut[i], cut[i + 1], 480)]
+    return np.concatenate(pump), np.concatenate(want)
+
+
+def _pitched_layer(amount: float, semitones: float) -> dict:
+    s = spec("Cave", quiet=True)
+    s["effects"]["layers"] = {"stack": [
+        {"voice": "x", "on": True, "amount": amount,
+         "effects": {"pitch": {"on": True, "semitones": semitones}}}]}
+    return s
+
+
+@pytest.mark.parametrize("amount", [0.01, 0.4, 1.0])
+def test_a_mixed_in_voice_blends_like_python(amount):
+    """Hardly any of it, some of it and all of it (its delay line used, then not)."""
+    got, want = _three_ways([_pitched_layer(amount, 5)])
+    assert np.abs(want).max() > 0.01
+    np.testing.assert_allclose(got, want, atol=TOL * 5)
+
+
+def test_a_mixed_in_voice_whose_delay_changes_mid_play_is_python_s():
+    """Its pitch moved (so its delay), blended in, full, and back to partly."""
+    got, want = _three_ways([_pitched_layer(0.5, 5), _pitched_layer(0.5, -7),
+                             _pitched_layer(1.0, -7), _pitched_layer(0.3, 3)])
+    np.testing.assert_allclose(got, want, atol=TOL * 5)
+
+
+def test_pitch_switched_off_then_on_again_is_python_s():
+    """Its history keeps being written while it's off: the restart reads it back."""
+    rate = 48000
+    on = {q.key: q.default for q in REGISTRY["pitch"].params}
+    on.update(semitones=4, tune=0.6)
+    off = dict(on, semitones=0, tune=0, size=0)
+    a, b = REGISTRY["pitch"](rate, on), REGISTRY["pitch"](rate, on)
+    tw = native.Twin(b, LIBS)
+    x = voice(rate, 3.0)
+    ya, yb = np.zeros_like(x), np.zeros_like(x)
+    bl = list(blocks(len(x)))
+    for j, (s, e) in enumerate(bl):
+        if j * 3 == len(bl) or j * 3 == 2 * len(bl):
+            cfg = off if j * 3 == len(bl) else on
+            a.set_values(cfg)
+            b.set_values(cfg)
+        ya[s:e] = a.run(x[s:e].copy(), rate)
+        yb[s:e] = tw.run(b, x[s:e].copy())
+    assert np.abs(ya).max() > 0.01
+    np.testing.assert_allclose(yb, ya, atol=TOL)
+
+
 def test_a_mixed_in_voice_with_its_own_blend_stays_python():
     s = spec("Chipmunk")
     s["effects"]["layers"] = {"stack": [{"voice": "x", "on": True, "amount": 0.5, "effects": {
