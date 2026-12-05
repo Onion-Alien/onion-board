@@ -84,7 +84,7 @@ def test_the_real_mic_is_silenced_when_it_goes_straight_into_the_mic():
     assert gains[0] > 0 and gains[1] == 0
 
 
-def test_mic_block_reaches_headphones_only_while_listening():
+def test_mic_block_reaches_headphones_only_while_listening(reference_mixers):
     e = engine()
     e.mon_stream = object()
     e.names["mon"] = "fake mon"

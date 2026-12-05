@@ -490,13 +490,14 @@ class LegacyAux(AuxSource):
         lvl = peak(x)
         if not np.isfinite(lvl):
             x = finite(np.array(x, dtype=np.float32))
-        super().feed(x, main, mon, obs)
+        x = super().feed(x, main, mon, obs)
         if main:
             self.ring_main.write(self._rs_main(x))
         if mon:
             self.ring_mon.write(self._rs_mon(x))
         if obs:
             self.ring_obs.write(self._rs_obs(x))
+        return x
 
 
 def legacy_fields(e):
@@ -712,10 +713,11 @@ class LegacyFeeds:
             ring.clear()
 
     def stop_radio(self):
-        from soundboard.audio.engine import Engine
         for ring in (self.ring_rmain, self.ring_rmon, self.ring_robs):
             ring.fade_out()
-        Engine.stop_radio(_any(self))
+        e = _any(self)   # (Engine.stop_radio, which this one replaces in the fixture)
+        e._native_radio_end()
+        e._flush_fx("radio")
 
     def _open_direct(self, callback):
         from soundboard.audio.enginedevices import EngineDevices

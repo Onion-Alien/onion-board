@@ -233,7 +233,7 @@ def test_leveler_catches_a_shout_at_once():
     assert np.abs(y[BLOCK * 2:]).max() <= 10 ** (lv.PEAK_DB / 20) + 1e-4
 
 
-def test_engine_levels_the_voice_it_sends():
+def test_engine_levels_the_voice_it_sends(reference_mixers):
     e = engine_with("main", send_stage=True)
     e.main_stream = object()
     e.ring_main.prefill = 0
