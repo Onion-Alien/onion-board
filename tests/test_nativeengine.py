@@ -413,6 +413,20 @@ def test_a_sound_a_stalled_lane_still_holds_plays_again(nat, monkeypatch):
 
 
 @needs_dll
+def test_a_take_holds_only_what_came(nat):
+    """A recording keeps every block take() hands back: each its own few frames, not a
+    view into a 128 KB buffer."""
+    nat.params(HEAR, nativeengine.Params(take=1))
+    nat.play(HEAR, tone(), 1.0)
+    nat.render(HEAR, B)
+    a, b = nat.take(HEAR), nat.take(HEAR)
+    nat.render(HEAR, B)
+    c = nat.take(HEAR)
+    assert len(a) == B and len(b) == 0 and len(c) == B
+    assert a.base is None and a.nbytes == B * 8 and not np.shares_memory(a, c)
+
+
+@needs_dll
 def test_closing_every_lane_lets_go_of_everything(nat):
     nat.play(HEAR, tone(), 1.0, loop=True)
     settle(nat)
