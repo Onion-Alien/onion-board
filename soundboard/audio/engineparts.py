@@ -937,6 +937,7 @@ class Voice:
     nat_rate: int = 48000
     nat_wait: bool = False
     nat_line: dict = field(default_factory=dict)   # out -> the volume line its lane has
+    nat_refused: dict = field(default_factory=dict)   # out -> when its lane first refused it
 
     def __post_init__(self):
         self.pos = {o: 0 for o in self.data}

@@ -45,7 +45,7 @@ from soundboard.mic import destination, directmic
 from soundboard.audio import livefx, mapped
 from soundboard.audio.howl import HowlGuard
 from soundboard.audio.eq import EQ
-from soundboard.audio.sendfx import Limiter, VoiceLeveler
+from soundboard.audio.sendfx import VoiceLeveler
 from soundboard.audio.enginedevices import EngineDevices
 from soundboard.audio.enginenative import EngineNative, NativeCopy
 from soundboard.audio.enginetakes import EngineTakes
@@ -73,17 +73,17 @@ from soundboard.audio.engineparts import (  # noqa: F401
     STALL_S, RETRY_S, BUFFER, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
     soft_limit,
     _AA_CACHE,
+    loud_boost, limit_peak, I16_SCALE, frames_of, loop_wrap, loop_xf,
 )
+from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono  # noqa: F401
 
 # its parts; all they have is reached through this module too (engine.find_device,
 # engine.CableTap, ...): see _Parts
-from soundboard.audio import devicelist, enginebus, enginerender
+from soundboard.audio import devicelist, enginebus, nativeengine
 from soundboard.audio.devicelist import *  # noqa: F403
-from soundboard.audio.enginerender import *  # noqa: F403
 from soundboard.audio.enginebus import *  # noqa: F403
 from soundboard.audio.devicelist import CableTap
 from soundboard.audio.enginebus import EngineBus
-from soundboard.audio.enginerender import EngineRender
 
 log = logging.getLogger(__name__)
 
@@ -99,7 +99,7 @@ AHEAD_PARK_S = 30.0                    # parked, it looks this often whether its
 
 # --------------------------------------------------------------------------- engine
 
-class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, SoundCache):
+class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
     def __init__(self):
         # `voices` is an immutable tuple that is *replaced* (never mutated) under
         # `lock`. The audio callbacks read the current tuple without locking, so they
@@ -293,21 +293,16 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         # a copy of every block sent to the send device while set to a list (the voice chat
         # check compares it with what Discord plays back); None = off
         self.main_tap: list[np.ndarray] | None = None
-        self._native_init()   # the native playback engine (enginenative: off unless on)
+        self._native_init()   # the native playback engine (enginenative)
+        if self.native is None and not self.PY_MIX:
+            log.error("no native playback engine (%s): sounds, the radio and programs "
+                      "won't play", nativeengine.failed())
+
+    # True only in the tests: Python's reference mixers play (soundboard.audio.reference)
+    PY_MIX = False
 
     # ----------------------------------------------------------------- direct mic
     # (called on the direct-mic stream every block: opening it is in enginedevices.py)
-    def _direct_voice_delay(self) -> float:
-        """Frames (at the send rate) the newest frame of the send mix is behind the newest
-        clean mic, in your voice: what the resampler holds back, what waits in the fifo,
-        the limiter's lookahead. (The mic effect fills in for a late block with the mic
-        from the same moment; a voice changer's own delay doesn't count: the effect
-        doesn't fill in with your real voice then, see _direct_mic_gain.)"""
-        d = self._rs_main.held() + self.fifo_direct.count
-        if self.limiter_on:
-            d += self._stage("main", Limiter).la
-        return d
-
     def _direct_batch_ok(self) -> bool:
         """The mic effect's feed may take the clean mic a few blocks at a time
         (micring.BATCH_S): only while your voice goes nowhere else live. Mic check and
@@ -511,8 +506,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             # previews are for your ears only; with no headphone device open they must
             # not fall through to the send device (everyone in the call would hear them)
             outs = {"mon"} if "mon" in outs else set()
-        if not outs:
-            return None
+        if not outs or (self.native is None and not self.PY_MIX):
+            return None   # (no native engine: nothing would be heard; said at start)
         with self.lock:
             existing = [v for v in self.voices if v.sid == sid and not v.stopping]
             if mode in ("restart", "toggle", "solo"):
@@ -845,7 +840,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
 # what a part has is read here (engine.<name>, the private names too), and a name set
 # here (a test's monkeypatch) is set in every part that has the same thing, so it
 # reaches the code that uses it wherever that code now lives.
-_PARTS = (devicelist, enginerender, enginebus)
+_PARTS = (devicelist, enginebus)
 _UNSET = object()
 
 
