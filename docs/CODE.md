@@ -285,6 +285,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/sounds/ytcard.py` | one web search hit's card (`ResultRow`): the thumbnail (`Thumb`, with the download's progress and the player's equalizer over it), title, channel, counts, *Play* / *Add* |
 | `soundboard/ui/sounds/ytlabels.py` | words on the web search's cards: view / like counts and `ClampLabel` (a label cut to a few lines with an ellipsis; the Store's cards use it too) |
 | `soundboard/ui/sounds/ytwaiting.py` | the web search's loading view (`SearchingView`: Bun or Hoot over a sliding bar) and its *Back* button (`BackHome`) |
+| `soundboard/sounds/shrink.py` | Shrink sounds I already have: finds the library's own files that the picked Sound quality would save clearly smaller (and the room that frees), re-saves them on a background thread with progress and Cancel, checks each new file plays whole before swapping it in, and sends the old one to the Recycle Bin |
 | `soundboard/sounds/sourceinfo.py` | where a sound added from a web link came from: link, channel, upload date, length and views picked from the download's own yt-dlp reply, kept as `SoundMeta.source` and as a text file next to its audio |
 | `soundboard/ui/sounds/sourcedialog.py` | the pad menu's *Details* for a downloaded sound: its picture, title, channel and dates, with *Open on YouTube*, *Copy link* and *Delete info* |
 | `soundboard/ui/window/spacekey.py` | Space plays / pauses on the Sounds and Radio tabs wherever the focus is (not in text boxes, or on a button reached with Tab) |
