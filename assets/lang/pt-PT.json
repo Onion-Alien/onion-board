@@ -5771,5 +5771,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Acima do limite: cada som novo que adicionares pergunta o que fazer com ele.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Quando um som novo leva a tua biblioteca para lá deste valor, o Onion Board guarda-o e pergunta o que fazer.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Os teus sons não podem tocar até ele arrancar. Reinstalar o Onion Board costuma resolver.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Clica em Descreve uma voz em Voz para criar uma voz a partir de uma breve descrição, experimenta 20 novas vozes de IA e 21 predefinições offline e vê todo o fluxo de sinal em Editar voz."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Clica em Descreve uma voz em Voz para criar uma voz a partir de uma breve descrição, experimenta 20 novas vozes de IA e 21 predefinições offline e vê todo o fluxo de sinal em Editar voz.",
+  "Repeat": "Repetir",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "O som que está a tocar e os que tocares a seguir recomeçam sempre que terminam, até os parares"
 }

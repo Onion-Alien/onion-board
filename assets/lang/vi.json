@@ -5655,5 +5655,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Vượt giới hạn: mỗi âm thanh mới bạn thêm sẽ hỏi bạn muốn làm gì với nó.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Khi một âm thanh mới làm thư viện vượt mức này, Onion Board vẫn giữ nó và hỏi bạn muốn làm gì.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Âm thanh của bạn không thể phát cho đến khi nó khởi động. Cài lại Onion Board thường sẽ khắc phục được.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Bấm Mô tả giọng trong mục Giọng để tạo giọng từ mô tả ngắn, thử 20 giọng AI mới và 21 bộ cài sẵn ngoại tuyến, đồng thời xem toàn bộ luồng tín hiệu trong Sửa giọng."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Bấm Mô tả giọng trong mục Giọng để tạo giọng từ mô tả ngắn, thử 20 giọng AI mới và 21 bộ cài sẵn ngoại tuyến, đồng thời xem toàn bộ luồng tín hiệu trong Sửa giọng.",
+  "Repeat": "Lặp lại",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Âm thanh đang phát và những âm bạn phát tiếp theo sẽ bắt đầu lại mỗi khi kết thúc, cho đến khi bạn dừng"
 }

@@ -5771,5 +5771,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Über deinem Limit: Jeder neue Sound, den du hinzufügst, fragt, was damit passieren soll.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Wenn ein neuer Sound deine Bibliothek über diesen Wert bringt, behält Onion Board ihn und fragt, was passieren soll.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Deine Sounds können erst spielen, wenn sie läuft. Onion Board neu zu installieren behebt das meistens.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicke unter Stimme auf „Stimme beschreiben“, um eine Stimme per kurzer Beschreibung zu erstellen, probiere 20 neue KI-Stimmen und 21 neue Offline-Presets aus und sieh den kompletten Signalweg in Stimme bearbeiten."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicke unter Stimme auf „Stimme beschreiben“, um eine Stimme per kurzer Beschreibung zu erstellen, probiere 20 neue KI-Stimmen und 21 neue Offline-Presets aus und sieh den kompletten Signalweg in Stimme bearbeiten.",
+  "Repeat": "Wiederholen",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Der Sound, der gerade läuft, und die, die du danach abspielst, starten jedes Mal neu, wenn sie enden, bis du sie stoppst"
 }

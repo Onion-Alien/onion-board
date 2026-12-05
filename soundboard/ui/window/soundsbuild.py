@@ -539,6 +539,7 @@ class SoundsPageBuild:
         mw.speed_btn.opening.connect(mw.editctl.pad_opening)   # the playing pad's own
         mw.speed_btn.closed.connect(mw.editctl.pad_closed)
         mw.speed_btn.save_new.connect(lambda: mw.editctl.save_live_copy())
+        mw.speed_btn.repeat_changed.connect(mw.playctl.set_repeat)
         th.addWidget(mw.speed_btn)
         sep = vsep()
         th.addWidget(sep)

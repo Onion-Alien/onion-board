@@ -5655,5 +5655,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "已超過上限：你每加入一個新音效，都會先問你要怎麼處理。",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "當新音效讓你的音效庫超過這個大小時，Onion Board 會先保留它，再問你要怎麼處理。",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它啟動之前，你的聲音無法播放。重新安裝 Onion Board 通常可以解決。",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的「描述一個聲音」就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。"
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的「描述一個聲音」就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。",
+  "Repeat": "重複",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "正在播放的聲音和你接下來播放的聲音，每次結束都會重新開始，直到你停止"
 }

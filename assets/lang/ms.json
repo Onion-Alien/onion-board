@@ -5655,5 +5655,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Melebihi had: setiap bunyi baharu yang anda tambah akan bertanya apa yang perlu dibuat.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Apabila bunyi baharu membuat pustaka anda melepasi had ini, Onion Board menyimpannya dan bertanya apa yang perlu dibuat.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik Terangkan suara di Suara untuk bina suara daripada penerangan ringkas, cuba 20 suara AI baharu dan 21 pratetap luar talian, dan lihat aliran isyarat penuh dalam Edit suara."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik Terangkan suara di Suara untuk bina suara daripada penerangan ringkas, cuba 20 suara AI baharu dan 21 pratetap luar talian, dan lihat aliran isyarat penuh dalam Edit suara.",
+  "Repeat": "Ulang",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Bunyi yang sedang dimainkan dan yang anda mainkan seterusnya bermula semula setiap kali tamat, sehingga anda menghentikannya"
 }

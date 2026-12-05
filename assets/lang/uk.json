@@ -5887,5 +5887,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Ліміт перевищено: для кожного нового звуку застосунок спитає, що з ним робити.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Коли новий звук виводить бібліотеку за цю межу, Onion Board зберігає його й питає, що робити.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Поки він не запуститься, твої звуки не можуть грати. Перевстановлення Onion Board зазвичай це виправляє.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни «Опиши голос» у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни «Опиши голос» у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу.",
+  "Repeat": "Повтор",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Звук, що грає зараз, і ті, що ти ввімкнеш далі, починаються спочатку щоразу, коли закінчуються, доки ти їх не зупиниш"
 }

@@ -458,7 +458,7 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     *Live controls* opened and something changed in it, on the Sounds tab, the radio
     or the programs (`used/live-opened-sounds`, `live-changed-radio`…), which of its
     controls or presets (`used/live-speed`, `live-pitch`, `live-keep-pitch`,
-    `live-redline`, `live-reset`, `live-fx-bass`, `live-fx-reverb`…,
+    `live-redline`, `live-repeat`, `live-reset`, `live-fx-bass`, `live-fx-reverb`…,
     `live-preset-canyon`…: never the values), and a preset of your own updated or put
     back after a change (`live-mine-updated`, `live-mine-reset`: never its name); an
     achievement earned, by its name in the

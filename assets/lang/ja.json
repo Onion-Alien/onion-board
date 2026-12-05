@@ -5655,5 +5655,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "上限を超えています。新しいサウンドを追加するたびに、どうするか確認します。",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "新しいサウンドでライブラリがこの容量を超えたときは、Onion Board がそれを残したまま、どうするか聞きます。",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブの「ボイスを説明」から短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。"
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブの「ボイスを説明」から短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
+  "Repeat": "リピート",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "今鳴っているサウンドと次に鳴らすサウンドは、終わるたびに最初から再生されます。止めるまで続きます"
 }

@@ -463,7 +463,8 @@ class LiveSetups(Controller):
         if m is None or data is None:
             return
         mw.engine.stop(sid)
-        mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop, mode="overlap",
+        mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or mw.playctl.repeat,
+                       mode="overlap",
                        only=("main", "obs") if m.only_them else None)
         mw.engine.seek(sid, frac)
 

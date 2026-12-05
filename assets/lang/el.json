@@ -5771,5 +5771,7 @@
   "Over your limit: each new sound you add asks what to do with it.": "Πάνω από το όριο: κάθε νέος ήχος που προσθέτεις ρωτά τι να γίνει.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Όταν ένας νέος ήχος ξεπερνά αυτό το όριο της βιβλιοθήκης σου, το Onion Board τον κρατά και ρωτά τι να κάνει.",
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
-  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Πάτα «Περίγραψε μια φωνή» στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής."
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Πάτα «Περίγραψε μια φωνή» στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής.",
+  "Repeat": "Επανάληψη",
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ο ήχος που παίζει τώρα και όσοι παίξεις μετά ξεκινούν ξανά κάθε φορά που τελειώνουν, μέχρι να τους σταματήσεις"
 }
