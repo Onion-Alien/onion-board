@@ -935,6 +935,9 @@ STAGE_PLANS = {
     "two staged, one not, live speed and effects on": [
         (0, "a", (1.1, -2.0, ({"echo": 0.4},), 1.0)),
         (0, "b", (0.9, 0.0, ({"reverb": 0.5, "volume": 80.0},), 1.2))],
+    "volume only, then pitched, then volume only again": [
+        (0, "a", (1.0, 0.0, (), 1.5)), (25, "a", (1.0, 4.0, (), 1.5)),
+        (60, "a", (1.0, 0.0, (), 1.5))],
 }
 
 
@@ -971,6 +974,47 @@ def test_a_sounds_own_live_stage_is_the_python_one(plan):
         a, b = run_engine(e, "mon", blocks * B, n, HEAR, change)
         assert np.abs(b).max() > 0.05
         np.testing.assert_allclose(a, b, atol=1e-4)
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_volume_only_stages_make_no_pitch_buffers():
+    """A sound's own stage that only changes its volume needs no pitch shifter: no 4 MiB
+    pitch buffer on any output. Once one is pitched, every slot on that output has one."""
+    e = engine_for()
+    n = nativeengine.NativeEngine(LIBS)
+    outs = {"main": e._main, "mon": e._mon, "obs": e._obs}
+    lanes = [nativeengine.LANES[o] for o in outs]
+
+    def blocks(k):
+        for _ in range(k):
+            for out, work in outs.items():
+                assert e._native_ok(out)   # (sends the lane its settings)
+                work(np.zeros((B, 2), np.float32), B)
+            for lane in lanes:
+                n.render(lane, B)
+    try:
+        n.close()
+        for lane in lanes:
+            heard(n, lane)
+        e.native = n
+        bufs = n.counters()["pitch_bufs"]
+        e.set_sound_live("a", (1.0, 0.0, (), 1.5))
+        e.set_sound_live("b", (1.2, 0.0, ({"echo": 0.3},), 0.8))
+        e.play("a", music(0.3), 0.9)
+        e.play("b", music(0.3, seed=2), 0.9)
+        blocks(6)
+        slots = [n.lane_counters(lane)["stage_slots"] for lane in lanes]
+        assert min(slots) >= 2
+        assert n.counters()["pitch_bufs"] == bufs or all(
+            n.lane_counters(lane)["stage_pitch_bufs"] == slots[k]   # (pitched here before)
+            for k, lane in enumerate(lanes))
+        e.set_sound_live("a", (1.0, 3.0, (), 1.5))
+        blocks(3)
+        for lane in lanes:
+            k = n.lane_counters(lane)
+            assert k["stage_pitch_bufs"] == k["stage_slots"]
     finally:
         n.close()
 

@@ -439,7 +439,7 @@ struct Pitch {
     double wet_g = 0.0;          // 0 dry .. 1 wet
     float hist[PS_HIST * CH];    // the recent input, a ring: hist_at is its oldest frame
     int hist_at = 0;
-    // its working buffers (PitchBuf, ~3 MB): made on Python's thread the first time the pitch
+    // its working buffers (PitchBuf, 4 MiB): made on Python's thread the first time the pitch
     // is asked for (pitch_make), never on an audio thread; until then it only remembers
     std::atomic<PitchBuf *> buf{nullptr};
     int inb_n = 0;
@@ -530,6 +530,7 @@ struct Lane {
     std::atomic<void *> svoice{nullptr};   // a voice on the sounds (ob_eng_sound_voice)
     std::atomic<int> open_way{-1};   // how its device opened (ob_eng_open_way)
     std::atomic<int> nstaged{0};
+    int stage_pitched = 0;      // a stage was ever sent pitched (ob_eng_params' thread alone)
     // the radio's and the programs' (BUS_*): the pitch shifter is made the first time it's
     // off 0 and kept from then on, as EngineRender._live keeps its LivePitch
     Pitch bus_pitch[BUS_N];
@@ -4065,7 +4066,10 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
         if (!mem)
             break;   // (then fewer: the rest play as they are)
         Staged *sg = new (mem) Staged;
-        pitch_make(sg->pitch);
+        // its pitch buffer only once a stage was ever pitched here (the settings still
+        // playing may be: then before the slot is seen; otherwise below, if these are)
+        if (PL.stage_pitched)
+            pitch_make(sg->pitch);
         PL.staged[k].store(sg, std::memory_order_relaxed);
         PL.nstaged.store(k + 1, std::memory_order_release);
     }
@@ -4143,6 +4147,16 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     for (int b = 0; b < BUS_N; ++b)
         if (dst.live[b].pitch_st != 0.0)
             pitch_make(PL.bus_pitch[b]);
+    // a pitched stage: every slot gets its buffer, as the audio thread picks the slot a
+    // sound lands in (stage_of); volume-only stages never need one
+    bool pitched = false;
+    for (const StageSet &e : dst.stage)
+        pitched = pitched || (e.handle && fabs(e.pitch_st) >= 0.01);
+    if (pitched) {
+        PL.stage_pitched = 1;
+        for (int k = 0, m = PL.nstaged.load(std::memory_order_relaxed); k < m; ++k)
+            pitch_make(PL.staged[k].load(std::memory_order_relaxed)->pitch);
+    }
     if (dst.take)
         ring_make(PL.take);
     if (dst.tap)
