@@ -2651,6 +2651,7 @@ def test_the_device_mic_is_taken_under_the_feeds_lock(ring_file):
         s.close()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_late_pump_sends_all_the_voice(ring_file):
     """A late pump in the real engine: the voice sent is the mic it got, with no holes."""
     from soundboard.audio.engine import Engine
@@ -3137,6 +3138,7 @@ def test_board_tells_the_effect_where_its_audio_came_from(ring_file):
         s.close()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_voice_delay_is_what_it_adds(ring_file):
     """Engine._direct_voice_delay matches the delay the send mix really has on the voice
     (limiter lookahead; a resampler's hold-back at other mic rates)."""
@@ -3633,6 +3635,7 @@ def test_more_apps_than_slots(ring_file):
 
 # ---------------------------------------------------------------------- the engine
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
     """Route "mic": the board's mic is the clean mic the effect hands over (the
     board's own mic stream carries its sounds by then, so it's ignored), and in
@@ -3669,6 +3672,7 @@ def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
         e.shutdown()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_add_mode_leaves_the_voice_to_the_effect(ring_file, monkeypatch):
     from soundboard.audio.engine import Engine
     monkeypatch.setattr(dm, "ring_path", lambda: ring_file)

@@ -16,6 +16,7 @@ from soundboard.audio import mapped
 from soundboard.core import trash
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, load_cached, prune_cache,
                                        store_cached)
+from enginemix import mix
 
 
 @pytest.fixture
@@ -81,6 +82,7 @@ def test_warm_reads_a_mapped_sound_and_ignores_ram(app_dir, map_all):
     mapped.warm(np.zeros((10, 2), np.int16))
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_mapped_sound_plays_the_same_as_one_in_ram(app_dir, map_all):
     store_cached("p", song(1.0))
     on_disk = load_cached("p")
@@ -90,8 +92,8 @@ def test_a_mapped_sound_plays_the_same_as_one_in_ram(app_dir, map_all):
         e.play("p", data, 1.0, start=0.25)
         assert e.seek("p", 0.5)
         out = np.zeros((480, 2), np.float32)
-        e._main(out, 480)
-        e._main(out, 480)
+        mix(e, "main", out, 480)
+        mix(e, "main", out, 480)
         outs.append(out.copy())
     assert np.abs(outs[0]).max() > 0.1 and np.array_equal(outs[0], outs[1])
 
@@ -333,6 +335,7 @@ def test_the_read_ahead_reads_the_next_seconds_every_round(app_dir, map_all, mon
     v.done.add("main")
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_slow_disk_never_holds_up_the_press(app_dir, map_all, monkeypatch):
     """Reading a mapped sound's first second in ran on the pressing (UI) thread: a slow
     or sleeping disk froze the window for up to two minutes. Now the press waits only a
@@ -363,6 +366,7 @@ def test_a_slow_disk_never_holds_up_the_press(app_dir, map_all, monkeypatch):
     e.stop_all()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_quick_disk_plays_at_once(app_dir, map_all):
     store_cached("quick", song(2.0))
     e = engine_with("main")

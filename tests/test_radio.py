@@ -24,6 +24,7 @@ from soundboard.online import radio
 from soundboard.audio.engine import SR, Engine
 from soundboard.sounds.library import Config
 from soundboard.online.radio import RadioDirectory, RadioPlayer, Station
+from enginemix import mix
 
 
 def api_station(i, **kw):
@@ -508,14 +509,14 @@ def test_engine_radio_goes_to_headphones_and_to_others_only_when_live():
     out = np.zeros((480, 2), np.float32)
     e.radio_live = False
     e.feed_radio(x)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.abs(out).max() == 0                 # not live: others hear nothing
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert np.abs(out).max() > 0.05               # ...but you do
     assert not e.radio_on_air()
     e.radio_live = True
     e.feed_radio(x)
-    e._main(out, 480)
+    mix(e, "main", out, 480)
     assert np.abs(out).max() > 0.1
     assert e.radio_on_air() and e.level_radio > 0.2
     e.radio_vol = 0.0
@@ -2068,12 +2069,12 @@ def test_stopping_the_tab_silences_what_the_engine_had_buffered(qapp, tab, serve
     tab.play(s)
     assert process_events(qapp, lambda: eng.ring_rmon.count > SR // 5, timeout=15)
     out = np.zeros((480, 2), np.float32)
-    eng._mon(out, 480)
+    mix(eng, "mon", out, 480)
     assert np.abs(out).max() > 0.05                 # playing
     tab.stop()
     peaks = []
     for _ in range(12):                              # 10 ms to fade, then 0.1 s
-        eng._mon(out, 480)
+        mix(eng, "mon", out, 480)
         peaks.append(float(np.abs(out).max()))
     assert max(peaks[2:]) < 1e-4, peaks
 

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio.engine import SR, Engine
+from enginemix import mix
 
 BLOCK = 480
 
@@ -37,12 +38,13 @@ def run(e, blocks, bunch=1, main=True):
     for i in range(blocks):
         if main and i % bunch == 0:
             for _ in range(bunch):
-                e._cb_main(om, BLOCK, None, None)
-        e._cb_mon(oh, BLOCK, None, None)
+                mix(e, "main", om, BLOCK, None)
+        mix(e, "mon", oh, BLOCK, None)
         out.append(oh.copy())
     return np.concatenate(out)
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("bunch", [1, 2, 3])   # (3: the mic effect's 30 ms batches)
 def test_switching_it_on_leaves_no_hole(bunch):
     e = engine()
@@ -65,6 +67,7 @@ def test_switching_it_on_and_off_again_before_it_filled_changes_nothing():
     assert longest_hole_ms(mon) == 0
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_send_device_that_never_fills_it_is_not_waited_for(monkeypatch):
     e = engine()
     run(e, 60)

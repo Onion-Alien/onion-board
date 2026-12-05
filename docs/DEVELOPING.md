@@ -119,6 +119,12 @@ imports: `tests/test_reference_mix.py` checks that), and `tests/test_nativeengin
 `tests/test_micpump.py` hold the built engine to them block for block (skipped until
 `build_engine.py` has built it).
 
+Every `Engine` a test makes plays on the real native playback engine
+(`build\engine\obengine.dll`, with the audio maths' `build\dsp\obdsp.dll`): the first
+test run builds them when they're missing (about 25 s, `scripts\buildtools\build_engine.py`
+and `build_dsp.py`, needs MinGW-w64's g++). Its lanes never open
+a real device: a test reads what a lane mixes with `tests/enginemix.py`'s `mix()`.
+
 **The mic effect** (`native/directmic/`, `soundboard/mic/directmic.py`) has checks of its
 own. CI's `mic-effect` job runs the first three on a PR that touches the effect:
 

@@ -67,6 +67,9 @@ HUBS = {
                                             "cachefiles", "decoding", "files")),
     # engine.py's code, which the tests reach through engine
     *(f"soundboard/audio/{m}.py" for m in ("devicelist", "enginebus")),
+    # the native engine every Engine in the tests plays on (tests/conftest.py)
+    "native/engine/obengine.cpp", "native/engine/obvoice.cpp", "native/dsp/obdsp.cpp",
+    "scripts/buildtools/build_engine.py",
 }
 # too common to say which test is about it
 VAGUE_NAMES = {"__init__.py", "README.md", "LICENSE", ".gitignore", "requirements.txt"}

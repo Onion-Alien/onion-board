@@ -10,6 +10,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from soundboard.audio import howl
 from soundboard.audio.howl import HowlGuard
+from enginemix import mix
 
 SR = 48000
 T = np.arange(SR * 3) / SR
@@ -92,14 +93,14 @@ def test_the_engine_stops_playing_the_mic_back_once_it_squeals():
     for i in range(200):                          # 2 s of a steady squeal
         block = (0.6 * np.sin(2 * np.pi * 1730 * (t + i * 480 / SR)))[:, None]
         e._mic(block.astype(np.float32))
-        e._mon(out, 480)
+        mix(e, "mon", out, 480)
         if not e.mic_check:
             break
     assert not e.mic_check and e.howl_stopped
     assert i * 480 / SR < 1.5
     e.ring_mon.prefill = 0
     e._mic(np.zeros((480, 1), np.float32))
-    e._mon(out, 480)
+    mix(e, "mon", out, 480)
     assert np.abs(out).max() < 1e-3               # the mic is no longer played back
 
 

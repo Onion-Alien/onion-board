@@ -1,5 +1,6 @@
 """The stream output (OBS): what others hear, clean, on a device of its own."""
 import numpy as np
+import pytest
 
 from soundboard.sounds.library import Config
 from soundboard.audio.sendfx import SafetyLimiter
@@ -14,6 +15,7 @@ def block(e, which, n=480):
     return out
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_sounds_reach_the_stream_output_clean_and_at_its_volume():
     e = engine_with("main", "mon", "obs")
     e.send_mono = True               # the cable's mono stage never touches the stream
@@ -36,6 +38,7 @@ def test_previews_stay_off_the_stream_and_only_them_skips_the_headphones():
     assert e.play("c", tone(), 1.0, only="main").outs == {"main"}   # the voice chat check
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_stream_gets_the_mic_only_when_asked_and_sent():
     e = engine_with("obs")
     e.ring_obs.prefill = 0
@@ -53,6 +56,7 @@ def test_stream_gets_the_mic_only_when_asked_and_sent():
     assert not block(e, "obs").any()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_muted_sends_the_stream_silence_too():
     e = engine_with("obs")
     e.play("a", tone(), 1.0)
@@ -60,6 +64,7 @@ def test_muted_sends_the_stream_silence_too():
     assert not block(e, "obs").any()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_live_radio_and_programs_go_to_the_stream():
     e = engine_with("obs")
     e.ring_robs.prefill = 0

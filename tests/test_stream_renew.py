@@ -47,8 +47,8 @@ def devices(monkeypatch):
 
     monkeypatch.setattr(eng, "find_device", lambda kind, name: 7)
     monkeypatch.setattr(eng.sd, "query_devices",
-                        lambda idx=None: {"default_samplerate": SR, "max_output_channels": 2,
-                                          "max_input_channels": 1})
+                        lambda idx=None: {"name": "fake device", "default_samplerate": SR,
+                                          "max_output_channels": 2, "max_input_channels": 1})
     monkeypatch.setattr(eng.sd, "OutputStream", Stream)
     monkeypatch.setattr(eng.sd, "InputStream", Stream)
     return SimpleNamespace(log=log, streams=streams, refuse=refuse)

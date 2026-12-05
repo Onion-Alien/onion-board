@@ -5,6 +5,7 @@ import time
 import weakref
 
 import numpy as np
+import pytest
 
 from soundboard.core import uigc
 from soundboard.audio.engine import SR, Engine
@@ -31,6 +32,7 @@ def _finish(e):
         e.voices = ()
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_effects_preview_audio_is_freed_after_it_stops():
     for rate in (SR, 44100):
         e = _engine(rate)
@@ -63,6 +65,7 @@ def test_library_sounds_stay_cached_while_the_library_holds_them():
     assert e._cached("pad1", data, 44100, SR) is not None
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_releasing_cached_audio_keeps_current_output_copies():
     e = _engine(44100)
     data = _song()

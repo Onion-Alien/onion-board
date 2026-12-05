@@ -29,6 +29,7 @@ def played(e, sid, blocks=600):
     {"live": [{"reverb": 0.7, "crunch": 0.4}, {"muffle": 0.5, "volume": 160.0}],
      "gain_db": 6.0},
 ])
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_the_live_stage_sounds_like_the_baked_sound(fx):
     """The same LiveFx code, run on the playing sound, gives what Save bakes: within
     -54 dB of it, its echo / reverb tail included (the bake trims that tail)."""
@@ -45,6 +46,7 @@ def test_the_live_stage_sounds_like_the_baked_sound(fx):
     assert np.abs(y[:n] - baked).max() < 2e-3
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_stage_reaches_the_playing_sound_and_fades_off():
     e = engine_with("mon")
     v = e.play("a", song(2.0), 1.0)
@@ -72,6 +74,7 @@ def test_set_later_leaves_the_playing_copy_its_stage():
     assert e._current("a").live is None
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_speed_reads_the_sound_faster():
     e = engine_with("mon")
     e.set_sound_live("a", (2.0, 0.0, (), 1.0))
@@ -169,6 +172,7 @@ def test_volume_is_heard_at_once_and_cancel_puts_it_back(counted, qapp, monkeypa
     assert gains[-1] == ("s0", pytest.approx(win.gain_for(win.meta("s0"))))
 
 
+@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_volume_line_reaches_the_playing_sound_but_not_a_loop_or_preview():
     """Engine.set_line: the copy playing follows the new line from where it is."""
     e = engine_with("mon")

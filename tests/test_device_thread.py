@@ -130,7 +130,7 @@ def test_a_missing_device_is_retried_off_the_ui_thread(monkeypatch, gate):
     assert e.devices.wait(5)
     assert e.check_streams() == ["mic"]             # came back
     assert e.mic_stream is not None and len(e.copies) == 1
-    assert len(opened) == 2
+    assert len(opened) == 1                         # (the copy is a native engine lane)
 
 
 def test_a_device_thread_job_that_raises_lets_the_next_one_run(monkeypatch):

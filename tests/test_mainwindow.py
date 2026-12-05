@@ -23,6 +23,7 @@ from soundboard.ui.window import fitcontrol
 from soundboard.ui.window.livedot import is_tab_live
 from soundboard.ui.window.tabcontrol import TABS
 from soundboard.ui.kit.wheelguard import no_wheel
+from enginemix import mix
 
 
 @pytest.fixture
@@ -741,7 +742,7 @@ def test_mute_switch_silences_what_others_hear(window, monkeypatch):
     window.routectl.on_mic_toggle(False)
     assert "Muted" in window.btn_air.accessibleName()
     out = np.ones((64, 2), np.float32)
-    e._main(out, 64)
+    mix(e, "main", out, 64)
     assert not out.any()
     window.set_sending(True)
     assert e.sending and window.btn_air.isChecked()

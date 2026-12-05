@@ -11,7 +11,9 @@ from soundboard.audio.engine import SR, Engine
 from soundboard.audio.engineparts import Voice
 from tests.test_nativeengine import LINE, LIBS, engine_for, heard, run_engine
 
-pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
+# held to Python's reference mixers (soundboard/audio/reference) reading it the same way
+pytestmark = [pytest.mark.skipif(LIBS is None, reason="obengine isn't built here"),
+              pytest.mark.usefixtures("reference_mixers")]
 HEAR, SEND = nativeengine.LANE_HEAR, nativeengine.LANE_SEND
 
 
