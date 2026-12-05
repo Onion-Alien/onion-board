@@ -6085,7 +6085,6 @@
   "Double-click to rename it.": "انقر نقرًا مزدوجًا لإعادة التسمية.",
   "About {mb} MB a song": "حوالي {mb} MB للأغنية",
   "Balanced": "متوازن",
-  "Choose myself: quality, copy or link": "أختار بنفسي: الجودة أو النسخ أو الرابط",
   "Copy files from my PC into Onion Board": "نسخ الملفات من حاسوبي إلى Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "تُحفظ التنزيلات والتسجيلات بهذه الجودة. أصلي يُبقي كل صوت كما وصل تمامًا؛ والبقية ملفات MP3، كل منها أصغر من سابقه. في جيد وصغير وصغير جدًا، تُصغَّر أيضًا الملفات التي تضيفها من حاسوبك عندما يوفّر ذلك مساحة.",
   "Every sound is kept exactly as it came. Takes the most room.": "يُحفظ كل صوت كما وصل تمامًا. يأخذ أكبر مساحة.",
@@ -6104,5 +6103,137 @@
   "Your own mix: it's under Choose myself.": "مزيجك الخاص: تجده في أختار بنفسي.",
   "Your sound library": "مكتبة أصواتك",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "أصواتك في أمان إذا نُقل الملف الأصلي أو حُذف. يأخذ مساحة إضافية.",
-  "About {mb} MB a song as an MP3.": "حوالي {mb} MB للأغنية بصيغة MP3."
+  "About {mb} MB a song as an MP3.": "حوالي {mb} MB للأغنية بصيغة MP3.",
+  "Choose myself: quality, copy or link, space limit": "أختار بنفسي: الجودة، النسخ أو الربط، حدّ المساحة",
+  "Couldn't make it smaller. It's on your board as it was.": "تعذّر تصغيره. هو على لوحتك كما كان.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "تم تصغير {n} صوت وتحرّر {size}.",
+    "تم تصغير {n} صوت وتحرّر {size}.",
+    "تم تصغير {n} صوتان وتحرّر {size}.",
+    "تم تصغير {n} أصوات وتحرّر {size}.",
+    "تم تصغير {n} صوتًا وتحرّر {size}.",
+    "تم تصغير {n} صوت وتحرّر {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "يحرّر نحو {size} بإعادة حفظ {n} صوت بهذه الجودة. تُنقل النسخ القديمة إلى سلة محذوفات Windows.",
+    "يحرّر نحو {size} بإعادة حفظ {n} صوت بهذه الجودة. تُنقل النسخة القديمة إلى سلة محذوفات Windows.",
+    "يحرّر نحو {size} بإعادة حفظ {n} صوتان بهذه الجودة. تُنقل النسختان القديمتان إلى سلة محذوفات Windows.",
+    "يحرّر نحو {size} بإعادة حفظ {n} أصوات بهذه الجودة. تُنقل النسخ القديمة إلى سلة محذوفات Windows.",
+    "يحرّر نحو {size} بإعادة حفظ {n} صوتًا بهذه الجودة. تُنقل النسخة القديمة إلى سلة محذوفات Windows.",
+    "يحرّر نحو {size} بإعادة حفظ {n} صوت بهذه الجودة. تُنقل النسخة القديمة إلى سلة محذوفات Windows."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "يحرّر نحو {size}. أصدقاؤك في الدردشة الصوتية لن يسمعوا فرقًا.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "أُعيد حفظها بجودة {quality}، فتحرّر نحو {size}. الملفات القديمة في سلة محذوفات Windows، ويمكنك استرجاعها منها.",
+    "أُعيد حفظه بجودة {quality}، فتحرّر نحو {size}. الملف القديم في سلة محذوفات Windows، ويمكنك استرجاعه منها.",
+    "أُعيد حفظهما بجودة {quality}، فتحرّر نحو {size}. الملفان القديمان في سلة محذوفات Windows، ويمكنك استرجاعهما منها.",
+    "أُعيد حفظها بجودة {quality}، فتحرّر نحو {size}. الملفات القديمة في سلة محذوفات Windows، ويمكنك استرجاعها منها.",
+    "أُعيد حفظه بجودة {quality}، فتحرّر نحو {size}. الملف القديم في سلة محذوفات Windows، ويمكنك استرجاعه منها.",
+    "أُعيد حفظه بجودة {quality}، فتحرّر نحو {size}. الملف القديم في سلة محذوفات Windows، ويمكنك استرجاعه منها."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "يبقى كما هو. غيّر الحدّ في أي وقت من الإعدادات > التخزين.",
+  "Link to the file instead": [
+    "اربطها بالملفات بدلًا من ذلك",
+    "اربطه بالملف بدلًا من ذلك",
+    "اربطهما بالملفين بدلًا من ذلك",
+    "اربطها بالملفات بدلًا من ذلك",
+    "اربطه بالملف بدلًا من ذلك",
+    "اربطه بالملف بدلًا من ذلك"
+  ],
+  "Linked to the file on your PC: it takes no room here.": [
+    "مرتبط بـ {n} ملف على جهازك: لا تأخذ مساحة هنا.",
+    "مرتبط بـ {n} ملف على جهازك: لا يأخذ مساحة هنا.",
+    "مرتبط بـ {n} ملفين على جهازك: لا يأخذان مساحة هنا.",
+    "مرتبط بـ {n} ملفات على جهازك: لا تأخذ مساحة هنا.",
+    "مرتبط بـ {n} ملفًا على جهازك: لا يأخذ مساحة هنا.",
+    "مرتبط بـ {n} ملف على جهازك: لا يأخذ مساحة هنا."
+  ],
+  "Looking at your sounds…": "جارٍ فحص أصواتك…",
+  "No limit": "بلا حدّ",
+  "No sounds yet. The ones you add are kept here.": "لا أصوات بعد. الأصوات التي تضيفها تُحفظ هنا.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "اختر «جيد» أو «صغير» أو «صغير جدًا» أعلاه لتصغير الأصوات التي لديك.",
+  "Raise the limit to {limit}": "ارفع الحدّ إلى {limit}",
+  "Remove the limit": "أزل الحدّ",
+  "Save it as a small MP3": [
+    "احفظها كملفات MP3 صغيرة",
+    "احفظه كملف MP3 صغير",
+    "احفظهما كملفي MP3 صغيرين",
+    "احفظها كملفات MP3 صغيرة",
+    "احفظها كملف MP3 صغير",
+    "احفظها كملف MP3 صغير"
+  ],
+  "Saved as a small MP3: {size} smaller.": "حُفظ كملف MP3 صغير: أصغر بمقدار {size}.",
+  "Saving it as a small MP3…": [
+    "جارٍ حفظها كملفات MP3 صغيرة…",
+    "جارٍ حفظه كملف MP3 صغير…",
+    "جارٍ حفظهما كملفي MP3 صغيرين…",
+    "جارٍ حفظها كملفات MP3 صغيرة…",
+    "جارٍ حفظها كملف MP3 صغير…",
+    "جارٍ حفظها كملف MP3 صغير…"
+  ],
+  "Shrink": "صغّر",
+  "Shrink sounds I already have": "صغّر أصواتي الحالية",
+  "Shrink {n} sound?": [
+    "تصغير {n} صوت؟",
+    "تصغير {n} صوت؟",
+    "تصغير {n} صوتان؟",
+    "تصغير {n} أصوات؟",
+    "تصغير {n} صوتًا؟",
+    "تصغير {n} صوت؟"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "جارٍ تصغير أصواتك… يمكنك مواصلة استخدام التطبيق.",
+  "Space limit": "حدّ المساحة",
+  "Space limit raised to {limit}.": "رُفع حدّ المساحة إلى {limit}.",
+  "Stopped. Your sounds are as they were.": "تم الإيقاف. أصواتك كما كانت.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "تم الإيقاف. جرى تصغير {n} صوت وتحرّر {size}.",
+    "تم الإيقاف. جرى تصغير {n} صوت وتحرّر {size}.",
+    "تم الإيقاف. جرى تصغير {n} صوتان وتحرّر {size}.",
+    "تم الإيقاف. جرى تصغير {n} أصوات وتحرّر {size}.",
+    "تم الإيقاف. جرى تصغير {n} صوتًا وتحرّر {size}.",
+    "تم الإيقاف. جرى تصغير {n} صوت وتحرّر {size}."
+  ],
+  "Storage": "التخزين",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "لا تأخذ مساحة هنا. تتوقف عن العمل إذا نُقلت الملفات على جهازك أو حُذفت.",
+    "لا يأخذ مساحة هنا. يتوقف عن العمل إذا نُقل الملف على جهازك أو حُذف.",
+    "لا يأخذان مساحة هنا. يتوقفان عن العمل إذا نُقل الملفان على جهازك أو حُذفا.",
+    "لا تأخذ مساحة هنا. تتوقف عن العمل إذا نُقلت الملفات على جهازك أو حُذفت.",
+    "لا يأخذ مساحة هنا. يتوقف عن العمل إذا نُقل الملف على جهازك أو حُذف.",
+    "لا يأخذ مساحة هنا. يتوقف عن العمل إذا نُقل الملف على جهازك أو حُذف."
+  ],
+  "The space limit is off.": "حدّ المساحة متوقف.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "حجم {n} صوت جديد هو {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هي على لوحتك بالفعل. ماذا نفعل بها؟",
+    "حجم {n} صوت جديد هو {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هو على لوحتك بالفعل. ماذا نفعل به؟",
+    "حجم {n} صوتان جديدان هو {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هما على لوحتك بالفعل. ماذا نفعل بهما؟",
+    "حجم {n} أصوات جديدة هو {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هي على لوحتك بالفعل. ماذا نفعل بها؟",
+    "حجم {n} صوتًا جديدًا هو {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هو على لوحتك بالفعل. ماذا نفعل به؟",
+    "حجم {n} صوت جديد هو {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هو على لوحتك بالفعل. ماذا نفعل به؟"
+  ],
+  "Your library is full": "مكتبتك ممتلئة",
+  "Your sounds are already this small.": "أصواتك بهذا الصغر بالفعل.",
+  "Your sounds can take as much room as they need.": "يمكن لأصواتك أن تأخذ المساحة التي تحتاجها.",
+  "of {limit}": "من {limit}",
+  "used, no limit": "مستخدمة، بلا حدّ",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} مرتبط من جهازك",
+    "{n} مرتبط من جهازك",
+    "{n} مرتبط من جهازك",
+    "{n} مرتبط من جهازك",
+    "{n} مرتبط من جهازك",
+    "{n} مرتبط من جهازك"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} صوت محفوظ في Onion Board",
+    "{n} صوت محفوظ في Onion Board",
+    "{n} صوتان محفوظان في Onion Board",
+    "{n} أصوات محفوظة في Onion Board",
+    "{n} صوتًا محفوظًا في Onion Board",
+    "{n} صوت محفوظ في Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» حجمه {size}، فصارت أصواتك تأخذ الآن {used}: أكثر من حدّك البالغ {limit}. هو على لوحتك بالفعل. ماذا نفعل به؟",
+  "Over your limit: each new sound you add asks what to do with it.": "تجاوزت الحدّ: كل صوت جديد تضيفه يسألك ماذا تفعل به.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "عندما يتجاوز صوت جديد هذا الحدّ في مكتبتك، يحتفظ به Onion Board ويسألك ماذا يفعل."
 }

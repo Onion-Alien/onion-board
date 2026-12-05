@@ -5570,7 +5570,6 @@
   "Double-click to rename it.": "Klik dua kali untuk mengganti namanya.",
   "About {mb} MB a song": "Sekitar {mb} MB per lagu",
   "Balanced": "Seimbang",
-  "Choose myself: quality, copy or link": "Pilih sendiri: kualitas, salin, atau link",
   "Copy files from my PC into Onion Board": "Salin file dari PC saya ke Onion Board",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Unduhan dan rekaman disimpan dengan kualitas ini. Asli menyimpan setiap suara persis seperti aslinya; yang lain berupa MP3, makin kecil satu per satu. Pada Bagus, Kecil, dan Mini, file yang Anda tambahkan dari PC juga dikecilkan kalau itu menghemat ruang.",
   "Every sound is kept exactly as it came. Takes the most room.": "Setiap suara disimpan persis seperti aslinya. Paling banyak makan ruang.",
@@ -5589,5 +5588,72 @@
   "Your own mix: it's under Choose myself.": "Racikan Anda sendiri: ada di Pilih sendiri.",
   "Your sound library": "Pustaka suara Anda",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Suara Anda aman jika file aslinya dipindah atau dihapus. Makan ruang tambahan.",
-  "About {mb} MB a song as an MP3.": "Sekitar {mb} MB per lagu sebagai MP3."
+  "About {mb} MB a song as an MP3.": "Sekitar {mb} MB per lagu sebagai MP3.",
+  "Choose myself: quality, copy or link, space limit": "Pilih sendiri: kualitas, salin atau tautan, batas ruang",
+  "Couldn't make it smaller. It's on your board as it was.": "Tidak bisa dikecilkan. Suaranya tetap di board Anda seperti semula.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Selesai: {n} suara sekarang lebih kecil, {size} dibebaskan."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Membebaskan sekitar {size} dengan menyimpan ulang {n} suara pada kualitas ini. File lama masuk ke Recycle Bin."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Membebaskan sekitar {size}. Teman Anda di obrolan suara tidak akan mendengar bedanya.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Disimpan ulang pada kualitas {quality}, membebaskan sekitar {size}. File lama masuk ke Recycle Bin, jadi Anda bisa mengambilnya kembali dari sana."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Dibiarkan apa adanya. Ubah batasnya kapan saja di Pengaturan > Penyimpanan.",
+  "Link to the file instead": [
+    "Tautkan ke file saja"
+  ],
+  "Linked to the file on your PC: it takes no room here.": [
+    "Ditautkan ke file di PC Anda: tidak memakai ruang di sini."
+  ],
+  "Looking at your sounds…": "Memeriksa suara Anda…",
+  "No limit": "Tanpa batas",
+  "No sounds yet. The ones you add are kept here.": "Belum ada suara. Suara yang Anda tambahkan disimpan di sini.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Pilih Bagus, Kecil, atau Mini di atas untuk mengecilkan suara yang sudah Anda punya.",
+  "Raise the limit to {limit}": "Naikkan batas ke {limit}",
+  "Remove the limit": "Hapus batas",
+  "Save it as a small MP3": [
+    "Simpan sebagai MP3 kecil"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Disimpan sebagai MP3 kecil: {size} lebih kecil.",
+  "Saving it as a small MP3…": [
+    "Menyimpan sebagai MP3 kecil…"
+  ],
+  "Shrink": "Kecilkan",
+  "Shrink sounds I already have": "Kecilkan suara yang sudah saya punya",
+  "Shrink {n} sound?": [
+    "Kecilkan {n} suara?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Mengecilkan suara Anda… Anda tetap bisa memakai aplikasi.",
+  "Space limit": "Batas ruang",
+  "Space limit raised to {limit}.": "Batas ruang dinaikkan ke {limit}.",
+  "Stopped. Your sounds are as they were.": "Dihentikan. Suara Anda tetap seperti semula.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Dihentikan. {n} suara sudah dikecilkan, {size} dibebaskan."
+  ],
+  "Storage": "Penyimpanan",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Tidak memakai ruang di sini. Berhenti berfungsi jika file di PC Anda dipindahkan atau dihapus."
+  ],
+  "The space limit is off.": "Batas ruang nonaktif.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "{n} suara baru ini memakai {size}, jadi suara Anda sekarang memakai {used}: melebihi batas {limit}. Sudah ada di board Anda. Bagaimana agar muat?"
+  ],
+  "Your library is full": "Pustaka Anda penuh",
+  "Your sounds are already this small.": "Suara Anda sudah sekecil ini.",
+  "Your sounds can take as much room as they need.": "Suara Anda boleh memakai ruang sebanyak yang dibutuhkan.",
+  "of {limit}": "dari {limit}",
+  "used, no limit": "terpakai, tanpa batas",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} ditautkan dari PC Anda"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} suara disimpan di Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” memakai {size}, jadi suara Anda sekarang memakai {used}: melebihi batas {limit}. Sudah ada di board Anda. Bagaimana agar muat?",
+  "Over your limit: each new sound you add asks what to do with it.": "Melebihi batas: setiap suara baru yang Anda tambahkan akan menanyakan apa yang harus dilakukan.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Saat suara baru membuat pustaka Anda melewati batas ini, Onion Board menyimpannya dan menanyakan apa yang harus dilakukan."
 }

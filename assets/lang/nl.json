@@ -5673,7 +5673,6 @@
   "Double-click to rename it.": "Dubbelklik om de naam te wijzigen.",
   "About {mb} MB a song": "Ongeveer {mb} MB per nummer",
   "Balanced": "Gebalanceerd",
-  "Choose myself: quality, copy or link": "Zelf kiezen: kwaliteit, kopiëren of linken",
   "Copy files from my PC into Onion Board": "Bestanden van mijn pc naar Onion Board kopiëren",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Downloads en opnames worden in deze kwaliteit opgeslagen. Origineel bewaart elk geluid precies zoals het binnenkwam; de andere zijn MP3's, elk een stap kleiner. Bij Goed, Klein en Piepklein worden bestanden die je van je pc toevoegt ook kleiner gemaakt als dat ruimte scheelt.",
   "Every sound is kept exactly as it came. Takes the most room.": "Elk geluid blijft precies zoals het binnenkwam. Neemt de meeste ruimte in.",
@@ -5692,5 +5691,85 @@
   "Your own mix: it's under Choose myself.": "Je eigen mix: die staat onder Zelf kiezen.",
   "Your sound library": "Je geluidenbibliotheek",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Je geluiden zijn veilig als het originele bestand wordt verplaatst of verwijderd. Neemt extra ruimte in.",
-  "About {mb} MB a song as an MP3.": "Ongeveer {mb} MB per nummer als MP3."
+  "About {mb} MB a song as an MP3.": "Ongeveer {mb} MB per nummer als MP3.",
+  "Choose myself: quality, copy or link, space limit": "Zelf kiezen: kwaliteit, kopiëren of link, opslaglimiet",
+  "Couldn't make it smaller. It's on your board as it was.": "Kon het niet kleiner maken. Het staat op je board zoals het was.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Klaar: {n} geluid is nu kleiner, {size} vrijgemaakt.",
+    "Klaar: {n} geluiden zijn nu kleiner, {size} vrijgemaakt."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Maakt ongeveer {size} vrij door {n} geluid opnieuw op te slaan met deze kwaliteit. Het oude bestand gaat naar de Prullenbak.",
+    "Maakt ongeveer {size} vrij door {n} geluiden opnieuw op te slaan met deze kwaliteit. De oude bestanden gaan naar de Prullenbak."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Maakt ongeveer {size} vrij. Je vrienden in de spraakchat horen geen verschil.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Het is opnieuw opgeslagen in kwaliteit {quality} en maakt ongeveer {size} vrij. Het oude bestand gaat naar de Prullenbak, dus je kunt het daar terughalen.",
+    "Ze zijn opnieuw opgeslagen in kwaliteit {quality} en maken ongeveer {size} vrij. De oude bestanden gaan naar de Prullenbak, dus je kunt ze daar terughalen."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Laat het zoals het is. Je kunt de limiet altijd wijzigen in Instellingen > Opslag.",
+  "Link to the file instead": [
+    "Liever een link naar het bestand",
+    "Liever links naar de bestanden"
+  ],
+  "Linked to the file on your PC: it takes no room here.": [
+    "Gelinkt aan het bestand op je pc: het neemt hier geen ruimte in.",
+    "Gelinkt aan {n} bestanden op je pc: ze nemen hier geen ruimte in."
+  ],
+  "Looking at your sounds…": "Je geluiden bekijken…",
+  "No limit": "Geen limiet",
+  "No sounds yet. The ones you add are kept here.": "Nog geen geluiden. Wat je toevoegt, wordt hier bewaard.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Kies hierboven Goed, Klein of Piepklein om de geluiden die je al hebt kleiner te maken.",
+  "Raise the limit to {limit}": "Verhoog de limiet naar {limit}",
+  "Remove the limit": "Haal de limiet weg",
+  "Save it as a small MP3": [
+    "Opslaan als kleine mp3",
+    "Opslaan als kleine mp3's"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Opgeslagen als kleine mp3: {size} kleiner.",
+  "Saving it as a small MP3…": [
+    "Opslaan als kleine mp3…",
+    "Opslaan als kleine mp3's…"
+  ],
+  "Shrink": "Verkleinen",
+  "Shrink sounds I already have": "Geluiden die ik al heb verkleinen",
+  "Shrink {n} sound?": [
+    "{n} geluid verkleinen?",
+    "{n} geluiden verkleinen?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Je geluiden worden verkleind… Je kunt de app gewoon blijven gebruiken.",
+  "Space limit": "Opslaglimiet",
+  "Space limit raised to {limit}.": "Opslaglimiet verhoogd naar {limit}.",
+  "Stopped. Your sounds are as they were.": "Gestopt. Je geluiden zijn zoals ze waren.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Gestopt. {n} geluid is kleiner gemaakt, {size} vrijgemaakt.",
+    "Gestopt. {n} geluiden zijn kleiner gemaakt, {size} vrijgemaakt."
+  ],
+  "Storage": "Opslag",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Neemt hier geen ruimte in. Het werkt niet meer als het bestand op je pc wordt verplaatst of verwijderd.",
+    "Nemen hier geen ruimte in. Ze werken niet meer als de bestanden op je pc worden verplaatst of verwijderd."
+  ],
+  "The space limit is off.": "De opslaglimiet staat uit.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Dit {n} nieuwe geluid neemt {size} in, dus je geluiden nemen nu {used} in: meer dan je limiet van {limit}. Het staat al op je board. Hoe moet het passen?",
+    "Deze {n} nieuwe geluiden nemen {size} in, dus je geluiden nemen nu {used} in: meer dan je limiet van {limit}. Ze staan al op je board. Hoe moeten ze passen?"
+  ],
+  "Your library is full": "Je bibliotheek is vol",
+  "Your sounds are already this small.": "Je geluiden zijn al zo klein.",
+  "Your sounds can take as much room as they need.": "Je geluiden mogen zoveel ruimte innemen als ze nodig hebben.",
+  "of {limit}": "van {limit}",
+  "used, no limit": "gebruikt, geen limiet",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} gelinkt vanaf je pc",
+    "{n} gelinkt vanaf je pc"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} geluid bewaard in Onion Board",
+    "{n} geluiden bewaard in Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” neemt {size} in, dus je geluiden nemen nu {used} in: meer dan je limiet van {limit}. Het staat al op je board. Hoe moet het passen?",
+  "Over your limit: each new sound you add asks what to do with it.": "Over je limiet: elk nieuw geluid dat je toevoegt, vraagt wat ermee moet gebeuren.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Als een nieuw geluid je bibliotheek over deze limiet tilt, houdt Onion Board het en vraagt wat ermee moet gebeuren."
 }

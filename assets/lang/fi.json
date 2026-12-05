@@ -5673,7 +5673,6 @@
   "Double-click to rename it.": "Nimeä uudelleen kaksoisnapsauttamalla.",
   "About {mb} MB a song": "Noin {mb} Mt / kappale",
   "Balanced": "Tasapainoinen",
-  "Choose myself: quality, copy or link": "Valitsen itse: laatu, kopio vai linkki",
   "Copy files from my PC into Onion Board": "Kopioi tiedostot PC:ltäni Onion Boardiin",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Lataukset ja nauhoitukset tallennetaan tällä laadulla. Alkuperäinen säilyttää jokaisen äänen täsmälleen sellaisenaan; muut ovat MP3-tiedostoja, kukin edellistä pienempi. Hyvä-, Pieni- ja Mini-laadulla myös PC:ltä lisäämäsi tiedostot pienennetään, kun se säästää tilaa.",
   "Every sound is kept exactly as it came. Takes the most room.": "Jokainen ääni säilyy täsmälleen sellaisenaan. Vie eniten tilaa.",
@@ -5692,5 +5691,85 @@
   "Your own mix: it's under Choose myself.": "Oma yhdistelmäsi: löytyy kohdasta Valitsen itse.",
   "Your sound library": "Äänikirjastosi",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Äänesi ovat turvassa, vaikka alkuperäinen tiedosto siirrettäisiin tai poistettaisiin. Vie lisätilaa.",
-  "About {mb} MB a song as an MP3.": "Noin {mb} Mt / kappale MP3:na."
+  "About {mb} MB a song as an MP3.": "Noin {mb} Mt / kappale MP3:na.",
+  "Choose myself: quality, copy or link, space limit": "Valitsen itse: laatu, kopio vai linkki, tilarajoitus",
+  "Couldn't make it smaller. It's on your board as it was.": "Pienentäminen ei onnistunut. Se on boardillasi sellaisenaan.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Valmis: {n} ääni on nyt pienempi, {size} vapautettu.",
+    "Valmis: {n} ääntä on nyt pienempiä, {size} vapautettu."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Vapauttaa noin {size} tallentamalla {n} äänen uudelleen tällä laadulla. Vanha tiedosto menee roskakoriin.",
+    "Vapauttaa noin {size} tallentamalla {n} ääntä uudelleen tällä laadulla. Vanhat tiedostot menevät roskakoriin."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Vapauttaa noin {size}. Kaverisi puhekanavalla eivät kuule eroa.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Se on tallennettu uudelleen laadulla {quality}, mikä vapauttaa noin {size}. Vanha tiedosto menee roskakoriin, joten saat sen sieltä takaisin.",
+    "Ne on tallennettu uudelleen laadulla {quality}, mikä vapauttaa noin {size}. Vanhat tiedostot menevät roskakoriin, joten saat ne sieltä takaisin."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Pitää sen sellaisenaan. Voit muuttaa rajaa milloin tahansa kohdassa Asetukset > Tallennustila.",
+  "Link to the file instead": [
+    "Linkitä tiedostoon sen sijaan",
+    "Linkitä tiedostoihin sen sijaan"
+  ],
+  "Linked to the file on your PC: it takes no room here.": [
+    "Linkitetty tietokoneesi tiedostoon: se ei vie tilaa täällä.",
+    "Linkitetty {n} tiedostoon tietokoneellasi: ne eivät vie tilaa täällä."
+  ],
+  "Looking at your sounds…": "Katsotaan ääniäsi…",
+  "No limit": "Ei rajaa",
+  "No sounds yet. The ones you add are kept here.": "Ei vielä ääniä. Lisäämäsi äänet säilytetään täällä.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Valitse yllä Hyvä, Pieni tai Mini, niin nykyiset äänesi pienenevät.",
+  "Raise the limit to {limit}": "Nosta rajaksi {limit}",
+  "Remove the limit": "Poista raja",
+  "Save it as a small MP3": [
+    "Tallenna pienenä MP3:na",
+    "Tallenna pieninä MP3-tiedostoina"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Tallennettu pienenä MP3:na: {size} pienempi.",
+  "Saving it as a small MP3…": [
+    "Tallennetaan pienenä MP3:na…",
+    "Tallennetaan pieninä MP3-tiedostoina…"
+  ],
+  "Shrink": "Pienennä",
+  "Shrink sounds I already have": "Pienennä jo olemassa olevat äänet",
+  "Shrink {n} sound?": [
+    "Pienennetäänkö {n} ääni?",
+    "Pienennetäänkö {n} ääntä?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Pienennetään ääniäsi… Voit jatkaa sovelluksen käyttöä.",
+  "Space limit": "Tilarajoitus",
+  "Space limit raised to {limit}.": "Tilarajoitukseksi nostettu {limit}.",
+  "Stopped. Your sounds are as they were.": "Pysäytetty. Äänesi ovat ennallaan.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Pysäytetty. {n} ääni pienennettiin, {size} vapautettu.",
+    "Pysäytetty. {n} ääntä pienennettiin, {size} vapautettu."
+  ],
+  "Storage": "Tallennustila",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Ei vie tilaa täällä. Se lakkaa toimimasta, jos tietokoneesi tiedosto siirretään tai poistetaan.",
+    "Ei vie tilaa täällä. Ne lakkaavat toimimasta, jos tietokoneesi tiedostot siirretään tai poistetaan."
+  ],
+  "The space limit is off.": "Tilarajoitus on pois käytöstä.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Tämä {n} uusi ääni vie {size}, joten äänesi vievät nyt {used}: enemmän kuin rajasi {limit}. Se on jo boardillasi. Miten sen pitäisi mahtua?",
+    "Nämä {n} uutta ääntä vievät {size}, joten äänesi vievät nyt {used}: enemmän kuin rajasi {limit}. Ne ovat jo boardillasi. Miten niiden pitäisi mahtua?"
+  ],
+  "Your library is full": "Kirjastosi on täynnä",
+  "Your sounds are already this small.": "Äänesi ovat jo näin pieniä.",
+  "Your sounds can take as much room as they need.": "Äänesi saavat viedä niin paljon tilaa kuin tarvitsevat.",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "käytössä, ei rajaa",
+  "{n} GB": "{n} Gt",
+  "{n} linked from your PC": [
+    "{n} linkitetty tietokoneeltasi",
+    "{n} linkitetty tietokoneeltasi"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} ääni säilytetty Onion Boardissa",
+    "{n} ääntä säilytetty Onion Boardissa"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” vie {size}, joten äänesi vievät nyt {used}: enemmän kuin rajasi {limit}. Se on jo boardillasi. Miten sen pitäisi mahtua?",
+  "Over your limit: each new sound you add asks what to do with it.": "Raja ylitetty: jokainen uusi ääni, jonka lisäät, kysyy, mitä sille tehdään.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kun uusi ääni vie kirjastosi tämän rajan yli, Onion Board pitää sen ja kysyy, mitä tehdään."
 }

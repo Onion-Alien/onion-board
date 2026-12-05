@@ -59,14 +59,37 @@ class Outcome:
     cancelled: bool = False
 
 
-def _estimate(seconds: float) -> int:
-    return int(seconds * decoding._mp3_setting()[2] * 1000 / 8)
+def _setting(quality: str | None) -> tuple[float, str, int]:
+    """The MP3 setting to save at: `quality` (an online.quality.MP3_QUALITIES key), or
+    the picked Sound quality's for None."""
+    from soundboard.online import quality as q
+    return q.MP3_QUALITIES[quality] if quality in q.MP3_QUALITIES else decoding._mp3_setting()
 
 
-def find(sounds: Iterable[SoundMeta]) -> list[Candidate]:
-    """The library's own files that the picked Sound quality would save clearly smaller,
-    biggest saving first. A file two sounds share is listed once. Reads file headers
-    only (call off the UI thread for a big library)."""
+def _estimate(seconds: float, quality: str | None = None) -> int:
+    return int(seconds * _setting(quality)[2] * 1000 / 8)
+
+
+def _shrinks(p: Path, quality: str | None) -> bool:
+    """`p` comes out clearly smaller at `quality` (None: decoding.shrinks, the picked
+    Sound quality's rule)."""
+    if quality is None:
+        return decoding.shrinks(p)
+    if not decoding._CAN_MP3:
+        return False
+    try:
+        secs = sf.info(str(p)).duration
+        size = p.stat().st_size
+    except Exception:  # noqa: BLE001  (not one libsndfile reads: kept as it is)
+        return False
+    return secs > 0 and size * 8 / secs / 1000 > _setting(quality)[2] * decoding.SHRINK_OVER
+
+
+def find(sounds: Iterable[SoundMeta], quality: str | None = None) -> list[Candidate]:
+    """The library's own files that the picked Sound quality (or `quality`, an
+    MP3_QUALITIES key: the "Your library is full" pop-up's small MP3) would save clearly
+    smaller, biggest saving first. A file two sounds share is listed once. Reads file
+    headers only (call off the UI thread for a big library)."""
     by_file: dict[str, Candidate] = {}
     for m in sounds:
         p = Path(m.file) if m.file else None
@@ -76,14 +99,14 @@ def find(sounds: Iterable[SoundMeta]) -> list[Candidate]:
         if key in by_file:
             by_file[key].ids.append(m.id)
             continue
-        if TMP_TAG in p.stem or not paths.readable_file(p) or not decoding.shrinks(p):
+        if TMP_TAG in p.stem or not paths.readable_file(p) or not _shrinks(p, quality):
             continue
         try:
             secs = sf.info(str(p)).duration
             size = p.stat().st_size
         except Exception:  # noqa: BLE001 - shrinks() just read it: gone since
             continue
-        by_file[key] = Candidate(p, [m.id], size, secs, _estimate(secs))
+        by_file[key] = Candidate(p, [m.id], size, secs, _estimate(secs, quality))
     return sorted(by_file.values(), key=lambda c: c.saves, reverse=True)
 
 
@@ -128,10 +151,10 @@ def _stereo(x: np.ndarray) -> np.ndarray:
 
 
 def _encode(src: Path, dest: Path, stop: threading.Event,
-            step: Callable[[float], None]) -> int:
-    """Write `src` to `dest` as an MP3 at the picked quality, a second at a time.
-    Returns the frames written (at SR). `step(seconds)` after each piece."""
-    level, mode, _kbps = decoding._mp3_setting()
+            step: Callable[[float], None], quality: str | None = None) -> int:
+    """Write `src` to `dest` as an MP3 at `quality` (None: the picked one), a second at
+    a time. Returns the frames written (at SR). `step(seconds)` after each piece."""
+    level, mode, _kbps = _setting(quality)
     written = 0
     with sf.SoundFile(str(src)) as f:
         rate = f.samplerate
@@ -192,12 +215,14 @@ class Shrinker:
     the new file is in place and before the old one goes to the bin: it must point the
     sounds at the new file (repoint_sounds) and save the settings before it returns.
     `progress(fraction)` is called from that thread as it goes, `done(outcome)` once at
-    the end (cancelled or not)."""
+    the end (cancelled or not). `quality`: as find()'s, the same one it was given."""
 
     def __init__(self, cands: list[Candidate], repoint: Callable[[str, str], None],
                  progress: Callable[[float], None] | None = None,
-                 done: Callable[[Outcome], None] | None = None):
+                 done: Callable[[Outcome], None] | None = None,
+                 quality: str | None = None):
         self.cands = list(cands)
+        self.quality = quality
         self.repoint = repoint
         self.progress = progress or (lambda f: None)
         self.done = done or (lambda o: None)
@@ -255,7 +280,7 @@ class Shrinker:
         size = old.stat().st_size
         tmp = old.with_name(f"{old.stem}{TMP_TAG}.mp3")
         try:
-            frames = _encode(old, tmp, self._stop, step)
+            frames = _encode(old, tmp, self._stop, step, self.quality)
             if not _plays(tmp, frames):
                 raise RuntimeError("the new file doesn't play back whole")
             new_size = tmp.stat().st_size

@@ -2,7 +2,8 @@
 with Bun on them (quality.LIBRARY_PRESETS: a studio, a desk at home, out with a boombox),
 and behind a pill the two settings they're made of: the Sound quality (quality.
 SOUND_QUALITIES) and whether files from the PC are copied in or linked
-(Config.copy_local_sounds). Both are applied as they're picked, as in Settings.
+(Config.copy_local_sounds), and the space limit (sounds.space). All are applied as
+they're picked, as in Settings > Storage.
 Mixed into SetupWizard."""
 from __future__ import annotations
 
@@ -79,7 +80,8 @@ class LibraryStep(WizardStep):
         self.library_words.setWordWrap(True)
         v.addWidget(self.library_words)
         v.addSpacing(SECTION_GAP)
-        self.library_fold = FoldPill(_("Choose myself: quality, copy or link"), "sliders")
+        self.library_fold = FoldPill(
+            _("Choose myself: quality, copy or link, space limit"), "sliders")
         self.library_fold.toggled.connect(self._fold_library)
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
@@ -94,7 +96,8 @@ class LibraryStep(WizardStep):
         return p
 
     def _library_card(self) -> QFrame:
-        """Behind the pill: the Sound quality and the copy-or-link switch."""
+        """Behind the pill: the Sound quality, the copy-or-link switch and the space
+        limit."""
         from soundboard.online import quality
         card, cl = _card(14, 8, roomy=False)
         self.library_card = card
@@ -122,6 +125,14 @@ class LibraryStep(WizardStep):
         cl.addWidget(self.chk_copy)
         self.copy_words = panel.hint_label("")
         cl.addWidget(self.copy_words)
+        cl.addSpacing(6)
+        from soundboard.ui.settings.storage import LimitSlider
+        cl.addWidget(_section(_("Space limit")))
+        self.limit_slider = LimitSlider(self.win.cfg.library_cap_gb)
+        self.limit_slider.changed.connect(self._pick_limit)
+        cl.addWidget(self.limit_slider)
+        self.limit_words = panel.hint_label("")
+        cl.addWidget(self.limit_words)
         card.hide()
         return card
 
@@ -147,6 +158,11 @@ class LibraryStep(WizardStep):
         if not self._library_syncing:
             self._apply_library(quality.current.sound_quality, on)
 
+    def _pick_limit(self, gb: int):
+        if not self._library_syncing:
+            self.win.set_option("library_cap_gb", gb)
+            self._sync_library()
+
     def _sync_library(self):
         """The page shows the settings as they are: the preset they make ticked (none, and
         Choose myself open, for their own mix), the quality, the switch and the words."""
@@ -170,6 +186,9 @@ class LibraryStep(WizardStep):
                 _("Off: they're linked to the original file and take no extra room. A "
                   "sound stops working if its file is moved, renamed or deleted, or its "
                   "drive is unplugged."))
+            from soundboard.ui.settings.storage import limit_hint
+            self.limit_slider.set_gb(self.win.cfg.library_cap_gb)
+            self.limit_words.setText(limit_hint(self.win.cfg.library_cap_gb))
             if not key and not self.library_fold.isChecked():
                 self.library_fold.setChecked(True)
         finally:

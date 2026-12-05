@@ -148,8 +148,8 @@ def test_a_newer_versions_data_settings_are_kept_on_a_change():
 
 
 def test_settings_page_picks_the_sound_quality(window):  # noqa: F811
-    d = SettingsDialog(window, "data")
-    sq = d._data_widgets["sound_quality"]
+    d = SettingsDialog(window, "storage")
+    sq = d.storage_quality
     assert [sq.itemData(i) for i in range(sq.count())] == list(quality.SOUND_QUALITIES)
     assert sq.currentData() == "high"                         # the default: as always
     sq.setCurrentIndex(sq.findData("original"))

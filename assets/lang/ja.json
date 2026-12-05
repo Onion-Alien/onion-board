@@ -5570,7 +5570,6 @@
   "Double-click to rename it.": "ダブルクリックで名前を変更できます。",
   "About {mb} MB a song": "1曲あたり約 {mb} MB",
   "Balanced": "バランス",
-  "Choose myself: quality, copy or link": "自分で選ぶ: 音質、コピーかリンクか",
   "Copy files from my PC into Onion Board": "PC のファイルを Onion Board にコピーする",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "ダウンロードと録音はこの音質で保存されます。「オリジナル」はすべてのサウンドを元のまま保存します。ほかは MP3 で、順に小さくなります。「標準」「小」「最小」では、PC から追加したファイルも容量を節約できる場合は小さくされます。",
   "Every sound is kept exactly as it came. Takes the most room.": "すべてのサウンドを元のまま保存します。容量はいちばん多く使います。",
@@ -5589,5 +5588,72 @@
   "Your own mix: it's under Choose myself.": "自分だけの組み合わせ:「自分で選ぶ」にあります。",
   "Your sound library": "サウンドライブラリ",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "元のファイルを移動・削除してもサウンドは無事です。そのぶん容量を使います。",
-  "About {mb} MB a song as an MP3.": "1曲あたり約 {mb} MB（MP3 の場合）。"
+  "About {mb} MB a song as an MP3.": "1曲あたり約 {mb} MB（MP3 の場合）。",
+  "Choose myself: quality, copy or link, space limit": "自分で選ぶ: 音質、コピーかリンクか、容量の上限",
+  "Couldn't make it smaller. It's on your board as it was.": "小さくできませんでした。ボードには元のまま入っています。",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "完了: {n} 個のサウンドが小さくなり、{size} 空きました。"
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "この音質で {n} 個のサウンドを保存し直して、約 {size} 空けます。元のファイルは Windows のごみ箱に移ります。"
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "約 {size} 空きます。ボイスチャットの友だちには違いがわかりません。",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "{quality} の音質で保存し直しました。約 {size} 空きます。元のファイルは Windows のごみ箱に移るので、そこから戻せます。"
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "そのまま残します。上限は設定 > ストレージでいつでも変えられます。",
+  "Link to the file instead": [
+    "代わりにファイルへのリンクにする"
+  ],
+  "Linked to the file on your PC: it takes no room here.": [
+    "PC 上の {n} 個のファイルにリンクしました。ここでは容量を使いません。"
+  ],
+  "Looking at your sounds…": "サウンドを確認しています…",
+  "No limit": "上限なし",
+  "No sounds yet. The ones you add are kept here.": "まだサウンドがありません。追加したものはここに保存されます。",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "上の「標準」「小」「最小」を選ぶと、今あるサウンドを小さくできます。",
+  "Raise the limit to {limit}": "上限を {limit} に上げる",
+  "Remove the limit": "上限をなくす",
+  "Save it as a small MP3": [
+    "小さな MP3 として保存する"
+  ],
+  "Saved as a small MP3: {size} smaller.": "小さな MP3 として保存しました。{size} 小さくなりました。",
+  "Saving it as a small MP3…": [
+    "小さな MP3 として保存しています…"
+  ],
+  "Shrink": "小さくする",
+  "Shrink sounds I already have": "今あるサウンドを小さくする",
+  "Shrink {n} sound?": [
+    "{n} 個のサウンドを小さくしますか？"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "サウンドを小さくしています… アプリはそのまま使えます。",
+  "Space limit": "容量の上限",
+  "Space limit raised to {limit}.": "容量の上限を {limit} に上げました。",
+  "Stopped. Your sounds are as they were.": "中止しました。サウンドは元のままです。",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "中止しました。{n} 個のサウンドが小さくなり、{size} 空きました。"
+  ],
+  "Storage": "ストレージ",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "ここでは容量を使いません。PC 上のファイルを移動したり削除したりすると、使えなくなります。"
+  ],
+  "The space limit is off.": "容量の上限はオフです。",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "新しい {n} 個のサウンドは {size} あり、サウンドの合計が {used} になって、上限の {limit} を超えました。すでにボードには入っています。どうしますか？"
+  ],
+  "Your library is full": "ライブラリがいっぱいです",
+  "Your sounds are already this small.": "サウンドはすでにこの小ささです。",
+  "Your sounds can take as much room as they need.": "サウンドは必要なだけ容量を使えます。",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "使用中、上限なし",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "PC からリンク: {n} 個"
+  ],
+  "{n} sound kept in Onion Board": [
+    "Onion Board に保存: {n} 個"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "「{name}」は {size} あり、サウンドの合計が {used} になって、上限の {limit} を超えました。すでにボードには入っています。どうしますか？",
+  "Over your limit: each new sound you add asks what to do with it.": "上限を超えています。新しいサウンドを追加するたびに、どうするか確認します。",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "新しいサウンドでライブラリがこの容量を超えたときは、Onion Board がそれを残したまま、どうするか聞きます。"
 }

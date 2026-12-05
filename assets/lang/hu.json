@@ -5673,7 +5673,6 @@
   "Double-click to rename it.": "Dupla kattintással átnevezheted.",
   "About {mb} MB a song": "Kb. {mb} MB dalonként",
   "Balanced": "Kiegyensúlyozott",
-  "Choose myself: quality, copy or link": "Magam választok: minőség, másolás vagy link",
   "Copy files from my PC into Onion Board": "Fájlok másolása a gépemről az Onion Boardba",
   "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "A letöltések és a felvételek ilyen minőségben mentődnek. Az Eredeti minden hangot pontosan úgy tart meg, ahogy jött; a többi MP3, mindegyik kisebb az előzőnél. Jó, Kicsi és Apró minőségnél a géped fájljai is kisebbek lesznek, ha ezzel hely spórolható.",
   "Every sound is kept exactly as it came. Takes the most room.": "Minden hang pontosan úgy marad, ahogy jött. Ez foglalja a legtöbb helyet.",
@@ -5692,5 +5691,85 @@
   "Your own mix: it's under Choose myself.": "Saját keverék: a Magam választok alatt van.",
   "Your sound library": "A hangkönyvtárad",
   "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "A hangjaid biztonságban vannak, ha az eredeti fájlt áthelyezik vagy törlik. Plusz helyet foglal.",
-  "About {mb} MB a song as an MP3.": "Kb. {mb} MB dalonként MP3-ként."
+  "About {mb} MB a song as an MP3.": "Kb. {mb} MB dalonként MP3-ként.",
+  "Choose myself: quality, copy or link, space limit": "Magam választok: minőség, másolás vagy link, tárhelykorlát",
+  "Couldn't make it smaller. It's on your board as it was.": "Nem sikerült kisebbé tenni. A boardodon úgy van, ahogy volt.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Kész: {n} hang kisebb lett, {size} felszabadult.",
+    "Kész: {n} hang kisebb lett, {size} felszabadult."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Kb. {size} szabadul fel, ha újra elmented {n} hangot ezzel a minőséggel. A régi fájl a Lomtárba kerül.",
+    "Kb. {size} szabadul fel, ha újra elmented {n} hangot ezzel a minőséggel. A régi fájlok a Lomtárba kerülnek."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Kb. {size} szabadul fel. A haverjaid a hangchaten nem hallanak különbséget.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Újra elmentve {quality} minőségben, ez kb. {size}-ot szabadít fel. A régi fájl a Lomtárba kerül, onnan visszahozhatod.",
+    "Újra elmentve {quality} minőségben, ez kb. {size}-ot szabadít fel. A régi fájlok a Lomtárba kerülnek, onnan visszahozhatod őket."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Úgy marad, ahogy van. A korlátot bármikor átállíthatod: Beállítások > Tárhely.",
+  "Link to the file instead": [
+    "Link a fájlra",
+    "Link a fájlokra"
+  ],
+  "Linked to the file on your PC: it takes no room here.": [
+    "Linkelve a gépeden lévő fájlra: itt nem foglal helyet.",
+    "{n} gépen lévő fájlra linkelve: itt nem foglalnak helyet."
+  ],
+  "Looking at your sounds…": "Hangjaid vizsgálata…",
+  "No limit": "Nincs korlát",
+  "No sounds yet. The ones you add are kept here.": "Még nincs hang. Amiket hozzáadsz, itt tárolódnak.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Válassz fent Jó, Kicsi vagy Apró minőséget, hogy a meglévő hangjaid kisebbek legyenek.",
+  "Raise the limit to {limit}": "Korlát emelése erre: {limit}",
+  "Remove the limit": "Korlát megszüntetése",
+  "Save it as a small MP3": [
+    "Mentés kis MP3-ként",
+    "Mentés kis MP3-ként"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Kis MP3-ként mentve: {size}-tal kisebb.",
+  "Saving it as a small MP3…": [
+    "Mentés kis MP3-ként…",
+    "Mentés kis MP3-ként…"
+  ],
+  "Shrink": "Kisebbítés",
+  "Shrink sounds I already have": "Meglévő hangjaim kisebbítése",
+  "Shrink {n} sound?": [
+    "{n} hang kisebbítése?",
+    "{n} hang kisebbítése?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Hangjaid kisebbítése… Közben használhatod az appot.",
+  "Space limit": "Tárhelykorlát",
+  "Space limit raised to {limit}.": "A tárhelykorlát új értéke: {limit}.",
+  "Stopped. Your sounds are as they were.": "Megállítva. A hangjaid úgy maradtak, ahogy voltak.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Megállítva. {n} hang lett kisebb, {size} felszabadult.",
+    "Megállítva. {n} hang lett kisebb, {size} felszabadult."
+  ],
+  "Storage": "Tárhely",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Itt nem foglal helyet. Nem fog működni, ha a gépeden lévő fájlt áthelyezed vagy törlöd.",
+    "Itt nem foglalnak helyet. Nem fognak működni, ha a gépeden lévő fájlokat áthelyezed vagy törlöd."
+  ],
+  "The space limit is off.": "A tárhelykorlát ki van kapcsolva.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Ez az új hang ({n}) {size} helyet foglal, így a hangjaid most {used}-ot foglalnak: ez több, mint a(z) {limit} korlát. Már a boardodon van. Hogyan férjen el?",
+    "Ez az {n} új hang {size} helyet foglal, így a hangjaid most {used}-ot foglalnak: ez több, mint a(z) {limit} korlát. Már a boardodon vannak. Hogyan férjenek el?"
+  ],
+  "Your library is full": "A könyvtárad megtelt",
+  "Your sounds are already this small.": "A hangjaid már ilyen kicsik.",
+  "Your sounds can take as much room as they need.": "A hangjaid annyi helyet foglalhatnak, amennyi kell nekik.",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "használva, nincs korlát",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} linkelve a gépedről",
+    "{n} linkelve a gépedről"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} hang az Onion Boardban tárolva",
+    "{n} hang az Onion Boardban tárolva"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” {size} helyet foglal, így a hangjaid most {used}-ot foglalnak: ez több, mint a(z) {limit} korlát. Már a boardodon van. Hogyan férjen el?",
+  "Over your limit: each new sound you add asks what to do with it.": "Átlépted a korlátot: minden új hangnál, amit hozzáadsz, megkérdezi, mit tegyen vele.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Ha egy új hang átlépi ezt a korlátot a könyvtáradban, az Onion Board megtartja, és megkérdezi, mit tegyen."
 }
