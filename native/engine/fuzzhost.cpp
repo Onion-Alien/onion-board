@@ -13,8 +13,9 @@
 //     garbage, some late, some for blocks that never were), while the "Python" thread
 //     starts and stops the pump and pulls, opens and closes its lane under it,
 //   - one drives the voice chain on its own chains and effects (obvoice.cpp's ob_vc_* and
-//     ob_vfx_*): hostile rates, settings far outside the sliders' ranges, NaN, banks with
-//     bad tags, layers, resets and blocks of any length, with hostile samples now and then.
+//     ob_vfx_*): hostile rates, any setting across its slider's range (Echo's delay and
+//     Helmet's size far past it too), NaN, banks with bad tags, layers, resets and blocks
+//     of any length.
 // Every sound sits right before a page nobody may touch, so a read past its end is a crash;
 // a sound the DLL says it let go of has all its pages locked at once, so a read after that
 // is a crash too. Checks every mix it renders stays finite and inside full scale.
@@ -854,12 +855,98 @@ constexpr int VSLOT_KIND[VSLOTS] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  2,  
 constexpr int VNPARAMS[VK_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3,
                                 4, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8};
 
+// each setting's slider range (the Python effects' Param lo/hi), kind by kind
+struct VRange {
+    double lo, hi;
+};
+constexpr VRange VRANGE[VK_N][VMAXP] = {
+    // compressor
+    {{-40, 0}, {1, 20}, {0, 24}, {0.5, 50}, {20, 1000}},
+    // tone
+    {{-12, 12}, {-12, 12}, {-12, 12}, {-12, 12}},
+    // radio
+    {{150, 1200}, {1500, 7000}, {0, 24}, {0, 0.05}, {0, 1}},
+    // distortion
+    {{0, 36}, {1000, 12000}, {0.05, 1}, {0, 1}},
+    // echo
+    {{40, 1000}, {0, 0.9}, {0, 1}, {1000, 12000}},
+    // reverb
+    {{0, 1}, {1500, 12000}, {0, 1}, {0, 100}},
+    // chorus
+    {{0.1, 8}, {0.5, 15}, {0, 1}, {2, 8}},
+    // pitch
+    {{-12, 24}, {0, 1}, {-12, 12}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}},
+    // voice_eq
+    {{40, 16000}, {-12, 12}, {0.2, 8}, {40, 16000}, {-12, 12}, {0.2, 8},
+     {40, 16000}, {-12, 12}, {0.2, 8}},
+    // voice_output
+    {{0, 1}, {-24, 6}},
+    // wobble
+    {{0.3, 12}, {0, 40}, {0, 1}},
+    // flanger
+    {{0.05, 5}, {0.2, 6}, {0, 0.9}, {0, 1}},
+    // wah
+    {{0.3, 8}, {0, 1}, {1.5, 8}, {0, 1}},
+    // helmet
+    {{0.5, 8}, {0, 0.9}, {0, 1}},
+    // shout
+    {{-40, -3}, {0, 30}},
+    // bitcrush
+    {{2, 16}, {1000, 24000}, {0, 1}},
+    // glitch
+    {{0, 1}, {20, 250}},
+    // ringmod
+    {{5, 2000}, {0, 1}},
+    // growl
+    {{0, 1}, {300, 3000}},
+    // polish
+    {{0, 1}, {0, 1}, {-12, 0}},
+    // robot
+    {{40, 400}, {0, 1}, {0, 1}, {0, 1}},
+    // monk
+    {{-12, 12}, {0, 1}, {0, 1}, {0, 1}, {0, 1}},
+    // harmony
+    {{2, 4}, {-12, 12}, {-12, 12}, {-12, 12}, {-12, 12}, {0, 1}},
+    // cat
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // dog
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // goat
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // sheep
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // cow
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // duck
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // pig
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // farm
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // fart
+    {{-12, 12}, {0, 1}, {0, 1}, {0.5, 4}, {0, 1}},
+    // chatter
+    {{-12, 12}, {0, 1}, {0, 1}},
+    // drums
+    {{-12, 12}, {0, 1}},
+    // whistle
+    {{-12, 12}, {0, 1.5}, {0, 1}},
+    // kazoo
+    {{-12, 12}, {0, 1.5}, {0, 1}, {0, 1}},
+    // nasal_hum
+    {{-12, 12}, {0, 1}, {0, 1}, {0, 1}},
+    // arcade_melody
+    {{-12, 12}, {0, 1}, {0, 1}},
+    // backdrop
+    {{0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}},
+};
+
 // what a bank points at: never freed, so a chain may play it as long as it likes
 constexpr int VBANK_N = 6;
 static float *vbank[VBANK_N];
 static i64 vbank_len[VBANK_N];
 
-// a setting: mostly plausible, sometimes far outside any slider's range, rarely not finite
+// a value for what must refuse anything out of range: mostly in, sometimes far out
 static double vvalue(Rng &r) {
     static const double scale[] = {1.0, 12.0, 100.0, 1000.0, 20000.0};
     switch (r.below(60)) {
@@ -879,19 +966,30 @@ static int vrate(Rng &r) {
     return r.below(3) ? 48000 : rates[r.below(12)];
 }
 
-static void vrow(Rng &r, double *row, int nv, bool hostile) {
-    for (int k = 0; k < VMAXP; ++k)
-        row[k] = k < nv ? vvalue(r) : 0.0;
+// effect `kind`'s settings: each anywhere across its slider (often right at an end), but
+// Echo's delay and Helmet's size, which the C++ holds inside its own lines, anywhere at all;
+// hostile: one of them not finite (to be refused)
+static void vrow(Rng &r, double *row, int kind, bool hostile) {
+    int nv = VNPARAMS[kind];
+    for (int k = 0; k < VMAXP; ++k) {
+        const VRange &g = VRANGE[kind][k];
+        int end = r.below(8);
+        row[k] = k >= nv ? 0.0 : end == 0 ? g.lo : end == 1 ? g.hi
+                                              : g.lo + (g.hi - g.lo) * (double)r.unit();
+    }
+    if ((kind == 4 || kind == 13) && !r.below(4))
+        row[0] = vvalue(r) * (r.below(2) ? 1.0 : 1e6);
     if (hostile && nv)
         row[r.below(nv)] = r.below(2) ? NAN : INFINITY;
 }
 
+// a block of voice: full scale at most, as the mic effect hands it over
 static void vblock(Rng &r, float *x, int n) {
     for (int i = 0; i < n; ++i)
         x[i] = r.unit() * 2.0f - 1.0f;
     if (n && !r.below(20))
         for (int k = 0; k < 4; ++k)
-            x[r.below(n)] = r.hostile();
+            x[r.below(n)] = r.below(2) ? 1.0f : -1.0f;
 }
 
 static int vlen(Rng &r) {
@@ -975,7 +1073,7 @@ static void voice_side(uint64_t seed) {
                 double *row = vals + (size_t)i * VMAXP;
                 if (k < VSLOTS) {
                     bool hostile = !r.below(40);
-                    vrow(r, row, VNPARAMS[VSLOT_KIND[k]], hostile);
+                    vrow(r, row, VSLOT_KIND[k], hostile);
                     bad = bad || hostile;
                 } else {
                     row[0] = r.below(10) ? r.unit() : vvalue(r);
@@ -995,7 +1093,7 @@ static void voice_side(uint64_t seed) {
                 bad = bad || seen[k] || VSLOT_KIND[k] == VK_OUTPUT;
                 seen[k] = true;
                 slots[i] = k;
-                vrow(r, vals + (size_t)i * VMAXP, VNPARAMS[VSLOT_KIND[k]], false);
+                vrow(r, vals + (size_t)i * VMAXP, VSLOT_KIND[k], false);
             }
             int took = vc_layer(chain[c], index, slots, vals, count, r.below(2));
             if (took && bad)
@@ -1022,14 +1120,15 @@ static void voice_side(uint64_t seed) {
                 if (fx[j])
                     vfx_free(fx[j]);
                 int kind = r.below(VK_N + 2) - 1;
-                int nv = kind >= 0 && kind < VK_N ? VNPARAMS[kind] : r.below(VMAXP);
-                vrow(r, vals, nv, !r.below(30));
+                bool real = kind >= 0 && kind < VK_N;
+                int nv = real && r.below(10) ? VNPARAMS[kind] : r.below(VMAXP);
+                vrow(r, vals, real ? kind : 0, !r.below(30));
                 fx[j] = vfx_new(kind, vrate(r), vals, nv);
                 fx_kind[j] = kind;
                 continue;
             }
             int kind = fx_kind[j], nv = VNPARAMS[kind];
-            vrow(r, vals, nv, !r.below(40));
+            vrow(r, vals, kind, !r.below(40));
             int n = vlen(r);
             vblock(r, x, n);
             i64 st[2];
