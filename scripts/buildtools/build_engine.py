@@ -31,7 +31,7 @@ FLAGS = ["-O2", "-fno-exceptions", "-fno-rtti", "-std=c++17"]
 OURS = ["-Wall", "-Wextra"]
 LINK = (["-static", "-static-libgcc", "-static-libstdc++", "-Wl,--no-insert-timestamp"]
         if WIN else ["-fPIC", "-static-libgcc", "-static-libstdc++"])
-LIBS = ["-lole32"] if WIN else ["-ldl", "-lpthread", "-lm"]
+LIBS = ["-lole32", "-lwinmm"] if WIN else ["-ldl", "-lpthread", "-lm"]
 DSP = ROOT / "native" / "dsp" / "obdsp.cpp"
 VOICE = SRC / "obvoice.cpp"   # the voice changer's effects, with obdsp's flags
 DSP_FLAGS = ["-O3", "-Wall", "-Wextra", "-ffp-contract=off", "-fno-math-errno", "-fopenmp-simd"]
