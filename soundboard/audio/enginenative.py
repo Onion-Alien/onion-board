@@ -195,7 +195,8 @@ class EngineNative:
         def _feed_sent(self, mix: np.ndarray | None, frames: int) -> None: ...
 
     def _native_init(self):
-        # the native playback engine (nativeengine: off unless switched on)
+        # the native playback engine (nativeengine: None when its DLL didn't load, and
+        # then nothing plays)
         self.native = nativeengine.get()
         self._nat_sig: dict[str, tuple] = {}     # what each lane's Params were made from
         self._nat_lowcut = 0                     # the low cut the send lane's sounds have

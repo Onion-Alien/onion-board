@@ -27,12 +27,19 @@ rebuild both (Dependabot does the same for its bumps):
 `scripts\pinbump\requirements.in` works the same way. The GitHub Actions the workflows
 use are pinned to commit hashes, with the version in a comment; Dependabot bumps both.
 
-Build tools, only needed for step 4 (and for the mic effect's own tests):
+Build tools: g++ for the native audio (below) and step 4, Inno Setup only for step 4:
 
 ```powershell
-winget install BrechtSanders.WinLibs.POSIX.UCRT   # MinGW-w64 g++, for the mic effect (obmic.dll)
+winget install BrechtSanders.WinLibs.POSIX.UCRT   # MinGW-w64 g++: obengine.dll, obdsp.dll, obmic.dll
 winget install JRSoftware.InnoSetup    # for OnionBoardSetup.exe
 ```
+
+**Every sound plays in the native engine**, so a source run needs it built once (and again
+after a change under `native\engine\` or `native\dsp\`):
+`.venv\Scripts\python scripts\buildtools\build_engine.py` writes `build\engine\obengine.dll`.
+Without it the app still opens, says the playback engine is missing, and plays nothing.
+`.venv\Scripts\python scripts\buildtools\build_dsp.py` writes `build\dsp\obdsp.dll`, the
+audio maths behind effects and bakes; without it their slower Python versions run.
 
 *Straight into my mic* runs from source too once the effect is built:
 `.venv\Scripts\python scripts\directmic\build_directmic.py` writes `build\directmic\obmic.dll`
@@ -106,6 +113,11 @@ callback at the device's pace but plays nothing, so no test is ever heard on
 the speakers or headphones (set `ONIONBOARD_TEST_REAL_AUDIO=1` to
 opt out).
 They're safe to run while someone is using the PC.
+The suite doesn't load the native playback engine into the app's `Engine`: `tests/conftest.py`
+plugs in Python's reference mixers (`soundboard/audio/reference/`, which the app never
+imports: `tests/test_reference_mix.py` checks that), and `tests/test_nativeengine.py` and
+`tests/test_micpump.py` hold the built engine to them block for block (skipped until
+`build_engine.py` has built it).
 
 **The mic effect** (`native/directmic/`, `soundboard/mic/directmic.py`) has checks of its
 own. CI's `mic-effect` job runs the first three on a PR that touches the effect:
@@ -245,14 +257,15 @@ warns and the build falls back to the stock bootloader, so a dev build still wor
 install gcc for a clean release build),
 `scripts\buildtools\version_info.py` (the .exe's version resource),
 `scripts\directmic\build_directmic.py` (the mic effect; the build stops
-if g++ is missing), `scripts\buildtools\fetch_qjs.py` (QuickJS for YouTube, bundled in
+if g++ is missing), `scripts\buildtools\build_dsp.py` and `scripts\buildtools\build_engine.py`
+(the audio maths and the playback engine), `scripts\buildtools\fetch_qjs.py` (QuickJS for YouTube, bundled in
 `_internal\qjs\`), `scripts\buildtools\fetch_rnnoise.py` (RNNoise for Clean mic, bundled
 in `_internal\rnnoise\`), `scripts\buildtools\build_michelper.py` (the mic helper `obmichelper.exe`,
 a `--console` build whose Python archive sits beside the .exe rather than appended to
 it — both to avoid antivirus false positives; it warns, but still builds, on the stock
 bootloader), PyInstaller (bundles `installer\install-vbcable.ps1` and
-`assets\onionboard.ico` as data, both at the root of `_internal\`, and `obmic.dll` in
-`_internal\directmic\`),
+`assets\onionboard.ico` as data, both at the root of `_internal\`, `obmic.dll` in
+`_internal\directmic\`, `obdsp.dll` in `_internal\dsp\` and `obengine.dll` in `_internal\engine\`),
 `scripts\buildtools\vc_runtime.py` (overwrites any older copy of the C++ runtime, `msvcp140.dll`
 and the rest, with the newest, PySide6's own: an older one from the build PC stops the
 app at start with "The specified procedure could not be found"; it also deletes any
@@ -424,7 +437,7 @@ run's `release-files` artifact for 3 days.
 [code signing policy](https://onionalien.com/onionboard/code-signing/)): the workflow
 builds the app (`build.ps1 -NoInstaller`), sends Onion Board's own programs
 (`scripts/buildtools/codesign.py collect`: the exe, its named helpers, the mic helper,
-`obmic.dll`, `obdsp.dll`) to SignPath, puts the signed ones back (`codesign.py restore`
+`obmic.dll`, `obdsp.dll`, `obengine.dll`) to SignPath, puts the signed ones back (`codesign.py restore`
 also redoes the helpers' `.pkg` copies and the mic helper's manifest), builds the
 installer from them (`build.ps1 -InstallerOnly`) and sends that too. Each request waits
 for an approver to approve it on signpath.io. It signs only for a tag and only once the
