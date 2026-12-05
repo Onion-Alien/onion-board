@@ -74,7 +74,7 @@ def test_moving_a_level_glides_without_a_jump():
     assert abs(float(b[0])) < 0.01 < np.max(np.abs(b))   # from silence, not a step
 
 
-def test_loops_play_instead_of_the_live_layer_and_wrap():
+def test_loops_play_instead_of_the_live_layer_and_wrap(legacy_fx):
     e = voicefx.REGISTRY["backdrop"](SR, {"rain": 1, "talk": 0})
     loop = np.full(1000, 0.5, np.float32)
     e.beds = backdrop.Beds({"rain": loop}, (("s1", np.full(700, -0.25, np.float32), 1.0),))
@@ -84,7 +84,7 @@ def test_loops_play_instead_of_the_live_layer_and_wrap():
     assert e.pos[("sound", "s1")] < 700 and e.pos["rain"] < 1000   # wrapped round
 
 
-def test_a_sound_taken_out_stops_and_starts_from_silence_again():
+def test_a_sound_taken_out_stops_and_starts_from_silence_again(legacy_fx):
     e = voicefx.REGISTRY["backdrop"](SR, {"talk": 0})
     bed = (("s1", np.full(500, 0.5, np.float32), 1.0),)
     e.beds = backdrop.Beds({}, bed)
@@ -94,7 +94,7 @@ def test_a_sound_taken_out_stops_and_starts_from_silence_again():
     assert np.all(y == 0) and ("sound", "s1") not in e.levels
 
 
-def test_a_loop_at_another_rate_is_stepped_through():
+def test_a_loop_at_another_rate_is_stepped_through(legacy_fx):
     e = voicefx.REGISTRY["backdrop"](44100, {"rain": 1, "talk": 0})
     e.beds = backdrop.Beds({"rain": np.arange(4800, dtype=np.float32)}, ())
     e.run(np.zeros(441, np.float32), 44100)
@@ -803,7 +803,7 @@ def test_effects_keeps_its_words_while_they_fit_and_its_name_always(qapp):
 
 
 @pytest.mark.parametrize("layer", LAYERS)
-def test_background_preview_and_live_audio_use_the_bundled_recording(layer):
+def test_background_preview_and_live_audio_use_the_bundled_recording(layer, legacy_fx):
     raw = backdrop.recording(layer)
     assert not raw.flags.writeable
     preview = backdrop.generate(layer, 1)
@@ -816,7 +816,7 @@ def test_background_preview_and_live_audio_use_the_bundled_recording(layer):
 
 
 @pytest.mark.parametrize("layer", LAYERS)
-def test_recorded_background_wraps_identically_with_different_callback_sizes(layer):
+def test_recorded_background_wraps_identically_with_different_callback_sizes(layer, legacy_fx):
     raw = backdrop.recording(layer)
     def render(block):
         e = voicefx.REGISTRY["backdrop"](SR, {layer: 1, "talk": 0})
@@ -832,7 +832,7 @@ def test_idle_talk_gate_starts_closed():
     assert np.all(_run(e, np.zeros(SR, np.float32)) == 0)
 
 
-def test_typed_speech_uses_the_same_background_loops_as_the_mic():
+def test_typed_speech_uses_the_same_background_loops_as_the_mic(legacy_fx):
     chain = voicefx.VoiceChain()
     chain.configure({"enabled": True, "effects": {
         "backdrop": {"on": True, "rain": 1, "talk": 0}}})

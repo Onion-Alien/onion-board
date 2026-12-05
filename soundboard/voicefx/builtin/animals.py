@@ -2,22 +2,10 @@
 a quack, an oink, a baa or a moo."""
 from __future__ import annotations
 
-import math
-
 import numpy as np
-from soundboard.audio import nativedsp
-from soundboard.audio.dsp import butter
 from soundboard.voicefx import Effect, Param, critters, register
 
-from soundboard.voicefx.builtin.parts import F32, _Filter, _harmonics, _PitchTracker
-
-
-def _formants(f: np.ndarray, peaks: np.ndarray) -> np.ndarray:
-    """Levels of the harmonics at `f` (Hz) through a mouth with `peaks` (rows of
-    centre Hz, width Hz, gain): resonance curves added up, the highs rolling off."""
-    c, w, g = peaks[:, 0, None], peaks[:, 1, None], peaks[:, 2, None]
-    res = (g / (1 + ((f[None] - c) / (0.5 * w)) ** 2)).sum(0)
-    return (res + 0.02) / np.sqrt(1 + f / 4000)
+from soundboard.voicefx.builtin.parts import F32
 
 
 class _Critter(Effect):
@@ -64,38 +52,6 @@ class _Critter(Effect):
     PAUSE_S = 0.4
     PHRASE_S = 4.0
 
-    def __init__(self, rate, values=None):
-        super().__init__(rate, values)
-        rate = rate or 48000
-        self.tracker = _PitchTracker(rate)
-        self.filled = 0
-        self.home = 0.0        # your usual pitch (semitones), learnt as you talk
-        self.heard = 0
-        self.rel = 0.0         # where your pitch is now against it (semitones)
-        self.level = 0.0       # your loudness, smoothed
-        self.peak = self.dip = 0.0
-        self.since = 1e9       # seconds since this call started (huge: none yet)
-        self.talking = False
-        self.quiet = 1e9       # seconds you've been quiet (huge: not talked yet)
-        self.gap = 1e9         # how long the quiet before this syllable was
-        self.phase = self.vib = 0.0
-        self.f = 0.0           # the call's pitch now (Hz)
-        self.amp = 0.0
-        self.mouth = 0.0
-        self.amps = None       # last block's harmonic levels (glided across)
-        m = self.MOUTHS        # (the C++ version: float32 mouths, read as doubles)
-        self._mouths = (np.ascontiguousarray(m.reshape(len(m), -1), np.float64)
-                        if m.dtype == np.float32 and len(m) >= 2 else None)
-        self._state = np.zeros(3)
-        self._p = np.zeros(8)
-        self._work = None
-        self.breath = _Filter()
-        self.rng = np.random.default_rng()
-        self.playing: list[list] = []   # recorded calls: [samples, position, step, gain, fade]
-        self.played = 1e9               # seconds since the last one started
-        self.last = -1                  # which one that was (not picked twice in a row)
-        self.hold = self.HOLD_S         # how long it plays before a new syllable may cut it
-
     @classmethod
     def prepare(cls, cfg):
         critters.fetch(cls.type)
@@ -105,195 +61,9 @@ class _Critter(Effect):
     def downloads(cls, cfg):
         return (cls.type,) if cls.needs_download else ()
 
-    def _call(self, since: float, loud: bool, rel: float,
-              dt: float) -> tuple[float, float, float]:
-        """(pitch in semitones from BASE_HZ, loudness 0..1 of yours, mouth row) for
-        this block, `dt` seconds long."""
-        raise NotImplementedError
-
-    def _listen(self, x: np.ndarray, rate: int) -> bool:
-        """Your loudness and pitch this block; True when a new syllable starts."""
-        n = len(x)
-        f0 = self.tracker.update(x)
-        self.filled += n
-        if self.filled < self.tracker.window:
-            f0 = 0.0
-        level = float(np.sqrt(np.mean(x * x)))
-        loud = level > self.GATE
-        self.peak = max(self.peak, level)
-        self.dip = min(self.dip, level)
-        self.since += n / rate
-        fresh = loud and (not self.talking
-                          or (self.since > self.GAP_S and self.dip < 0.5 * self.peak
-                              and level > 2 * self.dip))
-        if fresh or not loud:
-            self.peak = self.dip = level
-        if loud:
-            self.gap = self.quiet if not self.talking else 0.0
-            self.quiet = 0.0
-        else:
-            self.quiet += n / rate
-        self.talking = loud
-        if fresh:
-            self.since = 0.0
-        # (a syllable's first moment: the tracker's window still holds the quiet
-        # before it, and its pitch comes out wrong, often an octave off)
-        if loud and f0 > 0 and self.since >= self.SETTLE_S:
-            st = 12 * np.log2(f0)
-            self.heard += 1
-            if self.heard == 1:
-                self.home = st
-            else:   # a running median: a stray octave jump can't drag it
-                self.home += np.sign(st - self.home) * max(0.02, 2.0 / self.heard ** 0.75)
-            self.rel = float(np.clip(st - self.home, -12, 12))
-        # loudness: quick up, a little slower down
-        tau = 0.01 if level > self.level else 0.04
-        self.level += (1 - np.exp(-n / rate / tau)) * (level - self.level)
-        return fresh
-
-    def run(self, x, rate):
-        n = len(x)
-        if n == 0:
-            return x
-        fresh = self._listen(x, rate)
-        recs = self._recordings()
-        if recs:
-            return self._play(x, rate, fresh, recs)
-        semis, gain, mouth = self._call(self.since, self.talking, self.rel * self.p["follow"],
-                                        n / rate)
-        f_goal = self.BASE_HZ * 2 ** ((self.p["note"] + semis) / 12)
-        a_goal = gain * min(self.level, self.MOST) * 1.4   # (a held tone or a hum: not 3x)
-        mix = F32(self.p["mix"])
-        if self.amp < 1e-5 and a_goal < 1e-5:
-            self.amp = 0.0
-            self.amps = None
-            return (x * (1 - mix)).astype(F32)
-        f0 = self.f or f_goal
-        self.f = f_goal
-        amp0, self.amp = self.amp, a_goal
-        self.mouth += (1 - np.exp(-n / rate / self.MOUTH_S)) * (mouth - self.mouth)
-        k_n = max(1, int(min(self.TOP_HZ, rate * 0.45) / (f_goal * 1.03)))
-        native = (nativedsp.LIB is not None and self._mouths is not None
-                  and k_n <= nativedsp.BUZZ_MAX_HARM
-                  and all(map(math.isfinite, (self.phase, self.vib, f0, f_goal, amp0, self.amp,
-                                              self.mouth))))
-        wave, g = (self._buzz_native if native else self._buzz_py)(n, rate, f0, f_goal, amp0)
-        lo_hz, hi_hz = self.BREATH_BAND
-        hi_hz = min(hi_hz, 0.45 * rate)
-        noise = self.breath.run(self.rng.standard_normal(n).astype(F32), "breath",
-                                lambda: butter(2, [lo_hz, hi_hz], btype="band",
-                                               fs=rate).astype(F32))
-        wet = (self._voice(wave) + noise * F32(2 * self.BREATH)) * g
-        wet = wet.astype(F32)
-        return wet if mix >= 1 else (x * (1 - mix) + wet * mix).astype(F32)
-
-    def _buzz_py(self, n, rate, f0, f_goal, amp0):
-        """The buzz and its gain ramp for this block (the numpy version)."""
-        # pitch across the block, with a little vibrato
-        t = np.arange(1, n + 1) / rate
-        f = np.linspace(f0, f_goal, n + 1)[1:]
-        f = f * (1 + self.VIB_DEPTH * np.sin(self.vib + 2 * np.pi * self.VIB_HZ * t))
-        self.vib = float((self.vib + 2 * np.pi * self.VIB_HZ * n / rate) % (2 * np.pi))
-        ph = self.phase + np.cumsum(2 * np.pi * f / rate)
-        self.phase = float(ph[-1] % (2 * np.pi))
-        # the buzz through the mouth: every harmonic at the mouth's level
-        top = min(self.TOP_HZ, rate * 0.45)
-        k_n = max(1, int(top / (f_goal * 1.03)))
-        ks = np.arange(1, k_n + 1)
-        rows = self.MOUTHS
-        lo = int(np.clip(np.floor(self.mouth), 0, len(rows) - 2))
-        a = float(np.clip(self.mouth - lo, 0, 1))
-        peaks = rows[lo] * (1 - a) + rows[lo + 1] * a
-        amps = _formants(ks * f_goal, peaks)
-        amps = amps / np.sqrt(0.5 * float((amps * amps).sum()))      # rms 1
-        old = self.amps
-        if old is None or len(old) != k_n:
-            old = amps
-        self.amps = amps
-        wave = _harmonics(ph, old, amps)
-        return wave, np.linspace(amp0, self.amp, n, endpoint=False)
-
-    def _buzz_native(self, n, rate, f0, f_goal, amp0):
-        """_buzz_py in one C++ call (ob_buzz): the same maths in the same order."""
-        k_n = max(1, int(min(self.TOP_HZ, rate * 0.45) / (f_goal * 1.03)))
-        if self._work is None or self._work.shape[1] < n:
-            self._work = np.empty((2, max(n, 1024)))
-        st, p = self._state, self._p
-        st[0], st[1] = self.phase, self.vib
-        p[:] = (f0, f_goal, 1.0, self.VIB_HZ, self.VIB_DEPTH, amp0, self.amp, self.mouth)
-        old = self.amps
-        if old is not None and len(old) != k_n:
-            old = None
-        assert self._mouths is not None              # (run only calls this with them)
-        self.amps, _ = nativedsp.buzz(n, rate, 1, p, st, k_n, old, self._mouths, None, self._work)
-        self.phase, self.vib = float(st[0]), float(st[1])
-        return self._work[0, :n], self._work[1, :n]
-
-    def _voice(self, wave: np.ndarray) -> np.ndarray:
-        """The buzz as the animal's throat makes it (a subclass may roughen it)."""
-        return wave
-
     def _recordings(self):
         """The recorded calls, once they're in (None until then)."""
         return critters.calls(self.type, self.p["length"])
-
-    def _pick(self, recs) -> int:
-        """Which call plays next: any but the last one."""
-        k = int(self.rng.integers(len(recs)))
-        if len(recs) > 1 and k == self.last:
-            k = (k + 1) % len(recs)
-        return k
-
-    def _step(self, rate: int) -> float:
-        """How fast a recorded call is read: its pitch moved by Pitch and your tune.
-        (They're made at critters.RATE: a mic at another rate reads them faster or
-        slower, so they keep their pitch.)"""
-        st = self.p["note"] + float(np.clip(self.rel * self.p["follow"],
-                                            -self.FOLLOW_ST, self.FOLLOW_ST))
-        return 2 ** (st / 12) * critters.RATE / rate
-
-    def _play(self, x, rate, fresh: bool, recs) -> np.ndarray:
-        """The recorded calls: a new one on a new syllable (or straight after the last
-        while you keep talking), its pitch following your tune, as loud as you."""
-        n = len(x)
-        self.played += n / rate
-        idle = not self.playing
-        # How many calls: every syllable (after the call's hold), or towards one a
-        # sentence: after a pause, or once a call has had a long while
-        c = self.p["calls"]
-        hold = self.hold + c * (self.PHRASE_S - self.hold)
-        phrase = fresh and self.gap >= c * self.PAUSE_S and self.played >= self.hold
-        if self.talking and (fresh or idle) and (self.played >= hold or phrase):
-            for v in self.playing:                       # cut short: faded out
-                v[4] = min(v[4], int(self.SWAP_S * rate))
-            k = self._pick(recs)
-            self.last, self.played = k, 0.0
-            self.playing.append([recs[k], 0.0, self._step(rate), 0.0, 1 << 30])
-        # loudness: yours as the call starts (it keeps rising for a moment), then held
-        want = min(max(self.level, self.GATE), self.MOST) / critters.CALL_RMS
-        wet = np.zeros(n, F32)
-        keep = []
-        for v in self.playing:
-            rec, pos, step, gain, fade = v
-            if pos < self.TUNE_S * critters.RATE:     # still starting: as loud as you get,
-                gain = v[3] = max(gain, want)           # at the pitch you settle on
-                step = v[2] = self._step(rate)
-            idx = pos + step * np.arange(n)
-            ok = idx < len(rec) - 1
-            i0 = idx[ok].astype(np.int64)
-            fr = (idx[ok] - i0).astype(F32)
-            seg = rec[i0] * (1 - fr) + rec[i0 + 1] * fr
-            g = np.full(len(seg), gain, F32)
-            if fade < 1 << 30:                           # fading out: then it's done
-                g *= np.clip((fade - np.arange(len(seg))) / (self.SWAP_S * rate), 0, 1)
-            wet[:len(seg)] += seg * g
-            v[1] = pos + step * n
-            v[4] = fade - n if fade < 1 << 30 else fade
-            if ok.all() and v[4] > 0:
-                keep.append(v)
-        self.playing = keep
-        mix = F32(self.p["mix"])
-        return wet if mix >= 1 else (x * (1 - mix) + wet * mix).astype(F32)
 
 
 @register
@@ -318,25 +88,6 @@ class Cat(_Critter):
     OPEN_S = 0.14          # "mi" to "a"
     CLOSE_S = 0.22         # the "ow" as you stop
     RISE, FALL = 3.0, -6.0  # semitones up while opening, down while closing
-
-    def __init__(self, rate, values=None):
-        super().__init__(rate, values)
-        self.held = 0.0    # how far the call had got when you stopped (0..2)
-        self.quiet = 0.0   # seconds since you stopped
-
-    def _call(self, since, loud, rel, dt):
-        if since > 1e8:
-            return rel, 0.0, 0.0
-        if loud:
-            self.quiet = 0.0
-            o = min(since / self.OPEN_S, 1.0)
-            self.held = o
-            return rel + self.RISE * o, 0.35 + 0.65 * min(since / 0.03, 1.0), o
-        # stopped: the mouth closes to "ow", the pitch falls and it fades out
-        self.quiet += dt
-        c = min(self.quiet / self.CLOSE_S, 1.0)
-        return (rel + self.RISE * self.held + self.FALL * c, 1.0 - c,
-                self.held + (2 - self.held) * min(1.5 * c, 1.0))
 
 
 @register
@@ -363,43 +114,14 @@ class Dog(_Critter):
     AGAIN_S = 0.32         # held this long, it barks again
     DROP = -5.0            # semitones its pitch falls across a bark
 
-    def __init__(self, rate, values=None):
-        super().__init__(rate, values)
-        self.jit = 0.0
-        self.sub_phase = 0.0
-
-    def _call(self, since, loud, rel, dt):
-        if since > 1e8:
-            return rel, 0.0, 0.0
-        if loud and since >= self.AGAIN_S:
-            self.since = since = since % self.AGAIN_S   # held: the next woof
-        b = since / self.BARK_S
-        if b >= 1:
-            return rel + self.DROP, 0.0, 1.0
-        attack = min(since / 0.006, 1.0)
-        gain = attack * (1.0 if b < 0.25 else np.exp(-(b - 0.25) * 4.5)) * 1.6
-        self.jit = float(np.clip(self.jit + self.rng.normal(0, 0.35), -0.8, 0.8))
-        return rel + 2.0 + self.DROP * b + self.jit, gain, min(since / 0.03, 1.0)
-
-    def _voice(self, wave):
-        # rough: a growl an octave down under it, then pushed into a soft clip
-        n = len(wave)
-        ph = self.sub_phase + np.cumsum(np.full(n, np.pi * self.f / self.rate))
-        self.sub_phase = float(ph[-1] % (2 * np.pi))
-        rough = wave + F32(0.5) * np.sin(ph).astype(F32) * (1 + F32(0.5) * wave)
-        return np.tanh(rough * F32(1.6)).astype(F32) * F32(0.9)
-
-
 # The farm: each plays its own recorded calls; until they're in (or offline) the
 # long callers (goat, sheep, cow) borrow the Cat's made-up call and the short ones
 # (duck, pig) the Dog's, retuned to their own note.
 
+
 class _LongCall(Cat):
     """The Cat's made-up call for a lower animal: a low buzz has sharp peaks, so its
     tops are rounded off (a shout into it stays under full scale)."""
-
-    def _voice(self, wave):
-        return (F32(2.5) * np.tanh(wave * F32(0.4))).astype(F32)
 
 
 @register
@@ -522,21 +244,3 @@ class Farm(_LongCall):
                     self._kinds.append(k)
         return self._recs if any(k not in self.EXTRAS for k in self._kinds) else None
 
-    def _pick(self, recs) -> int:
-        have = list(dict.fromkeys(self._kinds))
-        animals = [k for k in have if k not in self.EXTRAS]
-        roll, kind = self.rng.random(), ""
-        for k, (often, _hold) in self.EXTRAS.items():
-            if k in have and roll < often:
-                kind = k
-                break
-            roll -= often
-        if not kind:
-            kind = animals[int(self.rng.integers(len(animals)))]
-            if len(animals) > 1 and kind == self._kind:
-                kind = animals[(animals.index(kind) + 1) % len(animals)]
-        self._kind = kind
-        holds = {a.type: a.HOLD_S for a in self.ANIMALS}
-        self.hold = holds[kind] if kind in holds else self.EXTRAS[kind][1]
-        picks = [i for i, k in enumerate(self._kinds) if k == kind]
-        return picks[int(self.rng.integers(len(picks)))]

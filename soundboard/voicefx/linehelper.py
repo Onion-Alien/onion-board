@@ -1,9 +1,11 @@
 """The computer voice's lines through the voice changer, in a helper process.
 
-VoiceChain.render is Python and numpy from start to end, on a thread in the app: while
-it runs it fights the audio callbacks for the GIL, and on a slower PC with a lot playing
-others heard the mic drop out and the line took seconds to start. In its own process it
-shares nothing with them.
+VoiceChain.render was Python and numpy from start to end, on a thread in the app: while
+it ran it fought the audio callbacks for the GIL, and on a slower PC with a lot playing
+others heard the mic drop out and the line took seconds to start. It now runs the whole
+voice in one C++ call that lets go of the GIL (voicefx.native.render), but a line with an
+add-on's effect still runs that effect in Python, and setting a voice up is Python too: in
+its own process it shares nothing with the audio callbacks.
 
     app ── ("line", effects, mono, rate, light) ──> helper: VoiceChain.render
         <── ("ok", rendered) | ("err", text)

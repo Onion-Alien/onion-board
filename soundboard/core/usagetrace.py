@@ -26,7 +26,9 @@ MAX_CHAIN = 3     # exceptions that led to the error, after the error itself
 OUTSIDE = "<outside>"
 SKIP = "soundboard/core/threadnames.py"   # only wraps Thread.run: names its caller
 
-_OUR_FILE = re.compile(r"soundboard(?:[\\/][a-z0-9_]+){0,2}[\\/][a-z0-9_]+\.py")
+# our own files: up to two folders down, or a package of audio/reference (one deeper)
+_OUR_FILE = re.compile(r"soundboard(?:(?:[\\/][a-z0-9_]+){0,2}"
+                       r"|[\\/]audio[\\/]reference[\\/][a-z0-9_]+)[\\/][a-z0-9_]+\.py")
 _MODULE = re.compile(r"[A-Za-z_][\w.]{0,80}", re.ASCII)
 _FUNC = re.compile(r"[A-Za-z_<][\w<>.]{0,80}", re.ASCII)
 _TYPE = re.compile(r"[A-Za-z_][\w.]{0,60}", re.ASCII)

@@ -24,7 +24,7 @@ def _sine(f, secs, rate=SR, amp=0.3):
 
 # --------------------------------------------------------------------------- Tone
 
-def test_tone_fade_to_flat_finishes_and_the_next_setting_takes():
+def test_tone_fade_to_flat_finishes_and_the_next_setting_takes(legacy_fx):
     tone = voicefx.REGISTRY["tone"](SR, {"bass": 12, "presence": 0, "treble": 12})
     block = 256
     x = _sine(100, 0.2)

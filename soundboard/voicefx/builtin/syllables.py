@@ -6,52 +6,8 @@ import numpy as np
 from soundboard.audio.dsp import butter, sosfilt
 from soundboard.voicefx import Param, critters, register
 
-from soundboard.voicefx.builtin.animals import _Critter, _formants
-from soundboard.voicefx.builtin.parts import F32, _harmonics
-
-_PENTA = np.array([0.0, 2, 4, 7, 9])   # the chatter's notes (a major five-note scale)
-
-
-class _Shots:
-    """Sounds made whole when they start (a blip, a drum hit) played out block by
-    block: [samples, position, gain, seconds playing, step]. A recording made at
-    another rate than the mic's is read `step` samples a sample, so it keeps its
-    pitch."""
-
-    def __init__(self):
-        self.playing: list[list] = []
-
-    def start(self, buf: np.ndarray, gain: float, step: float = 1.0):
-        self.playing.append([buf, 0.0, gain, 0.0, step])
-
-    def louder(self, want: float, until_s: float):
-        """A sound still starting gets as loud as you get (your loudness is still
-        rising as a syllable starts)."""
-        for v in self.playing:
-            if v[3] < until_s:
-                v[2] = max(v[2], want)
-
-    def run(self, n: int, rate: int) -> np.ndarray:
-        out = np.zeros(n, F32)
-        keep = []
-        for v in self.playing:
-            buf, pos, gain, _age, step = v
-            if step == 1.0:
-                p = int(pos)
-                seg = buf[p:p + n]
-            else:
-                idx = pos + step * np.arange(n)
-                idx = idx[idx < len(buf) - 1]
-                i0 = idx.astype(np.int64)
-                fr = (idx - i0).astype(F32)
-                seg = buf[i0] * (1 - fr) + buf[i0 + 1] * fr
-            out[:len(seg)] += seg * F32(gain)
-            v[1] = pos + step * n
-            v[3] += n / rate
-            if v[1] < len(buf) - 1:
-                keep.append(v)
-        self.playing = keep
-        return out
+from soundboard.voicefx.builtin.animals import _Critter
+from soundboard.voicefx.builtin.parts import F32
 
 
 def _filtered(sos, x) -> np.ndarray:
@@ -59,12 +15,6 @@ def _filtered(sos, x) -> np.ndarray:
     y = sosfilt(sos, x)
     assert isinstance(y, np.ndarray)
     return y
-
-
-def _mix(x: np.ndarray, wet: np.ndarray, mix: float) -> np.ndarray:
-    wet = np.tanh(wet)     # (blips or hits on top of each other stay under full scale)
-    m = F32(mix)
-    return wet.astype(F32) if m >= 1 else (x * (1 - m) + wet * m).astype(F32)
 
 
 @register
@@ -98,67 +48,9 @@ class Chatter(_Critter):
                        [[700, 300, 1.0], [1200, 400, 0.6], [3300, 700, 0.2]],
                        [[450, 250, 1.0], [1000, 400, 0.5], [3100, 700, 0.15]]], F32)
 
-    def __init__(self, rate, values=None):
-        super().__init__(rate, values)
-        self.shots = _Shots()
-        self.clock = 0.0
-        self.last_start = -1e9
-        self.free_at = 0.0     # when the blip playing now has ended
-        self.pending = False   # a new syllable waiting for its first blip
-
     @classmethod
     def prepare(cls, cfg):
         pass                # nothing to download
-
-    def _blip(self, rate: int) -> tuple[np.ndarray, float]:
-        """A new blip: its samples (rms 1) and its length in seconds."""
-        rng = self.rng
-        secs = float(rng.uniform(*self.BLIP_S))
-        n = max(16, int(secs * rate))
-        semis = self.p["note"] + float(np.clip(self.rel * self.p["follow"]
-                                               * self.FOLLOW_SCALE, -12, 12))
-        semis += float(rng.uniform(-self.JITTER_ST, self.JITTER_ST))
-        notes = 12 * np.floor(semis / 12) + _PENTA
-        notes = np.concatenate([notes, [notes[0] + 12]])
-        st = float(notes[np.argmin(np.abs(notes - semis))])
-        f0 = self.BASE_HZ * 2 ** (st / 12)
-        t = np.arange(n) / rate
-        # a chirp: a touch up as it starts, down as it ends
-        f = f0 * 2 ** ((1.0 - 2.5 * t / secs) / 12)
-        ph = np.cumsum(2 * np.pi * f / rate)
-        top = min(7000.0, 0.45 * rate)
-        ks = np.arange(1, max(1, int(top / (f0 * 1.1))) + 1)
-        amps = _formants(ks * f0, self.VOWELS[int(rng.integers(len(self.VOWELS)))])
-        wave = _harmonics(ph, amps, amps)
-        a = max(1, int(0.006 * rate))
-        r = max(1, int(0.35 * n))
-        env = np.ones(n)
-        env[:a] = np.linspace(0, 1, a)
-        env[-r:] = 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, r))
-        wave *= env
-        rms = float(np.sqrt(np.mean(wave * wave)))
-        return (wave / max(rms, 1e-9)).astype(F32), secs
-
-    def run(self, x, rate):
-        n = len(x)
-        if n == 0:
-            return x
-        fresh = self._listen(x, rate)
-        self.clock += n / rate
-        want = min(max(self.level, self.GATE), self.MOST) * self.LEVEL
-        if fresh and self.clock - self.last_start >= self.NEXT_S:
-            self.pending = True
-        first = self.pending and (self.since >= self.WAIT_S or not self.talking)
-        if first or (self.talking and not self.pending and self.clock >= self.free_at):
-            self.pending = False
-            buf, secs = self._blip(rate)
-            self.shots.start(buf, want)
-            self.last_start = self.clock
-            self.free_at = self.clock + secs + self.GAP_S_BLIPS
-        self.shots.louder(want, 0.03)
-        if not self.shots.playing:
-            return _mix(x, np.zeros(n, F32), self.p["mix"])
-        return _mix(x, self.shots.run(n, rate), self.p["mix"])
 
 
 @register
@@ -182,35 +74,6 @@ class Fart(_Critter):
     TOP_HZ = 3000.0
     VIB_DEPTH = 0.0
     FART_S = 0.3           # a made-up one lasts this long if you don't hold it
-
-    def __init__(self, rate, values=None):
-        super().__init__(rate, values)
-        self.held = 0.0        # seconds into the syllable now (the made-up one)
-        self.flap = 0.0
-
-    def _listen(self, x, rate):
-        fresh = super()._listen(x, rate)
-        self.held = self.held + len(x) / rate if self.talking and not fresh else 0.0
-        return fresh
-
-    def _call(self, since, loud, rel, dt):
-        if since > 1e8:
-            return rel, 0.0, 0.0
-        if loud:
-            gain = min(since / 0.01, 1.0)
-        else:
-            gain = max(0.0, 1.0 - (since - self.held) / 0.08) if since < self.FART_S else 0.0
-            gain = min(gain, max(0.0, 1.0 - since / self.FART_S * 0.5))
-        self.flap = float(np.clip(self.flap + self.rng.normal(0, 0.5), -2.5, 2.5))
-        return rel - 3.0 * min(since / 0.4, 1.0) + self.flap, gain * 1.4, min(since / 0.1, 1.0)
-
-    def _voice(self, wave):
-        # flapping: the buzz chopped by a fast, uneven flutter, then pushed rough
-        n = len(wave)
-        rate = self.rate or 48000
-        flut = 0.6 + 0.4 * np.sin(np.cumsum(np.full(n, 2 * np.pi * 28 / rate))
-                                  + self.rng.uniform(0, 2 * np.pi))
-        return np.tanh(wave * flut.astype(F32) * F32(1.8)).astype(F32)
 
 
 @register
@@ -241,18 +104,7 @@ class Drums(_Critter):
 
     def __init__(self, rate, values=None):
         super().__init__(rate, values)
-        rate = rate or 48000
-        self.shots = _Shots()
-        self.hist = np.zeros(self.SPEC, F32)
-        self.win = np.hanning(self.SPEC).astype(F32)
-        self.fr = np.fft.rfftfreq(self.SPEC, 1 / rate)
-        self.kits: dict = {}
-        self._kit(rate)        # (made now, not on the first hit)
-        self.hit_at = 0.0      # seconds into the syllable of the last hit
-        self.hits: list[str] = []   # what it played (the tests read it)
-        self.run_hits = 0      # hits since you started talking again
-        self.run_loud = 0.0    # how loud they were, the loudest
-        self.quiet_s = 0.0
+        self.kits: dict = {}   # the made-up drums for (rate, Tone): _kit
 
     @classmethod
     def downloads(cls, cfg):
@@ -262,19 +114,6 @@ class Drums(_Critter):
     def prepare(cls, cfg):
         for drum in cls.KINDS:
             critters.fetch("drum-" + drum)
-
-    def _hit(self, drum: str, want: float, rate: int):
-        """Start one `drum`: a recorded one when they're in, else a made-up one."""
-        recs = critters.calls("drum-" + drum)
-        if recs:
-            step = 2 ** (self.p["tone"] / 12) * critters.RATE / rate
-            rec = recs[int(self.rng.integers(len(recs)))]
-            self.shots.start(rec, want * self.REC_LEVEL[drum] / critters.CALL_RMS, step)
-        else:
-            takes = self._kit(rate)[drum]
-            self.shots.start(takes[int(self.rng.integers(len(takes)))], want)
-        if len(self.hits) < 1000:
-            self.hits.append(drum)
 
     def _kit(self, rate: int) -> dict:
         """Two takes of each drum at this Tone (rms of their first 50 ms: 1)."""
@@ -338,47 +177,3 @@ class Drums(_Critter):
         env = np.minimum(t / 0.002, 1) * (0.35 * np.exp(-t / 0.08) + 0.65 * np.exp(-t / 0.5))
         return self._norm(x * env, rate)
 
-    def _which(self) -> str:
-        """The drum for how you're sounding now: from the last ~21 ms's spectrum."""
-        s = np.abs(np.fft.rfft(self.hist * self.win)) ** 2
-        total = float(s.sum())
-        if total < 1e-12:
-            return "kick"
-        centre = float((self.fr * s).sum() / total)
-        low = float(s[self.fr < 300].sum() / total)
-        if centre > 3800:
-            return "hat"
-        if centre > 1600 or low < 0.12:
-            return "snare"
-        return "kick"
-
-    def run(self, x, rate):
-        n = len(x)
-        if n == 0:
-            return x
-        h = self.hist
-        if n >= len(h):
-            h[:] = x[n - len(h):]
-        else:
-            h[:-n] = h[n:]
-            h[-n:] = x
-        fresh = self._listen(x, rate)
-        want = min(max(self.level, self.GATE), self.MOST) * self.LEVEL
-        if fresh:
-            self.hit_at = 0.0
-        again = self.talking and self.since - self.hit_at >= self.REPEAT_S
-        if fresh or again:
-            self._hit(self._which(), want, rate)
-            self.hit_at = self.since
-            self.run_hits += 1
-            self.run_loud = max(self.run_loud, want)
-        # you've stopped after a few hits: a crash on top
-        self.quiet_s = 0.0 if self.talking else self.quiet_s + n / rate
-        if self.quiet_s >= self.END_S and self.run_hits:
-            if self.run_hits >= self.END_HITS:
-                self._hit("crash", self.run_loud * 0.7, rate)
-            self.run_hits, self.run_loud = 0, 0.0
-        self.shots.louder(want, 0.03)
-        if not self.shots.playing:
-            return _mix(x, np.zeros(n, F32), self.p["mix"])
-        return _mix(x, self.shots.run(n, rate), self.p["mix"])

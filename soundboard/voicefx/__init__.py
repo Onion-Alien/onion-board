@@ -89,11 +89,16 @@ class Effect:
         self.light = bool(on)
 
     def run(self, x: np.ndarray, rate: int) -> np.ndarray:
-        raise NotImplementedError
+        """A built-in effect runs in C++ (its twin, voicefx.native, made on first use, for
+        the rate it was made for); an add-on's effect overrides this."""
+        return native.twin_of(self).run(self, x)
 
     def latency(self) -> float:
         """Seconds this effect delays the voice with its current settings (shown in
-        the Voice tab). Most effects work sample by sample: 0."""
+        the Voice tab): a built-in effect's C++ twin says. Most effects work sample by
+        sample: 0."""
+        if native.ported(self):
+            return native.twin_of(self).latency(self)
         return 0.0
 
     def rung_out(self, floor: float) -> bool:
@@ -600,8 +605,7 @@ class VoiceChain:
                 total += self.source_fx.latency()
         for e in self._running():
             try:
-                tw = getattr(e, "twin", None)   # (an add-on may skip Effect.__init__)
-                total += max(0.0, float(tw.latency(e) if tw is not None else e.latency()))
+                total += max(0.0, float(e.latency()))
             except Exception:  # noqa: BLE001 - an add-on's: just not counted
                 pass
         return total
@@ -628,8 +632,9 @@ class VoiceChain:
     def render(self, mono: np.ndarray, rate: int, block: int = 1024,
                top_only: bool = False) -> np.ndarray:
         """A whole clip (the computer voice's line) through the voice changer, with its
-        own fresh effects so the mic's running ones keep their state. Off, or no
-        effect on: the clip as it is. A failing effect is left out, as on the mic.
+        own fresh effects so the mic's running ones keep their state, all in one C++ call
+        (voicefx.native.render; with an add-on's effect among them, effect by effect).
+        Off, or no effect on: the clip as it is. A failing effect is left out, as on the mic.
         `top_only`: just the effects on top of the voice (`on_top`), whether or not
         the voice changer is on."""
         effects = []
@@ -665,6 +670,10 @@ class VoiceChain:
         n = len(m)
         if lag:
             m = np.concatenate([m, np.zeros(lag, np.float32)])
+        out = native.render(effects, m, rate, block=block)   # the whole voice in C++ at once
+        if out is not None:
+            return out[lag:lag + n] if lag else out
+        # one of them is an add-on's effect: one effect after another, block by block
         out = np.empty_like(m)
         blend = isinstance(effects[-1], builtin.VoiceOutput)
         for i in range(0, len(m), block):
@@ -697,7 +706,7 @@ class VoiceChain:
         for i, entry in enumerate(layers.playing(wanted)):
             lay = layers.Layer(rate, i)
             lay.update(entry, order, lambda etype, _ex: log.warning(
-                "voice effect %r couldn't start for the computer voice", etype))
+                "voice effect %r couldn't start for the computer voice", etype), True)
             if lay.effects:
                 out.append(lay)
         return out
@@ -787,19 +796,14 @@ class VoiceChain:
         blend = bool(effects) and isinstance(effects[-1], builtin.VoiceOutput)
         for e in effects:
             try:
-                tw = getattr(e, "twin", None)
-                if isinstance(e, builtin.VoiceOutput):
-                    y = (tw.finish(e, dry, m, latency) if tw is not None
-                         else e.finish(dry, m, rate, latency))
-                else:
-                    y = tw.run(e, m) if tw is not None else e.run(m, rate)
+                y = (e.finish(dry, m, rate, latency) if isinstance(e, builtin.VoiceOutput)
+                     else e.run(m, rate))
                 if y.shape != m.shape or not np.isfinite(y).all():
                     raise ValueError(f"returned {y.shape} / non-finite audio")
                 m = y.astype(np.float32, copy=False)
                 if blend:
                     try:
-                        latency += max(0.0, float(tw.latency(e) if tw is not None
-                                                  else e.latency()))
+                        latency += max(0.0, float(e.latency()))
                     except Exception:  # noqa: BLE001 - an add-on's optional latency
                         pass
             except Exception as ex:  # noqa: BLE001
@@ -810,9 +814,9 @@ class VoiceChain:
         return m
 
 
+from soundboard.voicefx import native  # noqa: E402  (before the built-ins: they use it)
 from soundboard.voicefx import builtin  # noqa: E402,F401  (registers the built-ins)
 from soundboard.voicefx import layers  # noqa: E402
-from soundboard.voicefx import native  # noqa: E402
 from soundboard.voicefx.builtin import PRESET_ICONS, PRESETS  # noqa: E402
 
 _shown: tuple[str, dict[str, str]] = ("", {})   # (language, shown_texts()) last built

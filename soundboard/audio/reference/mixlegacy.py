@@ -22,7 +22,7 @@ from soundboard.audio.engineparts import LivePitch, soft_limit
 from soundboard.audio.livefx import FADE, PARAMS, REST_CHECK, REST_FLOOR, VOLUME, Stage
 from soundboard.audio.sendfx import CEILING_DB, HOLD_S, LOOKAHEAD_S, RELEASE_DB_S, SAFETY_DB
 from soundboard.mic.destination import BASS_BAND, BASS_SPLIT, Dest, _designs
-from soundboard.voicefx.builtin import Distortion, Echo, Reverb
+from soundboard.audio.reference.voicelegacy import Distortion, Echo, Reverb
 
 F32 = np.float32
 

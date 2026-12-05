@@ -146,8 +146,7 @@ class Layer(Effect):
         total = 0.0
         for e in self.effects:
             try:
-                tw = getattr(e, "twin", None)
-                total += max(0.0, float(tw.latency(e) if tw is not None else e.latency()))
+                total += max(0.0, float(e.latency()))
             except Exception:  # noqa: BLE001 - an add-on's: not counted
                 pass
         return total
@@ -156,8 +155,7 @@ class Layer(Effect):
         y = x
         for e in self.effects:
             try:
-                tw = getattr(e, "twin", None)   # (its C++ twin: voicefx.native)
-                z = tw.run(e, y) if tw is not None else e.run(y, rate)
+                z = e.run(y, rate)   # (a built-in's runs its C++ twin: voicefx.native)
                 if z.shape != y.shape or not np.isfinite(z).all():
                     raise ValueError(f"returned {z.shape} / non-finite audio")
                 y = z.astype(np.float32, copy=False)
