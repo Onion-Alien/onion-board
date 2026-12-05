@@ -287,7 +287,8 @@ OB_API int ob_tf(const double *b, const double *a, int order, const void *x, voi
 OB_API int ob_cubic(const float *src, i64 len, int ch, double pos0, double step, i64 off,
                     i64 n, float g, int add, float *dst) {
     if (!src || !dst || ch < 1 || ch > 8 || len < 0 || n < 0 || len > MAX_LEN || n > MAX_LEN
-        || !(step >= 0.0) || !(pos0 >= 0.0) || !(pos0 + step * (double)n < (double)MAX_LEN))
+        || !(step >= 0.0) || !(pos0 >= 0.0) || !(pos0 + step * (double)n < (double)MAX_LEN)
+        || off < -MAX_LEN || off > MAX_LEN)
         return OB_BAD_ARGS;
     if (!n)
         return OB_OK;
@@ -741,6 +742,8 @@ OB_API int ob_compressor(const float *x, float *y, i64 n, double *g, int chunk, 
             const float a = fabsf(x[at + i]);
             if (a > peak) peak = a;
         }
+        // an infinite sample would make inf * 0 (at ratio 1) and the NaN would stay in g
+        if (!(peak <= 3.40282347e38f)) peak = 3.40282347e38f;
         const float level = (float)(20.0 * log10((double)(peak + 1e-9f)));
         const float over = level - thr;
         float cut = 0;
@@ -925,9 +928,11 @@ OB_API int ob_envelope(const double *target, const i64 *lengths, i64 count, doub
 OB_API int ob_flanger(const float *xf, float *yf, i64 h, i64 n, const double *delay,
                       const float *fbs) {
     if (!xf || !yf || !delay || !fbs || h < 2 || n < 0 || n > MAX_LEN) return OB_BAD_ARGS;
+    // every delay checked before any output is written: a bad one leaves yf as it was
+    for (i64 i = 0; i < n; i++)
+        if (!(delay[i] >= 1.0 && delay[i] < (double)(h - 1))) return OB_BAD_ARGS;
     Denormals den;
     for (i64 i = 0; i < n; i++) {
-        if (!(delay[i] >= 1.0 && delay[i] < (double)(h - 1))) return OB_BAD_ARGS;
         const double pos = (double)(h + i) - delay[i];
         const i64 k = (i64)pos;
         const float f = (float)(pos - (double)k);
@@ -1116,7 +1121,7 @@ OB_API int ob_reverb_init(void *state, i64 bytes, int rate, int pre, const doubl
     memset(state, 0, (size_t)bytes);
     Reverb *r = static_cast<Reverb *>(state);
     lengths(rate, r, &need);
-    if (pre + r->most >= r->keep) {
+    if (pre >= r->keep - r->most) {   // (no sum that can wrap)
         memset(state, 0, (size_t)bytes);
         return OB_BAD_ARGS;
     }
@@ -1137,7 +1142,7 @@ OB_API int ob_reverb_run(void *state, i64 bytes, const float *x, float *y, i64 n
         || aps > APS || !(g >= 0.0 && g <= 1.0) || !(a >= 0.0 && a <= 1.0))
         return OB_BAD_ARGS;
     // the farthest tap has to stay inside the history
-    if (pre + r->most >= r->keep || r->pre + r->most >= r->keep) return OB_BAD_ARGS;
+    if (pre >= r->keep - r->most || r->pre >= r->keep - r->most) return OB_BAD_ARGS;
     if (n == 0) return OB_OK;
     Denormals den;
     float *data = r->data();
