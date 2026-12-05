@@ -5411,7 +5411,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board uruchamia się szybciej, a wklejenie linku z YouTube od razu pokazuje kartę, więc Odtwórz i Dodaj startują wcześniej.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Sosnowa zieleń, jagodowa czerwień i złoto ze śnieżynkami oraz świąteczne stroje dla Buna i Hoota. Wybierz go przed końcem grudnia, a zostanie z tobą na zawsze.",
   "Resource monitor and lighter storage": "Monitor zasobów i lżejsza pamięć masowa",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Użyj przycisku AI w zakładce Głos, aby zbudować głos z krótkiego opisu, sprawdź 20 nowych głosów AI i 21 presetów offline oraz zobacz pełny tor sygnału w Edycji głosu.",
   "Replaced “My own mix” with the new voice": "„Mój miks” zastąpiono nowym głosem",
   "Cleaning up…": "Sprzątanie…",
   "Repairing…": "Naprawianie…",
@@ -5887,5 +5886,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” zajmuje {size}, więc twoje dźwięki zajmują teraz {used}: więcej niż twój limit {limit}. Jest już dodany. Jak go zmieścić?",
   "Over your limit: each new sound you add asks what to do with it.": "Limit przekroczony: przy każdym nowym dźwięku aplikacja zapyta, co z nim zrobić.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Gdy nowy dźwięk przekroczy ten limit biblioteki, Onion Board go zachowa i zapyta, co z nim zrobić.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dopóki się nie uruchomi, twoje dźwięki nie mogą grać. Ponowna instalacja Onion Board zwykle to naprawia."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dopóki się nie uruchomi, twoje dźwięki nie mogą grać. Ponowna instalacja Onion Board zwykle to naprawia.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kliknij „Opisz głos” w zakładce Głos, aby zbudować głos z krótkiego opisu, sprawdź 20 nowych głosów AI i 21 presetów offline oraz zobacz pełny tor sygnału w Edycji głosu."
 }

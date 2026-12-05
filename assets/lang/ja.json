@@ -5217,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Boardの起動が速くなり、YouTubeリンクを貼り付けるとすぐカードが表示されて再生や追加が早く始まります。",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "もみの木グリーン、ベリーレッド、ゴールドに雪の結晶、さらにBunとHootのホリデー衣装付き。12月末までに選ぶとずっと使えます。",
   "Resource monitor and lighter storage": "リソースモニターと軽量ストレージ",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブのAIボタンから短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
   "Replaced “My own mix” with the new voice": "「自分のミックス」を新しいボイスに置き換えました",
   "Cleaning up…": "クリーンアップ中…",
   "Repairing…": "修復中…",
@@ -5655,5 +5654,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "「{name}」は {size} あり、サウンドの合計が {used} になって、上限の {limit} を超えました。すでにボードには入っています。どうしますか？",
   "Over your limit: each new sound you add asks what to do with it.": "上限を超えています。新しいサウンドを追加するたびに、どうするか確認します。",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "新しいサウンドでライブラリがこの容量を超えたときは、Onion Board がそれを残したまま、どうするか聞きます。",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。"
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブの「ボイスを説明」から短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。"
 }

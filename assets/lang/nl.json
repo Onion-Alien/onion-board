@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board start sneller op, en een geplakte YouTube-link toont meteen zijn kaart zodat Afspelen en Toevoegen sneller beginnen.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Dennengroen, bessenrood en goud met sneeuwvlokken, plus feestelijke outfits voor Bun en Hoot. Kies het vóór eind december en je houdt het voor altijd.",
   "Resource monitor and lighter storage": "Bronnenmonitor en lichtere opslag",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gebruik de AI-knop in Stem om een stem te maken op basis van een korte beschrijving, probeer 20 nieuwe AI-stemmen en 21 nieuwe offline presets, en bekijk de volledige signaalweg in Stem bewerken.",
   "Replaced “My own mix” with the new voice": "‘Mijn eigen mix’ is vervangen door de nieuwe stem",
   "Cleaning up…": "Opruimen…",
   "Repairing…": "Repareren…",
@@ -5771,5 +5770,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” neemt {size} in, dus je geluiden nemen nu {used} in: meer dan je limiet van {limit}. Het staat al op je board. Hoe moet het passen?",
   "Over your limit: each new sound you add asks what to do with it.": "Over je limiet: elk nieuw geluid dat je toevoegt, vraagt wat ermee moet gebeuren.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Als een nieuw geluid je bibliotheek over deze limiet tilt, houdt Onion Board het en vraagt wat ermee moet gebeuren.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Je geluiden kunnen pas spelen als hij draait. Onion Board opnieuw installeren lost dit meestal op."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Je geluiden kunnen pas spelen als hij draait. Onion Board opnieuw installeren lost dit meestal op.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik op Beschrijf een stem in Stem om een stem te maken op basis van een korte beschrijving, probeer 20 nieuwe AI-stemmen en 21 nieuwe offline presets, en bekijk de volledige signaalweg in Stem bewerken."
 }

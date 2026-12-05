@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Az Onion Board gyorsabban indul, a beillesztett YouTube-link kártyája pedig azonnal megjelenik, így a Lejátszás és a Hozzáadás hamarabb elindul.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Fenyőzöld, bogyópiros és arany hópelyhekkel, plusz ünnepi öltözet Bunnak és Hootnak. Válaszd ki december végéig, és örökre a tiéd marad.",
   "Resource monitor and lighter storage": "Erőforrás-figyelő és takarékosabb tárhely",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Használd a Hang fül AI gombját egy hang létrehozásához rövid leírásból, próbálj ki 20 új AI hangot és 21 új offline preset-et, és nézd meg a teljes jelláncot a Hang szerkesztésében.",
   "Replaced “My own mix” with the new voice": "A „Saját keverékem” helyére az új hang került",
   "Cleaning up…": "Takarítás…",
   "Repairing…": "Javítás…",
@@ -5771,5 +5770,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” {size} helyet foglal, így a hangjaid most {used}-ot foglalnak: ez több, mint a(z) {limit} korlát. Már a boardodon van. Hogyan férjen el?",
   "Over your limit: each new sound you add asks what to do with it.": "Átlépted a korlátot: minden új hangnál, amit hozzáadsz, megkérdezi, mit tegyen vele.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Ha egy új hang átlépi ezt a korlátot a könyvtáradban, az Onion Board megtartja, és megkérdezi, mit tegyen.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Amíg el nem indul, a hangjaid nem tudnak szólni. Az Onion Board újratelepítése általában megoldja."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Amíg el nem indul, a hangjaid nem tudnak szólni. Az Onion Board újratelepítése általában megoldja.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kattints a Hang fülön az „Írj le egy hangot” lehetőségre egy hang létrehozásához rövid leírásból, próbálj ki 20 új AI hangot és 21 új offline preset-et, és nézd meg a teljes jelláncot a Hang szerkesztésében."
 }

@@ -5217,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board가 더 빠르게 켜지고, YouTube 링크를 붙여넣으면 카드가 바로 떠서 재생과 추가가 더 빨리 시작돼요.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "소나무 초록, 베리 레드, 골드와 눈송이, 그리고 Bun과 Hoot의 연말 의상까지. 12월이 끝나기 전에 선택하면 평생 소장할 수 있어요.",
   "Resource monitor and lighter storage": "리소스 모니터와 더 가벼운 저장 공간",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 AI 버튼으로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요.",
   "Replaced “My own mix” with the new voice": "‘나만의 믹스’를 새 목소리로 바꿨어요",
   "Cleaning up…": "정리하는 중…",
   "Repairing…": "복구하는 중…",
@@ -5655,5 +5654,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}”은(는) {size}라서 사운드가 총 {used}가 되어 제한 {limit}을(를) 넘었습니다. 이미 보드에는 들어 있습니다. 어떻게 할까요?",
   "Over your limit: each new sound you add asks what to do with it.": "제한을 넘었습니다. 새 사운드를 추가할 때마다 어떻게 할지 물어봅니다.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "새 사운드 때문에 라이브러리가 이 크기를 넘으면 Onion Board가 사운드를 그대로 두고 어떻게 할지 물어봅니다.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "음성 탭의 '목소리 설명하기'로 짧은 설명만으로 음성을 만들고, 새 AI 음성 20종과 오프라인 프리셋 21종을 써 보세요. 음성 편집에서 전체 신호 흐름도 볼 수 있어요."
 }

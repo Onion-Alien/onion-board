@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board käynnistyy nopeammin, ja YouTube-linkin liittäminen näyttää kortin heti, joten Toista ja Lisää käynnistyvät nopeammin.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Männynvihreä, marjanpunainen ja kulta lumihiutaleilla sekä juhla-asut Bunille ja Hootille. Valitse se ennen joulukuun loppua, niin se jää sinulle pysyvästi.",
   "Resource monitor and lighter storage": "Resurssivalvonta ja kevyempi tallennus",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden AI-painikkeella, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa.",
   "Replaced “My own mix” with the new voice": "”Oma sekoitus” vaihdettiin uuteen ääneen",
   "Cleaning up…": "Siivotaan…",
   "Repairing…": "Korjataan…",
@@ -5771,5 +5770,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” vie {size}, joten äänesi vievät nyt {used}: enemmän kuin rajasi {limit}. Se on jo boardillasi. Miten sen pitäisi mahtua?",
   "Over your limit: each new sound you add asks what to do with it.": "Raja ylitetty: jokainen uusi ääni, jonka lisäät, kysyy, mitä sille tehdään.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kun uusi ääni vie kirjastosi tämän rajan yli, Onion Board pitää sen ja kysyy, mitä tehdään.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Äänesi eivät voi soida ennen kuin se käynnistyy. Onion Boardin uudelleenasennus yleensä korjaa tämän."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Äänesi eivät voi soida ennen kuin se käynnistyy. Onion Boardin uudelleenasennus yleensä korjaa tämän.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden Kuvaile ääni -kohdasta, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa."
 }

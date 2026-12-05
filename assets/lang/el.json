@@ -5314,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Το Onion Board ανοίγει πιο γρήγορα, και η επικόλληση συνδέσμου YouTube δείχνει αμέσως την κάρτα του ώστε η Αναπαραγωγή και η Προσθήκη να ξεκινούν πιο γρήγορα.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Πετρόλ πράσινο, κόκκινο του μούρου και χρυσό με νιφάδες χιονιού, συν γιορτινές στολές για τους Bun και Hoot. Επίλεξέ το πριν το τέλος του Δεκεμβρίου και μένει δικό σου για πάντα.",
   "Resource monitor and lighter storage": "Παρακολούθηση πόρων και ελαφρύτερη αποθήκευση",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Χρησιμοποίησε το κουμπί AI στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής.",
   "Replaced “My own mix” with the new voice": "Το «Το δικό μου μείγμα» αντικαταστάθηκε από τη νέα φωνή",
   "Cleaning up…": "Καθαρισμός…",
   "Repairing…": "Επιδιόρθωση…",
@@ -5771,5 +5770,6 @@
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» πιάνει {size}, οπότε οι ήχοι σου πιάνουν τώρα {used}: περισσότερο από το όριό σου των {limit}. Είναι ήδη στον πίνακά σου. Πώς να χωρέσει;",
   "Over your limit: each new sound you add asks what to do with it.": "Πάνω από το όριο: κάθε νέος ήχος που προσθέτεις ρωτά τι να γίνει.",
   "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Όταν ένας νέος ήχος ξεπερνά αυτό το όριο της βιβλιοθήκης σου, το Onion Board τον κρατά και ρωτά τι να κάνει.",
-  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει."
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Πάτα «Περίγραψε μια φωνή» στη Φωνή για να φτιάξεις φωνή από μια σύντομη περιγραφή, δοκίμασε 20 νέες φωνές AI και 21 νέα offline presets και δες όλη τη ροή σήματος στην Επεξεργασία φωνής."
 }
