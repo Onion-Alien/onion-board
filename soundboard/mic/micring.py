@@ -50,6 +50,7 @@ MIC_LIVE_MS = 150           # the clean mic arrived this recently: the board run
 AHEAD_MS = 50               # a tick this far ahead of our clock is still fresh: the effect
                             # wrote it just after we read ours
 POLL_S = 0.002              # how often the feed looks while a block is due (or overdue)
+NAT_WAIT_S = 0.02           # with the native pump: the longest wait for its next block
 EARLY_S = 0.002             # the feed itself takes the mic: it looks again this long before
                             # the next block is due (blocks come a bit early now and then)
 BLOCK_S = BLOCK / RATE
@@ -832,6 +833,10 @@ class DirectMicStream:
             try:
                 self.pump()
                 wait = self._wait()
+                # the native pump hands its blocks over every 10 ms: wait for the next one
+                # (or a bit longer) instead of looking every POLL_S
+                if self._nat_on and self._link().engine.mic_wait(NAT_WAIT_S):
+                    continue
             except Exception:  # noqa: BLE001 - logged once; the next block is tried as usual
                 self._log_once("pump")
                 wait = POLL_S

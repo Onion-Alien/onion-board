@@ -7,6 +7,7 @@ DLL built (scripts/buildtools/build_engine.py); skips elsewhere."""
 from __future__ import annotations
 
 import logging
+import sys
 import threading
 import time
 
@@ -160,6 +161,30 @@ def test_the_clean_mic_goes_out_with_no_python(nat, ring):
     h = ring.h[0]   # the sync pair: the effect fills in from the same moment
     assert int(h["sync_wp"]) == ring.write_pos and int(h["sync_mic"]) == end
     assert dm._tick() - int(h["board_tick"]) < 1000
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the wait is Windows' (elsewhere Python looks)")
+def test_python_waits_for_the_pumps_next_block_instead_of_looking(nat, ring):
+    started(nat, ring)
+    eff = Effect(ring)
+    eff.t.start()
+    buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
+    try:
+        while nat.mic_take(buf)[0]:   # (what's queued so far)
+            pass
+        took, t0 = 0, time.perf_counter()
+        while time.perf_counter() - t0 < 0.3:
+            assert nat.mic_wait(0.2)   # wakes as the pump hands one over
+            while nat.mic_take(buf)[0]:
+                took += 1
+        assert took >= 20   # every block, with no looking in between
+    finally:
+        eff.stop.set()
+        eff.t.join()
+    nat.mic_stop()
+    t0 = time.perf_counter()
+    nat.mic_wait(0.05)   # stopped: nothing comes, it waits the time out at most
+    assert time.perf_counter() - t0 < 0.5
 
 
 def test_an_insert_in_time_is_what_goes_out(nat, ring):

@@ -93,7 +93,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 18;
+constexpr int ABI = 19;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -2920,6 +2920,19 @@ struct Pump {
 
 Pump g_pump;
 
+// Python's mic thread waits on this for the next block it's handed (ob_mp_wait) instead of
+// looking every 2 ms: an auto-reset event, made once by ob_mp_start (before the pump's thread
+// starts) and kept. Elsewhere: none, Python looks as before.
+#if defined(_WIN32)
+HANDLE g_bell = nullptr;
+inline void ring_bell() {
+    if (g_bell)
+        SetEvent(g_bell);
+}
+#else
+inline void ring_bell() {}
+#endif
+
 inline u32 ld32(int off) { return __atomic_load_n((u32 *)(g_pump.base + off), __ATOMIC_ACQUIRE); }
 inline i64 ld64(int off) {
     return (i64)__atomic_load_n((uint64_t *)(g_pump.base + off), __ATOMIC_ACQUIRE);
@@ -2981,6 +2994,7 @@ void to_python(const Block &b, bool zeros) {
         else
             memcpy(d.x, b.x, sizeof(float) * (size_t)b.n * CH);
         P.qhead.store(h + 1, std::memory_order_release);
+        ring_bell();
     } else {
         P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
     }
@@ -3403,6 +3417,7 @@ void loop() {
     emit_ready(true);   // what was taken goes out: the clean mic stays in step
     P.pos_pub.store(P.mic_pos, std::memory_order_release);
     P.state.store(OFF, std::memory_order_release);
+    ring_bell();
 }
 
 #if defined(_WIN32)
@@ -4270,6 +4285,8 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     P.state.store(RUNNING, std::memory_order_release);
     P.run.store(1, std::memory_order_release);
 #if defined(_WIN32)
+    if (!g_bell)
+        g_bell = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     P.th = CreateThread(nullptr, 0, thread_main, nullptr, 0, nullptr);
     bool ok = P.th != nullptr;
 #else
@@ -4297,6 +4314,20 @@ OB_API i64 ob_mp_stop() {
 }
 
 // 0 off, 1 running, 2 it handed back by itself (ob_mp_stop to let go of the ring).
+// Wait up to `ms` (at most 1000) for the pump to hand Python a block (ob_mp_take), without
+// Python's lock. 1 = one came (or came since the last wait), 0 = timed out, -1 = can't wait
+// here (not started yet, or not on this system): Python sleeps instead.
+OB_API int ob_mp_wait(int ms) {
+#if defined(_WIN32)
+    if (!mp::g_bell || ms < 0)
+        return -1;
+    return WaitForSingleObject(mp::g_bell, (DWORD)(ms > 1000 ? 1000 : ms)) == WAIT_OBJECT_0 ? 1 : 0;
+#else
+    (void)ms;
+    return -1;
+#endif
+}
+
 OB_API int ob_mp_state() { return mp::g_pump.state.load(std::memory_order_acquire); }
 
 // The rate it takes the clean mic at, or 0: the clean mic isn't coming, it keeps time itself
