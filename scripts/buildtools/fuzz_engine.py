@@ -51,7 +51,8 @@ def main(argv: list[str]) -> int:
             print(f"worker {n}: stuck past its time, stopped")
             bad += 1
             continue
-        print(f"worker {n} (seed {seed + n}): exit {p.returncode:#x}: {out.strip()[-300:]}")
+        tail = 300 if p.returncode == 0 else 6000   # (a sanitizer's whole report)
+        print(f"worker {n} (seed {seed + n}): exit {p.returncode:#x}: {out.strip()[-tail:]}")
         bad += p.returncode != 0
     return 1 if bad else 0
 

@@ -712,11 +712,11 @@ static void python_side(double secs, uint64_t seed) {
 // a lane's pushed sources: the radio, the mic and captured programs, each ring one writer
 static void writer_side(int lane, uint64_t seed) {
     Rng r{seed * 77 + 13 + (uint64_t)lane};
-    static thread_local float x[2 * 8192];
+    static thread_local float x[2 * 9000];   // (room for the longest n below)
     while (!done.load() && !failed.load()) {
         int ring = r.below(RINGS + 1) - (r.below(20) == 0 ? 1 : 0);
         int n = r.below(10) ? 1 + r.below(1024) : r.below(9000) - 100;
-        for (int i = 0; i < 2 * 8192; ++i)
+        for (int i = 0; i < 2 * 9000; ++i)
             x[i] = r.below(200) ? r.unit() * 2 - 1 : r.hostile();
         write_(lane, ring, r.below(50) ? x : nullptr, n);
         if (r.below(4) == 0)
