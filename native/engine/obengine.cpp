@@ -4073,6 +4073,8 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     for (float &f : dst.fx_os)
         if (!finite_f(f))
             f = 0.0f;
+    if (!finite_d(dst.mono_tune[0]) || !finite_d(dst.mono_tune[1]) || !finite_d(dst.mono_tune[2]))
+        dst.mono_tune[0] = -0.35, dst.mono_tune[1] = -0.10, dst.mono_tune[2] = 1.4125;
     for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil, &dst.pa, &dst.fx.shelf,
                    &dst.fx.crunch_lp, &dst.fx_echo_lp, &dst.fx_rev_hp})
         for (int k = 0; k < s->n; ++k)

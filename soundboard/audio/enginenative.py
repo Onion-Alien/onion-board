@@ -1353,8 +1353,12 @@ class NativeCopy:
         self._rs: StreamResampler | None = None
         if not nat.open(self.lane, name, null=null):
             raise RuntimeError(f"the native engine can't open {name!r}")
-        nat.params(self.lane, nativeengine.Params(sent=1.0, send=1.0, out=1.0))
-        nat.active(self.lane, True)
+        try:
+            nat.params(self.lane, nativeengine.Params(sent=1.0, send=1.0, out=1.0))
+            nat.active(self.lane, True)
+        except BaseException:   # (not left open with no one to close it)
+            nat.close(self.lane)
+            raise
 
     @property
     def last_cb(self) -> float:

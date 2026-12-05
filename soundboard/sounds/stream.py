@@ -640,7 +640,10 @@ class _Decoder:
     def _run(self):
         last_tidy = 0.0
         while True:
-            self._ev.wait(0.25)
+            # (no stream left: asleep till the next one wakes it, not 4 times a second)
+            with self._lock:
+                idle = not self.cores
+            self._ev.wait(None if idle else 0.25)
             self._ev.clear()
             while True:
                 with self._lock:
