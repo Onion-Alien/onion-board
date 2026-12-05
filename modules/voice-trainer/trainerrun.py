@@ -4,7 +4,7 @@ it as `python trainerrun.py -d DATA -o OUT -c CONFIG [-r]` in the trainer's fold
 The trainer is one script meant to be run as `python beatrice_trainer`. Here its source
 is run in this module's own namespace, with these changes for this add-on:
 
-- audio files are read with soundfile (torchaudio 2.9 reads through torchcodec, which
+- audio files are read with soundfile (torchaudio reads through torchcodec, which
   this add-on doesn't install), so its "soundfile backend" check is dropped;
 - no TensorBoard: its log writer does nothing (one less ~100 MB dependency);
 - nothing goes online: its quality score (UTMOS, which it fetches with torch.hub from
