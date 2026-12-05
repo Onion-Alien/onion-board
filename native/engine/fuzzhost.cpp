@@ -746,8 +746,10 @@ static void mic_side(uint64_t seed) {
             int odd = r.below(60);
             if (odd == 0)
                 publisher = r.next();
-            *(u32 *)(h + 52) = publisher;
-            *(u32 *)(h + 64) = odd == 1 ? 44100 : 48000;
+            // (the real effect sets the header's and its slot's words atomically:
+            // InterlockedCompareExchange, and the engine reads them as atomics)
+            __atomic_store_n((u32 *)(h + 52), publisher, __ATOMIC_RELEASE);
+            __atomic_store_n((u32 *)(h + 64), odd == 1 ? 44100u : 48000u, __ATOMIC_RELEASE);
             u64 to = odd == 2 ? r.next() * 65536ull : (odd == 3 ? wp - 5 : wp + n);
             __atomic_store_n((uint64_t *)(h + 56), to, __ATOMIC_RELEASE);
             if (odd == 2 || odd == 3)   // (back to sense, as a new effect would start)
@@ -756,14 +758,15 @@ static void mic_side(uint64_t seed) {
                              (odd == 4 ? 100000ull : 0ull), __ATOMIC_RELEASE);
             // an instance of the effect reading (its slot), now and then gone
             uint8_t *slot = h + 256 + 64 * r.below(16);
-            *(int32_t *)slot = r.below(5) ? 1 : 0;
+            __atomic_store_n((int32_t *)slot, r.below(5) ? 1 : 0, __ATOMIC_RELEASE);
             __atomic_store_n((uint64_t *)(slot + 16), (uint64_t)GetTickCount64(), __ATOMIC_RELEASE);
             __atomic_store_n((uint64_t *)(slot + 24),
                              r.below(20) ? __atomic_load_n((uint64_t *)(h + 16), __ATOMIC_ACQUIRE) -
                                            (u64)r.below(6000) : r.next() * 1000003ull,
                              __ATOMIC_RELEASE);
             if (r.below(8) == 0)
-                *(u32 *)(h + 68) = r.below(10) ? 1440 + r.below(6000) : r.next();   // the lead
+                __atomic_store_n((u32 *)(h + 68), r.below(10) ? 1440u + (u32)r.below(6000) : r.next(),
+                                 __ATOMIC_RELEASE);   // the lead
             Sleep(r.below(12) ? (r.below(2) ? 10 : 0) : 30 + r.below(200));   // and stalls
         } else if (op < 75) {   // Python takes a block, hands back its insert (or doesn't)
             i64 info[3] = {0, 0, 0};
