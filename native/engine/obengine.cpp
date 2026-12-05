@@ -1058,6 +1058,10 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
         }
         Staged *sg = nullptr;
         if (ps && (sg = stage_of(L, *ps, v)) == nullptr && v.staged) {
+            if (v.stopping) {   // stopped before it was ever heard: nothing to fade out
+                free_voice(v);
+                continue;
+            }
             if (++v.staged > STAGE_WAIT)   // (it never came: as it is)
                 v.staged = 0;
             ++active;   // held where it is until its stage comes
