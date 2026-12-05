@@ -190,16 +190,18 @@ real_pc_mouse = pytest.mark.skipif(bool(os.environ.get("CI")),
 
 def _build_the_engine():
     """The native engine's DLL and the audio maths' (obdsp, which the app's Python stages
-    use: the engine's own maths to the bit), each built once when it's missing (about 25 s,
-    needs g++: CI's test jobs build them first). Never in a test worker: the run that
-    starts them does it."""
+    use: the engine's own maths to the bit), each built when it's missing or older than
+    its C++ (about 25 s, needs g++: CI's test jobs build them first). Never in a test
+    worker: the run that starts them does it."""
     if "PYTEST_XDIST_WORKER" in os.environ:
         return
     import subprocess
     from soundboard.audio import nativedsp
-    for built, name in ((_nativeengine._path(), "build_engine.py"),
-                        (nativedsp._path(), "build_dsp.py")):
-        if built.is_file():
+    for built, name, src in ((_nativeengine._path(), "build_engine.py", "engine"),
+                             (nativedsp._path(), "build_dsp.py", "dsp")):
+        sources = [f for f in (ROOT / "native" / src).rglob("*") if f.is_file()]
+        if built.is_file() and all(f.stat().st_mtime <= built.stat().st_mtime
+                                   for f in sources):
             continue
         try:
             subprocess.run([sys.executable, str(ROOT / "scripts" / "buildtools" / name)],
@@ -302,15 +304,22 @@ def _a_fresh_native_engine():
         _ENGINE_LIBS.append(_nativeengine.load() if _nativeengine._path().is_file() else None)
     n = _nativeengine.NativeEngine(_ENGINE_LIBS[0]) if _ENGINE_LIBS[0] else None
     if n is not None:
-        n.close()
-        for lane in _nativeengine.LANES.values():
-            n.pull(lane)
-            # heard, its own 10 ms fade in played out on silence: as a device open a while,
-            # whose lane was on before the test's first sound
-            n.active(lane, True)
-            n.render(lane, 480)
+        from enginemix import fresh_lanes
+        fresh_lanes(n)
     _nativeengine._TRIED, _nativeengine._ONE = True, n
-    yield n
+    from soundboard.audio.engine import Engine
+    real_init = Engine.__init__
+
+    def init(self, *a, **k):   # (the app has one Engine: a test's next one starts clear)
+        real_init(self, *a, **k)
+        if n is not None and getattr(self, "native", None) is n:
+            from enginemix import fresh_lanes
+            fresh_lanes(n)
+    Engine.__init__ = init
+    try:
+        yield n
+    finally:
+        Engine.__init__ = real_init
     if n is not None:
         n.close()
         n.lib = n.hold = _GoneDLL()

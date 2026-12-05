@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio.engine import SR, Engine
-from enginemix import mix
+from enginemix import block, mix
 
 BLOCK = 480
 
@@ -23,7 +23,7 @@ def engine_main():
 
 
 def render(e, blocks, out="main"):
-    return np.concatenate([e._render(out, BLOCK) for _ in range(blocks)])
+    return np.concatenate([block(e, out, BLOCK) for _ in range(blocks)])
 
 
 def level_db(x, hz):
@@ -34,24 +34,22 @@ def level_db(x, hz):
     return 20 * np.log10(spec[max(k - 3, 0):k + 4].max() + 1e-12)
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_speeding_up_doesnt_fold_highs_back_down():
     # 18 kHz read at 2x is 36 kHz: above the output's 24 kHz it would fold back to
     # 12 kHz as an inharmonic whine. It must be filtered out instead.
     e = engine_main()
-    e.sound_speed = 2.0
+    e.sound_speed, e.sound_keep_pitch = 2.0, False   # (tape: the pitch goes up too)
     e.play("hi", sine(18000, 1.0), 1.0, loop=True)
     y = render(e, 40)[BLOCK * 4:, 0]
     assert level_db(y, 12000) < -60
     # ...while what fits stays: 5 kHz at 2x is a clean 10 kHz, full level
     e2 = engine_main()
-    e2.sound_speed = 2.0
+    e2.sound_speed, e2.sound_keep_pitch = 2.0, False   # (tape: the pitch goes up too)
     e2.play("mid", sine(5000, 1.0), 1.0, loop=True)
     y2 = render(e2, 40)[BLOCK * 4:, 0]
     assert abs(level_db(y2, 10000) - 20 * np.log10(0.5)) < 0.5
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_loop_not_cut_at_a_zero_crossing_doesnt_tick():
     # 0.1 s of 441 Hz ends mid-cycle: a hard wrap jumps ~0.5 in one sample
     d = sine(441.3, 0.1, phase=0.4)
@@ -64,18 +62,17 @@ def test_a_loop_not_cut_at_a_zero_crossing_doesnt_tick():
         assert np.max(np.abs(np.diff(y))) < 0.045 * speed
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_a_sound_that_starts_mid_waveform_rises_instead_of_popping():
     d = np.full((SR // 10, 2), 0.6, np.float32)   # starts at 0.6
     e = engine_main()
     e.play("dc", d, 1.0)
-    y = e._render("main", BLOCK)[:, 0]
+    y = block(e, "main", BLOCK)[:, 0]
     assert y[0] < 0.01 and np.max(np.abs(np.diff(y))) < 0.02
     assert abs(y[200] - 0.6) < 1e-6                  # up by 2 ms: drums keep their punch
     # a start position part-way in rises the same way
     e = engine_main()
     e.play("tone", sine(440, 0.5), 1.0, start=0.3)
-    y = e._render("main", BLOCK)[:, 0]
+    y = block(e, "main", BLOCK)[:, 0]
     assert abs(y[0]) < 0.02
 
 
@@ -106,13 +103,12 @@ def test_mute_fades_out_instead_of_cutting():
     assert not out.any()
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_per_sound_gain_glides():
     e = engine_main()
     e.play("dc", np.full((SR, 2), 0.5, np.float32), 1.0, loop=True)
-    a = e._render("main", BLOCK)[:, 0]
+    a = block(e, "main", BLOCK)[:, 0]
     e.set_gain("dc", 0.0)
-    b = e._render("main", BLOCK)[:, 0]
+    b = block(e, "main", BLOCK)[:, 0]
     assert np.max(np.abs(np.diff(np.concatenate([a, b])))) < 0.01 and b[-1] == 0
 
 
@@ -237,7 +233,6 @@ def test_sounds_at_1000_percent_go_out_louder_than_at_300():
     assert rms_db(10.0) > rms_db(3.0) + 3.0 > rms_db(1.0) + 3.0
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("path", ["cable", "mic", "check", "stream"])
 def test_sounds_over_100_percent_go_out_louder_on_every_send_path(path):
     # the peaks were rounded before the voice chat shaping (mono, destination), whose
@@ -251,21 +246,22 @@ def test_sounds_over_100_percent_go_out_louder_on_every_send_path(path):
         e = Engine()
         if path == "stream":
             e.obs_stream, e.obs_vol = object(), 1.0
-            run, only = e._obs, "obs"
+            key, only = "obs", "obs"
         elif path == "check":
             e.main_stream, e.mon_stream, e.mon_vol = object(), object(), 1.0
             e.monitor_sounds = e.mic_check = True
-            run, only = e._mon, ("main", "mon")
+            key, only = "mon", ("main", "mon")
         else:
             e.main_stream, e.main_direct = object(), path == "mic"
-            run, only = e._main, "main"
+            key, only = "main", "main"
         e.sound_vol = vol
-        e._glides.clear()
         e.play("a", song, 1.0, mode="overlap", only=only)
         out = np.zeros((BLOCK, 2), np.float32)
         y = []
         for _ in range(len(song) // BLOCK - 2):
-            run(out, BLOCK)
+            if key == "mon":
+                block(e, "main", BLOCK)   # (Hear what they hear plays what's sent)
+            mix(e, key, out, BLOCK)
             y.append(out[:, 0].copy())
         y = np.concatenate(y)[SR // 2:]
         assert np.max(np.abs(y)) <= LOUD_SEND + 1e-6

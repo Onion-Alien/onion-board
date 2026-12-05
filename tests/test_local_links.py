@@ -12,7 +12,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.core import backup, trash
 from soundboard.audio import eq, mapped, soundfx
 from soundboard.sounds import library
-from enginemix import mix
+from enginemix import fresh_lanes, mix
 
 
 def test_setting_defaults_and_roundtrips(app_dir):
@@ -21,7 +21,6 @@ def test_setting_defaults_and_roundtrips(app_dir):
     assert not library.Config.from_raw(cfg.to_raw()).copy_local_sounds
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 @pytest.mark.parametrize("speed", [0.75, 1.0, 1.5])
 @pytest.mark.parametrize("use_map", [False, True])
 def test_link_and_copy_share_cache_effects_and_live_playback(app_dir, monkeypatch, speed, use_map):
@@ -42,9 +41,10 @@ def test_link_and_copy_share_cache_effects_and_live_playback(app_dir, monkeypatc
     a, b = library.load_sound(linked), library.load_sound(copied)
     np.testing.assert_array_equal(a, b)
     assert library.cache_path(linked.id, soundfx.key(linked.fx)).exists()
-    engines = [engine_with("mon"), engine_with("mon")]
     heard = []
-    for e, data in zip(engines, (a, b)):
+    for data in (a, b):   # one after the other (the engine's lanes are shared)
+        e = engine_with("mon")
+        fresh_lanes(e.native)
         e.sound_speed = speed
         e.sound_fx = {"bass": 12.0}
         e.play("tone", data, 1.0)

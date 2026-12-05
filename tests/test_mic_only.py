@@ -1,7 +1,6 @@
 """"Others hear" off cuts the sounds, the radio and programs; your plain voice still goes
 out while your mic is sent and no voice changer is on (Engine.mic_only)."""
 import numpy as np
-import pytest
 
 from soundboard.audio.engine import SR, Engine
 from soundboard.voicefx import VoiceChain
@@ -23,13 +22,12 @@ def out_engine() -> Engine:
 def sent(e: Engine, mic: float) -> float:
     """What the last of a few blocks sends out, with the mic at `mic`."""
     out = np.zeros((BLOCK, 2), np.float32)
-    for _ in range(6):   # past every glide
-        e.ring_main.write(np.full((BLOCK, 2), mic, np.float32))
+    for _ in range(15):   # past the mic ring's cushion and every glide
+        e._mic(np.full((BLOCK, 2), mic, np.float32))
         mix(e, "main", out, BLOCK)
     return float(out[-1, 0])
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_off_still_sends_your_plain_voice_but_not_your_sounds():
     e = out_engine()
     e.mic_vol = 1.0

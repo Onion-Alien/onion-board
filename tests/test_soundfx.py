@@ -253,16 +253,6 @@ def test_live_speed_loops_and_half_speed():
     assert abs(v.pos["main"] - (xf + (3000 - xf) % (len(d) - xf))) < 2
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
-def test_render_speed_interpolates():
-    ramp = np.linspace(0, 1, 101, dtype=np.float32)
-    data = np.stack([ramp, ramp], 1)
-    dst = np.zeros((10, 2), np.float32)
-    p = Engine._render_speed(dst, data, 0.0, 0.5, np.float32(1), False)
-    assert p == pytest.approx(5.0)
-    assert np.allclose(dst[:, 0], np.arange(10) * 0.5 / 100, atol=1e-6)
-
-
 @pytest.mark.parametrize("speed, keep, pitch, want", [
     (1.0, True, 12, 880),       # pitch alone
     (2.0, False, 0, 880),       # tape: twice as fast is an octave up

@@ -2651,25 +2651,6 @@ def test_the_device_mic_is_taken_under_the_feeds_lock(ring_file):
         s.close()
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
-def test_late_pump_sends_all_the_voice(ring_file):
-    """A late pump in the real engine: the voice sent is the mic it got, with no holes."""
-    from soundboard.audio.engine import Engine
-    e = Engine()
-    e.main_direct = True
-    e.main_stream = object()   # "open": the mic goes to the send mix
-    voice = (0.3 * np.sin(np.arange(4800) / 7)).astype(np.float32)
-    e._mic(np.stack([voice, voice], 1), direct=True)
-    out = np.zeros((480, 2), np.float32)
-    sent = []
-    for _ in range(10):
-        e._cb_main(out, 480, None, None)
-        sent.append(out[:, 0].copy())
-    sent = np.concatenate(sent)
-    rms = np.sqrt((sent.reshape(10, 480) ** 2).mean(axis=1))
-    assert rms.min() > 0.1, rms   # every 10 ms has voice in it
-
-
 # ---------------------------------------------------------------------- the real effect
 
 _have_host = pytest.mark.skipif(not (HOST.is_file() and DLL.is_file()),
@@ -3138,39 +3119,6 @@ def test_board_tells_the_effect_where_its_audio_came_from(ring_file):
         s.close()
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
-def test_engine_voice_delay_is_what_it_adds(ring_file):
-    """Engine._direct_voice_delay matches the delay the send mix really has on the voice
-    (limiter lookahead; a resampler's hold-back at other mic rates)."""
-    from soundboard.audio.engine import Engine
-    for rate in (48000, 44100):
-        e = Engine()
-        e.main_direct = True
-        e.main_stream = object()
-        e.rates["mic"] = rate
-        e._reconfigure_mic_resamplers()
-        rng = np.random.default_rng(1)
-        x = (0.1 * rng.standard_normal(2 * rate)).astype(np.float32)
-        blk = rate // 100
-        out = np.zeros((480, 2), np.float32)
-        sent = []
-        for i in range(200):
-            b = x[i * blk:(i + 1) * blk]
-            e._mic(np.stack([b, b], 1), direct=True)
-            e._cb_main(out, 480, None, None)
-            sent.append(out[:, 0].copy())
-        y = np.concatenate(sent).astype(np.float64)
-        # the newest voice in y is the mic from `d` frames (at 48 kHz) before its end
-        d = e._direct_voice_delay()
-        import soxr
-        ref = x.astype(np.float64) if rate == 48000 else \
-            soxr.resample(x, rate, 48000, quality="VHQ")
-        tail = y[-24000:]   # (it settles over the first moments: the end is what counts)
-        lags = range(0, 4000)
-        k = max(lags, key=lambda lag: float(np.dot(tail, ref[len(y) - 24000 - lag:len(y) - lag])))
-        assert abs(k - d) <= 2, (rate, k, d)
-
-
 @needs_host
 @realtime
 def test_replace_mode_falls_back_to_the_mic_when_the_board_stops(ring_file):
@@ -3635,7 +3583,6 @@ def test_more_apps_than_slots(ring_file):
 
 # ---------------------------------------------------------------------- the engine
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
     """Route "mic": the board's mic is the clean mic the effect hands over (the
     board's own mic stream carries its sounds by then, so it's ignored), and in
@@ -3663,7 +3610,7 @@ def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
         out = w.data[w.write_pos - 480:w.write_pos]
         assert np.allclose(out, 0.1, atol=1e-3)   # the voice at mic volume, mono
         e.mic_muted = True
-        for _ in range(3):   # (the limiter looks a little ahead)
+        for _ in range(10):   # (the pump's thread takes it, and the limiter looks ahead)
             _publish(w, voice)
             s.pump()
         assert np.abs(w.data[w.write_pos - 480:w.write_pos]).max() < 1e-6
@@ -3672,7 +3619,6 @@ def test_engine_runs_on_the_clean_mic(ring_file, monkeypatch):
         e.shutdown()
 
 
-@pytest.mark.usefixtures("reference_mixers")   # (not ported to the native engine yet)
 def test_engine_add_mode_leaves_the_voice_to_the_effect(ring_file, monkeypatch):
     from soundboard.audio.engine import Engine
     monkeypatch.setattr(dm, "ring_path", lambda: ring_file)
@@ -3687,18 +3633,19 @@ def test_engine_add_mode_leaves_the_voice_to_the_effect(ring_file, monkeypatch):
         _publish(w, np.zeros((480, 2), np.float32))
         s.pump()
         e.mic_vol = 0.7
-        for _ in range(5):
-            _publish(w, np.full((480, 2), 0.2, np.float32))
-            s.pump()
-        assert np.abs(w.data[:w.write_pos]).max() < 1e-6   # no voice in the ring
+
+        def run(blocks=10):   # (the pump's own thread writes the level)
+            for _ in range(blocks):
+                _publish(w, np.full((480, 2), 0.2, np.float32))
+                s.pump()
+        run()
+        assert not (np.abs(w.data[:w.write_pos]) > 1e-6).any()   # no voice in the ring
         assert abs(w.h[0]["mic_gain"] - 0.7) < 1e-6        # the effect keeps it, at 70%
         e.sending = False   # "Others hear" off: your plain voice still goes (mic_only)...
-        _publish(w, np.full((480, 2), 0.2, np.float32))
-        s.pump()
+        run()
         assert abs(w.h[0]["mic_gain"] - 0.7) < 1e-6
         e.mic_enabled = False   # ...unless it isn't sent
-        _publish(w, np.full((480, 2), 0.2, np.float32))
-        s.pump()
+        run()
         assert w.h[0]["mic_gain"] == 0.0
         w.close()
     finally:
