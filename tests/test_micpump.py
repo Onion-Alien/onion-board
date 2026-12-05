@@ -463,17 +463,18 @@ def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
 
 
 def test_a_very_fast_mic_that_arrives_in_big_pieces_goes_out_whole(nat, ring):
-    # 384 kHz, 40 ms at a time: more than the resampler holds in one go (it once wrote past it)
+    # 384 kHz, 25 ms at a time: more than the resampler holds in one go (it once wrote past
+    # it), well under the half ring that makes the pump start over when it's late
     rate = 384000
     nat.mic_flags(False, False, None)
     publish_at(ring, sine_at(0, rate // 100, rate), rate)
     pos = ring.mic_write_pos
     assert nat.mic_start(SEND, ring.address(), pos) == 0
     t0 = time.perf_counter()
-    for k in range(1, 11):
-        while (d := t0 + k * 0.04 - time.perf_counter()) > 0:
+    for k in range(1, 17):
+        while (d := t0 + k * 0.025 - time.perf_counter()) > 0:
             time.sleep(d)
-        publish_at(ring, sine_at(ring.mic_write_pos, rate // 25, rate), rate)
+        publish_at(ring, sine_at(ring.mic_write_pos, rate // 40, rate), rate)
     time.sleep(0.1)
     end = nat.mic_stop()
     assert end == ring.mic_write_pos
