@@ -1,6 +1,7 @@
 // The audio maths the app runs on every block, as plain C functions for ctypes
-// (soundboard/audio/nativedsp.py). The Python versions stay: they run when this DLL
-// isn't there, and the tests hold the two to the same output.
+// (soundboard/audio/nativedsp.py). The app needs this DLL: there is no Python stand-in
+// any more. The numpy versions it replaced are kept for the tests only
+// (soundboard/audio/reference), which hold the two to the same output.
 //
 // Rules, because a bug here takes the whole app down and the audio thread calls it:
 // - no allocation, no locks, no exceptions, no state of its own: every state lives in
@@ -2234,6 +2235,95 @@ OB_API int ob_buzz(i64 n, int rate, int kind, const double *p, double *state, in
         over += fabsf(y) > knee;
     }
     return over;
+}
+
+// ------------------------------------------------------------------ running min, hermite
+// audio/dsp.py's running_min and hermite, with numpy's own order of operations, so the
+// output is the same to the bit.
+
+namespace {
+
+// np.minimum: the first unless the second is smaller; a NaN in either one wins
+template <class T> inline T np_min(T a, T b) { return (a <= b || a != a) ? a : b; }
+
+// van Herk / Gil-Werman, as dsp.py had it in numpy: blocks of `size`, each window one
+// block's suffix minimum and the next block's prefix minimum. The padding numpy added
+// past the end (inf) never changes a minimum, so it's left out.
+template <class T>
+void running_min_t(const T *x, i64 n, i64 size, T *out) {
+    const i64 k = n - size + 1;
+    for (i64 start = 0; start < k; start += size) {   // suffixes, into out
+        i64 end = start + size < n ? start + size : n;
+        T acc = x[end - 1];
+        for (i64 i = end - 1; i >= start; i--) {
+            acc = i == end - 1 ? x[i] : np_min(acc, x[i]);
+            if (i < k) out[i] = acc;
+        }
+    }
+    T pre = x[0];
+    for (i64 j = 0; j < k; j++) {                       // prefixes, as they're needed
+        const i64 q = j + size - 1;
+        if (j == 0) {
+            for (i64 i = (q / size) * size; i <= q; i++)
+                pre = i % size == 0 ? x[i] : np_min(pre, x[i]);
+        } else {
+            pre = q % size == 0 ? x[q] : np_min(pre, x[q]);
+        }
+        out[j] = np_min(out[j], pre);
+    }
+}
+
+// p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3
+// - p0))), each step in numpy's type: the p's own, or the wider one once f comes in.
+template <class P, class F>
+void hermite_t(const P *p0, const P *p1, const P *p2, const P *p3, const F *f, i64 n,
+               decltype(P() + F()) *out) {
+    typedef decltype(P() + F()) R;
+    for (i64 i = 0; i < n; i++) {
+        const P a = p0[i], b = p1[i], c = p2[i], d = p3[i];
+        const F t = f[i];
+        const P lo = c - a;
+        const P mid = (P)2 * a - (P)5 * b + (P)4 * c - d;
+        const P in = (P)3 * (b - c) + d - a;
+        const F half = (F)0.5 * t;
+        const R inner = (R)mid + (R)t * (R)in;
+        out[i] = (R)b + (R)half * ((R)lo + (R)t * inner);
+    }
+}
+
+}  // namespace
+
+// out[i] = min(x[i : i + size]) for i < n - size + 1. bytes: 4 (float) or 8 (double).
+OB_API int ob_running_min(const void *x, int bytes, i64 n, i64 size, void *out) {
+    if (!x || !out || (bytes != 4 && bytes != 8) || n < 1 || n > MAX_LEN || size < 1
+        || size > n)
+        return OB_BAD_ARGS;
+    if (bytes == 4) running_min_t((const float *)x, n, size, (float *)out);
+    else running_min_t((const double *)x, n, size, (double *)out);
+    return OB_OK;
+}
+
+// Catmull-Rom between p1 and p2 at fraction f, n values. pbytes: the p's (4 or 8), fbytes:
+// f's; out has the wider of the two.
+OB_API int ob_hermite(const void *p0, const void *p1, const void *p2, const void *p3, int pbytes,
+                      const void *f, int fbytes, i64 n, void *out) {
+    if (!p0 || !p1 || !p2 || !p3 || !f || !out || (pbytes != 4 && pbytes != 8)
+        || (fbytes != 4 && fbytes != 8) || n < 0 || n > MAX_LEN)
+        return OB_BAD_ARGS;
+    // (no Denormals here: numpy keeps them, and so must this)
+    if (pbytes == 4 && fbytes == 4)
+        hermite_t((const float *)p0, (const float *)p1, (const float *)p2, (const float *)p3,
+                  (const float *)f, n, (float *)out);
+    else if (pbytes == 4)
+        hermite_t((const float *)p0, (const float *)p1, (const float *)p2, (const float *)p3,
+                  (const double *)f, n, (double *)out);
+    else if (fbytes == 4)
+        hermite_t((const double *)p0, (const double *)p1, (const double *)p2, (const double *)p3,
+                  (const float *)f, n, (double *)out);
+    else
+        hermite_t((const double *)p0, (const double *)p1, (const double *)p2, (const double *)p3,
+                  (const double *)f, n, (double *)out);
+    return OB_OK;
 }
 
 // ------------------------------------------------------------------ sound baking

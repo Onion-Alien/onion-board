@@ -88,6 +88,11 @@ def _seeded(monkeypatch):
                         lambda seed=None, *a: real(7 if seed is None else seed))
 
 
+# their C++ twins seed their random numbers from where they are in memory: two renders can
+# match by chance, a third not
+RANDOM = {"glitch", "radio", "extra_radio", "robot", "extra_robot"}
+
+
 @pytest.mark.parametrize("etype", [t for t in voicefx.REGISTRY if t != "voice_output"])
 def test_every_effect_kind_renders_as_before(etype, monkeypatch):
     """Each effect on a sound, its tail trimmed back: as the numpy bake did. Effects that
@@ -101,7 +106,7 @@ def test_every_effect_kind_renders_as_before(etype, monkeypatch):
     b = bakelegacy.render(x, fx)
     random.seed(1)
     c = bakelegacy.render(x, fx)
-    if b.shape == c.shape and np.array_equal(b, c):
+    if etype not in RANDOM and b.shape == c.shape and np.array_equal(b, c):
         same(a, b)
     else:
         assert abs(len(a) - len(b)) < soundfx.TAIL_S * SR

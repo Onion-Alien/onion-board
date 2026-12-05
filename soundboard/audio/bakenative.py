@@ -20,7 +20,7 @@ F32 = np.float32
 _ready: Any = None
 
 
-class Missing(RuntimeError):
+class Missing(nativedsp.Missing):
     """The audio maths library isn't there, or is older than this app."""
 
 
