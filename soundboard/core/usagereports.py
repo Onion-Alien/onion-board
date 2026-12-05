@@ -33,7 +33,7 @@ def set_last_run(state: dict) -> None:
 
 # a stack line in a report: `File "...\soundboard\audio\engine.py", line 1090, in ...`; only
 # our own files count, named from the package folder down (never the folder above it)
-_OUR_FRAME = re.compile(r'^\s*File "(?:[^"]*[\\/])?(soundboard(?:[\\/][a-z0-9_]+){0,3}'
+_OUR_FRAME = re.compile(r'^\s*File "(?:[^"]*[\\/])?(soundboard(?:(?:[\\/][a-z0-9_]+){0,2}|[\\/]audio[\\/]reference[\\/][a-z0-9_]+)'
                         r'[\\/][a-z0-9_]+\.py)", line (\d+)(?:, in ([\w<>.]{1,60}))?', re.M)
 _ANY_FRAME = re.compile(r'^\s*File ".*", line \d+', re.M)
 _ERROR_TYPE = re.compile(r"([A-Za-z_][\w.]*)(?::|$)")
@@ -43,7 +43,7 @@ _BARE_TYPE = re.compile(r"((?:[a-z_]\w*\.)*[A-Z]\w{1,39})(?:: |$)")
 UNREAD_TYPE = "Unparsed"   # a saved crash report whose error couldn't be read out
 # the same "our own file" rule as _OUR_FRAME, for a caught exception's traceback object
 # (warned): the package folder down, never the folders above it
-_OUR_FILE = re.compile(r"soundboard(?:[\\/][a-z0-9_]+){0,3}[\\/][a-z0-9_]+\.py")
+_OUR_FILE = re.compile(r"soundboard(?:(?:[\\/][a-z0-9_]+){0,2}|[\\/]audio[\\/]reference[\\/][a-z0-9_]+)[\\/][a-z0-9_]+\.py")
 
 
 def _frames(stack: str) -> list[str]:
