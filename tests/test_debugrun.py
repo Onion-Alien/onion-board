@@ -128,6 +128,35 @@ def test_a_debug_run_logs_a_click_on_the_seek_bar(logs, monkeypatch, qapp):
     assert "key Right on SeekSlider#seek" in text
 
 
+def test_a_debug_run_logs_what_the_app_holds_in_ram(logs, monkeypatch, qapp):
+    """A RAM line at the start and every minute: a log alone shows what grew and when.
+    Without the variable: no timer, no line."""
+    from PySide6.QtWidgets import QWidget
+
+    class Board(QWidget):
+        pass
+
+    w = Board()
+    w.audio = {"a": song(1.0), "b": song(2.0)}
+    w.engine = engine_with_main()
+    debugrun.watch_ram(w)
+    assert "ram" not in debugrun._state   # not a debug run: nothing
+
+    monkeypatch.setenv("ONIONBOARD_DEBUG", "1")
+    path = debugrun.setup(logs)
+    monkeypatch.setattr(debugrun, "later", lambda s, fn, *a: fn(*a))
+    debugrun.watch_ram(w)
+    timer = debugrun._state["ram"]
+    assert timer.isActive() and timer.interval() == debugrun.RAM_EVERY_S * 1000
+    timer.timeout.emit()
+    applog.flush()
+    text = path.read_text(encoding="utf-8")
+    assert "RAM (start): app " in text and "RAM (every minute): app " in text
+    assert "2 sounds, 0 long songs with 0.0 MB decoded" in text
+    debugrun.stop()
+    assert "ram" not in debugrun._state and not timer.isActive()
+
+
 def test_the_perf_runner_never_starts_a_debug_run(tmp_path, monkeypatch):
     from perf import runner
     monkeypatch.setenv("ONIONBOARD_DEBUG", "1")

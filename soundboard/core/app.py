@@ -789,6 +789,7 @@ def main():
     # calls closeEvent: still let go of push-to-talk and save the settings
     app.aboutToQuit.connect(w.shutdown)
     debugrun.watch_window(w)   # (a debug run only: every tab switch)
+    debugrun.watch_ram(w)   # (a debug run only: a RAM line every minute)
     bootmark.stage("ready")
     took["window_s"], took["devices_s"] = _time.monotonic() - at, w.devctl.start_s
     from soundboard.audio import warmup

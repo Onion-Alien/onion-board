@@ -1,6 +1,7 @@
 """Live resource readings and manual cleanup, shared by the toolbar and Bun's menu."""
 from __future__ import annotations
 
+import logging
 import os
 import stat
 import sys
@@ -22,6 +23,8 @@ from soundboard.ui.kit import busy, fit, icons, worker
 from soundboard.ui.kit.panel import card, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
 from soundboard.ui.window.controller import Controller
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -232,6 +235,9 @@ class ResourceControl(Controller):
         self._before_spans = []
         self._released_at = time.monotonic()
         freed = max(0, before - after) if before is not None and after is not None else 0
+        log.info("Release RAM: %s -> %s (sounds on disk read in counted)",
+                 f"{before / 2**20:.1f} MB" if before is not None else "?",
+                 f"{after / 2**20:.1f} MB" if after is not None else "?")
         self.released.emit(freed)
 
     def _finished(self, _freed):
