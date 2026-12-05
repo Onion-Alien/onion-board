@@ -367,6 +367,21 @@ def test_a_played_on_sound_is_let_go_of(nat, monkeypatch):
 
 
 @needs_dll
+def test_what_no_lane_plays_is_let_go_of_without_another_press(nat, monkeypatch):
+    """The watchdog's tidy() unloads and forgets what was played on long ago: its memory
+    doesn't wait for the next press."""
+    nat.play(HEAR, tone(0.02), 1.0)
+    nat.render(HEAR, SR // 10)
+    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)
+    nat._reaped = 0.0
+    nat.tidy()                     # asks the lane to unload it
+    settle(nat)
+    nat._reaped = 0.0
+    nat.tidy()
+    assert nat.held() == 0
+
+
+@needs_dll
 def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
     heard(nat, SEND)
     x = tone(0.02)
@@ -1151,6 +1166,9 @@ def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, l
 
 class FakeNative:
     """Stands in for NativeEngine: notes what the engine asks of it."""
+
+    def tidy(self):
+        pass
 
     def __init__(self):
         self.device = ["fake main", "fake mon", "fake obs"]

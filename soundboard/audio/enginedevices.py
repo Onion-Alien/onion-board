@@ -641,6 +641,8 @@ class EngineDevices:
         now = time.monotonic()
         self._check_cushion(now)
         self._note_gaps(now)
+        if self.native is not None:
+            self.native.tidy()   # (else what's let go of waits for the next press)
         with self._touched_lock:
             touched, self._touched = self._touched, []
         for key in self.KEYS:
