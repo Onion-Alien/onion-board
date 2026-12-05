@@ -407,6 +407,7 @@ struct Limiter {
     float need[2 * LA], box[LA], fhist[HOLD - 1], delay[LA * CH];
     double env[2];
     float work[LIM_WORK];
+    int settled;   // at rest (limiter_at_rest): silence needn't run through it
 };
 
 struct Dest {
@@ -546,6 +547,7 @@ struct Lane {
     float play_now = 0.0f;      // the playing meter over this block (the audio thread's)
     float raw[WIN * CH], filt[WIN * CH];   // a voice's frames read at a speed (mix_voices)
     int lim_fresh = 1, safe_fresh = 1, mono_fresh = 1;
+    int no_voices = 0;          // this block's voice scans skipped (mix_in)
     float gate = 1.0f;
     float act = 0.0f;           // the lane's own fade in / out (want_active)
     // the mic effect's pump: this block's mic, handed in (nullptr: the mic ring's)
@@ -922,10 +924,12 @@ void apply(Lane *L, const Cmd &m) {
     }
 }
 
-void take_commands(Lane *L) {
+// the commands Python queued, applied; how many (only a command can start a voice)
+int take_commands(Lane *L) {
     take_lines(L);
     u32 t = L->tail.load(std::memory_order_relaxed);
-    for (int k = 0; k < MAX_CMDS_PER_BLOCK; ++k) {
+    int k = 0;
+    for (; k < MAX_CMDS_PER_BLOCK; ++k) {
         if (t == L->head.load(std::memory_order_acquire))
             break;
         apply(L, L->q[t % QUEUE]);
@@ -942,6 +946,7 @@ void take_commands(Lane *L) {
             }
         kill.store(0, std::memory_order_release);
     }
+    return k;
 }
 
 // a voice's gate (its fade) one frame on
@@ -1622,12 +1627,39 @@ void limiter_reset(Limiter &m) {
     for (auto &v : m.fhist) v = 1.0f;
     for (auto &v : m.delay) v = 0.0f;
     m.env[0] = m.env[1] = 0.0;
+    m.settled = 1;
 }
 
-void limiter_run(Limiter &m, float *x, float *tmp, int n, float ceiling) {
+// every one of n floats is +0.0 (by its bits: a -0.0 isn't)
+bool zero_bits(const float *x, int n) {
+    u32 any = 0;
+    for (int i = 0; i < n; ++i) {
+        u32 b;
+        memcpy(&b, x + i, sizeof b);
+        any |= b;
+    }
+    return any == 0;
+}
+
+// at rest: what limiter_reset leaves (no gain held back, nothing in its look-ahead). A block
+// of +0.0 then comes out as +0.0 and leaves it as it was, so it needn't run
+bool limiter_at_rest(const Limiter &m) {
+    for (float v : m.need) if (v != 1.0f) return false;
+    for (float v : m.box) if (v != 1.0f) return false;
+    for (float v : m.fhist) if (v != 1.0f) return false;
+    return m.env[0] == 0.0 && m.env[1] == 0.0 && zero_bits(m.delay, LA * CH);
+}
+
+// true: skipped (silence into a limiter at rest)
+bool limiter_run(Limiter &m, float *x, float *tmp, int n, float ceiling) {
+    const bool silent = zero_bits(x, n * CH);
+    if (silent && m.settled)
+        return true;
     if (ob_send_limiter(x, tmp, n, LA, HOLD, ceiling, (double)RELEASE_DB_S / RATE, m.need,
                         m.box, m.fhist, m.delay, m.env, m.work) == 0)
         memcpy(x, tmp, sizeof(float) * (size_t)n * CH);
+    m.settled = silent && limiter_at_rest(m);
+    return false;
 }
 
 // the mic block faded out while a sound goes out on this lane (EngineBus._gated)
@@ -2380,7 +2412,8 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         L->glide[G_SEND] = 0.0f;
         L->glide_set[G_SEND] = 1;
     }
-    *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
+    if (!L->no_voices)
+        *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
     fx_bus(L->fx, p.fx, p.fx_gen, p, snd, n);
     // the Live controls setup's voice on the sounds (EngineRender._sound_voice_fx): in mono
@@ -2394,7 +2427,8 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
             snd[2 * i] = snd[2 * i + 1] = m[i];
     }
     memcpy(bus, snd, bytes);
-    *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
+    if (!L->no_voices)
+        *active += mix_voices(L, bus, n, &sounding, 1, 1.0, nullptr, 0);
     // the sounds bus (EngineBus._bus): sounds, the radio, the programs
     vol(L, G_SOUNDS, bus, n, p.sounds);
     if (p.loud_bus)
@@ -2493,7 +2527,8 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
             limiter_reset(L->lim);
             L->lim_fresh = 0;
         }
-        limiter_run(L->lim, bus, L->tmp, n, powf(10.0f, -3.0f / 20.0f));
+        if (limiter_run(L->lim, bus, L->tmp, n, powf(10.0f, -3.0f / 20.0f)))
+            L->lim_skips.fetch_add(1, std::memory_order_relaxed);
     } else {
         L->lim_fresh = 1;
     }
@@ -2507,7 +2542,8 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
             limiter_reset(L->safe);
             L->safe_fresh = 0;
         }
-        limiter_run(L->safe, bus, L->tmp, n, powf(10.0f, -0.3f / 20.0f));
+        if (limiter_run(L->safe, bus, L->tmp, n, powf(10.0f, -0.3f / 20.0f)))
+            L->lim_skips.fetch_add(1, std::memory_order_relaxed);
     } else {
         L->safe_fresh = 1;
     }
@@ -2569,7 +2605,11 @@ void mix(Lane *L, float *out, int frames) {
 }
 
 void mix_in(Lane *L, float *out, int frames) {
-    take_commands(L);
+    // no voice held when the last block ended and no command since that could start one:
+    // nothing for the voice scans to find this block (mix_voices, stage_sweep)
+    L->no_voices = take_commands(L) == 0 && L->active.load(std::memory_order_relaxed) == 0;
+    if (L->no_voices)
+        L->idle_skips.fetch_add(1, std::memory_order_relaxed);
     ParamBox &pb = L->params;
     // (seq_cst, after mix's count: settings sent before ob_eng_mixing read an even count are
     // seen here; EngineNative times the headphones' switch by it)

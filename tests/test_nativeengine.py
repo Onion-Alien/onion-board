@@ -621,6 +621,41 @@ def test_the_safety_limiter_is_the_python_one(nat):
 
 
 @needs_dll
+@pytest.mark.parametrize("which", ["limiter", "safety"])
+def test_a_limiter_resting_through_silence_is_the_python_one(nat, which):
+    """Cutting hard, then a second of silence (where it rests and isn't run), then loud
+    again: the same samples as Python's, which runs it all the way."""
+    lane, params, py = ((SEND, nativeengine.Params(limiter=1), Limiter(SR)) if which == "limiter"
+                        else (HEAR, nativeengine.Params(safety=1), SafetyLimiter(SR)))
+    x = np.concatenate([music(0.5, amp=1.0), np.zeros((SR, 2), np.float32),
+                        music(0.5, amp=1.0, seed=3)])
+    skips = nat.lane_counters(lane).get("limiter_skips", 0)
+    a, b = run_both(nat, lane, params, py.process, x=x)
+    np.testing.assert_array_equal(a, b)
+    assert np.abs(a[-SR // 4:]).max() > 0.1
+    assert nat.lane_counters(lane)["limiter_skips"] > skips + 50
+
+
+@needs_dll
+def test_a_sound_after_a_quiet_spell_is_heard_from_its_first_sample(nat):
+    """An output with nothing on it doesn't look through its voices; a sound sent then is
+    heard from its very first sample."""
+    k0 = nat.lane_counters(HEAR)["idle_skips"]
+    for _ in range(20):
+        assert not nat.render(HEAR, B).any()
+    assert nat.lane_counters(HEAR)["idle_skips"] >= k0 + 20
+    x = tone(0.2)
+    nat.play(HEAR, x, 1.0)
+    np.testing.assert_allclose(nat.render(HEAR, B), x[:B], atol=1e-6)
+    assert nat.voices(HEAR) == 1
+    nat.play(HEAR, x, 1.0, paused=True)   # (a voice held paused isn't nothing: still looked at)
+    k1 = nat.lane_counters(HEAR)["idle_skips"]
+    for _ in range(30):
+        nat.render(HEAR, B)
+    assert nat.voices(HEAR) == 1 and nat.lane_counters(HEAR)["idle_skips"] == k1
+
+
+@needs_dll
 def test_phase_aware_mono_is_the_python_one(nat):
     a, b = run_both(nat, SEND, mono_params(send_shape=1, mono=1), SmartMono(SR).process)
     np.testing.assert_array_equal(a, b)
