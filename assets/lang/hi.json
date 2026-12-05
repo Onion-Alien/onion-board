@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” तैयार है: इसे किसी साउंड पर इस्तेमाल करें (साउंड एडिट करें → इफ़ेक्ट → वॉइस)।",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "कन्वर्ट हो गया, पर इस PC पर टेस्ट लाइन नहीं बोल पाया। फिर से कोशिश करें, या कोई दूसरा मॉडल चुनें।",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "साउंड अब भी चलते हैं, पुराने तरीके से, और PC व्यस्त होने पर अटक सकते हैं। Onion Board दोबारा इंस्टॉल करने से यह आमतौर पर ठीक हो जाता है।",
-  "The audio engine didn't start": "ऑडियो इंजन शुरू नहीं हुआ"
+  "The audio engine didn't start": "ऑडियो इंजन शुरू नहीं हुआ",
+  "Exact": "सटीक",
+  "Exact volume": "सटीक वॉल्यूम",
+  "Louder": "तेज़",
+  "Max": "अधिकतम",
+  "Quiet": "धीमा",
+  "Quieter": "धीमा करें",
+  "Volume presets and an exact volume": "वॉल्यूम प्रीसेट और सटीक वॉल्यूम"
 }

@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” on valmis: käytä sitä äänessä (Muokkaa ääntä → Efektit → Puhe).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Muunnos onnistui, mutta testilausetta ei saatu sanottua tällä PC:llä. Yritä uudelleen tai valitse toinen malli.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Äänet soivat yhä, vanhalla tavalla, ja voivat pätkiä, kun tietokoneesi on kuormitettu. Onion Boardin uudelleenasennus yleensä korjaa tämän.",
-  "The audio engine didn't start": "Äänimoottori ei käynnistynyt"
+  "The audio engine didn't start": "Äänimoottori ei käynnistynyt",
+  "Exact": "Tarkka",
+  "Exact volume": "Tarkka äänenvoimakkuus",
+  "Louder": "Kovemmalle",
+  "Max": "Maks.",
+  "Quiet": "Hiljainen",
+  "Quieter": "Hiljemmalle",
+  "Volume presets and an exact volume": "Äänenvoimakkuuden pikavalinnat ja tarkka arvo"
 }

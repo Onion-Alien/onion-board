@@ -5665,5 +5665,12 @@
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ «{name}» está lista: úsala en un sonido (Editar sonido → Efectos → Voz).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Se convirtió, pero no pudo decir una frase de prueba en este PC. Inténtalo de nuevo o elige otro modelo.",
   "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Los sonidos siguen sonando, a la manera antigua, y pueden entrecortarse cuando tu PC está ocupado. Reinstalar Onion Board suele solucionarlo.",
-  "The audio engine didn't start": "El motor de audio no se ha iniciado"
+  "The audio engine didn't start": "El motor de audio no se ha iniciado",
+  "Exact": "Exacto",
+  "Exact volume": "Volumen exacto",
+  "Louder": "Más alto",
+  "Max": "Máx.",
+  "Quiet": "Bajo",
+  "Quieter": "Más bajo",
+  "Volume presets and an exact volume": "Volúmenes rápidos y volumen exacto"
 }
