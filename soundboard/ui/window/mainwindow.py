@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QMenu  # noqa: F401  (tests swap menus in here)
 
 from soundboard.ui.kit import theme
 from soundboard.online import ytworker
-from soundboard.audio.engine import SR, Engine
+from soundboard.audio.engine import Engine
 from soundboard.audio.engineparts import LITE_BLOCK_S
 from soundboard.core import exitwatch
 from soundboard.audio import appaudio, nativeengine
@@ -919,15 +919,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             except Exception:  # noqa: BLE001 - keep shutting the rest down
                 log.exception("shutdown step %s failed", step_name)
         e = self.engine
+        rings = e.ring_counts()
         log.info("closed cleanly (drop-outs %s, callback errors %s, stalls %d, "
-                 "radio gaps %d / skips %d, cushion %d ms, mic into cable gaps %d / "
-                 "skips %d%s)",
-                 e.xruns, e.cb_errors, e.stalls,
-                 e.ring_rmon.underruns + e.ring_rmain.underruns,
-                 e.ring_rmon.overflows + e.ring_rmain.overflows,
-                 e.ring_rmon.prefill * 1000 // max(e.rates.get("mon", SR), 1),
-                 e.ring_main.underruns, e.ring_main.overflows,
-                 ", drift tracked" if e.ring_main.track_drift else "")
+                 "radio gaps %d / skips %d, mic into cable gaps %d / skips %d)",
+                 e.xruns, e.cb_errors, e.stalls, *rings["radio"], *rings["mic"])
 
 
 def _shutdown_step_name(step) -> str:

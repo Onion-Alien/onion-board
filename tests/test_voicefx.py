@@ -310,7 +310,7 @@ def test_a_failing_tap_is_detached():
 
 # ---------------------------------------------------------------- engine hook
 
-def test_engine_mic_runs_through_the_chain():
+def test_engine_mic_runs_through_the_chain(reference_mixers):
     e = Engine()
     e.main_stream = object()             # stands in for an open cable output
     c = VoiceChain()

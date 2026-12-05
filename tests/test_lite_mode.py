@@ -319,10 +319,10 @@ def test_the_audio_runs_in_bigger_blocks_in_lite_mode(window, qapp, monkeypatch)
     w.themectl.set_lite_mode(True)
     assert reopened == [] and w.engine.block_s == 0.0   # not beside the window's repaint
     swapped()
-    assert reopened == [LITE_BLOCK_S] and w.engine.ring_main.est_scale == 2.0
+    assert reopened == [LITE_BLOCK_S]
     w.themectl.set_lite_mode(False)
     swapped()
-    assert reopened == [LITE_BLOCK_S, 0.0] and w.engine.ring_main.est_scale == 1.0
+    assert reopened == [LITE_BLOCK_S, 0.0]
     w.themectl.set_lite_mode(True)      # on and off again at once: nothing to change
     w.themectl.set_lite_mode(False)
     swapped()

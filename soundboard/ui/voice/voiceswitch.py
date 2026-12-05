@@ -57,7 +57,6 @@ class VoiceSwitch(_Panel):
             return
         if ai_test and not on:
             self._end_ai_test()      # the AI voice stopped before your mic can go out again
-        e.ring_mon.clear()
         e.voice_test = on
         if ai_test and on:
             self._begin_ai_test()    # your mic silent for others first

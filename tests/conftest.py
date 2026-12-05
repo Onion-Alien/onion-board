@@ -364,14 +364,20 @@ def reference_mixers(monkeypatch):
     from soundboard.audio.engine import Engine
     monkeypatch.setattr(_nativeengine, "_ONE", None)
     monkeypatch.setattr(reference, "APP_CB_OUT", reference.APP_CB_OUT or Engine._cb_out)
-    for name, val in vars(reference.ReferenceMix).items():
-        if not name.startswith("__"):
-            monkeypatch.setattr(Engine, name, val, raising=False)
+    from soundboard.audio import engine as engine_mod
+    from soundboard.audio.reference import enginelegacy
+    # (the old way in for the mic, the radio and programs, which fills the rings they read)
+    for cls in (enginelegacy.LegacyFeeds, reference.ReferenceMix):
+        for name, val in vars(cls).items():
+            if not name.startswith("__"):
+                monkeypatch.setattr(Engine, name, val, raising=False)
+    monkeypatch.setattr(engine_mod, "AuxSource", enginelegacy.LegacyAux)
     monkeypatch.setattr(Engine, "_cb_out", reference._cb_out)
     real_init = Engine.__init__
 
     def init(self, *a, **k):   # (the state only the reference mixers keep)
         reference.fields(self)
+        enginelegacy.legacy_fields(self)
         real_init(self, *a, **k)
     monkeypatch.setattr(Engine, "__init__", init)
     monkeypatch.setattr(Engine, "_new_direct", reference._new_direct)

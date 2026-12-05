@@ -67,7 +67,7 @@ def heard(e: Engine, mic: float) -> float:
     return float(np.abs(out).max())
 
 
-def test_off_with_hear_what_they_hear_still_plays_your_sounds_for_you():
+def test_off_with_hear_what_they_hear_still_plays_your_sounds_for_you(reference_mixers):
     """Off only cuts what others hear: with "Hear what they hear" on and your plain mic
     going out, the headphones went silent too."""
     e = Engine()

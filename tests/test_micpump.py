@@ -265,19 +265,34 @@ def feed(ring, blocks, nat=None, lane=None, out=None):
     time.sleep(0.05)
 
 
-def test_it_finds_a_dead_channel_as_python_does(nat, ring):
-    """EngineBus._mic_channels, block for block: the right channel dies, comes back."""
-    from soundboard.audio.engine import Engine
-    e = Engine()
+class _PyMic:
+    """Python's old way in (enginelegacy.LegacyFeeds._mic_channels) on its own."""
+
+    def __init__(self):
+        from soundboard.audio.reference.enginelegacy import LegacyFeeds
+        self._mic_pow = [0.0, 0.0]
+        self._mic_dead = None
+        self.fix = LegacyFeeds._mic_channels.__get__(self)
+        self.MIC_DEAD, self.MIC_ALIVE = LegacyFeeds.MIC_DEAD, LegacyFeeds.MIC_ALIVE
+
+
+def dead_blocks() -> list[np.ndarray]:
     blocks = []
     for k in range(60):
         x = sine(k * B, B, amp=0.2)
         x[:, 1] *= 0.0 if 10 <= k < 40 else 0.5   # dead for 0.3 s
         blocks.append(x)
+    return blocks
+
+
+def test_it_finds_a_dead_channel_as_python_does(nat, ring):
+    """Python's dead-channel fix, block for block: the right channel dies, comes back."""
+    blocks = dead_blocks()
+    py = _PyMic()
     want = []
     for x in blocks:
-        e._mic_channels(x.copy())
-        want.append(e._mic_dead)
+        py.fix(x.copy())
+        want.append(py._mic_dead)
     pos = started(nat, ring)
     feed(ring, blocks)
     nat.mic_stop()
@@ -347,9 +362,42 @@ def test_you_hear_yourself_from_the_pump_until_it_howls(nat, ring):
     nat.mic_hear(False)
 
 
+@needs_dll
+@pytest.mark.parametrize("chans", [1, 2, 4])
+def test_the_mics_way_in_is_pythons(nat, chans):
+    """nativeengine.mic_in (the mic callback's way in, in C++) against Python's old one,
+    block for block: two channels out, NaN / Inf made silent, a dead channel of two
+    filled from the live one (it dies and comes back), the meter's peak after that."""
+    from soundboard.audio.engineparts import finite, finite_peak, peak
+    py = _PyMic()
+    pw, dead = np.zeros(2, np.float64), np.full(1, -1, np.int32)
+    out = np.empty((B, 2), np.float32)
+    rng = np.random.default_rng(5)
+    for k, x in enumerate(dead_blocks()):
+        x[:, 0] *= 1.0 + 0.3 * rng.standard_normal(B).astype(np.float32)
+        if k in (5, 25):
+            x[7, k % 2] = np.nan
+            x[100, 1 - k % 2] = np.inf
+        ind = np.ascontiguousarray(np.tile(x, (1, 2))[:, :chans])   # (4: two spare)
+        got_pk = nat.mic_in(ind, out, pw, dead)
+        want = np.empty((B, 2), np.float32)
+        if chans >= 2:
+            want[:] = ind[:, :2]
+            want = py.fix(finite(want))
+            want_pk = peak(want)
+            assert int(dead[0]) == (-1 if py._mic_dead is None else py._mic_dead), k
+        else:
+            want[:, 0] = want[:, 1] = ind[:, 0]
+            want_pk = finite_peak(want)
+        np.testing.assert_array_equal(out, want, err_msg=f"block {k}")
+        assert got_pk == pytest.approx(want_pk, abs=1e-7), k
+    if chans >= 2:
+        assert py._mic_dead is None   # (it came back)
+
+
 @pytest.mark.parametrize("what", ["talk", "note", "slide", "pinned", "quiet"])
 def test_the_pumps_howl_guard_hears_what_pythons_does(what):
-    from soundboard.audio.howl import HowlGuard
+    from soundboard.audio.reference.enginelegacy import HowlGuard
     rate = SR
     t = np.arange(rate * 3) / rate
     rng = np.random.default_rng(2)

@@ -9,7 +9,8 @@ import pytest
 from soundboard.audio import appaudio, livefx
 from soundboard.mic import cableformat
 from soundboard.mic.destination import Dest
-from soundboard.audio.engine import CH, SR, Engine, Ring, Voice
+from soundboard.audio.engine import CH, SR, Engine, Voice
+from soundboard.audio.reference.enginelegacy import Ring
 from enginemix import mix
 
 

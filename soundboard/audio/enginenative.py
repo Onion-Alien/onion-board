@@ -45,7 +45,7 @@ from soundboard.audio.sendfx import VoiceLeveler
 from soundboard.mic import destination, directmic
 
 if TYPE_CHECKING:
-    from soundboard.audio.engineparts import AuxSource, Ring, Voice
+    from soundboard.audio.engineparts import AuxSource, Voice
 
 log = logging.getLogger("soundboard.audio.engine")
 
@@ -167,14 +167,6 @@ class EngineNative:
         mon_voice_only: bool
         mon_stream: Any
         howl_stopped: bool
-        ring_sent: Ring
-        fifo_direct: Any
-        ring_main: Ring
-        ring_mon: Ring
-        ring_obs: Ring
-        ring_rmain: Ring
-        ring_rmon: Ring
-        ring_robs: Ring
         level_main: float
         level_play: float
         level_mon: float
@@ -408,7 +400,7 @@ class EngineNative:
     # ----------------------------------------------------------------- pushed sources
     def _native_mic(self, x: np.ndarray, main: bool, obs: bool, mon: bool = False):
         """(mic thread) The mic as sent, for the send and stream lanes, and the
-        headphones' while you hear yourself (mic check, Test voice: ring_mon's)."""
+        headphones' while you hear yourself (mic check, Test voice)."""
         nat = self.native
         if nat is None:
             return
@@ -587,8 +579,8 @@ class EngineNative:
     def _native_track(self, out: str, frames: int):
         """Python's side of a block the lane plays: every voice on `out` moves on as
         ReferenceMix._render would move it (at the live speed times its own live stage's:
-        a volume line only changes how loud it is), the rings it would have read are
-        drained, and the meters read the lane's peak. Nothing is mixed."""
+        a volume line only changes how loud it is), and the meters read the lane's peak.
+        Nothing is mixed."""
         speed = self._native_speed()
         for v in self.voices:
             if out not in v.data or out in v.done:
@@ -630,23 +622,6 @@ class EngineNative:
             v.pos[out] = p
             if p >= n and not v.loop:
                 v.done.add(out)
-        if out == "main":
-            if self.main_direct:
-                self.fifo_direct.read(frames)
-            else:
-                self.ring_main.skip(frames)
-            self.ring_rmain.skip(frames)
-        elif out == "mon":
-            self.ring_mon.skip(frames)
-            self.ring_rmon.skip(frames)
-            if self._sent_want:
-                self.ring_sent.skip(frames)
-        else:
-            self.ring_obs.skip(frames)
-            self.ring_robs.skip(frames)
-        for a in self.aux:
-            (a.ring_main if out == "main" else a.ring_mon if out == "mon"
-             else a.ring_obs).skip(frames)
         nat = self.native
         if nat is not None:
             self._native_take(out, frames)
@@ -770,7 +745,6 @@ class EngineNative:
         cur = self._nat_mon
         if want == "sent":
             if not self._sent_want:   # main hands it over from now on (_native_tap, _main)
-                self.ring_sent.clear()
                 if nat.ring_stats(lane, nativeengine.RING_SENT)[2]:   # (from an earlier time:
                     nat.ring_end(lane, nativeengine.RING_SENT, clear=True)   # its reader drops it)
                 self._sent_since = time.monotonic()
@@ -785,7 +759,6 @@ class EngineNative:
                     want = cur   # (not yet: what played goes on)
         elif cur != "sent" and self._sent_want and self._nat_mon_next is None:
             self._sent_want = False   # not any more: main stops handing it over
-            self.ring_sent.clear()
             nat.ring_end(lane, nativeengine.RING_SENT, clear=True)
         nxt = self._nat_mon_next
         if want == cur:

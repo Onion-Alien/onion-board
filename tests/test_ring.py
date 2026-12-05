@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from soundboard.audio.engine import CH, SR, Ring
+from soundboard.audio.engine import CH, SR
+from soundboard.audio.reference.enginelegacy import Ring
 
 
 def frames(start, n):
@@ -219,7 +220,7 @@ def lite_ring():
     return e.ring_main, round(SR * LITE_BLOCK_S)
 
 
-def test_lite_blocks_ride_out_drift_without_a_click():
+def test_lite_blocks_ride_out_drift_without_a_click(reference_mixers):
     """Lite mode's 20 ms blocks move the fill a whole 20 ms at a time: at the 10 ms
     block's 15 ms cushion, 80 ms ceiling and 2 s clock fit a mic 0.2% off ran it dry."""
     for off in (0.0005, -0.0005, 0.002, -0.002):
@@ -236,7 +237,7 @@ def test_lite_blocks_ride_out_drift_without_a_click():
     assert not r.track_drift and r.underruns == r.overflows == 0
 
 
-def test_lite_block_off_puts_the_mic_rings_back():
+def test_lite_block_off_puts_the_mic_rings_back(reference_mixers):
     from soundboard.audio.engine import Engine
     e = Engine()
     plain = (e.ring_main.prefill, e.ring_main.max_fill, e.ring_main.est_scale)
@@ -258,7 +259,7 @@ def test_skip_moves_the_ring_on_exactly_as_a_read(kw, monkeypatch):
     """A skipped block leaves the ring where reading it would have: the reads after it
     get the same frames, and the fill, priming and drift tracking agree throughout
     (running dry, skipping ahead, a fade-out and a stretched read included)."""
-    from soundboard.audio import engineparts
+    from soundboard.audio.reference import enginelegacy as engineparts
     made = []
     cubic = engineparts.nativedsp.ring_cubic
     monkeypatch.setattr(engineparts.nativedsp, "ring_cubic",
