@@ -12,8 +12,8 @@ else in the window folds it, as a click outside a dialog closes it (kit/modals.p
 the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
@@ -26,6 +26,9 @@ MIN_BODY = 120      # the open panel never squeezes below this (it scrolls inste
 PANEL_W = 800       # the open panel's widest: two cards side by side, no wider
 PANEL_GAP = 8       # between the panel and the page's edges
 STACK_W = 470       # too narrow for the two cards side by side: one card's width
+TAB_PAD = 22        # the tab's room right of "All sounds" before its curve starts
+TAB_CURVE = 30      # how far the tab's right edge runs as it curves down into the card
+CARD_R = 12         # the player card's corners (themesheet.py: QFrame#transport)
 
 
 class FoldHeader(QAbstractButton):
@@ -85,6 +88,44 @@ class FoldHeader(QAbstractButton):
             return
         super().keyPressEvent(e)
 
+    def tab_width(self) -> int:
+        """The tab's width: the chevron, the title and what they change, then room for
+        its curve. The header row is the card's width, the tab only this much of it."""
+        m = self._row.contentsMargins()
+        sp = self._row.spacing()
+        w = m.left() + self.chev.width() + sp + self.title.sizeHint().width()
+        if self.sub.isVisible() and self.sub.text():
+            w += sp + self.sub.fontMetrics().horizontalAdvance(self.sub.text())
+        return min(w + TAB_PAD + TAB_CURVE, self.width())
+
+    def tab_path(self, h: float | None = None) -> QPainterPath:
+        """The tab's outline in the header: straight up its left side, round at the top
+        left as the card is, and curving down on the right."""
+        h = self.height() if h is None else h
+        right = float(self.tab_width())
+        c = min(TAB_CURVE, right / 3)
+        path = QPainterPath(QPointF(0, h))
+        path.lineTo(0, CARD_R)
+        path.quadTo(0, 0, CARD_R, 0)
+        path.lineTo(right - c, 0)
+        path.cubicTo(right - c / 2, 0, right - c / 2, h, right, h)
+        path.closeSubpath()
+        return path
+
+    def hitButton(self, pos: QPoint) -> bool:   # noqa: N802 - Qt API
+        # (the empty card beside the tab is not the button)
+        return pos.x() < self.tab_width() - TAB_CURVE / 2
+
+    def event(self, e):   # the hover look only over the tab itself
+        if e.type() in (QEvent.Type.HoverMove, QEvent.Type.HoverEnter, QEvent.Type.HoverLeave):
+            over = e.type() != QEvent.Type.HoverLeave and self.hitButton(e.position().toPoint())
+            if over != getattr(self, "_over", False):
+                self._over = over
+                self.setCursor(Qt.CursorShape.PointingHandCursor if over
+                               else Qt.CursorShape.ArrowCursor)
+                self.update()
+        return super().event(e)
+
     def sizeHint(self) -> QSize:
         return QSize(self._row.sizeHint().width(), HEAD_H)
 
@@ -96,15 +137,87 @@ class FoldHeader(QAbstractButton):
         p = QPainter(self)
         snap_to_pixels(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
-        if self.underMouse() or self.isDown():
+        tab = self.tab_path()
+        if getattr(self, "_over", False) or self.isDown():
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor(t["card_hi"]))
-            p.drawRoundedRect(r, 8, 8)
+            p.drawPath(tab)
         if self.hasFocus() and self._ring:   # the keyboard's spot (the accent edge)
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.setPen(QPen(QColor(t["accent"]), 1.5))
-            p.drawRoundedRect(r, 8, 8)
+            p.drawPath(self.tab_path(self.height() - 1).translated(0.75, 0.75))
+        p.end()
+
+
+class TabCut(QWidget):
+    """Over the player card: the window's own background on the card's top right, so
+    the Live controls header reads as a folder tab on the card, its right side
+    curving down into the card's top edge. Paints nothing while the header is hidden
+    (the other tabs) or the card is too narrow for a tab to look like one."""
+
+    def __init__(self, card: QWidget, header: FoldHeader):
+        super().__init__(card)
+        self.card = card
+        self.header = header
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self._tab = -1
+        card.installEventFilter(self)
+        header.installEventFilter(self)
+        header.sub.installEventFilter(self)
+        self.setGeometry(card.rect())
+        self.raise_()
+
+    def eventFilter(self, obj, ev):   # noqa: N802 - Qt API
+        t = ev.type()
+        if obj is self.card and t == QEvent.Type.Resize:
+            self.setGeometry(self.card.rect())
+            self.raise_()
+        elif t in (QEvent.Type.Resize, QEvent.Type.Move, QEvent.Type.Show, QEvent.Type.Hide,
+                   QEvent.Type.Paint):   # (the sub's text changed: it repaints)
+            tab = self.header.tab_width() if self.header.isVisible() else -1
+            if t != QEvent.Type.Paint or tab != self._tab:
+                self._tab = tab
+                self.update()
+        return False
+
+    def cut_path(self) -> QPainterPath | None:
+        """The card's top right, beside the tab: from the tab's curve to the card's
+        right edge, down to the header's foot, with the card's corner below it."""
+        h = self.header
+        if not h.isVisible():
+            return None
+        tab = h.tab_width()
+        w = float(self.width())
+        if tab + 2 * CARD_R + TAB_CURVE > w:   # no room beside it: the card as it was
+            return None
+        top = h.mapTo(self.card, QPoint(0, 0))
+        foot = float(top.y() + h.height())
+        c = min(TAB_CURVE, tab / 3)
+        x = top.x() + float(tab)
+        path = QPainterPath(QPointF(x - c, 0))
+        path.lineTo(w, 0)
+        path.lineTo(w, foot + CARD_R)
+        path.quadTo(w, foot, w - CARD_R, foot)
+        path.lineTo(x, foot)
+        path.cubicTo(x - c / 2, foot, x - c / 2, 0, x - c, 0)
+        path.closeSubpath()
+        return path
+
+    def paintEvent(self, _e):
+        path = self.cut_path()
+        if path is None:
+            return
+        win = self.window()
+        at = self.mapTo(win, QPoint(0, 0))
+        bg = QPixmap(self.size() * self.devicePixelRatioF())
+        bg.setDevicePixelRatio(self.devicePixelRatioF())
+        q = QPainter(bg)
+        theme.paint_window_bg(q, QRectF(0, 0, self.width(), self.height()),
+                              QPointF(-at.x(), -at.y()), win.width(), win.height())
+        q.end()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.fillPath(path, QBrush(bg))
         p.end()
 
 
