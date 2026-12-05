@@ -813,9 +813,13 @@ static void mic_side(uint64_t seed) {
                 fail("the pump's state out of range");
             mp_state();
         } else {   // what it wrote stays finite and inside full scale
+            // (only what it has published, as the effect reads it: behind the write
+            // position, which the pump stores with release once the frames are in)
             const float *d = (const float *)(h + RING_HEADER);
-            for (int i = 0; i < 4096; ++i) {
-                float v = d[r.below(RING_CAP)];
+            u64 wp = __atomic_load_n((uint64_t *)(h + 16), __ATOMIC_ACQUIRE);
+            u64 back = wp < (u64)RING_CAP / 2 ? wp : (u64)RING_CAP / 2;
+            for (int i = 0; back && i < 4096; ++i) {
+                float v = d[(wp - 1 - (u64)r.below((int)back)) & (RING_CAP - 1)];
                 if (!(v >= -1.0f && v <= 1.0f)) {
                     fail("the pump wrote outside full scale");
                     break;
