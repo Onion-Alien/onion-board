@@ -9,8 +9,8 @@ import pytest
 
 from soundboard.audio import dsp, livefx, nativedsp
 from soundboard.audio.sendfx import SmartMono
-from soundboard.voicefx.builtin import Compressor, Distortion, Echo, Flanger, Reverb
-from soundboard.voicefx.builtin.parts import _envelope, _harmonics, _Oversampled, _PitchTracker
+from soundboard.audio.reference.voicelegacy import Compressor, Distortion, Echo, Flanger, Reverb
+from soundboard.audio.reference.voicelegacy.parts import _envelope, _harmonics, _Oversampled, _PitchTracker
 
 needs_dll = pytest.mark.skipif(nativedsp.LIB is None, reason="obdsp isn't built here")
 F32 = np.float32
@@ -40,7 +40,7 @@ def switch(monkeypatch):
     # the numpy reference copies (soundboard/audio/reference/filters.py) in their place
     from soundboard.audio import engineparts, reference, sendfx
     from soundboard.audio.reference import filters as ref
-    from soundboard.voicefx.builtin import pitch, polish
+    from soundboard.audio.reference.voicelegacy import pitch, polish
     swaps = [(dsp, "_plan", ref.plan)] + [
         (mod, name, getattr(ref, name))
         for mod in (dsp, engineparts, reference, sendfx, pitch, polish)
@@ -505,7 +505,7 @@ def crush_feed(make, x, sizes, knobs):
 @pytest.mark.parametrize("sizes", [[480], [7, 480, 1000, 1, 2000, 333]])
 def test_bit_crusher_is_the_same_as_python(switch, sizes):
     """Bit for bit, the bits, sample rate and mix moved every few blocks."""
-    from soundboard.voicefx.builtin import BitCrush
+    from soundboard.audio.reference.voicelegacy import BitCrush
     x = signal(48000 * 2)
 
     def knobs(k):
@@ -521,7 +521,7 @@ def test_bit_crusher_is_the_same_as_python(switch, sizes):
 @pytest.mark.parametrize("sizes", [[480], [7, 480, 1000, 1, 2000, 333]])
 def test_chorus_matches_python(switch, sizes):
     """To rounding: the C library's sin and numpy's differ in the last bit."""
-    from soundboard.voicefx.builtin import Chorus
+    from soundboard.audio.reference.voicelegacy import Chorus
     x = signal(48000 * 2)
 
     def knobs(k):
@@ -536,7 +536,7 @@ def test_chorus_matches_python(switch, sizes):
 @pytest.mark.parametrize("sizes", [[480], [7, 480, 1000, 1, 2000, 333]])
 def test_wobble_matches_python(switch, sizes):
     """To rounding, as Chorus."""
-    from soundboard.voicefx.builtin import Wobble
+    from soundboard.audio.reference.voicelegacy import Wobble
     x = signal(48000 * 2)
 
     def knobs(k):
@@ -988,7 +988,7 @@ def test_robot_matches_python(switch, name, values):
 @pytest.mark.parametrize("sizes", SIZES)
 @pytest.mark.parametrize("name,values", preset_values("polish"))
 def test_polish_matches_python(switch, name, values, sizes):
-    from soundboard.voicefx.builtin import Polish
+    from soundboard.audio.reference.voicelegacy import Polish
     x = voice(24000)
     moved = {"deess": 1 - values["deess"], "warmth": 0.7, "ceiling": -6}
     a, b = both(switch, lambda: Polish(48000, values), lambda e: turned(e, x, sizes, moved))
@@ -1000,7 +1000,7 @@ def test_polish_matches_python(switch, name, values, sizes):
 @pytest.mark.parametrize("sizes", SIZES)
 @pytest.mark.parametrize("deess", [0.5, 1.0])
 def test_deesser_is_bit_identical_to_its_numpy_version(switch, deess, sizes):
-    from soundboard.voicefx.builtin import Polish
+    from soundboard.audio.reference.voicelegacy import Polish
     x = voice(24000)
 
     def make(native):
@@ -1024,7 +1024,7 @@ def test_ring_stretch_refuses_bad_reads():
 @pytest.mark.parametrize("sizes", SIZES)
 def test_limiter_is_its_numpy_version_to_rounding(switch, sizes):
     """Its moving average is summed in double (np.convolve: float32): within 1e-6."""
-    from soundboard.voicefx.builtin import Polish
+    from soundboard.audio.reference.voicelegacy import Polish
     x = voice(24000) * F32(3)
 
     def make(native):
