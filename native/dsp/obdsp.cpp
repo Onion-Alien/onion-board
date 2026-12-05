@@ -2071,6 +2071,29 @@ OB_API int ob_fir(const float *x, i64 len, int ch, const float *h, int taps, flo
     return OB_OK;
 }
 
+// ob_fir's output at frames [k0, k1) only, for a reader that needs a few of them: the same
+// sum in the same order as ob_fir's main loop (so the same bits). The frames must be in its
+// main region: taps / 2 <= k0 and k1 <= len - taps / 2. ch is 2.
+OB_API int ob_fir_some(const float *x, i64 len, const float *h, int taps, i64 k0, i64 k1, float *y) {
+    const i64 half = taps / 2;
+    if (!x || !y || !h || taps < 1 || taps > FIR_MAX_TAPS || !(taps & 1) || len > MAX_LEN
+        || k0 < half || k1 > len - half || k0 > k1)
+        return OB_BAD_ARGS;
+    Denormals den;
+    for (i64 k = k0; k < k1; k++) {
+        const float *p = x + (k + half) * 2;
+        double a0 = 0.0, a1 = 0.0;
+        for (int j = 0; j < taps; j++, p -= 2) {
+            const double w = (double)h[j];
+            a0 += (double)p[0] * w;
+            a1 += (double)p[1] * w;
+        }
+        y[2 * k] = (float)a0;
+        y[2 * k + 1] = (float)a1;
+    }
+    return OB_OK;
+}
+
 // ------------------------------------------------------------------ the sung buzz
 // synth.Monk and animals._Critter's made-up call, after they've listened: the pitch across
 // the block (Monk: gliding to its target; a critter: a straight line), the vibrato, the

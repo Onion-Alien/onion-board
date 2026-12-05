@@ -72,6 +72,8 @@ extern "C" int ob_smartmono(const double *coef, double *fstate, double *bands, d
 extern "C" int ob_cubic(const float *src, i64 len, int ch, double pos0, double step, i64 off,
                         i64 n, float g, int add, float *dst);
 extern "C" int ob_fir(const float *x, i64 len, int ch, const float *h, int taps, float *y);
+extern "C" int ob_fir_some(const float *x, i64 len, const float *h, int taps, i64 k0, i64 k1,
+                           float *y);
 extern "C" int ob_splice(const float *cand, int ch, const float *mid, int ovl, int seek,
                          double *work, i64 work_len);
 extern "C" int ob_shaper(const float *h, int taps, int factor, float *up, float *down,
@@ -1061,8 +1063,13 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
             raw[2 * k + 1] = at(v, lo + k, 1);
         }
         const float *src = raw;
-        if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
+        // at 4x and up most filtered frames are never read: make only the ones that are
+        const bool some = lowpass && sp >= 4.0;
+        if (some)
             src = L->filt;
+        else if (lowpass && ob_fir(raw, w, CH, aa, aa_n, L->filt) == 0)
+            src = L->filt;
+        i64 made = 0;   // (some) raw frames below this are already filtered
         const float pf = (float)p, spf = (float)sp;
         for (int i = 0; i < m; ++i) {
             const double pos = p + sp * (double)i;
@@ -1077,7 +1084,14 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
             const i64 ip = (i64)pos;
             const float f = (float)(pos - (double)ip);
             const float hf = 0.5f * f;
-            const float *q = src + (ip - lo - 1) * CH;
+            const i64 k0 = ip - lo - 1;   // the four frames this output reads
+            if (some) {
+                const i64 from = k0 > made ? k0 : made;
+                if (ob_fir_some(raw, w, aa, aa_n, from, k0 + 4, L->filt) != 0)
+                    return p;   // (can't happen: the pad keeps every read frame inside)
+                made = k0 + 4;
+            }
+            const float *q = src + k0 * CH;
             for (int c = 0; c < CH; ++c) {
                 float p0 = q[c], p1 = q[CH + c], p2 = q[2 * CH + c], p3 = q[3 * CH + c];
                 if (!v.loop) {   // past either end: the line goes on (a ramp stays a ramp)

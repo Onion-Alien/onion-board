@@ -76,6 +76,7 @@ def _declare(lib):
                      c_float, vp], ci),
         ("ob_splice", [vp, ci, vp, ci, ci, vp, i64], ci),
         ("ob_fir", [vp, i64, ci, vp, ci, vp], ci),
+        ("ob_fir_some", [vp, i64, vp, ci, i64, i64, vp], ci),
     ):
         f = getattr(lib, name)
         f.argtypes, f.restype = args, res
