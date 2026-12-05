@@ -89,6 +89,19 @@ class _Loading(QFrame):
         super().hideEvent(e)
 
 
+def plan_points(points: list[dict]) -> dict:
+    """What FlatMap.set_points works out from the stations' points: their order (the
+    least listened first, so the popular dots are drawn on top), where they are, each
+    dot's size and glow, and how far it's moved off its neighbours. Plain numpy, so a
+    thread can do it (RadioMap._globe_arrived)."""
+    pts = sorted(points, key=lambda d: d.get("k", 0))
+    lon = np.array([d["lo"] for d in pts], float)
+    lat = np.array([d["la"] for d in pts], float)
+    r, hot = _sizes(np.array([d.get("k", 0) for d in pts], float))
+    return {"pts": pts, "lon": lon, "lat": lat, "r": r, "hot": hot,
+            "off": _spread_out(lon * SPREAD_S, -lat * SPREAD_S, r)}
+
+
 def _sizes(k: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Plays today -> each dot's radius (before zoom) and whether it glows: the most
     listened HOT_SHARE (HOT_MIN plays or more) big, on a log scale up to the most

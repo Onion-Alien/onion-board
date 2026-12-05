@@ -27,6 +27,7 @@ from soundboard.ui.bun import bunskits
 from soundboard.ui.kit import fit, icons
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.kit.panel import Flow, hint_label, reset_button, section_label
+from soundboard.ui.kit.steps import finish
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import modalframe
 from soundboard.ui.sounds.soundpanel import (QUICK, SoundPanel, ValueBox,  # noqa: F401
@@ -151,14 +152,24 @@ class SpeedPitchButton(QPushButton):
     closed = Signal()            # the pop-up went away
 
     def __init__(self, what: str = "sounds", hint: str = "",
-                 redline: tuple[float, float] = REDLINE_SPEED, inline: bool = False):
+                 redline: tuple[float, float] = REDLINE_SPEED, inline: bool = False,
+                 steps: bool = False):
         """`what`: "sounds", or a live stream, "radio" / "apps" (the Radio and Apps
         tabs): those have no speed, only the pitch and the effects.
         `redline`: the (slowest, fastest) speed once Redline is unlocked.
         `inline`: no pop-up; `pop` is a plain widget that livedock.LiveDock folds in
         and out under the Sounds tab's pads (this button opens and folds it), its
-        two columns as cards side by side or stacked, its presets as picture tiles."""
+        two columns as cards side by side or stacked, its presets as picture tiles.
+        `steps`: only begun; the rest is made a piece at a time by driving `build_steps`
+        (kit.steps: the Radio and Apps tabs' first open, behind their loading circle)."""
         super().__init__()
+        gen = self._build(what, hint, redline, inline)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, what: str, hint: str, redline: tuple[float, float], inline: bool):
         self.inline = inline
         self.dock = None   # the LiveDock round `pop` (inline), set by it
         self.has_speed = what == "sounds"
@@ -288,6 +299,7 @@ class SpeedPitchButton(QPushButton):
         else:
             v.addLayout(head)
             v.addWidget(self._rule())
+        yield
 
         # --- your own presets (audio/mypresets.py), then a voice setup (the Voice tab's
         # My voice combos) on everything here: one grid, the names in one column
@@ -372,6 +384,7 @@ class SpeedPitchButton(QPushButton):
             self._head_wide = False
         if not inline:
             v.addWidget(self._rule())
+        yield
 
         if inline:   # two cards, side by side when they fit, else stacked (_reflow)
             cols = self._cols = QBoxLayout(QBoxLayout.Direction.LeftToRight)
@@ -398,6 +411,7 @@ class SpeedPitchButton(QPushButton):
             cols.addWidget(divider)
             cols.addWidget(right_w, 0, Qt.AlignmentFlag.AlignTop)
         v.addLayout(cols)
+        yield
         # the sliders, knobs and presets: the same widgets as Edit sound's (soundpanel)
         p = self.panel = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK, has_speed=self.has_speed,
                                     tiles=inline, knobs=True)
@@ -405,7 +419,9 @@ class SpeedPitchButton(QPushButton):
         self.pitch_note, self.fx, self.fx_presets, self.fx_note = (p.pitch_note, p.knobs,
                                                                    p.presets, p.fx_note)
         self._name_w, self._quick_x = p.name_w, p.quick_x
+        yield
         self._effects(right_w)
+        yield
 
         outer, v = v, QVBoxLayout(left_w)     # the speed & pitch column
         v.setContentsMargins(*((14, 12, 14, 14) if inline else (0, 0, 0, 0)))
@@ -478,6 +494,7 @@ class SpeedPitchButton(QPushButton):
             v.addSpacing(2)       # its own in a panel that has to fit a laptop's height)
             v.addWidget(self._rule())
             v.addWidget(hint_label(hint))
+        yield
 
         p.tuning_edited.connect(self._edited)
         p.knobs_edited.connect(self._fx_edited)

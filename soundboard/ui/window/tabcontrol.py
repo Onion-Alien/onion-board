@@ -21,7 +21,7 @@ from soundboard.online import net
 from soundboard.core import achievements, usage
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, icons
-from soundboard.ui.kit.steps import finish
+from soundboard.ui.kit.steps import WAITING, finish_making
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
@@ -52,6 +52,12 @@ LAZY_WAIT_MS = 200
 # keeps turning and the window keeps answering. In one go, Radio held the window for
 # half a second on a fast PC and over 4 s on a busy one.
 STEP_S = 0.012
+# ...and when it's waiting on something (Radio's stations and map), it looks again this
+# often, at most this long: then it comes on as it is (its own "finding stations" shows)
+WAIT_MS = 16
+READY_MAX_S = 10.0
+# The circle shows at least this long, so a tab made in a moment doesn't flash it
+MIN_LOADING_S = 0.4
 
 TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
 TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
@@ -158,6 +164,7 @@ class TabControl(Controller):
         self._making: dict[str, Generator] = {}
         self.made: dict[str, Any] = {}
         self._make_start: dict[str, tuple[float, float]] = {}   # (began, longest piece)
+        self._opened_at: dict[str, float] = {}   # when each one's circle came up
 
     def _radio_live(self, on: bool):
         mw = self.mw
@@ -420,7 +427,7 @@ class TabControl(Controller):
             return old
         making = self._making.pop(key, None)
         if making is not None:   # being made a piece at a time: the rest now
-            finish(making)
+            finish_making(making)
         t0 = time.perf_counter()
         before = old.previousInFocusChain()   # where its page is in Tab's order: the
         while (before is not None and before is not old       # last control before it
@@ -457,6 +464,7 @@ class TabControl(Controller):
         if (key in self.LAZY and isinstance(loading, taboff.TabLoading)
                 and key not in self._making and key not in self.made):
             self._making[key] = self._make_steps(key)
+            self._opened_at[key] = time.perf_counter()
             # begun once the circle is on screen, or after a moment if no frame comes
             # (a hidden or minimised window draws nothing)
             go = lambda: QTimer.singleShot(0, mw, lambda: self._first_step(key))  # noqa: E731
@@ -477,17 +485,23 @@ class TabControl(Controller):
         mw = self.mw
         tab = yield from mw._new_tab(key)   # (on its own: nothing reaches it half-made)
         yield
-        tab.hide()
-        if key == "radio":
-            mw.radio_page.addWidget(tab)   # (not the page shown: stays hidden)
-        elif (here := getattr(mw, key).parentWidget()) is not None:
-            tab.setParent(here)
+        mw._home_tab(key, tab)   # (Pocket and Store: made in one go, put there now)
         yield
         for w in reversed(tab.findChildren(QWidget)):   # the innermost first: each
             w.ensurePolished()                          # call styles just one widget
             yield
         tab.ensurePolished()
-        self.made[key] = tab
+        self.made[key] = tab   # (wanted at once from here on: load_tab puts it in as it is)
+        prepare = getattr(tab, "prepare", None)
+        if prepare is not None:   # Radio: its stations and map, behind the circle too
+            page = mw.radio_page if key == "radio" else getattr(mw, key)
+            until = time.perf_counter() + READY_MAX_S
+            for piece in prepare(page.size()):
+                if piece is WAITING and time.perf_counter() > until:
+                    log.info("%s tab: still waiting after %.0f s, shown as it is", key,
+                             READY_MAX_S)
+                    return
+                yield piece
 
     def _step(self, key: str):
         """The next pieces of a tab being made (_make_steps), for about STEP_S; once it's
@@ -499,17 +513,29 @@ class TabControl(Controller):
         start = time.perf_counter()
         self._make_start.setdefault(key, (start, 0.0))
         done = False
-        while not done and time.perf_counter() - start < STEP_S:
+        waiting = False
+        while not done and not waiting and time.perf_counter() - start < STEP_S:
             try:
-                next(making)
+                waiting = next(making) is WAITING
             except StopIteration:
                 done = True
         began, longest = self._make_start[key]
         self._make_start[key] = (began, max(longest, time.perf_counter() - start))
         if not done:
-            QTimer.singleShot(0, mw, lambda: self._step(key))
+            QTimer.singleShot(WAIT_MS if waiting else 0, mw, lambda: self._step(key))
             return
         self._making.pop(key, None)
+        left = MIN_LOADING_S - (time.perf_counter() - self._opened_at.pop(key, 0.0))
+        if left > 0 and isinstance(getattr(mw, key), taboff.TabLoading):
+            QTimer.singleShot(int(left * 1000), mw, lambda: self._put_in(key))
+        else:
+            self._put_in(key)
+
+    def _put_in(self, key: str):
+        """A tab made behind its circle (_step) put in its place."""
+        mw = self.mw
+        if mw._shut_down:
+            return
         if isinstance(getattr(mw, key), taboff.TabLoading):
             self.load_tab(key)
         else:   # switched off while it was made

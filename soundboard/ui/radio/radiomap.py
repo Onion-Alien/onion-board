@@ -96,7 +96,7 @@ class RadioMap(_Base):
             self._map_cache[key] = got
             while len(self._map_cache) > MAP_CACHE:
                 self._map_cache.pop(next(iter(self._map_cache)))
-            self._map("set_points", got[0])
+            self._map("set_points", *got[:1], *got[2:])
             self._map("set_towns", got[1])
 
     def _select_on_globe(self, fly: bool):
@@ -139,7 +139,28 @@ class RadioMap(_Base):
             self.listctl._show_list()
             self._refresh_info()
 
-    def _on_globe_stations(self, stations: list):
+    def _globe_arrived(self, stations: list):
+        """New station data from the directory: its map points, town names and dot
+        sizes worked out on a thread first (~30 ms of Python, and much longer while
+        another thread is busy: on the UI thread it froze the window, and the Radio
+        tab's loading circle with it), then taken in (_on_globe_stations)."""
+        from soundboard.ui.radio.mapparts import plan_points
+        self._globe_gen += 1
+        gen = self._globe_gen
+        alive = radiodead.alive(stations)
+
+        def work():
+            points = radio.globe_points(alive)   # (each station's own, kept: made here)
+            return [points, radio.town_labels(points), plan_points(points)]
+
+        def take(got):
+            if gen == self._globe_gen:   # (not if a newer list came meanwhile)
+                self._on_globe_stations(stations, (alive, got))
+        self.dir._off_thread(work, take, lambda: take(None))
+
+    def _on_globe_stations(self, stations: list, ready: tuple | None = None):
+        """New station data in: the map, the list and the info line. `ready`: (the
+        stations not refused, [points, towns, plan] of all of them) from a thread."""
         # the stream decoder's DLLs, loaded on a thread before a station is picked (not
         # at every start-up: +22 MB for someone who never opens the radio). Not while
         # the tab first fills: Windows holds up every DLL load while one loads, and the
@@ -147,8 +168,15 @@ class RadioMap(_Base):
         # list (the first few, then all of them).
         self._preload_timer.start()
         self._globe_error = ""
-        self._globe_list = radiodead.alive(stations)   # not the ones refused to this listener
+        alive, got = ready if ready is not None else (None, None)
+        if alive is None or radiodead.alive(alive) is not alive:   # (refused meanwhile)
+            alive, got = radiodead.alive(stations), None
+        self._globe_list = alive   # not the ones refused to this listener
         self._map_cache.clear()    # new station data: new points and towns
+        if got is not None:   # what the thread worked out is what the map shows
+            ids = tuple(s.uuid for s in alive)    # (unless a filter's on)
+            if tuple(s.uuid for s in self.listctl._popular_filtered()) == ids:
+                self._map_cache[ids] = got
         self._remember(stations)
         self._push_globe(force=True)
         self.listctl._show_list()

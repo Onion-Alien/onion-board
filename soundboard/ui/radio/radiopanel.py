@@ -14,8 +14,8 @@ import random
 import time
 
 import numpy as np
-from PySide6.QtCore import QEvent, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtCore import QEvent, QPoint, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QImage, QPainter, QRegion
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel,
                                QLineEdit, QPushButton, QSizePolicy, QSplitter, QVBoxLayout,
                                QWidget)
@@ -29,7 +29,7 @@ from soundboard.audio.engine import SR
 from soundboard.sounds.library import MAX_SECONDS
 from soundboard.online.radio import RadioDirectory, RadioPlayer, Station
 from soundboard.ui.kit import appstate, busy, icons
-from soundboard.ui.kit.steps import finish
+from soundboard.ui.kit.steps import WAITING, finish
 from soundboard.ui.kit.panel import (CONTROL_H, EmptyList, RoundedFrame, VolumeControl, bar,
                                      icon_label, vsep)
 # the station list and its filters live in radiolist.py; their names stay importable here
@@ -173,7 +173,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
             cfg.radio = {}
         self.dir = directory or RadioDirectory(parent=self)
         self.dir.setParent(self)
-        self.dir.globe_ready.connect(self._on_globe_stations)
+        self.dir.globe_ready.connect(self._globe_arrived)
         self.dir.results.connect(self._on_results)
         self.dir.failed.connect(self._on_failed)
         self.player = RadioPlayer(self)
@@ -223,8 +223,9 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self._country = ""         # "" = all countries
         self._globe_shown: list[str] = []   # uuids last pinned on the map
         self._rows_playing: str | None = None   # the station the list's rows say plays
-        # shown ids: [points, towns]
+        # shown ids: [points, towns, plan_points(points)?]
         self._map_cache: dict[tuple, list] = {}
+        self._globe_gen = 0   # the newest station list on its way in (_globe_arrived)
         # (genre, min kbps): the popular stations they let through, worked out once per
         # filter change for both the list and the map (and kept for going back to one)
         self._popular_cache: dict[tuple, list[Station]] = {}
@@ -275,7 +276,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self.globe_layout.setContentsMargins(0, 0, 0, 0)
         self.split.addWidget(self.globe_box)
         yield
-        self.split.addWidget(self.listctl._make_station_panel())
+        self.split.addWidget((yield from self.listctl.station_panel_steps()))
         yield
         self.split.setStretchFactor(0, 3)
         self.split.setStretchFactor(1, 2)
@@ -355,7 +356,9 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         bh.addWidget(self.btn_rec)
         yield
         # Live controls: the radio's pitch and effects (no speed: it's a live stream)
-        self.fx_btn = SpeedPitchButton("radio")
+        self.fx_btn = SpeedPitchButton("radio", steps=True)
+        yield from self.fx_btn.build_steps
+        del self.fx_btn.build_steps
         self.fx_btn.changed.connect(lambda _s, p, _k: setattr(self.engine, "radio_pitch", p))
         self.fx_btn.fx_changed.connect(lambda fx: setattr(self.engine, "radio_fx", fx))
         bh.addWidget(self.fx_btn)
@@ -425,6 +428,39 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         if not self.recorder.recording:   # a recording still needs its length cap
             self.timer.stop()
             self.engine.level_radio = 0.0
+
+    def prepare(self, size: QSize):
+        """Made behind its loading circle (a first open, TabControl._make_steps): laid
+        out at the size it'll be shown at, the stations fetched and the map drawn, so
+        it comes on whole. A generator: yields WAITING while something is on its way
+        (on a thread, or the map's steps) and returns once it's all in."""
+        self.resize(size)
+        self.start()
+        yield
+        rendered = None
+        while True:
+            f = self.flat
+            if self._globe_list or self._globe_error or not self._want_globe:
+                if not self._want_globe:
+                    return
+                if (f is not None and f._land_set and not f._rings and f._points
+                        and f.size() != rendered):
+                    # laid out at its size and drawn once, unseen: its tiles are queued
+                    # and drawn a slice at a time now, not after it comes on
+                    # (a pixel of the whole tab drawn first: that lays it all out, the
+                    # map at the size it'll have, though none of it is on screen yet)
+                    self.render(QImage(1, 1, QImage.Format.Format_ARGB32_Premultiplied),
+                                QPoint(), QRegion(0, 0, 1, 1))
+                    rendered = f.size()
+                    f.drawing_hidden = True
+                    f.render(QImage(f.size(), QImage.Format.Format_ARGB32_Premultiplied))
+                    yield
+                    continue
+                if f is not None and rendered is not None and f.ready():
+                    f.drawing_hidden = False
+                    f.skip_reveal()
+                    return
+            yield WAITING
 
     def start(self):
         """Fetch the stations and build the map (on first open; safe to repeat)."""

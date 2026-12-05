@@ -33,6 +33,20 @@ log = logging.getLogger("soundboard.ui.window.mainwindow")
 class WindowTabs(WindowParts):
     """MainWindow's tabs and their hooks (a mixin)."""
 
+    def _home_tab(self, key: str, tab):
+        """Put a LAZY tab being made, hidden, where it'll be shown (not the page shown:
+        it stays hidden). Begun there, while it's still empty: its widgets are styled
+        as they're made. Put there made, Qt styled the whole tab at once (~50 ms)."""
+        if tab.parentWidget() is not None:
+            return
+        old = getattr(self, key, None)   # (none yet while the window's being built)
+        if key == "radio":
+            tab.hide()
+            self.radio_page.addWidget(tab)
+        elif old is not None and (here := old.parentWidget()) is not None:
+            tab.hide()
+            tab.setParent(here)
+
     def _new_tab(self, key: str):
         """The Radio, Apps, Store or Pocket tab, bare (not wired to the window yet), made
         a piece at a time: a generator that yields between pieces and returns the tab
@@ -41,6 +55,7 @@ class WindowTabs(WindowParts):
             from soundboard.ui.radio.radiopanel import RadioTab
             yield
             tab = RadioTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
+            self._home_tab(key, tab)
             yield from tab.build_steps
             del tab.build_steps
             return tab
@@ -48,6 +63,7 @@ class WindowTabs(WindowParts):
             from soundboard.ui.apps.appspanel import AppsTab
             yield
             apps = AppsTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
+            self._home_tab(key, apps)
             yield from apps.build_steps
             del apps.build_steps
             return apps
