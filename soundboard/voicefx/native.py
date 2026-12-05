@@ -187,27 +187,40 @@ def _hand_over(e, cur, give, owner: _Keeps) -> tuple | None:
 
 
 class Twin(_Keeps):
-    """One effect's C++ twin. Runs on the mic's thread, like the effect."""
+    """One effect's C++ twin. Runs on the mic's thread, like the effect. `lazy`: its C++
+    effect is made the first time it's needed (a chain only read for its settings never
+    makes one)."""
 
     __slots__ = ("h", "keys", "vals", "at", "_p", "lib", "hold", "kind", "banked", "_bank",
-                 "_kept", "_rate", "_frames", "__weakref__")
+                 "_kept", "_rate", "_frames", "_type", "__weakref__")
 
-    def __init__(self, e, got):
+    def __init__(self, e, got, lazy: bool = False):
         cls = type(e)
         self.lib, self.hold = got
         self.kind = _KIND[SLOT[cls.type]]
+        self._type = cls.type
         self.keys = tuple(q.key for q in cls.params)
         self.vals = np.zeros(MAXP)
         self.at = self.vals.ctypes.data
         self._p = e.p
         _fill(self.vals, self.keys, e.p)
-        self.h = self.hold.ob_vfx_new(self.kind, int(e.rate), self.at, len(self.keys))
-        if not self.h:
-            raise MemoryError(f"no C++ {cls.type} at {e.rate} Hz")
+        self._rate, self._frames = int(e.rate), 0
+        self.h = None
+        if not lazy:
+            self._handle()
         self.banked = cls.type in BANKED
         self._bank: tuple | None = None
         self._kept: list = []
-        self._rate, self._frames = int(e.rate), 0
+
+    def _handle(self):
+        """Its C++ effect, made now if it isn't yet (with the settings last synced)."""
+        h = self.h
+        if not h:
+            h = self.hold.ob_vfx_new(self.kind, self._rate, self.at, len(self.keys))
+            if not h:
+                raise MemoryError(f"no C++ {self._type} at {self._rate} Hz")
+            self.h = h
+        return h
 
     def _ran(self) -> int:
         return self._frames
@@ -227,9 +240,10 @@ class Twin(_Keeps):
         if not len(x):
             return x
         self._sync(e.p)
+        h = self._handle()
         if self.banked:
             got = _hand_over(e, self._bank,
-                             lambda *a: self.hold.ob_vfx_bank(self.h, *a), self)
+                             lambda *a: self.hold.ob_vfx_bank(h, *a), self)
             if got is None:
                 raise ValueError(f"the C++ {type(e).type} refused what it plays")
             self._bank = got
@@ -237,7 +251,7 @@ class Twin(_Keeps):
             self._trim()
         x = np.ascontiguousarray(x, np.float32)
         y = np.empty_like(x)
-        if self.lib.ob_vfx_run(self.h, self.at, len(self.keys), int(bool(e.light)),
+        if self.lib.ob_vfx_run(h, self.at, len(self.keys), int(bool(e.light)),
                                x.ctypes.data, y.ctypes.data, len(x)):
             raise ValueError(f"the C++ {type(e).type} refused a block")
         return y
@@ -247,35 +261,37 @@ class Twin(_Keeps):
         if not len(wet):
             return wet
         self._sync(e.p)
+        h = self._handle()
         dry = np.ascontiguousarray(dry, np.float32)
         wet = np.ascontiguousarray(wet, np.float32)
         y = np.empty_like(wet)
-        if self.lib.ob_vfx_finish(self.h, self.at, len(self.keys), dry.ctypes.data,
+        if self.lib.ob_vfx_finish(h, self.at, len(self.keys), dry.ctypes.data,
                                   wet.ctypes.data, y.ctypes.data, len(wet), float(latency)):
             raise ValueError("the C++ voice output refused a block")
         return y
 
     def latency(self, e) -> float:
         self._sync(e.p)
-        return float(self.hold.ob_vfx_latency(self.h, self.at, len(self.keys)))
+        return float(self.hold.ob_vfx_latency(self._handle(), self.at, len(self.keys)))
 
     def stats(self) -> tuple[int, int]:
         """(the pitch shifter's waits for input, its slowed reads)."""
         a = (ctypes.c_int64 * 2)()
-        self.hold.ob_vfx_stats(self.h, ctypes.addressof(a))
+        self.hold.ob_vfx_stats(self._handle(), ctypes.addressof(a))
         return int(a[0]), int(a[1])
 
 
-def attach(e) -> None:
+def attach(e, lazy: bool = False) -> None:
     """Give effect `e` its C++ twin (made for its rate), when it has one and the DLL is
-    there; its existing twin is kept (it carries the effect's state)."""
+    there; its existing twin is kept (it carries the effect's state). `lazy`: the twin's
+    C++ effect waits until it's first needed (Twin)."""
     if getattr(e, "twin", None) is not None or not ported(e):
         return
     got = libs()
     if got is None:
         return
     try:
-        e.twin = Twin(e, got)
+        e.twin = Twin(e, got, lazy)
     except Exception as ex:  # noqa: BLE001 - the Python effect runs instead
         log.warning("voice effect %r stays in Python: %s", type(e).type, ex)
 
@@ -351,6 +367,7 @@ class PumpVoice(_Keeps):
         """The chain's effects and settings handed to the pump's chain (when they changed);
         False when the pump can't make this voice (Python's insert does)."""
         if not self.runs(chain):
+            self._last = None   # (lets go of the effects it last held)
             return False
         from soundboard import voicefx
         effects = chain._effects
@@ -380,7 +397,18 @@ class PumpVoice(_Keeps):
                                    len(effects), int(light)):
             return False
         self._last = key   # (holds the effects and dicts: their identities stay theirs)
+        self._prune(effects)
         return True
+
+    def _prune(self, effects) -> None:
+        """(After a spec was taken.) The sets of effects no longer in the chain kept like a
+        replaced one (C++ may still be playing them), then let go."""
+        now = {(e.index, SLOT[type(f).type]) for e in effects if _is_layer(e)
+               for f in e.effects if type(f).type in BANKED}
+        now |= {(-1, SLOT[type(e).type]) for e in effects
+                if not _is_layer(e) and type(e).type in BANKED}
+        for at in [at for at in self._banks if at not in now]:
+            self._retire(self._banks.pop(at))
 
     def _feed(self, effects) -> bool:
         """What the effects play that Python made, handed over when it changed."""
@@ -429,6 +457,14 @@ def sound_voice(eng, lane: int) -> PumpVoice | None:
         except Exception as ex:  # noqa: BLE001 - the sounds play without their voice
             log.warning("native voice chain not made: %s", ex)
     return pv
+
+
+def sound_voice_off(lane: int) -> None:
+    """The lane's chain was taken off: it lets go of the effects it was last given (what
+    they play stays kept until it has run well past it)."""
+    pv = _sound.get(lane)
+    if pv is not None:
+        pv._last = None
 
 
 def pump_voice(eng) -> PumpVoice | None:

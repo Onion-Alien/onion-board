@@ -529,7 +529,8 @@ def test_the_engine_tells_the_pump_the_mic_effects_level(eng, monkeypatch):
     link.flags()                      # replace mode: a changed voice never lets yours out
     eng.direct_mode = dm.MODE_ADD
     link.flags()                      # add mode: Windows keeps your real mic as it is
-    assert got == [pytest.approx(0.7), 0.0, 0.0, pytest.approx(0.7)]
+    link.flags()                      # (the same level: not sent again every block)
+    assert got == [pytest.approx(0.7), 0.0, pytest.approx(0.7)]
 
 
 def test_the_send_lane_leaves_the_mic_out_in_add_mode(eng):
@@ -598,6 +599,57 @@ def test_it_keeps_the_ring_a_block_ahead_of_a_reader_without_the_clean_mic(nat, 
             worst = min(worst, ring.write_pos - (made0 + int((time.perf_counter() - t0) * SR)))
     assert worst > -B // 2, worst   # (never behind where the reader is)
     assert nat.mic_stats()["clock"] > 0
+
+
+def test_with_no_mic_the_pump_naps_and_still_keeps_its_heartbeat(nat, ring):
+    """No clean mic: it wakes about once a block (not every millisecond), yet the effect
+    always sees it alive, and every block of its own clock is still handed to Python."""
+    assert nat.mic_start(SEND, ring.address(), -1) == 0
+    time.sleep(0.05)
+    c0, st0, t0 = nat.counters(), nat.mic_stats(), time.perf_counter()
+    worst = 0
+    while time.perf_counter() - t0 < 0.5:
+        worst = max(worst, dm._tick() - int(ring.h[0]["board_tick"]))
+        time.sleep(0.002)
+    c, st, secs = nat.counters(), nat.mic_stats(), time.perf_counter() - t0
+    wakes = (c["pump_wakes"] - c0["pump_wakes"]) / secs
+    assert 30 < wakes < 400, wakes   # (was ~700-1000 a second)
+    assert c["pump_live_wakes"] == c0["pump_live_wakes"]
+    assert worst < 150, worst   # (the effect calls it stale at 200 ms)
+    made = st["clock"] - st0["clock"]
+    assert abs(made * B - secs * SR) <= 3 * B, (made, secs)
+    buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
+    took, seqs = 0, []
+    while (r := nat.mic_take(buf))[0]:
+        took += 1
+        seqs.append(r[1])
+        assert not r[3]   # (its own clock: timing only)
+    assert took and seqs == list(range(seqs[0], seqs[0] + took))   # (none missing, none twice)
+
+
+def test_a_mic_that_comes_while_it_naps_is_taken_in_time(nat, ring):
+    """The clean mic arriving mid-nap: taken within a nap or two, from its first frame, with
+    nothing missing; and it stops promptly."""
+    assert nat.mic_start(SEND, ring.address(), -1) == 0
+    time.sleep(0.1)
+    pos0 = ring.mic_write_pos
+    eff = Effect(ring)
+    t0 = time.perf_counter()
+    eff.t.start()
+    try:
+        assert wait_for(lambda: nat.mic_live() == SR, 1.0)
+        assert time.perf_counter() - t0 < 0.15   # (MIC_LIVE_MS)
+        time.sleep(0.2)
+    finally:
+        eff.stop.set()
+        eff.t.join()
+    time.sleep(0.03)
+    t1 = time.perf_counter()
+    end = nat.mic_stop()
+    assert time.perf_counter() - t1 < 0.25   # (a nap doesn't hold up stopping)
+    assert end == ring.mic_write_pos and end > pos0   # (all of it taken)
+    st = nat.mic_stats()
+    assert st["lost"] == 0 and st["sent"] - st["clock"] >= 15   # (the mic's own blocks)
 
 
 @pytest.mark.parametrize("what", ["publisher", "rate", "gap"])

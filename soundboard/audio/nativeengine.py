@@ -29,11 +29,12 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 19
+ABI = 20
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
 IDLE_S = 30.0          # a sound not played on the engine for this long is let go of
+PREVIEW_IDLE_S = 1.0   # ...and a preview once nothing plays it (a press reaches its lane by then)
 # (the DLL ignores a play queued after its unload: it's loaded again)
 FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
@@ -213,6 +214,8 @@ def _declare(lib):
         ("ob_eng_playing", [i], f),
         ("ob_eng_voices", [i], i),
         ("ob_eng_stats", [i, vp], None),
+        ("ob_eng_counters", [vp, i], i),
+        ("ob_eng_lane_counters", [i, vp, i], i),
         ("ob_eng_render", [i, vp, i], i),
         ("ob_mp_start", [i, vp, i64], i),
         ("ob_mp_stop", [], i64),
@@ -399,24 +402,27 @@ class NativeEngine:
         return d is not None and (d == "pulled" or bool(self.hold.ob_eng_running(lane)))
 
     # ------------------------------------------------------------------ sounds
-    def _sound(self, data: np.ndarray) -> int:
+    def _sound(self, data: np.ndarray, preview: bool = False) -> int:
+        """Its sound id, loaded if need be. Each entry: [data, sid, last press (-1.0: being
+        let go of), preview]; a preview's is let go of once nothing plays it (_reap)."""
         if is_stream(data):
-            return self._stream_sound(data)
+            return self._stream_sound(data, preview)
         e = self._sounds.get(id(data))
         if e is not None and e[0] is data:
             if e[2] < 0 and not self._let_go(id(data), e):
                 self._leave(id(data), e)   # (a lane still holds it: loaded afresh)
             if e[2] >= 0:
                 e[2] = time.monotonic()
+                e[3] = e[3] and preview   # (played as a pad too: kept like one)
                 return e[1]
         sid = int(self.hold.ob_eng_load(data.ctypes.data, len(data),
                                         1 if data.dtype == np.int16 else 0))
         if sid >= 0:
-            self._sounds[id(data)] = [data, sid, time.monotonic()]
+            self._sounds[id(data)] = [data, sid, time.monotonic(), preview]
         return sid
 
     # ---- paged sounds (sounds.stream)
-    def _stream_sound(self, data: Any) -> int:
+    def _stream_sound(self, data: Any, preview: bool = False) -> int:
         """A stream (or a slice of one) as a paged sound: its seconds as they're decoded."""
         core = data._core
         key = ("stream", id(core), data._a, data._b)
@@ -426,11 +432,12 @@ class NativeEngine:
                 self._leave(key, e)   # (a lane still holds it: loaded afresh)
             if e[2] >= 0:
                 e[2] = time.monotonic()
+                e[3] = e[3] and preview
                 return e[1]
         sid = int(self.hold.ob_eng_load_paged(len(data), data._a, core.n))
         if sid < 0:
             return sid
-        self._sounds[key] = [data, sid, time.monotonic()]
+        self._sounds[key] = [data, sid, time.monotonic(), preview]
         with self._page_lock:
             ent = self._paged.get(id(core))
             if ent is None or ent[0] is not core:
@@ -522,15 +529,20 @@ class NativeEngine:
             elif st == READY:
                 still.append((key, data, sid))
         self._leaving = still
-        for key, (_data, sid, last) in list(self._sounds.items()):
+        # (none while one is stuck: a lane that doesn't mix would hold each, and a press
+        # would load it again. One asked at an earlier look and still held counts.)
+        stuck = bool(self._leaving) or any(
+            e[2] < 0 and int(self.hold.ob_eng_state(e[1])) == READY
+            for e in self._sounds.values())
+        for key, (_data, sid, last, preview) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
             if st == RELEASED:
                 self._forget(key, sid)
                 del self._sounds[key]
             elif st == READY and (none_open or (
-                    # (none while one is stuck: a lane that doesn't mix would hold each)
-                    not self._leaving and
-                    0 <= last < now - IDLE_S and not self.hold.ob_eng_users(sid))):
+                    not stuck and
+                    0 <= last < now - (PREVIEW_IDLE_S if preview else IDLE_S) and
+                    not self.hold.ob_eng_users(sid))):
                 if self.hold.ob_eng_unload(sid):
                     self._sounds[key][2] = -1.0   # (RELEASED once every lane has let go)
                 if none_open and int(self.hold.ob_eng_state(sid)) == RELEASED:
@@ -568,7 +580,7 @@ class NativeEngine:
             if self.device[lane] is None:
                 return 0
             self._reap()
-            sid = self._sound(data)
+            sid = self._sound(data, preview)
             if sid < 0:
                 return 0
             h = next(self._ids) & 0xFFFFFFFF or next(self._ids)
@@ -682,6 +694,31 @@ class NativeEngine:
         a = (c_int64 * 3)()
         self.hold.ob_eng_stats(lane, ctypes.addressof(a))
         return int(a[0]), int(a[1]), int(a[2])
+
+    COUNTERS = ("lanes_made", "lanes_open", "big_blocks", "big_bytes", "pitch_bufs",
+                "pump_wakes", "pump_live_wakes")
+    LANE_COUNTERS = ("mode", "stage_slots", "stage_pitch_bufs", "callback_max_ns",
+                     "late_callbacks", "aa_misses", "idle_skips", "limiter_skips")
+    CALLBACK_BINS = 16
+
+    def counters(self) -> dict[str, int]:
+        """What the engine holds and how often the mic pump wakes (for measuring only):
+        COUNTERS' names to their values."""
+        a = (c_int64 * len(self.COUNTERS))()
+        n = self.hold.ob_eng_counters(ctypes.addressof(a), len(a))
+        return {k: int(a[j]) for j, k in enumerate(self.COUNTERS[:n])}
+
+    def lane_counters(self, lane: int) -> dict[str, Any]:
+        """A lane's numbers (for measuring only): LANE_COUNTERS' names to their values, and
+        "callback_us", the callbacks by time (entry k: from 2**k to 2**(k+1) microseconds).
+        Empty if the lane was never used."""
+        a = (c_int64 * (len(self.LANE_COUNTERS) + self.CALLBACK_BINS))()
+        n = self.hold.ob_eng_lane_counters(lane, ctypes.addressof(a), len(a))
+        if n <= 0:
+            return {}
+        out: dict[str, Any] = {k: int(a[j]) for j, k in enumerate(self.LANE_COUNTERS)}
+        out["callback_us"] = [int(v) for v in a[len(self.LANE_COUNTERS):n]]
+        return out
 
     def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)

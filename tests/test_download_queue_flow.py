@@ -225,6 +225,45 @@ def test_play_goes_before_waiting_adds(net):
     assert net.added == ["Shrek", "Random"]
 
 
+def test_community_play_joins_after_earlier_plays_and_before_waiting_add(net, monkeypatch):
+    monkeypatch.setattr(linkbar_mod, "MAX_QUEUED", 1)
+    net.click(A, play=False)
+    net.click(B, play=False)
+    net.click(C, play=True)
+    net.w._store_link(D, NAMES[D], "now")
+    net.settle()
+    assert net.bar().url == A and net.bar().waiting == [C, D, B]
+
+    for url in (A, C, D, B):
+        assert net.bar().url == url
+        net.land(url)
+    assert [url for url, _options in net.asked] == [A, C, D, B]
+    assert net.played() == [1440, 1920]
+    assert net.added == ["Shrek", "Random"]
+
+
+def test_a_later_play_leaves_an_add_moved_to_the_front_there(net):
+    net.click(A, play=False)
+    net.click(B, play=True)
+    net.click(C, play=False)
+    net.w.download_bar.front_requested.emit(C)
+    assert net.bar().waiting == [C, B]
+
+    net.click(D, play=True)
+    assert net.bar().waiting == [C, B, D]
+    net.land(A)
+    assert net.bar().url == C
+
+
+def test_a_play_goes_after_a_moved_add_but_before_the_others(net):
+    net.click(A, play=False)
+    net.click(B, play=False)
+    net.click(C, play=False)
+    net.w.download_bar.front_requested.emit(C)
+    net.click(D, play=True)
+    assert net.bar().waiting == [C, D, B]
+
+
 def test_a_full_queue_refuses_more_and_cancel_starts_the_next(net, monkeypatch):
     monkeypatch.setattr(linkbar_mod, "MAX_QUEUED", 3)
     net.click(A, play=False)

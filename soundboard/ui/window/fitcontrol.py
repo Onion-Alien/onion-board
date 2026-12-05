@@ -124,9 +124,11 @@ class FitControl(Controller):
         # the volume pop-up's ▾ is the first thing to go (the title opens the pop-up too):
         # later, freeing its 24 px put back the steps before it on every border drag
         f.add(9, "w", mw.vol_presets.set_compact, cross=False)
+        f.add(9, "w", mw.mic_presets.set_compact, cross=False)   # (My mic's, the same)
         # the ear button shrinks to its icon first: the level bar is the live part
         fit_check, fit_mixer = r.icon_only(mw.btn_check), self._fit_mixer
-        self._strip_steps = [(12, "w", fit_check), (52, "w", fit_mixer)]   # (strip_changed)
+        self._strip_steps = [(9, "w", mw.mic_presets.set_compact), (12, "w", fit_check),
+                             (52, "w", fit_mixer)]   # (strip_changed)
         f.add(12, "w", fit_check, cross=False)
         # "Sounds for others" turns into the speaker icon (its tooltip says the rest)
         # before the sound's name beside the slider is cut: at about 1000 px the name
@@ -739,6 +741,12 @@ class FitControl(Controller):
             title.setVisible(titles)   # the icon beside it (and its tooltip) says which
             # the shown group takes the room (what others hear, with all three)
             mw._mixer_layout.setStretchFactor(deck, int(i == 1 if titles else whole))
+        # My mic's ▾ goes with its title's words (the title's icon still opens it): a ▾
+        # beside a lone icon said nothing
+        mw.mic_presets.set_titled(titles)
+        box = mw.mic_lbl.parentWidget()   # (its words and ▾ together: playerbuild)
+        if box is not None and box is not mw._decks[0][-1]:
+            box.setVisible(titles)   # (empty, it still took the row's spacing)
 
     _have_pocket = False    # Onion Pocket is installed (_place_pocket)
     _show_discord = False   # Discord's card is up (place_discord)

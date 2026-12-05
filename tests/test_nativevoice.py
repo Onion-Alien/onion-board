@@ -75,11 +75,12 @@ def twins(monkeypatch):
     monkeypatch.setattr(critters, "fetch", lambda *a, **k: None)
     monkeypatch.setattr(critters, "stretch_later", lambda *a, **k: None)
     DICE[0] = True
+    # put back what the next file finds (not "looked for and not there": that sticks)
+    monkeypatch.setattr(native, "_libs", native._libs)
     native.use(LIBS)
     LIBS[1].ob_vfx_still(1)
     voicefx.set_light(False)
     yield
-    native.use(None)
     LIBS[1].ob_vfx_still(0)
     voicefx.set_light(False)
 
@@ -736,6 +737,61 @@ def test_a_replaced_set_goes_once_enough_audio_has_run_past_it(recorded, monkeyp
     assert old() is None
 
 
+@pytest.mark.parametrize("name", ["Deep voice", "Chipmunk", "Cave"])
+def test_a_settings_only_chain_shows_the_same_latency(name):
+    """Its twins make their C++ effect when asked for the latency (the Voice tab's)."""
+    rate = nativeengine.RATE
+    a = voicefx.VoiceChain()
+    a.configure(spec(name))
+    a.settings_only(rate)
+    assert all(e.twin is not None and e.twin.h is None for e in a._effects)
+    b = voicefx.VoiceChain()
+    b.configure(spec(name))
+    run_chain(b, np.zeros(8, np.float32), rate)
+    assert a.latency() == pytest.approx(b.latency())
+    if name != "Cave":
+        assert a.latency() > 0
+    pv = native.PumpVoice(LIBS)   # (and hands its settings over like a run one)
+    assert pv.sync(a)
+
+
+def test_the_pumps_chain_lets_go_of_a_voice_switched_off():
+    import gc
+    import weakref
+    pv = native.PumpVoice(LIBS)
+    c = voicefx.VoiceChain()
+    c.configure(spec("Chipmunk"))
+    run_chain(c, voice(48000, 0.05), 48000)
+    assert pv.sync(c)
+    gone = [weakref.ref(e) for e in c._effects]
+    c.enabled = False
+    assert not pv.sync(c)
+    del c
+    gc.collect()
+    assert all(r() is None for r in gone)
+
+
+def test_presets_cycled_on_the_pump_dont_pile_up_their_calls(recorded, monkeypatch):
+    import gc
+    import weakref
+    monkeypatch.setattr(native, "KEEP_S", 0.05)
+    pv = native.PumpVoice(LIBS)
+    c = voicefx.VoiceChain()
+    first = None
+    for _ in range(2):
+        for t in ("dog", "cat", "goat", "drums", "farm"):
+            c.configure({"enabled": True, "effects": {t: {"on": True}}})
+            run_chain(c, voice(48000, 0.02), 48000)
+            assert pv.sync(c)
+            assert list(pv._banks) == [(-1, native.SLOT[t])]
+            if first is None:
+                first = weakref.ref(pv._banks[(-1, native.SLOT[t])][3])   # (its pointers)
+            pv.run(np.zeros(4800, np.float32))   # (0.1 s run: past KEEP_S)
+    assert len(pv._kept) <= 2
+    gc.collect()
+    assert first() is None   # (the first set, handed back once C++ ran well past it)
+
+
 def test_the_pumps_chain_counts_what_it_ran():
     pv = native.PumpVoice(LIBS)
     assert pv._ran() == 0
@@ -824,6 +880,77 @@ def test_mixed_in_voices_sound_the_same_three_ways():
     assert pv.sync(tw2)
     pump += [pv.run(x[s:s + 480]) for s in range(half, len(x), 480)]
     np.testing.assert_allclose(np.concatenate(pump), want, atol=TOL * 5)
+
+
+def _three_ways(specs: list[dict]):
+    """Python's chain and the pump's own chain, through `specs` one after another (each for
+    an equal share of the voice): the pump's output, Python's."""
+    rate = nativeengine.RATE
+    x = voice(rate, 3.0)
+    cut = [len(x) * i // len(specs) // 480 * 480 for i in range(len(specs))] + [len(x)]
+    native.use(None)
+    py = voicefx.VoiceChain()
+    want = []
+    for i, s in enumerate(specs):
+        py.configure(s)
+        want.append(run_chain(py, x[cut[i]:cut[i + 1]], rate))
+    native.use(LIBS)
+    tw = voicefx.VoiceChain()
+    pv = native.PumpVoice(LIBS)
+    pump = []
+    for i, s in enumerate(specs):
+        tw.configure(s)
+        run_chain(tw, np.zeros(8, np.float32), rate)
+        assert pv.sync(tw)
+        if not i:
+            pv.reset()
+        pump += [pv.run(x[j:j + 480]) for j in range(cut[i], cut[i + 1], 480)]
+    return np.concatenate(pump), np.concatenate(want)
+
+
+def _pitched_layer(amount: float, semitones: float) -> dict:
+    s = spec("Cave", quiet=True)
+    s["effects"]["layers"] = {"stack": [
+        {"voice": "x", "on": True, "amount": amount,
+         "effects": {"pitch": {"on": True, "semitones": semitones}}}]}
+    return s
+
+
+@pytest.mark.parametrize("amount", [0.01, 0.4, 1.0])
+def test_a_mixed_in_voice_blends_like_python(amount):
+    """Hardly any of it, some of it and all of it (its delay line used, then not)."""
+    got, want = _three_ways([_pitched_layer(amount, 5)])
+    assert np.abs(want).max() > 0.01
+    np.testing.assert_allclose(got, want, atol=TOL * 5)
+
+
+def test_a_mixed_in_voice_whose_delay_changes_mid_play_is_python_s():
+    """Its pitch moved (so its delay), blended in, full, and back to partly."""
+    got, want = _three_ways([_pitched_layer(0.5, 5), _pitched_layer(0.5, -7),
+                             _pitched_layer(1.0, -7), _pitched_layer(0.3, 3)])
+    np.testing.assert_allclose(got, want, atol=TOL * 5)
+
+
+def test_pitch_switched_off_then_on_again_is_python_s():
+    """Its history keeps being written while it's off: the restart reads it back."""
+    rate = 48000
+    on = {q.key: q.default for q in REGISTRY["pitch"].params}
+    on.update(semitones=4, tune=0.6)
+    off = dict(on, semitones=0, tune=0, size=0)
+    a, b = REGISTRY["pitch"](rate, on), REGISTRY["pitch"](rate, on)
+    tw = native.Twin(b, LIBS)
+    x = voice(rate, 3.0)
+    ya, yb = np.zeros_like(x), np.zeros_like(x)
+    bl = list(blocks(len(x)))
+    for j, (s, e) in enumerate(bl):
+        if j * 3 == len(bl) or j * 3 == 2 * len(bl):
+            cfg = off if j * 3 == len(bl) else on
+            a.set_values(cfg)
+            b.set_values(cfg)
+        ya[s:e] = a.run(x[s:e].copy(), rate)
+        yb[s:e] = tw.run(b, x[s:e].copy())
+    assert np.abs(ya).max() > 0.01
+    np.testing.assert_allclose(yb, ya, atol=TOL)
 
 
 def test_a_mixed_in_voice_with_its_own_blend_stays_python():

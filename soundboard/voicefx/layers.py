@@ -106,10 +106,10 @@ class Layer(Effect):
         self._line: np.ndarray = np.zeros(0, np.float32)
         self.errors: dict[str, str] = {}
 
-    def update(self, entry: dict, order, failed) -> None:
+    def update(self, entry: dict, order, failed, lazy: bool = False) -> None:
         """(The thread that builds the chain.) Its effects for this entry, keeping the
         ones it has (no click when a slider moves). `failed(type, ex)` is told about one
-        that won't start."""
+        that won't start. `lazy`: as native.attach's."""
         wanted = entry.get("effects") or {}
         old = {e.type: e for e in self.effects}
         new = []
@@ -130,7 +130,7 @@ class Layer(Effect):
                 continue
             if etype != "voice_output":   # (its C++ twin only blends a chain's end)
                 from soundboard.voicefx import native
-                native.attach(e)
+                native.attach(e, lazy)
             new.append(e)
         self.effects = tuple(new)
         self.amount = _amount(entry.get("amount", 1.0))

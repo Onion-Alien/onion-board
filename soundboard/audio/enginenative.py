@@ -240,6 +240,7 @@ class EngineNative:
         # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
         self._nat_level = False
         self._nat_hear = False
+        self._nat_gain: float | None = None   # the mic effect's own level last sent (mic_gain)
         # a voice on the sounds, run by each lane's own C++ chain (_native_sound_voice)
         self._nat_sv: tuple | None = None   # (gen, does anything, its VoiceChain or None)
         self._nat_sv_on: dict[int, int | None] = {}   # lane -> the gen its chain is set to
@@ -898,7 +899,10 @@ class EngineNative:
                   and (self.sending or self.mic_only()))
             if self.direct_mode == directmic.MODE_REPLACE:
                 on = on and not changed
-            nat.mic_gain(float(self.mic_vol) if on else 0.0)
+            g = float(self.mic_vol) if on else 0.0
+            if g != self._nat_gain:
+                nat.mic_gain(g)
+                self._nat_gain = g
         return insert, changed, self._mic_dead
 
     def _native_pump_entry(self):
@@ -952,6 +956,7 @@ class EngineNative:
         when one of its effects has no C++ twin: the sounds play without it then)."""
         spec, gen = self.sound_voice, self._sound_voice_gen
         if not spec:
+            self._nat_sv = None   # (lets go of the last voice's effects)
             return False, None
         with self._nat_sv_lock:
             got = self._nat_sv
@@ -960,8 +965,12 @@ class EngineNative:
                 from soundboard.voicefx import native as vnative
                 chain = voicefx.VoiceChain()
                 chain.configure(spec)
-                chain.process(np.zeros((8, 2), np.float32), nativeengine.RATE)   # (made)
+                chain.settings_only(nativeengine.RATE)   # (no C++ copies: the lanes make theirs)
                 effects = chain._effects if chain.enabled else ()
+                if effects and not vnative.all_native(effects):
+                    # an effect that fails on silence is left out, as on its first block
+                    chain.process(np.zeros((8, 2), np.float32), nativeengine.RATE)
+                    effects = chain._effects if chain.enabled else ()
                 # (no effects: VoiceChain.process hands the sounds back as they are)
                 got = self._nat_sv = (gen, bool(effects),
                                       chain if vnative.all_native(effects) else None)
@@ -984,6 +993,8 @@ class EngineNative:
             on = nat.sound_voice(lane, pv.h)
         else:
             nat.sound_voice(lane, None)
+            if pv is None:
+                vnative.sound_voice_off(lane)
             on = False
             if does:
                 self._native_once(("sv", self._sound_voice_gen), "the voice on your sounds "
@@ -1004,6 +1015,7 @@ class EngineNative:
                 nat.mic_level(None)
                 self._nat_level = False
             nat.mic_gain(None)   # (EngineBus._direct_mic_gain sets it again)
+            self._nat_gain = None
             nat.close(LANES["main"])
 
     # ----------------------------------------------------------------- settings

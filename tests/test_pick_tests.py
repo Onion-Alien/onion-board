@@ -127,6 +127,29 @@ def test_times_come_from_the_runs_junit_reports(tmp_path):
     reports = sorted(tmp_path.rglob("*.xml"))
     assert pick_tests.refresh_times(reports) == {"tests/test_a.py": 1.8,
                                                  "tests/test_b.py": 2.0}
+    assert pick_tests.case_times(reports) == {"tests/test_a.py::test_x": 1.25,
+                                              "tests/test_a.py::TestIt::test_y": 0.5,
+                                              "tests/test_b.py::test_z[1]": 2.0}
+
+
+def test_quick_splits_the_jobs_by_what_is_left_without_the_slow_tests(tmp_path,
+                                                                     monkeypatch):
+    times, slow = tmp_path / "times.json", tmp_path / "slow.json"
+    times.write_text('{"tests/test_a.py": 900, "tests/test_b.py": 900}', encoding="utf-8")
+    slow.write_text('{"tests/test_a.py::test_x": 850, "tests/test_b.py::test_y": 850}',
+                    encoding="utf-8")
+    monkeypatch.setattr(pick_tests, "TIMES", times)
+    monkeypatch.setattr(pick_tests, "SLOW", slow)
+    files = ["tests/test_a.py", "tests/test_b.py"]
+    assert len(pick_tests.shards(files)) == 2
+    assert pick_tests.shards(files, quick=True) == [files]
+
+
+def test_the_slow_list_names_pytest_ids_of_slow_tests():
+    import json
+    slow = json.loads(pick_tests.SLOW.read_text(encoding="utf-8"))
+    assert slow and min(slow.values()) >= pick_tests.SLOW_S
+    assert all(t.startswith("tests/test_") and ".py::" in t for t in slow)
 
 
 def test_shards_caps_the_number_of_jobs(capsys):

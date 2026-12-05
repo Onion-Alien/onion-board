@@ -553,8 +553,8 @@ class SoundsPageBuild:
         th.addWidget(vol_icon)
         mw.vol_sound = VolumeControl(c.sound_vol, tip=vol_tip)
         # on the title, as a dropdown's ▾: after the % box it sat 80 px off (the box is
-        # as wide as "1000%")
-        mw.vol_presets = VolumePresetsButton(mw.vol_sound)   # Quiet / Normal / Max, exact %
+        # as wide as "1000%"). Quiet / Normal / Max, an exact %
+        mw.vol_presets = VolumePresetsButton(mw.vol_sound, _("Sounds for others"))
         mw.vol_presets.attach_title(vol_icon, c.sound_vol_name,
                                     lambda n: mw.set_option("sound_vol_name", n))
         th.addWidget(mw.vol_presets)

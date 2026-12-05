@@ -25,8 +25,8 @@ powershell -ExecutionPolicy Bypass -File scripts\precommit.ps1
 `precommit.ps1` runs ruff, the sensitive scan, the translation check and the
 [docs/CODE.md](docs/CODE.md) module check in about 10 seconds; for the tests, the
 files you touched are enough (`python scripts\pick_tests.py` lists them). CI runs
-the same checks plus the tests your change needs on Windows, and the whole suite on
-main after the merge. Not on Windows? The tests run on Linux and macOS too, skipping
+the same checks plus the quick tests your change needs on Windows, and the whole suite
+on main after the merge. Not on Windows? The tests run on Linux and macOS too, skipping
 the ones that need Windows: [DEVELOPING.md](docs/DEVELOPING.md#3-check-it-headless).
 
 - **A fix comes with a test** that fails without it. The PR template's

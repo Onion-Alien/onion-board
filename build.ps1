@@ -76,8 +76,8 @@ if ($InstallerOnly) {
     # which still run if this DLL is missing. Bundled as dsp\.
     & $py scripts\buildtools\build_dsp.py
     if ($LASTEXITCODE -ne 0) { throw "build_dsp.py failed" }
-    # The native playback engine (native\engine, miniaudio): off unless
-    # ONIONBOARD_NATIVE_ENGINE=1 (soundboard\audio\nativeengine.py). Bundled as engine\.
+    # The native playback engine (native\engine, miniaudio), loaded by
+    # soundboard\audio\nativeengine.py. Bundled as engine\.
     & $py scripts\buildtools\build_engine.py
     if ($LASTEXITCODE -ne 0) { throw "build_engine.py failed" }
     # Its mic helper (soundboard\mic\michelper.py): the admin part alone, frozen with the effect

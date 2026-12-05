@@ -5,7 +5,9 @@ on:
   # PR (push + pull_request ran every PR twice); main is checked after each merge.
   push:
     branches: [main]
+  # labeled: adding the `full-tests` label reruns the PR with its slow tests too
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   # Every night, the whole suite on main: a test that only passes on a rerun shows up
   # as a trend, and the flaky-trend job fails the night a new one appears.
   schedule:
@@ -101,8 +103,10 @@ jobs:
           ./gitleaks git --redact --verbose --exit-code 1 --log-opts="$RANGE" .
 
   # ruff, and which test files this change needs (scripts/pick_tests.py): a PR runs
-  # only the tests of what it changed, so a docs-only PR doesn't start Windows at all.
-  # main (after each merge) and a manual run take the whole suite.
+  # only the tests of what it changed, so a docs-only PR doesn't start Windows at all,
+  # and leaves out the slow ones (scripts/slow_tests.json: ~93% of the suite's time), so
+  # it's done in a few minutes. main (after each merge, which release.py waits for), the
+  # nightly, a manual run and a PR labelled `full-tests` take every test.
   pick:
     runs-on: ubuntu-latest
     outputs:
@@ -110,6 +114,7 @@ jobs:
       matrix: ${{ steps.pick.outputs.matrix }}
       shards: ${{ steps.pick.outputs.shards }}
       shard_tests: ${{ steps.pick.outputs.shard_tests }}
+      quick: ${{ steps.pick.outputs.quick }}
       mic: ${{ steps.pick.outputs.mic }}
       py: ${{ steps.pick.outputs.py }}
     steps:
@@ -125,7 +130,10 @@ jobs:
           BASE: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
+          FULL: ${{ contains(github.event.pull_request.labels.*.name, 'full-tests') }}
         run: |
+          quick=
+          if [ "$EVENT" = pull_request ] && [ "$FULL" != true ]; then quick=--quick; fi
           if [ "$EVENT" = pull_request ]; then
             base="origin/$BASE"
             changed=$(git diff --name-only "$base"...HEAD)
@@ -143,9 +151,10 @@ jobs:
           # holds is a Windows machine the PRs' runs queue for (20 jobs at once in all)
           shards=
           if [ "$EVENT" = push ]; then shards=--shards=3; fi
-          matrix=$(python scripts/pick_tests.py "$base" --matrix $shards)
+          matrix=$(python scripts/pick_tests.py "$base" --matrix $shards $quick)
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "quick=$quick" >> "$GITHUB_OUTPUT"
           # the test jobs' matrix is just the shard names ("1/4"), each job's files
           # looked up by name: a job skipped before it starts never gets its matrix, and
           # a name built from matrix.shard showed up on it as raw expression text
@@ -166,7 +175,7 @@ jobs:
             py=false
           fi
           echo "py=$py" >> "$GITHUB_OUTPUT"
-          echo "Tests to run: ${tests:-none}"
+          echo "Tests to run: ${tests:-none} ${quick:+(without the slow ones: label the PR full-tests for them)}"
           echo "Mic effect job: $mic"
           echo "Type check: $py"
           echo "Windows jobs: $matrix"
@@ -284,10 +293,11 @@ jobs:
       - shell: bash
         run: |
           set -o pipefail
-          .venv/Scripts/python -m pytest --durations=20 --reruns 2 -rfER --junitxml=junit.xml $TESTS | tee pytest.log
+          .venv/Scripts/python -m pytest --durations=20 --reruns 2 -rfER --junitxml=junit.xml $QUICK $TESTS | tee pytest.log
         env:
           QT_QPA_PLATFORM: offscreen
           TESTS: ${{ fromJSON(needs.pick.outputs.shard_tests)[matrix.shard] }}
+          QUICK: ${{ needs.pick.outputs.quick }}
       - name: Flaky tests (passed on a rerun)
         if: always()
         shell: bash
@@ -391,12 +401,13 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: .venv\Scripts\python -m pytest -n 0 -m host --durations=10 --reruns 2 -rfER tests/test_directmic.py
-      # the audio maths in C++ against the Python versions, with the DLL built
+      # the audio maths in C++ against the Python versions, with the DLL built: side by
+      # side (no real time here: one at a time took ~5 min)
       - name: Tests (the audio maths in C++)
         if: matrix.part == 'tests'
         env:
           QT_QPA_PLATFORM: offscreen
-        run: .venv\Scripts\python -m pytest -n 0 --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_livefx.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py
+        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_livefx.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py
       - name: Fuzz (60 s)
         if: matrix.part == 'checks'
         run: .venv\Scripts\python scripts/directmic/fuzz_directmic.py 60 2
@@ -532,10 +543,11 @@ jobs:
           .venv/bin/python scripts/buildtools/build_dsp.py
       - run: |
           set -o pipefail
-          .venv/bin/python -m pytest --durations=20 --reruns 2 -rfER $TESTS | tee pytest.log
+          .venv/bin/python -m pytest --durations=20 --reruns 2 -rfER $QUICK $TESTS | tee pytest.log
         env:
           QT_QPA_PLATFORM: offscreen
           TESTS: ${{ fromJSON(needs.pick.outputs.shard_tests)[matrix.shard] }}
+          QUICK: ${{ needs.pick.outputs.quick }}
       - name: Flaky tests (passed on a rerun)
         if: always()
         shell: bash

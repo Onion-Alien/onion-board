@@ -225,13 +225,27 @@ def pytest_configure(config):
                             "time: side by side they miss real time)")
 
 
+def pytest_addoption(parser):
+    parser.addoption("--quick", action="store_true",
+                     help="leave out the slow tests (scripts/slow_tests.json): a pull "
+                          "request's CI run; main's run after the merge has them all")
+
+
 def pytest_collection_modifyitems(config, items):
-    """The `fonts` tests go last: a font they load stays in Qt's caches for the rest of
+    """`--quick` leaves out the tests scripts/slow_tests.json lists (scripts/pick_tests.py).
+    The `fonts` tests go last: a font they load stays in Qt's caches for the rest of
     the process (taking it out again doesn't undo it), so the tests after them
     measured other text (a tick 2 px off level, a window too tall for 800x600) and
     failed only in some orders. Off Windows the `windows` tests are skipped.
     `-m windows` / `-m "not windows"` picks either set on any system (on Windows,
     `-m "not windows"` is what runs elsewhere)."""
+    if config.getoption("quick"):
+        import json
+        slow = json.loads((ROOT / "scripts" / "slow_tests.json").read_text(encoding="utf-8"))
+        left_out = [item for item in items if item.nodeid in slow]
+        if left_out:
+            config.hook.pytest_deselected(items=left_out)
+            items[:] = [item for item in items if item.nodeid not in slow]
     items.sort(key=lambda item: item.get_closest_marker("fonts") is not None)   # stable
     if sys.platform == "win32":
         return
@@ -257,7 +271,10 @@ def pytest_xdist_auto_num_workers(config):
 def pytest_sessionfinish(session, exitstatus):
     """Empty the clipboard before Python exits: on the offscreen platform a QMimeData
     still on it (a test copied a clip) crashed the process at exit, after every test
-    had passed. The real Windows platform doesn't."""
+    had passed. The real Windows platform doesn't. A `--quick` job whose files are all
+    slow tests ran none, which isn't a failure."""
+    if exitstatus == pytest.ExitCode.NO_TESTS_COLLECTED and session.config.getoption("quick"):
+        session.exitstatus = pytest.ExitCode.OK
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance()
     if app is not None:
