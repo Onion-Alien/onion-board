@@ -272,7 +272,7 @@ def test_now_playing_pill_follows_the_picked_sound(window):  # noqa: F811
     w._set_np_name("Don Toliver - FWU")
     pump()
     assert not head.pill.isHidden()
-    assert head.pill_name.text() == "Don Toliver - FWU"
+    assert "Don Toliver - FWU" in head.pill.toolTip()   # (the pill may cut it short)
     assert head.tab_width() > tab
     w._set_np_name("A really long sound name that never seems to end at all")
     w.resize(520, 900)
