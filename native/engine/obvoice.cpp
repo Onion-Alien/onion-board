@@ -61,7 +61,7 @@ extern "C" double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, d
 
 namespace vfx {
 
-constexpr int ABI = 3;
+constexpr int ABI = 4;
 constexpr int MAXB = 8192;          // the longest block one call runs (a longer one: in pieces)
 constexpr int MAXP = 12;            // settings of one effect
 constexpr int MAXS = 4;             // biquad sections in one filter
@@ -4207,6 +4207,7 @@ struct Chain {
     Spec cur;
     bool has = false;
     std::atomic<int> want_reset{0};
+    std::atomic<long long> ran{0};   // frames run (ob_vc_ran: a bank's set kept till well past)
     float dry[MAXB], m[MAXB];
     // mixed-in voices (layers.Layer): each a chain of its own (effects made as asked for),
     // its amount and the line that delays what went in to line up with it
@@ -4311,6 +4312,7 @@ void layer_run(Chain &c, int li, double amount, float *x, int n) {
 }
 
 void chain_run(Chain &c, float *x, int n) {
+    c.ran.fetch_add(n, std::memory_order_relaxed);
     chain_take(c);
     if (!c.has || !c.cur.count)
         return;
@@ -4457,6 +4459,13 @@ void chain_free(Chain *c) {
 }
 
 OB_API void ob_vc_free(void *h) { chain_free(static_cast<Chain *>(h)); }
+
+// Frames the chain has run, all told: a bank's replaced set can go once the chain has run
+// long enough past it that nothing it started can still be playing.
+OB_API long long ob_vc_ran(void *h) {
+    Chain *c = static_cast<Chain *>(h);
+    return c ? c->ran.load(std::memory_order_relaxed) : -1;
+}
 
 // publish a spec (count rows; already checked) to chain c
 void spec_put(Chain *c, const int *slots, const double *vals, int count, int light) {

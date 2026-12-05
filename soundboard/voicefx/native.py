@@ -20,8 +20,9 @@ Two ways in:
 
 What some of them play is made in Python: the animals' and Fart's recorded calls, the Drum
 kit's drums and the Background's loops. Those arrays are handed to C++ as pointers (a bank:
-`_hand_over`), and every set handed over is kept alive here for KEEP_S seconds after the
-next replaces it, so a call C++ is still playing never reads freed memory.
+`_hand_over`), and every set handed over is kept alive by its twin or chain until that has
+run KEEP_S seconds of audio past the set that replaced it (`_Keeps`), so a call C++ is still
+playing never reads freed memory, however long the voice was off in between.
 
 Clean mic and the AI voice stay Python (the mic pump's late-tolerant insert); a voice that
 uses either, or an add-on's effect, runs all in Python, as before. Some effects roll their
@@ -32,11 +33,8 @@ run in Python (and no sound plays: soundboard.audio.nativeengine).
 """
 from __future__ import annotations
 
-import collections
 import ctypes
 import logging
-import threading
-import time
 from typing import Any
 
 import numpy as np
@@ -59,16 +57,14 @@ K_OUTPUT = 9
 MAXP = 12      # settings of one effect (obvoice.cpp MAXP)
 MAX_LAYERS = 8   # mixed-in voices the pump's chain runs (obvoice.cpp MAXL)
 MAXCALLS = 256   # arrays in one bank (obvoice.cpp MAXCALLS)
-ABI = 3
+ABI = 4
 
 # What's handed over, by effect type: the recorded calls (animals, Fart), the drums (Drum
 # kit: tags 0-3 recorded kick/snare/hat/crash, 4-7 made-up ones), the loops (Background:
 # tags 0-6 its layers, 16 + n a board sound)
 _CALLS = frozenset(("cat", "dog", "goat", "sheep", "cow", "duck", "pig", "farm", "fart"))
 BANKED = _CALLS | {"drums", "backdrop"}
-KEEP_S = 120.0   # a handed-over set stays alive this long after it's replaced
-_kept: collections.deque = collections.deque()
-_kept_lock = threading.Lock()
+KEEP_S = 120.0   # a replaced set stays alive until this much audio has run past it
 _sids: dict[str, int] = {}   # a background board sound's id -> its tag (16 + n)
 
 _libs: Any = None     # (lib, hold), False once looked for and not there, None not looked yet
@@ -107,15 +103,29 @@ def _fill(vals: np.ndarray, keys: tuple[str, ...], p: dict) -> None:
         vals[i] = float(p[k])
 
 
-def _retire(held) -> None:
-    """A handed-over set C++ may still be reading, kept KEEP_S seconds."""
-    if held is None:
-        return
-    now = time.monotonic()
-    with _kept_lock:
-        _kept.append((now, held))
-        while _kept and now - _kept[0][0] > KEEP_S:
-            _kept.popleft()
+class _Keeps:
+    """What a twin or chain handed over and has replaced since: kept until it has run
+    KEEP_S seconds of audio past it (nothing it started can still be playing then), or
+    until it's freed itself."""
+
+    __slots__ = ()
+    _kept: list   # [(frames run when it was replaced, the set)]
+    _rate: int
+
+    def _ran(self) -> int:   # frames run, all told
+        raise NotImplementedError
+
+    def _retire(self, held) -> None:
+        if held is not None:
+            self._kept.append((self._ran(), held))
+        self._trim()
+
+    def _trim(self) -> None:
+        kept = self._kept
+        if kept:
+            now, span = self._ran(), KEEP_S * self._rate
+            while kept and now - kept[0][0] >= span:
+                kept.pop(0)
 
 
 def _entries(e) -> tuple[Any, list, Any]:
@@ -156,9 +166,10 @@ def _same(a, b) -> bool:
     return a is b or (type(a) is tuple and type(b) is tuple and a == b)
 
 
-def _hand_over(e, cur, give) -> tuple | None:
+def _hand_over(e, cur, give, owner: _Keeps) -> tuple | None:
     """Hand `e`'s bank to C++ through give(ptrs, lens, tags, levels, count) when it changed
-    since `cur` (the last one handed over); the new `cur`, or None when C++ refused it."""
+    since `cur` (the last one handed over); the new `cur`, or None when C++ refused it.
+    `owner` keeps the one it replaces."""
     key, entries, keep = _entries(e)
     if cur is not None and _same(cur[0], key):
         return cur
@@ -170,15 +181,15 @@ def _hand_over(e, cur, give) -> tuple | None:
     if not give(ptrs.ctypes.data, lens.ctypes.data, tags.ctypes.data, lvls.ctypes.data,
                 len(arrs)):
         return None
-    _retire(cur)
+    owner._retire(cur)
     return (key, keep, arrs, ptrs, lens, tags, lvls)
 
 
-class Twin:
+class Twin(_Keeps):
     """One effect's C++ twin. Runs on the mic's thread, like the effect."""
 
     __slots__ = ("h", "keys", "vals", "at", "_p", "lib", "hold", "kind", "banked", "_bank",
-                 "__weakref__")
+                 "_kept", "_rate", "_frames", "__weakref__")
 
     def __init__(self, e, got):
         cls = type(e)
@@ -194,6 +205,11 @@ class Twin:
             raise MemoryError(f"no C++ {cls.type} at {e.rate} Hz")
         self.banked = cls.type in BANKED
         self._bank: tuple | None = None
+        self._kept: list = []
+        self._rate, self._frames = int(e.rate), 0
+
+    def _ran(self) -> int:
+        return self._frames
 
     def __del__(self):
         h, self.h = getattr(self, "h", None), None
@@ -212,10 +228,12 @@ class Twin:
         self._sync(e.p)
         if self.banked:
             got = _hand_over(e, self._bank,
-                             lambda *a: self.hold.ob_vfx_bank(self.h, *a))
+                             lambda *a: self.hold.ob_vfx_bank(self.h, *a), self)
             if got is None:
                 raise ValueError(f"the C++ {type(e).type} refused what it plays")
             self._bank = got
+            self._frames += len(x)
+            self._trim()
         x = np.ascontiguousarray(x, np.float32)
         y = np.empty_like(x)
         if self.lib.ob_vfx_run(self.h, self.at, len(self.keys), int(bool(e.light)),
@@ -299,7 +317,7 @@ def _same_key(a, b) -> bool:
         x is y or (type(x) is float and x == y) for x, y in zip(a, b))
 
 
-class PumpVoice:
+class PumpVoice(_Keeps):
     """The native mic pump's own chain (at nativeengine.RATE): your voice's effects, run
     in C++ on the pump's thread. One per process, never freed (the pump may hold it)."""
 
@@ -314,6 +332,11 @@ class PumpVoice:
         self._lslots = np.zeros(len(SLOTS), np.int32)
         self._lvals = np.zeros((len(SLOTS), MAXP))
         self._banks: dict[tuple[int, int], tuple] = {}   # (layer or -1, slot) -> handed over
+        self._kept: list = []
+        self._rate = nativeengine.RATE
+
+    def _ran(self) -> int:
+        return int(self.hold.ob_vc_ran(self.h))
 
     def runs(self, chain) -> bool:
         """Can the pump make this chain's voice itself? (Its effects all have twins, at the
@@ -360,6 +383,7 @@ class PumpVoice:
 
     def _feed(self, effects) -> bool:
         """What the effects play that Python made, handed over when it changed."""
+        self._trim()
         for e in effects:
             inner = ((e.index, f) for f in e.effects) if _is_layer(e) else ((-1, e),)
             for layer, f in inner:
@@ -369,7 +393,7 @@ class PumpVoice:
                 at = (layer, SLOT[t])
                 got = _hand_over(f, self._banks.get(at),
                                  lambda *a, la=layer, s=at[1]: self.hold.ob_vc_bank(
-                                     self.h, la, s, *a))
+                                     self.h, la, s, *a), self)
                 if got is None:
                     return False
                 self._banks[at] = got

@@ -710,7 +710,38 @@ def test_a_replaced_set_of_calls_stays_alive_for_cpp(recorded):
     critters._calls["dog"] = _calls(9, 2)
     tw.run(e, voice(48000, 0.1))
     gc.collect()
-    assert old() is not None   # (in native._kept until KEEP_S has passed)
+    assert old() is not None   # (kept by the twin until KEEP_S of audio has run past it)
+
+
+def test_a_replaced_set_goes_once_enough_audio_has_run_past_it(recorded, monkeypatch):
+    """Not after a time: a voice that's off for minutes runs nothing, and a call it started
+    before may still be playing when it comes back. Gone once it has run KEEP_S past it."""
+    import gc
+    import weakref
+    from soundboard.voicefx import critters
+    monkeypatch.setattr(native, "KEEP_S", 0.2)
+    e = REGISTRY["dog"](48000, {})
+    tw = native.Twin(e, LIBS)
+    tw.run(e, voice(48000, 0.1))
+    old = weakref.ref(critters._calls["dog"][0])
+    critters._calls["dog"] = _calls(9, 2)
+    tw.run(e, voice(48000, 0.1))
+    time.sleep(0.3)                # (time alone lets nothing go)
+    tw.run(e, voice(48000, 0.05))
+    gc.collect()
+    assert old() is not None
+    for _ in range(3):             # 0.15 s more run: past KEEP_S
+        tw.run(e, voice(48000, 0.05))
+    gc.collect()
+    assert old() is None
+
+
+def test_the_pumps_chain_counts_what_it_ran():
+    pv = native.PumpVoice(LIBS)
+    assert pv._ran() == 0
+    pv.run(np.zeros(1000, np.float32))
+    pv.run(np.zeros(20000, np.float32))   # (in pieces of MAXB: all counted)
+    assert pv._ran() == 21000
 
 
 def _beds(rng, sounds: int):
