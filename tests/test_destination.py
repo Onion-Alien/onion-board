@@ -1,7 +1,8 @@
 import numpy as np
 
 from soundboard.mic import destination
-from soundboard.mic.destination import BUILTIN, OFF, Dest, Processor, all_modes, resolve
+from soundboard.audio.reference.mixlegacy import Processor
+from soundboard.mic.destination import BUILTIN, OFF, Dest, all_modes, resolve
 
 RATE = 48000
 

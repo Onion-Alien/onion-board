@@ -14,11 +14,12 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from soundboard.mic import destination, directmic
-from soundboard.audio import livefx, nativedsp, volumeline
+from soundboard.mic import directmic
+from soundboard.audio import nativedsp, volumeline
 from soundboard.audio.dsp import hermite
-from soundboard.audio.eq import EQ
-from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono
+from soundboard.audio.sendfx import Limiter, SafetyLimiter, SmartMono
+from soundboard.audio.reference import mixlegacy
+from soundboard.audio.reference.mixlegacy import EQ, Ducker
 from soundboard.audio.engineparts import (
     SR,
     CH,
@@ -732,7 +733,7 @@ class ReferenceMix:
         (`start`: as the sound starts, else it came on mid-way)."""
         f = v.stage.get(out)
         if f is None or f.rate != self.rates[out]:
-            f = v.stage[out] = livefx.SoundStage(self.rates[out], fresh=start)
+            f = v.stage[out] = mixlegacy.SoundStage(self.rates[out], fresh=start)
         return f.process(x, stage)
 
     @staticmethod
@@ -825,7 +826,7 @@ class ReferenceMix:
         if f is None or f.rate != self.rates[out]:
             if not fx:
                 return x
-            f = self._sfx[key] = livefx.LiveFx(self.rates[out])
+            f = self._sfx[key] = mixlegacy.LiveFx(self.rates[out])
             f.gen = gen
         if f.gen != gen:
             f.gen = gen
@@ -885,7 +886,7 @@ class ReferenceMix:
             return x
         f = self._dests.get(out)
         if f is None or f.rate != self.rates[out]:
-            f = self._dests[out] = destination.Processor(self.rates[out])
+            f = self._dests[out] = mixlegacy.Processor(self.rates[out])
         return f.process(x, d)
 
 
