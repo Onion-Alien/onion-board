@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio.engine import SR, Engine
+from enginemix import block, mix
 
 BLOCK = 480
 
@@ -22,7 +23,7 @@ def engine_main():
 
 
 def render(e, blocks, out="main"):
-    return np.concatenate([e._render(out, BLOCK) for _ in range(blocks)])
+    return np.concatenate([block(e, out, BLOCK) for _ in range(blocks)])
 
 
 def level_db(x, hz):
@@ -37,13 +38,13 @@ def test_speeding_up_doesnt_fold_highs_back_down():
     # 18 kHz read at 2x is 36 kHz: above the output's 24 kHz it would fold back to
     # 12 kHz as an inharmonic whine. It must be filtered out instead.
     e = engine_main()
-    e.sound_speed = 2.0
+    e.sound_speed, e.sound_keep_pitch = 2.0, False   # (tape: the pitch goes up too)
     e.play("hi", sine(18000, 1.0), 1.0, loop=True)
     y = render(e, 40)[BLOCK * 4:, 0]
     assert level_db(y, 12000) < -60
     # ...while what fits stays: 5 kHz at 2x is a clean 10 kHz, full level
     e2 = engine_main()
-    e2.sound_speed = 2.0
+    e2.sound_speed, e2.sound_keep_pitch = 2.0, False   # (tape: the pitch goes up too)
     e2.play("mid", sine(5000, 1.0), 1.0, loop=True)
     y2 = render(e2, 40)[BLOCK * 4:, 0]
     assert abs(level_db(y2, 10000) - 20 * np.log10(0.5)) < 0.5
@@ -65,13 +66,13 @@ def test_a_sound_that_starts_mid_waveform_rises_instead_of_popping():
     d = np.full((SR // 10, 2), 0.6, np.float32)   # starts at 0.6
     e = engine_main()
     e.play("dc", d, 1.0)
-    y = e._render("main", BLOCK)[:, 0]
+    y = block(e, "main", BLOCK)[:, 0]
     assert y[0] < 0.01 and np.max(np.abs(np.diff(y))) < 0.02
     assert abs(y[200] - 0.6) < 1e-6                  # up by 2 ms: drums keep their punch
     # a start position part-way in rises the same way
     e = engine_main()
     e.play("tone", sine(440, 0.5), 1.0, start=0.3)
-    y = e._render("main", BLOCK)[:, 0]
+    y = block(e, "main", BLOCK)[:, 0]
     assert abs(y[0]) < 0.02
 
 
@@ -79,11 +80,11 @@ def test_volume_changes_glide_instead_of_stepping():
     e = engine_main()
     e.play("dc", np.full((SR, 2), 0.5, np.float32), 1.0, loop=True)
     out = np.zeros((BLOCK, 2), np.float32)
-    e._main(out, BLOCK)
-    e._main(out, BLOCK)
+    mix(e, "main", out, BLOCK)
+    mix(e, "main", out, BLOCK)
     a = out[:, 0].copy()
     e.sound_vol = 0.2
-    e._main(out, BLOCK)
+    mix(e, "main", out, BLOCK)
     b = out[:, 0].copy()
     y = np.concatenate([a, b])
     assert np.max(np.abs(np.diff(y))) < 0.01             # no one-sample jump
@@ -94,20 +95,20 @@ def test_mute_fades_out_instead_of_cutting():
     e = engine_main()
     e.play("dc", np.full((SR, 2), 0.5, np.float32), 1.0, loop=True)
     out = np.zeros((BLOCK, 2), np.float32)
-    e._main(out, BLOCK)
+    mix(e, "main", out, BLOCK)
     e.sending = False
-    e._main(out, BLOCK)
+    mix(e, "main", out, BLOCK)
     assert out[0, 0] > 0.4 and out[-1, 0] == 0 and np.max(np.abs(np.diff(out[:, 0]))) < 0.01
-    e._main(out, BLOCK)
+    mix(e, "main", out, BLOCK)
     assert not out.any()
 
 
 def test_per_sound_gain_glides():
     e = engine_main()
     e.play("dc", np.full((SR, 2), 0.5, np.float32), 1.0, loop=True)
-    a = e._render("main", BLOCK)[:, 0]
+    a = block(e, "main", BLOCK)[:, 0]
     e.set_gain("dc", 0.0)
-    b = e._render("main", BLOCK)[:, 0]
+    b = block(e, "main", BLOCK)[:, 0]
     assert np.max(np.abs(np.diff(np.concatenate([a, b])))) < 0.01 and b[-1] == 0
 
 
@@ -115,7 +116,7 @@ def test_live_pitch_keeps_left_and_right_lined_up():
     # music with stereo width: the right channel 0.3 ms behind the left. Each channel
     # spliced on its own moved that gap around at every splice (a smeared image, and
     # flanging once a call folds it to mono); linked, it stays where it was.
-    from soundboard.audio.engine import LivePitch
+    from soundboard.audio.engineparts import LivePitch
     rng = np.random.default_rng(1)
     t = np.arange(SR * 2) / SR
     mono = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) for f in (196, 247, 294, 392, 523))
@@ -136,7 +137,7 @@ def test_live_pitch_keeps_left_and_right_lined_up():
 def test_live_pitch_resampler_keeps_the_top_end():
     # 9 kHz shifted down an octave. Linear interpolation lost 0.8 dB of it and left an
     # image at -27.5 dB; cubic: 0.2 dB and -40 dB.
-    from soundboard.audio.engine import LivePitch
+    from soundboard.audio.engineparts import LivePitch
     x = np.stack([np.sin(2 * np.pi * 9000 * np.arange(SR) / SR)] * 2, 1).astype(np.float32)
     lp = LivePitch(SR)
     y = np.concatenate([lp.process(x[i:i + BLOCK] * np.float32(0.5), -12.0)
@@ -184,7 +185,7 @@ def test_headphones_turn_overlapping_loud_sounds_down_instead_of_bending_them():
     out = np.zeros((BLOCK, 2), np.float32)
     y = []
     for _ in range(len(t) // BLOCK - 2):
-        e._mon(out, BLOCK)
+        mix(e, "mon", out, BLOCK)
         y.append(out[:, 0].copy())
     y = np.concatenate(y)
     assert np.max(np.abs(y)) <= 10 ** (-0.3 / 20) + 1e-6
@@ -245,21 +246,22 @@ def test_sounds_over_100_percent_go_out_louder_on_every_send_path(path):
         e = Engine()
         if path == "stream":
             e.obs_stream, e.obs_vol = object(), 1.0
-            run, only = e._obs, "obs"
+            key, only = "obs", "obs"
         elif path == "check":
             e.main_stream, e.mon_stream, e.mon_vol = object(), object(), 1.0
             e.monitor_sounds = e.mic_check = True
-            run, only = e._mon, ("main", "mon")
+            key, only = "mon", ("main", "mon")
         else:
             e.main_stream, e.main_direct = object(), path == "mic"
-            run, only = e._main, "main"
+            key, only = "main", "main"
         e.sound_vol = vol
-        e._glides.clear()
         e.play("a", song, 1.0, mode="overlap", only=only)
         out = np.zeros((BLOCK, 2), np.float32)
         y = []
         for _ in range(len(song) // BLOCK - 2):
-            run(out, BLOCK)
+            if key == "mon":
+                block(e, "main", BLOCK)   # (Hear what they hear plays what's sent)
+            mix(e, key, out, BLOCK)
             y.append(out[:, 0].copy())
         y = np.concatenate(y)[SR // 2:]
         assert np.max(np.abs(y)) <= LOUD_SEND + 1e-6

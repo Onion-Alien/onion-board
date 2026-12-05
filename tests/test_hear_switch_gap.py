@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio.engine import SR, Engine
+from enginemix import mix
 
 BLOCK = 480
 
@@ -37,8 +38,8 @@ def run(e, blocks, bunch=1, main=True):
     for i in range(blocks):
         if main and i % bunch == 0:
             for _ in range(bunch):
-                e._cb_main(om, BLOCK, None, None)
-        e._cb_mon(oh, BLOCK, None, None)
+                mix(e, "main", om, BLOCK, None)
+        mix(e, "mon", oh, BLOCK, None)
         out.append(oh.copy())
     return np.concatenate(out)
 
@@ -49,7 +50,7 @@ def test_switching_it_on_leaves_no_hole(bunch):
     run(e, 60, bunch)
     e.mic_check = True
     mon = run(e, 60, bunch)
-    assert e._mon_path[3]
+    assert e._nat_mon == "sent"
     assert longest_hole_ms(mon) <= 8   # (the fade out and in, one block each; was 30-60)
 
 
@@ -58,10 +59,10 @@ def test_switching_it_on_and_off_again_before_it_filled_changes_nothing():
     run(e, 60)
     e.mic_check = True
     run(e, 1)
-    assert e._sent_want and not e._mon_path[3]
+    assert e._sent_want and e._nat_mon != "sent"
     e.mic_check = False
     mon = run(e, 30)
-    assert not e._sent_want and e.ring_sent.count == 0
+    assert not e._sent_want and e._nat_mon != "sent"
     assert longest_hole_ms(mon) == 0
 
 
@@ -72,4 +73,4 @@ def test_a_send_device_that_never_fills_it_is_not_waited_for(monkeypatch):
     monkeypatch.setattr(e, "SENT_FILL_S", 0.0)
     e._last_cb["main"] = time.monotonic()
     run(e, 3, main=False)
-    assert e._mon_path[3]
+    assert e._nat_mon == "sent"

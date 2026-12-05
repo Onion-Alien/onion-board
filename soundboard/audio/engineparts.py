@@ -723,18 +723,6 @@ def finite_peak(x: np.ndarray) -> float:
     return pk
 
 
-def limit_peak(x: np.ndarray, knee: float = 0.89) -> float:
-    """soft_limit(x), then peak(x): one pass over |x| for both while nothing is over
-    the knee (always, after a Limiter)."""
-    if not len(x):
-        return 0.0
-    pk = float(np.abs(x).max())
-    if pk > knee:
-        soft_limit(x, knee)
-        pk = peak(x)
-    return pk
-
-
 def is_xrun(status) -> bool:
     """True if a callback status reports a real drop-out (not just output priming)."""
     if not status:
@@ -767,11 +755,6 @@ class LivePitch:
             self._st = semitones   # set directly: past the voice changer's -12 / +24 limit
             self.shift.p = {"semitones": float(semitones), "mix": 1.0}
         return self.shift.run(x, self.rate)
-
-    def skip_silence(self, n: int):
-        """What n frames of silence at 0 st would have done (only kept as history)."""
-        h = self.shift.hist
-        self.shift._remember(np.zeros((min(n, len(h)), CH), np.float32))
 
 
 # --------------------------------------------------------------------------- voices
@@ -937,6 +920,7 @@ class Voice:
     nat_rate: int = 48000
     nat_wait: bool = False
     nat_line: dict = field(default_factory=dict)   # out -> the volume line its lane has
+    nat_refused: dict = field(default_factory=dict)   # out -> when its lane first refused it
 
     def __post_init__(self):
         self.pos = {o: 0 for o in self.data}

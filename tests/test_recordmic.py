@@ -11,6 +11,7 @@ from soundboard.ui.sounds import recordmic
 from soundboard.ui.sounds.recordmic import RecordDialog, next_name, quiet_bounds
 
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
+from enginemix import block
 
 BLOCK = 480
 
@@ -309,33 +310,37 @@ def out_engine(*outs) -> Engine:
 
 def test_play_take_records_the_sounds_and_radio_without_the_mic():
     e = out_engine("main")
-    e.ring_rmain.prefill = 0
     e.play("song", np.full((SR, 2), 0.25, np.float32), 1.0, loop=True)
-    e.ring_main.write(np.full((BLOCK * 4, 2), 0.5, np.float32))   # your mic, on its way out
-    out = np.zeros((BLOCK, 2), np.float32)
-    e._main(out, BLOCK)                       # past the sound's fade-in
+    e.radio_live = False                      # the radio not sent out: still recorded
+
+    def run(blocks):
+        for _ in range(blocks):
+            e._mic(np.full((BLOCK, 2), 0.5, np.float32))   # your mic, on its way out
+            e.feed_radio(np.full((BLOCK, 2), 0.1, np.float32))
+            block(e, "main")
+    run(15)                                   # past the fade-in and the rings' cushions
     blocks = e.start_play_take()
     assert e.play_take_out == "main" and e.play_taking
-    e.feed_radio(np.full((BLOCK * 2, 2), 0.1, np.float32))
-    e.radio_live = False                      # the radio not sent out: still recorded
-    e._main(out, BLOCK)
+    run(4)
     assert e.stop_play_take() is blocks and not e.play_taking
-    assert len(blocks) == 1 and np.allclose(blocks[0][-10:], 0.25 + 0.1, atol=1e-3)
-    e._main(out, BLOCK)
-    assert len(blocks) == 1                   # stopped: nothing more lands
+    took = len(blocks)
+    assert took and np.allclose(blocks[-1][-10:], 0.25 + 0.1, atol=1e-3)
+    run(3)
+    assert len(blocks) == took                # stopped: nothing more lands
 
 
 def test_play_take_comes_from_the_headphones_with_no_send_device():
     e = out_engine("mon")
     e.monitor_sounds = True
     e.play("song", np.full((SR, 2), 0.25, np.float32), 1.0, loop=True)
-    out = np.zeros((BLOCK, 2), np.float32)
-    e._mon(out, BLOCK)
+    for _ in range(3):
+        block(e, "mon")
     blocks = e.start_play_take()
     assert e.play_take_out == "mon"
-    e._mon(out, BLOCK)
+    for _ in range(4):
+        block(e, "mon")
     e.stop_play_take()
-    assert len(blocks) == 1 and np.allclose(blocks[0][-10:], 0.25, atol=1e-3)
+    assert blocks and np.allclose(blocks[-1][-10:], 0.25, atol=1e-3)
 
 
 def test_the_window_records_whats_playing_and_names_it(app_dir):

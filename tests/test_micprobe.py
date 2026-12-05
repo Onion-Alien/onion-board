@@ -253,6 +253,7 @@ def test_the_probe_plays_through_the_real_mixer():
     e.main_stream = object()
     e.dest, e.limiter_on, e.send_mono = None, False, False
     e.play("__probe__", mp.probe(), 2.0, mode="restart", src_rate=mp.SR, only="main")
-    out = np.concatenate([e._sounds("main", 480) for _ in range(30)])
+    from enginemix import block
+    out = np.concatenate([block(e, "main") for _ in range(30)])
     assert out.shape == (30 * 480, 2) and np.abs(out).max() > 0
     assert np.array_equal(out[:, 0], out[:, 1])   # the same in both channels

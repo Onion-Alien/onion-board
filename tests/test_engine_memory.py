@@ -1,14 +1,15 @@
 """The engine mustn't keep audio alive that nothing else holds: an effects preview, a
 link's Play once, a TTS clip. The library holds its own sounds, so those stay cached."""
 import gc
-import time
 import weakref
 
 import numpy as np
 
 from soundboard.core import uigc
+from soundboard.audio import nativeengine
 from soundboard.audio.engine import SR, Engine
 from tests.test_engine import FakeStream
+from enginemix import block
 
 
 def _engine(rate=SR):
@@ -27,23 +28,28 @@ def _song(seconds=2.0):
 
 def _finish(e):
     e.stop_all()
+    for _ in range(5):   # (the headphones play on: the lane lets go once the stop is played)
+        block(e, "mon")
     with e.lock:
         e.voices = ()
 
 
-def test_effects_preview_audio_is_freed_after_it_stops():
+def test_effects_preview_audio_is_freed_after_it_stops(monkeypatch):
+    monkeypatch.setattr(nativeengine, "IDLE_S", 0.0)   # (the engine keeps it 30 s for a replay)
     for rate in (SR, 44100):
         e = _engine(rate)
         data = _song()
         dead = weakref.ref(data)
         assert e.play("pad1~fx:preview", data, 1.0, preview=True) is not None
-        e.data_for("pad1~fx:preview", data, rate)   # the copy a 44.1 kHz press makes
+        e.data_for("pad1~fx:preview", data, rate)
         assert "pad1~fx" in e._shares
         _finish(e)
         del data
-        deadline = time.monotonic() + 10  # the resample thread's copy: once it's done,
-        while e._resampling and time.monotonic() < deadline:   # let go of on the UI
-            time.sleep(0.01)              # thread (uigc)
+        for _ in range(2):   # unloaded, then let go of once every lane has (a block later)
+            e.native._reap(force=True)
+            for lane in nativeengine.LANES.values():
+                e.native.render(lane, 480)
+        e.native._reap(force=True)
         uigc.let_go()
         gc.collect()
         e.playing()   # the UI's poll sweeps what died
@@ -60,26 +66,6 @@ def test_library_sounds_stay_cached_while_the_library_holds_them():
     gc.collect()
     e.playing()
     assert e.cut_shares("pad1", data) is shares
-    assert e._cached("pad1", data, 44100, SR) is not None
-
-
-def test_releasing_cached_audio_keeps_current_output_copies():
-    e = _engine(44100)
-    data = _song()
-    reference = _engine(44100)
-    reference.data_for("pad1", data, 44100)
-    reference.play("pad1", data, 1.0)
-    copy = e.data_for("pad1", data, 44100)
-    voice = e.play("pad1", data, 1.0)
-    assert voice.data["mon"] is copy
-    e.data_for("pad1", data, 32000)
-    assert np.array_equal(e._render("mon", 256), reference._render("mon", 256))
-    e.release_cached_audio()
-    assert np.array_equal(e._render("mon", 256), reference._render("mon", 256))
-    assert e._cached("pad1", data, 32000, SR) is None
-    assert e._cache_bytes == copy.nbytes
-    assert voice.data["mon"] is copy and e.playing()
-    assert e.play("pad1", data, 1.0).data["mon"] is copy
 
 
 def test_forget_drops_the_sounds_effects_preview_too():
@@ -108,24 +94,24 @@ def test_a_long_song_on_disk_is_not_copied_into_ram_at_load(tmp_path):
         assert not e._cache and e._cache_bytes == 0, rate
 
 
-def test_its_first_press_plays_at_once_and_makes_the_copy_for_next_time(tmp_path):
+def test_every_press_plays_the_song_from_disk_with_no_copy(tmp_path):
+    """The lanes play at 48 kHz and the device converts: a 44.1 kHz headset's copy
+    would only sit in RAM."""
     e = _engine(44100)
     song = _mapped_song(tmp_path)
     e.prepare("song", song)
-    v = e.play("song", song, 1.0)
-    assert v.data["mon"] is song and v.step["mon"] == SR / 44100   # reads the source
-    end = time.monotonic() + 10
-    while e._cached("song", song, 44100, SR) is None and time.monotonic() < end:
-        time.sleep(0.01)
-    copy = e._cached("song", song, 44100, SR)
-    assert copy is not None and abs(len(copy) - len(song) * 44100 / SR) <= 2
-    _finish(e)
-    v = e.play("song", song, 1.0)
-    assert v.data["mon"] is copy and "mon" not in v.step
+    for _ in range(2):
+        v = e.play("song", song, 1.0)
+        assert v.data["mon"] is song   # reads the source
+        _finish(e)
+    assert e._cached("song", song, 44100, SR) is None and e._cache_bytes == 0
 
 
-def test_short_sounds_in_ram_are_still_copied_at_load():
+def test_the_native_engine_keeps_no_copies_at_another_rate():
+    """The lanes play every sound at 48 kHz (the device resamples): a 44.1 kHz headset's
+    copy of each song would only sit in RAM."""
     e = _engine(44100)
-    clip = (_song(0.5) * 32767).astype(np.int16)
-    e.prepare("clip", clip)
-    assert e._cached("clip", clip, 44100, SR) is not None
+    data = _song()
+    e.prepare("pad1", data)
+    assert e._cached("pad1", data, 44100, 48000) is None and e._cache_bytes == 0
+    assert e.copy_plays(48000) and not e.copy_plays(44100)

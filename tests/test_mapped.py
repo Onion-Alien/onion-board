@@ -16,6 +16,7 @@ from soundboard.audio import mapped
 from soundboard.core import trash
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, load_cached, prune_cache,
                                        store_cached)
+from enginemix import block, mix
 
 
 @pytest.fixture
@@ -90,8 +91,8 @@ def test_a_mapped_sound_plays_the_same_as_one_in_ram(app_dir, map_all):
         e.play("p", data, 1.0, start=0.25)
         assert e.seek("p", 0.5)
         out = np.zeros((480, 2), np.float32)
-        e._main(out, 480)
-        e._main(out, 480)
+        mix(e, "main", out, 480)
+        mix(e, "main", out, 480)
         outs.append(out.copy())
     assert np.abs(outs[0]).max() > 0.1 and np.array_equal(outs[0], outs[1])
 
@@ -273,7 +274,8 @@ def test_the_read_ahead_goes_on_when_its_sleep_fails(app_dir, map_all, monkeypat
 
 
 def test_a_very_long_sound_is_never_copied_at_another_rate(app_dir, map_all, monkeypatch):
-    """It plays read at the device's rate: a 2-hour song's copy took 17 s and 1.2 GB."""
+    """It plays from the source (a 2-hour song's copy took 17 s and 1.2 GB), and now any
+    sound does: the lane plays at 48 kHz and the device converts."""
     from soundboard.audio import engine as E
     store_cached("long", song(3.0))
     d = load_cached("long")
@@ -284,9 +286,9 @@ def test_a_very_long_sound_is_never_copied_at_another_rate(app_dir, map_all, mon
     monkeypatch.setattr(e, "_resample_soon", lambda *a: copies.append(a))
     v = e.play("long", d, 1.0)
     assert not copies and v.step["main"] == SR / 44100
-    monkeypatch.setattr(E, "NO_COPY_S", 5.0)   # shorter than that: copied as before
+    monkeypatch.setattr(E, "NO_COPY_S", 5.0)   # shorter than that: still no copy
     e.play("long", d, 1.0)
-    assert len(copies) == 1
+    assert not copies
 
 
 def test_touch_reads_the_next_seconds_and_wraps_a_loop(app_dir, map_all, monkeypatch):
@@ -352,14 +354,14 @@ def test_a_slow_disk_never_holds_up_the_press(app_dir, map_all, monkeypatch):
     v = e.play("slow", d, 1.0)
     assert time.monotonic() - t0 < 2           # not the disk's ten seconds
     assert v is not None and v.warm is not None and not v.warm.done
-    out = e._render("main", 256)
+    out = block(e, "main", 256)
     assert not out.any() and v.pos["main"] == 0   # held silent where it is
     assert e.seek("slow", 0.5)                 # a seek while it's still reading: no wait
     assert time.monotonic() - t0 < 4
     gate.set()
     assert v.warm.wait(5)
-    e._render("main", 256)                     # in now: it plays from the seek
-    assert e._render("main", 256).any() and v.pos["main"] > SR // 2
+    block(e, "main", 256)                     # in now: it plays from the seek
+    assert block(e, "main", 256).any() and v.pos["main"] > SR // 2
     e.stop_all()
 
 
@@ -368,7 +370,7 @@ def test_a_quick_disk_plays_at_once(app_dir, map_all):
     e = engine_with("main")
     v = e.play("quick", load_cached("quick"), 1.0)
     assert v.warm is None                      # read in within the wait: nothing held
-    assert e._render("main", 256).any()
+    assert block(e, "main", 256).any()
     e.stop_all()
 
 

@@ -1,0 +1,1 @@
+- With "Hear what they hear" on, your headphones now play exactly what is sent: the sounds' echo, reverb and pitch no longer ring on from the old way when it switches over.

@@ -10,6 +10,7 @@ from soundboard.audio import appaudio, livefx
 from soundboard.mic import cableformat
 from soundboard.mic.destination import Dest
 from soundboard.audio.engine import CH, SR, Engine, Ring, Voice
+from enginemix import mix
 
 
 class FakeStream:
@@ -36,48 +37,35 @@ def engine_with(*outs):
 
 # ----------------------------------------------------------------- low-cut makeup
 
-def _obs_out(dest):
-    e = engine_with("obs")
-    e.dest = dest
-    v = e.play("a", tone(1.0) * 0.4, 1.0, loop=True)
+def _cut_voice(e, **play):
+    v = e.play("a", tone(1.0) * 0.4, 1.0, loop=True, **play)
     v.cut_share = {80: 0.75}           # makeup x2 while an 80 Hz cut is on
-    out = np.zeros((480, CH), np.float32)
-    for _ in range(5):
-        e._obs(out, 480)
-    return out.copy()
+    return v
 
 
 def test_stream_output_gets_no_makeup_without_the_cut():
-    plain = _obs_out(None)
-    cut = _obs_out(Dest("t", "t", lowcut=80))
-    assert np.abs(plain).max() > 0.1
-    assert np.allclose(plain, cut)     # the stream output never runs _dest
+    e = engine_with("obs")
+    e.dest = Dest("t", "t", lowcut=80)
+    v = _cut_voice(e)
+    assert e._native_gain(v, "obs") == pytest.approx(float(v.gain))   # no _dest there
+    assert np.abs(mix(e, "obs", np.zeros((480, CH), np.float32))).max() > 0.1
 
 
 def test_hear_my_voice_preview_gets_no_makeup():
-    def run(dest):
-        e = engine_with("mon")
-        e.dest = dest
-        v = e.play("a", tone(1.0) * 0.4, 1.0, loop=True, preview=True)
-        v.cut_share = {80: 0.75}
-        out = np.zeros((480, CH), np.float32)
-        for _ in range(5):
-            e._mon_voice(out, 480)
-        return out.copy()
-    assert np.allclose(run(None), run(Dest("t", "t", lowcut=80)))
+    e = engine_with("mon")
+    e.dest = Dest("t", "t", lowcut=80)
+    v = _cut_voice(e, preview=True)
+    for mode in ("voice", "previews", "plain"):
+        e._nat_mon = mode
+        assert e._native_gain(v, "mon") == pytest.approx(float(v.gain))
 
 
 def test_sends_still_get_the_makeup():
     e = engine_with("main")
+    v = _cut_voice(e)
+    plain = e._native_gain(v, "main")
     e.dest = Dest("t", "t", lowcut=80)
-    v = e.play("a", tone(1.0) * 0.2, 1.0, loop=True)
-    v.cut_share = {80: 0.75}
-    with_makeup = np.abs(e._render("main", 480)).max()
-    v.pos["main"] = 0
-    e._render("main", 480, makeup=False)   # the gain glides to the new one over a block
-    v.pos["main"] = 0
-    without = np.abs(e._render("main", 480, makeup=False)).max()
-    assert with_makeup > 1.5 * without
+    assert e._native_gain(v, "main") > 1.5 * plain
 
 
 # ----------------------------------------------------------------- progress

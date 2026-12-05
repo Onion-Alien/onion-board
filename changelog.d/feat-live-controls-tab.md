@@ -1,2 +1,2 @@
-- **Live controls** now fold out right under your pads on the Sounds tab instead of popping up: click the *Live controls* row (or the speed button in the player bar) to open or fold them. Folded, the pads get the room back and your speed, pitch and effects keep playing.
-- Live controls' six effect presets are now picture tiles: Nightcore, Slowed + reverb, Bass boosted, Chipmunk, Deep voice and Underwater.
+- The Live controls header on the Sounds tab is now a short tab on the player card, as wide
+  as its words, its right side curving down into the card (a click beside it opens nothing).

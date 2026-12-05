@@ -40,9 +40,27 @@ DOWNLOADS = _Shown(lambda: {
     # YouTube's ~50-70 kbps Opus / 48 kbps AAC: about a third of "best", fine for a pad
     "small": (_("Smaller files"), "bestaudio[abr<=80]/worstaudio/bestaudio/best"),
 })
-# how sounds the app makes itself (a download, a recording) are saved: key -> label
-# (library.stored_ext; files added from the PC are copied as they are)
-SAVE_FORMATS = _Shown(lambda: {"mp3": _("MP3 (smaller)"), "flac": _("FLAC (lossless)")})
+# how sounds the app makes itself (a download, a recording) are saved (library.stored_ext);
+# people pick it as a SOUND_QUALITIES level
+SAVE_FORMATS = ("mp3", "flac")
+# how big those MP3s are (and, below "high", files added from the PC that would come out
+# smaller re-saved the same way: decoding.shrinks): key -> (libsndfile compression level,
+# bitrate mode, about this many kbps on music). Measured on a song: high ~190 kbps (VBR,
+# ~V2, the size every MP3 had before there was a choice), good ~135, small 96, tiny 56.
+MP3_QUALITIES = {"high": (0.2, "VARIABLE", 190), "good": (0.5, "VARIABLE", 135),
+                 "small": (0.8, "CONSTANT", 96), "tiny": (0.9, "CONSTANT", 56)}
+# the one "Sound quality" choice people see: "original" is save_format FLAC (and files
+# from the PC as they are), the others MP3 at that size
+SOUND_QUALITIES = _Shown(lambda: {
+    "original": _("Original"), "high": _("High"), "good": _("Good"),
+    "small": _("Small"), "tiny": _("Tiny")})
+# the setup guide's three library choices: key -> (sound quality, copy files from the PC
+# into the library: Config.copy_local_sounds). Balanced is how sounds were always saved
+# (the defaults), so nobody's library changes unless they pick something else.
+LIBRARY_PRESETS = {"best": ("original", True), "balanced": ("high", True),
+                   "small": ("small", False)}
+SONG_S = 240           # "a song", for the sizes the choices show
+FLAC_KBPS = 800        # about what a song takes as FLAC (CD quality, compressed)
 VIDEO_HEIGHTS = (1080, 720, 480, 360)
 # Radio: the highest station bitrate shown (0 = any). Radio Browser lists most
 # stations at 128 kbps; 64 and under are the "mobile" streams.
@@ -60,6 +78,7 @@ def default_video_dir() -> Path:
 class Prefs:
     download: str = "best"        # a DOWNLOADS key
     save_format: str = "mp3"      # a SAVE_FORMATS key
+    mp3_quality: str = "high"     # an MP3_QUALITIES key (high: as every MP3 was before)
     save_video: bool = False      # "Add as sound" also keeps the video (needs ffmpeg)
     video_height: int = 720
     video_dir: str = ""           # "" = default_video_dir()
@@ -67,6 +86,11 @@ class Prefs:
     patient: bool = False         # slow connection: wait longer, retry more (radio)
     web_extras: bool = True       # search result pictures
     keep_source: bool = True      # remember where a download came from (sourceinfo)
+
+    @property
+    def sound_quality(self) -> str:
+        """The one choice people see (SOUND_QUALITIES): FLAC is "original"."""
+        return "original" if self.save_format == "flac" else self.mp3_quality
 
     def audio_format(self) -> str:
         return DOWNLOADS.get(self.download, DOWNLOADS["best"])[1]
@@ -104,6 +128,8 @@ def from_raw(raw) -> Prefs:
         p.download = "best"
     if p.save_format not in SAVE_FORMATS:
         p.save_format = "mp3"
+    if p.mp3_quality not in MP3_QUALITIES:
+        p.mp3_quality = "high"
     if p.radio_kbps not in RADIO_KBPS:
         p.radio_kbps = 0
     if p.video_height not in VIDEO_HEIGHTS:
@@ -133,6 +159,36 @@ def change(**kw) -> dict:
     global current
     current = from_raw({**current.to_raw(), **kw})
     return {**_extra, **current.to_raw()}
+
+
+def quality_fields(sound_quality: str) -> dict:
+    """The Prefs fields for one of SOUND_QUALITIES, for change()."""
+    if sound_quality == "original":
+        return {"save_format": "flac"}
+    return {"save_format": "mp3", "mp3_quality": sound_quality
+            if sound_quality in MP3_QUALITIES else "high"}
+
+
+def song_mb(sound_quality: str) -> float:
+    """About how many MB a song (SONG_S) takes at `sound_quality`."""
+    kbps = FLAC_KBPS if sound_quality == "original" else MP3_QUALITIES.get(
+        sound_quality, MP3_QUALITIES["high"])[2]
+    return kbps * 1000 / 8 * SONG_S / 1e6
+
+
+def song_words(sound_quality: str, mp3: bool = False) -> str:
+    """song_mb in words, for the choices that show it (`mp3`: "... as an MP3.")."""
+    # whole MB: every level still differs (24, 6, 4, 3, 2), and there's no decimal point
+    # to put in the language's own way
+    mb = str(max(1, round(song_mb(sound_quality))))
+    if mp3:
+        return _("About {mb} MB a song as an MP3.", mb=mb)
+    return _("About {mb} MB a song", mb=mb)
+
+
+def preset_of(sound_quality: str, copy: bool) -> str:
+    """Which LIBRARY_PRESETS key these make, or "" (their own mix)."""
+    return next((k for k, v in LIBRARY_PRESETS.items() if v == (sound_quality, copy)), "")
 
 
 def radio_fits(bitrate: int) -> bool:

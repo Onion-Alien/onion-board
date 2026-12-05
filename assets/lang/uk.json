@@ -2487,10 +2487,6 @@
   "That sound pack isn't kept any more. Import it again.": "Цей звуковий пак більше не зберігається. Імпортуйте його знову.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows не переходить за посиланням на папку «{link}» (воно веде на «{target}»). Скопіюйте файл у звичайну папку (наприклад, на Робочий стіл) і спробуйте ще раз або зробіть цю папку справжньою, а не посиланням.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Windows не переходить за посиланням на папку (точка з'єднання чи диск, підключений як папка) на шляху до цього файлу. Скопіюйте файл у звичайну папку й спробуйте ще раз.",
-  "MP3 (smaller)": "MP3 (менше)",
-  "FLAC (lossless)": "FLAC (без втрат)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Завантаження й записи зберігаються в папці звуків у цьому форматі. MP3 відкривається будь-де; FLAC приблизно в 7 разів більший і нічого не втрачає. Файли, які ви додаєте зі свого ПК, лишаються як є.",
-  "Save sounds as": "Зберігати звуки як",
   "That picture is too big (over {mb} MB).": "Картинка завелика (понад {mb} МБ).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "Це не веб-посилання. Скопіюйте адресу картинки (правий клік по ній → Копіювати адресу зображення) і вставте сюди.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "За цим посиланням немає картинки. Правий клік по картинці → Копіювати адресу зображення, і вставте її.",
@@ -5415,7 +5411,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board запускається швидше, а вставлене посилання YouTube одразу показує картку, тож Відтворити й Додати починають раніше.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Хвойно-зелений, ягідно-червоний і золотий зі сніжинками, а ще святкові вбрання для Bun і Hoot. Обери її до кінця грудня, і вона залишиться з тобою назавжди.",
   "Resource monitor and lighter storage": "Монітор ресурсів і економніше сховище",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни кнопку AI у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу.",
   "Replaced “My own mix” with the new voice": "«Мій мікс» замінено новим голосом",
   "Cleaning up…": "Очищую…",
   "Repairing…": "Виправляю…",
@@ -5767,7 +5762,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ваша модель RVC. Працює на вашому ПК, лише для звуків.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ «{name}» готовий: використайте його для звуку («Редагувати звук → Ефекти → Голос»).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Модель перетворено, але вона не змогла сказати тестову фразу на цьому ПК. Спробуйте ще раз або виберіть іншу модель.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Звуки й далі грають, по-старому, і можуть заїкатися, коли ПК завантажений. Перевстановлення Onion Board зазвичай це виправляє.",
   "The audio engine didn't start": "Аудіорушій не запустився",
   "Exact": "Точно",
   "Exact volume": "Точна гучність",
@@ -5777,5 +5771,121 @@
   "Quieter": "Тихіше",
   "Volume presets and an exact volume": "Готові рівні й точна гучність",
   "Back to “{name}”": "Повернути «{name}»",
-  "Double-click to rename it.": "Двічі клацни, щоб перейменувати."
+  "Double-click to rename it.": "Двічі клацни, щоб перейменувати.",
+  "About {mb} MB a song": "Близько {mb} МБ на пісню",
+  "Balanced": "Баланс",
+  "Copy files from my PC into Onion Board": "Копіювати файли з ПК до Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Завантаження та записи зберігаються в цій якості. «Оригінал» зберігає кожен звук точно таким, яким він був; решта — MP3, кожен наступний менший. При «Добрий», «Малий» і «Крихітний» файли, які ви додаєте з ПК, теж зменшуються, якщо це економить місце.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Кожен звук зберігається точно таким, яким був. Займає найбільше місця.",
+  "Good": "Добрий",
+  "High": "Високий",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Скільки місця можуть займати ваші звуки?<br>Не впевнені? Залиште <b>Баланс</b>. Змінити можна пізніше в розділі <b>Налаштування</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "MP3, що звучать так само в Discord та іграх, але займають у рази менше.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Нові звуки зберігаються так. Друзі в голосовому чаті не почують різниці вище рівня «Малий».",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Вимк.: звуки посилаються на оригінальний файл і не займають зайвого місця. Звук перестане працювати, якщо його файл перемістять, перейменують чи видалять або від'єднають його диск.",
+  "Original": "Оригінал",
+  "Pick one": "Оберіть один",
+  "Save space": "Економія місця",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "Малі MP3, а файли з ПК підключаються посиланням, а не копіюються: займає найменше місця.",
+  "Sound quality": "Якість звуку",
+  "Tiny": "Крихітний",
+  "Your own mix: it's under Choose myself.": "Свій варіант: він у «Оберу сам».",
+  "Your sound library": "Ваша бібліотека звуків",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Ваші звуки в безпеці, навіть якщо оригінальний файл перемістять чи видалять. Займає додаткове місце.",
+  "About {mb} MB a song as an MP3.": "Близько {mb} МБ на пісню у форматі MP3.",
+  "Choose myself: quality, copy or link, space limit": "Оберу сам: якість, копія чи посилання, ліміт місця",
+  "Couldn't make it smaller. It's on your board as it was.": "Не вдалося зменшити. Залишився як був.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Готово: {n} звук тепер менший, звільнено {size}.",
+    "Готово: {n} звуки тепер менші, звільнено {size}.",
+    "Готово: {n} звуків тепер менші, звільнено {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Звільнить близько {size}: {n} звук буде збережено знову з цією якістю. Старий файл піде до кошика.",
+    "Звільнить близько {size}: {n} звуки буде збережено знову з цією якістю. Старі файли підуть до кошика.",
+    "Звільнить близько {size}: {n} звуків буде збережено знову з цією якістю. Старі файли підуть до кошика."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Звільнить близько {size}. Друзі у голосовому чаті різниці не почують.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Збережено знову (якість: {quality}), звільнено близько {size}. Старий файл у кошику, звідти його можна повернути.",
+    "Збережено знову (якість: {quality}), звільнено близько {size}. Старі файли у кошику, звідти їх можна повернути.",
+    "Збережено знову (якість: {quality}), звільнено близько {size}. Старі файли у кошику, звідти їх можна повернути."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Залишає як є. Ліміт можна змінити будь-коли: Налаштування > Сховище.",
+  "Link to the file instead": [
+    "Посилатися на файл",
+    "Посилатися на файли",
+    "Посилатися на файли"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Посилання на {n} файл на вашому ПК: місця тут не займає.",
+    "Посилання на {n} файли на вашому ПК: місця тут не займають.",
+    "Посилання на {n} файлів на вашому ПК: місця тут не займають."
+  ],
+  "Looking at your sounds…": "Дивлюся ваші звуки…",
+  "No limit": "Без ліміту",
+  "No sounds yet. The ones you add are kept here.": "Звуків поки немає. Додані зберігаються тут.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Оберіть вище «Добрий», «Малий» або «Крихітний», щоб зменшити наявні звуки.",
+  "Raise the limit to {limit}": "Підняти ліміт до {limit}",
+  "Remove the limit": "Прибрати ліміт",
+  "Save it as a small MP3": [
+    "Зберегти як маленький MP3",
+    "Зберегти як маленькі MP3",
+    "Зберегти як маленькі MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Збережено як маленький MP3: на {size} менше.",
+  "Saving it as a small MP3…": [
+    "Зберігаю як маленький MP3…",
+    "Зберігаю як маленькі MP3…",
+    "Зберігаю як маленькі MP3…"
+  ],
+  "Shrink": "Зменшити",
+  "Shrink sounds I already have": "Зменшити мої звуки",
+  "Shrink {n} sound?": [
+    "Зменшити {n} звук?",
+    "Зменшити {n} звуки?",
+    "Зменшити {n} звуків?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Зменшую ваші звуки… Застосунком можна користуватися.",
+  "Space limit": "Ліміт місця",
+  "Space limit raised to {limit}.": "Ліміт місця піднято до {limit}.",
+  "Stopped. Your sounds are as they were.": "Зупинено. Ваші звуки залишилися як були.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Зупинено. {n} звук зменшено, звільнено {size}.",
+    "Зупинено. {n} звуки зменшено, звільнено {size}.",
+    "Зупинено. {n} звуків зменшено, звільнено {size}."
+  ],
+  "Storage": "Сховище",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Місця тут не займає. Перестане працювати, якщо файл на вашому ПК перемістять або видалять.",
+    "Місця тут не займають. Перестануть працювати, якщо файли на вашому ПК перемістять або видалять.",
+    "Місця тут не займають. Перестануть працювати, якщо файли на вашому ПК перемістять або видалять."
+  ],
+  "The space limit is off.": "Ліміт місця вимкнено.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "{n} новий звук займає {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Він уже доданий. Як його вмістити?",
+    "{n} нові звуки займають {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Вони вже додані. Як їх вмістити?",
+    "{n} нових звуків займають {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Вони вже додані. Як їх вмістити?"
+  ],
+  "Your library is full": "Ваша бібліотека заповнена",
+  "Your sounds are already this small.": "Ваші звуки вже такі малі.",
+  "Your sounds can take as much room as they need.": "Ваші звуки можуть займати стільки місця, скільки потрібно.",
+  "of {limit}": "з {limit}",
+  "used, no limit": "зайнято, без ліміту",
+  "{n} GB": "{n} ГБ",
+  "{n} linked from your PC": [
+    "за посиланням з ПК: {n}",
+    "за посиланням з ПК: {n}",
+    "за посиланням з ПК: {n}"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} звук зберігається в Onion Board",
+    "{n} звуки зберігаються в Onion Board",
+    "{n} звуків зберігаються в Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» займає {size}, тож ваші звуки тепер займають {used}: більше за ліміт {limit}. Він уже доданий. Як його вмістити?",
+  "Over your limit: each new sound you add asks what to do with it.": "Ліміт перевищено: для кожного нового звуку застосунок спитає, що з ним робити.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Коли новий звук виводить бібліотеку за цю межу, Onion Board зберігає його й питає, що робити.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Поки він не запуститься, твої звуки не можуть грати. Перевстановлення Onion Board зазвичай це виправляє.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни «Опиши голос» у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу."
 }

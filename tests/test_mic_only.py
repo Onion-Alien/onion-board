@@ -4,6 +4,7 @@ import numpy as np
 
 from soundboard.audio.engine import SR, Engine
 from soundboard.voicefx import VoiceChain
+from enginemix import mix
 
 BLOCK = 480
 
@@ -21,9 +22,9 @@ def out_engine() -> Engine:
 def sent(e: Engine, mic: float) -> float:
     """What the last of a few blocks sends out, with the mic at `mic`."""
     out = np.zeros((BLOCK, 2), np.float32)
-    for _ in range(6):   # past every glide
-        e.ring_main.write(np.full((BLOCK, 2), mic, np.float32))
-        e._main(out, BLOCK)
+    for _ in range(15):   # past the mic ring's cushion and every glide
+        e._mic(np.full((BLOCK, 2), mic, np.float32))
+        mix(e, "main", out, BLOCK)
     return float(out[-1, 0])
 
 
@@ -62,7 +63,7 @@ def heard(e: Engine, mic: float) -> float:
     out = np.zeros((BLOCK, 2), np.float32)
     for _ in range(12):   # past every glide and the path fade
         e.ring_mon.write(np.full((BLOCK, 2), mic, np.float32))
-        e._mon(out, BLOCK)
+        mix(e, "mon", out, BLOCK)
     return float(np.abs(out).max())
 
 

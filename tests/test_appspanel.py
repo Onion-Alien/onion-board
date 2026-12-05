@@ -12,6 +12,7 @@ from soundboard.sounds.library import Config
 from soundboard.ui.apps import appcapture, appspanel
 from soundboard.ui.apps.appspanel import AppsTab
 from soundboard.ui.kit.widgets import Meter
+from enginemix import mix
 
 
 class FakeCapture:
@@ -137,11 +138,11 @@ def test_rows_follow_running_programs_and_send_captures_into_the_engine(tab):
     assert tab.cfg.apps == {"music.exe": {"vol": 1.0, "monitor": False,
                                           "path": r"c:\programs\music.exe"}} and tab.saved
     src = row.src
-    src.ring_main.prefill = 0
     tab.engine.main_stream = object()            # a cable output is open
-    row.capture.sink(np.full((480, 2), 0.5, np.float32))
     out = np.zeros((480, 2), np.float32)
-    tab.engine._main(out, 480)
+    for _ in range(10):                          # (the lane plays it once its cushion fills)
+        row.capture.sink(np.full((480, 2), 0.5, np.float32))
+        mix(tab.engine, "main", out, 480)
     assert out.any() and tab.engine.aux_on_air()
     row.vol.spin.setValue(50)                    # its own volume, remembered
     row.chk_hear.setChecked(True)

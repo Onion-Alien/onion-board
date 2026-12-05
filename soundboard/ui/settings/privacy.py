@@ -73,16 +73,6 @@ class PrivacyPage(Page):
         w, v = self._page()
         self.dlg._data_widgets = {}
 
-        card, cv = self._card(_("Local sounds"), icon="folder")
-        self.dlg.copy_local_sounds = self._option(
-            cv, _("Copy into library"),
-            _("Off: link to the original file. Turn on to keep sounds if the original is "
-              "moved, deleted or on a disconnected drive. Uses extra disk space. "
-              "Applies to new local imports only."),
-            self.mw.cfg.copy_local_sounds,
-            lambda b: self.mw.set_option("copy_local_sounds", b))
-        v.addWidget(card)
-
         card, cv = self._card(_("Low data mode"),
                               _("For a phone hotspot, capped plan or slow internet: smaller "
                                 "downloads, lower-bitrate radio, more patience with stations "
@@ -99,9 +89,6 @@ class PrivacyPage(Page):
                                 "files are about a third of the size (around 0.5 MB a minute "
                                 "instead of 1.5 MB) and still sound fine on a pad."),
                               icon="download")
-        save_hint = _("Downloads and recordings are saved as this in your Sounds folder. "
-                      "MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. "
-                      "Files you add from your PC stay as they are.")
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Quality")), 0, 0)
@@ -113,24 +100,9 @@ class PrivacyPage(Page):
         dl.setMinimumWidth(min(dl.sizeHint().width(), 170))   # (more: too wide at 440 px)
         grid.addWidget(dl, 0, 1)
         no_wheel(dl)
-        grid.addWidget(QLabel(_("Save sounds as")), 1, 0)
-        fmt = QComboBox()
-        fmt.setAccessibleName(_("Save sounds as"))
-        for key, label in quality.SAVE_FORMATS.items():
-            fmt.addItem(label, key)
-        fmt.setToolTip(save_hint)
-        fmt.currentIndexChanged.connect(lambda _i: self._data_set(save_format=fmt.currentData()))
-        fmt.setMinimumWidth(min(fmt.sizeHint().width(), 170))
-        grid.addWidget(fmt, 1, 1)
-        no_wheel(fmt)
         grid.setColumnStretch(2, 1)
         cv.addLayout(grid)
-        hint = QLabel(save_hint)
-        hint.setObjectName("hint")
-        hint.setWordWrap(True)
-        cv.addWidget(hint)
         self.dlg._data_widgets["download"] = dl
-        self.dlg._data_widgets["save_format"] = fmt
         has_ff = library._ffmpeg() is not None
         self.dlg._data_widgets["save_video"] = self._option(
             cv, _("Also save the video"),

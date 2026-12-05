@@ -11,9 +11,11 @@ import soxr
 
 from soundboard.audio import eq, soundfx
 from soundboard.audio import engine as eng
+from soundboard.mic import destination
 from soundboard.audio.engine import SR
 from soundboard.sounds import cachefiles, decoding, library, stream
 from soundboard.sounds.config import SoundMeta
+from enginemix import mix
 
 STEP = 1 / 32767   # one int16 step: "the same" for audio that used to be stored as int16
 
@@ -228,7 +230,7 @@ def test_the_engine_plays_a_stream_exactly_like_the_array(tmp_path, loop):
         blocks = []
         for _ in range(int(2.0 * SR / 480)):   # past the end (and round, for the loop)
             buf = np.zeros((480, 2), np.float32)
-            e._main(buf, 480)
+            mix(e, "main", buf, 480)
             blocks.append(buf.copy())
         out[name] = np.concatenate(blocks)
         e.stop_all()
@@ -248,7 +250,7 @@ def test_a_stream_on_a_44k_device_is_read_at_its_rate_never_copied(tmp_path):
         v = e.play(name, data, 0.7, start=0.5)
         assert v.step.get("main") == SR / 44100   # read at the device's rate
         buf = np.zeros((441 * 20, 2), np.float32)
-        e._main(buf, len(buf))
+        mix(e, "main", buf, len(buf))
         res[name] = buf
     assert e._cache_bytes == 0 or True
     assert np.allclose(res["stream"], res["array"], atol=1e-6)
@@ -270,7 +272,7 @@ def test_a_press_decodes_its_first_second_and_the_seek_too(tmp_path):
     assert e.seek("a", 0.5)
     assert int(0.5 * len(s)) // SR in s._core.pieces
     buf = np.zeros((480, 2), np.float32)
-    e._main(buf, 480)
+    mix(e, "main", buf, 480)
     assert v.pos["main"] > int(0.5 * len(s))
 
 
@@ -287,7 +289,7 @@ def test_the_read_ahead_tells_a_stream_where_it_plays_and_forgets_it_after(tmp_p
     assert id(v) in s._core.want
     e.stop_all()
     buf = np.zeros((480, 2), np.float32)
-    e._main(buf, 480)
+    mix(e, "main", buf, 480)
     e.playing()
     deadline = time.monotonic() + 3
     while time.monotonic() < deadline and s._core.want:
@@ -300,7 +302,7 @@ def test_cut_shares_of_a_stream_are_kept_with_its_file(tmp_path, app_dir):
     s = stream.open_stream(meta_of(p))
     e = engine_with("main")
     got = e.cut_shares("s1", s, wait=True)
-    want = eng.destination.cut_shares(decoded(p), SR)
+    want = destination.cut_shares(decoded(p), SR)
     assert got.keys() == want.keys()
     assert all(abs(got[k] - want[k]) < 1e-3 for k in got)
     from soundboard.mic import sharestore

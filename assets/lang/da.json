@@ -2422,10 +2422,6 @@
   "That sound pack isn't kept any more. Import it again.": "Den lydpakke er ikke gemt længere. Importér den igen.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows følger ikke mappelinket “{link}” (det peger på “{target}”). Kopiér filen til en almindelig mappe (som Skrivebord), og prøv igen, eller gør mappen til en rigtig mappe i stedet for et link.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Windows følger ikke et mappelink (en junction eller et drev monteret som en mappe) på vejen til filen. Kopiér filen til en almindelig mappe, og prøv igen.",
-  "MP3 (smaller)": "MP3 (mindre)",
-  "FLAC (lossless)": "FLAC (tabsfri)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Downloads og optagelser gemmes sådan i din lydmappe. MP3 kan åbnes overalt; FLAC er ca. 7 gange større og mister intet. Filer, du tilføjer fra din pc, forbliver, som de er.",
-  "Save sounds as": "Gem lyde som",
   "That picture is too big (over {mb} MB).": "Billedet er for stort (over {mb} MB).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "Det er ikke et weblink. Kopiér billedets adresse (højreklik på det → Kopiér billedadresse), og indsæt den her.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "Der er intet billede på det link. Højreklik på billedet → Kopiér billedadresse, og indsæt den.",
@@ -5318,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board starter hurtigere, og når du indsætter et YouTube-link, vises kortet med det samme, så Afspil og Tilføj går hurtigere i gang.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Fyrregrøn, bærrød og guld med snefnug plus juletøj til Bun og Hoot. Vælg det inden årets udgang, så er det dit for altid.",
   "Resource monitor and lighter storage": "Ressourceovervågning og lettere lager",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Brug AI-knappen i Stemme til at lave en stemme ud fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye offline-forudindstillinger, og se hele signalvejen i Rediger stemme.",
   "Replaced “My own mix” with the new voice": "„Mit eget mix“ er skiftet ud med den nye stemme",
   "Cleaning up…": "Rydder op…",
   "Repairing…": "Reparerer…",
@@ -5664,7 +5659,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Din RVC-model. Laves på din pc, kun til lyde.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” er klar: brug den på en lyd (Redigér lyd → Effekter → Stemme).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Den blev konverteret, men kunne ikke sige en testsætning på denne pc. Prøv igen, eller vælg en anden model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Lydene spiller stadig, på den gamle måde, og kan hakke, når din pc har travlt. Geninstaller Onion Board, så plejer det at blive løst.",
   "The audio engine didn't start": "Lydmotoren startede ikke",
   "Exact": "Præcis",
   "Exact volume": "Præcis lydstyrke",
@@ -5674,5 +5668,108 @@
   "Quieter": "Lavere",
   "Volume presets and an exact volume": "Lydstyrke-forvalg og præcis lydstyrke",
   "Back to “{name}”": "Tilbage til “{name}”",
-  "Double-click to rename it.": "Dobbeltklik for at omdøbe den."
+  "Double-click to rename it.": "Dobbeltklik for at omdøbe den.",
+  "About {mb} MB a song": "Cirka {mb} MB pr. sang",
+  "Balanced": "Balanceret",
+  "Copy files from my PC into Onion Board": "Kopiér filer fra min pc til Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Downloads og optagelser gemmes i denne kvalitet. Original beholder hver lyd præcis, som den kom; de andre er MP3'er, hver især mindre. Ved God, Lille og Bitte lille bliver filer, du tilføjer fra din pc, også gjort mindre, når det sparer plads.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Hver lyd gemmes præcis, som den kom. Fylder mest.",
+  "Good": "God",
+  "High": "Høj",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Hvor meget plads må dine lyde fylde?<br>I tvivl? Behold <b>Balanceret</b>. Du kan ændre det senere under <b>Indstillinger</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "MP3'er, der lyder ens i Discord og spil, i en brøkdel af størrelsen.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Nye lyde gemmes sådan her. Over Lille kan dine venner i stemmechat ikke høre forskel.",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Fra: de linkes til den originale fil og fylder ikke ekstra. En lyd holder op med at virke, hvis dens fil flyttes, omdøbes eller slettes, eller dens drev tages ud.",
+  "Original": "Original",
+  "Pick one": "Vælg én",
+  "Save space": "Spar plads",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "Små MP3'er, og filer fra din pc linkes i stedet for at blive kopieret: fylder mindst.",
+  "Sound quality": "Lydkvalitet",
+  "Tiny": "Bitte lille",
+  "Your own mix: it's under Choose myself.": "Dit eget mix: det ligger under Vælg selv.",
+  "Your sound library": "Dit lydbibliotek",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Dine lyde er sikre, hvis den originale fil flyttes eller slettes. Fylder ekstra.",
+  "About {mb} MB a song as an MP3.": "Cirka {mb} MB pr. sang som MP3.",
+  "Choose myself: quality, copy or link, space limit": "Vælg selv: kvalitet, kopiér eller link, pladsgrænse",
+  "Couldn't make it smaller. It's on your board as it was.": "Det lykkedes ikke at gøre den mindre. Den ligger på dit board, som den var.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Færdig: {n} lyd er mindre nu, {size} frigjort.",
+    "Færdig: {n} lyde er mindre nu, {size} frigjort."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Frigør cirka {size} ved at gemme {n} lyd igen i denne kvalitet. Den gamle fil havner i papirkurven.",
+    "Frigør cirka {size} ved at gemme {n} lyde igen i denne kvalitet. De gamle filer havner i papirkurven."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Frigør cirka {size}. Dine venner i voicechatten kan ikke høre forskel.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Den er gemt igen i kvaliteten {quality}, hvilket frigør cirka {size}. Den gamle fil havner i papirkurven, så du kan hente den tilbage derfra.",
+    "De er gemt igen i kvaliteten {quality}, hvilket frigør cirka {size}. De gamle filer havner i papirkurven, så du kan hente dem tilbage derfra."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Beholder den, som den er. Du kan ændre grænsen når som helst under Indstillinger > Lagring.",
+  "Link to the file instead": [
+    "Link til filen i stedet",
+    "Link til filerne i stedet"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Linket til {n} fil på din pc: den fylder ikke noget her.",
+    "Linket til {n} filer på din pc: de fylder ikke noget her."
+  ],
+  "Looking at your sounds…": "Kigger på dine lyde…",
+  "No limit": "Ingen grænse",
+  "No sounds yet. The ones you add are kept here.": "Ingen lyde endnu. Dem, du tilføjer, gemmes her.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Vælg God, Lille eller Bitte lille ovenfor for at gøre de lyde, du har, mindre.",
+  "Raise the limit to {limit}": "Hæv grænsen til {limit}",
+  "Remove the limit": "Fjern grænsen",
+  "Save it as a small MP3": [
+    "Gem den som en lille MP3",
+    "Gem dem som små MP3'er"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Gemt som en lille MP3: {size} mindre.",
+  "Saving it as a small MP3…": [
+    "Gemmer den som en lille MP3…",
+    "Gemmer dem som små MP3'er…"
+  ],
+  "Shrink": "Gør mindre",
+  "Shrink sounds I already have": "Gør lyde, jeg allerede har, mindre",
+  "Shrink {n} sound?": [
+    "Gør {n} lyd mindre?",
+    "Gør {n} lyde mindre?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Gør dine lyde mindre… Du kan blive ved med at bruge appen.",
+  "Space limit": "Pladsgrænse",
+  "Space limit raised to {limit}.": "Pladsgrænsen er hævet til {limit}.",
+  "Stopped. Your sounds are as they were.": "Stoppet. Dine lyde er, som de var.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Stoppet. {n} lyd blev gjort mindre, {size} frigjort.",
+    "Stoppet. {n} lyde blev gjort mindre, {size} frigjort."
+  ],
+  "Storage": "Lagring",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Fylder ikke noget her. Den holder op med at virke, hvis filen på din pc flyttes eller slettes.",
+    "Fylder ikke noget her. De holder op med at virke, hvis filerne på din pc flyttes eller slettes."
+  ],
+  "The space limit is off.": "Pladsgrænsen er slået fra.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Denne {n} nye lyd fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. Den er allerede på dit board. Hvordan skal den passe ind?",
+    "Disse {n} nye lyde fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. De er allerede på dit board. Hvordan skal de passe ind?"
+  ],
+  "Your library is full": "Dit bibliotek er fuldt",
+  "Your sounds are already this small.": "Dine lyde er allerede så små.",
+  "Your sounds can take as much room as they need.": "Dine lyde kan fylde, så meget de har brug for.",
+  "of {limit}": "af {limit}",
+  "used, no limit": "brugt, ingen grænse",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} linket fra din pc",
+    "{n} linket fra din pc"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} lyd gemt i Onion Board",
+    "{n} lyde gemt i Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” fylder {size}, så dine lyde fylder nu {used}: mere end din grænse på {limit}. Den er allerede på dit board. Hvordan skal den passe ind?",
+  "Over your limit: each new sound you add asks what to do with it.": "Over din grænse: hver ny lyd, du tilføjer, spørger, hvad der skal ske med den.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Når en ny lyd får dit bibliotek over denne grænse, beholder Onion Board den og spørger, hvad der skal ske.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dine lyde kan ikke spille, før den starter. Geninstaller Onion Board, så plejer det at blive løst.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik på Beskriv en stemme i Stemme for at lave en stemme ud fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye offline-forudindstillinger, og se hele signalvejen i Rediger stemme."
 }

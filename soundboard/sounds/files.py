@@ -195,7 +195,9 @@ def import_file(src: str, color: str, name: str = "",
     The copy is SOUNDS_DIR/`folder`/`name`.ext (`name`: the sound's name, else the
     file's own; a download passes its title, its temp file is named by video id).
 
-    Plain audio files are copied as they are. Anything that needed ffmpeg (a
+    Plain audio files are copied as they are, unless the picked Sound quality would
+    save them a good deal smaller (decoding.shrinks): then as stored_ext() says, like
+    a download. Anything that needed ffmpeg (a
     download, video, m4a, aac, wma) is stored as an MP3 of its *audio* instead
     (stored_ext()): a 300 MB video used to be copied whole, and the library stays
     playable if ffmpeg goes away. So is a file libsndfile reads under a name outside
@@ -204,6 +206,7 @@ def import_file(src: str, color: str, name: str = "",
     sid = uuid.uuid4().hex[:10]
     srcp = Path(src)
     name = name.strip() or srcp.stem.replace("_", " ").strip()
+    smaller = copy and decoding.shrinks(srcp)   # re-saved at the picked quality
     # Never fall back to using `src` in place: a download's temp folder is deleted
     # right after this. A failed copy leaves nothing behind and says what to do.
     dest = None
@@ -211,7 +214,7 @@ def import_file(src: str, color: str, name: str = "",
     def store(via_ffmpeg: bool) -> Path | None:
         """A long sound to convert is saved while it's decoded (_read): here."""
         nonlocal dest
-        if copy and (via_ffmpeg or srcp.suffix.lower() not in AUDIO_EXTS):
+        if copy and (via_ffmpeg or smaller or srcp.suffix.lower() not in AUDIO_EXTS):
             dest = dest or new_file(name, stored_ext(), folder)
             return dest
         return None
@@ -242,7 +245,7 @@ def import_file(src: str, color: str, name: str = "",
     data, via_ffmpeg = got
     if not len(data):
         raise ValueError(_("this file has no audio in it"))
-    convert = via_ffmpeg or srcp.suffix.lower() not in AUDIO_EXTS
+    convert = via_ffmpeg or smaller or srcp.suffix.lower() not in AUDIO_EXTS
     if not copy:
         # The same decoded cache feeds playback and effects in either storage mode.
         # Only persistent local files may use this path; temporary imports must copy.

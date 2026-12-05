@@ -11,6 +11,7 @@ from soundboard.audio import enginedevices
 from soundboard.audio.engine import Engine
 from soundboard.audio.engineparts import DIRECT_STALL_S, STALL_DUMP_MAX, STALL_S
 from soundboard.core import bootmark
+from enginemix import mix
 
 
 class FakeStream:
@@ -115,8 +116,8 @@ def test_long_waits_between_callbacks_are_noted(caplog):
     e = Engine()
     out = np.zeros((480, 2), np.float32)
     e._last_cb["main"] = time.monotonic() - 0.25
-    e._cb_main(out, 480, None, None)
-    e._cb_main(out, 480, None, None)
+    mix(e, "main", out, 480, None)
+    mix(e, "main", out, 480, None)
     assert 0.25 <= e.cb_gap_max["main"] < 1.0           # the longest, not the last
     e._gaps_noted -= 61
     with caplog.at_level(logging.INFO, logger="soundboard.audio.engine"):
@@ -135,7 +136,7 @@ def test_a_new_feed_gets_the_long_limit_until_its_first_block():
     e.check_direct()
     assert e.devices.wait(5) and e.reopened == []
     out = np.zeros((480, 2), np.float32)
-    e._cb_main(out, 480, None, None)                     # its first block...
+    mix(e, "main", out, 480, None)                     # its first block...
     assert "main" not in e._fresh and e.cb_gap_max["main"] == 0.0   # ...isn't a gap
     e._last_cb["main"] = time.monotonic() - DIRECT_STALL_S - 0.1
     e._direct_seen = time.monotonic()

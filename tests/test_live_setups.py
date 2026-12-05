@@ -65,7 +65,9 @@ def test_the_engine_puts_it_on_the_sounds_the_radio_and_programs(window):  # noq
     eng = window.engine
     eng.set_sound_voice({"enabled": True, "effects": ROBOT})
     x = tone(1024)
-    y = eng._sound_voice_fx("main", x)
+    does, chain = eng._native_sound_voice_chain()   # (handed to each lane's C++ chain)
+    assert does and chain is not None
+    y = chain.process(x, SR)
     assert y.shape == x.shape and not np.allclose(y, x)
     sv = eng.radio_voice = livesetup.StreamVoice()
     sv.set_setup({"effects": ROBOT})

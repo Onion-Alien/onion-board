@@ -112,6 +112,19 @@ class Built:
     remote_on: Any
     _save_video_hint: Any
     star_btn: Any
+    storage_bar: Any
+    storage_limit: Any
+    storage_limit_hint: Any
+    storage_note: Any
+    storage_of: Any
+    storage_quality: Any
+    storage_quality_card: Any
+    storage_shrink: Any
+    storage_shrink_bar: Any
+    storage_shrink_stop: Any
+    storage_shrink_words: Any
+    storage_song: Any
+    storage_used: Any
     _sync_highlight: Any
     texture_off: Any
     texture_on: Any

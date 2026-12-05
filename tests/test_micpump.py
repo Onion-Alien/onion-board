@@ -6,6 +6,8 @@ publishing clean mic into a ring file in a temp folder, as test_directmic does. 
 DLL built (scripts/buildtools/build_engine.py); skips elsewhere."""
 from __future__ import annotations
 
+import logging
+import sys
 import threading
 import time
 
@@ -159,6 +161,30 @@ def test_the_clean_mic_goes_out_with_no_python(nat, ring):
     h = ring.h[0]   # the sync pair: the effect fills in from the same moment
     assert int(h["sync_wp"]) == ring.write_pos and int(h["sync_mic"]) == end
     assert dm._tick() - int(h["board_tick"]) < 1000
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the wait is Windows' (elsewhere Python looks)")
+def test_python_waits_for_the_pumps_next_block_instead_of_looking(nat, ring):
+    started(nat, ring)
+    eff = Effect(ring)
+    eff.t.start()
+    buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
+    try:
+        while nat.mic_take(buf)[0]:   # (what's queued so far)
+            pass
+        took, t0 = 0, time.perf_counter()
+        while time.perf_counter() - t0 < 0.3:
+            assert nat.mic_wait(0.2)   # wakes as the pump hands one over
+            while nat.mic_take(buf)[0]:
+                took += 1
+        assert took >= 20   # every block, with no looking in between
+    finally:
+        eff.stop.set()
+        eff.t.join()
+    nat.mic_stop()
+    t0 = time.perf_counter()
+    nat.mic_wait(0.05)   # stopped: nothing comes, it waits the time out at most
+    assert time.perf_counter() - t0 < 0.5
 
 
 def test_an_insert_in_time_is_what_goes_out(nat, ring):
@@ -436,6 +462,30 @@ def test_a_mic_at_another_rate_goes_out_at_48k_in_step(nat, ring, rate):
     assert abs(int(h["sync_mic"]) - end) < rate // 50
 
 
+def test_a_very_fast_mic_that_arrives_in_big_pieces_goes_out_whole(nat, ring):
+    # 384 kHz, 25 ms at a time: more than the resampler holds in one go (it once wrote past
+    # it), well under the half ring that makes the pump start over when it's late
+    rate = 384000
+    nat.mic_flags(False, False, None)
+    publish_at(ring, sine_at(0, rate // 100, rate), rate)
+    pos = ring.mic_write_pos
+    assert nat.mic_start(SEND, ring.address(), pos) == 0
+    t0 = time.perf_counter()
+    for k in range(1, 17):
+        while (d := t0 + k * 0.025 - time.perf_counter()) > 0:
+            time.sleep(d)
+        publish_at(ring, sine_at(ring.mic_write_pos, rate // 40, rate), rate)
+    time.sleep(0.1)
+    end = nat.mic_stop()
+    assert end == ring.mic_write_pos
+    out = sent(ring)
+    assert abs(len(out) - (end - pos) * SR / rate) < 0.01 * SR
+    mid = out[len(out) // 4: 3 * len(out) // 4]
+    j0 = len(out) // 4
+    t = pos / rate + (np.arange(len(mid)) + j0) / SR
+    np.testing.assert_allclose(mid, 0.3 * np.sin(2 * np.pi * 300.0 * t), atol=0.01)
+
+
 def test_add_mode_keeps_the_mic_out_and_writes_its_gated_level(nat, ring):
     nat.params(SEND, send_params(mic_apart=1, mic_gate=1))
     nat.mic_gain(0.8)
@@ -633,8 +683,11 @@ class Link:
         self.ended_n += 1
         self.engine.close(SEND)
 
+    def track(self, frames):   # (the engine's callback keeps the places: `render` counts them)
+        return False
 
-def test_the_stream_hands_its_steady_state_to_the_pump_and_takes_it_back(ring_file, nat):
+
+def test_the_stream_starts_the_pump_and_starts_it_again_when_it_stops(ring_file, nat):
     rendered = [0]
 
     def render(out, frames, t, status):   # Python's mix: silence, its frames counted
@@ -662,16 +715,18 @@ def test_the_stream_hands_its_steady_state_to_the_pump_and_takes_it_back(ring_fi
         st = nat.mic_stats()
         assert st["sent"] >= 20 and st["inserted"] >= st["sent"] - 3, st
         assert rendered[0] >= (st["sent"] - 3) * B   # Python's mirror kept up
-        link.okv = False   # something came on the lane can't do: Python takes over
+        link.okv = False   # its lane went (a device gone): the pump stops
         deadline = time.perf_counter() + 1.0
         while s._nat_on and time.perf_counter() < deadline:
             time.sleep(0.01)
         assert not s._nat_on and link.ended_n == 1
-        wp = w.write_pos
+        wp, made = w.write_pos, rendered[0]
         time.sleep(0.2)
-        assert w.write_pos > wp   # Python's pump writes again
-        tail = w.data[wp + 2 * B:w.write_pos - B]
-        assert np.abs(tail).max() < 1e-6   # (its mix is silence)
+        assert w.write_pos == wp   # Python never writes the ring: the effect fills in
+        assert rendered[0] - made >= 10 * B   # (every sound's place still kept)
+        link.okv = True    # and once it can, it's on again
+        assert wait_for(lambda: s._nat_on)
+        assert wait_for(lambda: w.write_pos > wp)
     finally:
         eff.stop.set()
         eff.t.join()
@@ -763,16 +818,25 @@ def test_the_stream_closes_the_pump_before_the_ring(ring_file, nat):
     assert nat.mic_state() == nativeengine.MIC_OFF and link.ended_n == 1
 
 
-def test_without_a_link_nothing_changes(ring_file):
-    s = dm.DirectMicStream(lambda out, f, t, st: out.fill(0), path=ring_file, lead_s=0.03)
+def test_without_a_pump_python_never_writes_the_ring(ring_file, caplog):
+    """No native engine: the stream still takes the clean mic (the meter, mic check) and
+    keeps every sound's place, but writes nothing: the effect fills in with your plain mic.
+    Said once."""
+    made, seen = [], []
+    s = dm.DirectMicStream(lambda out, f, t, st: (made.append(f), out.fill(0.5)),
+                           path=ring_file, mic_callback=lambda x, r: seen.append(len(x)),
+                           lead_s=0.03)
     w = dm.RingWriter(ring_file)
     try:
-        s.start()
-        publish(w, sine(0, B))
-        time.sleep(0.05)
-        publish(w, sine(B, B))
-        time.sleep(0.05)
+        with caplog.at_level(logging.WARNING, logger="soundboard"):
+            s.start()
+            for k in range(6):
+                publish(w, sine(k * B, B))
+                time.sleep(0.03)
         assert s.mic_live and not s._nat_on
+        assert seen and sum(made) >= sum(seen) - B
+        assert w.write_pos == 0
+        assert caplog.text.count("no native mic pump") == 1
     finally:
         s.close()
         w.close()
@@ -791,7 +855,7 @@ def eng(nat):
     nat.close()
 
 
-def test_the_engine_lets_the_pump_play_only_what_the_lane_can(eng):
+def test_the_engine_lets_the_pump_play_whatever_is_on(eng):
     link = MicPumpLink(eng)
     assert link.ok(True) and eng.native.device[SEND] == "pulled"
     assert link.ok(False)
@@ -799,8 +863,8 @@ def test_the_engine_lets_the_pump_play_only_what_the_lane_can(eng):
     assert link.ok(False)
     eng.radio_pitch = 40.0   # Redline's pitch: the lane plays it
     assert link.ok(False)
-    eng.radio_pitch = 90.0   # past anything the controls make: Python's pump plays it
-    assert not link.ok(False)
+    eng.radio_pitch = 90.0   # past anything the controls make: at the lane's limit
+    assert link.ok(False)
     eng.sound_speed, eng.radio_pitch = 1.0, 0.0
     eng.direct_mode = dm.MODE_ADD   # the mic effect's add mode: the pump too
     assert link.ok(False)
@@ -826,10 +890,15 @@ def test_the_engine_says_how_your_voice_is_treated(eng):
     assert link.flags() == (True, True, 0)
 
 
-def test_the_engine_leaves_the_direct_send_output_alone(eng):
+def test_the_engine_leaves_the_direct_send_lane_to_the_pump(eng):
+    eng.native.pull(SEND)
+    eng.main_stream = object()   # (only "is there one")
+    v = eng.play("pad", sine(0, 4 * B), 1.0)
+    assert v is not None
     out = np.ones((B, 2), np.float32)
-    eng._native_block("main", out, B)   # (the pump or Python's pump writes the ring)
-    assert (out == 1).all()
+    eng._cb_main(out, B, None, None)   # (what the stream calls while the pump is off)
+    assert not out.any() and v.pos["main"] == B   # silent, the place kept
+    assert not eng.native.heard(SEND)   # (the pump plays it: nobody switches the lane on)
 
 
 def test_the_mic_callback_hands_back_the_voice_it_made(eng):
@@ -864,26 +933,14 @@ def test_the_engine_hands_hearing_yourself_and_levelling_to_the_pump(eng, monkey
     assert not eng._nat_hear
 
 
-def test_also_play_on_opens_on_the_native_engine_or_python(eng, monkeypatch):
-    from soundboard.audio import engine as engmod
+def test_also_play_on_opens_a_lane_of_the_native_engine(eng, monkeypatch):
     from soundboard.audio import enginedevices
-    made = []
-
-    class Tap:
-        def __init__(self, name, latency):
-            self.name, self.last_cb = name, 0.0
-            made.append(name)
-
-        def close(self):
-            pass
-
-    monkeypatch.setattr(engmod, "CableTap", Tap)
     real = enginedevices.NativeCopy
     monkeypatch.setattr(enginedevices, "NativeCopy",
                         lambda nat, name: real(nat, name, null=True))
     eng.set_copy_devices(["Cable A"])
-    assert isinstance(eng.copies[0], real) and not made
-    eng.native = None   # no native engine: Python's
+    assert isinstance(eng.copies[0], real)
+    eng.native = None   # no native engine: nothing to play it, so no copy
     eng.set_copy_devices(["Cable A", "Cable B"])
-    assert made == ["Cable B"]
+    assert [c.name for c in eng.copies] == ["Cable A"]
     eng.copies[0].close()

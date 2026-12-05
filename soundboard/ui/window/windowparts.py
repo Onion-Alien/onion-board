@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from PySide6.QtWidgets import QPushButton
     from soundboard.ui.kit.widgets import Meter
     from soundboard.ui.radio.radiopanel import RadioOff, RadioTab
+    from soundboard.ui.window.taboff import TabLoading
     from soundboard.ui.window import sidebar
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
                                    QLabel, QLineEdit, QProgressBar, QStackedWidget,
@@ -205,7 +206,7 @@ class WindowParts(_Window):
     pill: QPushButton
     playing_row: QWidget
     _pp_icon: str | None
-    radio: RadioTab | RadioOff
+    radio: RadioTab | RadioOff | TabLoading   # (TabLoading: not opened yet, TabControl.LAZY)
     radio_page: QStackedWidget
     _radio_steps: list
     rail: sidebar.SideRail
@@ -241,6 +242,7 @@ class WindowParts(_Window):
     speed_btn: SpeedPitchButton
     live_dock: Any
     _dock_rule: QWidget   # the line between the Live controls header and Now playing
+    _tab_cut: QWidget   # the window behind the card beside that header (livedock.TabCut)
     _sounds_left: Any
     stop_btn: QPushButton
     tab_info: dict[str, tuple[str, str]]

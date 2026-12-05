@@ -2422,10 +2422,6 @@
   "That sound pack isn't kept any more. Import it again.": "Ce pack de sons n'est plus gardé. Importe-le à nouveau.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows ne suit pas le lien de dossier « {link} » (il pointe vers « {target} »). Copie le fichier dans un dossier normal (comme le Bureau) et réessaie, ou fais de ce dossier un vrai dossier au lieu d'un lien.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Windows ne suit pas un lien de dossier (une jonction ou un lecteur monté comme dossier) sur le chemin de ce fichier. Copie le fichier dans un dossier normal et réessaie.",
-  "MP3 (smaller)": "MP3 (plus petit)",
-  "FLAC (lossless)": "FLAC (sans perte)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Les téléchargements et les enregistrements sont gardés dans ce format dans ton dossier Sons. Le MP3 s'ouvre partout ; le FLAC est environ 7 fois plus gros et ne perd rien. Les fichiers que tu ajoutes depuis ton PC restent tels quels.",
-  "Save sounds as": "Enregistrer les sons en",
   "That picture is too big (over {mb} MB).": "Cette image est trop grosse (plus de {mb} Mo).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "Ce n'est pas un lien web. Copie l'adresse de l'image (clic droit dessus → Copier l'adresse de l'image) et colle-la ici.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "Il n'y a pas d'image à ce lien. Clic droit sur l'image → Copier l'adresse de l'image, et colle ça.",
@@ -5318,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board démarre plus vite, et coller un lien YouTube affiche sa carte aussitôt pour que Lire et Ajouter démarrent plus tôt.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Vert sapin, rouge baie et doré avec des flocons, plus des tenues de fête pour Bun et Hoot. Choisis-le avant fin décembre et tu le gardes pour toujours.",
   "Resource monitor and lighter storage": "Moniteur de ressources et stockage plus léger",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Utilise le bouton AI dans Voix pour créer une voix à partir d'une courte description, essaie 20 nouvelles voix IA et 21 préréglages hors ligne, et vois toute la chaîne de signal dans Modifier la voix.",
   "Replaced “My own mix” with the new voice": "« Mon propre mix » a été remplacé par la nouvelle voix",
   "Cleaning up…": "Nettoyage…",
   "Repairing…": "Réparation…",
@@ -5664,7 +5659,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ton modèle RVC. Dit sur ton PC, pour les sons seulement.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ « {name} » est prête : utilise-la sur un son (Modifier le son → Effets → Voix).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "C'est converti, mais aucune phrase de test n'a pu être dite sur ce PC. Réessaie, ou choisis un autre modèle.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Les sons sont toujours joués, à l'ancienne, et peuvent saccader quand ton PC est chargé. Réinstaller Onion Board règle généralement le problème.",
   "The audio engine didn't start": "Le moteur audio n'a pas démarré",
   "Exact": "Précis",
   "Exact volume": "Volume précis",
@@ -5674,5 +5668,108 @@
   "Quieter": "Moins fort",
   "Volume presets and an exact volume": "Volumes rapides et volume précis",
   "Back to “{name}”": "Revenir à « {name} »",
-  "Double-click to rename it.": "Double-clique pour le renommer."
+  "Double-click to rename it.": "Double-clique pour le renommer.",
+  "About {mb} MB a song": "Environ {mb} Mo par morceau",
+  "Balanced": "Équilibré",
+  "Copy files from my PC into Onion Board": "Copier les fichiers de mon PC dans Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Les téléchargements et les enregistrements sont gardés dans cette qualité. Originale garde chaque son tel quel ; les autres sont des MP3, chacun plus petit. En Bonne, Petite et Minuscule, les fichiers ajoutés depuis ton PC sont aussi réduits quand ça fait gagner de la place.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Chaque son est gardé tel quel. Prend le plus de place.",
+  "Good": "Bonne",
+  "High": "Haute",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Combien de place tes sons peuvent-ils prendre ?<br>Pas sûr ? Garde <b>Équilibré</b>. Tu pourras changer plus tard dans les <b>Paramètres</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "Des MP3 qui sonnent pareil dans Discord et les jeux, pour une fraction de la taille.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Les nouveaux sons sont gardés comme ça. Tes amis en chat vocal n'entendent aucune différence au-dessus de Petite.",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Désactivé : ils sont liés au fichier d'origine et ne prennent pas de place en plus. Un son ne marche plus si son fichier est déplacé, renommé ou supprimé, ou si son disque est débranché.",
+  "Original": "Originale",
+  "Pick one": "Choisis-en un",
+  "Save space": "Gagner de la place",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "Des petits MP3, et les fichiers de ton PC sont liés, pas copiés : prend le moins de place.",
+  "Sound quality": "Qualité du son",
+  "Tiny": "Minuscule",
+  "Your own mix: it's under Choose myself.": "Ton propre mélange : c'est dans Choisir moi-même.",
+  "Your sound library": "Ta bibliothèque de sons",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Tes sons restent sûrs si le fichier d'origine est déplacé ou supprimé. Prend plus de place.",
+  "About {mb} MB a song as an MP3.": "Environ {mb} Mo par morceau en MP3.",
+  "Choose myself: quality, copy or link, space limit": "Choisir moi-même : qualité, copie ou lien, limite d'espace",
+  "Couldn't make it smaller. It's on your board as it was.": "Impossible de le réduire. Il est sur ton board tel qu'il était.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Terminé : {n} son est maintenant plus petit, {size} libérés.",
+    "Terminé : {n} sons sont maintenant plus petits, {size} libérés."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Libère environ {size} en réenregistrant {n} son avec cette qualité. L'ancien fichier va dans la Corbeille.",
+    "Libère environ {size} en réenregistrant {n} sons avec cette qualité. Les anciens fichiers vont dans la Corbeille."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Libère environ {size}. Tes amis dans le chat vocal n'entendront pas la différence.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Il est réenregistré en qualité {quality}, ce qui libère environ {size}. L'ancien fichier va dans la Corbeille, tu peux l'y récupérer.",
+    "Ils sont réenregistrés en qualité {quality}, ce qui libère environ {size}. Les anciens fichiers vont dans la Corbeille, tu peux les y récupérer."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Le garde tel quel. Tu peux changer la limite quand tu veux dans Paramètres > Stockage.",
+  "Link to the file instead": [
+    "Faire un lien vers le fichier à la place",
+    "Faire un lien vers les fichiers à la place"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Lié à {n} fichier sur ton PC : il ne prend pas de place ici.",
+    "Lié à {n} fichiers sur ton PC : ils ne prennent pas de place ici."
+  ],
+  "Looking at your sounds…": "Examen de tes sons…",
+  "No limit": "Sans limite",
+  "No sounds yet. The ones you add are kept here.": "Pas encore de sons. Ceux que tu ajoutes sont gardés ici.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Choisis Bonne, Petite ou Minuscule ci-dessus pour réduire les sons que tu as.",
+  "Raise the limit to {limit}": "Augmenter la limite à {limit}",
+  "Remove the limit": "Supprimer la limite",
+  "Save it as a small MP3": [
+    "L'enregistrer en petit MP3",
+    "Les enregistrer en petits MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Enregistré en petit MP3 : {size} de moins.",
+  "Saving it as a small MP3…": [
+    "Enregistrement en petit MP3…",
+    "Enregistrement en petits MP3…"
+  ],
+  "Shrink": "Réduire",
+  "Shrink sounds I already have": "Réduire les sons que j'ai déjà",
+  "Shrink {n} sound?": [
+    "Réduire {n} son ?",
+    "Réduire {n} sons ?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Réduction de tes sons… Tu peux continuer à utiliser l'appli.",
+  "Space limit": "Limite d'espace",
+  "Space limit raised to {limit}.": "Limite d'espace augmentée à {limit}.",
+  "Stopped. Your sounds are as they were.": "Arrêté. Tes sons sont comme avant.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Arrêté. {n} son a été réduit, {size} libérés.",
+    "Arrêté. {n} sons ont été réduits, {size} libérés."
+  ],
+  "Storage": "Stockage",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Ne prend pas de place ici. Il ne marche plus si le fichier sur ton PC est déplacé ou supprimé.",
+    "Ne prennent pas de place ici. Ils ne marchent plus si les fichiers sur ton PC sont déplacés ou supprimés."
+  ],
+  "The space limit is off.": "La limite d'espace est désactivée.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Ce nouveau son ({n}) prend {size}, donc tes sons prennent maintenant {used} : plus que ta limite de {limit}. Il est déjà sur ton board. Comment le faire rentrer ?",
+    "Ces {n} nouveaux sons prennent {size}, donc tes sons prennent maintenant {used} : plus que ta limite de {limit}. Ils sont déjà sur ton board. Comment les faire rentrer ?"
+  ],
+  "Your library is full": "Ta bibliothèque est pleine",
+  "Your sounds are already this small.": "Tes sons sont déjà aussi petits.",
+  "Your sounds can take as much room as they need.": "Tes sons peuvent prendre autant de place qu'il leur faut.",
+  "of {limit}": "sur {limit}",
+  "used, no limit": "utilisés, sans limite",
+  "{n} GB": "{n} Go",
+  "{n} linked from your PC": [
+    "{n} lié depuis ton PC",
+    "{n} liés depuis ton PC"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} son gardé dans Onion Board",
+    "{n} sons gardés dans Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "« {name} » prend {size}, donc tes sons prennent maintenant {used} : plus que ta limite de {limit}. Il est déjà sur ton board. Comment le faire rentrer ?",
+  "Over your limit: each new sound you add asks what to do with it.": "Limite dépassée : chaque nouveau son que tu ajoutes te demande quoi en faire.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Quand un nouveau son fait dépasser cette limite à ta bibliothèque, Onion Board le garde et te demande quoi faire.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Tes sons ne peuvent pas être joués tant qu'il n'a pas démarré. Réinstaller Onion Board règle généralement le problème.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Clique sur Décris une voix dans Voix pour créer une voix à partir d'une courte description, essaie 20 nouvelles voix IA et 21 préréglages hors ligne, et vois toute la chaîne de signal dans Modifier la voix."
 }

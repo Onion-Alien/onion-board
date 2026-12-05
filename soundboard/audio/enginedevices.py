@@ -4,8 +4,8 @@ stream that stalled or failed to open (on the device thread, DeviceWorker).
 
 A mixin Engine inherits, so every `self.` lookup is the same as before. Nothing here
 runs per audio block: the stream callbacks and what they call are in enginebus.py.
-`find_device` and `CableTap` are looked up in soundboard.audio.engine when called (tests
-swap them there).
+`find_device` is looked up in soundboard.audio.engine when called (tests swap it
+there).
 """
 from __future__ import annotations
 
@@ -64,7 +64,8 @@ class EngineDevices:
         latency: str
         native: Any
 
-        def native_follow(self, out: str, name: str | None) -> None: ...
+        def native_follow(self, out: str, name: str | None) -> bool: ...
+        def native_down(self, out: str) -> bool: ...
         block_s: float
         names: dict[str, Any]
         rates: dict[str, int]
@@ -81,6 +82,7 @@ class EngineDevices:
         cb_gap_max: dict[str, float]
         _fresh: set[str]
         _stall_mark: dict[str, float]
+        _lane_down: dict[str, float]
         _gaps_noted: float
         _direct_seen: float
         _direct_grace: float
@@ -108,7 +110,6 @@ class EngineDevices:
         def _cb_mon(self, outdata, frames, t, status) -> None: ...
         def _cb_obs(self, outdata, frames, t, status) -> None: ...
         def _cb_mic(self, indata, frames, t, status) -> None: ...
-        def _direct_voice_delay(self) -> float: ...
         def _direct_batch_ok(self) -> bool: ...
         def _check_cushion(self, now: float) -> None: ...
         def direct_stream(self) -> Any: ...
@@ -178,19 +179,27 @@ class EngineDevices:
         self._out_opened(key, rate)
         log.info("opened %s output: %s @ %d Hz (latency %s)", key, name, rate, self.latency)
         if self.native is not None:   # its native lane, on the same device (enginenative)
-            self.native_follow(key, str(sd.query_devices(idx)["name"]))
+            if not self.native_follow(key, str(sd.query_devices(idx)["name"])):
+                # the lane plays it, so without it nothing would: shown and retried as a
+                # device that won't open, not left silent
+                close_quietly(s, key)
+                raise RuntimeError(_(
+                    "That audio device isn't available (unplugged, or another app has it to "
+                    "itself)."))
         return s
+
+    def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
+        """The stream itself (the tests' reference mixers have their own: ReferencePump)."""
+        return directmic.DirectMicStream(callback, **kw)
 
     def _open_direct(self, callback):
         """What others hear -> straight into the real mic (soundboard.mic.directmic)."""
         try:
-            s = directmic.DirectMicStream(callback, mic_callback=self._mic_direct,
-                                          mic_stopped=self._mic_direct_stopped,
-                                          mode=self.direct_mode, lead_s=self.direct_lead_s,
-                                          voice_delay=self._direct_voice_delay,
-                                          batch_ok=self._direct_batch_ok,
-                                          native=(None if self.native is None
-                                                  else MicPumpLink(self)))
+            s = self._new_direct(callback, mic_callback=self._mic_direct,
+                                 mic_stopped=self._mic_direct_stopped,
+                                 mode=self.direct_mode, lead_s=self.direct_lead_s,
+                                 batch_ok=self._direct_batch_ok,
+                                 native=None if self.native is None else MicPumpLink(self))
         except FileNotFoundError:
             raise RuntimeError(_("Onion Board isn't attached to your mic yet")) from None
         self.fifo_direct.clear()
@@ -225,15 +234,11 @@ class EngineDevices:
 
     def _open_copy(self, name: str):
         self._copy_try[name] = time.monotonic()
-        t = None
-        if self.native is not None:   # played by the native engine, fed in C++
-            try:
-                t = NativeCopy(self.native, name)
-            except Exception as e:  # noqa: BLE001 - Python's CableTap plays it
-                log.info("also sending into %s: through Python (%s)", name, e)
         try:
-            if t is None:
-                t = _eng.CableTap(name, BUFFER.get(self.latency, "low"))
+            if self.native is not None:   # a lane of the native engine's, fed in C++
+                t = NativeCopy(self.native, name)   # (past MAX_COPIES: refused, logged)
+            else:
+                raise RuntimeError("no native playback engine")
         except Exception as e:  # noqa: BLE001 - the rest still works; retried
             self._open_failed(name, e)
             return
@@ -355,6 +360,7 @@ class EngineDevices:
     def _set_out(self, key: str, name: str | None, callback, what: str):
         self._close(f"{key}_stream")
         self.errors.pop(key, None)
+        self._lane_down.pop(key, None)
         self.names[key] = name
         if key == "main":
             self.main_direct = name == directmic.DEVICE
@@ -540,8 +546,8 @@ class EngineDevices:
         self.set_copy_devices(copies)
 
     def _key_due(self, key: str, now: float) -> str | None:
-        """'retry' (didn't open, and RETRY_S is up), 'stall' (its callback stopped) or
-        None, for stream `key`."""
+        """'retry' (didn't open, and RETRY_S is up), 'stall' (its callback stopped), 'lane'
+        (its native lane's device stopped) or None, for stream `key`."""
         if not self.names[key]:
             return None
         if getattr(self, f"{key}_stream") is None:
@@ -558,7 +564,14 @@ class EngineDevices:
         # reopened for a stall and not one callback since (a monitor's speakers asleep, a
         # headset switched off): as a device that won't open, not every STALL_S for hours
         limit = RETRY_S if self._never_ran(key) else STALL_S
-        return "stall" if now - self._last_cb[key] > limit else None
+        if now - self._last_cb[key] > limit:
+            return "stall"
+        # its native lane's device stopped while the stream's callback goes on: as stalled
+        if self.native is not None and self.native_down(key):
+            since = self._lane_down.setdefault(key, now)
+            return "lane" if now - since > STALL_S else None
+        self._lane_down.pop(key, None)
+        return None
 
     def _never_ran(self, key: str) -> bool:
         """`key` was reopened after a stall, and its callback hasn't run since."""
@@ -641,6 +654,8 @@ class EngineDevices:
         now = time.monotonic()
         self._check_cushion(now)
         self._note_gaps(now)
+        if self.native is not None:
+            self.native.tidy()   # (else what's let go of waits for the next press)
         with self._touched_lock:
             touched, self._touched = self._touched, []
         for key in self.KEYS:
@@ -683,8 +698,12 @@ class EngineDevices:
                 self._stall_mark[key] = self._last_cb[key]
                 touched.append(key)
             else:
+                if why == "lane":
+                    log.log(self._fault_level(), "%s device stopped playing; reopening %s",
+                            key, name)
+                    touched.append(key)
                 setter(name)
-                if key not in self.errors:
+                if key not in self.errors and why == "retry":
                     log.info("%s device came back: %s", key, name)
                     touched.append(key)
         return touched

@@ -2402,10 +2402,6 @@
   "That sound pack isn't kept any more. Import it again.": "そのサウンドパックはもう残っていません。もう一度インポートしてください。",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows がフォルダーのリンク「{link}」（「{target}」を指しています）をたどれません。ファイルを普通のフォルダー（デスクトップなど）にコピーしてもう一度試すか、そのフォルダーをリンクではなく本物のフォルダーにしてください。",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "そのファイルまでの途中にあるフォルダーのリンク（ジャンクションやフォルダーとしてマウントしたドライブ）を Windows がたどれません。ファイルを普通のフォルダーにコピーしてもう一度お試しください。",
-  "MP3 (smaller)": "MP3（小さい）",
-  "FLAC (lossless)": "FLAC（ロスレス）",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "ダウンロードと録音は、この形式でサウンドフォルダーに保存されます。MP3 はどこでも開けます。FLAC は約7倍大きくなりますが、音質は一切落ちません。PC から追加したファイルはそのままです。",
-  "Save sounds as": "サウンドの保存形式",
   "That picture is too big (over {mb} MB).": "その画像は大きすぎます（{mb} MB 超）。",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "ウェブのリンクではありません。画像のアドレスをコピーして（右クリック → 画像アドレスをコピー）、ここに貼り付けてください。",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "そのリンクには画像がありません。画像を右クリック → 画像アドレスをコピー して、それを貼り付けてください。",
@@ -5221,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Boardの起動が速くなり、YouTubeリンクを貼り付けるとすぐカードが表示されて再生や追加が早く始まります。",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "もみの木グリーン、ベリーレッド、ゴールドに雪の結晶、さらにBunとHootのホリデー衣装付き。12月末までに選ぶとずっと使えます。",
   "Resource monitor and lighter storage": "リソースモニターと軽量ストレージ",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブのAIボタンから短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。",
   "Replaced “My own mix” with the new voice": "「自分のミックス」を新しいボイスに置き換えました",
   "Cleaning up…": "クリーンアップ中…",
   "Repairing…": "修復中…",
@@ -5561,7 +5556,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "あなたの RVC モデル。お使いの PC で動き、サウンド専用です。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓「{name}」の準備ができました：サウンドで使ってください（サウンドを編集 → エフェクト → ボイス）。",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "変換はできましたが、この PC でテスト文を話せませんでした。もう一度試すか、別のモデルを選んでください。",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "サウンドは以前の方式で再生されますが、PC が重いときに途切れることがあります。Onion Board を再インストールすると、たいてい直ります。",
   "The audio engine didn't start": "オーディオエンジンが起動しませんでした",
   "Exact": "正確",
   "Exact volume": "正確な音量",
@@ -5571,5 +5565,95 @@
   "Quieter": "小さく",
   "Volume presets and an exact volume": "音量プリセットと正確な音量",
   "Back to “{name}”": "「{name}」に戻す",
-  "Double-click to rename it.": "ダブルクリックで名前を変更できます。"
+  "Double-click to rename it.": "ダブルクリックで名前を変更できます。",
+  "About {mb} MB a song": "1曲あたり約 {mb} MB",
+  "Balanced": "バランス",
+  "Copy files from my PC into Onion Board": "PC のファイルを Onion Board にコピーする",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "ダウンロードと録音はこの音質で保存されます。「オリジナル」はすべてのサウンドを元のまま保存します。ほかは MP3 で、順に小さくなります。「標準」「小」「最小」では、PC から追加したファイルも容量を節約できる場合は小さくされます。",
+  "Every sound is kept exactly as it came. Takes the most room.": "すべてのサウンドを元のまま保存します。容量はいちばん多く使います。",
+  "Good": "標準",
+  "High": "高",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "サウンドにどれくらいの容量を使ってもいいですか？<br>迷ったら<b>バランス</b>のままで。あとで<b>設定</b>で変えられます。",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "Discord やゲームでは同じように聞こえる MP3 で、サイズはずっと小さくなります。",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "新しいサウンドはこの音質で保存されます。「小」より上なら、ボイスチャットの友だちには違いがわかりません。",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "オフ: 元のファイルにリンクするので、余分な容量は使いません。ファイルを移動・名前変更・削除したり、ドライブを外したりすると、そのサウンドは使えなくなります。",
+  "Original": "オリジナル",
+  "Pick one": "ひとつ選んでください",
+  "Save space": "容量を節約",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "小さめの MP3 で、PC のファイルはコピーせずにリンクします。容量はいちばん少なくて済みます。",
+  "Sound quality": "音質",
+  "Tiny": "最小",
+  "Your own mix: it's under Choose myself.": "自分だけの組み合わせ:「自分で選ぶ」にあります。",
+  "Your sound library": "サウンドライブラリ",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "元のファイルを移動・削除してもサウンドは無事です。そのぶん容量を使います。",
+  "About {mb} MB a song as an MP3.": "1曲あたり約 {mb} MB（MP3 の場合）。",
+  "Choose myself: quality, copy or link, space limit": "自分で選ぶ: 音質、コピーかリンクか、容量の上限",
+  "Couldn't make it smaller. It's on your board as it was.": "小さくできませんでした。ボードには元のまま入っています。",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "完了: {n} 個のサウンドが小さくなり、{size} 空きました。"
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "この音質で {n} 個のサウンドを保存し直して、約 {size} 空けます。元のファイルは Windows のごみ箱に移ります。"
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "約 {size} 空きます。ボイスチャットの友だちには違いがわかりません。",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "{quality} の音質で保存し直しました。約 {size} 空きます。元のファイルは Windows のごみ箱に移るので、そこから戻せます。"
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "そのまま残します。上限は設定 > ストレージでいつでも変えられます。",
+  "Link to the file instead": [
+    "代わりにファイルへのリンクにする"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "PC 上の {n} 個のファイルにリンクしました。ここでは容量を使いません。"
+  ],
+  "Looking at your sounds…": "サウンドを確認しています…",
+  "No limit": "上限なし",
+  "No sounds yet. The ones you add are kept here.": "まだサウンドがありません。追加したものはここに保存されます。",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "上の「標準」「小」「最小」を選ぶと、今あるサウンドを小さくできます。",
+  "Raise the limit to {limit}": "上限を {limit} に上げる",
+  "Remove the limit": "上限をなくす",
+  "Save it as a small MP3": [
+    "小さな MP3 として保存する"
+  ],
+  "Saved as a small MP3: {size} smaller.": "小さな MP3 として保存しました。{size} 小さくなりました。",
+  "Saving it as a small MP3…": [
+    "小さな MP3 として保存しています…"
+  ],
+  "Shrink": "小さくする",
+  "Shrink sounds I already have": "今あるサウンドを小さくする",
+  "Shrink {n} sound?": [
+    "{n} 個のサウンドを小さくしますか？"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "サウンドを小さくしています… アプリはそのまま使えます。",
+  "Space limit": "容量の上限",
+  "Space limit raised to {limit}.": "容量の上限を {limit} に上げました。",
+  "Stopped. Your sounds are as they were.": "中止しました。サウンドは元のままです。",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "中止しました。{n} 個のサウンドが小さくなり、{size} 空きました。"
+  ],
+  "Storage": "ストレージ",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "ここでは容量を使いません。PC 上のファイルを移動したり削除したりすると、使えなくなります。"
+  ],
+  "The space limit is off.": "容量の上限はオフです。",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "新しい {n} 個のサウンドは {size} あり、サウンドの合計が {used} になって、上限の {limit} を超えました。すでにボードには入っています。どうしますか？"
+  ],
+  "Your library is full": "ライブラリがいっぱいです",
+  "Your sounds are already this small.": "サウンドはすでにこの小ささです。",
+  "Your sounds can take as much room as they need.": "サウンドは必要なだけ容量を使えます。",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "使用中、上限なし",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "PC からリンク: {n} 個"
+  ],
+  "{n} sound kept in Onion Board": [
+    "Onion Board に保存: {n} 個"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "「{name}」は {size} あり、サウンドの合計が {used} になって、上限の {limit} を超えました。すでにボードには入っています。どうしますか？",
+  "Over your limit: each new sound you add asks what to do with it.": "上限を超えています。新しいサウンドを追加するたびに、どうするか確認します。",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "新しいサウンドでライブラリがこの容量を超えたときは、Onion Board がそれを残したまま、どうするか聞きます。",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "起動するまでサウンドは再生できません。Onion Board を再インストールすると、たいてい直ります。",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "音声タブの「ボイスを説明」から短い説明で声を作成できます。20種類の新AIボイスと21種類のオフラインプリセットを試し、音声を編集で信号フロー全体を確認できます。"
 }

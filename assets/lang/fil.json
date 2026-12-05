@@ -2454,10 +2454,6 @@
   "That sound pack isn't kept any more. Import it again.": "Hindi na nakatago ang sound pack na 'yan. I-import ulit ito.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Ayaw sundan ng Windows ang folder link na “{link}” (nakaturo ito sa “{target}”). Kopyahin ang file sa normal na folder (gaya ng Desktop) at subukan ulit, o gawing totoong folder ang folder na 'yan imbes na link.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Ayaw sundan ng Windows ang folder link (junction o drive na naka-mount bilang folder) papunta sa file na 'yan. Kopyahin ang file sa normal na folder at subukan ulit.",
-  "MP3 (smaller)": "MP3 (mas maliit)",
-  "FLAC (lossless)": "FLAC (lossless)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Ganito sine-save ang mga download at recording sa Sounds folder mo. Nabubuksan kahit saan ang MP3; mga 7 beses na mas malaki ang FLAC at walang nawawala. Hindi binabago ang mga file na idinagdag mo mula sa PC mo.",
-  "Save sounds as": "I-save ang mga sound bilang",
   "That picture is too big (over {mb} MB).": "Masyadong malaki ang larawang 'yan (lampas {mb} MB).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "Hindi 'yan web link. Kopyahin ang address ng larawan (i-right-click ito → Copy image address) at i-paste dito.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "Walang larawan sa link na 'yan. I-right-click ang larawan → Copy image address, at i-paste 'yon.",
@@ -5318,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Mas mabilis magbukas ang Onion Board, at ang pag-paste ng YouTube link ay agad nagpapakita ng card para mas maagang magsimula ang I-play at Idagdag.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Pine green, berry red at ginto na may mga snowflake, plus pamaskong kasuotan para kina Bun at Hoot. Piliin ito bago matapos ang Disyembre para manatiling iyo habambuhay.",
   "Resource monitor and lighter storage": "Resource monitor at mas magaan na storage",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Gamitin ang AI button sa Boses para bumuo ng boses mula sa maikling paglalarawan, subukan ang 20 bagong AI na boses at 21 bagong offline preset, at tingnan ang buong signal flow sa I-edit ang boses.",
   "Replaced “My own mix” with the new voice": "Pinalitan ng bagong boses ang “Sariling halo ko”",
   "Cleaning up…": "Naglilinis…",
   "Repairing…": "Inaayos…",
@@ -5664,7 +5659,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ang RVC model mo. Tumatakbo sa PC mo, para sa sounds lang.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Handa na ang “{name}”: gamitin ito sa isang sound (I-edit ang sound → Effects → Voice).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Tumutugtog pa rin ang mga sound, sa lumang paraan, at puwedeng mag-stutter kapag busy ang PC mo. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
   "The audio engine didn't start": "Hindi nagsimula ang audio engine",
   "Exact": "Eksakto",
   "Exact volume": "Eksaktong volume",
@@ -5674,5 +5668,108 @@
   "Quieter": "Mas mahina",
   "Volume presets and an exact volume": "Mga preset ng volume at eksaktong volume",
   "Back to “{name}”": "Ibalik sa “{name}”",
-  "Double-click to rename it.": "I-double-click para palitan ang pangalan."
+  "Double-click to rename it.": "I-double-click para palitan ang pangalan.",
+  "About {mb} MB a song": "Mga {mb} MB bawat kanta",
+  "Balanced": "Balanse",
+  "Copy files from my PC into Onion Board": "Kopyahin ang mga file mula sa PC ko papunta sa Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Sine-save sa kalidad na ito ang mga download at recording. Pinapanatili ng Original ang bawat sound kung paano ito dumating; MP3 ang iba, mas maliit bawat isa. Sa Maganda, Maliit at Pinakamaliit, pinapaliit din ang mga file na idinadagdag mo mula sa PC kapag nakakatipid ito ng space.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Pinapanatili ang bawat sound kung paano ito dumating. Pinakamalaki ang kinakain na space.",
+  "Good": "Maganda",
+  "High": "Mataas",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Gaano kalaking space ang puwedeng kainin ng mga sound mo?<br>Hindi sigurado? Iwan sa <b>Balanse</b>. Palitan ito mamaya sa <b>Settings</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "Mga MP3 na pareho ang tunog sa Discord at sa mga game, pero mas maliit nang husto.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Ganito sine-save ang mga bagong sound. Hindi marinig ng mga kaibigan mo sa voice chat ang pagkakaiba kapag lampas sa Maliit.",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Off: naka-link ang mga ito sa original na file at walang dagdag na space. Hihinto ang isang sound kapag nailipat, napalitan ng pangalan o nabura ang file nito, o natanggal ang drive nito.",
+  "Original": "Original",
+  "Pick one": "Pumili ng isa",
+  "Save space": "Tipid sa space",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "Maliliit na MP3, at naka-link ang mga file mula sa PC mo, hindi kinokopya: pinakamaliit ang kinakain na space.",
+  "Sound quality": "Kalidad ng sound",
+  "Tiny": "Pinakamaliit",
+  "Your own mix: it's under Choose myself.": "Sariling timpla mo: nasa ilalim ng Ako ang pipili.",
+  "Your sound library": "Ang sound library mo",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Ligtas ang mga sound mo kahit nailipat o nabura ang original na file. Gumagamit ng dagdag na space.",
+  "About {mb} MB a song as an MP3.": "Mga {mb} MB bawat kanta bilang MP3.",
+  "Choose myself: quality, copy or link, space limit": "Ako ang pipili: kalidad, kopya o link, limitasyon ng espasyo",
+  "Couldn't make it smaller. It's on your board as it was.": "Hindi napaliit. Nasa board mo pa rin ito gaya ng dati.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Tapos na: {n} sound ang mas maliit na ngayon, {size} ang nabakante.",
+    "Tapos na: {n} sound ang mas maliit na ngayon, {size} ang nabakante."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Mababakante ang mga {size} kapag na-save ulit ang {n} sound sa kalidad na ito. Mapupunta sa Recycle Bin ang lumang file.",
+    "Mababakante ang mga {size} kapag na-save ulit ang {n} sound sa kalidad na ito. Mapupunta sa Recycle Bin ang mga lumang file."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Mababakante ang mga {size}. Hindi mapapansin ng mga kaibigan mo sa voice chat ang pagkakaiba.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Na-save ulit sa kalidad na {quality}, na nagbabakante ng mga {size}. Mapupunta sa Recycle Bin ang lumang file, kaya maibabalik mo ito mula roon.",
+    "Na-save ulit sa kalidad na {quality}, na nagbabakante ng mga {size}. Mapupunta sa Recycle Bin ang mga lumang file, kaya maibabalik mo ang mga ito mula roon."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Hindi ito gagalawin. Puwede mong baguhin ang limitasyon anumang oras sa Settings > Storage.",
+  "Link to the file instead": [
+    "I-link na lang sa file",
+    "I-link na lang sa mga file"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Naka-link sa {n} file sa PC mo: hindi ito kumukuha ng espasyo dito.",
+    "Naka-link sa {n} file sa PC mo: hindi sila kumukuha ng espasyo dito."
+  ],
+  "Looking at your sounds…": "Tinitingnan ang mga sound mo…",
+  "No limit": "Walang limitasyon",
+  "No sounds yet. The ones you add are kept here.": "Wala pang sound. Dito iniimbak ang mga idinadagdag mo.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Pumili ng Maganda, Maliit o Pinakamaliit sa itaas para paliitin ang mga sound mo.",
+  "Raise the limit to {limit}": "Itaas ang limitasyon sa {limit}",
+  "Remove the limit": "Alisin ang limitasyon",
+  "Save it as a small MP3": [
+    "I-save bilang maliit na MP3",
+    "I-save bilang maliliit na MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Na-save bilang maliit na MP3: {size} ang liit.",
+  "Saving it as a small MP3…": [
+    "Sine-save bilang maliit na MP3…",
+    "Sine-save bilang maliliit na MP3…"
+  ],
+  "Shrink": "Paliitin",
+  "Shrink sounds I already have": "Paliitin ang mga sound na mayroon na ako",
+  "Shrink {n} sound?": [
+    "Paliitin ang {n} sound?",
+    "Paliitin ang {n} sound?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Pinapaliit ang mga sound mo… Magagamit mo pa rin ang app.",
+  "Space limit": "Limitasyon ng espasyo",
+  "Space limit raised to {limit}.": "Itinaas ang limitasyon ng espasyo sa {limit}.",
+  "Stopped. Your sounds are as they were.": "Tinigil. Nasa dati pa ring ayos ang mga sound mo.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Tinigil. {n} sound ang napaliit, {size} ang nabakante.",
+    "Tinigil. {n} sound ang napaliit, {size} ang nabakante."
+  ],
+  "Storage": "Storage",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Hindi kumukuha ng espasyo dito. Titigil itong gumana kung ililipat o buburahin ang file sa PC mo.",
+    "Hindi kumukuha ng espasyo dito. Titigil silang gumana kung ililipat o buburahin ang mga file sa PC mo."
+  ],
+  "The space limit is off.": "Naka-off ang limitasyon ng espasyo.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Ang {n} bagong sound na ito ay kumukuha ng {size}, kaya {used} na ang kinukuha ng mga sound mo: lampas sa limitasyon mong {limit}. Nasa board mo na ito. Paano ito ipagkakasya?",
+    "Ang {n} bagong sound na ito ay kumukuha ng {size}, kaya {used} na ang kinukuha ng mga sound mo: lampas sa limitasyon mong {limit}. Nasa board mo na ang mga ito. Paano ang mga ito ipagkakasya?"
+  ],
+  "Your library is full": "Puno na ang library mo",
+  "Your sounds are already this small.": "Ganito na kaliit ang mga sound mo.",
+  "Your sounds can take as much room as they need.": "Puwedeng kumuha ang mga sound mo ng kasing-laki ng espasyong kailangan nila.",
+  "of {limit}": "sa {limit}",
+  "used, no limit": "ang gamit, walang limitasyon",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} naka-link mula sa PC mo",
+    "{n} naka-link mula sa PC mo"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} sound ang nakaimbak sa Onion Board",
+    "{n} sound ang nakaimbak sa Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "Ang “{name}” ay kumukuha ng {size}, kaya {used} na ang kinukuha ng mga sound mo: lampas sa limitasyon mong {limit}. Nasa board mo na ito. Paano ito ipagkakasya?",
+  "Over your limit: each new sound you add asks what to do with it.": "Lampas na sa limitasyon: bawat bagong sound na idaragdag mo ay magtatanong kung ano ang gagawin dito.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kapag lumampas sa limitasyong ito ang library mo dahil sa bagong sound, itatabi ito ng Onion Board at tatanungin ka kung ano ang gagawin.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Hindi tutugtog ang mga sound mo hangga't hindi ito nagsisimula. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "I-click ang Ilarawan ang boses sa Boses para bumuo ng boses mula sa maikling paglalarawan, subukan ang 20 bagong AI na boses at 21 bagong offline preset, at tingnan ang buong signal flow sa I-edit ang boses."
 }

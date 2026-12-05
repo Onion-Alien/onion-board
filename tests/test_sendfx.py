@@ -9,6 +9,7 @@ from soundboard.sim import codecsim
 from soundboard.audio import sendfx
 from soundboard.audio.sendfx import Ducker, Limiter, SmartMono
 from tests.test_engine import engine_with
+from enginemix import mix
 
 SR = 48000
 BLOCK = 480
@@ -150,7 +151,7 @@ def test_engine_sends_mono_and_limited():
     out = np.zeros((BLOCK, 2), np.float32)
     got = []
     for _ in range(80):
-        e._main(out, BLOCK)
+        mix(e, "main", out, BLOCK)
         got.append(out.copy())
     y = np.concatenate(got)
     assert np.array_equal(y[:, 0], y[:, 1])
@@ -161,20 +162,19 @@ def test_engine_sends_mono_and_limited():
 def test_engine_ducks_sounds_under_the_mic():
     e = engine_with("main", send_stage=True)
     e.duck_db = -20.0
-    e.ring_main.prefill = 0
     e.play("a", np.full((SR * 2, 2), 0.1, np.float32), 1.0, loop=True)
     out = np.zeros((BLOCK, 2), np.float32)
     for _ in range(40):                                   # silent mic: full level
-        e.ring_main.write(np.zeros((BLOCK, 2), np.float32))
-        e._main(out, BLOCK)
+        e._mic(np.zeros((BLOCK, 2), np.float32))
+        mix(e, "main", out, BLOCK)
     before = rms(out)
     for i in range(40):                                   # talking
-        e.ring_main.write(_talk(0.05, seed=i))
-        e._main(out, BLOCK)
+        e._mic(_talk(0.05, seed=i))
+        mix(e, "main", out, BLOCK)
     e.mic_vol = 0.0     # measure the sounds alone on the last block
     for i in (98, 99):  # (the mic fades out over the first)
-        e.ring_main.write(_talk(0.05, seed=i))
-        e._main(out, BLOCK)
+        e._mic(_talk(0.05, seed=i))
+        mix(e, "main", out, BLOCK)
     assert db(rms(out[-200:]) / before) < -15   # past the limiter's delay: sounds alone
 
 
@@ -244,7 +244,7 @@ def test_engine_levels_the_voice_it_sends():
     out = np.zeros((BLOCK, 2), np.float32)
     for i in range(0, len(x), BLOCK):
         e._mic(x[i:i + BLOCK])
-        e._main(out, BLOCK)
+        mix(e, "main", out, BLOCK)
         sent.append(out.copy())
     y = np.concatenate(sent)
     assert _talk_db(y[SR * 2:]) > -36 + 10       # turned up (off, it stays where it was)

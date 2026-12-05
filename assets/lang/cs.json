@@ -2487,10 +2487,6 @@
   "That sound pack isn't kept any more. Import it again.": "Ten zvukový balíček už není uložený. Importuj ho znovu.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows nepůjde přes odkaz na složku „{link}“ (vede na „{target}“). Zkopíruj soubor do normální složky (třeba na Plochu) a zkus to znovu, nebo z té složky udělej skutečnou složku místo odkazu.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Windows nepůjde přes odkaz na složku (junction nebo jednotku připojenou jako složku) na cestě k tomu souboru. Zkopíruj soubor do normální složky a zkus to znovu.",
-  "MP3 (smaller)": "MP3 (menší)",
-  "FLAC (lossless)": "FLAC (bezeztrátový)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Stažené soubory a nahrávky se ukládají v tomto formátu do tvé složky Zvuky. MP3 otevře cokoli; FLAC je asi 7krát větší a nic neztrácí. Soubory, které přidáš z PC, zůstanou, jak jsou.",
-  "Save sounds as": "Uložit zvuky jako",
   "That picture is too big (over {mb} MB).": "Ten obrázek je moc velký (přes {mb} MB).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "To není webový odkaz. Zkopíruj adresu obrázku (pravým na něj → Kopírovat adresu obrázku) a vlož ji sem.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "Na tom odkazu není žádný obrázek. Klikni pravým na obrázek → Kopírovat adresu obrázku a vlož ji.",
@@ -5415,7 +5411,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board se spouští rychleji a po vložení odkazu na YouTube se hned zobrazí karta, takže Přehrát i Přidat začnou dřív.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Borovicově zelená, bobulově červená a zlatá se sněhovými vločkami a sváteční oblečky pro Buna a Hoota. Vyber si ho do konce prosince a zůstane ti napořád.",
   "Resource monitor and lighter storage": "Sledování prostředků a úspornější úložiště",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Tlačítkem AI v kartě Hlas vytvoříš hlas z krátkého popisu, vyzkoušíš 20 nových AI hlasů a 21 offline předvoleb a v Upravit hlas uvidíš celou cestu signálu.",
   "Replaced “My own mix” with the new voice": "„Můj vlastní mix“ nahradil nový hlas",
   "Cleaning up…": "Uklízím…",
   "Repairing…": "Opravuji…",
@@ -5767,7 +5762,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Tvůj model RVC. Běží na tvém PC, jen pro zvuky.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}“ je připravený: použij ho u zvuku (Upravit zvuk → Efekty → Hlas).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Převod proběhl, ale na tomto PC se nepodařilo říct zkušební větu. Zkus to znovu, nebo vyber jiný model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Zvuky se pořád přehrávají, starším způsobem, a když je počítač vytížený, můžou se sekat. Přeinstalování Onion Board to obvykle spraví.",
   "The audio engine didn't start": "Zvukový engine se nespustil",
   "Exact": "Přesně",
   "Exact volume": "Přesná hlasitost",
@@ -5777,5 +5771,121 @@
   "Quieter": "Tišeji",
   "Volume presets and an exact volume": "Předvolby hlasitosti a přesná hlasitost",
   "Back to “{name}”": "Zpět na „{name}“",
-  "Double-click to rename it.": "Dvojklikem ho přejmenuješ."
+  "Double-click to rename it.": "Dvojklikem ho přejmenuješ.",
+  "About {mb} MB a song": "Asi {mb} MB na skladbu",
+  "Balanced": "Vyvážené",
+  "Copy files from my PC into Onion Board": "Kopírovat soubory z mého PC do Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Stahování a nahrávky se ukládají v této kvalitě. Originál nechá každý zvuk přesně tak, jak přišel; ostatní jsou MP3, každá menší. U Dobré, Malé a Mini se zmenší i soubory, které přidáš ze svého PC, když to ušetří místo.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Každý zvuk zůstane přesně tak, jak přišel. Zabere nejvíc místa.",
+  "Good": "Dobré",
+  "High": "Vysoké",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Kolik místa můžou tvoje zvuky zabrat?<br>Nevíš? Nech <b>Vyvážené</b>. Později to můžeš změnit v <b>Nastavení</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "MP3, které zní ve hrách i na Discordu stejně, za zlomek velikosti.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Nové zvuky se ukládají takhle. Nad Malé tvoji kamarádi ve voice chatu rozdíl neuslyší.",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Vypnuto: zvuky jsou propojené s původním souborem a nezabírají místo navíc. Zvuk přestane fungovat, když se jeho soubor přesune, přejmenuje nebo smaže, nebo se odpojí jeho disk.",
+  "Original": "Originál",
+  "Pick one": "Vyber si",
+  "Save space": "Ušetřit místo",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "Malé MP3 a soubory z PC se propojí místo kopírování: zabere nejmíň místa.",
+  "Sound quality": "Kvalita zvuku",
+  "Tiny": "Mini",
+  "Your own mix: it's under Choose myself.": "Vlastní mix: najdeš ho pod Vybrat sám.",
+  "Your sound library": "Tvoje knihovna zvuků",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Tvoje zvuky jsou v bezpečí, i když se původní soubor přesune nebo smaže. Zabere místo navíc.",
+  "About {mb} MB a song as an MP3.": "Asi {mb} MB na skladbu jako MP3.",
+  "Choose myself: quality, copy or link, space limit": "Vybrat sám: kvalita, kopie nebo odkaz, limit místa",
+  "Couldn't make it smaller. It's on your board as it was.": "Zmenšit se nepodařilo. Zůstal beze změny.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Hotovo: {n} zvuk je teď menší, uvolněno {size}.",
+    "Hotovo: {n} zvuky jsou teď menší, uvolněno {size}.",
+    "Hotovo: {n} zvuků je teď menších, uvolněno {size}."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Uvolní asi {size} tím, že se {n} zvuk uloží znovu v této kvalitě. Starý soubor půjde do Koše.",
+    "Uvolní asi {size} tím, že se {n} zvuky uloží znovu v této kvalitě. Staré soubory půjdou do Koše.",
+    "Uvolní asi {size} tím, že se {n} zvuků uloží znovu v této kvalitě. Staré soubory půjdou do Koše."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Uvolní asi {size}. Kámoši na hlasovém chatu rozdíl nepoznají.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Uloženo znovu (kvalita: {quality}), uvolněno asi {size}. Starý soubor je v Koši, odtud ho můžeš vrátit.",
+    "Uloženo znovu (kvalita: {quality}), uvolněno asi {size}. Staré soubory jsou v Koši, odtud je můžeš vrátit.",
+    "Uloženo znovu (kvalita: {quality}), uvolněno asi {size}. Staré soubory jsou v Koši, odtud je můžeš vrátit."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Nechá ho, jak je. Limit můžeš kdykoli změnit v Nastavení > Úložiště.",
+  "Link to the file instead": [
+    "Odkázat na soubor",
+    "Odkázat na soubory",
+    "Odkázat na soubory"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Odkaz na {n} soubor na tvém PC: tady nezabírá místo.",
+    "Odkazy na {n} soubory na tvém PC: tady nezabírají místo.",
+    "Odkazy na {n} souborů na tvém PC: tady nezabírají místo."
+  ],
+  "Looking at your sounds…": "Prohlížím tvé zvuky…",
+  "No limit": "Bez limitu",
+  "No sounds yet. The ones you add are kept here.": "Zatím žádné zvuky. Ty, které přidáš, se ukládají sem.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Výše vyber Dobré, Malé nebo Mini, aby se zvuky, které už máš, zmenšily.",
+  "Raise the limit to {limit}": "Zvýšit limit na {limit}",
+  "Remove the limit": "Zrušit limit",
+  "Save it as a small MP3": [
+    "Uložit jako malé MP3",
+    "Uložit jako malé MP3",
+    "Uložit jako malé MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Uloženo jako malé MP3: o {size} méně.",
+  "Saving it as a small MP3…": [
+    "Ukládám jako malé MP3…",
+    "Ukládám jako malé MP3…",
+    "Ukládám jako malé MP3…"
+  ],
+  "Shrink": "Zmenšit",
+  "Shrink sounds I already have": "Zmenšit zvuky, které už mám",
+  "Shrink {n} sound?": [
+    "Zmenšit {n} zvuk?",
+    "Zmenšit {n} zvuky?",
+    "Zmenšit {n} zvuků?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Zmenšuji tvé zvuky… Aplikaci můžeš dál používat.",
+  "Space limit": "Limit místa",
+  "Space limit raised to {limit}.": "Limit místa zvýšen na {limit}.",
+  "Stopped. Your sounds are as they were.": "Zastaveno. Tvé zvuky zůstaly, jak byly.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Zastaveno. {n} zvuk byl zmenšen, uvolněno {size}.",
+    "Zastaveno. {n} zvuky byly zmenšeny, uvolněno {size}.",
+    "Zastaveno. {n} zvuků bylo zmenšeno, uvolněno {size}."
+  ],
+  "Storage": "Úložiště",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Tady nezabírá místo. Přestane fungovat, když se soubor na tvém PC přesune nebo smaže.",
+    "Tady nezabírají místo. Přestanou fungovat, když se soubory na tvém PC přesunou nebo smažou.",
+    "Tady nezabírají místo. Přestanou fungovat, když se soubory na tvém PC přesunou nebo smažou."
+  ],
+  "The space limit is off.": "Limit místa je vypnutý.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "{n} nový zvuk zabírá {size}, takže tvé zvuky teď zabírají {used}: víc než tvůj limit {limit}. Už je přidaný. Jak ho vměstnat?",
+    "{n} nové zvuky zabírají {size}, takže tvé zvuky teď zabírají {used}: víc než tvůj limit {limit}. Už jsou přidané. Jak je vměstnat?",
+    "{n} nových zvuků zabírá {size}, takže tvé zvuky teď zabírají {used}: víc než tvůj limit {limit}. Už jsou přidané. Jak je vměstnat?"
+  ],
+  "Your library is full": "Tvá knihovna je plná",
+  "Your sounds are already this small.": "Tvé zvuky už jsou takhle malé.",
+  "Your sounds can take as much room as they need.": "Tvé zvuky můžou zabírat, kolik místa potřebují.",
+  "of {limit}": "z {limit}",
+  "used, no limit": "využito, bez limitu",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} odkazem z PC",
+    "{n} odkazem z PC",
+    "{n} odkazem z PC"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} zvuk uložen v Onion Board",
+    "{n} zvuky uloženy v Onion Board",
+    "{n} zvuků uloženo v Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}“ zabírá {size}, takže tvé zvuky teď zabírají {used}: víc než tvůj limit {limit}. Už je přidaný. Jak ho vměstnat?",
+  "Over your limit: each new sound you add asks what to do with it.": "Limit překročen: u každého nového zvuku se aplikace zeptá, co s ním.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Když nový zvuk přesáhne tuto hranici knihovny, Onion Board si ho nechá a zeptá se, co s ním.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dokud se nespustí, tvoje zvuky nemůžou hrát. Přeinstalování Onion Board to obvykle spraví.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Tlačítkem „Popiš hlas“ v kartě Hlas vytvoříš hlas z krátkého popisu, vyzkoušíš 20 nových AI hlasů a 21 offline předvoleb a v Upravit hlas uvidíš celou cestu signálu."
 }

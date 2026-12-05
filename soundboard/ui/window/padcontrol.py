@@ -257,8 +257,7 @@ class PadControl(Controller):
                              sm)
             # the Store tab can take its link (only the link: whoever adds it downloads it)
             from soundboard.online import net, store
-            from soundboard.ui.store.storetab import StoreTab
-            if (isinstance(mw.store, StoreTab) and not net.offline()
+            if (mw.tabctl.tab_on("store") and not net.offline()
                     and store.link_ok(src["link"])):
                 a_src_share = add(("store",), _("Share to the store"),
                                   _("Share this link in the Community tab"), sm)
@@ -285,7 +284,7 @@ class PadControl(Controller):
         elif act is not None and act == a_src_copy:
             sourcedialog.copy_link(src, mw)
         elif act is not None and act == a_src_share:
-            mw.store.share(src["link"], m.name)
+            mw.tabctl.load_tab("store").share(src["link"], m.name)
         elif act is not None and act == a_src_info:
             d = sourcedialog.SourceDialog(m, mw)
             d.forgotten.connect(mw._save_now)

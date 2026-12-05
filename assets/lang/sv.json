@@ -2422,10 +2422,6 @@
   "That sound pack isn't kept any more. Import it again.": "Det ljudpaketet finns inte kvar längre. Importera det igen.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows följer inte mapplänken ”{link}” (den pekar på ”{target}”). Kopiera filen till en vanlig mapp (som Skrivbordet) och försök igen, eller gör den mappen till en riktig mapp i stället för en länk.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Windows följer inte en mapplänk (en junction eller en enhet monterad som mapp) på vägen till den filen. Kopiera filen till en vanlig mapp och försök igen.",
-  "MP3 (smaller)": "MP3 (mindre)",
-  "FLAC (lossless)": "FLAC (förlustfri)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Nedladdningar och inspelningar sparas i det här formatet i din ljudmapp. MP3 öppnas överallt; FLAC är cirka 7 gånger större och förlorar ingenting. Filer du lägger till från din dator förblir som de är.",
-  "Save sounds as": "Spara ljud som",
   "That picture is too big (over {mb} MB).": "Den bilden är för stor (över {mb} MB).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "Det är inte en webblänk. Kopiera bildens adress (högerklicka på den → Kopiera bildadress) och klistra in den här.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "Det finns ingen bild på den länken. Högerklicka på bilden → Kopiera bildadress och klistra in den.",
@@ -5318,7 +5314,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board startar snabbare, och när du klistrar in en YouTube-länk visas kortet direkt så att Spela och Lägg till kommer igång fortare.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Tallgrönt, bärött och guld med snöflingor plus julkläder till Bun och Hoot. Välj det före december månads slut så får du behålla det för alltid.",
   "Resource monitor and lighter storage": "Resursövervakare och lättare lagring",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Använd AI-knappen i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst.",
   "Replaced “My own mix” with the new voice": "”Min egen mix” har bytts ut mot den nya rösten",
   "Cleaning up…": "Rensar…",
   "Repairing…": "Reparerar…",
@@ -5664,7 +5659,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Din RVC-modell. Görs på din dator, bara för ljud.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” är klar: använd den på ett ljud (Redigera ljud → Effekter → Röst).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Den konverterades, men kunde inte säga en testmening på den här datorn. Försök igen eller välj en annan modell.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Ljuden spelas fortfarande, på det äldre sättet, och kan hacka när datorn är upptagen. Att installera om Onion Board brukar lösa det.",
   "The audio engine didn't start": "Ljudmotorn startade inte",
   "Exact": "Exakt",
   "Exact volume": "Exakt volym",
@@ -5674,5 +5668,108 @@
   "Quieter": "Lägre",
   "Volume presets and an exact volume": "Volymval och exakt volym",
   "Back to “{name}”": "Tillbaka till ”{name}”",
-  "Double-click to rename it.": "Dubbelklicka för att byta namn."
+  "Double-click to rename it.": "Dubbelklicka för att byta namn.",
+  "About {mb} MB a song": "Cirka {mb} MB per låt",
+  "Balanced": "Balanserad",
+  "Copy files from my PC into Onion Board": "Kopiera filer från min dator till Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Nedladdningar och inspelningar sparas med den här kvaliteten. Original behåller varje ljud precis som det kom; de andra är MP3:or, var och en mindre. Med Bra, Liten och Pytteliten görs även filer du lägger till från datorn mindre när det sparar plats.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Varje ljud sparas precis som det kom. Tar mest plats.",
+  "Good": "Bra",
+  "High": "Hög",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Hur mycket plats får dina ljud ta?<br>Osäker? Behåll <b>Balanserad</b>. Ändra det senare i <b>Inställningar</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "MP3:or som låter likadant i Discord och spel, på en bråkdel av storleken.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Nya ljud sparas så här. Dina vänner i röstchatten hör ingen skillnad över Liten.",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Av: de länkas till originalfilen och tar ingen extra plats. Ett ljud slutar fungera om filen flyttas, byter namn eller tas bort, eller om dess enhet kopplas ur.",
+  "Original": "Original",
+  "Pick one": "Välj en",
+  "Save space": "Spara plats",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "Små MP3:or, och filer från din dator länkas i stället för att kopieras: tar minst plats.",
+  "Sound quality": "Ljudkvalitet",
+  "Tiny": "Pytteliten",
+  "Your own mix: it's under Choose myself.": "Din egen mix: den finns under Välj själv.",
+  "Your sound library": "Ditt ljudbibliotek",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Dina ljud är säkra om originalfilen flyttas eller tas bort. Tar extra plats.",
+  "About {mb} MB a song as an MP3.": "Cirka {mb} MB per låt som MP3.",
+  "Choose myself: quality, copy or link, space limit": "Välj själv: kvalitet, kopiera eller länka, utrymmesgräns",
+  "Couldn't make it smaller. It's on your board as it was.": "Det gick inte att göra det mindre. Det ligger kvar på ditt board som förut.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Klart: {n} ljud är mindre nu, {size} frigjort.",
+    "Klart: {n} ljud är mindre nu, {size} frigjort."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Frigör ungefär {size} genom att spara {n} ljud igen i den här kvaliteten. Den gamla filen hamnar i papperskorgen.",
+    "Frigör ungefär {size} genom att spara {n} ljud igen i den här kvaliteten. De gamla filerna hamnar i papperskorgen."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Frigör ungefär {size}. Dina vänner i röstchatten hör ingen skillnad.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Det är sparat igen i kvaliteten {quality}, vilket frigör ungefär {size}. Den gamla filen hamnar i papperskorgen, så du kan hämta tillbaka den därifrån.",
+    "De är sparade igen i kvaliteten {quality}, vilket frigör ungefär {size}. De gamla filerna hamnar i papperskorgen, så du kan hämta tillbaka dem därifrån."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Behåller det som det är. Ändra gränsen när som helst under Inställningar > Lagring.",
+  "Link to the file instead": [
+    "Länka till filen i stället",
+    "Länka till filerna i stället"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Länkat till {n} fil på din dator: den tar ingen plats här.",
+    "Länkat till {n} filer på din dator: de tar ingen plats här."
+  ],
+  "Looking at your sounds…": "Tittar på dina ljud…",
+  "No limit": "Ingen gräns",
+  "No sounds yet. The ones you add are kept here.": "Inga ljud än. De du lägger till sparas här.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Välj Bra, Liten eller Pytteliten ovan för att göra ljuden du har mindre.",
+  "Raise the limit to {limit}": "Höj gränsen till {limit}",
+  "Remove the limit": "Ta bort gränsen",
+  "Save it as a small MP3": [
+    "Spara som en liten MP3",
+    "Spara som små MP3:or"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Sparat som en liten MP3: {size} mindre.",
+  "Saving it as a small MP3…": [
+    "Sparar som en liten MP3…",
+    "Sparar som små MP3:or…"
+  ],
+  "Shrink": "Krymp",
+  "Shrink sounds I already have": "Krymp ljud jag redan har",
+  "Shrink {n} sound?": [
+    "Krymp {n} ljud?",
+    "Krymp {n} ljud?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Krymper dina ljud… Du kan fortsätta använda appen.",
+  "Space limit": "Utrymmesgräns",
+  "Space limit raised to {limit}.": "Utrymmesgränsen höjdes till {limit}.",
+  "Stopped. Your sounds are as they were.": "Stoppad. Dina ljud är som de var.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Stoppad. {n} ljud gjordes mindre, {size} frigjort.",
+    "Stoppad. {n} ljud gjordes mindre, {size} frigjort."
+  ],
+  "Storage": "Lagring",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Tar ingen plats här. Det slutar fungera om filen på din dator flyttas eller raderas.",
+    "Tar ingen plats här. De slutar fungera om filerna på din dator flyttas eller raderas."
+  ],
+  "The space limit is off.": "Utrymmesgränsen är avstängd.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "Det här {n} nya ljudet tar {size}, så dina ljud tar nu {used}: mer än din gräns på {limit}. Det ligger redan på ditt board. Hur ska det få plats?",
+    "De här {n} nya ljuden tar {size}, så dina ljud tar nu {used}: mer än din gräns på {limit}. De ligger redan på ditt board. Hur ska de få plats?"
+  ],
+  "Your library is full": "Ditt bibliotek är fullt",
+  "Your sounds are already this small.": "Dina ljud är redan så här små.",
+  "Your sounds can take as much room as they need.": "Dina ljud får ta så mycket plats de behöver.",
+  "of {limit}": "av {limit}",
+  "used, no limit": "använt, ingen gräns",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} länkade från din dator",
+    "{n} länkade från din dator"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} ljud sparat i Onion Board",
+    "{n} ljud sparade i Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "”{name}” tar {size}, så dina ljud tar nu {used}: mer än din gräns på {limit}. Det ligger redan på ditt board. Hur ska det få plats?",
+  "Over your limit: each new sound you add asks what to do with it.": "Över gränsen: varje nytt ljud du lägger till frågar vad som ska hända med det.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "När ett nytt ljud tar ditt bibliotek över detta behåller Onion Board det och frågar vad som ska hända.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dina ljud kan inte spelas förrän den startar. Att installera om Onion Board brukar lösa det.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicka på Beskriv en röst i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst."
 }

@@ -9,6 +9,7 @@ from soundboard.sounds import library
 from soundboard.audio import soundfx
 from soundboard.audio.engine import SR, Engine, loop_xf
 from soundboard.sounds.library import SoundMeta
+from enginemix import mix
 
 
 def sine(hz=440.0, seconds=1.0, amp=0.5):
@@ -234,9 +235,9 @@ def test_live_speed_reads_faster_and_ends_sooner():
     e.sound_speed, e.sound_keep_pitch = 2.0, False
     v = e.play("a", d, 1.0)
     out = np.zeros((1200, 2), np.float32)
-    e._main(out, 1200)
+    mix(e, "main", out, 1200)
     assert abs(v.pos["main"] - 2400) < 2                # two frames of sound per frame played
-    e._main(out, 1200)
+    mix(e, "main", out, 1200)
     assert v.finished                                   # done in half the time
 
 
@@ -246,19 +247,10 @@ def test_live_speed_loops_and_half_speed():
     e.sound_speed = 0.5
     v = e.play("a", d, 1.0, loop=True)
     out = np.zeros((6000, 2), np.float32)
-    e._main(out, 6000)
+    mix(e, "main", out, 6000)
     assert not v.finished and 0 <= v.pos["main"] < len(d)
     xf = loop_xf(len(d), SR)                            # (the loop's crossfade at the seam)
     assert abs(v.pos["main"] - (xf + (3000 - xf) % (len(d) - xf))) < 2
-
-
-def test_render_speed_interpolates():
-    ramp = np.linspace(0, 1, 101, dtype=np.float32)
-    data = np.stack([ramp, ramp], 1)
-    dst = np.zeros((10, 2), np.float32)
-    p = Engine._render_speed(dst, data, 0.0, 0.5, np.float32(1), False)
-    assert p == pytest.approx(5.0)
-    assert np.allclose(dst[:, 0], np.arange(10) * 0.5 / 100, atol=1e-6)
 
 
 @pytest.mark.parametrize("speed, keep, pitch, want", [
@@ -273,7 +265,7 @@ def test_live_pitch_on_the_sounds_bus(speed, keep, pitch, want):
     blocks = []
     for _ in range(40):
         out = np.zeros((1024, 2), np.float32)
-        e._main(out, 1024)
+        mix(e, "main", out, 1024)
         blocks.append(out.copy())
     y = np.concatenate(blocks)[8192:]
     assert abs(peak_hz(y) - want) < want * 0.04

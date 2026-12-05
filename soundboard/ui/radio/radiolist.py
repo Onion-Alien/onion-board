@@ -322,7 +322,21 @@ class _FilterRow(QWidget):
 
     def showEvent(self, e):
         super().showEvent(e)
+        self.updateGeometry()   # (minimumSizeHint: laid out for its width again)
         self._again()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self.updateGeometry()
+
+    def minimumSizeHint(self):
+        # hidden, it's laid out again on show: asking for the rows it had (side by side,
+        # if it was never shown, as when the Radio tab is made in a hidden window) held
+        # the whole window wider than it needs, and the player bar gave way for it
+        hint = super().minimumSizeHint()
+        if self.isVisible():
+            return hint
+        return QSize(max((self.needs(c) for c in self.combos), default=0), hint.height())
 
     @staticmethod
     def needs(c: QComboBox) -> int:

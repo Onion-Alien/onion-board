@@ -1,5 +1,5 @@
 """The Sounds tab's Live controls, folded in under the pads (ui/sounds/livedock.py)."""
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton
 
@@ -7,6 +7,11 @@ from soundboard.ui.sounds import presettile
 from soundboard.ui.sounds.presettile import PresetTile
 from soundboard.ui.voice import art
 from test_mainwindow import window  # noqa: F401
+
+
+def on_tab(dock) -> QPoint:
+    """A spot on the header's tab (the card beside it isn't the button)."""
+    return QPoint(20, dock.header.height() // 2)
 
 
 def pump(n=6):
@@ -31,7 +36,7 @@ def test_starts_folded_as_one_row(window):  # noqa: F811
 
 def test_header_click_space_and_enter_toggle(window):  # noqa: F811
     dock = shown(window)
-    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton, pos=on_tab(dock))
     pump()
     assert dock.is_open() and window.speed_btn.pop.isVisible()
     dock.header.setFocus()
@@ -150,7 +155,7 @@ def test_player_bar_click_leaves_no_focus_ring(window):  # noqa: F811
     pump()
     assert dock.is_open() and dock.header.hasFocus()
     assert not dock.header._ring   # a click: no red edge round the header
-    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton)
+    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton, pos=on_tab(dock))
     pump()
     assert not dock.is_open() and not dock.header._ring
     sp.setFocus()
@@ -222,9 +227,34 @@ def test_click_outside_folds_it_inside_keeps_it(window):  # noqa: F811
     QTest.mouseClick(window.sounds_toolbar, Qt.MouseButton.LeftButton)   # outside it
     pump()
     assert not dock.is_open() and not sp.pop.isVisible()
-    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton)   # the header still opens
+    QTest.mouseClick(dock.header, Qt.MouseButton.LeftButton, pos=on_tab(dock))   # still opens
     pump()
     assert dock.is_open()
     window.speed_btn.click()   # and the player bar's button still folds it
     pump()
     assert not dock.is_open()
+
+
+def test_header_is_a_tab_on_the_card(window):  # noqa: F811
+    """The header is a folder tab as wide as its words: a click on the card beside it
+    opens nothing, and the card's top right shows the window behind it."""
+    w = window
+    w.resize(1400, 760)
+    w.show()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    pump()
+    dock = w.live_dock
+    head = dock.header
+    tab = head.tab_width()
+    assert 0 < tab < head.width() // 2
+    QTest.mouseClick(head, Qt.MouseButton.LeftButton, pos=QPoint(tab + 40, head.height() // 2))
+    pump()
+    assert not dock.is_open()
+    assert w._tab_cut.cut_path() is not None
+    head.sub.setText("A much longer pad name")
+    pump()
+    assert head.tab_width() > tab   # it grows with what it says
+    w.tabs.setCurrentIndex(w.tabs.indexOf(w.sounds_page) + 1)
+    pump()
+    if not head.isVisible():   # no header on the other tabs: the card as it was
+        assert w._tab_cut.cut_path() is None

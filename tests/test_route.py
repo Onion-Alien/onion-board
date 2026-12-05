@@ -1,11 +1,10 @@
 """Sending to others without the virtual cable (Config.route): another device
 (Voicemeeter, OBS, a mixer) or nowhere. The cable is then never picked in its place,
 and the Setup tab, the header pill and the setup guide count either as set up."""
-import numpy as np
 import pytest
 
 from soundboard.core import backup, reset
-from soundboard.audio import engine
+from soundboard.audio import engine, enginedevices
 from soundboard.sounds.library import Config
 from soundboard.ui.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
@@ -455,26 +454,20 @@ def test_engine_copies_open_close_retry_and_get_the_send_mix(monkeypatch):
     made, fail = [], {"B"}
 
     class FakeTap:
-        def __init__(self, name, latency="low"):
+        def __init__(self, nat, name):   # (a NativeCopy: a lane of its own on that device)
             if name in fail:
                 raise RuntimeError("busy")
-            self.name, self.got, self.closed = name, [], False
+            self.name, self.closed = name, False
             self.last_cb = engine.time.monotonic()
             made.append(self)
 
-        def write(self, mix):
-            self.got.append(mix.copy())
-
         def close(self):
             self.closed = True
-    monkeypatch.setattr(engine, "CableTap", FakeTap)
+    monkeypatch.setattr(enginedevices, "NativeCopy", FakeTap)
     e = engine.Engine()
     try:
         e.set_copy_devices(["A", "B"])
         assert [t.name for t in e.copies] == ["A"] and e.copies_down() == ["B"]
-        out = np.zeros((480, 2), np.float32)
-        e._main(out, 480)
-        assert len(made[0].got) == 1 and np.array_equal(made[0].got[0], out)
         fail.clear()
         later = engine.time.monotonic() + engine.RETRY_S
         made[0].last_cb = later              # (A is still playing)
@@ -499,14 +492,14 @@ def test_a_missing_cable_is_warned_about_once_not_every_retry(monkeypatch, caplo
     fail = {"CABLE"}
 
     class FakeTap:
-        def __init__(self, name, latency="low"):
+        def __init__(self, nat, name):
             if name in fail:
                 raise RuntimeError("busy")
             self.name, self.last_cb = name, engine.time.monotonic()
 
         def close(self):
             pass
-    monkeypatch.setattr(engine, "CableTap", FakeTap)
+    monkeypatch.setattr(enginedevices, "NativeCopy", FakeTap)
     e = engine.Engine()
     try:
         with caplog.at_level(logging.INFO, logger="soundboard.audio.engine"):

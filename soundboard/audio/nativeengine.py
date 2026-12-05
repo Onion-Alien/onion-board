@@ -1,15 +1,12 @@
 """The native playback engine (native/engine/obengine.cpp): what you hear mixed in C++ with
-no Python on the audio threads, or None when it's off or not there.
-
-On unless ONIONBOARD_NATIVE_ENGINE=0 (or the DLL won't load: then Python plays everything,
-as before, and failed() says why). It has three lanes, one per output: the send device
+no Python on the audio threads, or None when its DLL won't load (then nothing plays, and
+failed() says why). It has three lanes, one per output: the send device
 (LANE_SEND, what others hear), your headphones (LANE_HEAR) and the stream output
 (LANE_STREAM). Each plays on its own stream on the same device as the engine's Python one,
-and runs the same chain (enginebus.py): the pad sounds, the radio, captured programs and
-your mic pushed into its rings, the EQ, the voice chat shaping, ducking, mono, the limiters.
-The Python stream keeps running underneath it, silent, so either one can be heard from one
-block to the next (Engine._native_* say which, per output). While the lane is heard Python
-doesn't mix that output at all: it only keeps each sound's place (Engine._native_track).
+and runs the whole chain (the reference it's tested against: soundboard.audio.reference):
+the pad sounds, the radio, captured programs and your mic pushed into its rings, the EQ,
+the voice chat shaping, ducking, mono, the limiters. The Python stream keeps running
+underneath it, silent: Python only keeps each sound's place by it (Engine._native_track).
 
 The DLL plays straight from each sound's own array: nothing is copied. This keeps each array
 alive until the DLL says it let go of it (a sound that's played on is unloaded after
@@ -21,7 +18,6 @@ from __future__ import annotations
 import ctypes
 import itertools
 import logging
-import os
 import sys
 import threading
 import time
@@ -33,13 +29,12 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 18
+ABI = 19
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
-ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
 PERIOD_MS = 10
 IDLE_S = 30.0          # a sound not played on the engine for this long is let go of
-# (being let go of, it plays from Python: the DLL ignores a play queued after its unload)
+# (the DLL ignores a play queued after its unload: it's loaded again)
 FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 # Also play on: a lane per device with nothing on it but what the send lane plays
@@ -110,7 +105,7 @@ class Params(ctypes.Structure):
         ("mono_coef", c_double * 80), ("mono_tune", c_double * 3),
         ("speed", c_double), ("pitch_st", c_double), ("aa_n", c_int), ("pa_key", c_int),
         ("aa", c_float * AA_MAX), ("pad2_", c_int), ("pa", Sos),
-        ("fx", FxSet), ("fx_gen", c_int), ("pad3_", c_int), ("fx_echo_lp", Sos),
+        ("fx", FxSet), ("fx_gen", c_int), ("bus_new", c_int), ("fx_echo_lp", Sos),
         ("fx_rev_hp", Sos), ("fx_os", c_float * OS_TAPS), ("stage", StageSet * MAX_STAGED),
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
         ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
@@ -177,11 +172,6 @@ def _path() -> Path:
     return Path(__file__).resolve().parents[2] / "build" / "engine" / NAME
 
 
-def wanted() -> bool:
-    """The switch: on unless ONIONBOARD_NATIVE_ENGINE=0 (a way back to Python's mixer)."""
-    return os.environ.get(ENV, "").strip() != "0"
-
-
 def _declare(lib):
     u, i, i64, f, vp = c_uint32, c_int, c_int64, c_float, c_void_p
     for name, args, res in (
@@ -227,6 +217,7 @@ def _declare(lib):
         ("ob_mp_start", [i, vp, i64], i),
         ("ob_mp_stop", [], i64),
         ("ob_mp_state", [], i),
+        ("ob_mp_wait", [i], i),
         ("ob_mp_live", [], i),
         ("ob_mp_flags", [i, i, i], None),
         ("ob_mp_take", [vp, i, vp], i),
@@ -257,6 +248,7 @@ def _declare(lib):
         ("ob_vfx_stats", [vp, vp], None),
         ("ob_vc_new", [i], vp),
         ("ob_vc_free", [vp], None),
+        ("ob_vc_ran", [vp], c_int64),
         ("ob_vc_set", [vp, vp, vp, i, i], i),
         ("ob_vc_reset", [vp], None),
         ("ob_vc_run", [vp, vp, i], i),
@@ -284,7 +276,7 @@ def load(path: Path | None = None) -> tuple[Any, Any] | None:
     except (OSError, AttributeError) as ex:
         global _WHY
         _WHY = str(ex) or type(ex).__name__
-        log.warning("native playback engine not loaded (%s): sounds play from Python", ex)
+        log.error("native playback engine not loaded (%s): no sound plays", ex)
         return None
     return lib, hold
 
@@ -314,7 +306,7 @@ def playable(data: Any) -> bool:
 class NativeEngine:
     """One per process: the DLL's state is global. Everything but kill, active, write,
     peak and alive runs one at a time (`lock`). The Python outputs' callbacks only try for
-    it (enginenative._native_block): a device opening (100 ms and more) holds it, and
+    it (enginenative._native_lane): a device opening (100 ms and more) holds it, and
     they keep the last block's choice meanwhile instead of waiting."""
 
     def __init__(self, libs: tuple[Any, Any]):
@@ -326,10 +318,15 @@ class NativeEngine:
         self.device: list[str | None] = [None] * NLANES
         # id(array) -> [array, sound id, last played (monotonic)]: held while the DLL has it
         self._sounds: dict[Any, list] = {}
+        # (key, array, sound id): being let go of while a lane that isn't mixing (a device
+        # unplugged or asleep, a pulled lane not rendered) still has the unload queued; held
+        # until it's applied (the lane mixes again or is closed). Played meanwhile: afresh.
+        self._leaving: list[tuple[Any, Any, int]] = []
         self._ids = itertools.count(1)
         self._params: list[bytes | None] = [None] * NLANES
         self._active = [False] * NLANES
         self._reaped = 0.0
+        self._bufs: dict[str, np.ndarray] = {}   # take/tap's scratch (_scratch)
         # paged sounds (a stream's decoded seconds, read in place): id(core) -> [core, sound
         # ids]; the seconds taken back, held until no lane can still be reading them
         self._page_lock = threading.Lock()
@@ -347,9 +344,17 @@ class NativeEngine:
             log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
         way = self.open_way(lane)
+        ways = self.open_ways()
+        if name and lane != LANE_HEAR and way == len(ways) - 1:
+            # the default device stood in for a named one: fine for your headphones, never
+            # for what others hear (a cable's send on your speakers) or a copy of it
+            self.close(lane)
+            log.warning("native engine lane %d: %r won't open; not playing it on the default "
+                        "device instead", lane, name)
+            return False
         if way > 0:   # (the engine tried again itself: say how it got there)
             log.warning("native engine lane %d: %r didn't open as asked; it plays with %s",
-                        lane, name or "default", self.open_ways()[way])
+                        lane, name or "default", ways[way])
         log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
                  self.hold.ob_eng_device_rate(lane))
         return True
@@ -399,10 +404,11 @@ class NativeEngine:
             return self._stream_sound(data)
         e = self._sounds.get(id(data))
         if e is not None and e[0] is data:
-            if e[2] < 0:   # being let go of (_reap): plays from Python till that's done
-                return -1
-            e[2] = time.monotonic()
-            return e[1]
+            if e[2] < 0 and not self._let_go(id(data), e):
+                self._leave(id(data), e)   # (a lane still holds it: loaded afresh)
+            if e[2] >= 0:
+                e[2] = time.monotonic()
+                return e[1]
         sid = int(self.hold.ob_eng_load(data.ctypes.data, len(data),
                                         1 if data.dtype == np.int16 else 0))
         if sid >= 0:
@@ -416,10 +422,11 @@ class NativeEngine:
         key = ("stream", id(core), data._a, data._b)
         e = self._sounds.get(key)
         if e is not None and e[0]._core is core:
-            if e[2] < 0:
-                return -1
-            e[2] = time.monotonic()
-            return e[1]
+            if e[2] < 0 and not self._let_go(key, e):
+                self._leave(key, e)   # (a lane still holds it: loaded afresh)
+            if e[2] >= 0:
+                e[2] = time.monotonic()
+                return e[1]
         sid = int(self.hold.ob_eng_load_paged(len(data), data._a, core.n))
         if sid < 0:
             return sid
@@ -463,6 +470,21 @@ class NativeEngine:
         self._retired = [(x, snap) for x, snap in self._retired
                          if not all(s % 2 == 0 or n != s for s, n in zip(snap, now))]
 
+    def _let_go(self, key, e: list) -> bool:
+        """A sound being let go of (_reap) that every lane has let go of now: forgotten, so
+        it's loaded afresh. False while a lane still holds it."""
+        if int(self.hold.ob_eng_state(e[1])) != RELEASED:
+            return False
+        self._forget(key, e[1])
+        del self._sounds[key]
+        return True
+
+    def _leave(self, key, e: list):
+        """A sound being let go of that a lane still holds (it hasn't mixed since): kept
+        apart until it lets go, so the next press loads the same array again."""
+        self._leaving.append((key, e[0], e[1]))
+        del self._sounds[key]
+
     def _forget(self, key, sid: int) -> bool:
         """ob_eng_forget, and a paged sound's stream told no more (its page table goes)."""
         with self._page_lock:
@@ -492,12 +514,22 @@ class NativeEngine:
         none_open = all(d is None for d in self.device[:LANE_COPY])   # (copies play no sounds)
         with self._page_lock:
             self._retire()
+        still = []
+        for key, data, sid in self._leaving:
+            st = int(self.hold.ob_eng_state(sid))
+            if st == RELEASED:
+                self._forget(key, sid)
+            elif st == READY:
+                still.append((key, data, sid))
+        self._leaving = still
         for key, (_data, sid, last) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
             if st == RELEASED:
                 self._forget(key, sid)
                 del self._sounds[key]
             elif st == READY and (none_open or (
+                    # (none while one is stuck: a lane that doesn't mix would hold each)
+                    not self._leaving and
                     0 <= last < now - IDLE_S and not self.hold.ob_eng_users(sid))):
                 if self.hold.ob_eng_unload(sid):
                     self._sounds[key][2] = -1.0   # (RELEASED once every lane has let go)
@@ -507,8 +539,18 @@ class NativeEngine:
             elif st != READY:
                 del self._sounds[key]
 
+    def tidy(self) -> None:
+        """(the watchdog, about once a second) What _reap lets go of, also while nothing
+        is pressed: the sounds and stream seconds no lane plays any more. Skipped while
+        a lane holds the lock."""
+        if self.lock.acquire(blocking=False):
+            try:
+                self._reap()
+            finally:
+                self.lock.release()
+
     def held(self) -> int:
-        return len(self._sounds)
+        return len(self._sounds) + len(self._leaving)
 
     # ------------------------------------------------------------------ voices
     def play(self, lane: int, data: np.ndarray, gain: float, loop: bool = False, start: int = 0,
@@ -516,10 +558,10 @@ class NativeEngine:
              preview: bool = False, paused: bool = False, fixed: bool = False,
              staged: bool = False, line: np.ndarray | None = None) -> int:
         """Start `data` (48 kHz stereo, see playable) on `lane`; its handle, or 0 (not
-        taken: Python plays it). `fixed`: the app's own playback, which the live speed and
-        pitch leave alone. `staged`: it has its own live stage, which comes in the settings
-        (Params.stage): held where it is until then. `line`: its volume line (see
-        line()), sent ahead of it."""
+        taken now: enginenative tries again for a few blocks). `fixed`: the app's own
+        playback, which the live speed and pitch leave alone. `staged`: it has its own live
+        stage, which comes in the settings (Params.stage): held where it is until then.
+        `line`: its volume line (see line()), sent ahead of it."""
         if not playable(data):
             return 0
         with self.lock:
@@ -627,6 +669,11 @@ class NativeEngine:
     def peak(self, lane: int) -> float:
         return float(self.hold.ob_eng_peak(lane))
 
+    def mixing(self, lane: int) -> int:
+        """The lane's mixing count: up by one as each block starts and as it ends (odd while
+        one is under way). Settings sent before it's read are in every block started after."""
+        return self._mixing()[lane]
+
     def voices(self, lane: int) -> int:
         return int(self.hold.ob_eng_voices(lane))
 
@@ -639,16 +686,23 @@ class NativeEngine:
     def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
         float32 at RATE; Params.take). From one thread at a time."""
-        buf = np.empty((frames, 2), np.float32)
+        buf = self._scratch("take", frames)
         n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
-        return buf[:n]
+        return buf[:n].copy()   # (just what came: a recording keeps every one)
 
     def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
         """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
         as it made it: Params.tap). From one thread at a time."""
-        buf = np.empty((frames, 2), np.float32)
+        buf = self._scratch("tap", frames)
         n = self.hold.ob_eng_tap(lane, buf.ctypes.data, frames, None)
-        return buf[:n]
+        return buf[:n].copy()
+
+    def _scratch(self, kind: str, frames: int) -> np.ndarray:
+        """(take/tap: each from one thread at a time) a buffer of at least `frames`."""
+        buf = self._bufs.get(kind)
+        if buf is None or len(buf) < frames:
+            buf = self._bufs[kind] = np.empty((frames, 2), np.float32)
+        return buf[:frames]
 
     def playing(self, lane: int) -> float:
         """The loudest of what played on the lane's last block before the mic (the
@@ -684,6 +738,11 @@ class NativeEngine:
     def mic_state(self) -> int:
         """MIC_OFF, MIC_RUNNING or MIC_BACK (it handed back by itself: mic_stop)."""
         return int(self.hold.ob_mp_state())
+
+    def mic_wait(self, secs: float) -> bool:
+        """Wait, without Python's lock, until the pump hands over a block (mic_take) or
+        `secs` pass. False: it can't wait here (not started, or not on this system)."""
+        return int(self.lib.ob_mp_wait(max(0, int(secs * 1000)))) >= 0
 
     def mic_live(self) -> int:
         """The rate it takes the clean mic at, or 0: the clean mic isn't coming, the pump
@@ -755,17 +814,14 @@ _ONE_LOCK = threading.Lock()
 
 
 def failed() -> str | None:
-    """Why the engine is wanted but didn't load (the app tells the user once), else None:
-    it's running, switched off, or not tried yet."""
-    return _WHY if _TRIED and _ONE is None and wanted() else None
+    """Why the engine didn't load (the app tells the user once), else None: it's running,
+    or not tried yet."""
+    return _WHY if _TRIED and _ONE is None else None
 
 
 def get() -> NativeEngine | None:
-    """The engine when the switch is on and the DLL loads, else None (sounds play from
-    Python's mixer, as before the engine existed)."""
+    """The engine, or None when its DLL won't load (nothing plays: failed() says why)."""
     global _ONE, _TRIED
-    if not wanted():
-        return None
     with _ONE_LOCK:
         if not _TRIED:
             _TRIED = True

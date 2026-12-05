@@ -61,7 +61,7 @@ extern "C" double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, d
 
 namespace vfx {
 
-constexpr int ABI = 3;
+constexpr int ABI = 4;
 constexpr int MAXB = 8192;          // the longest block one call runs (a longer one: in pieces)
 constexpr int MAXP = 12;            // settings of one effect
 constexpr int MAXS = 4;             // biquad sections in one filter
@@ -4196,7 +4196,9 @@ struct Spec {
 
 struct Chain {
     int rate = 0;
-    Effect *fx[SLOTS] = {};
+    // each slot's effect, made by the writer the first time a spec or bank asks for it
+    // (slot_fx), never on the audio thread; kept until the chain is freed
+    std::atomic<Effect *> fx[SLOTS] = {};
     bool present[SLOTS] = {};
     double last[SLOTS][MAXP] = {};
     Spec box[3];
@@ -4205,6 +4207,7 @@ struct Chain {
     Spec cur;
     bool has = false;
     std::atomic<int> want_reset{0};
+    std::atomic<long long> ran{0};   // frames run (ob_vc_ran: a bank's set kept till well past)
     float dry[MAXB], m[MAXB];
     // mixed-in voices (layers.Layer): each a chain of its own (effects made as asked for),
     // its amount and the line that delays what went in to line up with it
@@ -4251,7 +4254,8 @@ void chain_run(Chain &c, float *x, int n);
 double chain_latency(const Chain &c) {
     double total = 0.0;
     for (int i = 0; i < c.cur.count; ++i) {
-        const Effect *e = c.fx[c.cur.slot[i]];
+        int k = c.cur.slot[i];
+        const Effect *e = k < SLOTS ? c.fx[k].load(std::memory_order_acquire) : nullptr;
         if (e)
             total += dmax(0.0, e->latency(c.cur.vals[i]));
     }
@@ -4308,6 +4312,7 @@ void layer_run(Chain &c, int li, double amount, float *x, int n) {
 }
 
 void chain_run(Chain &c, float *x, int n) {
+    c.ran.fetch_add(n, std::memory_order_relaxed);
     chain_take(c);
     if (!c.has || !c.cur.count)
         return;
@@ -4328,7 +4333,7 @@ void chain_run(Chain &c, float *x, int n) {
                 lat += dmax(0.0, chain_latency(*c.sub[li]));
             continue;
         }
-        Effect *e = c.fx[k];
+        Effect *e = c.fx[k].load(std::memory_order_acquire);
         if (!e)
             continue;
         const double *p = s.vals[i];
@@ -4415,29 +4420,37 @@ OB_API void ob_vfx_stats(void *h, i64 *out) {
     }
 }
 
-// A chain at `rate`, every slot's effect made up front. nullptr: no memory / a bad rate.
+// slot k's effect in chain c, made now if it isn't yet (the writers' side: Python's threads,
+// never the audio thread). nullptr: no memory.
+Effect *slot_fx(Chain *c, int k) {
+    Effect *e = c->fx[k].load(std::memory_order_acquire);
+    if (e)
+        return e;
+    Effect *made = make(SLOT_KIND[k], c->rate);
+    if (!made)
+        return nullptr;
+    if (!c->fx[k].compare_exchange_strong(e, made, std::memory_order_acq_rel)) {
+        delete made;   // (another writer made it first: e is theirs)
+        return e;
+    }
+    return made;
+}
+
+// A chain at `rate`. Its effects are made as specs and banks first ask for them (a chain is
+// ~34 MB with all 45 made, and a voice uses a few). nullptr: no memory.
 OB_API void *ob_vc_new(int rate) {
     Chain *c = new (std::nothrow) Chain();
     if (!c)
         return nullptr;
     c->rate = rate;
-    for (int k = 0; k < SLOTS; ++k) {
-        c->fx[k] = make(SLOT_KIND[k], rate);
-        if (!c->fx[k]) {
-            for (Effect *e : c->fx)
-                delete e;
-            delete c;
-            return nullptr;
-        }
-    }
     return c;
 }
 
 void chain_free(Chain *c) {
     if (!c)
         return;
-    for (Effect *e : c->fx)
-        delete e;
+    for (auto &f : c->fx)
+        delete f.load(std::memory_order_relaxed);
     for (int i = 0; i < MAXL; ++i) {
         chain_free(c->sub[i]);
         ::free(c->lline[i]), ::free(c->lboth[i]);
@@ -4446,6 +4459,13 @@ void chain_free(Chain *c) {
 }
 
 OB_API void ob_vc_free(void *h) { chain_free(static_cast<Chain *>(h)); }
+
+// Frames the chain has run, all told: a bank's replaced set can go once the chain has run
+// long enough past it that nothing it started can still be playing.
+OB_API long long ob_vc_ran(void *h) {
+    Chain *c = static_cast<Chain *>(h);
+    return c ? c->ran.load(std::memory_order_relaxed) : -1;
+}
 
 // publish a spec (count rows; already checked) to chain c
 void spec_put(Chain *c, const int *slots, const double *vals, int count, int light) {
@@ -4480,6 +4500,9 @@ OB_API int ob_vc_set(void *h, const int *slots, const double *vals, int count, i
             return 0;
         seen[k] = true;
     }
+    for (int i = 0; i < count; ++i)   // (made before the reader can see them in the spec)
+        if (slots[i] < SLOTS && !slot_fx(c, slots[i]))
+            return 0;
     spec_put(c, slots, vals, count, light);
     return 1;
 }
@@ -4515,11 +4538,9 @@ OB_API int ob_vc_layer(void *h, int index, const int *slots, const double *vals,
         c->sub[index] = s;
     }
     Chain *s = c->sub[index];
-    for (int i = 0; i < count; ++i) {
-        int k = slots[i];
-        if (!s->fx[k] && !(s->fx[k] = make(SLOT_KIND[k], c->rate)))
+    for (int i = 0; i < count; ++i)
+        if (!slot_fx(s, slots[i]))
             return 0;
-    }
     spec_put(s, slots, vals, count, light);
     return 1;
 }
@@ -4534,7 +4555,7 @@ OB_API int ob_vc_bank(void *h, int layer, int slot, const i64 *ptrs, const i64 *
     if (!c || layer < -1 || layer >= MAXL || slot < 0 || slot >= SLOTS)
         return 0;
     Chain *t = layer < 0 ? c : c->sub[layer];
-    Effect *e = t ? t->fx[slot] : nullptr;
+    Effect *e = t ? slot_fx(t, slot) : nullptr;
     Banks *b = e ? e->banks() : nullptr;
     return b && b->put(ptrs, lens, tags, levels, count) ? 1 : 0;
 }

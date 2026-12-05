@@ -8,9 +8,10 @@ arrow keys move between them, and text() / isChecked() / click() work as usual."
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QAbstractButton, QRadioButton, QSizePolicy
 
 from soundboard.ui.kit import theme
@@ -46,12 +47,17 @@ def wrap(text: str, fm: QFontMetrics, width: int, max_lines: int) -> list[str]:
 
 class ChoiceTile(QRadioButton):
     def __init__(self, text: str, icon: str, width: int, height: int,
-                 stacked: bool = True, parent=None, *, title: str = "", sub: str = ""):
+                 stacked: bool = True, parent=None, *, title: str = "", sub: str = "",
+                 art: Callable[[int, float], QPixmap] | None = None, art_h: int = 0):
         """`stacked`: the icon over the name (devices); else beside it (short answers).
         `title` / `sub`: what to show instead of `text` (a device's product name, then
-        its kind in small muted words); text() stays the full name."""
+        its kind in small muted words); text() stays the full name. `art`: a picture
+        `art_h` px tall in the icon's place (stacked only), made by art(height, dpr) in
+        the current theme (Bun in a pose): made again when the theme changes."""
         super().__init__(text.replace("&", "&&"), parent)   # a lone & is a shortcut marker
         self.icon_name = icon
+        self.art, self.art_h = art, art_h
+        self._art_pm: tuple | None = None   # (theme, dpr, picture)
         self.title, self.sub = title, sub
         self.stacked = stacked
         self.level: float | None = None   # None: no level bar
@@ -92,7 +98,22 @@ class ChoiceTile(QRadioButton):
         small = QFont(self.font())
         small.setPointSizeF(HINT_PT)
         sub_h = QFontMetrics(small).height() if self.sub else 0
-        return ICON + ICON_GAP + lines * QFontMetrics(self._name_font()).lineSpacing() + sub_h
+        return (self._icon_h() + ICON_GAP
+                + lines * QFontMetrics(self._name_font()).lineSpacing() + sub_h)
+
+    def _icon_h(self) -> int:
+        return self.art_h if self.art is not None else ICON
+
+    def _picture(self, colour: str) -> QPixmap:
+        """The stacked tile's picture: its art in the current theme (kept until the
+        theme or the screen's scale changes), else its icon."""
+        dpr = self.devicePixelRatioF()
+        if self.art is not None:
+            key = (theme.current_name, dpr)
+            if self._art_pm is None or self._art_pm[:2] != key:
+                self._art_pm = (*key, self.art(self.art_h, dpr))
+            return self._art_pm[2]
+        return icons.icon(self.icon_name, colour).pixmap(QSize(ICON, ICON), dpr)
 
     def needed_height(self) -> int:
         """How tall a stacked tile must be for its name, with PAD above and below:
@@ -161,9 +182,8 @@ class ChoiceTile(QRadioButton):
         p.setPen(QColor(t["text_hi"] if on else t["text"]))
         colour = "accent" if on else "muted"
         if self.stacked:
-            size = ICON
-            pm = icons.icon(self.icon_name, colour).pixmap(QSize(size, size),
-                                                            self.devicePixelRatioF())
+            size = self._icon_h()
+            pm = self._picture(colour)
             small = QFont(self.font())
             small.setPointSizeF(HINT_PT)
             sub_h = QFontMetrics(small).height() if self.sub else 0
@@ -175,7 +195,8 @@ class ChoiceTile(QRadioButton):
             # icon, words and kind centred as one block: even room above and below
             block = self._block(len(lines))
             y0 = max(10.0, (bottom - block) / 2)
-            p.drawPixmap(round((self.width() - size) / 2), round(y0), pm)
+            pm_w = pm.width() / max(pm.devicePixelRatio(), 1e-6)
+            p.drawPixmap(round((self.width() - pm_w) / 2), round(y0), pm)
             words = QRectF(10, y0 + size + ICON_GAP, self.width() - 20,
                            len(lines) * fm.lineSpacing())
             y = words.top()

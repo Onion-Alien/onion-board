@@ -12,6 +12,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.core import backup, trash
 from soundboard.audio import eq, mapped, soundfx
 from soundboard.sounds import library
+from enginemix import fresh_lanes, mix
 
 
 def test_setting_defaults_and_roundtrips(app_dir):
@@ -40,16 +41,17 @@ def test_link_and_copy_share_cache_effects_and_live_playback(app_dir, monkeypatc
     a, b = library.load_sound(linked), library.load_sound(copied)
     np.testing.assert_array_equal(a, b)
     assert library.cache_path(linked.id, soundfx.key(linked.fx)).exists()
-    engines = [engine_with("mon"), engine_with("mon")]
     heard = []
-    for e, data in zip(engines, (a, b)):
+    for data in (a, b):   # one after the other (the engine's lanes are shared)
+        e = engine_with("mon")
+        fresh_lanes(e.native)
         e.sound_speed = speed
         e.sound_fx = {"bass": 12.0}
         e.play("tone", data, 1.0)
         blocks = []
         for __ in range(30):
             out = np.zeros((480, 2), np.float32)
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
             blocks.append(out)
         heard.append(np.concatenate(blocks))
     np.testing.assert_array_equal(*heard)
@@ -117,7 +119,7 @@ def test_local_import_obeys_setting_and_zip_keeps_file(window, qapp, tmp_path, c
 
 
 def test_settings_toggle_applies_and_survives_reload(window):  # noqa: F811
-    d = window.setctl.open_settings("data")
+    d = window.setctl.open_settings("storage")
     assert d.back_btn is not None
     assert d.copy_local_sounds.isChecked()   # on by default
     d.copy_local_sounds.setChecked(False)

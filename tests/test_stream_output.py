@@ -6,12 +6,7 @@ from soundboard.audio.sendfx import SafetyLimiter
 from conftest import devices_done
 from test_engine import engine_with, tone
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
-
-
-def block(e, which, n=480):
-    out = np.zeros((n, 2), np.float32)
-    getattr(e, f"_{which}")(out, n)
-    return out
+from enginemix import block
 
 
 def test_sounds_reach_the_stream_output_clean_and_at_its_volume():
@@ -38,19 +33,18 @@ def test_previews_stay_off_the_stream_and_only_them_skips_the_headphones():
 
 def test_stream_gets_the_mic_only_when_asked_and_sent():
     e = engine_with("obs")
-    e.ring_obs.prefill = 0
     mic = np.full((480, 1), 0.5, np.float32)
-    e._mic(mic)
-    assert block(e, "obs").any()
+
+    def run(blocks=15):              # (the mic ring's cushion, the fades, the limiter's 3 ms)
+        for _ in range(blocks):
+            e._mic(mic)
+            out = block(e, "obs")
+        return out
+    assert run().any()
     e.mic_enabled = False            # "send my mic" unticked: not to the stream either
-    for _ in range(2):               # (it fades out over a block, then the limiter's 3 ms)
-        e._mic(mic)
-        block(e, "obs")
-    e._mic(mic)
-    assert not block(e, "obs").any()
+    assert not run().any()
     e.mic_enabled, e.obs_voice = True, False   # OBS records the mic itself
-    e._mic(mic)
-    assert not block(e, "obs").any()
+    assert not run().any()
 
 
 def test_muted_sends_the_stream_silence_too():
@@ -62,17 +56,18 @@ def test_muted_sends_the_stream_silence_too():
 
 def test_live_radio_and_programs_go_to_the_stream():
     e = engine_with("obs")
-    e.ring_robs.prefill = 0
-    e.feed_radio(np.full((480, 2), 0.25, np.float32))
-    assert not block(e, "obs").any()          # radio not live: only you hear it
+
+    def run(feed, blocks=15):        # (a lane plays a ring once its cushion fills)
+        for _ in range(blocks):
+            feed(np.full((480, 2), 0.25, np.float32))
+            out = block(e, "obs")
+        return out
+    assert not run(e.feed_radio).any()        # radio not live: only you hear it
     e.radio_live = True
-    e.feed_radio(np.full((480, 2), 0.25, np.float32))
-    assert block(e, "obs").any()
+    assert run(e.feed_radio).any()
     src = e.add_aux(("app", "music.exe"))
-    src.ring_obs.prefill = 0
     e.radio_live = False
-    e.feed_aux(src, np.full((480, 2), 0.25, np.float32))
-    assert block(e, "obs").any()
+    assert run(lambda x: e.feed_aux(src, x)).any()
 
 
 def test_closing_the_stream_output_finishes_its_part_of_a_sound():

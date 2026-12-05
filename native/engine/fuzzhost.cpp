@@ -33,7 +33,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 11, RINGS = 35, ABI = 18;   // (3 outputs + 8 Also play on)
+constexpr int LANES = 11, RINGS = 35, ABI = 19;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -255,7 +255,7 @@ struct Params {
     double fx_k[6], fx_volume;
     int fx_on, fx_shelf_key;
     Sos fx_shelf, fx_crunch_lp;
-    int fx_gen, pad3_;
+    int fx_gen, bus_new;
     Sos fx_echo_lp, fx_rev_hp;
     float fx_os[48];
     struct Stage {

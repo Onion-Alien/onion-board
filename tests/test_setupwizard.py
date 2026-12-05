@@ -1289,21 +1289,22 @@ def test_step_bar_follows_the_pages(mic_wizard):
 
 def test_only_a_brand_new_install_is_asked_what_its_for(wizard, app_dir):
     _, wiz = wizard   # an older config (use_mode saved or missing): no question
-    assert not wiz._ask_use and wiz.PAGES == 5
+    assert not wiz._ask_use and wiz.PAGES == 6
     assert Config.from_raw({"version": 2}).use_mode == "normal"
     assert FIRST_START.__func__(Config).use_mode == ""
 
 
-def test_the_first_launch_is_four_steps(mic_wizard):
+def test_the_first_launch_is_five_steps(mic_wizard):
     """The mic and headphones share step 1, then where the sounds go, then "Make it
-    yours" (a look and the language), then the handy switches: nothing is asked
-    before the devices."""
+    yours" (a look and the language), then the sound library, then the handy switches:
+    nothing is asked before the devices."""
     w, wiz = mic_wizard
-    assert wiz._ask_use and wiz.PAGES == 4 and wiz.stack.currentIndex() == wiz.dev_index
-    assert "Step 1 of 4" in wiz.progress.text()
+    assert wiz._ask_use and wiz.PAGES == 5 and wiz.stack.currentIndex() == wiz.dev_index
+    assert "Step 1 of 5" in wiz.progress.text()
     page = wiz.stack.widget(wiz.dev_index)
     assert page.isAncestorOf(wiz.mic_group.buttons()[0]) and page.isAncestorOf(wiz.btn_test)
-    assert wiz.look_index == 2 and wiz.switch_index == wiz.PAGES - 1
+    assert wiz.look_index == 2 and wiz.library_index == 3
+    assert wiz.switch_index == wiz.PAGES - 1
 
 
 def test_the_last_step_picks_the_tabs(mic_wizard):
@@ -1602,6 +1603,8 @@ def test_the_first_launch_ends_on_the_switches(mic_wizard, monkeypatch):
     assert len(wiz.look_cards) == 9
     assert "Next" in wiz.btn_next.text()
     wiz.next_clicked()
+    assert wiz.stack.currentIndex() == wiz.library_index   # how much room sounds take
+    wiz.next_clicked()
     assert wiz.PAGES - 1 == wiz.switch_index == wiz.stack.currentIndex()
     last = wiz.stack.widget(wiz.switch_index)
     for box in (wiz.tab_buttons["voice"], wiz.chk_discord, wiz.chk_low_data, wiz.chk_offline,
@@ -1684,7 +1687,7 @@ def test_on_the_cable_set_up_discord_starts_ticked(mic_wizard):
     w, wiz = mic_wizard
     w.routectl.set_route("cable")
     wiz.go(wiz.switch_index)
-    assert wiz.PAGES == 4 and wiz.chk_discord.isChecked()
+    assert wiz.PAGES == 5 and wiz.chk_discord.isChecked()
     assert "which mic" in wiz.discord_why.text()
     shown = []   # its ⓘ names the mic to pick
     wiz._drop_down = lambda btn, title, text, **k: shown.append(text)
@@ -1714,11 +1717,13 @@ def test_a_later_guide_keeps_the_look_and_tabs_steps(wizard):
     w.cfg.use_mode = "normal"   # "What's it for?" answered long ago
     again = setupwizard.SetupWizard(w)
     try:
-        assert again.look_cards and again.tab_buttons and again.PAGES == 5
-        assert (again.dev_index, again.send_index, again.look_index, again.switch_index,
-                again.discord_index) == (0, 1, 2, 3, 4)
+        assert again.look_cards and again.tab_buttons and again.PAGES == 6
+        assert (again.dev_index, again.send_index, again.look_index, again.library_index,
+                again.switch_index, again.discord_index) == (0, 1, 2, 3, 4, 5)
         assert "Last step" in again.discord_title.text()
         again.go(again.look_index)
+        again.next_clicked()
+        assert again.stack.currentIndex() == again.library_index
         again.next_clicked()
         assert again.stack.currentIndex() == again.switch_index
         again.tab_buttons["radio"].setChecked(True)
@@ -2147,3 +2152,15 @@ def test_esc_never_closes_the_guide(qapp, wizard, devices):
     assert not library.Config.load().setup_done
     wiz.btn_close.click()
     assert library.Config.load().setup_done
+
+
+def test_library_steps_choose_myself_has_the_space_limit(wizard):
+    from soundboard.sounds import space
+    w, wiz = wizard
+    assert wiz.limit_slider.gb() == 0                  # No limit, as before
+    assert "as much room" in wiz.limit_words.text()
+    wiz.limit_slider.slider.setValue(space.STEPS_GB.index(10))
+    assert w.cfg.library_cap_gb == 10
+    assert "asks what to do" in wiz.limit_words.text()
+    wiz._pick_library("small")                         # a preset leaves the limit alone
+    assert w.cfg.library_cap_gb == 10 and wiz.limit_slider.gb() == 10

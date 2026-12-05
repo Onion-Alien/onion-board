@@ -93,7 +93,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 18;
+constexpr int ABI = 19;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -143,7 +143,9 @@ constexpr int WIN = (int)MAX_SPEED * CHUNK + 2 * AA_MAX + 16;   // frames one bl
 constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
 constexpr int PS_HIST = 16800;         // HIST_S of input kept while it's off
 // (room for Redline's farthest: 36 st up at 0.1x with Keep pitch, a ratio of ~80)
-constexpr int PS_INB = 131072, PS_STR = 131072, PS_NEW = 65536;   // frames (down 80x: ~88k in per cut)
+// frames: down 80 semitones takes ~112k in per cut; up 80 (a 101.6x read) starts the resampler
+// ~195k ahead (ps_prime) and adds up to PS_NEW more before a read
+constexpr int PS_INB = 131072, PS_STR = 1 << 18, PS_NEW = 65536;
 constexpr int PS_WORK = (PS_SEEK + 2 * PS_OVL) * CH + PS_SEEK + 1;
 // the live effects (livefx.LiveFx at RATE)
 constexpr int FX_FADE = 1024;          // an effect fading out once its knob is at 0, a flush
@@ -319,7 +321,8 @@ struct Params {
     Sos pa;              // ...its sections (PitchShift._add_stretched)
     FxSet fx;            // the live effects on the sounds bus (Engine.sound_fx)
     int fx_gen;          // flushes asked for (stop all: Engine._fx_gen["sounds"])
-    int pad3_;
+    int bus_new;         // a count: when it moves, the sounds' pitch and effects start over
+                         // at once (the headphones gone over to another way)
     Sos fx_echo_lp;      // Echo's tone (7 kHz) and Reverb's highpass (150 Hz): fixed
     Sos fx_rev_hp;
     float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
@@ -356,7 +359,7 @@ struct ParamBox {
 // writer's clock (PI control on the fill, the read stretched to fit), fades over a run dry,
 // a skip ahead or a fade out asked for, and grows the cushion each time it runs dry.
 struct InRing {
-    float buf[RING_CAP * CH];
+    std::atomic<float *> buf{nullptr};   // RING_CAP frames, made on first use (ring_make)
     std::atomic<i64> w{0};          // frames written (writer)
     std::atomic<i64> r{0};          // frames read (reader)
     std::atomic<int> fade_req{0};   // the source stopped: fade what's queued and drop it
@@ -377,7 +380,7 @@ struct InRing {
 
 // What the lane hands back: one writer (the lane's audio thread), one reader (Python)
 struct OutRing {
-    float buf[RING_CAP * CH];
+    std::atomic<float *> buf{nullptr};   // RING_CAP frames, made when first asked for (ring_make)
     std::atomic<i64> w{0}, r{0};
     std::atomic<i64> dropped{0};   // frames that found it full
 };
@@ -417,6 +420,13 @@ struct Ducker {
     int heard = 0;
 };
 
+// a Pitch's working buffers
+struct PitchBuf {
+    float inb[PS_INB * CH];      // input waiting to be stretched
+    float str[PS_STR * CH];      // stretched, waiting for the resampler (str[0]: before 0)
+    float made[PS_NEW * CH], tmp[PS_NEW * CH];
+};
+
 // engineparts.LivePitch on the sounds bus (voicefx PitchShift with channels=2, Mix 100 %, no
 // formants, autotune or blur): WSOLA, then a cubic read back at the pitch ratio. While off it
 // only keeps the recent input, so switching on starts from real audio and crossfades in.
@@ -428,15 +438,15 @@ struct Pitch {
     double wet_g = 0.0;          // 0 dry .. 1 wet
     float hist[PS_HIST * CH];    // the recent input, a ring: hist_at is its oldest frame
     int hist_at = 0;
-    float inb[PS_INB * CH];      // input waiting to be stretched
+    // its working buffers (PitchBuf, ~3 MB): made on Python's thread the first time the pitch
+    // is asked for (pitch_make), never on an audio thread; until then it only remembers
+    std::atomic<PitchBuf *> buf{nullptr};
     int inb_n = 0;
     float mid[PS_OVL * CH];      // the last sequence's tail
     double skip = 0.0;
-    float str[PS_STR * CH];      // stretched, waiting for the resampler (str[0]: before 0)
     int str_n = 0;
     double ph = 0.0;
     Eq aa;                       // the lowpass (dsp.SmoothSos: switched on mid-stream)
-    float made[PS_NEW * CH], tmp[PS_NEW * CH];
     double work[PS_WORK];
     float fade_in[PS_OVL], fade_out[PS_OVL];
     i64 pads = 0, slows = 0, overruns = 0;
@@ -506,6 +516,7 @@ struct Lane {
     // the chain (the audio thread's alone)
     float glide[G_N];
     int glide_set[G_N];
+    int bus_new = 0;     // Params.bus_new last seen (the audio thread's)
     Eq eq_s, eq_v;
     Dest dest;
     Ducker duck;
@@ -557,7 +568,6 @@ struct Lane {
     // is freed once every lane has been out of mix() since (ob_eng_mixing)
     std::atomic<uint64_t> mixing{0};
     std::atomic<int> running{0};
-    std::atomic<int> epoch{0};
     std::atomic<int> rate{0};
     std::atomic<int> mode{0};   // 0 closed, 1 a device, 2 pulled (ob_eng_render)
     // the device (only the caller's thread touches these)
@@ -567,7 +577,59 @@ struct Lane {
 };
 
 Sound g_sounds[MAX_SOUNDS];
-Lane g_lanes[LANES];   // made when the library loads (no first-call guard on an audio thread)
+// Each lane is made the first time Python's side uses it (lane_get, never on an audio thread)
+// and kept from then on: a lane is ~5 MB and most of the 11 (the Also play on copies) are
+// never used. Made in memory the system hands out as zero pages, so only what's touched is
+// really used.
+std::atomic<Lane *> g_lane[LANES];
+std::atomic<int> g_epoch[LANES];   // one more each time a lane closes (made or not)
+
+// the lane if it's been made (any thread)
+inline Lane *lane_if(int k) { return g_lane[k].load(std::memory_order_acquire); }
+
+// `bytes` of zeroes (nullptr: no memory): straight from the system for anything big, so its
+// untouched pages cost nothing in RAM
+void *big_alloc(size_t bytes) {
+#if defined(_WIN32)
+    return VirtualAlloc(nullptr, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+#else
+    return calloc(1, bytes);
+#endif
+}
+void big_free(void *p) {
+#if defined(_WIN32)
+    if (p)
+        VirtualFree(p, 0, MEM_RELEASE);
+#else
+    free(p);
+#endif
+}
+
+// a ring's frames, made the first time it's used (Python's threads only); kept from then on.
+// false: no memory (it stays silent)
+template <class R> bool ring_make(R &g) {
+    if (g.buf.load(std::memory_order_acquire))
+        return true;
+    float *b = (float *)big_alloc(sizeof(float) * (size_t)RING_CAP * CH);
+    if (!b)
+        return false;
+    float *none = nullptr;
+    if (!g.buf.compare_exchange_strong(none, b, std::memory_order_acq_rel))
+        big_free(b);   // (another thread made it first)
+    return true;
+}
+
+// a pitch shifter's buffers, made the first time it's switched on (Python's threads only)
+void pitch_make(Pitch &s) {
+    if (s.buf.load(std::memory_order_acquire))
+        return;
+    PitchBuf *b = (PitchBuf *)big_alloc(sizeof(PitchBuf));
+    if (!b)
+        return;   // (then it stays off)
+    PitchBuf *none = nullptr;
+    if (!s.buf.compare_exchange_strong(none, b, std::memory_order_acq_rel))
+        big_free(b);
+}
 
 
 inline bool lane_ok(int lane) { return lane >= 0 && lane < LANES; }
@@ -578,11 +640,14 @@ inline bool finite_f(float x) { return x == x && x - x == 0.0f; }
 // `frames` frames (interleaved stereo at RATE) into one of a lane's rings (one writer per
 // ring at a time); the frames taken (fewer when it's full: the reader skips ahead).
 int ring_push(InRing &g, const float *x, int frames) {
+    float *buf = g.buf.load(std::memory_order_acquire);
+    if (!buf)
+        return 0;   // (not made: nothing reads it)
     i64 w = g.w.load(std::memory_order_relaxed);
     i64 space = RING_CAP - (w - g.r.load(std::memory_order_acquire));
     i64 n = frames < space ? frames : space;
     for (i64 i = 0; i < n; ++i) {
-        float *d = g.buf + ((w + i) & (RING_CAP - 1)) * CH;
+        float *d = buf + ((w + i) & (RING_CAP - 1)) * CH;
         float l = x[2 * i], r = x[2 * i + 1];
         d[0] = finite_f(l) ? l : 0.0f;
         d[1] = finite_f(r) ? r : 0.0f;
@@ -995,6 +1060,10 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
         }
         Staged *sg = nullptr;
         if (ps && (sg = stage_of(L, *ps, v)) == nullptr && v.staged) {
+            if (v.stopping) {   // stopped before it was ever heard: nothing to fade out
+                free_voice(v);
+                continue;
+            }
             if (++v.staged > STAGE_WAIT)   // (it never came: as it is)
                 v.staged = 0;
             ++active;   // held where it is until its stage comes
@@ -1152,11 +1221,13 @@ void ring_restart(InRing &g) {   // (the reader's thread, or with no reader runn
 }
 
 inline const float *ring_at(const InRing &g, i64 frame) {
-    return g.buf + (frame & (RING_CAP - 1)) * CH;
+    return g.buf.load(std::memory_order_relaxed) + (frame & (RING_CAP - 1)) * CH;
 }
 
 // n frames of the source into out (frames * 2): true if anything came
 bool ring_read(InRing &g, float *out, int n) {
+    if (!g.buf.load(std::memory_order_acquire))
+        return false;   // (not made: nothing was ever written)
     if (g.clear_req.exchange(0, std::memory_order_acq_rel)) {
         ring_restart(g);
         g.prefill = g.base_prefill;
@@ -1252,7 +1323,7 @@ bool ring_read(InRing &g, float *out, int n) {
         }
     } else {   // m frames stretched to n: Ring.read's cubic, from the frame before
         i64 avail = count < m + 2 ? count : m + 2;
-        ob_ring_cubic(g.buf, RING_CAP, CH, r & (RING_CAP - 1), avail, g.last, m, n, out);
+        ob_ring_cubic(g.buf.load(std::memory_order_relaxed), RING_CAP, CH, r & (RING_CAP - 1), avail, g.last, m, n, out);
     }
     const float *lf = ring_at(g, r + m - 1);
     g.last[0] = lf[0];
@@ -1588,6 +1659,7 @@ void ps_remember(Pitch &s, const float *x, int n) {
 // consume inb into s.made, (seq - ovl) frames a sequence at 1 / tempo the speed; returns
 // the frames made (PitchShift._stretch)
 int ps_stretch(Pitch &s, double tempo) {
+    PitchBuf &b = *s.buf.load(std::memory_order_relaxed);
     const int body = PS_SEQ - PS_OVL, need = ps_need(tempo);
     int made = 0, off = 0;
     while (s.inb_n - off >= need) {
@@ -1595,11 +1667,11 @@ int ps_stretch(Pitch &s, double tempo) {
             ++s.overruns;
             break;
         }
-        int k = ob_splice(s.inb + (size_t)off * CH, CH, s.mid, PS_OVL, PS_SEEK, s.work, PS_WORK);
+        int k = ob_splice(b.inb + (size_t)off * CH, CH, s.mid, PS_OVL, PS_SEEK, s.work, PS_WORK);
         if (k < 0)
             k = 0;
-        const float *q = s.inb + (size_t)(off + k) * CH;
-        float *o = s.made + (size_t)made * CH;
+        const float *q = b.inb + (size_t)(off + k) * CH;
+        float *o = b.made + (size_t)made * CH;
         for (int i = 0; i < PS_OVL; ++i)
             for (int c = 0; c < CH; ++c)
                 o[i * CH + c] = s.mid[i * CH + c] * s.fade_out[i] + q[i * CH + c] * s.fade_in[i];
@@ -1613,7 +1685,7 @@ int ps_stretch(Pitch &s, double tempo) {
     }
     if (off) {
         s.inb_n -= off;
-        memmove(s.inb, s.inb + (size_t)off * CH, sizeof(float) * (size_t)s.inb_n * CH);
+        memmove(b.inb, b.inb + (size_t)off * CH, sizeof(float) * (size_t)s.inb_n * CH);
     }
     return made;
 }
@@ -1621,19 +1693,21 @@ int ps_stretch(Pitch &s, double tempo) {
 // what the stretcher made onto the resampler's queue, lowpassed while it reads faster than 1
 // (the lowpass fades in and out: PitchShift._add_stretched)
 void ps_add(Pitch &s, int k) {
+    PitchBuf &b = *s.buf.load(std::memory_order_relaxed);
     bool up = s.ratio > 1.02;
     if (up || s.aa.on || s.aa.pos >= 0)
-        smooth_run(s.aa, s.made, s.tmp, k, up, s.aa_key, s.aa_sos);
+        smooth_run(s.aa, b.made, b.tmp, k, up, s.aa_key, s.aa_sos);
     if (s.str_n + k > PS_STR) {
         ++s.overruns;
         k = PS_STR - s.str_n;
     }
-    memcpy(s.str + (size_t)s.str_n * CH, s.made, sizeof(float) * (size_t)k * CH);
+    memcpy(b.str + (size_t)s.str_n * CH, b.made, sizeof(float) * (size_t)k * CH);
     s.str_n += k;
 }
 
 // n frames read from the queue at `ratio` (PitchShift._resample)
 void ps_resample(Pitch &s, double ratio, int n, float *y) {
+    PitchBuf &b = *s.buf.load(std::memory_order_relaxed);
     const double ph = s.ph;
     i64 need = (i64)(1.0 + ph + (double)(n - 1) * ratio) + 3;
     if (s.str_n < need && n > 1) {
@@ -1650,53 +1724,55 @@ void ps_resample(Pitch &s, double ratio, int n, float *y) {
             ++s.overruns;
             need = PS_STR;
         }
-        std::memset(s.str + (size_t)s.str_n * CH, 0, sizeof(float) * (size_t)(need - s.str_n) * CH);
+        std::memset(b.str + (size_t)s.str_n * CH, 0, sizeof(float) * (size_t)(need - s.str_n) * CH);
         s.str_n = (int)need;
         ++s.pads;
     }
-    if (ob_cubic(s.str, s.str_n, CH, 1.0 + ph, ratio, 0, n, 1.0f, 0, y) != 0)
+    if (ob_cubic(b.str, s.str_n, CH, 1.0 + ph, ratio, 0, n, 1.0f, 0, y) != 0)
         std::memset(y, 0, sizeof(float) * (size_t)n * CH);
     double nph = ph + (double)n * ratio;
     i64 cut = (i64)nph;
     if (cut > s.str_n)
         cut = s.str_n;
     s.str_n -= (int)cut;
-    memmove(s.str, s.str + (size_t)cut * CH, sizeof(float) * (size_t)s.str_n * CH);
+    memmove(b.str, b.str + (size_t)cut * CH, sizeof(float) * (size_t)s.str_n * CH);
     s.ph = nph - (double)cut;
 }
 
 // start at s.ratio with the recent input already stretched, so the resampler's head start
 // is real audio, not silence (PitchShift._reset and _prime)
 void ps_prime(Pitch &s) {
+    PitchBuf &b = *s.buf.load(std::memory_order_relaxed);
     const double ratio = s.ratio;
     s.inb_n = 0;
     std::memset(s.mid, 0, sizeof s.mid);
     s.skip = 0.0;
     const double head = (double)ps_need(1.0 / ratio) * ratio;
-    s.str_n = (int)head + 5;
-    std::memset(s.str, 0, sizeof(float) * (size_t)s.str_n * CH);
+    s.str_n = (int)head + 5 < PS_STR - PS_NEW ? (int)head + 5 : PS_STR - PS_NEW;
+    std::memset(b.str, 0, sizeof(float) * (size_t)s.str_n * CH);
     s.ph = 0.0;
     const int headn = s.str_n;
     i64 k = ps_need(1.0 / ratio) + (i64)((double)(headn + PS_SEQ) / ratio);
     int take = (int)(k < PS_HIST ? k : PS_HIST);
     int from = ((s.hist_at - take) % PS_HIST + PS_HIST) % PS_HIST;
     int a = take < PS_HIST - from ? take : PS_HIST - from;
-    memcpy(s.inb, s.hist + (size_t)from * CH, sizeof(float) * (size_t)a * CH);
-    memcpy(s.inb + (size_t)a * CH, s.hist, sizeof(float) * (size_t)(take - a) * CH);
+    memcpy(b.inb, s.hist + (size_t)from * CH, sizeof(float) * (size_t)a * CH);
+    memcpy(b.inb + (size_t)a * CH, s.hist, sizeof(float) * (size_t)(take - a) * CH);
     s.inb_n = take;
     int made = ps_stretch(s, 1.0 / ratio);
     if (made)
         ps_add(s, made);
     i64 keep = headn - (i64)((double)s.inb_n * ratio);
     keep = keep < 0 ? 0 : (keep > s.str_n ? s.str_n : keep);
-    memmove(s.str, s.str + (size_t)(s.str_n - keep) * CH, sizeof(float) * (size_t)keep * CH);
+    memmove(b.str, b.str + (size_t)(s.str_n - keep) * CH, sizeof(float) * (size_t)keep * CH);
     s.str_n = (int)keep;
 }
 
 // the live pitch on the sounds bus, x in place (LivePitch.process): off, it only keeps the
 // recent input; switched on or off it crossfades over PS_XF
 void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) {
-    const bool on = fabs(st) >= 0.01;
+    PitchBuf *pb = s.buf.load(std::memory_order_acquire);
+    const bool on = fabs(st) >= 0.01 && pb;   // (its buffers not made: it stays off)
     if (!on && !s.running) {
         ps_remember(s, x, n);
         return;
@@ -1715,12 +1791,12 @@ void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) 
     int room = PS_INB - s.inb_n, take = n < room ? n : room;
     if (take < n)
         ++s.overruns;
-    memcpy(s.inb + (size_t)s.inb_n * CH, x, sizeof(float) * (size_t)take * CH);
+    memcpy(pb->inb + (size_t)s.inb_n * CH, x, sizeof(float) * (size_t)take * CH);
     s.inb_n += take;
     int made = ps_stretch(s, 1.0 / ratio);
     if (made)
         ps_add(s, made);
-    float *wet = s.tmp;
+    float *wet = pb->tmp;
     ps_resample(s, ratio, n, wet);
     const double g0 = s.wet_g, target = on ? 1.0 : 0.0;
     if (g0 == target) {
@@ -2228,13 +2304,16 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
 
 // a block into the take's ring (full: dropped, and counted)
 void take_write(OutRing &g, const float *x, int n) {
+    float *buf = g.buf.load(std::memory_order_acquire);
+    if (!buf)
+        return;   // (not made: nobody reads it)
     i64 w = g.w.load(std::memory_order_relaxed);
     if (RING_CAP - (w - g.r.load(std::memory_order_acquire)) < n) {
         g.dropped.fetch_add(n, std::memory_order_relaxed);
         return;
     }
     for (int i = 0; i < n; ++i) {
-        float *d = g.buf + ((w + i) & (RING_CAP - 1)) * CH;
+        float *d = buf + ((w + i) & (RING_CAP - 1)) * CH;
         d[0] = x[2 * i];
         d[1] = x[2 * i + 1];
     }
@@ -2250,6 +2329,22 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     // as it is (EngineRender._sounds)
     float *snd = L->snd;
     memset(snd, 0, bytes);
+    if (p.bus_new != L->bus_new) {   // nothing of the old way rings on
+        L->bus_new = p.bus_new;
+        ps_reset(L->pitch);
+        L->fx.made = 0;   // (fx_bus clears it when it's next on)
+        for (auto &v : L->voices)   // at their new gains at once (the lane comes in from
+            if (v.handle)           // silence), not gliding there through the clean effects
+                v.gnow = v.gain;
+        // the limiters' and the mono's look-ahead held the old way's last few ms at full
+        // volume (the headphones' volume comes after them): emptied, and the new way comes
+        // into them from silence too, so nothing old plays on or jumps in after the switch
+        L->lim_fresh = L->mono_fresh = 1;   // (not the safety: it comes after the volume)
+        L->dest.key = -1;
+        mono_reset(L->dest.mono);
+        L->glide[G_SEND] = 0.0f;
+        L->glide_set[G_SEND] = 1;
+    }
     *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
     fx_bus(L->fx, p.fx, p.fx_gen, p, snd, n);
@@ -2408,9 +2503,9 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         take_write(L->tapr, L->tapb, n);
     for (int k = 0; k < MAX_COPIES; ++k)   // Also play on (CableTap): the same, on each device
         if ((p.copies >> k) & 1) {
-            Lane &C = g_lanes[LANE_COPY + k];
-            if (&C != L && C.mode.load(std::memory_order_acquire) != 0)
-                ring_push(C.rings[RING_SENT], L->tapb, n);
+            Lane *C = lane_if(LANE_COPY + k);
+            if (C && C != L && C->mode.load(std::memory_order_acquire) != 0)
+                ring_push(C->rings[RING_SENT], L->tapb, n);
         }
     return pk;
 }
@@ -2426,7 +2521,9 @@ void mix(Lane *L, float *out, int frames) {
 void mix_in(Lane *L, float *out, int frames) {
     take_commands(L);
     ParamBox &pb = L->params;
-    if (pb.mid.load(std::memory_order_acquire) & ParamBox::DIRTY) {
+    // (seq_cst, after mix's count: settings sent before ob_eng_mixing read an even count are
+    // seen here; EngineNative times the headphones' switch by it)
+    if (pb.mid.load(std::memory_order_seq_cst) & ParamBox::DIRTY) {
         pb.front = pb.mid.exchange(pb.front, std::memory_order_acq_rel) & 3;
         if (!L->have_params) {   // the first real settings: no glide from the defaults
             L->have_params = 1;
@@ -2468,6 +2565,13 @@ void on_note(const ma_device_notification *n) {
         L->running.store(1, std::memory_order_release);
 }
 
+bool push(Lane *L, const Cmd &m);
+// onto lane's queue; a lane never made is closed: nothing plays there (1, as a closed lane's
+// queue is dropped when it opens)
+int push_to(int lane, const Cmd &m) {
+    Lane *L = lane_if(lane);
+    return L ? push(L, m) : 1;
+}
 bool push(Lane *L, const Cmd &m) {
     u32 h = L->head.load(std::memory_order_relaxed);
     if (h - L->tail.load(std::memory_order_acquire) >= (u32)QUEUE) {
@@ -2574,8 +2678,9 @@ void close_lane(Lane *L) {
     }
     L->mode.store(0, std::memory_order_release);
     L->running.store(0, std::memory_order_release);
+    L->open_way.store(-1, std::memory_order_relaxed);
     reset(L);
-    L->epoch.fetch_add(1, std::memory_order_acq_rel);
+    g_epoch[L->id].fetch_add(1, std::memory_order_acq_rel);
 }
 
 bool same_name(const char *a, const char *b) {
@@ -2595,20 +2700,43 @@ struct Init {
     Init() {
         i64 rb = ob_reverb_bytes(RATE);
         g_rev_bytes = rb > 0 && rb <= (i64)sizeof(double) * REV_WORDS ? rb : 0;
-        Params d = default_params();
-        for (int k = 0; k < LANES; ++k) {
-            Lane &L = g_lanes[k];
-            L.id = k;
-            for (auto &s : L.params.slot)
-                s = d;
-            for (auto &kk : L.kills)
-                kk.store(0, std::memory_order_relaxed);
-            for (auto &v : L.voices)
-                v.handle = 0;
-            reset(&L);
-        }
     }
 } g_init;
+
+// Lane k, made the first time it's wanted (Python's threads only: never an audio thread).
+// nullptr: no memory for it.
+Lane *lane_get(int k) {
+    if (Lane *L = lane_if(k))
+        return L;
+    void *mem = big_alloc(sizeof(Lane));
+    if (!mem)
+        return nullptr;
+    Lane *L = new (mem) Lane;   // (default-initialised: the rest is the zeroes it came as)
+    L->id = k;
+    Params d = default_params();
+    for (auto &s : L->params.slot)
+        s = d;
+    for (auto &kk : L->kills)
+        kk.store(0, std::memory_order_relaxed);
+    for (auto &v : L->voices)
+        v.handle = 0;
+    reset(L);
+    Lane *none = nullptr;
+    if (!g_lane[k].compare_exchange_strong(none, L, std::memory_order_acq_rel)) {
+        L->~Lane();
+        big_free(mem);
+        return none;   // (another thread made it first)
+    }
+    return L;
+}
+
+// a lane opened or pulled: the rings every lane reads made now (a program's when it's first
+// written): the mic pump and the Also play on copies push into them from audio threads
+void open_rings(Lane *L) {
+    ring_make(L->rings[RING_RADIO]);
+    ring_make(L->rings[RING_MIC]);
+    ring_make(L->rings[RING_SENT]);
+}
 
 // ------------------------------------------------------------------ the mic effect's pump
 //
@@ -2817,6 +2945,19 @@ struct Pump {
 
 Pump g_pump;
 
+// Python's mic thread waits on this for the next block it's handed (ob_mp_wait) instead of
+// looking every 2 ms: an auto-reset event, made once by ob_mp_start (before the pump's thread
+// starts) and kept. Elsewhere: none, Python looks as before.
+#if defined(_WIN32)
+HANDLE g_bell = nullptr;
+inline void ring_bell() {
+    if (g_bell)
+        SetEvent(g_bell);
+}
+#else
+inline void ring_bell() {}
+#endif
+
 inline u32 ld32(int off) { return __atomic_load_n((u32 *)(g_pump.base + off), __ATOMIC_ACQUIRE); }
 inline i64 ld64(int off) {
     return (i64)__atomic_load_n((uint64_t *)(g_pump.base + off), __ATOMIC_ACQUIRE);
@@ -2878,6 +3019,7 @@ void to_python(const Block &b, bool zeros) {
         else
             memcpy(d.x, b.x, sizeof(float) * (size_t)b.n * CH);
         P.qhead.store(h + 1, std::memory_order_release);
+        ring_bell();
     } else {
         P.st[ST_LOST].fetch_add(1, std::memory_order_relaxed);   // Python is far behind
     }
@@ -2957,6 +3099,10 @@ bool take_mic() {
     const int most = P.rs.src ? (int)floor((Pump::ROUT - 4) * P.rs.step) : BLOCK;
     while (gap > 0 && P.pn < PENDING) {
         int m = gap < most ? (int)gap : most;
+        if (P.rs.src && m > Rs::HIST - P.rs.hn)
+            m = Rs::HIST - P.rs.hn;   // (rin and the filter's history hold HIST frames: a very fast mic)
+        if (m <= 0)
+            break;
         if (P.rs.src && PENDING - P.pn < (int)((m / P.rs.step + 2) / BLOCK) + 1)
             break;   // (room for all it makes)
         float *into = P.rs.src ? P.rin : P.pend[(P.pstart + P.pn) % PENDING].x;
@@ -3048,7 +3194,7 @@ void write_ring(const float *mono, int n) { write_ring_at(mono, n); }
 // own clock, the lane with no mic in (as Python's pump renders it while the mic is stopped).
 void emit(const Block &b) {
     Pump &P = g_pump;
-    Lane *L = &g_lanes[P.lane];
+    Lane *L = lane_if(P.lane);   // (made: ob_mp_start needs it pulled)
     int n = b.n;
     L->mic_feed = b.live ? P.voice : nullptr;
     mix(L, P.out, n);
@@ -3119,8 +3265,9 @@ int mic_channels(const float *x, int n) {
 // (EngineBus._howling); Python sees it in ob_mp_howled and unticks the switch.
 void hear(const Block &b, int n, int dead) {
     Pump &P = g_pump;
-    Lane &H = g_lanes[LANE_HEAR];
-    int on = P.f_hear.load(std::memory_order_acquire) && H.mode.load(std::memory_order_acquire);
+    Lane *H = lane_if(LANE_HEAR);
+    int on = P.f_hear.load(std::memory_order_acquire) && H &&
+             H->mode.load(std::memory_order_acquire);
     if (on) {
         if (!P.hear_was && P.howl)
             ob_howl_reset(P.howl);
@@ -3131,10 +3278,10 @@ void hear(const Block &b, int n, int dead) {
             ob_howl_reset(P.howl);
             P.f_hear.store(0, std::memory_order_release);
             P.howled.store(1, std::memory_order_release);
-            H.rings[RING_MIC].clear_req.store(1, std::memory_order_release);
+            H->rings[RING_MIC].clear_req.store(1, std::memory_order_release);
             on = 0;
         } else {
-            ring_push(H.rings[RING_MIC], P.voice, n);
+            ring_push(H->rings[RING_MIC], P.voice, n);
         }
     }
     P.hear_was = on;
@@ -3299,6 +3446,7 @@ void loop() {
     emit_ready(true);   // what was taken goes out: the clean mic stays in step
     P.pos_pub.store(P.mic_pos, std::memory_order_release);
     P.state.store(OFF, std::memory_order_release);
+    ring_bell();
 }
 
 #if defined(_WIN32)
@@ -3340,7 +3488,8 @@ void pump_off(int lane) {
     P.run.store(0, std::memory_order_release);
     mp::join();
     if (P.base) {
-        g_lanes[P.lane].want_active.store(0, std::memory_order_relaxed);
+        if (Lane *L = lane_if(P.lane))
+            L->want_active.store(0, std::memory_order_relaxed);
         P.base = nullptr;
     }
     P.state.store(mp::OFF, std::memory_order_release);
@@ -3450,7 +3599,10 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
 OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_ms) {
     if (!lane_ok(lane))
         return -1;
-    Lane *L = &g_lanes[lane];
+    Lane *L = lane_get(lane);
+    if (!L)
+        return -3;
+    open_rings(L);
     int r = -3;
     bool there = false;   // the named device was found (it won't open): the default may stand in
     for (int k = 0; k < OPEN_N; ++k) {
@@ -3475,7 +3627,8 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
 // The way the lane's device opened (0 as asked, 1 a bigger buffer, then ob_eng_open_ways'
 // names in order), -1 not open.
 OB_API int ob_eng_open_way(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].open_way.load(std::memory_order_relaxed) : -1;
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->open_way.load(std::memory_order_relaxed) : -1;
 }
 
 // The ways ob_eng_open tries, in order, as a "|"-separated list of names into `out`.
@@ -3499,28 +3652,37 @@ OB_API void ob_eng_open_fail(u32 mask) { g_open_fail.store(mask, std::memory_ord
 // Close the lane's stream (waits for its thread), then let go of its voices and start its
 // chain and rings over.
 OB_API void ob_eng_close(int lane) {
-    if (lane_ok(lane))
-        close_lane(&g_lanes[lane]);
+    if (!lane_ok(lane))
+        return;
+    if (Lane *L = lane_if(lane))
+        close_lane(L);
+    else
+        g_epoch[lane].fetch_add(1, std::memory_order_acq_rel);   // (never made: closed already)
 }
 
 // The lane with no device: its blocks come from ob_eng_render on the caller's thread.
 OB_API int ob_eng_pull(int lane) {
     if (!lane_ok(lane))
         return -1;
-    Lane *L = &g_lanes[lane];
+    Lane *L = lane_get(lane);
+    if (!L)
+        return -1;
     close_lane(L);
+    open_rings(L);
     L->mode.store(2, std::memory_order_release);
     return 0;
 }
 
 OB_API int ob_eng_running(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].running.load(std::memory_order_acquire) : 0;
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->running.load(std::memory_order_acquire) : 0;
 }
 OB_API int ob_eng_epoch(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].epoch.load(std::memory_order_acquire) : 0;
+    return lane_ok(lane) ? g_epoch[lane].load(std::memory_order_acquire) : 0;
 }
 OB_API int ob_eng_device_rate(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].rate.load(std::memory_order_relaxed) : 0;
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->rate.load(std::memory_order_relaxed) : 0;
 }
 
 // Register a sound: `frames` frames of interleaved stereo at 48 kHz, float32 (i16 = 0) or
@@ -3600,7 +3762,7 @@ OB_API void ob_eng_mixing(uint64_t *out) {
     if (!out)
         return;
     for (int k = 0; k < LANES; ++k)
-        out[k] = g_lanes[k].mixing.load(std::memory_order_seq_cst);
+        out[k] = lane_if(k) ? lane_if(k)->mixing.load(std::memory_order_seq_cst) : 0;
 }
 
 // Samples read from paged sounds' seconds that weren't in yet (played as silence).
@@ -3619,8 +3781,8 @@ OB_API int ob_eng_unload(int sound) {
     // let go of): with a queue full, nothing is asked and the caller tries again later.
     // (This thread is the queues' only writer: room found here is still there below.)
     for (int k = 0; k < LANES; ++k) {
-        Lane *L = &g_lanes[k];
-        if (L->mode.load(std::memory_order_acquire) != 0 &&
+        Lane *L = lane_if(k);
+        if (L && L->mode.load(std::memory_order_acquire) != 0 &&
             L->head.load(std::memory_order_relaxed) - L->tail.load(std::memory_order_acquire) >=
                 (u32)QUEUE)
             return 0;
@@ -3631,8 +3793,8 @@ OB_API int ob_eng_unload(int sound) {
     // one more than the lanes asked, given back below: no lane can finish it meanwhile
     snd.unloads.store(1, std::memory_order_release);
     for (int k = 0; k < LANES; ++k) {
-        Lane *L = &g_lanes[k];
-        if (L->mode.load(std::memory_order_acquire) == 0)
+        Lane *L = lane_if(k);
+        if (!L || L->mode.load(std::memory_order_acquire) == 0)
             continue;   // closed: none of its voices plays it (reset let them go)
         snd.unloads.fetch_add(1, std::memory_order_acq_rel);
         push(L, m);
@@ -3691,7 +3853,7 @@ OB_API int ob_eng_play(int lane, u32 handle, int sound, float gain, int flags, i
     m.b = clampf(fade_in, 0.0f, 60.0f);
     m.c = clampf(fade_out, 0.0f, 60.0f);
     m.speed = speed;
-    return push(&g_lanes[lane], m);
+    return push_to(lane, m);
 }
 
 // Voice `handle`'s volume line on `lane` (volumeline.points placed over the sound: `n` rows of
@@ -3700,7 +3862,9 @@ OB_API int ob_eng_play(int lane, u32 handle, int sound, float gain, int flags, i
 OB_API int ob_eng_line(int lane, u32 handle, const double *pts, int n) {
     if (!lane_ok(lane) || !handle || n < 0 || n == 1 || n > MAX_LINE || (n && !pts))
         return 0;
-    Lane *L = &g_lanes[lane];
+    Lane *L = lane_if(lane);
+    if (!L)
+        return 1;   // (never made: closed, no voice to have it)
     u32 h = L->lhead.load(std::memory_order_relaxed);
     if (h - L->ltail.load(std::memory_order_acquire) >= (u32)LINE_Q)
         return 0;
@@ -3730,7 +3894,7 @@ OB_API int ob_eng_stop(int lane, u32 handle, float fade) {
     m.op = STOP;
     m.handle = handle;
     m.a = clampf(fade, 0.0f, 60.0f);
-    return push(&g_lanes[lane], m);
+    return push_to(lane, m);
 }
 
 OB_API int ob_eng_pause(int lane, u32 handle, int paused) {
@@ -3740,7 +3904,7 @@ OB_API int ob_eng_pause(int lane, u32 handle, int paused) {
     m.op = PAUSE;
     m.handle = handle;
     m.flag = paused != 0;
-    return push(&g_lanes[lane], m);
+    return push_to(lane, m);
 }
 
 // Jump to `frac` (0..1) of the way through.
@@ -3751,7 +3915,7 @@ OB_API int ob_eng_seek(int lane, u32 handle, float frac) {
     m.op = SEEK;
     m.handle = handle;
     m.a = clampf(frac, 0.0f, 1.0f);
-    return push(&g_lanes[lane], m);
+    return push_to(lane, m);
 }
 
 OB_API int ob_eng_gain(int lane, u32 handle, float gain) {
@@ -3761,7 +3925,7 @@ OB_API int ob_eng_gain(int lane, u32 handle, float gain) {
     m.op = GAIN;
     m.handle = handle;
     m.a = clampf(gain, 0.0f, MAX_GAIN);
-    return push(&g_lanes[lane], m);
+    return push_to(lane, m);
 }
 
 // Source frames per output frame (0.25..4), read with a straight line between frames.
@@ -3772,7 +3936,7 @@ OB_API int ob_eng_speed(int lane, u32 handle, double speed) {
     m.op = SPEED;
     m.handle = handle;
     m.speed = speed;
-    return push(&g_lanes[lane], m);
+    return push_to(lane, m);
 }
 
 // Fade voice `handle` out at once, from any thread (a Python audio thread too): no queue,
@@ -3780,7 +3944,10 @@ OB_API int ob_eng_speed(int lane, u32 handle, double speed) {
 OB_API int ob_eng_kill(int lane, u32 handle) {
     if (!lane_ok(lane) || !handle)
         return 0;
-    for (auto &k : g_lanes[lane].kills) {
+    Lane *KL = lane_if(lane);
+    if (!KL)
+        return 1;   // (never made: nothing plays there)
+    for (auto &k : KL->kills) {
         u32 free_ = 0;
         if (k.compare_exchange_strong(free_, handle, std::memory_order_acq_rel))
             return 1;
@@ -3833,14 +4000,19 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
             e.fx.crunch_lp.n < 0 || e.fx.crunch_lp.n > MAX_SEC)
             return 0;
     // a slot for each sound sent with its own stage, made here (never on the audio thread)
-    Lane &PL = g_lanes[lane];
+    Lane *PLp = lane_get(lane);
+    if (!PLp)
+        return 0;
+    Lane &PL = *PLp;
     int want = 0;
     for (const StageSet &e : p->stage)
         want += e.handle != 0;
     for (int k = PL.nstaged.load(std::memory_order_relaxed); k < want; ++k) {
-        Staged *sg = new (std::nothrow) Staged();
-        if (!sg)
+        void *mem = big_alloc(sizeof(Staged));   // (zeroes, untouched pages cost no RAM)
+        if (!mem)
             break;   // (then fewer: the rest play as they are)
+        Staged *sg = new (mem) Staged;
+        pitch_make(sg->pitch);
         PL.staged[k].store(sg, std::memory_order_relaxed);
         PL.nstaged.store(k + 1, std::memory_order_release);
     }
@@ -3901,6 +4073,8 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     for (float &f : dst.fx_os)
         if (!finite_f(f))
             f = 0.0f;
+    if (!finite_d(dst.mono_tune[0]) || !finite_d(dst.mono_tune[1]) || !finite_d(dst.mono_tune[2]))
+        dst.mono_tune[0] = -0.35, dst.mono_tune[1] = -0.10, dst.mono_tune[2] = 1.4125;
     for (Sos *s : {&dst.eq, &dst.lp, &dst.bp, &dst.cut, &dst.ceil, &dst.pa, &dst.fx.shelf,
                    &dst.fx.crunch_lp, &dst.fx_echo_lp, &dst.fx_rev_hp})
         for (int k = 0; k < s->n; ++k)
@@ -3910,14 +4084,31 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
     for (double &c : dst.mono_coef)
         if (!finite_d(c))
             c = 0.0;
-    pb.back = pb.mid.exchange(pb.back | ParamBox::DIRTY, std::memory_order_acq_rel) & 3;
+    // what these settings use, made before the audio thread sees them (never made there)
+    if (fabs(dst.pitch_st) >= 0.01)
+        pitch_make(PL.pitch);
+    for (int b = 0; b < BUS_N; ++b)
+        if (dst.live[b].pitch_st != 0.0)
+            pitch_make(PL.bus_pitch[b]);
+    if (dst.take)
+        ring_make(PL.take);
+    if (dst.tap)
+        ring_make(PL.tapr);
+    for (int k = 0; k < MAX_COPIES; ++k)
+        if ((dst.copies >> k) & 1) {
+            Lane *C = lane_get(LANE_COPY + k);
+            if (C)
+                ring_make(C->rings[RING_SENT]);
+        }
+    pb.back = pb.mid.exchange(pb.back | ParamBox::DIRTY, std::memory_order_seq_cst) & 3;
     return 1;
 }
 
 // The lane is heard (1) or not (0: Python's own stream is): it fades over 10 ms.
 OB_API void ob_eng_active(int lane, int on) {
     if (lane_ok(lane))
-        g_lanes[lane].want_active.store(on != 0, std::memory_order_relaxed);
+        if (Lane *L = lane_if(lane))
+            L->want_active.store(on != 0, std::memory_order_relaxed);
 }
 
 // Push `frames` frames (interleaved stereo float32 at 48 kHz) into one of the lane's rings
@@ -3926,14 +4117,20 @@ OB_API void ob_eng_active(int lane, int on) {
 OB_API int ob_eng_write(int lane, int ring, const float *x, int frames) {
     if (!lane_ok(lane) || ring < 0 || ring >= RINGS || !x || frames <= 0 || frames > MAX_BLOCK)
         return 0;
-    return ring_push(g_lanes[lane].rings[ring], x, frames);
+    Lane *L = lane_get(lane);
+    if (!L || !ring_make(L->rings[ring]))
+        return 0;
+    return ring_push(L->rings[ring], x, frames);
 }
 
 // The source stopped (1: what's queued fades out over 4 ms) or starts over (2: dropped).
 OB_API void ob_eng_ring_end(int lane, int ring, int how) {
     if (!lane_ok(lane) || ring < 0 || ring >= RINGS)
         return;
-    InRing &g = g_lanes[lane].rings[ring];
+    Lane *L = lane_if(lane);
+    if (!L)
+        return;
+    InRing &g = L->rings[ring];
     (how == 2 ? g.clear_req : g.fade_req).store(1, std::memory_order_release);
 }
 
@@ -3941,7 +4138,12 @@ OB_API void ob_eng_ring_end(int lane, int ring, int how) {
 OB_API void ob_eng_ring_stats(int lane, int ring, i64 *out) {
     if (!out || !lane_ok(lane) || ring < 0 || ring >= RINGS)
         return;
-    InRing &g = g_lanes[lane].rings[ring];
+    Lane *L = lane_if(lane);
+    if (!L) {
+        out[0] = out[1] = out[2] = 0;
+        return;
+    }
+    InRing &g = L->rings[ring];
     out[0] = g.underruns.load(std::memory_order_relaxed);
     out[1] = g.overflows.load(std::memory_order_relaxed);
     out[2] = g.w.load(std::memory_order_acquire) - g.r.load(std::memory_order_acquire);
@@ -3953,11 +4155,14 @@ OB_API void ob_eng_ring_stats(int lane, int ring, i64 *out) {
 int out_read(OutRing &g, float *out, int frames, i64 *dropped) {
     if (dropped)
         *dropped = g.dropped.load(std::memory_order_relaxed);
+    const float *buf = g.buf.load(std::memory_order_acquire);
+    if (!buf)
+        return 0;
     i64 r = g.r.load(std::memory_order_relaxed);
     i64 have = g.w.load(std::memory_order_acquire) - r;
     int n = (int)(have < frames ? have : frames);
     for (int i = 0; i < n; ++i) {
-        const float *s = g.buf + ((r + i) & (RING_CAP - 1)) * CH;
+        const float *s = buf + ((r + i) & (RING_CAP - 1)) * CH;
         out[2 * i] = s[0];
         out[2 * i + 1] = s[1];
     }
@@ -3968,7 +4173,13 @@ int out_read(OutRing &g, float *out, int frames, i64 *dropped) {
 OB_API int ob_eng_take(int lane, float *out, int frames, i64 *dropped) {
     if (!lane_ok(lane) || frames < 0 || (frames && !out))
         return 0;
-    return out_read(g_lanes[lane].take, out, frames, dropped);
+    Lane *L = lane_if(lane);
+    if (!L) {
+        if (dropped)
+            *dropped = 0;
+        return 0;
+    }
+    return out_read(L->take, out, frames, dropped);
 }
 
 // Read up to `frames` frames of what the lane played since the last call (Params.tap: as it
@@ -3977,16 +4188,24 @@ OB_API int ob_eng_take(int lane, float *out, int frames, i64 *dropped) {
 OB_API int ob_eng_tap(int lane, float *out, int frames, i64 *dropped) {
     if (!lane_ok(lane) || frames < 0 || (frames && !out))
         return 0;
-    return out_read(g_lanes[lane].tapr, out, frames, dropped);
+    Lane *L = lane_if(lane);
+    if (!L) {
+        if (dropped)
+            *dropped = 0;
+        return 0;
+    }
+    return out_read(L->tapr, out, frames, dropped);
 }
 
 OB_API float ob_eng_peak(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].peak.load(std::memory_order_relaxed) : 0.0f;
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->peak.load(std::memory_order_relaxed) : 0.0f;
 }
 // the loudest of what played on the lane's last block, before the mic (EngineBus._bus's
 // `play`: the sounds after their volume, the radio and each program at theirs)
 OB_API float ob_eng_playing(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].play.load(std::memory_order_relaxed) : 0.0f;
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->play.load(std::memory_order_relaxed) : 0.0f;
 }
 // The voice changer's chain (obvoice.cpp, made at RATE) the lane runs its pad sounds through,
 // after the live pitch and effects (a voice on your sounds), or nullptr: none. The chain stays
@@ -3994,18 +4213,27 @@ OB_API float ob_eng_playing(int lane) {
 OB_API int ob_eng_sound_voice(int lane, void *chain) {
     if (!lane_ok(lane) || (chain && ob_vc_rate(chain) != RATE))
         return 0;
-    g_lanes[lane].svoice.store(chain, std::memory_order_release);
+    Lane *L = chain ? lane_get(lane) : lane_if(lane);
+    if (!L)
+        return chain ? 0 : 1;
+    L->svoice.store(chain, std::memory_order_release);
     return 1;
 }
 OB_API int ob_eng_voices(int lane) {
-    return lane_ok(lane) ? g_lanes[lane].active.load(std::memory_order_relaxed) : 0;
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    return L ? L->active.load(std::memory_order_relaxed) : 0;
 }
 
 // [blocks mixed, frames mixed, commands or plays dropped (queue full, no voice free)]
 OB_API void ob_eng_stats(int lane, i64 *out) {
     if (!out || !lane_ok(lane))
         return;
-    Lane &L = g_lanes[lane];
+    Lane *Lp = lane_if(lane);
+    if (!Lp) {
+        out[0] = out[1] = out[2] = 0;
+        return;
+    }
+    Lane &L = *Lp;
     out[0] = L.callbacks.load(std::memory_order_relaxed);
     out[1] = L.frames.load(std::memory_order_relaxed);
     out[2] = L.dropped.load(std::memory_order_relaxed);
@@ -4016,8 +4244,8 @@ OB_API void ob_eng_stats(int lane, i64 *out) {
 OB_API int ob_eng_render(int lane, float *out, int frames) {
     if (!lane_ok(lane) || !out || frames <= 0 || frames > MAX_BLOCK)
         return -1;
-    Lane *L = &g_lanes[lane];
-    if (L->mode.load(std::memory_order_acquire) != 2 || (mp::g_pump.base && mp::g_pump.lane == lane))
+    Lane *L = lane_if(lane);
+    if (!L || L->mode.load(std::memory_order_acquire) != 2 || (mp::g_pump.base && mp::g_pump.lane == lane))
         return -1;   // (the pump mixes it on its own thread)
     mix(L, out, frames);
     return 0;
@@ -4036,8 +4264,8 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
         return -2;
     if (!lane_ok(lane) || !ring || mic_pos < -1 || mic_pos > POS_MAX)
         return -1;
-    Lane *L = &g_lanes[lane];
-    if (L->mode.load(std::memory_order_acquire) != 2)
+    Lane *L = lane_if(lane);
+    if (!L || L->mode.load(std::memory_order_acquire) != 2)
         return -1;
     P.base = (uint8_t *)ring;
     if (ld32(H_MAGIC) != MAGIC || ld32(H_VERSION) != VERSION || ld32(H_RATE) != (u32)RATE ||
@@ -4088,6 +4316,8 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     P.state.store(RUNNING, std::memory_order_release);
     P.run.store(1, std::memory_order_release);
 #if defined(_WIN32)
+    if (!g_bell)
+        g_bell = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     P.th = CreateThread(nullptr, 0, thread_main, nullptr, 0, nullptr);
     bool ok = P.th != nullptr;
 #else
@@ -4115,6 +4345,20 @@ OB_API i64 ob_mp_stop() {
 }
 
 // 0 off, 1 running, 2 it handed back by itself (ob_mp_stop to let go of the ring).
+// Wait up to `ms` (at most 1000) for the pump to hand Python a block (ob_mp_take), without
+// Python's lock. 1 = one came (or came since the last wait), 0 = timed out, -1 = can't wait
+// here (not started yet, or not on this system): Python sleeps instead.
+OB_API int ob_mp_wait(int ms) {
+#if defined(_WIN32)
+    if (!mp::g_bell || ms < 0)
+        return -1;
+    return WaitForSingleObject(mp::g_bell, (DWORD)(ms > 1000 ? 1000 : ms)) == WAIT_OBJECT_0 ? 1 : 0;
+#else
+    (void)ms;
+    return -1;
+#endif
+}
+
 OB_API int ob_mp_state() { return mp::g_pump.state.load(std::memory_order_acquire); }
 
 // The rate it takes the clean mic at, or 0: the clean mic isn't coming, it keeps time itself

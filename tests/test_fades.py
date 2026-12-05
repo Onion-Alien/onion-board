@@ -5,6 +5,7 @@ from soundboard.audio import volumeline
 
 from soundboard.audio.engine import SR, START_FADE_S
 from tests.test_engine import engine_with
+from enginemix import block, mix
 
 
 def dc(seconds=1.0, level=0.5):
@@ -20,7 +21,7 @@ def run(e, blocks, n=480):
     out = np.zeros((n, 2), np.float32)
     got = []
     for _ in range(blocks):
-        e._main(out, n)
+        mix(e, "main", out, n)
         got.append(out[:, 0].copy())
     return np.concatenate(got)
 
@@ -130,7 +131,7 @@ def test_the_radio_stopping_drops_what_was_still_buffered():
     # stopping the radio left 0.1-0.3 s of it queued in the engine to play out
     e = engine_with("mon")
     e.feed_radio(tone(0.4, level=0.25))
-    run_mon = lambda k: run_out(e, "_mon", k)   # noqa: E731
+    run_mon = lambda k: run_out(e, "mon", k)   # noqa: E731
     run_mon(5)
     e.stop_radio()
     fade = run_mon(2)
@@ -140,12 +141,10 @@ def test_the_radio_stopping_drops_what_was_still_buffered():
     assert _db(run_mon(20)) > -20
 
 
-def run_out(e, render, blocks, n=480):
-    out = np.zeros((n, 2), np.float32)
+def run_out(e, out, blocks, n=480):
     got = []
     for _ in range(blocks):
-        getattr(e, render)(out, n)
-        got.append(out[:, 0].copy())
+        got.append(block(e, out, n)[:, 0])
     return np.concatenate(got)
 
 

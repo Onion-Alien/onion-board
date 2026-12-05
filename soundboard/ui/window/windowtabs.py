@@ -32,11 +32,15 @@ log = logging.getLogger("soundboard.ui.window.mainwindow")
 class WindowTabs(WindowParts):
     """MainWindow's tabs and their hooks (a mixin)."""
 
-    def _make_radio(self):
+    def _make_radio(self, now: bool = False):
         """The Radio tab, or with Radio switched off in Settings > Privacy & security a
         panel saying so: then no directory, player or web view is made at all. (The
-        same panel stands in, hidden, while the tab is switched off in Settings > Tabs.)"""
-        if net.allowed("radio") and self.tabctl.tab_on("radio"):
+        same panel stands in, hidden, while the tab is switched off in Settings > Tabs.)
+        Switched on, it's only made when first opened (or `now`): until then a
+        taboff.TabLoading stands in."""
+        if net.allowed("radio") and self.tabctl.tab_on("radio") and not now:
+            r = taboff.TabLoading("radio")
+        elif net.allowed("radio") and self.tabctl.tab_on("radio"):
             from soundboard.ui.radio.radiopanel import RadioTab
             r = RadioTab(self.engine, self.cfg, self._save_later, Meter)
             r.clip_ready.connect(self.soundctl.on_clip)
@@ -49,24 +53,30 @@ class WindowTabs(WindowParts):
         return r
 
     @overload
-    def _make_tab(self, key: Literal["voice"]) -> VoicePanel | taboff.VoiceOff: ...
+    def _make_tab(self, key: Literal["voice"],
+                  now: bool = False) -> VoicePanel | taboff.VoiceOff: ...
 
     @overload
-    def _make_tab(self, key: Literal["apps"]) -> AppsTab | taboff.TabOff: ...
+    def _make_tab(self, key: Literal["apps"], now: bool = False) -> AppsTab | taboff.TabOff: ...
 
     @overload
-    def _make_tab(self, key: Literal["triggers"]) -> TriggersTab | taboff.TabOff: ...
+    def _make_tab(self, key: Literal["triggers"],
+                  now: bool = False) -> TriggersTab | taboff.TabOff: ...
 
     @overload
-    def _make_tab(self, key: Literal["store"]) -> StoreTab | taboff.TabOff: ...
+    def _make_tab(self, key: Literal["store"], now: bool = False) -> StoreTab | taboff.TabOff: ...
 
     @overload
-    def _make_tab(self, key: str) -> (VoicePanel | AppsTab | TriggersTab | StoreTab
-                                      | taboff.TabOff): ...
+    def _make_tab(self, key: str, now: bool = False) -> (VoicePanel | AppsTab | TriggersTab
+                                                         | StoreTab | taboff.TabOff): ...
 
-    def _make_tab(self, key: str):
+    def _make_tab(self, key: str, now: bool = False):
         """The Apps, Triggers, Voice, Store or Pocket tab, wired to the window; or, switched off in
-        Settings > Tabs, its stand-in (nothing of the tab is made or loaded)."""
+        Settings > Tabs, its stand-in (nothing of the tab is made or loaded). Apps, Store
+        and Pocket are only made when first opened (or `now`): until then a
+        taboff.TabLoading stands in (TabControl.LAZY)."""
+        if self.tabctl.tab_on(key) and key in self.tabctl.LAZY and not now:
+            return taboff.TabLoading(key)
         if not self.tabctl.tab_on(key):
             self.tab_info.pop(key, None)
             if key != "voice":

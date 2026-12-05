@@ -383,7 +383,7 @@ class LookStep(WizardStep):
         """Pocket ticked: Onion Pocket is downloaded and started now (its tab shows how
         it went), unless it's in already or add-ons can't be downloaded."""
         from soundboard.addons import pocketaddon
-        tab = getattr(self.win, "pocket", None)
+        tab = self.win.tabctl.load_tab("pocket") if picked else None
         get = getattr(tab, "get", None)
         if not picked or not callable(get) or not pocketaddon.offered():
             return

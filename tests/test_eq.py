@@ -116,22 +116,6 @@ def test_turning_the_eq_off_and_on_fades_instead_of_clicking():
     assert not f.idle
 
 
-def test_the_engine_fades_its_eq_out_before_dropping_it():
-    from soundboard.audio.engine import Engine
-    e = Engine.__new__(Engine)
-    e._eqs, e.rates = {}, {"main": 48000}
-    e.eq_gains, e.eq_target = [12, 12, 0, 0, 0, 0, 0], "all"
-    x = _sine(64)
-    e._eq("main", "sounds", x)
-    assert ("main", "sounds") in e._eqs
-    e.eq_gains = None
-    e._eq("main", "sounds", x)
-    assert ("main", "sounds") in e._eqs                  # still fading out
-    for _ in range(40):   # the fade in ends first (1024 samples), then the fade out
-        y = e._eq("main", "sounds", x)
-    assert ("main", "sounds") not in e._eqs and y is x   # done: dropped, passthrough
-
-
 def test_bands_follow_the_analog_eq_up_to_nyquist():
     """The matched design keeps every band's analog shape: within 0.4 dB of the
     analog EQ across the audible range, at every common rate, even the 12 kHz

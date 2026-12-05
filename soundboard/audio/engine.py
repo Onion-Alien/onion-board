@@ -14,6 +14,11 @@ VB-Cable — so all rate conversion is done here with soxr instead):
   obs  (output, optional) = sounds + radio / programs (when live) [+ mic] -> a device
        OBS captures: what others get, without the voice chat shaping, as its own track
 
+Every one of those mixes is made by the native playback engine (native/engine/obengine.cpp,
+soundboard.audio.enginenative): one lane per output on the same device. The Python streams
+keep running, silent, as the clocks Python keeps each sound's place by; nothing is mixed
+in Python (its mixers are only the tests' reference: soundboard.audio.reference).
+
 Sounds are stored at SR and resampled (cached) to each output's rate. Every
 playing Voice keeps its own position per output, so the two output devices
 run on independent clocks without drift or glitches.
@@ -23,8 +28,9 @@ their data at a fractional rate (like a tape), and a pitch shifter on the sounds
 bus corrects the pitch back (`sound_keep_pitch`) and adds `sound_pitch`. The
 app's own playback (test recording, cue beeps, the setup tune, previews) is
 `fixed`: played at speed 1 and mixed in after the pitch shifter. The live
-effects (`sound_fx`: bass, reverb, echo… soundboard.audio.livefx) come after the pitch.
-Per-sound effects are baked in ahead of time instead (soundboard.audio.soundfx).
+effects (`sound_fx`: bass, reverb, echo…, the C++ twins of soundboard.audio.livefx)
+come after the pitch. Per-sound effects are baked in ahead of time instead
+(soundboard.audio.soundfx).
 """
 from __future__ import annotations
 
@@ -41,11 +47,10 @@ from typing import Any
 import numpy as np
 
 from soundboard.core import pollthread
-from soundboard.mic import destination, directmic
+from soundboard.mic import directmic
 from soundboard.audio import livefx, mapped
 from soundboard.audio.howl import HowlGuard
-from soundboard.audio.eq import EQ
-from soundboard.audio.sendfx import Limiter, VoiceLeveler
+from soundboard.audio.sendfx import VoiceLeveler
 from soundboard.audio.enginedevices import EngineDevices
 from soundboard.audio.enginenative import EngineNative, NativeCopy
 from soundboard.audio.enginetakes import EngineTakes
@@ -64,7 +69,6 @@ from soundboard.audio.engineparts import (
     DirectFifo,
     StreamResampler,
     peak,
-    LivePitch,
     AuxSource,
     Voice,
 )
@@ -73,17 +77,16 @@ from soundboard.audio.engineparts import (  # noqa: F401
     STALL_S, RETRY_S, BUFFER, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
     soft_limit,
     _AA_CACHE,
+    loud_boost, I16_SCALE, frames_of, loop_wrap, loop_xf,
 )
+from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono  # noqa: F401
 
 # its parts; all they have is reached through this module too (engine.find_device,
-# engine.CableTap, ...): see _Parts
-from soundboard.audio import devicelist, enginebus, enginerender
+# engine.output_stream, ...): see _Parts
+from soundboard.audio import devicelist, enginebus, nativeengine
 from soundboard.audio.devicelist import *  # noqa: F403
-from soundboard.audio.enginerender import *  # noqa: F403
 from soundboard.audio.enginebus import *  # noqa: F403
-from soundboard.audio.devicelist import CableTap
 from soundboard.audio.enginebus import EngineBus
-from soundboard.audio.enginerender import EngineRender
 
 log = logging.getLogger(__name__)
 
@@ -99,7 +102,7 @@ AHEAD_PARK_S = 30.0                    # parked, it looks this often whether its
 
 # --------------------------------------------------------------------------- engine
 
-class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, SoundCache):
+class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
     def __init__(self):
         # `voices` is an immutable tuple that is *replaced* (never mutated) under
         # `lock`. The audio callbacks read the current tuple without locking, so they
@@ -126,6 +129,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self.stalls = 0                                       # streams reopened by the watchdog
         self.cb_gap_max = dict.fromkeys(keys, 0.0)   # longest wait between callbacks (_note_gaps)
         self._stall_mark: dict[str, float] = {}   # _last_cb right after a stall's reopen
+        self._lane_down: dict[str, float] = {}    # since when its native lane has stopped
         self._fresh: set[str] = set()   # outputs opened that haven't called back yet
         self._gaps_noted = time.monotonic()          # ...since then
         self._direct_seen = 0.0    # check_direct last ran (monotonic)
@@ -148,8 +152,6 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self.eq_gains: list[float] | None = None   # None = EQ off
         self.eq_target = "voice"                   # 'voice' | 'sounds' | 'all'
         self.dest = None                           # destination.Dest shaping the sounds bus
-        self._dests: dict[str, destination.Processor] = {}
-        self._eqs: dict[tuple[str, str], EQ] = {}
         self.mic_check = False    # headphones also get your mic (= exactly what others hear)
         self.mon_voice_only = False   # ...but only your (changed) voice: the Voice tab's
         # Test voice: your changed voice in your headphones only, your mic silent for others
@@ -167,15 +169,11 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self.limiter_on = True    # hold the send device's peaks at sendfx.CEILING_DB
         self._send: dict[tuple[str, str], Any] = {}   # (out, kind) -> its sendfx stage
         self._quiet: dict[str, int] = {}   # out -> frames of silence on its sounds bus
-        self._idle_n: dict[str, int] = {}  # out -> frames its sounds bus skipped (_bus_idle)
-        self._glides: dict = {}   # (out, what) -> the volume its last block ended at (_vol)
         self.sound_speed = 1.0        # live playback speed of every sound (0.25..4)
         self.sound_pitch = 0.0        # live pitch of every sound, semitones
         self.sound_keep_pitch = True  # speed changes leave the pitch alone
         self.sound_fx: dict = {}      # live effects on every sound (livefx), {} = none
         self.sound_live: dict[str, tuple] = {}   # sid -> its own livefx.Stage (set_sound_live)
-        self._spitch: dict[str, LivePitch] = {}
-        self._sfx: dict = {}          # out or (out, bus) -> livefx.LiveFx
         self._fx_gen: dict[str, int] = {}   # bus -> flushes asked for (stop_all, stop_radio)
         # the same live pitch / effects on the radio and on the Apps tab's programs
         # (one setting for all of them): no speed, they're live streams
@@ -183,13 +181,11 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self.radio_fx: dict = {}
         self.apps_pitch = 0.0
         self.apps_fx: dict = {}
-        self._lpitch: dict[tuple[str, str], LivePitch] = {}
         # a voice setup from Live controls (soundboard.mic.livesetup): its voice changer
         # live on the sounds (one chain per output), the whole setup where the radio and
         # each captured program come in (one StreamVoice each)
         self.sound_voice: dict = {}   # a VoiceChain spec, {} = none
         self._sound_voice_gen = 0
-        self._svoice: dict[str, Any] = {}   # out -> (VoiceChain, gen it was set up for)
         self.radio_voice: Any = None   # livesetup.StreamVoice, or None
         self._apps_setup: tuple = (None, None, None, None)   # (setup, AI module, on_event, lang)
         self._aux_voice: dict = {}   # aux key -> livesetup.StreamVoice
@@ -206,7 +202,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self.fifo_direct = DirectFifo()
         # Setup -> Devices -> Also play on: a copy of what others hear into each of these
         # (set_copy_devices). A new tuple each change: the audio thread reads it once.
-        self.copies: tuple[CableTap | NativeCopy, ...] = ()
+        self.copies: tuple[NativeCopy, ...] = ()
         self.copy_names: tuple[str, ...] = ()
         self._copy_try: dict[str, float] = {}
         # cable / copy devices already logged as failing to open: retried every RETRY_S,
@@ -269,8 +265,6 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         self._mic_pow = [0.0, 0.0]   # each mic channel's recent power (_mic_channels)
         self._mic_dead: int | None = None   # the mic channel found dead, if one is
         self._mon_fed = False        # the mic wrote to ring_mon last block (mic check)
-        self._mon_path = (False, False, False, False)   # what _mon played last block (see there)
-        self._mon_ramp = False       # _mon's send stage starts from silence next block
         # Hear what they hear: the headphones play the send mix itself, as _main made it,
         # instead of mixing it all over again (_mon_sent). Two devices, two clocks: the
         # ring bridges them with an adaptive cushion so bunched mic blocks don't starve it
@@ -278,7 +272,6 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
                               grow_to_s=SENT_RING_S[2], auto_drift=True)
         self._rs_sent = StreamResampler(SR, SR)
         self._sent_want = False      # _mon reads ring_sent (or is about to): _main fills it
-        self._sent_on = False        # _mon plays from it
         self._sent_since = 0.0       # when _main was asked to fill it
         self._obs_fed = False        # ...and to ring_obs (your voice on the stream output)
         self._mic_rec: list[np.ndarray] | None = None          # mic during a test (see _mic)
@@ -293,21 +286,18 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         # a copy of every block sent to the send device while set to a list (the voice chat
         # check compares it with what Discord plays back); None = off
         self.main_tap: list[np.ndarray] | None = None
-        self._native_init()   # the native playback engine (enginenative: off unless on)
+        self._native_init()   # the native playback engine (enginenative)
+        if not self._can_play():
+            log.error("no native playback engine (%s): sounds, the radio and programs "
+                      "won't play", nativeengine.failed())
+
+    def _can_play(self) -> bool:
+        """A sound can be heard: the native engine plays them all. (The tests' reference
+        mixers, soundboard.audio.reference, play them without it.)"""
+        return self.native is not None
 
     # ----------------------------------------------------------------- direct mic
     # (called on the direct-mic stream every block: opening it is in enginedevices.py)
-    def _direct_voice_delay(self) -> float:
-        """Frames (at the send rate) the newest frame of the send mix is behind the newest
-        clean mic, in your voice: what the resampler holds back, what waits in the fifo,
-        the limiter's lookahead. (The mic effect fills in for a late block with the mic
-        from the same moment; a voice changer's own delay doesn't count: the effect
-        doesn't fill in with your real voice then, see _direct_mic_gain.)"""
-        d = self._rs_main.held() + self.fifo_direct.count
-        if self.limiter_on:
-            d += self._stage("main", Limiter).la
-        return d
-
     def _direct_batch_ok(self) -> bool:
         """The mic effect's feed may take the clean mic a few blocks at a time
         (micring.BATCH_S): only while your voice goes nowhere else live. Mic check and
@@ -384,10 +374,12 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
     # ----------------------------------------------------------------- cushion
     def cushion(self, on: bool = True):
         """Straight into the mic: while something plays, the effect reads CUSHION_S
-        behind the board instead of LEAD_S. The board renders on Python threads, which
-        wait whenever the UI thread is in one long Qt call (a window or tab shown the
-        first time, an add-on installed: 60-200 ms), and with only LEAD_S queued the
-        sound skipped each time. The effect plays your plain mic while it falls back."""
+        behind the board instead of LEAD_S. The native mic pump mixes the blocks, but what
+        Python still hands it (your voice's effects when not all of them run in C++, the
+        radio and captured programs) comes from Python threads, which wait whenever the UI
+        thread is in one long Qt call (a window or tab shown the first time, an add-on
+        installed: 60-200 ms); with only LEAD_S queued those gaps were heard. The effect
+        plays your plain mic while it falls back."""
         s = self.direct_stream()
         if s is None or on == self._cushioned:
             return
@@ -458,19 +450,6 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             sv = self._aux_voice[key] = StreamVoice(on_event)
         sv.set_setup(setup, module, lang)
 
-    def _sound_voice_fx(self, out: str, x: np.ndarray) -> np.ndarray:
-        """The Live controls setup's voice changer on `out`'s sounds."""
-        spec, gen = self.sound_voice, self._sound_voice_gen
-        got = self._svoice.get(out)
-        if got is None or got[1] != gen:
-            chain = got[0] if got is not None else None
-            if chain is None:
-                from soundboard import voicefx
-                chain = voicefx.VoiceChain()
-            chain.configure(spec)
-            self._svoice[out] = got = (chain, gen)
-        return got[0].process(x, self.rates[out])
-
     def feed_aux(self, src: AuxSource, x: np.ndarray):
         """Push a chunk ((n, 2) float32 at SR) of a captured program's audio."""
         sv = self._aux_voice.get(src.key)
@@ -511,8 +490,8 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
             # previews are for your ears only; with no headphone device open they must
             # not fall through to the send device (everyone in the call would hear them)
             outs = {"mon"} if "mon" in outs else set()
-        if not outs:
-            return None
+        if not outs or not self._can_play():
+            return None   # (no native engine: nothing would be heard; said at start)
         with self.lock:
             existing = [v for v in self.voices if v.sid == sid and not v.stopping]
             if mode in ("restart", "toggle", "solo"):
@@ -535,7 +514,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
         for o in outs:
             d = self._cached(sid, data, rates_used[o], src_rate)
             if d is None:
-                if not (mapped.is_stream(data)
+                if not (mapped.is_stream(data) or not self.copy_plays(rates_used[o])
                         or (mapped.is_mapped(data) and len(data) > NO_COPY_S * src_rate)):
                     self._resample_soon(sid, data, rates_used[o], src_rate)
                 d, step[o] = data, src_rate / rates_used[o]
@@ -845,7 +824,7 @@ class Engine(EngineBus, EngineRender, EngineTakes, EngineDevices, EngineNative, 
 # what a part has is read here (engine.<name>, the private names too), and a name set
 # here (a test's monkeypatch) is set in every part that has the same thing, so it
 # reaches the code that uses it wherever that code now lives.
-_PARTS = (devicelist, enginerender, enginebus)
+_PARTS = (devicelist, enginebus)
 _UNSET = object()
 
 

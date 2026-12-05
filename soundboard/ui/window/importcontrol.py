@@ -107,6 +107,9 @@ class ImportControl(BackupImport, PackImport, Controller):
         # sound id -> the hotkey it had in another soundboard (Import from Soundpad),
         # given to it once it's in if nothing here has that key
         self._import_keys: dict[str, str] = {}
+        # sound id -> the file on the PC it was copied from, in this batch: the "Your
+        # library is full" pop-up can link to it instead (ui/sounds/libraryfull.py)
+        self._import_src: dict[str, str] = {}
         # the pads come in a few at a time while a big import runs, each playable at once
         # (the first one at once, as the card says; the ones landing right after it
         # wait for this, so a big import doesn't rebuild the board for every sound)
@@ -348,10 +351,12 @@ class ImportControl(BackupImport, PackImport, Controller):
                             continue
                         raise importreport.AlreadyAdded(had)
                     x = extras.get(shown)   # from another soundboard: named as it was there
+                    local = shown in local_files and not library.owns(Path(f))
                     meta, data = import_file(f, PAD_COLORS[(start + i) % len(PAD_COLORS)],
                                              name=x.name if x is not None else "",
-                                             copy=copy_local or shown not in local_files
-                                             or library.owns(Path(f)))
+                                             copy=copy_local or not local)
+                    if local and library.owns(meta.file):   # a copy of a file on the PC
+                        self._import_src[meta.id] = f
                     if x is not None:
                         meta.name = x.name or meta.name
                         meta.tags = clean_tags(x.tags)
@@ -468,6 +473,7 @@ class ImportControl(BackupImport, PackImport, Controller):
         short, self._imported_short = self._imported_short, False
         ids, self._import_ids = self._import_ids, []
         skipped, self._import_errors = self._import_errors, []
+        sources, self._import_src = self._import_src, {}
         self._import_total = 0
         busy.set_busy(mw.btn_add, False)
         mw.triggers.import_done()   # a trigger's sound that failed to import
@@ -493,6 +499,9 @@ class ImportControl(BackupImport, PackImport, Controller):
         if short:
             mw.toast(_("A sound you added is very short, so it may be barely "
                          "heard."), "warn", on_window=True)
+        from soundboard.ui.sounds import libraryfull
+        libraryfull.after_add(mw, [m for m in mw.cfg.sounds if m.id in set(ids)],
+                              {i: f for i, f in sources.items() if i in set(ids)})
 
     def _show_board(self, name: str):
         """Another soundboard's sounds are on their way in: its category is made and

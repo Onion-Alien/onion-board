@@ -7,6 +7,7 @@ import pytest
 from soundboard.audio.engine import SR, Engine, is_fixed
 from soundboard.mic.testcheck import analyze
 from soundboard.voicefx import VoiceChain
+from enginemix import fresh_lanes, mix
 
 
 class FakeStream:
@@ -55,7 +56,7 @@ def test_live_speed_leaves_the_apps_own_playback_alone(sid):
     out = np.zeros((480, 2), np.float32)
     blocks = []
     while not v.finished and len(blocks) < 500:
-        e._mon(out, 480)
+        mix(e, "mon", out, 480)
         blocks.append(out.copy())
     assert abs(len(blocks) * 480 / SR - 1.0) < 0.02        # 1 s, not 0.5 s
     y = np.concatenate(blocks)
@@ -69,25 +70,26 @@ def test_live_speed_still_applies_to_sounds_playing_alongside():
     cue = e.play("__cue__", sine(660, 1.0), 1.0, preview=True)
     out = np.zeros((480, 2), np.float32)
     for _ in range(10):
-        e._mon(out, 480)
+        mix(e, "mon", out, 480)
     assert abs(snd.pos["mon"] - 9600) < 2 and cue.pos["mon"] == 4800
 
 
 def test_live_effects_shape_the_sounds_but_not_the_apps_own_playback():
     def level(sid, fx):
         e = engine_with("main", "mon")
+        fresh_lanes(e.native)
         e.sound_fx = fx
         e.play(sid, sine(8000, 0.5), 1.0, preview=sid.startswith("__"))
         out = np.zeros((480, 2), np.float32)
         blocks = []
         for _ in range(40):
-            e._mon(out, 480)
+            mix(e, "mon", out, 480)
             blocks.append(out.copy())
         y = np.concatenate(blocks)[4800:]
         return float(np.sqrt(np.mean(y ** 2))), e
     dry, _ = level("a", {})
     muffled, e = level("a", {"muffle": 1.0})
-    assert muffled < 0.1 * dry and "mon" in e._sfx
+    assert muffled < 0.1 * dry
     cue, _ = level("__cue__", {"muffle": 1.0})
     assert cue > 0.8 * dry
 
@@ -119,7 +121,7 @@ def _record_test(effects=None, replace=False):
     while e.rec_done is None:
         e._mic(mic[i:i + 480, None])
         i += 480
-        e._main(out, 480)
+        mix(e, "main", out, 480)
     data, rate = e.rec_done
     m = e.take_mic_recording()
     return analyze(data, rate, m[0], m[1], 1.0), m[0]

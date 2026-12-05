@@ -1,0 +1,1 @@
+- When the device your sounds are sent through (a virtual cable, say) wouldn't open, Onion Board could play what others hear on your speakers instead. It now leaves it off and says so in the log.

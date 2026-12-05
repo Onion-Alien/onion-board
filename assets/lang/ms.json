@@ -2402,10 +2402,6 @@
   "That sound pack isn't kept any more. Import it again.": "Pek bunyi itu tidak disimpan lagi. Import semula.",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows tidak akan mengikuti pautan folder “{link}” (ia menghala ke “{target}”). Salin fail ke folder biasa (seperti Desktop) dan cuba lagi, atau jadikan folder itu folder sebenar dan bukannya pautan.",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "Windows tidak akan mengikuti pautan folder (simpang atau pemacu yang dipasang sebagai folder) dalam perjalanan ke fail itu. Salin fail ke folder biasa dan cuba lagi.",
-  "MP3 (smaller)": "MP3 (lebih kecil)",
-  "FLAC (lossless)": "FLAC (tanpa kehilangan)",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "Muat turun dan rakaman disimpan seperti ini dalam folder Bunyi anda. MP3 dibuka di mana-mana; FLAC adalah kira-kira 7 kali lebih besar dan tidak kehilangan apa-apa. Fail yang anda tambah daripada PC anda kekal seperti sedia ada.",
-  "Save sounds as": "Simpan bunyi sebagai",
   "That picture is too big (over {mb} MB).": "Gambar itu terlalu besar (melebihi {mb} MB).",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "Itu bukan pautan web. Salin alamat gambar (klik kanan → Salin alamat imej) dan tampalkannya di sini.",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "Tiada gambar di pautan itu. Klik kanan gambar → Salin alamat imej, dan tampalkannya.",
@@ -5221,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board bermula lebih pantas, dan menampal pautan YouTube terus memaparkan kadnya supaya Main dan Tambah bermula lebih awal.",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "Hijau pain, merah beri dan emas dengan emping salji, serta pakaian perayaan untuk Bun dan Hoot. Pilih sebelum hujung Disember dan ia kekal milik anda.",
   "Resource monitor and lighter storage": "Pemantau sumber dan storan lebih ringan",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Guna butang AI di Suara untuk bina suara daripada penerangan ringkas, cuba 20 suara AI baharu dan 21 pratetap luar talian, dan lihat aliran isyarat penuh dalam Edit suara.",
   "Replaced “My own mix” with the new voice": "“Campuran saya sendiri” diganti dengan suara baharu",
   "Cleaning up…": "Membersihkan…",
   "Repairing…": "Membaiki…",
@@ -5561,7 +5556,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Model RVC anda. Berjalan pada PC anda, untuk bunyi sahaja.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” sedia: gunakannya pada bunyi (Edit bunyi → Kesan → Suara).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Sudah ditukar, tetapi tidak dapat menyebut ayat ujian pada PC ini. Cuba lagi atau pilih model lain.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Bunyi masih dimainkan, dengan cara lama, dan mungkin tersekat-sekat apabila PC anda sibuk. Memasang semula Onion Board biasanya membetulkannya.",
   "The audio engine didn't start": "Enjin audio tidak bermula",
   "Exact": "Tepat",
   "Exact volume": "Kelantangan tepat",
@@ -5571,5 +5565,95 @@
   "Quieter": "Lebih perlahan",
   "Volume presets and an exact volume": "Pratetap kelantangan dan kelantangan tepat",
   "Back to “{name}”": "Kembali kepada “{name}”",
-  "Double-click to rename it.": "Klik dua kali untuk menamakannya semula."
+  "Double-click to rename it.": "Klik dua kali untuk menamakannya semula.",
+  "About {mb} MB a song": "Kira-kira {mb} MB satu lagu",
+  "Balanced": "Seimbang",
+  "Copy files from my PC into Onion Board": "Salin fail dari PC saya ke Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "Muat turun dan rakaman disimpan pada kualiti ini. Asal menyimpan setiap bunyi tepat seperti asalnya; yang lain ialah MP3, setiap satu lebih kecil. Pada Baik, Kecil dan Sangat kecil, fail yang anda tambah dari PC juga dikecilkan jika itu menjimatkan ruang.",
+  "Every sound is kept exactly as it came. Takes the most room.": "Setiap bunyi disimpan tepat seperti asalnya. Guna ruang paling banyak.",
+  "Good": "Baik",
+  "High": "Tinggi",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "Berapa banyak ruang boleh bunyi anda guna?<br>Tak pasti? Kekalkan <b>Seimbang</b>. Tukar kemudian dalam <b>Tetapan</b>.",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "MP3 yang berbunyi sama dalam Discord dan permainan, dengan saiz yang jauh lebih kecil.",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "Bunyi baharu disimpan begini. Rakan anda dalam sembang suara tak dapat dengar bezanya di atas Kecil.",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "Mati: ia dipautkan ke fail asal dan tidak guna ruang tambahan. Bunyi berhenti berfungsi jika failnya dialihkan, dinamakan semula atau dipadam, atau pemacunya dicabut.",
+  "Original": "Asal",
+  "Pick one": "Pilih satu",
+  "Save space": "Jimat ruang",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "MP3 kecil, dan fail dari PC anda dipautkan, bukan disalin: guna ruang paling sedikit.",
+  "Sound quality": "Kualiti bunyi",
+  "Tiny": "Sangat kecil",
+  "Your own mix: it's under Choose myself.": "Campuran anda sendiri: ada di bawah Pilih sendiri.",
+  "Your sound library": "Pustaka bunyi anda",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "Bunyi anda selamat jika fail asal dialihkan atau dipadam. Guna ruang tambahan.",
+  "About {mb} MB a song as an MP3.": "Kira-kira {mb} MB satu lagu sebagai MP3.",
+  "Choose myself: quality, copy or link, space limit": "Pilih sendiri: kualiti, salin atau pautan, had ruang",
+  "Couldn't make it smaller. It's on your board as it was.": "Tidak dapat dikecilkan. Ia kekal pada papan anda seperti asal.",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "Siap: {n} bunyi kini lebih kecil, {size} dibebaskan."
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "Membebaskan kira-kira {size} dengan menyimpan semula {n} bunyi pada kualiti ini. Fail lama pergi ke Recycle Bin."
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "Membebaskan kira-kira {size}. Rakan anda dalam sembang suara tidak akan dengar bezanya.",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "Disimpan semula pada kualiti {quality}, membebaskan kira-kira {size}. Fail lama pergi ke Recycle Bin, jadi anda boleh dapatkannya semula dari sana."
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "Dikekalkan seperti asal. Tukar had bila-bila masa di Tetapan > Storan.",
+  "Link to the file instead": [
+    "Pautkan ke fail itu sebaliknya"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "Dipautkan ke {n} fail pada PC anda: tidak memakan ruang di sini."
+  ],
+  "Looking at your sounds…": "Memeriksa bunyi anda…",
+  "No limit": "Tiada had",
+  "No sounds yet. The ones you add are kept here.": "Belum ada bunyi. Bunyi yang anda tambah disimpan di sini.",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "Pilih Baik, Kecil atau Sangat kecil di atas untuk mengecilkan bunyi yang anda ada.",
+  "Raise the limit to {limit}": "Naikkan had kepada {limit}",
+  "Remove the limit": "Buang had",
+  "Save it as a small MP3": [
+    "Simpan sebagai MP3 kecil"
+  ],
+  "Saved as a small MP3: {size} smaller.": "Disimpan sebagai MP3 kecil: {size} lebih kecil.",
+  "Saving it as a small MP3…": [
+    "Menyimpan sebagai MP3 kecil…"
+  ],
+  "Shrink": "Kecilkan",
+  "Shrink sounds I already have": "Kecilkan bunyi yang saya sudah ada",
+  "Shrink {n} sound?": [
+    "Kecilkan {n} bunyi?"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "Mengecilkan bunyi anda… Anda boleh terus guna apl.",
+  "Space limit": "Had ruang",
+  "Space limit raised to {limit}.": "Had ruang dinaikkan kepada {limit}.",
+  "Stopped. Your sounds are as they were.": "Dihentikan. Bunyi anda kekal seperti asal.",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "Dihentikan. {n} bunyi telah dikecilkan, {size} dibebaskan."
+  ],
+  "Storage": "Storan",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "Tidak memakan ruang di sini. Ia berhenti berfungsi jika fail pada PC anda dialihkan atau dipadam."
+  ],
+  "The space limit is off.": "Had ruang dimatikan.",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "{n} bunyi baharu ini memakan {size}, jadi bunyi anda kini memakan {used}: melebihi had {limit} anda. Ia sudah ada pada papan anda. Bagaimana ia patut dimuatkan?"
+  ],
+  "Your library is full": "Pustaka anda penuh",
+  "Your sounds are already this small.": "Bunyi anda sudah sekecil ini.",
+  "Your sounds can take as much room as they need.": "Bunyi anda boleh memakan ruang sebanyak yang diperlukan.",
+  "of {limit}": "daripada {limit}",
+  "used, no limit": "digunakan, tiada had",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "{n} dipautkan dari PC anda"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} bunyi disimpan dalam Onion Board"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” memakan {size}, jadi bunyi anda kini memakan {used}: melebihi had {limit} anda. Ia sudah ada pada papan anda. Bagaimana ia patut dimuatkan?",
+  "Over your limit: each new sound you add asks what to do with it.": "Melebihi had: setiap bunyi baharu yang anda tambah akan bertanya apa yang perlu dibuat.",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Apabila bunyi baharu membuat pustaka anda melepasi had ini, Onion Board menyimpannya dan bertanya apa yang perlu dibuat.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya.",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik Terangkan suara di Suara untuk bina suara daripada penerangan ringkas, cuba 20 suara AI baharu dan 21 pratetap luar talian, dan lihat aliran isyarat penuh dalam Edit suara."
 }

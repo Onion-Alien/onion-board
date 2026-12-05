@@ -256,11 +256,20 @@ class SoundCache:
             return
         for o in self.active_outputs():
             rate = self.rates[o]
+            if not self.copy_plays(rate):
+                continue
             if self._cached(sid, data, rate, SR) is None:
                 need = data.nbytes * rate / SR
                 if self._cache_bytes + need > CACHE_BUDGET:
                     continue
             self.data_for(sid, data, rate)
+
+    def copy_plays(self, rate: int) -> bool:
+        """A copy at an output's `rate` is ever played. The native engine plays every sound
+        at its own 48 kHz (its device does the rest), so a copy at another rate would only
+        sit in RAM: up to CACHE_BUDGET of them with a 44.1 kHz headset."""
+        from soundboard.audio import nativeengine
+        return rate == nativeengine.RATE
 
     def release_cached_audio(self):
         """Free copies for retired output rates and sources that are gone.

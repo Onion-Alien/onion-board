@@ -2402,10 +2402,6 @@
   "That sound pack isn't kept any more. Import it again.": "這個音效包已經沒有保留了。請重新匯入。",
   "Windows won't follow the folder link “{link}” (it points to “{target}”). Copy the file to a normal folder (like Desktop) and try again, or make that folder a real folder instead of a link.": "Windows 不會跟隨資料夾連結「{link}」（它指向「{target}」）。請把檔案複製到一般資料夾（例如桌面）再試一次，或把那個資料夾改成真正的資料夾，而不是連結。",
   "Windows won't follow a folder link (a junction or a drive mounted as a folder) on the way to that file. Copy the file to a normal folder and try again.": "通往那個檔案的路徑上有資料夾連結（連接點，或掛載成資料夾的磁碟機），Windows 不會跟隨它。請把檔案複製到一般資料夾再試一次。",
-  "MP3 (smaller)": "MP3（較小）",
-  "FLAC (lossless)": "FLAC（無損）",
-  "Downloads and recordings are saved as this in your Sounds folder. MP3 opens anywhere; FLAC is about 7 times bigger and loses nothing. Files you add from your PC stay as they are.": "下載和錄音會用這個格式存到你的音效資料夾。MP3 在哪裡都能開；FLAC 大約大 7 倍，但完全不失真。你從電腦加入的檔案會保持原樣。",
-  "Save sounds as": "音效儲存格式",
   "That picture is too big (over {mb} MB).": "這張圖片太大了（超過 {mb} MB）。",
   "That isn't a web link. Copy the picture's address (right-click it → Copy image address) and paste it here.": "這不是網頁連結。請複製圖片的位址（在圖片上按右鍵 → 複製圖片位址），然後貼到這裡。",
   "There's no picture at that link. Right-click the picture → Copy image address, and paste that.": "那個連結沒有圖片。請在圖片上按右鍵 → 複製圖片位址，再貼上。",
@@ -5221,7 +5217,6 @@
   "Onion Board starts faster, and pasting a YouTube link shows its card right away so Play and Add start sooner.": "Onion Board 啟動更快，貼上 YouTube 連結後卡片立即顯示，播放與加入都能更快開始。",
   "Pine green, berry red and gold with snowflakes, plus festive outfits for Bun and Hoot. Pick it before the end of December and it's yours to keep.": "松綠、莓紅與金色搭配雪花，還有 Bun 與 Hoot 的節日裝扮。在十二月底前選用即可永久保留。",
   "Resource monitor and lighter storage": "資源監視器與更輕量的儲存空間",
-  "Use the AI button in Voice to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的 AI 按鈕就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。",
   "Replaced “My own mix” with the new voice": "已用新聲音取代「我的混音」",
   "Cleaning up…": "正在清理…",
   "Repairing…": "正在修復…",
@@ -5561,7 +5556,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "你的 RVC 模型。在你的電腦上執行，僅用於音效。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓「{name}」已就緒：在音效中使用它（編輯音效 → 效果 → 語音）。",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "已轉換，但在這台電腦上無法說出測試語句。請重試，或換一個模型。",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "聲音仍可播放，但用的是舊方式，電腦忙碌時可能會卡頓。重新安裝 Onion Board 通常可以解決。",
   "The audio engine didn't start": "音訊引擎沒有啟動",
   "Exact": "精確",
   "Exact volume": "精確音量",
@@ -5571,5 +5565,95 @@
   "Quieter": "調小",
   "Volume presets and an exact volume": "音量預設和精確音量",
   "Back to “{name}”": "恢復為「{name}」",
-  "Double-click to rename it.": "按兩下即可重新命名。"
+  "Double-click to rename it.": "按兩下即可重新命名。",
+  "About {mb} MB a song": "每首歌約 {mb} MB",
+  "Balanced": "均衡",
+  "Copy files from my PC into Onion Board": "把電腦上的檔案複製到 Onion Board",
+  "Downloads and recordings are saved at this quality. Original keeps every sound exactly as it came; the others are MP3s, each one smaller. At Good, Small and Tiny, files you add from your PC are made smaller too when that saves room.": "下載和錄音都會用這個品質儲存。「原始」會把每個音效原封不動保留；其他都是 MP3，一級比一級小。選「良好」、「小」和「極小」時，從電腦加入的檔案如果能省空間也會被縮小。",
+  "Every sound is kept exactly as it came. Takes the most room.": "每個音效都原封不動保留。佔用空間最多。",
+  "Good": "良好",
+  "High": "高",
+  "How much room can your sounds take?<br>Not sure? Keep <b>Balanced</b>. Change it later in <b>Settings</b>.": "你的音效可以佔用多少空間？<br>不確定？就選<b>均衡</b>。之後可以在<b>設定</b>裡更改。",
+  "MP3s that sound the same in Discord and games, at a fraction of the size.": "在 Discord 和遊戲裡聽起來一樣的 MP3，大小只有一小部分。",
+  "New sounds are saved like this. Your friends in voice chat can't hear a difference above Small.": "新音效會這樣儲存。「小」以上的等級，語音聊天裡的朋友聽不出差別。",
+  "Off: they're linked to the original file and take no extra room. A sound stops working if its file is moved, renamed or deleted, or its drive is unplugged.": "關閉：音效只連結到原始檔案，不額外佔用空間。如果檔案被移動、重新命名或刪除，或所在的磁碟被拔除，音效就無法播放。",
+  "Original": "原始",
+  "Pick one": "選一個",
+  "Save space": "省空間",
+  "Small MP3s, and files from your PC are linked, not copied: takes the least room.": "小檔 MP3，電腦上的檔案只連結不複製：佔用空間最少。",
+  "Sound quality": "音效品質",
+  "Tiny": "極小",
+  "Your own mix: it's under Choose myself.": "你自己的組合：在「自己選」裡。",
+  "Your sound library": "你的音效庫",
+  "Your sounds are safe if the original file is moved or deleted. Uses extra room.": "即使原始檔案被移動或刪除，你的音效也很安全。會多佔用空間。",
+  "About {mb} MB a song as an MP3.": "每首歌約 {mb} MB（MP3 格式）。",
+  "Choose myself: quality, copy or link, space limit": "自己選：音效品質、複製或連結、空間上限",
+  "Couldn't make it smaller. It's on your board as it was.": "沒能縮小。它在你的面板上保持原樣。",
+  "Done: {n} sound is smaller now, {size} freed.": [
+    "完成：{n} 個音效變小了，釋出 {size}。"
+  ],
+  "Frees about {size} by saving {n} sound again at this quality. The old file goes to the Recycle Bin.": [
+    "用這個品質重新儲存 {n} 個音效，可釋出約 {size}。舊檔案會移到 Windows 資源回收筒。"
+  ],
+  "Frees about {size}. Your friends in voice chat won't hear a difference.": "可釋出約 {size}。語音聊天裡的朋友聽不出差別。",
+  "It's saved again at {quality} quality, which frees about {size}. The old file goes to the Recycle Bin, so you can get it back from there.": [
+    "已用{quality}品質重新儲存，釋出約 {size}。舊檔案會移到 Windows 資源回收筒，你可以從那裡找回來。"
+  ],
+  "Keeps it as it is. Change the limit any time in Settings > Storage.": "維持原樣。你隨時可以在 設定 > 儲存空間 修改上限。",
+  "Link to the file instead": [
+    "改為連結檔案"
+  ],
+  "Linked to {n} file on your PC: it takes no room here.": [
+    "已連結到你電腦上的 {n} 個檔案：它們在這裡不佔空間。"
+  ],
+  "Looking at your sounds…": "正在查看你的音效…",
+  "No limit": "無上限",
+  "No sounds yet. The ones you add are kept here.": "還沒有音效。你新增的音效會存放在這裡。",
+  "Pick Good, Small or Tiny above to make the sounds you have smaller.": "在上面選擇「良好」「小」或「極小」，就能縮小你現有的音效。",
+  "Raise the limit to {limit}": "把上限提高到 {limit}",
+  "Remove the limit": "取消上限",
+  "Save it as a small MP3": [
+    "儲存為小檔 MP3"
+  ],
+  "Saved as a small MP3: {size} smaller.": "已儲存為小檔 MP3：小了 {size}。",
+  "Saving it as a small MP3…": [
+    "正在儲存為小檔 MP3…"
+  ],
+  "Shrink": "縮小",
+  "Shrink sounds I already have": "縮小我已有的音效",
+  "Shrink {n} sound?": [
+    "要縮小 {n} 個音效嗎？"
+  ],
+  "Shrinking your sounds… You can keep using the app.": "正在縮小你的音效… 你可以繼續使用應用程式。",
+  "Space limit": "空間上限",
+  "Space limit raised to {limit}.": "空間上限已提高到 {limit}。",
+  "Stopped. Your sounds are as they were.": "已停止。你的音效維持原樣。",
+  "Stopped. {n} sound was made smaller, {size} freed.": [
+    "已停止。{n} 個音效已變小，釋出 {size}。"
+  ],
+  "Storage": "儲存空間",
+  "Takes no room here. It stops working if the file on your PC is moved or deleted.": [
+    "在這裡不佔空間。如果電腦上的檔案被移動或刪除，它們就會失效。"
+  ],
+  "The space limit is off.": "空間上限已關閉。",
+  "This {n} new sound takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": [
+    "這 {n} 個新音效佔 {size}，你的音效現在共佔 {used}：超過了 {limit} 的上限。它們已經在你的面板上了。要怎麼處理？"
+  ],
+  "Your library is full": "你的音效庫滿了",
+  "Your sounds are already this small.": "你的音效已經這麼小了。",
+  "Your sounds can take as much room as they need.": "你的音效想佔多少空間都可以。",
+  "of {limit}": "/ {limit}",
+  "used, no limit": "已用，無上限",
+  "{n} GB": "{n} GB",
+  "{n} linked from your PC": [
+    "從電腦連結了 {n} 個"
+  ],
+  "{n} sound kept in Onion Board": [
+    "{n} 個存放在 Onion Board 裡"
+  ],
+  "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "「{name}」佔 {size}，你的音效現在共佔 {used}：超過了 {limit} 的上限。它已經在你的面板上了。要怎麼處理？",
+  "Over your limit: each new sound you add asks what to do with it.": "已超過上限：你每加入一個新音效，都會先問你要怎麼處理。",
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "當新音效讓你的音效庫超過這個大小時，Onion Board 會先保留它，再問你要怎麼處理。",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它啟動之前，你的聲音無法播放。重新安裝 Onion Board 通常可以解決。",
+  "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "點選聲音頁的「描述一個聲音」就能用簡短描述建立聲音，試試 20 個新 AI 聲音與 21 個新離線預設，並在編輯聲音中檢視完整訊號流程。"
 }

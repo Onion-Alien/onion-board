@@ -1,7 +1,8 @@
 """The first opens got ready right after the loading screen (SettingsControl.warm_first_opens):
-Edit voice, Radio, Voice, the Store, Edit sound, Live controls and the small ones laid out
-and drawn while hidden. Nothing shows, nothing a first show starts runs (Radio's stations,
-the Store's list), nothing is counted, and each still opens as before."""
+Edit voice, Voice, Edit sound, the Sounds tab's Live controls and the small ones laid out
+and drawn while hidden. Nothing shows, nothing is counted, and each still opens as before.
+Radio, Apps and the Store aren't made yet (TabControl.LAZY): warming leaves them unmade, so
+nothing a first show starts runs (Radio's stations, the Store's list)."""
 import numpy as np
 import pytest
 import soundfile as sf
@@ -15,7 +16,7 @@ from soundboard.core import usage
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.radio.radiopanel import RadioTab
 from soundboard.ui.store.storetab import StoreTab
-from soundboard.ui.window import fitcontrol, settingscontrol
+from soundboard.ui.window import fitcontrol, settingscontrol, taboff
 from soundboard.ui.window import mainwindow as main
 
 
@@ -71,10 +72,8 @@ def _spy(monkeypatch):
 
 def _targets(w):
     fx = w.voice.fx
-    return {"Edit voice": fx.dlg, "Radio": w.radio_page, "Voice": w.voice, "Store": w.store,
-            "Edit sound": w.setctl._spare_editor,
-            "Radio's Live controls": w.radio.fx_btn.pop,
-            "Apps' Live controls": w.apps.fx_btn.pop, "About": w.about_menu}
+    return {"Edit voice": fx.dlg, "Voice": w.voice, "Edit sound": w.setctl._spare_editor,
+            "About": w.about_menu}
 
 
 def test_first_opens_got_ready_hidden(win, qapp, monkeypatch):
@@ -90,8 +89,8 @@ def test_first_opens_got_ready_hidden(win, qapp, monkeypatch):
         early = 0
         while win.setctl.warm_first_opens(early=True):   # (the window isn't up yet)
             early += 1
-        assert early >= 6 and not win.isVisible()
-        assert win.voice.fx.dlg in done and win.radio.fx_btn.pop in done
+        assert early >= 5 and not win.isVisible()   # (Radio and Apps: not made yet)
+        assert win.voice.fx.dlg in done
         assert win.radio_page not in done   # (the tabs' size isn't known yet)
         win.setctl.preload_dialogs()
         win.resize(1280, 760)
@@ -106,7 +105,8 @@ def test_first_opens_got_ready_hidden(win, qapp, monkeypatch):
     finally:
         qapp.removeEventFilter(shows)
     assert not win.setctl._warms and not win.setctl.warm_first_opens()   # all done, once
-    assert isinstance(win.radio, RadioTab) and isinstance(win.store, StoreTab)
+    for key in ("radio", "apps", "store", "pocket"):   # still not made
+        assert isinstance(getattr(win, key), taboff.TabLoading), key
     targets = _targets(win)
     for name, t in targets.items():   # done: styled, laid out, still hidden
         assert t is not None and t in done and not t.isVisible(), name
@@ -126,6 +126,7 @@ def test_first_opens_got_ready_hidden(win, qapp, monkeypatch):
     assert fx.dlg.isVisible()
     fx.dlg.reject()
     win.tabs.setCurrentWidget(win.radio_page)
+    win.tabctl.load_tab("radio")   # (made on its first open)
     qapp.processEvents()
     assert starts   # the first show loads the stations, as before
     d = win.editctl.edit(win.cfg.sounds[0].id)
@@ -150,7 +151,7 @@ def test_a_warm_that_fails_leaves_the_others(win, qapp, monkeypatch):
     qapp.processEvents()
     done = _spy(monkeypatch)
     assert win.setctl.warm_first_opens()
-    assert win.radio_page in done and win.voice.fx.dlg not in done
+    assert win.voice in done and win.voice.fx.dlg not in done
     assert QApplication.activePopupWidget() is None
 
 

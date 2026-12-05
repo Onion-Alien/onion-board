@@ -1,0 +1,1 @@
+- When your headphones or send device won't start, or stops partway (unplugged, or another app took it), Onion Board now says so and keeps trying to bring it back, instead of going quiet without a word.

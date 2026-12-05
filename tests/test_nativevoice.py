@@ -320,13 +320,11 @@ def test_the_robot_breath_sounds_the_same():
 
 def test_glitches_come_as_often_as_python_s():
     """How often a glitch strikes and how much of the voice it takes, over a long take:
-    the C++ one rolls its own dice, so the counts match, not the moments."""
-    runs = {"py": [], "cpp": []}
-    for _ in range(6):
-        x, ya, yb = _level("glitch", {"amount": 0.8, "length": 60}, secs=3.0)
-        for key, y in (("py", ya), ("cpp", yb)):
-            runs[key].append(float(np.mean(np.abs(y - x) > 1e-6)))
-    pa, pb = np.mean(runs["py"]), np.mean(runs["cpp"])
+    the C++ one rolls its own dice, so the counts match, not the moments. (Two minutes:
+    their ratio's spread is about 0.06 then, so the bound is many spreads wide. Short takes
+    flaked: over 3 s the spread was 0.47.)"""
+    x, ya, yb = _level("glitch", {"amount": 0.8, "length": 60}, secs=120.0)
+    pa, pb = (float(np.mean(np.abs(y - x) > 1e-6)) for y in (ya, yb))
     assert pa > 0.02 and abs(pa - pb) <= 0.5 * pa, (pa, pb)
     _, ya, yb = _level("glitch", {"amount": 0})
     np.testing.assert_array_equal(ya, yb)
@@ -712,7 +710,38 @@ def test_a_replaced_set_of_calls_stays_alive_for_cpp(recorded):
     critters._calls["dog"] = _calls(9, 2)
     tw.run(e, voice(48000, 0.1))
     gc.collect()
-    assert old() is not None   # (in native._kept until KEEP_S has passed)
+    assert old() is not None   # (kept by the twin until KEEP_S of audio has run past it)
+
+
+def test_a_replaced_set_goes_once_enough_audio_has_run_past_it(recorded, monkeypatch):
+    """Not after a time: a voice that's off for minutes runs nothing, and a call it started
+    before may still be playing when it comes back. Gone once it has run KEEP_S past it."""
+    import gc
+    import weakref
+    from soundboard.voicefx import critters
+    monkeypatch.setattr(native, "KEEP_S", 0.2)
+    e = REGISTRY["dog"](48000, {})
+    tw = native.Twin(e, LIBS)
+    tw.run(e, voice(48000, 0.1))
+    old = weakref.ref(critters._calls["dog"][0])
+    critters._calls["dog"] = _calls(9, 2)
+    tw.run(e, voice(48000, 0.1))
+    time.sleep(0.3)                # (time alone lets nothing go)
+    tw.run(e, voice(48000, 0.05))
+    gc.collect()
+    assert old() is not None
+    for _ in range(3):             # 0.15 s more run: past KEEP_S
+        tw.run(e, voice(48000, 0.05))
+    gc.collect()
+    assert old() is None
+
+
+def test_the_pumps_chain_counts_what_it_ran():
+    pv = native.PumpVoice(LIBS)
+    assert pv._ran() == 0
+    pv.run(np.zeros(1000, np.float32))
+    pv.run(np.zeros(20000, np.float32))   # (in pieces of MAXB: all counted)
+    assert pv._ran() == 21000
 
 
 def _beds(rng, sounds: int):
@@ -843,15 +872,18 @@ def _loudness(etype: str, cfg: dict, cpp: bool, secs: float = 6.0) -> float:
 @pytest.mark.parametrize("etype", ("dog", "fart", "chatter", "whistle", "kazoo", "farm",
                                    "drums"))
 def test_with_the_dice_on_they_sound_as_loud_as_python(recorded, etype):
-    """Random calls, blips, breath and flutter: the same loudness as Python's."""
+    """Random calls, blips, breath and flutter: the same loudness as Python's, over a
+    minute each (their ratio's spread is then about 0.015, the farm's 0.045: each call is
+    an animal of its own loudness, so it gets a wider bound; which one it picks is
+    test_the_farm_picks_like_python's. Three 6 s takes flaked, the farm's often)."""
     dice_on()
     if etype in ("dog", "fart"):   # (their made-up calls: the breath and jitter)
         from soundboard.voicefx import critters
         critters._calls.pop(etype, None)
     cfg = {q.key: q.default for q in REGISTRY[etype].params}
-    py = np.mean([_loudness(etype, cfg, False) for _ in range(3)])
-    cpp = np.mean([_loudness(etype, cfg, True) for _ in range(3)])
-    assert py > 0.005 and abs(cpp / py - 1) < 0.15, (py, cpp)
+    py = _loudness(etype, cfg, False, secs=60.0)
+    cpp = _loudness(etype, cfg, True, secs=60.0)
+    assert py > 0.005 and abs(cpp / py - 1) < (0.25 if etype == "farm" else 0.15), (py, cpp)
 
 
 def test_the_farm_picks_like_python(recorded):

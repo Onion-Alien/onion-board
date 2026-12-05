@@ -40,9 +40,9 @@ def recent() -> tuple[Note, ...]:
              _("Pine green, berry red and gold with snowflakes, plus festive outfits for Bun "
                "and Hoot. Pick it before the end of December and it's yours to keep.")),
             ("voice", _("Describe a voice, plus 41 new voices"),
-             _("Use the AI button in Voice to build a voice from a short description, try "
-               "20 new AI voices and 21 new offline presets, and see the full signal flow "
-               "in Edit voice.")),
+             _("Click Describe a voice in the Voice tab to build a voice from a short "
+               "description, try 20 new AI voices and 21 new offline presets, and see the "
+               "full signal flow in Edit voice.")),
             ("check", _("Resource monitor and lighter storage"),
              _("Check CPU, RAM and sounds in RAM from the toolbar, free memory with Release "
                "RAM, and cap cache size for big libraries in Settings.")),

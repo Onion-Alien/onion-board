@@ -35,6 +35,7 @@ from soundboard.ui.settings.keys import (KeysPage, HOTKEY_ACTIONS as HOTKEY_ACTI
 from soundboard.ui.settings.general import GeneralPage
 from soundboard.ui.settings.connection import ConnectionPage
 from soundboard.ui.settings.privacy import PrivacyPage
+from soundboard.ui.settings.storage import StoragePage
 from soundboard.ui.settings.achievements import AchievementsPage
 from soundboard.ui.settings.addons import AddonsPage
 from soundboard.ui.settings.heading import Heading, _BackArrow, _Mark
@@ -138,6 +139,7 @@ class SettingsDialog(QDialog, Built):
         self.general = GeneralPage(self)
         self.connection = ConnectionPage(self)
         self.privacy = PrivacyPage(self)
+        self.storage = StoragePage(self)
         self.addons = AddonsPage(self)
         self.achievements = AchievementsPage(self)
         self.heading = Heading(self)
@@ -162,6 +164,7 @@ class SettingsDialog(QDialog, Built):
                  ("appearance", _("Appearance"), "palette", self.appearance._appearance),
                  ("hotkeys", _("Hotkeys"), "keyboard", self.keys._hotkeys),
                  ("tabs", _("Tabs"), "sounds", self._tabs),
+                 ("storage", _("Storage"), "archive", self.storage._storage),
                  ("general", _("General"), "settings", self.general._general),
                  ("about", _("About"), "star", self.help._about),
                  (self.ADVANCED, _("Show advanced"), "sliders", None),
@@ -349,6 +352,8 @@ class SettingsDialog(QDialog, Built):
         Offline mode's Privacy page) opens the advanced rows too."""
         if i > self._adv_row and not self._advanced:
             self._set_advanced(True)
+        if 0 <= i < len(self._page_keys) and self._page_keys[i] == "storage":
+            self.storage.refresh()   # sounds were added or removed since it was last shown
         if self.counting and not self._search_moves and 0 <= i < len(self._page_keys):
             usage.used(f"settings-page-{self._page_keys[i]}")   # the page's name only
         self.categories.setCurrentRow(i)
@@ -568,8 +573,11 @@ class SettingsDialog(QDialog, Built):
                 cur_n = whole
             if hits and first is None:
                 first = i
-            # "hotkey" goes to the Hotkeys page, not the first page that mentions one
-            if hits and named is None and words and all(w in title for w in words):
+            # "hotkey" goes to the Hotkeys page, not the first page that mentions one (at
+            # a word's start: "tor" is in "Storage", and goes to Connection's Tor)
+            if hits and named is None and words and all(
+                    re.search((r"\b" if w[:1].isalnum() else "") + re.escape(w), title)
+                    for w in words):
                 named = i
         if audio_tabs is not None:
             audio_tabs.searched(bool(words))

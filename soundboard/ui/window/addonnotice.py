@@ -133,8 +133,9 @@ class AddonNotice(Controller):
             return
         if key == addonmarks.POCKET:   # its tab (switched on if it was off), then Get
             mw.tabctl.set_tab_on("pocket", True)
-            mw.tabs.setCurrentWidget(mw.pocket)
-            get = getattr(mw.pocket, "get", None)
+            pocket = mw.tabctl.load_tab("pocket")
+            mw.tabs.setCurrentWidget(pocket)
+            get = getattr(pocket, "get", None)
             if callable(get):
                 get()
             return

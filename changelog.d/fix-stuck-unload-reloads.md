@@ -1,0 +1,1 @@
+- A pad you hadn't pressed for a while could stay silent everywhere while one of your output devices was unplugged or asleep.
