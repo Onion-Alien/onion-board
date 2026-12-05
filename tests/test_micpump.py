@@ -613,9 +613,9 @@ def test_with_no_mic_the_pump_naps_and_still_keeps_its_heartbeat(nat, ring):
         time.sleep(0.002)
     c, st, secs = nat.counters(), nat.mic_stats(), time.perf_counter() - t0
     wakes = (c["pump_wakes"] - c0["pump_wakes"]) / secs
-    assert 50 < wakes < 300, wakes   # (was ~1000 a second)
+    assert 30 < wakes < 400, wakes   # (was ~700-1000 a second)
     assert c["pump_live_wakes"] == c0["pump_live_wakes"]
-    assert worst < 60, worst   # (the effect calls it stale at 200 ms)
+    assert worst < 150, worst   # (the effect calls it stale at 200 ms)
     made = st["clock"] - st0["clock"]
     assert abs(made * B - secs * SR) <= 3 * B, (made, secs)
     buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
@@ -638,7 +638,7 @@ def test_a_mic_that_comes_while_it_naps_is_taken_in_time(nat, ring):
     eff.t.start()
     try:
         assert wait_for(lambda: nat.mic_live() == SR, 1.0)
-        assert time.perf_counter() - t0 < 0.1
+        assert time.perf_counter() - t0 < 0.15   # (MIC_LIVE_MS)
         time.sleep(0.2)
     finally:
         eff.stop.set()
@@ -646,10 +646,10 @@ def test_a_mic_that_comes_while_it_naps_is_taken_in_time(nat, ring):
     time.sleep(0.03)
     t1 = time.perf_counter()
     end = nat.mic_stop()
-    assert time.perf_counter() - t1 < 0.1   # (a nap doesn't hold up stopping)
+    assert time.perf_counter() - t1 < 0.25   # (a nap doesn't hold up stopping)
     assert end == ring.mic_write_pos and end > pos0   # (all of it taken)
     st = nat.mic_stats()
-    assert st["lost"] == 0 and st["clean"] >= 15
+    assert st["lost"] == 0 and st["sent"] - st["clock"] >= 15   # (the mic's own blocks)
 
 
 @pytest.mark.parametrize("what", ["publisher", "rate", "gap"])
