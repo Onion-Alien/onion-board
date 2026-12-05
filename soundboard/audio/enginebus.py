@@ -33,9 +33,8 @@ from soundboard.audio.engineparts import (
 )
 
 if TYPE_CHECKING:
-    from soundboard.audio.devicelist import CableTap
     from soundboard.audio.enginenative import NativeCopy
-    from soundboard.audio.engineparts import DirectFifo, LivePitch, Ring, Voice
+    from soundboard.audio.engineparts import DirectFifo, Ring, Voice
 
 log = logging.getLogger("soundboard.audio.engine")
 
@@ -71,7 +70,7 @@ class EngineBus:
         main_direct: bool
         direct_mode: int
         fifo_direct: DirectFifo
-        copies: tuple[CableTap | NativeCopy, ...]
+        copies: tuple[NativeCopy, ...]
         main_tap: list[np.ndarray] | None
         ring_main: Ring
         ring_mon: Ring
@@ -85,7 +84,6 @@ class EngineBus:
         _rs_obs: StreamResampler
         _rs_sent: StreamResampler
         _sent_want: bool
-        _sent_on: bool
         _sent_since: float
         sending: bool
         limiter_on: bool
@@ -110,8 +108,6 @@ class EngineBus:
         voice_level: bool
         dest: Any
         _gate: dict[str, float]
-        _glides: dict
-        _idle_n: dict[str, int]
         _quiet: dict[str, int]
         _mic_pow: list[float]
         _mic_rec: list[np.ndarray] | None
@@ -120,11 +116,7 @@ class EngineBus:
         _play_take: list[np.ndarray] | None
         play_take_out: str
         _send: dict[tuple[str, str], Any]
-        _sfx: dict
         _fx_gen: dict[str, int]
-        _spitch: dict[str, LivePitch]
-        _dests: dict
-        _eqs: dict
 
         native: Any
 

@@ -150,7 +150,6 @@ class EngineNative:
         eq_gains: list[float] | None
         eq_target: str
         dest: Any
-        _sfx: dict
         _play_take: Any
         play_take_out: str
         direct_mode: int
@@ -1319,7 +1318,7 @@ class NativeCopy:
     """Setup -> Devices -> Also play on, played by the native engine: a lane of its own on
     that device (LANE_COPY + k) with nothing on it but what the send lane plays, handed
     over in C++ (Params.copies) into its RING_SENT, which follows the drift between the two
-    clocks. What Python's own send mix makes comes in through write(). As CableTap."""
+    clocks. (write(): the tests' reference mixers hand it their send mix.)"""
 
     def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False):
         free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)
@@ -1336,7 +1335,7 @@ class NativeCopy:
 
     @property
     def last_cb(self) -> float:
-        """(the watchdog: devicelist.CableTap's) now while its stream plays, else never."""
+        """(for the watchdog) now while its stream plays, else never."""
         return time.monotonic() if self.nat.alive(self.lane) else 0.0
 
     def write(self, mix: np.ndarray, rate: int = 0):

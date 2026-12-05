@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio import engine as eng
+from soundboard.mic import destination
 from soundboard.audio import reference, soundcache
 from soundboard.audio.engine import SR, Engine, is_xrun
 from soundboard.audio.nativeengine import RATE
@@ -902,8 +903,8 @@ def test_a_stepped_voice_ends_and_seeks_like_any_other():
 
 def test_cut_shares_is_worked_out_once_per_sound(monkeypatch):
     calls = []
-    real = eng.destination.cut_shares
-    monkeypatch.setattr(eng.destination, "cut_shares",
+    real = destination.cut_shares
+    monkeypatch.setattr(destination, "cut_shares",
                         lambda d, r: calls.append(1) or real(d, r))
     e = engine_with("main")
     x = tone(1.0)
@@ -924,13 +925,13 @@ def test_a_prepare_still_running_when_the_sound_is_removed_keeps_nothing(monkeyp
     (so it couldn't be deleted) until the app closed."""
     e = engine_with("main")
     e.rates["main"] = 44100
-    real_shares = eng.destination.cut_shares
-    monkeypatch.setattr(eng.destination, "cut_shares",
+    real_shares = destination.cut_shares
+    monkeypatch.setattr(destination, "cut_shares",
                         lambda d, r: e.forget("a") or real_shares(d, r))
     x = tone(1.0)
     e.prepare("a", x)                  # removed mid-way
     assert "a" not in e._shares and not e._cache
-    monkeypatch.setattr(eng.destination, "cut_shares", real_shares)
+    monkeypatch.setattr(destination, "cut_shares", real_shares)
     e.prepare("a", x)                  # back again (undo): kept as usual
     assert "a" in e._shares
 
@@ -1248,3 +1249,27 @@ def test_a_stream_that_never_runs_is_not_reopened_every_second_and_a_half(caplog
     e._last_cb["mon"] = time.monotonic() - STALL_S - 0.5
     assert check(None) == 3
     assert len([r for r in caplog.records if "stalled" in r.getMessage()]) == 2
+
+
+def test_a_dll_that_wont_load_says_why_and_nothing_plays(monkeypatch, tmp_path, caplog):
+    """The app as it ships: it starts, says why once, takes no sound and leaves every
+    output silent, without an error."""
+    import logging
+    from soundboard.audio import nativeengine
+    monkeypatch.setattr(nativeengine, "_path", lambda: tmp_path / "nothing.dll")
+    monkeypatch.setattr(nativeengine, "_ONE", None)
+    monkeypatch.setattr(nativeengine, "_TRIED", False)
+    monkeypatch.setattr(nativeengine, "_WHY", None)
+    assert nativeengine.failed() is None   # (not tried yet)
+    with caplog.at_level(logging.ERROR, logger="soundboard"):
+        e = Engine()
+    for o in ("main", "mon", "obs"):
+        setattr(e, f"{o}_stream", object())
+    assert e.native is None and nativeengine.failed()
+    assert "no native playback engine" in caplog.text
+    assert e.play("pad", tone(), 1.0) is None and not e.voices
+    for cb in (e._cb_main, e._cb_mon, e._cb_obs):
+        o = np.ones((480, 2), np.float32)
+        cb(o, 480, None, None)
+        assert not o.any()
+    assert not any(e.cb_errors.values())

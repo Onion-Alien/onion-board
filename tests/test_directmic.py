@@ -5409,48 +5409,6 @@ def test_cable_removed_lasts_until_the_pc_restarts(tmp_path, monkeypatch):
     assert not cableremove.removed_pending()
 
 
-def test_cable_tap_plays_the_send_mix_on_the_cables_clock(monkeypatch):
-    from soundboard.audio import engine as eng
-    monkeypatch.setattr(eng, "find_device", lambda kind, name: 7)
-    monkeypatch.setattr(eng.sd, "query_devices", lambda idx: {"default_samplerate": 48000})
-    tap = eng.CableTap(CABLE_IN)
-    try:
-        tap.stream.stop()   # (driven by hand below)
-        block = np.full((480, 2), 0.25, np.float32)
-        for _ in range(4):
-            tap.write(block)
-        out = np.zeros((480, 2), np.float32)
-        tap._cb(out, 480, None, None)
-        assert np.allclose(out[-100:], 0.25, atol=1e-3)   # (it fades in at the start)
-    finally:
-        tap.close()
-
-
-def test_cable_tap_closes_its_stream_when_start_fails(monkeypatch):
-    # a busy cable used to leak one PortAudio stream on every retry
-    from soundboard.audio import engine as eng
-    made = []
-
-    class BusyStream:
-        def __init__(self, **kw):
-            self.closed = False
-            made.append(self)
-
-        def start(self):
-            raise RuntimeError("device busy")
-
-        def close(self):
-            self.closed = True
-
-    monkeypatch.setattr(eng, "find_device", lambda kind, name: 7)
-    monkeypatch.setattr(eng.sd, "query_devices", lambda idx: {"default_samplerate": 48000})
-    monkeypatch.setattr(eng.sd, "OutputStream", BusyStream)
-    for _ in range(3):
-        with pytest.raises(RuntimeError, match="busy"):
-            eng.CableTap(CABLE_IN)
-    assert len(made) == 3 and all(s.closed for s in made)
-
-
 def test_window_starts_on_the_mic_with_a_cable_there(qapp, app_dir, monkeypatch):
     """A whole start-up on the mic route with the effect working and a cable there
     (an upgraded 1.9.0 cable config): no crash, live in the mic, nothing into the cable."""

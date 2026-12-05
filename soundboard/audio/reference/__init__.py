@@ -24,9 +24,9 @@ from soundboard.audio.engineparts import (
     CH,
     I16_SCALE,
     loud_boost,
-    peak,
     finite,
-    limit_peak,
+    peak,
+    soft_limit,
     is_xrun,
     _add,
     _aa_taps,
@@ -53,6 +53,25 @@ class ReferenceMix:
         sound_fx: dict
 
         def __getattr__(self, name: str) -> Any: ...
+
+    def _sound_voice_fx(self, out: str, x: np.ndarray) -> np.ndarray:
+        """The Live controls setup's voice changer on `out`'s sounds."""
+        spec, gen = self.sound_voice, self._sound_voice_gen
+        got = self._svoice.get(out)
+        if got is None or got[1] != gen:
+            chain = got[0] if got is not None else None
+            if chain is None:
+                from soundboard import voicefx
+                chain = voicefx.VoiceChain()
+            chain.configure(spec)
+            self._svoice[out] = got = (chain, gen)
+        return got[0].process(x, self.rates[out])
+
+    def _can_play(self) -> bool:
+        return True   # (the mixers below play every sound)
+
+    def copy_plays(self, rate: int) -> bool:
+        return True   # (each output's mix reads its own rate's copy)
 
     def _direct_voice_delay(self) -> float:
         """Frames (at the send rate) the newest frame of the send mix is behind the newest
@@ -546,8 +565,9 @@ class ReferenceMix:
         n = self._idle_n.pop(out, 0)
         if n:
             f = self._spitch.get(out)
-            if f is not None:
-                f.skip_silence(n)
+            if f is not None:   # (what n frames of silence at 0 st would have kept)
+                h = f.shift.hist
+                f.shift._remember(np.zeros((min(n, len(h)), CH), np.float32))
 
     GATE_S = 0.04    # how fast the mic fades out / back in around a sound
 
@@ -887,17 +907,31 @@ def _cb_out(self, key, outdata, frames, status):
 APP_CB_OUT: Any = None
 
 
-def install(engine_cls):
-    """Engine mixes in Python when it has no native engine (tests only)."""
-    global APP_CB_OUT
-    if APP_CB_OUT is None:
-        APP_CB_OUT = engine_cls._cb_out
-    for name, val in vars(ReferenceMix).items():
-        if not name.startswith("__"):
-            setattr(engine_cls, name, val)
-    engine_cls._cb_out = _cb_out
-    engine_cls._new_direct = _new_direct
-    engine_cls.PY_MIX = True
+def limit_peak(x: np.ndarray, knee: float = 0.89) -> float:
+    """soft_limit(x), then peak(x): one pass over |x| for both while nothing is over
+    the knee (always, after a Limiter)."""
+    if not len(x):
+        return 0.0
+    pk = float(np.abs(x).max())
+    if pk > knee:
+        soft_limit(x, knee)
+        pk = peak(x)
+    return pk
+
+
+def fields(e):
+    """The state only these mixers keep, on a new Engine (the fixture calls it)."""
+    e._dests = {}
+    e._eqs = {}
+    e._glides = {}   # (out, what) -> the volume its last block ended at (_vol)
+    e._idle_n = {}  # out -> frames its sounds bus skipped (_bus_idle)
+    e._lpitch = {}
+    e._mon_path = (False, False, False, False)   # what _mon played last block (see there)
+    e._mon_ramp = False       # _mon's send stage starts from silence next block
+    e._sent_on = False        # _mon plays from it
+    e._spitch = {}
+    e._sfx = {}          # out or (out, bus) -> livefx.LiveFx
+    e._svoice = {}   # out -> (VoiceChain, gen it was set up for)
 
 
 def _new_direct(self, callback, **kw):
