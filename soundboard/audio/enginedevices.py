@@ -4,8 +4,8 @@ stream that stalled or failed to open (on the device thread, DeviceWorker).
 
 A mixin Engine inherits, so every `self.` lookup is the same as before. Nothing here
 runs per audio block: the stream callbacks and what they call are in enginebus.py.
-`find_device` and `CableTap` (the tests' reference mixers' copies) are looked up in
-soundboard.audio.engine when called (tests swap them there).
+`find_device` is looked up in soundboard.audio.engine when called (tests swap it
+there).
 """
 from __future__ import annotations
 
@@ -61,7 +61,6 @@ class EngineDevices:
     if TYPE_CHECKING:   # the engine's own (Engine.__init__, the audio path), used here
         lock: threading.Lock
         voices: tuple[Voice, ...]
-        PY_MIX: bool
         latency: str
         native: Any
 
@@ -230,8 +229,6 @@ class EngineDevices:
         try:
             if self.native is not None:   # a lane of the native engine's, fed in C++
                 t = NativeCopy(self.native, name)   # (past MAX_COPIES: refused, logged)
-            elif self.PY_MIX:   # (the tests' reference mixers write it themselves)
-                t = _eng.CableTap(name, BUFFER.get(self.latency, "low"))
             else:
                 raise RuntimeError("no native playback engine")
         except Exception as e:  # noqa: BLE001 - the rest still works; retried

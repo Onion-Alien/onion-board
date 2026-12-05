@@ -67,7 +67,7 @@ def test_pitch_latency_is_a_few_blocks_and_stays_put():
 def test_live_pitch_switching_on_and_off_has_no_gap_or_click():
     """It used to start from silence for its latency (~40 ms) when switched on,
     and jump when switched off."""
-    from soundboard.audio.engine import LivePitch
+    from soundboard.audio.engineparts import LivePitch
     x = np.repeat(sine(440, 1.0, amp=0.5)[:, None], 2, 1)
     lp = LivePitch(RATE)
     sts = [0.0] * 10 + [3.0] * 30 + [0.0] * 20

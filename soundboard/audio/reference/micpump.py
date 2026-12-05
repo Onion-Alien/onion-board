@@ -229,7 +229,7 @@ class ReferencePump(DirectMicStream):
             if self._declick:   # right after the native pump: from its last sample
                 self._declick = False
                 m = min(k, DECLICK)
-                d = np.float32(self._ring.last_sample()) - mono[0]
+                d = np.float32(_last_sample(self._ring)) - mono[0]
                 mono[:m] = np.clip(mono[:m] + d * (1 - np.arange(1, m + 1, dtype=np.float32)
                                                    / DECLICK), -1.0, 1.0)
             self._ring.write(mono)
@@ -530,3 +530,9 @@ class ReferencePump(DirectMicStream):
             except OSError:   # Windows' high-resolution timer can fail: a coarser wait
                 self._log_once("sleep")
                 self._stop.wait(wait)
+
+
+def _last_sample(ring) -> float:
+    """The last sample written into the mic ring (0 before any)."""
+    pos = ring.write_pos
+    return float(ring.data[(pos - 1) & (CAPACITY - 1)]) if 0 < pos <= 1 << 52 else 0.0

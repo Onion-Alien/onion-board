@@ -1,6 +1,6 @@
 """The sound devices PortAudio lists: finding one by its saved name, which are
-virtual cables (and each one's mic side), opening an output at its native rate,
-and CableTap, the copy of what others hear played into an Also play on device.
+virtual cables (and each one's mic side) and opening an output at its native rate.
+(Also play on's copies are lanes of the native engine: enginenative.NativeCopy.)
 
 Part of soundboard.audio.engine, which re-exports all of it (tests swap these
 names there, and a swap reaches the code here).
@@ -14,11 +14,9 @@ import threading
 import time
 from typing import Any
 
-import numpy as np
 import sounddevice as sd
 
-from soundboard.i18n import _
-from soundboard.audio.engineparts import SR, CH, DEVICES, start_or_close, Ring, StreamResampler
+from soundboard.audio.engineparts import CH, DEVICES
 from soundboard.core import pollthread
 
 log = logging.getLogger("soundboard.audio.engine")
@@ -318,40 +316,3 @@ def output_stream(idx: int, rate: int, **kw) -> sd.OutputStream:
     log.info("device %s won't take %d channels: Windows maps them onto its own", idx, CH)
     return sd.OutputStream(device=idx, samplerate=rate, channels=CH, dtype="float32",
                            extra_settings=sd.WasapiSettings(auto_convert=True), **kw)
-
-
-class CableTap:
-    """Setup -> Devices -> Also play on: a copy of what others hear is played into a device
-    the user picked. The send mix is made on another clock than that device's, so it goes
-    through a Ring that tracks the drift between them."""
-
-    def __init__(self, name: str, latency: float | str = "low"):
-        idx = find_device("output", name)
-        if idx is None:
-            raise RuntimeError(_("device not found: {device}", device=name))
-        self.name = name
-        self.rate = int(sd.query_devices(idx)["default_samplerate"])
-        self.ring = Ring(self.rate, prefill_s=0.03, max_s=0.2, auto_drift=True)
-        self._rs = StreamResampler(SR, self.rate)
-        self.last_cb = time.monotonic()
-        self.stream = output_stream(idx, self.rate, latency=latency, callback=self._cb)
-        start_or_close(self.stream, f"cable tap {name}")
-
-    def write(self, mix: np.ndarray):
-        self.ring.write(self._rs(mix))
-
-    def _cb(self, outdata, frames, t, status):
-        self.last_cb = time.monotonic()
-        x = self.ring.read(frames)
-        if x is None:
-            outdata.fill(0)
-        else:
-            outdata[:] = x
-
-    def close(self):
-        try:
-            self.stream.stop()
-            self.stream.close()
-        except Exception:  # noqa: BLE001 - a device that's gone
-            log.debug("closing the cable tap raised", exc_info=True)
-

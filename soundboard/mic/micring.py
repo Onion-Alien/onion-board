@@ -232,11 +232,6 @@ class RingWriter:
         """Where the file is mapped (the native mic pump writes it there too)."""
         return int(self.h.ctypes.data)
 
-    def last_sample(self) -> float:
-        """The last sample written (0 before any)."""
-        pos = self.write_pos
-        return float(self.data[(pos - 1) & (CAPACITY - 1)]) if 0 < pos <= 1 << 52 else 0.0
-
     def _set(self, name: str, value):
         self._f_fields[name][0] = value
 

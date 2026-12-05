@@ -338,12 +338,17 @@ def reference_mixers(monkeypatch):
     from soundboard.audio import reference
     from soundboard.audio.engine import Engine
     monkeypatch.setattr(_nativeengine, "_ONE", None)
-    monkeypatch.setattr(Engine, "PY_MIX", True)
     monkeypatch.setattr(reference, "APP_CB_OUT", reference.APP_CB_OUT or Engine._cb_out)
     for name, val in vars(reference.ReferenceMix).items():
         if not name.startswith("__"):
             monkeypatch.setattr(Engine, name, val, raising=False)
     monkeypatch.setattr(Engine, "_cb_out", reference._cb_out)
+    real_init = Engine.__init__
+
+    def init(self, *a, **k):   # (the state only the reference mixers keep)
+        reference.fields(self)
+        real_init(self, *a, **k)
+    monkeypatch.setattr(Engine, "__init__", init)
     monkeypatch.setattr(Engine, "_new_direct", reference._new_direct)
     return reference
 
