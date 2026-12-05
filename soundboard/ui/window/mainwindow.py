@@ -416,7 +416,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._pending_note: str | None = None
         if self.cfg.load_note:   # settings came from a backup or the defaults: say so
             QTimer.singleShot(1200, self._show_load_note)
-        if nativeengine.failed():   # the audio engine's DLL didn't load: Python plays it all
+        if nativeengine.failed():   # the audio engine's DLL didn't load: nothing plays
             QTimer.singleShot(1500, self, self._tell_engine_failed)
         QTimer.singleShot(TLS_WARM_MS, self, self._warm_tls)
         QTimer.singleShot(TLS_WARM_MS, self, self._precompile_addons)
@@ -465,10 +465,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
 
     def _tell_engine_failed(self):
         """The native audio engine wouldn't load (a damaged or blocked install): the app
-        works, sounds play from the older mixer; a card that stays until it's closed."""
+        opens, but no sound plays; a card that stays until it's closed."""
         self.tell(_("The audio engine didn't start"),
-                  _("Sounds still play, the older way, and may stutter when your PC is busy. "
-                    "Reinstalling Onion Board usually fixes this."), "warn", 0,
+                  _("Your sounds can't play until it does. Reinstalling Onion Board "
+                    "usually fixes this."), "warn", 0,
                   key="engine-failed")
 
     # ------------------------------------------------------------------ UI build

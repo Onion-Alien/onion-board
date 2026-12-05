@@ -675,7 +675,7 @@ def test_cubic_read_refuses_reads_outside_the_signal():
 def test_sound_at_a_speed_matches_python(switch, speed, loop, dtype):
     """A sound played sped up or slowed down, start to end (a loop: round its seam)."""
     from soundboard.audio.engineparts import loop_xf
-    from soundboard.audio.enginerender import EngineRender
+    from soundboard.audio.reference import ReferenceMix
     data = signal(30000, stereo=True)
     if dtype == np.int16:
         data = (data * 20000).astype(np.int16)
@@ -686,7 +686,7 @@ def test_sound_at_a_speed_matches_python(switch, speed, loop, dtype):
         out, p = [], 0.0
         for k in range(160):
             dst = np.zeros(([480, 64, 1000, 7][k % 4], 2), F32)
-            p = EngineRender._render_speed(dst, data, float(p), speed, g, loop, xf)
+            p = ReferenceMix._render_speed(dst, data, float(p), speed, g, loop, xf)
             out.append(dst)
             if p >= len(data):
                 break

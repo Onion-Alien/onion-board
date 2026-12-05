@@ -171,12 +171,15 @@ class RailTab(QToolButton):
     def mouseMoveEvent(self, e):
         if self._press_pos is not None and e.buttons() & Qt.MouseButton.LeftButton:
             pos = e.globalPosition().toPoint()
+            if not self._dragging and monotonic() - self._press_at < HOLD_TO_MOVE_S:
+                # A hand on a fast mouse wobbles while it waits: that's still a hold. Only
+                # leaving the tab before the hold is up makes it a click; a move then needs
+                # a new press.
+                if not self.rect().contains(e.position().toPoint()):
+                    self._press_pos = None
+                return super().mouseMoveEvent(e)
             if (not self._dragging and (pos - self._press_pos).manhattanLength()
                     >= QApplication.startDragDistance()):
-                if monotonic() - self._press_at < HOLD_TO_MOVE_S:
-                    # moved too soon: a click, however it ends; a move needs a new press
-                    self._press_pos = None
-                    return super().mouseMoveEvent(e)
                 self._dragging = True
                 self.setDown(False)
                 self.setCursor(Qt.CursorShape.ClosedHandCursor)

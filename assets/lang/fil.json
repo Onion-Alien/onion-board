@@ -5660,7 +5660,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Ang RVC model mo. Tumatakbo sa PC mo, para sa sounds lang.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Handa na ang “{name}”: gamitin ito sa isang sound (I-edit ang sound → Effects → Voice).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Na-convert na, pero hindi nito masabi ang test line sa PC na ito. Subukan ulit, o pumili ng ibang model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Tumutugtog pa rin ang mga sound, sa lumang paraan, at puwedeng mag-stutter kapag busy ang PC mo. Kadalasang naaayos ito sa pag-reinstall ng Onion Board.",
   "The audio engine didn't start": "Hindi nagsimula ang audio engine",
   "Exact": "Eksakto",
   "Exact volume": "Eksaktong volume",
@@ -5771,5 +5770,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "Ang “{name}” ay kumukuha ng {size}, kaya {used} na ang kinukuha ng mga sound mo: lampas sa limitasyon mong {limit}. Nasa board mo na ito. Paano ito ipagkakasya?",
   "Over your limit: each new sound you add asks what to do with it.": "Lampas na sa limitasyon: bawat bagong sound na idaragdag mo ay magtatanong kung ano ang gagawin dito.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kapag lumampas sa limitasyong ito ang library mo dahil sa bagong sound, itatabi ito ng Onion Board at tatanungin ka kung ano ang gagawin."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kapag lumampas sa limitasyong ito ang library mo dahil sa bagong sound, itatabi ito ng Onion Board at tatanungin ka kung ano ang gagawin.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Hindi tutugtog ang mga sound mo hangga't hindi ito nagsisimula. Kadalasang naaayos ito sa pag-reinstall ng Onion Board."
 }

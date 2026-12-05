@@ -5763,7 +5763,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Modelul tău RVC. Rulează pe PC-ul tău, doar pentru sunete.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” e gata: folosește-o la un sunet (Editează sunetul → Efecte → Voce).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "S-a convertit, dar nu a putut spune o frază de test pe acest PC. Încearcă din nou sau alege alt model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Sunetele se aud în continuare, în modul vechi, și pot sacada când PC-ul e ocupat. Reinstalarea Onion Board rezolvă de obicei asta.",
   "The audio engine didn't start": "Motorul audio nu a pornit",
   "Exact": "Exact",
   "Exact volume": "Volum exact",
@@ -5887,5 +5886,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” ocupă {size}, așa că sunetele tale ocupă acum {used}: mai mult decât limita ta de {limit}. E deja pe panoul tău. Cum să încapă?",
   "Over your limit: each new sound you add asks what to do with it.": "Peste limită: fiecare sunet nou pe care îl adaugi te întreabă ce să facă cu el.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Când un sunet nou duce biblioteca ta peste limita asta, Onion Board îl păstrează și te întreabă ce să facă."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Când un sunet nou duce biblioteca ta peste limita asta, Onion Board îl păstrează și te întreabă ce să facă.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Sunetele tale nu se pot auzi până nu pornește. Reinstalarea Onion Board rezolvă de obicei asta."
 }

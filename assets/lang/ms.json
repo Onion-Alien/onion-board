@@ -5557,7 +5557,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Model RVC anda. Berjalan pada PC anda, untuk bunyi sahaja.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” sedia: gunakannya pada bunyi (Edit bunyi → Kesan → Suara).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Sudah ditukar, tetapi tidak dapat menyebut ayat ujian pada PC ini. Cuba lagi atau pilih model lain.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Bunyi masih dimainkan, dengan cara lama, dan mungkin tersekat-sekat apabila PC anda sibuk. Memasang semula Onion Board biasanya membetulkannya.",
   "The audio engine didn't start": "Enjin audio tidak bermula",
   "Exact": "Tepat",
   "Exact volume": "Kelantangan tepat",
@@ -5655,5 +5654,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” memakan {size}, jadi bunyi anda kini memakan {used}: melebihi had {limit} anda. Ia sudah ada pada papan anda. Bagaimana ia patut dimuatkan?",
   "Over your limit: each new sound you add asks what to do with it.": "Melebihi had: setiap bunyi baharu yang anda tambah akan bertanya apa yang perlu dibuat.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Apabila bunyi baharu membuat pustaka anda melepasi had ini, Onion Board menyimpannya dan bertanya apa yang perlu dibuat."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Apabila bunyi baharu membuat pustaka anda melepasi had ini, Onion Board menyimpannya dan bertanya apa yang perlu dibuat.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Bunyi anda tidak boleh dimainkan sehingga ia bermula. Memasang semula Onion Board biasanya membetulkannya."
 }

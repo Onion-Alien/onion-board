@@ -99,9 +99,18 @@ class _SilentOutputStream:
 if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
     import sounddevice
     sounddevice.OutputStream = _SilentOutputStream
-    # and no native engine lanes on real devices either: its tests drive it on pulled
-    # lanes or a stand-in (tests/test_nativeengine.py, tests/test_micpump.py)
-    os.environ["ONIONBOARD_NATIVE_ENGINE"] = "0"
+    # and no native engine lanes on real devices either: an Engine made here has none (its
+    # tests drive one on pulled lanes or a stand-in: tests/test_nativeengine.py,
+    # tests/test_micpump.py), so Python's reference mixers play it (below)
+    from soundboard.audio import nativeengine as _nativeengine
+    _nativeengine._TRIED, _nativeengine._ONE = True, None
+
+# Python's block mixers, which the app no longer has, play every Engine made without a
+# native engine: most engine tests check what's mixed with them, and the native engine's
+# tests compare its lanes with them block for block (soundboard/audio/reference)
+from soundboard.audio import reference as _reference  # noqa: E402
+from soundboard.audio.engine import Engine as _Engine  # noqa: E402
+_reference.install(_Engine)
 
 
 

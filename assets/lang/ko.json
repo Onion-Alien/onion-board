@@ -5557,7 +5557,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "내 RVC 모델. 내 PC에서 실행되며 사운드 전용이에요.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” 준비 완료: 사운드에 써 보세요(사운드 편집 → 효과 → 음성).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "변환은 됐지만 이 PC에서 테스트 문장을 말하지 못했어요. 다시 시도하거나 다른 모델을 고르세요.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "사운드는 이전 방식으로 계속 재생되지만, PC가 바쁠 때 끊길 수 있어요. Onion Board를 다시 설치하면 대개 해결돼요.",
   "The audio engine didn't start": "오디오 엔진이 시작되지 않았어요",
   "Exact": "정확히",
   "Exact volume": "정확한 볼륨",
@@ -5655,5 +5654,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}”은(는) {size}라서 사운드가 총 {used}가 되어 제한 {limit}을(를) 넘었습니다. 이미 보드에는 들어 있습니다. 어떻게 할까요?",
   "Over your limit: each new sound you add asks what to do with it.": "제한을 넘었습니다. 새 사운드를 추가할 때마다 어떻게 할지 물어봅니다.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "새 사운드 때문에 라이브러리가 이 크기를 넘으면 Onion Board가 사운드를 그대로 두고 어떻게 할지 물어봅니다."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "새 사운드 때문에 라이브러리가 이 크기를 넘으면 Onion Board가 사운드를 그대로 두고 어떻게 할지 물어봅니다.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "엔진이 시작될 때까지 사운드를 재생할 수 없어요. Onion Board를 다시 설치하면 대개 해결돼요."
 }

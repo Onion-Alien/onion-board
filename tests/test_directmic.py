@@ -20,6 +20,7 @@ from conftest import own_module, real_pc_timing, said
 from test_mainwindow import window  # noqa: F401  (fixture)
 from usage_flat import name as flat_name
 
+from soundboard.audio.reference.micpump import ReferencePump
 from soundboard.mic import directmic as dm
 from soundboard.ui.kit import toast
 from soundboard.win import systools
@@ -201,7 +202,7 @@ def test_ring_rejects_other_versions(ring_file):
 def test_a_second_board_backs_off(ring_file, monkeypatch):
     """Two copies of the app (one on a test profile) never both write the mic's ring:
     the second one says so, and takes over once the first one has gone."""
-    first = dm.DirectMicStream(lambda out, *a: out.fill(0.5), ring_file)
+    first = ReferencePump(lambda out, *a: out.fill(0.5), ring_file)
     first.start()
     try:
         time.sleep(0.05)
@@ -209,7 +210,7 @@ def test_a_second_board_backs_off(ring_file, monkeypatch):
         other = real_getpid() + 1
         monkeypatch.setattr(dm.os, "getpid", lambda: other)   # another process
         with pytest.raises(RuntimeError, match="Another Onion Board"):
-            dm.DirectMicStream(lambda out, *a: out.fill(0.1), ring_file)
+            ReferencePump(lambda out, *a: out.fill(0.1), ring_file)
         w = dm.RingWriter(ring_file)
         assert w._get("enabled") == 1   # the first one's ring was left alone
         w.close(owner=False)
@@ -219,13 +220,13 @@ def test_a_second_board_backs_off(ring_file, monkeypatch):
         monkeypatch.setattr(dm.os, "getpid", real_getpid)
         first.close()
     monkeypatch.setattr(dm.os, "getpid", lambda: other)
-    second = dm.DirectMicStream(lambda out, *a: out.fill(0.1), ring_file)   # first gone
+    second = ReferencePump(lambda out, *a: out.fill(0.1), ring_file)   # first gone
     second.close()
     # a board that crashed (its process is gone) doesn't block the next one
     w = dm.RingWriter(ring_file)
     w._set("board_pid", 0x7FFFFFF0)
     w.set_enabled(True)
-    third = dm.DirectMicStream(lambda out, *a: out.fill(0.1), ring_file)
+    third = ReferencePump(lambda out, *a: out.fill(0.1), ring_file)
     third.close()
     w.close(owner=False)
 
@@ -2150,7 +2151,7 @@ def test_stream_keeps_time_without_the_effect(ring_file):
         out.fill(0.25)
         calls.append(frames)
 
-    s = dm.DirectMicStream(cb, ring_file)
+    s = ReferencePump(cb, ring_file)
     s.start()
     try:
         assert s._ring.h[0]["enabled"] == 1
@@ -2164,7 +2165,7 @@ def test_stream_keeps_time_without_the_effect(ring_file):
 
 
 def test_publisher_change_restores_the_lead_without_a_stale_heartbeat(ring_file):
-    stream = dm.DirectMicStream(lambda out, *args: out.fill(0.4), ring_file)
+    stream = ReferencePump(lambda out, *args: out.fill(0.4), ring_file)
     stream.active = True
     ring = stream._ring
     try:
@@ -2192,7 +2193,7 @@ def test_publisher_change_restores_the_lead_without_a_stale_heartbeat(ring_file)
 def test_stream_sleeps_between_blocks_when_nobody_listens(ring_file):
     """Nobody records the mic: the thread wakes about once a block (10 ms), not every
     2 ms (that was 500 wakeups a second, a third of the board's CPU while idle)."""
-    s = dm.DirectMicStream(lambda out, frames, t, status: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, frames, t, status: out.fill(0), ring_file)
     wakes = []
     pump = s.pump
     s.pump = lambda: (wakes.append(1), pump())[1]
@@ -2208,7 +2209,7 @@ def test_feed_looks_again_just_in_time(ring_file):
     """When the thread looks again: just before the next mic block when it takes the
     mic itself, just after it when the mic callback does (the thread is only the
     stand-in then), every 2 ms once a block is due, and never more than a block away."""
-    s = dm.DirectMicStream(lambda out, frames, t, status: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, frames, t, status: out.fill(0), ring_file)
     try:
         s.mic_live = True
         now = time.perf_counter()
@@ -2238,7 +2239,7 @@ def test_stream_renders_whole_blocks_ahead_while_the_effect_reads(ring_file):
     second. In small steps every 2 ms it was 400, four times the CPU, and the window
     froze waiting for the audio thread."""
     calls, ahead = [], []
-    s = dm.DirectMicStream(lambda out, frames, t, status: (calls.append(frames),
+    s = ReferencePump(lambda out, frames, t, status: (calls.append(frames),
                                                            out.fill(0))[1], ring_file)
     w = dm.RingWriter(ring_file)
     stop = threading.Event()
@@ -2273,7 +2274,7 @@ def test_stream_renders_whole_blocks_ahead_while_the_effect_reads(ring_file):
 def test_two_blocks_at_once_still_wait_for_only_one(ring_file):
     """After a hiccup two blocks of mic can come at once: the thread still looks again a
     block later, not two (that would make the board late with the next one)."""
-    s = dm.DirectMicStream(lambda out, frames, t, status: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, frames, t, status: out.fill(0), ring_file)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True
@@ -2307,7 +2308,7 @@ def _reader(w: dm.RingWriter, lead_s: float):
 
 def _batch_kit(ring_file, lead_s=None, batch_ok=None):
     got, made = [], []
-    s = dm.DirectMicStream(lambda out, frames, t, status: (made.append(frames), out.fill(0))[1],
+    s = ReferencePump(lambda out, frames, t, status: (made.append(frames), out.fill(0))[1],
                            ring_file, mic_callback=lambda x, rate: got.append(len(x)),
                            lead_s=dm.CUSHION_S if lead_s is None else lead_s, batch_ok=batch_ok)
     s.active = True   # no thread: pump by hand
@@ -2411,7 +2412,7 @@ def test_stream_runs_on_the_clean_mic(ring_file):
         out.fill(0.5)
         made.append(frames)
 
-    s = dm.DirectMicStream(cb, ring_file, mic_callback=mic_cb)
+    s = ReferencePump(cb, ring_file, mic_callback=mic_cb)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True   # no thread: pump by hand
@@ -2448,7 +2449,7 @@ def test_a_mic_callback_that_fails_once_doesnt_stop_the_feed(ring_file):
         out.fill(0.5)
         made.append(frames)
 
-    s = dm.DirectMicStream(cb, ring_file, mic_callback=mic_cb)
+    s = ReferencePump(cb, ring_file, mic_callback=mic_cb)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True   # no thread: pump by hand
@@ -2465,7 +2466,7 @@ def test_a_mic_callback_that_fails_once_doesnt_stop_the_feed(ring_file):
 
 
 def test_the_feeds_thread_goes_on_after_an_exception(ring_file, monkeypatch):
-    s = dm.DirectMicStream(lambda out, *a: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
     calls = []
 
     def pump():
@@ -2487,7 +2488,7 @@ def test_the_feeds_thread_goes_on_after_an_exception(ring_file, monkeypatch):
 
 def test_the_feeds_thread_goes_on_when_its_sleep_fails(ring_file, monkeypatch):
     """time.sleep raising OSError (Windows' timer) used to end the thread for good."""
-    s = dm.DirectMicStream(lambda out, *a: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
     calls = []
 
     def pump():
@@ -2534,7 +2535,7 @@ def test_stream_knows_how_long_the_mic_sent_only_silence(ring_file, monkeypatch)
     nothing but zeros, back to 0 at the first real sample or when it stops coming."""
     clock = [100.0]
     monkeypatch.setattr(dm.time, "perf_counter", lambda: clock[0])
-    s = dm.DirectMicStream(lambda out, *a: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True
@@ -2599,7 +2600,7 @@ def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     e.rates["main"] = e.rates["mon"] = e.rates["obs"] = 48000
     e._mic_dev_rate = e.rates["mic"] = 44100   # the mic device's rate
     e._reconfigure_mic_resamplers()
-    s = dm.DirectMicStream(lambda out, *a: out.fill(0), ring_file,
+    s = ReferencePump(lambda out, *a: out.fill(0), ring_file,
                            mic_callback=e._mic_direct, mic_stopped=e._mic_direct_stopped)
     w = dm.RingWriter(ring_file)
     try:
@@ -2632,7 +2633,7 @@ def test_the_device_mic_is_taken_under_the_feeds_lock(ring_file):
     and _mic ran on both threads at once at that flip."""
     from soundboard.audio.engine import Engine
     e = Engine()
-    s = dm.DirectMicStream(lambda out, *a: out.fill(0), ring_file)
+    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
     e.main_direct, e.main_stream = True, s
     held = []
     e._mic = lambda x, direct=False: held.append(s.lock.locked())
@@ -2711,7 +2712,7 @@ def _run_host(ring_file, rate, ch, seconds, mic=0.0, instances=1, mic_hz=0.0,
         out[:] = (0.5 * np.sin(2 * np.pi * 440 * n / dm.RATE)).astype(np.float32)[:, None]
         phase[0] += frames
 
-    s = dm.DirectMicStream(callback or tone, ring_file, mic_callback=mic_callback, mode=mode,
+    s = ReferencePump(callback or tone, ring_file, mic_callback=mic_callback, mode=mode,
                            lead_s=lead_s)
     s.start()
     out = ring_file.parent / "out.f32"
@@ -3029,7 +3030,7 @@ def _feed_beside_busy_ui(ring_file, taker, seconds, poll_every=None):
             seen.setdefault(int(k), now)
 
     ring_file.write_bytes(dm.new_ring_bytes())
-    s = dm.DirectMicStream(lambda out, frames, t, status: out.fill(0.25), ring_file,
+    s = ReferencePump(lambda out, frames, t, status: out.fill(0.25), ring_file,
                            mic_callback=mic)
     if poll_every is not None:
         s._wait = lambda: poll_every
@@ -3118,7 +3119,7 @@ def test_board_tells_the_effect_where_its_audio_came_from(ring_file):
     w = dm.RingWriter(ring_file)
     w._set("mic_rate", 48000)
     w.close()
-    s = dm.DirectMicStream(lambda out, frames, t, st: out.fill(0), ring_file,
+    s = ReferencePump(lambda out, frames, t, st: out.fill(0), ring_file,
                            voice_delay=lambda: 144.0)
     try:
         ring = s._ring
@@ -3247,7 +3248,7 @@ def test_a_quick_reopen_keeps_the_board_on_the_mic(ring_file, gap):
         time.sleep(0.7)
         s.close()
         time.sleep(gap)
-        s2 = dm.DirectMicStream(board, ring_file, mic_callback=board.mic, mode=dm.MODE_REPLACE)
+        s2 = ReferencePump(board, ring_file, mic_callback=board.mic, mode=dm.MODE_REPLACE)
         s2.start()
         held.append(s2)
 
@@ -3494,7 +3495,7 @@ def test_board_uses_the_mic_rate_it_checked(ring_file, monkeypatch):
     w._set("mic_rate", 48000)
     w.close()
     rendered = []
-    s = dm.DirectMicStream(lambda out, frames, t, st: rendered.append(frames) or out.fill(0),
+    s = ReferencePump(lambda out, frames, t, st: rendered.append(frames) or out.fill(0),
                            ring_file)
     try:
         ring = s._ring

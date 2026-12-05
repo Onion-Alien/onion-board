@@ -5557,7 +5557,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "โมเดล RVC ของคุณ ทำงานบนพีซีของคุณ สำหรับเสียงเท่านั้น",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” พร้อมแล้ว: ใช้กับเสียงได้ (แก้ไขเสียง → เอฟเฟกต์ → เสียงพูด)",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "แปลงแล้ว แต่พูดประโยคทดสอบบนพีซีเครื่องนี้ไม่ได้ ลองอีกครั้ง หรือเลือกโมเดลอื่น",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "เสียงยังเล่นได้อยู่ แบบเดิม และอาจกระตุกเมื่อพีซีของคุณทำงานหนัก ติดตั้ง Onion Board ใหม่มักจะแก้ปัญหานี้ได้",
   "The audio engine didn't start": "เอนจินเสียงไม่ทำงาน",
   "Exact": "ค่าที่แน่นอน",
   "Exact volume": "ระดับเสียงที่แน่นอน",
@@ -5655,5 +5654,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” ใช้พื้นที่ {size} ตอนนี้เสียงของคุณจึงใช้ {used} ซึ่งเกินขีดจำกัด {limit} ของคุณ เสียงนี้อยู่บนบอร์ดของคุณแล้ว จะให้จัดการอย่างไร?",
   "Over your limit: each new sound you add asks what to do with it.": "เกินขีดจำกัดแล้ว: ทุกเสียงใหม่ที่คุณเพิ่มจะถามว่าจะทำอย่างไรกับเสียงนั้น",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "เมื่อเสียงใหม่ทำให้คลังเสียงของคุณเกินขีดจำกัดนี้ Onion Board จะเก็บเสียงนั้นไว้และถามว่าจะทำอย่างไร"
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "เมื่อเสียงใหม่ทำให้คลังเสียงของคุณเกินขีดจำกัดนี้ Onion Board จะเก็บเสียงนั้นไว้และถามว่าจะทำอย่างไร",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "เสียงของคุณจะเล่นไม่ได้จนกว่าเอนจินจะทำงาน ติดตั้ง Onion Board ใหม่มักจะแก้ปัญหานี้ได้"
 }

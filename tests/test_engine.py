@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio import engine as eng
-from soundboard.audio import soundcache
+from soundboard.audio import reference, soundcache
 from soundboard.audio.engine import SR, Engine, is_xrun
 from soundboard.audio.engineparts import CUT_KEEP_S, MIC_BUFFER
 
@@ -109,7 +109,7 @@ def test_stop_fades_out_within_one_block():
     e._main(out, 480)
     e.stop("a")
     e._main(out, 480)
-    fade = int(eng.FADE_S * SR)
+    fade = int(reference.FADE_S * SR)
     assert abs(out[0, 0]) > 0 and np.all(out[fade:] == 0)
     assert np.all(np.abs(out[fade - 1]) < 0.01)
 

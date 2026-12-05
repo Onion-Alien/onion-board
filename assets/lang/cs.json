@@ -5763,7 +5763,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Tvůj model RVC. Běží na tvém PC, jen pro zvuky.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}“ je připravený: použij ho u zvuku (Upravit zvuk → Efekty → Hlas).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Převod proběhl, ale na tomto PC se nepodařilo říct zkušební větu. Zkus to znovu, nebo vyber jiný model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Zvuky se pořád přehrávají, starším způsobem, a když je počítač vytížený, můžou se sekat. Přeinstalování Onion Board to obvykle spraví.",
   "The audio engine didn't start": "Zvukový engine se nespustil",
   "Exact": "Přesně",
   "Exact volume": "Přesná hlasitost",
@@ -5887,5 +5886,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}“ zabírá {size}, takže tvé zvuky teď zabírají {used}: víc než tvůj limit {limit}. Už je přidaný. Jak ho vměstnat?",
   "Over your limit: each new sound you add asks what to do with it.": "Limit překročen: u každého nového zvuku se aplikace zeptá, co s ním.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Když nový zvuk přesáhne tuto hranici knihovny, Onion Board si ho nechá a zeptá se, co s ním."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Když nový zvuk přesáhne tuto hranici knihovny, Onion Board si ho nechá a zeptá se, co s ním.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dokud se nespustí, tvoje zvuky nemůžou hrát. Přeinstalování Onion Board to obvykle spraví."
 }

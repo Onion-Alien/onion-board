@@ -5660,7 +5660,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Το μοντέλο RVC σου. Τρέχει στον υπολογιστή σου, μόνο για ήχους.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ Η «{name}» είναι έτοιμη: χρησιμοποίησέ τη σε έναν ήχο (Επεξεργασία ήχου → Εφέ → Φωνή).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Μετατράπηκε, αλλά δεν μπόρεσε να πει μια δοκιμαστική φράση σε αυτόν τον υπολογιστή. Δοκίμασε ξανά ή διάλεξε άλλο μοντέλο.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Οι ήχοι παίζουν ακόμα, με τον παλιό τρόπο, και μπορεί να κολλάνε όταν ο υπολογιστής σου είναι φορτωμένος. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει.",
   "The audio engine didn't start": "Η μηχανή ήχου δεν ξεκίνησε",
   "Exact": "Ακριβώς",
   "Exact volume": "Ακριβής ένταση",
@@ -5771,5 +5770,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "«{name}» πιάνει {size}, οπότε οι ήχοι σου πιάνουν τώρα {used}: περισσότερο από το όριό σου των {limit}. Είναι ήδη στον πίνακά σου. Πώς να χωρέσει;",
   "Over your limit: each new sound you add asks what to do with it.": "Πάνω από το όριο: κάθε νέος ήχος που προσθέτεις ρωτά τι να γίνει.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Όταν ένας νέος ήχος ξεπερνά αυτό το όριο της βιβλιοθήκης σου, το Onion Board τον κρατά και ρωτά τι να κάνει."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Όταν ένας νέος ήχος ξεπερνά αυτό το όριο της βιβλιοθήκης σου, το Onion Board τον κρατά και ρωτά τι να κάνει.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Οι ήχοι σου δεν μπορούν να παίξουν μέχρι να ξεκινήσει. Η επανεγκατάσταση του Onion Board συνήθως το διορθώνει."
 }

@@ -5660,7 +5660,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "A saját RVC-modelled. A gépeden fut, csak hangokhoz.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” kész: használd egy hangnál (Hang szerkesztése → Effektek → Hang).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Az átalakítás sikerült, de ezen a gépen nem tudott kimondani egy tesztmondatot. Próbáld újra, vagy válassz másik modellt.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "A hangok továbbra is szólnak, a régebbi módon, és akadozhatnak, ha a géped leterhelt. Az Onion Board újratelepítése általában megoldja.",
   "The audio engine didn't start": "A hangmotor nem indult el",
   "Exact": "Pontos",
   "Exact volume": "Pontos hangerő",
@@ -5771,5 +5770,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” {size} helyet foglal, így a hangjaid most {used}-ot foglalnak: ez több, mint a(z) {limit} korlát. Már a boardodon van. Hogyan férjen el?",
   "Over your limit: each new sound you add asks what to do with it.": "Átlépted a korlátot: minden új hangnál, amit hozzáadsz, megkérdezi, mit tegyen vele.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Ha egy új hang átlépi ezt a korlátot a könyvtáradban, az Onion Board megtartja, és megkérdezi, mit tegyen."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Ha egy új hang átlépi ezt a korlátot a könyvtáradban, az Onion Board megtartja, és megkérdezi, mit tegyen.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Amíg el nem indul, a hangjaid nem tudnak szólni. Az Onion Board újratelepítése általában megoldja."
 }

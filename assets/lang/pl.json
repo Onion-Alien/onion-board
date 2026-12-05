@@ -5763,7 +5763,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Twój model RVC. Działa na twoim PC, tylko do dźwięków.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ „{name}” jest gotowy: użyj go przy dźwięku (Edytuj dźwięk → Efekty → Głos).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Przekonwertowano, ale nie udało się powiedzieć zdania testowego na tym PC. Spróbuj ponownie lub wybierz inny model.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Dźwięki nadal grają, po staremu, i mogą się zacinać, gdy komputer jest obciążony. Ponowna instalacja Onion Board zwykle to naprawia.",
   "The audio engine didn't start": "Silnik dźwięku się nie uruchomił",
   "Exact": "Dokładnie",
   "Exact volume": "Dokładna głośność",
@@ -5887,5 +5886,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "„{name}” zajmuje {size}, więc twoje dźwięki zajmują teraz {used}: więcej niż twój limit {limit}. Jest już dodany. Jak go zmieścić?",
   "Over your limit: each new sound you add asks what to do with it.": "Limit przekroczony: przy każdym nowym dźwięku aplikacja zapyta, co z nim zrobić.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Gdy nowy dźwięk przekroczy ten limit biblioteki, Onion Board go zachowa i zapyta, co z nim zrobić."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Gdy nowy dźwięk przekroczy ten limit biblioteki, Onion Board go zachowa i zapyta, co z nim zrobić.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dopóki się nie uruchomi, twoje dźwięki nie mogą grać. Ponowna instalacja Onion Board zwykle to naprawia."
 }

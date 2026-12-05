@@ -5660,7 +5660,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "RVC modelin. Bilgisayarında çalışır, yalnızca sesler için.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ “{name}” hazır: bir seste kullan (Sesi düzenle → Efektler → Ses).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Dönüştürüldü, ancak bu bilgisayarda bir deneme cümlesi söyleyemedi. Tekrar dene ya da başka bir model seç.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Sesler hâlâ çalıyor, eski yolla, ve bilgisayarın meşgulken takılabilir. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
   "The audio engine didn't start": "Ses motoru başlamadı",
   "Exact": "Tam",
   "Exact volume": "Tam ses düzeyi",
@@ -5771,5 +5770,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” {size} yer kaplıyor, yani sesleriniz artık {used} tutuyor: {limit} sınırınızdan fazla. Zaten panonuzda. Nasıl sığdıralım?",
   "Over your limit: each new sound you add asks what to do with it.": "Sınır aşıldı: eklediğiniz her yeni ses için ne yapılacağı sorulur.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Yeni bir ses kitaplığınızı bunun ötesine taşıdığında Onion Board onu tutar ve ne yapacağını sorar."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Yeni bir ses kitaplığınızı bunun ötesine taşıdığında Onion Board onu tutar ve ne yapacağını sorar.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir."
 }

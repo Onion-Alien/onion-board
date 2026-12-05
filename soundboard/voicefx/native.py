@@ -27,8 +27,8 @@ Clean mic and the AI voice stay Python (the mic pump's late-tolerant insert); a 
 uses either, or an add-on's effect, runs all in Python, as before. Some effects roll their
 own random numbers (the radio's hiss and squelch, the robot's breath, when a glitch strikes,
 which call an animal makes, a blip's note, the breath in a made-up call): those match
-Python's by level and odds, not sample for sample. Without the DLL (or with
-ONIONBOARD_NATIVE_ENGINE=0) everything runs in Python.
+Python's by level and odds, not sample for sample. Without the DLL your voice's effects
+run in Python (and no sound plays: soundboard.audio.nativeengine).
 """
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def libs():
             try:
                 if int(eng.hold.ob_vfx_abi()) == ABI:
                     got = (eng.lib, eng.hold)
-            except (AttributeError, OSError) as ex:   # (an older DLL: Python plays it)
+            except (AttributeError, OSError) as ex:   # (an older DLL: Python runs them)
                 log.warning("native voice effects not there: %s", ex)
         _libs = got or False
     return _libs or None
@@ -400,7 +400,7 @@ def sound_voice(eng, lane: int) -> PumpVoice | None:
     if pv is None and pump_voice(eng) is not None:   # (the same checks: its voice effects)
         try:
             pv = _sound[lane] = PumpVoice((eng.lib, eng.hold))
-        except Exception as ex:  # noqa: BLE001 - Python plays the sounds' voice
+        except Exception as ex:  # noqa: BLE001 - the sounds play without their voice
             log.warning("native voice chain not made: %s", ex)
     return pv
 

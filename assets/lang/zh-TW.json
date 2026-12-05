@@ -5557,7 +5557,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "你的 RVC 模型。在你的電腦上執行，僅用於音效。",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓「{name}」已就緒：在音效中使用它（編輯音效 → 效果 → 語音）。",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "已轉換，但在這台電腦上無法說出測試語句。請重試，或換一個模型。",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "聲音仍可播放，但用的是舊方式，電腦忙碌時可能會卡頓。重新安裝 Onion Board 通常可以解決。",
   "The audio engine didn't start": "音訊引擎沒有啟動",
   "Exact": "精確",
   "Exact volume": "精確音量",
@@ -5655,5 +5654,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "「{name}」佔 {size}，你的音效現在共佔 {used}：超過了 {limit} 的上限。它已經在你的面板上了。要怎麼處理？",
   "Over your limit: each new sound you add asks what to do with it.": "已超過上限：你每加入一個新音效，都會先問你要怎麼處理。",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "當新音效讓你的音效庫超過這個大小時，Onion Board 會先保留它，再問你要怎麼處理。"
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "當新音效讓你的音效庫超過這個大小時，Onion Board 會先保留它，再問你要怎麼處理。",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它啟動之前，你的聲音無法播放。重新安裝 Onion Board 通常可以解決。"
 }

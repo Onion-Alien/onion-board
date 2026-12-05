@@ -5660,7 +5660,6 @@
   "Your RVC model. Said on your PC, for sounds only.": "Oma RVC-mallisi. Toimii PC:lläsi, vain äänille.",
   "✓ “{name}” is ready: use it on a sound (Edit sound → Effects → Voice).": "✓ ”{name}” on valmis: käytä sitä äänessä (Muokkaa ääntä → Efektit → Puhe).",
   "It converted, but it couldn't say a test line on this PC. Try again, or pick another model.": "Muunnos onnistui, mutta testilausetta ei saatu sanottua tällä PC:llä. Yritä uudelleen tai valitse toinen malli.",
-  "Sounds still play, the older way, and may stutter when your PC is busy. Reinstalling Onion Board usually fixes this.": "Äänet soivat yhä, vanhalla tavalla, ja voivat pätkiä, kun tietokoneesi on kuormitettu. Onion Boardin uudelleenasennus yleensä korjaa tämän.",
   "The audio engine didn't start": "Äänimoottori ei käynnistynyt",
   "Exact": "Tarkka",
   "Exact volume": "Tarkka äänenvoimakkuus",
@@ -5771,5 +5770,6 @@
   ],
   "“{name}” takes {size}, so your sounds now take {used}: more than your {limit} limit. It's on your board already. How should it fit?": "“{name}” vie {size}, joten äänesi vievät nyt {used}: enemmän kuin rajasi {limit}. Se on jo boardillasi. Miten sen pitäisi mahtua?",
   "Over your limit: each new sound you add asks what to do with it.": "Raja ylitetty: jokainen uusi ääni, jonka lisäät, kysyy, mitä sille tehdään.",
-  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kun uusi ääni vie kirjastosi tämän rajan yli, Onion Board pitää sen ja kysyy, mitä tehdään."
+  "When a new sound takes your library past this, Onion Board keeps it and asks what to do.": "Kun uusi ääni vie kirjastosi tämän rajan yli, Onion Board pitää sen ja kysyy, mitä tehdään.",
+  "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Äänesi eivät voi soida ennen kuin se käynnistyy. Onion Boardin uudelleenasennus yleensä korjaa tämän."
 }
