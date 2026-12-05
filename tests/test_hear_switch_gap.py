@@ -44,15 +44,7 @@ def run(e, blocks, bunch=1, main=True):
     return np.concatenate(out)
 
 
-@pytest.mark.parametrize("bunch", [
-    pytest.param(1, marks=pytest.mark.xfail(strict=True, reason=(
-        "the native engine leaves a 12 ms hole"))),
-    pytest.param(2, marks=pytest.mark.xfail(strict=True, reason=(
-        "the native engine leaves a 12 ms hole"))),
-    pytest.param(3, marks=pytest.mark.xfail(strict=True, reason=(
-        "the native engine's headphones never switch over with main's blocks 3 at a "
-        "time"))),
-])   # (3: the mic effect's 30 ms batches)
+@pytest.mark.parametrize("bunch", [1, 2, 3])   # (3: the mic effect's 30 ms batches)
 def test_switching_it_on_leaves_no_hole(bunch):
     e = engine()
     run(e, 60, bunch)

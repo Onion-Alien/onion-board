@@ -2336,6 +2336,14 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         for (auto &v : L->voices)   // at their new gains at once (the lane comes in from
             if (v.handle)           // silence), not gliding there through the clean effects
                 v.gnow = v.gain;
+        // the limiters' and the mono's look-ahead held the old way's last few ms at full
+        // volume (the headphones' volume comes after them): emptied, and the new way comes
+        // into them from silence too, so nothing old plays on or jumps in after the switch
+        L->lim_fresh = L->mono_fresh = 1;   // (not the safety: it comes after the volume)
+        L->dest.key = -1;
+        mono_reset(L->dest.mono);
+        L->glide[G_SEND] = 0.0f;
+        L->glide_set[G_SEND] = 1;
     }
     *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
@@ -2513,7 +2521,9 @@ void mix(Lane *L, float *out, int frames) {
 void mix_in(Lane *L, float *out, int frames) {
     take_commands(L);
     ParamBox &pb = L->params;
-    if (pb.mid.load(std::memory_order_acquire) & ParamBox::DIRTY) {
+    // (seq_cst, after mix's count: settings sent before ob_eng_mixing read an even count are
+    // seen here; EngineNative times the headphones' switch by it)
+    if (pb.mid.load(std::memory_order_seq_cst) & ParamBox::DIRTY) {
         pb.front = pb.mid.exchange(pb.front, std::memory_order_acq_rel) & 3;
         if (!L->have_params) {   // the first real settings: no glide from the defaults
             L->have_params = 1;
@@ -4088,7 +4098,7 @@ OB_API int ob_eng_params(int lane, const void *params, int size) {
             if (C)
                 ring_make(C->rings[RING_SENT]);
         }
-    pb.back = pb.mid.exchange(pb.back | ParamBox::DIRTY, std::memory_order_acq_rel) & 3;
+    pb.back = pb.mid.exchange(pb.back | ParamBox::DIRTY, std::memory_order_seq_cst) & 3;
     return 1;
 }
 

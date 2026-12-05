@@ -1261,6 +1261,10 @@ class FakeNative:
         self.n += 1   # (a block played each time it's asked)
         return self.n, self.n * B, 0
 
+    def mixing(self, lane):
+        self.n += 1   # (a block played each time it's asked)
+        return 2 * self.n
+
 
 class FakeStream:
     def stop(self):
@@ -1897,8 +1901,9 @@ def test_switching_mic_check_on_mid_song_fades_and_lands_on_the_python_one():
             nv.append(n.render(HEAR, B))
         a = np.concatenate(nv)
         assert e._nat_mon == "hear"
-        # through silence, not a jump: the switch block's level falls, then comes back
-        lv = [float(np.abs(x).max()) for x in nv[28:40]]
+        # through silence, not a jump: the fade-out block ends near silence, then it's back
+        # (with no whole silent block in between: the next one fades in)
+        lv = [float(np.abs(x[-B // 16:]).max()) for x in nv[28:40]]
         assert min(lv) < 0.25 * max(lv)
         assert np.abs(np.diff(a[:, 0])).max() < 0.1   # (a 440 Hz tone at 0.3: no click)
         # ... and once the limiters have the same past, it's EngineBus's again

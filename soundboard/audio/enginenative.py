@@ -714,6 +714,11 @@ class EngineNative:
                                       "the sound plays at its last one", out)
                 v.nat_line[out] = line
         self._native_params(out)
+        if out == "mon" and self._nat_mon_next is not None and self._nat_mon_next[1] is None:
+            # the fade-out is sent: it has played once the lane has mixed a whole block from
+            # now (the lane's count is odd while a block is under way, read with the old ones)
+            m = nat.mixing(lane)
+            self._nat_mon_next = (self._nat_mon_next[0], m + 2 + (m & 1))
         return True
 
     def _native_mon_mode(self) -> str:
@@ -765,9 +770,9 @@ class EngineNative:
         elif not nat.heard(lane):   # (nobody hears the lane: no fade needed)
             self._nat_mon, self._nat_mon_next = want, None
             self._nat_mon_ways += 1
-        elif nxt is None:   # the old way fades out first (_native_params: out 0)
-            self._nat_mon_next = (want, nat.stats(lane)[0])
-        elif nat.stats(lane)[0] >= nxt[1] + 2:   # the lane has played its fade-out
+        elif nxt is None:   # the old way fades out first (_native_params: out 0; _native_ok
+            self._nat_mon_next = (want, None)   # then notes when it has played)
+        elif nxt[1] is not None and nat.mixing(lane) >= nxt[1]:   # it has played the fade-out
             self._nat_mon, self._nat_mon_next = want, None
             self._nat_mon_ways += 1
         else:

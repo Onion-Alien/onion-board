@@ -668,6 +668,11 @@ class NativeEngine:
     def peak(self, lane: int) -> float:
         return float(self.hold.ob_eng_peak(lane))
 
+    def mixing(self, lane: int) -> int:
+        """The lane's mixing count: up by one as each block starts and as it ends (odd while
+        one is under way). Settings sent before it's read are in every block started after."""
+        return self._mixing()[lane]
+
     def voices(self, lane: int) -> int:
         return int(self.hold.ob_eng_voices(lane))
 
