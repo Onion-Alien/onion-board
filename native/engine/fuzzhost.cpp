@@ -33,13 +33,17 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 7, RINGS = 35, ABI = 16;   // (3 outputs + 4 Also play on)
+constexpr int LANES = 7, RINGS = 35, ABI = 17;   // (3 outputs + 4 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
 typedef void (*lane_v_t)(int);
 typedef int (*lane_i_t)(int);
 typedef int (*load_t)(const void *, i64, int);
+typedef int (*load_paged_t)(i64, i64, i64);
+typedef int (*page_t)(int, i64, const float *, i64);
+typedef void (*mixing_t)(uint64_t *);
+typedef i64 (*page_misses_t)();
 typedef int (*int1_t)(int);
 typedef int (*play_t)(int, u32, int, float, int, i64, float, float, double);
 typedef int (*hf_t)(int, u32, float);
@@ -111,6 +115,10 @@ static int0_t mp_howled;
 static mp_take_t mp_take;
 static mp_insert_t mp_insert;
 static mp_stats_t mp_stats;
+static load_paged_t load_paged;
+static page_t page_;
+static mixing_t mixing;
+static page_misses_t page_misses;
 // the mic effect's ring file (micring's layout)
 constexpr int RING_HEADER = 4096, RING_CAP = 1 << 16, RING_MIC_CAP = 1 << 15;
 constexpr size_t RING_BYTES = RING_HEADER + (size_t)RING_CAP * 4 + (size_t)RING_MIC_CAP * 8;
@@ -159,7 +167,19 @@ struct Buf {
     int i16 = 0;
     int id = -1;         // the DLL's id while loaded
     int gone = 0;        // asked to let go of: never played again (as nativeengine does)
+    int paged = 0;       // loaded as a stream's seconds (float32 only), from frame `off`
+    i64 off = 0;
 };
+
+constexpr i64 PAGE = 48000;   // (obengine.cpp's: a stream's decoded second)
+
+// Second k of a paged buffer given to the DLL, or taken back.
+static void set_page(Buf &b, i64 k, bool on) {
+    i64 have = b.frames - k * PAGE;
+    if (page_(b.id, k, on ? (const float *)b.data + k * PAGE * 2 : nullptr,
+              have < PAGE ? have : PAGE) != 1)
+        fail("a stream's second was refused");
+}
 
 static SYSTEM_INFO si;
 
@@ -453,7 +473,17 @@ static void python_side(double secs, uint64_t seed) {
         Buf &b = bufs[r.below(NB)];
         if (op < 26) {   // play (loading it first if it isn't)
             if (b.id < 0) {
-                b.id = load(b.data, b.frames, b.i16);
+                b.paged = !b.i16 && r.below(3) == 0;
+                if (b.paged) {   // a stream (or a slice of one): some of its seconds in
+                    b.off = r.below(2) ? 0 : r.below((int)b.frames);
+                    b.id = load_paged(b.frames - b.off, b.off, b.frames);
+                    if (b.id >= 0)
+                        for (i64 k = 0; k * PAGE < b.frames; ++k)
+                            if (r.below(3))
+                                set_page(b, k, true);
+                } else {
+                    b.id = load(b.data, b.frames, b.i16);
+                }
                 b.gone = 0;
             }
             if (b.id >= 0 && !b.gone) {
@@ -495,6 +525,18 @@ static void python_side(double secs, uint64_t seed) {
                                         r.below(2) ? &dropped : nullptr);
         } else if (op < 49) {   // a playing voice's line dragged (or one for no voice at all)
             send_line(r, lane, r.below(8) ? h - r.below(4) : r.next());
+        } else if (op < 53 && b.paged && b.id >= 0 && !b.gone) {   // a second comes or goes
+            set_page(b, r.below((int)((b.frames + PAGE - 1) / PAGE)), r.below(2));
+            if (r.below(10) == 0) {   // and nonsense
+                if (page_(b.id, -1, nullptr, 0) || page_(b.id, 1 << 30, nullptr, 0) ||
+                        page_(-3, 0, nullptr, 0) || page_(b.id, 0, (const float *)b.data, 0) ||
+                        load_paged(0, 0, 10) >= 0 || load_paged(10, 5, 12) >= 0)
+                    fail("a bad paged call was taken");
+                uint64_t mx[LANES];
+                mixing(mx);
+                if (page_misses() < 0)
+                    fail("a negative miss count");
+            }
         } else if (op < 57) {   // let go of a sound nothing plays, as nativeengine does
             if (b.id >= 0 && !b.gone && users(b.id) == 0 && unload(b.id))
                 b.gone = 1;
@@ -790,6 +832,10 @@ int main(int argc, char **argv) {
     GET(epoch, lane_i_t, "ob_eng_epoch");
     GET(voices, lane_i_t, "ob_eng_voices");
     GET(load, load_t, "ob_eng_load");
+    GET(load_paged, load_paged_t, "ob_eng_load_paged");
+    GET(page_, page_t, "ob_eng_page");
+    GET(mixing, mixing_t, "ob_eng_mixing");
+    GET(page_misses, page_misses_t, "ob_eng_page_misses");
     GET(unload, int1_t, "ob_eng_unload");
     GET(state, int1_t, "ob_eng_state");
     GET(users, int1_t, "ob_eng_users");
