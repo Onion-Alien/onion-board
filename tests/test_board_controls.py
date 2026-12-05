@@ -17,6 +17,7 @@ from soundboard.ui.kit.plaintext import plain_tip
 from soundboard import voicefx
 
 from soundboard.ui.window import responsive
+from soundboard.ui.window.fitcontrol import MINI_SIZE
 from soundboard.ui.kit import toast
 from soundboard.core import backup
 from soundboard.win import thumbbar
@@ -546,13 +547,13 @@ def test_the_mini_players_full_board_button_brings_the_board_back(window):
     no way back on it but dragging: its Full board button grows it back."""
     w = window
     w.show()
-    w.resize(440, 600)
+    w.resize(MINI_SIZE.width() - 10, 600)   # at 440 the board itself can fit
     QApplication.processEvents()
     assert w.fitctl.is_mini() and w.mini_full.isVisibleTo(w)
     assert "mini player" in w.mini_full.toolTip()
     w.mini_full.click()
     QApplication.processEvents()
-    assert not w.fitctl.is_mini() and w.width() > 440
+    assert not w.fitctl.is_mini() and w.width() >= MINI_SIZE.width()
 
 
 def test_the_strip_says_when_the_mic_is_muted(window):

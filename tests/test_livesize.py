@@ -11,6 +11,10 @@ from soundboard.ui.window import fitcontrol, livesize, responsive
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 from test_responsive import LONG, SHORT, header
 
+# under the mini player's line: at 440 px the board itself fits (by a few px, so
+# fonts and timing decided which one showed)
+MINI_W = fitcontrol.MINI_SIZE.width() - 10
+
 
 def test_a_live_fit_does_not_walk_every_layout(qapp):
     """Finding and invalidating every layout made Qt measure the whole window again on
@@ -338,7 +342,7 @@ def test_the_mixer_comes_back_after_the_mini_player(window, qapp):  # noqa: F811
     _idle(qapp)
     assert window.mixer.isVisibleTo(window) and not window.fitctl.is_mini()
     fresh = window.fitctl._fit.compact_count()
-    window.resize(440, 800)
+    window.resize(MINI_W, 800)
     _idle(qapp)
     assert window.fitctl.is_mini()
     window.resize(750, 800)
