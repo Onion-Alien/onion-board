@@ -19,7 +19,7 @@ change no test is about (the README, the changelog, the website) runs none. main
 the whole suite after every merge and every night, and so does a manual run of the
 workflow.
 
-Usage: python scripts/pick_tests.py [BASE] [--local] [--matrix] [--shards=N]
+Usage: python scripts/pick_tests.py [BASE] [--local] [--matrix [--quick]] [--shards=N]
 (BASE: origin/main)
 Prints the test files, one per line: `tests` alone for all of them, nothing for none.
 --local also counts uncommitted and new files. Locally, scripts/precommit.ps1 runs
@@ -31,10 +31,17 @@ file's seconds in a full run): one per JOB_S of tests, SHARDS at most (--shards=
 or none. main's run after a merge takes fewer: nobody waits on it, and every job it
 holds is a Windows machine a pull request's run queues for.
 
---refresh-times DIR [DIR...] rewrites test_times.json from the JUnit reports in each DIR
-(every test job keeps one: `gh run download <run> -p "times-*" -D DIR`, one DIR a run of
-the whole suite). With a few runs each file gets its average: one file took 418 s in one
-run and 164 s in the next, so one run's times split the jobs unevenly.
+--quick: a pull request's run, which leaves out the slow tests (slow_tests.json: each
+test of SLOW_S or more in a full run, about 93% of the suite's time in a few hundred
+tests). The jobs are split by what's left of each file; the tests run with
+`pytest --quick` (tests/conftest.py). main's run after the merge, the nightly and a
+release have them all; a PR labelled `full-tests` does too.
+
+--refresh-times DIR [DIR...] rewrites test_times.json and slow_tests.json from the JUnit
+reports in each DIR (every test job keeps one: `gh run download <run> -p "times-*" -D
+DIR`, one DIR a run of the whole suite). With a few runs each file and test gets its
+average: one file took 418 s in one run and 164 s in the next, so one run's times split
+the jobs unevenly.
 """
 from __future__ import annotations
 
@@ -217,8 +224,10 @@ def pick(changed: list[str]) -> list[str]:
 
 
 TIMES = Path(__file__).with_name("test_times.json")
+SLOW = Path(__file__).with_name("slow_tests.json")
+SLOW_S = 1.0           # a test this long (setup + call + teardown) or longer is slow
 SHARDS = 6             # the most jobs a run is split into (on Windows and on Linux):
-                       # the whole suite, ~5600 s over 4 workers, ~4 min each
+                       # the whole suite, ~9200 s over 4 workers
 JOB_S = 600            # seconds of tests (summed over workers) worth another job, about
                        # 2.5 min on its 4 workers: each job spends ~35 s starting
                        # (checkout, venv cache, Python), so a small run gets few
@@ -228,11 +237,16 @@ def all_tests() -> list[str]:
     return sorted(p.relative_to(ROOT).as_posix() for p in TESTS.glob("test_*.py"))
 
 
-def shards(files: list[str], most: int = SHARDS) -> list[list[str]]:
+def shards(files: list[str], most: int = SHARDS, quick: bool = False) -> list[list[str]]:
     """`files` in jobs of about the same length (longest first, each into the job with
     the least so far): one job per JOB_S of tests, `most` at most. A file not timed yet
-    counts as an average one."""
+    counts as an average one. `quick`: each file without its slow tests."""
     times = json.loads(TIMES.read_text(encoding="utf-8"))
+    if quick:
+        for test, t in json.loads(SLOW.read_text(encoding="utf-8")).items():
+            f = test.split("::")[0]
+            if f in times:
+                times[f] -= t
     avg = sum(times.values()) / max(len(times), 1)
     cost = {f: max(times.get(f, avg), 0.5) for f in files}
     if not files:
@@ -245,16 +259,17 @@ def shards(files: list[str], most: int = SHARDS) -> list[list[str]]:
     return [sorted(fs) for _t, fs in jobs if fs]
 
 
-def matrix(picked: list[str], most: int = SHARDS) -> list[dict]:
+def matrix(picked: list[str], most: int = SHARDS, quick: bool = False) -> list[dict]:
     files = all_tests() if picked == ["tests"] else picked
-    jobs = shards(files, most)
+    jobs = shards(files, most, quick)
     return [{"shard": f"{i}/{len(jobs)}", "tests": " ".join(fs)}
             for i, fs in enumerate(jobs, 1)]
 
 
-def refresh_times(reports: list[Path]) -> dict[str, float]:
-    """Each test file's seconds (setup + call + teardown, all its tests) from the
-    JUnit reports of a full run (pytest --junitxml, one per test job)."""
+def case_times(reports: list[Path]) -> dict[str, float]:
+    """Each test's seconds (setup + call + teardown) by its pytest id
+    (tests/test_x.py::TestClass::test_y[1]), from the JUnit reports of a full run
+    (pytest --junitxml, one per test job)."""
     import xml.etree.ElementTree as ET
     out: dict[str, float] = {}
     for report in reports:
@@ -263,9 +278,24 @@ def refresh_times(reports: list[Path]) -> dict[str, float]:
             parts = case.get("classname", "").split(".")
             if len(parts) < 2 or not parts[1].startswith("test_"):
                 continue
-            f = f"{parts[0]}/{parts[1]}.py"
-            out[f] = out.get(f, 0.0) + float(case.get("time") or 0)
+            test = "::".join([f"{parts[0]}/{parts[1]}.py", *parts[2:], case.get("name", "")])
+            out[test] = out.get(test, 0.0) + float(case.get("time") or 0)
+    return out
+
+
+def refresh_times(reports: list[Path]) -> dict[str, float]:
+    """Each test file's seconds (all its tests), from a full run's JUnit reports."""
+    out: dict[str, float] = {}
+    for test, t in case_times(reports).items():
+        f = test.split("::")[0]
+        out[f] = out.get(f, 0.0) + t
     return {f: round(t, 1) for f, t in sorted(out.items())}
+
+
+def _average(runs: list[dict[str, float]]) -> dict[str, float]:
+    keys = sorted(set().union(*runs))
+    return {k: round(sum(run[k] for run in runs if k in run)
+                     / sum(k in run for run in runs), 1) for k in keys}
 
 
 def main(argv: list[str]) -> int:
@@ -276,22 +306,23 @@ def main(argv: list[str]) -> int:
     flags = {a.split("=", 1)[0] for a in argv[1:] if a.startswith("--")}
     args = [a for a in argv[1:] if not a.startswith("--")]
     if "--refresh-times" in flags:
-        runs = [refresh_times(r) for a in args if (r := sorted(Path(a).rglob("*.xml")))]
-        if not runs:
+        reports = [r for a in args if (r := sorted(Path(a).rglob("*.xml")))]
+        if not reports:
             print("usage: pick_tests.py --refresh-times DIR [DIR...] (DIR: a run's JUnit "
                   "reports)")
             return 2
-        files = sorted(set().union(*runs))
-        times = {f: round(sum(run[f] for run in runs if f in run)
-                          / sum(f in run for run in runs), 1) for f in files}
+        times = _average([refresh_times(r) for r in reports])
         TIMES.write_text(json.dumps(times, indent=0) + "\n", encoding="utf-8")
+        cases = _average([case_times(r) for r in reports])
+        slow = {t: s for t, s in cases.items() if s >= SLOW_S}
+        SLOW.write_text(json.dumps(slow, indent=0) + "\n", encoding="utf-8")
         print(f"{len(times)} files, {sum(times.values()):.0f} s in all, the average of "
-              f"{len(runs)} run(s)")
+              f"{len(reports)} run(s); {len(slow)} slow tests, {sum(slow.values()):.0f} s")
         return 0
     base = args[0] if args else "origin/main"
     picked = ["tests"] if base == "all" else pick(changed_files(base, "--local" in flags))
     if "--matrix" in flags:
-        print(json.dumps(matrix(picked, most)))
+        print(json.dumps(matrix(picked, most, "--quick" in flags)))
         return 0
     for line in picked:
         print(line)
