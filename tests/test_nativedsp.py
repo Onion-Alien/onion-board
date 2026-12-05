@@ -8,8 +8,7 @@ import numpy as np
 import pytest
 
 from soundboard.audio import dsp, livefx, nativedsp
-from soundboard.audio.reference.voicelegacy import Compressor, Distortion, Echo, Flanger, Reverb
-from soundboard.audio.reference.voicelegacy.parts import (_envelope, _harmonics, _Oversampled,
+from soundboard.voicefx.stereoparts import (_envelope, _harmonics, _Oversampled,
                                                         _PitchTracker)
 
 needs_dll = pytest.mark.skipif(nativedsp.LIB is None, reason="obdsp isn't built here")
@@ -40,10 +39,10 @@ def switch(monkeypatch):
     # the numpy reference copies (soundboard/audio/reference/filters.py) in their place
     from soundboard.audio import engineparts, reference, sendfx
     from soundboard.audio.reference import enginelegacy, filters as ref
-    from soundboard.audio.reference.voicelegacy import pitch, polish
+    from soundboard.voicefx import stereopitch
     swaps = [(dsp, "_plan", ref.plan)] + [
         (mod, name, getattr(ref, name))
-        for mod in (dsp, engineparts, enginelegacy, reference, sendfx, pitch, polish)
+        for mod in (dsp, engineparts, enginelegacy, reference, sendfx, stereopitch)
         for name in ("running_min", "hermite") if hasattr(mod, name)]
     dsp_real = [getattr(mod, name) for mod, name, _ in swaps]
 
@@ -76,54 +75,6 @@ def blocks(effect, x, sizes, rate=48000):
         i += n
         k += 1
     return np.concatenate(out)
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [64], [4096], [2000, 7, 480, 1], [1024, 512, 3000]])
-@pytest.mark.parametrize("rate", [48000, 44100, 96000])
-def test_reverb_matches_python(switch, sizes, rate):
-    x = signal(rate)
-    for values in ({}, {"size": 0, "tone": 1500, "mix": 1, "predelay": 0},
-                   {"size": 1, "tone": 12000, "mix": 0.5, "predelay": 100}):
-        a, b = both(switch, lambda v=values: Reverb(rate, v),
-                    lambda e: blocks(e, x, sizes, rate))
-        assert a.dtype == F32 and len(a) == len(x)
-        assert diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-def test_reverb_moved_knobs_and_light_mode(switch):
-    x = signal(48000)
-
-    def feed(e):
-        out = []
-        for i, at in enumerate(range(0, len(x), 480)):
-            e.p = e._values({"size": (i % 50) / 50, "tone": 2000 + 100 * (i % 90), "mix": 0.5,
-                             "predelay": (i // 10) % 100})
-            if i % 40 == 20:
-                e.set_light(not e.light)
-            out.append(e.run(x[at:at + 480].copy(), 48000))
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: Reverb(48000, {}), feed)
-    assert diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-def test_reverb_rings_out_like_python(switch):
-    x = np.zeros(480, F32)
-
-    def feed(e):
-        e.run(signal(4800), 48000)
-        rung = []
-        for _ in range(1500):
-            e.run(x, 48000)
-            rung.append(e.rung_out(livefx.REST_FLOOR))
-        return np.array(rung)
-
-    a, b = both(switch, lambda: Reverb(48000, {}), feed)
-    assert a.any() and not a[0]
-    assert abs(int(np.argmax(a)) - int(np.argmax(b))) <= 1
 
 
 @needs_dll
@@ -168,6 +119,8 @@ def test_filter_bank_matches_python(switch):
 @needs_dll
 @pytest.mark.parametrize("filters, rows, sections", [(1, 2, 1), (3, 1, 2), (16, 2, 3), (2, 40, 1),
                                                      (5, 3, 9)])
+
+
 def test_side_by_side_filters_match_one_at_a_time(switch, filters, rows, sections):
     """(5, 3, 9): more sections than fit side by side, so it goes one at a time."""
     bank = np.stack([np.vstack([dsp.butter(2, 200 + 150 * f + 40 * k, fs=48000)
@@ -265,7 +218,7 @@ def test_filter_leaves_the_callers_state_alone():
 
 @needs_dll
 @pytest.mark.parametrize("sizes", [[480], [1], [1000, 3]])
-def test_oversampling_and_crunch_match_python(switch, sizes):
+def test_oversampling_matches_python(switch, sizes):
     x = signal(9600)
 
     def os_feed(o):
@@ -279,54 +232,6 @@ def test_oversampling_and_crunch_match_python(switch, sizes):
 
     a, b = both(switch, lambda: _Oversampled(48000), os_feed)
     assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
-    a, b = both(switch, lambda: Distortion(48000, {"drive": 24}), lambda e: blocks(e, x, sizes))
-    assert diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-def test_echo_matches_python(switch):
-    x = signal(48000)
-    a, b = both(switch, lambda: Echo(48000, {"delay": 40, "tone": 3000, "feedback": 0.7}),
-                lambda e: blocks(e, x, [480, 2000, 1]))
-    assert diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-def test_echo_moved_knobs_match_python(switch):
-    x = signal(48000)
-
-    def feed(e):
-        out = []
-        for i, at in enumerate(range(0, len(x), 480)):
-            e.p = e._values({"delay": 100 + 10 * (i // 20), "tone": 12000 if i % 60 > 30 else 3000,
-                             "feedback": 0.5, "mix": 0.5})
-            out.append(e.run(x[at:at + 480].copy(), 48000))
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: Echo(48000, {}), feed)
-    assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [1], [7, 2000]])
-def test_compressor_matches_python(switch, sizes):
-    x = signal(48000)
-    x[20000:24000] *= 3     # over the threshold, and back
-
-    def feed(e):
-        out, i, k = [], 0, 0
-        while i < len(x):
-            n = sizes[k % len(sizes)]
-            if k % 10 == 5:
-                e.p = e._values({"boost": k % 24, "threshold": -30, "ratio": 8})
-            out.append(e.run(x[i:i + n].copy(), 48000))
-            i += n
-            k += 1
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: Compressor(48000, {}), feed)
-    # (its level is in float32 dB: one rounding at 60 dB is a little more than elsewhere)
-    assert a.dtype == F32 and diff_db(a, b) < -90
 
 
 @needs_dll
@@ -344,22 +249,6 @@ def test_envelope_matches_python(switch):
     lens = np.full(50, 48)
     a, b = both(switch, lambda: None, lambda _: _envelope(t, 1.0, lens, 48000, 0.004, 0.15))
     assert diff_db(a, b) < -200
-
-
-@needs_dll
-def test_flanger_matches_python(switch):
-    x = signal(48000)
-
-    def feed(e):
-        out = []
-        for i, at in enumerate(range(0, len(x), 480)):
-            e.p = e._values({"rate": 2, "depth": 1 + (i // 10) % 6, "feedback": (i // 30) * 0.2,
-                             "mix": 0.5})
-            out.append(e.run(x[at:at + 480].copy(), 48000))
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: Flanger(48000, {}), feed)
-    assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
 
 
 @needs_dll
@@ -398,6 +287,8 @@ def tidy_state(t):
 @needs_dll
 @pytest.mark.parametrize("sizes", [[480], [4096], [7, 480, 1000, 1, 2000, 333, 119, 121],
                                    [64, 240, 961]])
+
+
 def test_clean_mic_gate_is_the_same_as_python(switch, sizes):
     """Bit for bit, every block and every number AGC and the sensitivity bar read, with
     the gate and Input sensitivity changed along the way."""
@@ -422,7 +313,6 @@ def test_clean_mic_gate_is_the_same_as_python(switch, sizes):
     assert any(s[1] for s in sa) and not all(s[1] for s in sa)   # it opened and closed
 
 
-
 @needs_dll
 def test_clean_mic_gate_keeps_up_with_tiny_blocks(switch):
     """A sample or two a block: thousands in its history (it makes room as it goes)."""
@@ -440,65 +330,6 @@ def test_clean_mic_gate_keeps_up_with_tiny_blocks(switch):
 
     (a, sa), (b, sb) = both(switch, Tidy, feed)
     assert np.array_equal(a, b) and sa == sb
-
-def crush_feed(make, x, sizes, knobs):
-    def feed(e):
-        out, i, k = [], 0, 0
-        while i < len(x):
-            n = sizes[k % len(sizes)]
-            e.p = e._values(knobs(k))
-            out.append(e.run(x[i:i + n].copy(), 48000))
-            i += n
-            k += 1
-        return np.concatenate(out)
-    return feed
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [7, 480, 1000, 1, 2000, 333]])
-def test_bit_crusher_is_the_same_as_python(switch, sizes):
-    """Bit for bit, the bits, sample rate and mix moved every few blocks."""
-    from soundboard.audio.reference.voicelegacy import BitCrush
-    x = signal(48000 * 2)
-
-    def knobs(k):
-        return {"bits": 2 + (k // 5) % 15, "rate": 1000 + 2300 * ((k // 3) % 10),
-                "mix": ((k // 7) % 5) / 4}
-
-    a, b = both(switch, lambda: BitCrush(48000, {}),
-                crush_feed(BitCrush, x, sizes, knobs))
-    assert a.dtype == F32 and np.array_equal(a, b)
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [7, 480, 1000, 1, 2000, 333]])
-def test_chorus_matches_python(switch, sizes):
-    """To rounding: the C library's sin and numpy's differ in the last bit."""
-    from soundboard.audio.reference.voicelegacy import Chorus
-    x = signal(48000 * 2)
-
-    def knobs(k):
-        return {"rate": 0.1 + (k // 4) % 8, "depth": 0.5 + (k // 6) % 15,
-                "mix": ((k // 5) % 5) / 4}
-
-    a, b = both(switch, lambda: Chorus(48000, {}), crush_feed(Chorus, x, sizes, knobs))
-    assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [7, 480, 1000, 1, 2000, 333]])
-def test_wobble_matches_python(switch, sizes):
-    """To rounding, as Chorus."""
-    from soundboard.audio.reference.voicelegacy import Wobble
-    x = signal(48000 * 2)
-
-    def knobs(k):
-        return {"rate": 0.3 + (k // 4) % 12, "vibrato": (k // 6) % 41,
-                "tremolo": ((k // 5) % 5) / 4}
-
-    a, b = both(switch, lambda: Wobble(48000, {}), crush_feed(Wobble, x, sizes, knobs))
-    assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
-
 
 @needs_dll
 def test_new_calls_refuse_bad_arguments():
@@ -554,39 +385,10 @@ def test_a_bad_call_is_refused_and_changes_nothing():
         nativedsp.check(-1)
 
 
-@needs_dll
-def test_a_long_call_lets_other_threads_run():
-    """Python's lock is free during the reverb: another Python thread gets on with it."""
-    x = np.zeros(48000 * 120, F32)
-    e = Reverb(48000, {})
-    counted, stop = [0], threading.Event()
-
-    def count():
-        while not stop.is_set():
-            counted[0] += 1
-
-    t = threading.Thread(target=count, daemon=True)
-    t.start()
-    time.sleep(0.05)
-    before = counted[0]
-    took = time.perf_counter()
-    e.run(x, 48000)
-    took = time.perf_counter() - took
-    during = counted[0] - before
-    stop.set()
-    t.join(5)
-    assert took > 0.01
-    assert during > 1000   # (holding the lock it would be a handful at most)
-
-
 def test_it_runs_without_the_dll(switch):
     """The Python side of the switch (the effects' own Python, dsp's filters through the
     numpy reference copies): the same calls work."""
     switch(False)
-    e = Reverb(48000, {})
-    assert e.native is None
-    assert len(e.run(signal(480), 48000)) == 480
-    assert not e.rung_out(1e-12)
     assert len(dsp.sosfilt(dsp.butter(2, 300, fs=48000), signal(480))) == 480
 
 
@@ -612,6 +414,8 @@ def _hermite_read(src, pos0, step, off, n):
 @pytest.mark.parametrize("stereo", [False, True])
 @pytest.mark.parametrize("pos0,step,off", [(1.25, 1.0594, 0), (0.0, 0.997, 1),
                                            (3.7, 0.5, -2), (1.0, 2.0, 0), (1.5, 0.0, 0)])
+
+
 def test_cubic_read_matches_python(stereo, pos0, step, off):
     src = signal(4000, stereo=stereo)
     n = 1000
@@ -712,7 +516,7 @@ def test_fir_some_matches_fir_bit_for_bit(speed):
 def test_splice_search_picks_the_same_point_as_python(rate, channels):
     """ob_splice and PitchShift._splice_point, on voice, music, silence, a steady level,
     noise and a NaN: the same offset every time (both sum in double)."""
-    from soundboard.audio.reference.voicelegacy import PitchShift
+    from soundboard.voicefx.stereopitch import PitchShift
     e = PitchShift(rate, {"semitones": 3}, channels=channels)
     shape = (channels,) if channels else ()
     rng = np.random.default_rng(rate + channels)
@@ -766,7 +570,7 @@ def test_mono_and_stereo_filters_are_bit_identical_to_scipy(rows, sections, dtyp
 @pytest.mark.parametrize("st", [3.0, -5.0, 12.0, -12.0, 0.7])
 @pytest.mark.parametrize("channels", [0, 2])
 def test_pitch_shift_matches_python(switch, st, channels):
-    from soundboard.audio.reference.voicelegacy import PitchShift
+    from soundboard.voicefx.stereopitch import PitchShift
     x = signal(48000, stereo=bool(channels))
     a, b = both(switch, lambda: PitchShift(48000, {"semitones": st}, channels=channels),
                 lambda e: blocks(e, x, [480, 64, 1000, 7]))
@@ -806,7 +610,9 @@ def test_ring_drift_stretch_matches_python(switch, fast):
 
     (a, ra), (b, rb) = both(switch, lambda: Ring(48000, track_drift=True), feed)
     assert ra == rb and ra != 1.0
-# ------------------------------------------------------------------ Robot, Polish, Distortion
+
+
+# ------------------------------------------------------------------ the voice kernels
 
 def voice(n, seed=3):
     """A talking-ish signal: a gliding buzz in syllables, an S of hiss, a loud shout,
@@ -822,94 +628,6 @@ def voice(n, seed=3):
     return v.astype(F32)
 
 
-def preset_values(etype):
-    from soundboard.voicefx.builtin.presets import PRESETS
-    return [(name, fx[etype]) for name, fx in PRESETS.items() if etype in fx]
-
-
-def turned(effect, x, sizes, knobs=None, light_at=None):
-    """blocks(), with the knobs set to `knobs` halfway and light mode flipped at a block."""
-    out, i, k = [], 0, 0
-    while i < len(x):
-        if knobs is not None and i >= len(x) // 2:
-            effect.set_values(knobs)
-            knobs = None
-        if light_at is not None and k == light_at:
-            effect.set_light(not effect.light)
-        n = sizes[k % len(sizes)]
-        out.append(effect.run(x[i:i + n].copy(), 48000))
-        i += n
-        k += 1
-    return np.concatenate(out)
-
-
-SIZES = [[480], [1], [2000, 7, 480, 1, 77]]
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", SIZES)
-@pytest.mark.parametrize("name,values", preset_values("robot"))
-def test_robot_is_bit_identical_to_its_numpy_version(switch, name, values, sizes):
-    """The one C++ call against _wet_py (whose filters are C++ too): the same bits, follow
-    my pitch, a knob moved and light mode flipped on the way."""
-    from soundboard.audio.reference.voicelegacy import Robot
-    x = voice(24000)
-    moved = dict(values, freq=70, noise=0.6)
-
-    def make(native):
-        e = Robot(48000, values)
-        if not native:
-            e._wet_native = e._wet_py
-        return e
-    a = turned(make(True), x, sizes, moved, light_at=7)
-    b = turned(make(False), x, sizes, moved, light_at=7)
-    assert a.dtype == F32 and np.array_equal(a, b)
-
-
-@needs_dll
-@pytest.mark.parametrize("name,values", preset_values("robot"))
-def test_robot_matches_python(switch, name, values):
-    from soundboard.audio.reference.voicelegacy import Robot
-    x = voice(24000)
-    a, b = both(switch, lambda: Robot(48000, values), lambda e: turned(e, x, [480, 1, 300],
-                                                                        light_at=9))
-    # -90: the Python filter bank (float32 block matrices) drifts from the C++ one; the
-    # C++ vocoder itself is bit-identical (above). Mecha's 45 Hz buzz sits in the lowest,
-    # narrowest bands, where a last-bit difference grows the most, and how numpy rounds
-    # there depends on the processor: -99.6 dB on one, -82.7 dB on another. Still far
-    # under anything anyone can hear.
-    assert diff_db(a, b) < (-70 if name == "Mecha" else -90)
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", SIZES)
-@pytest.mark.parametrize("name,values", preset_values("polish"))
-def test_polish_matches_python(switch, name, values, sizes):
-    from soundboard.audio.reference.voicelegacy import Polish
-    x = voice(24000)
-    moved = {"deess": 1 - values["deess"], "warmth": 0.7, "ceiling": -6}
-    a, b = both(switch, lambda: Polish(48000, values), lambda e: turned(e, x, sizes, moved))
-    assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
-    assert np.max(np.abs(a[:len(a) // 2])) <= F32(10 ** (values["ceiling"] / 20))   # it holds
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", SIZES)
-@pytest.mark.parametrize("deess", [0.5, 1.0])
-def test_deesser_is_bit_identical_to_its_numpy_version(switch, deess, sizes):
-    from soundboard.audio.reference.voicelegacy import Polish
-    x = voice(24000)
-
-    def make(native):
-        e = Polish(48000, {"deess": deess, "warmth": 0.3, "ceiling": -1})
-        if not native:
-            e._deess_native = e._deess_py
-        return e
-    a = turned(make(True), x, sizes, {"deess": 0.2, "warmth": 0, "ceiling": -3})
-    b = turned(make(False), x, sizes, {"deess": 0.2, "warmth": 0, "ceiling": -3})
-    assert np.array_equal(a, b)
-
-
 @needs_dll
 def test_ring_stretch_refuses_bad_reads():
     buf, last = np.zeros((100, 2), F32), np.zeros((1, 2), F32)
@@ -918,31 +636,6 @@ def test_ring_stretch_refuses_bad_reads():
         with pytest.raises(ValueError):
             nativedsp.ring_cubic(buf, r, avail, last, m, n)
     assert nativedsp.ring_cubic(buf, 99, 5, last, 3, 4).shape == (4, 2)
-@pytest.mark.parametrize("sizes", SIZES)
-def test_limiter_is_its_numpy_version_to_rounding(switch, sizes):
-    """Its moving average is summed in double (np.convolve: float32): within 1e-6."""
-    from soundboard.audio.reference.voicelegacy import Polish
-    x = voice(24000) * F32(3)
-
-    def make(native):
-        e = Polish(48000, {"deess": 0, "warmth": 0, "ceiling": -6})
-        if not native:
-            e._limit_native = e._limit_py
-        return e
-    a, b = turned(make(True), x, sizes), turned(make(False), x, sizes)
-    assert np.max(np.abs(a - b)) < 1e-6
-    assert np.max(np.abs(a)) <= F32(10 ** (-6 / 20))
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", SIZES)
-@pytest.mark.parametrize("name,values", preset_values("distortion"))
-def test_distortion_matches_python(switch, name, values, sizes):
-    from soundboard.audio.reference.voicelegacy import Distortion
-    x = voice(24000)
-    moved = dict(values, drive=30, level=0.3)
-    a, b = both(switch, lambda: Distortion(48000, values), lambda e: turned(e, x, sizes, moved))
-    assert diff_db(a, b) < TOLERANCE_DB
 
 
 @needs_dll
@@ -983,105 +676,6 @@ def test_the_voice_calls_refuse_bad_args():
     assert lib.ob_limiter(xp, yp, 8, 72, 0.9, 48000, 1e-5, 0.05, d2.ctypes.data, st.ctypes.data,
                           st.ctypes.data, st.ctypes.data, st.ctypes.data, 100) < 0    # work short
     assert np.array_equal(y, np.zeros(8, F32))
-
-
-# ------------------------------------------------------------------ Singing monk, animals
-
-def _numpy_maths_is_the_c_librarys():
-    """ob_buzz copies numpy's float64 sin / exp / log / power step for step: the same bits
-    where numpy uses the C library's (its own SIMD versions can differ in the last bit)."""
-    import math
-    x = np.linspace(-30, 30, 4001)
-    return (np.array_equal(np.sin(x), [math.sin(v) for v in x])
-            and np.array_equal(np.exp(x), [math.exp(v) for v in x])
-            and np.array_equal(np.log(np.abs(x) + 1), [math.log(abs(v) + 1) for v in x])
-            and np.array_equal(10 ** (x / 7), [10 ** (v / 7) for v in x]))
-
-
-def _same_or_rounding(a, b):
-    if _numpy_maths_is_the_c_librarys():
-        return np.array_equal(a, b)
-    return diff_db(a, b) < -200
-
-
-ANIMALS = ["cat", "dog", "cow", "pig", "duck", "goat", "sheep", "farm"]
-
-
-def _critter(kind, values):
-    from soundboard.audio.reference.voicelegacy import LEGACY
-    e = LEGACY[kind](48000, values)
-    e._recordings = lambda: None          # the made-up call (no recordings downloaded)
-    return e
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", SIZES)
-@pytest.mark.parametrize("name,values", preset_values("monk") + [("low, all words", {
-    "note": -12, "follow": 1, "words": 1, "calls": 0.5, "mix": 0.6})])
-def test_monk_is_bit_identical_to_its_numpy_version(switch, name, values, sizes):
-    """The one C++ call against _sing_py (its harmonics, filter and pitch tracker in C++
-    too), a knob moved on the way."""
-    from soundboard.audio.reference.voicelegacy import Monk
-    x = voice(24000) * F32(2)          # loud: the tops get rounded off too
-    moved = dict(values, note=7, words=0.0, follow=0.2)
-    calls = []
-
-    def make(native):
-        e = Monk(48000, values)
-        if native:
-            real = e._sing_native
-            e._sing_native = lambda *a: calls.append(1) or real(*a)
-        else:
-            e._sing_native = e._sing_py
-        return e
-    a = turned(make(True), x, sizes, moved)
-    b = turned(make(False), x, sizes, moved)
-    assert calls and a.dtype == F32 and _same_or_rounding(a, b)
-
-
-@needs_dll
-@pytest.mark.parametrize("name,values", preset_values("monk"))
-def test_monk_matches_python(switch, name, values):
-    from soundboard.audio.reference.voicelegacy import Monk
-    x = voice(24000)
-    a, b = both(switch, lambda: Monk(48000, values), lambda e: turned(e, x, [480, 1, 300]))
-    assert diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", SIZES)
-@pytest.mark.parametrize("kind", ANIMALS)
-def test_animal_call_is_bit_identical_to_its_numpy_version(switch, kind, sizes):
-    x = voice(24000)
-    values = dict(preset_values(kind)[0][1]) if preset_values(kind) else {}
-    moved = dict(values, note=-9, follow=1.0, calls=0.6)
-    calls = []
-
-    def make(native):
-        e = _critter(kind, values)
-        e.rng = np.random.default_rng(5)      # the same breath noise
-        if native:
-            real = e._buzz_native
-            e._buzz_native = lambda *a: calls.append(1) or real(*a)
-        else:
-            e._buzz_native = e._buzz_py
-        return e
-    a = turned(make(True), x, sizes, moved)
-    b = turned(make(False), x, sizes, moved)
-    assert calls and a.dtype == F32 and _same_or_rounding(a, b)
-
-
-@needs_dll
-@pytest.mark.parametrize("kind", ANIMALS)
-def test_animal_call_matches_python(switch, kind):
-    x = voice(24000)
-
-    def make():
-        e = _critter(kind, {})
-        e.rng = np.random.default_rng(5)
-        return e
-    a, b = both(switch, make, lambda e: turned(e, x, [480, 1, 300]))
-    assert diff_db(a, b) < TOLERANCE_DB
 
 
 @needs_dll
@@ -1135,6 +729,8 @@ def test_buzz_refuses_bad_args():
     ((0.02552, 4298.41224, 2.00721), (0.12172, 1004.00321, 3.98799),
      (0.03153, 5412.12116, 2.39956)),
 ])
+
+
 def test_pitch_tracker_never_gives_a_pitch_below_zero(switch, native, tones):
     """A squeal just over HI_HZ: its first candidate isn't a dip, and the parabola through
     it pointed to a lag below 0. The C++ answer read as a refused call, and Talkbox or

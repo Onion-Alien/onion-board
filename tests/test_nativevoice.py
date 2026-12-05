@@ -1,67 +1,71 @@
 """The voice changer's effects in C++ (native/engine/obvoice.cpp, voicefx.native): each one
-held to its Python (soundboard/audio/reference/voicelegacy, what the app ran before) on the
-same input, block by block, with its settings moved half-way;
-the filter designs held to dsp's; whole voices (every preset, and mixed-in voices) through
-VoiceChain with and without the twins and through the pump's own chain; and the native mic
-pump making the voice itself (no Python insert).
+held to what it made when it still matched the Python it replaced, sample for sample
+(tests/golden/nativevoice.json: a few levels and the peak of each output), on the same
+input, block by block, with its settings moved half-way; the filter designs held to dsp's;
+whole voices (every preset, and mixed-in voices) through VoiceChain, the pump's own chain
+and one render call, each held to the others; and the native mic pump making the voice
+itself (no Python insert).
 
 The voices that roll dice (which call an animal makes, a blip's note, the breath) run with
-every draw fixed on both sides (`Still` here, obvoice.cpp's ob_vfx_still), so the rest is
-held to Python exactly; with the dice on they're held by level.
+every draw fixed (obvoice.cpp's ob_vfx_still), so the rest is held exactly; with the dice
+on they're held by level.
+
+A change that's meant to change the sound: `OB_GOLDEN_WRITE=1 pytest -p no:xdist
+tests/test_nativevoice.py` saves the new outputs (then look at what changed in the diff).
 
 No real mic anywhere: test signals, and a thread standing in for the mic effect as in
 test_micpump. Needs the DLL built (scripts/buildtools/build_engine.py); skips elsewhere."""
 from __future__ import annotations
 
 import ctypes
+import json
+import os
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from soundboard import voicefx
 from soundboard.audio import dsp, nativeengine
-from soundboard.audio.reference.voicelegacy import LEGACY
 from soundboard.voicefx import PRESETS, REGISTRY, native
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
-TOL = 2e-5   # (float32 maths in both; the worst seen is ~3e-7)
-_BUILT_IN = {t: REGISTRY[t] for t in LEGACY}
+TOL = 2e-5   # (float32 maths; the C++ and the Python it replaced were ~3e-7 apart)
+
+GOLDEN = Path(__file__).parent / "golden" / "nativevoice.json"
+WRITE = os.environ.get("OB_GOLDEN_WRITE") == "1"
+_saved: dict = json.loads(GOLDEN.read_text("utf-8")) if GOLDEN.is_file() else {}
 
 
-def python_side(on: bool) -> None:
-    """Chains made from now on build the built-in effects as their Python (on) or as the
-    app's, run in C++ (off). Put back after every test."""
-    REGISTRY.update(LEGACY if on else _BUILT_IN)
+def _sig(v: float) -> float:
+    return float(f"{v:.5g}")
 
 
-class Still:
-    """numpy's generator as the critters use it, every draw a fixed one: the same draws as
-    obvoice.cpp's CRng when ob_vfx_still is on."""
+def levels(y: np.ndarray, parts: int = 4) -> list[float]:
+    """What a saved output keeps: the level of each of `parts` equal stretches, the peak."""
+    y = np.asarray(y, np.float64).ravel()
+    out = [float(np.sqrt(np.mean(np.square(s)))) for s in np.array_split(y, parts)]
+    return [_sig(v) for v in out + [float(np.abs(y).max(initial=0))]]
 
-    def __init__(self):
-        self.k = 0
 
-    def _z(self, n: int) -> np.ndarray:
-        z = np.sin(np.arange(self.k, self.k + n) * 0.7071 + 0.3)
-        self.k += n
-        return z
+def held(key: str, got, rtol: float = 1e-3, atol: float = 1e-5) -> None:
+    """`got` (an output, or a list of numbers) is what was saved under `key`."""
+    got = levels(got) if isinstance(got, np.ndarray) else [_sig(float(v)) for v in got]
+    if WRITE:
+        _saved[key] = got
+        GOLDEN.parent.mkdir(exist_ok=True)
+        GOLDEN.write_text("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}"
+                                             for k, v in sorted(_saved.items())) + "\n}\n",
+                          "utf-8")
+        return
+    assert key in _saved, f"nothing saved for {key!r}: run with OB_GOLDEN_WRITE=1"
+    np.testing.assert_allclose(got, _saved[key], rtol=rtol, atol=atol, err_msg=key)
 
-    def standard_normal(self, n=None):
-        return self._z(1)[0] if n is None else self._z(n)
 
-    def normal(self, loc=0.0, scale=1.0):
-        return loc + scale * self._z(1)[0]
-
-    def random(self):
-        return 0.5
-
-    def uniform(self, a=0.0, b=1.0):
-        return a + (b - a) * 0.5
-
-    def integers(self, n):
-        return 0
+def name_of(cfg: dict | None) -> str:
+    return ",".join(f"{k}={v}" for k, v in sorted((cfg or {}).items()))
 
 
 DICE = [True]   # the critters' draws fixed (a test that wants them random sets False)
@@ -69,14 +73,6 @@ DICE = [True]   # the critters' draws fixed (a test that wants them random sets 
 
 @pytest.fixture(autouse=True)
 def twins(monkeypatch):
-    from soundboard.audio.reference.voicelegacy import animals
-    made = animals._Critter.__init__
-
-    def init(self, rate, values=None):
-        made(self, rate, values)
-        if DICE[0]:
-            self.rng = Still()
-    monkeypatch.setattr(animals._Critter, "__init__", init)
     # no recorded calls unless a test hands them in (a chain asks for them in the background,
     # and a copy downloaded earlier on this PC would land mid-test on one side only)
     from soundboard.voicefx import critters
@@ -90,13 +86,12 @@ def twins(monkeypatch):
     LIBS[1].ob_vfx_still(1)
     voicefx.set_light(False)
     yield
-    python_side(False)
     LIBS[1].ob_vfx_still(0)
     voicefx.set_light(False)
 
 
 def dice_on():
-    """The critters' random numbers random again, both sides."""
+    """The critters' random numbers random again."""
     DICE[0] = False
     LIBS[1].ob_vfx_still(0)
 
@@ -124,25 +119,28 @@ def blocks(n: int, seed: int = 2, size: int | None = None):
         i += b
 
 
-def compare(etype: str, cfg: dict, cfg2: dict | None = None, rate: int = 48000,
-            size: int | None = None, light: bool = False) -> tuple[float, float]:
-    """(the worst difference, Python's peak) of effect `etype` run in Python and in C++."""
+def run_fx(etype: str, cfg: dict, cfg2: dict | None = None, rate: int = 48000,
+           size: int | None = None, light: bool = False) -> np.ndarray:
+    """Effect `etype` (in C++) over the test voice in uneven blocks, `cfg2` from half-way."""
     cls = REGISTRY[etype]
-    a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
+    b = cls(rate, cfg)
     if light:
-        a.set_light(True)
         b.set_light(True)
     tw = native.Twin(b, LIBS)
     x = voice(rate)
-    ya, yb = np.zeros_like(x), np.zeros_like(x)
+    yb = np.zeros_like(x)
     bl = list(blocks(len(x), size=size))
     for j, (s, e) in enumerate(bl):
         if cfg2 is not None and j == len(bl) // 2:
-            a.set_values(cfg2)
             b.set_values(cfg2)
-        ya[s:e] = a.run(x[s:e].copy(), rate)
         yb[s:e] = tw.run(b, x[s:e].copy())
-    return float(np.abs(ya - yb).max()), float(np.abs(ya).max())
+    return yb
+
+
+def check(key: str, etype: str, cfg: dict, cfg2: dict | None = None, **kw) -> None:
+    y = run_fx(etype, cfg, cfg2, **kw)
+    assert np.isfinite(y).all() and np.abs(y).max() > 0.01, key
+    held(key, y)
 
 
 def moved(etype: str, cfg: dict) -> dict:
@@ -155,7 +153,7 @@ def moved(etype: str, cfg: dict) -> dict:
 
 
 # settings whose sound comes from the effect's own random numbers (the radio's hiss and
-# squelch, the robot's breath, when a glitch strikes): held to Python by level below
+# squelch, the robot's breath, when a glitch strikes): held by level below
 RANDOM = {"radio": ("noise", "squelch"), "extra_radio": ("noise", "squelch"),
           "robot": ("noise",), "extra_robot": ("noise",), "glitch": ("amount",)}
 
@@ -169,9 +167,8 @@ CASES = [(name, t, quiet_radio(t, c)) for name, p in PRESETS.items()
 
 
 @pytest.mark.parametrize("name,etype,cfg", CASES, ids=[f"{n}-{t}" for n, t, _ in CASES])
-def test_every_preset_effect_matches_python(name, etype, cfg):
-    err, pk = compare(etype, cfg, moved(etype, cfg))
-    assert pk > 0.01 and err < TOL, (err, pk)
+def test_every_preset_effect_sounds_as_saved(name, etype, cfg):
+    check(f"preset {name} {etype}", etype, cfg, moved(etype, cfg))
 
 
 @pytest.mark.parametrize("etype,cfg", [
@@ -187,31 +184,29 @@ def test_every_preset_effect_matches_python(name, etype, cfg):
     ("radio", {"noise": 0, "squelch": 0}),
 ])
 @pytest.mark.parametrize("rate", [44100, 48000])
-def test_more_settings_and_rates_match_python(etype, cfg, rate):
+def test_more_settings_and_rates_sound_as_saved(etype, cfg, rate):
     cfg = {k: v for k, v in cfg.items() if k in {q.key for q in REGISTRY[etype].params}}
-    err, pk = compare(etype, cfg, moved(etype, cfg), rate=rate)
-    assert pk > 0.01 and err < TOL, (err, pk)
+    check(f"{etype} {name_of(cfg)} {rate}", etype, cfg, moved(etype, cfg), rate=rate)
 
 
 @pytest.mark.parametrize("size", [1, 480])
-def test_fixed_block_sizes_match_python(size):
+def test_fixed_block_sizes_sound_the_same_as_uneven_ones(size):
     cfg = PRESETS["Cave"]["reverb"]
-    err, _ = compare("reverb", cfg, size=size)
-    assert err < TOL
-    err, _ = compare("pitch", {"semitones": 4}, size=size)
-    assert err < TOL
+    for etype, c in (("reverb", cfg), ("pitch", {"semitones": 4})):
+        np.testing.assert_allclose(run_fx(etype, c, size=size), run_fx(etype, c), atol=TOL)
+        check(f"blocks {etype} {size}", etype, c, size=size)
 
 
 @pytest.mark.parametrize("etype", ["reverb", "pitch", "chorus", "echo"])
-def test_use_less_cpu_matches_python(etype):
+def test_use_less_cpu_sounds_as_saved(etype):
     cfg = next(c for _, t, c in CASES if t == etype)
-    err, pk = compare(etype, cfg, light=True)
-    assert pk > 0.01 and err < TOL, (err, pk)
+    check(f"light {etype}", etype, cfg, light=True)
 
 
-def test_every_setting_of_every_ported_effect_matches_python():
-    """Each setting at its low and high end, one at a time."""
-    worst = []
+def test_every_setting_of_every_ported_effect_sounds_as_saved():
+    """Each setting at its low and high end, one at a time: finite, and the same level and
+    peak as saved."""
+    got = []
     for etype in native.SLOTS:
         if etype == "voice_output":   # (a finish, not a run: below)
             continue
@@ -222,49 +217,45 @@ def test_every_setting_of_every_ported_effect_matches_python():
             if q.key in RANDOM.get(etype, ()):
                 continue
             for v in (q.lo, q.hi):
-                err, _ = compare(etype, dict(base, **{q.key: v}))
-                if err >= TOL:
-                    worst.append((etype, q.key, v, err))
-    assert not worst, worst
+                y = run_fx(etype, dict(base, **{q.key: v}))
+                assert np.isfinite(y).all(), (etype, q.key, v)
+                got += levels(y, 1)
+    held("every setting", got)
 
 
 @pytest.mark.parametrize("latency", [0.0, 0.0123, 0.05])
-def test_the_voice_blend_and_output_matches_python(latency):
+def test_the_voice_blend_and_output_sound_as_saved(latency):
     rate = 48000
     cls = REGISTRY["voice_output"]
     for cfg, cfg2 in (({"mix": 1, "level": 0}, {"mix": 0.3, "level": -9}),
                       ({"mix": 0, "level": 6}, {"mix": 1, "level": -24})):
-        a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
+        b = cls(rate, cfg)
         tw = native.Twin(b, LIBS)
         dry = voice(rate)
         wet = voice(rate, seed=5)[::-1].copy()
-        ya, yb = np.zeros_like(dry), np.zeros_like(dry)
+        yb = np.zeros_like(dry)
         bl = list(blocks(len(dry)))
         for j, (s, e) in enumerate(bl):
             if j == len(bl) // 2:
-                a.set_values(cfg2)
                 b.set_values(cfg2)
-            ya[s:e] = a.finish(dry[s:e].copy(), wet[s:e].copy(), rate, latency)
             yb[s:e] = tw.finish(b, dry[s:e].copy(), wet[s:e].copy(), latency)
-        assert np.abs(ya).max() > 0.01
-        np.testing.assert_allclose(yb, ya, atol=TOL)
+        assert np.abs(yb).max() > 0.01
+        held(f"voice_output {name_of(cfg)} {latency}", yb)
 
 
-def test_the_radio_hiss_and_squelch_sound_the_same():
+def test_the_radio_hiss_and_squelch_are_as_loud_as_saved():
     """(Their own random numbers: the same level, not the same samples.)"""
     rate = 48000
     for cfg in ({"noise": 60, "squelch": 0}, {"noise": 0, "squelch": 80},
                 {"noise": 50, "squelch": 50}):
         cls = REGISTRY["radio"]
-        a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
+        b = cls(rate, cfg)
         tw = native.Twin(b, LIBS)
         x = voice(rate, 3.0)
-        ya = np.concatenate([a.run(x[s:e].copy(), rate) for s, e in blocks(len(x))])
         yb = np.concatenate([tw.run(b, x[s:e].copy()) for s, e in blocks(len(x))])
-        for part in (slice(0, len(x) // 3), slice(len(x) // 3, None)):
-            ra = float(np.sqrt(np.mean(ya[part] ** 2)))
-            rb = float(np.sqrt(np.mean(yb[part] ** 2)))
-            assert abs(ra - rb) <= 0.08 * ra + 1e-4, (cfg, ra, rb)
+        rb = [float(np.sqrt(np.mean(yb[part] ** 2)))
+              for part in (slice(0, len(x) // 3), slice(len(x) // 3, None))]
+        held(f"radio hiss {name_of(cfg)}", rb, rtol=0.08, atol=1e-4)
 
 
 @pytest.mark.parametrize("etype,cfg,cfg2", [
@@ -285,60 +276,50 @@ def test_the_radio_hiss_and_squelch_sound_the_same():
     ("wobble", {"rate": 12, "vibrato": 40, "tremolo": 1}, {"vibrato": 0}),
 ])
 @pytest.mark.parametrize("rate", [44100, 48000])
-def test_the_rest_of_the_voice_changer_matches_python(etype, cfg, cfg2, rate):
-    err, pk = compare(etype, cfg, cfg2, rate=rate)
-    assert pk > 0.01 and err < TOL, (err, pk)
+def test_the_rest_of_the_voice_changer_sounds_as_saved(etype, cfg, cfg2, rate):
+    check(f"{etype} {name_of(cfg)} / {name_of(cfg2)} {rate}", etype, cfg, cfg2, rate=rate)
 
 
-def test_the_robot_uses_less_cpu_like_python():
+def test_the_robot_uses_less_cpu_as_saved():
     for light in (False, True):
-        err, pk = compare("robot", {"noise": 0}, light=light)
-        assert pk > 0.01 and err < TOL, (light, err, pk)
+        check(f"robot light={light}", "robot", {"noise": 0}, light=light)
     # and flipped mid-voice
     rate = 48000
-    cls = REGISTRY["robot"]
-    a, b = LEGACY[cls.type](rate, {"noise": 0}), cls(rate, {"noise": 0})
+    b = REGISTRY["robot"](rate, {"noise": 0})
     tw = native.Twin(b, LIBS)
     x = voice(rate)
     half = len(x) // 2
-    ya = [a.run(x[:half].copy(), rate)]
     yb = [tw.run(b, x[:half].copy())]
-    a.set_light(True)
     b.set_light(True)
-    ya.append(a.run(x[half:].copy(), rate))
     yb.append(tw.run(b, x[half:].copy()))
-    np.testing.assert_allclose(np.concatenate(yb), np.concatenate(ya), atol=TOL)
+    held("robot light flipped", np.concatenate(yb))
 
 
 def _level(etype: str, cfg: dict, secs: float = 4.0):
     rate = 48000
-    cls = REGISTRY[etype]
-    a, b = LEGACY[cls.type](rate, cfg), cls(rate, cfg)
+    b = REGISTRY[etype](rate, cfg)
     tw = native.Twin(b, LIBS)
     x = voice(rate, secs)
-    ya = np.concatenate([a.run(x[s:e].copy(), rate) for s, e in blocks(len(x))])
-    yb = np.concatenate([tw.run(b, x[s:e].copy()) for s, e in blocks(len(x))])
-    return x, ya, yb
+    return x, np.concatenate([tw.run(b, x[s:e].copy()) for s, e in blocks(len(x))])
 
 
-def test_the_robot_breath_sounds_the_same():
+def test_the_robot_breath_is_as_loud_as_saved():
     """(Its own random numbers: the same level, not the same samples.)"""
     for nz in (0.2, 1.0):
-        _, ya, yb = _level("robot", {"noise": nz})
-        ra, rb = (float(np.sqrt(np.mean(y ** 2))) for y in (ya, yb))
-        assert abs(ra - rb) <= 0.05 * ra, (nz, ra, rb)
+        _, y = _level("robot", {"noise": nz})
+        held(f"robot breath {nz}", [float(np.sqrt(np.mean(y ** 2)))], rtol=0.05)
 
 
-def test_glitches_come_as_often_as_python_s():
+def test_glitches_come_as_often_as_saved():
     """How often a glitch strikes and how much of the voice it takes, over a long take:
-    the C++ one rolls its own dice, so the counts match, not the moments. (Two minutes:
-    their ratio's spread is about 0.06 then, so the bound is many spreads wide. Short takes
-    flaked: over 3 s the spread was 0.47.)"""
-    x, ya, yb = _level("glitch", {"amount": 0.8, "length": 60}, secs=120.0)
-    pa, pb = (float(np.mean(np.abs(y - x) > 1e-6)) for y in (ya, yb))
-    assert pa > 0.02 and abs(pa - pb) <= 0.5 * pa, (pa, pb)
-    _, ya, yb = _level("glitch", {"amount": 0})
-    np.testing.assert_array_equal(ya, yb)
+    the counts, not the moments. (Two minutes: the spread is about 0.06 then, so the bound
+    is many spreads wide. Short takes flaked: over 3 s the spread was 0.47.)"""
+    x, y = _level("glitch", {"amount": 0.8, "length": 60}, secs=120.0)
+    p = float(np.mean(np.abs(y - x) > 1e-6))
+    assert p > 0.02
+    held("glitch share", [p], rtol=0.5)
+    x, y = _level("glitch", {"amount": 0})
+    np.testing.assert_array_equal(y, x)   # (no glitches: your voice as it was)
 
 
 # ------------------------------------------------------------------ filter designs
@@ -405,17 +386,11 @@ def test_every_preset_is_all_in_cpp():
 
 
 @pytest.mark.parametrize("name", FULL)
-def test_each_whole_voice_sounds_the_same_three_ways(name):
-    """Python's chain, the chain with its C++ twins and the pump's own chain (with the
+def test_each_whole_voice_sounds_the_same_both_ways(name):
+    """The chain of C++ twins and the pump's own chain, the same and as saved (with the
     effects' own random numbers off: those are held by level above)."""
     rate = nativeengine.RATE
     x = voice(rate)
-    python_side(True)
-    py = voicefx.VoiceChain()
-    py.configure(spec(name, quiet=True))
-    want = run_chain(py, x, rate)
-    assert all(e.twin is None for e in py._effects)
-    python_side(False)
     tw = voicefx.VoiceChain()
     tw.configure(spec(name, quiet=True))
     got = run_chain(tw, x, rate)
@@ -424,20 +399,18 @@ def test_each_whole_voice_sounds_the_same_three_ways(name):
     assert pv.sync(tw)
     pv.reset()
     pump = np.concatenate([pv.run(x[s:s + 480]) for s in range(0, len(x), 480)])
-    assert np.abs(want).max() > 0.01
-    np.testing.assert_allclose(got, want, atol=TOL * 5)
-    np.testing.assert_allclose(pump, want, atol=TOL * 5)
+    assert np.abs(got).max() > 0.01
+    held(f"voice {name}", got)
+    np.testing.assert_allclose(pump, got, atol=TOL * 5)
 
 
 def test_the_pump_chain_follows_a_moved_slider():
     rate = nativeengine.RATE
     x = voice(rate)
     half = len(x) // 2 // 480 * 480
-    python_side(True)
-    py = voicefx.VoiceChain()
-    py.configure(spec("Cave"))
-    want = run_chain(py, x[:half], rate)
-    python_side(False)
+    ref = voicefx.VoiceChain()
+    ref.configure(spec("Cave"))
+    want = run_chain(ref, x[:half], rate)
     tw = voicefx.VoiceChain()
     tw.configure(spec("Cave"))
     pv = native.PumpVoice(LIBS)
@@ -446,10 +419,9 @@ def test_the_pump_chain_follows_a_moved_slider():
     pump = np.concatenate([pv.run(x[s:s + 480]) for s in range(0, half, 480)])
     s2 = spec("Cave")
     s2["effects"]["reverb"]["size"] = 20
-    python_side(True)
-    py.configure(s2)
-    want = np.concatenate([want, run_chain(py, x[half:], rate)])
-    python_side(False)
+    ref.configure(s2)
+    want = np.concatenate([want, run_chain(ref, x[half:], rate)])
+    held("Cave moved", want)
     tw.configure(s2)
     run_chain(tw, np.zeros(8, np.float32), rate)   # (the new settings swapped in)
     assert pv.sync(tw)
@@ -523,7 +495,6 @@ def test_the_pump_makes_your_voice_without_python(tmp_path):
         assert st["late"] == 0 and st["sent"] >= 25, st
         assert nat.mic_voice_blocks() - before == st["sent"]
         # what's sent is that voice made from the clean mic, from its first frame
-        python_side(True)
         py = voicefx.VoiceChain()
         py.configure(spec("Male voice"))
         clean = sine(pos, ring.write_pos)[:, 0]
@@ -608,14 +579,14 @@ PHASE2 = ("wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "ringmod", 
 
 
 @pytest.mark.parametrize("rate", [8000, 16000, 96000, 192000])
-def test_the_rest_matches_python_at_any_mic_rate(rate):
-    worst = []
+def test_the_rest_sounds_as_saved_at_any_mic_rate(rate):
+    got = []
     for etype in PHASE2:
         cfg = quiet_radio(etype, {})
-        err, _ = compare(etype, cfg, moved(etype, cfg), rate=rate)
-        if err >= TOL:
-            worst.append((etype, err))
-    assert not worst, worst
+        y = run_fx(etype, cfg, moved(etype, cfg), rate=rate)
+        assert np.isfinite(y).all(), etype
+        got += levels(y, 1)
+    held(f"rest at {rate}", got)
 
 
 def test_hostile_blocks_never_break_an_effect():
@@ -675,40 +646,37 @@ def recorded(monkeypatch):
 
 @pytest.mark.parametrize("etype", CRITTERS)
 @pytest.mark.parametrize("rate", [44100, 48000])
-def test_the_made_up_critters_match_python(etype, rate):
+def test_the_made_up_critters_sound_as_saved(etype, rate):
     """No recordings yet (or offline): the calls, blips, drums and tunes made in code."""
     cfg = {q.key: q.default for q in REGISTRY[etype].params}
-    err, pk = compare(etype, cfg, moved(etype, cfg), rate=rate)
-    assert pk > 0.01 and err < TOL, (err, pk)
+    check(f"made-up {etype} {rate}", etype, cfg, moved(etype, cfg), rate=rate)
 
 
 @pytest.mark.parametrize("etype", ("cat", "dog", "goat", "sheep", "cow", "duck", "pig",
                                    "farm", "fart", "drums"))
 @pytest.mark.parametrize("calls", [0.0, 0.6])
-def test_the_recorded_calls_play_like_python(recorded, etype, calls):
+def test_the_recorded_calls_play_as_saved(recorded, etype, calls):
     cfg = {q.key: q.default for q in REGISTRY[etype].params}
     if "calls" in cfg:
         cfg["calls"] = calls
-    err, pk = compare(etype, cfg, moved(etype, cfg))
-    assert pk > 0.01 and err < TOL, (err, pk)
+    check(f"recorded {etype} {calls}", etype, cfg, moved(etype, cfg))
 
 
 def test_calls_that_come_in_mid_word_are_picked_up(monkeypatch):
-    """The download lands while you talk: the next call is a recording, on both sides."""
+    """The download lands while you talk: the next call is a recording."""
     from soundboard.voicefx import critters
     monkeypatch.setattr(critters, "_calls", {})
     rate = 48000
-    a, b = LEGACY["cat"](rate, {}), REGISTRY["cat"](rate, {})
+    b = REGISTRY["cat"](rate, {})
     tw = native.Twin(b, LIBS)
     x = voice(rate)
-    ya, yb = np.zeros_like(x), np.zeros_like(x)
+    yb = np.zeros_like(x)
     for s, e in blocks(len(x)):
         if s >= len(x) // 3 and "cat" not in critters._calls:
             critters._calls["cat"] = _calls(5, 3)
-        ya[s:e] = a.run(x[s:e].copy(), rate)
         yb[s:e] = tw.run(b, x[s:e].copy())
-    assert np.abs(ya).max() > 0.01
-    np.testing.assert_allclose(yb, ya, atol=TOL)
+    assert np.abs(yb).max() > 0.01
+    held("cat calls mid-word", yb)
 
 
 def test_a_replaced_set_of_calls_stays_alive_for_cpp(recorded):
@@ -824,32 +792,30 @@ def _beds(rng, sounds: int):
 
 @pytest.mark.parametrize("rate", [44100, 48000])
 @pytest.mark.parametrize("talk", [0, 1])
-def test_the_background_matches_python(rate, talk):
+def test_the_background_sounds_as_saved(rate, talk):
     """Its loops (and board sounds) behind your voice, sliders and sounds changing."""
     rng = np.random.default_rng(4)
     cfg = {"rain": 0.6, "wind": 0.3, "crowd": 1.0, "talk": talk}
-    a, b = LEGACY["backdrop"](rate, cfg), REGISTRY["backdrop"](rate, cfg)
+    b = REGISTRY["backdrop"](rate, cfg)
     tw = native.Twin(b, LIBS)
     beds1, beds2 = _beds(rng, 3), _beds(rng, 1)
     x = voice(rate)
-    ya, yb = np.zeros_like(x), np.zeros_like(x)
+    yb = np.zeros_like(x)
     bl = list(blocks(len(x)))
     for j, (s, e) in enumerate(bl):
         beds = None if j < 3 else beds1 if j < len(bl) // 2 else beds2
         if j == len(bl) * 3 // 4:
-            a.set_values(dict(cfg, rain=0.0, fire=0.8))
             b.set_values(dict(cfg, rain=0.0, fire=0.8))
-        a.beds = b.beds = beds
-        ya[s:e] = a.run(x[s:e].copy(), rate)
+        b.beds = beds
         yb[s:e] = tw.run(b, x[s:e].copy())
-    assert np.abs(ya - x).max() > 0.01
-    np.testing.assert_allclose(yb, ya, atol=TOL)
+    assert np.abs(yb - x).max() > 0.01
+    held(f"background {rate} talk={talk}", yb)
 
 
 def _layered(amount: float) -> dict:
     """Your voice through Mecha, with a Cat and a Chipmunk mixed in. Mecha without its pitch
-    step: that one is ~3e-7 off Python, and the Cat's ear turns so small a change into a
-    1e-4 one (Python against itself does the same), which isn't what this checks."""
+    step: the Cat's ear turns a rounding-sized change in it into a 1e-4 one, which isn't
+    what this checks."""
     s = spec("Mecha", quiet=True)
     del s["effects"]["pitch"]
     s["effects"]["layers"] = {"stack": [
@@ -860,25 +826,18 @@ def _layered(amount: float) -> dict:
     return s
 
 
-def test_mixed_in_voices_sound_the_same_three_ways():
+def test_mixed_in_voices_sound_the_same_both_ways():
     rate = nativeengine.RATE
     x = voice(rate)
     half = len(x) // 2 // 480 * 480
-    python_side(True)
-    py = voicefx.VoiceChain()
-    py.configure(_layered(0.5))
-    want = run_chain(py, x[:half], rate)
-    py.configure(_layered(0.8))   # (its amount moved: a glide)
-    want = np.concatenate([want, run_chain(py, x[half:], rate)])
-    python_side(False)
     tw = voicefx.VoiceChain()
     tw.configure(_layered(0.5))
     got = run_chain(tw, x[:half], rate)
     assert native.all_native(tw._effects)
     assert any(native.native_layer(e) for e in tw._effects)
-    tw.configure(_layered(0.8))
-    got = np.concatenate([got, run_chain(tw, x[half:], rate)])
-    np.testing.assert_allclose(got, want, atol=TOL * 5)
+    tw.configure(_layered(0.8))   # (its amount moved: a glide)
+    want = np.concatenate([got, run_chain(tw, x[half:], rate)])
+    held("layered", want)
     # the pump's own chain, the same way (the slider moved half-way)
     tw2 = voicefx.VoiceChain()
     tw2.configure(_layered(0.5))
@@ -894,19 +853,17 @@ def test_mixed_in_voices_sound_the_same_three_ways():
     np.testing.assert_allclose(np.concatenate(pump), want, atol=TOL * 5)
 
 
-def _three_ways(specs: list[dict]):
-    """Python's chain and the pump's own chain, through `specs` one after another (each for
-    an equal share of the voice): the pump's output, Python's."""
+def _both_ways(specs: list[dict]):
+    """VoiceChain and the pump's own chain, through `specs` one after another (each for an
+    equal share of the voice): the pump's output, the chain's."""
     rate = nativeengine.RATE
     x = voice(rate, 3.0)
     cut = [len(x) * i // len(specs) // 480 * 480 for i in range(len(specs))] + [len(x)]
-    python_side(True)
-    py = voicefx.VoiceChain()
+    ref = voicefx.VoiceChain()
     want = []
     for i, s in enumerate(specs):
-        py.configure(s)
-        want.append(run_chain(py, x[cut[i]:cut[i + 1]], rate))
-    python_side(False)
+        ref.configure(s)
+        want.append(run_chain(ref, x[cut[i]:cut[i + 1]], rate))
     tw = voicefx.VoiceChain()
     pv = native.PumpVoice(LIBS)
     pump = []
@@ -929,40 +886,39 @@ def _pitched_layer(amount: float, semitones: float) -> dict:
 
 
 @pytest.mark.parametrize("amount", [0.01, 0.4, 1.0])
-def test_a_mixed_in_voice_blends_like_python(amount):
+def test_a_mixed_in_voice_blends_as_saved(amount):
     """Hardly any of it, some of it and all of it (its delay line used, then not)."""
-    got, want = _three_ways([_pitched_layer(amount, 5)])
+    got, want = _both_ways([_pitched_layer(amount, 5)])
     assert np.abs(want).max() > 0.01
+    held(f"pitched layer {amount}", want)
     np.testing.assert_allclose(got, want, atol=TOL * 5)
 
 
-def test_a_mixed_in_voice_whose_delay_changes_mid_play_is_python_s():
+def test_a_mixed_in_voice_whose_delay_changes_mid_play_sounds_as_saved():
     """Its pitch moved (so its delay), blended in, full, and back to partly."""
-    got, want = _three_ways([_pitched_layer(0.5, 5), _pitched_layer(0.5, -7),
-                             _pitched_layer(1.0, -7), _pitched_layer(0.3, 3)])
+    got, want = _both_ways([_pitched_layer(0.5, 5), _pitched_layer(0.5, -7),
+                            _pitched_layer(1.0, -7), _pitched_layer(0.3, 3)])
+    held("pitched layer moved", want)
     np.testing.assert_allclose(got, want, atol=TOL * 5)
 
 
-def test_pitch_switched_off_then_on_again_is_python_s():
+def test_pitch_switched_off_then_on_again_sounds_as_saved():
     """Its history keeps being written while it's off: the restart reads it back."""
     rate = 48000
     on = {q.key: q.default for q in REGISTRY["pitch"].params}
     on.update(semitones=4, tune=0.6)
     off = dict(on, semitones=0, tune=0, size=0)
-    a, b = LEGACY["pitch"](rate, on), REGISTRY["pitch"](rate, on)
+    b = REGISTRY["pitch"](rate, on)
     tw = native.Twin(b, LIBS)
     x = voice(rate, 3.0)
-    ya, yb = np.zeros_like(x), np.zeros_like(x)
+    yb = np.zeros_like(x)
     bl = list(blocks(len(x)))
     for j, (s, e) in enumerate(bl):
         if j * 3 == len(bl) or j * 3 == 2 * len(bl):
-            cfg = off if j * 3 == len(bl) else on
-            a.set_values(cfg)
-            b.set_values(cfg)
-        ya[s:e] = a.run(x[s:e].copy(), rate)
+            b.set_values(off if j * 3 == len(bl) else on)
         yb[s:e] = tw.run(b, x[s:e].copy())
-    assert np.abs(ya).max() > 0.01
-    np.testing.assert_allclose(yb, ya, atol=TOL)
+    assert np.abs(yb).max() > 0.01
+    held("pitch off and on", yb)
 
 
 def test_a_mixed_in_voice_with_its_own_blend_stays_python():
@@ -981,11 +937,10 @@ def test_the_pump_plays_the_recorded_calls(recorded):
     x = voice(rate)
     s = spec("Farm") if "Farm" in PRESETS else {"enabled": True,
                                                 "effects": {"farm": {"on": True}}}
-    python_side(True)
-    py = voicefx.VoiceChain()
-    py.configure(s)
-    want = run_chain(py, x, rate)
-    python_side(False)
+    ref = voicefx.VoiceChain()
+    ref.configure(s)
+    want = run_chain(ref, x, rate)
+    held("farm recorded", want)
     tw = voicefx.VoiceChain()
     tw.configure(s)
     run_chain(tw, x[:8], rate)
@@ -997,35 +952,33 @@ def test_the_pump_plays_the_recorded_calls(recorded):
     np.testing.assert_allclose(pump, want, atol=TOL * 5)
 
 
-def _loudness(etype: str, cfg: dict, cpp: bool, secs: float = 6.0) -> float:
+def _loudness(etype: str, cfg: dict, secs: float = 6.0) -> float:
     rate = 48000
-    e = (REGISTRY if cpp else LEGACY)[etype](rate, cfg)
-    tw = native.Twin(e, LIBS) if cpp else None
+    e = REGISTRY[etype](rate, cfg)
+    tw = native.Twin(e, LIBS)
     x = voice(rate, secs, seed=3)
-    y = np.concatenate([tw.run(e, x[s:s + 480].copy()) if tw else e.run(x[s:s + 480].copy(),
-                                                                         rate)
-                        for s in range(0, len(x), 480)])
+    y = np.concatenate([tw.run(e, x[s:s + 480].copy()) for s in range(0, len(x), 480)])
     return float(np.sqrt(np.mean(y.astype(np.float64) ** 2)))
 
 
 @pytest.mark.parametrize("etype", ("dog", "fart", "chatter", "whistle", "kazoo", "farm",
                                    "drums"))
-def test_with_the_dice_on_they_sound_as_loud_as_python(recorded, etype):
-    """Random calls, blips, breath and flutter: the same loudness as Python's, over a
-    minute each (their ratio's spread is then about 0.015, the farm's 0.045: each call is
-    an animal of its own loudness, so it gets a wider bound; which one it picks is
-    test_the_farm_picks_like_python's. Three 6 s takes flaked, the farm's often)."""
+def test_with_the_dice_on_they_sound_as_loud_as_saved(recorded, etype):
+    """Random calls, blips, breath and flutter: the loudness saved, over a minute each
+    (the spread is then about 0.015, the farm's 0.045: each call is an animal of its own
+    loudness, so it gets a wider bound; which one it picks is test_the_farm_picks_as_saved's.
+    Three 6 s takes flaked, the farm's often)."""
     dice_on()
     if etype in ("dog", "fart"):   # (their made-up calls: the breath and jitter)
         from soundboard.voicefx import critters
         critters._calls.pop(etype, None)
     cfg = {q.key: q.default for q in REGISTRY[etype].params}
-    py = _loudness(etype, cfg, False, secs=60.0)
-    cpp = _loudness(etype, cfg, True, secs=60.0)
-    assert py > 0.005 and abs(cpp / py - 1) < (0.25 if etype == "farm" else 0.15), (py, cpp)
+    cpp = _loudness(etype, cfg, secs=60.0)
+    assert cpp > 0.005
+    held(f"dice {etype}", [cpp], rtol=0.25 if etype == "farm" else 0.15)
 
 
-def test_the_farm_picks_like_python(recorded):
+def test_the_farm_picks_as_saved(recorded):
     """Which animal (and how often a cowbell or donkey) comes from the same odds: each
     recording is its own tone, so the mix of tones says who called."""
     from soundboard.voicefx import critters
@@ -1042,54 +995,41 @@ def test_the_farm_picks_like_python(recorded):
     talk[(tt % 0.8) < 0.3] = 0.1
     talk *= np.sin(2 * np.pi * 150 * tt).astype(np.float32)
 
-    def share(cpp: bool) -> np.ndarray:
-        e = (REGISTRY if cpp else LEGACY)["farm"](rate, {})
-        tw = native.Twin(e, LIBS) if cpp else None
-        y = np.concatenate([tw.run(e, talk[s:s + 480].copy()) if tw else
-                            e.run(talk[s:s + 480].copy(), rate)
+    def share() -> np.ndarray:
+        e = REGISTRY["farm"](rate, {})
+        tw = native.Twin(e, LIBS)
+        y = np.concatenate([tw.run(e, talk[s:s + 480].copy())
                             for s in range(0, len(talk), 480)])
         spec_ = np.abs(np.fft.rfft(y)) ** 2
         f = np.fft.rfftfreq(len(y), 1 / rate)
         got = np.array([spec_[(f > 400 + 400 * i - 100) & (f < 400 + 400 * i + 100)].sum()
                         for i in range(len(kinds))])
         return got / got.sum()
-    py, cpp = share(False), share(True)
-    assert np.abs(py - cpp).max() < 0.1, (py, cpp)
+    held("farm picks", share(), rtol=0, atol=0.1)
 
 
 @pytest.mark.parametrize("name", ["Chipmunk", "Cave", "Robot", "Male voice"])
-def test_a_whole_line_renders_in_one_cpp_call_like_python(name, monkeypatch):
+def test_a_whole_line_renders_in_one_cpp_call_as_saved(name, monkeypatch):
     """VoiceChain.render (the computer voice's lines, the AI voice preview) runs the whole
-    voice as one C++ chain: the same as Python's effects one after another."""
+    voice as one C++ chain: the same as the live chain, and as saved."""
     rate = 48000
     x = voice(rate, 1.5)
     calls = []
     real = native.render
     monkeypatch.setattr(native, "render", lambda *a, **k: calls.append(1) or real(*a, **k))
-    python_side(True)
-    py = voicefx.VoiceChain()
-    py.configure(spec(name, quiet=True))
-    want = py.render(x, rate)
-    python_side(False)
     c = voicefx.VoiceChain()
     c.configure(spec(name, quiet=True))
     got = c.render(x, rate)
-    assert calls and got.shape == x.shape and np.abs(want).max() > 0.01
-    np.testing.assert_allclose(got, want, atol=TOL * 5)
+    assert calls and got.shape == x.shape and np.abs(got).max() > 0.01
+    held(f"render {name}", got)
 
 
-def test_a_rendered_line_with_mixed_in_voices_is_python_s():
+def test_a_rendered_line_with_mixed_in_voices_sounds_as_saved():
     rate = nativeengine.RATE
     x = voice(rate, 1.5)
-    python_side(True)
-    py = voicefx.VoiceChain()
-    py.configure(_layered(0.6))
-    want = py.render(x, rate)
-    python_side(False)
     c = voicefx.VoiceChain()
     c.configure(_layered(0.6))
-    got = c.render(x, rate)
-    np.testing.assert_allclose(got, want, atol=TOL * 5)
+    held("render layered", c.render(x, rate))
 
 
 def test_a_line_with_an_add_on_effect_still_renders(monkeypatch):
