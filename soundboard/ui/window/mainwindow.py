@@ -543,8 +543,13 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.mini_mic.setAccessibleName(_("My mic"))   # a toggle: "checked" says the state
         self.mini_mic.setAccessibleDescription(self.mini_mic.text())
         if hasattr(self, "mic_lbl"):   # the bottom strip says it the same way
-            title = _("My mic") if on else _("Mic muted")
-            self.mic_lbl.setText(title)   # (steady_text: the same width, nothing to fit again)
+            rename = getattr(getattr(self, "mic_presets", None), "rename", None)
+            if rename is not None:   # its own name, or Mic muted (TitleRename.instead)
+                rename.show_name()
+                title = self.mic_lbl.property("full_text")
+            else:
+                title = _("My mic") if on else _("Mic muted")
+                self.mic_lbl.setText(title)   # (steady_text: the same width, no refit)
             icons.set_label_icon(self.mic_icon, "mic" if on else "mic_off", "muted")
             tab = self._deck_tabs[0]
             tab.setToolTip(title)
@@ -667,7 +672,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                            "achievements",   # (a page built afresh: SETTINGS_LIVE_PAGES)
                            "voice_fx", "voice_clip_height",
                            "voice_clips_expanded", "discord_talk",
-                           "sound_vol", "sound_vol_name", "mic_vol", "mon_vol", "monitor_sounds",
+                           "sound_vol", "sound_vol_name", "mic_vol", "mic_vol_name", "mon_vol",
+                           "monitor_sounds",
                            "pad_width", "pad_sort", "pad_view", "list_rows",
                            "subcategory", "subcategories",
                            "app_view", "app_card_width", "app_clip_group", "app_clip_height",

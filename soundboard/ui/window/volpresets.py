@@ -1,12 +1,13 @@
-"""The Sounds tab's volume pop-up: a ▾ beside *Sounds for others* opens a small card
+"""The volume pop-up: a ▾ beside *Sounds for others* (the Sounds tab) or *My mic* (the
+levels strip) opens a small card
 with Quiet / Normal / Max and a box that takes an exact volume to two decimals
 (0.50 %: the slider's whole percents stopped at 1 %, still too loud for one player).
 Its two arrow buttons, the arrow keys and the mouse wheel over it (no click first)
 step it: 0.1 % at a time under 10 %, 1 % from there up.
-It sets the same volume as the slider beside it (`VolumeControl.set_value`).
+It sets the same volume as the slider it belongs to (`VolumeControl.set_value`).
 A click outside it, Escape or the ▾ again closes it.
 
-The title beside it (*Sounds for others*) opens it on a click, and a double-click
+The title beside it opens it on a click, and a double-click
 renames it (`TitleRename`): any words of yours, kept in the config, with a reset
 button beside the box to go back to the app's own words."""
 from __future__ import annotations
@@ -18,7 +19,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QBoxLayout, QDialog,
                                QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-                               QVBoxLayout)
+                               QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
 from soundboard.ui.kit import fit, icons
@@ -73,11 +74,14 @@ class TitleRename:
     for the app's words. A single click runs `click`, once a double-click can't follow.
 
     The label's words are its "full_text" property too, the ones responsive.label_icon
-    puts back when a narrow window gave it its icon instead."""
+    puts back when a narrow window gave it its icon instead. `instead()`, while it gives
+    words, shows them in place of the name (My mic: *Mic muted*)."""
 
     def __init__(self, label: QLabel, default: str, name: str,
-                 save: Callable[[str], None], click: Callable[[], None]):
+                 save: Callable[[str], None], click: Callable[[], None],
+                 instead: Callable[[], str] | None = None):
         self.label, self.default, self.save, self.click = label, default, save, click
+        self.instead = instead
         self.name = name.strip()[:NAME_MAX] if isinstance(name, str) else ""
         self.edit: QLineEdit | None = None
         self.reset: QPushButton | None = None
@@ -91,7 +95,7 @@ class TitleRename:
         return self.name or self.default
 
     def show_name(self):
-        text = self.shown()
+        text = (self.instead() if self.instead is not None else "") or self.shown()
         self.label.setProperty("full_text", text)
         self.label.setAccessibleName(text)
         if self.label.pixmap().isNull():   # (its icon, in a narrow window: words later)
@@ -185,12 +189,21 @@ class _EditKeys(QObject):
 
 
 class VolumePresetsButton(QPushButton):
-    """The ▾ that opens the pop-up for `vol` (the Sounds for others volume)."""
+    """The ▾ that opens the pop-up for `vol`; `title` heads it (Sounds for others,
+    My mic). `left`: its left edge on that widget's (My mic's, at the window's left
+    edge: hung left of the ▾ it covered the tab rail), not its right edge on the ▾'s.
+    `above`: it sits above that widget (the levels strip: above the ▾, it covered the
+    strip's top edge)."""
 
-    def __init__(self, vol: VolumeControl):
+    def __init__(self, vol: VolumeControl, title: str, left: QWidget | None = None,
+                 above: QWidget | None = None):
         super().__init__()
+        self.default = title
+        self._left, self._above = left, above
         self._room = True   # off while the title is only its speaker icon (set_compact)
+        self._titled = True   # off while the levels strip hides its titles (set_titled)
         self._title: QLabel | None = None
+        self._icons: tuple[QWidget, ...] = ()   # (a click on these opens it too)
         self.rename: TitleRename | None = None
         self.vol = vol
         self.setObjectName("iconbutton")
@@ -205,7 +218,7 @@ class VolumePresetsButton(QPushButton):
 
         self.pop = QDialog(self, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         fit.watch(self.pop)
-        self.pop.setWindowTitle(_("Sounds for others"))
+        self.pop.setWindowTitle(title)
         self.pop.setProperty("popover", True)   # its edge (theme.py)
         self.pop.setObjectName("transport")
         self.pop.setStyleSheet("QDialog#transport { }")   # (styled whole, as Live controls)
@@ -214,10 +227,10 @@ class VolumePresetsButton(QPushButton):
         v.setContentsMargins(12, 10, 12, 12)
         v.setSpacing(8)
 
-        title = self._pop_title = QLabel(_("Sounds for others"))
-        title.setStyleSheet("font-weight:700;")
-        title.setTextFormat(Qt.TextFormat.PlainText)   # (a name of yours, as typed)
-        v.addWidget(title)
+        heading = self._pop_title = QLabel(title)
+        heading.setStyleSheet("font-weight:700;")
+        heading.setTextFormat(Qt.TextFormat.PlainText)   # (a name of yours, as typed)
+        v.addWidget(heading)
 
         row = QHBoxLayout()
         row.setSpacing(4)
@@ -266,23 +279,27 @@ class VolumePresetsButton(QPushButton):
         vol.changed.connect(lambda _g: self._show_value())
 
     def attach_title(self, title: QLabel, name: str = "",
-                     save: Callable[[str], None] | None = None):
-        """The bar's *Sounds for others* opens it too: a narrower window hides this ▾
-        first (set_compact), then turns the title into its speaker icon; either way the
-        title is the way in. A double-click renames it (TitleRename): `name` is the
-        one kept, "" for the app's words; `save(name)` keeps a new one."""
-        self.rename = TitleRename(title, _("Sounds for others"), name,
-                                  save or (lambda _n: None), self._toggle)
+                     save: Callable[[str], None] | None = None,
+                     icons: tuple[QWidget, ...] = (),
+                     instead: Callable[[], str] | None = None):
+        """The group's title opens it too: a narrower window hides this ▾ first
+        (set_compact), then shrinks the title to its icon; either way the title is the
+        way in (and `icons`, a click on them opens it as well). A double-click renames
+        it (TitleRename): `name` is the one kept, "" for the app's words; `save(name)`
+        keeps a new one; `instead`: TitleRename's."""
+        self.rename = TitleRename(title, self.default, name,
+                                  save or (lambda _n: None), self._toggle, instead)
         self.rename.save = self._renamed(self.rename.save)
         self._pop_title.setText(self.rename.shown())
-        self._title = title
-        title.setCursor(Qt.CursorShape.PointingHandCursor)
-        title.installEventFilter(self)
+        self._title, self._icons = title, icons
+        for w in (title, *icons):
+            w.setCursor(Qt.CursorShape.PointingHandCursor)
+            w.installEventFilter(self)
 
     def _renamed(self, save: Callable[[str], None]) -> Callable[[str], None]:
         def both(name: str):
             save(name)
-            self._pop_title.setText(name or _("Sounds for others"))
+            self._pop_title.setText(name or self.default)
         return both
 
     def set_compact(self, compact: bool):
@@ -290,12 +307,18 @@ class VolumePresetsButton(QPushButton):
         words give way, so the bar is no wider than before it had one."""
         self._room = not compact
         group_shown = not self.vol.isHidden()
-        super().setVisible(self._room and group_shown)
+        super().setVisible(self._room and self._titled and group_shown)
         touch(self)   # the bar's layouts measure again (responsive.hide does the same)
+
+    def set_titled(self, titled: bool):
+        """The levels strip shows its titles' words (or not): My mic's ▾ goes with them,
+        a ▾ beside a lone icon said nothing (the icon still opens it)."""
+        self._titled = titled
+        super().setVisible(self._room and titled and not self.vol.isHidden())
 
     def setVisible(self, visible: bool):
         # (responsive.hide shows and hides the volume group, this with it)
-        super().setVisible(visible and self._room)
+        super().setVisible(visible and self._room and self._titled)
 
     def _arrow(self, icon: str, tip: str, step: int) -> QPushButton:
         b = QPushButton()
@@ -327,6 +350,10 @@ class VolumePresetsButton(QPushButton):
             self._hidden_at = time.monotonic()
         elif obj is self._title and self.rename is not None and self.rename.mouse(ev):
             return True
+        elif (obj in self._icons and ev.type() == QEvent.Type.MouseButtonRelease
+              and ev.button() == Qt.MouseButton.LeftButton):
+            self._toggle()
+            return True
         return super().eventFilter(obj, ev)
 
     def _toggle(self):
@@ -343,16 +370,22 @@ class VolumePresetsButton(QPushButton):
         if lay is not None:
             lay.activate()
         self.pop.adjustSize()
-        # beside the ▾, or the title while a narrow bar has no room for the ▾
-        at = self if self.isVisible() or self._title is None else self._title
+        # beside the ▾, or the title (or its icon) while a narrow bar has no room for it
+        at: QWidget = next((w for w in (self, self._title, *self._icons)
+                            if w is not None and w.isVisible()), self)
         pos = at.mapToGlobal(QPoint(0, 0))
+        top = (self._above.mapToGlobal(QPoint(0, 0)).y()
+               if self._above is not None and self._above.isVisible() else pos.y())
         area = (QApplication.screenAt(pos) or self.screen()
                 or QApplication.primaryScreen()).availableGeometry()
-        y = pos.y() - self.pop.height() - 4     # above the bar, unless there's no room
+        y = top - self.pop.height() - 4     # above the bar, unless there's no room
         if y < area.top():
             y = pos.y() + at.height() + 4
         y = max(area.top(), min(y, area.bottom() - self.pop.height() + 1))
-        x = pos.x() + at.width() - self.pop.width()   # its right edge on the ▾'s
+        if self._left is not None and self._left.isVisible():
+            x = self._left.mapToGlobal(QPoint(0, 0)).x()
+        else:
+            x = pos.x() + at.width() - self.pop.width()   # its right edge on the ▾'s
         x = max(area.left(), min(x, area.right() - self.pop.width() + 1))
         self.pop.move(x, y)
         self.pop.show()
