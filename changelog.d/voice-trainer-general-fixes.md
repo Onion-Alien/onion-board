@@ -1,0 +1,1 @@
+- General fixes for voice trainer installation.

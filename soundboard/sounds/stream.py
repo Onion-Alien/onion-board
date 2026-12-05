@@ -384,6 +384,9 @@ class _Core:
         self.plan, self.name, self.n = plan, name, plan.n
         self.count = max(1, -(-plan.n // PIECE))
         self.pieces: dict[int, np.ndarray] = {}
+        # (core, k, piece, old) called as second k comes in (piece) or is let go of (old):
+        # the native engine reads the seconds itself (nativeengine.NativeEngine's paged sounds)
+        self.listeners: list = []
         self.want: dict[object, tuple[int, bool]] = {}   # who -> (frame, loops)
         self.read_at = -1      # where the audio thread last read (one plain write a block)
         self.used = 0.0        # when it was last read or wanted
@@ -449,14 +452,32 @@ class _Core:
                     log.warning("can't read %s from its file", self.name, exc_info=True)
                 self._play_it = None
                 self._play.close()
-                self.pieces[k] = np.zeros((min(PIECE, self.n - k * PIECE), 2), F32)
+                self._put(k, np.zeros((min(PIECE, self.n - k * PIECE), 2), F32))
                 return
             if got is None:
                 self._play_it = None
                 return
             i, piece = got
-            self.pieces[i] = piece
+            self._put(i, piece)
             self._play_next = i + 1
+
+    def _put(self, k: int, piece: np.ndarray) -> None:
+        self.pieces[k] = piece
+        self._tell(k, piece, None)
+
+    def _take(self, k: int) -> None:
+        old = self.pieces.pop(k, None)
+        if old is not None:
+            self._tell(k, None, old)
+
+    def _tell(self, k: int, piece, old) -> None:
+        for fn in list(self.listeners):
+            try:
+                fn(self, k, piece, old)
+            except Exception:  # noqa: BLE001 - the decoder goes on; that listener's loss
+                if "listener" not in _said:
+                    _said.add("listener")
+                    log.exception("a stream's listener failed")
 
     def warm(self, frame: int) -> None:
         """A press (or seek) at `frame`: its second decoded now, on this thread, so it
@@ -517,7 +538,8 @@ class _Core:
         if now - self.used > IDLE_S:
             self.want.clear()
             self.read_at = -1
-            self.pieces.clear()
+            for i in list(self.pieces):
+                self._take(i)
             with self._play_lock:
                 if self._play_it is not None:
                     self._play_it.close()
@@ -526,7 +548,7 @@ class _Core:
         else:
             keep = self.keep()
             for i in [i for i in self.pieces if i not in keep]:
-                self.pieces.pop(i, None)
+                self._take(i)
         if now - self._read_used > IDLE_S and self._read_lock.acquire(blocking=False):
             try:
                 if self._read_it is not None:

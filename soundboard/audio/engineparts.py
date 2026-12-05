@@ -929,10 +929,12 @@ class Voice:
     warm: mapped.Warming | None = None
     # the native playback engine's lanes playing it too (enginenative): out -> its handle
     # there, and the lane's epoch it was started in (a reopened lane has none of it);
-    # nat_src: the array they play; nat_wait: held paused there until `warm` is done
+    # nat_src: the array they play, at nat_rate (48 kHz, or a step below it); nat_wait:
+    # held paused there until `warm` is done
     nat: dict = field(default_factory=dict)
     nat_epoch: dict = field(default_factory=dict)
     nat_src: np.ndarray | None = None
+    nat_rate: int = 48000
     nat_wait: bool = False
     nat_line: dict = field(default_factory=dict)   # out -> the volume line its lane has
 

@@ -33,7 +33,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 16
+ABI = 18
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 ENV = "ONIONBOARD_NATIVE_ENGINE"
 RATE = 48000
@@ -43,7 +43,7 @@ IDLE_S = 30.0          # a sound not played on the engine for this long is let g
 FREE, READY, RELEASED = 0, 1, 2
 LANE_SEND, LANE_HEAR, LANE_STREAM = 0, 1, 2
 # Also play on: a lane per device with nothing on it but what the send lane plays
-LANE_COPY, MAX_COPIES = 3, 4
+LANE_COPY, MAX_COPIES = 3, 8
 NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
@@ -200,6 +200,10 @@ def _declare(lib):
         ("ob_eng_state", [i], i),
         ("ob_eng_users", [i], i),
         ("ob_eng_forget", [i], i),
+        ("ob_eng_load_paged", [i64, i64, i64], i),
+        ("ob_eng_page", [i, i64, vp, i64], i),
+        ("ob_eng_mixing", [vp], None),
+        ("ob_eng_page_misses", [], i64),
         ("ob_eng_play", [i, u, i, f, i, i64, f, f, c_double], i),
         ("ob_eng_line", [i, u, vp, i], i),
         ("ob_eng_stop", [i, u, f], i),
@@ -285,8 +289,23 @@ def load(path: Path | None = None) -> tuple[Any, Any] | None:
     return lib, hold
 
 
+def is_stream(data: Any) -> bool:
+    """A long sound read from its file (sounds.stream.Streamed: mapped.is_stream)."""
+    return type(data) is not np.ndarray and bool(getattr(data, "is_stream", False))
+
+
+def _page_ptr(piece: np.ndarray) -> int | None:
+    """A decoded second's address for the engine, or None (not one it can read: silence)."""
+    ok = (type(piece) is np.ndarray and piece.dtype == np.float32 and piece.ndim == 2
+          and piece.shape[1] == 2 and piece.flags.c_contiguous)
+    return piece.ctypes.data if ok else None
+
+
 def playable(data: Any) -> bool:
-    """Can the engine play this array straight from its memory?"""
+    """Can the engine play this array straight from its memory, or this stream from its
+    decoded seconds (a paged sound: they're always 48 kHz)?"""
+    if is_stream(data):
+        return len(data) > 0
     return (type(data) is np.ndarray and data.ndim == 2 and data.shape[1] == 2
             and data.dtype in (np.float32, np.int16) and data.flags.c_contiguous
             and len(data) > 0)
@@ -306,11 +325,16 @@ class NativeEngine:
         # ob_eng_render makes its blocks)
         self.device: list[str | None] = [None] * NLANES
         # id(array) -> [array, sound id, last played (monotonic)]: held while the DLL has it
-        self._sounds: dict[int, list] = {}
+        self._sounds: dict[Any, list] = {}
         self._ids = itertools.count(1)
         self._params: list[bytes | None] = [None] * NLANES
         self._active = [False] * NLANES
         self._reaped = 0.0
+        # paged sounds (a stream's decoded seconds, read in place): id(core) -> [core, sound
+        # ids]; the seconds taken back, held until no lane can still be reading them
+        self._page_lock = threading.Lock()
+        self._paged: dict[int, list] = {}
+        self._retired: list[tuple[np.ndarray, list[int]]] = []
 
     # ------------------------------------------------------------------ devices
     def open(self, lane: int, name: str | None, null: bool = False) -> bool:
@@ -371,6 +395,8 @@ class NativeEngine:
 
     # ------------------------------------------------------------------ sounds
     def _sound(self, data: np.ndarray) -> int:
+        if is_stream(data):
+            return self._stream_sound(data)
         e = self._sounds.get(id(data))
         if e is not None and e[0] is data:
             if e[2] < 0:   # being let go of (_reap): plays from Python till that's done
@@ -383,6 +409,78 @@ class NativeEngine:
             self._sounds[id(data)] = [data, sid, time.monotonic()]
         return sid
 
+    # ---- paged sounds (sounds.stream)
+    def _stream_sound(self, data: Any) -> int:
+        """A stream (or a slice of one) as a paged sound: its seconds as they're decoded."""
+        core = data._core
+        key = ("stream", id(core), data._a, data._b)
+        e = self._sounds.get(key)
+        if e is not None and e[0]._core is core:
+            if e[2] < 0:
+                return -1
+            e[2] = time.monotonic()
+            return e[1]
+        sid = int(self.hold.ob_eng_load_paged(len(data), data._a, core.n))
+        if sid < 0:
+            return sid
+        self._sounds[key] = [data, sid, time.monotonic()]
+        with self._page_lock:
+            ent = self._paged.get(id(core))
+            if ent is None or ent[0] is not core:
+                ent = self._paged[id(core)] = [core, set()]
+                core.listeners.append(self._on_piece)
+            ent[1].add(sid)
+            for k, piece in list(core.pieces.items()):
+                self.hold.ob_eng_page(sid, k, _page_ptr(piece), len(piece))
+        return sid
+
+    def _on_piece(self, core: Any, k: int, piece, old):
+        """(the decoder's thread, or a press's) Second k of a stream came in or went."""
+        with self._page_lock:
+            ent = self._paged.get(id(core))
+            if ent is None or ent[0] is not core:
+                return
+            for sid in ent[1]:
+                if piece is not None:
+                    self.hold.ob_eng_page(sid, k, _page_ptr(piece), len(piece))
+                else:
+                    self.hold.ob_eng_page(sid, k, None, 0)
+            if old is not None:   # (kept till every lane is past where it could read it)
+                self._retired.append((old, self._mixing()))
+                self._retire()
+
+    def _mixing(self) -> list[int]:
+        a = (ctypes.c_uint64 * NLANES)()
+        self.hold.ob_eng_mixing(ctypes.addressof(a))
+        return [int(v) for v in a]
+
+    def _retire(self):
+        """Let go of the seconds no lane can still be reading (under _page_lock): each lane
+        was out of its mix when it was taken back, or has started or ended one since."""
+        if not self._retired:
+            return
+        now = self._mixing()
+        self._retired = [(x, snap) for x, snap in self._retired
+                         if not all(s % 2 == 0 or n != s for s, n in zip(snap, now))]
+
+    def _forget(self, key, sid: int) -> bool:
+        """ob_eng_forget, and a paged sound's stream told no more (its page table goes)."""
+        with self._page_lock:
+            if isinstance(key, tuple):
+                ent = self._paged.get(key[1])
+                if ent is not None:
+                    ent[1].discard(sid)
+                    if not ent[1]:
+                        with_core = ent[0]
+                        del self._paged[key[1]]
+                        if self._on_piece in with_core.listeners:
+                            with_core.listeners.remove(self._on_piece)
+            return bool(self.hold.ob_eng_forget(sid))
+
+    def page_misses(self) -> int:
+        """Samples of streams that played as silence: their second wasn't decoded yet."""
+        return int(self.hold.ob_eng_page_misses())
+
     def _reap(self, force: bool = False):
         """Let go of the arrays the DLL let go of; unload the ones played on long ago
         (looked at once a second at most: a press mustn't walk every sound). `force`:
@@ -392,17 +490,19 @@ class NativeEngine:
             return
         self._reaped = now
         none_open = all(d is None for d in self.device[:LANE_COPY])   # (copies play no sounds)
+        with self._page_lock:
+            self._retire()
         for key, (_data, sid, last) in list(self._sounds.items()):
             st = int(self.hold.ob_eng_state(sid))
             if st == RELEASED:
-                self.hold.ob_eng_forget(sid)
+                self._forget(key, sid)
                 del self._sounds[key]
             elif st == READY and (none_open or (
                     0 <= last < now - IDLE_S and not self.hold.ob_eng_users(sid))):
                 if self.hold.ob_eng_unload(sid):
                     self._sounds[key][2] = -1.0   # (RELEASED once every lane has let go)
                 if none_open and int(self.hold.ob_eng_state(sid)) == RELEASED:
-                    self.hold.ob_eng_forget(sid)
+                    self._forget(key, sid)
                     del self._sounds[key]
             elif st != READY:
                 del self._sounds[key]

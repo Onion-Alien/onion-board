@@ -58,6 +58,7 @@ LANES = nativeengine.LANES
 # 0.1x (~40 st) is the most the controls make
 MAX_ST = 80.0
 NOW_S = 60.0    # a sound at another rate up to this long is made 48 kHz as it's played
+STEP_MIN = 0.25  # a longer one below 48 kHz is read as it is at a step down to this (ob_eng_play)
 
 
 def thin_line(pts: np.ndarray, most: int) -> np.ndarray:
@@ -260,49 +261,54 @@ class EngineNative:
             nat.open(lane, name)
 
     # ----------------------------------------------------------------- voices
-    def _native_fits(self, v: Voice, data, src_rate: int, per_out: dict) -> bool:
-        """The lanes can play this new voice from `data` itself (48 kHz, read in place). A
-        long sound on disk only when one output plays that same array, so the read-ahead
-        keeps its pages in (Engine._read_ahead) and no lane reads from the disk."""
-        from soundboard.audio import mapped
-        return (self.native is not None
-                and src_rate == nativeengine.RATE and nativeengine.playable(data)
-                and (not mapped.on_disk(data) or any(d is data for d in per_out.values())))
+    def _native_fits(self, v: Voice, data, rate: int) -> bool:
+        """The lanes can play this new voice from `data` itself (read in place, at `rate`:
+        48 kHz, or a step below it). A long sound on disk too: the read-ahead keeps the
+        pages the lanes read in (Engine._read_ahead), so no lane reads from the disk."""
+        return (self.native is not None and nativeengine.playable(data)
+                and STEP_MIN * nativeengine.RATE <= rate <= nativeengine.RATE)
 
-    def _native_source(self, sid: str, data, src_rate: int, per_out: dict):
-        """The sound at the lanes' 48 kHz: as it is, a copy an output at 48 kHz already
-        has, or one made now (a speech clip, the mic check's probe: short). None: no lane
-        plays it (no engine; a stream read from its file at another rate)."""
+    def _native_source(self, sid: str, data, src_rate: int,
+                       per_out: dict) -> tuple[Any, int] | None:
+        """What the lanes play the sound from, and its rate: as it is (48 kHz), a copy an
+        output at 48 kHz already has, one made now (a speech clip, the mic check's probe:
+        short), or a long one below 48 kHz as it is, read at a step (as Python reads it
+        while its copy is made on a thread, for the next press). None: no engine, or a
+        stream read from its file at another rate."""
         if self.native is None:
             return None
-        if src_rate == nativeengine.RATE:
-            return data
+        rate = nativeengine.RATE
+        if src_rate == rate:
+            return data, rate
         for o, d in per_out.items():
-            if self.rates.get(o) == nativeengine.RATE and d is not data:
-                return d   # (resampled for that output: the same copy)
+            if self.rates.get(o) == rate and d is not data:
+                return d, rate   # (resampled for that output: the same copy)
         from soundboard.audio import mapped
         if mapped.is_stream(data):
             return None
-        hit = self._cached(sid, data, nativeengine.RATE, src_rate)
+        hit = self._cached(sid, data, rate, src_rate)
         if hit is not None:
-            return hit
-        if len(data) > NOW_S * src_rate:   # a long one: made on a thread, for its next press
-            self._resample_soon(sid, data, nativeengine.RATE, src_rate)
-            return None
-        return self.data_for(sid, data, nativeengine.RATE, src_rate)
+            return hit, rate
+        if len(data) > NOW_S * src_rate:
+            self._resample_soon(sid, data, rate, src_rate)
+            if STEP_MIN * rate <= src_rate < rate:
+                return data, src_rate
+            # (above 48 kHz it would need its own lowpass: made now, rare and slow)
+        return self.data_for(sid, data, rate, src_rate), rate
 
-    def _native_line(self, line: tuple | None, frames: int) -> np.ndarray | None:
-        """A volume line placed over a sound `frames` long at the lanes' rate, as
+    def _native_line(self, line: tuple | None, frames: int,
+                     rate: int = nativeengine.RATE) -> np.ndarray | None:
+        """A volume line placed over a sound `frames` long at `rate`, as
         EngineRender._render reads it (volumeline.points: seconds, level, bend), or None."""
         if line is None or not frames:
             return None
-        key = (line, frames)
+        key = (line, frames, rate)
         pts = self._nat_lines.get(key)
         if pts is None:
             if len(self._nat_lines) > 64:
                 self._nat_lines.clear()
             pts = self._nat_lines[key] = thin_line(np.array(
-                volumeline.points(line, frames / nativeengine.RATE), np.float64).reshape(-1, 3),
+                volumeline.points(line, frames / rate), np.float64).reshape(-1, 3),
                 nativeengine.MAX_LINE)
         return pts
 
@@ -327,9 +333,9 @@ class EngineNative:
             return float(v.gain) * v.makeup(d.lowcut)
         return float(v.gain)
 
-    def _native_start(self, v: Voice, data, start: float):
-        """Start `v` on each lane open for its outputs (held paused while its first
-        second is still being read in from disk: _native_ok lets it go)."""
+    def _native_start(self, v: Voice, data, start: float, rate: int = nativeengine.RATE):
+        """Start `v` on each lane open for its outputs, from `data` at `rate` (held paused
+        while its first second is still being read in from disk: _native_ok lets it go)."""
         nat = self.native
         if nat is None:
             return
@@ -342,18 +348,19 @@ class EngineNative:
                 continue
             line = v.line
             h = nat.play(lane, data, self._native_gain(v, o), loop=v.loop, start=frame,
-                         fade_in=v.fade_in, fade_out=v.fade_out, preview=v.preview,
+                         fade_in=v.fade_in, fade_out=v.fade_out,
+                         speed=rate / nativeengine.RATE, preview=v.preview,
                          paused=wait, fixed=v.fixed, staged=v.live is not None,
-                         line=self._native_line(line, len(data)))
+                         line=self._native_line(line, len(data), rate))
             if h:
                 v.nat[o] = h
                 v.nat_epoch[o] = nat.epoch[lane]
                 v.nat_line[o] = line
         if v.nat:
-            v.nat_src = data
+            v.nat_src, v.nat_rate = data, rate
             v.nat_wait = wait
         elif self.main_direct and "main" in v.data:   # the mic pump's lane may take it later
-            v.nat_src = data
+            v.nat_src, v.nat_rate = data, rate
 
     def _native_each(self, v: Voice, fn):
         nat = self.native
@@ -755,7 +762,7 @@ class EngineNative:
                 self._native_pause(v, v.paused)
             line = v.line   # (read once: Edit sound swaps it whole)
             if v.nat_line.get(out) != line and v.nat_src is not None:   # its line moved
-                if not nat.line(lane, h, self._native_line(line, len(v.nat_src))):
+                if not nat.line(lane, h, self._native_line(line, len(v.nat_src), v.nat_rate)):
                     return False
                 v.nat_line[out] = line
         if self._nat_aux_full:   # (a program the lanes have no ring for: not heard there)
@@ -845,9 +852,10 @@ class EngineNative:
         lane = LANES[out]
         line = v.line
         h = nat.play(lane, src, self._native_gain(v, out), loop=v.loop,
-                     start=int(frac * len(src)), fade_out=v.fade_out, preview=v.preview,
+                     start=int(frac * len(src)), fade_out=v.fade_out,
+                     speed=v.nat_rate / nativeengine.RATE, preview=v.preview,
                      paused=v.paused, fixed=v.fixed, staged=v.live is not None,
-                     line=self._native_line(line, len(src)))
+                     line=self._native_line(line, len(src), v.nat_rate))
         if not h:
             return False
         v.nat[out] = h

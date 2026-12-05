@@ -93,10 +93,10 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 16;
+constexpr int ABI = 18;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
-constexpr int MAX_COPIES = 4;          // Also play on devices (LANE_COPY + k)
+constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
 constexpr int LANES = 3 + MAX_COPIES;  // LANE_SEND, LANE_HEAR, LANE_STREAM, the copies
 constexpr int LANE_HEAR = 1, LANE_COPY = 3;
 constexpr int MAX_VOICES = 256;        // per lane
@@ -127,6 +127,7 @@ constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sou
 // (Redline's 0.1-10x live, times a sound's own 0.25-4x)
 constexpr double MIN_SPEED = 0.025, MAX_SPEED = 40.0;
 constexpr double MAX_ST = 80.0;   // semitones (Redline + Keep pitch reaches ~76)
+constexpr double AA_DB = 70.0;         // (engineparts.AA_DB: aa_own)
 constexpr int AA_MAX = 1023;
 constexpr int MAX_LINE = 256;          // points in a sound's volume line (more: thinned first)
 constexpr int LINE_Q = 64;             // volume lines queued per lane (a power of two)
@@ -159,10 +160,21 @@ enum { FX_CRUNCH, FX_ECHO, FX_REVERB, FX_N };
 // (forget); the last lane to apply its unload moves READY -> RELEASED
 enum { FREE = 0, READY = 1, RELEASED = 2 };
 
+// A long sound read from its file as it plays (sounds.stream): its decoded seconds come and
+// go, each a PAGE-frame float32 piece Python owns, published here as it's decoded and taken
+// back (null) when it's let go of. A second that isn't in plays as silence (g_page_miss).
+constexpr i64 PAGE = 48000;
+using PagePtr = std::atomic<const float *>;
+std::atomic<i64> g_page_miss{0};
+
 struct Sound {
     const void *data = nullptr;    // (n, 2) float32 or int16, interleaved, owned by Python
     i64 n = 0;
     int i16 = 0;
+    PagePtr *pages = nullptr;      // a paged sound's seconds (data nullptr), its stream's
+    int npages = 0;
+    i64 off = 0;                   // ...from this frame of the stream (a slice of it)
+    i64 whole = 0;                 // ...which is this long
     std::atomic<int> state{FREE};
     std::atomic<int> users{0};     // voices playing it, every lane (written by audio threads)
     std::atomic<int> unloads{0};   // lanes still to apply its unload
@@ -205,10 +217,14 @@ struct Voice {
     const void *data;
     i64 n;
     int i16;
+    PagePtr *pages;   // a paged sound's (Sound::pages), else nullptr
+    int npages;
+    i64 off;
     int loop, preview, fixed;
     i64 xf;       // loop crossfade frames (0: none)
     double pos;     // frames into the sound
-    double speed;
+    double speed;   // its frames read per lane frame before the live speed: a sound at another
+                    // rate read as it is (its rate / RATE: EngineRender._render's step)
     float gain, gnow;
     float gate, target, step;   // fade gain, where it heads, per frame
     float tail;     // frames of the fade-out before a one-shot's end (0: none)
@@ -526,11 +542,20 @@ struct Lane {
     // scratch
     float bus[CHUNK * CH], snd[CHUNK * CH], in[CHUNK * CH], mic[CHUNK * CH], tmp[CHUNK * CH];
     double dw[4 * CHUNK];
+    // the lowpass for a voice read faster than 1 at a step of its own (aa_own), by its speed
+    struct OwnAa {
+        int key = -1, n = 0;
+        float h[AA_MAX];
+    } aa_own[2];
+    int aa_next = 0;
     // what Python reads
     std::atomic<float> peak{0.0f};
     std::atomic<float> play{0.0f};   // what's playing, before the mic (EngineBus._bus's)
     std::atomic<int> active{0};
     std::atomic<i64> callbacks{0}, frames{0}, dropped{0};
+    // odd while it mixes, one more each time it starts or ends: a sound's second taken back
+    // is freed once every lane has been out of mix() since (ob_eng_mixing)
+    std::atomic<uint64_t> mixing{0};
     std::atomic<int> running{0};
     std::atomic<int> epoch{0};
     std::atomic<int> rate{0};
@@ -570,6 +595,22 @@ inline double clamp_d(double x, double lo, double hi) { return x < lo ? lo : (x 
 
 // ------------------------------------------------------------------ voices
 
+// frame r (inside it) of a voice's sound, one channel: from its array, or the decoded second
+// it's in (a paged sound: silence while that isn't in, as sounds.stream's frames())
+inline float raw_at(const Voice &v, i64 r, int c) {
+    if (v.pages) {
+        i64 f = r + v.off, k = f / PAGE;
+        const float *p = k < v.npages ? v.pages[k].load(std::memory_order_seq_cst) : nullptr;
+        if (!p) {
+            g_page_miss.fetch_add(1, std::memory_order_relaxed);
+            return 0.0f;
+        }
+        return p[(f - k * PAGE) * CH + c];
+    }
+    return v.i16 ? ((const int16_t *)v.data)[r * CH + c] * I16_SCALE
+                 : ((const float *)v.data)[r * CH + c];
+}
+
 // frame k of a voice's sound as it plays (one channel): a one-shot is silent outside it; a
 // loop wraps into [xf, n) with its end blended into its start (engineparts.span)
 inline float at(const Voice &v, i64 k, int c) {
@@ -580,20 +621,16 @@ inline float at(const Voice &v, i64 k, int c) {
         i64 head = v.n - v.xf;
         if (k >= v.n)
             r = v.xf + (k - v.xf) % head;
-        float x = v.i16 ? ((const int16_t *)v.data)[r * CH + c] * I16_SCALE
-                        : ((const float *)v.data)[r * CH + c];
+        float x = raw_at(v, r, c);
         if (v.xf && r >= head) {
-            i64 s = r - head;
-            float y = v.i16 ? ((const int16_t *)v.data)[s * CH + c] * I16_SCALE
-                            : ((const float *)v.data)[s * CH + c];
+            float y = raw_at(v, r - head, c);
             x += (y - x) * ((float)(r - head) / (float)v.xf);
         }
         return x;
     }
     if (r >= v.n)
         return 0.0f;
-    return v.i16 ? ((const int16_t *)v.data)[r * CH + c] * I16_SCALE
-                 : ((const float *)v.data)[r * CH + c];
+    return raw_at(v, r, c);
 }
 
 inline double wrap(const Voice &v, double p) {
@@ -674,9 +711,9 @@ inline float line_gain(const Line &ln, double sec) {
 }
 
 // the line's level at frame i of a block that starts at p0, read at sp (in float32 as
-// EngineRender._render has it: at = p_start + vspeed * arange, over per_s)
+// EngineRender._render has it: at = p_start + vspeed * arange, over per_s = RATE * step)
 inline float line_at(const Voice &v, float p0, float sp, int i) {
-    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)RATE));
+    return line_gain(v.line, (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)));
 }
 
 void apply(Lane *L, const Cmd &m) {
@@ -703,6 +740,9 @@ void apply(Lane *L, const Cmd &m) {
         v->data = snd.data;
         v->n = snd.n;
         v->i16 = snd.i16;
+        v->pages = snd.pages;
+        v->npages = snd.npages;
+        v->off = snd.off;
         v->loop = (m.flag & F_LOOP) != 0;
         v->preview = (m.flag & F_PREVIEW) != 0;
         v->fixed = (m.flag & F_FIXED) != 0;
@@ -725,7 +765,7 @@ void apply(Lane *L, const Cmd &m) {
             v->gate = v->target = 1.0f;
             v->step = 0.0f;
         }
-        v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? m.c * RATE : 0.0f;
+        v->tail = v->tail0 = (m.c > 0.0f && !v->loop) ? (float)(m.c * RATE * m.speed) : 0.0f;
         v->line.n = 0;
         if (m.flag & F_LINE) {   // its line came first (ob_eng_line): it's queued or held
             take_lines(L);
@@ -814,6 +854,49 @@ inline float gate_step(Voice &v) {
         v.gate = g;
     }
     return g;
+}
+
+// engineparts._aa_taps(sp): the lowpass ahead of a read at sp (> 1) for a voice at a step of
+// its own (a sound at another rate), as Python makes it for that voice's own speed; Params' (and
+// a stage's) are for the live speed alone. Made on the lane's thread when its speed changes.
+double bessel_i0(double x) {   // (numpy.kaiser's)
+    double sum = 1.0, term = 1.0, q = x * x / 4.0;
+    for (int k = 1; k < 200 && term > 1e-17 * sum; ++k) {
+        term *= q / ((double)k * (double)k);
+        sum += term;
+    }
+    return sum;
+}
+
+const float *aa_own(Lane *L, double sp, int *n) {
+    const int key = (int)floor(sp * 1000.0 + 0.5);   // round(speed, 3)
+    for (auto &c : L->aa_own)
+        if (c.key == key) {
+            *n = c.n;
+            return c.h;
+        }
+    auto &c = L->aa_own[L->aa_next++ & 1];
+    const double k = key / 1000.0, pi = 3.14159265358979323846;
+    const double width = 0.2 / k, beta = 0.1102 * (AA_DB - 8.7);
+    int taps = (int)ceil((AA_DB - 8.0) / (2.285 * 2.0 * pi * width)) | 1;
+    if (taps > AA_MAX)
+        taps = AA_MAX;
+    const double i0b = bessel_i0(beta);
+    float sum = 0.0f;
+    for (int i = 0; i < taps; ++i) {
+        const double t = (double)(i - taps / 2) / k;
+        const double sinc = t == 0.0 ? 1.0 : sin(pi * t) / (pi * t);
+        const double r = taps > 1 ? 2.0 * i / (double)(taps - 1) - 1.0 : 0.0;
+        const double win = bessel_i0(beta * sqrt(fmax(0.0, 1.0 - r * r))) / i0b;
+        c.h[i] = (float)(sinc / k * win);
+        sum += c.h[i];
+    }
+    for (int i = 0; i < taps; ++i)
+        c.h[i] /= sum;
+    c.key = key;
+    c.n = taps;
+    *n = taps;
+    return c.h;
 }
 
 // a voice read at `sp` source frames per frame (EngineRender._render_speed): the frames the
@@ -941,7 +1024,9 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
             continue;
         }
         if (fabs(sp - 1.0) >= 1e-4) {
-            p = read_at_speed(L, v, out, frames, p, sp, g0, dg, aa, aa_n);
+            int an = aa_n;
+            const float *a = (v.speed != 1.0 && sp > 1.0 + 1e-4) ? aa_own(L, sp, &an) : aa;
+            p = read_at_speed(L, v, out, frames, p, sp, g0, dg, a, an);
         } else {
             const float pf = (float)p, spf = (float)sp;
             p = (double)(i64)p;   // (EngineRender._render reads whole frames at speed 1)
@@ -2099,8 +2184,9 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
     double p = p0;
     const bool fast = sp > 1.0 + 1e-4;
     if (fabs(sp - 1.0) >= 1e-4) {
-        p = read_at_speed(L, v, b, frames, p, sp, 1.0f, 0.0f, fast ? sg.set.aa : nullptr,
-                          fast ? sg.set.aa_n : 0, true);
+        int an = fast ? sg.set.aa_n : 0;
+        const float *a = !fast ? nullptr : (v.speed != 1.0 ? aa_own(L, sp, &an) : sg.set.aa);
+        p = read_at_speed(L, v, b, frames, p, sp, 1.0f, 0.0f, a, an, true);
     } else {
         p = (double)(i64)p;
         for (int i = 0; i < frames; ++i) {
@@ -2330,7 +2416,14 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
 }
 
 // one block of the lane: the whole audio thread's work
+void mix_in(Lane *L, float *out, int frames);
 void mix(Lane *L, float *out, int frames) {
+    L->mixing.fetch_add(1, std::memory_order_seq_cst);
+    mix_in(L, out, frames);
+    L->mixing.fetch_add(1, std::memory_order_seq_cst);
+}
+
+void mix_in(Lane *L, float *out, int frames) {
     take_commands(L);
     ParamBox &pb = L->params;
     if (pb.mid.load(std::memory_order_acquire) & ParamBox::DIRTY) {
@@ -3443,6 +3536,10 @@ OB_API int ob_eng_load(const void *data, i64 frames, int i16) {
         snd.data = data;
         snd.n = frames;
         snd.i16 = i16;
+        snd.pages = nullptr;
+        snd.npages = 0;
+        snd.off = 0;
+        snd.whole = 0;
         snd.users.store(0, std::memory_order_relaxed);
         snd.unloads.store(0, std::memory_order_relaxed);
         snd.state.store(READY, std::memory_order_release);
@@ -3450,6 +3547,64 @@ OB_API int ob_eng_load(const void *data, i64 frames, int i16) {
     }
     return -1;
 }
+
+// Register a paged sound: frames off..off+frames of a stream `whole` frames long, its seconds
+// given with ob_eng_page as they're decoded (none yet: silence). Its id, or -1.
+OB_API int ob_eng_load_paged(i64 frames, i64 off, i64 whole) {
+    if (frames <= 0 || off < 0 || whole <= 0 || whole > ((i64)1 << 40) || off + frames > whole)
+        return -1;
+    i64 np = (whole + PAGE - 1) / PAGE;
+    for (int k = 0; k < MAX_SOUNDS; ++k) {
+        Sound &snd = g_sounds[k];
+        if (snd.state.load(std::memory_order_acquire) != FREE)
+            continue;
+        PagePtr *pages = new (std::nothrow) PagePtr[(size_t)np];
+        if (!pages)
+            return -1;
+        for (i64 i = 0; i < np; ++i)
+            pages[i].store(nullptr, std::memory_order_relaxed);
+        snd.data = nullptr;
+        snd.n = frames;
+        snd.i16 = 0;
+        snd.pages = pages;
+        snd.npages = (int)np;
+        snd.off = off;
+        snd.whole = whole;
+        snd.users.store(0, std::memory_order_relaxed);
+        snd.unloads.store(0, std::memory_order_relaxed);
+        snd.state.store(READY, std::memory_order_release);
+        return k;
+    }
+    return -1;
+}
+
+// Second k of a paged sound's stream: `piece` (float32 stereo, at least as many frames as
+// that second has; kept alive by the caller), or nullptr: taken back. The caller frees what
+// it took back only once ob_eng_mixing says no lane can still be reading it. 1 = done.
+OB_API int ob_eng_page(int sound, i64 k, const float *piece, i64 frames) {
+    if (sound < 0 || sound >= MAX_SOUNDS)
+        return 0;
+    Sound &snd = g_sounds[sound];
+    if (snd.state.load(std::memory_order_acquire) != READY || !snd.pages || k < 0 ||
+            k >= snd.npages)
+        return 0;
+    i64 need = snd.whole - k * PAGE < PAGE ? snd.whole - k * PAGE : PAGE;
+    if (piece && frames < need)
+        return 0;
+    snd.pages[k].store(piece, std::memory_order_seq_cst);
+    return 1;
+}
+
+// Each lane's mixing count (Lane::mixing) into out[LANES].
+OB_API void ob_eng_mixing(uint64_t *out) {
+    if (!out)
+        return;
+    for (int k = 0; k < LANES; ++k)
+        out[k] = g_lanes[k].mixing.load(std::memory_order_seq_cst);
+}
+
+// Samples read from paged sounds' seconds that weren't in yet (played as silence).
+OB_API i64 ob_eng_page_misses() { return g_page_miss.load(std::memory_order_relaxed); }
 
 // Let go of a sound, on every lane, after every play of it queued so far. 1 = asked (the
 // state turns RELEASED once each open lane has let go of it).
@@ -3503,8 +3658,19 @@ OB_API int ob_eng_users(int sound) {
 OB_API int ob_eng_forget(int sound) {
     if (sound < 0 || sound >= MAX_SOUNDS)
         return 0;
+    Sound &snd = g_sounds[sound];
     int rel = RELEASED;
-    return g_sounds[sound].state.compare_exchange_strong(rel, FREE, std::memory_order_acq_rel);
+    PagePtr *pages = snd.pages;   // (no voice has it now: RELEASED)
+    if (snd.state.load(std::memory_order_acquire) != RELEASED)
+        return 0;
+    snd.pages = nullptr;
+    snd.npages = 0;
+    if (!snd.state.compare_exchange_strong(rel, FREE, std::memory_order_acq_rel)) {
+        snd.pages = pages;
+        return 0;
+    }
+    delete[] pages;
+    return 1;
 }
 
 // Play `sound` on `lane` as voice `handle` (non-zero, the caller's own count). `flags`:
