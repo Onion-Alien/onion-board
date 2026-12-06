@@ -1633,6 +1633,34 @@ def test_tab_play_stop_and_star_relabel_rows_without_rebuilding(tab, monkeypatch
     assert "No favorites" in tab.list.empty_text()
 
 
+def test_radio_animation_follows_the_playing_row_after_filtering(tab, monkeypatch):
+    monkeypatch.setattr(tab.player, "play", lambda station: setattr(tab.player, "station", station))
+    tab.play(tab._globe_list[-1])
+    tab.show()
+    repainted = []
+    looked_up = []
+    item = tab.list.item
+    monkeypatch.setattr(tab.list.viewport(), "update", lambda *args: repainted.append(args))
+    monkeypatch.setattr(tab.list, "item", lambda i: looked_up.append(i) or item(i))
+
+    def tick_rows():
+        repainted.clear()
+        looked_up.clear()
+        tab._tick()
+        assert not looked_up
+        return repainted
+
+    assert tick_rows() == [(tab.list.visualItemRect(item(tab.list.count() - 1)),)]
+    tab._toggle_fav(tab._globe_list[0].uuid)
+    tab.btn_favs.click()                    # a list that excludes the playing station
+    assert tab.list.count() == 1 and not tick_rows()
+    tab.btn_recent.click()                  # its item was recreated at a different index
+    assert tick_rows() == [(tab.list.visualItemRect(item(0)),)]
+    tab.play(tab._globe_list[1])             # the new station goes to the top of Recent
+    assert tick_rows() == [(tab.list.visualItemRect(item(0)),)]
+    tab.hide()
+
+
 def test_station_rows_paint_without_making_fonts_each_time(tab, monkeypatch):
     from soundboard.ui.radio import radiolist
     tab.list.resize(400, 300)

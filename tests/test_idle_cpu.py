@@ -123,6 +123,26 @@ def test_ui_tick_goes_over_only_the_pads_showing_a_sound(window, monkeypatch):  
     assert looked == []
 
 
+def test_chips_skip_the_board_scan_when_at_most_one_sound_plays(window, monkeypatch):  # noqa: F811
+    scans = []
+
+    class Pads(dict):
+        def __iter__(self):
+            scans.append(1)
+            return super().__iter__()
+
+    monkeypatch.setattr(window, "pads", Pads(window.pads))
+    live = (0.25, False)
+    for voices, chips in (({}, []), ({"preview": live}, []), ({"s1": live}, ["s1"])):
+        window.playctl._update_chips(voices)
+        assert list(window._chips) == chips
+    assert not scans
+
+    # Simultaneous chips keep their original pad order regardless of playback order.
+    window.playctl._update_chips({"s1": live, "s0": live})
+    assert list(window._chips) == ["s0", "s1"]
+
+
 def test_the_ui_tick_slows_down_while_nothing_moves(window, monkeypatch, qapp):  # noqa: F811
     assert process_events(qapp, lambda: "s0" in window.audio)
     e = window.engine
