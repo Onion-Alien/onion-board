@@ -233,6 +233,30 @@ def test_remove_is_finished_on_close(window):
     assert window.rmctl._removed == []
 
 
+def test_missing_fingerprints_are_read_off_the_ui_thread(window, qapp, monkeypatch):
+    """Sounds imported before fingerprints existed get one as they load, worked out
+    by the load thread: the UI thread reads no sound file for it while the window
+    comes up."""
+    import threading
+    from soundboard.ui.window import soundscontrol
+    _loaded(window, qapp)
+    on_ui = []
+    real = soundscontrol.fingerprint
+
+    def fp(path):
+        on_ui.append(threading.current_thread() is threading.main_thread())
+        return real(path)
+    monkeypatch.setattr(soundscontrol, "fingerprint", fp)
+    for m in window.cfg.sounds:
+        m.fingerprint = ""
+        window.audio.pop(m.id, None)
+    window.soundctl._load_all()
+    _loaded(window, qapp)
+    assert all(m.fingerprint == real(m.file) for m in window.cfg.sounds)
+    assert on_ui and not any(on_ui)
+    assert window.soundctl._fingerprints == {}
+
+
 def test_export_then_import_through_the_window(window, qapp, tmp_path):
     _loaded(window, qapp)   # loading fills in the fingerprints the import compares
     out = tmp_path / "pack.zip"
