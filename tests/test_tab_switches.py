@@ -51,6 +51,20 @@ def test_off_hides_the_tab_and_on_builds_it_again(window):
     assert w.engine.voice_chain is w.voice.chain
 
 
+def test_switching_tabs_doesnt_write_the_settings_each_time(window):
+    """The open tab was saved 0.1 s after every switch: the whole settings file
+    written for each click. It's saved with the next save (or a while later)."""
+    w = window
+    w._save_timer.stop()
+    w._quiet_save.stop()
+    for key in ("voice", "triggers", "sounds"):
+        w.tabs.setCurrentIndex(TAB_INDEX[key])
+    assert w.cfg.tab == TAB_INDEX["sounds"]
+    assert not w._save_timer.isActive() and w._quiet_save.isActive()
+    w._save_now()   # any other save takes it along
+    assert not w._quiet_save.isActive()
+
+
 def test_switching_off_the_open_tab_goes_to_sounds(window):
     w = window
     w.tabs.setCurrentIndex(TAB_INDEX["voice"])

@@ -205,7 +205,26 @@ def test_a_long_sounds_effects_preview_renders_only_what_plays_first(window, qap
     assert played == [("s0~fx:preview", main.SR)]
 
 
+def test_a_short_sounds_effects_preview_writes_nothing(window, qapp, monkeypatch):
+    """Each effects preview wrote its whole render to the disk, though most are never
+    saved: a short sound's is rendered in memory."""
+    from tests.conftest import process_events
+    short = np.zeros((2 * main.SR, 2), np.int16)
+    window.audio["s0"] = short
+    monkeypatch.setattr(playbackcontrol, "load_original", lambda m: short)
+    monkeypatch.setattr(library, "render_cached", lambda *a, **k: pytest.fail("written"))
+    played = []
+    monkeypatch.setattr(window.engine, "play", lambda sid, data, *a, **k: played.append(
+        (sid, len(data), data.dtype)))
+    assert window.playctl.preview("s0", fx={"pitch": 5}) == "rendering"
+    assert process_events(qapp, lambda: played, timeout=10)
+    assert played[0][0] == "s0~fx:preview" and played[0][2] == np.int16
+    from soundboard.audio import soundfx
+    assert not library.cache_path("s0", soundfx.key({"pitch": 5})).exists()
+
+
 def test_a_newer_preview_stops_the_render_still_going(window, monkeypatch):
+    monkeypatch.setattr(playbackcontrol, "PREVIEW_MEM_S", 0)   # the render to a file
     seen = []
 
     def render(sid, data, fx, cancel=None):
