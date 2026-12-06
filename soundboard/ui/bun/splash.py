@@ -308,6 +308,38 @@ def full_screen_in_front(user, screen: tuple[int, int, int, int], own) -> int:
     return front if fills_screen(win, screen, style) else 0
 
 
+def clicked_window(user, own) -> int:
+    """The window a mouse press just went to, when the loading screen should go behind
+    it, else 0. Clicking the window that already has the focus doesn't bring it in
+    front again in Windows (it's active already), so without this the card stayed over
+    the window the user started it from (the browser, a chat app) however often they
+    clicked it. Not for the card itself (a drag), the desktop, the taskbar or anything
+    always-on-top (going behind one of those would pin the card on top), nor a window
+    that's already above the card."""
+    import ctypes
+    from ctypes import wintypes as wt
+
+    pt = wt.POINT()
+    if not user.GetCursorPos(ctypes.byref(pt)):
+        return 0
+    hit = user.WindowFromPoint(pt)
+    root = user.GetAncestor(hit, 2) if hit else 0   # GA_ROOT
+    if not root or root == own or root == user.GetShellWindow():
+        return 0
+    if user.GetWindowLongW(root, -20) & 0x8:   # WS_EX_TOPMOST: the taskbar, an overlay
+        return 0
+    name = ctypes.create_unicode_buffer(64)
+    user.GetClassNameW(root, name, 64)
+    if name.value in ("Progman", "WorkerW"):   # the desktop
+        return 0
+    h = user.GetWindow(root, 3)   # GW_HWNDPREV: is the card somewhere above it?
+    while h:
+        if h == own:
+            return root
+        h = user.GetWindow(h, 3)
+    return 0
+
+
 def moved_on(covered: bool, front: int, own: int, front0: int, ours: bool,
              input_since: bool) -> bool:
     """Whether the user has gone on to something else while it loaded: a window they
@@ -499,6 +531,13 @@ class NativeSplash:
         user.GetWindowLongW.argtypes = [H, ctypes.c_int]
         user.SetWindowPos.argtypes = [H, H, ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                       ctypes.c_int, wt.UINT]
+        user.WindowFromPoint.restype = H
+        user.WindowFromPoint.argtypes = [wt.POINT]
+        user.GetAncestor.restype = H
+        user.GetAncestor.argtypes = [H, wt.UINT]
+        user.GetWindow.restype = H
+        user.GetWindow.argtypes = [H, wt.UINT]
+        user.GetAsyncKeyState.restype = ctypes.c_short
         ctypes.windll.kernel32.GetTickCount.restype = wt.DWORD
         gdi.CreateCompatibleDC.restype = H
         gdi.CreateCompatibleDC.argtypes = [H]
@@ -633,6 +672,7 @@ class NativeSplash:
                                      dc, ctypes.byref(src), 0, ctypes.byref(blend), 2)
             return True
 
+        pressed = [False]   # a mouse button was down at the last look
         try:
             while True:
                 start = time.monotonic()
@@ -658,12 +698,20 @@ class NativeSplash:
                         log.info("loading screen: first frame took %.1f s", took)
                 until = time.monotonic() + frame_wait(time.monotonic() - start)
                 while True:
+                    # a mouse button just went down on another window: the card goes
+                    # behind it, as any window does when you click the one under it
+                    down = bool(user.GetAsyncKeyState(1) & 0x8000
+                                or user.GetAsyncKeyState(2) & 0x8000)   # left, right
+                    if down and not pressed[0] and (to := clicked_window(user, hwnd)):
+                        user.SetWindowPos(hwnd, H(to), 0, 0, 0, 0, 0x13)   # just behind
+                    pressed[0] = down
                     while user.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):   # PM_REMOVE
                         user.TranslateMessage(ctypes.byref(msg))
                         user.DispatchMessageW(ctypes.byref(msg))
                     left = until - time.monotonic()
-                    # held: the card follows the mouse between frames too
-                    if left <= 0 or self._stop.wait(min(left, 0.008) if grab[0] else left):
+                    # held: the card follows the mouse between frames too; else a
+                    # look at the buttons every 15 ms (a click is held longer than that)
+                    if left <= 0 or self._stop.wait(min(left, 0.008 if grab[0] else 0.015)):
                         break
         finally:
             self._hwnd = 0
