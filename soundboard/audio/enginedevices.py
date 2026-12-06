@@ -163,7 +163,7 @@ class EngineDevices:
         return s
 
     def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
-        """The stream itself (the tests' reference mixers have their own: ReferencePump)."""
+        """The stream itself."""
         return directmic.DirectMicStream(callback, **kw)
 
     def _open_direct(self, callback):

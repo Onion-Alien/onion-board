@@ -13,7 +13,7 @@ def audio():
     return np.zeros((480, 2), np.float32)
 
 
-def test_legacy_clips_get_a_full_grace_period_and_keep_creation_date(app_dir, monkeypatch):
+def test_old_clips_get_a_full_grace_period_and_keep_creation_date(app_dir, monkeypatch):
     monkeypatch.setattr(clipshelf.time, "time", lambda: 100 * DAY)
     sh = Shelf()
     c = sh.add(audio(), "Old clip")

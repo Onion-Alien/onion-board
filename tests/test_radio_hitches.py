@@ -244,8 +244,7 @@ def audio_late_while(work):
         while not stop.is_set():
             due += 0.01
             time.sleep(max(0.0, due - time.perf_counter()))
-            if e.ring_rmain.count < 4800:
-                e.ring_rmain.write(np.full((4800, 2), 0.05, np.float32))
+            e.feed_radio(np.full((480, 2), 0.05, np.float32))   # (the radio's 10 ms)
             mix(e, "main", out, 480, sd.CallbackFlags())
             took.append(time.perf_counter() - due)   # finished this long after it was due
 

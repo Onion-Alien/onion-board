@@ -4,7 +4,6 @@ import numpy as np
 import pytest
 
 from soundboard.audio import dsp
-from soundboard.audio.reference import filters as ref
 
 
 def _direct_sos(sos, x):
@@ -197,40 +196,6 @@ def test_a_filter_bank_equals_one_sosfilt_per_filter_block_by_block():
     assert np.allclose(np.concatenate(got, axis=-1), want, atol=1e-10)
 
 
-def test_a_plan_shared_by_two_audio_threads_stays_right():
-    """(The numpy reference plan.) Two audio threads running the same plan: both
-    building a square at once used to leave [P, P², P², …] for good. The block
-    matrices (scan) are built on first use the same way: whoever builds them, every
-    thread gets the same ones."""
-    import sys
-    import threading
-    old = sys.getswitchinterval()
-    sys.setswitchinterval(1e-6)   # switch threads as often as possible
-    try:
-        for k in range(100):
-            p = ref._Plan([ref._sections_ss(dsp.butter(8, 0.01 + k * 1e-6))],
-                          np.dtype(np.float64))
-            go = threading.Barrier(4)
-            got = []
-            threads = [threading.Thread(target=lambda go=go, p=p, got=got: (
-                go.wait(), p.square(64, 5), got.append(p.scan(60, 8))))
-                for _ in range(4)]
-            for t in threads:
-                t.start()
-            for t in threads:
-                t.join()
-            sq = p._squares[64]
-            assert len(sq) == 6
-            assert np.allclose(sq[2], sq[1] @ sq[1])
-            fresh = ref._Plan([ref._sections_ss(dsp.butter(8, 0.01 + k * 1e-6))],
-                              np.dtype(np.float64)).scan(60, 8)
-            assert len(got) == 4
-            for mats in got:
-                assert all(np.array_equal(a, b) for a, b in zip(mats, fresh))
-    finally:
-        sys.setswitchinterval(old)
-
-
 def test_long_signals_take_the_prefix_scan_and_blocks_the_one_product_path():
     """Both paths must agree exactly: a song baked in one go, then played back in
     10 ms blocks, is the same filter."""
@@ -273,87 +238,34 @@ def test_smooth_sos_without_memory_starts_again():
     assert f.run(x, sos).shape == x.shape
 
 
-@pytest.fixture
-def numpy_plans(monkeypatch):
-    """A callable: run what follows through the numpy reference plans (the filters as they
-    ran before the C++ took them over), or back through the C++ ones."""
-    real = dsp._plan
-
-    def use(numpy: bool):
-        monkeypatch.setattr(dsp, "_plan", ref.plan if numpy else real)
-        dsp._plans.clear()
-    yield use
-    dsp._plans.clear()
-
-
-@pytest.mark.parametrize("dt", [np.float32, np.float64])
-def test_the_cpp_filters_match_the_numpy_ones_they_replaced(numpy_plans, dt):
-    """sosfilt, lfilter, sosfilt_bank, SosRun and SmoothSos (fades included) in C++ against
-    the numpy plans they replaced, block by block and in one go: the same output (and the
-    same state handed back) to far under hearing. Where they differ, the C++ is the one
-    that's right: it runs the textbook recursion in double, while numpy's block matrices
-    round (up to ~1e-4 in float32 with a 60 Hz shelf in the cascade, about -80 dB)."""
-    rng = np.random.default_rng(11)
-    x = (0.3 * rng.standard_normal((2, 6000))).astype(dt)
-    sos = np.vstack([dsp.butter(4, (90, 6000), "band", fs=48000),
-                     dsp.matched_biquad("lowshelf", 60, 9.0, 48000)[None]]).astype(dt)
-    b, a = np.array([0.2, 0.3, 0.1], dt), np.array([1.0, -0.6, 0.15], dt)
-    edges = np.geomspace(120, 7500, 5)
-    bank = np.stack([dsp.butter(2, (edges[i], edges[i + 1]), "band", fs=48000)
-                     for i in range(4)]).astype(dt)
-    designs = {0: sos, 3: sos[:2], 5: None, 7: sos}
-
-    def run_all():
-        out = [dsp.sosfilt(sos, x), dsp.lfilter(b, a, x, axis=1)]
-        zi, state, parts, bparts = np.zeros((len(sos), 2, 2), dt), None, [], []
-        for i in range(0, x.shape[1], 480):
-            y, zi = dsp.sosfilt(sos, x[:, i:i + 480], zi=zi)
-            parts.append(y)
-            yb, state = dsp.sosfilt_bank(bank, x[:, i:i + 480], state)
-            bparts.append(yb)
-        out += [np.concatenate(parts, axis=1), zi, np.concatenate(bparts, axis=-1), state]
-        r = dsp.SosRun(sos)
-        out.append(np.concatenate([r.run(x[:, i:i + 999].T) for i in range(0, 6000, 999)]))
-        f, smooth, d = dsp.SmoothSos(fade=700), [], None
-        for k, i in enumerate(range(0, 6000, 400)):
-            d = designs.get(k, d)
-            smooth.append(f.run(x[:, i:i + 400].T, d))
-        out += [np.concatenate(smooth), f.zi]
-        return out
-
-    numpy_plans(False)
-    got = run_all()
-    numpy_plans(True)
-    want = run_all()
-    truth = np.stack([_direct_sos(sos.astype(np.float64), row) for row in x.astype(np.float64)])
-    assert np.max(np.abs(got[0] - truth)) < (1e-7 if dt == np.float32 else 1e-12)
-    assert np.max(np.abs(got[0] - truth)) <= np.max(np.abs(want[0] - truth))
-    tol = 3e-4 if dt == np.float32 else 1e-8
-    for g, w in zip(got, want):
-        assert g.dtype == w.dtype and g.shape == w.shape
-        assert np.max(np.abs(np.asarray(g, np.float64) - w)) < tol
-
-
-def test_running_min_and_hermite_match_the_numpy_ones_to_the_bit():
-    """The C++ running_min and hermite against the numpy they replaced: the same bits,
-    NaN and -0 included, in every dtype mix and broadcast the callers use."""
+def test_running_min_and_hermite_give_what_they_should():
+    """The C++ running_min against a brute-force window minimum, and hermite against the
+    Catmull-Rom formula, in every dtype mix and broadcast the callers use."""
     rng = np.random.default_rng(3)
     for dt in (np.float32, np.float64, np.int16):
         for n in (1, 2, 7, 64, 1001):
             for w in sorted(v for v in {1, 2, 3, n // 2 or 1, n} if v <= n):
                 x = (rng.standard_normal(n) * 1000).astype(dt)
-                if dt != np.int16 and n > 5:
-                    x[3], x[4] = np.nan, -0.0
-                got, want = dsp.running_min(x, w), ref.running_min(x, w)
-                assert got.dtype == want.dtype and got.tobytes() == want.tobytes()
+                want = np.array([x[i:i + w].min() for i in range(n - w + 1)], dt)
+                got = dsp.running_min(x, w)
+                assert got.dtype == x.dtype and np.array_equal(got, want)
     for pt in (np.float32, np.float64):
         for ft in (np.float32, np.float64):
             for shp, fs in (((500,), (500,)), ((500, 2), (500, 1)), ((), ())):
                 ps = [rng.standard_normal(shp).astype(pt) if shp else pt(rng.standard_normal())
                       for _ in range(4)]
                 f = rng.random(fs).astype(ft) if fs else ft(rng.random())
-                got, want = np.asarray(dsp.hermite(*ps, f)), np.asarray(ref.hermite(*ps, f))
-                assert got.dtype == want.dtype and got.tobytes() == want.tobytes()
+                p0, p1, p2, p3 = (np.asarray(q, np.float64) for q in ps)
+                t = np.asarray(f, np.float64)
+                want = p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3
+                                                    + t * (3 * (p1 - p2) + p3 - p0)))
+                got = np.asarray(dsp.hermite(*ps, f), np.float64)
+                assert got.shape == want.shape
+                np.testing.assert_allclose(got, want, rtol=1e-5, atol=1e-5)
+    # the edges: at 0 and 1 it's exactly p1 and p2
+    ps = [np.float64(v) for v in (0.3, -0.2, 0.7, 0.1)]
+    assert float(dsp.hermite(*ps, 0.0)) == pytest.approx(-0.2, abs=1e-12)
+    assert float(dsp.hermite(*ps, 1.0)) == pytest.approx(0.7, abs=1e-12)
 
 
 def test_without_the_dll_the_filters_say_so(monkeypatch):

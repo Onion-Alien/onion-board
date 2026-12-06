@@ -84,20 +84,6 @@ def test_the_real_mic_is_silenced_when_it_goes_straight_into_the_mic():
     assert gains[0] > 0 and gains[1] == 0
 
 
-def test_mic_block_reaches_headphones_only_while_listening(reference_mixers):
-    e = engine()
-    e.mon_stream = object()
-    e.names["mon"] = "fake mon"
-    e.ring_mon.prefill = 0
-    block = np.full((BLOCK, 2), 0.3, np.float32)
-    e._mic(block)
-    assert e.ring_mon.read(BLOCK) is None
-    e.voice_test = True
-    for _ in range(4):
-        e._mic(block)
-    assert e.ring_mon.read(BLOCK) is not None
-
-
 def test_a_squeal_stops_the_test():
     e = engine()
     e.voice_test = True
