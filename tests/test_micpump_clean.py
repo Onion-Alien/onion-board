@@ -45,12 +45,11 @@ def voice_like(seconds: float, seed: int = 1) -> np.ndarray:
     return (env * v + 0.003 * rng.standard_normal(n)).astype(np.float32)
 
 
-@pytest.mark.parametrize("strength", ["off", pytest.param("light", marks=needs_rn),
-                                      pytest.param("normal", marks=needs_rn)])
+@needs_rn   # (Python's Cleaner needs it even at "off"; without it the pump never cleans)
+@pytest.mark.parametrize("strength", ["off", "light", "normal"])
 @pytest.mark.parametrize("opts", [{}, {"volume": 150, "agc": True}, {"sense": -40}])
 def test_the_pumps_clean_mic_is_pythons(nat, strength, opts):  # noqa: F811
-    if strength != "off" or cleanmic.available():
-        assert hand_rnnoise(nat) or strength == "off"
+    assert hand_rnnoise(nat)
     x = voice_like(2.0)
     py = cleanmic.Cleaner(SR, strength, cleanmic.options(opts) if opts else {})
     want = np.concatenate([py.process(x[i:i + 480]) for i in range(0, len(x), 480)])
@@ -88,6 +87,7 @@ SEND = nativeengine.LANE_SEND
 B = dm.BLOCK
 
 
+@needs_rn   # (no RNNoise: the app leaves Clean mic to Python, voicefx.native.clean_here)
 def test_the_pump_cleans_with_no_python_insert(nat, ring):  # noqa: F811
     nat.mic_flags(True, False, None)   # (Python's insert wanted: the pump's own clean wins)
     nat.mic_clean(True, 0, 0.5)   # no network: Input volume, the high-pass and the gate
