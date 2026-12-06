@@ -615,6 +615,7 @@ struct Lane {
     std::atomic<i64> cb_max_ns{0}, late{0}, aa_miss{0}, idle_skips{0}, lim_skips{0};
     std::atomic<i64> cb_hist[CB_BINS] = {};
     i64 last_ns = 0;            // when the last callback started (0: none since it was reset)
+    std::atomic<i64> gap_max{0};   // the longest wait between two callbacks since ob_eng_meter
     int last_frames = 0;
     // odd while it mixes, one more each time it starts or ends: a sound's second taken back
     // is freed once every lane has been out of mix() since (ob_eng_mixing)
@@ -2800,6 +2801,8 @@ void mix(Lane *L, float *out, int frames) {
     if (L->last_ns && L->mode.load(std::memory_order_relaxed) == 1 &&
             (t0 - L->last_ns) * 2 > (i64)L->last_frames * 3 * (1000000000 / RATE))
         L->late.fetch_add(1, std::memory_order_relaxed);
+    if (L->last_ns && t0 - L->last_ns > L->gap_max.load(std::memory_order_relaxed))
+        L->gap_max.store(t0 - L->last_ns, std::memory_order_relaxed);
     L->last_ns = t0;
     L->last_frames = frames;
     mix_in(L, out, frames);
@@ -4856,13 +4859,15 @@ OB_API float ob_eng_playing(int lane) {
 }
 
 // The meters: the loudest the lane played (out[0]) and the loudest of what played before
-// the mic (out[1], as ob_eng_playing) since the last call. 1 = read, 0: no such lane.
+// the mic (out[1], as ob_eng_playing) and the longest wait between two of its callbacks in
+// seconds (out[2], the stall watch's) since the last call. 1 = read, 0: no such lane.
 OB_API int ob_eng_meter(int lane, float *out) {
     Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
     if (!out)
         return 0;
     out[0] = L ? L->peak_max.exchange(0.0f, std::memory_order_relaxed) : 0.0f;
     out[1] = L ? L->play_max.exchange(0.0f, std::memory_order_relaxed) : 0.0f;
+    out[2] = L ? (float)(L->gap_max.exchange(0, std::memory_order_relaxed) * 1e-9) : 0.0f;
     return L ? 1 : 0;
 }
 

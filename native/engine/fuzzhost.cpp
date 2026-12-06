@@ -892,7 +892,7 @@ static void audio_side(uint64_t seed) {
             float p = peak(lane);
             if (!(p >= 0.0f && p <= 1.0f))
                 fail("peak outside full scale");
-            float m[2];
+            float m[3];
             meter(lane, r.below(30) ? m : nullptr);
             u32 hs[8];   // where its sounds are: recent handles, old ones and junk
             float at[8];

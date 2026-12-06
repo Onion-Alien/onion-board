@@ -178,6 +178,7 @@ class EngineNative:
         level_play: float
         level_mon: float
         level_obs: float
+        cb_gap_max: dict[str, float]
 
         def mic_only(self) -> bool: ...
         def _cached(self, sid: str, data: np.ndarray, rate: int,
@@ -592,7 +593,7 @@ class EngineNative:
                         if v.stopping:
                             v.done.add(out)
                         continue
-                    if not len(v.data[out]) or v.stopping:   # (the lane plays its fade-out)
+                    if not len(v.data[out]):
                         v.done.add(out)
                         continue
                     if v.seek_to.get(out) is not None:   # the lane takes it with its next block
@@ -605,6 +606,8 @@ class EngineNative:
                     if h and v.nat_epoch.get(out) == epoch:
                         vs.append(v)
                         hs.append(h)
+                    elif v.stopping:   # (not on the lane: nothing fades out)
+                        v.done.add(out)
                 if not hs:
                     continue
                 for v, at in zip(vs, nat.where(lane, hs)):
@@ -634,12 +637,13 @@ class EngineNative:
             if not (out == "main" and self.main_direct):   # (the mic pump sets that one up)
                 self._native_lane(out)
         self.native_places()
-        main, play = nat.meter(LANES["main"])
-        mon, play_mon = nat.meter(LANES["mon"])
+        (main, play, g), (mon, play_mon, g_mon), (obs, _, g_obs) = (
+            nat.meter(LANES[o]) for o in ("main", "mon", "obs"))
         self.level_main = max(main, self.level_main)   # (the UI's tick lets them fall)
         self.level_play = max(play, play_mon, self.level_play)
-        self.level_mon = mon
-        self.level_obs = nat.meter(LANES["obs"])[0]
+        self.level_mon, self.level_obs = mon, obs
+        for o, gap in (("main", g), ("mon", g_mon), ("obs", g_obs)):   # (_note_gaps')
+            self.cb_gap_max[o] = max(self.cb_gap_max[o], gap)
         if self._play_take is not None:
             self._native_take(self.play_take_out)
         self._native_tap()

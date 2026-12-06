@@ -830,7 +830,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         with self.lock:
             # a stopped sound still fading out is still being heard
             return any(not v.silent and not v.preview and not v.paused
-                       and not (v.stopping and not any(v.gate.values()))
+                       and not (v.stopping and not v.nat and not any(v.gate.values()))
                        for v in self.voices)
 
     def quiet(self) -> bool:

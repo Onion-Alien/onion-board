@@ -930,12 +930,12 @@ class NativeEngine:
         """Frames the lane has mixed since it was made (-1: never made): its clock."""
         return int(self.hold.ob_eng_frames(lane))
 
-    def meter(self, lane: int) -> tuple[float, float]:
-        """(the loudest the lane played, the loudest of what played before the mic) since
-        the last call: the meters, read when the UI draws them."""
-        a = (c_float * 2)()
+    def meter(self, lane: int) -> tuple[float, float, float]:
+        """(the loudest the lane played, the loudest of what played before the mic, the
+        longest wait in seconds between two of its callbacks) since the last call."""
+        a = (c_float * 3)()
         self.hold.ob_eng_meter(lane, ctypes.addressof(a))
-        return float(a[0]), float(a[1])
+        return float(a[0]), float(a[1]), float(a[2])
 
     def where(self, lane: int, handles) -> np.ndarray:
         """Where voices `handles` are on `lane` as its last block left them: 0..1 of the way

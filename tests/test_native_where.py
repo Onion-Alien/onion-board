@@ -73,9 +73,9 @@ def test_the_meters_hold_the_loudest_since_they_were_read(nat):  # noqa: F811
     nat.play(HEAR, tone(0.05, amp=0.5), 1.0)
     for _ in range(20):   # (it ends after 5 blocks: the meter still has it)
         nat.render(HEAR, B)
-    pk, play = nat.meter(HEAR)
+    pk, play, _gap = nat.meter(HEAR)
     assert 0.3 < pk <= 0.5 + 1e-3 and play > 0.3
-    assert nat.meter(HEAR) == (0.0, 0.0)   # read: from nothing again
+    assert nat.meter(HEAR)[:2] == (0.0, 0.0)   # read: from nothing again
 
 
 @needs_dll

@@ -866,7 +866,7 @@ class FakeNative:
         return 0.25
 
     def meter(self, lane):
-        return 0.25, 0.125
+        return 0.25, 0.125, 0.0
 
     def where(self, lane, handles):
         return np.full(len(handles), nativeengine.WHERE_QUEUED, np.float32)
@@ -990,7 +990,11 @@ def test_a_paused_or_stopped_voice_is_read_too():
         e.pause_all(False)
         lane_block(e, n, "mon")
         assert v.pos["mon"] == pytest.approx(held + B, abs=0.05)
-        v.stopping = True
+        e.stop("pad")
+        e.native_places()
+        assert "mon" not in v.done   # (heard while the lane fades it out)
+        for _ in range(4):
+            lane_block(e, n, "mon")
         e.native_places()
         assert "mon" in v.done
     finally:
