@@ -1,7 +1,5 @@
 // The audio maths the app runs on every block, as plain C functions for ctypes
-// (soundboard/audio/nativedsp.py). The app needs this DLL: there is no Python stand-in
-// any more. The numpy versions it replaced are kept for the tests only
-// (soundboard/audio/reference), which hold the two to the same output.
+// (soundboard/audio/nativedsp.py). The app needs this DLL: there is no Python stand-in.
 //
 // Rules, because a bug here takes the whole app down and the audio thread calls it:
 // - no allocation, no locks, no exceptions, no state of its own: every state lives in
@@ -2331,7 +2329,7 @@ OB_API int ob_hermite(const void *p0, const void *p1, const void *p2, const void
 // an Edit sound preview, a copied splice, a long sound's stream): the keep-pitch time
 // stretch, and the per-sample steps around it (int16 <-> float, gain and clip, the ramps
 // where splices meet, a splice's volume line, the effects' tail trim). Each matches the
-// numpy it replaced (soundboard/audio/reference/bakelegacy.py; tests/test_bake.py).
+// numpy it replaced.
 
 namespace {
 

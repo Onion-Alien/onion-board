@@ -123,17 +123,17 @@ LIVE_ACTIONS = ("speed", "pitch", "effects", "reset")
 
 
 def live_state(mw: MainWindow) -> dict:
-    from soundboard.audio import livefx
+    from soundboard.audio import liveknobs
     b = mw.speed_btn
     speed, pitch, keep = b.values()
     fx = b.fx_values()
-    preset = next((n for n in livefx.PRESETS if b.preset_on(n)), "")
+    preset = next((n for n in liveknobs.PRESETS if b.preset_on(n)), "")
     return {"speed": round(speed, 3), "pitch": round(pitch, 2), "keep_pitch": keep,
             "effects": {k: round(v, 3) for k, v in fx.items()}, "preset": preset}
 
 
 def dispatch_live(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
-    from soundboard.audio import livefx
+    from soundboard.audio import liveknobs
     from soundboard.ui.sounds import speedpitch as sp
     b = mw.speed_btn
     speed, pitch, keep = b.values()
@@ -146,21 +146,21 @@ def dispatch_live(mw: MainWindow, action: str, params: dict) -> tuple[int, objec
             return 200, live_state(mw)
         if "preset" in params:
             name = params["preset"].strip().lower()
-            match = next((n for n in livefx.PRESETS if n.lower() == name), None)
+            match = next((n for n in liveknobs.PRESETS if n.lower() == name), None)
             if match is None and name not in ("", "none", "off"):
                 return 404, {"error": f"no preset called {params['preset']!r}",
-                             "presets": list(livefx.PRESETS)}
+                             "presets": list(liveknobs.PRESETS)}
             if match:
                 b.apply_preset(match)
             else:
                 b.set_fx({})
             return 200, live_state(mw)
-        knobs = {q.key: q for q in livefx.PARAMS}
+        knobs = {q.key: q for q in liveknobs.PARAMS}
         given = [k for k in params if k in knobs]
         if not given:   # what there is to set
-            return 200, {**live_state(mw), "presets": list(livefx.PRESETS),
+            return 200, {**live_state(mw), "presets": list(liveknobs.PRESETS),
                          "knobs": [{"key": q.key, "label": q.label, "lo": q.lo, "hi": q.hi,
-                                    "unit": q.unit.strip()} for q in livefx.PARAMS]}
+                                    "unit": q.unit.strip()} for q in liveknobs.PARAMS]}
         amounts = b.fx_values()
         for k in given:
             v = number(params, k, knobs[k].lo, knobs[k].hi)

@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 # PyInstaller's archive cookie at the end of the exe: magic, archive length, TOC offset,
-# TOC length, Python version, Python DLL name ('!8sIIii64s')
+# TOC length, interpreter version, interpreter DLL name ('!8sIIii64s')
 COOKIE = struct.Struct("!8sIIii64s")
 MAGIC = b"MEI\014\013\012\013\016"
 # what PyInstaller appends instead of the archive to load it from <name>.pkg

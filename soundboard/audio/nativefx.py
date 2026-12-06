@@ -1,11 +1,10 @@
 """The engine's C++ live effects and ducker (native/engine/obengine.cpp) on Python's own
-thread: livefx.LiveFx over a whole sound (a Save's bake, the start-up warm-up) and
+thread: nativefx.BusFx over a whole sound (a Save's bake, the start-up warm-up) and
 sendfx.Ducker (a recording of your voice over what's playing). The same code the sounds bus
 runs live, so a baked sound and the live one are made by the same maths.
 
 Both need the native playback engine (nativeengine.get()); without it nothing plays anyway,
-and these raise NativeMissing. The Python they replace is the tests' reference
-(soundboard.audio.reference.mixlegacy)."""
+and these raise NativeMissing. There is no Python version."""
 from __future__ import annotations
 
 import ctypes
@@ -68,21 +67,21 @@ def _fixed() -> tuple:
     return _FIXED
 
 
-class LiveFx:
-    """livefx.LiveFx in C++: the Effects knobs (bass, treble, muffle, distortion, echo,
+class BusFx:
+    """nativefx.BusFx in C++: the Effects knobs (bass, treble, muffle, distortion, echo,
     reverb, volume) on stereo float32 blocks at RATE. `fx`: a sound's own knobs it starts
     with (its volume from the first sample, not glided to)."""
 
     REST = True    # may rest on silence (False: every block runs, to compare against)
 
     def __init__(self, rate: int = RATE, fx: dict | None = None):
-        from soundboard.audio import livefx
+        from soundboard.audio import liveknobs
         if int(rate) != RATE:
             raise ValueError(f"the live effects run at {RATE} Hz, not {rate}")
         self.rate = RATE
         self._lib = lib()
         echo_lp, rev_hp, taps = _fixed()
-        vol = float((fx or {}).get(livefx.VOLUME.key, livefx.VOLUME.default)) / 100.0
+        vol = float((fx or {}).get(liveknobs.VOLUME.key, liveknobs.VOLUME.default)) / 100.0
         h = self._lib.ob_fx_new(ctypes.byref(echo_lp), ctypes.byref(rev_hp), taps.ctypes.data,
                                 vol)
         if not h:
@@ -100,21 +99,21 @@ class LiveFx:
             self._lib.ob_fx_free(h)
 
     def _fill(self, fx: dict) -> Any:
-        """fx (a livefx.clean dict) into the FxSet, its filters designed as LiveFx does."""
+        """fx (a liveknobs.clean dict) into the FxSet, its filters designed as BusFx does."""
         if fx == self._set_of:
             return self._set
-        from soundboard.audio import livefx
+        from soundboard.audio import liveknobs
         from soundboard.voicefx.builtin.parts import _one_pole_lowpass
         f = self._set
-        knobs = tuple(float(fx.get(q.key, 0.0)) for q in livefx.PARAMS)
+        knobs = tuple(float(fx.get(q.key, 0.0)) for q in liveknobs.PARAMS)
         f.k[:] = knobs
-        f.volume = float(fx.get(livefx.VOLUME.key, livefx.VOLUME.default)) / 100.0
+        f.volume = float(fx.get(liveknobs.VOLUME.key, liveknobs.VOLUME.default)) / 100.0
         f.on = int(bool(fx))
         if knobs[:3] != self._shelf:   # a new design: crossfaded to
             self._shelf = knobs[:3]
             self._shelf_key += 1
             f.shelf_key = self._shelf_key
-            f.shelf = nativeengine.sos(livefx._Shelf(RATE).design(*knobs[:3]))
+            f.shelf = nativeengine.sos(liveknobs._Shelf(RATE).design(*knobs[:3]))
         a = knobs[5]
         if a and a != self._crunch:
             self._crunch = a
@@ -187,4 +186,4 @@ class Ducker:
         return self._g[:n].copy()[:, None]
 
 
-__all__ = ["Ducker", "LiveFx", "NativeMissing", "RATE", "lib"]
+__all__ = ["Ducker", "BusFx", "NativeMissing", "RATE", "lib"]

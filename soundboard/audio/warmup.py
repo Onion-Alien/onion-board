@@ -41,7 +41,7 @@ def _warm() -> None:
         fx = {"bass": 4.0, "treble": 3.0, "muffle": 0.2, "crunch": 0.5,
               "echo": 0.4, "reverb": 0.4, "volume": 150.0}
         try:
-            lf = nativefx.LiveFx(SR)
+            lf = nativefx.BusFx(SR)
         except nativefx.NativeMissing:
             lf = None   # (nothing plays without the engine: nothing to warm)
         if lf is not None:

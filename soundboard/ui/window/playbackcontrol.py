@@ -28,6 +28,7 @@ from soundboard.ui.kit import icons, worker
 from soundboard.ui.window import sidebar
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.ui.sounds.livedock import PILL_PAD, TEXT_PAD
 from soundboard.ui.window.upnext import UpNextChip, UpNextPopup, Waiting
 from soundboard.ui.kit.widgets import fmt_pos
 
@@ -40,7 +41,7 @@ log = logging.getLogger(__name__)
 # (soundfx.preview_part): a 2-hour song's pitch shift took minutes to start playing
 PREVIEW_WHOLE_S = 5 * 60
 PREVIEW_S = 30
-CHIPS_GAP = 6         # between the now-playing row's chips
+CHIPS_GAP = 8         # between the now-playing row's chips (DESIGN.md: in_row)
 CHIP_NAME_W = 150     # a chip's name is cut to this, unless the row has room (_fit_chip_name)
 CHIPS_ROW_H = 30      # the now-playing row: a chip's 24 px ■ button, its margins and border
 WANTED_S = 10.0       # a sound pressed while it loads still plays once loaded within this
@@ -718,7 +719,10 @@ class PlaybackControl(Controller):
         mw = self.mw
         if force:
             mw._chip_ids = ("remake",)   # never equal to a real (ids, queue, ..., link)
-        ids = tuple(s for s in mw.pads if s in playing)
+        if len(playing) <= 1:   # quiet or one sound: no need to visit every pad each tick
+            ids = tuple(s for s in playing if s in mw.pads)
+        else:   # overlapping sounds: keep their chips in board order
+            ids = tuple(s for s in mw.pads if s in playing)
         if LINK_ID in playing:
             ids += (LINK_ID,)
         # a paused one is under Paused, not Now playing: a song paused before a
@@ -778,7 +782,13 @@ class PlaybackControl(Controller):
             # at least a line high, taller when the chips wrap (the Flow's height for
             # its width); a row that shrank and grew back with every overlapping
             # sound resized and repainted the whole board under it
-            mw.playing_row.setMinimumHeight(CHIPS_ROW_H + 6)   # (+ its top margin)
+            mw.playing_row.setMinimumHeight(CHIPS_ROW_H + 2 * PILL_PAD)   # (+ its pill's room)
+            # its pill's left end: words ("Now playing") get a text's room, a chip
+            # (only Up next waiting) the same PILL_PAD as at the other end
+            first = mw._chips_hl.itemAt(0)
+            words = first is not None and isinstance(first.widget(), QLabel)
+            lead = TEXT_PAD if words else PILL_PAD
+            mw.playing_row.setContentsMargins(lead, PILL_PAD, PILL_PAD, PILL_PAD)
             mw.playing_row.setVisible(bool(ids) or bool(queue) or bool(links))
             mw.transctl._show_transport()   # the card round it, on every tab
         for p in mw.editctl.players():

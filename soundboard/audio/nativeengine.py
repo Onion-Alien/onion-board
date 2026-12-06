@@ -3,7 +3,7 @@ no Python on the audio threads, or None when its DLL won't load (then nothing pl
 failed() says why). It has three lanes, one per output: the send device
 (LANE_SEND, what others hear), your headphones (LANE_HEAR) and the stream output
 (LANE_STREAM). Each plays on its own stream on the same device as the engine's Python one,
-and runs the whole chain (the reference it's tested against: soundboard.audio.reference):
+and runs the whole chain:
 the pad sounds, the radio, captured programs and your mic pushed into its rings, the EQ,
 the voice chat shaping, ducking, mono, the limiters. The Python stream keeps running
 underneath it, silent; each lane keeps its sounds' places (where) and meters (meter).
@@ -72,7 +72,7 @@ class FxSet(ctypes.Structure):
 
 
 class StageSet(ctypes.Structure):
-    """obengine.cpp's StageSet: one sound's own live stage (livefx.Stage) on a lane."""
+    """obengine.cpp's StageSet: one sound's own live stage (liveknobs.Stage) on a lane."""
 
     _fields_ = [("handle", c_uint32), ("nfx", c_int), ("speed", c_double),
                 ("pitch_st", c_double), ("gain", c_double), ("aa_n", c_int), ("pa_key", c_int),

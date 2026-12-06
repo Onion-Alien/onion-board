@@ -136,8 +136,8 @@ def test_missing_picture_still_a_working_button(window, monkeypatch):  # noqa: F
 
 
 def test_every_preset_has_its_picture():
-    from soundboard.audio import livefx
-    for name in livefx.PRESETS:
+    from soundboard.audio import liveknobs
+    for name in liveknobs.PRESETS:
         assert art.exists(presettile.art_key(name)), name
 
 
@@ -235,9 +235,9 @@ def test_click_outside_folds_it_inside_keeps_it(window):  # noqa: F811
     assert not dock.is_open()
 
 
-def test_header_is_a_tab_on_the_card(window):  # noqa: F811
-    """The header is a folder tab as wide as its words: a click on the card beside it
-    opens nothing, and the card's top right shows the window behind it."""
+def test_header_is_a_pill_on_the_card(window):  # noqa: F811
+    """The header is a pill as wide as its words, on the card's left edge: a click on
+    the card's top band beside it opens nothing, and the band shows the window."""
     w = window
     w.resize(1400, 760)
     w.show()
@@ -245,37 +245,64 @@ def test_header_is_a_tab_on_the_card(window):  # noqa: F811
     pump()
     dock = w.live_dock
     head = dock.header
+    card = w.transport
     tab = head.tab_width()
-    assert 0 < tab < head.width() // 2
-    QTest.mouseClick(head, Qt.MouseButton.LeftButton, pos=QPoint(tab + 40, head.height() // 2))
+    assert tab == head.width() == head.sizeHint().width() < card.width() // 2
+    assert head.mapTo(card, QPoint(0, 0)).x() == 0   # in line with the card's edge
+    beside = head.mapTo(card, QPoint(tab + 40, head.height() // 2))
+    QTest.mouseClick(card, Qt.MouseButton.LeftButton, pos=beside)
     pump()
     assert not dock.is_open()
-    assert w._tab_cut.cut_path() is not None
+    assert w._tab_cut.cut_path() is not None and card.property("tabbed")
     head.sub.setText("A much longer pad name")
     pump()
     assert head.tab_width() > tab   # it grows with what it says
     w.tabs.setCurrentIndex(w.tabs.indexOf(w.sounds_page) + 1)
     pump()
-    if not head.isVisible():   # no header on the other tabs: the card as it was
-        assert w._tab_cut.cut_path() is None
+    if not head.isVisible():   # no header on the other tabs: no pill for it
+        assert len(w._tab_cut.pills()) == (0 if w.playing_row.isHidden() else 1)
 
-def test_now_playing_pill_follows_the_picked_sound(window):  # noqa: F811
-    """The tab says what's picked in a pill; nothing picked, no pill. Narrow, the
-    name is cut short and "All sounds" stays whole."""
+
+def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
+    """Now playing is a pill of its own beside Live controls, hugging its chips
+    (PILL_PAD round them, words TEXT_PAD in); in a window too narrow for its chips
+    on one line beside it, it goes under it. Both pills PILL_GAP apart and above
+    the rest of the card."""
+    from soundboard.ui.sounds.livedock import HEAD_H, PILL_GAP, PILL_PAD, TEXT_PAD
     w = window
+    playing = {"s0": (0.5, False), "s1": (0.2, False)}
+    monkeypatch.setattr(w.engine, "playing", lambda *a, **k: dict(playing))
     dock = shown(w, 1400)
-    head = dock.header
-    w._set_np_name("Pick a sound")
+    head, row, card = dock.header, w.playing_row, w.transport
+    w.playctl._queue[:] = ["s1"]
+    w.playctl._update_chips(playing, force=True)
     pump()
-    assert head.pill.isHidden()
-    tab = head.tab_width()
-    w._set_np_name("Don Toliver - FWU")
+
+    def geo(x):
+        return x.geometry().translated(x.parentWidget().mapTo(card, QPoint(0, 0)))
+
+    def check(beside: bool):
+        hp, rp = geo(head), geo(row)
+        pills = w._tab_cut.pills()
+        assert len(pills) == 2
+        if beside:
+            assert rp.top() == hp.top() and rp.left() == hp.right() + 1 + PILL_GAP
+        else:
+            assert rp.left() == hp.left() == 0 and rp.top() == hp.bottom() + 1 + PILL_GAP
+        kids = [c for c in row.children() if c.isWidgetType() and not c.isHidden()]
+        assert kids[0].geometry().left() == TEXT_PAD   # "Now playing": a text's room
+        chips = kids[1:]
+        assert all(c.height() == HEAD_H - 2 * PILL_PAD for c in chips)
+        assert min(c.geometry().top() for c in chips) == PILL_PAD
+        right = max(c.geometry().right() + 1 for c in chips)
+        assert round(pills[1].right() + 0.5) - rp.left() == right + PILL_PAD
+        bottom = max(p.bottom() for p in pills)
+        assert w._tab_cut.body_top(pills) == bottom + 0.5 + PILL_GAP
+
+    check(beside=True)
+    w.resize(640, 900)
     pump()
-    assert not head.pill.isHidden()
-    assert "Don Toliver - FWU" in head.pill.toolTip()   # (the pill may cut it short)
-    assert head.tab_width() > tab
-    w._set_np_name("A really long sound name that never seems to end at all")
-    w.resize(520, 900)
+    check(beside=False)
+    w.resize(1400, 900)   # back: beside again (the decision never sticks)
     pump()
-    assert head.sub.width() >= head.sub.sizeHint().width()
-    assert head.tab_width() <= head.width()
+    check(beside=True)

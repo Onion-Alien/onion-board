@@ -37,7 +37,7 @@ stays readable and new keys can be added without a migration:
                                                  needs the AI voices add-on
                                                  (speech.soundvoice); without it the
                                                  sound plays without that part
-     "live": [{"bass": 8.0, ...}]}              Live controls' effects (livefx) after
+     "live": [{"bass": 8.0, ...}]}              Live controls' effects (liveknobs) after
                                                  the rest: a stage each time a pad was
                                                  saved from them (with_live)
 
@@ -65,7 +65,7 @@ import math
 import numpy as np
 import soxr
 
-from soundboard.audio import bakenative, dsp, eq, livefx, volumeline
+from soundboard.audio import bakenative, dsp, eq, liveknobs, nativefx, volumeline
 from soundboard import voicefx
 from soundboard.audio.engine import SR
 
@@ -238,7 +238,7 @@ def clean(fx: dict | None) -> dict:
     out["voice"] = clean_voice(fx.get("voice"))
     live = fx.get("live")
     if isinstance(live, list):
-        out["live"] = [st for st in map(livefx.clean, live[:MAX_LIVE]) if st]
+        out["live"] = [st for st in map(liveknobs.clean, live[:MAX_LIVE]) if st]
     return out
 
 
@@ -259,7 +259,7 @@ def with_live(fx: dict | None, speed: float, pitch: float, keep: bool,
     f["speed"] = round(min(max(total, SPEED_RANGE[0]), SPEED_RANGE[1]), 3)
     f["pitch"] = round(min(max(semis, PITCH_RANGE[0]), PITCH_RANGE[1]), 2)
     capped = abs(f["speed"] - total) > 1e-3 or abs(f["pitch"] - semis) > 0.01
-    stage = livefx.clean(live)
+    stage = liveknobs.clean(live)
     if stage:
         f["live"] = (f["live"] + [stage])[-MAX_LIVE:]
     return clean(f), capped
@@ -269,12 +269,12 @@ def live_merged(stages: list) -> dict:
     """A sound's Live controls stages as one set of knobs: the dB ones added up, the
     others the strongest (each kept in its knob's range)."""
     out: dict[str, float] = {}
-    for q in livefx.PARAMS:
+    for q in liveknobs.PARAMS:
         vals = [float(st[q.key]) for st in stages or [] if q.key in st]
         if vals:
             v = sum(vals) if q.unit.strip() == "dB" else max(vals)
             out[q.key] = min(max(v, q.lo), q.hi)
-    return livefx.clean(out)
+    return liveknobs.clean(out)
 
 
 # Edit sound's effects that Live controls have a knob for: (effect, knob, its amount,
@@ -296,12 +296,12 @@ def live_view(fx: dict | None) -> tuple[float, float, dict]:
         default = next((q.default for q in voicefx.REGISTRY[etype].params if q.key == key), 0)
         amount = float(cfg.get(key, default)) / top
         amounts[knob] = min(1.0, amounts.get(knob, 0.0) + amount)
-    return round(f["speed"], 3), round(f["pitch"], 2), livefx.clean(amounts)
+    return round(f["speed"], 3), round(f["pitch"], 2), liveknobs.clean(amounts)
 
 
 def live_split(fx: dict | None) -> tuple[dict, tuple | None]:
     """A sound's settings as (what has to be baked in, what can run live on the
-    playing sound: a livefx.Stage, None when there's nothing). Live: the speed and
+    playing sound: a liveknobs.Stage, None when there's nothing). Live: the speed and
     pitch (read faster and shifted, as Live controls do), its Live controls stages,
     the boost; baked: the rest, the trim, reverse, EQ, voice effects and voice."""
     f = clean(fx)
@@ -323,7 +323,7 @@ def live_delta(saved: dict | None, fx: dict | None) -> tuple | None:
     (ab, sa), (bb, sb) = live_split(a), live_split(b)
     if key(ab) != key(bb) or a["live"] != b["live"]:
         return None
-    sa, sb = sa or livefx.NO_STAGE, sb or livefx.NO_STAGE
+    sa, sb = sa or liveknobs.NO_STAGE, sb or liveknobs.NO_STAGE
     return (sb[0] / sa[0], round(sb[1] - sa[1], 4), (), sb[3] / sa[3])
 
 
@@ -837,7 +837,7 @@ def _effects(pieces, fx: dict, skip: set):
     if not spec and not fx["live"]:
         yield from pieces
         return
-    stages = [(livefx.LiveFx(SR, st), st) for st in fx["live"]]
+    stages = [(nativefx.BusFx(SR, st), st) for st in fx["live"]]
     chain = []
     for kind, t, cfg in spec:
         cls = voicefx.REGISTRY[t]
@@ -978,12 +978,12 @@ def _preset(**kw) -> dict:
 
 
 def from_live(p: dict) -> dict:
-    """A Live controls preset (livefx.PRESETS or one of yours) as a sound's settings, the
+    """A Live controls preset (liveknobs.PRESETS or one of yours) as a sound's settings, the
     way a pad saved from Live controls with it on plays: its speed and pitch (record-style
     as tape), its knobs as the sound's Live controls stage."""
-    t = livefx.tuning(p)
+    t = liveknobs.tuning(p)
     speed, pitch, keep = t if t is not None else (1.0, 0.0, True)
-    stage = livefx.clean(p)
+    stage = liveknobs.clean(p)
     return clean(_preset(speed=speed, pitch=pitch, tape=not keep and abs(speed - 1) > 1e-3,
                          live=[stage] if stage else []))
 
@@ -1004,7 +1004,7 @@ def to_live(fx: dict | None) -> dict | None:
 # presets first, the same settings as theirs (from_live): one Nightcore, not two
 PRESETS: dict[str, dict] = {
     "None (original)": neutral(),
-    **{name: from_live(p) for name, p in livefx.PRESETS.items()},
+    **{name: from_live(p) for name, p in liveknobs.PRESETS.items()},
     "Deep fried 🔊":     _preset(gain_db=24, eq=[12, 12, 8, 6, 10, 10, 6],
                                 effects={"distortion": {"on": True, "drive": 30,
                                                         "tone": 9000, "level": 1}}),

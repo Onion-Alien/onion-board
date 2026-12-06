@@ -7,8 +7,6 @@ import pytest
 from soundboard.audio import nativeengine
 from test_nativeengine import B, HEAR, SEND, heard, nat, needs_dll, tone  # noqa: F401
 
-pytestmark = pytest.mark.usefixtures("reference_mixers")
-
 QUEUED, ENDED = nativeengine.WHERE_QUEUED, nativeengine.WHERE_ENDED
 
 

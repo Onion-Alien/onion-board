@@ -1,7 +1,7 @@
 import numpy as np
 
 from soundboard.mic import destination
-from soundboard.audio.reference.mixlegacy import Processor
+from nativechain import Processor
 from soundboard.mic.destination import BUILTIN, OFF, Dest, all_modes, resolve
 
 RATE = 48000
@@ -25,12 +25,11 @@ def _band_db(x, lo, hi):
     return 10 * np.log10((spec[m] ** 2).sum() + 1e-20)
 
 
-def test_off_is_identity_and_cheap():
+def test_off_leaves_the_sound_as_it_is():
     x = _tone(440)
     p = Processor(RATE)
-    y = p.process(x, None)
-    assert y is x
-    assert p.process(x, OFF) is x
+    np.testing.assert_allclose(p.process(x, None), x, atol=1e-6)
+    np.testing.assert_allclose(p.process(x, OFF), x, atol=1e-6)
 
 
 def test_ceiling_lowpasses():
@@ -85,11 +84,11 @@ def test_compressor_holds_through_silence():
     d = Dest("t", "t", comp=1.0)
     p = Processor(RATE)
     for _ in range(100):
-        p.process(_tone(440, seconds=0.01, level=0.9), d)
-    g = p.g
+        held = p.process(_tone(440, seconds=0.01, level=0.9), d)
     for _ in range(100):
         p.process(np.zeros((480, 2), np.float32), d)
-    assert p.g == g
+    again = p.process(_tone(440, seconds=0.01, level=0.9), d)
+    assert np.abs(again).max() <= np.abs(held).max() * 1.05   # not let through loud
 
 
 def test_lowcut_removes_sub_bass_keeps_bass():
@@ -148,15 +147,19 @@ def test_game_mode_sends_a_bass_song_at_its_level_without_the_sub():
     assert _band_db(y[tail], 100, 300) - _band_db(x[tail], 100, 300) > 10  # harmonics
 
 
-def test_changing_amount_keeps_filter_memory():
+def test_changing_amount_doesnt_click():
+    """A new bass amount (or ceiling) keeps the filters' memory: no jump at the change."""
     x = _tone(60, seconds=0.5)
     p = Processor(RATE)
-    p.process(x[:2400].copy(), Dest("t", "t", bass=0.5, ceiling=12000))
-    lp, ce = p._lp, p._ceil
-    p.process(x[2400:4800].copy(), Dest("t", "t", bass=0.9, ceiling=12000))
-    assert p._lp is lp and p._ceil is ce
-    p.process(x[4800:7200].copy(), Dest("t", "t", bass=0.9, ceiling=8000))
-    assert p._ceil is not ce                      # a new ceiling needs a new filter
+    y = np.concatenate([
+        p.process(x[:2400].copy(), Dest("t", "t", bass=0.5, ceiling=12000)),
+        p.process(x[2400:4800].copy(), Dest("t", "t", bass=0.9, ceiling=12000)),
+        p.process(x[4800:7200].copy(), Dest("t", "t", bass=0.9, ceiling=8000))])[:, 0]
+    bend = np.abs(np.diff(y, 2))
+    for at in (2400, 4800):
+        # (the saturator's new amount is a small step; filters starting over from zero
+        # memory would jump by about the whole wave, 0.3)
+        assert bend[at - 20:at + 20].max() < 0.03, at
 
 
 def test_blockwise_equals_one_shot():
@@ -226,12 +229,22 @@ def test_apply_sets_engine_dest():
     assert e.dest is None
 
 
-def test_every_builtin_runs_at_odd_rates():
-    x = np.random.default_rng(0).standard_normal((1000, 2)).astype(np.float32) * 0.2
+def test_every_builtin_designs_stable_filters_at_odd_rates():
     for rate in (44100, 48000, 96000, 16000):
         for d in BUILTIN:
-            y = Processor(rate).process(x.copy(), d)
-            assert y.shape == x.shape and y.dtype == np.float32 and np.all(np.isfinite(y))
+            for sos in destination._designs(d.bass > 0, d.lowcut, d.ceiling, rate):
+                if sos is None:
+                    continue
+                for row in np.asarray(sos, np.float64).reshape(-1, 6):
+                    assert np.all(np.isfinite(row)), (d.key, rate)
+                    assert np.all(np.abs(np.roots(row[3:] / row[3])) < 1.0), (d.key, rate)
+
+
+def test_every_builtin_runs_finite():
+    x = np.random.default_rng(0).standard_normal((1000, 2)).astype(np.float32) * 0.2
+    for d in BUILTIN:
+        y = Processor(RATE).process(x.copy(), d)
+        assert y.shape == x.shape and y.dtype == np.float32 and np.all(np.isfinite(y))
 
 
 def test_custom_that_is_not_a_list_is_ignored():
@@ -271,8 +284,6 @@ def test_apply_designs_the_filters_before_the_audio_thread_needs_them(monkeypatc
     def no(*_a, **_k):
         raise AssertionError("designed on the audio thread")
     monkeypatch.setattr(destination, "butter", no)
-    x = _tone(1000, 0.05)
     for rate in (44100, 32000):
-        p = Processor(rate)
-        for d in modes:
-            assert np.isfinite(p.process(x, d)).all()
+        for d in modes:   # (what the engine reads when it switches: only a lookup now)
+            destination._designs(d.bass > 0, d.lowcut, d.ceiling, rate)

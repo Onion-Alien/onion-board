@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from PySide6.QtCore import QDateTime, QLocale, QRectF, QSize, Qt
+from PySide6.QtCore import QDateTime, QLocale, QRectF, QSignalBlocker, QSize, Qt, Slot
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QLayout, QSizePolicy,
                                QVBoxLayout, QWidget)
@@ -204,8 +204,8 @@ class Badge(QWidget):
     grey and faded while locked; a secret one still locked is a question mark in a ring
     of its rarity's colour. A picture in assets/art (achievement-<id>.png) wins."""
 
-    def __init__(self, a: ach.Ach):
-        super().__init__()
+    def __init__(self, a: ach.Ach, parent: QWidget | None = None):
+        super().__init__(parent)
         self.a = a
         self.earned = False
         self.setFixedSize(BADGE, BADGE)
@@ -240,8 +240,8 @@ class Tile(QWidget):
     """One achievement: badge, name, what earns it, and its rarity with how far along
     it is or when it was earned; a bar along the bottom while it's on its way."""
 
-    def __init__(self, a: ach.Ach, name: str, desc: str):
-        super().__init__()
+    def __init__(self, a: ach.Ach, name: str, desc: str, parent: QWidget):
+        super().__init__(parent)
         self.a, self._name, self._desc = a, name, desc
         self.setObjectName("achtile")
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
@@ -250,13 +250,14 @@ class Tile(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(12, 12, 12, 12)
         row.setSpacing(12)
-        self.badge = Badge(a)
+        self.badge = Badge(a, self)
         # centred: every badge in a row at the same height, earned or not
         row.addWidget(self.badge, 0, Qt.AlignmentFlag.AlignVCenter)
         col = QVBoxLayout()
         col.setSpacing(4)
         col.setAlignment(Qt.AlignmentFlag.AlignVCenter)
-        self.title = QLabel()
+        row.addLayout(col, 1)
+        self.title = QLabel(self)
         self.title.setObjectName("section")
         self.title.setWordWrap(True)
         self.what = hint_label("")
@@ -264,39 +265,44 @@ class Tile(QWidget):
         col.addWidget(self.title)
         col.addWidget(self.what)
         col.addWidget(self.status)
-        row.addLayout(col, 1)
         self.fraction = 0.0
+        self._progress: tuple[float, float, float] | None = None
         self.refresh()
 
     def refresh(self):
         a = self.a
         when = ach.got(a.id)
+        goal = ach.goal(a)
+        have = min(ach.value(a.stat), goal)
+        progress = (when, goal, have)
+        if progress == self._progress:
+            return
+        self._progress = progress
         earned = bool(when)
         secret = a.hidden and not earned
         self.badge.earned = earned
         self.title.setText("???" if secret else self._name)
         self.what.setText(_("Hidden: keep playing to find it.") if secret
                           else self._desc)
-        goal = ach.goal(a)
-        have = min(ach.value(a.stat), goal)
         # the line under is the rarity and what it's worth ("Common · 10 points": never
         # how far along beside it, "Common · 140 of 1,000" read as how many people had
         # it); how far along is the bar, and the numbers or the day it was earned are its
         # tooltip
+        locale = QLocale()
         pts = ach.points(a)
         line = f"{tier_name(a.tier)} · " + ngettext("{n} point", "{n} points", pts)
         if earned:
-            tip = _("Earned {date}", date=QLocale().toString(
+            tip = _("Earned {date}", date=locale.toString(
                 QDateTime.fromSecsSinceEpoch(int(when)).date(), QLocale.FormatType.ShortFormat))
         elif secret or goal <= 1:
             tip = ""
         elif a.stat.endswith("_s"):
             tip = _("You're at {have} of {goal} hours",
-                    have=QLocale().toString(have / 3600, "f", 1),
-                    goal=QLocale().toString(int(goal // 3600)))
+                    have=locale.toString(have / 3600, "f", 1),
+                    goal=locale.toString(int(goal // 3600)))
         else:
-            tip = _("You're at {have} of {goal}", have=QLocale().toString(int(have)),
-                    goal=QLocale().toString(int(goal)))
+            tip = _("You're at {have} of {goal}", have=locale.toString(int(have)),
+                    goal=locale.toString(int(goal)))
         self.status.setText(line)
         self.setToolTip(tip)
         self.fraction = 0.0 if earned or secret or goal <= 1 else have / goal
@@ -342,10 +348,11 @@ class TileGrid(QWidget):
     its tallest tile: no ragged rows, no empty strip down the right."""
     GAP = 8
 
-    def __init__(self, tiles: list[Tile]):
-        super().__init__()
-        self.tiles = tiles
-        self.shown = set(tiles)
+    def __init__(self, parent: QWidget, achievements: list[ach.Ach],
+                 words: dict[str, tuple[str, str]], width: int = TILE_W):
+        super().__init__(parent)
+        self.tiles = [Tile(a, *words[a.id], self) for a in achievements]
+        self.shown = set(self.tiles)
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(0, 0, 0, 0)
         self.grid.setSpacing(self.GAP)
@@ -354,28 +361,40 @@ class TileGrid(QWidget):
         # takes them down to what fits
         self.grid.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         self.cols = 0
-        self._place(1)   # (resizeEvent picks how many; a wider start would set the
-                         # page's minimum width and keep it from ever getting narrow)
+        self._place(self._columns(width))
+
+    def _columns(self, width: int) -> int:
+        return max(1, (width + self.GAP) // (TILE_W + self.GAP))
 
     def _place(self, cols: int, force: bool = False):
         if cols == self.cols and not force:
             return
-        for t in self.tiles:
-            self.grid.removeWidget(t)
-        for c in range(max(cols, self.cols)):
-            self.grid.setColumnStretch(c, 1 if c < cols else 0)
-        self.cols = cols
-        shown = [t for t in self.tiles if t in self.shown]
-        for i, t in enumerate(shown):
-            self.grid.addWidget(t, i // cols, i % cols)
-        for t in self.tiles:
-            t.setVisible(t in self.shown)
+        self.grid.setEnabled(False)
+        try:
+            if self.cols:
+                for t in self.tiles:
+                    self.grid.removeWidget(t)
+            for c in range(max(cols, self.cols)):
+                self.grid.setColumnStretch(c, 1 if c < cols else 0)
+            self.cols = cols
+            shown = [t for t in self.tiles if t in self.shown]
+            for i, t in enumerate(shown):
+                self.grid.addWidget(t, i // cols, i % cols)
+        finally:
+            self.grid.setEnabled(True)
         self.updateGeometry()
 
     def show_only(self, tiles) -> int:
         """Show just `tiles` (the filters' picks), closed up; how many there are."""
-        self.shown = set(tiles) & set(self.tiles)
-        self._place(self.cols, force=True)
+        picked = set(tiles).intersection(self.tiles)
+        if picked != self.shown:
+            previous = self.shown
+            self.shown = picked
+            for t in previous - picked:
+                t.hide()
+            self._place(self.cols, force=True)
+            for t in picked - previous:
+                t.show()
         return len(self.shown)
 
     def minimumSizeHint(self):
@@ -386,25 +405,36 @@ class TileGrid(QWidget):
 
     def resizeEvent(self, e):
         w = e.size().width()
-        self._place(max(1, (w + self.GAP) // (TILE_W + self.GAP)))
+        self._place(self._columns(w))
         super().resizeEvent(e)
 
 
 class _Shown(QWidget):
-    """The page, calling `on_show` each time it's shown."""
+    """Refresh on show and when the visible page gets an unlock."""
 
-    def __init__(self, on_show):
+    def __init__(self, page: AchievementsPage):
         super().__init__()
-        self._on_show = on_show
+        self._page = page
 
     def showEvent(self, e):
-        self._on_show()
+        self._page.refresh()
         super().showEvent(e)
+
+    @Slot(str)
+    def unlocked(self, _aid: str):
+        if self.isVisible():
+            self._page.refresh()
+        else:
+            # The next search must include the secret's newly revealed name.
+            self._page.dlg.mark_stale(("achievements",))
 
 
 class AchievementsPage(Page):
     def _achievements(self):
-        w = _Shown(self.refresh)
+        w = _Shown(self)
+        # Counting can happen on a worker, and one unlock may earn several more.
+        # Read the finished counts on the UI thread after the signal returns.
+        self.mw.achievepops.earned.connect(w.unlocked, Qt.ConnectionType.QueuedConnection)
         v = QVBoxLayout(w)
         v.setContentsMargins(0, 0, 16, 12)   # (as SettingsDialog._page's)
         v.setSpacing(12)
@@ -422,15 +452,16 @@ class AchievementsPage(Page):
                 score = self.dlg.ach_score = QLabel()
                 score.setObjectName("achscore")
             card, cv = self._card(title, hint, icon=icon, end=(score,) if score else ())
+            v.addWidget(card)
             if not hidden:
                 self.dlg.ach_count = hint_label("")
                 cv.addWidget(self.dlg.ach_count)
                 self._popup_options(cv)
-            tiles = [Tile(a, *words[a.id]) for a in ach.ALL if a.hidden == hidden]
-            self.dlg.ach_tiles += tiles
-            grid = TileGrid(tiles)
+            margins = cv.contentsMargins()
+            width = self.dlg.tabs.width() - 16 - margins.left() - margins.right()
+            grid = TileGrid(card, [a for a in ach.ALL if a.hidden == hidden], words, width)
+            self.dlg.ach_tiles += grid.tiles
             cv.addWidget(grid)
-            v.addWidget(card)
             self.dlg.ach_cards.append((card, grid))
         self.dlg.ach_none = hint_label(_("Nothing here yet. Try another filter."))
         self.dlg.ach_none.hide()
@@ -523,9 +554,21 @@ class AchievementsPage(Page):
     def refresh(self):
         """Fresh numbers each time the page is shown (they move while the app runs)."""
         from shiboken6 import isValid
+        ach.sounds_now(len(self.mw.cfg.sounds))
+        earned_changed = False
         for t in getattr(self.dlg, "ach_tiles", ()):
             if isValid(t):
+                was_earned = t.badge.earned
                 t.refresh()
+                if t.badge.earned != was_earned:
+                    earned_changed = True
         if isValid(self.dlg.ach_count):
+            cfg = self.mw.cfg
+            pops, sound = self.dlg.box_ach_popups, self.dlg.box_ach_sound
+            with QSignalBlocker(pops), QSignalBlocker(sound):
+                pops.setChecked(cfg.achievement_popups)
+                sound.setChecked(cfg.achievement_sound)
+            sound.setEnabled(cfg.achievement_popups)
             self._count()
-            self.apply_filters()   # (one may have been earned meanwhile)
+            if earned_changed and not self.dlg.ach_show["all"].isChecked():
+                self.apply_filters()

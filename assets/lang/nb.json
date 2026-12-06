@@ -5773,5 +5773,8 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Lydene dine kan ikke spilles før den starter. Å installere Onion Board på nytt pleier å fikse det.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klikk på Beskriv en stemme i Stemme for å lage en stemme ut fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye frakoblede forhåndsinnstillinger, og se hele signalveien i Rediger stemme.",
   "Repeat": "Gjenta",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Lyden som spilles nå, og de du spiller etterpå, starter på nytt hver gang de slutter, til du stopper dem"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Lyden som spilles nå, og de du spiller etterpå, starter på nytt hver gang de slutter, til du stopper dem",
+  "Driver installed": "Driver installert",
+  "Driver not installed": "Driver ikke installert",
+  "Speaker output": "Høyttalerutgang"
 }

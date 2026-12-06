@@ -17,7 +17,7 @@ VB-Cable — so all rate conversion is done here with soxr instead):
 Every one of those mixes is made by the native playback engine (native/engine/obengine.cpp,
 soundboard.audio.enginenative): one lane per output on the same device. The Python streams
 keep running, silent, as the clocks Python keeps each sound's place by; nothing is mixed
-in Python (its mixers are only the tests' reference: soundboard.audio.reference).
+in Python.
 
 Sounds are stored at SR and resampled (cached) to each output's rate. Every
 playing Voice keeps its own position per output, so the two output devices
@@ -28,7 +28,7 @@ their data at a fractional rate (like a tape), and a pitch shifter on the sounds
 bus corrects the pitch back (`sound_keep_pitch`) and adds `sound_pitch`. The
 app's own playback (test recording, cue beeps, the setup tune, previews) is
 `fixed`: played at speed 1 and mixed in after the pitch shifter. The live
-effects (`sound_fx`: bass, reverb, echo…, the C++ twins of soundboard.audio.livefx)
+effects (`sound_fx`: bass, reverb, echo…, the C++ twins of soundboard.audio.liveknobs)
 come after the pitch. Per-sound effects are baked in ahead of time instead
 (soundboard.audio.soundfx).
 """
@@ -48,7 +48,7 @@ import numpy as np
 
 from soundboard.core import debugrun, pollthread
 from soundboard.mic import directmic
-from soundboard.audio import livefx, mapped
+from soundboard.audio import liveknobs, mapped
 from soundboard.audio.howl import HowlGuard
 from soundboard.audio.sendfx import VoiceLeveler
 from soundboard.audio.enginedevices import EngineDevices
@@ -169,8 +169,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.sound_speed = 1.0        # live playback speed of every sound (0.25..4)
         self.sound_pitch = 0.0        # live pitch of every sound, semitones
         self.sound_keep_pitch = True  # speed changes leave the pitch alone
-        self.sound_fx: dict = {}      # live effects on every sound (livefx), {} = none
-        self.sound_live: dict[str, tuple] = {}   # sid -> its own livefx.Stage (set_sound_live)
+        self.sound_fx: dict = {}      # live effects on every sound (liveknobs), {} = none
+        self.sound_live: dict[str, tuple] = {}   # sid -> its own liveknobs.Stage (set_sound_live)
         self._fx_gen: dict[str, int] = {}   # bus -> flushes asked for (stop_all, stop_radio)
         # the same live pitch / effects on the radio and on the Apps tab's programs
         # (one setting for all of them): no speed, they're live streams
@@ -269,8 +269,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                       "won't play", nativeengine.failed())
 
     def _can_play(self) -> bool:
-        """A sound can be heard: the native engine plays them all. (The tests' reference
-        mixers, soundboard.audio.reference, play them without it.)"""
+        """A sound can be heard: the native engine plays them all."""
         return self.native is not None
 
     # ----------------------------------------------------------------- direct mic
@@ -662,7 +661,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         return True
 
     def set_sound_live(self, sid: str, stage: tuple | None, now: bool = True):
-        """`sid` plays with its own live stage (livefx.Stage: Edit sound's speed, pitch,
+        """`sid` plays with its own live stage (liveknobs.Stage: Edit sound's speed, pitch,
         Live controls stages and boost, heard at once instead of baked in first), None
         for none. It's kept for its next press too. `now`: the copies playing take it
         at once (one taken off fades out: NO_STAGE); else only the next ones, so a
@@ -677,11 +676,11 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             for v in self.voices:
                 if v.sid == sid and not v.preview and not v.stopping:
                     v.live = stage if stage is not None else (
-                        livefx.NO_STAGE if v.live is not None else None)
+                        liveknobs.NO_STAGE if v.live is not None else None)
 
     def stop_all(self):
         """Stop everything now: the panic button skips the sounds' own fade-outs, and
-        the live echo / reverb tails fade out at once too (livefx FADE)."""
+        the live echo / reverb tails fade out at once too (liveknobs FADE)."""
         log.debug("stop all: %d voice(s)", len(self.voices))
         with self.lock:
             for v in self.voices:
@@ -713,7 +712,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._flush_fx("radio")
 
     def _flush_fx(self, bus: str):
-        # a count the audio thread compares (_fx): it alone touches the LiveFx
+        # a count the audio thread compares (_fx): it alone touches the BusFx
         self._fx_gen[bus] = self._fx_gen.get(bus, 0) + 1
 
     def _current(self, sid: str) -> Voice | None:

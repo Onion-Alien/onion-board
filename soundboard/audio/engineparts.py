@@ -1,11 +1,10 @@
 """The engine's plain parts: the stream resampler (what's pushed to the native engine, to
-its rate), the sounds' Voice, the captured programs' AuxSource, the live pitch shifter and
-peak rounding livefx uses, the device thread, and the small sample helpers.
+its rate), the sounds' Voice, the captured programs' AuxSource, the peak rounding, the
+device thread, and the small sample helpers.
 
 Moved out of soundboard.audio.engine as they were; that module still imports every name.
 Nothing here opens a device or reads the device list (that's devicelist.py; tests swap
-its names in engine). The rings between audio clocks that were here are the tests'
-reference now (soundboard.audio.reference.enginelegacy): the native lanes have their own.
+its names in engine). The rings between audio clocks live in the native lanes.
 """
 from __future__ import annotations
 
@@ -25,7 +24,6 @@ import soxr
 from soundboard.mic import destination
 from soundboard.audio import mapped
 from soundboard.core import debugrun, pollthread
-from soundboard.voicefx.builtin import PitchShift
 
 # the engine's logger, as before the move (log lines and filters keep their name)
 log = logging.getLogger("soundboard.audio.engine")
@@ -404,32 +402,6 @@ def is_xrun(status) -> bool:
                 or status.input_underflow or status.input_overflow)
 
 
-def _add(acc: np.ndarray | None, x: np.ndarray) -> np.ndarray:
-    """acc + x, starting a new sum (a copy: x may be a ring's buffer) when acc is None."""
-    if acc is None:
-        return np.array(x, dtype=np.float32)
-    acc += x
-    return acc
-
-
-class LivePitch:
-    """Stereo real-time pitch shifter (a voicefx PitchShift on both channels at once,
-    spliced at the same places: see its `channels`). Keeps its recent input while
-    bypassed, so switching it on or off crossfades instead of dropping out for its
-    latency."""
-
-    def __init__(self, rate: int):
-        self.rate = rate
-        self.shift = PitchShift(rate, channels=CH)
-        self._st = 0.0
-
-    def process(self, x: np.ndarray, semitones: float) -> np.ndarray:
-        if semitones != self._st:
-            self._st = semitones   # set directly: past the voice changer's -12 / +24 limit
-            self.shift.p = {"semitones": float(semitones), "mix": 1.0}
-        return self.shift.run(x, self.rate)
-
-
 # --------------------------------------------------------------------------- voices
 
 class AuxSource:
@@ -552,9 +524,9 @@ class Voice:
     cut_at: float = 0.0        # when an output was last cut (see CUT_KEEP_S)
     # out -> the gain its last block ended at (_render glides from there to a new one)
     gnow: dict = field(default_factory=dict)
-    # Edit sound's changes heard at once (a livefx.Stage, Engine.set_sound_live; None:
+    # Edit sound's changes heard at once (a liveknobs.Stage, Engine.set_sound_live; None:
     # none): its speed multiplies the live speed, the rest runs per output in `stage`
-    # (out -> livefx.SoundStage). `ring`: out -> frames played on past its end, while
+    # (out -> obengine.cpp's Staged). `ring`: out -> frames played on past its end, while
     # its echo / reverb dies away
     live: tuple | None = None
     stage: dict = field(default_factory=dict)

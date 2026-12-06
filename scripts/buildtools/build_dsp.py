@@ -6,7 +6,7 @@ undefined behaviour a fault) and native/dsp/fuzzhost.cpp, which
 scripts/buildtools/fuzz_dsp.py runs.
 
 No -march: it has to run on any 64-bit PC, so SSE2 is what it gets. No fast-math and no
-fused multiply-adds: its float sums match the Python versions' to the last rounding.
+fused multiply-adds: its float sums are the same on every PC, to the last rounding.
 """
 from __future__ import annotations
 

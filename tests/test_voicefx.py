@@ -3,7 +3,6 @@ import numpy as np
 import pytest
 
 from soundboard import voicefx
-from soundboard.audio.engine import Engine
 from soundboard.voicefx import REGISTRY, VoiceChain, defaults
 
 RATE = 48000
@@ -46,6 +45,8 @@ def test_pitch_zero_is_a_passthrough():
 @pytest.mark.parametrize("etype", ["pitch", "distortion", "robot", "echo", "reverb", "radio",
                                    "tone", "chorus", "ringmod", "flanger", "wobble", "harmony",
                                    "bitcrush"])
+
+
 def test_block_size_never_changes_the_sound(etype):
     """The mic delivers whatever block size the driver likes; state must carry over."""
     vals = {**defaults(etype), "noise": 0.0, "semitones": 5, "bass": 3, "presence": -2}
@@ -55,28 +56,19 @@ def test_block_size_never_changes_the_sound(etype):
     assert np.allclose(a, b, atol=1e-5)
 
 
-def test_pitch_latency_is_a_few_blocks_and_stays_put(legacy_fx):
-    e = REGISTRY["pitch"](RATE, {"semitones": -7})
-    run_blocks(e, sine(150, 3.0), 480)
-    pads = e.pads
-    run_blocks(e, sine(150, 3.0), 480)
-    assert pads == 0 and e.pads == 0          # the head start keeps the resampler fed
-    assert len(e.inb) < RATE * 0.06           # ~ SEQ + SEEK + a block of backlog
-
-
-def test_live_pitch_switching_on_and_off_has_no_gap_or_click(legacy_fx):
+def test_live_pitch_switching_on_and_off_has_no_gap_or_click():
     """It used to start from silence for its latency (~40 ms) when switched on,
-    and jump when switched off."""
-    from soundboard.audio.engineparts import LivePitch
+    and jump when switched off. (The sounds bus's live pitch, in C++.)"""
+    from nativechain import LIBS, live_pitch
+    if LIBS is None:
+        pytest.skip("obengine isn't built here")
     x = np.repeat(sine(440, 1.0, amp=0.5)[:, None], 2, 1)
-    lp = LivePitch(RATE)
     sts = [0.0] * 10 + [3.0] * 30 + [0.0] * 20
-    y = np.concatenate([lp.process(x[i * 480:(i + 1) * 480], st) for i, st in enumerate(sts)])
+    y = live_pitch(x, sts)
     peaks = np.abs(y).reshape(-1, 480, 2).max(axis=(1, 2))
     assert peaks.min() > 0.3, peaks.round(2)
     assert np.abs(np.diff(y, axis=0)).max() < 0.1
-    assert not lp.shift.running                      # faded back to the dry signal
-    assert np.array_equal(y[-480:], x[len(sts) * 480 - 480:len(sts) * 480])
+    np.testing.assert_allclose(y[-480:], x[len(sts) * 480 - 480:len(sts) * 480], atol=1e-6)
 
 
 def test_echo_repeats_at_the_delay_and_decays():
@@ -127,6 +119,8 @@ def test_non_finite_params_fall_back_to_the_default():
 
 @pytest.mark.parametrize("lo, hi, step", [(1, 1, 0), (0, 1, 2), (2, 1, 0), (0, 1, -1),
                                           (0, float("nan"), 0)])
+
+
 def test_a_param_with_no_room_to_move_is_refused(lo, hi, step):
     class Stuck(voicefx.Effect):
         type, name = "test.stuck", "Stuck"
@@ -152,6 +146,8 @@ def test_a_param_with_no_room_to_move_is_refused(lo, hi, step):
      {"enabled": True, "preset": "Robot",
       "effects": {"pitch": {}, "echo": {"on": True, "delay": 400}}}),
 ])
+
+
 def test_a_damaged_saved_spec_is_cleaned(raw, want):
     assert voicefx.clean_spec(raw) == want
 
@@ -310,19 +306,6 @@ def test_a_failing_tap_is_detached():
 
 # ---------------------------------------------------------------- engine hook
 
-def test_engine_mic_runs_through_the_chain(reference_mixers):
-    e = Engine()
-    e.main_stream = object()             # stands in for an open cable output
-    c = VoiceChain()
-    c.replace = True
-    e.voice_chain = c
-    e._mic(np.full((480, 1), 0.5, np.float32))
-    assert e.level_mic == pytest.approx(0.5)     # the meter shows the real mic
-    e.ring_main.prefill = 0
-    out = e.ring_main.read(480)
-    assert out is not None and not out.any()     # but the cable got the chain's output
-
-
 def test_effects_wait_for_the_mic_rate_before_starting(monkeypatch):
     class NeedsRate(voicefx.Effect):
         type, name = "test.needsrate", "Needs rate"
@@ -388,13 +371,6 @@ def _centroid(y):
     return float((sp * f).sum() / sp.sum())
 
 
-def _f0(y):
-    from soundboard.audio.reference.voicelegacy.parts import _PitchTracker
-    tr = _PitchTracker(SR)
-    v = [tr.update(y[i:i + 480]) for i in range(SR // 2, len(y) - 480, 480)]
-    return float(np.median([a for a in v if a > 0]))
-
-
 def test_natural_sound_moves_the_pitch_but_keeps_the_voice_shape():
     x = _vowel()
     cartoon = _run("pitch", {"semitones": 5}, x)
@@ -404,33 +380,6 @@ def test_natural_sound_moves_the_pitch_but_keeps_the_voice_shape():
     c0 = _centroid(x)
     assert _centroid(cartoon) > c0 * 1.12            # formants went up with the pitch
     assert abs(_centroid(natural) / c0 - 1) < 0.06   # ...or stayed where they were
-
-
-@pytest.mark.parametrize("factor", [0.62, 0.94, 1.0, 1.31, 1.9])
-def test_formant_shift_matches_the_fft_cepstrum(factor, legacy_fx):
-    """The envelope as two cosine sums (and, once the factor holds, one matrix) against
-    the irfft / rfft cepstrum it replaces: the same to far under hearing."""
-    from soundboard.audio.reference.voicelegacy.pitch import _envelope_shift, _Formants
-    rng = np.random.default_rng(4)
-    frames = rng.standard_normal((3, 960)).astype(np.float32)
-    frames[2] = 0.0   # silence: every bin at the floor
-    spec = np.fft.rfft(frames, axis=1)
-    lifter, n = 52, 960
-    cep = np.fft.irfft(np.log(np.abs(spec) + 1e-7), n, axis=1)
-    cep[:, lifter:n - lifter + 1] = 0.0
-    env = np.fft.rfft(cep, axis=1).real
-    k = np.arange(spec.shape[1]) / factor
-    i0 = np.minimum(k.astype(np.int64), spec.shape[1] - 1)
-    i1 = np.minimum(i0 + 1, spec.shape[1] - 1)
-    f = np.minimum(k - i0, 1.0)
-    want = spec * np.exp(np.clip(env[:, i0] * (1 - f) + env[:, i1] * f - env, -3.5, 3.5))
-    shift = _Formants(lifter)
-    for _ in range(4):      # the plain sums, then the folded matrix
-        got = shift(spec, factor)
-        assert got.dtype == want.dtype
-        assert 20 * np.log10(max(np.abs(got - want).max() / np.abs(want).max(), 1e-30)) < -100
-    assert shift.folded is not None
-    assert np.abs(_envelope_shift(spec, factor, lifter) - got).max() < 1e-9
 
 
 def test_voice_size_alone_keeps_the_pitch():
@@ -496,14 +445,6 @@ def test_blur_puts_a_tail_on_the_new_voice_only():
     assert level({"semitones": -7, "mix": 0.001, "blur": 0.6}) < 1e-4
 
 
-def test_old_pitch_settings_sound_as_before(legacy_fx):
-    """No natural / size keys (old saves, sounds, music): no formant stage, old delay."""
-    e = voicefx.REGISTRY["pitch"](SR, {"semitones": 5})
-    assert e.latency() < 0.045
-    _run("pitch", {"semitones": 5}, _vowel(secs=0.3))
-    assert e.fstage is None
-
-
 def test_autotune_snaps_to_a_note():
     x = _vowel(f0=120.0)                              # between A#2 and B2
     y = _run("pitch", {"tune": 1}, x)
@@ -552,15 +493,6 @@ def test_hothead_preset_changes_normal_speech_without_waiting_for_a_shout(mic_db
     assert np.all(np.isfinite(y)) and np.max(np.abs(y)) < 1
 
 
-def test_quiet_pitch_tracker_still_rejects_silence_and_unvoiced_noise(legacy_fx):
-    from soundboard.audio.reference.voicelegacy.parts import _PitchTracker
-    tracker = _PitchTracker(RATE)
-    rng = np.random.default_rng(7)
-    for x in (np.zeros(tracker.window, np.float32),
-              rng.normal(0, 0.01, tracker.window).astype(np.float32)):
-        assert tracker.measure(x) == 0
-
-
 @pytest.mark.parametrize("name", ["Hothead", "Autotune"])
 @pytest.mark.parametrize("block", [64, 173, 1024])
 def test_hothead_and_autotune_stream_through_mic_rate_changes(name, block):
@@ -588,6 +520,8 @@ def test_hothead_and_autotune_stream_through_mic_rate_changes(name, block):
     ("growl", {"amount": 1}), ("helmet", {}), ("shout", {"threshold": -30}),
     ("robot", {"follow": 1}), ("radio", {"squelch": 1}),
     ("pitch", {"semitones": -7, "natural": 1, "size": 3, "tune": 0.5})])
+
+
 def test_new_effects_give_finite_audio_of_the_same_length(etype, cfg):
     for block in (64, 480, 1024):
         y = _run(etype, cfg, _vowel(secs=0.5), block)
@@ -699,46 +633,13 @@ BLEND = {"semitones": -5, "mix": 0.5, "gap": 0, "size": 4, "under": 1}
     ("flanger", "depth", {}), ("flanger", "feedback", {}), ("wobble", "vibrato", {}),
     ("wobble", "tremolo", {}), ("harmony", "level", {}), ("bitcrush", "mix", {}),
     ("bitcrush", "bits", {}), ("bitcrush", "rate", {})])
+
+
 def test_dragging_a_slider_while_you_talk_doesnt_click(etype, key, base):
     """Each of these stepped a gain, jumped a delay or restarted a stage from silence
     at every block while its slider moved: a crackle for everyone listening."""
     dragged, held = _dragged(etype, key, base)
     assert dragged <= max(0.02, 5 * held), (dragged, held)
-
-
-def _syllables(seed, n=24):
-    """Sung-ish syllables: a buzzy vowel at a new pitch each time, gliding up to a
-    semitone, with short pauses between (what autotune keeps snapping on)."""
-    rng = np.random.default_rng(seed)
-    parts, ph = [], 0.0
-    for _ in range(n):
-        m = int(RATE * rng.uniform(0.12, 0.3))
-        f = rng.uniform(100, 220) * 2 ** (rng.uniform(-1, 1) / 12 * np.linspace(0, 1, m))
-        p = ph + 2 * np.pi * np.cumsum(f) / RATE
-        ph = p[-1]
-        parts += [sum(np.sin(k * p) / k for k in range(1, 8)) * 0.15 * np.hanning(m),
-                  np.zeros(int(RATE * rng.uniform(0, 0.08)))]
-    return np.concatenate(parts).astype(np.float32)
-
-
-@pytest.mark.parametrize("seed", [1, 2, 3])
-def test_autotune_never_leaves_a_hole(seed, legacy_fx):
-    """Snapping up a note sped the reading past what the stretcher had ready, and the
-    gap was filled with silence; now that block is read a touch slower instead."""
-    x = _syllables(seed)
-    for st in (-9, -5):
-        e = REGISTRY["pitch"](RATE, {"semitones": st, "tune": 1})
-        run_blocks(e, x, 480)
-        assert e.pads == 0, st
-
-
-def test_pitch_dragged_up_while_running_never_waits(legacy_fx):
-    e = REGISTRY["pitch"](RATE, {"semitones": -12, "size": 4})   # (size: it never stops)
-    x = sine(220, 2.0)
-    for k, i in enumerate(range(0, len(x), 480)):
-        e.set_values({"semitones": min(-12 + k * 0.5, 12), "size": 4})
-        e.run(x[i:i + 480], RATE)
-    assert e.pads == 0 and e.slows > 0
 
 
 def test_walkie_talkie_clicks_stay_in_the_radio_band():
@@ -749,24 +650,6 @@ def test_walkie_talkie_clicks_stay_in_the_radio_band():
         sp = np.abs(np.fft.rfft(seg)) ** 2
         f = np.fft.rfftfreq(len(seg), 1 / SR)
         assert sp[f > 5000].sum() < 0.1 * sp.sum()
-
-
-@pytest.mark.parametrize("mic_db", [-36, -12])
-def test_hothead_blows_out_on_shouting_at_any_mic_level(mic_db, legacy_fx):
-    # a fixed level alone never went off on a quiet mic: it learns how loud you talk
-    rng = np.random.default_rng(1)
-    words = np.repeat(rng.uniform(0.5, 1.0, 24), SR // 4) * np.tile(
-        np.r_[np.ones(SR // 5), np.zeros(SR // 20)], 24)[:SR * 6]
-    x = (_vowel(secs=6.0) / 0.55 * words * 10 ** (mic_db / 20)).astype(np.float32)
-    x[SR * 4:SR * 5] *= 10 ** (12 / 20)                # one second of shouting
-    e = voicefx.REGISTRY["shout"](SR, {"threshold": -14, "drive": 16})
-    amt = []
-    for i in range(0, len(x), 480):
-        e.run(x[i:i + 480], SR)
-        amt.append(e.amt)
-    amt = np.array(amt)
-    assert amt[200:400].max() < 0.3                   # talking normally: clean
-    assert amt[420:500].max() > 0.9                    # shouting: blown out
 
 
 def test_renamed_voice_keeps_its_pick():
@@ -928,19 +811,6 @@ def test_singing_monk_pitch_slider_moves_his_note():
     assert abs(_monk_pitch(_monk(x, note=-5)) / (130.81 * 2 ** (-5 / 12)) - 1) < 0.03
 
 
-def test_singing_monk_follows_your_tune_on_his_scale(legacy_fx):
-    """Go up and he goes up too, landing on a note of his five-note scale (held
-    long, he slowly takes it as your usual pitch again: talking isn't held notes)."""
-    t = np.arange(int(RATE * 2.38)) / RATE
-    hz = np.where(t < 2, 150.0, 150 * 2 ** (7 / 12))
-    x = (0.1 * np.sin(2 * np.pi * np.cumsum(hz) / RATE)).astype(np.float32)
-    e = REGISTRY["monk"](RATE, {"words": 0, "follow": 1})
-    y = run_blocks(e, x, 480)
-    assert np.max(np.abs(y[-RATE // 10:])) > 0.01           # still singing
-    steps = 12 * np.log2(e.f / 130.81)
-    assert steps > 2 and min(abs(steps - s) for s in (3, 5, 7, 10, 12)) < 0.3
-
-
 def test_singing_monk_is_quiet_when_you_are():
     x = np.zeros(RATE, np.float32)
     assert np.max(np.abs(_monk(x))) == 0
@@ -1093,6 +963,8 @@ def _speech_like(secs=2.0, f0=120.0):
                                   "Drive-thru speaker", "Old film", "Cathedral",
                                   "Nightcore", "Slowed + reverb", "Cat", "Dog", "Glitch",
                                   "8-bit", "Virtual idol", "80s robot"])
+
+
 def test_new_voices_keep_the_loudness_of_your_voice(name):
     x = _speech_like()
     ch = VoiceChain()
@@ -1117,43 +989,10 @@ def test_wobble_goes_deep_enough_to_sway_a_semitone():
     assert f.max() / f.min() > 2 ** (2 / 12)            # at least two semitones top to bottom
 
 
-def test_robot_buzz_from_its_table_is_the_summed_saw(legacy_fx):
-    """The buzz is read from one cycle made ahead, no longer summed from its 75 sines
-    every block: what comes out is the same band-limited saw (within -90 dB)."""
-    for freq, follow in ((100, 0), (40, 0), (400, 0), (110, 1)):
-        fast = voicefx.REGISTRY["robot"](SR, {"freq": freq, "noise": 0, "follow": follow})
-        fast.f = float(freq)
-        got = np.concatenate([fast._carrier(480, SR) for _ in range(20)])
-        n = np.arange(1, len(got) + 1)
-        ph = 2 * np.pi * freq / SR * n
-        k = np.arange(1, int(min(fast.HI_HZ, SR * 0.42) / freq) + 1)[:, None]
-        want = (np.sin(k * ph) / k).sum(0) * (2 / np.pi)
-        assert np.max(np.abs(got - want)) < 3e-4 * np.max(np.abs(want))
-
-
 @pytest.fixture
 def light_off():
     yield
     voicefx.set_light(False)
-
-
-def test_use_less_cpu_reaches_every_effect_on_the_next_block(light_off, legacy_fx):
-    """Use less CPU (lite mode's): the chain tells its effects on the next mic block,
-    and back again; the robot then has half the bands, the reverb half its lines."""
-    chain = VoiceChain()
-    chain.configure(spec_for(robot={"freq": 100}, reverb={"mix": 0.3}))
-    x = np.stack([_vowel(secs=0.2)] * 2, 1)[:480]
-    chain.process(x, SR)
-    eff = {e.type: e for e in chain._effects}
-    assert eff["robot"].bands == 16 and eff["reverb"]._in_use() == (8, 4)
-    voicefx.set_light(True)
-    y = chain.process(x, SR)
-    assert all(e.light for e in chain._effects)
-    assert eff["robot"].bands == 8 and eff["reverb"]._in_use() == (4, 2)
-    assert np.all(np.isfinite(y)) and not chain.errors
-    voicefx.set_light(False)
-    chain.process(x, SR)
-    assert eff["robot"].bands == 16 and not any(e.light for e in chain._effects)
 
 
 def test_an_add_on_effect_without_the_switch_keeps_running(light_off):
@@ -1246,6 +1085,8 @@ def test_animals_answer_a_voice_with_their_own_pitch(kind, lo, hi):
 
 @pytest.mark.parametrize("kind", ["cat", "dog", "goat", "duck", "pig", "sheep", "cow",
                                   "farm"])
+
+
 def test_animals_never_blast_on_a_loud_steady_input(kind):
     # a hum or a held tone at -3 dBFS: the call follows you only up to a shout
     x = np.full(RATE, 0.7, np.float32) * np.sign(sine(200, 1.0))
@@ -1276,13 +1117,6 @@ def test_glitch_at_zero_is_a_passthrough_and_keeps_the_length():
     assert len(y) == len(x) and np.all(np.isfinite(y))
     assert np.max(np.abs(y - x)) > 0.05                   # it did glitch
     assert np.max(np.abs(y)) <= np.max(np.abs(x)) * 1.01  # replays you, never louder
-
-
-def test_glitch_only_glitches_while_you_talk(legacy_fx):
-    quiet = (np.random.default_rng(0).standard_normal(RATE * 3) * 1e-4).astype(np.float32)
-    e = REGISTRY["glitch"](RATE, {"amount": 1, "length": 80})
-    run_blocks(e, quiet, 480)
-    assert e.slice is None and e.total == 0
 
 
 def test_distortion_talk_gate_mutes_the_hiss_between_words():
@@ -1324,17 +1158,6 @@ def _calls(monkeypatch, kind, n=3, secs=0.8, hz=600.0):
     monkeypatch.setitem(critters._calls, kind, tuple(tone.copy() for _ in range(n)))
 
 
-def _starts(e, x, block=480):
-    """Run x through e; the blocks where a recorded call started."""
-    out, starts = [], []
-    for i in range(0, len(x) - block + 1, block):
-        before = e.played
-        out.append(e.run(x[i:i + block], RATE))
-        if e.played < before:
-            starts.append(i // block)
-    return np.concatenate(out), starts
-
-
 def test_picking_cat_fetches_its_recordings_in_the_background(monkeypatch):
     from soundboard.voicefx import critters
     asked = []
@@ -1344,81 +1167,7 @@ def test_picking_cat_fetches_its_recordings_in_the_background(monkeypatch):
     assert asked == ["cat"]
 
 
-def test_a_meow_is_held_through_short_syllables(monkeypatch, legacy_fx):
-    """The meows were "way too quick": a new syllable doesn't cut a meow until it's
-    had HOLD_S, and a meow plays to its end even after you stop."""
-    _calls(monkeypatch, "cat", secs=0.8)
-    x = np.zeros(int(RATE * 2.5), np.float32)
-    for k in range(6):                               # six quick syllables, 0.2 s apart
-        a = int(RATE * (0.1 + 0.2 * k))
-        x[a:a + int(RATE * 0.12)] = sine(130, 0.12)
-    e = REGISTRY["cat"](RATE, defaults("cat"))
-    y, starts = _starts(e, x)
-    gaps = np.diff(starts) * 0.01
-    assert len(starts) == 2 and np.all(gaps >= e.HOLD_S), starts
-    after = y[int(RATE * 1.4):int(RATE * 1.8)]       # you've stopped: the meow goes on
-    assert np.sqrt(np.mean(after ** 2)) > 0.01
-
-
-def test_dog_barks_each_syllable_with_a_recording(monkeypatch, legacy_fx):
-    _calls(monkeypatch, "dog", secs=0.3, hz=400)
-    x = np.zeros(int(RATE * 1.8), np.float32)
-    for k in range(3):
-        a = int(RATE * (0.1 + 0.6 * k))
-        x[a:a + int(RATE * 0.2)] = sine(140, 0.2)
-    e = REGISTRY["dog"](RATE, defaults("dog"))
-    y, starts = _starts(e, x)
-    assert len(starts) == 3
-    assert abs(dominant_hz(y) - 400) < 20             # the recording, not your voice
-    assert np.max(np.abs(y)) < 1.0
-
-
-def test_recorded_calls_follow_your_loudness_and_tune(monkeypatch, legacy_fx):
-    _calls(monkeypatch, "dog", secs=0.3, hz=400)
-    def bark(amp, f0):
-        x = np.zeros(int(RATE * 0.6), np.float32)
-        x[4800:4800 + 9600] = sine(f0, 0.2, amp=amp)
-        e = REGISTRY["dog"](RATE, {"note": 0, "follow": 1, "mix": 1})
-        e.home, e.heard = 12 * np.log2(140), 1000      # your usual pitch: 140 Hz
-        return _starts(e, x)[0]
-    quiet, loud = bark(0.02, 140), bark(0.2, 140)
-    assert np.sqrt(np.mean(loud ** 2)) > 4 * np.sqrt(np.mean(quiet ** 2))
-    up = bark(0.2, 140 * 2 ** (4 / 12))               # you 4 semitones up: so is the bark
-    assert abs(dominant_hz(up) - 400 * 2 ** (4 / 12)) < 25
-
-
 FARM = ("goat", "duck", "pig", "sheep", "cow")
-
-
-@pytest.mark.parametrize("kind", FARM)
-def test_farm_animals_call_on_each_syllable_and_hold(monkeypatch, kind, legacy_fx):
-    """A long caller (goat, sheep, cow) holds its call through quick syllables; a
-    short one (duck, pig) answers every one. Either way, each call is a recording
-    and it starts only after HOLD_S."""
-    _calls(monkeypatch, kind, secs=1.2, hz=500)
-    x = np.zeros(int(RATE * 3.0), np.float32)
-    for k in range(10):                              # ten quick syllables, 0.25 s apart
-        a = int(RATE * (0.1 + 0.25 * k))
-        x[a:a + int(RATE * 0.12)] = sine(130, 0.12)
-    e = REGISTRY[kind](RATE, defaults(kind))
-    y, starts = _starts(e, x)
-    assert np.all(np.diff(starts) * 0.01 >= e.HOLD_S - 1e-9), starts
-    if e.HOLD_S < 0.25:
-        assert len(starts) == 10
-    else:
-        assert 2 <= len(starts) <= 5
-    assert abs(dominant_hz(y) - 500) < 25             # the recording, not your voice
-    assert np.max(np.abs(y)) < 1.0
-
-
-@pytest.mark.parametrize("kind", FARM)
-def test_farm_animals_follow_your_loudness(monkeypatch, kind, legacy_fx):
-    _calls(monkeypatch, kind, secs=0.5, hz=500)
-    def call(amp):
-        x = np.zeros(int(RATE * 0.8), np.float32)
-        x[4800:4800 + 9600] = sine(140, 0.2, amp=amp)
-        return _starts(REGISTRY[kind](RATE, defaults(kind)), x)[0]
-    assert np.sqrt(np.mean(call(0.2) ** 2)) > 4 * np.sqrt(np.mean(call(0.02) ** 2))
 
 
 @pytest.mark.parametrize("kind", FARM)
@@ -1445,34 +1194,6 @@ def test_every_farm_voice_has_pinned_recordings_and_a_group():
             assert src.url.startswith("https://") and len(src.sha256) == 64 and src.cuts
 
 
-def test_farm_is_a_different_animal_each_syllable_and_the_odd_surprise(monkeypatch, legacy_fx):
-    """Farm: each syllable a different animal from the five (never the same twice in
-    a row), now and then the cowbell or the donkey, each call held as long as its
-    own animal's."""
-    for k, hz in zip((*FARM, "cowbell", "donkey"), (300, 400, 500, 600, 700, 900, 250)):
-        _calls(monkeypatch, k, n=2, secs=0.15, hz=hz)
-    x = np.zeros(RATE * 80, np.float32)
-    for k in range(200):                             # two hundred syllables, 0.4 s apart
-        a = int(RATE * (0.1 + 0.4 * k))
-        x[a:a + int(RATE * 0.12)] = sine(130, 0.12)
-    e = REGISTRY["farm"](RATE, defaults("farm"))
-    e.rng = np.random.default_rng(1)
-    kinds, holds = [], []
-    for i in range(0, len(x) - 479, 480):
-        before = e.played
-        e.run(x[i:i + 480], RATE)
-        if e.played < before:
-            kinds.append(e._kind)
-            holds.append(e.hold)
-    extras = ("cowbell", "donkey")
-    animals = [k for k in kinds if k not in extras]
-    assert len(kinds) > 80 and set(animals) == set(FARM)   # (a moo skips a syllable)
-    assert 4 <= kinds.count("cowbell") <= 40 and 2 <= kinds.count("donkey") <= 30
-    assert not any(a == b and a not in extras for a, b in zip(kinds, kinds[1:]))
-    for k, h in zip(kinds, holds):
-        assert h == (REGISTRY[k].HOLD_S if k not in extras else e.EXTRAS[k][1])
-
-
 def test_farm_waits_for_an_animal_and_fetches_them_all(monkeypatch):
     from soundboard.voicefx import critters
     asked = []
@@ -1483,46 +1204,12 @@ def test_farm_waits_for_an_animal_and_fetches_them_all(monkeypatch):
     assert REGISTRY["farm"](RATE, defaults("farm"))._recordings() is None
 
 
-def _line(sentences=1, syllables=5):
-    """Sentences of short syllables 0.25 s apart, 0.7 s of quiet between sentences."""
-    parts = []
-    for _s in range(sentences):
-        for _k in range(syllables):
-            parts += [sine(140, 0.15), np.zeros(int(RATE * 0.1), np.float32)]
-        parts.append(np.zeros(int(RATE * 0.6), np.float32))
-    return np.concatenate([np.zeros(int(RATE * 0.1), np.float32), *parts])
-
-
-@pytest.mark.parametrize("kind", ["dog", "duck"])
-def test_how_many_calls_goes_from_every_syllable_to_one_a_sentence(monkeypatch, kind, legacy_fx):
-    _calls(monkeypatch, kind, secs=0.1, hz=500)
-    def count(c, sentences=1):
-        e = REGISTRY[kind](RATE, {**defaults(kind), "calls": c})
-        return len(_starts(e, _line(sentences))[1])
-    assert count(0) == 5                              # today: one a syllable
-    assert count(1) == 1                              # one a sentence
-    assert count(1, sentences=2) == 2                 # (a pause starts the next)
-    assert 1 <= count(0.5) <= 5
-
-
 def test_how_many_calls_and_length_default_to_today():
     for kind in ("cat", "dog", "goat", "duck", "pig", "sheep", "cow", "farm"):
         old = REGISTRY[kind](RATE, {"note": 0, "follow": 0.7, "mix": 1})   # saved before
         assert old.p["calls"] == 0 and old.p["length"] == 1
     assert REGISTRY["monk"](RATE, {"note": 0, "follow": 0.55, "words": 0.3,
                                    "mix": 1}).p["calls"] == 0
-
-
-def test_singing_monk_sings_fewer_longer_notes(monkeypatch, legacy_fx):
-    def notes(c):
-        e = REGISTRY["monk"](RATE, {**defaults("monk"), "calls": c})
-        x, n, last = _line(), 0, 0.0
-        for i in range(0, len(x) - 479, 480):
-            e.run(x[i:i + 480], RATE)
-            n += e.since < last
-            last = e.since
-        return n
-    assert notes(0) >= 5 and notes(1) == 1
 
 
 def test_call_length_stretches_without_moving_the_pitch():
@@ -1681,17 +1368,6 @@ def test_chorus_voice_count_defaults_survives_save_and_handles_empty_blocks():
         np.testing.assert_allclose(y[-480:], 0.3, atol=1e-7)
 
 
-def test_harmony_two_voices_sound_as_before(legacy_fx):
-    Harmony, PitchShift = legacy_fx["harmony"], legacy_fx["pitch"]
-    x = _speech_like()
-    y = run_blocks(Harmony(RATE, {"first": 4, "second": 7, "level": 0.7}), x, 480)
-    a, b = PitchShift(RATE, {"semitones": 4}), PitchShift(RATE, {"semitones": 7})
-    wait = len(Harmony(RATE).hist)
-    held = np.r_[np.zeros(wait, np.float32), x][:len(x)]
-    want = held + (run_blocks(a, x, 480) + run_blocks(b, x, 480)) * np.float32(0.35)
-    np.testing.assert_allclose(y, want, atol=1e-5)
-
-
 def test_harmony_four_voices_add_all_four_intervals():
     y = run_blocks(REGISTRY["harmony"](RATE, {"voices": 4, "first": 4, "second": 7,
                                               "third": 12, "fourth": -5, "level": 1}),
@@ -1700,21 +1376,6 @@ def test_harmony_four_voices_add_all_four_intervals():
         want = 200 * 2 ** (st / 12)
         assert abs(_peak_hz(y, want * 0.95, want * 1.05) - want) < want * 0.03
     assert abs(_peak_hz(y, 190, 210) - 200) < 5           # your own voice is still there
-
-
-def test_harmony_voice_count_changes_fade_and_stay_steady(legacy_fx):
-    Harmony = legacy_fx["harmony"]
-    h = Harmony(RATE, {"voices": 2, "level": 1})
-    x = sine(200, 0.5)
-    outs = []
-    for count in (2, 4, 3, 2, 4, 2):
-        h.set_values({"voices": count, "level": 1})
-        outs.append(run_blocks(h, x, 480))
-    y = np.concatenate(outs)
-    assert np.isfinite(y).all() and np.max(np.abs(y)) < 2.0
-    # no step at a block edge bigger than the voice itself moves in one sample
-    assert np.max(np.abs(np.diff(y))) < 0.2
-    assert h.gain[2] is None and h.gain[3] is None    # left out: not running
 
 
 def test_harmony_voice_count_survives_save():

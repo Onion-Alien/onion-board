@@ -387,3 +387,72 @@ def test_mic_arrow_sits_right_after_the_words(window):  # noqa: F811
     r.finish("")
     _settle()
     assert lbl.text() == "My mic" and 0 < gap() <= 8
+
+
+def test_speaker_popup_switches_output_device(window):  # noqa: F811
+    """Sounds for others' pop-up has a speaker output dropdown mirroring Setup's Play on."""
+    w = window
+    w.resize(1500, 860)
+    w.show()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    w.cb_mon.blockSignals(True)
+    w.cb_mon.clear()
+    w.cb_mon.addItem("(none)", None)
+    w.cb_mon.addItem("Headphones (Realtek)", "Headphones (Realtek)")
+    w.cb_mon.addItem("Desk Speakers", "Desk Speakers")
+    w.cb_mon.setCurrentIndex(1)
+    w.cb_mon.blockSignals(False)
+    pump()
+
+    b = w.vol_presets
+    assert b.device_box is not None
+    assert b.driver_lbl is None
+    b.open_pop()
+    pump()
+    assert b.device_box.count() == 3
+    assert b.device_box.currentData() == "Headphones (Realtek)"
+
+    b.device_box.setCurrentIndex(2)
+    b.device_box.activated.emit(2)
+    pump()
+    assert w.cb_mon.currentData() == "Desk Speakers"
+    assert w.cfg.mon_device == "Desk Speakers"
+    b.pop.hide()
+
+
+def test_mic_popup_switches_mic_and_shows_driver_status(window, monkeypatch):  # noqa: F811
+    """My mic's pop-up has a mic dropdown and a green/red driver installed indicator
+    that updates when switching between mics."""
+    from soundboard.mic import directmic
+
+    w = window
+    w.resize(1500, 860)
+    w.show()
+    w.cb_mic.blockSignals(True)
+    w.cb_mic.clear()
+    w.cb_mic.addItem("HyperX QuadCast", "HyperX QuadCast")
+    w.cb_mic.addItem("Webcam Mic", "Webcam Mic")
+    w.cb_mic.setCurrentIndex(0)
+    w.cb_mic.blockSignals(False)
+    w.cfg.mic_device = "HyperX QuadCast"
+    monkeypatch.setattr(directmic, "status",
+                        lambda name=None: "ready" if name == "HyperX QuadCast" else "other")
+    pump()
+
+    b = w.mic_presets
+    assert b.device_box is not None and b.driver_lbl is not None and b.driver_icon is not None
+    b.open_pop()
+    pump()
+    assert b.device_box.currentData() == "HyperX QuadCast"
+    assert b.driver_lbl.isVisible() and b.driver_icon.isVisible()
+    assert b.driver_lbl.text() == "Driver installed"
+    assert b.driver_lbl.property("tone") == "ok"
+
+    b.device_box.setCurrentIndex(1)
+    b.device_box.activated.emit(1)
+    pump()
+    assert w.cb_mic.currentData() == "Webcam Mic"
+    assert w.cfg.mic_device == "Webcam Mic"
+    assert b.driver_lbl.text() == "Driver not installed"
+    assert b.driver_lbl.property("tone") == "error"
+    b.pop.hide()

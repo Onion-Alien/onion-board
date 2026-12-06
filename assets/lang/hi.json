@@ -5773,5 +5773,8 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "जब तक यह शुरू नहीं होता, तुम्हारे साउंड नहीं चल सकते। Onion Board दोबारा इंस्टॉल करने से यह आमतौर पर ठीक हो जाता है।",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "छोटे विवरण से आवाज़ बनाने के लिए वॉइस में \"आवाज़ बताएँ\" पर क्लिक करें, 20 नई AI आवाज़ें और 21 नए ऑफ़लाइन प्रीसेट आज़माएँ, और आवाज़ संपादित करें में पूरा सिग्नल फ़्लो देखें।",
   "Repeat": "दोहराएँ",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "अभी बज रही आवाज़ और आगे बजाई गई आवाज़ें, खत्म होते ही फिर से शुरू होती हैं, जब तक आप उन्हें रोकें नहीं"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "अभी बज रही आवाज़ और आगे बजाई गई आवाज़ें, खत्म होते ही फिर से शुरू होती हैं, जब तक आप उन्हें रोकें नहीं",
+  "Driver installed": "ड्राइवर इंस्टॉल है",
+  "Driver not installed": "ड्राइवर इंस्टॉल नहीं है",
+  "Speaker output": "स्पीकर आउटपुट"
 }

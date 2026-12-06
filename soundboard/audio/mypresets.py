@@ -1,6 +1,6 @@
 """Your own presets: what Live controls or Edit sound → Effects has on now, saved under
 a name, so one click puts it all back. Live controls' show as chips after its built-in
-ones (livefx.PRESETS) and in Edit sound's Preset box too (soundfx.from_live); a sound's
+ones (liveknobs.PRESETS) and in Edit sound's Preset box too (soundfx.from_live); a sound's
 only in the Preset box (soundfx.PRESETS). Edit sound saves a "live" one when Live
 controls can play it (soundfx.to_live), so it shows in both.
 
@@ -10,7 +10,7 @@ They live in %APPDATA%\\OnionBoard\\my-presets.json, a file older versions never
      "live": [{"name": "Party", "speed": 1.2, "pitch": 0, "keep": 1, "bass": 6, ...}],
      "sound": [{"name": "Radio demon", "fx": {...soundfx settings...}}]}
 
-A live one holds the speed, pitch and keep pitch with the effect knobs (livefx.clean:
+A live one holds the speed, pitch and keep pitch with the effect knobs (liveknobs.clean:
 only those off 0) and the volume; a sound's holds soundfx's settings without the trim,
 the voice and Live controls' effects (those belong to the sound, not the preset).
 """
@@ -21,7 +21,7 @@ import logging
 import os
 from pathlib import Path
 
-from soundboard.audio import livefx, soundfx
+from soundboard.audio import liveknobs, soundfx
 from soundboard.sounds import library
 
 log = logging.getLogger(__name__)
@@ -51,7 +51,7 @@ def clean_live(raw) -> dict:
     except (TypeError, ValueError):
         return {}
     return {"speed": round(speed, 3), "pitch": round(pitch, 2),
-            "keep": 1 if raw.get("keep", 1) else 0, **livefx.clean(raw)}
+            "keep": 1 if raw.get("keep", 1) else 0, **liveknobs.clean(raw)}
 
 
 def clean_sound(raw) -> dict:

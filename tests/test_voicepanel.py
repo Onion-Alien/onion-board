@@ -2297,6 +2297,37 @@ def test_save_as_sound_words_dont_hold_the_say_bar_wide(qapp, monkeypatch):
         p.shutdown()
         p.deleteLater()
 
+def test_say_bar_fit_settles_when_nothing_changes(qapp, monkeypatch):
+    """Fitting the Say bar sets no text when the fit is the same: setting one asks for a
+    new layout pass, and the bar fitted itself again on every pass of the event loop."""
+    import time
+    from soundboard.ui.voice import speechsay
+    from soundboard.ui.voice.voicepanel import VoicePanel
+    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
+    calls = []
+    real = speechsay.SpeechSay._fit_say_bar
+    monkeypatch.setattr(speechsay.SpeechSay, "_fit_say_bar",
+                        lambda self: (calls.append(1), real(self)))
+    p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}},
+                   {"voice": "Microsoft Zira Desktop"})
+    try:
+        p.show_tab("speak")
+        p.resize(1200, 700)
+        p.show()
+        process_events(qapp, lambda: False, 0.3)
+        calls.clear()
+        end = time.perf_counter() + 0.5
+        while time.perf_counter() < end:
+            qapp.processEvents()
+        assert len(calls) <= 1
+        p.resize(600, 700)   # still fits to a new width
+        process_events(qapp, lambda: False, 0.2)
+        assert p.speech.b_keep.text() == "" and p.speech.b_reader.text() == ""
+    finally:
+        p.shutdown()
+        p.deleteLater()
+
+
 def test_voice_reload_and_install_keep_focus(panel, qapp, monkeypatch):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
