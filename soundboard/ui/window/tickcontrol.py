@@ -49,6 +49,7 @@ class TickControl(Controller):
         super().__init__(mw)
         self._tick_n = 0                  # ticks since start (the watchdog runs ~once a second)
         self._tick_busy = True            # something moves with the tick (see _busy)
+        self._tick_voice = False          # ...and it's only your voice on the meters
         self._pads_lit: set[str] = set()  # pads showing a sound (see _tick_visuals)
         self._sounds_live = False         # the Sounds tab's live dot is shown
         self._was_playing = False         # transition tracking so idle ticks skip redundant work
@@ -65,6 +66,10 @@ class TickControl(Controller):
             if not appstate.active() and not over_game:   # ...and 4 behind a game, like
                 return TICK_IDLE_MS                        # the other meters there
             return TICK_LITE_QUIET_MS if lite.on() else TICK_QUIET_MS
+        if self._tick_voice and not appstate.active() and not over_game:
+            # only your voice moves the meters, with another program in front: the
+            # quiet pace (the meters still follow it, 10 times a second)
+            return TICK_LITE_QUIET_MS if lite.on() else TICK_QUIET_MS
         # Visible and busy: meters stay smooth even when a game has focus.
         return TICK_LITE_MS if lite.on() else TICK_MS
 
@@ -72,8 +77,8 @@ class TickControl(Controller):
         """A sound started or resumed: full pace now, not after a quiet tick (auto
         push-to-talk presses its key from the tick)."""
         mw = self.mw
-        if not self._tick_busy:
-            self._tick_busy = True
+        if not self._tick_busy or self._tick_voice:
+            self._tick_busy, self._tick_voice = True, False
             pace = self._tick_pace()
             if mw.timer.interval() != pace and not mw._shut_down:
                 mw.timer.start(pace)
@@ -87,9 +92,12 @@ class TickControl(Controller):
         radio, a meter or the mic level still showing. The mic only counts while it
         hears a voice (LEVEL_VOICE): most mics hear the room above LEVEL_QUIET, which
         kept the tick at full pace for as long as the window was open; the room's
-        meters follow at the quiet pace. In lite mode the mic doesn't count at all."""
+        meters follow at the quiet pace. In lite mode the mic doesn't count at all.
+        Busy with your voice alone sets _tick_voice (_tick_pace: the quiet pace behind
+        another program)."""
         mw = self.mw
         e = mw.engine
+        self._tick_voice = False
         if (any(not paused for _p, paused in playing.values())
                 or mw.radio.is_active() or bool(e.aux)):
             return True
@@ -97,7 +105,9 @@ class TickControl(Controller):
             return True
         if lite.on():   # (what others hear is the mic too, with nothing playing)
             return False
-        return max(e.level_main, e.level_mic if e.mic_stream is not None else 0.0) > LEVEL_VOICE
+        voice = max(e.level_main, e.level_mic if e.mic_stream is not None else 0.0) > LEVEL_VOICE
+        self._tick_voice = voice
+        return voice
 
     def _set_tick_rate(self, *__):
         mw = self.mw

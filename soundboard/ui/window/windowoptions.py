@@ -12,6 +12,8 @@ from soundboard.i18n import _
 from soundboard.ui.window.windowparts import WindowParts
 log = logging.getLogger("soundboard.ui.window.mainwindow")
 
+QUIET_SAVE_MS = 10_000   # _save_quietly: where you were, saved at most this late
+
 
 class WindowOptions(WindowParts):
     """MainWindow's option setters and saving (a mixin)."""
@@ -24,16 +26,20 @@ class WindowOptions(WindowParts):
         self._save_later()
 
     # ------------------------------------------------------------------ settings
-    def set_option(self, attr: str, v):
+    def set_option(self, attr: str, v, quiet: bool = False):
         """Change one config value (mirrored onto the engine when it has the same
         attribute) and save shortly after. The small public surface the Settings
-        window and dialogs use."""
+        window and dialogs use. `quiet`: only where you were (the open tab), saved
+        with the next save or QUIET_SAVE_MS after (_save_quietly)."""
         setattr(self.cfg, attr, v)
         if attr in ("playing_background", "playing_background_opacity"):
             self.transctl._update_playing_background(self.engine.playing())
         if hasattr(self.engine, attr):
             setattr(self.engine, attr, v)
-        self._save_later()
+        if quiet:
+            self._save_quietly()
+        else:
+            self._save_later()
 
     def light_voice_on(self) -> bool:
         """Use less CPU for the voice features: the switch's choice, or lite mode's."""
@@ -58,10 +64,18 @@ class WindowOptions(WindowParts):
     def _save_later(self):
         self._save_timer.start(100)   # short: a crash loses at most this much
 
+    def _save_quietly(self):
+        """Save what only says where you were (the open tab) with the next save, or
+        QUIET_SAVE_MS after the first such change: saved 0.1 s after each, clicking
+        through the tabs wrote the whole settings file every time. Quitting saves it."""
+        if not self._quiet_save.isActive():
+            self._quiet_save.start()
+
     def _save_now(self, then=None):
         """The debounced save: the settings are copied now and written on the saver's
         thread (library.Saver), then _on_saved says how it went. `then(ok)` is called on
         the UI thread once this copy (or a newer one) is written, or failed to be."""
+        self._quiet_save.stop()   # (this copy has it)
         self._saver.cfg = self.cfg
         self._saver.save(then)
 

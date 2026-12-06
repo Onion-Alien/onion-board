@@ -197,7 +197,8 @@ def discard(p: Path) -> None:
 
 
 def import_file(src: str, color: str, name: str = "",
-                folder: str = MY_SOUNDS, *, copy: bool = True) -> tuple[SoundMeta, np.ndarray]:
+                folder: str = MY_SOUNDS, *, copy: bool = True,
+                fp: str = "") -> tuple[SoundMeta, np.ndarray]:
     """Decode, optionally bring into the library, and return metadata + int16 audio.
     `copy=False` links a persistent local source without changing its format. Both
     modes populate the same decoded cache; temporary sources must keep `copy=True`.
@@ -211,8 +212,11 @@ def import_file(src: str, color: str, name: str = "",
     (stored_ext()): a 300 MB video used to be copied whole, and the library stays
     playable if ffmpeg goes away. So is a file libsndfile reads under a name outside
     AUDIO_EXTS (.au, .caf, .w64…): only those come back in from a backup
-    (soundboard.core.backup)."""
+    (soundboard.core.backup).
+    `fp`: `src`'s fingerprint() when the caller has it already (an import checks it
+    first): read again from the file otherwise."""
     sid = uuid.uuid4().hex[:10]
+    fp = fp or fingerprint(src)
     srcp = Path(src)
     name = name.strip() or srcp.stem.replace("_", " ").strip()
     smaller = copy and decoding.shrinks(srcp)   # re-saved at the picked quality
@@ -237,7 +241,7 @@ def import_file(src: str, color: str, name: str = "",
             meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
-                             fingerprint=fingerprint(src))
+                             fingerprint=fp)
             if got.audio is None:   # it plays from its file (sounds.stream): no cache
                 return meta, decoding.load_original(meta)
             return meta, got.audio
@@ -260,7 +264,7 @@ def import_file(src: str, color: str, name: str = "",
         # Only persistent local files may use this path; temporary imports must copy.
         meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
                          file=str(srcp.absolute()), color=color, level_gain=level_gain(data),
-                         duration=len(data) / SR, fingerprint=fingerprint(src))
+                         duration=len(data) / SR, fingerprint=fp)
         return meta, store_cached(sid, data)
     try:
         dest = new_file(name, stored_ext() if convert else srcp.suffix, folder)
@@ -270,7 +274,7 @@ def import_file(src: str, color: str, name: str = "",
             shutil.copy2(srcp, dest)
         meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
                          file=str(dest), color=color, level_gain=level_gain(data),
-                         duration=len(data) / SR, fingerprint=fingerprint(src))
+                         duration=len(data) / SR, fingerprint=fp)
         return meta, store_cached(sid, data)
     except Exception as e:
         log.warning("couldn't copy %s into the library", src, exc_info=True)

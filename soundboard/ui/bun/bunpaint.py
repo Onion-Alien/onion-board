@@ -7,7 +7,7 @@ import math
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
 from soundboard.ui.kit import theme
@@ -291,18 +291,28 @@ class BunnyPaint(_Base):
     def _bubble(self, p: QPainter, text: str, body: QRectF):
         """A comic speech bubble beside his face, its tail pointing at his mouth (Hoot's
         style; the same in the games and Bun mode: ui/bun/bunbubble.py)."""
-        f = QFont(self.font())
-        # (growing slower than he does: a big Bun's words were bigger than his head)
-        f.setPixelSize(max(9, round(14 * (self.bun_h / 110) ** 0.5)))
-        f.setBold(True)
-        p.setFont(f)
-        fm = p.fontMetrics()
         room = self.width() - 20
-        lines = bunbubble.wrap(fm, text, min(room, bunbubble.side_room(body, self.width())))
-        tw = max(fm.horizontalAdvance(t) for t in lines)
+        fit = min(room, bunbubble.side_room(body, self.width()))
+        # The font, the lines and their width are kept while nothing they depend on
+        # changes: making the font and measuring the words again was a good part of
+        # each frame the bubble shows (60 a second), and his sway moves `fit` by less
+        # than a pixel.
+        key = (text, self.bun_h, self.font().key(), room, math.floor(fit))
+        kept = getattr(self, "_bubble_kept", None)
+        if kept is None or kept[0] != key:
+            f = QFont(self.font())
+            # (growing slower than he does: a big Bun's words were bigger than his head)
+            f.setPixelSize(max(9, round(14 * (self.bun_h / 110) ** 0.5)))
+            f.setBold(True)
+            fm = QFontMetrics(f, self)   # (as the painter measures it on this widget)
+            lines = bunbubble.wrap(fm, text, math.floor(fit))
+            kept = (key, f, lines, max(fm.horizontalAdvance(t) for t in lines), fm.height())
+            self._bubble_kept = kept
+        _key, f, lines, tw, line_h = kept
         if tw > room:
             return   # no room for the whole line: say nothing rather than half of it
-        bw, bh = tw + 2 * bunbubble.PAD, fm.height() * len(lines) + 2 * bunbubble.PAD - 4
+        p.setFont(f)
+        bw, bh = tw + 2 * bunbubble.PAD, line_h * len(lines) + 2 * bunbubble.PAD - 4
         bunbubble.draw(p, bunbubble.beside(body, bw, bh, self.width()), "\n".join(lines), body)
 
     def _paint_puffs(self, p: QPainter):

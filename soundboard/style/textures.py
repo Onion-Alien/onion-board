@@ -312,47 +312,86 @@ AURORA = (((0.12, 0.0, 0.55), "accent", 0.22), ((0.95, 1.05, 0.6), "accent2", 0.
           ((0.6, 0.35, 0.45), "accent", 0.07))
 
 
-# A radial glow has no sharp edges. Scale its small square at paint time so its
-# radius stays circular even when the window's aspect ratio changes.
-_GLOW_SIDE = 128
-_glow_cache: OrderedDict[tuple[str, float], QPixmap] = OrderedDict()
+# Cached glow pixmaps keyed by (w, h, dpr, light, accent, accent2) so repaints blit
+# instead of rasterising three full-window radial gradients on every paintEvent. Kept
+# to _GLOW_CACHE_BYTES, not a count: a full window is ~8-35 MB, and eight of them (one
+# per size a resize passed through) stayed in RAM for good; the many small Appearance
+# previews fit beside the window's without pushing it out.
+_GLOW_CACHE_MAX = 64
+_GLOW_CACHE_BYTES = 40 * 2**20
+_GLOW_MAX_SIDE = 4096
+_GLOW_ONE_THEME_PX = 400 * 300   # this big or bigger: one theme's picture kept per size
+_glow_cache: OrderedDict[tuple[int, int, float, bool, str, str], QPixmap] = OrderedDict()
 
 
-def _glow_pixmap(colour: str, alpha: float) -> QPixmap:
-    key = (colour, alpha)
+def discard_glow_size(width: int, height: int) -> None:
+    """Release the old window background on resize. Keep pictures at other sizes
+    available for surfaces such as the Appearance previews."""
+    for key in list(_glow_cache):
+        if key[:2] == (width, height):
+            del _glow_cache[key]
+
+
+def _paint_glow_direct(p: QPainter, rect, origin: QPointF, width: float, height: float,
+                       light: bool, tk: dict[str, str]) -> None:
+    side = max(width, height)
+    for (cx, cy, r), key, strength in AURORA:
+        g = QRadialGradient(QPointF(origin.x() + cx * width, origin.y() + cy * height),
+                            r * side)
+        c = QColor(tk[key])
+        c.setAlphaF(strength * (0.55 if light else 1.0))
+        g.setColorAt(0, c)
+        g.setColorAt(1, QColor(0, 0, 0, 0))
+        p.fillRect(rect, QBrush(g))
+
+
+def _glow_pixmap(w: int, h: int, dpr: float, light: bool, tk: dict[str, str]) -> QPixmap:
+    key = (w, h, round(dpr, 2), light, tk["accent"], tk["accent2"])
     pm = _glow_cache.get(key)
-    if pm is None:
-        pm = QPixmap(_GLOW_SIDE, _GLOW_SIDE)
-        pm.fill(Qt.GlobalColor.transparent)
-        radius = _GLOW_SIDE / 2
-        gradient = QRadialGradient(QPointF(radius, radius), radius)
-        tint = QColor(colour)
-        tint.setAlphaF(alpha)
-        gradient.setColorAt(0, tint)
-        gradient.setColorAt(1, QColor(0, 0, 0, 0))
-        painter = QPainter(pm)
-        painter.fillRect(pm.rect(), QBrush(gradient))
-        painter.end()
-        _glow_cache[key] = pm
-        if len(_glow_cache) > 12:
-            _glow_cache.popitem(last=False)
-    else:
+    if pm is not None:
         _glow_cache.move_to_end(key)
+        return pm
+    pm = QPixmap(max(1, round(w * dpr)), max(1, round(h * dpr)))
+    pm.setDevicePixelRatio(dpr)
+    pm.fill(Qt.GlobalColor.transparent)
+    gp = QPainter(pm)
+    try:
+        _paint_glow_direct(gp, QRectF(0, 0, w, h), QPointF(0, 0), float(w), float(h), light, tk)
+    finally:
+        gp.end()
+    if w * h >= _GLOW_ONE_THEME_PX:   # a window's: the theme before's isn't drawn again
+        for old in [k for k in _glow_cache if k[:3] == key[:3]]:
+            del _glow_cache[old]   # (small previews show many themes at one size: kept)
+    _glow_cache[key] = pm
+    total = sum(_pixmap_bytes(v) for v in _glow_cache.values())
+    while len(_glow_cache) > 1 and (len(_glow_cache) > _GLOW_CACHE_MAX
+                                    or total > _GLOW_CACHE_BYTES):
+        total -= _pixmap_bytes(_glow_cache.popitem(last=False)[1])   # (never the new one)
     return pm
+
+
+def _pixmap_bytes(pm: QPixmap) -> int:
+    return pm.width() * pm.height() * 4
 
 
 def paint_glow(p: QPainter, rect, origin: QPointF, width: float, height: float,
                tk: dict[str, str] | None = None) -> None:
-    """Paint the theme's three soft radial gradients aligned to the window."""
+    """Textured's soft glow of theme `tk`'s two accent colours (default: the current
+    theme), over a window background already painted, aligned to the window's
+    `origin` and size."""
     tk = hooks.palette() if tk is None else tk
-    opacity = 0.55 if is_light_colour(tk["bg"]) else 1.0
-    side = max(width, height)
-    p.save()
-    p.setClipRect(QRectF(rect), Qt.ClipOperation.IntersectClip)
-    p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-    for (cx, cy, scale), key, strength in AURORA:
-        pm = _glow_pixmap(tk[key], opacity * strength)
-        r = side * scale
-        dest = QRectF(origin.x() + cx * width - r, origin.y() + cy * height - r, 2 * r, 2 * r)
-        p.drawPixmap(dest, pm, QRectF(pm.rect()))
-    p.restore()
+    light = is_light_colour(tk["bg"])
+    w, h = round(width), round(height)
+    dev = p.device()
+    dpr = (float(dev.devicePixelRatioF())
+           if dev is not None and hasattr(dev, "devicePixelRatioF") else 1.0)
+    r = QRectF(rect)
+    sx, sy = r.x() - origin.x(), r.y() - origin.y()
+    if (w > 0 and h > 0 and max(w, h) <= _GLOW_MAX_SIDE
+            and w * h * dpr * dpr <= _GLOW_MAX_SIDE * _GLOW_MAX_SIDE
+            and sx >= 0 and sy >= 0 and sx + r.width() <= w and sy + r.height() <= h):
+        pm = _glow_pixmap(w, h, dpr, light, tk)
+        src = QRectF(sx * dpr, sy * dpr, r.width() * dpr, r.height() * dpr)
+        p.drawPixmap(r, pm, src)
+        return
+    _paint_glow_direct(p, rect, origin, width, height, light, tk)
