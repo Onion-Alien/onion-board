@@ -185,6 +185,7 @@ def test_load_all_loads_side_by_side_on_a_pc_with_cores(app_dir, monkeypatch):
                               cache_size=SimpleNamespace(emit=lambda *a: None)),
                           cachectl=SimpleNamespace(sleeps=lambda m: False))
     ctl = SimpleNamespace(mw=win, _loading=set(), _load_thread=None, _tidied=True,
+                          _fingerprints={},
                           _live_metas=lambda: list(metas))
     mw.SoundsControl._load_all(ctl)
     ctl._load_thread.join(10)

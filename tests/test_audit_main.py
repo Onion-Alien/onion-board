@@ -193,7 +193,7 @@ def test_a_long_sounds_effects_preview_renders_only_what_plays_first(window, qap
     from tests.conftest import process_events
     monkeypatch.setattr(playbackcontrol, "PREVIEW_WHOLE_S", 2)
     monkeypatch.setattr(playbackcontrol, "PREVIEW_S", 1)
-    long_ = np.zeros((5 * main.SR, 2), np.int16)
+    long_ = np.zeros((5 * playbackcontrol.SR, 2), np.int16)
     window.audio["s0"] = long_
     monkeypatch.setattr(playbackcontrol, "load_original", lambda m: long_)
     monkeypatch.setattr(library, "render_cached", lambda *a, **k: pytest.fail("whole render"))
@@ -202,14 +202,14 @@ def test_a_long_sounds_effects_preview_renders_only_what_plays_first(window, qap
         (sid, len(data))))
     assert window.playctl.preview("s0", fx={"pitch": 5}) == "rendering"
     assert process_events(qapp, lambda: played, timeout=10)
-    assert played == [("s0~fx:preview", main.SR)]
+    assert played == [("s0~fx:preview", playbackcontrol.SR)]
 
 
 def test_a_short_sounds_effects_preview_writes_nothing(window, qapp, monkeypatch):
     """Each effects preview wrote its whole render to the disk, though most are never
     saved: a short sound's is rendered in memory."""
     from tests.conftest import process_events
-    short = np.zeros((2 * main.SR, 2), np.int16)
+    short = np.zeros((2 * playbackcontrol.SR, 2), np.int16)
     window.audio["s0"] = short
     monkeypatch.setattr(playbackcontrol, "load_original", lambda m: short)
     monkeypatch.setattr(library, "render_cached", lambda *a, **k: pytest.fail("written"))

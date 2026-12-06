@@ -64,6 +64,8 @@ def test_playback_step_inside_a_pixel_isnt_painted(qapp):
     s.resize(400, 24)
     s.show()
     s.setValue(50000)
+    from tests.conftest import process_events
+    assert process_events(qapp, lambda: s.paints > 0, timeout=5)   # the first paint landed
     qapp.processEvents()
     s.paints = 0
     s.setValue(50001)   # a hundred-thousandth: the same pixel
