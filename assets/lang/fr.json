@@ -5780,5 +5780,15 @@
   "Pitch wave": "Vague de hauteur",
   "Rollercoaster": "Montagnes russes",
   "Swings up and down": "Monte et descend",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Ta voix monte et descend lentement pendant que tu parles : grave, aiguë, grave, aiguë."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Ta voix monte et descend lentement pendant que tu parles : grave, aiguë, grave, aiguë.",
+  "Gets there after talking for": "Y arrive après avoir parlé",
+  "Pitch slide": "Glissement de hauteur",
+  "Running Out of Steam": "À bout de souffle",
+  "Sinks as you talk": "Descend quand tu parles",
+  "Starts again after a pause of": "Recommence après une pause de",
+  "Starts at": "Commence à",
+  "Ends at": "Finit à",
+  "Helium Leak": "Fuite d'hélium",
+  "Rises as you talk": "Monte quand tu parles",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Plus tu parles, plus ta hauteur glisse. Fais une pause et tout recommence."
 }

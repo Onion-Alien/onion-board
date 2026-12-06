@@ -70,6 +70,11 @@ def _fx_phrase(etype: str, cfg: dict, words: dict[str, str]) -> list[str]:
         bass = float(cfg.get("bass", 0) or 0)
         return [_("Extra bass") if bass >= 2 else _("Less bass") if bass <= -2
                 else _("Tone tweaked")]
+    if etype == "pitch_slide":
+        cls = voicefx.REGISTRY.get(etype)
+        start, end = ((float(cfg.get(q.key, q.default) or 0) for q in cls.params[:2])
+                      if cls is not None else (0.0, 0.0))
+        return [_("Rises as you talk") if end > start else _("Sinks as you talk")]
     if etype in words:
         return [words[etype]]
     cls = voicefx.REGISTRY.get(etype)
@@ -100,7 +105,8 @@ VOICE_ICONS = {"Walkie-talkie": "radio", "Old telephone": "speech",
 # listed here (a new preset) lands in Funny until it's given a group.
 VOICE_GROUPS = (
     ("funny", _("Funny"), ("Chipmunk", "High voice", "Hothead", "Singing monk",
-                           "Underwater", "Drunk", "Rollercoaster", "Choir", "Goblin", "Fairy",
+                           "Underwater", "Drunk", "Rollercoaster", "Running Out of Steam",
+                           "Helium Leak", "Choir", "Goblin", "Fairy",
                            "Nightcore", "Slowed + reverb", "Cat", "Dog",
                            "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm",
                            "Ear destroyer", "Critter chatter", "Fart", "Drum kit",

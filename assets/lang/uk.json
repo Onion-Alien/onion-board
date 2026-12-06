@@ -5896,5 +5896,15 @@
   "Pitch wave": "Хвиля висоти",
   "Rollercoaster": "Американські гірки",
   "Swings up and down": "Вгору й униз",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Висота голосу повільно гойдається, поки ти говориш: низько, високо, низько, високо."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Висота голосу повільно гойдається, поки ти говориш: низько, високо, низько, високо.",
+  "Gets there after talking for": "Доходить туди за час мовлення",
+  "Pitch slide": "Сповзання висоти",
+  "Running Out of Steam": "Батарейка сідає",
+  "Sinks as you talk": "Опускається, поки говориш",
+  "Starts again after a pause of": "Починає знову після паузи",
+  "Starts at": "Починається з",
+  "Ends at": "Закінчується на",
+  "Helium Leak": "Витік гелію",
+  "Rises as you talk": "Піднімається, поки говориш",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Що довше говориш, то далі з'їжджає висота. Зроби паузу — і все почнеться знову."
 }

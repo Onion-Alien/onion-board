@@ -5780,5 +5780,15 @@
   "Pitch wave": "Tonebølge",
   "Rollercoaster": "Berg-og-dal-bane",
   "Swings up and down": "Svinger opp og ned",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tonehøyden din svinger sakte lavt, høyt, lavt, høyt mens du snakker."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tonehøyden din svinger sakte lavt, høyt, lavt, høyt mens du snakker.",
+  "Gets there after talking for": "Kommer dit etter å ha snakket i",
+  "Pitch slide": "Toneglid",
+  "Running Out of Steam": "Tom for damp",
+  "Sinks as you talk": "Synker mens du snakker",
+  "Starts again after a pause of": "Starter på nytt etter en pause på",
+  "Starts at": "Starter på",
+  "Ends at": "Slutter på",
+  "Helium Leak": "Heliumlekkasje",
+  "Rises as you talk": "Stiger mens du snakker",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Jo lenger du snakker, jo lenger glir tonen din. Ta en pause, så starter den på nytt."
 }

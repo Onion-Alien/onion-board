@@ -5780,5 +5780,15 @@
   "Pitch wave": "Tonhöjdsvåg",
   "Rollercoaster": "Berg-och-dalbana",
   "Swings up and down": "Gungar upp och ner",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Din tonhöjd gungar sakta lågt, högt, lågt, högt medan du pratar."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Din tonhöjd gungar sakta lågt, högt, lågt, högt medan du pratar.",
+  "Gets there after talking for": "Kommer dit efter att ha pratat i",
+  "Pitch slide": "Tonhöjdsglid",
+  "Running Out of Steam": "Slut på ångan",
+  "Sinks as you talk": "Sjunker medan du pratar",
+  "Starts again after a pause of": "Börjar om efter en paus på",
+  "Starts at": "Börjar på",
+  "Ends at": "Slutar på",
+  "Helium Leak": "Heliumläcka",
+  "Rises as you talk": "Stiger medan du pratar",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Ju längre du pratar, desto längre glider din tonhöjd. Pausa så börjar det om."
 }

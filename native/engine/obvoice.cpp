@@ -61,7 +61,7 @@ extern "C" double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, d
 
 namespace vfx {
 
-constexpr int ABI = 5;
+constexpr int ABI = 6;
 constexpr int MAXB = 8192;          // the longest block one call runs (a longer one: in pieces)
 constexpr int MAXP = 12;            // settings of one effect
 constexpr int MAXS = 4;             // biquad sections in one filter
@@ -73,8 +73,8 @@ enum Kind { K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS, K_PITCH
             K_OUTPUT, K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH, K_GLITCH, K_RING,
             K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY, K_CAT, K_DOG, K_GOAT, K_SHEEP,
             K_COW, K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE, K_KAZOO,
-            K_NASAL, K_ARCADE, K_BG, K_PWAVE, K_N };
-constexpr int SLOTS = 46;
+            K_NASAL, K_ARCADE, K_BG, K_PWAVE, K_PSLIDE, K_N };
+constexpr int SLOTS = 47;
 constexpr int MAXL = 8;                     // mixed-in voices (voicefx/layers.py MAX_LAYERS)
 constexpr int ENTRIES = SLOTS + MAXL;       // a spec's steps: effects, then layers
 constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS,
@@ -83,9 +83,10 @@ constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REV
                                   K_GLITCH, K_RING, K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY,
                                   K_ROBOT, K_CRUSH, K_CAT, K_DOG, K_GOAT, K_SHEEP, K_COW,
                                   K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE,
-                                  K_KAZOO, K_NASAL, K_ARCADE, K_BG, K_PWAVE};
+                                  K_KAZOO, K_NASAL, K_ARCADE, K_BG, K_PWAVE,
+                                  K_PSLIDE};
 constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3, 4, 5, 6,
-                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3};
+                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3, 4};
 
 // Very quiet tails turn into denormal floats: flushed to zero for the length of a call (as
 // obdsp.cpp's kernels do: the Python effects' filters flush them the same way)
@@ -1856,6 +1857,69 @@ struct PitchWave : Pitch {
         double cyc = dmax(p[W_CYCLE], 0.05) * rate;
         pos += (double)n / cyc;
         pos -= floor(pos);
+    }
+};
+
+// --- Pitch slide: Pitch with its pitch gliding from a start to an end the longer you talk
+// (a toy whose battery is running down). Only talk counts: a level gate on the input (a
+// fast-attack, slow-release envelope over a threshold); in silence the pitch holds, and a
+// pause of `reset` seconds puts it back at the start for the next word. The pitch for a
+// block comes from the talk counted before it.
+constexpr int S_START = 0, S_END = 1, S_TALK = 2, S_RESET = 3;
+constexpr double SLIDE_GATE = 0.01;                    // ~-40 dBFS
+constexpr double SLIDE_ATTACK_S = 0.002, SLIDE_RELEASE_S = 0.08;
+struct PitchSlide : Pitch {
+    double env = 0.0, talked = 0.0, quiet = 0.0;   // (seconds)
+    double pp[8] = {0, 0, 0, 0, 1, 1, 0, 0};
+    const double *as_pitch(double st) {
+        pp[P_ST] = st;
+        return pp;
+    }
+    static double now_st(const double *p, double talked) {
+        double a = p[S_START], b = p[S_END];
+        if (fabs(a) < 0.01 && fabs(b) < 0.01)
+            return 0.0;
+        double u = dmin(talked / dmax(p[S_TALK], 0.05), 1.0);
+        double st = a + (b - a) * u;
+        if (fabs(st) < 0.01)   // (passing 0 st mustn't switch the shifter off)
+            st = b >= a ? 0.01 : -0.01;
+        return st;
+    }
+    void reset(const double *p) override {
+        env = talked = quiet = 0.0;
+        Pitch::reset(as_pitch(now_st(p, 0.0)));
+    }
+    double latency(const double *p) const override {
+        double a = p[S_START], b = p[S_END];
+        double st = fabs(a) < 0.01 && fabs(b) < 0.01 ? 0.0 : dmin(a, b);
+        if (fabs(st) < 0.01 && st != 0.0)
+            st = 0.01;
+        double q[8] = {st, 0, 0, 0, 1, 1, 0, 0};
+        return Pitch::latency(q);
+    }
+    void listen(const double *p, const float *x, int n) {
+        double up = 1.0 - exp(-1.0 / (SLIDE_ATTACK_S * rate));
+        double down = 1.0 - exp(-1.0 / (SLIDE_RELEASE_S * rate));
+        double dt = 1.0 / rate, pause = dmax(p[S_RESET], 0.05);
+        for (int i = 0; i < n; ++i) {
+            double v = fabs((double)x[i]);
+            env += (v - env) * (v > env ? up : down);
+            if (env > SLIDE_GATE) {
+                talked += dt;
+                quiet = 0.0;
+            } else {
+                quiet += dt;
+                if (quiet >= pause)
+                    talked = 0.0;
+            }
+        }
+        talked = dmin(talked, 3600.0);
+        quiet = dmin(quiet, 3600.0);
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        double st = now_st(p, talked);
+        listen(p, x, n);   // (before the shifter writes over x)
+        Pitch::run(as_pitch(st), light_on, x, n);
     }
 };
 
@@ -4355,6 +4419,7 @@ Effect *make(int kind, int rate) {
     case K_ARCADE: e = crit<V_ARCADE>(rate, ok); break;
     case K_BG: e = new (std::nothrow) Bg(); break;
     case K_PWAVE: e = made<PitchWave>(rate, ok); break;
+    case K_PSLIDE: e = made<PitchSlide>(rate, ok); break;
     default: return nullptr;
     }
     if (!e)
@@ -4628,7 +4693,7 @@ OB_API void ob_vfx_stats(void *h, i64 *out) {
     if (!out)
         return;
     out[0] = out[1] = 0;
-    if (e && (e->kind == K_PITCH || e->kind == K_PWAVE)) {
+    if (e && (e->kind == K_PITCH || e->kind == K_PWAVE || e->kind == K_PSLIDE)) {
         out[0] = static_cast<Pitch *>(e)->pads;
         out[1] = static_cast<Pitch *>(e)->slows;
     }

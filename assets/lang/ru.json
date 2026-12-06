@@ -5896,5 +5896,15 @@
   "Pitch wave": "Волна тона",
   "Rollercoaster": "Американские горки",
   "Swings up and down": "Вверх и вниз",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Тон голоса медленно качается, пока ты говоришь: низко, высоко, низко, высоко."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Тон голоса медленно качается, пока ты говоришь: низко, высоко, низко, высоко.",
+  "Gets there after talking for": "Доходит туда за время речи",
+  "Pitch slide": "Сползание тона",
+  "Running Out of Steam": "Батарейка садится",
+  "Sinks as you talk": "Опускается, пока говоришь",
+  "Starts again after a pause of": "Начинает заново после паузы",
+  "Starts at": "Начинается с",
+  "Ends at": "Заканчивается на",
+  "Helium Leak": "Утечка гелия",
+  "Rises as you talk": "Поднимается, пока говоришь",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Чем дольше говоришь, тем дальше уезжает тон. Сделай паузу — и всё начнётся заново."
 }

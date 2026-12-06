@@ -1793,3 +1793,44 @@ def test_pitch_wave_off_when_both_ends_are_zero():
 def test_rollercoaster_voice_uses_pitch_wave():
     p = voicefx.PRESETS["Rollercoaster"]
     assert p["pitch_wave"] == {"low": -6, "high": 6, "cycle": 4}
+
+
+def test_pitch_slide_sinks_while_you_talk_and_starts_high_after_a_pause():
+    """Pitch slide: high on the first word, lower the longer you talk (only talk counts:
+    a short gap holds the pitch), and back at the start after a long enough pause."""
+    e = REGISTRY["pitch_slide"](RATE, {"start": 12, "end": -12, "talk": 2, "reset": 0.6})
+    x = sine(220, 5.0)
+    for a, b in ((0.8, 1.2), (3.0, 4.0)):    # a 0.4 s gap, then a 1 s pause
+        x[int(a * RATE):int(b * RATE)] = 0
+    y = run_blocks(e, x, 480)
+    lag = e.latency()
+
+    def hz(a, b):
+        return _hz(y[int((a + lag) * RATE):int((b + lag) * RATE)])
+
+    assert hz(0.05, 0.15) > 380          # ~+11 st at the start
+    assert 180 < hz(1.3, 1.4) < 270      # ~0 st: the 0.4 s gap held it, no reset
+    assert hz(2.5, 2.9) < 130            # 2 s of talk: at the end, an octave down
+    assert hz(4.05, 4.15) > 380          # after the 1 s pause: high again
+
+
+def test_pitch_slide_off_when_both_ends_are_zero():
+    x = sine(300, 0.2)
+    e = REGISTRY["pitch_slide"](RATE, {"start": 0, "end": 0})
+    assert np.array_equal(run_blocks(e, x, 480), x)
+
+
+def test_running_out_of_steam_voice_uses_pitch_slide():
+    p = voicefx.PRESETS["Running Out of Steam"]
+    assert p["pitch_slide"] == {"start": 5, "end": -9, "talk": 6, "reset": 0.6}
+
+
+def test_helium_leak_voice_is_pitch_slide_the_other_way():
+    p = voicefx.PRESETS["Helium Leak"]
+    assert p["pitch_slide"] == {"start": -6, "end": 9, "talk": 6, "reset": 0.6}
+
+
+def test_a_pitch_slide_card_says_which_way_it_goes():
+    from soundboard.ui.voice.voicetiles import fx_detail
+    assert "Sinks as you talk" in fx_detail(voicefx.PRESETS["Running Out of Steam"])
+    assert "Rises as you talk" in fx_detail(voicefx.PRESETS["Helium Leak"])

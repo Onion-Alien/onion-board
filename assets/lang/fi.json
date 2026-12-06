@@ -5780,5 +5780,15 @@
   "Pitch wave": "Sävelaalto",
   "Rollercoaster": "Vuoristorata",
   "Swings up and down": "Keinuu ylös ja alas",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Äänesi korkeus keinuu hitaasti matalalta korkealle ja takaisin, kun puhut."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Äänesi korkeus keinuu hitaasti matalalta korkealle ja takaisin, kun puhut.",
+  "Gets there after talking for": "Pääsee sinne puhuttuasi",
+  "Pitch slide": "Sävelliuku",
+  "Running Out of Steam": "Patterit loppu",
+  "Sinks as you talk": "Vajoaa puhuessa",
+  "Starts again after a pause of": "Alkaa alusta tauon jälkeen",
+  "Starts at": "Alkaa kohdasta",
+  "Ends at": "Päättyy kohtaan",
+  "Helium Leak": "Heliumvuoto",
+  "Rises as you talk": "Nousee puhuessa",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Mitä pidempään puhut, sitä kauemmas sävelesi liukuu. Pidä tauko, niin se alkaa alusta."
 }

@@ -521,6 +521,76 @@ class PitchWave(PitchShift):
         return y
 
 
+class PitchSlide(PitchShift):
+    """PitchShift with its semitones gliding from `start` to `end` over `talk` seconds of
+    talk (a level gate on the input); held in silence, back at `start` after a pause of
+    `reset` seconds. A block's pitch comes from the talk counted before it."""
+
+    type = "pitch_slide"
+    params = (Param("start", "Starts at", -12, 24, 5, " st", 0.5, ("lower", "higher")),
+              Param("end", "Ends at", -12, 12, -9, " st", 0.5, ("lower", "higher")),
+              Param("talk", "Gets there after talking for", 1, 30, 6, " s", 0.5,
+                    ("quick", "slow")),
+              Param("reset", "Starts again after a pause of", 0.2, 3, 0.6, " s", 0.1,
+                    ("short", "long")))
+
+    GATE = 0.01                       # ~-40 dBFS
+    ATTACK_S, RELEASE_S = 0.002, 0.08
+
+    def __init__(self, rate, values=None):
+        super().__init__(rate, values)
+        self.env = self.talked = self.quiet = 0.0
+
+    @staticmethod
+    def now_st(w: dict, talked: float) -> float:
+        a, b = w["start"], w["end"]
+        if abs(a) < 0.01 and abs(b) < 0.01:
+            return 0.0
+        u = min(talked / max(w["talk"], 0.05), 1.0)
+        st = a + (b - a) * u
+        if abs(st) < 0.01:   # (passing 0 st mustn't switch the shifter off)
+            st = 0.01 if b >= a else -0.01
+        return st
+
+    def latency(self) -> float:
+        w = self.p
+        a, b = w["start"], w["end"]
+        st = 0.0 if abs(a) < 0.01 and abs(b) < 0.01 else min(a, b)
+        if abs(st) < 0.01 and st != 0.0:
+            st = 0.01
+        self.p = PitchWave._as_pitch(st)
+        try:
+            return super().latency()
+        finally:
+            self.p = w
+
+    def _listen(self, x) -> None:
+        up = 1.0 - math.exp(-1.0 / (self.ATTACK_S * self.rate))
+        down = 1.0 - math.exp(-1.0 / (self.RELEASE_S * self.rate))
+        dt, pause, gate = 1.0 / self.rate, max(self.p["reset"], 0.05), self.GATE
+        env, talked, quiet = self.env, self.talked, self.quiet
+        for v in np.abs(np.asarray(x, dtype=np.float64).reshape(len(x), -1)[:, 0]).tolist():
+            env += (v - env) * (up if v > env else down)
+            if env > gate:
+                talked += dt
+                quiet = 0.0
+            else:
+                quiet += dt
+                if quiet >= pause:
+                    talked = 0.0
+        self.env, self.talked, self.quiet = env, min(talked, 3600.0), min(quiet, 3600.0)
+
+    def run(self, x, rate):
+        w = self.p
+        st = self.now_st(w, self.talked)
+        self._listen(x)
+        self.p = PitchWave._as_pitch(st)
+        try:
+            return super().run(x, rate)
+        finally:
+            self.p = w
+
+
 class Harmony(Effect):
     """Two to four more voices at set intervals from yours (a chord of you): a pitch
     shifter per voice on copies of yours, added back under it. Your own voice waits

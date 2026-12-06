@@ -5780,5 +5780,15 @@
   "Pitch wave": "Hangmagasság-hullám",
   "Rollercoaster": "Hullámvasút",
   "Swings up and down": "Fel-le hullámzik",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Beszéd közben a hangod lassan hullámzik: mély, magas, mély, magas."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Beszéd közben a hangod lassan hullámzik: mély, magas, mély, magas.",
+  "Gets there after talking for": "Ennyi beszéd után ér oda",
+  "Pitch slide": "Csúszó hangmagasság",
+  "Running Out of Steam": "Lemerült elem",
+  "Sinks as you talk": "Süllyed, ahogy beszélsz",
+  "Starts again after a pause of": "Újraindul ennyi szünet után",
+  "Starts at": "Innen indul",
+  "Ends at": "Itt ér véget",
+  "Helium Leak": "Héliumszivárgás",
+  "Rises as you talk": "Emelkedik, ahogy beszélsz",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Minél tovább beszélsz, annál messzebb csúszik a hangmagasságod. Tarts szünetet, és elölről kezdődik."
 }
