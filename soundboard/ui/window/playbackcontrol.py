@@ -41,6 +41,10 @@ log = logging.getLogger(__name__)
 # (soundfx.preview_part): a 2-hour song's pitch shift took minutes to start playing
 PREVIEW_WHOLE_S = 5 * 60
 PREVIEW_S = 30
+# an effects preview of a sound up to this long renders in memory, nothing written:
+# each one wrote its whole render to the disk, though most previews are never saved
+# (and one this short is quick to render again when it is)
+PREVIEW_MEM_S = 60
 CHIPS_GAP = 8         # between the now-playing row's chips (DESIGN.md: in_row)
 CHIP_NAME_W = 150     # a chip's name is cut to this, unless the row has room (_fit_chip_name)
 CHIPS_ROW_H = 30      # the now-playing row: a chip's 24 px ■ button, its margins and border
@@ -545,6 +549,12 @@ class PlaybackControl(Controller):
                     kept = len(soundfx.trim(src, fx)) or 1
                     # (one assignment: read on the UI thread with its answer)
                     self._preview_info = (gen, (fx, at, min(1.0, len(part) / kept)), 0.0)
+                elif len(src) <= PREVIEW_MEM_S * SR:
+                    # short: in memory (or the file a save of these effects made)
+                    out = library.load_cached(m.id, soundfx.key(fx))
+                    if out is None:
+                        out = library.to_int16(soundfx.render(src, fx))
+                    self._preview_info = (gen, (fx, 0.0, 1.0), at)
                 else:
                     # into the cache file for these effects: saving them afterwards
                     # finds it rendered

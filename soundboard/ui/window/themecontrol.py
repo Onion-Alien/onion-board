@@ -26,8 +26,6 @@ from soundboard.ui.bun.logowidget import glow_icon
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
 
-SETTINGS_AFTER_MS = 1500   # rebuild a closed Settings after the theme settles
-
 
 class ThemeControl(Controller):
     """The theme and look of one MainWindow (``mw``)."""
@@ -47,6 +45,9 @@ class ThemeControl(Controller):
 
     def _apply_theme(self, name: str):
         mw = self.mw
+        # A closed Settings is let go, not restyled or built again in the background: a
+        # rebuild here ran its page builds into whatever came next (menus and clicks
+        # froze for a few seconds after a switch). The next open builds it.
         kept = mw.setctl._settings_kept
         if kept is not None:
             mw.setctl._settings_kept = None
@@ -70,8 +71,6 @@ class ThemeControl(Controller):
         mw.statusctl._update_status()   # the hints and flow, in this theme's status colours
         mw.rail.refresh_output()   # its status icon is a copy of the pill's: redrawn
         self._paint_logo()
-        if kept is not None:
-            QTimer.singleShot(SETTINGS_AFTER_MS, mw, mw.setctl._prebuild_settings)
         mw._save_later()
 
     def keep_limited(self, save: bool = True):

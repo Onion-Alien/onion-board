@@ -58,6 +58,10 @@ class SoundsControl(Controller):
         self._load_thread: worker.Job | None = None
         self._loading: set[str] = set()   # sids a load thread is decoding right now
         self._tidied = False   # the first load took out unfinished adds' files
+        # sid -> fingerprint a load thread worked out for a sound imported before
+        # fingerprints existed: on_loaded stores it (the file is read there, never on
+        # the UI thread: 100 such sounds were ~100 file reads while the window came up)
+        self._fingerprints: dict[str, str] = {}
 
     def _load_all(self):
         # one still being loaded by an earlier call (a pack import or Undo during a slow
@@ -77,6 +81,8 @@ class SoundsControl(Controller):
                     mw.bridge.slept.emit(m.id)
                     return
                 data = load_sound(m)   # from the cache after the first run
+                if not m.fingerprint:
+                    self._fingerprints[m.id] = fingerprint(m.file)
                 mw.engine.prepare(m.id, data)
                 mw.bridge.loaded.emit(m.id, data, "")
             except Exception as e:  # noqa: BLE001
@@ -124,8 +130,10 @@ class SoundsControl(Controller):
             if m and abs(m.duration - len(data) / SR) > 0.005:   # effects change the length
                 m.duration = len(data) / SR
                 mw._save_later()
+            fp = self._fingerprints.pop(sid, None)
             if m and not m.fingerprint:   # sounds imported before fingerprints existed
-                m.fingerprint = fingerprint(m.file)
+                # (worked out by the load thread; another loader's: read here)
+                m.fingerprint = fp if fp is not None else fingerprint(m.file)
                 mw._save_later()
         if p:
             p.state = "ready" if data is not None else "error"

@@ -185,6 +185,7 @@ def test_load_all_loads_side_by_side_on_a_pc_with_cores(app_dir, monkeypatch):
                               cache_size=SimpleNamespace(emit=lambda *a: None)),
                           cachectl=SimpleNamespace(sleeps=lambda m: False))
     ctl = SimpleNamespace(mw=win, _loading=set(), _load_thread=None, _tidied=True,
+                          _fingerprints={},
                           _live_metas=lambda: list(metas))
     mw.SoundsControl._load_all(ctl)
     ctl._load_thread.join(10)
@@ -225,6 +226,20 @@ def test_import_copies_plain_audio_and_caches_it(app_dir):
     assert os.path.exists(meta.file)
     assert cache_path(meta.id).exists()
     assert meta.fingerprint == fingerprint(str(src))
+
+
+def test_import_takes_the_fingerprint_it_was_given(app_dir, monkeypatch):
+    """An import has read the file's fingerprint already (to skip a file that's in):
+    import_file keeps that one instead of reading the file's ends again."""
+    src = wav(app_dir / "given.wav")
+    reads = []
+    real = library.fingerprint
+    monkeypatch.setattr("soundboard.sounds.files.fingerprint",
+                        lambda path: reads.append(path) or real(path))
+    meta, _ = import_file(str(src), "#123456", fp="known-fp")
+    assert meta.fingerprint == "known-fp" and reads == []
+    meta, _ = import_file(str(src), "#123456")   # not given: read as before, once
+    assert meta.fingerprint == real(str(src)) and reads == [str(src)]
 
 
 def test_import_of_ffmpeg_decoded_file_stores_mp3_not_the_source(app_dir, monkeypatch):

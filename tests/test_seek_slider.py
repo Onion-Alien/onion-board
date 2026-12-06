@@ -44,6 +44,43 @@ def test_playback_updates_fill_with_signals_blocked(qapp):
     assert changed.count() == 0
 
 
+class _Counted(SeekSlider):
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.paints = 0
+
+    def paintEvent(self, e):
+        self.paints += 1
+        super().paintEvent(e)
+
+
+def test_playback_step_inside_a_pixel_isnt_painted(qapp):
+    """Playback moves the bar 24 times a second in tiny steps: one that leaves the knob
+    on the same pixel isn't painted again (nor the player card under it); one that
+    moves it is, and so is the fill coming back to the start."""
+    s = _Counted(Qt.Horizontal)
+    s.setObjectName("seek")
+    s.setRange(0, 100000)
+    s.resize(400, 24)
+    s.show()
+    s.setValue(50000)
+    from tests.conftest import process_events
+    assert process_events(qapp, lambda: s.paints > 0, timeout=5)   # the first paint landed
+    qapp.processEvents()
+    s.paints = 0
+    s.setValue(50001)   # a hundred-thousandth: the same pixel
+    qapp.processEvents()
+    assert s.paints == 0
+    s.setValue(60000)   # a tenth of the way: the knob moves
+    qapp.processEvents()
+    assert s.paints >= 1
+    s.paints = 0
+    s.setValue(0)
+    qapp.processEvents()
+    assert s.paints >= 1 and s.property("atstart") is True
+    s.hide()
+
+
 def test_transport_playback_updates_both_players(window):  # noqa: F811
     window.current = "s0"
     for frac in (0, 0.4, 0.7, 0):
