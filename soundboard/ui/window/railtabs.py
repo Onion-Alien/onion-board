@@ -10,6 +10,7 @@ from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QSizePolicy, QStyle, QStyleOptionTabWidgetFrame,
                                QTabWidget, QToolButton)
+from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit import theme
 from soundboard.i18n import _, ngettext
@@ -58,6 +59,10 @@ class SideTabs(QTabWidget):
         follows their width) every resize step laid out the text of all of them again,
         the hidden tabs' too: ~10 frames a second while dragging the window's edge. The
         tabs that aren't showing still count in the window's smallest size."""
+        if not qt_valid(self._bar):
+            # being torn down (its bar goes first) while the window still measures it, as
+            # when tabs are switched off and on quickly: no height for width, like QWidget
+            return -1
         page = self.currentWidget()
         if page is None or not page.hasHeightForWidth():
             return super().heightForWidth(w)
