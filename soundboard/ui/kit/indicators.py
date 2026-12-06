@@ -10,16 +10,22 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import (QColor, QImage, QPainter, QPainterPath, QPen, QTransform)
 
 
+_written: set[Path] = set()
+
+
 def _saved(name: str, px: int, make) -> str:
     """`make(size)`'s picture saved as <name>.png (px) and <name>@2x.png (2 * px) in the
     temp folder, each made only when missing; "" when they can't be written."""
     folder = Path(tempfile.gettempdir()) / "onionboard-ui"
     base = folder / f"{name}.png"
+    if base in _written:
+        return base.as_posix()
     try:
         folder.mkdir(exist_ok=True)
         for path, size in ((base, px), (base.with_name(base.stem + "@2x.png"), px * 2)):
-            if not path.exists():
-                make(size).save(str(path))
+            if not path.exists() and not make(size).save(str(path)):
+                return ""
+        _written.add(base)
     except OSError:
         return ""
     return base.as_posix()

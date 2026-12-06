@@ -110,6 +110,27 @@ def test_bulk_menu_starts_with_its_actions_not_a_blank_section(window, monkeypat
     assert not seen[0].isSeparator() and seen[0].menu() is not None   # Colour
 
 
+def test_closed_bulk_menus_are_released(window, monkeypatch):
+    from shiboken6 import isValid
+    from soundboard.ui.sounds import padbatch
+
+    opened = []
+
+    class DismissedMenu(QMenu):
+        def exec(self, *args):
+            opened.append(self)
+
+    monkeypatch.setattr(padbatch, "QMenu", DismissedMenu)
+    monkeypatch.setattr(padbatch, "DropdownMenu", DismissedMenu)
+    selection = window.selection
+    selection.picked = {"s0", "s1"}
+    selection.menu(window.pos())
+    selection._color_menu(window.btn_view)
+    selection._cats_menu(window.btn_view)
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+    assert len(opened) == 3 and not any(isValid(menu) for menu in opened)
+
+
 def test_category_colour_menu_is_the_bulk_one_with_no_colour(window, monkeypatch):
     """A category tab's Colour menu: names and a real tick, like the bulk one (it had
     a "  âœ“" typed after the name and bold text)."""

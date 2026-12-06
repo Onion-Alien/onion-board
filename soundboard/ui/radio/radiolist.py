@@ -404,6 +404,7 @@ class StationList(QObject):
     def __init__(self, tab: RadioTab):
         super().__init__(tab)
         self.tab = tab
+        self.playing_item: QListWidgetItem | None = None   # only if the filters include it
 
     # ------------------------------------------------------------------ station panel
     _PANEL_STYLE = Template("""
@@ -683,6 +684,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         self.tab._rows_playing = playing
         fav = self.tab._fav_ids
         self.tab.list.blockSignals(True)
+        self.playing_item = None
         self.tab.list.clear()
         for s in stations:
             it = QListWidgetItem(self._row_text(s, playing, fav))
@@ -691,6 +693,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
             it.setToolTip(f"<p>{html.escape(s.name)}"
                           + (f"<br>{html.escape(s.homepage)}" if s.homepage else "") + "</p>")
             if s.uuid == playing:
+                self.playing_item = it
                 f = it.font()
                 f.setBold(True)
                 it.setFont(f)
@@ -733,12 +736,15 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         fav = self.tab._fav_ids
         todo = {self.tab._rows_playing, playing, *changed} - {None}
         self.tab._rows_playing = playing
+        self.playing_item = None
         for i in range(self.tab.list.count() if todo else 0):
             it = self.tab.list.item(i)
             uuid = it.data(Qt.ItemDataRole.UserRole)
             s = self.tab._stations.get(uuid) if uuid in todo else None
             if s is None:
                 continue
+            if s.uuid == playing:
+                self.playing_item = it
             text = self._row_text(s, playing, fav)
             if it.text() != text:
                 it.setText(text)

@@ -119,8 +119,8 @@ class PadGrid(QWidget):
         self._n_shown = 0        # pads in the grid now (drop_area)
         self._shape = None       # (columns, pad width) last laid out
         self._slack = 0          # pixels right of a full row (slack())
-        self._placed = None      # (columns, the pads shown) in the grid now
-        self._slots: dict[Pad, tuple[int, int]] = {}   # the pads in the grid: row, column
+        self._shown: tuple[Pad, ...] | None = None   # board order, after filtering
+        self._slots: dict[Pad, tuple[int, int]] = {}   # grid insertion order: row, column
         self.tab_after: QWidget | None = None   # the control Tab goes to the pads from
         self._held = None   # an edge being dragged: did a resize wait? (hold)
 
@@ -153,7 +153,7 @@ class PadGrid(QWidget):
         keep = set(pads)   # (one gone from the list is taken out of the grid by _place)
         self._slots = {p: at for p, at in self._slots.items() if p in keep}
         self.pads = pads
-        self._shape = self._placed = None
+        self._shape = self._shown = None
         if layout:
             self.relayout(force=True)
 
@@ -249,13 +249,13 @@ class PadGrid(QWidget):
         if (cols, w) == self._shape and not force:
             return
         self._shape = (cols, w)
-        self._cols = cols
         # the grid switched off while the pads move: each show() / addWidget() into a
         # live layout laid the whole grid out again (85-145 ms clearing a search with
         # 600 pads); once at the end instead
         self.grid.setEnabled(False)
         try:
-            self._place(cols, w)
+            self._place(cols, w, force)
+            self._cols = cols
         finally:
             self.grid.setEnabled(True)
             self.grid.activate()
@@ -264,24 +264,33 @@ class PadGrid(QWidget):
             # repaint it with the completed layout so its old border/text is erased.
             self.update()
 
-    def _place(self, cols: int, w: int):
+    def _place(self, cols: int, w: int, force: bool):
+        previous = self._shown
+        # Filter edits force a layout. Dragging the edge only changes geometry:
+        # a search with six hits in a thousand sounds only resizes six cards.
+        shown = (tuple(p for p in self.pads if not p.property("filtered"))
+                 if force or previous is None else previous)
         h = self.pad_h(w)
-        for p in self.pads:
+        for p in shown:
             if p.width() != w or p.height() != h:
                 p.setFixedSize(w, h)
-        shown = [p for p in self.pads if not p.property("filtered")]
         self._n_shown = len(shown)
-        placed = (cols, tuple(map(id, shown)))
-        if shown and placed == self._placed:
+        same_order = shown == previous
+        if shown and same_order and cols == self._cols:
             return   # the same pads in the same columns: only their size changed
-        self._placed = placed if shown else None
+        self._shown = shown
+        if not shown and same_order and not force:
+            return   # resizeEvent fits the empty board
         want = {p: (i // cols, i % cols) for i, p in enumerate(shown)}
         # only the pads that move are taken out and put back, and only the ones whose
         # filter changed are shown or hidden: a category click redid all of them, even
         # the hundreds out of sight
         slots, grid = self._slots, self.grid
         # read once: taking from the end leaves the items before it where they were
-        at = widgets_of(grid)
+        # Pads are appended to slots in the same order as addWidget. A resize or
+        # filter can reuse that order instead of asking indexOf for every child.
+        # After set_pads the caller may have removed widgets from their parent.
+        at = list(slots) if previous and len(slots) == grid.count() else widgets_of(grid)
         for i in reversed(range(len(at))):   # from the end: each take is cheap
             it = at[i]
             pad = it if isinstance(it, Pad) else None
@@ -313,6 +322,8 @@ class PadGrid(QWidget):
                 # flashed it up on the desktop as a little window of its own
                 grid.addWidget(p, *at)
                 slots[p] = at
+        if same_order:
+            return   # a different number of columns changes neither visibility nor Tab order
         for p in self.pads:
             if p in want:
                 if p.isHidden():

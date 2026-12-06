@@ -660,7 +660,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     # ------------------------------------------------------------------ language
     # ------------------------------------------------------------------ tips
     # Settings pages showing state from outside the config (downloads, add-ons, Tor,
-    # updates, the remote's add-ons): built afresh in a kept Settings when shown again
+    # updates, the remote's add-ons): refreshed in a kept Settings when shown again
     SETTINGS_LIVE_PAGES = ("data", "connection", "help", "updates", "remote", "about",
                            "achievements")
     # config that changes without Settings showing it (counts, tips, the tab shown, the
@@ -672,7 +672,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                            "update_checked", "update_auto_tried", "whats_new_seen", "load_note",
                            "speech",
                            "app_setup", "settings_advanced", "edit_advanced",
-                           "achievements",   # (a page built afresh: SETTINGS_LIVE_PAGES)
+                           "achievements",   # (its tiles refresh on show and before search)
                            "voice_fx", "voice_clip_height",
                            "voice_clips_expanded", "discord_talk",
                            "sound_vol", "sound_vol_name", "mic_vol", "mic_vol_name", "mon_vol",

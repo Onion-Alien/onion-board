@@ -1,17 +1,10 @@
 """A still of a window over it while the app restyles, faded in and out: switching a
 theme, its texture or the highlight colour blends instead of flashing.
 
-Restyling every widget takes a moment (half a second on a full board, seconds on a
-busy PC), and a frame painted part way through showed the app half styled. So the
-window shows a picture of itself, dimming with the app's mascot in the middle until
-the new look is in, then fades to it. The UI thread is about to be busy restyling, so
-the fade in is painted by hand, a few frames before the restyle starts; the fade out
-is an animation once the event loop is back. It stays opaque all the way: a picture of
-the restyled window is taken once and the old one fades over it, because a see-through
-cover (an opacity effect) made Qt paint every widget under it again on each frame
-(~18 paints of every pad per switch). A `plain` cover (the highlight colour:
-a quick restyle) has no dimming and no mascot, just the blend. The cover is a child
-of the window: no window of its own appears.
+A dimmed picture covers each window while its widgets take the new style. The
+old picture then fades over a single snapshot of the restyled window, so the
+widgets underneath only repaint once. A plain cover blends the two pictures
+without dimming or a mascot.
 
 Part of the style kit (see __init__.py): imports nothing from either app.
 
@@ -20,16 +13,12 @@ Part of the style kit (see __init__.py): imports nothing from either app.
 """
 from __future__ import annotations
 
-import time
-
 from PySide6.QtCore import QCoreApplication, QEasingCurve, QEvent, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import QWidget
 
 from .appstate import snap_to_pixels
 
-FADE_IN_MS = 100    # the dimming and the mascot come in (painted by hand)...
-FADE_IN_STEPS = 4   # ...in this many frames, before the restyle starts
 FADE_MS = 260       # then the picture fades to the restyled window
 SCRIM_ALPHA = 150   # how far the picture dims (0..255) once it's in
 
@@ -42,7 +31,7 @@ def animate() -> bool:
 
 class Cover(QWidget):
     """A picture of `window` over it: `scrim` (dimming) and `mascot` (a picture in the
-    middle) fade in with cover(); uncover() fades it all to what's under it. Both
+    middle) appear with cover(); uncover() fades it all to what's under it. Both
     None: a plain blend."""
 
     def __init__(self, window: QWidget, scrim: QColor | None = None,
@@ -89,8 +78,7 @@ class Cover(QWidget):
             p.drawPixmap(at, self.mascot, QRectF(self.mascot.rect()))
 
     def cover(self):
-        """Up on screen now, and faded in, before the UI thread gets busy restyling.
-        The picture is the window as it is: going up changes nothing on screen."""
+        """Show the dimmed picture before the UI thread restyles the window."""
         _fade_in([self])
 
     def uncover(self):
@@ -134,31 +122,17 @@ class Cover(QWidget):
 
 def settle_layouts():
     """Run the layout passes Qt has queued (each can queue another: a few rounds)."""
-    for _ in range(4):
+    for _ in range(2):
         QCoreApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
 
 
 def _fade_in(covers: list[Cover]):
-    """Put `covers` up (each its window as it is: nothing changes on screen), then
-    fade their dimming and mascots in together, a frame at a time."""
+    """Cover each window in its dimmed picture before the restyle starts."""
     for c in covers:
+        c.k = float(c.scrim is not None or c.mascot is not None)
         c.raise_()
         c.show()
         c.repaint()
-    dims = [c for c in covers if c.scrim is not None or c.mascot is not None]
-    if not dims:
-        return
-    if not animate():   # (dimmed at once)
-        for c in dims:
-            c.k = 1.0
-            c.repaint()
-        return
-    for i in range(1, FADE_IN_STEPS + 1):
-        time.sleep(FADE_IN_MS / 1000 / FADE_IN_STEPS)
-        k = i / FADE_IN_STEPS
-        for c in dims:
-            c.k = k * k * (3 - 2 * k)
-            c.repaint()
 
 
 def on_screen(w: QWidget) -> bool:

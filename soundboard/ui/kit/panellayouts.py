@@ -54,13 +54,19 @@ class Flow(QLayout):
 
     def __init__(self, parent=None, gap: int = 6):
         super().__init__(parent)
+        self._height_at: tuple[int, int] | None = None
         self._items, self._gap = [], gap
         self._widgets: list = []   # each item's widget (None for a spacer), in step
         self.setContentsMargins(0, 0, 0, 0)
 
     def addItem(self, item):
+        self._height_at = None
         self._items.append(item)
         self._widgets.append(item.widget())
+
+    def invalidate(self):
+        self._height_at = None
+        super().invalidate()
 
     def _alive(self) -> list:
         """Its items, with any whose Qt side is already gone made again for their widget
@@ -95,6 +101,7 @@ class Flow(QLayout):
         items = self._alive()
         if not 0 <= i < len(items):
             return None
+        self._height_at = None
         self._widgets.pop(i)
         return items.pop(i)
 
@@ -105,7 +112,9 @@ class Flow(QLayout):
         return True
 
     def heightForWidth(self, w):
-        return self._place(QRect(0, 0, w, 0), move=False)
+        if self._height_at is None or self._height_at[0] != w:
+            self._height_at = (w, self._place(QRect(0, 0, w, 0), move=False))
+        return self._height_at[1]
 
     def setGeometry(self, rect):
         super().setGeometry(rect)

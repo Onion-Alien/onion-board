@@ -64,9 +64,33 @@ def test_markdown_compare_and_problems():
         "run": "board", "cpu_pct": 1.5, "private_mb": 150.0, "gdi": 3, "user": 4,
         "cpu_by_group": {"qt": 1.0}}}, "errors": ["board: oops"], "over_budget": []}
     before = {"started": "x", "scenarios": {"tray": {"cpu_pct": 3.0, "private_mb": 200.0}}}
+    report["scenarios"]["tab_store"] = {"run": "board", "skipped": True}
     md = stats.markdown(report, before)
+    assert "| tab_store (skipped) | -" in md
     assert "| tray | 3.0 → 1.5 | 200 → 150 |" in md
-    assert "qt 1.0" in md and "oops" in md and "within its budget" in md
+    assert "qt 1.0" in md and "oops" in md and "within its budget" not in md
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="starts a Windows benchmark child")
+@pytest.mark.parametrize("exit_code", [0, 7])
+def test_incomplete_child_fails_the_run_even_with_a_completed_scenario(tmp_path, monkeypatch,
+                                                                      exit_code):
+    import json
+    from perf import runner
+
+    def partial_board(name, out, args, tier, hz, scenarios):
+        run = runner.Run(name, [sys.executable, "-c", f"raise SystemExit({exit_code})"],
+                         dict(os.environ), tmp_path, hz, out / "child.log", timeout_s=10)
+        run.scenarios["idle_front"] = {"run": name}
+        return run, run.run()
+
+    monkeypatch.setattr(runner, "board_run", partial_board)
+    assert runner.main(["--only", "board", "--out", str(tmp_path)]) == 1
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert "idle_front" in report["scenarios"]
+    assert any("before reporting completion" in e for e in report["errors"])
+    if exit_code:
+        assert any(f"code {exit_code}" in e for e in report["errors"])
 
 
 def test_make_budgets_rounds_up_and_takes_the_highest():
