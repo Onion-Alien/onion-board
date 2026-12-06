@@ -149,7 +149,16 @@ def isolate(conf: dict):
     import sounddevice as sd
 
     from perf import fakeaudio
+    from soundboard.audio import nativeengine
     fakeaudio.install(sd, conf.get("mic_channels", 1))
+    # The native playback lanes open devices independently of sounddevice.
+    # Exercise the same engine on its null device, as the playback tests do.
+    real_open = nativeengine.NativeEngine.open
+
+    def open_null(engine, lane, name, null=False):
+        return real_open(engine, lane, name, null=True)
+
+    nativeengine.NativeEngine.open = open_null
     # the device rescan: nothing to do. _terminate still clears the count, or
     # sounddevice's exit handler (`while _initialized: _terminate()`) never ends
     sd._initialize = lambda: None

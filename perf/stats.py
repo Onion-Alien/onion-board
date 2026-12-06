@@ -247,7 +247,7 @@ def markdown(report: dict, before: dict | None = None) -> str:
     if report.get("over_budget") is not None:
         if report["over_budget"]:
             lines += ["## Over budget", ""] + [f"- {o}" for o in report["over_budget"]] + [""]
-        else:
+        elif not report.get("errors"):
             lines += ["Everything is within its budget.", ""]
     if report.get("errors"):
         lines += ["## Problems", ""] + [f"- {e}" for e in report["errors"]] + [""]
