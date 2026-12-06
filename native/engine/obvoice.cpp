@@ -10,7 +10,7 @@
 // both already share (native/dsp/obdsp.cpp: the compressor, echo line, reverb, chorus,
 // waveshaper, splice search, cubic read, YIN, wobble, flanger, bit crusher, vocoder, the
 // monk's buzz, de-esser and limiter). tests/test_nativevoice.py holds each to
-// its Python twin on the same input.
+// its saved output (tests/golden/nativevoice.json).
 //
 // Two ways in: one effect at a time (ob_vfx_*: the Python effect hands its block to its
 // twin, with its settings, on the mic's thread), or a whole chain (ob_vc_*: the mic effect's
@@ -61,7 +61,7 @@ extern "C" double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, d
 
 namespace vfx {
 
-constexpr int ABI = 4;
+constexpr int ABI = 7;
 constexpr int MAXB = 8192;          // the longest block one call runs (a longer one: in pieces)
 constexpr int MAXP = 12;            // settings of one effect
 constexpr int MAXS = 4;             // biquad sections in one filter
@@ -73,8 +73,8 @@ enum Kind { K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS, K_PITCH
             K_OUTPUT, K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH, K_GLITCH, K_RING,
             K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY, K_CAT, K_DOG, K_GOAT, K_SHEEP,
             K_COW, K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE, K_KAZOO,
-            K_NASAL, K_ARCADE, K_BG, K_N };
-constexpr int SLOTS = 45;
+            K_NASAL, K_ARCADE, K_BG, K_PWAVE, K_PSLIDE, K_PHOP, K_PLOUD, K_N };
+constexpr int SLOTS = 49;
 constexpr int MAXL = 8;                     // mixed-in voices (voicefx/layers.py MAX_LAYERS)
 constexpr int ENTRIES = SLOTS + MAXL;       // a spec's steps: effects, then layers
 constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS,
@@ -83,9 +83,10 @@ constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REV
                                   K_GLITCH, K_RING, K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY,
                                   K_ROBOT, K_CRUSH, K_CAT, K_DOG, K_GOAT, K_SHEEP, K_COW,
                                   K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE,
-                                  K_KAZOO, K_NASAL, K_ARCADE, K_BG};
+                                  K_KAZOO, K_NASAL, K_ARCADE, K_BG, K_PWAVE,
+                                  K_PSLIDE, K_PHOP, K_PLOUD};
 constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3, 4, 5, 6,
-                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8};
+                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3, 4, 5, 4};
 
 // Very quiet tails turn into denormal floats: flushed to zero for the length of a call (as
 // obdsp.cpp's kernels do: the Python effects' filters flush them the same way)
@@ -113,7 +114,7 @@ template <class T> T *take(size_t n) {
     return p;
 }
 
-// a float32 ramp: numpy.linspace(a, b, n + 1, dtype=float32)[1:] (parts._glide's)
+// a float32 ramp: numpy.linspace(a, b, n + 1, dtype=float32)[1:]
 void glide(double a, double b, int n, float *out) {
     double step = (b - a) / (double)n;
     for (int i = 0; i < n; ++i)
@@ -122,7 +123,7 @@ void glide(double a, double b, int n, float *out) {
         out[n - 1] = f32(b);
 }
 
-// a float32 glide or a float32 constant, as parts._glide gives either
+// a float32 glide or a float32 constant
 struct Glide32 {
     bool ramp = false;
     float v = 0;
@@ -383,7 +384,7 @@ void matched(int kind, double f0, double gain_db, double rate, double q, double 
 }
 
 // ------------------------------------------------------------------ filters with memory
-// dsp.SmoothSos as parts._Filter runs it: the state in double, rounded to float32 after
+// dsp.SmoothSos as an effect's filter runs it: the state in double, rounded to float32 after
 // each block; a new design crossfades over FADE samples from the old one, each with its own
 // memory; one that comes in mid-fade waits for the fade to end.
 
@@ -478,7 +479,7 @@ void smooth_run(Smooth &f, const float *x, float *y, int n, int id, const Sos *d
     }
 }
 
-// parts._Filter: redesigned when its key changes
+// An effect's filter: redesigned when its key changes
 struct Filt {
     double key[MAXP];
     int nkey = -1;           // -1: never run
@@ -612,7 +613,7 @@ struct Fft {
 };
 
 // ------------------------------------------------------------------ the formant stage
-// pitch._Stft + pitch._Stage + pitch._envelope_shift: the voice's envelope moved by a factor
+// STFT, stage and envelope shift: the voice's envelope moved by a factor
 
 struct Stage {
     int n = 0, hop = 0, bins = 0, lifter = 0, xf = 1;
@@ -862,7 +863,7 @@ struct Tone : Effect {
             f.none = !any;
             if (any) {
                 double rows[4][6];
-                matched(EQ_LOWSHELF, 160, rate, b, 0.707, rows[0]);   // (parts._biquad: q 0.707)
+                matched(EQ_LOWSHELF, 160, rate, b, 0.707, rows[0]);   // (q 0.707)
                 matched(EQ_PEAK, 1000, rate, m, 1.0, rows[1]);
                 matched(EQ_PEAK, 2500, rate, pr, 1.0, rows[2]);
                 matched(EQ_HIGHSHELF, 6000, rate, t, 0.707, rows[3]);
@@ -979,7 +980,7 @@ struct Radio : Effect {
     }
 };
 
-// parts._Oversampled's lowpass: a Kaiser-windowed sinc, TAPS long
+// The oversampling lowpass: a Kaiser-windowed sinc, TAPS long
 constexpr int OS_TAPS = 48, OS_FACTOR = 4;
 
 double bessel_i0(double x) {
@@ -1071,7 +1072,7 @@ struct Dist : Effect {
     }
 };
 
-// --- Echo: parts._Line (a ring: `at` its oldest sample) and the tone lowpass
+// --- Echo: a delay line (a ring: `at` its oldest sample) and the tone lowpass
 struct Echo : Effect {
     float *line = nullptr, *line2 = nullptr;
     int cap = 0, d = 0;
@@ -1090,7 +1091,8 @@ struct Echo : Effect {
     ~Echo() override { ::free(line), ::free(line2); }
     // held inside the one-second line, whatever the delay asked for
     int len_of(const double *p) const {
-        return imin(cap - 2, imax(1, (int)(rate * dmin(p[0], 1000.0) / 1000.0)));
+        // (clamped both ways first: a huge negative setting would overflow the int)
+        return imin(cap - 2, imax(1, (int)(rate * dmax(0.0, dmin(p[0], 1000.0)) / 1000.0)));
     }
     void reset(const double *p) override {
         d = len_of(p);
@@ -1691,7 +1693,7 @@ struct Pitch : Effect {
         memcpy(dbuf + dhist_n, d, sizeof(float) * (size_t)n);
         int bl = dhist_n + n;
         memcpy(dhist, dbuf + (bl - dhist_n), sizeof(float) * (size_t)dhist_n);
-        double lag = (latency(p) + 0.0073 * log2(1.0 / ratio)) * rate - (dst_on ? dst.n : 0);
+        double lag = (Pitch::latency(p) + 0.0073 * log2(1.0 / ratio)) * rate - (dst_on ? dst.n : 0);
         int k = imax(imin((int)pyround((1.0 - p[P_GAP]) * dmax(lag, 0.0)), dhist_n), 0);
         int k0 = has_held ? held : k;
         has_held = true, held = k;
@@ -1819,6 +1821,286 @@ struct Pitch : Effect {
     }
 };
 
+// --- Pitch wave: Pitch with its pitch swept slowly between two ends (a sine: low, middle,
+// high, middle, low, ...), a new pitch every block. The sweep keeps going in silence.
+constexpr int W_LOW = 0, W_HIGH = 1, W_CYCLE = 2;
+struct PitchWave : Pitch {
+    double pos = 0.0;   // where in one sweep (0..1: low at 0, high at 0.5)
+    double pp[8] = {0, 0, 0, 0, 1, 1, 0, 0};
+    // the pitch's settings for semitones `st` (the rest: Pitch's defaults)
+    const double *as_pitch(double st) {
+        pp[P_ST] = st;
+        return pp;
+    }
+    static double now_st(const double *p, double at) {
+        double lo = p[W_LOW], hi = p[W_HIGH];
+        if (fabs(lo) < 0.01 && fabs(hi) < 0.01)
+            return 0.0;
+        double st = lo + (hi - lo) * 0.5 * (1.0 - cos(2.0 * PI * at));
+        if (fabs(st) < 0.01)   // (passing 0 st mustn't switch the shifter off)
+            st = hi >= lo ? 0.01 : -0.01;
+        return st;
+    }
+    void reset(const double *p) override {
+        pos = 0.0;
+        Pitch::reset(as_pitch(now_st(p, 0.0)));
+    }
+    double latency(const double *p) const override {
+        double lo = p[W_LOW], hi = p[W_HIGH];
+        double st = fabs(lo) < 0.01 && fabs(hi) < 0.01 ? 0.0 : dmin(lo, hi);
+        if (fabs(st) < 0.01 && st != 0.0)
+            st = 0.01;
+        double q[8] = {st, 0, 0, 0, 1, 1, 0, 0};
+        return Pitch::latency(q);
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        Pitch::run(as_pitch(now_st(p, pos)), light_on, x, n);
+        double cyc = dmax(p[W_CYCLE], 0.05) * rate;
+        pos += (double)n / cyc;
+        pos -= floor(pos);
+    }
+};
+
+// --- Pitch slide: Pitch with its pitch gliding from a start to an end the longer you talk
+// (a toy whose battery is running down). Only talk counts: a level gate on the input (a
+// fast-attack, slow-release envelope over a threshold); in silence the pitch holds, and a
+// pause of `reset` seconds puts it back at the start for the next word. The pitch for a
+// block comes from the talk counted before it.
+constexpr int S_START = 0, S_END = 1, S_TALK = 2, S_RESET = 3;
+constexpr double SLIDE_GATE = 0.01;                    // ~-40 dBFS
+constexpr double SLIDE_ATTACK_S = 0.002, SLIDE_RELEASE_S = 0.08;
+struct PitchSlide : Pitch {
+    double env = 0.0, talked = 0.0, quiet = 0.0;   // (seconds)
+    double pp[8] = {0, 0, 0, 0, 1, 1, 0, 0};
+    const double *as_pitch(double st) {
+        pp[P_ST] = st;
+        return pp;
+    }
+    static double now_st(const double *p, double talked) {
+        double a = p[S_START], b = p[S_END];
+        if (fabs(a) < 0.01 && fabs(b) < 0.01)
+            return 0.0;
+        double u = dmin(talked / dmax(p[S_TALK], 0.05), 1.0);
+        double st = a + (b - a) * u;
+        if (fabs(st) < 0.01)   // (passing 0 st mustn't switch the shifter off)
+            st = b >= a ? 0.01 : -0.01;
+        return st;
+    }
+    void reset(const double *p) override {
+        env = talked = quiet = 0.0;
+        Pitch::reset(as_pitch(now_st(p, 0.0)));
+    }
+    double latency(const double *p) const override {
+        double a = p[S_START], b = p[S_END];
+        double st = fabs(a) < 0.01 && fabs(b) < 0.01 ? 0.0 : dmin(a, b);
+        if (fabs(st) < 0.01 && st != 0.0)
+            st = 0.01;
+        double q[8] = {st, 0, 0, 0, 1, 1, 0, 0};
+        return Pitch::latency(q);
+    }
+    void listen(const double *p, const float *x, int n) {
+        double up = 1.0 - exp(-1.0 / (SLIDE_ATTACK_S * rate));
+        double down = 1.0 - exp(-1.0 / (SLIDE_RELEASE_S * rate));
+        double dt = 1.0 / rate, pause = dmax(p[S_RESET], 0.05);
+        for (int i = 0; i < n; ++i) {
+            double v = fabs((double)x[i]);
+            env += (v - env) * (v > env ? up : down);
+            if (env > SLIDE_GATE) {
+                talked += dt;
+                quiet = 0.0;
+            } else {
+                quiet += dt;
+                if (quiet >= pause)
+                    talked = 0.0;
+            }
+        }
+        talked = dmin(talked, 3600.0);
+        quiet = dmin(quiet, 3600.0);
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        double st = now_st(p, talked);
+        listen(p, x, n);   // (before the shifter writes over x)
+        Pitch::run(as_pitch(st), light_on, x, n);
+    }
+};
+
+// --- Pitch hop: Pitch with a new pitch for every word. A word starts when the level comes
+// back up after a pause of at least Pause between words; the pitch then glides to its new
+// value in 30 ms and holds there till the next word. Random: anywhere from Lowest to Highest
+// pitch, never within 3 st of the last one (a seeded xorshift, so voicelegacy's PitchHop draws
+// the same). Steps: one Step up each word from Lowest, back to Lowest past Highest or after
+// 1.5 s of quiet. The level is read on a 5 ms grid that runs on across blocks; a block is cut
+// where the pitch moves, so both twins hand the shifter the same pieces.
+constexpr int H_LOW = 0, H_HIGH = 1, H_STEP = 2, H_MODE = 3, H_GAP = 4;
+constexpr int HOP_GLIDE = 6;              // hops (30 ms) to glide into a new pitch
+constexpr double HOP_LONG_S = 1.5;        // quiet that takes Steps back to the bottom
+constexpr uint32_t HOP_SEED = 0x2545F491u;
+struct PitchHop : Pitch {
+    int hop = 240, in_hop = 0, quiet = 0, glide = 0;
+    double acc = 0.0, peak = 0.0, st = 0.0, goal = 0.0, from = 0.0;
+    bool loud = false, fresh = true;
+    uint32_t rng = HOP_SEED;
+    double pp[8] = {0, 0, 0, 0, 1, 1, 0, 0};
+    const double *as_pitch(double s) {
+        pp[P_ST] = s;
+        return pp;
+    }
+    static bool off(const double *p) { return fabs(p[H_LOW]) < 0.01 && fabs(p[H_HIGH]) < 0.01; }
+    static double shown_st(const double *p, double s) {
+        if (off(p))
+            return 0.0;
+        if (fabs(s) < 0.01)   // (passing 0 st mustn't switch the shifter off)
+            s = s >= 0.0 ? 0.01 : -0.01;
+        return s;
+    }
+    double draw() {   // xorshift32: 0..1, 24 bits
+        rng ^= rng << 13;
+        rng ^= rng >> 17;
+        rng ^= rng << 5;
+        return (double)(rng >> 8) * (1.0 / 16777216.0);
+    }
+    double first_goal(const double *p) {
+        double lo = dmin(p[H_LOW], p[H_HIGH]), hi = dmax(p[H_LOW], p[H_HIGH]);
+        if (p[H_MODE] >= 0.5)
+            return lo;
+        return lo + draw() * (hi - lo);
+    }
+    double next_goal(const double *p) {
+        double lo = dmin(p[H_LOW], p[H_HIGH]), hi = dmax(p[H_LOW], p[H_HIGH]);
+        if (p[H_MODE] >= 0.5) {
+            double g = goal + dmax(p[H_STEP], 0.1);
+            return g > hi + 1e-9 ? lo : g;
+        }
+        double a = dmax(0.0, goal - 3.0 - lo), b = dmax(0.0, hi - (goal + 3.0)), u = draw();
+        if (a + b <= 0.0)
+            return goal - lo >= hi - goal ? lo : hi;
+        double v = u * (a + b);
+        return v < a ? lo + v : goal + 3.0 + (v - a);
+    }
+    void to(double g) {
+        goal = g, from = st, glide = HOP_GLIDE;
+    }
+    // one 5 ms step of the word finder and the glide
+    void step(const double *p, double ms) {
+        peak = dmax(ms, peak * 0.995);
+        double on = dmax(1e-4, peak * 0.02), offt = dmax(2.5e-5, peak * 0.005);
+        loud = ms > on ? true : ms < offt ? false : loud;
+        // (clamped first: a huge setting would overflow the int)
+        int gap = imax(1, (int)pyround(dmin(dmax(p[H_GAP], 40.0), 400.0) / 5.0));
+        if (loud) {
+            if (quiet >= gap) {
+                if (fresh)
+                    fresh = false;
+                else
+                    to(next_goal(p));
+            }
+            quiet = 0;
+        } else if (quiet < 1000000) {
+            quiet++;
+            if (p[H_MODE] >= 0.5 && quiet == (int)pyround(HOP_LONG_S * 200.0)) {
+                double lo = dmin(p[H_LOW], p[H_HIGH]);
+                fresh = true;
+                if (goal != lo)
+                    to(lo);
+            }
+        }
+        if (glide > 0) {
+            glide--;
+            st = goal + (from - goal) * glide / HOP_GLIDE;
+        }
+    }
+    void reset(const double *p) override {
+        hop = imax(16, rate / 200);
+        in_hop = 0, quiet = 1000000, glide = 0;
+        acc = 0.0, peak = 0.0;
+        loud = false, fresh = true;
+        rng = HOP_SEED;
+        goal = st = from = first_goal(p);
+        Pitch::reset(as_pitch(shown_st(p, st)));
+    }
+    double latency(const double *p) const override {
+        double s = off(p) ? 0.0 : dmin(p[H_LOW], p[H_HIGH]);
+        if (fabs(s) < 0.01 && s != 0.0)
+            s = 0.01;
+        double q[8] = {s, 0, 0, 0, 1, 1, 0, 0};
+        return Pitch::latency(q);
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        int seg = 0;
+        double cur = shown_st(p, st);
+        for (int i = 0; i < n; i++) {
+            acc += (double)x[i] * (double)x[i];
+            if (++in_hop < hop)
+                continue;
+            step(p, acc / hop);
+            acc = 0.0, in_hop = 0;
+            double now = shown_st(p, st);
+            if (now != cur) {   // the pitch moves after this sample: hand over what's before
+                Pitch::run(as_pitch(cur), light_on, x + seg, i + 1 - seg);
+                seg = i + 1, cur = now;
+            }
+        }
+        if (seg < n)
+            Pitch::run(as_pitch(cur), light_on, x + seg, n - seg);
+    }
+};
+
+// --- Loudness pitch: Pitch with its pitch set by how loud you are, a new pitch every block.
+// Your level (5 ms windows, in dB) is followed by an envelope that rises in ~50 ms and falls
+// in ~200 ms, then mapped from the quiet level..the loud level onto the quiet..loud pitch.
+// Below the quiet level - 15 dB (a pause) the envelope holds, and so does the pitch.
+constexpr int L_QUIET = 0, L_LOUD = 1, L_QDB = 2, L_LDB = 3;
+constexpr double L_ATTACK = 0.05, L_RELEASE = 0.2, L_WIN = 0.005, L_GATE = 15.0;
+struct PitchLoud : Pitch {
+    double env = 0.0, acc = 0.0;   // the envelope (dB); the window's energy so far
+    int cnt = 0;                   // the window's samples so far
+    double pp[8] = {0, 0, 0, 0, 1, 1, 0, 0};
+    const double *as_pitch(double st) {
+        pp[P_ST] = st;
+        return pp;
+    }
+    static double st_at(const double *p, double db) {
+        double lo = p[L_QUIET], hi = p[L_LOUD];
+        if (fabs(lo) < 0.01 && fabs(hi) < 0.01)
+            return 0.0;
+        double q = p[L_QDB], l = dmax(p[L_LDB], q + 1.0);
+        double t = dmin(dmax((db - q) / dmax(l - q, 1.0), 0.0), 1.0);
+        double st = lo + (hi - lo) * t;
+        if (fabs(st) < 0.01)   // (passing 0 st mustn't switch the shifter off)
+            st = hi >= lo ? 0.01 : -0.01;
+        return st;
+    }
+    void reset(const double *p) override {
+        env = p[L_QDB], acc = 0.0, cnt = 0;
+        Pitch::reset(as_pitch(st_at(p, env)));
+    }
+    double latency(const double *p) const override {
+        double lo = p[L_QUIET], hi = p[L_LOUD];
+        double st = fabs(lo) < 0.01 && fabs(hi) < 0.01 ? 0.0 : dmin(lo, hi);
+        if (fabs(st) < 0.01 && st != 0.0)
+            st = 0.01;
+        double q[8] = {st, 0, 0, 0, 1, 1, 0, 0};
+        return Pitch::latency(q);
+    }
+    void follow(const double *p, const float *x, int n) {
+        for (int i = 0; i < n; i++)
+            acc += (double)x[i] * x[i];
+        cnt += n;
+        if (cnt < (int)(L_WIN * rate))
+            return;
+        double db = 10.0 * log10(acc / cnt + 1e-20);
+        if (db >= p[L_QDB] - L_GATE) {
+            double tau = db > env ? L_ATTACK : L_RELEASE;
+            env += (db - env) * (1.0 - exp(-(double)cnt / (rate * tau)));
+        }
+        acc = 0.0, cnt = 0;
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        follow(p, x, n);
+        Pitch::run(as_pitch(st_at(p, env)), light_on, x, n);
+    }
+};
+
 // ------------------------------------------------------------------ the rest of the voice changer
 // (phase 2 of the port: Wobble, Flanger, Wah-wah, Helmet, Shout blowout, Bit crusher, Glitch,
 // Ring modulator, Monster growl, Studio polish, Robot, Singing monk and Harmony, with the
@@ -1848,7 +2130,7 @@ extern "C" int ob_limiter(const float *x, float *y, i64 n, int look, double ceil
                           float *min_hist, float *held, float *work, i64 work_len);
 
 // numpy's float32 sum (np.add.reduce: pairwise, eight running sums under 128), so a level
-// compared against a threshold lands on the same side as Python's
+// compared against a threshold lands on the same side as numpy's
 float np_sum32(const float *a, int n) {
     if (n < 8) {
         float r = 0.0f;
@@ -1894,7 +2176,7 @@ void dglide(double a, double b, int n, double *out) {
 // numpy's float32 tanh rounds like this to within an ulp
 inline float tanh32(float v) { return (float)tanh((double)v); }
 
-// parts._PitchTracker on the C++ YIN (obdsp's ob_yin, as Python runs it)
+// The pitch tracker on the C++ YIN (obdsp's ob_yin)
 struct Tracker {
     int dec = 1, tmin = 2, tmax = 2, len = 0;
     double sr = 0, f0 = 0;
@@ -2080,7 +2362,7 @@ struct Wah : Effect {
     }
 };
 
-// --- Helmet: a short comb (parts._Line) fed back on itself
+// --- Helmet: a short comb (a delay line) fed back on itself
 struct Helmet : Effect {
     float *line = nullptr, *line2 = nullptr;
     int cap = 0, d = 0;
@@ -2097,7 +2379,8 @@ struct Helmet : Effect {
     ~Helmet() override { ::free(line), ::free(line2); }
     // held inside the 8 ms line, whatever the delay asked for
     int len_of(const double *p) const {
-        return imin(cap - 2, imax(2, (int)(rate * dmin(p[0], 8.0) / 1000.0)));
+        // (clamped both ways first: a huge negative setting would overflow the int)
+        return imin(cap - 2, imax(2, (int)(rate * dmax(0.0, dmin(p[0], 8.0)) / 1000.0)));
     }
     void reset(const double *p) override {
         d = len_of(p);
@@ -2449,7 +2732,7 @@ struct Growl : Effect {
     }
 };
 
-// --- Studio polish: de-ess, warmth, lookahead limiter (obdsp's kernels, as Python runs them)
+// --- Studio polish: de-ess, warmth, lookahead limiter (obdsp's kernels)
 struct Polish : Effect {
     Filt top_f, rest_f;
     Sos top_sos, rest_sos;
@@ -2532,7 +2815,7 @@ struct Polish : Effect {
     }
 };
 
-// --- Robot (channel vocoder; the buzz's cycle tables made by an inverse FFT, as Python's)
+// --- Robot (channel vocoder; the buzz's cycle tables made by an inverse FFT)
 struct Robot : Effect {
     static constexpr int TABLE = 16384, TABLES = 16, MAXBANDS = 16, KCAP = 256;
     int bands = 0;
@@ -2615,7 +2898,7 @@ struct Robot : Effect {
         has_mix = false;
         rng.seed((uint64_t)(uintptr_t)this ^ 0x9E3779B97F4A7C15ull);
     }
-    // one cycle of the buzz with harmonics 1..k into t (TABLE + 1), as Python's _table
+    // one cycle of the buzz with harmonics 1..k into t (TABLE + 1)
     static void fill(Fft &ft, cd *sp, double *cy, int k, float *t) {
         for (int j = 0; j <= TABLE / 2; ++j)
             sp[j] = 0.0;
@@ -2673,7 +2956,7 @@ struct Robot : Effect {
             if (w)
                 return w;
         }
-        // not made ahead (no writer warmed these settings): made here, as Python does
+        // not made ahead (no writer warmed these settings): made here
         for (int i = 0; i < ntables; ++i)
             if (table_k[i] == k)
                 return tables + (size_t)i * (TABLE + 1);
@@ -2720,7 +3003,7 @@ struct Robot : Effect {
         }
     }
 };
-// synth._MONK_DB: the monk vowels' levels in dB at MONK_HZ, one row per vowel ("oo" .. "ee")
+// The monk vowels' levels in dB at MONK_HZ, one row per vowel ("oo" .. "ee")
 const double MONK_DB[11][72] = {
     {-36, -36, -35, -35, -34, -34, -34, -34, -34, -34, -34, -34, -33, -33, -32, -31, -31, -31, -30, -29, -29, -29, -28, -27, -26, -25, -24, -23, -22, -21, -18, -15, -8, -5, -10, -18, -21, -16, -8, -11, -21, -26, -29, -34, -38, -43, -50, -65, -65, -67, -64, -47, -39, -33, -17, -21, -36, -47, -38, -31, -47, -56, -34, -34, -56, -73, -80, -83, -83, -88, -87, -86},
     {-44, -43, -43, -42, -42, -41, -40, -40, -40, -39, -39, -39, -38, -38, -37, -36, -36, -35, -35, -34, -33, -32, -32, -31, -30, -29, -28, -27, -27, -26, -24, -22, -21, -19, -14, -5, -12, -20, -20, -11, -9, -21, -26, -30, -34, -39, -45, -56, -66, -64, -64, -49, -40, -34, -18, -21, -36, -47, -39, -32, -47, -56, -34, -34, -55, -72, -80, -81, -87, -85, -86, -84},
@@ -3182,7 +3465,7 @@ struct Banks {
     }
 };
 
-// animals._formants: the harmonics' levels at f through a mouth with these peaks (rows of
+// The harmonics' levels at f through a mouth with these peaks (rows of
 // float32 centre Hz, width Hz, gain), the highs rolling off
 void formants(const double *f, int k, const float *peaks, int rows, double *out) {
     for (int i = 0; i < k; ++i) {
@@ -3197,7 +3480,7 @@ void formants(const double *f, int k, const float *peaks, int rows, double *out)
     }
 }
 
-// syllables._Shots: sounds made whole played out block by block
+// Shots: sounds made whole played out block by block
 struct Shot {
     const float *buf;
     i64 len;
@@ -3293,7 +3576,7 @@ struct CritCfg {
 };
 
 CritCfg crit_cfg(int v) {
-    // _Critter's defaults, then each class's own (as Python's class attributes)
+    // _Critter's defaults, then each class's own (as the critters' settings)
     CritCfg c{500, 0.3, 0.12, 0.14, 0.22, 3.0, -6.0, 6.0, 0.012, 0.05, 2000, 7000, 9000,
               CAT_MOUTHS, 3, 0.18, 0.32, -5.0, CALL_CAT, VOICE_PLAIN};
     switch (v) {
@@ -3609,7 +3892,7 @@ struct Crit : Effect {
         int kn = imax(1, (int)(dmin(cfg.top, rate * 0.45) / (f_goal * 1.03)));
         if (kn > MAXH)
             kn = MAXH;
-        // _buzz_native: ob_buzz kind 1, as Python calls it
+        // ob_buzz kind 1
         double pp[8] = {f0, f_goal, 1.0, cfg.vib_hz, cfg.vib_depth, amp0, amp, mouth};
         st3[0] = phase, st3[1] = vib;
         ob_buzz(n, rate, 1, pp, st3, kn, namps == kn ? amps_old : nullptr, amps_new, mouths_d,
@@ -3826,7 +4109,7 @@ struct Crit : Effect {
         return out;
     }
 
-    // syllables._mix
+    // the syllables' mix
     void shot_mix(float *x, int n, float m) {
         for (int i = 0; i < n; ++i)
             a[i] = 0.0f;
@@ -4314,6 +4597,10 @@ Effect *make(int kind, int rate) {
     case K_NASAL: e = crit<V_NASAL>(rate, ok); break;
     case K_ARCADE: e = crit<V_ARCADE>(rate, ok); break;
     case K_BG: e = new (std::nothrow) Bg(); break;
+    case K_PWAVE: e = made<PitchWave>(rate, ok); break;
+    case K_PSLIDE: e = made<PitchSlide>(rate, ok); break;
+    case K_PHOP: e = made<PitchHop>(rate, ok); break;
+    case K_PLOUD: e = made<PitchLoud>(rate, ok); break;
     default: return nullptr;
     }
     if (!e)
@@ -4587,7 +4874,8 @@ OB_API void ob_vfx_stats(void *h, i64 *out) {
     if (!out)
         return;
     out[0] = out[1] = 0;
-    if (e && e->kind == K_PITCH) {
+    if (e && (e->kind == K_PITCH || e->kind == K_PWAVE || e->kind == K_PSLIDE ||
+              e->kind == K_PHOP || e->kind == K_PLOUD)) {
         out[0] = static_cast<Pitch *>(e)->pads;
         out[1] = static_cast<Pitch *>(e)->slows;
     }

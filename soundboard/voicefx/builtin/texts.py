@@ -63,6 +63,32 @@ def shown_texts() -> dict[str, str]:
         "Higher or lower; a cartoon or a real-sounding person; a bigger or smaller throat; "
         "autotune.": _("Higher or lower; a cartoon or a real-sounding person; a bigger or "
                        "smaller throat; autotune."),
+        "Pitch wave": _("Pitch wave"),
+        "Your pitch slowly swings low, high, low, high while you talk.":
+            _("Your pitch slowly swings low, high, low, high while you talk."),
+        "Lowest pitch": _("Lowest pitch"),
+        "Highest pitch": _("Highest pitch"),
+        "One swing takes": _("One swing takes"),
+        "Pitch slide": _("Pitch slide"),
+        "The longer you talk, the further your pitch slides. Pause and it starts over.":
+            _("The longer you talk, the further your pitch slides. Pause and it starts over."),
+        "Starts at": _("Starts at"),
+        "Ends at": _("Ends at"),
+        "Gets there after talking for": _("Gets there after talking for"),
+        "Starts again after a pause of": _("Starts again after a pause of"),
+        "Pitch hop": _("Pitch hop"),
+        "Every word you say comes out at a new pitch.":
+            _("Every word you say comes out at a new pitch."),
+        "Step up by": _("Step up by"),
+        "Climb in steps": _("Climb in steps"),
+        "Pause between words": _("Pause between words"),
+        "Loudness pitch": _("Loudness pitch"),
+        "The louder you talk, the higher your voice goes.":
+            _("The louder you talk, the higher your voice goes."),
+        "Pitch when quiet": _("Pitch when quiet"),
+        "Pitch when shouting": _("Pitch when shouting"),
+        "Quiet talk is": _("Quiet talk is"),
+        "Shouting is": _("Shouting is"),
         "Monster growl": _("Monster growl"),
         "Adds a rough voice an octave below yours.":
             _("Adds a rough voice an octave below yours."),
@@ -279,6 +305,8 @@ def shown_texts() -> dict[str, str]:
         "all the time": _("all the time"),
         "short": _("short"),
         "long": _("long"),
+        "small": _("small"),
+        "big": _("big"),
         # voices (PRESETS: their English names are what settings and share codes keep)
         "Chipmunk": _("Chipmunk"),
         "Deep voice": _("Deep voice"),
@@ -304,6 +332,12 @@ def shown_texts() -> dict[str, str]:
         "Cave": _("Cave"),
         "Podcast voice": _("Podcast voice"),
         "Drunk": _("Drunk"),
+        "Rollercoaster": _("Rollercoaster"),
+        "Running out of steam": _("Running out of steam"),
+        "Helium leak": _("Helium leak"),
+        "Pitch roulette": _("Pitch roulette"),
+        "Staircase": _("Staircase"),
+        "Shouty squeak": _("Shouty squeak"),
         "Choir": _("Choir"),
         "Goblin": _("Goblin"),
         "Fairy": _("Fairy"),

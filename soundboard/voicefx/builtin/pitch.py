@@ -64,6 +64,79 @@ class PitchShift(Effect):
     KEY = (0, 2, 3, 5, 7, 8, 10)    # Autotune at 100%: A minor (semitones above A)
     TUNE_HOLD = 0.15    # how far past halfway (semitones) before Autotune changes note
 
+
+@register
+class PitchWave(Effect):
+    """The Pitch effect with its pitch swept slowly up and down between two ends, round
+    and round (low, middle, high, middle, low, ...), while you talk: goofy on its own,
+    or on top of any other voice. A sine, a new pitch every block (the shifter's ratio
+    moves block by block), and it keeps going through silence. Its C++ twin is
+    obvoice.cpp's PitchWave, Pitch's shifter underneath."""
+
+    type = "pitch_wave"
+    name = "Pitch wave"
+    description = "Your pitch slowly swings low, high, low, high while you talk."
+    params = (Param("low", "Lowest pitch", -12, 12, -6, " st", 0.5, ("lower", "higher")),
+              Param("high", "Highest pitch", -12, 24, 6, " st", 0.5, ("lower", "higher")),
+              Param("cycle", "One swing takes", 0.5, 20, 4, " s", 0.5, ("quick", "slow")))
+
+
+@register
+class PitchSlide(Effect):
+    """The Pitch effect with its pitch gliding from a start to an end the longer you talk,
+    like a toy whose battery is running down: high on the first word, lower and lower as
+    you keep going. Only talk counts (a level gate on the input); in silence the pitch
+    holds, and after a pause the next word starts at the start again. A new pitch every
+    block. Its C++ twin is obvoice.cpp's PitchSlide, Pitch's shifter underneath."""
+
+    type = "pitch_slide"
+    name = "Pitch slide"
+    description = "The longer you talk, the further your pitch slides. Pause and it starts over."
+    params = (Param("start", "Starts at", -12, 24, 5, " st", 0.5, ("lower", "higher")),
+              Param("end", "Ends at", -12, 12, -9, " st", 0.5, ("lower", "higher")),
+              Param("talk", "Gets there after talking for", 1, 30, 6, " s", 0.5,
+                    ("quick", "slow")),
+              Param("reset", "Starts again after a pause of", 0.2, 3, 0.6, " s", 0.1,
+                    ("short", "long")))
+
+
+@register
+class PitchHop(Effect):
+    """The Pitch effect with a new pitch for every word: when your voice comes back after a
+    short pause, the pitch jumps (a 30 ms glide, so it doesn't click) and holds till the
+    next word. Random picks anywhere between the two ends, never within 3 semitones of the
+    last pick; Climb in steps goes up one step a word from the lowest pitch, back to the
+    bottom past the highest one or after a long pause. Its C++ twin is obvoice.cpp's
+    PitchHop, Pitch's shifter underneath."""
+
+    type = "pitch_hop"
+    name = "Pitch hop"
+    description = "Every word you say comes out at a new pitch."
+    params = (Param("low", "Lowest pitch", -12, 12, -8, " st", 0.5, ("lower", "higher")),
+              Param("high", "Highest pitch", -12, 24, 10, " st", 0.5, ("lower", "higher")),
+              Param("step", "Step up by", 0.5, 6, 2, " st", 0.5, ("small", "big")),
+              Param("mode", "Climb in steps", 0, 1, 0, "", 1),
+              Param("gap", "Pause between words", 40, 400, 100, " ms", 10, ("short", "long")))
+
+
+@register
+class PitchLoud(Effect):
+    """The Pitch effect with its pitch set by how loud you talk: quiet talk low, shouting
+    high and squeaky. Your level (in 5 ms windows) is followed by an envelope that rises in
+    about 50 ms and falls in about 200 ms, then mapped from the quiet level to the loud one
+    onto the quiet pitch to the loud one, a new pitch every block. In a pause (15 dB under
+    the quiet level) it holds the last pitch. It runs before the compressor, so it hears
+    your real level. Its C++ twin is obvoice.cpp's PitchLoud, Pitch's shifter underneath."""
+
+    type = "pitch_loud"
+    name = "Loudness pitch"
+    description = "The louder you talk, the higher your voice goes."
+    params = (Param("quiet", "Pitch when quiet", -12, 12, -3, " st", 0.5, ("lower", "higher")),
+              Param("loud", "Pitch when shouting", -12, 24, 12, " st", 0.5, ("lower", "higher")),
+              Param("quiet_db", "Quiet talk is", -70, -20, -40, " dB", 1, ("whisper", "yell")),
+              Param("loud_db", "Shouting is", -40, 0, -10, " dB", 1, ("whisper", "yell")))
+
+
 # --------------------------------------------------------------------------- growl
 
 

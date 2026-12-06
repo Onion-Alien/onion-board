@@ -42,6 +42,8 @@ def _fx_words() -> dict[str, str]:
             "shout": _("Blows out when you shout"), "helmet": _("In a helmet"),
             "glitch": _("Glitchy cuts"), "bitcrush": _("8-bit crunch"),
             "chorus": _("Shimmery double"), "flanger": _("Jet swirl"), "wobble": _("Wobbly"),
+            "pitch_wave": _("Swings up and down"),
+            "pitch_loud": _("Squeakier when you shout"),
             "echo": _("Echoes"), "polish": _("Studio polish")}
 
 
@@ -61,6 +63,9 @@ def _fx_phrase(etype: str, cfg: dict, words: dict[str, str]) -> list[str]:
             out.append(ngettext("{n} note higher", "{n} notes higher", st) if st > 0 else
                        ngettext("{n} note lower", "{n} notes lower", -st))
         return out
+    if etype == "pitch_hop":
+        return [_("Climbs a step every word") if float(cfg.get("mode", 0) or 0) >= 0.5
+                else _("New pitch every word")]
     if etype == "reverb":
         size = float(cfg.get("size", 0.5) or 0)
         return [_("Small room") if size < 0.35 else _("Big room") if size < 0.65
@@ -69,6 +74,11 @@ def _fx_phrase(etype: str, cfg: dict, words: dict[str, str]) -> list[str]:
         bass = float(cfg.get("bass", 0) or 0)
         return [_("Extra bass") if bass >= 2 else _("Less bass") if bass <= -2
                 else _("Tone tweaked")]
+    if etype == "pitch_slide":
+        cls = voicefx.REGISTRY.get(etype)
+        start, end = ((float(cfg.get(q.key, q.default) or 0) for q in cls.params[:2])
+                      if cls is not None else (0.0, 0.0))
+        return [_("Rises as you talk") if end > start else _("Sinks as you talk")]
     if etype in words:
         return [words[etype]]
     cls = voicefx.REGISTRY.get(etype)
@@ -99,7 +109,9 @@ VOICE_ICONS = {"Walkie-talkie": "radio", "Old telephone": "speech",
 # listed here (a new preset) lands in Funny until it's given a group.
 VOICE_GROUPS = (
     ("funny", _("Funny"), ("Chipmunk", "High voice", "Hothead", "Singing monk",
-                           "Underwater", "Drunk", "Choir", "Goblin", "Fairy",
+                           "Underwater", "Drunk", "Rollercoaster", "Running out of steam",
+                           "Helium leak", "Pitch roulette", "Staircase", "Shouty squeak",
+                           "Choir", "Goblin", "Fairy",
                            "Nightcore", "Slowed + reverb", "Cat", "Dog",
                            "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm",
                            "Ear destroyer", "Critter chatter", "Fart", "Drum kit",

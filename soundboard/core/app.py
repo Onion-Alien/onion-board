@@ -18,7 +18,8 @@ from soundboard import __version__
 from soundboard.core import applog
 from soundboard.sounds.paths import APP_DIR, OLD_APP_DIR
 from soundboard.core.singleinstance import (bring_to_front, claim_single_instance,
-                                            comes_to_front, listen_for_second_launch)
+                                            comes_to_front, listen_for_second_launch,
+                                            stay_behind)
 
 
 def migrate_from_soundboard() -> None:
@@ -860,15 +861,23 @@ def main():
         QTimer.singleShot(TRAY_PRELOAD_MS, lambda: w.setctl.preload_dialogs(warm_pages=False))
     at = _time.monotonic()
     if show and not w.bunctl.start_as_bun():   # quit as Bun last time: Bun, not the window
+        # still on the loading screen, or gone on to another window while it loaded?
+        to_front = comes_to_front(sys.argv, server.show_requested) and splash.in_front()
+        from PySide6.QtCore import Qt
+        if not to_front:   # then it comes up behind what they're in, and doesn't take
+            w.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)   # the focus
         if not w.cfg.setup_done:
             w.setup_backdrop()   # the first launch: the guide's backdrop from the first frame
         w.show()
+        if not to_front:
+            w.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, False)
+            stay_behind(w)
         if TRAY_ARG not in sys.argv:
             first_paint(app, w)
             w.setctl.warm_settings()
             w.setctl.warm_triggers()
             w.setctl.warm_first_opens()   # the rest of Edit voice, Radio...: hidden
-        if comes_to_front(sys.argv, server.show_requested):
+        if to_front:
             bring_to_front(w)   # the splash never takes the focus: take it now
     splash.close(goodbye=bool(show))   # Bun waves as the window comes up
     took["shown_s"] = _time.monotonic() - at   # first paint and the warm-ups

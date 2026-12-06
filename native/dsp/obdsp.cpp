@@ -316,7 +316,7 @@ OB_API int ob_cubic(const float *src, i64 len, int ch, double pos0, double step,
     return OB_OK;
 }
 
-// The drift stretch of a ring buffer (engineparts.Ring.read): m frames from the ring,
+// The drift stretch of a ring buffer (a pushed source's read): m frames from the ring,
 // read at step m / n into n frames, straight from the ring's memory. The frames it reads
 // are [last, ring[r], ring[r + 1], ...]: buf is (cap, ch), the frames after the read
 // position wrap at cap, and past the first `avail` frames the last of them repeats (as
@@ -583,8 +583,8 @@ OB_API int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, double 
 }
 
 // ------------------------------------------------------------------ oversampling
-// The two windowed-sinc lowpasses of a waveshaper's oversampling (_Oversampled in
-// voicefx/builtin/parts.py). hist: the last taps - 1 samples, oldest first.
+// The two windowed-sinc lowpasses of a waveshaper's oversampling (4x up, shape, back
+// down). hist: the last taps - 1 samples, oldest first.
 
 namespace {
 const int OS_MAX_TAPS = 256, OS_MAX_FACTOR = 16, OS_PART = 256;
@@ -943,7 +943,7 @@ OB_API int ob_flanger(const float *xf, float *yf, i64 h, i64 n, const double *de
 }
 
 // ------------------------------------------------------------------ pitch tracker
-// parts._PitchTracker.measure (YIN): the pitch of `len` samples in Hz, 0 for none, negative
+// The pitch tracker's measure (YIN): the pitch of `len` samples in Hz, 0 for none, negative
 // for a bad call. work: 3 * (len / dec + 1) doubles.
 OB_API double ob_yin(const float *h, i64 len, int dec, int tmin, int tmax, double sr, double *work) {
     if (!h || !work || dec < 1 || len < dec || len > (i64)1 << 24 || tmin < 1 || !(sr > 0.0))
@@ -1253,7 +1253,7 @@ OB_API int ob_reverb_clear(void *state, i64 bytes, int combs, int aps) {
 
 // ------------------------------------------------------------------ Clean mic's gate
 // voicefx.cleanmic.Tidy._gate in two calls, numpy's log10 between them (it isn't the same
-// on every CPU, so it stays numpy's): every number below comes out as the Python one does.
+// on every CPU, so it stays numpy's), each number in the order Tidy reads it.
 namespace {
 
 // numpy's float32 add.reduce (pairwise, 8 at a time up to 128) of the squares.
@@ -1516,7 +1516,7 @@ OB_API int ob_wobble(float *hist, i64 h, const float *x, float *y, i64 n, double
 }
 
 // ------------------------------------------------------------------ voice effects
-// Robot (voicefx.builtin.synth), Studio polish (polish.py) and Distortion (tone.py), each
+// Robot, Studio polish and Distortion, each
 // a whole block in one call. Every float32 step rounds where the numpy it replaces stores
 // a float32 array, and every sum runs in numpy's order, so the output is the same to the
 // last bit, except where noted: tanh (fast_tanh) and the limiter's moving average.
@@ -1566,13 +1566,13 @@ T pairwise(const T *a, i64 n) {
 // np.add.reduceat's sum of one chunk: its first value, then the pairwise sum of the rest.
 inline float chunk_sum(const float *a, i64 n) { return a[0] + pairwise(a + 1, n - 1); }
 
-// One step of parts._envelope (ob_envelope): from `was` towards t over m samples.
+// One step of the envelope follower (ob_envelope): from `was` towards t over m samples.
 inline double chase(double was, double t, i64 m, int rate, double attack, double release) {
     const double tau = t < was ? attack : release;
     return t + (was - t) * exp(-(double)m / (rate * tau));
 }
 
-// parts._spread over one chunk: sample p (1-based, s < p <= e) of the straight line from
+// The envelope spread over one chunk: sample p (1-based, s < p <= e) of the straight line from
 // g0 at s to g1 at e, in np.interp's sums.
 inline float spread_at(double g0, double g1, i64 s, i64 e, i64 p) {
     if (p == e) return (float)g1;
@@ -1582,7 +1582,7 @@ inline float spread_at(double g0, double g1, i64 s, i64 e, i64 p) {
 
 // tanh for the waveshapers: a rational fit (|error| < 3.5e-7, about -129 dB, measured
 // against the exact tanh over +-12) that vectorizes. numpy's float32 tanh is a SIMD
-// polynomial of its own, so the Python version only matches it to rounding.
+// polynomial of its own, so the two only agree to rounding.
 __attribute__((always_inline)) inline float fast_tanh(float x) {
     const float lim = 7.90531110763549805f;
     float v = x > lim ? lim : x;   // (a NaN goes straight through)
@@ -1604,7 +1604,7 @@ __attribute__((always_inline)) inline float fast_tanh(float x) {
     return fabsf(x) < 0.0004f ? x : t;
 }
 
-// parts._glide over m samples: sample j of np.linspace(old, new, m + 1, float32)[1:].
+// A glide over m samples: sample j of np.linspace(old, new, m + 1, float32)[1:].
 struct Glide {
     double old, now, step;
     i64 m;
@@ -1776,10 +1776,10 @@ OB_API int ob_vocoder(const float *x, float *y, i64 n, const float *table, i64 s
     return OB_OK;
 }
 
-// parts._Oversampled.run with a tanh bend, in one call: kind 0 is Distortion's
+// The 4x oversampled waveshaper with a tanh bend, in one call: kind 0 is Distortion's
 // tanh(z * drive) * level, kind 1 Studio polish's warmth, tanh(z d) * (0.3 / tanh(0.3 d))
 // with d = max(drive, 0.001). drive glides a0 -> a1 and level b0 -> b1 over the block's
-// n * factor samples, as parts._glide does. up, down: the two lowpasses' memories.
+// n * factor samples, as a float32 glide does. up, down: the two lowpasses' memories.
 OB_API int ob_shaper(const float *h, int taps, int factor, float *up, float *down,
                      const float *x, float *y, i64 n, int kind, double a0, double a1,
                      double b0, double b1) {
@@ -1978,7 +1978,7 @@ __attribute__((target("avx2"))) void splice_avx2(const Splice &a) { splice_body<
 }  // namespace
 
 // PitchShift._stretch's splice search: the offset k (0..seek) where the next sequence lines
-// up best with the last one's tail, the same arithmetic in double as the Python version:
+// up best with the last one's tail, in double:
 // corr[k] / sqrt(energy[k] + 1e-9), the first best (or the first NaN, as numpy's argmax).
 // cand: (seek + ovl, ch) floats; mid: (ovl, ch) floats; work: work_len doubles, at least
 // (seek + ovl + ovl) * ch + seek + 1. Returns k, or a negative error.
@@ -2003,7 +2003,7 @@ OB_API int ob_splice(const float *cand, int ch, const float *mid, int ovl, int s
     splice_plain(a);
 #endif
     // energy[k] = cs[ovl - 1 + k] - cs[k - 1] with cs the running sum of each frame's
-    // channels squared (numpy: cumsum of (cand ** 2).sum(1)), as in Python
+    // channels squared (numpy: cumsum of (cand ** 2).sum(1))
     double cs = 0.0, lo = 0.0, best = 0.0;
     int at = 0;
     i64 i = 0;
