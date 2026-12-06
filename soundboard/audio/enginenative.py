@@ -1,13 +1,13 @@
 """The engine's side of the native playback engine (soundboard.audio.nativeengine): every
 output plays on it. Part of soundboard.audio.engine.
 
-Each output stream the engine opens gets a native lane on the same device. The Python
-stream keeps running, silent: every block its callback sets the lane up to play the output
-as it is now (_native_lane). The lanes keep each sound's place, the meters, a play take and
-the send mix's tap themselves; Python reads them when the UI draws (native_tick) or when
-it needs a place (native_places). Also play on and the headphones hearing what's sent are
-the send lane's own (Params.copies, hear_sent); a test recording and the send mix tap get
-its blocks back (_native_tap). The headphones'
+Each output the engine opens is a native lane on that device; Python has no stream of its
+own there (enginedevices.LaneOut). The UI's tick sets each lane up to play the output as it
+is now (_native_lane: settings go over only when they changed). The lanes keep each sound's
+place, the meters, a play take and the send mix's tap themselves; Python reads them when the
+UI draws (native_tick) or when it needs a place (native_places). Also play on and the
+headphones hearing what's sent are the send lane's own (Params.copies, hear_sent); a test
+recording and the send mix tap get its blocks back (_native_tap). The headphones'
 lane plays every way of hearing yourself (_native_mon_mode): mic check as others hear it,
 what's sent itself, your voice alone (Test voice), previews alone.
 Pad sounds are handed to every lane they play on (Engine.play), the radio, captured
@@ -488,9 +488,9 @@ class EngineNative:
             log.warning(msg, *args)
 
     def _native_lane(self, out: str):
-        """(output `out`'s callback) Its lane set up to play the output as it is now, and
-        heard. A lane with no device (it couldn't open: EngineDevices logged why) leaves the
-        output silent."""
+        """(the UI's tick) Its lane set up to play the output as it is now, and heard. A
+        lane with no device (it couldn't open: EngineDevices logged why) leaves the output
+        silent."""
         nat = self.native
         if nat is None:
             return
@@ -611,12 +611,16 @@ class EngineNative:
                     v.pos[out] = r if abs(p - r) < 0.01 else p
 
     def native_tick(self):
-        """(the UI's tick) What the native lanes did since the last tick: where the sounds
-        are, the meters, and what a play take, the send mix's tap and a test recording have
-        had (the lanes hold seconds of it)."""
+        """(the UI's tick) Each lane set up as its output is now (settings go over only
+        when they changed: _native_params), then what the lanes did since the last tick:
+        where the sounds are, the meters, and what a play take, the send mix's tap and a
+        test recording have had (the lanes hold seconds of it)."""
         nat = self.native
         if nat is None:
             return
+        for out in LANES:
+            if not (out == "main" and self.main_direct):   # (the mic pump sets that one up)
+                self._native_lane(out)
         self.native_places()
         main, play = nat.meter(LANES["main"])
         mon, play_mon = nat.meter(LANES["mon"])

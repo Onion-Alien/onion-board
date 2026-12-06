@@ -16,9 +16,8 @@ _DIRECT = object()   # (no status: the mixer itself, not the stream's callback a
 
 def mix(e, out: str, outdata: np.ndarray, frames: int | None = None,
         status=_DIRECT) -> np.ndarray:
-    """Output `out`'s next block into `outdata` (and returned). `status` (the device's
-    flags, None for none) runs it through the stream's callback, which counts xruns and
-    contains an error, as a device would."""
+    """Output `out`'s next block into `outdata` (and returned), its lane set up as the
+    UI's tick sets it up first. (`status`: unused, the lanes have no Python callback.)"""
     frames = len(outdata) if frames is None else frames
     nat = e.native
     lane = LANES[out]
@@ -26,7 +25,7 @@ def mix(e, out: str, outdata: np.ndarray, frames: int | None = None,
         return _pump(e, outdata, frames)
     if nat.device[lane] != "pulled":
         nat.pull(lane)
-    e._cb_out(out, outdata, frames, None if status is _DIRECT else status)
+    e._native_lane(out)
     outdata[:frames] = nat.render(lane, frames)
     e.native_tick()   # (the UI's tick: where the lane left the sounds, its meters, a take)
     return outdata

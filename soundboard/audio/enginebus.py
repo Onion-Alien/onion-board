@@ -112,6 +112,7 @@ class EngineBus:
         native: Any
 
         def _native_lane(self, out: str) -> None: ...
+        def native_down(self, out: str) -> bool: ...
         def _native_mic(self, x: np.ndarray, main: bool, obs: bool,
                         mon: bool = False) -> None: ...
         def direct_stream(self) -> Any: ...
@@ -142,31 +143,15 @@ class EngineBus:
             st -= 12.0 * float(np.log2(max(self.sound_speed, 1e-3)))
         return st
 
-    def _cb_out(self, key, outdata, frames, status):
-        """Output `key`'s block: its native lane plays it, on its own stream on the same
-        device (or, for what's sent into the mic effect, the native mic pump). This stream
-        stays silent; the lane keeps each sound's place (EngineNative.native_places).
-        No native engine (its DLL didn't load): silence, said once (Engine.__init__)."""
-        self._cb_seen(key)
-        if is_xrun(status):
-            self.xruns[key] += 1
+    def _cb_direct(self, outdata, frames, t, status):
+        """Straight into the mic with the native pump off (soundboard.mic.micring): only the
+        mic effect's own level for the real mic; nothing else plays (no native engine)."""
+        self._cb_seen("main")
         outdata.fill(0)
         try:
-            if key == "main" and self.main_direct:
-                self._direct_mic_gain()   # (the mic effect's own level for the real mic)
-            else:
-                self._native_lane(key)
+            self._direct_mic_gain()
         except Exception as e:  # noqa: BLE001
-            self._guard(key, e)
-
-    def _cb_main(self, outdata, frames, t, status):
-        self._cb_out("main", outdata, frames, status)
-
-    def _cb_mon(self, outdata, frames, t, status):
-        self._cb_out("mon", outdata, frames, status)
-
-    def _cb_obs(self, outdata, frames, t, status):
-        self._cb_out("obs", outdata, frames, status)
+            self._guard("main", e)
 
     DIRECT_LOCK_S = 0.02   # longest the mic callback waits on the mic effect's feed
 
@@ -203,8 +188,11 @@ class EngineBus:
 
     def _sent_ok(self) -> bool:
         """The send device is playing, so the headphones can hear its mix (_mon_sent)."""
-        return (self.MON_SENT and self.main_stream is not None
-                and time.monotonic() - self._last_cb["main"] < self.SENT_STALE_S)
+        if not self.MON_SENT or self.main_stream is None:
+            return False
+        if not self.main_direct:   # (its lane's device playing)
+            return not self.native_down("main")
+        return time.monotonic() - self._last_cb["main"] < self.SENT_STALE_S
 
     def device_delay(self) -> float | None:
         """Seconds your mic and send device add on their own (what the drivers report,

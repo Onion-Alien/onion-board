@@ -998,8 +998,8 @@ def test_the_engine_leaves_the_direct_send_lane_to_the_pump(eng):
     v = eng.play("pad", sine(0, 4 * B), 1.0)
     assert v is not None
     out = np.ones((B, 2), np.float32)
-    eng._cb_main(out, B, None, None)   # (what the stream calls while the pump is off)
-    assert not out.any() and v.pos["main"] == B   # silent, the place kept
+    eng._cb_direct(out, B, None, None)   # (what the stream calls while the pump is off)
+    assert not out.any()   # silent
     assert not eng.native.heard(SEND)   # (the pump plays it: nobody switches the lane on)
 
 

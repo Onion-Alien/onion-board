@@ -927,8 +927,8 @@ def engine_native(direct=False):
 
 
 def block(e, out):
-    o = np.zeros((B, 2), np.float32)
-    {"main": e._cb_main, "mon": e._cb_mon, "obs": e._cb_obs}[out](o, B, None, None)
+    o = np.zeros((B, 2), np.float32)   # (the lanes play: Python's output stays silent)
+    e._native_lane(out)
     return o
 
 

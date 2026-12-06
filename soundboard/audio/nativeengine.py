@@ -2,11 +2,10 @@
 no Python on the audio threads, or None when its DLL won't load (then nothing plays, and
 failed() says why). It has three lanes, one per output: the send device
 (LANE_SEND, what others hear), your headphones (LANE_HEAR) and the stream output
-(LANE_STREAM). Each plays on its own stream on the same device as the engine's Python one,
-and runs the whole chain:
+(LANE_STREAM). Each plays on the output's device itself, and runs the whole chain:
 the pad sounds, the radio, captured programs and your mic pushed into its rings, the EQ,
-the voice chat shaping, ducking, mono, the limiters. The Python stream keeps running
-underneath it, silent; each lane keeps its sounds' places (where) and meters (meter).
+the voice chat shaping, ducking, mono, the limiters. Each lane keeps its sounds' places
+(where) and meters (meter): Python reads them when it needs them.
 
 The DLL plays straight from each sound's own array: nothing is copied. This keeps each array
 alive until the DLL says it let go of it (a sound that's played on is unloaded after

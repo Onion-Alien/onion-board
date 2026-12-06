@@ -213,22 +213,7 @@ def test_resample_cache_is_keyed_on_the_array_object_not_its_address():
 
 # ---------------------------------------------------------------- guards
 
-def test_callback_exception_is_contained_counted_and_logged(caplog, monkeypatch):
-    e = engine_with("main")
-    e.play("a", tone(), 1.0)
 
-    def broken(out):
-        raise RuntimeError("the lane's set-up broke")
-
-    monkeypatch.setattr(e, "_native_lane", broken)
-    out = np.ones((480, 2), np.float32)
-    with caplog.at_level("ERROR"):
-        for _ in range(3):
-            e._cb_out("main", out, 480, None)
-    assert np.all(out == 0)
-    assert e.cb_errors["main"] == 3
-    assert "main" in e.errors
-    assert caplog.text.count("exception in main audio callback") == 1   # logged once
 
 
 def test_a_lane_that_cant_be_set_up_is_silent_and_logged_once(caplog):
@@ -1279,8 +1264,5 @@ def test_a_dll_that_wont_load_says_why_and_nothing_plays(monkeypatch, tmp_path, 
     assert e.native is None and nativeengine.failed()
     assert "no native playback engine" in caplog.text
     assert e.play("pad", tone(), 1.0) is None and not e.voices
-    for cb in (e._cb_main, e._cb_mon, e._cb_obs):
-        o = np.ones((480, 2), np.float32)
-        cb(o, 480, None, None)
-        assert not o.any()
+    e.native_tick()   # (nothing to read: no lanes)
     assert not any(e.cb_errors.values())

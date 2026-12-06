@@ -19,7 +19,6 @@ from soundboard.mic import directmic
 from soundboard.audio.enginenative import MicPumpLink, NativeCopy
 from soundboard.core import errors
 from soundboard.audio.engineparts import (
-    BUFFER,
     CH,
     DIRECT_STALL_S,
     GAP_NOTE_S,
@@ -31,7 +30,6 @@ from soundboard.audio.engineparts import (
     DEVICES,
     _holding_devices,
     close_quietly,
-    start_or_close,
 )
 from soundboard.i18n import _
 
@@ -47,6 +45,21 @@ log = logging.getLogger("soundboard.audio.engine")
 HOST_RETRY_S = 0.3   # an output Windows refused to start once: tried again after this
 STALL_DUMP_NAME = "stream-stall.txt"   # thread dumps taken at stalls, next to the log
 STALL_DUMP_FRAMES = 25   # innermost frames kept per thread
+
+
+class LaneOut:
+    """An output its native lane plays (the lane has the device itself): what
+    `{key}_stream` holds, with no Python stream or callback under it. No native engine (its
+    DLL didn't load): nothing plays, said once (Engine.__init__)."""
+    latency = 0.02   # (what device_delay counts: miniaudio's shared-mode buffer)
+
+    def start(self):
+        pass
+
+    def stop(self):
+        pass
+
+    abort = close = stop
 
 
 class EngineDevices:
@@ -92,9 +105,7 @@ class EngineDevices:
         direct_mode: Any
         direct_lead_s: float
 
-        def _cb_main(self, outdata, frames, t, status) -> None: ...
-        def _cb_mon(self, outdata, frames, t, status) -> None: ...
-        def _cb_obs(self, outdata, frames, t, status) -> None: ...
+        def _cb_direct(self, outdata, frames, t, status) -> None: ...
         def _cb_mic(self, indata, frames, t, status) -> None: ...
         def _direct_batch_ok(self) -> bool: ...
         def _check_cushion(self, now: float) -> None: ...
@@ -121,9 +132,9 @@ class EngineDevices:
     def _native_rate(idx: int) -> int:
         return int(sd.query_devices(idx)["default_samplerate"])
 
-    def _open_out(self, key, name, callback):
+    def _open_out(self, key, name):
         if key == "main" and name == directmic.DEVICE:
-            return self._open_direct(callback)
+            return self._open_direct(self._cb_direct)
         idx = _eng.find_device("output", name)
         if idx is None:
             raise RuntimeError(_("device not found: {device}", device=name))
@@ -131,36 +142,16 @@ class EngineDevices:
         chans = min(CH, sd.query_devices(idx)["max_output_channels"])
         if chans < CH:
             raise RuntimeError(_("mono output devices aren't supported"))
-        # Right after Windows' default output moved to a device, Windows can refuse to
-        # start it once ("Unanticipated host error", seen with SteelSeries Sonar's): the
-        # headphones showed an error until the watchdog's next try. One more try first.
-        for tries_left in (1, 0):
-            s = _eng.output_stream(idx, rate, latency=BUFFER.get(self.latency, "low"),
-                                   blocksize=self._blocksize(rate), callback=callback)
-            self._last_cb[key] = time.monotonic()
-            self._fresh.add(key)
-            try:
-                start_or_close(s, key)
-                break
-            except sd.PortAudioError as e:
-                if not tries_left or "Unanticipated host error" not in str(e):
-                    raise
-                log.info("%s output %s refused to start: trying again", key, name)
-                time.sleep(HOST_RETRY_S)
-        # committed only now, so a failed open leaves the rate and the rings alone.
-        # Nothing plays on or writes to this output until its *_stream attribute is
-        # set, so callbacks that run before this line render silence and do no harm.
         self._out_opened(key, rate)
-        log.info("opened %s output: %s @ %d Hz (latency %s)", key, name, rate, self.latency)
-        if self.native is not None:   # its native lane, on the same device (enginenative)
-            if not self.native_follow(key, str(sd.query_devices(idx)["name"])):
-                # the lane plays it, so without it nothing would: shown and retried as a
-                # device that won't open, not left silent
-                close_quietly(s, key)
-                raise RuntimeError(_(
-                    "That audio device isn't available (unplugged, or another app has it to "
-                    "itself)."))
-        return s
+        log.info("opened %s output: %s @ %d Hz", key, name, rate)
+        # its native lane plays it, on the device itself (enginenative): without it nothing
+        # would, so it's shown and retried as a device that won't open, not left silent
+        if self.native is not None and not self.native_follow(
+                key, str(sd.query_devices(idx)["name"])):
+            raise RuntimeError(_(
+                "That audio device isn't available (unplugged, or another app has it to "
+                "itself)."))
+        return LaneOut()
 
     def _new_direct(self, callback, **kw) -> directmic.DirectMicStream:
         """The stream itself."""
@@ -326,7 +317,7 @@ class EngineDevices:
         self.rates[key] = rate
         self._resume_voices(key, rate)
 
-    def _set_out(self, key: str, name: str | None, callback, what: str):
+    def _set_out(self, key: str, name: str | None, what: str):
         self._close(f"{key}_stream")
         self.errors.pop(key, None)
         self._lane_down.pop(key, None)
@@ -336,7 +327,7 @@ class EngineDevices:
         self._last_try[key] = time.monotonic()
         if name:
             try:
-                setattr(self, f"{key}_stream", self._open_out(key, name, callback))
+                setattr(self, f"{key}_stream", self._open_out(key, name))
             except Exception as e:  # noqa: BLE001
                 self._warn_open(f"{key}:{name}", f"can't open {what} %r: %s", name, e)
                 self.errors[key] = errors.plain(e)
@@ -345,16 +336,16 @@ class EngineDevices:
 
     @_holding_devices
     def set_main_device(self, name: str | None):
-        self._set_out("main", name, self._cb_main, "main output")
+        self._set_out("main", name, "main output")
 
     @_holding_devices
     def set_mon_device(self, name: str | None):
-        self._set_out("mon", name, self._cb_mon, "headphone output")
+        self._set_out("mon", name, "headphone output")
 
     @_holding_devices
     def set_obs_device(self, name: str | None):
         """The stream output: a device OBS captures (None = off)."""
-        self._set_out("obs", name, self._cb_obs, "stream output")
+        self._set_out("obs", name, "stream output")
 
     def mic_live(self) -> bool:
         """The mic is open and its sound is coming in right now (its callback just ran)."""
@@ -396,67 +387,10 @@ class EngineDevices:
                     self._close_quietly(s, "mic")
                 self.rates["mic"] = old_rate
 
-    def _rewind_voices(self, key: str, seconds: float):
-        """Output `key`'s stream was dropped with `seconds` of sound queued that nobody
-        heard: its sounds go back that far, and come back in with a short fade, so the
-        next stream carries on from what was heard last."""
-        rate = self.rates[key]
-        speed = float(self.sound_speed)
-        with self.lock:
-            for v in self.voices:
-                d = v.data.get(key)
-                if d is None or key in v.done or v.paused or not len(d):
-                    continue
-                vspeed =(1.0 if v.fixed else speed) * v.step.get(key, 1.0)
-                p = v.pos[key] - seconds * rate * vspeed
-                if p < 0:   # (a loop that just came round: back before its end)
-                    p = max(0.0, len(d) + p) if v.loop else 0.0
-                v.pos[key] = int(p) if abs(vspeed - 1.0) < 1e-4 else p
-                if not v.stopping:
-                    v.gate[key] = 0.0
-                    v.fading.discard(key)
-
-    def _renew_out(self, key: str, setter):
-        """Output `key` again on the same device, for a new block or latency, with its
-        sounds going on: the new stream is opened while the old one still plays, and
-        they change places in about a millisecond. Closing first and then finding the
-        sounds' place again left a gap, and a jump in the song. Anything else (nothing
-        open, the device gone or at another rate, one that takes one stream at a time):
-        `setter`, the plain close and open."""
-        old, name = getattr(self, f"{key}_stream"), self.names[key]
-        if old is None or not name:
-            setter(name)
-            return
-        new = None
-        try:
-            idx = _eng.find_device("output", name)
-            if idx is None or self._native_rate(idx) != self.rates[key]:
-                setter(name)
-                return
-            new = _eng.output_stream(idx, self.rates[key],
-                                     latency=BUFFER.get(self.latency, "low"),
-                                     blocksize=self._blocksize(self.rates[key]),
-                                     callback=getattr(self, f"_cb_{key}"))
-            queued = float(old.latency)
-            old.abort()
-            self._rewind_voices(key, queued)
-            self._last_cb[key] = time.monotonic()
-            self._fresh.add(key)
-            new.start()
-        except Exception:  # noqa: BLE001 - PortAudio's errors, a stream without latency
-            log.info("couldn't swap the %s stream: reopening it", key, exc_info=True)
-            if new is not None:
-                self._close_quietly(new, key)
-            setter(name)
-            return
-        setattr(self, f"{key}_stream", new)
-        self._stream_opened(key)
-        self._close_quietly(old, key)
-        log.info("renewed %s output: %s (latency %s, block %d ms)", key, name, self.latency,
-                 round(self.block_s * 1000))
-
     def _renew_mic(self):
-        """The mic again on the same device, as _renew_out: the new one is opened first."""
+        """The mic again on the same device, for a new block or latency: the new stream is
+        opened while the old one still plays, and they change places in about a millisecond
+        (closing first left a gap). Anything else: the plain close and open."""
         old, name = self.mic_stream, self.names["mic"]
         if old is None or not name:
             self.set_mic_device(name)
@@ -475,7 +409,7 @@ class EngineDevices:
             old.abort()
             self._last_cb["mic"] = time.monotonic()
             new.start()
-        except Exception:  # noqa: BLE001 - as _renew_out
+        except Exception:  # noqa: BLE001 - PortAudio's errors
             log.info("couldn't swap the mic stream: reopening it", exc_info=True)
             if new is not None:
                 self._close_quietly(new, "mic")
@@ -489,11 +423,7 @@ class EngineDevices:
         """Every stream that takes the block or the latency, with the same devices.
         Straight into the mic takes neither (always 10 ms, at the effect's lead), so
         it isn't touched: reopening it stops what others hear."""
-        self._renew_mic()
-        if not self.main_direct:
-            self._renew_out("main", self.set_main_device)
-        self._renew_out("mon", self.set_mon_device)
-        self._renew_out("obs", self.set_obs_device)
+        self._renew_mic()   # (an output's lane keeps its own buffer: nothing to renew)
 
     @_holding_devices
     def change_block(self, seconds: float):
@@ -526,12 +456,7 @@ class EngineDevices:
                 self._direct_grace = now   # it runs again as soon as the app does
                 return None
             return "stall"
-        # reopened for a stall and not one callback since (a monitor's speakers asleep, a
-        # headset switched off): as a device that won't open, not every STALL_S for hours
-        limit = RETRY_S if self._never_ran(key) else STALL_S
-        if now - self._last_cb[key] > limit:
-            return "stall"
-        # its native lane's device stopped while the stream's callback goes on: as stalled
+        # its native lane's device stopped (unplugged, taken by another app): as stalled
         if self.native is not None and self.native_down(key):
             since = self._lane_down.setdefault(key, now)
             return "lane" if now - since > STALL_S else None
@@ -549,7 +474,7 @@ class EngineDevices:
         soon as the app does, and a reopen then only makes a gap of its own (closing
         waits for that thread: a 0.5 s hold became 2.4 s). With nothing else open there
         is nothing to tell by, and the feed's own limit stays."""
-        others = [k for k in ("mon", "obs", "mic")
+        others = [k for k in ("mic",)   # (the outputs' lanes have no Python callback)
                   if getattr(self, f"{k}_stream") is not None and k not in self._fresh]
         return bool(others) and all(now - self._last_cb[k] > DIRECT_STALL_S for k in others)
 
