@@ -7,15 +7,14 @@ import threading
 import time
 from typing import TYPE_CHECKING, Any
 
-from PySide6.QtCore import QSize
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import (QDialog, QStyle, QStyleOptionButton, QToolButton, QWidget)
+from PySide6.QtWidgets import (QDialog, QToolButton, QWidget)
 
 from soundboard.core import langnames, usage
 from soundboard.speech import customvoices, tts
 from soundboard.ui.kit import busy
 from soundboard.ui.voice import saybig, sayhistory
-from soundboard.ui.kit.layouts import widgets_of
+from soundboard.ui.kit.widgets import widget_at
 from soundboard.core import errors
 from soundboard.i18n import _, ngettext
 
@@ -199,39 +198,60 @@ class SpeechSay(_Panel):
             return
         word = _("Save as sound")
         texts = getattr(self, "_reader_texts", ("", "", ""))
-
-        def widths(btn, labels):
-            option = QStyleOptionButton()
-            btn.initStyleOption(option)
-            result = {}
-            for label in labels:
-                option.text = label
-                text = btn.fontMetrics().size(0, label)
-                icon = option.iconSize
-                content = QSize(icon.width() + 4 + text.width(), max(icon.height(), text.height()))
-                result[label] = btn.style().sizeFromContents(
-                    QStyle.ContentsType.CT_PushButton, option, content, btn).width()
-            if btn.minimumWidth() != result[""]:
-                btn.setMinimumWidth(result[""])
-            return result
-
-        keep_width = widths(b, ("", word))
-        read_width = widths(r, texts)
         m = lay.contentsMargins()
-        controls = [w for w in widgets_of(lay) if w is not None and not w.isHidden()]
-        room = self.say_bar.width() - m.left() - m.right() - lay.spacing() * (len(controls) - 1)
-        room -= sum(w.sizeHint().width() for w in controls if w not in (ed, b, r))
+        gaps = lay.spacing() * max(lay.count() - 1, 0)
         need = ed.fontMetrics().horizontalAdvance(_("Type here")) + 64
+        # ...and the box's own icons at its end (history, long text)
         need += sum(t.sizeHint().width() for t in ed.findChildren(QToolButton))
-        keep, reader = "", texts[-1]
-        for label in texts:
-            if room - keep_width[word] - read_width[label] >= need:
-                keep, reader = word, label
+        # their floor is their icon alone: with their words they held the whole tab
+        # wider than the window could go, so this never got the narrower width to fit
+        # to (and while another tab shows, this bar isn't fitted: Save as sound's words
+        # held the window off the mini size there)
+        hint_b = self._hints_for(b)
+        hint_r = self._hints_for(r)
+        for btn, hint in ((r, hint_r), (b, hint_b)):
+            floor = hint("")
+            if btn.minimumWidth() != floor:
+                btn.setMinimumWidth(floor)
+        # the other buttons' widths, once (Say, Stop: their text doesn't change here)
+        rest = sum(w.sizeHint().width()
+                   for w in (widget_at(lay, i) for i in range(lay.count()))
+                   if w is not None and w not in (ed, b, r) and not w.isHidden())
+        room = self.say_bar.width() - m.left() - m.right() - rest - gaps
+        steps = [(word, t) for t in texts] + [("", texts[-1])]
+        want = steps[-1]
+        for keep, read in steps:
+            others = ((0 if b.isHidden() else hint_b(keep))
+                      + (0 if r.isHidden() else hint_r(read)))
+            if room - others >= need:
+                want = (keep, read)
                 break
-        if b.text() != keep:
-            b.setText(keep)
-        if r.text() != reader:
-            r.setText(reader)
+        if (b.text(), r.text()) != want:   # changed only when it must (no resize loop)
+            b.setText(want[0])
+            r.setText(want[1])
+
+    def _hints_for(self, btn):
+        """A button's width for a text, without setting it: each text is measured once
+        (its text set, then put back), so a fit that changes nothing sets no text. A
+        set text asks the bar for a new layout pass, which fitted it again: measuring
+        by setting texts every time kept it running on every pass of the event loop.
+        The widths are forgotten when the shown text's own width changes (a new theme,
+        font or size)."""
+        caches = self.__dict__.setdefault("_say_hints", {})
+        held = btn.text()
+        now = btn.sizeHint().width()
+        cache = caches.setdefault(id(btn), {})
+        if cache.get(held) != now:
+            cache.clear()
+            cache[held] = now
+
+        def hint(text: str) -> int:
+            if text not in cache:
+                btn.setText(text)
+                cache[text] = btn.sizeHint().width()
+                btn.setText(held)
+            return cache[text]
+        return hint
 
     def _save_line(self, text: str = ""):
         """Save as sound: `text` (a history row's), else the typed line, else the last
