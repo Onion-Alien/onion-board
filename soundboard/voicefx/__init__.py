@@ -320,6 +320,8 @@ class VoiceChain:
         self.clean_error = ""
         # while the native mic pump cleans instead: () -> (level, peak_db, open_db)
         self.pump_meter: Callable[[], tuple[float, float, float]] | None = None
+        # ...and why Strong stopped there (deepfilter.error_text's code, 0: it hasn't)
+        self.pump_strong_err: Callable[[], int] | None = None
 
     # ------------------------------------------------------------ UI thread
     def configure(self, spec: dict):
@@ -414,6 +416,14 @@ class VoiceChain:
             return meter()[0]
         c = self.cleaner
         return c.level if c is not None else 0.0
+
+    def clean_note(self) -> str:
+        """Why Strong stopped (Normal cleans instead), for the card, or ""."""
+        fn = self.pump_strong_err
+        if fn is not None:
+            from soundboard.voicefx import deepfilter
+            return deepfilter.error_text(fn())
+        return getattr(self.cleaner, "note", "")
 
     def clean_gate_db(self) -> tuple[float, float] | None:
         """Clean mic's (loudest moment of the last block, where the gate opens) in dB, or

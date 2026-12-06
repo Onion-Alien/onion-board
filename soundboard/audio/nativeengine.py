@@ -28,7 +28,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 22
+ABI = 23
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -239,6 +239,8 @@ def _declare(lib):
         ("ob_mp_hear", [i], None),
         ("ob_mp_howled", [], i),
         ("ob_mp_rnnoise", [vp, vp, vp], i),
+        ("ob_mp_deepfilter", [vp], i),
+        ("ob_mp_clean_strong_err", [], i),
         ("ob_mp_clean", [i, i, f, c_double, i], None),
         ("ob_mp_clean_meter", [vp], None),
         ("ob_mp_clean_run", [vp, i, i, i, i, f, c_double, i], i),
@@ -913,10 +915,19 @@ class NativeEngine:
         rnnoise_process_frame and rnnoise_destroy (addresses). False: the pump can't clean."""
         return bool(self.hold.ob_mp_rnnoise(create, frame, destroy))
 
+    def mic_deepfilter(self, descriptor_fn: int | None) -> bool:
+        """Clean mic's Strong (DeepFilterNet) for the pump: the loaded deep_filter.dll's
+        ladspa_descriptor address (or None to clear in tests). False: refused / cleared."""
+        return bool(self.hold.ob_mp_deepfilter(descriptor_fn or 0))
+
+    def mic_clean_strong_err(self) -> int:
+        """Strong status in the pump: 0 OK, 1 no DLL, 2 didn't start, 3 too slow, 4 stalled."""
+        return int(self.hold.ob_mp_clean_strong_err())
+
     def mic_clean(self, on: bool, strength: int = 2, volume: float = 1.0,
                   sense: float | None = None, agc: bool = False):
-        """Clean mic run by the pump (strength 0 no network, 1 Light, 2 Normal; Input volume,
-        1 = as it is; Input sensitivity in dB, None automatic; AGC), or off."""
+        """Clean mic run by the pump (strength 0 no network, 1 Light, 2 Normal, 3 Strong;
+        Input volume, 1 = as it is; Input sensitivity in dB, None automatic; AGC), or off."""
         self.hold.ob_mp_clean(int(on), int(strength), float(volume),
                               float("nan") if sense is None else float(sense), int(agc))
 

@@ -415,7 +415,7 @@ class CleanMicPanel(QWidget):
         self._meters.stop()
 
     def _tick(self):
-        note = getattr(self.chain.cleaner, "note", "")
+        note = self.chain.clean_note()
         if note and self.s["strength"] == "strong" and self.is_on():
             self._pick("normal")   # it has stopped: say so, and show what's cleaning
             self._fallback(_("Strong couldn't run ({error}), so Normal is cleaning "

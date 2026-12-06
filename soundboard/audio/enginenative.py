@@ -239,6 +239,7 @@ class EngineNative:
         # Python's own run of them isn't needed for what's sent (EngineBus._mic)
         self._nat_voice = False
         self._nat_clean = False   # the pump runs Clean mic too (voicefx.native.pump_clean)
+        self._nat_strong_err = 0
         # ...and the mic's way in: Keep my voice at one volume, and your voice into the
         # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
         self._nat_level = False
@@ -1019,8 +1020,17 @@ class EngineNative:
             self._nat_clean = on
             log.info("native mic pump: Clean mic runs %s", "in the pump" if on else "in Python")
         meter = nat.mic_clean_meter if on and nat is not None else None
-        if chain is not None and getattr(chain, "pump_meter", None) is not meter:
-            chain.pump_meter = meter
+        strong_err = nat.mic_clean_strong_err if on and nat is not None else None
+        if chain is not None:
+            if getattr(chain, "pump_meter", None) is not meter:
+                chain.pump_meter = meter
+            if getattr(chain, "pump_strong_err", None) is not strong_err:
+                chain.pump_strong_err = strong_err
+        code = strong_err() if strong_err is not None else 0
+        if code and code != self._nat_strong_err:
+            from soundboard.voicefx import deepfilter
+            log.warning("Clean mic Strong fell back to Normal: %s", deepfilter.error_text(code))
+        self._nat_strong_err = code
 
     def _native_pump_ended(self):
         nat = self.native

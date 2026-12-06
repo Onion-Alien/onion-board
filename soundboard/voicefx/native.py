@@ -523,15 +523,32 @@ def render(effects, x: np.ndarray, rate: int, light: bool = False,
     return y
 
 
-# Clean mic's strengths the pump runs itself (ob_mp_clean): Strong is DeepFilterNet, Python's
-PUMP_CLEAN = {"off": 0, "light": 1, "normal": 2}
+# Clean mic's strengths the pump runs itself (ob_mp_clean): Strong is DeepFilterNet in C++
+PUMP_CLEAN = {"off": 0, "light": 1, "normal": 2, "strong": 3}
 _rn_handed: bool | None = None   # RNNoise handed to the pump (None: not tried yet)
+_df_handed = False               # DeepFilterNet handed to the pump (retried after download)
 
 
 def clean_here(chain) -> bool:
     """The pump can run Clean mic as `chain` wants it: a strength it has, and RNNoise."""
     from soundboard.voicefx import cleanmic
     return chain._clean_want in PUMP_CLEAN and cleanmic.available()
+
+
+def _hand_deepfilter(eng) -> bool:
+    """DeepFilterNet (the deep_filter.dll Python loaded) handed to the pump, once a process."""
+    global _df_handed
+    if _df_handed:
+        return True
+    from soundboard.voicefx import deepfilter
+    addr = deepfilter.descriptor_addr()
+    if not addr:
+        return False
+    try:
+        _df_handed = eng.mic_deepfilter(addr)
+    except Exception as ex:  # noqa: BLE001 - pump falls back to Normal
+        log.warning("Clean mic Strong not handed to the mic pump: %s", ex)
+    return _df_handed
 
 
 def _hand_rnnoise(eng) -> bool:
@@ -560,6 +577,8 @@ def pump_clean(eng, chain) -> bool:
     if chain is None or not chain.clean_on or not clean_here(chain) or not _hand_rnnoise(eng):
         eng.mic_clean(False)
         return False
+    if chain._clean_want == "strong":
+        _hand_deepfilter(eng)
     o = chain._clean_opts
     vol = min(max(float(o.get("volume", 100)), 0.0), 200.0) / 100
     sense = o.get("sense")

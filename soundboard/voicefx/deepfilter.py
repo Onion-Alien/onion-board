@@ -137,6 +137,8 @@ class _Descriptor(ctypes.Structure):
 _lock = threading.Lock()
 _plugins: dict[str, _Plugin] = {}
 _lib: ctypes.CDLL | None = None
+_lib_lock = threading.Lock()   # (plugin() holds _lock while it loads)
+_load_failed = False   # descriptor_addr: the DLL wouldn't load (said once)
 _timer_users = 0
 
 
@@ -157,20 +159,50 @@ def _fine_timer(on: bool):
         pass
 
 
+def _load_lib() -> ctypes.CDLL:
+    """deep_filter.dll, loaded once (kept for the process). Raises RuntimeError or
+    OSError."""
+    global _lib
+    with _lib_lock:
+        if _lib is None:
+            p = path()
+            if not p.is_file():
+                raise RuntimeError(_("Strong isn't downloaded"))
+            lib = ctypes.CDLL(str(p))
+            lib.ladspa_descriptor.restype = ctypes.POINTER(_Descriptor)
+            lib.ladspa_descriptor.argtypes = [_ul]
+            _lib = lib
+        return _lib
+
+
+def descriptor_addr() -> int | None:
+    """The address of deep_filter.dll's ladspa_descriptor, for the native mic pump
+    (nativeengine.NativeEngine.mic_deepfilter), or None: not downloaded, or it won't
+    load (said once)."""
+    global _load_failed
+    if _load_failed or not downloaded():
+        return None
+    try:
+        return ctypes.cast(_load_lib().ladspa_descriptor, ctypes.c_void_p).value
+    except (OSError, RuntimeError, AttributeError) as ex:
+        _load_failed = True
+        log.warning("DeepFilterNet didn't load for the mic pump: %s", ex)
+        return None
+
+
+def error_text(code: int) -> str:
+    """Why Strong stopped in the native mic pump (ob_mp_clean_strong_err's code), as
+    Stream.error says it, or "" (0: it hasn't)."""
+    return {1: _("Strong isn't downloaded"), 2: _("it didn't start"),
+            3: _("it's too slow on this PC"), 4: _("it stopped answering")}.get(code, "")
+
+
 class _Plugin:
     """One DeepFilterNet (mono) at 48 kHz. `run` is called by one thread at a time
     (`lock`). `broken` says why it can't be used any more, for good."""
 
     def __init__(self):
-        global _lib
-        p = path()
-        if not p.is_file():
-            raise RuntimeError(_("Strong isn't downloaded"))
-        if _lib is None:
-            _lib = ctypes.CDLL(str(p))
-            _lib.ladspa_descriptor.restype = ctypes.POINTER(_Descriptor)
-            _lib.ladspa_descriptor.argtypes = [_ul]
-        ptr = _lib.ladspa_descriptor(0)
+        ptr = _load_lib().ladspa_descriptor(0)
         if not ptr or ptr.contents.Label != b"deep_filter_mono":
             raise RuntimeError("not DeepFilterNet's plugin")
         d = self._d = ptr.contents

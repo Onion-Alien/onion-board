@@ -79,7 +79,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 11, RINGS = 35, ABI = 22;   // (3 outputs + 8 Also play on)
+constexpr int LANES = 11, RINGS = 35, ABI = 23;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -141,6 +141,66 @@ typedef double (*since_t)(int);
 typedef int (*where_t)(int, const u32 *, int, float *);
 typedef void (*mp_clean_t)(int, int, float, double, int);
 typedef void (*mp_clean_meter_t)(float *);
+typedef int (*mp_rnnoise_t)(void *, void *, void *);
+typedef int (*mp_deepfilter_t)(void *);
+typedef int (*mp_clean_strong_err_t)();
+
+// Minimal fake RNNoise and DeepFilterNet LADSPA plugin so fuzzing exercises Clean mic
+// (including Strong's worker thread and lock-free SPSC rings) under UBSan / TSan.
+struct FakeLadspa {
+    unsigned long UniqueID;
+    const char *Label;
+    int Properties;
+    const char *Name, *Maker, *Copyright;
+    unsigned long PortCount;
+    const void *PortDescriptors, *PortNames, *PortRangeHints;
+    void *ImplementationData;
+    void *(*instantiate)(const FakeLadspa *, unsigned long);
+    void (*connect_port)(void *, unsigned long, float *);
+    void (*activate)(void *);
+    void (*run)(void *, unsigned long);
+    void *run_adding, *set_run_adding_gain;
+    void (*deactivate)(void *);
+    void (*cleanup)(void *);
+};
+struct FakeDfInst {
+    float *in = nullptr;
+    float *out = nullptr;
+};
+static void *fake_rn_create(void *) { static int dummy = 1; return &dummy; }
+static float fake_rn_frame(void *, float *out, const float *in) {
+    for (int i = 0; i < 480; ++i)
+        out[i] = in[i] * 0.9f;
+    return 1.0f;
+}
+static void fake_rn_destroy(void *) {}
+static void *fake_df_inst(const FakeLadspa *, unsigned long) {
+    static FakeDfInst inst;
+    return &inst;
+}
+static void fake_df_connect(void *h, unsigned long port, float *p) {
+    FakeDfInst *f = (FakeDfInst *)h;
+    if (port == 0)
+        f->in = p;
+    else if (port == 1)
+        f->out = p;
+}
+static void fake_df_activate(void *) {}
+static void fake_df_run(void *h, unsigned long n) {
+    FakeDfInst *f = (FakeDfInst *)h;
+    if (f->in && f->out)
+        for (unsigned long i = 0; i < n; ++i)
+            f->out[i] = f->in[i] * 0.5f;
+}
+static const FakeLadspa *fake_df_desc(unsigned long idx) {
+    static const FakeLadspa d = {
+        0, "deep_filter_mono", 0, "FakeDF", "Test", "MIT", 8,
+        nullptr, nullptr, nullptr, nullptr,
+        fake_df_inst, fake_df_connect, fake_df_activate, fake_df_run,
+        nullptr, nullptr, nullptr, nullptr
+    };
+    return idx == 0 ? &d : nullptr;
+}
 
 static int0_t abi, params_size;
 static open_t eopen;
@@ -166,6 +226,9 @@ static since_t since;
 static where_t where;
 static mp_clean_t mp_clean;
 static mp_clean_meter_t mp_clean_meter;
+static mp_rnnoise_t mp_rnnoise;
+static mp_deepfilter_t mp_deepfilter;
+static mp_clean_strong_err_t mp_clean_strong_err;
 static stats_t stats;
 static render_t render;
 static mp_start_t mp_start;
@@ -830,11 +893,16 @@ static void mic_side(uint64_t seed) {
                 mp_insert(seq, r.below(40) ? x : nullptr, r.below(20) ? n : r.below(2000) - 500);
             }
         } else if (op < 85) {
-            if (r.below(6) == 0) {   // Clean mic in the pump, at any strength (RNNoise may be absent)
+            if (r.below(6) == 0) {   // Clean mic in the pump, at any strength (including Strong)
                 mp_clean(r.below(2), r.below(5) - 1, r.below(5) ? 1.0f : r.hostile(),
                          r.below(3) ? NAN : r.below(10) ? -40.0 + r.below(40) : r.hostile(), r.below(2));
                 float cm[3];
                 mp_clean_meter(r.below(20) ? cm : nullptr);
+                int se = mp_clean_strong_err();
+                if (se < 0 || se > 4)
+                    fail("mp_clean_strong_err out of range");
+                if (r.below(10) == 0)
+                    mp_deepfilter(r.below(2) ? (void *)fake_df_desc : nullptr);
             }
             mp_flags(r.below(2), r.below(2), r.below(5) - 2);
             if (r.below(3) == 0) {   // Keep my voice at one volume, hearing yourself
@@ -1319,6 +1387,11 @@ int main(int argc, char **argv) {
     GET(where, where_t, "ob_eng_where");
     GET(mp_clean, mp_clean_t, "ob_mp_clean");
     GET(mp_clean_meter, mp_clean_meter_t, "ob_mp_clean_meter");
+    GET(mp_rnnoise, mp_rnnoise_t, "ob_mp_rnnoise");
+    GET(mp_deepfilter, mp_deepfilter_t, "ob_mp_deepfilter");
+    GET(mp_clean_strong_err, mp_clean_strong_err_t, "ob_mp_clean_strong_err");
+    mp_rnnoise((void *)fake_rn_create, (void *)fake_rn_frame, (void *)fake_rn_destroy);
+    mp_deepfilter((void *)fake_df_desc);
     GET(stats, stats_t, "ob_eng_stats");
     GET(render, render_t, "ob_eng_render");
     GET(mp_start, mp_start_t, "ob_mp_start");
