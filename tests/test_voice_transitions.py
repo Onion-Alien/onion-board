@@ -62,3 +62,52 @@ def test_voice_switches_keep_the_same_fit_and_master_target(window, monkeypatch,
             QTest.qWait(25)
     QTest.qWait(700)
     assert placement() == before
+
+
+class PaintCount(QObject):
+    """Paint events per widget of `kind`, from wherever they come."""
+
+    def __init__(self, root, kind):
+        super().__init__(root)
+        self.kind = kind
+        self.counts = {}
+        from PySide6.QtWidgets import QApplication
+        QApplication.instance().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Paint and isinstance(obj, self.kind):
+            self.counts[id(obj)] = self.counts.get(id(obj), 0) + 1
+        return False
+
+    def stop(self):
+        from PySide6.QtWidgets import QApplication
+        QApplication.instance().removeEventFilter(self)
+
+
+def test_a_voice_switch_paints_the_voice_tab_once(window, monkeypatch):  # noqa: F811
+    """A voice (or Clean mic) going on or off fits the Voice tab before it paints: through
+    a zero timer the fit came after Qt's paint, so the whole tab was drawn twice (the
+    half-done layout, then the fitted one), the window's longest freeze on a voice switch."""
+    from soundboard.ui.voice.voicetiles import VoiceTile
+    w, v = window, window.voice
+    monkeypatch.setattr(v, "problem", lambda: "")
+    monkeypatch.setattr(v.clean, "ok", True)
+    monkeypatch.setattr(v.clean, "_apply", lambda: None)
+    v.clean.b_on.setEnabled(True)
+    w.resize(1400, 900)
+    w.show()
+    w.tabs.setCurrentWidget(v)
+    v.fx.pick("Robot")
+    QTest.qWait(500)
+    counter = PaintCount(w, VoiceTile)
+    try:
+        for flip in (lambda on: v.clean.b_on.setChecked(on),
+                     lambda on: v.fx.btn_power.setChecked(on)):
+            for on in (False, True, False, True):
+                counter.counts.clear()
+                flip(on)
+                QTest.qWait(300)
+                assert counter.counts, "the Voice tab's cards weren't painted at all"
+                assert max(counter.counts.values()) == 1, counter.counts
+    finally:
+        counter.stop()
