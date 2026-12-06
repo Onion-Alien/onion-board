@@ -354,7 +354,7 @@ class ImportControl(BackupImport, PackImport, Controller):
                     local = shown in local_files and not library.owns(Path(f))
                     meta, data = import_file(f, PAD_COLORS[(start + i) % len(PAD_COLORS)],
                                              name=x.name if x is not None else "",
-                                             copy=copy_local or not local)
+                                             copy=copy_local or not local, fp=fp)
                     if local and library.owns(meta.file):   # a copy of a file on the PC
                         self._import_src[meta.id] = f
                     if x is not None:
@@ -402,11 +402,20 @@ class ImportControl(BackupImport, PackImport, Controller):
         text = "<b>{}</b><br>{}".format(text, _("Each sound shows up as soon as it's in. "
                                                  "Closing this doesn't stop it."))
         t = mw.toast(text, "busy", 0, key="import", on_window=True, progress=(done, total),
-                       action=(_("Stop"), self._stop_import),
-                       picture=bunny.bunny_pixmap(44, dpr=mw.devicePixelRatioF()))
+                       action=(_("Stop"), self._stop_import), picture=self._card_bunny())
         if t is not None and not t.property("import_card"):
             t.setProperty("import_card", True)
             t.card.btn_close.clicked.connect(self._shut_import_card)
+
+    def _card_bunny(self):
+        """The import card's Bun, drawn once for each screen scale: the card is shown
+        again for every sound that lands, and each time he was drawn from scratch on
+        the window's thread."""
+        dpr = self.mw.devicePixelRatioF()
+        kept = getattr(self, "_bunny_pic", None)
+        if kept is None or kept[0] != dpr:
+            kept = self._bunny_pic = (dpr, bunny.bunny_pixmap(44, dpr=dpr))
+        return kept[1]
 
     def _owed_pads(self):
         """The import's pad timer: the sounds that landed since the last rebuild."""

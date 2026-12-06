@@ -263,6 +263,34 @@ def test_header_is_a_pill_on_the_card(window):  # noqa: F811
         assert len(w._tab_cut.pills()) == (0 if w.playing_row.isHidden() else 1)
 
 
+def test_tab_cut_skips_repaints_inside_the_card(window):  # noqa: F811
+    """The cut lies over the whole player card: a repaint inside the card (the seek
+    bar and the time moving while a sound plays) leaves it out; one on the card's
+    edge, a corner or the band with the pills paints it. Its paths are made again
+    only when the pills change."""
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QRegion
+    w = window
+    shown(w, 1400)
+    cut = w._tab_cut
+    pills = cut.pills()
+    assert pills and cut.cut_path() is not None
+    r = cut.rect()
+    top = int(cut.body_top(pills))
+    assert r.height() - top > 40 and r.width() > 200
+    inside = QRegion(QRect(30, r.height() - 20, 60, 6))   # (low on the left: the seek row)
+    assert not cut._draws_in(inside, pills)
+    assert cut._draws_in(QRegion(QRect(0, (top + r.height()) // 2, 3, 3)), pills)   # edge
+    assert cut._draws_in(QRegion(QRect(r.width() - 6, r.height() - 6, 6, 6)), pills)
+    assert cut._draws_in(QRegion(QRect(r.width() // 2, top // 2, 2, 2)), pills)   # band
+    kept = cut.cut_path()
+    assert cut.cut_path() is kept   # nothing changed: the same path, not made again
+    wide = pills[0].width()
+    w.live_dock.header.sub.setText("A much longer pad name than before")
+    pump()
+    assert cut.pills()[0].width() != wide and cut.cut_path() is not kept
+
+
 def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
     """Now playing is a pill of its own beside Live controls, hugging its chips
     (PILL_PAD round them, words TEXT_PAD in); in a window too narrow for its chips
