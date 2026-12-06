@@ -1,7 +1,6 @@
 """Built-in voice effects: what each one is called, its settings and what it downloads.
 The sound itself is made in C++ (native/engine/obvoice.cpp, through voicefx.native): every
-built-in effect's run() is its C++ twin's. The Python they were first written in is kept
-for the tests in soundboard/audio/reference/voicelegacy.
+built-in effect's run() is its C++ twin's.
 
 The effects run in the order they are registered, which is the order of the imports
 below (pitch first, room last): a voice is shaped, then squashed, then band-limited
