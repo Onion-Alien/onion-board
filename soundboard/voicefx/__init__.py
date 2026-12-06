@@ -604,6 +604,13 @@ class VoiceChain:
             self.source_fx.set_beds(beds)
 
     @property
+    def pending(self) -> bool:
+        """New settings posted (configure) that no block has swapped in yet: only process()
+        does, so whoever runs the mic without Python (the native pump) has to hand it a
+        block first, or the new voice is never heard."""
+        return self._gen != self._built
+
+    @property
     def active(self) -> bool:
         return ((self.enabled and bool(self._effects)) or self.tap is not None or self.replace
                 or self.source is not None or self._clean_want is not None)

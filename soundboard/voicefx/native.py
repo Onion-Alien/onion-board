@@ -398,6 +398,8 @@ class PumpVoice(_Keeps):
         nothing else of the voice changer is on.)"""
         if chain.source is not None or chain.replace or chain._rate != nativeengine.RATE:
             return False
+        if chain.pending:   # its effects are the voice from before: Python swaps the new in
+            return False
         if chain.clean_on and not clean_here(chain):
             return False
         effects = chain._effects if chain.enabled else ()

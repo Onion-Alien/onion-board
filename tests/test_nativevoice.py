@@ -27,7 +27,7 @@ import pytest
 
 from soundboard import voicefx
 from soundboard.audio import dsp, nativeengine
-from soundboard.voicefx import PRESETS, REGISTRY, native
+from soundboard.voicefx import PRESETS, REGISTRY, cleanmic, native
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
@@ -568,6 +568,41 @@ def test_python_isnt_handed_the_voice_the_pump_makes(eng):
     eng.mic_check = True   # something here hears it (no headphones' lane): Python is handed it
     link.flags()
     assert eng._nat_quiet[0] == 0
+    link.ended()
+
+
+@pytest.mark.parametrize("clean", [False, pytest.param(True, marks=pytest.mark.skipif(
+    not cleanmic.available(), reason="no RNNoise here"))])
+def test_a_voice_picked_while_the_pump_runs_is_the_one_heard(eng, clean):
+    """A voice switched on, then another one, with the pump already sending your voice (the
+    Voice tab's tiles and /api/voice both end in VoiceChain.configure): the new effects are
+    only made ahead there and swapped in by the next block Python runs, so Python is handed
+    blocks until they are, and only then does the pump run them. Before, the pump stopped
+    handing Python blocks first, so the new voice was never swapped in: your plain voice
+    went out (with Clean mic, the pump made it with no effects), or the old voice stayed."""
+    from soundboard.audio.enginenative import MicPumpLink
+    link = MicPumpLink(eng)
+    chain = voicefx.VoiceChain()
+    if clean:
+        chain.set_clean(True)
+    x = voice(nativeengine.RATE, 0.1)
+    eng.voice_chain, eng.voice_level = chain, False
+    run_chain(chain, x, nativeengine.RATE)   # the mic running, no voice on yet
+    link.flags()
+    heard = {}
+    for name in ("Ghost", "Robot"):
+        chain.configure(spec(name, quiet=True))
+        for _ in range(3):   # the pump asks again and again: it must not settle on the old one
+            link.flags()
+            assert eng._nat_quiet[0] == 0, f"{name}: Python wasn't handed a block to swap it in"
+            assert not eng._nat_voice, f"{name}: the pump kept the voice from before"
+        y = run_chain(chain, x, nativeengine.RATE)   # what EngineBus._mic does with the block
+        assert {type(e).type for e in chain._effects} == set(PRESETS[name]), name
+        link.flags()
+        assert eng._nat_voice and eng._nat_quiet[0] == 1, f"{name}: the pump doesn't make it"
+        heard[name] = y
+    assert np.abs(heard["Ghost"] - x).max() > 0.05   # a voice, not yours
+    assert np.abs(heard["Robot"] - heard["Ghost"]).max() > 0.05   # and the new one, not the old
     link.ended()
 
 
