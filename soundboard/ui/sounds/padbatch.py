@@ -281,11 +281,13 @@ class PadSelection(QObject):
         m.addAction(icons.icon("trash", "danger_text"), _("Remove {count}",
                                                           count=count(n)), self.delete)
         m.exec(pos)
+        m.deleteLater()
 
     def _popup(self, button: QPushButton, fill):
         m = DropdownMenu(button)
         fill(m)
         m.exec(button.mapToGlobal(button.rect().bottomLeft()))
+        m.deleteLater()
 
     def _color_menu(self, button):
         self._popup(button, self._fill_colors)

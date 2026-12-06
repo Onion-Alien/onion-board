@@ -122,11 +122,15 @@ class _HeadingAlignment(QObject):
         self.align()
 
     def eventFilter(self, watched, event):
-        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange,
-                            QEvent.Type.Show, QEvent.Type.Resize):
-            if not self.pending:
-                self.pending = True
-                QTimer.singleShot(0, self.align)
+        kind = event.type()
+        if kind == QEvent.Type.Resize:
+            changed = event.size().height() != event.oldSize().height()
+        else:
+            changed = kind == QEvent.Type.Show or (watched is self.title and kind in (
+                QEvent.Type.FontChange, QEvent.Type.StyleChange))
+        if changed and not self.pending:
+            self.pending = True
+            QTimer.singleShot(0, self, self.align)
         return False
 
     def align(self):

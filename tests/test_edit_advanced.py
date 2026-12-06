@@ -27,7 +27,9 @@ def test_switching_keeps_the_draft_and_gives_everything_back(window):  # noqa: F
     d = _dialog(window, tab="trim")
     d.show()
     eff = d.effects
+    eff.load({**FX, "eq": [0.25, 0, 1, 2, 0, 0, 0]})
     before = eff.fx()
+    assert eff._eq is None and not eff._rows
     d.switch.advanced.click()
     assert d.advanced() and d.simple.isHidden() and not d.adv.isHidden()
     trim = eff.trim
@@ -330,7 +332,7 @@ def test_a_preset_saves_what_live_controls_saves(window):  # noqa: F811
     """Nightcore in Advanced is Nightcore in Live controls: what a pad saved from Live
     controls with it on plays (here as tape, a plain resample), and clicked again it's
     gone."""
-    from soundboard.audio import livefx, soundfx
+    from soundboard.audio import liveknobs, soundfx
     m = window.meta("s0")
     m.fx = {}
     d = EditDialog(m, window.hotkeys, lambda *a: None, window, advanced=True)
@@ -339,8 +341,8 @@ def test_a_preset_saves_what_live_controls_saves(window):  # noqa: F811
     b = eff.fx_presets["Nightcore"]
     b.click()
     assert b.isChecked() and not eff.keep.isChecked()
-    p = livefx.PRESETS["Nightcore"]
-    live, _capped = soundfx.with_live({}, *livefx.tuning(p), livefx.clean(p))
+    p = liveknobs.PRESETS["Nightcore"]
+    live, _capped = soundfx.with_live({}, *liveknobs.tuning(p), liveknobs.clean(p))
     got = eff.fx()
     assert got["live"] == live["live"] and got["speed"] == live["speed"]
 

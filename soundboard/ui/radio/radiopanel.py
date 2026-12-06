@@ -630,11 +630,9 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         st = self.player.station
         if st is not None:   # the bouncing bars: the strip and the playing row's badge
             self.now.update()
-            for i in range(self.list.count()):
-                it = self.list.item(i)
-                if it.data(Qt.ItemDataRole.UserRole) == st.uuid:
-                    self.list.viewport().update(self.list.visualItemRect(it))
-                    break
+            item = self.listctl.playing_item
+            if item is not None:
+                self.list.viewport().update(self.list.visualItemRect(item))
         if self.recorder.recording:
             secs = self.recorder.rec_frames / SR
             self.btn_rec.setText(_("Stop") + f"  {int(secs // 60)}:{int(secs % 60):02d}")

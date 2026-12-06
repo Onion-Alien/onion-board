@@ -8,17 +8,17 @@ sound (FADE samples, like the filter knobs' crossfade) and is then dropped, so
 turning it back up starts from silence instead of an old tail.
 
 An effect left on with nothing playing would keep filtering zeros, so once the input
-has been silent and every effect's memory has rung out under REST_FLOOR, LiveFx rests:
+has been silent and every effect's memory has rung out under REST_FLOOR, BusFx rests:
 blocks of zeros pass straight through, and the memory waits as it is until a block
 with sound in it, a moved knob or a flush.
 
 `Engine.sound_fx` holds the amounts ({key: value}, missing = 0), swapped whole by
 the UI and read once per block on the audio thread.
 
-All of it runs in C++ (native/engine/obengine.cpp's LiveFx and Staged): live on the sounds
-bus, and on Python's thread through nativefx.LiveFx (LiveFx here) where a sound is baked
-(soundboard.audio.soundfx: Live controls stages). This module holds the knobs, presets and the
-shelf's design; the Python the C++ is tested against is reference.mixlegacy."""
+All the sound work runs in C++ (native/engine/obengine.cpp): live on
+the sounds bus, and on Python's thread through nativefx.BusFx where a sound is baked
+(soundboard.audio.soundfx: Live controls stages). This module only holds the knobs, the
+presets and the shelf's filter design (its coefficients, which the C++ runs)."""
 from __future__ import annotations
 
 import math
@@ -26,7 +26,6 @@ import math
 import numpy as np
 
 from soundboard.audio.dsp import butter, matched_biquad
-from soundboard.audio.nativefx import LiveFx  # noqa: F401 - the live effects, in C++
 from soundboard.voicefx import Param
 
 F32 = np.float32
@@ -119,7 +118,7 @@ def before_preset(preset: dict, knobs: dict, now: tuple, last=None,
 MUFFLE_TOP, MUFFLE_LOW = 18000.0, 350.0     # lowpass cutoff at 0 and at full muffle
 FADE = 1024    # samples an effect takes to fade out once its knob hits 0 (as SmoothSos)
 # what's left of a tail when an effect may stop (-120 dBFS: 30 times under the smallest
-# step of 16-bit sound), and how often a silent LiveFx looks (the look reads every delay
+# step of 16-bit sound), and how often a silent BusFx looks (the look reads every delay
 # line, so not every block)
 REST_FLOOR = 1e-6
 REST_CHECK = 4800

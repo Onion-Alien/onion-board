@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
                                QVBoxLayout, QWidget)
 
 from soundboard.core import achievements, usage
-from soundboard.audio import livefx, mypresets, soundfx, volumeline
+from soundboard.audio import liveknobs, mypresets, soundfx, volumeline
 from soundboard import voicefx
 from soundboard.sounds import thumbs
 from soundboard.audio.eq import PRESETS as EQ_PRESETS
@@ -103,11 +103,11 @@ def _rebased(part: dict, old: tuple, new: tuple) -> dict:
     stages = part.get("live") or []
     vol = 1.0
     for st in stages:
-        vol *= st.get(livefx.VOLUME.key, livefx.VOLUME.default) / 100
+        vol *= st.get(liveknobs.VOLUME.key, liveknobs.VOLUME.default) / 100
     own = soundfx.live_merged(stages)
     keys = set(own) | set(old[3]) | set(new[3])
     stage = {k: own.get(k, 0.0) + old[3].get(k, 0.0) - new[3].get(k, 0.0) for k in keys}
-    stage = livefx.clean({**stage, livefx.VOLUME.key: vol * 100})
+    stage = liveknobs.clean({**stage, liveknobs.VOLUME.key: vol * 100})
     if stage:
         out["live"] = [stage]
     else:
@@ -257,7 +257,7 @@ class EffectsPanel(QObject):
         self._knob_grid.setHorizontalSpacing(COL_GAP)
         self._knob_grid.setVerticalSpacing(8)
         self._two_cols = None
-        # the preset clicked last, and what it goes back to (livefx.before_preset)
+        # the preset clicked last, and what it goes back to (liveknobs.before_preset)
         self._before_preset: tuple[str, tuple[dict, tuple[float, float, bool]]] | None = None
 
         # (Advanced's Speed & loudness: the speed and pitch in one column, the loudness
@@ -296,33 +296,12 @@ class EffectsPanel(QObject):
         v.addWidget(p.preset_box)
         v.addWidget(p.fx_note)
 
-        self.eq = EqPanel(False, "sounds", "Flat (off)", [0.0] * 7)
-        self.eq.lbl_for.hide()
-        self.eq.cb_target.hide()
-        ev.addWidget(self.eq)
-        ev.addStretch(1)
-
-        self.rows: dict[str, EffectRow] = {}
-        for etype, cls in voicefx.REGISTRY.items():
-            if etype == "pitch":   # the Pitch slider on Trim & speed does this, better
-                continue
-            if etype == "backdrop":   # sounds behind your voice: the mic's, not a sound's
-                continue
-            row = EffectRow(cls, {})
-            row.changed.connect(self._edited)
-            self.rows[etype] = row
-        # in Edit voice's groups, so the long list reads in parts; add-ons' last
-        grouped = {t for _t, types in GROUPS for t in types}
-        self.groups: list[tuple[QLabel, list[EffectRow]]] = []   # (heading, its rows)
-        for title, types in (*GROUPS,
-                             (ADDON_GROUP, [t for t in self.rows if t not in grouped])):
-            rows = [self.rows[t] for t in types if t in self.rows]
-            if rows:
-                head = section_label(title)
-                v.addWidget(head)
-                self.groups.append((head, rows))
-            for row in rows:
-                v.addWidget(row)
+        self._cards_layout = QVBoxLayout()
+        v.addLayout(self._cards_layout)
+        self._eq_layout = ev
+        self._eq: EqPanel | None = None
+        self._rows: dict[str, EffectRow] = {}
+        self.groups: list[tuple[QLabel, list[EffectRow]]] = []
         self.addon_hint = hint_label(_("Effects from add-on modules show up here too."))
         v.addWidget(self.addon_hint)
         # Advanced: right after the effects that are on, a button to add one more
@@ -343,12 +322,54 @@ class EffectsPanel(QObject):
         p.preset_clicked.connect(self._fx_preset_clicked)
         self.boost.changed.connect(self._edited)
         self.reverse.toggled.connect(self._edited)
-        self.eq.changed.connect(lambda *__: self._edited())
         self.preset.currentIndexChanged.connect(
             lambda __: self._on_preset(self.preset.currentData()))
         # (a click, on the one that's showing too)
         self.preset.activated.connect(lambda __: self._preset_picked(self.preset.currentData()))
         self._matching_preset()
+
+    def ensure_advanced_pages(self):
+        if self._eq is not None:
+            return
+        v, ev = self._cards_layout, self._eq_layout
+        self._eq = EqPanel(False, "sounds", "Flat (off)", [0.0] * 7)
+        self._eq.lbl_for.hide()
+        self._eq.cb_target.hide()
+        ev.addWidget(self._eq)
+        ev.addStretch(1)
+
+        for etype, cls in voicefx.REGISTRY.items():
+            if etype == "pitch":   # the Pitch slider on Trim & speed does this, better
+                continue
+            if etype == "backdrop":   # sounds behind your voice: the mic's, not a sound's
+                continue
+            row = EffectRow(cls, {})
+            row.changed.connect(lambda t=etype: self._effect_edited(t))
+            self._rows[etype] = row
+        # in Edit voice's groups, so the long list reads in parts; add-ons' last
+        grouped = {t for _t, types in GROUPS for t in types}
+        for title, types in (*GROUPS,
+                             (ADDON_GROUP, [t for t in self._rows if t not in grouped])):
+            rows = [self._rows[t] for t in types if t in self._rows]
+            if rows:
+                head = section_label(title)
+                v.addWidget(head)
+                self.groups.append((head, rows))
+            for row in rows:
+                v.addWidget(row)
+        self._load_advanced()
+        self._eq.changed.connect(self._eq_edited)
+
+    @property
+    def rows(self):
+        self.ensure_advanced_pages()
+        return self._rows
+
+    @property
+    def eq(self) -> EqPanel:
+        self.ensure_advanced_pages()
+        assert self._eq is not None
+        return self._eq
 
     def set_two_cols(self, on: bool):
         """Speed & loudness and the knobs in two columns (Advanced, wide) or one."""
@@ -456,6 +477,10 @@ class EffectsPanel(QObject):
 
     def turn_on(self, etype: str, on: bool = True):
         """Add effect's tile: switch `etype` on (open, in view) or off."""
+        if not on and self._eq is None:
+            self._effects.pop(etype, None)
+            self._edited()
+            return
         row = self.rows.get(etype)
         if row is None:
             return
@@ -468,11 +493,16 @@ class EffectsPanel(QObject):
 
     def eq_off(self):
         """The equalizer flat and off (the summary's ×)."""
-        self.eq.set_gains([0.0] * len(self.eq.gains()), "Flat (off)")
-        self._edited()
+        self._gains = [0.0] * len(self._gains)
+        if self._eq is not None:
+            self._eq.set_gains(self._gains, "Flat (off)")
+        else:
+            self._edited()
 
     def on_count(self) -> int:
-        return sum(r.chk.isChecked() for r in self.rows.values())
+        if self._eq is None:
+            return sum(bool(cfg.get("on")) for cfg in self._effects.values())
+        return sum(r.chk.isChecked() for r in self._rows.values())
 
     def load(self, fx: dict):
         """Show settings `fx` (the trim too); a splice picked keeps showing its own."""
@@ -495,8 +525,7 @@ class EffectsPanel(QObject):
     def _show_knobs(self, f: dict):
         """The speed, pitch, boost, Play backwards, equalizer, effects and knobs as in
         (cleaned) settings `f`, without `changed`."""
-        widgets = (self.speed, self.pitch, self.boost, self.keep, self.reverse, self.eq,
-                   *self.rows.values())
+        widgets = (self.speed, self.pitch, self.boost, self.keep, self.reverse)
         for w in widgets:
             w.blockSignals(True)
         ls, lp, lkeep, _lk = self._layer
@@ -508,11 +537,9 @@ class EffectsPanel(QObject):
         self._shown = (f["speed"], f["pitch"], f["tape"],
                        self.speed.value(), self.pitch.value(), keep)
         self.reverse.setChecked(f["reverse"])
-        self.eq.set_gains(f["eq"], next((n for n, g in EQ_PRESETS.items() if g == f["eq"]),
-                                        CUSTOM))
-        for etype, row in self.rows.items():
-            cfg = f["effects"].get(etype)
-            row.load(cfg if cfg and cfg.get("on") else {"on": False})
+        self._gains = list(f["eq"])
+        self._effects = dict(f["effects"])
+        self._load_advanced()
         for w in widgets:
             w.blockSignals(False)
         self._live = f["live"]
@@ -520,16 +547,38 @@ class EffectsPanel(QObject):
         self._boost_hint()
         self._pitch_note()
 
+    def _load_advanced(self):
+        eq = self._eq
+        if eq is None:
+            return
+        blocked = eq.blockSignals(True)
+        eq.set_gains(self._gains, next((n for n, g in EQ_PRESETS.items() if g == self._gains),
+                                        CUSTOM))
+        eq.blockSignals(blocked)
+        for etype, row in self._rows.items():
+            cfg = self._effects.get(etype)
+            row.load(cfg if cfg and cfg.get("on") else {"on": False})
+
+    def _eq_edited(self, gains, on, _target, _preset):
+        self._gains = list(gains) if on else [0.0] * len(gains)
+        self._edited()
+
+    def _effect_edited(self, etype: str):
+        row = self._rows[etype]
+        if row.chk.isChecked():
+            self._effects[etype] = row.state()
+        else:
+            self._effects.pop(etype, None)
+        self._edited()
+
     def _knobs(self) -> dict:
         """What the speed, pitch, boost, equalizer, effects and knobs say now (soundfx's
         PART_FX: what a splice can have of its own)."""
-        gains, on, _t, _p = self.eq.state()
         speed, pitch, tape = self._own_tuning()
         return {"speed": round(speed, 3), "pitch": round(pitch, 2),
                 "tape": tape, "gain_db": round(self.boost.value(), 2),
                 "reverse": self.reverse.isChecked(),
-                "eq": gains if on else [0.0] * len(gains),
-                "effects": {t: r.state() for t, r in self.rows.items() if r.chk.isChecked()},
+                "eq": list(self._gains), "effects": dict(self._effects),
                 "live": self._live}
 
     # ------------------------------------------------------------------ a splice's own
@@ -605,8 +654,8 @@ class EffectsPanel(QObject):
         own added to theirs (Nightcore there reads 1.30x and Bass +3 here too)."""
         tuning = abs(speed - 1) >= 1e-3 or abs(pitch) >= 1e-3
         layer = (float(speed), float(pitch), bool(keep) if tuning else None,
-                 livefx.clean({k: v for k, v in (knobs or {}).items()
-                               if k != livefx.VOLUME.key}))
+                 liveknobs.clean({k: v for k, v in (knobs or {}).items()
+                               if k != liveknobs.VOLUME.key}))
         if layer == self._layer:
             return
         own = self._knobs()   # read with the old layer
@@ -691,10 +740,10 @@ class EffectsPanel(QObject):
     def _with_layer(self, amounts: dict, sign: int) -> dict:
         """Knob `amounts` with Live controls' added (sign 1) or taken off (-1)."""
         out = dict(amounts)
-        for q in livefx.PARAMS:
+        for q in liveknobs.PARAMS:
             v = out.get(q.key, 0.0) + sign * self._layer[3].get(q.key, 0.0)
             out[q.key] = min(max(v, q.lo), q.hi)
-        return livefx.clean(out)
+        return liveknobs.clean(out)
 
     def _show_live(self):
         """The sound's Live controls stages on the knobs (merged into one set), with
@@ -722,14 +771,14 @@ class EffectsPanel(QObject):
         shown = self.knob_values()
         if self.part is None and layer:
             own = soundfx.live_merged(self._live)
-            layer = livefx.clean({k: shown.get(k, 0.0) - own.get(k, 0.0) for k in layer})
+            layer = liveknobs.clean({k: shown.get(k, 0.0) - own.get(k, 0.0) for k in layer})
         vol = 1.0
         for st in self._live:
-            vol *= st.get(livefx.VOLUME.key, livefx.VOLUME.default) / 100
+            vol *= st.get(liveknobs.VOLUME.key, liveknobs.VOLUME.default) / 100
         own = {}
-        for q in livefx.PARAMS:
+        for q in liveknobs.PARAMS:
             own[q.key] = min(max(shown.get(q.key, 0.0) - layer.get(q.key, 0.0), q.lo), q.hi)
-        stage = livefx.clean({**own, livefx.VOLUME.key: vol * 100})
+        stage = liveknobs.clean({**own, liveknobs.VOLUME.key: vol * 100})
         self._live = [stage] if stage else []
         if layer != self._layer[3]:
             self._move_layer(ls, lp, lkeep, layer)
@@ -739,12 +788,12 @@ class EffectsPanel(QObject):
     def _fx_preset_on(self, name: str) -> bool:
         """The knobs (and the speed and pitch, if it sets them) are the preset's, as
         Live controls lights it."""
-        p = livefx.PRESETS[name]
-        want = livefx.clean(p)
-        want.pop(livefx.VOLUME.key, None)
+        p = liveknobs.PRESETS[name]
+        want = liveknobs.clean(p)
+        want.pop(liveknobs.VOLUME.key, None)
         if self.knob_values() != want:
             return False
-        t = livefx.tuning(p)
+        t = liveknobs.tuning(p)
         return t is None or (abs(self.speed.value() - t[0]) < 1e-3
                              and abs(self.pitch.value() - t[1]) < 1e-3
                              and self.keep.isChecked() == t[2])
@@ -808,15 +857,15 @@ class EffectsPanel(QObject):
                 self._moving_layer = False
             self._edited()
             return
-        p = livefx.PRESETS[name]
-        t = livefx.tuning(p)
+        p = liveknobs.PRESETS[name]
+        t = liveknobs.tuning(p)
         if on:
             was = self._before_preset
             if was is None:   # (one the sound was saved with)
-                was = next(((n, ({}, (1.0, 0.0, True))) for n in livefx.PRESETS
+                was = next(((n, ({}, (1.0, 0.0, True))) for n in liveknobs.PRESETS
                             if self._fx_preset_on(n)), None)
-            before = livefx.before_preset(p, self.knob_values(), self.panel.values(),
-                                          (livefx.PRESETS[was[0]], was[1]) if was else None)
+            before = liveknobs.before_preset(p, self.knob_values(), self.panel.values(),
+                                          (liveknobs.PRESETS[was[0]], was[1]) if was else None)
             self._before_preset = (name, before)
             knobs = p
             self._set_tuning(*(t if t is not None else before[1]))
@@ -1721,6 +1770,7 @@ class EditDialog(EditDialogParts, QDialog):
             return
         screen = fit.screen_room(self)
         if on:
+            self.effects.ensure_advanced_pages()
             if self.adv is None:
                 self.adv = AdvancedView(self)
                 self.adv.switch.picked.connect(self._switch_picked)

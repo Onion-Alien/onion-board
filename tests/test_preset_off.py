@@ -3,7 +3,7 @@ import pytest
 from test_live_effects import live  # noqa: F401
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio import livefx, soundfx
+from soundboard.audio import liveknobs, soundfx
 
 NC = "Nightcore"
 PLAIN = (1.0, 0.0, True)
@@ -92,9 +92,9 @@ def test_live_controls_the_same(window):  # noqa: F811
 
 
 def test_before_preset_keeps_a_keep_pitch_choice():
-    p = livefx.PRESETS[NC]
-    assert livefx.before_preset(p, {}, (1.0, 0.0, False)) == ({}, (1.0, 0.0, False))
-    assert livefx.before_preset(p, {"bass": 5}, (1.3, 0.0, True)) == ({"bass": 5}, PLAIN)
+    p = liveknobs.PRESETS[NC]
+    assert liveknobs.before_preset(p, {}, (1.0, 0.0, False)) == ({}, (1.0, 0.0, False))
+    assert liveknobs.before_preset(p, {"bass": 5}, (1.3, 0.0, True)) == ({"bass": 5}, PLAIN)
 
 
 def test_off_is_heard_on_a_playing_sound(live, qapp):  # noqa: F811

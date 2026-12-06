@@ -188,7 +188,7 @@ def test_redline_starts_at_eight_times(qapp):
 def test_no_change_sits_mid_slider_on_lopsided_ranges(qapp):
     """1x speed and +0 dB bass sit in the middle like 0 st pitch does, though
     their ranges are lopsided (0.25x to 2x, -12 to +18 dB)."""
-    from soundboard.audio import livefx
+    from soundboard.audio import liveknobs
     from soundboard.ui.sounds.speedpitch import SpeedPitchButton
     b = SpeedPitchButton()
     for s in (b.speed, b.pitch, b.fx["bass"], b.fx["treble"]):
@@ -207,7 +207,7 @@ def test_no_change_sits_mid_slider_on_lopsided_ranges(qapp):
     b.speed.set_value(1.0)
     assert b.speed.slider.value() * 2 == b.speed.slider.maximum()
     assert b.fx["muffle"].slider.value() == 0      # 0 to 100 %: starts at the left
-    assert livefx.MUFFLE.default == livefx.MUFFLE.lo
+    assert liveknobs.MUFFLE.default == liveknobs.MUFFLE.lo
 
 
 def test_the_values_can_be_typed(qapp):
@@ -308,13 +308,13 @@ def test_a_typed_value_past_the_range_is_capped(qapp):
 
 def test_a_lit_preset_clicked_again_puts_the_knobs_back(qapp):
     """Clicked again, a lit preset turned every knob off, a tweak made before it too."""
-    from soundboard.audio import livefx
+    from soundboard.audio import liveknobs
     from soundboard.ui.sounds.speedpitch import SpeedPitchButton
     b = SpeedPitchButton()
     b.set_fx({"reverb": 0.3})
-    name = next(n for n, a in livefx.PRESETS.items() if "reverb" not in a)
+    name = next(n for n, a in liveknobs.PRESETS.items() if "reverb" not in a)
     b.fx_presets[name].click()
-    assert b.fx_values() == livefx.clean(livefx.PRESETS[name])
+    assert b.fx_values() == liveknobs.clean(liveknobs.PRESETS[name])
     assert b.fx_presets[name].isChecked()
     b.fx_presets[name].click()
     assert b.fx_values() == {"reverb": 0.3}
@@ -323,7 +323,7 @@ def test_a_lit_preset_clicked_again_puts_the_knobs_back(qapp):
 def test_switching_preset_puts_the_old_ones_speed_back(qapp):
     """Slowed + reverb, then Bass boosted: the 0.8x stayed on. Picking another preset
     takes the old one's place; clicked off, it all goes back to before both."""
-    from soundboard.audio import livefx
+    from soundboard.audio import liveknobs
     from soundboard.ui.sounds.speedpitch import SpeedPitchButton
     b = SpeedPitchButton()
     b.set_values(1.0, 0.0, True)
@@ -332,7 +332,7 @@ def test_switching_preset_puts_the_old_ones_speed_back(qapp):
     for name in ("Bass boosted", "Underwater"):
         b.fx_presets[name].click()
         assert b.values() == (1.0, 0.0, True), name
-        assert b.fx_values() == livefx.clean(livefx.PRESETS[name])
+        assert b.fx_values() == liveknobs.clean(liveknobs.PRESETS[name])
         assert b.fx_presets[name].isChecked()
         assert not b.fx_presets["Slowed + reverb"].isChecked()
     b.fx_presets["Nightcore"].click()                   # one with its own speed
@@ -381,10 +381,11 @@ def test_live_controls_count_opening_and_what_changed_by_name(qapp, what, monkey
 
 
 def test_every_live_preset_and_effect_has_a_count_name():
-    from soundboard.audio import livefx
+    from soundboard.audio import liveknobs
     from soundboard.core import usage
-    assert {usage.live_preset_tag(n) for n in livefx.PRESETS} == set(usage.LIVE_PRESETS) - {"other"}
-    assert {f"fx-{q.key}" for q in livefx.PARAMS} <= set(usage.LIVE_CONTROLS)
+    tags = {usage.live_preset_tag(n) for n in liveknobs.PRESETS}
+    assert tags == set(usage.LIVE_PRESETS) - {"other"}
+    assert {f"fx-{q.key}" for q in liveknobs.PARAMS} <= set(usage.LIVE_CONTROLS)
 
 
 def test_live_header_buttons_fit_their_words_on_the_screen_they_open_on(qapp):

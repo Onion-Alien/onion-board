@@ -103,7 +103,7 @@ class Effect:
 
     def rung_out(self, floor: float) -> bool:
         """Its memory is under `floor`: silence in gives silence out and changes
-        nothing that can be heard, so it may be skipped (livefx.LiveFx rests on this).
+        nothing that can be heard, so it may be skipped (nativefx.BusFx rests on this).
         An effect that doesn't say is never skipped."""
         return False
 

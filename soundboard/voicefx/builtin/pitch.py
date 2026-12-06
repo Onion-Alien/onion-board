@@ -64,12 +64,6 @@ class PitchShift(Effect):
     KEY = (0, 2, 3, 5, 7, 8, 10)    # Autotune at 100%: A minor (semitones above A)
     TUNE_HOLD = 0.15    # how far past halfway (semitones) before Autotune changes note
 
-    def __new__(cls, rate=0, values=None, channels: int = 0):
-        if channels:   # (stereo: the old Python sounds bus's, voicefx.stereopitch)
-            from soundboard.voicefx import stereopitch
-            return stereopitch.PitchShift(rate, values, channels)
-        return super().__new__(cls)
-
 # --------------------------------------------------------------------------- growl
 
 

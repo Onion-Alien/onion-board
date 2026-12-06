@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QBoxLayout, QCheckBox, QDoubleS
                                QGridLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget)
 
 from soundboard import voicefx
-from soundboard.audio import livefx
+from soundboard.audio import liveknobs
 from soundboard.i18n import _
 from soundboard.ui.kit.knob import Knob
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -203,7 +203,7 @@ def quick_row(items, indent: int, pick, narrow: bool = False) -> QHBoxLayout:
 
 
 def preset_name(name: str) -> str:
-    """A built-in live effects preset's name (livefx.PRESETS), as shown."""
+    """A built-in live effects preset's name (liveknobs.PRESETS), as shown."""
     return {"Nightcore": _("Nightcore"), "Slowed + reverb": _("Slowed + reverb"),
             "Bass boosted": _("Bass boosted"), "Chipmunk": _("Chipmunk"),
             "Deep voice": _("Deep voice"), "Underwater": _("Underwater")}.get(name, name)
@@ -223,7 +223,7 @@ class SoundPanel(QObject):
     tuning_edited = Signal()        # speed, pitch or keep pitch moved
     knobs_edited = Signal()         # an effect knob moved
     volume_edited = Signal()
-    preset_clicked = Signal(str, bool)   # a livefx.PRESETS button: (name, lit now)
+    preset_clicked = Signal(str, bool)   # a liveknobs.PRESETS button: (name, lit now)
 
     def __init__(self, speed_q: voicefx.Param, pitch_q: voicefx.Param,
                  volume_q: voicefx.Param, volume_quick, narrow: bool = False,
@@ -270,7 +270,7 @@ class SoundPanel(QObject):
 
         # the effects: one knob each, then presets that set several
         self.knobs: dict[str, ParamSlider] = {}
-        for q in livefx.PARAMS:
+        for q in liveknobs.PARAMS:
             k = self.knobs[q.key] = popup_slider(q, q.default)
             if knobs:
                 as_knob(k)
@@ -287,7 +287,7 @@ class SoundPanel(QObject):
         grid.setVerticalSpacing(4)
         self.presets: dict[str, QPushButton] = {}
         self._tiles_cols = 0
-        for i, name in enumerate(livefx.PRESETS):
+        for i, name in enumerate(liveknobs.PRESETS):
             if tiles:
                 b = PresetTile(name, preset_name(name))
             else:
@@ -354,8 +354,8 @@ class SoundPanel(QObject):
         self.keep.blockSignals(False)
 
     def knob_values(self) -> dict[str, float]:
-        """The knobs off 0 (livefx.clean), without the volume."""
-        return livefx.clean({k: s.value() for k, s in self.knobs.items()})
+        """The knobs off 0 (liveknobs.clean), without the volume."""
+        return liveknobs.clean({k: s.value() for k, s in self.knobs.items()})
 
     def set_knobs(self, amounts: dict):
         """Every knob (missing ones to 0), without telling."""

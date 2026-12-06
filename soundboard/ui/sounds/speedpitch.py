@@ -3,7 +3,7 @@ a pop-up with the sliders (a click outside closes it). It changes what's playing
 right now and isn't saved; to keep a version of a sound, use its Edit → Effects tab instead.
 
 Two columns: speed & pitch (and the volume) on the left, the live effects
-(soundboard.audio.livefx: bass, treble, muffle, reverb, echo, distortion, and presets
+(soundboard.audio.liveknobs: bass, treble, muffle, reverb, echo, distortion, and presets
 that set several) on the right.
 
 The sane range (0.25–2x, ±12 st) is always there. The **Redline** tick box under
@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QDialog, QFr
                                QGridLayout, QHBoxLayout, QLabel, QMenu, QProgressBar,
                                QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from soundboard.audio import livefx, mypresets
+from soundboard.audio import liveknobs, mypresets
 from soundboard.core import achievements, usage
 from soundboard.ui.kit import theme
 from soundboard import voicefx
@@ -35,8 +35,8 @@ from soundboard.ui.sounds.soundpanel import (QUICK, SoundPanel, ValueBox,  # noq
 
 SPEED = voicefx.Param("speed", _("Speed"), 0.25, 2.0, 1.0, "x", 0.05)
 PITCH = voicefx.Param("pitch", _("Pitch"), -12, 12, 0, " st", 1)
-VOLUME = voicefx.Param("volume", _("Volume"), livefx.VOLUME.lo, livefx.VOLUME.hi,
-                       livefx.VOLUME.default, livefx.VOLUME.unit, livefx.VOLUME.step)
+VOLUME = voicefx.Param("volume", _("Volume"), liveknobs.VOLUME.lo, liveknobs.VOLUME.hi,
+                       liveknobs.VOLUME.default, liveknobs.VOLUME.unit, liveknobs.VOLUME.step)
 VOLUME_QUICK = (50, 100, 150, 200, 300, 400)
 REDLINE_AT = 8.0                        # the button's speed turns red from here
 REDLINE_SPEED = (0.1, 10.0)             # sounds
@@ -141,7 +141,7 @@ class _Body(QWidget):
 
 class SpeedPitchButton(QPushButton):
     """`changed(speed, semitones, keep_pitch)` fires on every speed / pitch edit,
-    `fx_changed(amounts)` on every effects edit (livefx.clean: only knobs off 0)."""
+    `fx_changed(amounts)` on every effects edit (liveknobs.clean: only knobs off 0)."""
     changed = Signal(float, float, bool)
     fx_changed = Signal(dict)
     setup_picked = Signal(str)   # a voice setup's name, "" = none (ui.livesetups)
@@ -438,7 +438,7 @@ class SpeedPitchButton(QPushButton):
             for w in (heading, self.speed, p.speed_quick, self.keep):
                 w.hide()
 
-        # --- the volume of everything here, 100 % = as it is (livefx.VOLUME)
+        # --- the volume of everything here, 100 % = as it is (liveknobs.VOLUME)
         v.addSpacing(2)
         v.addWidget(self._rule())
         self.volume.setToolTip(_("How loud they are, up to 4 times as loud. Over 100 % "
@@ -657,11 +657,11 @@ class SpeedPitchButton(QPushButton):
             self._open()   # grows or shrinks for the row
 
     def fx_values(self) -> dict[str, float]:
-        """The effect knobs off 0 and the volume off 100 % (livefx.clean)."""
+        """The effect knobs off 0 and the volume off 100 % (liveknobs.clean)."""
         amounts = {k: s.value() for k, s in self.fx.items()}
         if hasattr(self, "volume"):   # (the effects column is built before it)
             amounts[VOLUME.key] = self.volume.value()
-        return livefx.clean(amounts)
+        return liveknobs.clean(amounts)
 
     def set_fx(self, amounts: dict):
         """Set every effect knob and the volume (missing ones go to 0, and 100 %)."""
@@ -676,13 +676,13 @@ class SpeedPitchButton(QPushButton):
 
     def _preset(self, name: str) -> dict:
         """A built-in preset, or one of yours."""
-        return livefx.PRESETS.get(name) or self.my_presets.get(name, {})
+        return liveknobs.PRESETS.get(name) or self.my_presets.get(name, {})
 
     def apply_preset(self, name: str):
         """Set a preset's knobs, and its speed and pitch when it has them (Nightcore).
         One of yours sets the volume too: it was saved with it."""
         p = self._preset(name)
-        t = livefx.tuning(p, self.has_speed)
+        t = liveknobs.tuning(p, self.has_speed)
         if t is not None:
             self.set_values(t[0], t[1], t[2] if self.has_speed else self.keep.isChecked())
         self.set_fx(p if name in self.my_presets else self._keep_volume(p))
@@ -693,12 +693,12 @@ class SpeedPitchButton(QPushButton):
         p = self._preset(name)
         mine = name in self.my_presets
         knobs = {k: v for k, v in self.fx_values().items() if mine or k != VOLUME.key}
-        want = livefx.clean(p)
+        want = liveknobs.clean(p)
         if not mine:
             want.pop(VOLUME.key, None)
         if knobs != want:
             return False
-        t = livefx.tuning(p, self.has_speed)
+        t = liveknobs.tuning(p, self.has_speed)
         if t is None:
             return True
         s, pitch, keep = self.values()
@@ -713,7 +713,7 @@ class SpeedPitchButton(QPushButton):
         if on:
             self._count(f"preset-{usage.live_preset_tag(name)}")
             was = getattr(self, "_before_preset", None)
-            before = livefx.before_preset(
+            before = liveknobs.before_preset(
                 self._preset(name), self.fx_values(), self.values(),
                 (self._preset(was[0]), was[1]) if was else None, self.has_speed)
             if before[1] != self.values():
@@ -729,7 +729,7 @@ class SpeedPitchButton(QPushButton):
         fx, (speed, pitch, keep) = (was[1] if was and was[0] == name
                                     else ({}, (1.0, 0.0, True)))
         mine = name in self.my_presets
-        if livefx.tuning(self._preset(name)) is not None:
+        if liveknobs.tuning(self._preset(name)) is not None:
             self.set_values(speed, pitch, bool(keep))
         self.set_fx(fx if mine else self._keep_volume(fx))
 
@@ -900,7 +900,7 @@ class SpeedPitchButton(QPushButton):
     def _ask_preset_name(self, title: str, text: str, keep: str = "") -> str:
         """A name for one of your presets, or "" if cancelled. A built-in preset's name
         is taken; so is another of yours, unless you agree to replace it."""
-        builtin = {n.casefold() for n in livefx.PRESETS}
+        builtin = {n.casefold() for n in liveknobs.PRESETS}
         parent = self.window()
         while True:
             name = mypresets.clean_name(modalframe.ask_text(parent, title, _("Name:"), text) or "")

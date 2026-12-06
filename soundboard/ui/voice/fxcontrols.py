@@ -124,9 +124,10 @@ class _ValueLabel(QLabel):
 
     def changeEvent(self, e):
         super().changeEvent(e)
-        if e.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+        if e.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange) and self._hint.isValid():
             self._hint = QSize()
-            self.updateGeometry()
+            if self.isVisible():
+                self.updateGeometry()
 
     def paintEvent(self, _e):
         p = QPainter(self)

@@ -719,7 +719,10 @@ class PlaybackControl(Controller):
         mw = self.mw
         if force:
             mw._chip_ids = ("remake",)   # never equal to a real (ids, queue, ..., link)
-        ids = tuple(s for s in mw.pads if s in playing)
+        if len(playing) <= 1:   # quiet or one sound: no need to visit every pad each tick
+            ids = tuple(s for s in playing if s in mw.pads)
+        else:   # overlapping sounds: keep their chips in board order
+            ids = tuple(s for s in mw.pads if s in playing)
         if LINK_ID in playing:
             ids += (LINK_ID,)
         # a paused one is under Paused, not Now playing: a song paused before a

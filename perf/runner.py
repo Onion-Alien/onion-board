@@ -195,6 +195,9 @@ class Run:
             m = self.scenarios.get(name)
             if m is None:
                 return
+            if msg.get("skipped"):
+                self.scenarios[name] = {"run": self.name, "skipped": True}
+                return
             names = msg.pop("thread_names", None) or {}
             self.tracker.names.update({int(k): v for k, v in names.items()})
             streams = msg.pop("streams", {}) or {}
@@ -233,6 +236,8 @@ class Run:
                         pass
             if ev == "done":
                 break
+        else:
+            self.errors.append(f"{self.name}: child closed its output before reporting completion")
 
     def run(self) -> dict:
         print(f"  {self.name}: starting", flush=True)
@@ -265,6 +270,9 @@ class Run:
                 self.popen.wait(10)
             except subprocess.TimeoutExpired:
                 self.popen.kill()
+                self.popen.wait()
+            if self.popen.returncode:
+                self.errors.append(f"{self.name}: child exited with code {self.popen.returncode}")
         if self.tracker is not None:
             self.tracker.close()
         if self.proc is not None:
@@ -583,4 +591,4 @@ def main(argv=None) -> int:
         for o in over:
             print("  " + o)
         return 1
-    return 1 if report["errors"] and not report["scenarios"] else 0
+    return 1 if report["errors"] else 0

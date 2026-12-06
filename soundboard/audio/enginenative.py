@@ -36,7 +36,7 @@ import numpy as np
 
 from soundboard.audio import nativeengine
 from soundboard.audio.dsp import butter
-from soundboard.audio import livefx, volumeline
+from soundboard.audio import liveknobs, volumeline
 from soundboard.audio.engineparts import _aa_taps, loop_wrap, loop_xf
 from soundboard.voicefx.builtin.parts import _one_pole_lowpass, _Oversampled
 from soundboard.audio.eq import design as eq_design
@@ -90,7 +90,7 @@ def _st(st) -> float:
 
 
 def _stage_key(stage: tuple) -> tuple:
-    """A livefx.Stage as something to compare (its stages are dicts)."""
+    """A liveknobs.Stage as something to compare (its stages are dicts)."""
     speed, st, stages, gain = stage
     return speed, st, tuple(tuple(sorted(d.items())) for d in stages), gain
 
@@ -300,7 +300,7 @@ class EngineNative:
     def _native_line(self, line: tuple | None, frames: int,
                      rate: int = nativeengine.RATE) -> np.ndarray | None:
         """A volume line placed over a sound `frames` long at `rate`, as
-        ReferenceMix._render reads it (volumeline.points: seconds, level, bend), or None."""
+        the lane reads it (volumeline.points: seconds, level, bend), or None."""
         if line is None or not frames:
             return None
         key = (line, frames, rate)
@@ -315,9 +315,9 @@ class EngineNative:
 
     def _native_gain(self, v: Voice, out: str) -> float:
         """A voice's gain on `out`'s lane: what's sent gets the make-up for the mode's
-        low cut (ReferenceMix._render's `makeup`), the stream doesn't. The headphones get it
+        low cut (its make-up), the stream doesn't. The headphones get it
         while they hear what others get (mic check), and nothing while they play previews
-        alone (ReferenceMix._render's previews_only: it still moves on) or only what isn't
+        alone (previews only: it still moves on) or only what isn't
         sent (`own`: the rest comes in with what's sent)."""
         d = self.dest
         if out == "mon":
@@ -578,7 +578,7 @@ class EngineNative:
 
     def _native_track(self, out: str, frames: int):
         """Python's side of a block the lane plays: every voice on `out` moves on as
-        ReferenceMix._render would move it (at the live speed times its own live stage's:
+        the lane moves it (at the live speed times its own live stage's:
         a volume line only changes how loud it is), and the meters read the lane's peak.
         Nothing is mixed."""
         speed = self._native_speed()
@@ -1036,12 +1036,12 @@ class EngineNative:
         return got
 
     def _nat_fxset(self, f: Any, fx: dict) -> tuple:
-        """One LiveFx's knobs (a livefx.clean dict) into `f` (an FxSet): the shelf's design
+        """One BusFx's knobs (a liveknobs.clean dict) into `f` (an FxSet): the shelf's design
         under a key of its own (a new one crossfades in) and the distortion's tone at its
-        amount, as LiveFx designs them. Returns what they were made from."""
+        amount, as BusFx designs them. Returns what they were made from."""
         rate = nativeengine.RATE
-        knobs = tuple(float(fx.get(q.key, 0.0)) for q in livefx.PARAMS)
-        vol = float(fx.get(livefx.VOLUME.key, livefx.VOLUME.default)) / 100.0
+        knobs = tuple(float(fx.get(q.key, 0.0)) for q in liveknobs.PARAMS)
+        vol = float(fx.get(liveknobs.VOLUME.key, liveknobs.VOLUME.default)) / 100.0
         f.k[:] = knobs
         f.volume, f.on = vol, int(bool(fx))
         shelf = self._nat_shelves.get(knobs[:3])
@@ -1050,7 +1050,7 @@ class EngineNative:
                 self._nat_shelves.clear()
             self._nat_keys += 1
             shelf = self._nat_shelves[knobs[:3]] = (
-                self._nat_keys, nativeengine.sos(livefx._Shelf(rate).design(*knobs[:3])))
+                self._nat_keys, nativeengine.sos(liveknobs._Shelf(rate).design(*knobs[:3])))
         f.shelf_key, f.shelf = shelf
         a = knobs[5]
         if a:
@@ -1070,9 +1070,9 @@ class EngineNative:
                 ][:nativeengine.MAX_STAGED]
 
     def _native_stage(self, e: Any, h: int, stage: tuple):
-        """A sound's own live stage (livefx.Stage) into `e` (a StageSet) for its voice `h`:
+        """A sound's own live stage (liveknobs.Stage) into `e` (a StageSet) for its voice `h`:
         the speed it's read at on top of the live speed (and the lowpass ahead of that read),
-        its pitch, each Live controls stage and its boost (livefx.SoundStage)."""
+        its pitch, each Live controls stage and its boost (obengine.cpp's Staged)."""
         speed, st, stages, gain = stage
         stages = stages[:nativeengine.MAX_LIVE]   # (Live has fewer: never cut)
         sp0 = self._native_speed()
@@ -1092,9 +1092,9 @@ class EngineNative:
             self._nat_fxset(e.fx[i], fx)
 
     def _native_fx(self, p: nativeengine.Params) -> tuple:
-        """The live effects on the sounds bus (livefx.LiveFx) into `p`: their knobs, the
+        """The live effects on the sounds bus (nativefx.BusFx) into `p`: their knobs, the
         shelf's design (a new key when bass, treble or muffle move: it crossfades in), the
-        distortion's tone at its amount and the fixed filters, as LiveFx designs them.
+        distortion's tone at its amount and the fixed filters, as BusFx designs them.
         Returns what they were made from."""
         fx = self.sound_fx
         knobs, vol = self._nat_fxset(p.fx, fx)
@@ -1105,7 +1105,7 @@ class EngineNative:
         return knobs, vol, bool(fx), p.fx_gen
 
     def _native_bus_live(self, p: nativeengine.Params) -> tuple:
-        """The radio's and the programs' live pitch and effects (ReferenceMix._live) into
+        """The radio's and the programs' live pitch and effects  into
         `p`. Returns what they were made from."""
         sig = []
         for e, (st, fx, bus) in zip(p.live, ((self.radio_pitch, self.radio_fx, "radio"),
@@ -1337,7 +1337,7 @@ class NativeCopy:
     """Setup -> Devices -> Also play on, played by the native engine: a lane of its own on
     that device (LANE_COPY + k) with nothing on it but what the send lane plays, handed
     over in C++ (Params.copies) into its RING_SENT, which follows the drift between the two
-    clocks. (write(): the tests' reference mixers hand it their send mix.)"""
+    clocks."""
 
     def __init__(self, nat: nativeengine.NativeEngine, name: str, null: bool = False):
         free = [k for k in range(nativeengine.LANE_COPY, nativeengine.NLANES)

@@ -148,6 +148,8 @@ constexpr double TAIL_S = 3.0;         // over this, for at most this long (engi
 constexpr int WIN = (int)MAX_SPEED * CHUNK + 2 * AA_MAX + 16;   // frames one block reads
 // the live pitch (engineparts.LivePitch: voicefx PitchShift, stereo, at RATE)
 constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
+// a step up past this starts afresh (pitch_run): 2.5 st, so whole-semitone steps are clear
+const double PS_JUMP_UP = pow(2.0, 2.5 / 12.0);
 constexpr int PS_HIST = 16800;         // HIST_S of input kept while it's off
 // (room for Redline's farthest: 36 st up at 0.1x with Keep pitch, a ratio of ~80)
 // frames: down 80 semitones takes ~112k in per cut; up 80 (a 101.6x read) starts the resampler
@@ -443,6 +445,7 @@ struct PitchBuf {
     float inb[PS_INB * CH];      // input waiting to be stretched
     float str[PS_STR * CH];      // stretched, waiting for the resampler (str[0]: before 0)
     float made[PS_NEW * CH], tmp[PS_NEW * CH];
+    float prev[PS_NEW * CH];     // a big step up: the block as the old pitch played it
 };
 
 // engineparts.LivePitch on the sounds bus (voicefx PitchShift with channels=2, Mix 100 %, no
@@ -1937,26 +1940,8 @@ void ps_prime(Pitch &s) {
     s.str_n = (int)keep;
 }
 
-// the live pitch on the sounds bus, x in place (LivePitch.process): off, it only keeps the
-// recent input; switched on or off it crossfades over PS_XF
-void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) {
-    PitchBuf *pb = s.buf.load(std::memory_order_acquire);
-    const bool on = fabs(st) >= 0.01 && pb;   // (its buffers not made: it stays off)
-    if (!on && !s.running) {
-        ps_remember(s, x, n);
-        return;
-    }
-    if (on) {
-        s.ratio = pow(2.0, st / 12.0);
-        s.aa_key = pa_key;
-        s.aa_sos = pa;
-        if (!s.running) {
-            s.running = 1;
-            ps_prime(s);
-        }
-    }
-    const double ratio = s.ratio;   // (switching off: it fades out at the old one)
-    ps_remember(s, x, n);
+// x through the stretcher and the resampler at `ratio`, into y
+void ps_shift(Pitch &s, PitchBuf *pb, double ratio, const float *x, int n, float *y) {
     int room = PS_INB - s.inb_n, take = n < room ? n : room;
     if (take < n)
         ++s.overruns;
@@ -1966,8 +1951,49 @@ void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) 
     int made = ps_stretch(s, 1.0 / ratio);
     if (made)
         ps_add(s, made);
+    ps_resample(s, ratio, n, y);
+}
+
+// the live pitch on the sounds bus, x in place (LivePitch.process): off, it only keeps the
+// recent input; switched on or off it crossfades over PS_XF
+void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) {
+    PitchBuf *pb = s.buf.load(std::memory_order_acquire);
+    const bool on = fabs(st) >= 0.01 && pb;   // (its buffers not made: it stays off)
+    if (!on && !s.running) {
+        ps_remember(s, x, n);
+        return;
+    }
+    bool jump = false;
+    if (on) {
+        const double r = pow(2.0, st / 12.0);
+        if (s.running && r > s.ratio * PS_JUMP_UP) {
+            // a big step up (a click on the slider, a preset): the head start was sized
+            // for the old pitch, so a few blocks later the resampler ran dry and played a
+            // hole of silence (a click). This block is played at the old pitch (and its
+            // lowpass) too, then crossfades to a fresh start at the new one.
+            ps_shift(s, pb, s.ratio, x, n, pb->prev);
+            jump = true;
+        }
+        s.ratio = r;
+        s.aa_key = pa_key;
+        s.aa_sos = pa;
+        if (!s.running || jump) {
+            s.running = 1;
+            ps_prime(s);   // (from the input before this block: not remembered yet)
+        }
+    }
+    const double ratio = s.ratio;   // (switching off: it fades out at the old one)
+    ps_remember(s, x, n);
     float *wet = pb->tmp;
-    ps_resample(s, ratio, n, wet);
+    ps_shift(s, pb, ratio, x, n, wet);
+    if (jump) {
+        const float *old = pb->prev;
+        for (int i = 0; i < n; ++i) {
+            const float r = (float)(i + 1) / (float)n;
+            for (int c = 0; c < CH; ++c)
+                wet[i * CH + c] = old[i * CH + c] + (wet[i * CH + c] - old[i * CH + c]) * r;
+        }
+    }
     const double g0 = s.wet_g, target = on ? 1.0 : 0.0;
     if (g0 == target) {
         memcpy(x, wet, sizeof(float) * (size_t)n * CH);

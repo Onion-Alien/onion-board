@@ -265,45 +265,37 @@ def feed(ring, blocks, nat=None, lane=None, out=None):
     time.sleep(0.05)
 
 
-class _PyMic:
-    """Python's old way in (enginelegacy.LegacyFeeds._mic_channels) on its own."""
-
-    def __init__(self):
-        from soundboard.audio.reference.enginelegacy import LegacyFeeds
-        self._mic_pow = [0.0, 0.0]
-        self._mic_dead = None
-        self.fix = LegacyFeeds._mic_channels.__get__(self)
-        self.MIC_DEAD, self.MIC_ALIVE = LegacyFeeds.MIC_DEAD, LegacyFeeds.MIC_ALIVE
-
-
-def dead_blocks() -> list[np.ndarray]:
+def long_dead_blocks() -> list[np.ndarray]:
+    """The right channel dead for 0.9 s (long enough to be found: ~0.5 s), then back."""
     blocks = []
-    for k in range(60):
+    for k in range(120):
         x = sine(k * B, B, amp=0.2)
-        x[:, 1] *= 0.0 if 10 <= k < 40 else 0.5   # dead for 0.3 s
+        x[:, 1] *= 0.0 if 10 <= k < 100 else 0.5
         blocks.append(x)
     return blocks
 
 
-def test_it_finds_a_dead_channel_as_python_does(nat, ring):
-    """Python's dead-channel fix, block for block: the right channel dies, comes back."""
-    blocks = dead_blocks()
-    py = _PyMic()
-    want = []
-    for x in blocks:
-        py.fix(x.copy())
-        want.append(py._mic_dead)
+def test_it_finds_a_dead_channel(nat, ring):
+    """The right channel dies, then comes back: once it's found dead what's sent is the
+    left alone (not half of it), and with both alive it's their mean."""
+    blocks = long_dead_blocks()
     pos = started(nat, ring)
     feed(ring, blocks)
     nat.mic_stop()
     got = sent(ring)[:len(blocks) * B].reshape(len(blocks), B)
-    for k, (x, d) in enumerate(zip(blocks, want)):
-        m = x[:, 0] if d == 1 else x[:, 1] if d == 0 else x.mean(1)
-        np.testing.assert_allclose(got[k], m, atol=1e-5, err_msg=f"block {k}")
+    def left(k):
+        return np.allclose(got[k], blocks[k][:, 0], atol=1e-5)
+
+    def mean(k):
+        return np.allclose(got[k], blocks[k].mean(1), atol=1e-5)
+    assert all(mean(k) for k in range(0, 10))            # both alive
+    assert all(left(k) or mean(k) for k in range(120))   # never anything else
+    assert all(left(k) for k in range(75, 100))          # the dead one found
+    assert all(mean(k) for k in range(110, 120))         # and back once it's alive
     assert pos == B
 
 
-def test_the_pump_keeps_your_voice_at_one_volume_as_python_does(nat, ring):
+def test_the_pump_keeps_your_voice_at_one_volume_as_the_leveler_does(nat, ring):
     """sendfx.VoiceLeveler on what's sent, block for block, with no Python insert at all."""
     from soundboard.audio.enginenative import _LEVEL_TUNE
     from soundboard.audio.sendfx import VoiceLeveler
@@ -364,40 +356,41 @@ def test_you_hear_yourself_from_the_pump_until_it_howls(nat, ring):
 
 @needs_dll
 @pytest.mark.parametrize("chans", [1, 2, 4])
-def test_the_mics_way_in_is_pythons(nat, chans):
-    """nativeengine.mic_in (the mic callback's way in, in C++) against Python's old one,
-    block for block: two channels out, NaN / Inf made silent, a dead channel of two
-    filled from the live one (it dies and comes back), the meter's peak after that."""
-    from soundboard.audio.engineparts import finite, finite_peak, peak
-    py = _PyMic()
+def test_the_mics_way_in(nat, chans):
+    """nativeengine.mic_in (the mic callback's way in, in C++): two channels out, NaN /
+    Inf made silent, a dead channel of two filled from the live one (it dies and comes
+    back), the meter's peak after that."""
     pw, dead = np.zeros(2, np.float64), np.full(1, -1, np.int32)
     out = np.empty((B, 2), np.float32)
     rng = np.random.default_rng(5)
-    for k, x in enumerate(dead_blocks()):
+    found = []
+    for k, x in enumerate(long_dead_blocks()):
         x[:, 0] *= 1.0 + 0.3 * rng.standard_normal(B).astype(np.float32)
         if k in (5, 25):
             x[7, k % 2] = np.nan
             x[100, 1 - k % 2] = np.inf
         ind = np.ascontiguousarray(np.tile(x, (1, 2))[:, :chans])   # (4: two spare)
         got_pk = nat.mic_in(ind, out, pw, dead)
-        want = np.empty((B, 2), np.float32)
-        if chans >= 2:
-            want[:] = ind[:, :2]
-            want = py.fix(finite(want))
-            want_pk = peak(want)
-            assert int(dead[0]) == (-1 if py._mic_dead is None else py._mic_dead), k
-        else:
-            want[:, 0] = want[:, 1] = ind[:, 0]
-            want_pk = finite_peak(want)
-        np.testing.assert_array_equal(out, want, err_msg=f"block {k}")
-        assert got_pk == pytest.approx(want_pk, abs=1e-7), k
+        assert np.all(np.isfinite(out)), k
+        assert got_pk == pytest.approx(float(np.abs(out).max()), abs=1e-7), k
+        clean = np.where(np.isfinite(ind), ind, 0).astype(np.float32)
+        if chans == 1:
+            np.testing.assert_array_equal(out[:, 0], clean[:, 0], err_msg=f"block {k}")
+            np.testing.assert_array_equal(out[:, 1], clean[:, 0], err_msg=f"block {k}")
+            continue
+        found.append(int(dead[0]))
+        if found[-1] == 1:      # the right one dead: the left copied over it
+            np.testing.assert_array_equal(out[:, 1], out[:, 0], err_msg=f"block {k}")
+        elif found[-1] == -1 and k not in (5, 25):
+            np.testing.assert_array_equal(out, clean[:, :2], err_msg=f"block {k}")
     if chans >= 2:
-        assert py._mic_dead is None   # (it came back)
+        assert found[:10] == [-1] * 10                 # both alive
+        assert all(f == 1 for f in found[75:100])      # the dead right one found...
+        assert found[-1] == -1                         # ...and it came back
 
 
 @pytest.mark.parametrize("what", ["talk", "note", "slide", "pinned", "quiet"])
-def test_the_pumps_howl_guard_hears_what_pythons_does(what):
-    from soundboard.audio.reference.enginelegacy import HowlGuard
+def test_the_pumps_howl_guard_hears_a_howl_and_not_a_voice(what):
     rate = SR
     t = np.arange(rate * 3) / rate
     rng = np.random.default_rng(2)
@@ -413,15 +406,19 @@ def test_the_pumps_howl_guard_hears_what_pythons_does(what):
     else:
         x = 0.05 * np.sin(2 * np.pi * 1000 * t)
     x = x.astype(np.float32)
-    py = HowlGuard(rate)
     lib = LIBS[1]
     h = lib.ob_howl_new(rate)
     try:
-        for s in range(0, len(x), B):
-            b = np.ascontiguousarray(x[s:s + B])
-            assert bool(lib.ob_howl_feed(h, b.ctypes.data, len(b))) == py.feed(b), s
+        heard = [bool(lib.ob_howl_feed(h, np.ascontiguousarray(x[s:s + B]).ctypes.data,
+                                       len(x[s:s + B]))) for s in range(0, len(x), B)]
     finally:
         lib.ob_howl_free(h)
+    # a held note (feedback) and a pinned, clipping mic are howls, found within ~2.5 s;
+    # talking, a gliding tone and a quiet one never are
+    if what in ("note", "pinned"):
+        assert any(heard) and heard.index(True) < 2.5 * rate // B
+    else:
+        assert not any(heard)
 
 def test_no_step_when_the_voice_switches_between_insert_and_clean(nat, ring):
     nat.mic_flags(True, False, None)
