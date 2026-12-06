@@ -653,6 +653,32 @@ def pitch_params(st):
 
 
 @needs_dll
+@pytest.mark.parametrize("block", [128, 256, 1024])
+def test_a_big_pitch_jump_up_leaves_no_hole(nat, block):
+    """A big step up (a click on the slider, a preset) on a held tone: the head start was
+    sized for the old pitch, ran dry a few blocks later and played silence (a click,
+    10-25 ms of it). It now starts afresh at the new pitch, crossfading."""
+    x = tone(6.0, f=220.0)
+    rng = np.random.default_rng(3)
+    steps = [-12, -7, -5, 0, 3, 7, 12, 19, 24, 36]
+    made = {float(s): pitch_params(s) for s in steps}   # (a new Engine resets the lanes)
+    nat.close()
+    heard(nat, HEAR)
+    nat.play(HEAR, x, 1.0)
+    out, st, nxt = [], 0.0, 0
+    for i in range(len(x) // block):
+        if i * block >= nxt:
+            st = float(rng.choice(steps))
+            nxt += int(rng.uniform(0.15, 0.5) * SR)
+        nat.params(HEAR, made[st])
+        out.append(nat.render(HEAR, block))
+    y = np.abs(np.concatenate(out)[int(0.3 * SR):, 0]) < 1e-4
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], y.astype(np.int8), [0]])))
+    longest = int((edges[1::2] - edges[::2]).max()) if len(edges) else 0
+    assert longest < 0.005 * SR   # (a 220 Hz tone never sits at 0 that long)
+
+
+@needs_dll
 @pytest.mark.parametrize("st, f_in", [(76.0, 100.0), (-76.0, 4000.0), (60.0, 150.0)])
 def test_redlines_farthest_pitch_lands_where_it_should(nat, st, f_in):
     """Past four octaves (Redline's 36 st at 0.1x with Keep pitch: ~76 st) Python's own
@@ -1573,3 +1599,35 @@ def test_a_busy_output_is_finite_and_under_its_ceiling(out):
     assert np.all(np.isfinite(y))
     assert np.abs(y).max() <= 1.0
     assert np.abs(y[SR // 2:]).max() > 0.05     # it plays
+
+
+@needs_dll
+def test_volume_only_stages_make_no_pitch_buffers():
+    """A sound's own stage that only changes its volume needs no pitch shifter: no 4 MiB
+    pitch buffer on any output. Once one is pitched, every slot on that output has one."""
+    from enginemix import block
+    e = engine_for()
+    n = e.native
+    outs = ("main", "mon", "obs")
+    lanes = [nativeengine.LANES[o] for o in outs]
+
+    def blocks(k):
+        for _ in range(k):
+            for out in outs:
+                block(e, out, B)
+    bufs = n.counters()["pitch_bufs"]
+    e.set_sound_live("a", (1.0, 0.0, (), 1.5))
+    e.set_sound_live("b", (1.2, 0.0, ({"echo": 0.3},), 0.8))
+    e.play("a", music(0.3), 0.9)
+    e.play("b", music(0.3, seed=2), 0.9)
+    blocks(6)
+    slots = [n.lane_counters(lane)["stage_slots"] for lane in lanes]
+    assert min(slots) >= 2
+    assert n.counters()["pitch_bufs"] == bufs or all(
+        n.lane_counters(lane)["stage_pitch_bufs"] == slots[k]   # (pitched here before)
+        for k, lane in enumerate(lanes))
+    e.set_sound_live("a", (1.0, 3.0, (), 1.5))
+    blocks(3)
+    for lane in lanes:
+        k = n.lane_counters(lane)
+        assert k["stage_pitch_bufs"] == k["stage_slots"]
