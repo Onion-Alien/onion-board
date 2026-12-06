@@ -676,7 +676,8 @@ def test_the_effects_play_on_the_computer_voices_lines():
     echo), not the voice changer's Robot; with neither, the line as it is."""
     from soundboard.speech.live import SpeechController
     x = _voice(1.0)
-    effects = {"robot": {"on": True}, "extra_echo": {"on": True, "mix": 0.6}}
+    # (Robot's breath off: it rolls its own dice, so two renders of it never match)
+    effects = {"robot": {"on": True, "noise": 0}, "extra_echo": {"on": True, "mix": 0.6}}
     chain = voicefx.VoiceChain()
     chain.configure({"enabled": False, "effects": effects})
     ctl = SpeechController(SimpleNamespace(), chain, lambda ev: None, tts=SimpleNamespace())
