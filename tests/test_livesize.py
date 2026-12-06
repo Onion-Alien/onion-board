@@ -5,7 +5,7 @@ import sys
 
 import pytest
 from PySide6.QtCore import QSize
-from PySide6.QtWidgets import QLabel, QLayout
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from soundboard.ui.window import fitcontrol, livesize, responsive
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
@@ -16,7 +16,7 @@ from test_responsive import LONG, SHORT, header
 MINI_W = fitcontrol.MINI_SIZE.width() - 10
 
 
-def test_a_live_fit_does_not_walk_every_layout(qapp):
+def test_a_live_fit_does_not_walk_every_layout(qapp, monkeypatch):
     """Finding and invalidating every layout made Qt measure the whole window again on
     each mouse move of a drag (3-10 ms of each step)."""
     root, pill = header(LONG)
@@ -24,17 +24,26 @@ def test_a_live_fit_does_not_walk_every_layout(qapp):
     f.add(10, "w", lambda short: pill.setText(SHORT if short else LONG))
     root.show()
     qapp.processEvents()
-    real, walks = root.findChildren, []
-    root.findChildren = lambda t: (walks.append(t), real(t))[1]
+    hidden = QWidget(root)
+    hidden.hide()
+    hidden_layout = QVBoxLayout(hidden)
+    real, walks = responsive._visible_layouts, []
+
+    def measured(widget):
+        layouts = real(widget)
+        walks.append(layouts)
+        return layouts
+
+    monkeypatch.setattr(responsive, "_visible_layouts", measured)
     f.fit(QSize(2000, 400))
-    assert QLayout in walks          # not dragging: measured fresh, as before
+    assert walks and root.layout() in walks[0] and hidden_layout not in walks[0]
     walks.clear()
     f.live = True
     f.fit(QSize(10, 400))            # dragged narrow: the step still goes...
     assert pill.text() == SHORT
     f.fit(QSize(2000, 400))          # ...and comes back
     assert pill.text() == LONG
-    assert QLayout not in walks
+    assert not walks
     root.deleteLater()
 
 

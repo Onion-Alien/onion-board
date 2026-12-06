@@ -187,7 +187,7 @@ def test_other_settings_pages_wait_until_startup_finishes(win, qapp, monkeypatch
     assert len(queued) == 1 and queued[0][0] == 1500
     queued.pop(0)[1]()
     assert sc._preload_pages == pages[1:]
-    assert queued and queued[0][0] == 60
+    assert queued and queued[0][0] == 150
 
 
 def test_preload_next_page_polishes_only_the_new_page(win, qapp, monkeypatch):
@@ -207,6 +207,10 @@ def test_preload_next_page_polishes_only_the_new_page(win, qapp, monkeypatch):
     first_idx = sc._preload_pages[0]
     polished.clear()
 
+    win.fitctl.live(True)
+    sc._preload_next_page()
+    assert not polished and sc._preload_pages[0] == first_idx
+    win.fitctl.live(False)
     sc._preload_next_page()
     assert polished == [(dlg._tab_area(first_idx), None)]
 

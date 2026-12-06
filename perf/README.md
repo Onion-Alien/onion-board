@@ -42,8 +42,9 @@ Nothing it does is seen or heard:
   single-instance name; the child refuses to start if the app's data folder isn't
   in there.
 - Qt's offscreen platform: no window on any screen, no focus taken.
-- Audio goes through `perf/fakeaudio.py`: the app's real callbacks on a thread at
-  the device's pace, but no real device. The mic is a made-up voice.
+- Native playback uses miniaudio's null device. The sounddevice streams use
+  `perf/fakeaudio.py`, which supplies a made-up mic signal and measures those
+  callbacks. The timing figures describe the test streams on this PC.
 - Global hotkeys, key presses, MIDI, autostart, shortcuts, the mic effect's admin
   step, message boxes, the update check and the usage count are stubbed. Offline
   mode is on and Python sockets can only reach 127.0.0.1.
@@ -112,6 +113,7 @@ per child process, one row per scenario.
 ## Budgets
 
 `perf/budgets.json` holds a limit per tier, scenario and metric, plus a
-`tolerance` (0.5 = 50 % over the limit is still fine). Over budget: the runner lists
-what and exits 1. The limits are **initial**, set generously from origin/main on
+`tolerance` (0.5 = 50 % over the limit is still fine). A budget overrun, child
+failure or incomplete run exits 1. Completed scenarios stay in the report.
+The limits are **initial**, set generously from origin/main on
 2026-10-07 before the perf fixes landed; tighten them as those land.

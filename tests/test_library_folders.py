@@ -20,6 +20,17 @@ def _wav(path: Path, seconds: float = 0.2) -> Path:
     return path
 
 
+def test_ownership_follows_folder_boundaries(app_dir):
+    from soundboard.sounds import files, paths
+
+    root = paths.SOUNDS_DIR
+    assert files.owns(root / "sub" / "a.wav")
+    assert not files.owns(root)
+    assert not files.owns(root.parent / (root.name + "-other") / "a.wav")
+    assert not files.owns(root / ".." / "outside.wav")
+    assert not files.owns("a.wav")
+
+
 def test_each_site_gets_its_own_folder():
     f = library.site_folder
     assert f("https://www.youtube.com/watch?v=dQw4w9WgXcQ") == "YouTube"

@@ -191,7 +191,7 @@ class SettingsDialog(QDialog, Built):
         self._unbuilt: dict[int, Callable[[], QWidget]] = {}   # tab index -> its page's builder
         self._builders: dict[int, Callable[[], QWidget]] = {}  # every page's (mark_stale)
         self._page_attrs: dict[int, set[str]] = {}   # what each page keeps on the dialog
-        self._stale: set[int] = set()   # built, to be built afresh when next shown
+        self._stale: set[int] = set()   # built, to be refreshed when next shown
         self._building: set[int] = set()   # mid-build: scroll area has no widget yet
         for i, (key, title, icon, build) in enumerate(pages):
             sa = self._scroll()
@@ -632,18 +632,26 @@ class SettingsDialog(QDialog, Built):
         for label in page.findChildren(QLabel):
             # (a short field label beside its control keeps one line: wrapping, the
             # row squeezed it onto two with room to spare)
-            label.setWordWrap(not label.property("keepline"))
+            wrap = not label.property("keepline")
+            if label.wordWrap() != wrap:
+                label.setWordWrap(wrap)
         for combo in page.findChildren(QComboBox):
             combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             combo.setMinimumContentsLength(6)
         sa.setWidget(page)
 
     def _build_page(self, i: int):
-        """A lazy page, the first time it's shown; a stale one (mark_stale) afresh."""
+        """Build a lazy page or refresh a stale one (mark_stale)."""
         if i in self._building:
             return
         if i in self._stale:
-            self._rebuild_page(i)
+            if self._page_keys[i] == "achievements":
+                # Keep the tiles and filters. A search also needs newly revealed
+                # names, even if the user hasn't returned to the page yet.
+                self.achievements.refresh()
+                self._stale.discard(i)
+            else:
+                self._rebuild_page(i)
         elif i in self._unbuilt:
             self._building.add(i)
             try:
@@ -661,7 +669,7 @@ class SettingsDialog(QDialog, Built):
         return page
 
     def mark_stale(self, keys) -> None:
-        """Those pages (the ones built) are built afresh the next time they're shown or
+        """Those pages (the ones built) are refreshed the next time they're shown or
         searched: they show state from outside the config (downloads, add-ons, updates).
         A closed Settings that showed one is kept, not built again from scratch (a
         few hundred ms on a slower PC, and every page loaded again behind it)."""

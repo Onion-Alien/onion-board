@@ -162,6 +162,63 @@ def test_the_rarity_line_has_its_points_never_how_far_along(window):  # noqa: F8
     ach.detach()
 
 
+def test_reopening_keeps_tiles_and_filters_and_shows_new_progress(window, qapp):  # noqa: F811
+    ach.attach(window.cfg, today="2026-10-19")
+    window.show()
+    dlg = window.setctl.open_settings("achievements")
+    tiles = {t.a.id: t for t in dlg.ach_tiles}
+    secret = tiles["rise_and_shine"]
+    assert secret.title.text() == "???"
+    dlg.ach_show["earned"].click()
+    assert not secret.isVisibleTo(dlg)
+    window.setctl.close_settings()
+
+    ach.played(hour=12, when=NOON)
+    usage.used("egg-bun-woken")
+    assert window.setctl.open_settings("achievements") is dlg
+    assert secret in dlg.ach_tiles and secret.isVisibleTo(dlg)
+    assert dlg.ach_show["earned"].isChecked()
+    assert secret.title.text() == texts()["rise_and_shine"][0]
+    assert secret.badge.earned and secret.title.text() in secret.accessibleName()
+    assert tiles["spammer"].fraction == 1 / 1000
+    assert not tiles["spammer"].isVisibleTo(dlg)
+    assert dlg.ach_score.text().startswith("Score 35 /")
+    # An unlock while this page is visible updates even with its Earned filter on.
+    another = tiles["old_school"]
+    assert not another.isVisibleTo(dlg)
+    ach.bump("konami")
+    assert process_events(qapp, lambda: another.isVisibleTo(dlg))
+    assert another.badge.earned
+    dlg.show_page("audio")
+    window.cfg.achievement_popups = False
+    window.cfg.achievement_sound = True
+    dlg.show_page("achievements")
+    assert not dlg.box_ach_popups.isChecked() and not dlg.box_ach_sound.isEnabled()
+    assert dlg.box_ach_sound.isChecked()
+    window.setctl.close_settings()
+
+
+@pytest.mark.parametrize("reopen", [True, False], ids=["reopen", "switch-page"])
+def test_search_reads_newly_revealed_names_in_kept_tiles(window, qapp, reopen):  # noqa: F811
+    ach.attach(window.cfg, today="2026-10-19")
+    window.show()
+    dlg = window.setctl.open_settings("achievements")
+    secret = next(t for t in dlg.ach_tiles if t.a.id == "rise_and_shine")
+    assert secret.title.text() == "???"
+    if reopen:
+        window.setctl.close_settings()
+    else:
+        dlg.show_page("audio")
+    usage.used("egg-bun-woken")
+    if reopen:
+        assert window.setctl.open_settings("audio") is dlg
+    dlg.search_box.setText("rise and shine")
+    assert process_events(qapp, lambda: dlg._page_keys[dlg.tabs.currentIndex()] == "achievements")
+    assert secret in dlg.ach_tiles and secret.isVisibleTo(dlg)
+    assert secret.title.text() == texts()["rise_and_shine"][0]
+    window.setctl.close_settings()
+
+
 def test_each_is_worth_its_rarity_and_the_score_adds_up(cfg):
     assert [ach.POINTS[t] for t in ach.TIERS] == sorted(ach.POINTS.values())   # rarer, more
     assert set(ach.POINTS) == set(ach.TIERS)

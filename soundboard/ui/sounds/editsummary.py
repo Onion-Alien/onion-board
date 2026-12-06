@@ -56,9 +56,9 @@ def items(eff: EffectsPanel) -> list[tuple[str, Callable[[], object]]]:
         out.append((_("Play backwards"), lambda: eff.reverse.setChecked(False)))
     if any(abs(g) > 1e-6 for g in f["eq"]):
         out.append((_("Equalizer"), eff.eq_off))
-    for etype, row in eff.rows.items():
-        if row.chk.isChecked():
-            out.append((voicefx.shown(row.cls.name),
+    for etype, cfg in f["effects"].items():
+        if cfg.get("on") and etype in voicefx.REGISTRY:
+            out.append((voicefx.shown(voicefx.REGISTRY[etype].name),
                         lambda t=etype: eff.turn_on(t, False)))
     if f["voice"]:
         from soundboard.ui.sounds.voicepicker import describe

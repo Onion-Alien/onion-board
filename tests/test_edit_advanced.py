@@ -27,7 +27,9 @@ def test_switching_keeps_the_draft_and_gives_everything_back(window):  # noqa: F
     d = _dialog(window, tab="trim")
     d.show()
     eff = d.effects
+    eff.load({**FX, "eq": [0.25, 0, 1, 2, 0, 0, 0]})
     before = eff.fx()
+    assert eff._eq is None and not eff._rows
     d.switch.advanced.click()
     assert d.advanced() and d.simple.isHidden() and not d.adv.isHidden()
     trim = eff.trim

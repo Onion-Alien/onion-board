@@ -4,6 +4,7 @@ import threading
 import time
 
 from conftest import process_events
+from test_voicepanel import panel  # noqa: F401
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 from soundboard.ui.kit import appstate
@@ -121,6 +122,26 @@ def test_ui_tick_goes_over_only_the_pads_showing_a_sound(window, monkeypatch):  
     looked.clear()
     window.tickctl._tick_visuals({}, now)
     assert looked == []
+
+
+def test_chips_skip_the_board_scan_when_at_most_one_sound_plays(window, monkeypatch):  # noqa: F811
+    scans = []
+
+    class Pads(dict):
+        def __iter__(self):
+            scans.append(1)
+            return super().__iter__()
+
+    monkeypatch.setattr(window, "pads", Pads(window.pads))
+    live = (0.25, False)
+    for voices, chips in (({}, []), ({"preview": live}, []), ({"s1": live}, ["s1"])):
+        window.playctl._update_chips(voices)
+        assert list(window._chips) == chips
+    assert not scans
+
+    # Simultaneous chips keep their original pad order regardless of playback order.
+    window.playctl._update_chips({"s1": live, "s0": live})
+    assert list(window._chips) == ["s0", "s1"]
 
 
 def test_the_ui_tick_slows_down_while_nothing_moves(window, monkeypatch, qapp):  # noqa: F811
@@ -289,3 +310,27 @@ def test_mini_mic_shows_its_state_with_an_icon(window):  # noqa: F811
     window._sync_mini_mic()
     assert window.mini_mic.text() == "Mic on" and window.mini_mic.isChecked()
     assert window.mini_mic.icon().cacheKey() != off   # a struck-through mic only when muted
+
+
+def test_say_bar_layout_settles(panel):  # noqa: F811
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtTest import QTest
+
+    voice, _engine = panel
+    voice.show()
+    bar = voice.speech.say_bar
+    assert bar.isVisible()
+    QTest.qWait(200)
+
+    class Counter(QObject):
+        requests = 0
+
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.LayoutRequest:
+                self.requests += 1
+            return False
+
+    counter = Counter()
+    bar.installEventFilter(counter)
+    QTest.qWait(300)
+    assert counter.requests == 0
