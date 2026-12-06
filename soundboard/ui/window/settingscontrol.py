@@ -421,15 +421,18 @@ class SettingsControl(Controller):
         dlg, pages = self._settings_kept, getattr(self, "_preload_pages", [])
         if dlg is None or not qt_valid(dlg) or getattr(mw, "_quitting", False) or not pages:
             return
+        if (mw.fitctl._fit.live or mw.grid._held is not None
+                or QApplication.mouseButtons() != Qt.MouseButton.NoButton
+                or mw.transctl.scrolling()):
+            QTimer.singleShot(250, mw, self._preload_next_page)
+            return
         idx = pages.pop(0)
         dlg._build_page(idx)
         _polish(dlg._tab_area(idx))
-        QTimer.singleShot(60, self._preload_next_page)
+        QTimer.singleShot(150, mw, self._preload_next_page)
 
     def _drop_spare_dialogs(self):
-        """The kept Edit sound and Settings go before a new theme (restyling them would
-        be wasted): the Edit sound is built again in it (prebuild_editor), Settings the
-        next time it opens."""
+        """Free closed dialogs when the resource monitor asks for memory back."""
         for attr in ("_spare_editor", "_settings_kept"):
             d = getattr(self, attr, None)
             setattr(self, attr, None)

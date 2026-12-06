@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import time
+from functools import lru_cache
 from pathlib import Path
 
 from PySide6.QtCore import (QEasingCurve, QEvent, QMimeData, QPoint, QPointF, QRectF, Qt,
@@ -22,6 +23,17 @@ from soundboard.i18n import _
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.kit.seek import fmt_len
 from soundboard.ui.kit.plaintext import plain_tip
+
+
+@lru_cache(maxsize=32)
+def _pad_fonts(base: QFont):
+    name = QFont(base)
+    name.setBold(True)
+    name.setPointSizeF(10.5)
+    foot = QFont(name)
+    foot.setBold(False)
+    foot.setPointSizeF(8.5)
+    return name, QFontMetrics(name), foot, QFontMetrics(foot)
 
 
 PAD_MIME = "application/x-soundboard-pad"
@@ -348,11 +360,8 @@ class Pad(QAbstractButton):
         key = (self.meta.name, room.width(), self._font_key)
         if self._name_fit is None or self._name_fit[0] != key:
             name = self.meta.name
-            f = QFont(self.font())
-            f.setBold(True)
-            f.setPointSizeF(10.5)
-            text = QFontMetrics(f).elidedText(name, Qt.TextElideMode.ElideRight,
-                                              room.toRect().width())
+            f, fm = _pad_fonts(self.font())[:2]
+            text = fm.elidedText(name, Qt.TextElideMode.ElideRight, room.toRect().width())
             self._name_fit = (key, (f, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop,
                                     text))
             self.name_cut = text != name
@@ -367,22 +376,19 @@ class Pad(QAbstractButton):
         """(font, the right-hand text, the hotkey badge's (text, width) or None): only
         worked out again when something it shows changes."""
         m = self.meta
-        key = (m.fx, m.loop, m.mode, m.hold, m.duration, m.hotkey, self.paused,
+        key = (bool(m.fx), m.loop, m.mode, m.hold, m.duration, m.hotkey, self.paused,
                foot.width(), self._font_key)
         if self._foot[0] != key:
-            f = QFont(name_font)
-            f.setBold(False)
-            f.setPointSizeF(8.5)
+            f, fm = _pad_fonts(self.font())[2:]
             flags = ("FX " if m.fx else "") + ("⟳ " if m.loop else "") + \
                 {"overlap": "⧉ ", "toggle": "⏯ "}.get(m.mode, "") + \
                 (_("hold") + " " if m.hold else "")
             right = _("paused") if self.paused else flags + fmt_len(m.duration)
             hk = _badge_text(m.hotkey)
             badge = None
-            fm = QFontMetrics(f)
             # a cut-off key ("Ctrl+Al…") says nothing: no badge on a pad too narrow
-            if hk and fm.horizontalAdvance(hk) + 12 <= foot.width() * 0.68:
-                badge = (hk, fm.horizontalAdvance(hk) + 12)
+            if hk and (width := fm.horizontalAdvance(hk) + 12) <= foot.width() * 0.68:
+                badge = (hk, width)
             self._foot = (key, (f, right, badge))
         out = self._foot[1]
         assert out is not None   # made above

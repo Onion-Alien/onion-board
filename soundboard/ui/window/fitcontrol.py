@@ -238,6 +238,9 @@ class FitControl(Controller):
         if fit is None or fit.live == dragging:
             return
         fit.live = dragging
+        grid = getattr(self.mw, "grid", None)
+        if grid is not None:
+            grid.hold(dragging)
         if not dragging:
             fit.retry_all()
             self._refit()

@@ -98,7 +98,6 @@ class LiveResize:
         if not on:
             self.flush()   # the size held back last, before it's laid out
             self._thaw()
-        self._hold_pads(on)
         self.mw.fitctl.live(on)
 
     def _hold_pads(self, on: bool) -> None:

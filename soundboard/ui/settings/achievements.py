@@ -288,20 +288,21 @@ class Tile(QWidget):
         # how far along beside it, "Common · 140 of 1,000" read as how many people had
         # it); how far along is the bar, and the numbers or the day it was earned are its
         # tooltip
+        locale = QLocale()
         pts = ach.points(a)
         line = f"{tier_name(a.tier)} · " + ngettext("{n} point", "{n} points", pts)
         if earned:
-            tip = _("Earned {date}", date=QLocale().toString(
+            tip = _("Earned {date}", date=locale.toString(
                 QDateTime.fromSecsSinceEpoch(int(when)).date(), QLocale.FormatType.ShortFormat))
         elif secret or goal <= 1:
             tip = ""
         elif a.stat.endswith("_s"):
             tip = _("You're at {have} of {goal} hours",
-                    have=QLocale().toString(have / 3600, "f", 1),
-                    goal=QLocale().toString(int(goal // 3600)))
+                    have=locale.toString(have / 3600, "f", 1),
+                    goal=locale.toString(int(goal // 3600)))
         else:
-            tip = _("You're at {have} of {goal}", have=QLocale().toString(int(have)),
-                    goal=QLocale().toString(int(goal)))
+            tip = _("You're at {have} of {goal}", have=locale.toString(int(have)),
+                    goal=locale.toString(int(goal)))
         self.status.setText(line)
         self.setToolTip(tip)
         self.fraction = 0.0 if earned or secret or goal <= 1 else have / goal
@@ -348,7 +349,7 @@ class TileGrid(QWidget):
     GAP = 8
 
     def __init__(self, parent: QWidget, achievements: list[ach.Ach],
-                 words: dict[str, tuple[str, str]]):
+                 words: dict[str, tuple[str, str]], width: int = TILE_W):
         super().__init__(parent)
         self.tiles = [Tile(a, *words[a.id], self) for a in achievements]
         self.shown = set(self.tiles)
@@ -360,21 +361,27 @@ class TileGrid(QWidget):
         # takes them down to what fits
         self.grid.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         self.cols = 0
-        self._place(1)   # (resizeEvent picks how many; a wider start would set the
-                         # page's minimum width and keep it from ever getting narrow)
+        self._place(self._columns(width))
+
+    def _columns(self, width: int) -> int:
+        return max(1, (width + self.GAP) // (TILE_W + self.GAP))
 
     def _place(self, cols: int, force: bool = False):
         if cols == self.cols and not force:
             return
-        if self.cols:
-            for t in self.tiles:
-                self.grid.removeWidget(t)
-        for c in range(max(cols, self.cols)):
-            self.grid.setColumnStretch(c, 1 if c < cols else 0)
-        self.cols = cols
-        shown = [t for t in self.tiles if t in self.shown]
-        for i, t in enumerate(shown):
-            self.grid.addWidget(t, i // cols, i % cols)
+        self.grid.setEnabled(False)
+        try:
+            if self.cols:
+                for t in self.tiles:
+                    self.grid.removeWidget(t)
+            for c in range(max(cols, self.cols)):
+                self.grid.setColumnStretch(c, 1 if c < cols else 0)
+            self.cols = cols
+            shown = [t for t in self.tiles if t in self.shown]
+            for i, t in enumerate(shown):
+                self.grid.addWidget(t, i // cols, i % cols)
+        finally:
+            self.grid.setEnabled(True)
         self.updateGeometry()
 
     def show_only(self, tiles) -> int:
@@ -398,7 +405,7 @@ class TileGrid(QWidget):
 
     def resizeEvent(self, e):
         w = e.size().width()
-        self._place(max(1, (w + self.GAP) // (TILE_W + self.GAP)))
+        self._place(self._columns(w))
         super().resizeEvent(e)
 
 
@@ -450,7 +457,9 @@ class AchievementsPage(Page):
                 self.dlg.ach_count = hint_label("")
                 cv.addWidget(self.dlg.ach_count)
                 self._popup_options(cv)
-            grid = TileGrid(card, [a for a in ach.ALL if a.hidden == hidden], words)
+            margins = cv.contentsMargins()
+            width = self.dlg.tabs.width() - 16 - margins.left() - margins.right()
+            grid = TileGrid(card, [a for a in ach.ALL if a.hidden == hidden], words, width)
             self.dlg.ach_tiles += grid.tiles
             cv.addWidget(grid)
             self.dlg.ach_cards.append((card, grid))

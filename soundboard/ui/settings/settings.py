@@ -632,7 +632,9 @@ class SettingsDialog(QDialog, Built):
         for label in page.findChildren(QLabel):
             # (a short field label beside its control keeps one line: wrapping, the
             # row squeezed it onto two with room to spare)
-            label.setWordWrap(not label.property("keepline"))
+            wrap = not label.property("keepline")
+            if label.wordWrap() != wrap:
+                label.setWordWrap(wrap)
         for combo in page.findChildren(QComboBox):
             combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
             combo.setMinimumContentsLength(6)

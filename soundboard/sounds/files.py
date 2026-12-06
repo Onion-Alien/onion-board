@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 import uuid
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -95,10 +96,18 @@ def file_stem(name: str) -> str:
     return s or "Sound"
 
 
+@lru_cache(maxsize=1)
+def _sound_prefix(folder: Path) -> str:
+    return os.path.join(os.path.normcase(os.path.normpath(folder)), "")
+
+
 def owns(path: str | Path) -> bool:
     """A file the library keeps itself: anywhere in SOUNDS_DIR (its own folders too)."""
-    p = Path(path)
-    return p.is_absolute() and p != paths.SOUNDS_DIR and p.is_relative_to(paths.SOUNDS_DIR)
+    raw = os.fspath(path)
+    if ".." in raw and ".." in Path(raw).parts:
+        return False
+    normalized = os.path.normcase(os.path.normpath(raw))
+    return normalized.startswith(_sound_prefix(paths.SOUNDS_DIR)) and os.path.isabs(normalized)
 
 
 def _folder_of(p: Path) -> str:

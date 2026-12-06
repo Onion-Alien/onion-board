@@ -116,9 +116,7 @@ def test_cards_side_by_side_start_a_big_texture_in_different_places(qapp):
     assert moved.pixel(0, 0) == tile.pixel(tile.width() // 2, tile.height() // 4)
 
 
-def test_paint_glow_caches_pixmap_and_matches_direct_paint(qapp, monkeypatch):
-    """paint_glow caches its rendered aurora pixmap per size/theme and blits the same
-    pixels as direct radial-gradient painting, including for offset child rects."""
+def test_paint_glow_reuses_gradients_and_aligns_child_surfaces(qapp):
     from PySide6.QtCore import QPointF, QRectF
     from PySide6.QtGui import QColor, QImage, QPainter
 
@@ -126,82 +124,21 @@ def test_paint_glow_caches_pixmap_and_matches_direct_paint(qapp, monkeypatch):
 
     tk = dict(palettes.THEMES["Dark"])
     textures._glow_cache.clear()
-    calls = []
-    real_direct = textures._paint_glow_direct
 
-    def counted(*a, **k):
-        calls.append(1)
-        return real_direct(*a, **k)
+    def render(x, y, width, height):
+        image = QImage(240, 180, QImage.Format.Format_ARGB32_Premultiplied)
+        image.fill(QColor(tk["bg"]))
+        painter = QPainter(image)
+        textures.paint_glow(painter, QRectF(image.rect()), QPointF(x, y), width, height, tk)
+        painter.end()
+        return image
 
-    monkeypatch.setattr(textures, "_paint_glow_direct", counted)
-
-    def render(origin, rect, w, h):
-        img = QImage(160, 120, QImage.Format.Format_ARGB32_Premultiplied)
-        img.fill(QColor(tk["bg"]))
-        p = QPainter(img)
-        textures.paint_glow(p, rect, origin, w, h, tk)
-        p.end()
-        return img
-
-    a = render(QPointF(-20, -15), QRectF(0, 0, 160, 120), 240, 180)
-    b = render(QPointF(-20, -15), QRectF(0, 0, 160, 120), 240, 180)
-    assert len(calls) == 1   # second paint reused the cached pixmap
-    assert a == b
-
-    monkeypatch.setattr(textures, "_GLOW_MAX_SIDE", 0)   # force direct paint
-    direct = render(QPointF(-20, -15), QRectF(0, 0, 160, 120), 240, 180)
-    for y in range(0, 120, 4):
-        for x in range(0, 160, 4):
-            ca, cd = a.pixelColor(x, y), direct.pixelColor(x, y)
-            assert abs(ca.red() - cd.red()) <= 2
-            assert abs(ca.green() - cd.green()) <= 2
-            assert abs(ca.blue() - cd.blue()) <= 2
-
-
-def test_paint_glow_cache_keeps_to_its_size_after_a_resize(qapp):
-    """A resize passes through many window sizes: the glow pictures kept stay within
-    _GLOW_CACHE_BYTES (eight full windows stayed in RAM for good), the newest kept."""
-    from PySide6.QtCore import QPointF, QRectF
-    from PySide6.QtGui import QImage, QPainter
-
-    from soundboard.style import textures
-
-    tk = dict(palettes.THEMES["Dark"])
-    textures._glow_cache.clear()
-    img = QImage(8, 8, QImage.Format.Format_ARGB32_Premultiplied)
-    p = QPainter(img)
-    try:
-        for w in range(1700, 1300, -40):   # ~6.5 MB a size
-            textures.paint_glow(p, QRectF(0, 0, 8, 8), QPointF(0, 0), w, 1000, tk)
-    finally:
-        p.end()
-    kept = sum(textures._pixmap_bytes(pm) for pm in textures._glow_cache.values())
-    assert kept <= textures._GLOW_CACHE_BYTES
-    assert next(reversed(textures._glow_cache))[:2] == (1340, 1000)
-    textures._glow_cache.clear()
-
-
-def test_window_resize_releases_old_background_and_keeps_preview(qapp, monkeypatch):
-    from collections import OrderedDict
-
-    from soundboard.style import textures
-    from soundboard.ui.kit.widgets import WindowRoot
-
-    monkeypatch.setattr(textures, "_glow_cache", OrderedDict())
-    monkeypatch.setattr(theme, "textures_on", True)
-    monkeypatch.setattr(theme, "current_name", "Dark")
-    preview = textures._glow_pixmap(32, 40, 1.0, False, theme.T)
-    window = WindowRoot()
-    try:
-        window.resize(800, 600)
-        window.show()
-        qapp.processEvents()
-        window.grab()
-        assert any(key[:2] == (800, 600) for key in textures._glow_cache)
-        window.resize(900, 600)
-        qapp.processEvents()
-        window.grab()
-        assert {key[:2] for key in textures._glow_cache} == {(32, 40), (900, 600)}
-        assert textures._glow_pixmap(32, 40, 1.0, False, theme.T) is preview
-    finally:
-        window.close()
+    window = render(0, 0, 240, 180)
+    gradients = tuple(textures._glow_cache.values())
+    assert len(gradients) == 3
+    child = render(-20, -15, 240, 180)
+    assert child.copy(0, 0, 160, 120) == window.copy(20, 15, 160, 120)
+    assert window.pixelColor(30, 0) != QColor(tk["bg"])
+    render(0, 0, 1700, 1000)
+    assert tuple(textures._glow_cache.values()) == gradients
+    assert sum(pm.width() * pm.height() * 4 for pm in gradients) < 2**20

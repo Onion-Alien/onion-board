@@ -7,6 +7,7 @@ on the UI thread."""
 from __future__ import annotations
 
 import logging
+import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -32,6 +33,7 @@ class TransportControl(Controller):
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
+        self._scroll_at = 0.0
         self._refit_due = False   # a refit for the player bar is on its way
         self._video_ask = 0       # the Video button's latest click: only its answer opens
         self._video_checked.connect(self._open_video)
@@ -69,9 +71,13 @@ class TransportControl(Controller):
                     def refit_after_tick():
                         self._refit_due = False
                         mw.fitctl._refit()
-                    QTimer.singleShot(0, mw, refit_after_tick)   # with the window: not after it's gone
+                    QTimer.singleShot(0, mw, refit_after_tick)
+
+    def scrolling(self) -> bool:
+        return time.monotonic() - self._scroll_at < 0.25
 
     def _scroll_background_board(self, value):
+        self._scroll_at = time.monotonic()
         mw = self.mw
         if not mw.grid.background_image:
             return

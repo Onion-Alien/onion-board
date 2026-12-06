@@ -199,6 +199,7 @@ class SpeechSay(_Panel):
             return
         word = _("Save as sound")
         texts = getattr(self, "_reader_texts", ("", "", ""))
+
         def widths(btn, labels):
             option = QStyleOptionButton()
             btn.initStyleOption(option)
