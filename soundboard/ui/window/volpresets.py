@@ -17,14 +17,15 @@ import time
 from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
-from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QBoxLayout, QDialog,
-                               QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QBoxLayout, QComboBox, QDialog,
+                               QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
+                               QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
-from soundboard.ui.kit import fit, icons
+from soundboard.ui.kit import busy, fit, icons
 from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.panelcontrols import VolumeControl
+from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.window.responsive import touch
 
 TOP = 300.0   # % the box takes: as far as the slider goes
@@ -206,6 +207,12 @@ class VolumePresetsButton(QPushButton):
         self._icons: tuple[QWidget, ...] = ()   # (a click on these opens it too)
         self.rename: TitleRename | None = None
         self.vol = vol
+        self.device_box: QComboBox | None = None
+        self.driver_icon: QLabel | None = None
+        self.driver_lbl: QLabel | None = None
+        self._dev_src: QComboBox | None = None
+        self._dev_pick: Callable[[int], None] | None = None
+        self._driver_status: Callable[[str | None], bool | None] | None = None
         self.setObjectName("iconbutton")
         self.setProperty("quiet", True)
         icons.set_icon(self, "fold_open", size=16)
@@ -277,6 +284,101 @@ class VolumePresetsButton(QPushButton):
 
         self.clicked.connect(self._toggle)
         vol.changed.connect(lambda _g: self._show_value())
+
+    def attach_device(self, label: str, src: QComboBox,
+                      pick: Callable[[int], None],
+                      driver_status: Callable[[str | None], bool | None] | None = None):
+        """A compact device picker at the bottom of the pop-up (mic input or speaker
+        output), mirroring `src`. When `driver_status` is given (for My mic), a green
+        or red icon + label shows whether Onion Board's driver is installed on the
+        picked mic."""
+        self._dev_src = src
+        self._dev_pick = pick
+        self._driver_status = driver_status
+        lay = self.pop.layout()
+        assert isinstance(lay, QVBoxLayout)
+
+        sep = QFrame()
+        sep.setObjectName("vsep")
+        sep.setFixedHeight(1)
+        lay.addWidget(sep)
+
+        hdr = QHBoxLayout()
+        hdr.setSpacing(6)
+        lbl = QLabel(label)
+        lbl.setObjectName("hint")
+        hdr.addWidget(lbl)
+        hdr.addStretch(1)
+        if driver_status is not None:
+            self.driver_icon = QLabel()
+            self.driver_icon.setFixedSize(14, 14)
+            self.driver_lbl = QLabel()
+            self.driver_lbl.setObjectName("hint")
+            hdr.addWidget(self.driver_icon)
+            hdr.addWidget(self.driver_lbl)
+        lay.addLayout(hdr)
+
+        cb = self.device_box = QComboBox()
+        cb.setObjectName("voldevice")
+        cb.setAccessibleName(label)
+        cb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        cb.setMinimumContentsLength(12)
+        cb.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        no_wheel(cb)
+        cb.activated.connect(self._on_device_picked)
+        lbl.setBuddy(cb)
+        lay.addWidget(cb)
+
+    def _sync_device(self):
+        cb, src = self.device_box, self._dev_src
+        if cb is None or src is None:
+            return
+        cb.blockSignals(True)
+        items = [(src.itemText(i), src.itemData(i)) for i in range(src.count())]
+        if items != [(cb.itemText(i), cb.itemData(i)) for i in range(cb.count())]:
+            cb.clear()
+            for text, data in items:
+                cb.addItem(text, data)
+        if src.placeholderText():
+            cb.setPlaceholderText(src.placeholderText())
+        if cb.currentIndex() != src.currentIndex():
+            cb.setCurrentIndex(src.currentIndex())
+        cb.view().setMinimumWidth(min(max(cb.view().sizeHintForColumn(0) + 32, 220), 360))
+        cb.setToolTip(cb.currentText() or cb.placeholderText())
+        busy.set_busy(cb, bool(src.property("busy")))
+        cb.blockSignals(False)
+        self._show_driver_status()
+
+    def _show_driver_status(self):
+        if self._driver_status is None or self.driver_icon is None or self.driver_lbl is None:
+            return
+        cb = self.device_box
+        name = cb.currentData() if cb is not None and cb.currentIndex() >= 0 else None
+        ok = self._driver_status(name) if name else None
+        if ok is None:
+            self.driver_icon.hide()
+            self.driver_lbl.hide()
+            return
+        self.driver_icon.show()
+        self.driver_lbl.show()
+        if ok:
+            icons.set_label_icon(self.driver_icon, "check", "ok_text", 14)
+            self.driver_lbl.setText(_("Driver installed"))
+            tone = "ok"
+        else:
+            icons.set_label_icon(self.driver_icon, "close", "error_text", 14)
+            self.driver_lbl.setText(_("Driver not installed"))
+            tone = "error"
+        if self.driver_lbl.property("tone") != tone:
+            self.driver_lbl.setProperty("tone", tone)
+            self.driver_lbl.style().unpolish(self.driver_lbl)
+            self.driver_lbl.style().polish(self.driver_lbl)
+
+    def _on_device_picked(self, index: int):
+        if self._dev_pick is None:
+            return
+        self._dev_pick(index)
+        self._sync_device()
 
     def attach_title(self, title: QLabel, name: str = "",
                      save: Callable[[str], None] | None = None,
@@ -365,6 +467,7 @@ class VolumePresetsButton(QPushButton):
 
     def open_pop(self):
         self._show_value()
+        self._sync_device()
         self.pop.setScreen(self.screen())
         lay = self.pop.layout()
         if lay is not None:

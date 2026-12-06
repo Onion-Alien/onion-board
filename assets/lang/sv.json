@@ -5773,5 +5773,8 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dina ljud kan inte spelas förrän den startar. Att installera om Onion Board brukar lösa det.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klicka på Beskriv en röst i Röst för att skapa en röst från en kort beskrivning, testa 20 nya AI-röster och 21 nya offline-förval och se hela signalvägen i Redigera röst.",
   "Repeat": "Upprepa",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ljudet som spelas nu och de du spelar sedan börjar om varje gång de tar slut, tills du stoppar dem"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Ljudet som spelas nu och de du spelar sedan börjar om varje gång de tar slut, tills du stoppar dem",
+  "Driver installed": "Drivrutin installerad",
+  "Driver not installed": "Drivrutin ej installerad",
+  "Speaker output": "Högtalarutgång"
 }
