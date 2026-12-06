@@ -616,6 +616,7 @@ struct Lane {
     std::atomic<i64> cb_hist[CB_BINS] = {};
     i64 last_ns = 0;            // when the last callback started (0: none since it was reset)
     std::atomic<i64> gap_max{0};   // the longest wait between two callbacks since ob_eng_meter
+    std::atomic<i64> last_at{0};   // last_ns, for other threads (ob_eng_since)
     int last_frames = 0;
     // odd while it mixes, one more each time it starts or ends: a sound's second taken back
     // is freed once every lane has been out of mix() since (ob_eng_mixing)
@@ -2804,6 +2805,7 @@ void mix(Lane *L, float *out, int frames) {
     if (L->last_ns && t0 - L->last_ns > L->gap_max.load(std::memory_order_relaxed))
         L->gap_max.store(t0 - L->last_ns, std::memory_order_relaxed);
     L->last_ns = t0;
+    L->last_at.store(t0, std::memory_order_relaxed);
     L->last_frames = frames;
     mix_in(L, out, frames);
     const i64 dt = clock_ns() - t0;
@@ -2981,6 +2983,7 @@ void reset(Lane *L) {
     L->applied = 0;   // (a new NativeEngine counts its handles from 1 again)
     L->applied_pub.store(0, std::memory_order_relaxed);
     L->last_ns = 0;
+    L->last_at.store(0, std::memory_order_relaxed);
 }
 
 void pump_off(int lane);   // the mic effect's pump (below)
@@ -4313,6 +4316,12 @@ OB_API int ob_eng_pull(int lane) {
 OB_API int ob_eng_running(int lane) {
     Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
     return L ? L->running.load(std::memory_order_acquire) : 0;
+}
+// Seconds since the lane's last callback started (the stall watch's), -1: none yet or no lane
+OB_API double ob_eng_since(int lane) {
+    Lane *L = lane_ok(lane) ? lane_if(lane) : nullptr;
+    const i64 t = L ? L->last_at.load(std::memory_order_relaxed) : 0;
+    return t ? (clock_ns() - t) * 1e-9 : -1.0;
 }
 OB_API int ob_eng_epoch(int lane) {
     return lane_ok(lane) ? g_epoch[lane].load(std::memory_order_acquire) : 0;

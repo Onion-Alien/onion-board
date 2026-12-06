@@ -190,8 +190,9 @@ class EngineBus:
         """The send device is playing, so the headphones can hear its mix (_mon_sent)."""
         if not self.MON_SENT or self.main_stream is None:
             return False
-        if not self.main_direct:   # (its lane's device playing)
-            return not self.native_down("main")
+        nat = self.native
+        if not self.main_direct and nat is not None:   # its lane (0) plays and calls back
+            return not self.native_down("main") and nat.since(0) < self.SENT_STALE_S
         return time.monotonic() - self._last_cb["main"] < self.SENT_STALE_S
 
     def device_delay(self) -> float | None:

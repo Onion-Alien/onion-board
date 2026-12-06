@@ -865,6 +865,9 @@ class FakeNative:
     def peak(self, lane):
         return 0.25
 
+    def since(self, lane):
+        return 0.0
+
     def meter(self, lane):
         return 0.25, 0.125, 0.0
 

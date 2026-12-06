@@ -184,6 +184,7 @@ def _declare(lib):
         ("ob_eng_close", [i], None),
         ("ob_eng_pull", [i], i),
         ("ob_eng_running", [i], i),
+        ("ob_eng_since", [i], c_double),
         ("ob_eng_epoch", [i], i),
         ("ob_eng_device_rate", [i], i),
         ("ob_eng_load", [vp, i64, i], i),
@@ -929,6 +930,10 @@ class NativeEngine:
     def frames(self, lane: int) -> int:
         """Frames the lane has mixed since it was made (-1: never made): its clock."""
         return int(self.hold.ob_eng_frames(lane))
+
+    def since(self, lane: int) -> float:
+        """Seconds since the lane's last callback (-1: none yet)."""
+        return float(self.hold.ob_eng_since(lane))
 
     def meter(self, lane: int) -> tuple[float, float, float]:
         """(the loudest the lane played, the loudest of what played before the mic, the

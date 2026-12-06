@@ -137,6 +137,7 @@ typedef double (*vfx_latency_t)(void *, const double *, int);
 typedef int (*vfx_bank_t)(void *, const i64 *, const i64 *, const int *, const double *, int);
 typedef void (*vfx_stats_t)(void *, i64 *);
 typedef int (*meter_t)(int, float *);
+typedef double (*since_t)(int);
 typedef int (*where_t)(int, const u32 *, int, float *);
 typedef void (*mp_clean_t)(int, int, float, double, int);
 typedef void (*mp_clean_meter_t)(float *);
@@ -161,6 +162,7 @@ static ring_end_t ring_end;
 static ring_stats_t ring_stats;
 static peak_t peak;
 static meter_t meter;
+static since_t since;
 static where_t where;
 static mp_clean_t mp_clean;
 static mp_clean_meter_t mp_clean_meter;
@@ -894,6 +896,8 @@ static void audio_side(uint64_t seed) {
                 fail("peak outside full scale");
             float m[3];
             meter(lane, r.below(30) ? m : nullptr);
+            if (!(since(lane) >= -1.0))
+                fail("seconds since the last callback below -1");
             u32 hs[8];   // where its sounds are: recent handles, old ones and junk
             float at[8];
             int n = r.below(10) ? r.below(9) : r.below(40) - 20;
@@ -1311,6 +1315,7 @@ int main(int argc, char **argv) {
     GET(ring_stats, ring_stats_t, "ob_eng_ring_stats");
     GET(peak, peak_t, "ob_eng_peak");
     GET(meter, meter_t, "ob_eng_meter");
+    GET(since, since_t, "ob_eng_since");
     GET(where, where_t, "ob_eng_where");
     GET(mp_clean, mp_clean_t, "ob_mp_clean");
     GET(mp_clean_meter, mp_clean_meter_t, "ob_mp_clean_meter");
