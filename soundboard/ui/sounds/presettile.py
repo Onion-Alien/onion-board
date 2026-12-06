@@ -1,4 +1,4 @@
-"""PresetTile: one of Live controls' built-in effect presets (livefx.PRESETS) as a
+"""PresetTile: one of Live controls' built-in effect presets (liveknobs.PRESETS) as a
 picture tile on the Sounds tab: its picture (assets/art/live-<name>.png) over its name.
 Checkable like the plain preset button it stands in for, so the preset logic
 (SoundPanel.light, its click) is the same; picked, it takes the accent tint, ring and

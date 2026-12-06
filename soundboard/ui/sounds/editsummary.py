@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from soundboard import voicefx
-from soundboard.audio import livefx, soundfx
+from soundboard.audio import liveknobs, soundfx
 from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.sounds.library import original_length
@@ -45,7 +45,7 @@ def items(eff: EffectsPanel) -> list[tuple[str, Callable[[], object]]]:
         out.append((f"{voicefx.shown(eff.pitch.q.label)} {param_text(eff.pitch.q, f['pitch'])}",
                     lambda: (eff.set_own_pitch(0.0), eff._edited())))
     own = eff.own_knobs()
-    for q in livefx.PARAMS:
+    for q in liveknobs.PARAMS:
         if q.key in own:
             out.append((f"{voicefx.shown(q.label)} {param_text(q, own[q.key])}",
                         lambda q=q: (eff.set_own_knob(q.key, 0.0), eff._knobs_edited())))
@@ -56,9 +56,9 @@ def items(eff: EffectsPanel) -> list[tuple[str, Callable[[], object]]]:
         out.append((_("Play backwards"), lambda: eff.reverse.setChecked(False)))
     if any(abs(g) > 1e-6 for g in f["eq"]):
         out.append((_("Equalizer"), eff.eq_off))
-    for etype, row in eff.rows.items():
-        if row.chk.isChecked():
-            out.append((voicefx.shown(row.cls.name),
+    for etype, cfg in f["effects"].items():
+        if cfg.get("on") and etype in voicefx.REGISTRY:
+            out.append((voicefx.shown(voicefx.REGISTRY[etype].name),
                         lambda t=etype: eff.turn_on(t, False)))
     if f["voice"]:
         from soundboard.ui.sounds.voicepicker import describe

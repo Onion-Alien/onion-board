@@ -120,13 +120,26 @@ class EffectRow(QFrame):
         grid.setContentsMargins(0, 2, 0, 0)
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(8)
-        self.sliders = []
-        self._fill(grid, cfg)
+        self._sliders: list[ParamSlider] = []
+        self._grid = grid
+        self._pending: dict | None = dict(cfg)
+        if type(self)._fill is not EffectRow._fill:
+            self._ensure_body()  # custom bodies also keep state outside the sliders
         v.addWidget(self.body)
         self.chk.toggled.connect(self._toggled)
         self._shown: tuple | None = None   # the (on, folded) the card last showed
         self._paint_arrow()
         self._show()
+
+    def _ensure_body(self):
+        if self._pending is not None:
+            cfg, self._pending = self._pending, None
+            self._fill(self._grid, cfg)
+
+    @property
+    def sliders(self):
+        self._ensure_body()
+        return self._sliders
 
     def _fill(self, grid: QGridLayout, cfg: dict):
         """The settings under the title: a slider (or switch) per parameter. An effect
@@ -165,7 +178,10 @@ class EffectRow(QFrame):
             return   # a voice pick loads all 13 cards: only those it switched need showing
         self._shown = (on, self._folded)
         self.desc.setVisible(not self._folded)
-        self.body.setVisible((on or self.hero) and not self._folded)
+        expanded = (on or self.hero) and not self._folded
+        if expanded:
+            self._ensure_body()
+        self.body.setVisible(expanded)
         self.btn_reset.setVisible(on and not self._folded)
         if bool(self.property("on")) != on:
             self.setProperty("on", on)
@@ -225,15 +241,22 @@ class EffectRow(QFrame):
         self.changed.emit()
 
     def state(self) -> dict:
-        d = {"on": self.chk.isChecked()}
-        d.update({s.q.key: s.value() for s in self.sliders})
+        d: dict[str, float | bool] = {"on": self.chk.isChecked()}
+        if self._pending is None:
+            d.update({s.q.key: s.value() for s in self._sliders})
+        else:
+            d.update({q.key: q.clamp(self._pending.get(q.key, q.default)) for q in self.cls.params})
         return d
 
     def load(self, cfg: dict | None):
         self.chk.blockSignals(True)
         self.chk.setChecked(bool(cfg and cfg.get("on", True)))
         self.chk.blockSignals(False)
-        for s in self.sliders:
+        if self._pending is not None:
+            self._pending = dict(cfg or {})
+            self._show()
+            return
+        for s in self._sliders:
             s.set_value((cfg or {}).get(s.q.key, s.q.default))
         if self._follow():
             self.reshaped.emit()

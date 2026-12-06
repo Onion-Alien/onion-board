@@ -1,16 +1,15 @@
 """Regression tests for audio-path fixes: low-cut makeup only where the cut is,
-progress of a voice whose first output is done, the ring overrun, live effects
+progress of a voice whose first output is done, live effects
 fading out, COM init ownership, and cable fixing trying every end."""
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
-from soundboard.audio import appaudio, livefx
+from soundboard.audio import appaudio, nativefx
 from soundboard.mic import cableformat
 from soundboard.mic.destination import Dest
 from soundboard.audio.engine import CH, SR, Engine, Voice
-from soundboard.audio.reference.enginelegacy import Ring
 from enginemix import mix
 
 
@@ -85,24 +84,6 @@ def test_progress_ignores_a_done_output():
     assert 0.0 <= v.progress() <= 1.0
 
 
-# ----------------------------------------------------------------- ring overrun
-
-def _counter(start, n):
-    x = np.zeros((n, CH), np.float32)
-    x[:, 0] = np.arange(start, start + n)
-    return x
-
-
-def test_ring_overrun_keeps_the_newest_prefill_frames():
-    r = Ring(rate=SR, prefill_s=0.1, max_s=0.6)
-    assert (r.cap, r.prefill) == (57600, 4800)
-    r.write(_counter(0, 10000))
-    r.write(_counter(10000, 50000))    # overwrites unread frames
-    assert r.count == r.prefill
-    assert r.buf[r.r, 0] == 60000 - 4800
-    assert r.buf[(r.r + r.count - 1) % r.cap, 0] == 59999
-
-
 # ----------------------------------------------------------------- live fx fade-out
 
 def _tone(hz=300.0, seconds=1.0):
@@ -113,7 +94,7 @@ def _tone(hz=300.0, seconds=1.0):
 
 def test_effects_fade_out_instead_of_dropping():
     for key in ("crunch", "echo", "reverb"):
-        f = livefx.LiveFx(48000)
+        f = nativefx.BusFx(48000)
         x = _tone()
         for i in range(0, 24000, 512):
             f.process(x[i:i + 512], {key: 0.8})
@@ -130,7 +111,7 @@ def test_effects_fade_out_instead_of_dropping():
 
 
 def test_effect_fade_has_no_jump():
-    f = livefx.LiveFx(48000)
+    f = nativefx.BusFx(48000)
     x = _tone()
     ys = [f.process(x[i:i + 64], {"echo": 1.0}) for i in range(0, 24000, 64)]
     ys += [f.process(x[i:i + 64], {}) for i in range(24000, 26048, 64)]

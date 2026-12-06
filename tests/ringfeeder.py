@@ -1,11 +1,8 @@
-"""The mic effect's feed as Python made it before the native mic pump took over: it took
-the clean mic, rendered what's sent with the engine's callback and wrote it into the ring
-(soundboard.mic.micring.DirectMicStream's old self), handing the steady state to the native
-pump when it could and taking it back when not. Kept as the ring writer the tests run the
-mic effect's host against, and as the reference the native pump is tested against. The app
-never imports it (tests/test_reference_mix.py checks); tests/conftest.py makes it the
-engine's straight-into-the-mic stream while Python's reference mixers play.
-"""
+"""A ring writer for the mic effect's host tests: what feeds the shared ring from the
+board's side (soundboard.mic.micring.DirectMicStream), with the clean mic handed to
+`mic_callback` and the board's output rendered with `callback` and written into the ring,
+or, given the native engine, handed to its mic pump. Only the tests use it (the app's
+stream is micring.DirectMicStream with the native pump)."""
 from __future__ import annotations
 
 import threading
@@ -25,7 +22,7 @@ from soundboard.mic.micring import (
 DECLICK = 120               # frames the ring's first block after the native pump ramps over
 
 
-class ReferencePump(DirectMicStream):
+class RingFeeder(DirectMicStream):
     """Stands in for sounddevice's OutputStream when what others hear goes to the mic
     effect. Each stretch of clean mic the effect publishes is handed to `mic_callback`
     (frames x 2, rate) and the same stretch of the board's output is rendered with

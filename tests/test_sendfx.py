@@ -7,7 +7,6 @@ import pytest
 
 from soundboard.sim import codecsim
 from soundboard.audio import sendfx
-from soundboard.audio.reference import mixlegacy
 from soundboard.audio.sendfx import Ducker, Limiter, SmartMono
 from tests.test_engine import engine_with
 from enginemix import mix
@@ -29,11 +28,6 @@ def rms(x):
 
 
 # ---------------------------------------------------------------- limiter
-
-def test_forward_min():
-    x = np.array([5, 4, 3, 9, 1, 2, 8, 7, 6], float)
-    assert list(mixlegacy._forward_min(x, 2)[:7]) == [3, 3, 1, 1, 1, 2, 6]
-
 
 @pytest.mark.parametrize("n", [480, 441, 64, 1024])
 def test_limiter_holds_the_ceiling_whatever_the_block_size(n):
@@ -234,23 +228,6 @@ def test_leveler_catches_a_shout_at_once():
     assert np.abs(y[BLOCK * 2:]).max() <= 10 ** (lv.PEAK_DB / 20) + 1e-4
 
 
-def test_engine_levels_the_voice_it_sends(reference_mixers):
-    e = engine_with("main", send_stage=True)
-    e.main_stream = object()
-    e.ring_main.prefill = 0
-    e.rates["mic"] = SR
-    e.voice_level = True
-    x = _speech(4, -36)
-    sent = []
-    out = np.zeros((BLOCK, 2), np.float32)
-    for i in range(0, len(x), BLOCK):
-        e._mic(x[i:i + BLOCK])
-        mix(e, "main", out, BLOCK)
-        sent.append(out.copy())
-    y = np.concatenate(sent)
-    assert _talk_db(y[SR * 2:]) > -36 + 10       # turned up (off, it stays where it was)
-
-
 # ------------------------------------------------- per-block shortcuts (same samples)
 
 def _talk_blocks(seed=4, n=300):
@@ -300,11 +277,3 @@ def test_ducker_moves_the_same_whether_its_gain_is_used_or_not():
             mix = np.ones((BLOCK, 2), np.float32) * 0.3
             assert np.array_equal(mix * ga, mix * old)
     assert held > 10   # (it did hold down while talking)
-
-
-def test_mean_square_is_numpys_mean():
-    rng = np.random.default_rng(9)
-    for shape in ((480, 2), (441, 1), (7, 2), (1, 1)):
-        for _ in range(200):
-            x = (rng.standard_normal(shape) * rng.uniform(1e-5, 2)).astype(np.float32)
-            assert mixlegacy._mean_square(x) == float(np.mean(np.square(x, dtype=np.float64)))

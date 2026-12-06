@@ -1,6 +1,6 @@
-"""The numpy filters dsp.py ran before the C++ audio maths (native/dsp/obdsp.cpp) took
-over every sample, kept as the reference the C++ is tested against. The app never
-imports this package (tests/test_reference_mix.py checks).
+"""Numpy filters with nativedsp.Iir's interface, for tests/test_nativedsp.py's `switch`
+fixture only (its voice effect checks run with the DLL switched off). The app's filters
+are C++ (native/dsp/obdsp.cpp).
 
 Running a recursive filter in numpy
 -----------------------------------

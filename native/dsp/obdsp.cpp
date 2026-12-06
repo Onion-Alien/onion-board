@@ -2331,7 +2331,7 @@ OB_API int ob_hermite(const void *p0, const void *p1, const void *p2, const void
 // an Edit sound preview, a copied splice, a long sound's stream): the keep-pitch time
 // stretch, and the per-sample steps around it (int16 <-> float, gain and clip, the ramps
 // where splices meet, a splice's volume line, the effects' tail trim). Each matches the
-// numpy it replaced (soundboard/audio/reference/bakelegacy.py; tests/test_bake.py).
+// numpy it replaced.
 
 namespace {
 

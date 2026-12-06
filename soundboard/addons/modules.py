@@ -65,6 +65,7 @@ import zipfile
 from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path, PurePosixPath
 
 from soundboard import voicefx
@@ -219,13 +220,20 @@ def _strings(v, what: str) -> list[str]:
     return list(v)
 
 
+@lru_cache(maxsize=128)
+def _manifest(path: Path, modified: int, size: int):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
 def _read(folder: Path) -> ModuleInfo | None:
     mf = folder / "module.json"
-    if not mf.is_file():
+    try:
+        stat = mf.stat()
+    except FileNotFoundError:
         return None
     try:
         # utf-8-sig: Notepad and PowerShell save JSON with a byte-order mark
-        d = json.loads(mf.read_text(encoding="utf-8-sig"))
+        d = _manifest(mf, stat.st_mtime_ns, stat.st_size)
         if not isinstance(d, dict):
             raise ValueError("not a JSON object")
         install = d.get("install", [])
@@ -304,12 +312,18 @@ def dirs_stamp(dirs: list[Path] | None = None) -> tuple:
     return tuple(out)
 
 
+@lru_cache(maxsize=16)
+def _module_folders(base: Path, modified: int) -> tuple[Path, ...]:
+    return tuple(sorted(p for p in base.iterdir() if p.is_dir()))
+
+
 def discover(dirs: list[Path] | None = None) -> list[ModuleInfo]:
     """Every module found; the first folder wins when two have the same id."""
     found: dict[str, ModuleInfo] = {}
-    for base in dirs if dirs is not None else search_dirs():
+    for folder, modified in dirs_stamp(dirs):
+        base = Path(folder)
         try:
-            subs = sorted(p for p in base.iterdir() if p.is_dir()) if base.is_dir() else []
+            subs = _module_folders(base, modified) if modified is not None else ()
         except OSError as e:
             log.warning("can't list the add-ons in %s: %s", base, e)
             continue
@@ -587,6 +601,8 @@ def install_zip(path: Path, module_id: str, kind: str,
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+    _module_folders.cache_clear()
+    _manifest.cache_clear()
     info = _read(dest)
     if info is None:   # read fine in staging a moment ago
         raise ModuleError(_("it has no module.json"))
@@ -648,6 +664,8 @@ def uninstall(module_id: str, base: Path | None = None) -> None:
         shutil.rmtree(gone, ignore_errors=True)
         log.info("removed module %s from %s", module_id, dest)
     _remove_old_copies(module_id, base)
+    _module_folders.cache_clear()
+    _manifest.cache_clear()
 
 
 def _remove_old_copies(module_id: str, base: Path) -> None:

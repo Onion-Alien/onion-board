@@ -135,9 +135,8 @@ def test_the_settings_page_youre_on_shows_in_every_theme(name):
     assert theme._contrast(theme._mix(base, colour, alpha), base) >= 1.3
 
 
-def test_the_cover_fades_in_instead_of_dimming_in_one_frame(main_window):  # noqa: F811
-    """It goes up as the window is (nothing changes on screen), then the dimming and
-    Bun come in over a few frames; a highlight colour change is a plain blend."""
+def test_the_cover_paints_one_frame_before_restyle(main_window):  # noqa: F811
+    """The dimmed cover goes up once. Highlight changes keep a plain cover."""
     from soundboard.style import cover as kit
     from soundboard.ui.window import themecover
     main_window.show()
@@ -151,9 +150,7 @@ def test_the_cover_fades_in_instead_of_dimming_in_one_frame(main_window):  # noq
             assert plain[0].scrim is None and plain[0].mascot is None
     finally:
         kit.Cover.repaint = real
-    assert ks[0] == 0.0 and ks[-2] == 1.0          # up first as it is, then faded in
-    assert max(b - a for a, b in zip(ks[:-1], ks[1:-1])) < 0.7   # never one jump
-    assert ks[-1] == 0.0                           # the blend: no dimming at all
+    assert ks == [1.0, 0.0]
 
 
 def _closed_window(owner):

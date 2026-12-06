@@ -15,7 +15,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from contextlib import contextmanager
 
-from PySide6.QtCore import QCoreApplication, QEvent, QSize
+from PySide6.QtCore import QCoreApplication, QEvent, QSize, Qt
+from shiboken6 import isValid as qt_valid
 from PySide6.QtWidgets import QBoxLayout, QLabel, QLayout, QPushButton, QWidget
 
 from soundboard.ui.kit import icons
@@ -41,6 +42,21 @@ def hold_updates(widget: QWidget):
             if layout is not None:
                 layout.activate()
             widget.setUpdatesEnabled(True)
+
+
+def _visible_layouts(root: QWidget) -> list[QLayout]:
+    layouts = []
+    direct = Qt.FindChildOption.FindDirectChildrenOnly
+    pending = [root]
+    while pending:
+        widget = pending.pop()
+        layout = widget.layout()
+        if layout is not None:
+            layouts.append(layout)
+            layouts.extend(layout.findChildren(QLayout))
+        pending.extend(child for child in widget.findChildren(QWidget, options=direct)
+                       if not child.isWindow() and not child.isHidden())
+    return layouts
 
 
 def settle_layouts(rounds: int = 4):
@@ -290,8 +306,9 @@ class Fitter:
             return QSize(self._known)
         if not self.live:
             for lay in (self._layouts if self._layouts is not None
-                        else self.root.findChildren(QLayout)):
-                lay.invalidate()
+                        else _visible_layouts(self.root)):
+                if qt_valid(lay):
+                    lay.invalidate()
         need = self.root.minimumSizeHint()
         if self._layouts is not None:
             self._known = QSize(need)
@@ -336,6 +353,8 @@ class Fitter:
         self.need()   # (every layout measured afresh)
         asked = []
         for lay in self._layouts or ():
+            if not qt_valid(lay):
+                continue
             least = lay.minimumSize()
             asked += (least.width(), least.height())
         now = (size.width(), size.height(), self.changes)
@@ -355,7 +374,7 @@ class Fitter:
         # found once for the whole fit, not on each need(): with a few hundred pads the
         # search through every widget took longer than the measuring (a step only
         # shows, hides or retitles things, so the layouts stay the same meanwhile)
-        self._layouts = [] if self.live else self.root.findChildren(QLayout)
+        self._layouts = [] if self.live else _visible_layouts(self.root)
         self._known = None
         with hold_updates(self.root):
             keep_as = self._start_from_kept(size)

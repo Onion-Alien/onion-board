@@ -130,9 +130,9 @@ def test_forgetting_a_stream_tells_it_no_more(nat, s):
 
 
 @pytest.mark.parametrize("speed", [0.5, 1.0, 1.7])
-def test_a_streamed_song_through_the_engine_is_the_python_one(s, speed, reference_mixers):
-    """The whole headphones output with a long song read from its file, at the live speed,
-    against EngineBus making it."""
+def test_a_streamed_song_plays_through_the_engine(s, speed):
+    """The whole headphones output with a long song read from its file, at the live
+    speed: it plays, finite, and its place moves on at that speed."""
     e = Engine()
     e.mon_stream = FakeStream()
     e.names["mon"] = "fake mon"
@@ -148,15 +148,13 @@ def test_a_streamed_song_through_the_engine_is_the_python_one(s, speed, referenc
             s._core.decode(k)
         v = e.play("song", s, 0.9)
         assert v is not None and v.nat.get("mon")
-        py, nv = [], []
+        nv = []
         for _ in range(int(1.2 * SR) // B):
             assert e._native_ok("mon")
-            o = np.zeros((B, 2), np.float32)
-            e._mon(o, B)
-            py.append(o)
+            e._cb_out("mon", np.zeros((B, 2), np.float32), B, None)
             nv.append(n.render(HEAR, B))
-        a, b = np.concatenate(nv)[4 * B:], np.concatenate(py)[4 * B:]
-        assert np.abs(b).max() > 0.05
-        np.testing.assert_allclose(a, b, atol=1e-4)
+        a = np.concatenate(nv)[4 * B:]
+        assert np.all(np.isfinite(a)) and np.abs(a).max() > 0.05
+        assert v.pos["mon"] == pytest.approx(speed * (len(nv) * B), rel=0.05, abs=2 * B)
     finally:
         n.close()

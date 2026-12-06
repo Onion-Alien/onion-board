@@ -6,7 +6,7 @@ import pytest
 from test_live_effects import engine_with, live, song  # noqa: F401
 from test_mainwindow import window  # noqa: F401
 
-from soundboard.audio import livefx, soundfx
+from soundboard.audio import liveknobs, soundfx
 from soundboard.audio.engine import SR
 from soundboard.audio.sendfx import SafetyLimiter
 from soundboard.ui.window import editcontrol
@@ -32,7 +32,7 @@ def played(e, sid, blocks=600):
      "gain_db": 6.0},
 ])
 def test_the_live_stage_sounds_like_the_baked_sound(fx):
-    """The same LiveFx code, run on the playing sound, gives what Save bakes: within
+    """The same BusFx code, run on the playing sound, gives what Save bakes: within
     -54 dB of it, its echo / reverb tail included (the bake trims that tail)."""
     x = music()
     baked = soundfx.render(x, fx)
@@ -58,7 +58,7 @@ def test_a_stage_reaches_the_playing_sound_and_fades_off():
     assert v.live == stage and p.live is None    # (a preview is left alone)
     block(e, "mon", 480)
     e.set_sound_live("a", None)
-    assert v.live == livefx.NO_STAGE and "a" not in e.sound_live
+    assert v.live == liveknobs.NO_STAGE and "a" not in e.sound_live
     v2 = e.play("a", song(2.0), 1.0, mode="overlap")
     assert v2.live is None                       # the next press: plain again
 
