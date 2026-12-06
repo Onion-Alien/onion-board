@@ -1821,19 +1821,19 @@ def test_pitch_slide_off_when_both_ends_are_zero():
 
 
 def test_running_out_of_steam_voice_uses_pitch_slide():
-    p = voicefx.PRESETS["Running Out of Steam"]
+    p = voicefx.PRESETS["Running out of steam"]
     assert p["pitch_slide"] == {"start": 5, "end": -9, "talk": 6, "reset": 0.6}
 
 
 def test_helium_leak_voice_is_pitch_slide_the_other_way():
-    p = voicefx.PRESETS["Helium Leak"]
+    p = voicefx.PRESETS["Helium leak"]
     assert p["pitch_slide"] == {"start": -6, "end": 9, "talk": 6, "reset": 0.6}
 
 
 def test_a_pitch_slide_card_says_which_way_it_goes():
     from soundboard.ui.voice.voicetiles import fx_detail
-    assert "Sinks as you talk" in fx_detail(voicefx.PRESETS["Running Out of Steam"])
-    assert "Rises as you talk" in fx_detail(voicefx.PRESETS["Helium Leak"])
+    assert "Sinks as you talk" in fx_detail(voicefx.PRESETS["Running out of steam"])
+    assert "Rises as you talk" in fx_detail(voicefx.PRESETS["Helium leak"])
 
 
 def _bursts(n: int, on: float = 0.4, off: float = 0.25, freq: float = 220,

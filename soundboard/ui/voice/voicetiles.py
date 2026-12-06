@@ -109,8 +109,8 @@ VOICE_ICONS = {"Walkie-talkie": "radio", "Old telephone": "speech",
 # listed here (a new preset) lands in Funny until it's given a group.
 VOICE_GROUPS = (
     ("funny", _("Funny"), ("Chipmunk", "High voice", "Hothead", "Singing monk",
-                           "Underwater", "Drunk", "Rollercoaster", "Running Out of Steam",
-                           "Helium Leak", "Pitch roulette", "Staircase", "Shouty squeak",
+                           "Underwater", "Drunk", "Rollercoaster", "Running out of steam",
+                           "Helium leak", "Pitch roulette", "Staircase", "Shouty squeak",
                            "Choir", "Goblin", "Fairy",
                            "Nightcore", "Slowed + reverb", "Cat", "Dog",
                            "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm",

@@ -116,11 +116,11 @@ PRESETS: dict[str, dict[str, dict]] = {
                       "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # funny: a toy whose battery is dying: high on the first word, sinking the longer you
     # talk (to -9 st after 6 s of talk); pause and the next word starts high again
-    "Running Out of Steam": {"pitch_slide": {"start": 5, "end": -9, "talk": 6, "reset": 0.6},
+    "Running out of steam": {"pitch_slide": {"start": 5, "end": -9, "talk": 6, "reset": 0.6},
                              "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # funny: the reverse: low on the first word, floating up the longer you talk (to +9 st
     # after 6 s of talk), like a balloon losing its helium into you; a pause starts it over
-    "Helium Leak": {"pitch_slide": {"start": -6, "end": 9, "talk": 6, "reset": 0.6},
+    "Helium leak": {"pitch_slide": {"start": -6, "end": 9, "talk": 6, "reset": 0.6},
                     "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # funny: every word comes out at a new random pitch, from a bit over half an octave
     # down to almost an octave up, never close to the last one
@@ -438,7 +438,7 @@ PRESET_ICONS = {"Chipmunk": "🐿️", "Deep voice": "🐻", "High voice": "🎵
                 "Ear destroyer": "💥", "Glitch": "👾", "8-bit": "🕹️", "Virtual idol": "🎧",
                 "80s robot": "📼", "Critter chatter": "🐹", "Fart": "💨", "Drum kit": "🥁",
                 "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢",
-                "Running Out of Steam": "🪫",
-                "Helium Leak": "🎈",
+                "Running out of steam": "🪫",
+                "Helium leak": "🎈",
                 "Pitch roulette": "🎰", "Staircase": "🪜",
                 "Shouty squeak": "🐭"}
