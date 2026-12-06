@@ -1,0 +1,1 @@
+- Switching tabs off and on quickly no longer raises an error while the window measures a tab that is being closed.
