@@ -2,11 +2,10 @@
 no Python on the audio threads, or None when its DLL won't load (then nothing plays, and
 failed() says why). It has three lanes, one per output: the send device
 (LANE_SEND, what others hear), your headphones (LANE_HEAR) and the stream output
-(LANE_STREAM). Each plays on its own stream on the same device as the engine's Python one,
-and runs the whole chain:
+(LANE_STREAM). Each plays on the output's device itself, and runs the whole chain:
 the pad sounds, the radio, captured programs and your mic pushed into its rings, the EQ,
-the voice chat shaping, ducking, mono, the limiters. The Python stream keeps running
-underneath it, silent: Python only keeps each sound's place by it (Engine._native_track).
+the voice chat shaping, ducking, mono, the limiters. Each lane keeps its sounds' places
+(where) and meters (meter): Python reads them when it needs them.
 
 The DLL plays straight from each sound's own array: nothing is copied. This keeps each array
 alive until the DLL says it let go of it (a sound that's played on is unloaded after
@@ -29,7 +28,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 20
+ABI = 22
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -44,6 +43,7 @@ NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 RING_SENT = RING_AUX + 32   # what's sent, for headphones that hear it (Hear what they hear)
+WHERE_ENDED, WHERE_QUEUED = -1.0, -2.0   # (where())
 MAX_AUX = 32           # captured programs with a ring of their own
 F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED, F_LINE = 1, 2, 4, 8, 16, 32
 MAX_LINE = 256       # points in a sound's volume line a lane plays (more: thinned first)
@@ -111,7 +111,7 @@ class Params(ctypes.Structure):
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
         ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
         ("play_aux", c_float * MAX_AUX), ("out_late", c_int), ("copies", c_int),
-        ("mic_apart", c_int), ("pad4_", c_int),
+        ("mic_apart", c_int), ("hear_sent", c_int),
     ]
 
     def __init__(self, **kw):
@@ -184,6 +184,7 @@ def _declare(lib):
         ("ob_eng_close", [i], None),
         ("ob_eng_pull", [i], i),
         ("ob_eng_running", [i], i),
+        ("ob_eng_since", [i], c_double),
         ("ob_eng_epoch", [i], i),
         ("ob_eng_device_rate", [i], i),
         ("ob_eng_load", [vp, i64, i], i),
@@ -237,6 +238,13 @@ def _declare(lib):
         ("ob_mp_resample", [i, vp, i, vp, i, i], i),
         ("ob_mp_hear", [i], None),
         ("ob_mp_howled", [], i),
+        ("ob_mp_rnnoise", [vp, vp, vp], i),
+        ("ob_mp_clean", [i, i, f, c_double, i], None),
+        ("ob_mp_clean_meter", [vp], None),
+        ("ob_mp_clean_run", [vp, i, i, i, i, f, c_double, i], i),
+        ("ob_eng_frames", [i], i64),
+        ("ob_eng_meter", [i, vp], i),
+        ("ob_eng_where", [i, vp, i, vp], i),
         ("ob_howl_new", [i], vp),
         ("ob_howl_free", [vp], None),
         ("ob_howl_reset", [vp], None),
@@ -764,14 +772,14 @@ class NativeEngine:
         out["callback_us"] = [int(v) for v in a[len(self.LANE_COUNTERS):n]]
         return out
 
-    def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+    def take(self, lane: int, frames: int = 1 << 19) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
         float32 at RATE; Params.take). From one thread at a time."""
         buf = self._scratch("take", frames)
         n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
         return buf[:n].copy()   # (just what came: a recording keeps every one)
 
-    def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+    def tap(self, lane: int, frames: int = 1 << 19) -> np.ndarray:
         """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
         as it made it: Params.tap). From one thread at a time."""
         buf = self._scratch("tap", frames)
@@ -891,6 +899,57 @@ class NativeEngine:
         if y.ndim != 2 or y.shape[1] != 2:
             return False
         return bool(self.hold.ob_mp_insert(int(seq), y.ctypes.data, len(y)))
+
+    def mic_rnnoise(self, create: int, frame: int, destroy: int) -> bool:
+        """Clean mic's RNNoise for the pump: the loaded rnnoise.dll's rnnoise_create,
+        rnnoise_process_frame and rnnoise_destroy (addresses). False: the pump can't clean."""
+        return bool(self.hold.ob_mp_rnnoise(create, frame, destroy))
+
+    def mic_clean(self, on: bool, strength: int = 2, volume: float = 1.0,
+                  sense: float | None = None, agc: bool = False):
+        """Clean mic run by the pump (strength 0 no network, 1 Light, 2 Normal; Input volume,
+        1 = as it is; Input sensitivity in dB, None automatic; AGC), or off."""
+        self.hold.ob_mp_clean(int(on), int(strength), float(volume),
+                              float("nan") if sense is None else float(sense), int(agc))
+
+    def mic_clean_meter(self) -> tuple[float, float, float]:
+        """While the pump cleans: (the cleaned voice's last peak, the loudest 2.5 ms of the
+        last frame in dB, where the gate opens in dB)."""
+        a = (ctypes.c_float * 3)()
+        self.hold.ob_mp_clean_meter(ctypes.addressof(a))
+        return float(a[0]), float(a[1]), float(a[2])
+
+    def mic_clean_run(self, x: np.ndarray, block: int, fresh: bool, strength: int,
+                      volume: float = 1.0, sense: float | None = None,
+                      agc: bool = False) -> bool:
+        """(Tests) Mono float32 `x` cleaned in place as the pump cleans, `block` at a time."""
+        return int(self.hold.ob_mp_clean_run(
+            x.ctypes.data, len(x), int(block), int(fresh), int(strength), float(volume),
+            float("nan") if sense is None else float(sense), int(agc))) == 0
+
+    def frames(self, lane: int) -> int:
+        """Frames the lane has mixed since it was made (-1: never made): its clock."""
+        return int(self.hold.ob_eng_frames(lane))
+
+    def since(self, lane: int) -> float:
+        """Seconds since the lane's last callback (-1: none yet)."""
+        return float(self.hold.ob_eng_since(lane))
+
+    def meter(self, lane: int) -> tuple[float, float, float]:
+        """(the loudest the lane played, the loudest of what played before the mic, the
+        longest wait in seconds between two of its callbacks) since the last call."""
+        a = (c_float * 3)()
+        self.hold.ob_eng_meter(lane, ctypes.addressof(a))
+        return float(a[0]), float(a[1]), float(a[2])
+
+    def where(self, lane: int, handles) -> np.ndarray:
+        """Where voices `handles` are on `lane` as its last block left them: 0..1 of the way
+        through, WHERE_ENDED (ended, refused or let go of) or WHERE_QUEUED (not started)."""
+        h = np.ascontiguousarray(handles, np.uint32)
+        out = np.empty(len(h), np.float32)
+        if len(h):
+            self.hold.ob_eng_where(lane, h.ctypes.data, len(h), out.ctypes.data)
+        return out
 
     def mic_stats(self) -> dict[str, int]:
         a = (c_int64 * 9)()

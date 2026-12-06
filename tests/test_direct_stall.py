@@ -115,7 +115,8 @@ def test_a_dump_that_cant_be_written_still_reopens(tmp_path, monkeypatch):
 def test_long_waits_between_callbacks_are_noted(caplog):
     e = Engine()
     out = np.zeros((480, 2), np.float32)
-    e._last_cb["main"] = time.monotonic() - 0.25
+    mix(e, "main", out, 480, None)
+    time.sleep(0.25)                                     # (the lane's own clock: a real wait)
     mix(e, "main", out, 480, None)
     mix(e, "main", out, 480, None)
     assert 0.25 <= e.cb_gap_max["main"] < 1.0           # the longest, not the last

@@ -147,7 +147,7 @@ def test_a_seek_while_shared_moves_both():
     e = engine()
     v = e.play("song", song(6.0), 1.0)
     run(e, 50)
-    v.seek(0.5)
+    assert e.seek("song", 0.5)
     run(e, 3)
     half = len(v.data["main"]) // 2
     assert abs(v.pos["main"] - half) < 5 * BLOCK
@@ -167,7 +167,7 @@ def test_a_stalled_send_device_leaves_the_headphones_mixing_their_own():
     e.play("song", song(), 1.0)
     run(e, 60)
     assert e._nat_mon == "sent"
-    e._last_cb["main"] = time.monotonic() - 1.0   # main stopped calling back
+    time.sleep(e.SENT_STALE_S + 0.05)   # main stopped calling back (its lane's own clock)
     oh = np.zeros((BLOCK, 2), np.float32)
     y = []
     for _ in range(40):

@@ -424,9 +424,9 @@ class CleanMicPanel(QWidget):
         self.m_mic.set_level(mic)
         self.m_clean.set_level(self.chain.clean_level() if self._cleaning() else mic)
         if self.settings.isVisible():   # the sensitivity bar: what the gate hears
-            c = self.chain.cleaner
-            if self._cleaning() and c is not None and hasattr(c, "gate_db"):
-                db, open_db = c.gate_db
+            got = self.chain.clean_gate_db() if self._cleaning() else None
+            if got is not None:
+                db, open_db = got
             else:
                 db = 20 * float(np.log10(max(mic * self.s["volume"] / 100, 1e-6)))
                 open_db = None if self.s["auto_sense"] else self.s["sense_db"]

@@ -47,15 +47,8 @@ RESTART_QUIET_S = 30.0
 # a sound cut off by its outputs closing (a rescan, a stalled device) waits this long
 # for one to reopen before it counts as finished (a slow driver can take seconds)
 CUT_KEEP_S = 30.0
-# What each Audio buffering choice asks PortAudio for, for the outputs. Windows' shared
-# mode never goes below its own 10 ms period, so 'low' and PortAudio's 'high' (10 ms)
-# both came out as 22 ms with ~10 ms to spare per block; asking for a number buys real
-# room. The audio callbacks run Python, so they wait whenever the UI thread is in one
-# long Qt call (a window or page shown the first time: 60-150 ms on a real screen), and
-# with ~10 ms to spare a sound playing skipped each time. 150 ms queued
-# covers those; the sounds come that much later, which nobody hears on a soundboard.
-BUFFER = {"low": 0.15, "high": 0.25}
-# ...and for the mic: what's queued there is your voice's delay, so it stays short
+# What each Audio buffering choice asks PortAudio for, for the mic (the outputs are their
+# lanes'): what's queued there is your voice's delay, so it stays short
 MIC_BUFFER = {"low": "low", "high": 0.04}
 # Lite mode's audio block (Engine.set_block): every stream calls back every 20 ms
 # instead of the driver's 10, so the audio callbacks run half as often. Each call

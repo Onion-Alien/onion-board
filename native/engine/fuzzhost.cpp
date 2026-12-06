@@ -79,7 +79,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 11, RINGS = 35, ABI = 20;   // (3 outputs + 8 Also play on)
+constexpr int LANES = 11, RINGS = 35, ABI = 22;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
@@ -136,6 +136,11 @@ typedef int (*vfx_finish_t)(void *, const double *, int, const float *, const fl
 typedef double (*vfx_latency_t)(void *, const double *, int);
 typedef int (*vfx_bank_t)(void *, const i64 *, const i64 *, const int *, const double *, int);
 typedef void (*vfx_stats_t)(void *, i64 *);
+typedef int (*meter_t)(int, float *);
+typedef double (*since_t)(int);
+typedef int (*where_t)(int, const u32 *, int, float *);
+typedef void (*mp_clean_t)(int, int, float, double, int);
+typedef void (*mp_clean_meter_t)(float *);
 
 static int0_t abi, params_size;
 static open_t eopen;
@@ -156,6 +161,11 @@ static write_t write_;
 static ring_end_t ring_end;
 static ring_stats_t ring_stats;
 static peak_t peak;
+static meter_t meter;
+static since_t since;
+static where_t where;
+static mp_clean_t mp_clean;
+static mp_clean_meter_t mp_clean_meter;
 static stats_t stats;
 static render_t render;
 static mp_start_t mp_start;
@@ -366,7 +376,7 @@ struct Params {
     float sent, play_radio, play_aux[32];
     int out_late;
     int copies;
-    int mic_apart, pad4_;
+    int mic_apart, hear_sent;
 };
 
 // a filter: mostly gentle stable sections, now and then any numbers at all
@@ -820,6 +830,12 @@ static void mic_side(uint64_t seed) {
                 mp_insert(seq, r.below(40) ? x : nullptr, r.below(20) ? n : r.below(2000) - 500);
             }
         } else if (op < 85) {
+            if (r.below(6) == 0) {   // Clean mic in the pump, at any strength (RNNoise may be absent)
+                mp_clean(r.below(2), r.below(5) - 1, r.below(5) ? 1.0f : r.hostile(),
+                         r.below(3) ? NAN : r.below(10) ? -40.0 + r.below(40) : r.hostile(), r.below(2));
+                float cm[3];
+                mp_clean_meter(r.below(20) ? cm : nullptr);
+            }
             mp_flags(r.below(2), r.below(2), r.below(5) - 2);
             if (r.below(3) == 0) {   // Keep my voice at one volume, hearing yourself
                 double tune[9];
@@ -878,6 +894,19 @@ static void audio_side(uint64_t seed) {
             float p = peak(lane);
             if (!(p >= 0.0f && p <= 1.0f))
                 fail("peak outside full scale");
+            float m[3];
+            meter(lane, r.below(30) ? m : nullptr);
+            if (!(since(lane) >= -1.0))
+                fail("seconds since the last callback below -1");
+            u32 hs[8];   // where its sounds are: recent handles, old ones and junk
+            float at[8];
+            int n = r.below(10) ? r.below(9) : r.below(40) - 20;
+            for (int i = 0; i < 8; ++i)
+                hs[i] = r.below(4) ? last_handle.load() - (u32)r.below(8) : r.next();
+            int got = where(lane, r.below(30) ? hs : nullptr, n, r.below(30) ? at : nullptr);
+            for (int i = 0; got > 0 && i < got && i < 8; ++i)
+                if (!(at[i] == -1.0f || at[i] == -2.0f || (at[i] >= 0.0f && at[i] <= 1.0f)))
+                    fail("a sound's place outside 0..1, ended or queued");
         } else if (op == 3) {
             int v = voices(lane);
             if (v < 0 || v > 64)
@@ -1285,6 +1314,11 @@ int main(int argc, char **argv) {
     GET(ring_end, ring_end_t, "ob_eng_ring_end");
     GET(ring_stats, ring_stats_t, "ob_eng_ring_stats");
     GET(peak, peak_t, "ob_eng_peak");
+    GET(meter, meter_t, "ob_eng_meter");
+    GET(since, since_t, "ob_eng_since");
+    GET(where, where_t, "ob_eng_where");
+    GET(mp_clean, mp_clean_t, "ob_mp_clean");
+    GET(mp_clean_meter, mp_clean_meter_t, "ob_mp_clean_meter");
     GET(stats, stats_t, "ob_eng_stats");
     GET(render, render_t, "ob_eng_render");
     GET(mp_start, mp_start_t, "ob_mp_start");

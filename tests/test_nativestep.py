@@ -46,7 +46,6 @@ def lane_out(e, n, frames):
     out = []
     for _ in range(frames // B):
         assert e._native_ok("mon")
-        e._cb_out("mon", np.zeros((B, 2), np.float32), B, None)
         out.append(n.render(HEAR, B))
     return np.concatenate(out)[4 * B:]
 

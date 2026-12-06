@@ -70,7 +70,7 @@ from soundboard.audio.engineparts import (
 )
 # not used here any more, still imported from here elsewhere
 from soundboard.audio.engineparts import (  # noqa: F401
-    STALL_S, RETRY_S, BUFFER, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
+    STALL_S, RETRY_S, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
     soft_limit,
     _AA_CACHE,
     loud_boost, I16_SCALE, frames_of, loop_wrap, loop_xf,
@@ -78,7 +78,7 @@ from soundboard.audio.engineparts import (  # noqa: F401
 from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono  # noqa: F401
 
 # its parts; all they have is reached through this module too (engine.find_device,
-# engine.output_stream, ...): see _Parts
+# engine.find_device, ...): see _Parts
 from soundboard.audio import devicelist, enginebus, nativeengine
 from soundboard.audio.devicelist import *  # noqa: F403
 from soundboard.audio.enginebus import *  # noqa: F403
@@ -553,6 +553,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             eng = ref()
             if eng is None:
                 return
+            eng.native_places()   # (where the lanes have them now)
             with eng._ahead_lock:
                 if eng._shut:
                     eng._ahead_on = eng._ahead_idle = False
@@ -816,6 +817,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         """sid -> (progress 0..1, paused) of the newest voice for that sound."""
         res = {}
         self._sweep()   # the UI polls this: a finished preview's audio goes here
+        self.native_places()   # (where the lanes have the sounds now)
         with self.lock:
             self.voices = tuple(v for v in self.voices if not v.finished)
             for v in self.voices:
@@ -828,7 +830,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         with self.lock:
             # a stopped sound still fading out is still being heard
             return any(not v.silent and not v.preview and not v.paused
-                       and not (v.stopping and not any(v.gate.values()))
+                       and not (v.stopping and not v.nat and not any(v.gate.values()))
                        for v in self.voices)
 
     def quiet(self) -> bool:

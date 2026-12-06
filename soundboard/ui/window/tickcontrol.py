@@ -133,6 +133,7 @@ class TickControl(Controller):
         if getattr(mw, "_attaching", False):   # the mic effect's set-up: Windows' audio restarts
             e.note_audio_restart()
         e.check_direct()   # straight into the mic: a stopped feed, every tick
+        e.native_tick()    # the sounds' places, the meters, a take: what the lanes did
         if self._tick_n % max(1, 1000 // mw.timer.interval()) == 0:   # about once a second
             if mw.cfg.route == "mic":
                 mw.micctl._follow_mic_effect()

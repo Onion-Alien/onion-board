@@ -69,45 +69,6 @@ def playing(devices, loop=False):
     return e, v
 
 
-def test_the_new_stream_opens_before_the_old_one_stops(devices):
-    e, _v = playing(devices)
-    old = e.mon_stream
-    e.change_block(0.02)
-    assert devices.log == [("open", 1), ("abort", 0), ("start", 1), ("close", 0)]
-    assert e.mon_stream is devices.streams[1] and e.mon_stream is not old and old.closed
-    assert e.mon_stream.kw["blocksize"] == round(SR * 0.02)
-
-
-def test_the_sound_goes_on_from_what_was_heard(devices):
-    e, v = playing(devices)
-    e.change_block(0.02)
-    assert "mon" not in v.done and not v.cut
-    # what was queued in the old stream was never heard: played again by the new one
-    assert v.pos["mon"] == 2 * SR - int(0.16 * SR)
-    assert v.gate["mon"] == 0.0   # (a short fade in, so the change doesn't tick)
-
-
-def test_a_paused_sound_stays_where_it_is(devices):
-    e, v = playing(devices)
-    v.paused = True
-    e.change_block(0.02)
-    assert v.pos["mon"] == 2 * SR and v.gate["mon"] == 1.0
-
-
-def test_a_loop_that_just_came_round_goes_back_before_its_end(devices):
-    e, v = playing(devices, loop=True)
-    v.pos["mon"] = int(0.06 * SR)
-    e.change_block(0.02)
-    assert v.pos["mon"] == len(v.data["mon"]) - int(0.1 * SR)
-
-
-def test_a_one_shot_just_started_goes_back_to_its_start(devices):
-    e, v = playing(devices)
-    v.pos["mon"] = int(0.06 * SR)
-    e.change_block(0.02)
-    assert v.pos["mon"] == 0
-
-
 def test_straight_into_the_mic_is_left_alone(devices):
     """It takes neither the block nor the latency. Reopening it stopped what others hear."""
     e = Engine()
@@ -121,23 +82,6 @@ def test_straight_into_the_mic_is_left_alone(devices):
     assert e.main_stream is direct
 
 
-def test_a_device_that_refuses_a_second_stream_reopens_the_plain_way(devices):
-    e, v = playing(devices)
-    devices.refuse.opens = 1
-    e.change_block(0.02)
-    assert devices.log == [("stop", 0), ("close", 0), ("open", 1), ("start", 1)]
-    assert e.mon_stream is devices.streams[1] and "mon" not in e.errors
-    assert "mon" in v.cut or "mon" not in v.done   # found its place again, as any reopen
-
-
-def test_a_new_stream_that_wont_start_reopens_the_plain_way(devices):
-    e, _v = playing(devices)
-    devices.refuse.start = True
-    e.change_block(0.02)
-    assert devices.streams[1].closed   # (not left open)
-    assert e.mon_stream is devices.streams[2] and "mon" not in e.errors
-
-
 def test_the_mic_changes_over_the_same_way(devices):
     e = Engine()
     e.set_mic_device("mic")
@@ -146,24 +90,6 @@ def test_the_mic_changes_over_the_same_way(devices):
     assert devices.log == [("open", 1), ("abort", 0), ("start", 1), ("close", 0)]
     assert e.mic_stream is devices.streams[1]
     assert e.mic_stream.kw["blocksize"] == round(e.rates["mic"] * 0.02)
-
-
-def test_a_latency_change_keeps_the_sound_going_too(devices):
-    e, v = playing(devices)
-    e.latency = "high"
-    e.reopen_all()
-    assert e.mon_stream.kw["latency"] == eng.BUFFER["high"]
-    assert "mon" not in v.done and v.pos["mon"] == 2 * SR - int(0.16 * SR)
-
-
-def test_another_rate_reopens_the_plain_way(devices, monkeypatch):
-    e, _v = playing(devices)
-    monkeypatch.setattr(eng.sd, "query_devices",
-                        lambda idx=None: {"default_samplerate": 44100, "max_output_channels": 2,
-                                          "max_input_channels": 1})
-    e.change_block(0.02)
-    assert devices.log[:2] == [("stop", 0), ("close", 0)]
-    assert e.rates["mon"] == 44100
 
 
 def _opened_by(monkeypatch, engine, changed_only):

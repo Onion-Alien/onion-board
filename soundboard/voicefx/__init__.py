@@ -318,6 +318,8 @@ class VoiceChain:
         self._clean_ready: _Made | None = None   # made by set_clean, like _ready
         self.cleaner = None   # voicefx.cleanmic.Cleaner, the audio thread's
         self.clean_error = ""
+        # while the native mic pump cleans instead: () -> (level, peak_db, open_db)
+        self.pump_meter: Callable[[], tuple[float, float, float]] | None = None
 
     # ------------------------------------------------------------ UI thread
     def configure(self, spec: dict):
@@ -407,8 +409,20 @@ class VoiceChain:
 
     def clean_level(self) -> float:
         """The cleaned mic's last peak (0 while Clean mic is off), for its meter."""
+        meter = self.pump_meter
+        if meter is not None:
+            return meter()[0]
         c = self.cleaner
         return c.level if c is not None else 0.0
+
+    def clean_gate_db(self) -> tuple[float, float] | None:
+        """Clean mic's (loudest moment of the last block, where the gate opens) in dB, or
+        None while nothing cleans (the sensitivity bar's)."""
+        meter = self.pump_meter
+        if meter is not None:
+            return meter()[1:]
+        c = self.cleaner
+        return c.gate_db if c is not None and hasattr(c, "gate_db") else None
 
     def _swap_clean(self, rate: int, made: _Made | None):
         """(Audio thread, in process.) What set_clean made swapped in; built here only

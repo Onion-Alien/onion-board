@@ -151,8 +151,8 @@ def test_a_streamed_song_plays_through_the_engine(s, speed):
         nv = []
         for _ in range(int(1.2 * SR) // B):
             assert e._native_ok("mon")
-            e._cb_out("mon", np.zeros((B, 2), np.float32), B, None)
             nv.append(n.render(HEAR, B))
+            e.native_places()
         a = np.concatenate(nv)[4 * B:]
         assert np.all(np.isfinite(a)) and np.abs(a).max() > 0.05
         assert v.pos["mon"] == pytest.approx(speed * (len(nv) * B), rel=0.05, abs=2 * B)

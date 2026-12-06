@@ -74,18 +74,18 @@ def test_a_stalled_stream_is_reopened_off_the_ui_thread(monkeypatch, gate):
     Stream = hanging_driver(monkeypatch, gate, opened)
     e = Engine()
     gate.set()
-    e.set_mon_device("Headphones")
+    e.set_mic_device("Mic")
     gate.clear()
-    old = e.mon_stream
+    old = e.mic_stream
     assert isinstance(old, Stream)
-    e._last_cb["mon"] = time.monotonic() - 10       # its callback stopped (unplugged)
+    e._last_cb["mic"] = time.monotonic() - 10       # its callback stopped (unplugged)
     assert quick(e.check_streams) == []
     for _ in range(3):                              # still hung: nothing stacks up
         assert quick(e.check_streams) == []
     gate.set()
     assert e.devices.wait(5)
-    assert e.check_streams() == ["mon"]             # the status line is refreshed now
-    assert e.stalls == 1 and len(opened) == 2 and e.mon_stream is opened[-1]
+    assert e.check_streams() == ["mic"]             # the status line is refreshed now
+    assert e.stalls == 1 and len(opened) == 2 and e.mic_stream is opened[-1]
 
 
 def test_a_device_pulled_out_after_a_rescan_is_still_noticed(monkeypatch, gate):
@@ -93,16 +93,16 @@ def test_a_device_pulled_out_after_a_rescan_is_still_noticed(monkeypatch, gate):
     hanging_driver(monkeypatch, gate, opened)
     gate.set()
     e = Engine()
-    e.set_mon_device("Headphones")
+    e.set_mic_device("Mic")
     e.close_streams()                               # a re-scan closes them all...
-    e.set_mon_device("Headphones")                  # ...and opens them again
-    e._last_cb["mon"] = time.monotonic() - 10       # then the headset is pulled out
+    e.set_mic_device("Mic")                  # ...and opens them again
+    e._last_cb["mic"] = time.monotonic() - 10       # then the mic is pulled out
     e.check_streams()
     assert e.devices.wait(5)
-    assert e.check_streams() == ["mon"]             # noticed: the status says so
+    assert e.check_streams() == ["mic"]             # noticed: the status says so
     assert e.stalls == 1 and len(opened) == 3
     e.shutdown()                                    # quitting: never reopened again
-    e._last_try["mon"] = 0.0
+    e._last_try["mic"] = 0.0
     assert e.check_streams() == [] and not e.devices.busy
 
 
@@ -243,7 +243,8 @@ def test_latency_and_stream_output_changes_never_wait_on_the_ui_thread(
         assert calls == []                       # waiting their turn, off the UI thread
         assert w.engine.block_s == 0.0
     devices_done(w)
-    assert [c[0] for c in calls].count("set_obs_device") == 3   # reopened, picked, reopened
+    assert [c[0] for c in calls].count("set_obs_device") == 1   # picked (an output's lane
+    # keeps its own buffer: the latency and the block don't reopen it)
     assert w.engine.block_s == LITE_BLOCK_S
     assert ("set_obs_device", w.routectl._obs_name("Speakers")) in calls
 
