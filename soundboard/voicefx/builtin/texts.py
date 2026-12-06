@@ -82,6 +82,13 @@ def shown_texts() -> dict[str, str]:
         "Step up by": _("Step up by"),
         "Climb in steps": _("Climb in steps"),
         "Pause between words": _("Pause between words"),
+        "Loudness pitch": _("Loudness pitch"),
+        "The louder you talk, the higher your voice goes.":
+            _("The louder you talk, the higher your voice goes."),
+        "Pitch when quiet": _("Pitch when quiet"),
+        "Pitch when shouting": _("Pitch when shouting"),
+        "Quiet talk is": _("Quiet talk is"),
+        "Shouting is": _("Shouting is"),
         "Monster growl": _("Monster growl"),
         "Adds a rough voice an octave below yours.":
             _("Adds a rough voice an octave below yours."),
@@ -330,6 +337,7 @@ def shown_texts() -> dict[str, str]:
         "Helium Leak": _("Helium Leak"),
         "Pitch roulette": _("Pitch roulette"),
         "Staircase": _("Staircase"),
+        "Shouty squeak": _("Shouty squeak"),
         "Choir": _("Choir"),
         "Goblin": _("Goblin"),
         "Fairy": _("Fairy"),

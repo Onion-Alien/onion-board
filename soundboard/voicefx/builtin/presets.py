@@ -130,6 +130,12 @@ PRESETS: dict[str, dict[str, dict]] = {
     # past +10 or after a long pause it starts again at the bottom
     "Staircase": {"pitch_hop": {"low": -6, "high": 10, "step": 2, "mode": 1, "gap": 100},
                   "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: the louder you talk, the higher you go: quiet talk a bit low, normal talk a
+    # bit high, shouting an octave up and squeaky (the compressor comes after: it evens
+    # out the level, not the pitch)
+    "Shouty squeak": {"pitch_loud": {"quiet": -3, "loud": 12, "quiet_db": -40,
+                                     "loud_db": -10},
+                      "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # a choir of you: you, a fifth and an octave above, in a hall
     "Choir": {"harmony": {"first": 7, "second": 12, "level": 1},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 13},
@@ -434,4 +440,5 @@ PRESET_ICONS = {"Chipmunk": "🐿️", "Deep voice": "🐻", "High voice": "🎵
                 "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢",
                 "Running Out of Steam": "🪫",
                 "Helium Leak": "🎈",
-                "Pitch roulette": "🎰", "Staircase": "🪜"}
+                "Pitch roulette": "🎰", "Staircase": "🪜",
+                "Shouty squeak": "🐭"}

@@ -5685,5 +5685,13 @@
   "Staircase": "Cầu thang",
   "Step up by": "Mỗi bậc lên",
   "big": "lớn",
-  "small": "nhỏ"
+  "small": "nhỏ",
+  "Loudness pitch": "Cao độ theo âm lượng",
+  "Pitch when quiet": "Cao độ khi nói nhỏ",
+  "Pitch when shouting": "Cao độ khi hét",
+  "Quiet talk is": "Nói nhỏ là",
+  "Shouting is": "Hét là",
+  "Shouty squeak": "Hét chít chít",
+  "Squeakier when you shout": "Hét lên là chít chít hơn",
+  "The louder you talk, the higher your voice goes.": "Bạn nói càng to, giọng càng cao."
 }

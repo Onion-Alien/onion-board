@@ -5801,5 +5801,13 @@
   "Staircase": "Стълбище",
   "Step up by": "Стъпка нагоре",
   "big": "голяма",
-  "small": "малка"
+  "small": "малка",
+  "Loudness pitch": "Тон по силата",
+  "Pitch when quiet": "Тон при тихо",
+  "Pitch when shouting": "Тон при вик",
+  "Quiet talk is": "Тихо говорене е",
+  "Shouting is": "Викът е",
+  "Shouty squeak": "Писклив вик",
+  "Squeakier when you shout": "По-писклив, когато викаш",
+  "The louder you talk, the higher your voice goes.": "Колкото по-силно говориш, толкова по-висок става гласът ти."
 }

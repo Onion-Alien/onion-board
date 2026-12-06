@@ -5801,5 +5801,13 @@
   "Staircase": "Portaat",
   "Step up by": "Askeleen koko",
   "big": "iso",
-  "small": "pieni"
+  "small": "pieni",
+  "Loudness pitch": "Sävel äänekkyyden mukaan",
+  "Pitch when quiet": "Sävel hiljaa",
+  "Pitch when shouting": "Sävel huutaessa",
+  "Quiet talk is": "Hiljainen puhe on",
+  "Shouting is": "Huuto on",
+  "Shouty squeak": "Kiljuva huuto",
+  "Squeakier when you shout": "Kimeämpi, kun huudat",
+  "The louder you talk, the higher your voice goes.": "Mitä kovempaa puhut, sitä korkeammalle äänesi nousee."
 }

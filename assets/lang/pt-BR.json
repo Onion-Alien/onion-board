@@ -5801,5 +5801,13 @@
   "Staircase": "Escada",
   "Step up by": "Subir de",
   "big": "grande",
-  "small": "pequeno"
+  "small": "pequeno",
+  "Loudness pitch": "Tom pelo volume",
+  "Pitch when quiet": "Tom falando baixo",
+  "Pitch when shouting": "Tom gritando",
+  "Quiet talk is": "Falar baixo é",
+  "Shouting is": "Gritar é",
+  "Shouty squeak": "Grito fininho",
+  "Squeakier when you shout": "Mais fininho quando você grita",
+  "The louder you talk, the higher your voice goes.": "Quanto mais alto você fala, mais agudo fica seu tom."
 }

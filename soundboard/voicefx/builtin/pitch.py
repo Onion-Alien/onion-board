@@ -124,6 +124,24 @@ class PitchHop(Effect):
               Param("gap", "Pause between words", 40, 400, 100, " ms", 10, ("short", "long")))
 
 
+@register
+class PitchLoud(Effect):
+    """The Pitch effect with its pitch set by how loud you talk: quiet talk low, shouting
+    high and squeaky. Your level (in 5 ms windows) is followed by an envelope that rises in
+    about 50 ms and falls in about 200 ms, then mapped from the quiet level to the loud one
+    onto the quiet pitch to the loud one, a new pitch every block. In a pause (15 dB under
+    the quiet level) it holds the last pitch. It runs before the compressor, so it hears
+    your real level. Its C++ twin is obvoice.cpp's PitchLoud, Pitch's shifter underneath."""
+
+    type = "pitch_loud"
+    name = "Loudness pitch"
+    description = "The louder you talk, the higher your voice goes."
+    params = (Param("quiet", "Pitch when quiet", -12, 12, -3, " st", 0.5, ("lower", "higher")),
+              Param("loud", "Pitch when shouting", -12, 24, 12, " st", 0.5, ("lower", "higher")),
+              Param("quiet_db", "Quiet talk is", -70, -20, -40, " dB", 1, ("whisper", "yell")),
+              Param("loud_db", "Shouting is", -40, 0, -10, " dB", 1, ("whisper", "yell")))
+
+
 # --------------------------------------------------------------------------- growl
 
 

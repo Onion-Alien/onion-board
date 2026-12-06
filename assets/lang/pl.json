@@ -5917,5 +5917,13 @@
   "Staircase": "Schody",
   "Step up by": "Krok w górę o",
   "big": "duży",
-  "small": "mały"
+  "small": "mały",
+  "Loudness pitch": "Wysokość od głośności",
+  "Pitch when quiet": "Wysokość przy cichym",
+  "Pitch when shouting": "Wysokość przy krzyku",
+  "Quiet talk is": "Cicha mowa to",
+  "Shouting is": "Krzyk to",
+  "Shouty squeak": "Piskliwy krzyk",
+  "Squeakier when you shout": "Piszczy bardziej, gdy krzyczysz",
+  "The louder you talk, the higher your voice goes.": "Im głośniej mówisz, tym wyżej idzie twój głos."
 }

@@ -5801,5 +5801,13 @@
   "Staircase": "Trapp",
   "Step up by": "Trinn opp på",
   "big": "stort",
-  "small": "lite"
+  "small": "lite",
+  "Loudness pitch": "Tonehøyde etter lydstyrke",
+  "Pitch when quiet": "Tonehøyde når du er stille",
+  "Pitch when shouting": "Tonehøyde når du roper",
+  "Quiet talk is": "Stille prat er",
+  "Shouting is": "Roping er",
+  "Shouty squeak": "Ropepip",
+  "Squeakier when you shout": "Piper mer når du roper",
+  "The louder you talk, the higher your voice goes.": "Jo høyere du snakker, jo lysere blir stemmen din."
 }

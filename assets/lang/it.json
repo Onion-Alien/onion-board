@@ -5801,5 +5801,13 @@
   "Staircase": "Scala",
   "Step up by": "Sali di",
   "big": "grande",
-  "small": "piccolo"
+  "small": "piccolo",
+  "Loudness pitch": "Tono col volume",
+  "Pitch when quiet": "Tono a voce bassa",
+  "Pitch when shouting": "Tono quando urli",
+  "Quiet talk is": "Parlare piano è",
+  "Shouting is": "Urlare è",
+  "Shouty squeak": "Urlo squittente",
+  "Squeakier when you shout": "Più squittente quando urli",
+  "The louder you talk, the higher your voice goes.": "Più forte parli, più la tua voce sale."
 }

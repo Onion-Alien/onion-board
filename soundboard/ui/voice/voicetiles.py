@@ -43,6 +43,7 @@ def _fx_words() -> dict[str, str]:
             "glitch": _("Glitchy cuts"), "bitcrush": _("8-bit crunch"),
             "chorus": _("Shimmery double"), "flanger": _("Jet swirl"), "wobble": _("Wobbly"),
             "pitch_wave": _("Swings up and down"),
+            "pitch_loud": _("Squeakier when you shout"),
             "echo": _("Echoes"), "polish": _("Studio polish")}
 
 
@@ -109,8 +110,8 @@ VOICE_ICONS = {"Walkie-talkie": "radio", "Old telephone": "speech",
 VOICE_GROUPS = (
     ("funny", _("Funny"), ("Chipmunk", "High voice", "Hothead", "Singing monk",
                            "Underwater", "Drunk", "Rollercoaster", "Running Out of Steam",
-                           "Helium Leak", "Pitch roulette", "Staircase", "Choir", "Goblin",
-                           "Fairy",
+                           "Helium Leak", "Pitch roulette", "Staircase", "Shouty squeak",
+                           "Choir", "Goblin", "Fairy",
                            "Nightcore", "Slowed + reverb", "Cat", "Dog",
                            "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm",
                            "Ear destroyer", "Critter chatter", "Fart", "Drum kit",

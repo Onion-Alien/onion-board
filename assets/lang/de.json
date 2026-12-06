@@ -5801,5 +5801,13 @@
   "Staircase": "Treppe",
   "Step up by": "Stufe nach oben",
   "big": "groß",
-  "small": "klein"
+  "small": "klein",
+  "Loudness pitch": "Lautstärke-Tonhöhe",
+  "Pitch when quiet": "Tonhöhe, wenn leise",
+  "Pitch when shouting": "Tonhöhe beim Schreien",
+  "Quiet talk is": "Leises Reden ist",
+  "Shouting is": "Schreien ist",
+  "Shouty squeak": "Schrei-Quietscher",
+  "Squeakier when you shout": "Quietschiger, wenn du schreist",
+  "The louder you talk, the higher your voice goes.": "Je lauter du sprichst, desto höher wird deine Stimme."
 }

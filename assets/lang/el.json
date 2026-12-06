@@ -5801,5 +5801,13 @@
   "Staircase": "Σκάλα",
   "Step up by": "Ανέβασμα κατά",
   "big": "μεγάλο",
-  "small": "μικρό"
+  "small": "μικρό",
+  "Loudness pitch": "Τόνος με την ένταση",
+  "Pitch when quiet": "Τόνος όταν μιλάς σιγά",
+  "Pitch when shouting": "Τόνος όταν φωνάζεις",
+  "Quiet talk is": "Σιγανή ομιλία είναι",
+  "Shouting is": "Φωνή είναι",
+  "Shouty squeak": "Τσιριχτή φωνάρα",
+  "Squeakier when you shout": "Τσιρίζει πιο πολύ όταν φωνάζεις",
+  "The louder you talk, the higher your voice goes.": "Όσο πιο δυνατά μιλάς, τόσο πιο ψηλά πάει η φωνή σου."
 }

@@ -5917,5 +5917,13 @@
   "Staircase": "Schodiště",
   "Step up by": "Krok nahoru o",
   "big": "velký",
-  "small": "malý"
+  "small": "malý",
+  "Loudness pitch": "Výška podle hlasitosti",
+  "Pitch when quiet": "Výška potichu",
+  "Pitch when shouting": "Výška při křiku",
+  "Quiet talk is": "Tichá řeč je",
+  "Shouting is": "Křik je",
+  "Shouty squeak": "Pištivý křik",
+  "Squeakier when you shout": "Při křiku víc pištíš",
+  "The louder you talk, the higher your voice goes.": "Čím hlasitěji mluvíš, tím výš tvůj hlas jde."
 }

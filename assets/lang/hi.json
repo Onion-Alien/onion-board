@@ -5801,5 +5801,13 @@
   "Staircase": "सीढ़ियाँ",
   "Step up by": "इतना ऊपर चढ़ें",
   "big": "बड़ा",
-  "small": "छोटा"
+  "small": "छोटा",
+  "Loudness pitch": "आवाज़ के हिसाब से पिच",
+  "Pitch when quiet": "धीमे बोलने पर पिच",
+  "Pitch when shouting": "चिल्लाने पर पिच",
+  "Quiet talk is": "धीमी बात है",
+  "Shouting is": "चिल्लाना है",
+  "Shouty squeak": "चीखती चूँ-चूँ",
+  "Squeakier when you shout": "चिल्लाने पर और पतली",
+  "The louder you talk, the higher your voice goes.": "जितना ज़ोर से बोलोगे, आवाज़ उतनी ऊँची होगी।"
 }

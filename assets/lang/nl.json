@@ -5801,5 +5801,13 @@
   "Staircase": "Trap",
   "Step up by": "Stap omhoog van",
   "big": "groot",
-  "small": "klein"
+  "small": "klein",
+  "Loudness pitch": "Toonhoogte op volume",
+  "Pitch when quiet": "Toonhoogte als je zacht praat",
+  "Pitch when shouting": "Toonhoogte als je schreeuwt",
+  "Quiet talk is": "Zacht praten is",
+  "Shouting is": "Schreeuwen is",
+  "Shouty squeak": "Piepschreeuw",
+  "Squeakier when you shout": "Pieperiger als je schreeuwt",
+  "The louder you talk, the higher your voice goes.": "Hoe harder je praat, hoe hoger je stem gaat."
 }

@@ -5801,5 +5801,13 @@
   "Staircase": "Hagdan",
   "Step up by": "Taas ng bawat hakbang",
   "big": "malaki",
-  "small": "maliit"
+  "small": "maliit",
+  "Loudness pitch": "Pitch ayon sa lakas",
+  "Pitch when quiet": "Pitch kapag tahimik",
+  "Pitch when shouting": "Pitch kapag sumisigaw",
+  "Quiet talk is": "Ang mahinang salita ay",
+  "Shouting is": "Ang pagsigaw ay",
+  "Shouty squeak": "Sigaw na matinis",
+  "Squeakier when you shout": "Mas matinis kapag sumisigaw ka",
+  "The louder you talk, the higher your voice goes.": "Habang lumalakas ang boses mo, tumataas ang pitch nito."
 }

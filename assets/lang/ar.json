@@ -6265,5 +6265,13 @@
   "Staircase": "الدَّرَج",
   "Step up by": "اصعد بمقدار",
   "big": "كبير",
-  "small": "صغير"
+  "small": "صغير",
+  "Loudness pitch": "حدّة حسب الصوت",
+  "Pitch when quiet": "الحدّة عند الهدوء",
+  "Pitch when shouting": "الحدّة عند الصراخ",
+  "Quiet talk is": "الكلام الهادئ عند",
+  "Shouting is": "الصراخ عند",
+  "Shouty squeak": "صرير الصراخ",
+  "Squeakier when you shout": "يصير أرفع حين تصرخ",
+  "The louder you talk, the higher your voice goes.": "كلما علا صوتك، ارتفعت حدّته."
 }

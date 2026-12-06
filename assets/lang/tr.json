@@ -5801,5 +5801,13 @@
   "Staircase": "Merdiven",
   "Step up by": "Adım büyüklüğü",
   "big": "büyük",
-  "small": "küçük"
+  "small": "küçük",
+  "Loudness pitch": "Sese göre perde",
+  "Pitch when quiet": "Sessizken perde",
+  "Pitch when shouting": "Bağırırken perde",
+  "Quiet talk is": "Sessiz konuşma:",
+  "Shouting is": "Bağırma:",
+  "Shouty squeak": "Ciyak ciyak bağırış",
+  "Squeakier when you shout": "Bağırınca daha ciyak",
+  "The louder you talk, the higher your voice goes.": "Ne kadar yüksek sesle konuşursan sesin o kadar incelir."
 }

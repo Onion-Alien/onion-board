@@ -5685,5 +5685,13 @@
   "Staircase": "บันได",
   "Step up by": "ขึ้นทีละ",
   "big": "มาก",
-  "small": "น้อย"
+  "small": "น้อย",
+  "Loudness pitch": "พิตช์ตามความดัง",
+  "Pitch when quiet": "พิตช์ตอนพูดเบา",
+  "Pitch when shouting": "พิตช์ตอนตะโกน",
+  "Quiet talk is": "พูดเบาอยู่ที่",
+  "Shouting is": "ตะโกนอยู่ที่",
+  "Shouty squeak": "ตะโกนเสียงแหลม",
+  "Squeakier when you shout": "แหลมขึ้นเมื่อตะโกน",
+  "The louder you talk, the higher your voice goes.": "ยิ่งพูดดัง เสียงก็ยิ่งสูง"
 }

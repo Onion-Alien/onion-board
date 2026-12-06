@@ -5685,5 +5685,13 @@
   "Staircase": "계단",
   "Step up by": "올라가는 폭",
   "big": "크게",
-  "small": "작게"
+  "small": "작게",
+  "Loudness pitch": "음량 피치",
+  "Pitch when quiet": "조용할 때 피치",
+  "Pitch when shouting": "소리칠 때 피치",
+  "Quiet talk is": "조용한 말소리 기준",
+  "Shouting is": "소리치기 기준",
+  "Shouty squeak": "꽥꽥 고함",
+  "Squeakier when you shout": "소리칠수록 더 삑삑",
+  "The louder you talk, the higher your voice goes.": "크게 말할수록 목소리가 더 높아져요."
 }

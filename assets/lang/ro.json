@@ -5917,5 +5917,13 @@
   "Staircase": "Scară",
   "Step up by": "Urcă cu",
   "big": "mare",
-  "small": "mic"
+  "small": "mic",
+  "Loudness pitch": "Ton după volum",
+  "Pitch when quiet": "Ton când vorbești încet",
+  "Pitch when shouting": "Ton când strigi",
+  "Quiet talk is": "Vorbitul încet e",
+  "Shouting is": "Strigătul e",
+  "Shouty squeak": "Strigăt chițăit",
+  "Squeakier when you shout": "Mai chițăit când strigi",
+  "The louder you talk, the higher your voice goes.": "Cu cât vorbești mai tare, cu atât vocea ta urcă mai sus."
 }

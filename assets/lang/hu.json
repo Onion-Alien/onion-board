@@ -5801,5 +5801,13 @@
   "Staircase": "Lépcső",
   "Step up by": "Lépés felfelé",
   "big": "nagy",
-  "small": "kicsi"
+  "small": "kicsi",
+  "Loudness pitch": "Hangerő szerinti hangmagasság",
+  "Pitch when quiet": "Hangmagasság halkan",
+  "Pitch when shouting": "Hangmagasság kiabáláskor",
+  "Quiet talk is": "Halk beszéd:",
+  "Shouting is": "Kiabálás:",
+  "Shouty squeak": "Visító kiabálás",
+  "Squeakier when you shout": "Kiabálva visítósabb",
+  "The louder you talk, the higher your voice goes.": "Minél hangosabban beszélsz, annál magasabb lesz a hangod."
 }
