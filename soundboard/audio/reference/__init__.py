@@ -894,7 +894,11 @@ def _cb_out(self, key, outdata, frames, status):
     """The output callback as it was: with no native engine Python mixes the block
     (the app's own leaves it silent), else the app's lane control and tracking."""
     if self.native is not None:
-        return APP_CB_OUT(self, key, outdata, frames, status)
+        APP_CB_OUT(self, key, outdata, frames, status)
+        skip = getattr(self, "_legacy_skip", None)
+        if skip is not None:
+            skip(key, frames)
+        return None
     self._cb_seen(key)
     if is_xrun(status):
         self.xruns[key] += 1

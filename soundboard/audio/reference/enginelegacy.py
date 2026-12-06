@@ -682,7 +682,6 @@ class LegacyFeeds:
             rs = self._rs_sent = StreamResampler(r["main"], r["mon"])
             self.ring_sent.configure(r["mon"])
         self.ring_sent.write(rs(np.zeros((frames, CH), np.float32) if mix is None else mix))
-        self._native_sent(mix, frames)
 
     def _reconfigure_mic_resamplers(self):
         r = self.rates
@@ -746,9 +745,8 @@ class LegacyFeeds:
         except Exception:  # noqa: BLE001
             return None
 
-    def _native_track(self, out: str, frames: int):
-        from soundboard.audio.enginenative import EngineNative
-        EngineNative._native_track(_any(self), out, frames)
+    def _legacy_skip(self, out: str, frames: int):
+        """(a native lane played `out`'s block) What the old rings hold for it is dropped."""
         if out == "main":
             if self.main_direct:
                 self.fifo_direct.read(frames)

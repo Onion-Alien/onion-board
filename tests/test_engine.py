@@ -217,10 +217,10 @@ def test_callback_exception_is_contained_counted_and_logged(caplog, monkeypatch)
     e = engine_with("main")
     e.play("a", tone(), 1.0)
 
-    def broken(out, frames):
-        raise RuntimeError("tracking broke")
+    def broken(out):
+        raise RuntimeError("the lane's set-up broke")
 
-    monkeypatch.setattr(e, "_native_track", broken)
+    monkeypatch.setattr(e, "_native_lane", broken)
     out = np.ones((480, 2), np.float32)
     with caplog.at_level("ERROR"):
         for _ in range(3):

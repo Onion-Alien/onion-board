@@ -114,10 +114,8 @@ class EngineBus:
         native: Any
 
         def _native_lane(self, out: str) -> None: ...
-        def _native_track(self, out: str, frames: int) -> None: ...
         def _native_mic(self, x: np.ndarray, main: bool, obs: bool,
                         mon: bool = False) -> None: ...
-        def _native_sent(self, mix: np.ndarray | None, frames: int) -> None: ...
         def direct_stream(self) -> Any: ...
 
     # Each PortAudio callback is a thin guard around the real work: an exception that
@@ -149,7 +147,7 @@ class EngineBus:
     def _cb_out(self, key, outdata, frames, status):
         """Output `key`'s block: its native lane plays it, on its own stream on the same
         device (or, for what's sent into the mic effect, the native mic pump). This stream
-        stays silent and is the clock Python keeps each sound's place by (_native_track).
+        stays silent; the lane keeps each sound's place (EngineNative.native_places).
         No native engine (its DLL didn't load): silence, said once (Engine.__init__)."""
         self._cb_seen(key)
         if is_xrun(status):
@@ -160,7 +158,6 @@ class EngineBus:
                 self._direct_mic_gain()   # (the mic effect's own level for the real mic)
             else:
                 self._native_lane(key)
-            self._native_track(key, frames)
         except Exception as e:  # noqa: BLE001
             self._guard(key, e)
 
@@ -210,11 +207,6 @@ class EngineBus:
         """The send device is playing, so the headphones can hear its mix (_mon_sent)."""
         return (self.MON_SENT and self.main_stream is not None
                 and time.monotonic() - self._last_cb["main"] < self.SENT_STALE_S)
-
-    def _feed_sent(self, mix: np.ndarray | None, frames: int):
-        """The send lane's block of what's sent (None: silence) on its way to the
-        headphones' lane (enginenative)."""
-        self._native_sent(mix, frames)
 
     def device_delay(self) -> float | None:
         """Seconds your mic and send device add on their own (what the drivers report,

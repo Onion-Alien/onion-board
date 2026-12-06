@@ -554,6 +554,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             eng = ref()
             if eng is None:
                 return
+            eng.native_places()   # (where the lanes have them now)
             with eng._ahead_lock:
                 if eng._shut:
                     eng._ahead_on = eng._ahead_idle = False
@@ -817,6 +818,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         """sid -> (progress 0..1, paused) of the newest voice for that sound."""
         res = {}
         self._sweep()   # the UI polls this: a finished preview's audio goes here
+        self.native_places()   # (where the lanes have the sounds now)
         with self.lock:
             self.voices = tuple(v for v in self.voices if not v.finished)
             for v in self.voices:

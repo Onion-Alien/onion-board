@@ -775,6 +775,25 @@ def engine_for(outs=("main", "mon", "obs")):
     return e
 
 
+def lane_engine(outs=("main", "mon", "obs")):
+    """An engine whose outputs play on the DLL's lanes, pulled by the test (lane_block)."""
+    e = engine_for(outs)
+    n = nativeengine.NativeEngine(LIBS)
+    n.close()
+    for o in outs:
+        heard(n, nativeengine.LANES[o])
+    e.native = n
+    return e, n
+
+
+def lane_block(e, n, out):
+    """A block of `out`'s lane, then Python reads where it left the sounds."""
+    assert e._native_ok(out)
+    y = n.render(nativeengine.LANES[out], B)
+    e.native_places()
+    return y
+
+
 @needs_dll
 @pytest.mark.parametrize("out", ["main", "mon", "obs"])
 def test_a_whole_output_is_the_python_one(out):
@@ -1355,24 +1374,31 @@ def test_a_play_take_is_the_python_one(out):
 
 @pytest.mark.parametrize("speed", [0.1, 0.5, 1.0, 1.00005, 1.3, 4.0, 10.0, 40.0])
 @pytest.mark.parametrize("loop", [False, True])
-def test_python_tracks_a_voice_at_the_live_speed_where_its_render_would(speed, loop):
-    """While a lane plays an output, Python only moves each voice on (_native_track): to
-    the same place, and the same end, as its own mixing would."""
-    mixed, tracked = Engine(), Engine()
-    for e in (mixed, tracked):
-        e.mon_stream = FakeStream()
-        e.names["mon"] = "fake mon"
-        e.sound_speed = speed
-    x = tone(0.2)
-    vm = mixed.play("pad", x, 1.0, loop=loop)
-    vt = tracked.play("pad", x, 1.0, loop=loop)
-    vf = tracked.play("beep:preview", x, 1.0)   # (the app's own: always speed 1)
-    for _ in range(int(0.3 * SR) // B):
-        mixed._render("mon", B)
-        tracked._native_track("mon", B)
-        assert vt.pos["mon"] == pytest.approx(vm.pos["mon"], abs=1e-6)
-        assert ("mon" in vt.done) == ("mon" in vm.done)
-    assert vf.pos["mon"] == len(x) or "mon" in vf.done
+@needs_dll
+def test_python_reads_each_voice_where_its_render_would_have_it(speed, loop):
+    """While a lane plays an output, Python keeps no place of its own: it reads the
+    lane's (native_places), at the live speed the same place and the same end as its own
+    mixing would have."""
+    mixed = engine_for(("mon",))
+    tracked, n = lane_engine(("mon",))
+    try:
+        for e in (mixed, tracked):
+            e.sound_speed = speed
+        x = tone(0.2)
+        vm = mixed.play("pad", x, 1.0, loop=loop)
+        vt = tracked.play("pad", x, 1.0, loop=loop)
+        vf = tracked.play("beep:preview", x, 1.0)   # (the app's own: always speed 1)
+        for _ in range(int(0.3 * SR) // B):
+            mixed._render("mon", B)
+            lane_block(tracked, n, "mon")
+            n_ = len(x)
+            want = vm.pos["mon"] % n_ if loop else vm.pos["mon"]
+            got = vt.pos["mon"] % n_ if loop else vt.pos["mon"]
+            assert got == pytest.approx(want, abs=0.05) or ("mon" in vm.done and "mon" in vt.done)
+            assert ("mon" in vt.done) == ("mon" in vm.done)
+        assert "mon" in vf.done
+    finally:
+        n.close()
 
 
 # ------------------------------------------------------------------- the routing
@@ -1411,6 +1437,12 @@ class FakeNative:
 
     def peak(self, lane):
         return 0.25
+
+    def meter(self, lane):
+        return 0.25, 0.125
+
+    def where(self, lane, handles):
+        return np.full(len(handles), nativeengine.WHERE_QUEUED, np.float32)
 
     def active(self, lane, on):
         self.on[lane] = on
@@ -1474,51 +1506,84 @@ def block(e, out):
     return o
 
 
+def tick(e, out):
+    """A block, then the UI's tick (what the lanes hold is read then)."""
+    o = block(e, out)
+    e.native_tick()
+    return o
+
+
 # ------------------------------------------------------------------- Python not mixing
 
-def test_while_a_lane_plays_python_mixes_nothing_but_keeps_every_place(monkeypatch):
+def test_while_a_lane_plays_python_mixes_nothing(monkeypatch):
     e = engine_native()
-    v = e.play("pad", tone(), 1.0)
-    looped = e.play("loop", tone(0.05), 1.0, loop=True)
+    e.play("pad", tone(), 1.0)
     for out in ("main", "mon", "obs"):
         block(e, out)          # (Python fades out over this one)
     mixed = []
     for name in ("_main", "_mon", "_obs", "_render"):
         monkeypatch.setattr(e, name, lambda *a, _n=name, **k: mixed.append(_n))
     for out in ("main", "mon", "obs"):
-        for k in range(2, 6):
+        for _ in range(2, 6):
             assert not block(e, out).any()
-            assert v.pos[out] == k * B
         assert e.native.heard(nativeengine.LANES[out])
-        n = len(looped.data[out])
-        assert 0 <= looped.pos[out] < n and out not in looped.done   # wrapped, still on
     assert not mixed
+    e.native_tick()
     assert min(e.level_main, e.level_mon, e.level_obs) >= 0.25   # (the lane's peak)
 
 
-def test_a_one_shot_ends_on_pythons_side_while_the_lane_plays_it():
-    e = engine_native()
-    v = e.play("pad", tone(0.03), 1.0)
-    for _ in range(int(0.03 * SR) // B + 3):
-        block(e, "mon")
-    assert "mon" in v.done and v.pos["mon"] == len(v.data["mon"])
+@needs_dll
+def test_python_reads_every_place_from_the_lanes():
+    e, n = lane_engine()
+    try:
+        v = e.play("pad", tone(), 1.0)
+        looped = e.play("loop", tone(0.05), 1.0, loop=True)
+        for out in ("main", "mon", "obs"):
+            for k in range(1, 6):
+                lane_block(e, n, out)
+                assert v.pos[out] == pytest.approx(k * B, abs=0.05)
+            m = len(looped.data[out])
+            assert 0 <= looped.pos[out] < m and out not in looped.done   # wrapped, still on
+    finally:
+        n.close()
 
 
-def test_a_paused_or_stopped_voice_is_tracked_too():
-    e = engine_native()
-    v = e.play("pad", tone(), 1.0)
-    block(e, "mon")
-    block(e, "mon")
-    v.paused = True
-    at = v.pos["mon"]
-    block(e, "mon")
-    assert v.pos["mon"] == at and v.gate["mon"] == 0.0
-    v.paused = False
-    block(e, "mon")
-    assert v.pos["mon"] == at + B
-    v.stopping = True
-    block(e, "mon")
-    assert "mon" in v.done
+@needs_dll
+def test_a_one_shot_ends_on_pythons_side_when_the_lane_ends_it():
+    e, n = lane_engine(("mon",))
+    try:
+        v = e.play("pad", tone(0.03), 1.0)
+        for _ in range(int(0.03 * SR) // B + 3):
+            lane_block(e, n, "mon")
+        assert "mon" in v.done and v.pos["mon"] == len(v.data["mon"])
+        assert e.playing() == {}
+    finally:
+        n.close()
+
+
+@needs_dll
+def test_a_paused_or_stopped_voice_is_read_too():
+    e, n = lane_engine(("mon",))
+    try:
+        v = e.play("pad", tone(), 1.0)
+        lane_block(e, n, "mon")
+        lane_block(e, n, "mon")
+        e.pause_all(True)
+        at = v.pos["mon"]
+        for _ in range(3):   # (its fade to silence: held after)
+            lane_block(e, n, "mon")
+        held = v.pos["mon"]
+        assert at <= held <= at + 3 * B
+        lane_block(e, n, "mon")
+        assert v.pos["mon"] == held
+        e.pause_all(False)
+        lane_block(e, n, "mon")
+        assert v.pos["mon"] == pytest.approx(held + B, abs=0.05)
+        v.stopping = True
+        e.native_places()
+        assert "mon" in v.done
+    finally:
+        n.close()
 
 
 def test_the_rings_python_would_read_are_drained_while_the_lane_plays():
@@ -1579,16 +1644,16 @@ def test_what_reads_the_send_mix_gets_the_lanes_blocks(reader):
     else:
         e.main_tap = []
     for _ in range(4):
-        block(e, "main")
+        tick(e, "main")
     assert e.native.heard(SEND)   # the lane is heard ...
     assert {c[1]: c[2] for c in e.native.did("params")}[SEND].tap
     read = e._rec_buf if reader == "rec" else e.main_tap
     n = len(read)
-    block(e, "main")
+    tick(e, "main")
     assert len(read) == n + 1 and float(read[-1].max()) == 0.25   # ... and its blocks come back
     if reader == "rec":   # (10 blocks long: done, as Python's own recording ends)
         for _ in range(12):
-            block(e, "main")
+            tick(e, "main")
         assert e._rec_buf is None and e._rec_done is not None
 
 
@@ -1768,6 +1833,7 @@ def test_the_playing_meter_comes_from_the_lane():
         block(e, "main")
     e.level_play = 0.0
     block(e, "main")
+    e.native_tick()   # (the UI's tick reads the meters)
     assert e.native.heard(SEND) and e.level_play == pytest.approx(0.125)
 
 
@@ -2041,7 +2107,8 @@ def test_the_headphones_hear_the_pad_from_the_dll():
         at = -int(0.003 * SR)
         np.testing.assert_allclose(np.concatenate(dll)[2 * B:],
                                    x[at + 2 * B:at + 4800] * 0.5 * 0.7, atol=1e-5)
-        assert v.pos["mon"] == 4800
+        e.native_places()
+        assert v.pos["mon"] == pytest.approx(4800, abs=0.05)
     finally:
         n.close()
 
@@ -2108,9 +2175,11 @@ def test_every_way_of_hearing_yourself_is_the_python_one(mode):
             e.feed_radio(radio[sl])
             e.feed_aux(src, prog[sl])
             e._mic(mic[sl])
-            if mode == "sent":   # what's sent made by EngineBus: both rings get it
-                e._last_cb["main"] = time.monotonic()
-                e._main(np.zeros((B, 2), np.float32), B)
+            if mode == "sent":   # what's sent made by EngineBus, into the headphones' ring
+                e._last_cb["main"] = time.monotonic()   # (as the send lane hands it over)
+                sent = np.zeros((B, 2), np.float32)
+                e._main(sent, B)
+                n.write(HEAR, nativeengine.RING_SENT, sent)
             assert e._native_ok("mon") and e._nat_mon == mode
             o = np.zeros((B, 2), np.float32)
             e._mon(o, B)
@@ -2178,7 +2247,9 @@ def test_what_reads_the_send_mix_gets_exactly_what_the_send_lane_played():
             e.feed_aux(src, prog[sl])
             assert e._native_ok("main")
             played.append(n.render(SEND, B))
-            e._native_track("main", B)
+            if i == 0 or i % 7 == 0:   # (the UI's tick: what came before the first is dropped)
+                e.native_tick()
+        e.native_tick()
         lane = np.concatenate(played[1:])
         np.testing.assert_array_equal(np.concatenate(e.main_tap), lane)
         rec, rate = e.rec_done

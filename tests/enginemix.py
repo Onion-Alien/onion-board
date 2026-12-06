@@ -1,9 +1,9 @@
 """What an Engine plays, read in a test.
 
 Every Engine in the tests plays on the real native engine (tests/conftest.py). An output's
-stream only keeps time; its lane mixes the sound. mix() runs one block of an output as its
-device would (the stream's callback: the lane set up as the output is now, every sound's
-place moved on) and has the lane, pulled so no device is needed, make that block.
+stream's callback sets its lane up; the lane mixes the sound and keeps each sound's place.
+mix() runs one block of an output as its device would (the callback, then the lane, pulled
+so no device is needed, makes that block), then what the UI's tick reads (native_tick).
 Straight into the mic (main_direct), the send lane's block is the mic pump's instead.
 
 A test that takes the `reference_mixers` fixture has Python's block mixers instead
@@ -37,6 +37,7 @@ def mix(e, out: str, outdata: np.ndarray, frames: int | None = None,
         nat.pull(lane)
     e._cb_out(out, outdata, frames, None if status is _DIRECT else status)
     outdata[:frames] = nat.render(lane, frames)
+    e.native_tick()   # (the UI's tick: where the lane left the sounds, its meters, a take)
     return outdata
 
 
@@ -55,6 +56,7 @@ def _pump(e, outdata: np.ndarray, frames: int) -> np.ndarray:
         e.native.active(link.lane, True)
     outdata[:frames] = e.native.render(link.lane, frames)
     link.track(frames)
+    e.native_tick()
     return outdata
 
 

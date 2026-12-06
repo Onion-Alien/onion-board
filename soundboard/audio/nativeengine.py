@@ -6,7 +6,7 @@ failed() says why). It has three lanes, one per output: the send device
 and runs the whole chain (the reference it's tested against: soundboard.audio.reference):
 the pad sounds, the radio, captured programs and your mic pushed into its rings, the EQ,
 the voice chat shaping, ducking, mono, the limiters. The Python stream keeps running
-underneath it, silent: Python only keeps each sound's place by it (Engine._native_track).
+underneath it, silent; each lane keeps its sounds' places (where) and meters (meter).
 
 The DLL plays straight from each sound's own array: nothing is copied. This keeps each array
 alive until the DLL says it let go of it (a sound that's played on is unloaded after
@@ -29,7 +29,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 21
+ABI = 22
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -44,6 +44,7 @@ NLANES = LANE_COPY + MAX_COPIES
 LANES = {"main": LANE_SEND, "mon": LANE_HEAR, "obs": LANE_STREAM}
 RING_RADIO, RING_MIC, RING_AUX = 0, 1, 2
 RING_SENT = RING_AUX + 32   # what's sent, for headphones that hear it (Hear what they hear)
+WHERE_ENDED, WHERE_QUEUED = -1.0, -2.0   # (where())
 MAX_AUX = 32           # captured programs with a ring of their own
 F_LOOP, F_PREVIEW, F_PAUSED, F_FIXED, F_STAGED, F_LINE = 1, 2, 4, 8, 16, 32
 MAX_LINE = 256       # points in a sound's volume line a lane plays (more: thinned first)
@@ -111,7 +112,7 @@ class Params(ctypes.Structure):
         ("live", BusLive * 2), ("take", c_int), ("take_radio", c_float),
         ("tap", c_int), ("sent", c_float), ("play_radio", c_float),
         ("play_aux", c_float * MAX_AUX), ("out_late", c_int), ("copies", c_int),
-        ("mic_apart", c_int), ("pad4_", c_int),
+        ("mic_apart", c_int), ("hear_sent", c_int),
     ]
 
     def __init__(self, **kw):
@@ -244,6 +245,8 @@ def _declare(lib):
         ("ob_mp_quiet", [i, i], None),
         ("ob_mp_quiet_take", [vp], f),
         ("ob_eng_frames", [i], i64),
+        ("ob_eng_meter", [i, vp], i),
+        ("ob_eng_where", [i, vp, i, vp], i),
         ("ob_howl_new", [i], vp),
         ("ob_howl_free", [vp], None),
         ("ob_howl_reset", [vp], None),
@@ -771,14 +774,14 @@ class NativeEngine:
         out["callback_us"] = [int(v) for v in a[len(self.LANE_COUNTERS):n]]
         return out
 
-    def take(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+    def take(self, lane: int, frames: int = 1 << 19) -> np.ndarray:
         """Up to `frames` of the play take `lane` recorded since the last call ((n, 2)
         float32 at RATE; Params.take). From one thread at a time."""
         buf = self._scratch("take", frames)
         n = self.hold.ob_eng_take(lane, buf.ctypes.data, frames, None)
         return buf[:n].copy()   # (just what came: a recording keeps every one)
 
-    def tap(self, lane: int, frames: int = 1 << 14) -> np.ndarray:
+    def tap(self, lane: int, frames: int = 1 << 19) -> np.ndarray:
         """Up to `frames` of what `lane` played since the last call ((n, 2) float32 at RATE,
         as it made it: Params.tap). From one thread at a time."""
         buf = self._scratch("tap", frames)
@@ -942,6 +945,22 @@ class NativeEngine:
     def frames(self, lane: int) -> int:
         """Frames the lane has mixed since it was made (-1: never made): its clock."""
         return int(self.hold.ob_eng_frames(lane))
+
+    def meter(self, lane: int) -> tuple[float, float]:
+        """(the loudest the lane played, the loudest of what played before the mic) since
+        the last call: the meters, read when the UI draws them."""
+        a = (c_float * 2)()
+        self.hold.ob_eng_meter(lane, ctypes.addressof(a))
+        return float(a[0]), float(a[1])
+
+    def where(self, lane: int, handles) -> np.ndarray:
+        """Where voices `handles` are on `lane` as its last block left them: 0..1 of the way
+        through, WHERE_ENDED (ended, refused or let go of) or WHERE_QUEUED (not started)."""
+        h = np.ascontiguousarray(handles, np.uint32)
+        out = np.empty(len(h), np.float32)
+        if len(h):
+            self.hold.ob_eng_where(lane, h.ctypes.data, len(h), out.ctypes.data)
+        return out
 
     def mic_stats(self) -> dict[str, int]:
         a = (c_int64 * 9)()
