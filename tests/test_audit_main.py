@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
 
 from conftest import loose_look, said
 from soundboard.audio import appaudio
+from soundboard.audio.engine import SR
 from soundboard.core import autostart
 from soundboard.sounds import library
 from soundboard.online import net
@@ -17,7 +18,6 @@ from soundboard.ui.setup import chatguide
 from soundboard.ui.window import responsive
 from soundboard.ui.window import importcontrol, playbackcontrol
 from soundboard.ui.sounds.dialogs import EditDialog
-from soundboard.ui.window import mainwindow as main
 from soundboard.ui.kit import worker
 from test_trim_updates_autostart import FakeReg
 
@@ -193,7 +193,7 @@ def test_a_long_sounds_effects_preview_renders_only_what_plays_first(window, qap
     from tests.conftest import process_events
     monkeypatch.setattr(playbackcontrol, "PREVIEW_WHOLE_S", 2)
     monkeypatch.setattr(playbackcontrol, "PREVIEW_S", 1)
-    long_ = np.zeros((5 * main.SR, 2), np.int16)
+    long_ = np.zeros((5 * SR, 2), np.int16)
     window.audio["s0"] = long_
     monkeypatch.setattr(playbackcontrol, "load_original", lambda m: long_)
     monkeypatch.setattr(library, "render_cached", lambda *a, **k: pytest.fail("whole render"))
@@ -202,7 +202,7 @@ def test_a_long_sounds_effects_preview_renders_only_what_plays_first(window, qap
         (sid, len(data))))
     assert window.playctl.preview("s0", fx={"pitch": 5}) == "rendering"
     assert process_events(qapp, lambda: played, timeout=10)
-    assert played == [("s0~fx:preview", main.SR)]
+    assert played == [("s0~fx:preview", SR)]
 
 
 def test_a_newer_preview_stops_the_render_still_going(window, monkeypatch):

@@ -58,6 +58,10 @@ _KIND = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 2, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16, 1
          41, 42)
 SLOT = {t: k for k, t in enumerate(SLOTS)}
 K_OUTPUT = 9
+# the kinds whose C++ effect delays the voice (obvoice.cpp's latency() overrides: Dist,
+# Pitch and its four pitch voices, Polish, Harmony); every other kind's latency is 0
+_DELAY_KINDS = frozenset((3, 7, 19, 22, 39, 40, 41, 42))
+DELAYS = frozenset(t for t, k in zip(SLOTS, _KIND) if k in _DELAY_KINDS)
 MAXP = 12      # settings of one effect (obvoice.cpp MAXP)
 MAX_LAYERS = 8   # mixed-in voices the pump's chain runs (obvoice.cpp MAXL)
 MAXCALLS = 256   # arrays in one bank (obvoice.cpp MAXCALLS)

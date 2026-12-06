@@ -211,7 +211,7 @@ class VoiceFxCards(_Base):
         for t, r in self.rows.items():
             if not r.chk.isChecked():
                 continue
-            if r.cls.latency is voicefx.Effect.latency:
+            if r.cls.latency is voicefx.Effect.latency and t not in voicefx.native.DELAYS:
                 continue   # never delays the voice: no throwaway effect to ask (Robot's ~1 ms)
             st = r.state()
             key = (t, tuple(sorted(st.items())))
