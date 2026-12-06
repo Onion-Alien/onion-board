@@ -10,7 +10,7 @@
 // both already share (native/dsp/obdsp.cpp: the compressor, echo line, reverb, chorus,
 // waveshaper, splice search, cubic read, YIN, wobble, flanger, bit crusher, vocoder, the
 // monk's buzz, de-esser and limiter). tests/test_nativevoice.py holds each to
-// its Python twin on the same input.
+// its saved output (tests/golden/nativevoice.json).
 //
 // Two ways in: one effect at a time (ob_vfx_*: the Python effect hands its block to its
 // twin, with its settings, on the mic's thread), or a whole chain (ob_vc_*: the mic effect's
@@ -113,7 +113,7 @@ template <class T> T *take(size_t n) {
     return p;
 }
 
-// a float32 ramp: numpy.linspace(a, b, n + 1, dtype=float32)[1:] (parts._glide's)
+// a float32 ramp: numpy.linspace(a, b, n + 1, dtype=float32)[1:]
 void glide(double a, double b, int n, float *out) {
     double step = (b - a) / (double)n;
     for (int i = 0; i < n; ++i)
@@ -122,7 +122,7 @@ void glide(double a, double b, int n, float *out) {
         out[n - 1] = f32(b);
 }
 
-// a float32 glide or a float32 constant, as parts._glide gives either
+// a float32 glide or a float32 constant
 struct Glide32 {
     bool ramp = false;
     float v = 0;
@@ -383,7 +383,7 @@ void matched(int kind, double f0, double gain_db, double rate, double q, double 
 }
 
 // ------------------------------------------------------------------ filters with memory
-// dsp.SmoothSos as parts._Filter runs it: the state in double, rounded to float32 after
+// dsp.SmoothSos as an effect's filter runs it: the state in double, rounded to float32 after
 // each block; a new design crossfades over FADE samples from the old one, each with its own
 // memory; one that comes in mid-fade waits for the fade to end.
 
@@ -478,7 +478,7 @@ void smooth_run(Smooth &f, const float *x, float *y, int n, int id, const Sos *d
     }
 }
 
-// parts._Filter: redesigned when its key changes
+// An effect's filter: redesigned when its key changes
 struct Filt {
     double key[MAXP];
     int nkey = -1;           // -1: never run
@@ -612,7 +612,7 @@ struct Fft {
 };
 
 // ------------------------------------------------------------------ the formant stage
-// pitch._Stft + pitch._Stage + pitch._envelope_shift: the voice's envelope moved by a factor
+// STFT, stage and envelope shift: the voice's envelope moved by a factor
 
 struct Stage {
     int n = 0, hop = 0, bins = 0, lifter = 0, xf = 1;
@@ -862,7 +862,7 @@ struct Tone : Effect {
             f.none = !any;
             if (any) {
                 double rows[4][6];
-                matched(EQ_LOWSHELF, 160, rate, b, 0.707, rows[0]);   // (parts._biquad: q 0.707)
+                matched(EQ_LOWSHELF, 160, rate, b, 0.707, rows[0]);   // (q 0.707)
                 matched(EQ_PEAK, 1000, rate, m, 1.0, rows[1]);
                 matched(EQ_PEAK, 2500, rate, pr, 1.0, rows[2]);
                 matched(EQ_HIGHSHELF, 6000, rate, t, 0.707, rows[3]);
@@ -979,7 +979,7 @@ struct Radio : Effect {
     }
 };
 
-// parts._Oversampled's lowpass: a Kaiser-windowed sinc, TAPS long
+// The oversampling lowpass: a Kaiser-windowed sinc, TAPS long
 constexpr int OS_TAPS = 48, OS_FACTOR = 4;
 
 double bessel_i0(double x) {
@@ -1071,7 +1071,7 @@ struct Dist : Effect {
     }
 };
 
-// --- Echo: parts._Line (a ring: `at` its oldest sample) and the tone lowpass
+// --- Echo: a delay line (a ring: `at` its oldest sample) and the tone lowpass
 struct Echo : Effect {
     float *line = nullptr, *line2 = nullptr;
     int cap = 0, d = 0;
@@ -1848,7 +1848,7 @@ extern "C" int ob_limiter(const float *x, float *y, i64 n, int look, double ceil
                           float *min_hist, float *held, float *work, i64 work_len);
 
 // numpy's float32 sum (np.add.reduce: pairwise, eight running sums under 128), so a level
-// compared against a threshold lands on the same side as Python's
+// compared against a threshold lands on the same side as numpy's
 float np_sum32(const float *a, int n) {
     if (n < 8) {
         float r = 0.0f;
@@ -1894,7 +1894,7 @@ void dglide(double a, double b, int n, double *out) {
 // numpy's float32 tanh rounds like this to within an ulp
 inline float tanh32(float v) { return (float)tanh((double)v); }
 
-// parts._PitchTracker on the C++ YIN (obdsp's ob_yin, as Python runs it)
+// The pitch tracker on the C++ YIN (obdsp's ob_yin)
 struct Tracker {
     int dec = 1, tmin = 2, tmax = 2, len = 0;
     double sr = 0, f0 = 0;
@@ -2080,7 +2080,7 @@ struct Wah : Effect {
     }
 };
 
-// --- Helmet: a short comb (parts._Line) fed back on itself
+// --- Helmet: a short comb (a delay line) fed back on itself
 struct Helmet : Effect {
     float *line = nullptr, *line2 = nullptr;
     int cap = 0, d = 0;
@@ -2449,7 +2449,7 @@ struct Growl : Effect {
     }
 };
 
-// --- Studio polish: de-ess, warmth, lookahead limiter (obdsp's kernels, as Python runs them)
+// --- Studio polish: de-ess, warmth, lookahead limiter (obdsp's kernels)
 struct Polish : Effect {
     Filt top_f, rest_f;
     Sos top_sos, rest_sos;
@@ -2532,7 +2532,7 @@ struct Polish : Effect {
     }
 };
 
-// --- Robot (channel vocoder; the buzz's cycle tables made by an inverse FFT, as Python's)
+// --- Robot (channel vocoder; the buzz's cycle tables made by an inverse FFT)
 struct Robot : Effect {
     static constexpr int TABLE = 16384, TABLES = 16, MAXBANDS = 16, KCAP = 256;
     int bands = 0;
@@ -2615,7 +2615,7 @@ struct Robot : Effect {
         has_mix = false;
         rng.seed((uint64_t)(uintptr_t)this ^ 0x9E3779B97F4A7C15ull);
     }
-    // one cycle of the buzz with harmonics 1..k into t (TABLE + 1), as Python's _table
+    // one cycle of the buzz with harmonics 1..k into t (TABLE + 1)
     static void fill(Fft &ft, cd *sp, double *cy, int k, float *t) {
         for (int j = 0; j <= TABLE / 2; ++j)
             sp[j] = 0.0;
@@ -2673,7 +2673,7 @@ struct Robot : Effect {
             if (w)
                 return w;
         }
-        // not made ahead (no writer warmed these settings): made here, as Python does
+        // not made ahead (no writer warmed these settings): made here
         for (int i = 0; i < ntables; ++i)
             if (table_k[i] == k)
                 return tables + (size_t)i * (TABLE + 1);
@@ -2720,7 +2720,7 @@ struct Robot : Effect {
         }
     }
 };
-// synth._MONK_DB: the monk vowels' levels in dB at MONK_HZ, one row per vowel ("oo" .. "ee")
+// The monk vowels' levels in dB at MONK_HZ, one row per vowel ("oo" .. "ee")
 const double MONK_DB[11][72] = {
     {-36, -36, -35, -35, -34, -34, -34, -34, -34, -34, -34, -34, -33, -33, -32, -31, -31, -31, -30, -29, -29, -29, -28, -27, -26, -25, -24, -23, -22, -21, -18, -15, -8, -5, -10, -18, -21, -16, -8, -11, -21, -26, -29, -34, -38, -43, -50, -65, -65, -67, -64, -47, -39, -33, -17, -21, -36, -47, -38, -31, -47, -56, -34, -34, -56, -73, -80, -83, -83, -88, -87, -86},
     {-44, -43, -43, -42, -42, -41, -40, -40, -40, -39, -39, -39, -38, -38, -37, -36, -36, -35, -35, -34, -33, -32, -32, -31, -30, -29, -28, -27, -27, -26, -24, -22, -21, -19, -14, -5, -12, -20, -20, -11, -9, -21, -26, -30, -34, -39, -45, -56, -66, -64, -64, -49, -40, -34, -18, -21, -36, -47, -39, -32, -47, -56, -34, -34, -55, -72, -80, -81, -87, -85, -86, -84},
@@ -3182,7 +3182,7 @@ struct Banks {
     }
 };
 
-// animals._formants: the harmonics' levels at f through a mouth with these peaks (rows of
+// The harmonics' levels at f through a mouth with these peaks (rows of
 // float32 centre Hz, width Hz, gain), the highs rolling off
 void formants(const double *f, int k, const float *peaks, int rows, double *out) {
     for (int i = 0; i < k; ++i) {
@@ -3197,7 +3197,7 @@ void formants(const double *f, int k, const float *peaks, int rows, double *out)
     }
 }
 
-// syllables._Shots: sounds made whole played out block by block
+// Shots: sounds made whole played out block by block
 struct Shot {
     const float *buf;
     i64 len;
@@ -3293,7 +3293,7 @@ struct CritCfg {
 };
 
 CritCfg crit_cfg(int v) {
-    // _Critter's defaults, then each class's own (as Python's class attributes)
+    // _Critter's defaults, then each class's own (as the critters' settings)
     CritCfg c{500, 0.3, 0.12, 0.14, 0.22, 3.0, -6.0, 6.0, 0.012, 0.05, 2000, 7000, 9000,
               CAT_MOUTHS, 3, 0.18, 0.32, -5.0, CALL_CAT, VOICE_PLAIN};
     switch (v) {
@@ -3609,7 +3609,7 @@ struct Crit : Effect {
         int kn = imax(1, (int)(dmin(cfg.top, rate * 0.45) / (f_goal * 1.03)));
         if (kn > MAXH)
             kn = MAXH;
-        // _buzz_native: ob_buzz kind 1, as Python calls it
+        // ob_buzz kind 1
         double pp[8] = {f0, f_goal, 1.0, cfg.vib_hz, cfg.vib_depth, amp0, amp, mouth};
         st3[0] = phase, st3[1] = vib;
         ob_buzz(n, rate, 1, pp, st3, kn, namps == kn ? amps_old : nullptr, amps_new, mouths_d,
@@ -3826,7 +3826,7 @@ struct Crit : Effect {
         return out;
     }
 
-    // syllables._mix
+    // the syllables' mix
     void shot_mix(float *x, int n, float m) {
         for (int i = 0; i < n; ++i)
             a[i] = 0.0f;
