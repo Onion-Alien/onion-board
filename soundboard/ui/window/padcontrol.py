@@ -64,21 +64,22 @@ class PadControl(Controller):
         b.setToolTip(_("Sort the pads: my order, A–Z, newest, most played"))
 
     def _fill_view_menu(self, menu: QMenu):
-        mw = self.mw
-        menu.clear()
-        tips = {"custom": _("As you dragged them"), "name": _("By name"),
-                "newest": _("The sounds added last first"),
-                "plays": _("The sounds you play most first (counted from now on)")}
-        group = QActionGroup(menu)
-        sort_icons = {"custom": "sort", "name": "rename", "newest": "history",
-                      "plays": "star"}
-        for key, name in self._sort_names().items():
-            a = menu.addAction(name, lambda k=key: self.set_pad_sort(k))
-            icons.set_icon(a, sort_icons[key], checked_color="accent")
-            a.setCheckable(True)
-            a.setChecked(mw.cfg.pad_sort == key)
-            a.setToolTip(tips[key])
-            group.addAction(a)
+        if menu.isEmpty():
+            tips = {"custom": _("As you dragged them"), "name": _("By name"),
+                    "newest": _("The sounds added last first"),
+                    "plays": _("The sounds you play most first (counted from now on)")}
+            group = QActionGroup(menu)
+            sort_icons = {"custom": "sort", "name": "rename", "newest": "history",
+                          "plays": "star"}
+            for key, name in self._sort_names().items():
+                a = menu.addAction(name, lambda k=key: self.set_pad_sort(k))
+                icons.set_icon(a, sort_icons[key], checked_color="accent")
+                a.setCheckable(True)
+                a.setData(key)
+                a.setToolTip(tips[key])
+                group.addAction(a)
+        for a in menu.actions():
+            a.setChecked(a.data() == self.mw.cfg.pad_sort)
 
     def set_pad_sort(self, how: str):
         mw = self.mw
@@ -110,14 +111,15 @@ class PadControl(Controller):
         mw.btn_rows.setText(self._row_names().get(mw.cfg.list_rows, ""))
 
     def _fill_rows_menu(self, menu: QMenu):
-        mw = self.mw
-        menu.clear()
-        group = QActionGroup(menu)
-        for key, name in self._row_names().items():
-            a = menu.addAction(name, lambda k=key: self.set_list_rows(k))
-            a.setCheckable(True)
-            a.setChecked(mw.cfg.list_rows == key)
-            group.addAction(a)
+        if menu.isEmpty():
+            group = QActionGroup(menu)
+            for key, name in self._row_names().items():
+                a = menu.addAction(name, lambda k=key: self.set_list_rows(k))
+                a.setCheckable(True)
+                a.setData(key)
+                group.addAction(a)
+        for a in menu.actions():
+            a.setChecked(a.data() == self.mw.cfg.list_rows)
 
     def set_list_rows(self, size: str):
         mw = self.mw
