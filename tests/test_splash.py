@@ -397,6 +397,49 @@ def test_the_splash_goes_behind_a_full_screen_game_only():
     assert splash.full_screen_in_front(_User(42, cls="WorkerW"), SCREEN, own=1) == 0
 
 
+class _Stack:
+    """user32 with windows stacked top to bottom, the mouse over `under`."""
+
+    def __init__(self, order, under, ex=0, cls="Chrome_WidgetWin_1", shell=7):
+        self.order, self.under, self.ex, self.cls, self.shell = order, under, ex, cls, shell
+
+    def GetCursorPos(self, ref):
+        return 1
+
+    def WindowFromPoint(self, pt):
+        return self.under
+
+    def GetAncestor(self, hwnd, how):
+        return hwnd
+
+    def GetShellWindow(self):
+        return self.shell
+
+    def GetWindowLongW(self, hwnd, index):
+        return self.ex
+
+    def GetClassNameW(self, hwnd, buf, n):
+        buf.value = self.cls
+
+    def GetWindow(self, hwnd, how):   # GW_HWNDPREV: the one above it
+        i = self.order.index(hwnd)
+        return self.order[i - 1] if i else None
+
+
+def test_a_click_on_the_window_under_the_card_puts_the_card_behind_it():
+    # reported: started from a chat app, the card came up over it and stayed there
+    # however often they clicked the app (it had the focus already, so Windows didn't
+    # bring it in front again)
+    assert splash.clicked_window(_Stack([1, 42], under=42), own=1) == 42
+    assert splash.clicked_window(_Stack([42, 1], under=42), own=1) == 0   # already above
+    assert splash.clicked_window(_Stack([1, 42], under=1), own=1) == 0   # a drag of the card
+    assert splash.clicked_window(_Stack([1, 7], under=7), own=1) == 0   # the desktop
+    assert splash.clicked_window(_Stack([1, 42], under=42, cls="WorkerW"), own=1) == 0
+    # the taskbar is always on top: going behind it would pin the card on top too
+    assert splash.clicked_window(_Stack([42, 1], under=42, ex=0x8), own=1) == 0
+    assert splash.clicked_window(_Stack([1], under=None), own=1) == 0
+
+
 def test_the_window_only_jumps_in_front_while_the_user_is_on_the_loading_screen():
     on = dict(covered=False, front=5, own=5, front0=3, ours=False, input_since=True)
     assert not splash.moved_on(**on)   # they clicked the loading screen itself
