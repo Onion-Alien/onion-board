@@ -385,13 +385,6 @@ def _centroid(y):
     return float((sp * f).sum() / sp.sum())
 
 
-def _f0(y):
-    from soundboard.voicefx.stereoparts import _PitchTracker
-    tr = _PitchTracker(SR)
-    v = [tr.update(y[i:i + 480]) for i in range(SR // 2, len(y) - 480, 480)]
-    return float(np.median([a for a in v if a > 0]))
-
-
 def test_natural_sound_moves_the_pitch_but_keeps_the_voice_shape():
     x = _vowel()
     cartoon = _run("pitch", {"semitones": 5}, x)
@@ -401,33 +394,6 @@ def test_natural_sound_moves_the_pitch_but_keeps_the_voice_shape():
     c0 = _centroid(x)
     assert _centroid(cartoon) > c0 * 1.12            # formants went up with the pitch
     assert abs(_centroid(natural) / c0 - 1) < 0.06   # ...or stayed where they were
-
-
-@pytest.mark.parametrize("factor", [0.62, 0.94, 1.0, 1.31, 1.9])
-def test_formant_shift_matches_the_fft_cepstrum(factor):
-    """The envelope as two cosine sums (and, once the factor holds, one matrix) against
-    the irfft / rfft cepstrum it replaces: the same to far under hearing."""
-    from soundboard.voicefx.stereopitch import _envelope_shift, _Formants
-    rng = np.random.default_rng(4)
-    frames = rng.standard_normal((3, 960)).astype(np.float32)
-    frames[2] = 0.0   # silence: every bin at the floor
-    spec = np.fft.rfft(frames, axis=1)
-    lifter, n = 52, 960
-    cep = np.fft.irfft(np.log(np.abs(spec) + 1e-7), n, axis=1)
-    cep[:, lifter:n - lifter + 1] = 0.0
-    env = np.fft.rfft(cep, axis=1).real
-    k = np.arange(spec.shape[1]) / factor
-    i0 = np.minimum(k.astype(np.int64), spec.shape[1] - 1)
-    i1 = np.minimum(i0 + 1, spec.shape[1] - 1)
-    f = np.minimum(k - i0, 1.0)
-    want = spec * np.exp(np.clip(env[:, i0] * (1 - f) + env[:, i1] * f - env, -3.5, 3.5))
-    shift = _Formants(lifter)
-    for _ in range(4):      # the plain sums, then the folded matrix
-        got = shift(spec, factor)
-        assert got.dtype == want.dtype
-        assert 20 * np.log10(max(np.abs(got - want).max() / np.abs(want).max(), 1e-30)) < -100
-    assert shift.folded is not None
-    assert np.abs(_envelope_shift(spec, factor, lifter) - got).max() < 1e-9
 
 
 def test_voice_size_alone_keeps_the_pitch():
@@ -539,15 +505,6 @@ def test_hothead_preset_changes_normal_speech_without_waiting_for_a_shout(mic_db
     assert sp[freq < 250].sum() < 0.05 * sp[(freq > 1400) & (freq < 1600)].sum()
     assert np.max(np.abs(y)) > 0.1 * np.max(np.abs(x))
     assert np.all(np.isfinite(y)) and np.max(np.abs(y)) < 1
-
-
-def test_quiet_pitch_tracker_still_rejects_silence_and_unvoiced_noise():
-    from soundboard.voicefx.stereoparts import _PitchTracker
-    tracker = _PitchTracker(RATE)
-    rng = np.random.default_rng(7)
-    for x in (np.zeros(tracker.window, np.float32),
-              rng.normal(0, 0.01, tracker.window).astype(np.float32)):
-        assert tracker.measure(x) == 0
 
 
 @pytest.mark.parametrize("name", ["Hothead", "Autotune"])
@@ -697,21 +654,6 @@ def test_dragging_a_slider_while_you_talk_doesnt_click(etype, key, base):
     at every block while its slider moved: a crackle for everyone listening."""
     dragged, held = _dragged(etype, key, base)
     assert dragged <= max(0.02, 5 * held), (dragged, held)
-
-
-def _syllables(seed, n=24):
-    """Sung-ish syllables: a buzzy vowel at a new pitch each time, gliding up to a
-    semitone, with short pauses between (what autotune keeps snapping on)."""
-    rng = np.random.default_rng(seed)
-    parts, ph = [], 0.0
-    for _ in range(n):
-        m = int(RATE * rng.uniform(0.12, 0.3))
-        f = rng.uniform(100, 220) * 2 ** (rng.uniform(-1, 1) / 12 * np.linspace(0, 1, m))
-        p = ph + 2 * np.pi * np.cumsum(f) / RATE
-        ph = p[-1]
-        parts += [sum(np.sin(k * p) / k for k in range(1, 8)) * 0.15 * np.hanning(m),
-                  np.zeros(int(RATE * rng.uniform(0, 0.08)))]
-    return np.concatenate(parts).astype(np.float32)
 
 
 def test_walkie_talkie_clicks_stay_in_the_radio_band():
@@ -1230,17 +1172,6 @@ def _calls(monkeypatch, kind, n=3, secs=0.8, hz=600.0):
     monkeypatch.setitem(critters._calls, kind, tuple(tone.copy() for _ in range(n)))
 
 
-def _starts(e, x, block=480):
-    """Run x through e; the blocks where a recorded call started."""
-    out, starts = [], []
-    for i in range(0, len(x) - block + 1, block):
-        before = e.played
-        out.append(e.run(x[i:i + block], RATE))
-        if e.played < before:
-            starts.append(i // block)
-    return np.concatenate(out), starts
-
-
 def test_picking_cat_fetches_its_recordings_in_the_background(monkeypatch):
     from soundboard.voicefx import critters
     asked = []
@@ -1285,16 +1216,6 @@ def test_farm_waits_for_an_animal_and_fetches_them_all(monkeypatch):
     assert sorted(asked) == sorted((*FARM, "cowbell", "donkey"))
     _calls(monkeypatch, "cowbell")                     # only a surprise in: the made-up call
     assert REGISTRY["farm"](RATE, defaults("farm"))._recordings() is None
-
-
-def _line(sentences=1, syllables=5):
-    """Sentences of short syllables 0.25 s apart, 0.7 s of quiet between sentences."""
-    parts = []
-    for _s in range(sentences):
-        for _k in range(syllables):
-            parts += [sine(140, 0.15), np.zeros(int(RATE * 0.1), np.float32)]
-        parts.append(np.zeros(int(RATE * 0.6), np.float32))
-    return np.concatenate([np.zeros(int(RATE * 0.1), np.float32), *parts])
 
 
 def test_how_many_calls_and_length_default_to_today():

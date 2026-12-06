@@ -1,16 +1,15 @@
 """The voice changer's effects in C++ (native/engine/obvoice.cpp, voicefx.native): each one
-held to what it made when it still matched the Python it replaced, sample for sample
-(tests/golden/nativevoice.json: a few levels and the peak of each output), on the same
-input, block by block, with its settings moved half-way; the filter designs held to dsp's;
-whole voices (every preset, and mixed-in voices) through VoiceChain, the pump's own chain
-and one render call, each held to the others; and the native mic pump making the voice
-itself (no Python insert).
+held to its saved output (tests/golden/nativevoice.json: a few levels and the peak of
+each one) on the same input, block by block, with its settings moved half-way; the filter
+designs held to dsp's; whole voices (every preset, and mixed-in voices) through
+VoiceChain, the pump's own chain and one render call, each held to the others; and the
+native mic pump making the voice itself (no Python insert).
 
 The voices that roll dice (which call an animal makes, a blip's note, the breath) run with
 every draw fixed (obvoice.cpp's ob_vfx_still), so the rest is held exactly; with the dice
 on they're held by level.
 
-A change that's meant to change the sound: `OB_GOLDEN_WRITE=1 pytest -p no:xdist
+A change that's meant to change the sound: `OB_GOLDEN_WRITE=1 pytest -n 0
 tests/test_nativevoice.py` saves the new outputs (then look at what changed in the diff).
 
 No real mic anywhere: test signals, and a thread standing in for the mic effect as in
@@ -32,7 +31,7 @@ from soundboard.voicefx import PRESETS, REGISTRY, native
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
 pytestmark = pytest.mark.skipif(LIBS is None, reason="obengine isn't built here")
-TOL = 2e-5   # (float32 maths; the C++ and the Python it replaced were ~3e-7 apart)
+TOL = 2e-5   # (float32 maths)
 
 GOLDEN = Path(__file__).parent / "golden" / "nativevoice.json"
 WRITE = os.environ.get("OB_GOLDEN_WRITE") == "1"

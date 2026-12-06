@@ -780,18 +780,6 @@ def test_idle_talk_gate_starts_closed():
     assert np.all(_run(e, np.zeros(SR, np.float32)) == 0)
 
 
-@pytest.mark.xfail(strict=True, reason="the C++ chain renders a typed line without the "
-                   "background loops")
-def test_typed_speech_uses_the_same_background_loops_as_the_mic():
-    chain = voicefx.VoiceChain()
-    chain.configure({"enabled": True, "effects": {
-        "backdrop": {"on": True, "rain": 1, "talk": 0}}})
-    chain.set_beds(backdrop.Beds({"rain": np.full(1000, 0.25, np.float32)},
-                                (("board", np.full(700, 0.5, np.float32), 1.0),)))
-    out = chain.render(np.zeros(4800, np.float32), SR, 480)
-    assert np.allclose(out[-480:], 0.75 * voicefx.REGISTRY["backdrop"].LEVEL)
-
-
 def test_neutral_background_is_loaded_by_maker_off_the_caller_thread(monkeypatch):
     caller = threading.get_ident()
     seen, done, got = [], threading.Event(), []

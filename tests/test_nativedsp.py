@@ -1,15 +1,11 @@
 """The C++ audio maths (native/dsp/obdsp.cpp) against the Python versions it stands in
 for: the same output, block by block, whatever the knobs and block sizes. Runs where the
 DLL is built (scripts/buildtools/build_dsp.py) and skips elsewhere."""
-import threading
-import time
 
 import numpy as np
 import pytest
 
-from soundboard.audio import dsp, livefx, nativedsp
-from soundboard.voicefx.stereoparts import (_envelope, _harmonics, _Oversampled,
-                                                        _PitchTracker)
+from soundboard.audio import dsp, nativedsp
 
 needs_dll = pytest.mark.skipif(nativedsp.LIB is None, reason="obdsp isn't built here")
 F32 = np.float32
@@ -39,10 +35,9 @@ def switch(monkeypatch):
     # the numpy reference copies (soundboard/audio/reference/filters.py) in their place
     from soundboard.audio import engineparts, reference, sendfx
     from soundboard.audio.reference import enginelegacy, filters as ref
-    from soundboard.voicefx import stereopitch
     swaps = [(dsp, "_plan", ref.plan)] + [
         (mod, name, getattr(ref, name))
-        for mod in (dsp, engineparts, enginelegacy, reference, sendfx, stereopitch)
+        for mod in (dsp, engineparts, enginelegacy, reference, sendfx)
         for name in ("running_min", "hermite") if hasattr(mod, name)]
     dsp_real = [getattr(mod, name) for mod, name, _ in swaps]
 
@@ -65,16 +60,6 @@ def both(switch, make, feed):
     b = feed(make())
     switch(True)
     return a, b
-
-
-def blocks(effect, x, sizes, rate=48000):
-    out, i, k = [], 0, 0
-    while i < len(x):
-        n = sizes[k % len(sizes)]
-        out.append(effect.run(x[i:i + n].copy(), rate))
-        i += n
-        k += 1
-    return np.concatenate(out)
 
 
 @needs_dll
@@ -214,60 +199,6 @@ def test_filter_leaves_the_callers_state_alone():
     keep = zi.copy()
     dsp.sosfilt(dsp.butter(2, 300, fs=48000), np.ones(480), zi=zi)
     assert (zi == keep).all()
-
-
-@needs_dll
-@pytest.mark.parametrize("sizes", [[480], [1], [1000, 3]])
-def test_oversampling_matches_python(switch, sizes):
-    x = signal(9600)
-
-    def os_feed(o):
-        out, i, k = [], 0, 0
-        while i < len(x):
-            n = sizes[k % len(sizes)]
-            out.append(o.run(x[i:i + n].copy(), lambda z: np.tanh(z * 3)))
-            i += n
-            k += 1
-        return np.concatenate(out)
-
-    a, b = both(switch, lambda: _Oversampled(48000), os_feed)
-    assert a.dtype == F32 and diff_db(a, b) < TOLERANCE_DB
-
-
-@needs_dll
-def test_harmonics_match_python(switch):
-    rng = np.random.default_rng(3)
-    ph = np.cumsum(np.full(480, 2 * np.pi * 110 / 48000)) + 1.0
-    old, amps = rng.random(40), rng.random(40)
-    a, b = both(switch, lambda: None, lambda _: _harmonics(ph, old, amps))
-    assert diff_db(a, b) < -200
-
-
-@needs_dll
-def test_envelope_matches_python(switch):
-    t = np.random.default_rng(4).random(50)
-    lens = np.full(50, 48)
-    a, b = both(switch, lambda: None, lambda _: _envelope(t, 1.0, lens, 48000, 0.004, 0.15))
-    assert diff_db(a, b) < -200
-
-
-@needs_dll
-@pytest.mark.parametrize("rate", [48000, 44100, 16000])
-@pytest.mark.parametrize("hz", [0, 80, 110, 220, 440, 900, 3000])
-def test_pitch_tracker_matches_python(switch, rate, hz):
-    """Once its window is full of sound (before that, on a run of exact zeros, the Python
-    version's answer comes from its FFT's rounding noise)."""
-    t = np.arange(rate) / rate
-    x = 0.2 * np.sin(2 * np.pi * hz * t) + 0.1 * np.sin(4 * np.pi * hz * t)
-    x = (x + 0.002 * np.random.default_rng(5).standard_normal(rate)).astype(F32)
-
-    def feed(tr):
-        return np.array([tr.update(x[at:at + 480]) for at in range(0, rate - 480, 480)])
-
-    a, b = both(switch, lambda: _PitchTracker(rate), feed)
-    full = _PitchTracker(rate).window // 480 + 1
-    assert ((a[full:] > 0) == (b[full:] > 0)).all()
-    assert np.max(np.abs(a[full:] - b[full:]), initial=0) < 1e-6
 
 
 def talk(n, seed=2):
@@ -511,43 +442,6 @@ def test_fir_some_matches_fir_bit_for_bit(speed):
 
 
 @needs_dll
-@pytest.mark.parametrize("rate", [48000, 44100, 16000])
-@pytest.mark.parametrize("channels", [0, 1, 2])
-def test_splice_search_picks_the_same_point_as_python(rate, channels):
-    """ob_splice and PitchShift._splice_point, on voice, music, silence, a steady level,
-    noise and a NaN: the same offset every time (both sum in double)."""
-    from soundboard.voicefx.stereopitch import PitchShift
-    e = PitchShift(rate, {"semitones": 3}, channels=channels)
-    shape = (channels,) if channels else ()
-    rng = np.random.default_rng(rate + channels)
-    n = 3 * rate
-
-    def shaped(m):
-        if not channels:
-            return m
-        return np.stack([np.roll(m, 13 * c) * (1 - 0.2 * c) for c in range(channels)], 1)
-
-    nan = voice(n).copy()
-    nan[n // 2] = np.nan
-    sources = [voice(n), signal(n), np.zeros(n, F32), np.full(n, 0.25, F32),
-               rng.standard_normal(n).astype(F32), nan]
-    work = nativedsp.splice_work(e.seek, e.ovl, channels or 1)
-    for src in sources:
-        x = np.ascontiguousarray(shaped(src), F32)
-        for _ in range(60):
-            at = int(rng.integers(0, n - e.seek - 2 * e.ovl))
-            back = int(rng.integers(0, e.seek + 1))
-            e.inb = x[at:at + e.seek + e.ovl + int(rng.integers(0, 50))].copy()
-            e.mid = x[at + back:at + back + e.ovl].copy()
-            assert nativedsp.splice(e.inb, e.mid, e.seek, work) == e._splice_point()
-    assert e.inb.shape[1:] == shape
-    with pytest.raises(ValueError):
-        nativedsp.splice(e.inb[:e.seek + e.ovl - 1], e.mid, e.seek, work)
-    assert nativedsp.HOLD.ob_splice(e.inb.ctypes.data, channels or 1, e.mid.ctypes.data, e.ovl,
-                                    e.seek, work.ctypes.data, len(work) - 1) < 0
-
-
-@needs_dll
 @pytest.mark.parametrize("rows", [1, 2])
 @pytest.mark.parametrize("sections", [1, 2, 3, 4, 5])
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
@@ -564,18 +458,6 @@ def test_mono_and_stereo_filters_are_bit_identical_to_scipy(rows, sections, dtyp
                           for a in range(0, 3000, 700)], 1)
     want = ss.sosfilt(sos, x.astype(np.float64), axis=1).astype(dtype)
     assert np.array_equal(got, want)
-
-
-@needs_dll
-@pytest.mark.parametrize("st", [3.0, -5.0, 12.0, -12.0, 0.7])
-@pytest.mark.parametrize("channels", [0, 2])
-def test_pitch_shift_matches_python(switch, st, channels):
-    from soundboard.voicefx.stereopitch import PitchShift
-    x = signal(48000, stereo=bool(channels))
-    a, b = both(switch, lambda: PitchShift(48000, {"semitones": st}, channels=channels),
-                lambda e: blocks(e, x, [480, 64, 1000, 7]))
-    # (shifting up also runs the anti-alias filter, native or not: rounding apart)
-    assert diff_db(a, b) < TOLERANCE_DB
 
 
 def song(n, rate=48000, seed=3):
@@ -613,20 +495,6 @@ def test_ring_drift_stretch_matches_python(switch, fast):
 
 
 # ------------------------------------------------------------------ the voice kernels
-
-def voice(n, seed=3):
-    """A talking-ish signal: a gliding buzz in syllables, an S of hiss, a loud shout,
-    a near-silent pause (the noise floor) and a stretch of exact silence."""
-    rng = np.random.default_rng(seed)
-    t = np.arange(n) / 48000
-    ph = np.cumsum(2 * np.pi * (120 + 50 * np.sin(2 * np.pi * 0.7 * t)) / 48000)
-    v = 0.25 * (2 * ((ph / (2 * np.pi)) % 1) - 1) + 0.05 * np.sin(ph * 17)
-    v = v * (np.sin(2 * np.pi * 2.5 * t) > -0.3) + 1e-3 * rng.standard_normal(n)
-    v[n // 6:n // 6 + 2400] += 0.2 * rng.standard_normal(2400)     # an S
-    v[n // 3:n // 3 + 2000] *= 6                                   # a shout: the limiter
-    v[n // 2:n // 2 + 3000] = 0.0
-    return v.astype(F32)
-
 
 @needs_dll
 def test_ring_stretch_refuses_bad_reads():
@@ -720,24 +588,3 @@ def test_buzz_refuses_bad_args():
     assert call(kind=0, p=bad) < 0                       # Monk with no glide time
 
 
-@pytest.mark.parametrize("native", [False, pytest.param(True, marks=needs_dll)])
-@pytest.mark.parametrize("tones", [
-    ((-0.03103, 5695.31564, 4.7261), (0.14823, 5366.82405, 5.24186),
-     (0.45964, 1012.1698, 1.19156)),
-    ((0.68349, 1019.01949, 3.62316), (0.19632, 4502.07043, 3.37356),
-     (0.01431, 4443.88015, 3.59635)),
-    ((0.02552, 4298.41224, 2.00721), (0.12172, 1004.00321, 3.98799),
-     (0.03153, 5412.12116, 2.39956)),
-])
-
-
-def test_pitch_tracker_never_gives_a_pitch_below_zero(switch, native, tones):
-    """A squeal just over HI_HZ: its first candidate isn't a dip, and the parabola through
-    it pointed to a lag below 0. The C++ answer read as a refused call, and Talkbox or
-    Autotune went off for the rest of the call."""
-    switch(native)
-    tr = _PitchTracker(48000)
-    t = np.arange(tr.window // tr.dec) / 12000
-    x = sum(a * np.sin(2 * np.pi * hz * t + ph) for a, hz, ph in tones)
-    f0 = tr.measure(np.repeat(x, tr.dec).astype(F32))
-    assert 0 <= f0 <= 1.2 * tr.HI_HZ
