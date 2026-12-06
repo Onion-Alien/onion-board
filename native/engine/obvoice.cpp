@@ -1091,7 +1091,8 @@ struct Echo : Effect {
     ~Echo() override { ::free(line), ::free(line2); }
     // held inside the one-second line, whatever the delay asked for
     int len_of(const double *p) const {
-        return imin(cap - 2, imax(1, (int)(rate * dmin(p[0], 1000.0) / 1000.0)));
+        // (clamped both ways first: a huge negative setting would overflow the int)
+        return imin(cap - 2, imax(1, (int)(rate * dmax(0.0, dmin(p[0], 1000.0)) / 1000.0)));
     }
     void reset(const double *p) override {
         d = len_of(p);
@@ -1984,7 +1985,8 @@ struct PitchHop : Pitch {
         peak = dmax(ms, peak * 0.995);
         double on = dmax(1e-4, peak * 0.02), offt = dmax(2.5e-5, peak * 0.005);
         loud = ms > on ? true : ms < offt ? false : loud;
-        int gap = imax(1, (int)pyround(p[H_GAP] / 5.0));
+        // (clamped first: a huge setting would overflow the int)
+        int gap = imax(1, (int)pyround(dmin(dmax(p[H_GAP], 40.0), 400.0) / 5.0));
         if (loud) {
             if (quiet >= gap) {
                 if (fresh)
@@ -2062,7 +2064,7 @@ struct PitchLoud : Pitch {
         if (fabs(lo) < 0.01 && fabs(hi) < 0.01)
             return 0.0;
         double q = p[L_QDB], l = dmax(p[L_LDB], q + 1.0);
-        double t = dmin(dmax((db - q) / (l - q), 0.0), 1.0);
+        double t = dmin(dmax((db - q) / dmax(l - q, 1.0), 0.0), 1.0);
         double st = lo + (hi - lo) * t;
         if (fabs(st) < 0.01)   // (passing 0 st mustn't switch the shifter off)
             st = hi >= lo ? 0.01 : -0.01;
@@ -2377,7 +2379,8 @@ struct Helmet : Effect {
     ~Helmet() override { ::free(line), ::free(line2); }
     // held inside the 8 ms line, whatever the delay asked for
     int len_of(const double *p) const {
-        return imin(cap - 2, imax(2, (int)(rate * dmin(p[0], 8.0) / 1000.0)));
+        // (clamped both ways first: a huge negative setting would overflow the int)
+        return imin(cap - 2, imax(2, (int)(rate * dmax(0.0, dmin(p[0], 8.0)) / 1000.0)));
     }
     void reset(const double *p) override {
         d = len_of(p);

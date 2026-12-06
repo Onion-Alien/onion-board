@@ -668,7 +668,7 @@ class PitchHop(PitchShift):
         self.peak = max(ms, self.peak * 0.995)
         on, off = max(1e-4, self.peak * 0.02), max(2.5e-5, self.peak * 0.005)
         self.loud = True if ms > on else False if ms < off else self.loud
-        gap = max(1, int(round(w["gap"] / 5.0)))
+        gap = max(1, int(round(min(max(w["gap"], 40.0), 400.0) / 5.0)))
         if self.loud:
             if self.quiet >= gap:
                 if self.fresh:
@@ -760,7 +760,7 @@ class PitchLoud(PitchShift):
             return 0.0
         q = w["quiet_db"]
         loud = max(w["loud_db"], q + 1.0)
-        t = min(max((db - q) / (loud - q), 0.0), 1.0)
+        t = min(max((db - q) / max(loud - q, 1.0), 0.0), 1.0)
         st = lo + (hi - lo) * t
         if abs(st) < 0.01:   # (passing 0 st mustn't switch the shifter off)
             st = 0.01 if hi >= lo else -0.01
