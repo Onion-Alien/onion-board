@@ -5896,5 +5896,16 @@
   "Pitch wave": "Волна тона",
   "Rollercoaster": "Американские горки",
   "Swings up and down": "Вверх и вниз",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Тон голоса медленно качается, пока ты говоришь: низко, высоко, низко, высоко."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Тон голоса медленно качается, пока ты говоришь: низко, высоко, низко, высоко.",
+  "Climb in steps": "Подниматься ступеньками",
+  "Climbs a step every word": "Каждое слово на ступеньку выше",
+  "Every word you say comes out at a new pitch.": "Каждое твоё слово звучит на новой высоте.",
+  "New pitch every word": "Новый тон на каждом слове",
+  "Pause between words": "Пауза между словами",
+  "Pitch hop": "Скачущий тон",
+  "Pitch roulette": "Рулетка тона",
+  "Staircase": "Лестница",
+  "Step up by": "Шаг вверх",
+  "big": "большой",
+  "small": "маленький"
 }

@@ -5780,5 +5780,16 @@
   "Pitch wave": "Vague de hauteur",
   "Rollercoaster": "Montagnes russes",
   "Swings up and down": "Monte et descend",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Ta voix monte et descend lentement pendant que tu parles : grave, aiguë, grave, aiguë."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Ta voix monte et descend lentement pendant que tu parles : grave, aiguë, grave, aiguë.",
+  "Climb in steps": "Monter par marches",
+  "Climbs a step every word": "Une marche plus haut à chaque mot",
+  "Every word you say comes out at a new pitch.": "Chaque mot que tu dis sort à une nouvelle hauteur.",
+  "New pitch every word": "Nouvelle hauteur à chaque mot",
+  "Pause between words": "Pause entre les mots",
+  "Pitch hop": "Sauts de hauteur",
+  "Pitch roulette": "Roulette de hauteur",
+  "Staircase": "Escalier",
+  "Step up by": "Monter de",
+  "big": "grand",
+  "small": "petit"
 }

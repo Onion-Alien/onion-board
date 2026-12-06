@@ -5780,5 +5780,16 @@
   "Pitch wave": "Pitch wave",
   "Rollercoaster": "Roller coaster",
   "Swings up and down": "Umaakyat at bumababa",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Dahan-dahang umaakyat at bumababa ang pitch mo habang nagsasalita ka."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Dahan-dahang umaakyat at bumababa ang pitch mo habang nagsasalita ka.",
+  "Climb in steps": "Umakyat nang paisa-isang hakbang",
+  "Climbs a step every word": "Isang hakbang pataas bawat salita",
+  "Every word you say comes out at a new pitch.": "Bawat salitang sasabihin mo ay lalabas sa bagong pitch.",
+  "New pitch every word": "Bagong pitch bawat salita",
+  "Pause between words": "Pahinga sa pagitan ng mga salita",
+  "Pitch hop": "Pitch hop",
+  "Pitch roulette": "Pitch roulette",
+  "Staircase": "Hagdan",
+  "Step up by": "Taas ng bawat hakbang",
+  "big": "malaki",
+  "small": "maliit"
 }

@@ -5780,5 +5780,16 @@
   "Pitch wave": "Onda de tono",
   "Rollercoaster": "Montaña rusa",
   "Swings up and down": "Sube y baja",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tu tono sube y baja despacio mientras hablas: grave, agudo, grave, agudo."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tu tono sube y baja despacio mientras hablas: grave, agudo, grave, agudo.",
+  "Climb in steps": "Subir en escalones",
+  "Climbs a step every word": "Sube un escalón en cada palabra",
+  "Every word you say comes out at a new pitch.": "Cada palabra que dices sale con un tono nuevo.",
+  "New pitch every word": "Tono nuevo en cada palabra",
+  "Pause between words": "Pausa entre palabras",
+  "Pitch hop": "Salto de tono",
+  "Pitch roulette": "Ruleta de tono",
+  "Staircase": "Escalera",
+  "Step up by": "Subir de a",
+  "big": "grande",
+  "small": "pequeño"
 }

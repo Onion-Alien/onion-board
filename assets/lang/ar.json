@@ -6244,5 +6244,16 @@
   "Pitch wave": "موجة الحدّة",
   "Rollercoaster": "أفعوانية",
   "Swings up and down": "يصعد وينزل",
-  "Your pitch slowly swings low, high, low, high while you talk.": "حدّة صوتك تتأرجح ببطء: منخفضة، عالية، منخفضة، عالية وأنت تتكلم."
+  "Your pitch slowly swings low, high, low, high while you talk.": "حدّة صوتك تتأرجح ببطء: منخفضة، عالية، منخفضة، عالية وأنت تتكلم.",
+  "Climb in steps": "اصعد درجة درجة",
+  "Climbs a step every word": "يصعد درجة مع كل كلمة",
+  "Every word you say comes out at a new pitch.": "كل كلمة تقولها تخرج بحدّة جديدة.",
+  "New pitch every word": "حدّة جديدة مع كل كلمة",
+  "Pause between words": "التوقف بين الكلمات",
+  "Pitch hop": "قفزات الحدّة",
+  "Pitch roulette": "روليت الحدّة",
+  "Staircase": "الدَّرَج",
+  "Step up by": "اصعد بمقدار",
+  "big": "كبير",
+  "small": "صغير"
 }

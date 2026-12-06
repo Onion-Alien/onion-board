@@ -906,13 +906,13 @@ static void audio_side(uint64_t seed) {
 
 // ------------------------------------------------------------------ the voice chain
 // obvoice.cpp's tables (ob_vfx_abi says they still match)
-constexpr int VFX_ABI = 5, VK_N = 40, VK_OUTPUT = 9, VSLOTS = 46, VMAXL = 8,
+constexpr int VFX_ABI = 6, VK_N = 41, VK_OUTPUT = 9, VSLOTS = 47, VMAXL = 8,
               VENTRIES = VSLOTS + VMAXL, VMAXP = 12, VMAXB = 8192;
 constexpr int VSLOT_KIND[VSLOTS] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  2,  4,  5,  7,  10,
                                     11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 20, 15, 23,
-                                    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39};
+                                    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40};
 constexpr int VNPARAMS[VK_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3,
-                                4, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3};
+                                4, 5, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3, 5};
 
 // each setting's slider range (the Python effects' Param lo/hi), kind by kind
 struct VRange {
@@ -1000,6 +1000,8 @@ constexpr VRange VRANGE[VK_N][VMAXP] = {
     {{0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}, {0, 1}},
     // pitch_wave
     {{-12, 12}, {-12, 24}, {0.5, 20}},
+    // pitch_hop
+    {{-12, 12}, {-12, 24}, {0.5, 6}, {0, 1}, {40, 400}},
 };
 
 // what a bank points at: never freed, so a chain may play it as long as it likes

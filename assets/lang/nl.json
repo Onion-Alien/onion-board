@@ -5780,5 +5780,16 @@
   "Pitch wave": "Toonhoogtegolf",
   "Rollercoaster": "Achtbaan",
   "Swings up and down": "Gaat op en neer",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Je toonhoogte schommelt langzaam laag, hoog, laag, hoog terwijl je praat."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Je toonhoogte schommelt langzaam laag, hoog, laag, hoog terwijl je praat.",
+  "Climb in steps": "In stapjes omhoog",
+  "Climbs a step every word": "Elk woord een tree hoger",
+  "Every word you say comes out at a new pitch.": "Elk woord dat je zegt, komt eruit op een nieuwe toonhoogte.",
+  "New pitch every word": "Nieuwe toonhoogte per woord",
+  "Pause between words": "Pauze tussen woorden",
+  "Pitch hop": "Toonhoogtesprong",
+  "Pitch roulette": "Toonhoogteroulette",
+  "Staircase": "Trap",
+  "Step up by": "Stap omhoog van",
+  "big": "groot",
+  "small": "klein"
 }

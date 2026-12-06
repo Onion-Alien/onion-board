@@ -5896,5 +5896,16 @@
   "Pitch wave": "Vlna výšky",
   "Rollercoaster": "Horská dráha",
   "Swings up and down": "Houpe se nahoru a dolů",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Výška hlasu se při mluvení pomalu houpe: nízko, vysoko, nízko, vysoko."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Výška hlasu se při mluvení pomalu houpe: nízko, vysoko, nízko, vysoko.",
+  "Climb in steps": "Stoupat po schodech",
+  "Climbs a step every word": "S každým slovem o schod výš",
+  "Every word you say comes out at a new pitch.": "Každé slovo, které řekneš, zazní v nové výšce.",
+  "New pitch every word": "Nová výška s každým slovem",
+  "Pause between words": "Pauza mezi slovy",
+  "Pitch hop": "Skákající výška",
+  "Pitch roulette": "Ruleta výšky",
+  "Staircase": "Schodiště",
+  "Step up by": "Krok nahoru o",
+  "big": "velký",
+  "small": "malý"
 }

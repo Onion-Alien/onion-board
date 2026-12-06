@@ -5780,5 +5780,16 @@
   "Pitch wave": "Tonebølge",
   "Rollercoaster": "Berg-og-dal-bane",
   "Swings up and down": "Svinger opp og ned",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tonehøyden din svinger sakte lavt, høyt, lavt, høyt mens du snakker."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tonehøyden din svinger sakte lavt, høyt, lavt, høyt mens du snakker.",
+  "Climb in steps": "Klatre trinn for trinn",
+  "Climbs a step every word": "Ett trinn opp for hvert ord",
+  "Every word you say comes out at a new pitch.": "Hvert ord du sier, kommer ut med ny tonehøyde.",
+  "New pitch every word": "Ny tonehøyde for hvert ord",
+  "Pause between words": "Pause mellom ord",
+  "Pitch hop": "Tonehopp",
+  "Pitch roulette": "Tone-rulett",
+  "Staircase": "Trapp",
+  "Step up by": "Trinn opp på",
+  "big": "stort",
+  "small": "lite"
 }

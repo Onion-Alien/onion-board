@@ -5664,5 +5664,16 @@
   "Pitch wave": "Gelombang nada",
   "Rollercoaster": "Roller coaster",
   "Swings up and down": "Naik turun",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Nada suaramu pelan-pelan naik turun saat kamu bicara: rendah, tinggi, rendah, tinggi."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Nada suaramu pelan-pelan naik turun saat kamu bicara: rendah, tinggi, rendah, tinggi.",
+  "Climb in steps": "Naik bertahap",
+  "Climbs a step every word": "Naik satu tangga tiap kata",
+  "Every word you say comes out at a new pitch.": "Setiap kata yang kamu ucapkan keluar dengan nada baru.",
+  "New pitch every word": "Nada baru tiap kata",
+  "Pause between words": "Jeda antarkata",
+  "Pitch hop": "Lompatan nada",
+  "Pitch roulette": "Rolet nada",
+  "Staircase": "Tangga",
+  "Step up by": "Naik sebanyak",
+  "big": "besar",
+  "small": "kecil"
 }

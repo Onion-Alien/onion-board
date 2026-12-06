@@ -5780,5 +5780,16 @@
   "Pitch wave": "Tonhöjdsvåg",
   "Rollercoaster": "Berg-och-dalbana",
   "Swings up and down": "Gungar upp och ner",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Din tonhöjd gungar sakta lågt, högt, lågt, högt medan du pratar."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Din tonhöjd gungar sakta lågt, högt, lågt, högt medan du pratar.",
+  "Climb in steps": "Kliv uppåt stegvis",
+  "Climbs a step every word": "Ett steg upp för varje ord",
+  "Every word you say comes out at a new pitch.": "Varje ord du säger kommer ut i en ny tonhöjd.",
+  "New pitch every word": "Ny tonhöjd för varje ord",
+  "Pause between words": "Paus mellan ord",
+  "Pitch hop": "Tonhopp",
+  "Pitch roulette": "Tonroulette",
+  "Staircase": "Trappa",
+  "Step up by": "Steg uppåt",
+  "big": "stort",
+  "small": "litet"
 }

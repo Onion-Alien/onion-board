@@ -5780,5 +5780,16 @@
   "Pitch wave": "पिच की लहर",
   "Rollercoaster": "रोलर कोस्टर",
   "Swings up and down": "ऊपर-नीचे झूलती है",
-  "Your pitch slowly swings low, high, low, high while you talk.": "बोलते समय आपकी पिच धीरे-धीरे नीचे, ऊपर, नीचे, ऊपर झूलती है।"
+  "Your pitch slowly swings low, high, low, high while you talk.": "बोलते समय आपकी पिच धीरे-धीरे नीचे, ऊपर, नीचे, ऊपर झूलती है।",
+  "Climb in steps": "सीढ़ी की तरह चढ़ें",
+  "Climbs a step every word": "हर शब्द पर एक सीढ़ी ऊपर",
+  "Every word you say comes out at a new pitch.": "आप जो भी शब्द बोलें, वह नई पिच में निकलता है।",
+  "New pitch every word": "हर शब्द पर नई पिच",
+  "Pause between words": "शब्दों के बीच का ठहराव",
+  "Pitch hop": "पिच हॉप",
+  "Pitch roulette": "पिच रूलेट",
+  "Staircase": "सीढ़ियाँ",
+  "Step up by": "इतना ऊपर चढ़ें",
+  "big": "बड़ा",
+  "small": "छोटा"
 }

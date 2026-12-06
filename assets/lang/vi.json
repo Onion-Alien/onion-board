@@ -5664,5 +5664,16 @@
   "Pitch wave": "Sóng cao độ",
   "Rollercoaster": "Tàu lượn siêu tốc",
   "Swings up and down": "Lên xuống",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Cao độ giọng bạn từ từ đung đưa trầm, cao, trầm, cao khi bạn nói."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Cao độ giọng bạn từ từ đung đưa trầm, cao, trầm, cao khi bạn nói.",
+  "Climb in steps": "Leo từng bậc",
+  "Climbs a step every word": "Mỗi từ lên một bậc",
+  "Every word you say comes out at a new pitch.": "Mỗi từ bạn nói đều ra ở một cao độ mới.",
+  "New pitch every word": "Mỗi từ một cao độ mới",
+  "Pause between words": "Khoảng nghỉ giữa các từ",
+  "Pitch hop": "Nhảy cao độ",
+  "Pitch roulette": "Cò quay cao độ",
+  "Staircase": "Cầu thang",
+  "Step up by": "Mỗi bậc lên",
+  "big": "lớn",
+  "small": "nhỏ"
 }

@@ -5664,5 +5664,16 @@
   "Pitch wave": "音高波浪",
   "Rollercoaster": "雲霄飛車",
   "Swings up and down": "忽高忽低",
-  "Your pitch slowly swings low, high, low, high while you talk.": "說話時，你的音高會慢慢低、高、低、高地來回擺動。"
+  "Your pitch slowly swings low, high, low, high while you talk.": "說話時，你的音高會慢慢低、高、低、高地來回擺動。",
+  "Climb in steps": "一階一階往上爬",
+  "Climbs a step every word": "每個詞升一階",
+  "Every word you say comes out at a new pitch.": "你說的每個詞都會換一個新音高。",
+  "New pitch every word": "每個詞換個音高",
+  "Pause between words": "詞與詞之間的停頓",
+  "Pitch hop": "音高跳跳",
+  "Pitch roulette": "音高輪盤",
+  "Staircase": "爬樓梯",
+  "Step up by": "每階升高",
+  "big": "大",
+  "small": "小"
 }

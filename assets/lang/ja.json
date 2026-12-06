@@ -5664,5 +5664,16 @@
   "Pitch wave": "ピッチウェーブ",
   "Rollercoaster": "ジェットコースター",
   "Swings up and down": "上がったり下がったり",
-  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。"
+  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。",
+  "Climb in steps": "階段みたいに上がる",
+  "Climbs a step every word": "1語ごとに1段上がる",
+  "Every word you say comes out at a new pitch.": "話す言葉ごとに新しいピッチになります。",
+  "New pitch every word": "1語ごとに新しいピッチ",
+  "Pause between words": "言葉と言葉の間",
+  "Pitch hop": "ピッチホップ",
+  "Pitch roulette": "ピッチルーレット",
+  "Staircase": "階段",
+  "Step up by": "上がる幅",
+  "big": "大きく",
+  "small": "小さく"
 }

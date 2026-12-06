@@ -5896,5 +5896,16 @@
   "Pitch wave": "Хвиля висоти",
   "Rollercoaster": "Американські гірки",
   "Swings up and down": "Вгору й униз",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Висота голосу повільно гойдається, поки ти говориш: низько, високо, низько, високо."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Висота голосу повільно гойдається, поки ти говориш: низько, високо, низько, високо.",
+  "Climb in steps": "Підійматися сходинками",
+  "Climbs a step every word": "Кожне слово на сходинку вище",
+  "Every word you say comes out at a new pitch.": "Кожне твоє слово звучить на новій висоті.",
+  "New pitch every word": "Нова висота на кожному слові",
+  "Pause between words": "Пауза між словами",
+  "Pitch hop": "Стрибки висоти",
+  "Pitch roulette": "Рулетка висоти",
+  "Staircase": "Сходи",
+  "Step up by": "Крок угору",
+  "big": "великий",
+  "small": "малий"
 }

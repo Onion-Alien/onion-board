@@ -5780,5 +5780,16 @@
   "Pitch wave": "Tonhöhenwelle",
   "Rollercoaster": "Achterbahn",
   "Swings up and down": "Schwingt rauf und runter",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Deine Tonhöhe schwingt beim Reden langsam tief, hoch, tief, hoch."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Deine Tonhöhe schwingt beim Reden langsam tief, hoch, tief, hoch.",
+  "Climb in steps": "Stufenweise steigen",
+  "Climbs a step every word": "Jedes Wort eine Stufe höher",
+  "Every word you say comes out at a new pitch.": "Jedes Wort, das du sagst, kommt in einer neuen Tonhöhe raus.",
+  "New pitch every word": "Neue Tonhöhe bei jedem Wort",
+  "Pause between words": "Pause zwischen Wörtern",
+  "Pitch hop": "Tonhöhensprung",
+  "Pitch roulette": "Tonhöhen-Roulette",
+  "Staircase": "Treppe",
+  "Step up by": "Stufe nach oben",
+  "big": "groß",
+  "small": "klein"
 }

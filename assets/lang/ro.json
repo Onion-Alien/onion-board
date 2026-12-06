@@ -5896,5 +5896,16 @@
   "Pitch wave": "Val de ton",
   "Rollercoaster": "Montagne russe",
   "Swings up and down": "Urcă și coboară",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tonul vocii urcă și coboară încet cât vorbești: jos, sus, jos, sus."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tonul vocii urcă și coboară încet cât vorbești: jos, sus, jos, sus.",
+  "Climb in steps": "Urcă în trepte",
+  "Climbs a step every word": "O treaptă mai sus la fiecare cuvânt",
+  "Every word you say comes out at a new pitch.": "Fiecare cuvânt pe care îl spui iese pe un ton nou.",
+  "New pitch every word": "Ton nou la fiecare cuvânt",
+  "Pause between words": "Pauză între cuvinte",
+  "Pitch hop": "Salt de ton",
+  "Pitch roulette": "Ruleta tonului",
+  "Staircase": "Scară",
+  "Step up by": "Urcă cu",
+  "big": "mare",
+  "small": "mic"
 }

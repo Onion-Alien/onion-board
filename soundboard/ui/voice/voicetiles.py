@@ -62,6 +62,9 @@ def _fx_phrase(etype: str, cfg: dict, words: dict[str, str]) -> list[str]:
             out.append(ngettext("{n} note higher", "{n} notes higher", st) if st > 0 else
                        ngettext("{n} note lower", "{n} notes lower", -st))
         return out
+    if etype == "pitch_hop":
+        return [_("Climbs a step every word") if float(cfg.get("mode", 0) or 0) >= 0.5
+                else _("New pitch every word")]
     if etype == "reverb":
         size = float(cfg.get("size", 0.5) or 0)
         return [_("Small room") if size < 0.35 else _("Big room") if size < 0.65
@@ -100,7 +103,8 @@ VOICE_ICONS = {"Walkie-talkie": "radio", "Old telephone": "speech",
 # listed here (a new preset) lands in Funny until it's given a group.
 VOICE_GROUPS = (
     ("funny", _("Funny"), ("Chipmunk", "High voice", "Hothead", "Singing monk",
-                           "Underwater", "Drunk", "Rollercoaster", "Choir", "Goblin", "Fairy",
+                           "Underwater", "Drunk", "Rollercoaster", "Pitch roulette",
+                           "Staircase", "Choir", "Goblin", "Fairy",
                            "Nightcore", "Slowed + reverb", "Cat", "Dog",
                            "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm",
                            "Ear destroyer", "Critter chatter", "Fart", "Drum kit",
