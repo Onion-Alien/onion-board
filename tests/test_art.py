@@ -94,3 +94,24 @@ def test_voice_tab_keeps_its_icon_and_reports_live_state(panel):
     assert seen and seen[-1] is True
     panel.fx.pick("Demon")                             # no picture for it
     assert panel.tab_icon() == "voice"
+
+
+def test_exists_reads_no_picture(qapp, art_dir, monkeypatch):
+    """Asking whether a picture is there (the Voice tab asks ~130 times while the
+    window is built) looks at the folder; a picture is read only once it's drawn."""
+    _png(art_dir, "voice-robot")
+    read = []
+    real = art.QImage
+    monkeypatch.setattr(art, "QImage", lambda *a: read.append(a) or real(*a))
+    assert art.exists("voice-robot") and not art.exists("voice-demon")
+    assert art.icon("voice-robot") is not None and art.first("voice-demon", "voice-robot")
+    assert read == []
+    assert art.pixmap("voice-robot", 32) is not None and len(read) == 1
+
+
+def test_a_picture_that_cant_be_read_draws_as_nothing(qapp, art_dir):
+    (art_dir / "voice-robot.png").write_bytes(b"not a png")
+    ic = art.icon("voice-robot")
+    assert ic is not None
+    assert not ic.pixmap(24, 24).isNull()   # an empty picture, no crash
+    assert not art.exists("voice-robot")    # known now: the menus leave it out

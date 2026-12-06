@@ -7,6 +7,7 @@ icon, so the app never depends on them.
 """
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -24,6 +25,7 @@ ROUND = 0.24      # corner radius, as a fraction of the side
 _images: dict[str, QImage | None] = {}
 _icons: dict[str, QIcon] = {}
 _files: dict[str, tuple[int, QImage | None]] = {}   # path: (its mtime, the picture)
+_listed: tuple[Path, frozenset[str]] | None = None   # ART_DIR and its pictures' keys
 
 
 def slug(text: str) -> str:
@@ -42,8 +44,26 @@ def _image(key: str) -> QImage | None:
     return _images[key]
 
 
+def _keys() -> frozenset[str]:
+    """The keys of ART_DIR's pictures, from one look at the folder."""
+    global _listed
+    if _listed is None or _listed[0] != ART_DIR:
+        try:
+            names = frozenset(n[:-4].lower() for n in os.listdir(ART_DIR)
+                              if n.lower().endswith(".png"))
+        except OSError:
+            names = frozenset()
+        _listed = (ART_DIR, names)
+    return _listed[1]
+
+
 def exists(key: str) -> bool:
-    return _image(key) is not None
+    """There's a picture for `key`. From the folder's list, not by reading it: the
+    Voice tab asks for ~130 of them while the window is built, and a picture is read
+    only once it's drawn (one that can't be read draws as nothing)."""
+    if key in _images:
+        return _images[key] is not None
+    return bool(key) and key.lower() in _keys()
 
 
 def pixmap(key: str, size: int) -> QPixmap | None:
@@ -101,8 +121,14 @@ def icon(key: str) -> QIcon | None:
     if not exists(key):
         return None
     if key not in _icons:   # drawn at the exact size shown (sharp on scaled screens)
-        _icons[key] = icons.sharp_icon(lambda px, _mode, _state: pixmap(key, px))
+        _icons[key] = icons.sharp_icon(lambda px, _mode, _state: pixmap(key, px) or _blank(px))
     return _icons[key]
+
+
+def _blank(size: int) -> QPixmap:
+    pm = QPixmap(size, size)
+    pm.fill(Qt.GlobalColor.transparent)
+    return pm
 
 
 def _dice(size: int) -> QPixmap:
@@ -185,5 +211,7 @@ def first(*keys: str) -> str:
 
 def reload():
     """Forget what was loaded (pictures added or changed while running, tests)."""
+    global _listed
     _images.clear()
     _icons.clear()
+    _listed = None
