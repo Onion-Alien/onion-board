@@ -70,7 +70,7 @@ from soundboard.audio.engineparts import (
 )
 # not used here any more, still imported from here elsewhere
 from soundboard.audio.engineparts import (  # noqa: F401
-    STALL_S, RETRY_S, BUFFER, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
+    STALL_S, RETRY_S, _holding_devices, close_quietly, FIXED_SIDS, LOOP_XF_S, AA_DB,
     soft_limit,
     _AA_CACHE,
     loud_boost, I16_SCALE, frames_of, loop_wrap, loop_xf,
@@ -78,7 +78,7 @@ from soundboard.audio.engineparts import (  # noqa: F401
 from soundboard.audio.sendfx import Ducker, Limiter, SafetyLimiter, SmartMono  # noqa: F401
 
 # its parts; all they have is reached through this module too (engine.find_device,
-# engine.output_stream, ...): see _Parts
+# engine.find_device, ...): see _Parts
 from soundboard.audio import devicelist, enginebus, nativeengine
 from soundboard.audio.devicelist import *  # noqa: F403
 from soundboard.audio.enginebus import *  # noqa: F403

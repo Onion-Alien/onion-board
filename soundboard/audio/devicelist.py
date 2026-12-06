@@ -16,7 +16,7 @@ from typing import Any
 
 import sounddevice as sd
 
-from soundboard.audio.engineparts import CH, DEVICES
+from soundboard.audio.engineparts import DEVICES
 from soundboard.core import pollthread
 
 log = logging.getLogger("soundboard.audio.engine")
@@ -299,20 +299,3 @@ def virtual_pairs() -> list[tuple[str, str | None]]:
 def virtual_outputs() -> list[str]:
     """Playback devices that are virtual cables, best (has a mic side) first."""
     return [n for n, _mic in virtual_pairs()]
-
-
-def output_stream(idx: int, rate: int, **kw) -> sd.OutputStream:
-    """A stereo (CH) output stream on device `idx` at its native `rate`. Some devices only
-    take their own channel count in WASAPI's shared mode: SteelSeries Sonar's Gaming
-    device is 7.1 (8 channels), and a stereo open of it fails with "Invalid number of
-    channels", so Sonar users heard nothing in their headphones. Those are opened again
-    with Windows mapping the stereo onto their channels (auto_convert); the rate is the
-    device's own, so Windows' resampler (see the module) isn't used."""
-    try:
-        return sd.OutputStream(device=idx, samplerate=rate, channels=CH, dtype="float32", **kw)
-    except sd.PortAudioError as e:
-        if "Invalid number of channels" not in str(e):
-            raise
-    log.info("device %s won't take %d channels: Windows maps them onto its own", idx, CH)
-    return sd.OutputStream(device=idx, samplerate=rate, channels=CH, dtype="float32",
-                           extra_settings=sd.WasapiSettings(auto_convert=True), **kw)

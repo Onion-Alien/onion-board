@@ -197,10 +197,14 @@ class EngineNative:
         self.native = nativeengine.get()
         self._nat_sig: dict[str, tuple] = {}     # what each lane's Params were made from
         self._nat_lowcut = 0                     # the low cut the send lane's sounds have
+        # (voice, out) -> the lane's mixing count when a seek was sent: its place is the
+        # seek's until the lane has mixed a block since (native_places)
+        self._nat_seeks: dict[tuple[int, str], int] = {}
         self._nat_eq: tuple = (None, 0, None)    # (gains, key, sections)
         self._nat_dest: tuple = (None, 0)        # (its filters, key)
         self._nat_aux: dict = {}                 # captured program -> its rings' slot
         self._nat_aux_lock = threading.Lock()
+        self._nat_places_lock = threading.Lock()
         self._nat_aux_full: set = set()           # programs that found no slot free (logged)
         self._nat_said_once: set = set()          # what was left out and logged (_native_once)
         self._nat_err: set = set()                # outputs whose lane failed (logged once)
@@ -390,6 +394,8 @@ class EngineNative:
         nat = self.native
         if nat is None:
             return {}
+        for o in v.nat:
+            self._nat_seeks[(id(v), o)] = nat.mixing(LANES[o])
         return {o: (h, nat.seek(LANES[o], h, frac)) for o, h in list(v.nat.items())}
 
     def _native_dropped(self, v: Voice) -> dict:
@@ -570,45 +576,51 @@ class EngineNative:
         last block left them (nativeengine.NativeEngine.where): read when something needs
         it (the UI's tick, the read-ahead, a seek, a device switch), never each block."""
         nat = self.native
-        if nat is None:
-            return
-        for out, lane in LANES.items():
-            if not nat.alive(lane):   # (nothing moves: a lane that's back resumes them)
-                continue
-            epoch = nat.epoch[lane]
-            vs, hs = [], []
-            for v in self.voices:
-                if out not in v.data or out in v.done:
+        if nat is None or not self._nat_places_lock.acquire(blocking=False):
+            return   # (another thread is reading them now: the UI's tick or the read-ahead)
+        try:
+            for out, lane in LANES.items():
+                if not nat.alive(lane):   # (nothing moves: a lane that's back resumes them)
                     continue
-                w = v.warm
-                if w is not None and not w.done:   # still being read in: held where it is
-                    if v.stopping:
+                epoch = nat.epoch[lane]
+                vs, hs = [], []
+                for v in self.voices:
+                    if out not in v.data or out in v.done:
+                        continue
+                    w = v.warm
+                    if w is not None and not w.done:   # still being read in: held where it is
+                        if v.stopping:
+                            v.done.add(out)
+                        continue
+                    if not len(v.data[out]) or v.stopping:   # (the lane plays its fade-out)
                         v.done.add(out)
+                        continue
+                    if v.seek_to.get(out) is not None:   # the lane takes it with its next block
+                        m = self._nat_seeks.get((id(v), out))
+                        if m is None or nat.mixing(lane) < m + 2 + (m & 1):
+                            continue   # (till then its place is the seek's: Voice.progress)
+                        self._nat_seeks.pop((id(v), out), None)
+                        v._apply_seek(out)   # (its place, and a debug run's note)
+                    h = v.nat.get(out)
+                    if h and v.nat_epoch.get(out) == epoch:
+                        vs.append(v)
+                        hs.append(h)
+                if not hs:
                     continue
-                if not len(v.data[out]) or v.stopping:   # (the lane plays its fade-out)
-                    v.done.add(out)
-                    continue
-                if v.seek_to.get(out) is not None:   # (the lane takes it with its next block)
-                    v._apply_seek(out)
-                    continue
-                h = v.nat.get(out)
-                if h and v.nat_epoch.get(out) == epoch:
-                    vs.append(v)
-                    hs.append(h)
-            if not hs:
-                continue
-            for v, at in zip(vs, nat.where(lane, hs)):
-                if at == nativeengine.WHERE_QUEUED:
-                    continue
-                n = len(v.data[out])
-                if at < 0:   # ended (or refused: _native_ok has it start again)
-                    if not v.loop:
-                        v.pos[out] = n
-                    v.done.add(out)
-                else:   # (a whole frame as one: the lane's place comes as a float32 share)
-                    p = float(at) * n
-                    r = round(p)
-                    v.pos[out] = r if abs(p - r) < 0.01 else p
+                for v, at in zip(vs, nat.where(lane, hs)):
+                    if at == nativeengine.WHERE_QUEUED:
+                        continue
+                    n = len(v.data[out])
+                    if at < 0:   # ended (or refused: _native_ok has it start again)
+                        if not v.loop:
+                            v.pos[out] = n
+                        v.done.add(out)
+                    else:   # (a whole frame as one: the lane's place comes as a float32 share)
+                        p = float(at) * n
+                        r = round(p)
+                        v.pos[out] = r if abs(p - r) < 0.01 else p
+        finally:
+            self._nat_places_lock.release()
 
     def native_tick(self):
         """(the UI's tick) Each lane set up as its output is now (settings go over only

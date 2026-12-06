@@ -232,24 +232,6 @@ def test_xrun_flags_are_counted():
     priming = SimpleNamespace(output_underflow=False, output_overflow=False,
                               input_underflow=False, input_overflow=False, priming_output=True)
     assert is_xrun(flags) and not is_xrun(priming) and not is_xrun(None)
-    e = engine_with("main")
-    out = np.zeros((480, 2), np.float32)
-    mix(e, "main", out, 480, flags)
-    mix(e, "main", out, 480, priming)
-    assert e.xruns["main"] == 1
-
-
-def test_watchdog_reopens_a_stalled_stream():
-    e = engine_with("main")
-    s = e.main_stream
-    e._last_cb["main"] = time.monotonic()
-    assert e.check_streams() == []               # fresh: nothing to do
-    e._last_cb["main"] = time.monotonic() - 10
-    assert e.check_streams() == []               # reopened on the device thread...
-    assert e.devices.wait(5)
-    assert e.check_streams() == ["main"]         # ...and reported on the next check
-    assert s.closed and e.stalls == 1
-    assert "main" in e.errors                    # "fake main" can't actually be opened
 
 
 def test_watchdog_never_reopens_a_device_after_shutdown():
@@ -468,75 +450,23 @@ def fake_devices(monkeypatch, rate=44100, start_fails=False):
     return made
 
 
-def test_a_device_that_refuses_stereo_gets_windows_to_map_it(monkeypatch):
-    # SteelSeries Sonar's Gaming device is 7.1: a plain stereo WASAPI open of it fails
-    # with "Invalid number of channels" (the user's headphones stayed silent); open it
-    # again with Windows mapping the stereo onto its channels, at the same rate
-    made = fake_devices(monkeypatch, rate=96000)
-    Fake = eng.sd.OutputStream
-
-    def picky(**kw):
-        if "extra_settings" not in kw:
-            raise eng.sd.PortAudioError(
-                "Error opening OutputStream: Invalid number of channels [PaErrorCode -9998]")
-        return Fake(**kw)
-
-    monkeypatch.setattr(eng.sd, "OutputStream", picky)
-    e = Engine()
-    e.set_mon_device("SteelSeries Sonar - Gaming")
-    assert e.mon_stream is made[0]
-    assert made[0].kw["channels"] == eng.CH and made[0].kw["samplerate"] == 96000
-    auto = eng.sd.WasapiSettings(auto_convert=True)._streaminfo.flags
-    assert made[0].kw["extra_settings"]._streaminfo.flags == auto != 0
-    assert "mon" not in e.errors
-
-
-def test_other_open_errors_arent_retried(monkeypatch):
-    fake_devices(monkeypatch)
-    calls = []
-
-    def busy(**kw):
-        calls.append(kw)
-        raise eng.sd.PortAudioError(
-            "Error opening OutputStream: Device unavailable [PaErrorCode -9985]")
-
-    monkeypatch.setattr(eng.sd, "OutputStream", busy)
-    with pytest.raises(eng.sd.PortAudioError):
-        eng.output_stream(7, 48000, callback=None)
-    assert len(calls) == 1
-
-
 def test_safer_buffering_asks_for_a_real_buffer(monkeypatch):
     # Windows rounds "high" (10 ms) up to the same buffer as "low": Safer must ask for
     # a number of seconds, on the outputs and the mic alike
     made = fake_devices(monkeypatch)
     e = Engine()
-    e.set_main_device("cable")
     e.latency = "high"
-    e.set_mon_device("headphones")
-    e.set_mic_device("mic")
-    assert made[0].kw["latency"] == eng.BUFFER["low"] >= 0.1
-    assert made[1].kw["latency"] == eng.BUFFER["high"] > eng.BUFFER["low"]
-    assert made[2].kw["latency"] == MIC_BUFFER["high"] >= 0.03
-
-
-def test_outputs_queue_enough_to_ride_out_a_busy_ui():
-    # the callbacks wait on the UI thread through one long Qt call (60-150 ms showing a
-    # window the first time): the outputs keep at least that much queued, the mic
-    # (your voice's delay) stays short
-    assert eng.BUFFER["low"] >= 0.15
-    assert MIC_BUFFER["low"] == "low"
+    e.set_mic_device("mic")   # (the outputs are their lanes': no PortAudio buffer)
+    assert made[0].kw["latency"] == MIC_BUFFER["high"] >= 0.03
 
 
 def test_failed_start_closes_the_stream_and_keeps_the_rate(monkeypatch):
     made = fake_devices(monkeypatch, start_fails=True)
     e = Engine()
-    e.set_main_device("busy")
     e.set_mic_device("busy mic")
-    assert len(made) == 2 and all(s.closed for s in made)     # nothing leaked
+    assert len(made) == 1 and all(s.closed for s in made)     # nothing leaked
     assert e.rates == {"main": SR, "mon": SR, "mic": SR, "obs": SR}
-    assert "device busy" in e.errors["main"] and "device busy" in e.errors["mic"]
-    assert e.main_stream is None and e.mic_stream is None
+    assert "device busy" in e.errors["mic"] and e.mic_stream is None
 
 
 def test_opening_one_output_leaves_the_other_playing(monkeypatch):
@@ -647,44 +577,17 @@ def test_reopened_output_at_another_rate_keeps_the_sound_playing(monkeypatch):
     assert "mon" not in v.done and v.step["mon"] == pytest.approx(1.0)
 
 
-def test_windows_refusing_a_start_once_is_tried_again(monkeypatch):
-    """Right after Windows' default output moved to a device, Windows refused to start
-    it once ("Unanticipated host error"): the headphones showed an error until the
-    watchdog's next try. Tried again at once; a second refusal is still an error."""
-    from soundboard.audio import enginedevices
-    monkeypatch.setattr(enginedevices, "HOST_RETRY_S", 0.0)
-    made = fake_devices(monkeypatch, rate=SR)
-    Fake = eng.sd.OutputStream
-    refusals = [1]
-
-    class Refused(Fake):
-        def start(self):
-            if refusals[0]:
-                refusals[0] -= 1
-                raise eng.sd.PortAudioError("Error starting stream: Unanticipated host "
-                                            "error [PaErrorCode -9999]: 'Unspecified error'")
-
-    monkeypatch.setattr(eng.sd, "OutputStream", Refused)
-    e = Engine()
-    e.set_mon_device("headphones")
-    assert e.mon_stream is not None and "mon" not in e.errors
-    assert len(made) == 2 and made[0].closed and not made[1].closed
-    refusals[0] = 2
-    e.set_mon_device("headphones")
-    assert e.mon_stream is None and "mon" in e.errors
-
-
 def test_seek_survives_a_render_in_flight():
     e = engine_with("main")
     v = e.play("a", tone(1.0), 1.0)
     n = len(v.data["main"])
     out = np.zeros((480, 2), np.float32)
     mix(e, "main", out, 480)
-    v.seek(0.5)                                  # as if the UI seeks mid-block...
-    v.pos["main"] = 960                          # ...and the block then writes its pos back
+    assert e.seek("a", 0.5)                      # the UI seeks between the lane's blocks
+    e.native_places()                            # (the lane hasn't taken it yet)
     assert abs(v.progress() - 0.5) < 0.01        # the pending seek is what the UI sees
     mix(e, "main", out, 480)
-    assert v.pos["main"] == n // 2 + 480         # applied at the top of the next block
+    assert v.pos["main"] == n // 2 + 480         # the lane took it with its next block
     assert not v.seek_to
 
 
@@ -1167,13 +1070,11 @@ def test_lite_block_opens_every_stream_with_it(monkeypatch):
     # lite mode: 20 ms blocks, so the callbacks run half as often; off: the driver's own
     made = fake_devices(monkeypatch, rate=44100)
     e = Engine()
-    e.set_main_device("cable")
+    e.set_mic_device("mic")
     assert made[0].kw["blocksize"] == 0
     e.set_block(0.02)
-    e.set_main_device("cable")
-    e.set_mon_device("headphones")
     e.set_mic_device("mic")
-    assert [s.kw["blocksize"] for s in made[1:]] == [882, 882, 882]
+    assert made[1].kw["blocksize"] == 882
 
 
 def _twin_jacks(monkeypatch):
@@ -1212,39 +1113,6 @@ def test_a_second_copy_that_was_unplugged_falls_back_to_the_first(monkeypatch):
         {"name": "Microphone (HD Audio)", "hostapi": 0, "max_input_channels": 2,
          "max_output_channels": 0}] if i is None else None)
     assert eng.find_device("input", "Microphone (HD Audio) #2") == 0
-
-
-def test_a_stream_that_never_runs_is_not_reopened_every_second_and_a_half(caplog):
-    """Seen: 943 reopens in an hour, each one a warning. A stream reopened for a stall
-    that still never called back waits RETRY_S, and says it once."""
-    import logging
-
-    from soundboard.audio.engineparts import RETRY_S, STALL_S
-    e = engine_with("mon")
-    s = e.mon_stream
-
-    def reopen(name):
-        e.mon_stream, e._last_cb["mon"] = s, time.monotonic()
-    e.set_mon_device = reopen
-
-    def check(ago):
-        if ago is not None:
-            e._last_cb["mon"] -= ago
-            if e._stall_mark.get("mon") is not None:
-                e._stall_mark["mon"] -= ago
-        with caplog.at_level(logging.WARNING, logger="soundboard.audio.engine"):
-            e._watch(time.monotonic())
-        return e.stalls
-    e._last_cb["mon"] = time.monotonic()
-    assert check(STALL_S + 0.5) == 1
-    assert check(STALL_S + 0.5) == 1             # never ran: not yet
-    assert check(RETRY_S) == 2
-    assert len([r for r in caplog.records if "stalled" in r.getMessage()]) == 1
-    e._last_cb["mon"] = time.monotonic()         # it ran, and stopped again
-    assert check(None) == 2
-    e._last_cb["mon"] = time.monotonic() - STALL_S - 0.5
-    assert check(None) == 3
-    assert len([r for r in caplog.records if "stalled" in r.getMessage()]) == 2
 
 
 def test_a_dll_that_wont_load_says_why_and_nothing_plays(monkeypatch, tmp_path, caplog):

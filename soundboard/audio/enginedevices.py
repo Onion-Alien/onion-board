@@ -42,7 +42,6 @@ if TYPE_CHECKING:
 # the engine's logger, as before the move (log lines and filters keep their name)
 log = logging.getLogger("soundboard.audio.engine")
 
-HOST_RETRY_S = 0.3   # an output Windows refused to start once: tried again after this
 STALL_DUMP_NAME = "stream-stall.txt"   # thread dumps taken at stalls, next to the log
 STALL_DUMP_FRAMES = 25   # innermost frames kept per thread
 
@@ -456,7 +455,12 @@ class EngineDevices:
                 self._direct_grace = now   # it runs again as soon as the app does
                 return None
             return "stall"
-        # its native lane's device stopped (unplugged, taken by another app): as stalled
+        if not isinstance(getattr(self, f"{key}_stream"), LaneOut):   # (the mic)
+            # reopened for a stall and not one callback since (a headset switched off): as
+            # a device that won't open, not every STALL_S for hours
+            limit = RETRY_S if self._never_ran(key) else STALL_S
+            return "stall" if now - self._last_cb[key] > limit else None
+        # an output's lane device stopped (unplugged, taken by another app): as stalled
         if self.native is not None and self.native_down(key):
             since = self._lane_down.setdefault(key, now)
             return "lane" if now - since > STALL_S else None

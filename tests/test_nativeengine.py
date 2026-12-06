@@ -636,9 +636,10 @@ def test_a_sound_after_a_quiet_spell_is_heard_from_its_first_sample(nat):
 
 
 def engine_for(outs=("main", "mon", "obs")):
+    from soundboard.audio.enginedevices import LaneOut
     e = Engine()
     for o in outs:
-        setattr(e, f"{o}_stream", FakeStream())
+        setattr(e, f"{o}_stream", LaneOut())
         e.names[o] = f"fake {o}"
     return e
 
@@ -1006,9 +1007,10 @@ def test_a_play_take_comes_from_the_lane_while_it_plays_and_never_twice():
     assert e.native.heard(nativeengine.LANE_SEND)
     p = {c[1]: c[2] for c in e.native.did("params")}[nativeengine.LANE_SEND]
     assert p.take and p.take_radio == pytest.approx(e.radio_vol)
+    tick(e, "main")   # (what the lane had before the take's first read: dropped)
     for _ in range(3):
         took = len(take)
-        block(e, "main")
+        tick(e, "main")   # (the UI's tick reads what the lane recorded)
         assert len(take) == took + 1 and float(take[-1].max()) == 0.5   # the lane's block
     e.stop_play_take()
     block(e, "main")
@@ -1018,14 +1020,12 @@ def test_a_play_take_comes_from_the_lane_while_it_plays_and_never_twice():
 def test_past_the_lanes_speed_it_plays_at_their_limit():
     """(The controls never go there: the lanes' range covers Redline times a sound's own.)"""
     e = engine_native()
-    v = e.play("pad", tone(2.0), 1.0)
+    e.play("pad", tone(2.0), 1.0)
     for _ in range(2):
         block(e, "mon")
-    at = v.pos["mon"]
     e.sound_speed = 100.0
     assert not block(e, "mon").any() and e.native.heard(HEAR)
     assert {c[1]: c[2] for c in e.native.did("params")}[HEAR].speed == nativeengine.MAX_SPEED
-    assert v.pos["mon"] == pytest.approx(at + nativeengine.MAX_SPEED * B, abs=2)
 
 
 @pytest.mark.parametrize("reader", ["rec", "tap"])
@@ -1050,17 +1050,18 @@ def test_what_reads_the_send_mix_gets_the_lanes_blocks(reader):
         assert e._rec_buf is None and e._rec_done is not None
 
 
-def test_the_mic_pump_only_tracks_python_and_hands_back_what_it_sent():
+def test_the_mic_pump_feeds_the_stall_watch_and_hands_back_what_it_sent():
     e = engine_native(direct=True)
-    v = e.play("pad", tone(), 1.0)
+    e.play("pad", tone(), 1.0)
     e._last_cb["main"] = 0.0
-    assert e._native_pump_track(B) and v.pos["main"] == B
+    assert e._native_pump_track(B)
     # the stall watch sees what's sent being made (else it reopens the mic every 0.5 s)
     assert time.monotonic() - e._last_cb["main"] < 1.0
     e.main_tap = []
     e._native_params("main")   # (as _native_pump_ok sends them)
-    assert e._native_pump_track(B) and v.pos["main"] == 2 * B
-    assert e._native_pump_track(B) and float(e.main_tap[-1].max()) == 0.25
+    e.native_tick()   # (what came before anything read it: dropped)
+    e.native_tick()
+    assert float(e.main_tap[-1].max()) == 0.25
 
 
 def test_an_also_play_on_device_added_while_sending_gets_the_send_lane():
@@ -1113,12 +1114,11 @@ def test_pad_sounds_go_to_every_lane_they_play_on():
 
 def test_a_lane_plays_its_output_and_python_goes_silent_keeping_its_place():
     e = engine_native()
-    v = e.play("pad", tone(), 1.0)
+    e.play("pad", tone(), 1.0)
     for out in ("main", "mon", "obs"):
         block(e, out)          # (Python fades out over this one)
         assert not block(e, out).any()
         assert e.native.heard(nativeengine.LANES[out])
-        assert v.pos[out] == 2 * B
     # its settings went along: the send lane shapes and limits, the others don't
     p = {c[1]: c[2] for c in e.native.did("params")}
     assert p[SEND].limiter and p[SEND].mono and p[SEND].send_shape and p[SEND].soft
@@ -1170,6 +1170,7 @@ def test_the_live_effects_and_stop_all_stay_on_the_lanes():
 ])
 def test_every_way_of_hearing_yourself_stays_on_the_headphones_lane(how, mode):
     e = engine_native()
+    e.native.live[SEND] = "sent" in how   # (the send device playing: what's sent itself)
     v = e.play("pad", tone(), 0.8)
     p = e.play("p", tone(), 0.6, preview=True)
     for k, val in how.items():
@@ -1204,6 +1205,7 @@ def test_every_way_of_hearing_yourself_stays_on_the_headphones_lane(how, mode):
 
 def test_switching_how_the_headphones_play_fades_through_silence():
     e = engine_native()
+    e.native.live[SEND] = False   # (no send device playing: what others hear made again)
     e.play("pad", tone(), 1.0)
     block(e, "mon")
     block(e, "mon")
@@ -1451,13 +1453,10 @@ def test_an_output_whose_lane_wont_open_says_so_and_is_tried_again(monkeypatch):
 def test_an_output_whose_lane_stopped_playing_is_opened_again():
     e = engine_native()
     e.names["mon"] = "Headphones"
-    e.mon_stream = FakeStream()
     now = time.monotonic()
-    e._last_cb["mon"] = now   # (its stream's callback still runs)
     assert e._key_due("mon", now) is None
     e.native.live[HEAR] = False   # unplugged, or taken by another app
     assert e._key_due("mon", now) is None   # (a moment's grace)
-    e._last_cb["mon"] = now + 2
     assert e._key_due("mon", now + 2) == "lane"
     e.native.live[HEAR] = True
     assert e._key_due("mon", now + 3) is None and "mon" not in e._lane_down
