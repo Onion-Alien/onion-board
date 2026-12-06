@@ -5657,5 +5657,8 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Suaramu tidak bisa diputar sampai mesin ini berjalan. Menginstal ulang Onion Board biasanya memperbaikinya.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik Jelaskan suara di Suara untuk membuat suara dari deskripsi singkat, coba 20 suara AI baru dan 21 preset offline baru, lalu lihat alur sinyal lengkap di Edit suara.",
   "Repeat": "Ulangi",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Suara yang sedang diputar dan yang kamu putar berikutnya mulai lagi setiap kali selesai, sampai kamu menghentikannya"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Suara yang sedang diputar dan yang kamu putar berikutnya mulai lagi setiap kali selesai, sampai kamu menghentikannya",
+  "Driver installed": "Driver terpasang",
+  "Driver not installed": "Driver belum terpasang",
+  "Speaker output": "Output speaker"
 }

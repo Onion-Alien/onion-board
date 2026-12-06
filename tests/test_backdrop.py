@@ -74,33 +74,6 @@ def test_moving_a_level_glides_without_a_jump():
     assert abs(float(b[0])) < 0.01 < np.max(np.abs(b))   # from silence, not a step
 
 
-def test_loops_play_instead_of_the_live_layer_and_wrap(legacy_fx):
-    e = voicefx.REGISTRY["backdrop"](SR, {"rain": 1, "talk": 0})
-    loop = np.full(1000, 0.5, np.float32)
-    e.beds = backdrop.Beds({"rain": loop}, (("s1", np.full(700, -0.25, np.float32), 1.0),))
-    y = _run(e, np.zeros(4800, np.float32))
-    # after the glide in: the loop (0.5) and the board sound (-0.25), both at full level
-    assert np.allclose(y[-480:], (0.5 - 0.25) * e.LEVEL, atol=1e-4)
-    assert e.pos[("sound", "s1")] < 700 and e.pos["rain"] < 1000   # wrapped round
-
-
-def test_a_sound_taken_out_stops_and_starts_from_silence_again(legacy_fx):
-    e = voicefx.REGISTRY["backdrop"](SR, {"talk": 0})
-    bed = (("s1", np.full(500, 0.5, np.float32), 1.0),)
-    e.beds = backdrop.Beds({}, bed)
-    _run(e, np.zeros(2400, np.float32))
-    e.beds = backdrop.Beds({}, ())
-    y = _run(e, np.zeros(960, np.float32))
-    assert np.all(y == 0) and ("sound", "s1") not in e.levels
-
-
-def test_a_loop_at_another_rate_is_stepped_through(legacy_fx):
-    e = voicefx.REGISTRY["backdrop"](44100, {"rain": 1, "talk": 0})
-    e.beds = backdrop.Beds({"rain": np.arange(4800, dtype=np.float32)}, ())
-    e.run(np.zeros(441, np.float32), 44100)
-    assert abs(e.pos["rain"] - 480) < 1e-6         # 10 ms of a 48 kHz loop
-
-
 def test_saved_settings_keep_tweaks_and_sounds_and_drop_damage():
     raw = {"enabled": True, "effects": {"backdrop": {
         "on": True, "rain": 0.4, "junk": "x",
@@ -703,7 +676,8 @@ def test_the_effects_play_on_the_computer_voices_lines():
     echo), not the voice changer's Robot; with neither, the line as it is."""
     from soundboard.speech.live import SpeechController
     x = _voice(1.0)
-    effects = {"robot": {"on": True}, "extra_echo": {"on": True, "mix": 0.6}}
+    # (Robot's breath off: it rolls its own dice, so two renders of it never match)
+    effects = {"robot": {"on": True, "noise": 0}, "extra_echo": {"on": True, "mix": 0.6}}
     chain = voicefx.VoiceChain()
     chain.configure({"enabled": False, "effects": effects})
     ctl = SpeechController(SimpleNamespace(), chain, lambda ev: None, tts=SimpleNamespace())
@@ -802,45 +776,9 @@ def test_effects_keeps_its_words_while_they_fit_and_its_name_always(qapp):
         fx.deleteLater()
 
 
-@pytest.mark.parametrize("layer", LAYERS)
-def test_background_preview_and_live_audio_use_the_bundled_recording(layer, legacy_fx):
-    raw = backdrop.recording(layer)
-    assert not raw.flags.writeable
-    preview = backdrop.generate(layer, 1)
-    assert np.array_equal(preview, raw[:SR])
-    e = voicefx.REGISTRY["backdrop"](SR, {layer: 1, "talk": 0})
-    e.beds = backdrop.Beds({layer: raw})
-    e.levels[layer] = 1
-    actual = e.run(np.zeros(SR, np.float32), SR)
-    assert np.allclose(actual, preview * e.LEVEL)
-
-
-@pytest.mark.parametrize("layer", LAYERS)
-def test_recorded_background_wraps_identically_with_different_callback_sizes(layer, legacy_fx):
-    raw = backdrop.recording(layer)
-    def render(block):
-        e = voicefx.REGISTRY["backdrop"](SR, {layer: 1, "talk": 0})
-        e.beds = backdrop.Beds({layer: raw})
-        e.levels[layer] = 1
-        return np.concatenate([e.run(np.zeros(min(block, len(raw) + 500 - i), np.float32), SR)
-                               for i in range(0, len(raw) + 500, block)])
-    assert np.allclose(render(240), render(2048), atol=1e-6)
-
-
 def test_idle_talk_gate_starts_closed():
     e = voicefx.REGISTRY["backdrop"](SR, {"rain": 1, "talk": 1})
     assert np.all(_run(e, np.zeros(SR, np.float32)) == 0)
-
-
-def test_typed_speech_uses_the_same_background_loops_as_the_mic(legacy_fx):
-    chain = voicefx.VoiceChain()
-    chain.configure({"enabled": True, "effects": {
-        "backdrop": {"on": True, "rain": 1, "talk": 0}}})
-    chain.set_beds(backdrop.Beds({"rain": np.full(1000, 0.25, np.float32)},
-                                (("board", np.full(700, 0.5, np.float32), 1.0),)))
-    out = chain.render(np.zeros(4800, np.float32), SR, 480)
-    assert np.allclose(out[-480:], 0.75 * voicefx.REGISTRY["backdrop"].LEVEL)
-
 
 
 def test_neutral_background_is_loaded_by_maker_off_the_caller_thread(monkeypatch):
@@ -900,7 +838,6 @@ def test_every_bundled_loop_decodes_and_still_loops_without_a_click():
         assert x.ndim == 1 and len(x) >= 16 * backdrop.SR and np.isfinite(x).all()
         step = float(np.percentile(np.abs(np.diff(x)), 99))
         assert abs(float(x[0] - x[-1])) < step, layer   # the seam: no bigger than a usual step
-
 
 
 def test_closing_or_stopping_a_pending_background_preview_discards_it(qapp, monkeypatch):

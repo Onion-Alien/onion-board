@@ -1,7 +1,5 @@
 // The audio maths the app runs on every block, as plain C functions for ctypes
-// (soundboard/audio/nativedsp.py). The app needs this DLL: there is no Python stand-in
-// any more. The numpy versions it replaced are kept for the tests only
-// (soundboard/audio/reference), which hold the two to the same output.
+// (soundboard/audio/nativedsp.py). The app needs this DLL: there is no Python stand-in.
 //
 // Rules, because a bug here takes the whole app down and the audio thread calls it:
 // - no allocation, no locks, no exceptions, no state of its own: every state lives in

@@ -24,31 +24,6 @@ def _sine(f, secs, rate=SR, amp=0.3):
 
 # --------------------------------------------------------------------------- Tone
 
-def test_tone_fade_to_flat_finishes_and_the_next_setting_takes(legacy_fx):
-    tone = voicefx.REGISTRY["tone"](SR, {"bass": 12, "presence": 0, "treble": 12})
-    block = 256
-    x = _sine(100, 0.2)
-    for i in range(0, len(x), block):
-        tone.run(x[i:i + block], SR)
-    tone.set_values({"bass": 0, "presence": 0, "treble": 0})
-    tone.run(x[:block], SR)                     # the fade to dry starts
-    assert tone.f.f.fading
-    for i in range(0, len(x), block):           # ...and runs its course
-        tone.run(x[i:i + block], SR)
-    assert tone.f.f.idle
-    silence = np.zeros(block, np.float32)
-    assert np.max(np.abs(tone.run(silence, SR))) < 1e-6
-    # a new setting now takes effect (it doesn't sit behind a stranded fade)
-    tone.set_values({"bass": 6, "presence": 0, "treble": 0})
-    lo = _sine(60, 0.5)
-    out = np.concatenate([tone.run(lo[i:i + block], SR)
-                          for i in range(0, len(lo), block)])
-    tail = slice(len(lo) // 2, None)
-    gain_db = 20 * np.log10(np.sqrt(np.mean(out[tail] ** 2)) /
-                            np.sqrt(np.mean(lo[tail] ** 2)))
-    assert gain_db > 3
-
-
 # --------------------------------------------------------------------------- Shout
 
 def test_shout_runs_at_8khz():
