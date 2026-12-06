@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QObject, QSize, QTimer
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QSize, QTimer
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidgetItem
 
 from soundboard.core import achievements
@@ -51,6 +51,43 @@ class _ContentWatch(QObject):
         if e.type() == QEvent.Type.LayoutRequest:
             self._changed()
         return False
+
+
+class _BeforePaint(QObject):
+    """Calls `fn` once, back in the event loop but before the window paints: when the
+    window's paint comes (its UpdateRequest), or from a posted event if no paint does.
+    (A zero timer or a queued call ran after the paint Qt had already lined up.)"""
+
+    _TYPE = QEvent.Type(QEvent.registerEventType())
+
+    def __init__(self, window: QObject, fn):
+        super().__init__(window)
+        self._fn = fn
+        self._asked = False
+        window.installEventFilter(self)
+
+    def ask(self):
+        if not self._asked:
+            self._asked = True
+            QCoreApplication.postEvent(self, QEvent(self._TYPE))
+
+    def _run(self):
+        if not self._asked:
+            return
+        self._asked = False
+        try:
+            self._fn()
+        except Exception:  # noqa: BLE001 - nothing may raise out of a Qt override
+            log.exception("fitting the window before it paints failed")
+
+    def eventFilter(self, obj, e):   # noqa: N802 - Qt
+        if self._asked and e.type() == QEvent.Type.UpdateRequest:
+            self._run()
+        return False
+
+    def customEvent(self, e):   # noqa: N802 - Qt
+        if e.type() == self._TYPE:
+            self._run()
 
 
 class FitControl(Controller):
@@ -174,8 +211,7 @@ class FitControl(Controller):
         self._most_at: tuple | None = None
         self._settle_timer = QTimer(mw, singleShot=True)
         self._settle_timer.timeout.connect(self._settle)
-        self._voice_fit_timer = QTimer(mw, singleShot=True)
-        self._voice_fit_timer.timeout.connect(self._fit_voice)
+        self._voice_fit = _BeforePaint(mw, self._fit_voice)
         mw._full.installEventFilter(_ContentWatch(mw, self._queue_settle))
         self._fit_ready = True
 
@@ -185,11 +221,15 @@ class FitControl(Controller):
         A picked bar's Show event arrives before its name and buttons are populated.
         Fitting inside that event measured the unfinished row, moved it into its card,
         and kept that placement until a later toggle or tab switch.
+
+        Before the paint Qt has queued for the change, not after it (a zero timer): one
+        voice going on or off painted the whole Voice tab twice, the half-done layout and
+        then the fitted one, the window's longest freeze when switching a voice.
         """
         if (not self._fit_ready or getattr(self, "_fitting_voice", False)
                 or getattr(self, "_refitting", False)):
             return
-        self._voice_fit_timer.start(0)
+        self._voice_fit.ask()
 
     def _fit_voice(self):
         mw = self.mw
