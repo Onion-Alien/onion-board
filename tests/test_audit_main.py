@@ -17,7 +17,6 @@ from soundboard.ui.setup import chatguide
 from soundboard.ui.window import responsive
 from soundboard.ui.window import importcontrol, playbackcontrol
 from soundboard.ui.sounds.dialogs import EditDialog
-from soundboard.ui.window import mainwindow as main
 from soundboard.ui.kit import worker
 from test_trim_updates_autostart import FakeReg
 
