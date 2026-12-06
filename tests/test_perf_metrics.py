@@ -64,7 +64,9 @@ def test_markdown_compare_and_problems():
         "run": "board", "cpu_pct": 1.5, "private_mb": 150.0, "gdi": 3, "user": 4,
         "cpu_by_group": {"qt": 1.0}}}, "errors": ["board: oops"], "over_budget": []}
     before = {"started": "x", "scenarios": {"tray": {"cpu_pct": 3.0, "private_mb": 200.0}}}
+    report["scenarios"]["tab_store"] = {"run": "board", "skipped": True}
     md = stats.markdown(report, before)
+    assert "| tab_store (skipped) | -" in md
     assert "| tray | 3.0 → 1.5 | 200 → 150 |" in md
     assert "qt 1.0" in md and "oops" in md and "within its budget" not in md
 

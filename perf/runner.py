@@ -195,6 +195,9 @@ class Run:
             m = self.scenarios.get(name)
             if m is None:
                 return
+            if msg.get("skipped"):
+                self.scenarios[name] = {"run": self.name, "skipped": True}
+                return
             names = msg.pop("thread_names", None) or {}
             self.tracker.names.update({int(k): v for k, v in names.items()})
             streams = msg.pop("streams", {}) or {}

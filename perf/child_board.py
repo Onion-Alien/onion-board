@@ -462,6 +462,7 @@ class UiSampler:
 
 class Child:
     def __init__(self, conf: dict, state: dict):
+        self._skipped_tabs: set[str] = set()
         self.conf = conf
         self.state = state
         self.secs = float(conf.get("secs", 4.0))
@@ -1158,6 +1159,7 @@ class Child:
             w.setctl.close_settings()
             self.run_for(0.2)
         self.foreground(True)
+        self._skipped_tabs.discard(key)
         if key == "settings":
             w.setctl.open_settings()
         elif key == "bunmode":   # the window goes, the floating Bun comes
@@ -1176,6 +1178,7 @@ class Child:
                 w.tabctl.needs_online = lambda k: k != "triggers" and online(k)
                 w.tabs.setTabVisible(i, w.tabctl.tab_shown(key))
             if not w.tabs.isTabVisible(i):
+                self._skipped_tabs.add(key)
                 return {"skipped": True}
             w.tabs.setCurrentIndex(i)
         self.run_for(self.SETTLE_S)
@@ -1185,6 +1188,8 @@ class Child:
         """The Community tab stays open past its Bun's moving time (not compared: it's
         tab_store_rested past it)."""
         from soundboard.ui.store import storelook
+        if "store" in self._skipped_tabs:
+            return {"skipped": True}
         self.run_for(getattr(storelook, "BUN_REST_S", 30.0) + 2)
         bun = getattr(getattr(self.w, "store", None), "bun", None)
         return {"bun_resting": getattr(bun, "resting", None)}
@@ -1197,6 +1202,8 @@ class Child:
         return {"hoot_resting": getattr(hoot, "resting", None)}
 
     def _sit(self, key: str) -> dict:
+        if key.removesuffix("_rested") in self._skipped_tabs:
+            return {"skipped": True}
         self.run_for(self.secs)
         out = {"page": key, "settings_open": self.w.setctl.settings_open()}
         if key.endswith("_rested"):

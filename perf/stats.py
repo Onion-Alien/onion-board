@@ -193,6 +193,9 @@ def markdown(report: dict, before: dict | None = None) -> str:
         for name in names:
             m = report["scenarios"][name]
             old = old_sc.get(name) if before is not None else None
+            if m.get("skipped"):
+                lines.append(f"| {name} (skipped) | " + " | ".join("-" for _ in COLUMNS) + " |")
+                continue
             cells = [_cell(m, k, nd, old) for _h, k, nd in COLUMNS]
             lines.append(f"| {name} | " + " | ".join(cells) + " |")
         lines.append("")

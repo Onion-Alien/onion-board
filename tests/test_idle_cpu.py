@@ -4,6 +4,7 @@ import threading
 import time
 
 from conftest import process_events
+from test_voicepanel import panel  # noqa: F401
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 from soundboard.ui.kit import appstate
@@ -309,3 +310,27 @@ def test_mini_mic_shows_its_state_with_an_icon(window):  # noqa: F811
     window._sync_mini_mic()
     assert window.mini_mic.text() == "Mic on" and window.mini_mic.isChecked()
     assert window.mini_mic.icon().cacheKey() != off   # a struck-through mic only when muted
+
+
+def test_say_bar_layout_settles(panel):  # noqa: F811
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtTest import QTest
+
+    voice, _engine = panel
+    voice.show()
+    bar = voice.speech.say_bar
+    assert bar.isVisible()
+    QTest.qWait(200)
+
+    class Counter(QObject):
+        requests = 0
+
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.LayoutRequest:
+                self.requests += 1
+            return False
+
+    counter = Counter()
+    bar.installEventFilter(counter)
+    QTest.qWait(300)
+    assert counter.requests == 0
