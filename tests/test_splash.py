@@ -395,3 +395,20 @@ def test_the_splash_goes_behind_a_full_screen_game_only():
     # the desktop covers the monitor too: the splash stays on top of it
     assert splash.full_screen_in_front(_User(7), SCREEN, own=1) == 0
     assert splash.full_screen_in_front(_User(42, cls="WorkerW"), SCREEN, own=1) == 0
+
+
+def test_the_window_only_jumps_in_front_while_the_user_is_on_the_loading_screen():
+    on = dict(covered=False, front=5, own=5, front0=3, ours=False, input_since=True)
+    assert not splash.moved_on(**on)   # they clicked the loading screen itself
+    assert not splash.moved_on(**{**on, "front": 3})   # still where they started it from
+    assert not splash.moved_on(**{**on, "front": 9, "ours": True})   # another of our windows
+    assert not splash.moved_on(**{**on, "front": 0})   # nothing in front
+    # Windows moved the focus by itself (the installer closed): no click or key since
+    assert not splash.moved_on(**{**on, "front": 9, "input_since": False})
+    assert splash.moved_on(**{**on, "front": 9})   # went to the browser and used it
+    assert splash.moved_on(**{**on, "covered": True})   # brought a window over the card
+
+
+def test_with_no_native_loading_screen_the_window_comes_to_the_front(monkeypatch):
+    monkeypatch.setattr(splash, "_splash", None)
+    assert splash.in_front()
