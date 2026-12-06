@@ -5896,5 +5896,13 @@
   "Pitch wave": "Хвиля висоти",
   "Rollercoaster": "Американські гірки",
   "Swings up and down": "Вгору й униз",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Висота голосу повільно гойдається, поки ти говориш: низько, високо, низько, високо."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Висота голосу повільно гойдається, поки ти говориш: низько, високо, низько, високо.",
+  "Loudness pitch": "Висота від гучності",
+  "Pitch when quiet": "Висота, коли тихо",
+  "Pitch when shouting": "Висота при крику",
+  "Quiet talk is": "Тиха мова —",
+  "Shouting is": "Крик —",
+  "Shouty squeak": "Пискливий крик",
+  "Squeakier when you shout": "Пищить сильніше, коли кричиш",
+  "The louder you talk, the higher your voice goes.": "Що голосніше говориш, то вищий твій голос."
 }

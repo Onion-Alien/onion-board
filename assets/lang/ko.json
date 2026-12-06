@@ -5664,5 +5664,13 @@
   "Pitch wave": "피치 웨이브",
   "Rollercoaster": "롤러코스터",
   "Swings up and down": "오르락내리락",
-  "Your pitch slowly swings low, high, low, high while you talk.": "말하는 동안 피치가 천천히 낮게, 높게, 낮게, 높게 오르내립니다."
+  "Your pitch slowly swings low, high, low, high while you talk.": "말하는 동안 피치가 천천히 낮게, 높게, 낮게, 높게 오르내립니다.",
+  "Loudness pitch": "음량 피치",
+  "Pitch when quiet": "조용할 때 피치",
+  "Pitch when shouting": "소리칠 때 피치",
+  "Quiet talk is": "조용한 말소리 기준",
+  "Shouting is": "소리치기 기준",
+  "Shouty squeak": "꽥꽥 고함",
+  "Squeakier when you shout": "소리칠수록 더 삑삑",
+  "The louder you talk, the higher your voice goes.": "크게 말할수록 목소리가 더 높아져요."
 }

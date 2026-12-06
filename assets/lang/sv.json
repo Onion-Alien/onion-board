@@ -5780,5 +5780,13 @@
   "Pitch wave": "Tonhöjdsvåg",
   "Rollercoaster": "Berg-och-dalbana",
   "Swings up and down": "Gungar upp och ner",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Din tonhöjd gungar sakta lågt, högt, lågt, högt medan du pratar."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Din tonhöjd gungar sakta lågt, högt, lågt, högt medan du pratar.",
+  "Loudness pitch": "Tonhöjd efter volym",
+  "Pitch when quiet": "Tonhöjd när du är tyst",
+  "Pitch when shouting": "Tonhöjd när du skriker",
+  "Quiet talk is": "Tyst prat är",
+  "Shouting is": "Skrik är",
+  "Shouty squeak": "Skrikpip",
+  "Squeakier when you shout": "Pipigare när du skriker",
+  "The louder you talk, the higher your voice goes.": "Ju högre du pratar, desto ljusare blir din röst."
 }

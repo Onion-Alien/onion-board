@@ -5896,5 +5896,13 @@
   "Pitch wave": "Val de ton",
   "Rollercoaster": "Montagne russe",
   "Swings up and down": "Urcă și coboară",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tonul vocii urcă și coboară încet cât vorbești: jos, sus, jos, sus."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tonul vocii urcă și coboară încet cât vorbești: jos, sus, jos, sus.",
+  "Loudness pitch": "Ton după volum",
+  "Pitch when quiet": "Ton când vorbești încet",
+  "Pitch when shouting": "Ton când strigi",
+  "Quiet talk is": "Vorbitul încet e",
+  "Shouting is": "Strigătul e",
+  "Shouty squeak": "Strigăt chițăit",
+  "Squeakier when you shout": "Mai chițăit când strigi",
+  "The louder you talk, the higher your voice goes.": "Cu cât vorbești mai tare, cu atât vocea ta urcă mai sus."
 }

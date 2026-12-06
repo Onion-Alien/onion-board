@@ -5780,5 +5780,13 @@
   "Pitch wave": "Sävelaalto",
   "Rollercoaster": "Vuoristorata",
   "Swings up and down": "Keinuu ylös ja alas",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Äänesi korkeus keinuu hitaasti matalalta korkealle ja takaisin, kun puhut."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Äänesi korkeus keinuu hitaasti matalalta korkealle ja takaisin, kun puhut.",
+  "Loudness pitch": "Sävel äänekkyyden mukaan",
+  "Pitch when quiet": "Sävel hiljaa",
+  "Pitch when shouting": "Sävel huutaessa",
+  "Quiet talk is": "Hiljainen puhe on",
+  "Shouting is": "Huuto on",
+  "Shouty squeak": "Kiljuva huuto",
+  "Squeakier when you shout": "Kimeämpi, kun huudat",
+  "The louder you talk, the higher your voice goes.": "Mitä kovempaa puhut, sitä korkeammalle äänesi nousee."
 }

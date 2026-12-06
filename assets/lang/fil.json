@@ -5780,5 +5780,13 @@
   "Pitch wave": "Pitch wave",
   "Rollercoaster": "Roller coaster",
   "Swings up and down": "Umaakyat at bumababa",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Dahan-dahang umaakyat at bumababa ang pitch mo habang nagsasalita ka."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Dahan-dahang umaakyat at bumababa ang pitch mo habang nagsasalita ka.",
+  "Loudness pitch": "Pitch ayon sa lakas",
+  "Pitch when quiet": "Pitch kapag tahimik",
+  "Pitch when shouting": "Pitch kapag sumisigaw",
+  "Quiet talk is": "Ang mahinang salita ay",
+  "Shouting is": "Ang pagsigaw ay",
+  "Shouty squeak": "Sigaw na matinis",
+  "Squeakier when you shout": "Mas matinis kapag sumisigaw ka",
+  "The louder you talk, the higher your voice goes.": "Habang lumalakas ang boses mo, tumataas ang pitch nito."
 }

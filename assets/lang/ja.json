@@ -5664,5 +5664,13 @@
   "Pitch wave": "ピッチウェーブ",
   "Rollercoaster": "ジェットコースター",
   "Swings up and down": "上がったり下がったり",
-  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。"
+  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。",
+  "Loudness pitch": "音量ピッチ",
+  "Pitch when quiet": "小声のときのピッチ",
+  "Pitch when shouting": "叫んだときのピッチ",
+  "Quiet talk is": "小声の大きさ",
+  "Shouting is": "叫び声の大きさ",
+  "Shouty squeak": "叫ぶとキーキー",
+  "Squeakier when you shout": "叫ぶほどキーキー声に",
+  "The louder you talk, the higher your voice goes.": "大きな声で話すほど、声が高くなります。"
 }

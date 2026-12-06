@@ -521,6 +521,76 @@ class PitchWave(PitchShift):
         return y
 
 
+class PitchLoud(PitchShift):
+    """PitchShift with its semitones set by an envelope of your level (in dB), mapped from
+    the quiet level..the loud level onto the quiet..loud pitch; held in pauses."""
+
+    type = "pitch_loud"
+    params = (Param("quiet", "Pitch when quiet", -12, 12, -3, " st", 0.5, ("lower", "higher")),
+              Param("loud", "Pitch when shouting", -12, 24, 12, " st", 0.5, ("lower", "higher")),
+              Param("quiet_db", "Quiet talk is", -70, -20, -40, " dB", 1, ("whisper", "yell")),
+              Param("loud_db", "Shouting is", -40, 0, -10, " dB", 1, ("whisper", "yell")))
+    ATTACK, RELEASE, WIN, GATE = 0.05, 0.2, 0.005, 15.0
+
+    def __init__(self, rate, values=None):
+        super().__init__(rate, values)
+        self.env = float(self.p["quiet_db"])
+        self.acc = 0.0
+        self.cnt = 0
+
+    @staticmethod
+    def _as_pitch(st: float) -> dict:
+        return {"semitones": st, "natural": 0.0, "size": 0.0, "tune": 0.0, "mix": 1.0,
+                "gap": 1.0, "blur": 0.0, "under": 0.0}
+
+    @staticmethod
+    def st_at(w: dict, db: float) -> float:
+        lo, hi = w["quiet"], w["loud"]
+        if abs(lo) < 0.01 and abs(hi) < 0.01:
+            return 0.0
+        q = w["quiet_db"]
+        loud = max(w["loud_db"], q + 1.0)
+        t = min(max((db - q) / (loud - q), 0.0), 1.0)
+        st = lo + (hi - lo) * t
+        if abs(st) < 0.01:   # (passing 0 st mustn't switch the shifter off)
+            st = 0.01 if hi >= lo else -0.01
+        return st
+
+    def latency(self) -> float:
+        w = self.p
+        lo, hi = w["quiet"], w["loud"]
+        st = 0.0 if abs(lo) < 0.01 and abs(hi) < 0.01 else min(lo, hi)
+        if abs(st) < 0.01 and st != 0.0:
+            st = 0.01
+        self.p = self._as_pitch(st)
+        try:
+            return super().latency()
+        finally:
+            self.p = w
+
+    def _follow(self, x) -> None:
+        xs = x.astype(np.float64)
+        for v in xs:   # (one by one, in order, like the C++)
+            self.acc += v * v
+        self.cnt += len(x)
+        if self.cnt < int(self.WIN * self.rate):
+            return
+        db = 10.0 * math.log10(self.acc / self.cnt + 1e-20)
+        if db >= self.p["quiet_db"] - self.GATE:
+            tau = self.ATTACK if db > self.env else self.RELEASE
+            self.env += (db - self.env) * (1.0 - math.exp(-self.cnt / (self.rate * tau)))
+        self.acc, self.cnt = 0.0, 0
+
+    def run(self, x, rate):
+        w = self.p
+        self._follow(x)
+        self.p = self._as_pitch(self.st_at(w, self.env))
+        try:
+            return super().run(x, rate)
+        finally:
+            self.p = w
+
+
 class Harmony(Effect):
     """Two to four more voices at set intervals from yours (a chord of you): a pitch
     shifter per voice on copies of yours, added back under it. Your own voice waits

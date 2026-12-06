@@ -5780,5 +5780,13 @@
   "Pitch wave": "पिच की लहर",
   "Rollercoaster": "रोलर कोस्टर",
   "Swings up and down": "ऊपर-नीचे झूलती है",
-  "Your pitch slowly swings low, high, low, high while you talk.": "बोलते समय आपकी पिच धीरे-धीरे नीचे, ऊपर, नीचे, ऊपर झूलती है।"
+  "Your pitch slowly swings low, high, low, high while you talk.": "बोलते समय आपकी पिच धीरे-धीरे नीचे, ऊपर, नीचे, ऊपर झूलती है।",
+  "Loudness pitch": "आवाज़ के हिसाब से पिच",
+  "Pitch when quiet": "धीमे बोलने पर पिच",
+  "Pitch when shouting": "चिल्लाने पर पिच",
+  "Quiet talk is": "धीमी बात है",
+  "Shouting is": "चिल्लाना है",
+  "Shouty squeak": "चीखती चूँ-चूँ",
+  "Squeakier when you shout": "चिल्लाने पर और पतली",
+  "The louder you talk, the higher your voice goes.": "जितना ज़ोर से बोलोगे, आवाज़ उतनी ऊँची होगी।"
 }

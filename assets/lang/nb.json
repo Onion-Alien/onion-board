@@ -5780,5 +5780,13 @@
   "Pitch wave": "Tonebølge",
   "Rollercoaster": "Berg-og-dal-bane",
   "Swings up and down": "Svinger opp og ned",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tonehøyden din svinger sakte lavt, høyt, lavt, høyt mens du snakker."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tonehøyden din svinger sakte lavt, høyt, lavt, høyt mens du snakker.",
+  "Loudness pitch": "Tonehøyde etter lydstyrke",
+  "Pitch when quiet": "Tonehøyde når du er stille",
+  "Pitch when shouting": "Tonehøyde når du roper",
+  "Quiet talk is": "Stille prat er",
+  "Shouting is": "Roping er",
+  "Shouty squeak": "Ropepip",
+  "Squeakier when you shout": "Piper mer når du roper",
+  "The louder you talk, the higher your voice goes.": "Jo høyere du snakker, jo lysere blir stemmen din."
 }

@@ -5780,5 +5780,13 @@
   "Pitch wave": "Onda di tono",
   "Rollercoaster": "Montagne russe",
   "Swings up and down": "Sale e scende",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Il tuo tono oscilla piano mentre parli: basso, alto, basso, alto."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Il tuo tono oscilla piano mentre parli: basso, alto, basso, alto.",
+  "Loudness pitch": "Tono col volume",
+  "Pitch when quiet": "Tono a voce bassa",
+  "Pitch when shouting": "Tono quando urli",
+  "Quiet talk is": "Parlare piano è",
+  "Shouting is": "Urlare è",
+  "Shouty squeak": "Urlo squittente",
+  "Squeakier when you shout": "Più squittente quando urli",
+  "The louder you talk, the higher your voice goes.": "Più forte parli, più la tua voce sale."
 }

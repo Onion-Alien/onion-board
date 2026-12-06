@@ -5664,5 +5664,13 @@
   "Pitch wave": "Gelombang nada",
   "Rollercoaster": "Roller coaster",
   "Swings up and down": "Naik turun",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Nada suaramu pelan-pelan naik turun saat kamu bicara: rendah, tinggi, rendah, tinggi."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Nada suaramu pelan-pelan naik turun saat kamu bicara: rendah, tinggi, rendah, tinggi.",
+  "Loudness pitch": "Nada ikut volume",
+  "Pitch when quiet": "Nada saat pelan",
+  "Pitch when shouting": "Nada saat teriak",
+  "Quiet talk is": "Bicara pelan di",
+  "Shouting is": "Teriak di",
+  "Shouty squeak": "Teriakan cicit",
+  "Squeakier when you shout": "Makin cicit saat teriak",
+  "The louder you talk, the higher your voice goes.": "Makin keras kamu bicara, makin tinggi suaramu."
 }

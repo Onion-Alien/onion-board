@@ -69,6 +69,13 @@ def shown_texts() -> dict[str, str]:
         "Lowest pitch": _("Lowest pitch"),
         "Highest pitch": _("Highest pitch"),
         "One swing takes": _("One swing takes"),
+        "Loudness pitch": _("Loudness pitch"),
+        "The louder you talk, the higher your voice goes.":
+            _("The louder you talk, the higher your voice goes."),
+        "Pitch when quiet": _("Pitch when quiet"),
+        "Pitch when shouting": _("Pitch when shouting"),
+        "Quiet talk is": _("Quiet talk is"),
+        "Shouting is": _("Shouting is"),
         "Monster growl": _("Monster growl"),
         "Adds a rough voice an octave below yours.":
             _("Adds a rough voice an octave below yours."),
@@ -311,6 +318,7 @@ def shown_texts() -> dict[str, str]:
         "Podcast voice": _("Podcast voice"),
         "Drunk": _("Drunk"),
         "Rollercoaster": _("Rollercoaster"),
+        "Shouty squeak": _("Shouty squeak"),
         "Choir": _("Choir"),
         "Goblin": _("Goblin"),
         "Fairy": _("Fairy"),

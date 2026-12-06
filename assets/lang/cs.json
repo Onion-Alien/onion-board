@@ -5896,5 +5896,13 @@
   "Pitch wave": "Vlna výšky",
   "Rollercoaster": "Horská dráha",
   "Swings up and down": "Houpe se nahoru a dolů",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Výška hlasu se při mluvení pomalu houpe: nízko, vysoko, nízko, vysoko."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Výška hlasu se při mluvení pomalu houpe: nízko, vysoko, nízko, vysoko.",
+  "Loudness pitch": "Výška podle hlasitosti",
+  "Pitch when quiet": "Výška potichu",
+  "Pitch when shouting": "Výška při křiku",
+  "Quiet talk is": "Tichá řeč je",
+  "Shouting is": "Křik je",
+  "Shouty squeak": "Pištivý křik",
+  "Squeakier when you shout": "Při křiku víc pištíš",
+  "The louder you talk, the higher your voice goes.": "Čím hlasitěji mluvíš, tím výš tvůj hlas jde."
 }

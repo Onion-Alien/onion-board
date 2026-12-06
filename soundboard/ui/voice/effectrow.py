@@ -22,6 +22,7 @@ FX_ICONS = {"pitch": "mic", "growl": "wave", "robot": "keyboard",
             "shout": "speech", "helmet": "voice", "chorus": "shuffle", "echo": "history",
             "reverb": "headphones", "polish": "star", "harmony": "music", "ringmod": "wave",
             "backdrop": "sounds", "pitch_wave": "wave",
+            "pitch_loud": "volume",
             "flanger": "reload", "wobble": "ear", "cat": "wink", "dog": "laugh",
             "goat": "leaf", "duck": "speech", "pig": "wow", "sheep": "ghost", "cow": "ear",
             "farm": "leaf",
@@ -33,8 +34,8 @@ FX_ICONS = {"pitch": "mic", "growl": "wave", "robot": "keyboard",
 HERO = ("pitch",)
 HERO_TITLES = {"pitch": _("Pitch & voice")}
 MAIN_TAB = _("Main")
-GROUPS = ((_("Change the voice"), ("pitch_wave", "harmony", "growl", "robot", "ringmod",
-                                         "monk", "cat",
+GROUPS = ((_("Change the voice"), ("pitch_wave", "pitch_loud", "harmony", "growl",
+                                         "robot", "ringmod", "monk", "cat",
                                          "dog", "goat", "duck", "pig", "sheep", "cow",
                                          "farm", "chatter", "fart", "drums", "whistle",
                                          "kazoo", "nasal_hum", "arcade_melody")),

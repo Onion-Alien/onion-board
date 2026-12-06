@@ -5780,5 +5780,13 @@
   "Pitch wave": "Onda de tono",
   "Rollercoaster": "Montaña rusa",
   "Swings up and down": "Sube y baja",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tu tono sube y baja despacio mientras hablas: grave, agudo, grave, agudo."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tu tono sube y baja despacio mientras hablas: grave, agudo, grave, agudo.",
+  "Loudness pitch": "Tono según volumen",
+  "Pitch when quiet": "Tono al hablar bajo",
+  "Pitch when shouting": "Tono al gritar",
+  "Quiet talk is": "Hablar bajo es",
+  "Shouting is": "Gritar es",
+  "Shouty squeak": "Grito chillón",
+  "Squeakier when you shout": "Más chillón cuando gritas",
+  "The louder you talk, the higher your voice goes.": "Cuanto más fuerte hablas, más aguda se vuelve tu voz."
 }

@@ -5664,5 +5664,13 @@
   "Pitch wave": "Sóng cao độ",
   "Rollercoaster": "Tàu lượn siêu tốc",
   "Swings up and down": "Lên xuống",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Cao độ giọng bạn từ từ đung đưa trầm, cao, trầm, cao khi bạn nói."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Cao độ giọng bạn từ từ đung đưa trầm, cao, trầm, cao khi bạn nói.",
+  "Loudness pitch": "Cao độ theo âm lượng",
+  "Pitch when quiet": "Cao độ khi nói nhỏ",
+  "Pitch when shouting": "Cao độ khi hét",
+  "Quiet talk is": "Nói nhỏ là",
+  "Shouting is": "Hét là",
+  "Shouty squeak": "Hét chít chít",
+  "Squeakier when you shout": "Hét lên là chít chít hơn",
+  "The louder you talk, the higher your voice goes.": "Bạn nói càng to, giọng càng cao."
 }

@@ -5664,5 +5664,13 @@
   "Pitch wave": "音高波浪",
   "Rollercoaster": "雲霄飛車",
   "Swings up and down": "忽高忽低",
-  "Your pitch slowly swings low, high, low, high while you talk.": "說話時，你的音高會慢慢低、高、低、高地來回擺動。"
+  "Your pitch slowly swings low, high, low, high while you talk.": "說話時，你的音高會慢慢低、高、低、高地來回擺動。",
+  "Loudness pitch": "音量音高",
+  "Pitch when quiet": "小聲時的音高",
+  "Pitch when shouting": "大吼時的音高",
+  "Quiet talk is": "小聲說話是",
+  "Shouting is": "大吼是",
+  "Shouty squeak": "大吼吱吱聲",
+  "Squeakier when you shout": "吼得越大聲越尖",
+  "The louder you talk, the higher your voice goes.": "你說話越大聲，聲音就越高。"
 }

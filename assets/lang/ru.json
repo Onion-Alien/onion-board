@@ -5896,5 +5896,13 @@
   "Pitch wave": "Волна тона",
   "Rollercoaster": "Американские горки",
   "Swings up and down": "Вверх и вниз",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Тон голоса медленно качается, пока ты говоришь: низко, высоко, низко, высоко."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Тон голоса медленно качается, пока ты говоришь: низко, высоко, низко, высоко.",
+  "Loudness pitch": "Тон от громкости",
+  "Pitch when quiet": "Тон, когда тихо",
+  "Pitch when shouting": "Тон при крике",
+  "Quiet talk is": "Тихая речь —",
+  "Shouting is": "Крик —",
+  "Shouty squeak": "Писклявый крик",
+  "Squeakier when you shout": "Пищит сильнее, когда кричишь",
+  "The louder you talk, the higher your voice goes.": "Чем громче говоришь, тем выше твой голос."
 }

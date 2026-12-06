@@ -5780,5 +5780,13 @@
   "Pitch wave": "Κύμα τόνου",
   "Rollercoaster": "Τρενάκι του λούνα παρκ",
   "Swings up and down": "Ανεβαίνει και κατεβαίνει",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Ο τόνος σου ανεβοκατεβαίνει αργά, χαμηλά, ψηλά, χαμηλά, ψηλά, όσο μιλάς."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Ο τόνος σου ανεβοκατεβαίνει αργά, χαμηλά, ψηλά, χαμηλά, ψηλά, όσο μιλάς.",
+  "Loudness pitch": "Τόνος με την ένταση",
+  "Pitch when quiet": "Τόνος όταν μιλάς σιγά",
+  "Pitch when shouting": "Τόνος όταν φωνάζεις",
+  "Quiet talk is": "Σιγανή ομιλία είναι",
+  "Shouting is": "Φωνή είναι",
+  "Shouty squeak": "Τσιριχτή φωνάρα",
+  "Squeakier when you shout": "Τσιρίζει πιο πολύ όταν φωνάζεις",
+  "The louder you talk, the higher your voice goes.": "Όσο πιο δυνατά μιλάς, τόσο πιο ψηλά πάει η φωνή σου."
 }

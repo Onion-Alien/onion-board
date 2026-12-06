@@ -1793,3 +1793,57 @@ def test_pitch_wave_off_when_both_ends_are_zero():
 def test_rollercoaster_voice_uses_pitch_wave():
     p = voicefx.PRESETS["Rollercoaster"]
     assert p["pitch_wave"] == {"low": -6, "high": 6, "cycle": 4}
+
+
+def _loud_hz(amp: float, cfg: dict | None = None) -> float:
+    """The pitch Loudness pitch settles on for a 220 Hz tone of peak `amp`."""
+    e = REGISTRY["pitch_loud"](RATE, cfg or {})
+    y = run_blocks(e, sine(220, 1.5, amp=amp), 480)
+    return _hz(y[RATE:])
+
+
+def test_loudness_pitch_goes_up_as_you_get_louder():
+    """Quiet talk (~-47 dB) sits at the quiet pitch, -3 st; normal talk (~-30 dB) a little
+    above yours; shouting (~-4 dB) at the loud pitch, an octave up."""
+    quiet, normal, loud = _loud_hz(0.006), _loud_hz(0.045), _loud_hz(0.9)
+    assert 175 < quiet < 195          # 220 * 2 ** (-3 / 12) = 185 Hz
+    assert 235 < normal < 265         # ~+2 st: ~247 Hz
+    assert 420 < loud < 460           # +12 st: 440 Hz
+
+
+def test_loudness_pitch_holds_through_a_pause():
+    """Shout, stop: in the silence the pitch stays where the shout left it (the
+    Python reference twin's envelope, which the C++ one matches)."""
+    from soundboard.audio.reference.voicelegacy import LEGACY
+    e = LEGACY["pitch_loud"](RATE, {})
+    run_blocks(e, sine(220, 1.0, amp=0.9), 480)
+    shout = e.st_at(e.p, e.env)
+    run_blocks(e, np.zeros(RATE, np.float32), 480)
+    assert shout > 11 and abs(e.st_at(e.p, e.env) - shout) < 1e-9
+
+
+def test_loudness_pitch_never_switches_off_on_the_way_through_0_st():
+    """A tone getting louder bit by bit glides from -6 to +6 st without a dip where it
+    passes 0 st (|st| < 0.01 would switch the shifter off)."""
+    e = REGISTRY["pitch_loud"](RATE, {"quiet": -6, "loud": 6})
+    n = 4 * RATE
+    ramp = (10 ** np.linspace(-45 / 20, -5 / 20, n)).astype(np.float32)
+    x = sine(220, 4.0, amp=1.0) * ramp * np.sqrt(2)
+    y = run_blocks(e, x, 480)
+    win = slice(RATE // 2, n - RATE // 10)
+    gain = np.sqrt((y[win] ** 2).reshape(-1, 960).mean(1) / (x[win] ** 2).reshape(-1, 960).mean(1))
+    assert gain.min() > 0.5
+    assert _hz(y[:RATE // 2]) < 205 and _hz(y[-RATE // 2:]) > 275
+
+
+def test_loudness_pitch_off_when_both_pitches_are_zero():
+    x = sine(300, 0.2)
+    e = REGISTRY["pitch_loud"](RATE, {"quiet": 0, "loud": 0})
+    assert np.array_equal(run_blocks(e, x, 480), x)
+
+
+def test_shouty_squeak_voice_uses_loudness_pitch_before_the_compressor():
+    p = voicefx.PRESETS["Shouty squeak"]
+    assert p["pitch_loud"] == {"quiet": -3, "loud": 12, "quiet_db": -40, "loud_db": -10}
+    order = list(REGISTRY)
+    assert order.index("pitch_loud") < order.index("compressor")

@@ -6244,5 +6244,13 @@
   "Pitch wave": "موجة الحدّة",
   "Rollercoaster": "أفعوانية",
   "Swings up and down": "يصعد وينزل",
-  "Your pitch slowly swings low, high, low, high while you talk.": "حدّة صوتك تتأرجح ببطء: منخفضة، عالية، منخفضة، عالية وأنت تتكلم."
+  "Your pitch slowly swings low, high, low, high while you talk.": "حدّة صوتك تتأرجح ببطء: منخفضة، عالية، منخفضة، عالية وأنت تتكلم.",
+  "Loudness pitch": "حدّة حسب الصوت",
+  "Pitch when quiet": "الحدّة عند الهدوء",
+  "Pitch when shouting": "الحدّة عند الصراخ",
+  "Quiet talk is": "الكلام الهادئ عند",
+  "Shouting is": "الصراخ عند",
+  "Shouty squeak": "صرير الصراخ",
+  "Squeakier when you shout": "يصير أرفع حين تصرخ",
+  "The louder you talk, the higher your voice goes.": "كلما علا صوتك، ارتفعت حدّته."
 }
