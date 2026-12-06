@@ -412,7 +412,9 @@ class PumpVoice(_Keeps):
             self._last = None   # (lets go of the effects it last held)
             return False
         from soundboard import voicefx
-        return self.take(chain._effects, voicefx.light())
+        # (the voice switched off keeps its effects made, for when it's back on: off, the
+        # pump runs none of them, only Clean mic)
+        return self.take(chain._effects if chain.enabled else (), voicefx.light())
 
     def take(self, effects, light: bool) -> bool:
         """These effects (each with its twin, or a mixed-in voice native_layer can run) and
