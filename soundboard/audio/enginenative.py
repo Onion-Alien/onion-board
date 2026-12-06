@@ -901,9 +901,12 @@ class EngineNative:
                 self._nat_gain = g
             # nothing of Python's reads your voice (EngineBus._mic): the pump stops handing
             # it each block (quiet), and feeds the stream output itself
+            # (a voice just picked is swapped in by the next block Python runs: until then
+            # Python is handed them, or it never would be)
             q = not (self._take is not None or self._mic_rec is not None or self._mon_fed
                      or ((self.mic_check or self.voice_test) and not self._nat_hear)
                      or (chain is not None and (getattr(chain, "tap", None) is not None
+                                                or getattr(chain, "pending", False)
                                                 or (insert and not self._nat_voice))))
             q = (int(q), LANES["obs"] if q and self.obs_voice and self.obs_stream else -1)
             if q != self._nat_quiet:
