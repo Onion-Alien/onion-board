@@ -5674,5 +5674,16 @@
   "Ends at": "끝 피치",
   "Helium Leak": "헬륨 누출",
   "Rises as you talk": "말할수록 높아짐",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "오래 말할수록 피치가 점점 미끄러져요. 잠깐 쉬면 처음부터 다시 시작해요."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "오래 말할수록 피치가 점점 미끄러져요. 잠깐 쉬면 처음부터 다시 시작해요.",
+  "Climb in steps": "계단식으로 올라가기",
+  "Climbs a step every word": "단어마다 한 계단씩 올라감",
+  "Every word you say comes out at a new pitch.": "말하는 단어마다 새로운 피치로 나와요.",
+  "New pitch every word": "단어마다 새로운 피치",
+  "Pause between words": "단어 사이 쉼",
+  "Pitch hop": "피치 홉",
+  "Pitch roulette": "피치 룰렛",
+  "Staircase": "계단",
+  "Step up by": "올라가는 폭",
+  "big": "크게",
+  "small": "작게"
 }

@@ -5790,5 +5790,16 @@
   "Ends at": "Itt ér véget",
   "Helium Leak": "Héliumszivárgás",
   "Rises as you talk": "Emelkedik, ahogy beszélsz",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Minél tovább beszélsz, annál messzebb csúszik a hangmagasságod. Tarts szünetet, és elölről kezdődik."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Minél tovább beszélsz, annál messzebb csúszik a hangmagasságod. Tarts szünetet, és elölről kezdődik.",
+  "Climb in steps": "Lépcsőzetes emelkedés",
+  "Climbs a step every word": "Minden szóval egy lépcsővel feljebb",
+  "Every word you say comes out at a new pitch.": "Minden kimondott szavad új hangmagasságon szól.",
+  "New pitch every word": "Minden szó új hangmagasság",
+  "Pause between words": "Szünet a szavak között",
+  "Pitch hop": "Hangugrás",
+  "Pitch roulette": "Hangrulett",
+  "Staircase": "Lépcső",
+  "Step up by": "Lépés felfelé",
+  "big": "nagy",
+  "small": "kicsi"
 }

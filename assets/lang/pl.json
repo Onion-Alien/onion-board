@@ -5906,5 +5906,16 @@
   "Ends at": "Kończy na",
   "Helium Leak": "Wyciek helu",
   "Rises as you talk": "Rośnie, gdy mówisz",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Im dłużej mówisz, tym dalej przesuwa się twoja wysokość. Zrób przerwę, a zacznie od nowa."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Im dłużej mówisz, tym dalej przesuwa się twoja wysokość. Zrób przerwę, a zacznie od nowa.",
+  "Climb in steps": "Wchodź po schodkach",
+  "Climbs a step every word": "Każde słowo o stopień wyżej",
+  "Every word you say comes out at a new pitch.": "Każde słowo, które mówisz, brzmi na nowej wysokości.",
+  "New pitch every word": "Nowa wysokość w każdym słowie",
+  "Pause between words": "Przerwa między słowami",
+  "Pitch hop": "Skaczący ton",
+  "Pitch roulette": "Ruletka tonu",
+  "Staircase": "Schody",
+  "Step up by": "Krok w górę o",
+  "big": "duży",
+  "small": "mały"
 }

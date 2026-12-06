@@ -5906,5 +5906,16 @@
   "Ends at": "Končí na",
   "Helium Leak": "Únik helia",
   "Rises as you talk": "Stoupá, jak mluvíš",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Čím déle mluvíš, tím dál se tvoje výška posune. Udělej pauzu a začne znovu."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Čím déle mluvíš, tím dál se tvoje výška posune. Udělej pauzu a začne znovu.",
+  "Climb in steps": "Stoupat po schodech",
+  "Climbs a step every word": "S každým slovem o schod výš",
+  "Every word you say comes out at a new pitch.": "Každé slovo, které řekneš, zazní v nové výšce.",
+  "New pitch every word": "Nová výška s každým slovem",
+  "Pause between words": "Pauza mezi slovy",
+  "Pitch hop": "Skákající výška",
+  "Pitch roulette": "Ruleta výšky",
+  "Staircase": "Schodiště",
+  "Step up by": "Krok nahoru o",
+  "big": "velký",
+  "small": "malý"
 }

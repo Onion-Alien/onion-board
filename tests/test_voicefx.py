@@ -1834,3 +1834,86 @@ def test_a_pitch_slide_card_says_which_way_it_goes():
     from soundboard.ui.voice.voicetiles import fx_detail
     assert "Sinks as you talk" in fx_detail(voicefx.PRESETS["Running Out of Steam"])
     assert "Rises as you talk" in fx_detail(voicefx.PRESETS["Helium Leak"])
+
+
+def _bursts(n: int, on: float = 0.4, off: float = 0.25, freq: float = 220,
+            pause_after: int | None = None, pause: float = 2.0):
+    """A sine in `n` bursts with gaps between (the words), and where each one starts;
+    after burst `pause_after` a long pause."""
+    parts, starts, at = [], [], 0
+    for k in range(n):
+        starts.append(at)
+        b = sine(freq, on)
+        g = np.zeros(int((pause if k == pause_after else off) * RATE), np.float32)
+        parts += [b, g]
+        at += len(b) + len(g)
+    return np.concatenate(parts), starts
+
+
+def _burst_st(y, starts, freq=220.0):
+    """Each burst's pitch in semitones from `freq` (read once the glide has settled)."""
+    return [12 * np.log2(_hz(y[s + int(0.2 * RATE):s + int(0.35 * RATE)]) / freq)
+            for s in starts]
+
+
+def test_pitch_hop_steps_climb_a_step_a_word_and_wrap():
+    """Climb in steps: -6, -4, ... +10, then back to -6; after a long pause, -6 again."""
+    x, starts = _bursts(12, pause_after=9)
+    e = REGISTRY["pitch_hop"](RATE, {"low": -6, "high": 10, "step": 2, "mode": 1, "gap": 100})
+    got = np.round(_burst_st(run_blocks(e, x, 480), starts)) + 0.0
+    assert list(got) == [-6, -4, -2, 0.0, 2, 4, 6, 8, 10, -6, -6, -4], got
+
+
+def test_pitch_hop_random_jumps_each_word_never_close_to_the_last():
+    x, starts = _bursts(14)
+    e = REGISTRY["pitch_hop"](RATE, {"low": -8, "high": 10, "mode": 0, "gap": 100})
+    got = np.array(_burst_st(run_blocks(e, x, 480), starts))
+    assert got.min() >= -8.2 and got.max() <= 10.2, got
+    assert np.abs(np.diff(got)).min() > 2.9, got     # each word a new pitch, 3 st away
+    assert len(set(np.round(got))) >= 6              # and all over the range
+
+
+def test_pitch_hop_holds_through_a_word_with_short_dips():
+    """A dip shorter than Pause between words isn't a new word."""
+    w = sine(220, 1.2)
+    w[int(0.5 * RATE):int(0.5 * RATE) + int(0.05 * RATE)] = 0     # 50 ms dip
+    x = np.concatenate([w, np.zeros(RATE // 4, np.float32)])
+    e = REGISTRY["pitch_hop"](RATE, {"low": -6, "high": 10, "step": 2, "mode": 1, "gap": 100})
+    y = run_blocks(e, x, 480)
+    st = [12 * np.log2(_hz(y[int(a * RATE):int((a + 0.15) * RATE)]) / 220) for a in (0.2, 0.8)]
+    assert np.round(st).tolist() == [-6, -6]
+
+
+def test_pitch_hop_glides_without_a_click():
+    """The jump to a new pitch glides (no sudden step in the level at a word's start)."""
+    x, starts = _bursts(4)
+    e = REGISTRY["pitch_hop"](RATE, {"low": -6, "high": 10, "step": 4, "mode": 1})
+    y = run_blocks(e, x, 480)
+    assert np.isfinite(y).all() and np.abs(y).max() < 0.6
+    d = np.abs(np.diff(y))
+    assert d.max() < 0.2      # (a 220 Hz sine moves ≤0.04 a sample: a click would jump)
+
+
+def test_pitch_hop_random_never_lands_within_3_st_of_the_last():
+    """The draws themselves, many words, even a narrow range."""
+    from soundboard.audio.reference.voicelegacy import LEGACY
+    for lo, hi in ((-8, 10), (-12, 24), (0, 5), (-2, 2)):
+        e = LEGACY["pitch_hop"](RATE, {"low": lo, "high": hi, "mode": 0})
+        last = e.goal
+        for _ in range(500):
+            g = e._next_goal(e.p)
+            assert lo <= g <= hi
+            assert abs(g - last) >= 3.0 - 1e-9 or hi - lo < 6
+            e.goal = last = g
+
+
+def test_pitch_hop_off_when_both_ends_are_zero():
+    x = sine(300, 0.2)
+    e = REGISTRY["pitch_hop"](RATE, {"low": 0, "high": 0})
+    assert np.array_equal(run_blocks(e, x, 480), x)
+
+
+def test_pitch_roulette_and_staircase_voices_use_pitch_hop():
+    assert voicefx.PRESETS["Pitch roulette"]["pitch_hop"]["mode"] == 0
+    s = voicefx.PRESETS["Staircase"]["pitch_hop"]
+    assert (s["low"], s["high"], s["step"], s["mode"]) == (-6, 10, 2, 1)

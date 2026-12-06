@@ -5906,5 +5906,16 @@
   "Ends at": "Закінчується на",
   "Helium Leak": "Витік гелію",
   "Rises as you talk": "Піднімається, поки говориш",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Що довше говориш, то далі з'їжджає висота. Зроби паузу — і все почнеться знову."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Що довше говориш, то далі з'їжджає висота. Зроби паузу — і все почнеться знову.",
+  "Climb in steps": "Підійматися сходинками",
+  "Climbs a step every word": "Кожне слово на сходинку вище",
+  "Every word you say comes out at a new pitch.": "Кожне твоє слово звучить на новій висоті.",
+  "New pitch every word": "Нова висота на кожному слові",
+  "Pause between words": "Пауза між словами",
+  "Pitch hop": "Стрибки висоти",
+  "Pitch roulette": "Рулетка висоти",
+  "Staircase": "Сходи",
+  "Step up by": "Крок угору",
+  "big": "великий",
+  "small": "малий"
 }

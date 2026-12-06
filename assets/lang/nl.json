@@ -5790,5 +5790,16 @@
   "Ends at": "Eindigt op",
   "Helium Leak": "Heliumlek",
   "Rises as you talk": "Stijgt terwijl je praat",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Hoe langer je praat, hoe verder je toonhoogte glijdt. Even pauze en het begint opnieuw."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Hoe langer je praat, hoe verder je toonhoogte glijdt. Even pauze en het begint opnieuw.",
+  "Climb in steps": "In stapjes omhoog",
+  "Climbs a step every word": "Elk woord een tree hoger",
+  "Every word you say comes out at a new pitch.": "Elk woord dat je zegt, komt eruit op een nieuwe toonhoogte.",
+  "New pitch every word": "Nieuwe toonhoogte per woord",
+  "Pause between words": "Pauze tussen woorden",
+  "Pitch hop": "Toonhoogtesprong",
+  "Pitch roulette": "Toonhoogteroulette",
+  "Staircase": "Trap",
+  "Step up by": "Stap omhoog van",
+  "big": "groot",
+  "small": "klein"
 }

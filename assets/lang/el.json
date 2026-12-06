@@ -5790,5 +5790,16 @@
   "Ends at": "Τελειώνει στο",
   "Helium Leak": "Διαρροή ηλίου",
   "Rises as you talk": "Ανεβαίνει όσο μιλάς",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Όσο περισσότερο μιλάς, τόσο πιο πολύ γλιστράει ο τόνος σου. Κάνε παύση και ξεκινά από την αρχή."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Όσο περισσότερο μιλάς, τόσο πιο πολύ γλιστράει ο τόνος σου. Κάνε παύση και ξεκινά από την αρχή.",
+  "Climb in steps": "Ανέβαινε σκαλί σκαλί",
+  "Climbs a step every word": "Ένα σκαλί πιο ψηλά σε κάθε λέξη",
+  "Every word you say comes out at a new pitch.": "Κάθε λέξη που λες βγαίνει σε νέο τόνο.",
+  "New pitch every word": "Νέος τόνος σε κάθε λέξη",
+  "Pause between words": "Παύση ανάμεσα στις λέξεις",
+  "Pitch hop": "Πηδηχτός τόνος",
+  "Pitch roulette": "Ρουλέτα τόνου",
+  "Staircase": "Σκάλα",
+  "Step up by": "Ανέβασμα κατά",
+  "big": "μεγάλο",
+  "small": "μικρό"
 }

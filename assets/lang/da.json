@@ -5790,5 +5790,16 @@
   "Ends at": "Slutter på",
   "Helium Leak": "Heliumlæk",
   "Rises as you talk": "Stiger, mens du taler",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Jo længere du taler, jo længere glider din tone. Hold en pause, og den starter forfra."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Jo længere du taler, jo længere glider din tone. Hold en pause, og den starter forfra.",
+  "Climb in steps": "Klatre trin for trin",
+  "Climbs a step every word": "Et trin op for hvert ord",
+  "Every word you say comes out at a new pitch.": "Hvert ord, du siger, kommer ud i en ny tonehøjde.",
+  "New pitch every word": "Ny tonehøjde for hvert ord",
+  "Pause between words": "Pause mellem ord",
+  "Pitch hop": "Tonehop",
+  "Pitch roulette": "Tone-roulette",
+  "Staircase": "Trappe",
+  "Step up by": "Trin op på",
+  "big": "stort",
+  "small": "lille"
 }

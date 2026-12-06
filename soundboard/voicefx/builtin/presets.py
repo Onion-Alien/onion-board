@@ -122,6 +122,14 @@ PRESETS: dict[str, dict[str, dict]] = {
     # after 6 s of talk), like a balloon losing its helium into you; a pause starts it over
     "Helium Leak": {"pitch_slide": {"start": -6, "end": 9, "talk": 6, "reset": 0.6},
                     "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: every word comes out at a new random pitch, from a bit over half an octave
+    # down to almost an octave up, never close to the last one
+    "Pitch roulette": {"pitch_hop": {"low": -8, "high": 10, "mode": 0, "gap": 100},
+                       "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: each word a step (2 semitones) higher than the last, from half an octave down;
+    # past +10 or after a long pause it starts again at the bottom
+    "Staircase": {"pitch_hop": {"low": -6, "high": 10, "step": 2, "mode": 1, "gap": 100},
+                  "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # a choir of you: you, a fifth and an octave above, in a hall
     "Choir": {"harmony": {"first": 7, "second": 12, "level": 1},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 13},
@@ -425,4 +433,5 @@ PRESET_ICONS = {"Chipmunk": "🐿️", "Deep voice": "🐻", "High voice": "🎵
                 "80s robot": "📼", "Critter chatter": "🐹", "Fart": "💨", "Drum kit": "🥁",
                 "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢",
                 "Running Out of Steam": "🪫",
-                "Helium Leak": "🎈"}
+                "Helium Leak": "🎈",
+                "Pitch roulette": "🎰", "Staircase": "🪜"}

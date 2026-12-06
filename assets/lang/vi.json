@@ -5674,5 +5674,16 @@
   "Ends at": "Kết thúc ở",
   "Helium Leak": "Rò khí heli",
   "Rises as you talk": "Cao dần khi nói",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Càng nói lâu, cao độ càng trượt xa. Ngừng một chút là bắt đầu lại."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Càng nói lâu, cao độ càng trượt xa. Ngừng một chút là bắt đầu lại.",
+  "Climb in steps": "Leo từng bậc",
+  "Climbs a step every word": "Mỗi từ lên một bậc",
+  "Every word you say comes out at a new pitch.": "Mỗi từ bạn nói đều ra ở một cao độ mới.",
+  "New pitch every word": "Mỗi từ một cao độ mới",
+  "Pause between words": "Khoảng nghỉ giữa các từ",
+  "Pitch hop": "Nhảy cao độ",
+  "Pitch roulette": "Cò quay cao độ",
+  "Staircase": "Cầu thang",
+  "Step up by": "Mỗi bậc lên",
+  "big": "lớn",
+  "small": "nhỏ"
 }

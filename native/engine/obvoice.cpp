@@ -73,8 +73,8 @@ enum Kind { K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS, K_PITCH
             K_OUTPUT, K_WOBBLE, K_FLANGER, K_WAH, K_HELMET, K_SHOUT, K_CRUSH, K_GLITCH, K_RING,
             K_GROWL, K_POLISH, K_ROBOT, K_MONK, K_HARMONY, K_CAT, K_DOG, K_GOAT, K_SHEEP,
             K_COW, K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE, K_KAZOO,
-            K_NASAL, K_ARCADE, K_BG, K_PWAVE, K_PSLIDE, K_N };
-constexpr int SLOTS = 47;
+            K_NASAL, K_ARCADE, K_BG, K_PWAVE, K_PSLIDE, K_PHOP, K_N };
+constexpr int SLOTS = 48;
 constexpr int MAXL = 8;                     // mixed-in voices (voicefx/layers.py MAX_LAYERS)
 constexpr int ENTRIES = SLOTS + MAXL;       // a spec's steps: effects, then layers
 constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REVERB, K_CHORUS,
@@ -84,9 +84,9 @@ constexpr int SLOT_KIND[SLOTS] = {K_COMP, K_TONE, K_RADIO, K_DIST, K_ECHO, K_REV
                                   K_ROBOT, K_CRUSH, K_CAT, K_DOG, K_GOAT, K_SHEEP, K_COW,
                                   K_DUCK, K_PIG, K_FARM, K_FART, K_CHATTER, K_DRUMS, K_WHISTLE,
                                   K_KAZOO, K_NASAL, K_ARCADE, K_BG, K_PWAVE,
-                                  K_PSLIDE};
+                                  K_PSLIDE, K_PHOP};
 constexpr int NPARAMS[K_N] = {5, 4, 5, 4, 4, 4, 4, 8, 9, 2, 3, 4, 4, 3, 2, 3, 2, 2, 2, 3, 4, 5, 6,
-                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3, 4};
+                              5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 2, 3, 4, 4, 3, 8, 3, 4, 5};
 
 // Very quiet tails turn into denormal floats: flushed to zero for the length of a call (as
 // obdsp.cpp's kernels do: the Python effects' filters flush them the same way)
@@ -1920,6 +1920,126 @@ struct PitchSlide : Pitch {
         double st = now_st(p, talked);
         listen(p, x, n);   // (before the shifter writes over x)
         Pitch::run(as_pitch(st), light_on, x, n);
+    }
+};
+
+// --- Pitch hop: Pitch with a new pitch for every word. A word starts when the level comes
+// back up after a pause of at least Pause between words; the pitch then glides to its new
+// value in 30 ms and holds there till the next word. Random: anywhere from Lowest to Highest
+// pitch, never within 3 st of the last one (a seeded xorshift, so voicelegacy's PitchHop draws
+// the same). Steps: one Step up each word from Lowest, back to Lowest past Highest or after
+// 1.5 s of quiet. The level is read on a 5 ms grid that runs on across blocks; a block is cut
+// where the pitch moves, so both twins hand the shifter the same pieces.
+constexpr int H_LOW = 0, H_HIGH = 1, H_STEP = 2, H_MODE = 3, H_GAP = 4;
+constexpr int HOP_GLIDE = 6;              // hops (30 ms) to glide into a new pitch
+constexpr double HOP_LONG_S = 1.5;        // quiet that takes Steps back to the bottom
+constexpr uint32_t HOP_SEED = 0x2545F491u;
+struct PitchHop : Pitch {
+    int hop = 240, in_hop = 0, quiet = 0, glide = 0;
+    double acc = 0.0, peak = 0.0, st = 0.0, goal = 0.0, from = 0.0;
+    bool loud = false, fresh = true;
+    uint32_t rng = HOP_SEED;
+    double pp[8] = {0, 0, 0, 0, 1, 1, 0, 0};
+    const double *as_pitch(double s) {
+        pp[P_ST] = s;
+        return pp;
+    }
+    static bool off(const double *p) { return fabs(p[H_LOW]) < 0.01 && fabs(p[H_HIGH]) < 0.01; }
+    static double shown_st(const double *p, double s) {
+        if (off(p))
+            return 0.0;
+        if (fabs(s) < 0.01)   // (passing 0 st mustn't switch the shifter off)
+            s = s >= 0.0 ? 0.01 : -0.01;
+        return s;
+    }
+    double draw() {   // xorshift32: 0..1, 24 bits
+        rng ^= rng << 13;
+        rng ^= rng >> 17;
+        rng ^= rng << 5;
+        return (double)(rng >> 8) * (1.0 / 16777216.0);
+    }
+    double first_goal(const double *p) {
+        double lo = dmin(p[H_LOW], p[H_HIGH]), hi = dmax(p[H_LOW], p[H_HIGH]);
+        if (p[H_MODE] >= 0.5)
+            return lo;
+        return lo + draw() * (hi - lo);
+    }
+    double next_goal(const double *p) {
+        double lo = dmin(p[H_LOW], p[H_HIGH]), hi = dmax(p[H_LOW], p[H_HIGH]);
+        if (p[H_MODE] >= 0.5) {
+            double g = goal + dmax(p[H_STEP], 0.1);
+            return g > hi + 1e-9 ? lo : g;
+        }
+        double a = dmax(0.0, goal - 3.0 - lo), b = dmax(0.0, hi - (goal + 3.0)), u = draw();
+        if (a + b <= 0.0)
+            return goal - lo >= hi - goal ? lo : hi;
+        double v = u * (a + b);
+        return v < a ? lo + v : goal + 3.0 + (v - a);
+    }
+    void to(double g) {
+        goal = g, from = st, glide = HOP_GLIDE;
+    }
+    // one 5 ms step of the word finder and the glide
+    void step(const double *p, double ms) {
+        peak = dmax(ms, peak * 0.995);
+        double on = dmax(1e-4, peak * 0.02), offt = dmax(2.5e-5, peak * 0.005);
+        loud = ms > on ? true : ms < offt ? false : loud;
+        int gap = imax(1, (int)pyround(p[H_GAP] / 5.0));
+        if (loud) {
+            if (quiet >= gap) {
+                if (fresh)
+                    fresh = false;
+                else
+                    to(next_goal(p));
+            }
+            quiet = 0;
+        } else if (quiet < 1000000) {
+            quiet++;
+            if (p[H_MODE] >= 0.5 && quiet == (int)pyround(HOP_LONG_S * 200.0)) {
+                double lo = dmin(p[H_LOW], p[H_HIGH]);
+                fresh = true;
+                if (goal != lo)
+                    to(lo);
+            }
+        }
+        if (glide > 0) {
+            glide--;
+            st = goal + (from - goal) * glide / HOP_GLIDE;
+        }
+    }
+    void reset(const double *p) override {
+        hop = imax(16, rate / 200);
+        in_hop = 0, quiet = 1000000, glide = 0;
+        acc = 0.0, peak = 0.0;
+        loud = false, fresh = true;
+        rng = HOP_SEED;
+        goal = st = from = first_goal(p);
+        Pitch::reset(as_pitch(shown_st(p, st)));
+    }
+    double latency(const double *p) const override {
+        double s = off(p) ? 0.0 : dmin(p[H_LOW], p[H_HIGH]);
+        if (fabs(s) < 0.01 && s != 0.0)
+            s = 0.01;
+        double q[8] = {s, 0, 0, 0, 1, 1, 0, 0};
+        return Pitch::latency(q);
+    }
+    void run(const double *p, bool light_on, float *x, int n) override {
+        int seg = 0;
+        double cur = shown_st(p, st);
+        for (int i = 0; i < n; i++) {
+            acc += (double)x[i] * (double)x[i];
+            if (++in_hop < hop)
+                continue;
+            step(p, acc / hop);
+            acc = 0.0, in_hop = 0;
+            double now = shown_st(p, st);
+            if (now != cur) {   // the pitch moves after this sample: hand over what's before
+                Pitch::run(as_pitch(cur), light_on, x + seg, i + 1 - seg);
+                seg = i + 1, cur = now;
+            }
+        }
+        if (seg < n)
+            Pitch::run(as_pitch(cur), light_on, x + seg, n - seg);
     }
 };
 
@@ -4420,6 +4540,7 @@ Effect *make(int kind, int rate) {
     case K_BG: e = new (std::nothrow) Bg(); break;
     case K_PWAVE: e = made<PitchWave>(rate, ok); break;
     case K_PSLIDE: e = made<PitchSlide>(rate, ok); break;
+    case K_PHOP: e = made<PitchHop>(rate, ok); break;
     default: return nullptr;
     }
     if (!e)
@@ -4693,7 +4814,8 @@ OB_API void ob_vfx_stats(void *h, i64 *out) {
     if (!out)
         return;
     out[0] = out[1] = 0;
-    if (e && (e->kind == K_PITCH || e->kind == K_PWAVE || e->kind == K_PSLIDE)) {
+    if (e && (e->kind == K_PITCH || e->kind == K_PWAVE || e->kind == K_PSLIDE ||
+              e->kind == K_PHOP)) {
         out[0] = static_cast<Pitch *>(e)->pads;
         out[1] = static_cast<Pitch *>(e)->slows;
     }

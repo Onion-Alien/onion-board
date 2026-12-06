@@ -5674,5 +5674,16 @@
   "Ends at": "結束音高",
   "Helium Leak": "氦氣外洩",
   "Rises as you talk": "越說越高",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "說得越久，音高滑得越遠。停一下就重新開始。"
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "說得越久，音高滑得越遠。停一下就重新開始。",
+  "Climb in steps": "一階一階往上爬",
+  "Climbs a step every word": "每個詞升一階",
+  "Every word you say comes out at a new pitch.": "你說的每個詞都會換一個新音高。",
+  "New pitch every word": "每個詞換個音高",
+  "Pause between words": "詞與詞之間的停頓",
+  "Pitch hop": "音高跳跳",
+  "Pitch roulette": "音高輪盤",
+  "Staircase": "爬樓梯",
+  "Step up by": "每階升高",
+  "big": "大",
+  "small": "小"
 }

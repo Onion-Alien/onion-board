@@ -105,6 +105,25 @@ class PitchSlide(Effect):
                     ("short", "long")))
 
 
+@register
+class PitchHop(Effect):
+    """The Pitch effect with a new pitch for every word: when your voice comes back after a
+    short pause, the pitch jumps (a 30 ms glide, so it doesn't click) and holds till the
+    next word. Random picks anywhere between the two ends, never within 3 semitones of the
+    last pick; Climb in steps goes up one step a word from the lowest pitch, back to the
+    bottom past the highest one or after a long pause. Its C++ twin is obvoice.cpp's
+    PitchHop, Pitch's shifter underneath."""
+
+    type = "pitch_hop"
+    name = "Pitch hop"
+    description = "Every word you say comes out at a new pitch."
+    params = (Param("low", "Lowest pitch", -12, 12, -8, " st", 0.5, ("lower", "higher")),
+              Param("high", "Highest pitch", -12, 24, 10, " st", 0.5, ("lower", "higher")),
+              Param("step", "Step up by", 0.5, 6, 2, " st", 0.5, ("small", "big")),
+              Param("mode", "Climb in steps", 0, 1, 0, "", 1),
+              Param("gap", "Pause between words", 40, 400, 100, " ms", 10, ("short", "long")))
+
+
 # --------------------------------------------------------------------------- growl
 
 

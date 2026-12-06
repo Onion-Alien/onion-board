@@ -5790,5 +5790,16 @@
   "Ends at": "Bitiş",
   "Helium Leak": "Helyum kaçağı",
   "Rises as you talk": "Konuştukça incelir",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Ne kadar uzun konuşursan perden o kadar kayar. Biraz dur, baştan başlar."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Ne kadar uzun konuşursan perden o kadar kayar. Biraz dur, baştan başlar.",
+  "Climb in steps": "Basamak basamak çık",
+  "Climbs a step every word": "Her kelimede bir basamak yukarı",
+  "Every word you say comes out at a new pitch.": "Söylediğin her kelime yeni bir perdeden çıkar.",
+  "New pitch every word": "Her kelimede yeni perde",
+  "Pause between words": "Kelimeler arası duraklama",
+  "Pitch hop": "Perde sıçraması",
+  "Pitch roulette": "Perde ruleti",
+  "Staircase": "Merdiven",
+  "Step up by": "Adım büyüklüğü",
+  "big": "büyük",
+  "small": "küçük"
 }

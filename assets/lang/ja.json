@@ -5674,5 +5674,16 @@
   "Ends at": "終わりのピッチ",
   "Helium Leak": "ヘリウム漏れ",
   "Rises as you talk": "話すほど上がる",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "話し続けるほどピッチがずれていく。少し止まると最初に戻る。"
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "話し続けるほどピッチがずれていく。少し止まると最初に戻る。",
+  "Climb in steps": "階段みたいに上がる",
+  "Climbs a step every word": "1語ごとに1段上がる",
+  "Every word you say comes out at a new pitch.": "話す言葉ごとに新しいピッチになります。",
+  "New pitch every word": "1語ごとに新しいピッチ",
+  "Pause between words": "言葉と言葉の間",
+  "Pitch hop": "ピッチホップ",
+  "Pitch roulette": "ピッチルーレット",
+  "Staircase": "階段",
+  "Step up by": "上がる幅",
+  "big": "大きく",
+  "small": "小さく"
 }

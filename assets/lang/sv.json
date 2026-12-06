@@ -5790,5 +5790,16 @@
   "Ends at": "Slutar på",
   "Helium Leak": "Heliumläcka",
   "Rises as you talk": "Stiger medan du pratar",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Ju längre du pratar, desto längre glider din tonhöjd. Pausa så börjar det om."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Ju längre du pratar, desto längre glider din tonhöjd. Pausa så börjar det om.",
+  "Climb in steps": "Kliv uppåt stegvis",
+  "Climbs a step every word": "Ett steg upp för varje ord",
+  "Every word you say comes out at a new pitch.": "Varje ord du säger kommer ut i en ny tonhöjd.",
+  "New pitch every word": "Ny tonhöjd för varje ord",
+  "Pause between words": "Paus mellan ord",
+  "Pitch hop": "Tonhopp",
+  "Pitch roulette": "Tonroulette",
+  "Staircase": "Trappa",
+  "Step up by": "Steg uppåt",
+  "big": "stort",
+  "small": "litet"
 }

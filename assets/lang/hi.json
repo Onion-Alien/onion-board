@@ -5790,5 +5790,16 @@
   "Ends at": "यहाँ खत्म",
   "Helium Leak": "हीलियम लीक",
   "Rises as you talk": "बोलते-बोलते ऊपर जाती है",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "जितना ज़्यादा बोलोगे, पिच उतनी ज़्यादा खिसकेगी। रुको और यह फिर से शुरू होगी।"
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "जितना ज़्यादा बोलोगे, पिच उतनी ज़्यादा खिसकेगी। रुको और यह फिर से शुरू होगी।",
+  "Climb in steps": "सीढ़ी की तरह चढ़ें",
+  "Climbs a step every word": "हर शब्द पर एक सीढ़ी ऊपर",
+  "Every word you say comes out at a new pitch.": "आप जो भी शब्द बोलें, वह नई पिच में निकलता है।",
+  "New pitch every word": "हर शब्द पर नई पिच",
+  "Pause between words": "शब्दों के बीच का ठहराव",
+  "Pitch hop": "पिच हॉप",
+  "Pitch roulette": "पिच रूलेट",
+  "Staircase": "सीढ़ियाँ",
+  "Step up by": "इतना ऊपर चढ़ें",
+  "big": "बड़ा",
+  "small": "छोटा"
 }

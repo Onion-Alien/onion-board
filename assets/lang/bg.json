@@ -5790,5 +5790,16 @@
   "Ends at": "Свършва на",
   "Helium Leak": "Изтичащ хелий",
   "Rises as you talk": "Качва се, докато говориш",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Колкото повече говориш, толкова повече се плъзга тонът ти. Спри за малко и започва отначало."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Колкото повече говориш, толкова повече се плъзга тонът ти. Спри за малко и започва отначало.",
+  "Climb in steps": "Изкачване на стъпки",
+  "Climbs a step every word": "С една стъпка нагоре на всяка дума",
+  "Every word you say comes out at a new pitch.": "Всяка дума, която кажеш, излиза с нов тон.",
+  "New pitch every word": "Нов тон на всяка дума",
+  "Pause between words": "Пауза между думите",
+  "Pitch hop": "Скачащ тон",
+  "Pitch roulette": "Рулетка на тона",
+  "Staircase": "Стълбище",
+  "Step up by": "Стъпка нагоре",
+  "big": "голяма",
+  "small": "малка"
 }

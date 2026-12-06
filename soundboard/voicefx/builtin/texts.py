@@ -76,6 +76,12 @@ def shown_texts() -> dict[str, str]:
         "Ends at": _("Ends at"),
         "Gets there after talking for": _("Gets there after talking for"),
         "Starts again after a pause of": _("Starts again after a pause of"),
+        "Pitch hop": _("Pitch hop"),
+        "Every word you say comes out at a new pitch.":
+            _("Every word you say comes out at a new pitch."),
+        "Step up by": _("Step up by"),
+        "Climb in steps": _("Climb in steps"),
+        "Pause between words": _("Pause between words"),
         "Monster growl": _("Monster growl"),
         "Adds a rough voice an octave below yours.":
             _("Adds a rough voice an octave below yours."),
@@ -292,6 +298,8 @@ def shown_texts() -> dict[str, str]:
         "all the time": _("all the time"),
         "short": _("short"),
         "long": _("long"),
+        "small": _("small"),
+        "big": _("big"),
         # voices (PRESETS: their English names are what settings and share codes keep)
         "Chipmunk": _("Chipmunk"),
         "Deep voice": _("Deep voice"),
@@ -320,6 +328,8 @@ def shown_texts() -> dict[str, str]:
         "Rollercoaster": _("Rollercoaster"),
         "Running Out of Steam": _("Running Out of Steam"),
         "Helium Leak": _("Helium Leak"),
+        "Pitch roulette": _("Pitch roulette"),
+        "Staircase": _("Staircase"),
         "Choir": _("Choir"),
         "Goblin": _("Goblin"),
         "Fairy": _("Fairy"),

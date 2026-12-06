@@ -5790,5 +5790,16 @@
   "Ends at": "Termina em",
   "Helium Leak": "Vazamento de hélio",
   "Rises as you talk": "Sobe enquanto você fala",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Quanto mais você fala, mais o seu tom desliza. Faça uma pausa e ele recomeça."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Quanto mais você fala, mais o seu tom desliza. Faça uma pausa e ele recomeça.",
+  "Climb in steps": "Subir em degraus",
+  "Climbs a step every word": "Sobe um degrau a cada palavra",
+  "Every word you say comes out at a new pitch.": "Cada palavra que você fala sai num tom novo.",
+  "New pitch every word": "Tom novo a cada palavra",
+  "Pause between words": "Pausa entre palavras",
+  "Pitch hop": "Pulo de tom",
+  "Pitch roulette": "Roleta de tom",
+  "Staircase": "Escada",
+  "Step up by": "Subir de",
+  "big": "grande",
+  "small": "pequeno"
 }

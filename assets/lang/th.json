@@ -5674,5 +5674,16 @@
   "Ends at": "จบที่",
   "Helium Leak": "ฮีเลียมรั่ว",
   "Rises as you talk": "สูงขึ้นขณะพูด",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "ยิ่งพูดนาน พิตช์ยิ่งไหลไปไกล หยุดสักครู่แล้วจะเริ่มใหม่"
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "ยิ่งพูดนาน พิตช์ยิ่งไหลไปไกล หยุดสักครู่แล้วจะเริ่มใหม่",
+  "Climb in steps": "ไต่ขึ้นทีละขั้น",
+  "Climbs a step every word": "ขึ้นทีละขั้นทุกคำ",
+  "Every word you say comes out at a new pitch.": "ทุกคำที่คุณพูดจะออกมาเป็นพิตช์ใหม่",
+  "New pitch every word": "พิตช์ใหม่ทุกคำ",
+  "Pause between words": "ช่วงหยุดระหว่างคำ",
+  "Pitch hop": "พิตช์กระโดด",
+  "Pitch roulette": "พิตช์รูเล็ต",
+  "Staircase": "บันได",
+  "Step up by": "ขึ้นทีละ",
+  "big": "มาก",
+  "small": "น้อย"
 }

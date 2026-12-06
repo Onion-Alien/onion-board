@@ -5906,5 +5906,16 @@
   "Ends at": "Se termină la",
   "Helium Leak": "Scurgere de heliu",
   "Rises as you talk": "Urcă când vorbești",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Cu cât vorbești mai mult, cu atât tonul tău alunecă mai departe. Fă o pauză și o ia de la capăt."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Cu cât vorbești mai mult, cu atât tonul tău alunecă mai departe. Fă o pauză și o ia de la capăt.",
+  "Climb in steps": "Urcă în trepte",
+  "Climbs a step every word": "O treaptă mai sus la fiecare cuvânt",
+  "Every word you say comes out at a new pitch.": "Fiecare cuvânt pe care îl spui iese pe un ton nou.",
+  "New pitch every word": "Ton nou la fiecare cuvânt",
+  "Pause between words": "Pauză între cuvinte",
+  "Pitch hop": "Salt de ton",
+  "Pitch roulette": "Ruleta tonului",
+  "Staircase": "Scară",
+  "Step up by": "Urcă cu",
+  "big": "mare",
+  "small": "mic"
 }

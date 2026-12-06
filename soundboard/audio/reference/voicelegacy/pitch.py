@@ -591,6 +591,146 @@ class PitchSlide(PitchShift):
             self.p = w
 
 
+class PitchHop(PitchShift):
+    """PitchShift with a new pitch for every word (obvoice.cpp's PitchHop, step for step):
+    a word finder on a 5 ms grid, a 30 ms glide into each new pitch, and the block cut
+    wherever the pitch moves."""
+
+    type = "pitch_hop"
+    params = (Param("low", "Lowest pitch", -12, 12, -8, " st", 0.5, ("lower", "higher")),
+              Param("high", "Highest pitch", -12, 24, 10, " st", 0.5, ("lower", "higher")),
+              Param("step", "Step up by", 0.5, 6, 2, " st", 0.5, ("small", "big")),
+              Param("mode", "Climb in steps", 0, 1, 0, "", 1),
+              Param("gap", "Pause between words", 40, 400, 100, " ms", 10, ("short", "long")))
+    GLIDE = 6          # hops (30 ms) to glide into a new pitch
+    LONG_S = 1.5       # quiet that takes Climb in steps back to the bottom
+    SEED = 0x2545F491
+    BIG = 1000000
+
+    def __init__(self, rate, values=None):
+        super().__init__(rate, values)
+        self.hop = max(16, int(rate) // 200)
+        self.in_hop, self.quiet, self.glide = 0, self.BIG, 0
+        self.acc = self.peak = 0.0
+        self.loud, self.fresh = False, True
+        self.rng = self.SEED
+        w = self.p
+        self.goal = self.st = self.came_from = self._first_goal(w)
+
+    @staticmethod
+    def _as_pitch(st: float) -> dict:
+        return {"semitones": st, "natural": 0.0, "size": 0.0, "tune": 0.0, "mix": 1.0,
+                "gap": 1.0, "blur": 0.0, "under": 0.0}
+
+    @staticmethod
+    def _off(w: dict) -> bool:
+        return abs(w["low"]) < 0.01 and abs(w["high"]) < 0.01
+
+    @classmethod
+    def shown_st(cls, w: dict, st: float) -> float:
+        if cls._off(w):
+            return 0.0
+        if abs(st) < 0.01:   # (passing 0 st mustn't switch the shifter off)
+            st = 0.01 if st >= 0.0 else -0.01
+        return st
+
+    def _draw(self) -> float:
+        """xorshift32, as the C++ twin: 0..1 in 24 bits."""
+        r = self.rng
+        r ^= (r << 13) & 0xFFFFFFFF
+        r ^= r >> 17
+        r ^= (r << 5) & 0xFFFFFFFF
+        self.rng = r
+        return (r >> 8) * (1.0 / 16777216.0)
+
+    def _first_goal(self, w: dict) -> float:
+        lo, hi = min(w["low"], w["high"]), max(w["low"], w["high"])
+        if w["mode"] >= 0.5:
+            return lo
+        return lo + self._draw() * (hi - lo)
+
+    def _next_goal(self, w: dict) -> float:
+        lo, hi = min(w["low"], w["high"]), max(w["low"], w["high"])
+        if w["mode"] >= 0.5:
+            g = self.goal + max(w["step"], 0.1)
+            return lo if g > hi + 1e-9 else g
+        a, b = max(0.0, self.goal - 3.0 - lo), max(0.0, hi - (self.goal + 3.0))
+        u = self._draw()
+        if a + b <= 0.0:
+            return lo if self.goal - lo >= hi - self.goal else hi
+        v = u * (a + b)
+        return lo + v if v < a else self.goal + 3.0 + (v - a)
+
+    def _to(self, g: float) -> None:
+        self.goal, self.came_from, self.glide = g, self.st, self.GLIDE
+
+    def _step(self, w: dict, ms: float) -> None:
+        self.peak = max(ms, self.peak * 0.995)
+        on, off = max(1e-4, self.peak * 0.02), max(2.5e-5, self.peak * 0.005)
+        self.loud = True if ms > on else False if ms < off else self.loud
+        gap = max(1, int(round(w["gap"] / 5.0)))
+        if self.loud:
+            if self.quiet >= gap:
+                if self.fresh:
+                    self.fresh = False
+                else:
+                    self._to(self._next_goal(w))
+            self.quiet = 0
+        elif self.quiet < self.BIG:
+            self.quiet += 1
+            if w["mode"] >= 0.5 and self.quiet == int(round(self.LONG_S * 200.0)):
+                lo = min(w["low"], w["high"])
+                self.fresh = True
+                if self.goal != lo:
+                    self._to(lo)
+        if self.glide > 0:
+            self.glide -= 1
+            self.st = self.goal + (self.came_from - self.goal) * self.glide / self.GLIDE
+
+    def latency(self) -> float:
+        w = self.p
+        st = 0.0 if self._off(w) else min(w["low"], w["high"])
+        if abs(st) < 0.01 and st != 0.0:
+            st = 0.01
+        self.p = self._as_pitch(st)
+        try:
+            return super().latency()
+        finally:
+            self.p = w
+
+    def _shift(self, x, rate, st):
+        w = self.p
+        self.p = self._as_pitch(st)
+        try:
+            return super().run(x, rate)
+        finally:
+            self.p = w
+
+    def run(self, x, rate):
+        w = self.p
+        x = np.asarray(x, dtype=F32)
+        sq = x.astype(np.float64) ** 2
+        out, seg, i, n = [], 0, 0, len(x)
+        cur = self.shown_st(w, self.st)
+        while i < n:
+            take = min(self.hop - self.in_hop, n - i)
+            # (summed one by one, in order, as the C++ twin does)
+            self.acc = float(np.cumsum(np.concatenate(([self.acc], sq[i:i + take])))[-1])
+            self.in_hop += take
+            i += take
+            if self.in_hop < self.hop:
+                break
+            self._step(w, self.acc / self.hop)
+            self.acc, self.in_hop = 0.0, 0
+            now = self.shown_st(w, self.st)
+            if now != cur:
+                out.append(self._shift(x[seg:i].copy(), rate, cur))
+                seg, cur = i, now
+        if seg < n:
+            out.append(self._shift(x[seg:].copy(), rate, cur))
+        return np.concatenate(out) if len(out) > 1 else out[0]
+
+
 class Harmony(Effect):
     """Two to four more voices at set intervals from yours (a chord of you): a pitch
     shifter per voice on copies of yours, added back under it. Your own voice waits

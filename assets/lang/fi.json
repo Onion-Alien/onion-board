@@ -5790,5 +5790,16 @@
   "Ends at": "Päättyy kohtaan",
   "Helium Leak": "Heliumvuoto",
   "Rises as you talk": "Nousee puhuessa",
-  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Mitä pidempään puhut, sitä kauemmas sävelesi liukuu. Pidä tauko, niin se alkaa alusta."
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Mitä pidempään puhut, sitä kauemmas sävelesi liukuu. Pidä tauko, niin se alkaa alusta.",
+  "Climb in steps": "Nouse askel kerrallaan",
+  "Climbs a step every word": "Askel ylemmäs joka sanalla",
+  "Every word you say comes out at a new pitch.": "Jokainen sanomasi sana kuuluu uudella sävelellä.",
+  "New pitch every word": "Uusi sävel joka sanalle",
+  "Pause between words": "Tauko sanojen välissä",
+  "Pitch hop": "Sävelhyppy",
+  "Pitch roulette": "Sävelruletti",
+  "Staircase": "Portaat",
+  "Step up by": "Askeleen koko",
+  "big": "iso",
+  "small": "pieni"
 }
