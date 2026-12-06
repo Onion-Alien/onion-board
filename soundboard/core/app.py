@@ -37,21 +37,25 @@ log = logging.getLogger(__name__)
 
 
 ABOVE_NORMAL_PRIORITY_CLASS = 0x8000
-SWITCH_S = 0.0002   # the GIL's switch interval while the app runs (tune_runtime_for_audio)
+SWITCH_S = 0.001   # the GIL's switch interval while the app runs (tune_runtime_for_audio)
 
 
 def tune_runtime_for_audio():
-    """Two cheap knobs that keep the audio callbacks from waiting on the UI thread.
+    """Cheap knobs that keep the audio threads from waiting on the UI thread.
 
-    The interpreter lets a thread hold the GIL for 5 ms before forcing a switch; a
-    WASAPI callback at low latency has about 10 ms to produce its block. And it
-    doesn't wait once: numpy lets go of the GIL in every operation on more than 500
-    values (a stereo block is 960), and each time another thread busy in Python (the
-    window painting, a station list being read, Onion Watch) takes it, the callback
-    waits a whole interval to get it back. At 1 ms the send output's callback took 15 ms
-    instead of 0.5 whenever anything else ran Python: a stutter in what others
-    hear. At 0.2 ms it takes ~1 ms, and the busy thread loses nothing it would
-    otherwise keep (test_engine: test_callback_keeps_pace_beside_busy_python).
+    The interpreter lets a thread hold the GIL for 5 ms before forcing a switch; the
+    mic's blocks come every 10 ms, and the voice effects run on each one in Python
+    (micring's feed thread hands them to the native mic pump). 1 ms keeps them on time
+    beside a thread busy in Python (the window painting, a station list being read),
+    with Windows' 1 ms timer (fine_timer): on its default 15.6 ms one, a 1 ms wait for
+    the GIL lasts a whole tick, and every block's voice came too late.
+
+    Not shorter: on Windows the wait for the GIL is in whole milliseconds, so under
+    1 ms every thread waiting for it spins a full core until the holder lets go, and
+    the UI holds it through long native calls (Qt painting). At 0.2 ms the mic thread
+    spent most of its CPU spinning after each block came in, under load: 9 % of a core
+    instead of 3 % (test_micpump_gil). 0.2 ms was for when Python mixed every output in
+    its own callbacks; the native engine mixes them now.
 
     The garbage collector's gen-0 threshold is 700 allocations; numpy blocks in
     the callbacks are Python objects, so every few blocks a collection ran *on the
@@ -60,8 +64,43 @@ def tune_runtime_for_audio():
     threads still wait one out).
     """
     sys.setswitchinterval(SWITCH_S)
+    fine_timer()
     gc.set_threshold(50_000, 20, 20)
     raise_process_priority()
+
+
+PROCESS_POWER_THROTTLING = 4             # SetProcessInformation's class
+POWER_THROTTLING_IGNORE_TIMER_RES = 0x4  # PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION
+
+
+class _PowerThrottling(ctypes.Structure):
+    _fields_ = [("Version", ctypes.c_ulong), ("ControlMask", ctypes.c_ulong),
+                ("StateMask", ctypes.c_ulong)]
+
+
+def fine_timer() -> bool:
+    """Windows' 1 ms timer for the app's whole run, kept while its window is hidden or
+    minimised (Windows 11 drops a hidden app's timer request otherwise: the tray, a game
+    in front). The GIL's 1 ms switch interval needs it (tune_runtime_for_audio). False
+    where it couldn't be had."""
+    if sys.platform != "win32":
+        return False
+    try:
+        if ctypes.windll.winmm.timeBeginPeriod(1) != 0:   # TIMERR_NOERROR
+            return False
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.GetCurrentProcess.restype = ctypes.c_void_p
+        k32.SetProcessInformation.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                                              ctypes.c_ulong)
+        st = _PowerThrottling(1, POWER_THROTTLING_IGNORE_TIMER_RES, 0)   # never ignore it
+        if not k32.SetProcessInformation(k32.GetCurrentProcess(), PROCESS_POWER_THROTTLING,
+                                         ctypes.byref(st), ctypes.sizeof(st)):
+            # (Windows 10: no such setting, and it keeps the timer for hidden apps anyway)
+            log.info("timer kept while hidden: not asked (error %s)", ctypes.get_last_error())
+    except (OSError, AttributeError) as e:
+        log.warning("Windows' 1 ms timer: %s", e)
+        return False
+    return True
 
 
 def raise_process_priority():

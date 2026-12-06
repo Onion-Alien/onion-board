@@ -51,9 +51,10 @@ GC_SWEEP_NOTE = "(a full garbage sweep over the whole app ran meanwhile: {took:.
 # holding the rest up. Windows wasn't running the app, or was reading it back from disk.
 NO_CPU_NOTE = "(the app used no CPU meanwhile)"
 NO_CPU_SHARE = 0.02   # of one core, over the time it was held up
-# A thread waiting for Python's lock (the GIL) spins a full core at the app's short
-# switch interval (app.SWITCH_S is under Windows' 1 ms wait), so it looks busy while the
-# thread holding the lock (often the window itself, in native code) is the stuck one.
+# A thread waiting for Python's lock (the GIL) can look busy while the thread holding it
+# (often the window itself, in native code) is the stuck one: it spins a full core with a
+# switch interval under Windows' 1 ms wait (the app's was 0.2 ms up to 2.11), and wakes
+# every app.SWITCH_S to ask for it otherwise.
 # Over the CPU sample the watch sleeps LOOKS short steps and notes how late each one
 # ends: past the step it waited for the lock. Python code hands the lock over every
 # SWITCH_S, a native call holding it doesn't: LATE_S or more on average means the lock

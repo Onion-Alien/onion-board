@@ -65,14 +65,27 @@ def test_a_frozen_window_logs_what_it_was_doing_once(qapp, caplog, tmp_path, mon
 
 @pytest.fixture
 def app_switch():
-    """Python's lock handed over as often as in the app (app.SWITCH_S): there, a thread
-    running Python can't keep it from the watch for long, so a watch kept waiting
-    means a native call held it."""
+    """Python's lock handed over as often as in the app (app.SWITCH_S, on its 1 ms
+    timer): there, a thread running Python can't keep it from the watch for long, so a
+    watch kept waiting means a native call held it."""
     from soundboard.core import app
     old = sys.getswitchinterval()
     sys.setswitchinterval(app.SWITCH_S)
+    on = app.fine_timer()
     yield
     sys.setswitchinterval(old)
+    if on:
+        import ctypes
+        ctypes.windll.winmm.timeEndPeriod(1)
+
+
+@pytest.fixture
+def spinning_switch(app_switch):
+    """Python's lock handed over every 0.5 ms, as while the splash is up (splash.
+    SWITCH_S): under Windows' 1 ms wait, a thread waiting for the lock spins a core."""
+    from soundboard.ui.bun import splash
+    sys.setswitchinterval(splash.SWITCH_S)
+    yield
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="thread CPU times are read on Windows")
@@ -107,7 +120,7 @@ def test_a_freeze_report_says_how_busy_each_thread_was(qapp, tmp_path, monkeypat
 @real_pc_timing
 @pytest.mark.skipif(sys.platform != "win32", reason="thread CPU times are read on Windows")
 def test_a_thread_spinning_for_pythons_lock_is_not_blamed(qapp, tmp_path, monkeypatch,
-                                                          app_switch):
+                                                          spinning_switch):
     """One thread keeps Python's lock in native calls (as the window does stuck in Qt or
     a page fault); another, a mic-feed-like loop, only waits for it and spins a core
     doing so. The report marks it as waiting and the count doesn't blame its line."""
