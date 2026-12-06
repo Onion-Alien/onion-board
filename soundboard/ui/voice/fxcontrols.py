@@ -184,6 +184,9 @@ class ParamSlider(QWidget):
         super().__init__()
         self.q = q
         self.centred = centred
+        # the value set_value was given, until the slider moves: a slider position is
+        # only near it (0.35 shows as 0.351), and a mix saved again mustn't drift
+        self._exact: float | None = None
         self.steps = self._steps(q)
         self.slider: QSlider | None = None
         self.switch: Switch | None = None
@@ -286,6 +289,8 @@ class ParamSlider(QWidget):
         if self.switch is not None:
             return 1.0 if self.switch.isChecked() else 0.0
         assert self.slider is not None   # a switch or a slider
+        if self._exact is not None:
+            return self._exact
         q, pos, half = self.q, self.slider.value(), self._half()
         if not half:
             return q.lo + (q.hi - q.lo) * pos / self.steps
@@ -316,6 +321,7 @@ class ParamSlider(QWidget):
         self.slider.blockSignals(True)
         self.slider.setValue(int(round(pos)))
         self.slider.blockSignals(False)
+        self._exact = v
         self._label()
 
     def text(self) -> str:
@@ -328,6 +334,7 @@ class ParamSlider(QWidget):
             self.slider.setAccessibleDescription(self.text())
 
     def _moved(self, _v):
+        self._exact = None
         self._label()
         self.changed.emit()
 

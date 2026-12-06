@@ -16,6 +16,7 @@ GONE = [
     "audio/reference",
     "voicefx/stereopitch.py",
     "voicefx/stereoparts.py",
+    "../tests/numpyfilters.py",   # the tests' numpy stand-ins for the C++ filters
 ]
 # names that only the Python audio maths had
 NAMES = re.compile(r"\b(livefx|LivePitch|stereopitch|stereoparts|mixlegacy|enginelegacy|"

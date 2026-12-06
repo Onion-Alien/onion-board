@@ -1,8 +1,7 @@
 """A sound at another rate the lanes play without a 48 kHz copy (a long speech clip's first
-press: its copy is made on a thread for next time), read as it is at a step, as
-EngineRender._render reads it; and a 48 kHz sound on disk the lanes play while every output
-runs at another rate (the read-ahead keeps its pages in). Needs the DLL built
-(scripts/buildtools/build_engine.py); skips elsewhere."""
+press: its copy is made on a thread for next time), read as it is at a step; and a 48 kHz
+sound on disk the lanes play while every output runs at another rate (the read-ahead keeps
+its pages in). Needs the DLL built (scripts/buildtools/build_engine.py); skips elsewhere."""
 import numpy as np
 import pytest
 

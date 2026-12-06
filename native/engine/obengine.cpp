@@ -7,8 +7,8 @@
 //   - pad sounds: Python registers each sound's PCM once (ob_eng_load, a pointer to memory
 //     Python keeps alive, never copied) and sends play / stop / pause / seek / volume /
 //     speed through the lane's single-producer queue; they play at the live speed (a cubic
-//     read, lowpassed first when faster) through the live pitch shifter (Pitch: WSOLA, as
-//     engineparts.LivePitch), except the app's own playback (F_FIXED), as EngineRender does;
+//     read, lowpassed first when faster) through the live pitch shifter (Pitch: WSOLA), except
+//     the app's own playback (F_FIXED);
 //   - pushed audio: the radio, your mic and up to MAX_AUX captured programs, written by
 //     their own threads into the lane's lock-free rings (one writer and one reader each);
 //   - then the lane's chain, as soundboard/audio/enginebus.py runs it on the Python
@@ -132,7 +132,7 @@ constexpr int LA = (int)(LOOKAHEAD_S * RATE), HOLD = (int)(HOLD_S * RATE);
 constexpr int LIM_WORK = 2 * LA + CHUNK + LA + CHUNK + HOLD - 1 + CHUNK + CHUNK +
                          2 * (2 * (HOLD + LA) + CHUNK + 2);
 constexpr float GATE_S = 0.04f;        // EngineBus.GATE_S: the mic around a sound
-// the live speed (EngineRender._render_speed): the lowpass read ahead of a faster read
+// the live speed: the lowpass read ahead of a faster read
 // (Redline's 0.1-10x live, times a sound's own 0.25-4x)
 constexpr double MIN_SPEED = 0.025, MAX_SPEED = 40.0;
 constexpr double MAX_ST = 80.0;   // semitones (Redline + Keep pitch reaches ~76)
@@ -148,9 +148,9 @@ constexpr int MAX_STAGED = 16;         // sounds with their own live stage, per 
 constexpr int MAX_LIVE = 4;            // Live controls stages on one (soundfx.MAX_LIVE)
 constexpr int STAGE_WAIT = 50;         // blocks an F_STAGED voice waits for its StageSet
 constexpr float RING_FLOOR = 1e-3f;    // a staged one-shot's tail past its end: rings while
-constexpr double TAIL_S = 3.0;         // over this, for at most this long (enginerender)            // its taps, at most (engineparts._aa_taps)
+constexpr double TAIL_S = 3.0;         // over this, for at most this long            // its taps, at most (engineparts._aa_taps)
 constexpr int WIN = (int)MAX_SPEED * CHUNK + 2 * AA_MAX + 16;   // frames one block reads
-// the live pitch (engineparts.LivePitch: voicefx PitchShift, stereo, at RATE)
+// the live pitch (Pitch: WSOLA, stereo, at RATE)
 constexpr int PS_SEQ = 1440, PS_SEEK = 480, PS_OVL = 336, PS_XF = 480;
 // a step up past this starts afresh (pitch_run): 2.5 st, so whole-semitone steps are clear
 const double PS_JUMP_UP = pow(2.0, 2.5 / 12.0);
@@ -160,15 +160,15 @@ constexpr int PS_HIST = 16800;         // HIST_S of input kept while it's off
 // ~195k ahead (ps_prime) and adds up to PS_NEW more before a read
 constexpr int PS_INB = 131072, PS_STR = 1 << 18, PS_NEW = 65536;
 constexpr int PS_WORK = (PS_SEEK + 2 * PS_OVL) * CH + PS_SEEK + 1;
-// the live effects (livefx.LiveFx at RATE)
+// the live effects (LiveFx at RATE)
 constexpr int FX_FADE = 1024;          // an effect fading out once its knob is at 0, a flush
 constexpr int REST_CHECK = 4800;       // silent samples between looks at whether it can rest
 constexpr float REST_FLOOR = 1e-6f;
-constexpr int OS_TAPS = 48, OS_FACTOR = 4;   // parts._Oversampled
+constexpr int OS_TAPS = 48, OS_FACTOR = 4;   // the waveshapers' oversampling
 constexpr int ECHO_D = 14400;          // Echo's 300 ms
 constexpr int REV_PRE = 480;           // Reverb's 10 ms pre-delay
 constexpr int REV_WORDS = 16384;       // a reverb channel's state, in doubles (ob_reverb_bytes)
-enum { K_BASS, K_TREBLE, K_MUFFLE, K_REVERB, K_ECHO, K_CRUNCH, K_N };   // livefx.PARAMS
+enum { K_BASS, K_TREBLE, K_MUFFLE, K_REVERB, K_ECHO, K_CRUNCH, K_N };   // the Effects knobs
 enum { FX_CRUNCH, FX_ECHO, FX_REVERB, FX_N };
 constexpr int CB_BINS = 16;            // a callback's time, log2 of microseconds (ob_eng_lane_counters)
 
@@ -247,7 +247,7 @@ struct Voice {
     i64 xf;       // loop crossfade frames (0: none)
     double pos;     // frames into the sound
     double speed;   // its frames read per lane frame before the live speed: a sound at another
-                    // rate read as it is (its rate / RATE: EngineRender._render's step)
+                    // rate read as it is (its rate / RATE: its step)
     float gain, gnow;
     float gate, target, step;   // fade gain, where it heads, per frame
     float tail;     // frames of the fade-out before a one-shot's end (0: none)
@@ -265,7 +265,7 @@ struct Sos {
     double c[MAX_SEC][5];
 };
 
-// One LiveFx's knobs (livefx.clean, missing = default) and the filters Python designs for them
+// One LiveFx's knobs (missing = default) and the filters Python designs for them
 struct FxSet {
     double k[K_N];       // bass, treble (dB), muffle, reverb, echo, crunch (0..1)
     double volume;       // 1 = 100 %
@@ -275,7 +275,7 @@ struct FxSet {
     Sos crunch_lp;       // Distortion's tone lowpass at the crunch amount
 };
 
-// One sound's own live stage (livefx.Stage, EngineRender._voice_stage): its voice, the speed
+// One sound's own live stage: its voice, the speed
 // it's read at on top of the live speed, its pitch, Live controls stages and boost
 struct StageSet {
     u32 handle;          // the voice it's for (0: none)
@@ -291,7 +291,7 @@ struct StageSet {
     FxSet fx[MAX_LIVE];
 };
 
-// The radio's or the programs' live pitch and effects (EngineRender._live)
+// The radio's or the programs' live pitch and effects
 enum { BUS_RADIO, BUS_APPS, BUS_N };
 struct BusLive {
     double pitch_st;     // its pitch, semitones
@@ -335,7 +335,7 @@ struct Params {
     double mono_coef[4 * 4 * 5];   // SmartMono's crossover bank at RATE
     double mono_tune[3];           // flip below, unflip above, max gain
     double speed;        // the live speed of every sound but the app's own (F_FIXED)
-    double pitch_st;     // the live pitch on the sounds bus, semitones (EngineRender._sound_st)
+    double pitch_st;     // the live pitch on the sounds bus, semitones
     int aa_n;            // the lowpass ahead of a read faster than 1 (0: none)
     int pa_key;          // the pitch shifter's lowpass ahead of its resampler (-1: none)
     float aa[AA_MAX];    // ...its taps (engineparts._aa_taps)
@@ -347,7 +347,7 @@ struct Params {
                          // at once (the headphones gone over to another way)
     Sos fx_echo_lp;      // Echo's tone (7 kHz) and Reverb's highpass (150 Hz): fixed
     Sos fx_rev_hp;
-    float fx_os[OS_TAPS];   // parts._Oversampled's lowpass
+    float fx_os[OS_TAPS];   // the oversampling lowpass
     StageSet stage[MAX_STAGED];   // the sounds playing with their own live stage
     BusLive live[BUS_N];          // the radio's and the programs' live pitch and effects
     int take;            // a play take is recorded from this lane (Engine.start_play_take)
@@ -378,7 +378,7 @@ struct ParamBox {
 };
 
 // A pushed source: one writer (its thread), one reader (the lane's audio thread). The
-// reader does what soundboard.audio.engineparts.Ring does: waits for a cushion, follows the
+// reader waits for a cushion, follows the
 // writer's clock (PI control on the fill, the read stretched to fit), fades over a run dry,
 // a skip ahead or a fade out asked for, and grows the cushion each time it runs dry.
 struct InRing {
@@ -456,8 +456,8 @@ struct PitchBuf {
     float prev[PS_NEW * CH];     // a big step up: the block as the old pitch played it
 };
 
-// engineparts.LivePitch on the sounds bus (voicefx PitchShift with channels=2, Mix 100 %, no
-// formants, autotune or blur): WSOLA, then a cubic read back at the pitch ratio. While off it
+// The live pitch on the sounds bus (a stereo pitch shift, Mix 100 %, no formants, autotune
+// or blur): WSOLA, then a cubic read back at the pitch ratio. While off it
 // only keeps the recent input, so switching on starts from real audio and crossfades in.
 struct Pitch {
     int running = 0;
@@ -484,7 +484,7 @@ struct Pitch {
     i64 pads = 0, slows = 0, overruns = 0;
 };
 
-// livefx.LiveFx: the Effects knobs (bass, treble and muffle as one shelf; distortion, echo and
+// LiveFx: the Effects knobs (bass, treble and muffle as one shelf; distortion, echo and
 // reverb, each a voicefx effect per channel, faded out over FX_FADE once its knob is at 0),
 // then the volume. It rests on silence once every tail has rung out.
 struct LiveFx {
@@ -517,7 +517,7 @@ struct LiveFx {
 enum { G_SOUNDS, G_RADIO, G_BUS, G_MIC, G_SEND, G_OUT, G_AUX, G_SENT = G_AUX + MAX_AUX,
        G_N };
 
-// A sound's own live stage running (livefx.SoundStage): one per staged voice
+// A sound's own live stage running: one per staged voice
 struct Staged {
     u32 handle;          // its voice (0: free)
     int fresh;           // came on as the sound started: its gains from the first sample
@@ -567,7 +567,7 @@ struct Lane {
     std::atomic<int> nstaged{0};
     int stage_pitched = 0;      // a stage was ever sent pitched (ob_eng_params' thread alone)
     // the radio's and the programs' (BUS_*): the pitch shifter is made the first time it's
-    // off 0 and kept from then on, as EngineRender._live keeps its LivePitch
+    // off 0 and kept from then on
     Pitch bus_pitch[BUS_N];
     int bus_pitch_made[BUS_N];
     LiveFx bus_fx[BUS_N];
@@ -877,8 +877,8 @@ inline float line_gain(const Line &ln, double sec, LineAt &lc) {
     return (float)(ln.lv[i] + (ln.lv[i + 1] - ln.lv[i]) * u);
 }
 
-// the line's level at frame i of a block that starts at p0, read at sp (in float32 as
-// EngineRender._render has it: at = p_start + vspeed * arange, over per_s = RATE * step)
+// the line's level at frame i of a block that starts at p0, read at sp (in float32:
+// at = p_start + vspeed * arange, over per_s = RATE * step)
 inline float line_at(Lane *L, Voice &v, float p0, float sp, int i) {
     return line_gain(line_of(L, v), (double)((p0 + sp * (float)i) / (float)(RATE * v.speed)), v.lc);
 }
@@ -1030,7 +1030,7 @@ inline float gate_step(Voice &v) {
 }
 
 // engineparts._aa_taps(sp): the lowpass ahead of a read at sp (> 1) for a voice at a step of
-// its own (a sound at another rate), as Python makes it for that voice's own speed; Params' (and
+// its own (a sound at another rate), made for that voice's own speed; Params' (and
 // a stage's) are for the live speed alone. Made on the lane's thread when its speed changes.
 double bessel_i0(double x) {   // (numpy.kaiser's)
     double sum = 1.0, term = 1.0, q = x * x / 4.0;
@@ -1074,7 +1074,7 @@ const float *aa_own(Lane *L, double sp, int *n) {
     return c.h;
 }
 
-// a voice read at `sp` source frames per frame (EngineRender._render_speed): the frames the
+// a voice read at `sp` source frames per frame: the frames the
 // block reads, lowpassed first when faster than 1 (`aa`: engineparts._aa_taps), then dsp.hermite
 // at each position; a one-shot's first and last frames continue the line past its ends. Adds
 // into out with the voice's envelope (`plain`: as it is, for its own live stage to run on);
@@ -1149,7 +1149,7 @@ double read_at_speed(Lane *L, Voice &v, float *out, int frames, double p, double
                 break;
         }
     }
-    p += sp * (double)frames;   // (EngineRender._advance)
+    p += sp * (double)frames;
     if (v.loop)
         return wrap(v, p);
     return p < (double)(n - 1) ? p : (double)n;
@@ -1192,8 +1192,8 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
             continue;
         }
         v.staged = 0;
-        // a sound going out shuts the mic gate (EngineBus._gated): one that ends in this block
-        // doesn't, as Python's has it done by then
+        // a sound going out shuts the mic gate: one that ends in this block doesn't (it's
+        // done by then)
         const bool loud = !v.preview && !v.paused;
         if (sg && loud)
             *sounding = 1;
@@ -1220,7 +1220,7 @@ int mix_voices(Lane *L, float *out, int frames, int *sounding, int fixed, double
             p = read_at_speed(L, v, out, frames, p, sp, g0, dg, a, an);
         } else {
             const float pf = (float)p, spf = (float)sp;
-            p = (double)(i64)p;   // (EngineRender._render reads whole frames at speed 1)
+            p = (double)(i64)p;   // (whole frames at speed 1)
             for (int i = 0; i < frames; ++i) {
                 if (!v.loop && p >= (double)v.n)
                     break;
@@ -1401,7 +1401,7 @@ bool ring_read(InRing &g, float *out, int n) {
     i64 m = n;
     if (g.drift) {
         const double lim = 0.02;
-        // engineparts.Ring: the mic aims at the cushion plus the read (Ring._mic_err),
+        // the mic aims at the cushion plus the read,
         // the others at the bare cushion
         double aim = g.mic_aim ? (double)(g.prefill + n) : (double)(g.prefill > 1 ? g.prefill : 1);
         double err = ((double)count - (g.mic_aim ? aim : (double)g.prefill)) / aim;
@@ -1970,7 +1970,7 @@ void ps_shift(Pitch &s, PitchBuf *pb, double ratio, const float *x, int n, float
     ps_resample(s, ratio, n, y);
 }
 
-// the live pitch on the sounds bus, x in place (LivePitch.process): off, it only keeps the
+// the live pitch on the sounds bus, x in place (pitch_run): off, it only keeps the
 // recent input; switched on or off it crossfades over PS_XF
 void pitch_run(Pitch &s, double st, int pa_key, const Sos &pa, float *x, int n) {
     PitchBuf *pb = s.buf.load(std::memory_order_acquire);
@@ -2045,7 +2045,7 @@ void fx_clear(LiveFx &f) {
     f.resting = f.still = 0;
 }
 
-// an effect made the first time its knob comes up (LiveFx._pair): from silence
+// an effect made the first time its knob comes up (fx_make): from silence
 void fx_make(LiveFx &f, int key, double a, const Params &p) {
     f.has[key] = 1;
     if (key == FX_CRUNCH) {
@@ -2079,7 +2079,7 @@ inline void join(float *x, const float *m, int n, int c) {
         x[i * CH + c] = m[i];
 }
 
-// one effect at amount a over y (in place), as LiveFx._crunch / _echo / _reverb run it
+// one effect (Distortion, Echo or Reverb) at amount a over y (in place)
 void fx_effect(LiveFx &f, int key, double a, const FxSet &s, const Params &p, float *y, int n) {
     if (!f.has[key])
         fx_make(f, key, a, p);
@@ -2121,7 +2121,7 @@ void fx_effect(LiveFx &f, int key, double a, const FxSet &s, const Params &p, fl
             if (ob_echo(f.line[c], ECHO_D, &f.eat[c], f.mi, f.mo, n, (float)mix, (float)fb,
                         lp.n > 0 ? &lp.c[0][0] : nullptr, lp.n > 0 ? lp.n : 0, f.ez[c]) != 0)
                 std::memcpy(f.mo, f.mi, sizeof(float) * (size_t)n);
-            for (double &z : f.ez[c])   // (its tone filter's memory is float32 in Python)
+            for (double &z : f.ez[c])   // (its tone filter's memory is kept in float32)
                 z = (double)(float)z;
             join(y, f.mo, n, c);
         }
@@ -2141,7 +2141,7 @@ void fx_effect(LiveFx &f, int key, double a, const FxSet &s, const Params &p, fl
     }
 }
 
-// one knob (LiveFx._knob): at 0 its effect keeps running at its last amount while the output
+// one knob (fx_knob): at 0 its effect keeps running at its last amount while the output
 // crossfades back to the dry y over FX_FADE, then it's dropped
 void fx_knob(LiveFx &f, int key, double a, const FxSet &s, const Params &p, float *y, int n) {
     if (a != 0.0) {
@@ -2206,7 +2206,7 @@ bool eq_rung_out(const Eq &e, float floor) {
     return true;
 }
 
-// every tail and fade has run its course: silence in gives silence out (LiveFx._look)
+// every tail and fade has run its course: silence in gives silence out
 bool fx_rung_out(LiveFx &f) {
     if (f.flush >= 0 || !eq_rung_out(f.shelf, REST_FLOOR))
         return false;
@@ -2248,7 +2248,7 @@ bool fx_same(const LiveFx &f, const FxSet &s) {
     return true;
 }
 
-// the live effects over x in place (LiveFx.process)
+// the live effects over x in place
 void fx_process(LiveFx &f, const FxSet &s, const Params &p, float *x, int n) {
     bool silent = true;
     for (int i = 0; i < n * CH; ++i)
@@ -2317,7 +2317,7 @@ void fx_process(LiveFx &f, const FxSet &s, const Params &p, float *x, int n) {
     }
 }
 
-// nothing left on, nothing fading (LiveFx.idle)
+// nothing left on, nothing fading
 bool fx_idle(const LiveFx &f) {
     bool idle = f.gain == 1.0 && !f.shelf.on && f.shelf.pos < 0;
     for (int k = 0; k < FX_N; ++k)
@@ -2325,7 +2325,7 @@ bool fx_idle(const LiveFx &f) {
     return idle;
 }
 
-// the sounds bus's live effects (EngineRender._fx): made when a knob comes off its default,
+// the sounds bus's live effects: made when a knob comes off its default,
 // dropped once they're all back and everything has faded out; stop all flushes them
 void fx_bus(LiveFx &f, const FxSet &s, int gen, const Params &p, float *x, int n) {
     if (!f.made) {
@@ -2350,7 +2350,7 @@ void fx_bus(LiveFx &f, const FxSet &s, int gen, const Params &p, float *x, int n
         f.made = 0;
 }
 
-// the radio's or the programs' live pitch and effects over x in place (EngineRender._live)
+// the radio's or the programs' live pitch and effects over x in place
 void bus_live(Lane *L, const Params &p, int b, float *x, int n) {
     const BusLive &e = p.live[b];
     Pitch &ps = L->bus_pitch[b];
@@ -2383,7 +2383,7 @@ void stage_sweep(Lane *L) {
 }
 
 // the stage `v` plays with (nullptr: none), its slot taken the first time its StageSet comes
-// in (EngineRender._voice_stage: fresh when the sound is at its start)
+// in (fresh when the sound is at its start)
 Staged *stage_of(Lane *L, const Params &ps, Voice &v) {
     const StageSet *e = nullptr;
     for (const auto &c : ps.stage)
@@ -2439,7 +2439,7 @@ Staged *stage_of(Lane *L, const Params &ps, Voice &v) {
     return sg;
 }
 
-// livefx.SoundStage.process: the pitch, each Live controls stage, the boost, the clip
+// A staged sound's chain: the pitch, each Live controls stage, the boost, the clip
 void stage_run(Staged &sg, const Params &ps, float *x, int n) {
     static const FxSet none = [] {
         FxSet f{};
@@ -2482,7 +2482,7 @@ void stage_run(Staged &sg, const Params &ps, float *x, int n) {
         x[i] = x[i] < -1.0f ? -1.0f : (x[i] > 1.0f ? 1.0f : x[i]);
 }
 
-// a staged voice into out (EngineRender._render's shaped path): read as it is at `sp`, its
+// a staged voice into out (the shaped path): read as it is at `sp`, its
 // stage run on that, then its gain, fade and the fade-out before its end. A one-shot past its
 // end plays on while its echo / reverb rings out. False: it's done.
 bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int frames,
@@ -2520,7 +2520,7 @@ bool mix_staged(Lane *L, const Params &ps, Voice &v, Staged &sg, float *out, int
     const float pf = (float)p0, spf = (float)sp, nf = (float)v.n;
     for (int i = 0; i < frames; ++i) {
         float env = gate_step(v) * (g0 + dg * (float)(i + 1));
-        if (v.tail > 0.0f) {   // (along the sound as played, in float32 as Python has it)
+        if (v.tail > 0.0f) {   // (along the sound as played, in float32)
             float left = nf - (pf + spf * (float)i);
             if (left < v.tail)
                 env *= clampf(left / v.tail, 0.0f, 1.0f);
@@ -2559,7 +2559,7 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
     memset(bus, 0, bytes);
     int sounding = 0;
     // the pad sounds at the live speed, through the live pitch; then the app's own playback
-    // as it is (EngineRender._sounds)
+    // as it is
     float *snd = L->snd;
     memset(snd, 0, bytes);
     if (p.bus_new != L->bus_new) {   // nothing of the old way rings on
@@ -2582,7 +2582,7 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         *active += mix_voices(L, snd, n, &sounding, 0, p.speed, p.aa, p.aa_n, &p);
     pitch_run(L->pitch, p.pitch_st, p.pa_key, p.pa, snd, n);
     fx_bus(L->fx, p.fx, p.fx_gen, p, snd, n);
-    // the Live controls setup's voice on the sounds (EngineRender._sound_voice_fx): in mono
+    // the Live controls setup's voice on the sounds: in mono
     // (VoiceChain.process), out on both sides
     if (void *vc = L->svoice.load(std::memory_order_acquire)) {
         float *m = in;   // (free till the radio's read below)
@@ -2673,7 +2673,7 @@ float chain(Lane *L, const Params &p, float *out, int n, int *active) {
         if (!p.mic_apart)
             for (int i = 0; i < n * CH; ++i)
                 bus[i] += L->mic[i];
-    }   // (nothing coming: the mic ring fades it in when it does, as Python's)
+    }   // (nothing coming: the mic ring fades it in when it does)
     if (L->play_now < play)
         L->play_now = play;
     // what's sent, as the send lane made it, for headphones that hear it (EngineBus._mon_sent)
@@ -3541,7 +3541,7 @@ i64 write_ring_at(const float *mono, int n) {
 void write_ring(const float *mono, int n) { write_ring_at(mono, n); }
 
 // Block b, with this voice, through the send lane and into the ring. Not b.live: the pump's
-// own clock, the lane with no mic in (as Python's pump renders it while the mic is stopped).
+// own clock, the lane with no mic in (as the pump renders it while the mic is stopped).
 void emit(const Block &b) {
     Pump &P = g_pump;
     Lane *L = lane_if(P.lane);   // (made: ob_mp_start needs it pulled)
@@ -4599,7 +4599,7 @@ void clean_sos(Sos &s) {
                 s.n = 0;
 }
 
-// a LiveFx's knobs into their ranges (livefx.PARAMS, VOLUME), its filters finite
+// a LiveFx's knobs into their ranges (the Effects knobs' and the volume's), its filters finite
 void clean_fx(FxSet &f) {
     static const double lo[K_N] = {-12, -12, 0, 0, 0, 0}, hi[K_N] = {18, 12, 1, 1, 1, 1};
     for (int k = 0; k < K_N; ++k)
@@ -5415,7 +5415,7 @@ OB_API float ob_mic_in(const float *in, int frames, int ch, float *out, double *
 }
 
 // ------------------------------------------------------------------ the live effects on their own
-// One livefx.LiveFx outside the lanes, on Python's thread: what a sound's Save bakes (soundfx) and
+// One LiveFx outside the lanes, on Python's thread: what a sound's Save bakes (soundfx) and
 // the start-up warm-up run, the same fx_process the sounds bus runs, over a block of any length.
 
 namespace {
@@ -5450,8 +5450,8 @@ OB_API void ob_fx_free(void *h) {
     delete static_cast<SoloFx *>(h);
 }
 
-// LiveFx.process: x (n stereo frames) through the effects set by s into y. rest 0: never rests
-// (LiveFx.REST = False). 1 = y written, 0 = resting (zeros in, y not written: it's x), -1 = bad.
+// fx_process: x (n stereo frames) through the effects set by s into y. rest 0: never rests
+// (no resting). 1 = y written, 0 = resting (zeros in, y not written: it's x), -1 = bad.
 OB_API int ob_fx_run(void *h, const FxSet *s, const float *x, float *y, i64 n, int rest) {
     if (!h || !s || !x || !y || n < 0 || s->shelf.n < 0 || s->shelf.n > MAX_SEC ||
         s->crunch_lp.n < 0 || s->crunch_lp.n > MAX_SEC)
@@ -5467,7 +5467,7 @@ OB_API int ob_fx_run(void *h, const FxSet *s, const float *x, float *y, i64 n, i
     }
     if (n)
         std::memcpy(y, x, sizeof(float) * (size_t)n * CH);
-    // the pieces' volumes on the block's one glide (LiveFx._volume ramps over the whole block)
+    // the pieces' volumes on the block's one glide (the volume ramps over the whole block)
     const double was = f.gain, to = s->volume;
     FxSet piece = *s;
     for (i64 at = 0; at < n; at += CHUNK) {
@@ -5485,7 +5485,7 @@ OB_API int ob_fx_run(void *h, const FxSet *s, const float *x, float *y, i64 n, i
     return 1;
 }
 
-// LiveFx.flush: the echo and reverb tails fade out, then every effect starts from silence
+// Flush: the echo and reverb tails fade out, then every effect starts from silence
 OB_API void ob_fx_flush(void *h) {
     if (!h)
         return;
@@ -5499,7 +5499,7 @@ OB_API void ob_fx_flush(void *h) {
     }
 }
 
-// bit 0: idle (LiveFx.idle), bit 1: resting at s (LiveFx.resting; s nullptr: at anything)
+// bit 0: idle (fx_idle), bit 1: resting at s (s nullptr: at anything)
 OB_API int ob_fx_state(void *h, const FxSet *s) {
     if (!h)
         return 0;

@@ -174,6 +174,8 @@ def test_every_preset_effect_sounds_as_saved(name, etype, cfg):
     ("pitch", {"semitones": -5}),
     ("pitch", {"semitones": 7, "formant": 3}),
     ("pitch", {"semitones": 0, "tune": 1}),
+    ("pitch_loud", {"quiet": -5, "loud": 12, "quiet_db": -50, "loud_db": -15}),
+    ("pitch_loud", {"quiet": 3, "loud": -8, "quiet_db": -30, "loud_db": -20}),
     ("compressor", {"threshold": -30, "ratio": 6, "boost": 8}),
     ("tone", {"bass": 8, "treble": -6}),
     ("echo", {"delay": 300, "feedback": 50}),

@@ -110,6 +110,32 @@ PRESETS: dict[str, dict[str, dict]] = {
               "wobble": {"rate": 0.7, "vibrato": 35, "tremolo": 0.35},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 9},
               "tone": {"bass": 2, "mid": 0, "presence": -4, "treble": -7}},
+    # funny: the pitch swings slowly from half an octave down to half an octave up and
+    # back, round and round, while you talk
+    "Rollercoaster": {"pitch_wave": {"low": -6, "high": 6, "cycle": 4},
+                      "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: a toy whose battery is dying: high on the first word, sinking the longer you
+    # talk (to -9 st after 6 s of talk); pause and the next word starts high again
+    "Running out of steam": {"pitch_slide": {"start": 5, "end": -9, "talk": 6, "reset": 0.6},
+                             "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: the reverse: low on the first word, floating up the longer you talk (to +9 st
+    # after 6 s of talk), like a balloon losing its helium into you; a pause starts it over
+    "Helium leak": {"pitch_slide": {"start": -6, "end": 9, "talk": 6, "reset": 0.6},
+                    "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: every word comes out at a new random pitch, from a bit over half an octave
+    # down to almost an octave up, never close to the last one
+    "Pitch roulette": {"pitch_hop": {"low": -8, "high": 10, "mode": 0, "gap": 100},
+                       "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: each word a step (2 semitones) higher than the last, from half an octave down;
+    # past +10 or after a long pause it starts again at the bottom
+    "Staircase": {"pitch_hop": {"low": -6, "high": 10, "step": 2, "mode": 1, "gap": 100},
+                  "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: the louder you talk, the higher you go: quiet talk a bit low, normal talk a
+    # bit high, shouting an octave up and squeaky (the compressor comes after: it evens
+    # out the level, not the pitch)
+    "Shouty squeak": {"pitch_loud": {"quiet": -3, "loud": 12, "quiet_db": -40,
+                                     "loud_db": -10},
+                      "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # a choir of you: you, a fifth and an octave above, in a hall
     "Choir": {"harmony": {"first": 7, "second": 12, "level": 1},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 13},
@@ -411,4 +437,8 @@ PRESET_ICONS = {"Chipmunk": "🐿️", "Deep voice": "🐻", "High voice": "🎵
                 "Farm": "🚜",
                 "Ear destroyer": "💥", "Glitch": "👾", "8-bit": "🕹️", "Virtual idol": "🎧",
                 "80s robot": "📼", "Critter chatter": "🐹", "Fart": "💨", "Drum kit": "🥁",
-                "Whistle": "😗", "Kazoo": "🎺"}
+                "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢",
+                "Running out of steam": "🪫",
+                "Helium leak": "🎈",
+                "Pitch roulette": "🎰", "Staircase": "🪜",
+                "Shouty squeak": "🐭"}
