@@ -5785,8 +5785,10 @@
   "Pitch slide": "Toneglid",
   "Running Out of Steam": "Løbet tør for damp",
   "Sinks as you talk": "Synker, mens du taler",
-  "Sinks to": "Synker til",
   "Starts again after a pause of": "Starter forfra efter en pause på",
   "Starts at": "Starter på",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Jo længere du taler, jo dybere synker du. Hold en pause, og du starter højt igen."
+  "Ends at": "Slutter på",
+  "Helium Leak": "Heliumlæk",
+  "Rises as you talk": "Stiger, mens du taler",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Jo længere du taler, jo længere glider din tone. Hold en pause, og den starter forfra."
 }

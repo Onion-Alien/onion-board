@@ -5785,8 +5785,10 @@
   "Pitch slide": "Tonhöjdsglid",
   "Running Out of Steam": "Slut på ångan",
   "Sinks as you talk": "Sjunker medan du pratar",
-  "Sinks to": "Sjunker till",
   "Starts again after a pause of": "Börjar om efter en paus på",
   "Starts at": "Börjar på",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Ju längre du pratar, desto djupare sjunker du. Pausa så börjar du högt igen."
+  "Ends at": "Slutar på",
+  "Helium Leak": "Heliumläcka",
+  "Rises as you talk": "Stiger medan du pratar",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Ju längre du pratar, desto längre glider din tonhöjd. Pausa så börjar det om."
 }

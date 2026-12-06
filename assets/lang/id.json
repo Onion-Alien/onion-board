@@ -5669,8 +5669,10 @@
   "Pitch slide": "Nada meluncur",
   "Running Out of Steam": "Kehabisan tenaga",
   "Sinks as you talk": "Turun saat kamu bicara",
-  "Sinks to": "Turun ke",
   "Starts again after a pause of": "Mulai lagi setelah jeda",
   "Starts at": "Mulai di",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Makin lama kamu bicara, makin rendah suaramu. Berhenti sebentar dan mulai tinggi lagi."
+  "Ends at": "Berakhir di",
+  "Helium Leak": "Bocor helium",
+  "Rises as you talk": "Naik saat kamu bicara",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Makin lama kamu bicara, makin jauh nadamu bergeser. Berhenti sebentar dan mulai dari awal lagi."
 }

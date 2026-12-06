@@ -5901,8 +5901,10 @@
   "Pitch slide": "Ton care alunecă",
   "Running Out of Steam": "Bateria pe terminate",
   "Sinks as you talk": "Coboară când vorbești",
-  "Sinks to": "Coboară la",
   "Starts again after a pause of": "Începe din nou după o pauză de",
   "Starts at": "Începe de la",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Cu cât vorbești mai mult, cu atât cobori mai jos. Fă o pauză și începi iar sus."
+  "Ends at": "Se termină la",
+  "Helium Leak": "Scurgere de heliu",
+  "Rises as you talk": "Urcă când vorbești",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Cu cât vorbești mai mult, cu atât tonul tău alunecă mai departe. Fă o pauză și o ia de la capăt."
 }

@@ -5785,8 +5785,10 @@
   "Pitch slide": "Toonhoogteglijder",
   "Running Out of Steam": "Batterij leeg",
   "Sinks as you talk": "Zakt terwijl je praat",
-  "Sinks to": "Zakt naar",
   "Starts again after a pause of": "Begint opnieuw na een pauze van",
   "Starts at": "Begint op",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Hoe langer je praat, hoe dieper je zakt. Even pauze en je begint weer hoog."
+  "Ends at": "Eindigt op",
+  "Helium Leak": "Heliumlek",
+  "Rises as you talk": "Stijgt terwijl je praat",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Hoe langer je praat, hoe verder je toonhoogte glijdt. Even pauze en het begint opnieuw."
 }

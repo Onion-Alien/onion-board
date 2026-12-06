@@ -5901,8 +5901,10 @@
   "Pitch slide": "Сповзання висоти",
   "Running Out of Steam": "Батарейка сідає",
   "Sinks as you talk": "Опускається, поки говориш",
-  "Sinks to": "Опускається до",
   "Starts again after a pause of": "Починає знову після паузи",
   "Starts at": "Починається з",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Що довше говориш, то нижче голос. Зроби паузу — і знову почнеш високо."
+  "Ends at": "Закінчується на",
+  "Helium Leak": "Витік гелію",
+  "Rises as you talk": "Піднімається, поки говориш",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Що довше говориш, то далі з'їжджає висота. Зроби паузу — і все почнеться знову."
 }

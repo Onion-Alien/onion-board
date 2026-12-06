@@ -5669,8 +5669,10 @@
   "Pitch slide": "Cao độ trượt",
   "Running Out of Steam": "Hết pin",
   "Sinks as you talk": "Trầm dần khi nói",
-  "Sinks to": "Trầm xuống tới",
   "Starts again after a pause of": "Bắt đầu lại sau khi ngừng",
   "Starts at": "Bắt đầu ở",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Càng nói lâu, giọng càng trầm xuống. Ngừng một chút là lại bắt đầu cao."
+  "Ends at": "Kết thúc ở",
+  "Helium Leak": "Rò khí heli",
+  "Rises as you talk": "Cao dần khi nói",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Càng nói lâu, cao độ càng trượt xa. Ngừng một chút là bắt đầu lại."
 }

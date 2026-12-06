@@ -6249,8 +6249,10 @@
   "Pitch slide": "انزلاق الحدّة",
   "Running Out of Steam": "نفدت البطارية",
   "Sinks as you talk": "ينخفض وأنت تتكلم",
-  "Sinks to": "ينزل إلى",
   "Starts again after a pause of": "يبدأ من جديد بعد توقف لمدة",
   "Starts at": "يبدأ عند",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "كلما تكلمت أكثر، انخفض صوتك أكثر. توقف قليلًا وتبدأ عاليًا من جديد."
+  "Ends at": "ينتهي عند",
+  "Helium Leak": "تسرّب الهيليوم",
+  "Rises as you talk": "يرتفع وأنت تتكلم",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "كلما تكلمت أكثر، انزلقت حدّة صوتك أبعد. توقف قليلًا ويبدأ من جديد."
 }

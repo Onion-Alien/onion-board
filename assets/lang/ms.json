@@ -5669,8 +5669,10 @@
   "Pitch slide": "Gelongsor pic",
   "Running Out of Steam": "Kehabisan tenaga",
   "Sinks as you talk": "Turun semasa bercakap",
-  "Sinks to": "Turun ke",
   "Starts again after a pause of": "Mula semula selepas jeda",
   "Starts at": "Bermula pada",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Makin lama kamu bercakap, makin rendah suaramu. Berhenti sekejap dan mula tinggi semula."
+  "Ends at": "Berakhir pada",
+  "Helium Leak": "Kebocoran helium",
+  "Rises as you talk": "Naik semasa bercakap",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Makin lama kamu bercakap, makin jauh pic kamu beralih. Berhenti sekejap dan ia bermula semula."
 }

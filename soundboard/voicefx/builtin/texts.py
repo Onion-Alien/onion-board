@@ -70,10 +70,10 @@ def shown_texts() -> dict[str, str]:
         "Highest pitch": _("Highest pitch"),
         "One swing takes": _("One swing takes"),
         "Pitch slide": _("Pitch slide"),
-        "The longer you talk, the deeper you sink. Pause and you start high again.":
-            _("The longer you talk, the deeper you sink. Pause and you start high again."),
+        "The longer you talk, the further your pitch slides. Pause and it starts over.":
+            _("The longer you talk, the further your pitch slides. Pause and it starts over."),
         "Starts at": _("Starts at"),
-        "Sinks to": _("Sinks to"),
+        "Ends at": _("Ends at"),
         "Gets there after talking for": _("Gets there after talking for"),
         "Starts again after a pause of": _("Starts again after a pause of"),
         "Monster growl": _("Monster growl"),
@@ -319,6 +319,7 @@ def shown_texts() -> dict[str, str]:
         "Drunk": _("Drunk"),
         "Rollercoaster": _("Rollercoaster"),
         "Running Out of Steam": _("Running Out of Steam"),
+        "Helium Leak": _("Helium Leak"),
         "Choir": _("Choir"),
         "Goblin": _("Goblin"),
         "Fairy": _("Fairy"),

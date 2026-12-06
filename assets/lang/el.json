@@ -5785,8 +5785,10 @@
   "Pitch slide": "Γλίστρημα τόνου",
   "Running Out of Steam": "Τελειώνει η μπαταρία",
   "Sinks as you talk": "Πέφτει όσο μιλάς",
-  "Sinks to": "Πέφτει στο",
   "Starts again after a pause of": "Ξεκινά ξανά μετά από παύση",
   "Starts at": "Ξεκινά από",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Όσο περισσότερο μιλάς, τόσο πιο βαθιά βουλιάζεις. Κάνε παύση και ξεκινάς πάλι ψηλά."
+  "Ends at": "Τελειώνει στο",
+  "Helium Leak": "Διαρροή ηλίου",
+  "Rises as you talk": "Ανεβαίνει όσο μιλάς",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Όσο περισσότερο μιλάς, τόσο πιο πολύ γλιστράει ο τόνος σου. Κάνε παύση και ξεκινά από την αρχή."
 }

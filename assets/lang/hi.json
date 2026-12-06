@@ -5785,8 +5785,10 @@
   "Pitch slide": "पिच की फिसलन",
   "Running Out of Steam": "बैटरी खत्म",
   "Sinks as you talk": "बोलते-बोलते गिरती है",
-  "Sinks to": "यहाँ तक गिरती है",
   "Starts again after a pause of": "इतना रुकने के बाद फिर से शुरू",
   "Starts at": "यहाँ से शुरू",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "जितना ज़्यादा बोलोगे, आवाज़ उतनी गहरी होती जाएगी। रुको और फिर से ऊँची आवाज़ से शुरू करो।"
+  "Ends at": "यहाँ खत्म",
+  "Helium Leak": "हीलियम लीक",
+  "Rises as you talk": "बोलते-बोलते ऊपर जाती है",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "जितना ज़्यादा बोलोगे, पिच उतनी ज़्यादा खिसकेगी। रुको और यह फिर से शुरू होगी।"
 }

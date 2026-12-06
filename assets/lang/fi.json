@@ -5785,8 +5785,10 @@
   "Pitch slide": "Sävelliuku",
   "Running Out of Steam": "Patterit loppu",
   "Sinks as you talk": "Vajoaa puhuessa",
-  "Sinks to": "Vajoaa tasolle",
   "Starts again after a pause of": "Alkaa alusta tauon jälkeen",
   "Starts at": "Alkaa kohdasta",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Mitä pidempään puhut, sitä matalammaksi vajoat. Pidä tauko, niin aloitat taas korkealta."
+  "Ends at": "Päättyy kohtaan",
+  "Helium Leak": "Heliumvuoto",
+  "Rises as you talk": "Nousee puhuessa",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Mitä pidempään puhut, sitä kauemmas sävelesi liukuu. Pidä tauko, niin se alkaa alusta."
 }

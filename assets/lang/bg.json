@@ -5785,8 +5785,10 @@
   "Pitch slide": "Плъзгане на тона",
   "Running Out of Steam": "Без сили",
   "Sinks as you talk": "Слиза, докато говориш",
-  "Sinks to": "Слиза до",
   "Starts again after a pause of": "Започва отново след пауза от",
   "Starts at": "Започва от",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Колкото повече говориш, толкова по-ниско потъваш. Спри за малко и пак започваш високо."
+  "Ends at": "Свършва на",
+  "Helium Leak": "Изтичащ хелий",
+  "Rises as you talk": "Качва се, докато говориш",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Колкото повече говориш, толкова повече се плъзга тонът ти. Спри за малко и започва отначало."
 }

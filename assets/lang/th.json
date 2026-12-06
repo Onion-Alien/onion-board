@@ -5669,8 +5669,10 @@
   "Pitch slide": "พิตช์ไหลลง",
   "Running Out of Steam": "แบตใกล้หมด",
   "Sinks as you talk": "ต่ำลงขณะพูด",
-  "Sinks to": "ลดลงถึง",
   "Starts again after a pause of": "เริ่มใหม่หลังหยุดนาน",
   "Starts at": "เริ่มที่",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "ยิ่งพูดนาน เสียงยิ่งต่ำลง หยุดสักครู่แล้วจะเริ่มเสียงสูงใหม่"
+  "Ends at": "จบที่",
+  "Helium Leak": "ฮีเลียมรั่ว",
+  "Rises as you talk": "สูงขึ้นขณะพูด",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "ยิ่งพูดนาน พิตช์ยิ่งไหลไปไกล หยุดสักครู่แล้วจะเริ่มใหม่"
 }

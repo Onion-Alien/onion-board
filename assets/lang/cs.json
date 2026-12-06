@@ -5901,8 +5901,10 @@
   "Pitch slide": "Klesání výšky",
   "Running Out of Steam": "Dochází šťáva",
   "Sinks as you talk": "Klesá, jak mluvíš",
-  "Sinks to": "Klesne na",
   "Starts again after a pause of": "Začne znovu po pauze",
   "Starts at": "Začíná na",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Čím déle mluvíš, tím níž klesáš. Udělej pauzu a začneš zase vysoko."
+  "Ends at": "Končí na",
+  "Helium Leak": "Únik helia",
+  "Rises as you talk": "Stoupá, jak mluvíš",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Čím déle mluvíš, tím dál se tvoje výška posune. Udělej pauzu a začne znovu."
 }

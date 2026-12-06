@@ -5901,8 +5901,10 @@
   "Pitch slide": "Zjazd wysokości",
   "Running Out of Steam": "Brak sił",
   "Sinks as you talk": "Opada, gdy mówisz",
-  "Sinks to": "Opada do",
   "Starts again after a pause of": "Zaczyna od nowa po przerwie",
   "Starts at": "Zaczyna od",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Im dłużej mówisz, tym niżej opadasz. Zrób przerwę, a zaczniesz znowu wysoko."
+  "Ends at": "Kończy na",
+  "Helium Leak": "Wyciek helu",
+  "Rises as you talk": "Rośnie, gdy mówisz",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Im dłużej mówisz, tym dalej przesuwa się twoja wysokość. Zrób przerwę, a zacznie od nowa."
 }

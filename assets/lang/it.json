@@ -5785,8 +5785,10 @@
   "Pitch slide": "Tono che scende",
   "Running Out of Steam": "Batteria scarica",
   "Sinks as you talk": "Scende mentre parli",
-  "Sinks to": "Scende a",
   "Starts again after a pause of": "Riparte dopo una pausa di",
   "Starts at": "Parte da",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Più parli, più la voce scende. Fai una pausa e riparti acuto."
+  "Ends at": "Finisce a",
+  "Helium Leak": "Fuga di elio",
+  "Rises as you talk": "Sale mentre parli",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Più parli, più il tono scivola. Fai una pausa e ricomincia da capo."
 }

@@ -5669,8 +5669,10 @@
   "Pitch slide": "音调下滑",
   "Running Out of Steam": "电量不足",
   "Sinks as you talk": "越说越低",
-  "Sinks to": "降到",
   "Starts again after a pause of": "停顿多久后重来",
   "Starts at": "起始音调",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "说得越久，声音越低。停一下，又从高音开始。"
+  "Ends at": "结束音调",
+  "Helium Leak": "氦气泄漏",
+  "Rises as you talk": "越说越高",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "说得越久，音调滑得越远。停一下就重新开始。"
 }

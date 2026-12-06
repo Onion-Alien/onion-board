@@ -5785,8 +5785,10 @@
   "Pitch slide": "Csúszó hangmagasság",
   "Running Out of Steam": "Lemerült elem",
   "Sinks as you talk": "Süllyed, ahogy beszélsz",
-  "Sinks to": "Ide süllyed",
   "Starts again after a pause of": "Újraindul ennyi szünet után",
   "Starts at": "Innen indul",
-  "The longer you talk, the deeper you sink. Pause and you start high again.": "Minél tovább beszélsz, annál mélyebbre süllyedsz. Tarts szünetet, és újra magasan kezdesz."
+  "Ends at": "Itt ér véget",
+  "Helium Leak": "Héliumszivárgás",
+  "Rises as you talk": "Emelkedik, ahogy beszélsz",
+  "The longer you talk, the further your pitch slides. Pause and it starts over.": "Minél tovább beszélsz, annál messzebb csúszik a hangmagasságod. Tarts szünetet, és elölről kezdődik."
 }

@@ -528,7 +528,7 @@ class PitchSlide(PitchShift):
 
     type = "pitch_slide"
     params = (Param("start", "Starts at", -12, 24, 5, " st", 0.5, ("lower", "higher")),
-              Param("end", "Sinks to", -12, 12, -9, " st", 0.5, ("lower", "higher")),
+              Param("end", "Ends at", -12, 12, -9, " st", 0.5, ("lower", "higher")),
               Param("talk", "Gets there after talking for", 1, 30, 6, " s", 0.5,
                     ("quick", "slow")),
               Param("reset", "Starts again after a pause of", 0.2, 3, 0.6, " s", 0.1,
