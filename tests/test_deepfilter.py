@@ -376,3 +376,35 @@ def test_when_strong_stops_the_card_says_so_and_shows_normal(card, monkeypatch):
     assert "too slow" in c.lbl_fallback.text() and not c.lbl_fallback.isHidden()
     c.b_strength["light"].click()             # picked again: the message goes
     assert c.lbl_fallback.isHidden()
+
+
+def test_when_strong_stops_in_the_mic_pump_the_card_says_so(card):
+    p, _saved = card
+    c = p.clean
+    deepfilter.folder().mkdir(parents=True)
+    deepfilter.path().write_bytes(b"dll")
+    c.b_on.click()
+    c.b_strength["strong"].click()
+    p.chain.pump_strong_err = lambda: 0       # the pump cleans, Strong running
+    c._tick()
+    assert c.s["strength"] == "strong" and c.lbl_fallback.isHidden()
+    p.chain.pump_strong_err = lambda: 4
+    c._tick()
+    assert c.s["strength"] == "normal" and "stopped answering" in c.lbl_fallback.text()
+
+
+def test_the_pumps_codes_read_as_the_streams_errors():
+    assert deepfilter.error_text(0) == "" and deepfilter.error_text(99) == ""
+    assert [deepfilter.error_text(k) for k in (1, 2, 3, 4)] == [
+        "Strong isn't downloaded", "it didn't start", "it's too slow on this PC",
+        "it stopped answering"]
+
+
+def test_a_dll_that_wont_load_is_said_once(app_dir, monkeypatch, caplog):
+    deepfilter.folder().mkdir(parents=True)
+    deepfilter.path().write_bytes(b"not a dll")
+    monkeypatch.setattr(deepfilter, "_lib", None)
+    monkeypatch.setattr(deepfilter, "_load_failed", False)
+    assert deepfilter.descriptor_addr() is None
+    assert deepfilter.descriptor_addr() is None
+    assert sum("didn't load" in r.message for r in caplog.records) == 1

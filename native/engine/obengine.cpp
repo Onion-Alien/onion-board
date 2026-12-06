@@ -102,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 22;
+constexpr int ABI = 23;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -3648,8 +3648,12 @@ void hear(const Block &b, int n, int dead) {
 // Input volume, RNNoise 480 frames at a time (Light keeps the mic as it was 12 dB under,
 // lined up), Tidy (the 80 Hz high-pass and the gate: obdsp's ob_tidy_gate) and Agc. What
 // goes out trails what comes in by one frame of silence it starts with, as Python's.
-// Strong (DeepFilterNet) isn't here: Python's Cleaner does that one. RNNoise is the
-// rnnoise.dll Python loaded (ob_mp_rnnoise hands over its functions).
+// RNNoise is the rnnoise.dll Python loaded (ob_mp_rnnoise hands over its functions).
+// Strong (DeepFilterNet) is the deep_filter.dll LADSPA plugin Python loaded (ob_mp_deepfilter):
+// its run() blocks on its own worker thread and panics the process if it falls ~1 s behind,
+// so it runs on one dedicated worker thread here (never on the pump's audio thread), talking
+// through two lock-free SPSC frame rings. One plugin instance is made and kept for the process
+// (closing it leaves its worker thread behind).
 typedef void *(*RnCreate)(void *);
 typedef float (*RnFrame)(void *, float *, const float *);
 typedef void (*RnDestroy)(void *);
@@ -3660,10 +3664,251 @@ std::atomic<RnFrame> g_rn_frame{nullptr};
 constexpr int CL_FRAME = 480, CL_DELAY = 960, CL_PIECES = 4, CL_HIST = 256;
 constexpr float CL_SCALE = 32768.0f;
 constexpr double CL_LIGHT_DRY = 0.25118864315095796;   // 10 ** (-12 / 20)
-constexpr int CL_OFF = 0, CL_LIGHT = 1, CL_NORMAL = 2;
+constexpr int CL_OFF = 0, CL_LIGHT = 1, CL_NORMAL = 2, CL_STRONG = 3;
+
+// LADSPA_Descriptor (exact C ABI matching ladspa.h and voicefx.deepfilter._Descriptor)
+struct LadspaDescriptor {
+    unsigned long UniqueID;
+    const char *Label;
+    int Properties;
+    const char *Name;
+    const char *Maker;
+    const char *Copyright;
+    unsigned long PortCount;
+    const void *PortDescriptors;
+    const void *PortNames;
+    const void *PortRangeHints;
+    void *ImplementationData;
+    void *(*instantiate)(const LadspaDescriptor *descriptor, unsigned long sample_rate);
+    void (*connect_port)(void *instance, unsigned long port, float *data_location);
+    void (*activate)(void *instance);
+    void (*run)(void *instance, unsigned long sample_count);
+    void *run_adding;
+    void *set_run_adding_gain;
+    void (*deactivate)(void *instance);
+    void (*cleanup)(void *instance);
+};
+typedef const LadspaDescriptor *(*LadspaDescriptorFn)(unsigned long index);
+
+constexpr int DF_QCAP = 64;             // power of two: 640 ms of 10 ms frames
+constexpr int DF_PRIME = 2 * CL_FRAME;  // 20 ms silence prime for worker thread slack
+constexpr int DF_GIVE_UP = 40;          // late runs before we stop (plugin panics at ~100)
+constexpr double DF_STALL_S = 0.5;      // shortfall with nothing back -> stopped answering
+constexpr double DF_START_S = 10.0;     // wait to start -> didn't start
+constexpr int DF_OK = 0, DF_NO_DLL = 1, DF_NO_START = 2, DF_TOO_SLOW = 3, DF_STALLED = 4;
+
+struct DeepWorker {
+    std::atomic<LadspaDescriptorFn> desc_fn{nullptr};
+    const LadspaDescriptor *desc = nullptr;
+    void *inst = nullptr;
+    float df_in[CL_FRAME];
+    float df_out[CL_FRAME];
+    float df_ctl[6];
+    int late = 0, calm = 0;
+
+    // pump -> worker SPSC frame ring (pump writes in_head, worker writes in_tail)
+    float in_buf[DF_QCAP][CL_FRAME];
+    std::atomic<i64> in_head{0}, in_tail{0};
+    // worker -> pump SPSC frame ring (worker writes out_head, pump writes out_tail)
+    float out_buf[DF_QCAP][CL_FRAME];
+    std::atomic<i64> out_head{0}, out_tail{0};
+
+    // session handshake: pump increments want_gen and sets active=1; worker warms up the
+    // plugin and stores ready_gen=want_gen. Pump never pushes frames until ready_gen==want_gen.
+    std::atomic<int> active{0};
+    std::atomic<int> stop_th{0};
+    std::atomic<i64> want_gen{0}, ready_gen{0};
+    std::atomic<int> broken{DF_OK};   // permanent for this desc_fn (too slow / bad DLL)
+    std::atomic<int> err{DF_OK};      // last error for UI / logging
+
+    int th_started = 0;
+#if defined(_WIN32)
+    HANDLE th = nullptr;
+    HANDLE wake_ev = nullptr;
+#else
+    pthread_t th;
+#endif
+};
+
+DeepWorker g_deep;
+
+inline void df_wake() {
+#if defined(_WIN32)
+    if (g_deep.wake_ev)
+        SetEvent(g_deep.wake_ev);
+#endif
+}
+
+bool df_ensure_inst() {
+    DeepWorker &w = g_deep;
+    if (w.inst)
+        return true;
+    LadspaDescriptorFn fn = w.desc_fn.load(std::memory_order_acquire);
+    if (!fn) {
+        w.err.store(DF_NO_DLL, std::memory_order_release);
+        return false;
+    }
+    const LadspaDescriptor *d = fn(0);
+    if (!d || !d->Label || strcmp(d->Label, "deep_filter_mono") != 0 || d->PortCount < 8 ||
+        !d->instantiate || !d->connect_port || !d->activate || !d->run) {
+        w.broken.store(DF_NO_DLL, std::memory_order_release);
+        w.err.store(DF_NO_DLL, std::memory_order_release);
+        return false;
+    }
+    void *h = d->instantiate(d, (unsigned long)RATE);
+    if (!h) {
+        w.broken.store(DF_NO_START, std::memory_order_release);
+        w.err.store(DF_NO_START, std::memory_order_release);
+        return false;
+    }
+    static constexpr float CTL[6] = {100.0f, -10.0f, 30.0f, 20.0f, 0.0f, 0.0f};
+    memset(w.df_in, 0, sizeof w.df_in);
+    memset(w.df_out, 0, sizeof w.df_out);
+    memcpy(w.df_ctl, CTL, sizeof w.df_ctl);
+    d->connect_port(h, 0, w.df_in);
+    d->connect_port(h, 1, w.df_out);
+    for (int i = 0; i < 6; ++i)
+        d->connect_port(h, (unsigned long)(2 + i), &w.df_ctl[i]);
+    d->activate(h);
+    w.desc = d;
+    w.inst = h;
+    w.late = 0;
+    w.calm = 0;
+    return true;
+}
+
+bool df_run_one(const float *frame) {
+    DeepWorker &w = g_deep;
+    if (w.broken.load(std::memory_order_acquire) != DF_OK || !w.inst || !w.desc)
+        return false;
+    memcpy(w.df_in, frame, sizeof(float) * CL_FRAME);
+    double t0 = now_s();
+    w.desc->run(w.inst, CL_FRAME);
+    double took = (now_s() - t0) * ((double)RATE / CL_FRAME);
+    // mirror the plugin's own bookkeeping: a run as long as its frame adds a frame of delay,
+    // 1000 quick ones take one back, and at ~100 it panics the process. Stop well before.
+    if (took >= 1.0) {
+        w.late++;
+        w.calm = 0;
+        if (w.late >= DF_GIVE_UP) {
+            w.broken.store(DF_TOO_SLOW, std::memory_order_release);
+            w.err.store(DF_TOO_SLOW, std::memory_order_release);
+            return false;
+        }
+    } else {
+        w.calm++;
+        if (w.calm > 1000 && took < 0.5 && w.late > 0) {
+            w.late--;
+            w.calm = 0;
+        }
+    }
+    return true;
+}
+
+#if defined(_WIN32)
+DWORD WINAPI df_thread_main(LPVOID) {
+#else
+void *df_thread_main(void *) {
+#endif
+    DeepWorker &w = g_deep;
+    i64 cur_gen = 0;
+    bool timer_on = false;
+    float zero[CL_FRAME] = {0};
+    while (!w.stop_th.load(std::memory_order_acquire)) {
+        if (!w.active.load(std::memory_order_acquire)) {
+#if defined(_WIN32)
+            if (timer_on) {
+                timeEndPeriod(1);
+                timer_on = false;
+            }
+            if (w.wake_ev)
+                WaitForSingleObject(w.wake_ev, 50);
+            else
+                Sleep(10);
+#else
+            timespec d{0, 5000000L};
+            nanosleep(&d, nullptr);
+#endif
+            continue;
+        }
+#if defined(_WIN32)
+        if (!timer_on)
+            timer_on = (timeBeginPeriod(1) == TIMERR_NOERROR);
+#endif
+        i64 wg = w.want_gen.load(std::memory_order_acquire);
+        if (wg != cur_gen) {
+            cur_gen = wg;
+            if (w.broken.load(std::memory_order_acquire) != DF_OK || !df_ensure_inst()) {
+                w.active.store(0, std::memory_order_release);
+                continue;
+            }
+            w.in_tail.store(w.in_head.load(std::memory_order_acquire), std::memory_order_release);
+            if (!df_run_one(zero)) {   // flush what's left from an earlier use
+                w.active.store(0, std::memory_order_release);
+                continue;
+            }
+            w.ready_gen.store(cur_gen, std::memory_order_release);
+        }
+        i64 tail = w.in_tail.load(std::memory_order_relaxed);
+        i64 head = w.in_head.load(std::memory_order_acquire);
+        if (tail < head) {
+            float frame[CL_FRAME];
+            memcpy(frame, w.in_buf[tail & (DF_QCAP - 1)], sizeof(float) * CL_FRAME);
+            w.in_tail.store(tail + 1, std::memory_order_release);
+            if (!df_run_one(frame)) {
+                w.active.store(0, std::memory_order_release);
+                continue;
+            }
+            i64 oh = w.out_head.load(std::memory_order_relaxed);
+            if (oh - w.out_tail.load(std::memory_order_acquire) < DF_QCAP) {
+                memcpy(w.out_buf[oh & (DF_QCAP - 1)], w.df_out, sizeof(float) * CL_FRAME);
+                w.out_head.store(oh + 1, std::memory_order_release);
+            }
+            continue;
+        }
+#if defined(_WIN32)
+        if (w.wake_ev)
+            WaitForSingleObject(w.wake_ev, 50);
+        else
+            Sleep(1);
+#else
+        timespec d{0, 1000000L};
+        nanosleep(&d, nullptr);
+#endif
+    }
+#if defined(_WIN32)
+    if (timer_on)
+        timeEndPeriod(1);
+    return 0;
+#else
+    return nullptr;
+#endif
+}
+
+// False: its thread is still stuck in the plugin after 5 s (it keeps the rings: no new one)
+bool df_stop_thread() {
+    DeepWorker &w = g_deep;
+    if (!w.th_started)
+        return true;
+    w.stop_th.store(1, std::memory_order_release);
+    w.active.store(0, std::memory_order_release);
+    df_wake();
+#if defined(_WIN32)
+    if (w.th) {
+        if (WaitForSingleObject(w.th, 5000) != WAIT_OBJECT_0)
+            return false;
+        CloseHandle(w.th);
+        w.th = nullptr;
+    }
+#else
+    pthread_join(w.th, nullptr);
+#endif
+    w.th_started = 0;
+    return true;
+}
 
 struct CleanCfg {
-    int strength;     // CL_OFF, CL_LIGHT, CL_NORMAL
+    int strength;     // CL_OFF, CL_LIGHT, CL_NORMAL, CL_STRONG
     float volume;     // Input volume (1: as it is)
     double sense;     // Input sensitivity (dB), NaN: automatic
     int agc;
@@ -3686,6 +3931,12 @@ struct Clean {
     float lv[CL_PIECES], db[CL_PIECES];
     int agc_was = 0, have_level = 0;    // Agc: on, and level_db set (talked once)
     double level_db = 0.0, gain_db = 0.0, ag = 1.0;
+    // DeepFilterNet (Strong) session state on the pump thread
+    i64 df_gen = 0;
+    int df_ready = 0;
+    double df_start_t = 0.0, df_short_s = 0.0;
+    float df_have[8 * CL_FRAME];
+    int df_have_n = 0;
     std::atomic<float> level{0.0f};     // the cleaned voice's peak (the card's meter)
     std::atomic<float> peak_db{-120.0f}, open_db{-60.0f};
 };
@@ -3711,6 +3962,15 @@ void clean_reset(Clean &c) {
         c.decay[2 * i + 1] = exp(-piece / 0.06);
     }
     c.agc_was = 0;
+    if (c.df_gen) {
+        g_deep.active.store(0, std::memory_order_release);
+        df_wake();
+    }
+    c.df_gen = 0;
+    c.df_ready = 0;
+    c.df_start_t = 0.0;
+    c.df_short_s = 0.0;
+    c.df_have_n = 0;
     c.level.store(0.0f, std::memory_order_relaxed);
     c.peak_db.store(-120.0f, std::memory_order_relaxed);
     c.open_db.store(-60.0f, std::memory_order_relaxed);
@@ -3795,6 +4055,61 @@ void clean_send(Clean &c, const CleanCfg &cf, float *y) {
 void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
     if (c.fresh)
         clean_reset(c);
+    if (cf.strength != CL_STRONG) {
+        if (c.df_gen) {
+            g_deep.active.store(0, std::memory_order_release);
+            df_wake();
+            c.df_gen = 0;
+            c.df_ready = 0;
+            c.df_have_n = 0;
+            c.df_short_s = 0.0;
+        }
+    } else {
+        if (!c.df_gen) {
+            if (!g_deep.desc_fn.load(std::memory_order_acquire)) {
+                g_deep.err.store(DF_NO_DLL, std::memory_order_release);
+            } else {
+                int brk = g_deep.broken.load(std::memory_order_acquire);
+                if (brk != DF_OK) {
+                    g_deep.err.store(brk, std::memory_order_release);
+                } else if (g_deep.err.load(std::memory_order_acquire) == DF_OK) {
+                    i64 ng = g_deep.want_gen.load(std::memory_order_relaxed) + 1;
+                    g_deep.want_gen.store(ng, std::memory_order_release);
+                    g_deep.active.store(1, std::memory_order_release);
+                    df_wake();
+                    c.df_gen = ng;
+                    c.df_ready = 0;
+                    c.df_start_t = now_s();
+                    c.df_short_s = 0.0;
+                    c.df_have_n = 0;
+                }
+            }
+        }
+        if (c.df_gen) {
+            if (g_deep.err.load(std::memory_order_acquire) != DF_OK) {
+                g_deep.active.store(0, std::memory_order_release);
+                df_wake();
+                c.df_gen = 0;
+                c.df_ready = 0;
+                c.df_have_n = 0;
+            } else if (!c.df_ready) {
+                if (g_deep.ready_gen.load(std::memory_order_acquire) == c.df_gen) {
+                    g_deep.out_tail.store(g_deep.out_head.load(std::memory_order_acquire),
+                                          std::memory_order_release);
+                    for (int j = 0; j < DF_PRIME; ++j)
+                        c.df_have[j] = 0.0f;
+                    c.df_have_n = DF_PRIME;
+                    c.df_ready = 1;
+                    c.df_short_s = 0.0;
+                } else if (now_s() - c.df_start_t > DF_START_S) {
+                    g_deep.err.store(DF_NO_START, std::memory_order_release);
+                    g_deep.active.store(0, std::memory_order_release);
+                    df_wake();
+                    c.df_gen = 0;
+                }
+            }
+        }
+    }
     RnFrame rn = g_rn_frame.load(std::memory_order_acquire);
     int net = cf.strength != CL_OFF && rn && c.rn;
     const float mix = cf.strength == CL_LIGHT ? (float)CL_LIGHT_DRY : 0.0f;
@@ -3804,7 +4119,45 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
         if (c.pn < CL_FRAME)
             continue;
         c.pn = 0;
-        if (net) {
+        if (cf.strength == CL_STRONG && c.df_ready) {
+            i64 ih = g_deep.in_head.load(std::memory_order_relaxed);
+            if (ih - g_deep.in_tail.load(std::memory_order_acquire) < DF_QCAP) {
+                memcpy(g_deep.in_buf[ih & (DF_QCAP - 1)], c.pend, sizeof(float) * CL_FRAME);
+                g_deep.in_head.store(ih + 1, std::memory_order_release);
+                df_wake();
+            }
+            i64 ot = g_deep.out_tail.load(std::memory_order_relaxed);
+            i64 oh = g_deep.out_head.load(std::memory_order_acquire);
+            const int cap_have = (int)(sizeof c.df_have / sizeof(float));
+            while (ot < oh && c.df_have_n + CL_FRAME <= cap_have) {
+                memcpy(c.df_have + c.df_have_n, g_deep.out_buf[ot & (DF_QCAP - 1)],
+                       sizeof(float) * CL_FRAME);
+                c.df_have_n += CL_FRAME;
+                ot++;
+            }
+            g_deep.out_tail.store(ot, std::memory_order_release);
+            if (c.df_have_n >= CL_FRAME) {
+                memcpy(c.y, c.df_have, sizeof(float) * CL_FRAME);
+                c.df_have_n -= CL_FRAME;
+                if (c.df_have_n > 0)
+                    memmove(c.df_have, c.df_have + CL_FRAME, sizeof(float) * (size_t)c.df_have_n);
+                c.df_short_s = 0.0;
+            } else {
+                int have = c.df_have_n, lead = CL_FRAME - have;
+                memset(c.y, 0, sizeof(float) * (size_t)lead);
+                if (have > 0)
+                    memcpy(c.y + lead, c.df_have, sizeof(float) * (size_t)have);
+                c.df_have_n = 0;
+                c.df_short_s += (double)lead / RATE;
+                if (c.df_short_s > DF_STALL_S) {
+                    g_deep.err.store(DF_STALLED, std::memory_order_release);
+                    g_deep.active.store(0, std::memory_order_release);
+                    df_wake();
+                    c.df_gen = 0;
+                    c.df_ready = 0;
+                }
+            }
+        } else if (net) {
             for (int j = 0; j < CL_FRAME; ++j)
                 c.frame[j] = c.pend[j] * CL_SCALE;
             rn(c.rn, c.frame, c.frame);
@@ -3862,8 +4215,15 @@ void emit_ready(bool flush) {
         bool ins = P.f_insert.load(std::memory_order_relaxed) != 0;
         void *vc = P.f_voice.load(std::memory_order_acquire);
         const int cl = P.f_clean.load(std::memory_order_acquire);
-        if (!cl)
+        if (!cl) {
+            if (g_clean.df_gen) {
+                g_deep.active.store(0, std::memory_order_release);
+                df_wake();
+                g_clean.df_gen = 0;
+                g_clean.df_ready = 0;
+            }
             g_clean.fresh = 1;   // (on again: from scratch, as a new Cleaner)
+        }
         if (vc || cl) {   // Clean mic and / or the voice changer run here: nothing to wait for
             src = SRC_NATIVE;
             P.native_blocks.fetch_add(1, std::memory_order_relaxed);
@@ -4112,6 +4472,9 @@ void pump_off(int lane) {
         return;
     P.run.store(0, std::memory_order_release);
     mp::join();
+    mp::g_deep.active.store(0, std::memory_order_release);
+    mp::df_wake();
+    mp::g_clean.fresh = 1;
     if (P.base) {
         if (Lane *L = lane_if(P.lane))
             L->want_active.store(0, std::memory_order_relaxed);
@@ -5221,16 +5584,73 @@ OB_API int ob_mp_rnnoise(void *create, void *frame, void *destroy) {
     return 1;
 }
 
+// Clean mic's Strong (DeepFilterNet): the loaded deep_filter.dll's ladspa_descriptor
+// function, handed over once (nullptr clears it when the pump is off: tests). 1 = ready,
+// 0 = refused (pump running with a different descriptor, or cleared / thread failed).
+OB_API int ob_mp_deepfilter(void *descriptor_fn) {
+    using namespace mp;
+    DeepWorker &w = g_deep;
+    LadspaDescriptorFn fn = (LadspaDescriptorFn)descriptor_fn;
+    LadspaDescriptorFn cur = w.desc_fn.load(std::memory_order_acquire);
+    if (fn && fn == cur && w.th_started)
+        return 1;
+    if (g_pump.state.load(std::memory_order_acquire) == RUNNING && cur != nullptr)
+        return 0;   // never swap an active descriptor under a running pump
+    if (g_pump.state.load(std::memory_order_acquire) != RUNNING) {
+        if (!df_stop_thread())
+            return 0;
+        w.desc = nullptr;
+        w.inst = nullptr;
+        w.late = 0;
+        w.calm = 0;
+        w.broken.store(DF_OK, std::memory_order_release);
+        w.err.store(DF_OK, std::memory_order_release);
+    }
+    w.desc_fn.store(fn, std::memory_order_release);
+    if (!fn)
+        return 0;
+    w.stop_th.store(0, std::memory_order_release);
+    w.err.store(DF_OK, std::memory_order_release);
+#if defined(_WIN32)
+    if (!w.wake_ev)
+        w.wake_ev = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    w.th = CreateThread(nullptr, 0, df_thread_main, nullptr, 0, nullptr);
+    if (!w.th) {
+        w.desc_fn.store(nullptr, std::memory_order_release);
+        return 0;
+    }
+#else
+    if (pthread_create(&w.th, nullptr, df_thread_main, nullptr) != 0) {
+        w.desc_fn.store(nullptr, std::memory_order_release);
+        return 0;
+    }
+#endif
+    w.th_started = 1;
+    return 1;
+}
+
+// Strong (DeepFilterNet) status in the pump: 0 OK, 1 no DLL / bad plugin, 2 didn't start,
+// 3 too slow on this PC, 4 stopped answering (stalled).
+OB_API int ob_mp_clean_strong_err() {
+    return mp::g_deep.err.load(std::memory_order_acquire);
+}
+
 // Clean mic in the pump: on (before your voice's effects, which then run here too or not at
-// all), with its settings: strength 0 no network, 1 Light, 2 Normal; Input volume (1 = as it
-// is); Input sensitivity in dB (NaN: automatic); AGC. Off: Python cleans, if anyone does.
+// all), with its settings: strength 0 no network, 1 Light, 2 Normal, 3 Strong (DeepFilterNet,
+// falls back to Normal on failure); Input volume (1 = as it is); Input sensitivity in dB
+// (NaN: automatic); AGC. Off: Python cleans, if anyone does.
 // Turned on again, it starts over (as a new Cleaner).
 OB_API void ob_mp_clean(int on, int strength, float volume, double sense, int agc) {
     mp::Pump &P = mp::g_pump;
-    P.c_strength.store(strength < 0 ? 0 : (strength > 2 ? 2 : strength), std::memory_order_relaxed);
+    int s = strength < 0 ? 0 : (strength > mp::CL_STRONG ? mp::CL_STRONG : strength);
+    P.c_strength.store(s, std::memory_order_relaxed);
     P.c_volume.store(finite_f(volume) ? clampf(volume, 0.0f, 2.0f) : 1.0f, std::memory_order_relaxed);
     P.c_sense.store(sense == sense ? clamp_d(sense, -100.0, 0.0) : NAN, std::memory_order_relaxed);
     P.c_agc.store(agc != 0, std::memory_order_relaxed);
+    if (!on || s != mp::CL_STRONG) {
+        if (mp::g_deep.broken.load(std::memory_order_acquire) == mp::DF_OK)
+            mp::g_deep.err.store(mp::DF_OK, std::memory_order_release);
+    }
     P.f_clean.store(on != 0 && mp::g_rn_frame.load(std::memory_order_acquire) != nullptr,
                     std::memory_order_release);
 }
