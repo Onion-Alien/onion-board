@@ -2,6 +2,7 @@
 skipped or slowed down, and animations stop while nobody can see them."""
 import threading
 import time
+import pytest
 
 from conftest import process_events
 from test_voicepanel import panel  # noqa: F401
@@ -334,3 +335,44 @@ def test_say_bar_layout_settles(panel):  # noqa: F811
     bar.installEventFilter(counter)
     QTest.qWait(300)
     assert counter.requests == 0
+
+
+def test_your_voice_alone_behind_another_program_ticks_at_the_quiet_pace(
+        window, monkeypatch, qapp):  # noqa: F811
+    """Talking with the board behind a game: the meters follow your voice 10 times a
+    second, not 24 (each meter repaint also repaints what's under it). A sound playing
+    there keeps the full pace, and back in front the voice does too."""
+    from PySide6.QtCore import Qt
+
+    e = window.engine
+    playing = {}
+    monkeypatch.setattr(e, "playing", lambda: dict(playing))
+    monkeypatch.setattr(window.radio, "is_active", lambda: False)
+    monkeypatch.setattr(e, "aux", ())
+    monkeypatch.setattr(e, "mic_stream", object())
+    monkeypatch.setattr(window, "isVisible", lambda: True)
+    monkeypatch.setattr(window, "isMinimized", lambda: False)
+    window._ui_live = True
+
+    def tick_talking():
+        e.level_play = 0.0
+        e.level_mic = e.level_main = 0.1   # -20 dB: someone talking
+        window.tickctl.tick()
+        return window.timer.interval()
+
+    monkeypatch.setattr(appstate, "active", lambda: True)
+    assert tick_talking() == tickcontrol.TICK_MS                 # in front: smooth
+    monkeypatch.setattr(appstate, "active", lambda: False)
+    qapp.applicationStateChanged.emit(Qt.ApplicationInactive)
+    assert window.timer.interval() == tickcontrol.TICK_QUIET_MS  # behind: at once
+    assert tick_talking() == tickcontrol.TICK_QUIET_MS
+    assert window.mic_meter.level == pytest.approx(0.1)          # (still followed)
+    window.tickctl._wake()                                       # a sound starts there
+    assert window.timer.interval() == tickcontrol.TICK_MS
+    playing["s0"] = (0.5, False)
+    assert tick_talking() == tickcontrol.TICK_MS                 # ...and plays: full pace
+    playing.clear()
+    assert tick_talking() == tickcontrol.TICK_QUIET_MS
+    monkeypatch.setattr(appstate, "active", lambda: True)        # back in front
+    qapp.applicationStateChanged.emit(Qt.ApplicationActive)
+    assert window.timer.interval() == tickcontrol.TICK_MS
