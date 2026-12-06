@@ -13,7 +13,7 @@ the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPixmap, QRegion
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
@@ -273,18 +273,42 @@ class TabCut(QWidget):
                 self.update()
         return False
 
+    def _paths_key(self) -> tuple:
+        """What the cut and the outline are made from: they're only made again when
+        one of these changes (a playing sound repaints inside the card 24 times a
+        second, and the outline is a path subtraction, not a cheap one)."""
+        h = self.header
+        if not h.isVisible():
+            return (None, self.width(), self.height())
+        top = h.mapTo(self.card, QPoint(0, 0))
+        return (h.tab_width(), self.width(), self.height(), top.x(), top.y(), h.height())
+
+    def _paths(self) -> tuple[QPainterPath | None, QPainterPath]:
+        key = self._paths_key()
+        kept = getattr(self, "_kept_paths", None)
+        if kept is None or kept[0] != key:
+            cut = self._make_cut(key)
+            r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+            edge = QPainterPath()
+            edge.addRoundedRect(r, CARD_R, CARD_R)
+            kept = self._kept_paths = (key, cut, edge if cut is None else edge.subtracted(cut))
+        return kept[1], kept[2]
+
     def cut_path(self) -> QPainterPath | None:
         """The card's top right, beside the tab: from the tab's straight right side to
         the card's right edge, down to the header's foot, with round corners where it
         meets the tab's top and the card below."""
-        h = self.header
-        if not h.isVisible():
+        return self._paths()[0]
+
+    def _make_cut(self, key: tuple) -> QPainterPath | None:
+        tab = key[0]
+        if tab is None:
             return None
-        tab = h.tab_width()
         w = float(self.width())
         if tab + 3 * CARD_R > w:   # no room beside it: the card as it was
             return None
-        top = h.mapTo(self.card, QPoint(0, 0))
+        h = self.header
+        top = QPoint(key[3], key[4])
         foot = float(top.y() + h.height())
         r = min(CARD_R, foot / 2)
         x = top.x() + float(tab)
@@ -302,16 +326,31 @@ class TabCut(QWidget):
     def outline_path(self) -> QPainterPath:
         """The card's edge, round the tab and on beside it (the card's own edge is off
         while it has the tab: themesheet.py, QFrame#transport[tabbed])."""
-        r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        edge = QPainterPath()
-        edge.addRoundedRect(r, CARD_R, CARD_R)
-        cut = self.cut_path()
-        return edge if cut is None else edge.subtracted(cut)
+        return self._paths()[1]
 
-    def paintEvent(self, _e):
+    def _draws_in(self, region: QRegion, cut: QPainterPath | None) -> bool:
+        """Whether a repaint of `region` reaches anything this paints: the card's edge
+        (a line round it, its corners rounded) and the cut. It lies over the whole card,
+        so the seek bar and the time moving under it brought it here on every tick, to
+        paint nothing new."""
+        edge = CARD_R + 2   # (the rounded corners lie inside squares this big)
+        r = self.rect()
+        safe = QRegion(r.adjusted(2, 2, -2, -2))
+        for x, y in ((r.left(), r.top()), (r.right() - edge + 1, r.top()),
+                     (r.left(), r.bottom() - edge + 1),
+                     (r.right() - edge + 1, r.bottom() - edge + 1)):
+            safe = safe.subtracted(QRegion(QRect(x, y, edge, edge)))
+        if cut is not None:
+            safe = safe.subtracted(QRegion(cut.boundingRect().toAlignedRect()
+                                           .adjusted(-2, -2, 2, 2)))
+        return not region.subtracted(safe).isEmpty()
+
+    def paintEvent(self, e):
         if not self.header.isVisible():
             return
         path = self.cut_path()
+        if not self._draws_in(e.region(), path):
+            return
         if path is not None:
             self._paint_cut(path)
         p = QPainter(self)

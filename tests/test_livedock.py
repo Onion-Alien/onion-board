@@ -259,6 +259,33 @@ def test_header_is_a_tab_on_the_card(window):  # noqa: F811
     if not head.isVisible():   # no header on the other tabs: the card as it was
         assert w._tab_cut.cut_path() is None
 
+
+def test_tab_cut_skips_repaints_inside_the_card(window):  # noqa: F811
+    """The tab's cut lies over the whole player card: a repaint inside the card (the
+    seek bar and the time moving while a sound plays) leaves it out; one on the card's
+    edge, a corner or the cut paints it. Its paths follow the header."""
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QRegion
+    w = window
+    shown(w, 1400)
+    cut = w._tab_cut
+    path = cut.cut_path()
+    assert path is not None
+    r = cut.rect()
+    assert r.height() > 40 and r.width() > 200
+    inside = QRegion(QRect(30, r.height() - 20, 60, 6))   # (low on the left: the seek row)
+    assert not inside.intersects(path.boundingRect().toAlignedRect())
+    assert not cut._draws_in(inside, path)
+    assert cut._draws_in(QRegion(QRect(0, r.height() // 2, 3, 3)), path)   # the left edge
+    assert cut._draws_in(QRegion(QRect(r.width() - 6, r.height() - 6, 6, 6)), path)
+    at = path.boundingRect().center().toPoint()
+    assert cut._draws_in(QRegion(QRect(at.x(), at.y(), 2, 2)), path)
+    left = path.boundingRect().left()
+    w.live_dock.header.sub.setText("A much longer pad name than before")
+    pump()
+    assert cut.cut_path() is not None and cut.cut_path().boundingRect().left() > left
+
+
 def test_now_playing_pill_follows_the_picked_sound(window):  # noqa: F811
     """The tab says what's picked in a pill; nothing picked, no pill. Narrow, the
     name is cut short and "All sounds" stays whole."""

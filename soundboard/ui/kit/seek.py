@@ -24,6 +24,7 @@ class CrispSlider(QSlider):
         style = self.style()
         handle = style.subControlRect(QStyle.ComplexControl.CC_Slider, opt,
                                       QStyle.SubControl.SC_SliderHandle, self)
+        self._knob_drawn = handle   # (SeekSlider: a move inside the same pixel isn't drawn)
         groove = QRectF(style.subControlRect(QStyle.ComplexControl.CC_Slider, opt,
                                             QStyle.SubControl.SC_SliderGroove, self))
         p = QPainter(self)
@@ -75,18 +76,35 @@ class SeekSlider(CrispSlider):
         self.setProperty("atstart", True)
 
     def sliderChange(self, change):
+        at = self.value() <= self.minimum()
+        if (change == QSlider.SliderChange.SliderValueChange
+                and self.property("atstart") == at and self._knob_stays()):
+            # Playback moves it 24 times a second in steps of a thousandth: most of
+            # those leave the knob and the fill on the same pixel. Repainting it then
+            # repainted the player card under it too, for nothing new on screen
+            return
         super().sliderChange(change)
         if change not in (QSlider.SliderChange.SliderValueChange,
                           QSlider.SliderChange.SliderRangeChange):
             return
         # Playback blocks signals to avoid seeking on each tick. This virtual
         # callback still runs, so the fill follows both playback and user input.
-        at = self.value() <= self.minimum()
         if self.property("atstart") != at:   # restyle only when it flips, not every tick
             self.setProperty("atstart", at)
             self.style().unpolish(self)
             self.style().polish(self)
             self.update()
+
+    def _knob_stays(self) -> bool:
+        """The knob would be drawn where it was last drawn (and so would the fill,
+        which ends at its centre)."""
+        drawn = getattr(self, "_knob_drawn", None)
+        if drawn is None or self.orientation() != Qt.Orientation.Horizontal:
+            return False
+        opt = QStyleOptionSlider()
+        self.initStyleOption(opt)
+        return self.style().subControlRect(QStyle.ComplexControl.CC_Slider, opt,
+                                           QStyle.SubControl.SC_SliderHandle, self) == drawn
 
     def mousePressEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:

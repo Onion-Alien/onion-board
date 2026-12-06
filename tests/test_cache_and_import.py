@@ -227,6 +227,20 @@ def test_import_copies_plain_audio_and_caches_it(app_dir):
     assert meta.fingerprint == fingerprint(str(src))
 
 
+def test_import_takes_the_fingerprint_it_was_given(app_dir, monkeypatch):
+    """An import has read the file's fingerprint already (to skip a file that's in):
+    import_file keeps that one instead of reading the file's ends again."""
+    src = wav(app_dir / "given.wav")
+    reads = []
+    real = library.fingerprint
+    monkeypatch.setattr("soundboard.sounds.files.fingerprint",
+                        lambda path: reads.append(path) or real(path))
+    meta, _ = import_file(str(src), "#123456", fp="known-fp")
+    assert meta.fingerprint == "known-fp" and reads == []
+    meta, _ = import_file(str(src), "#123456")   # not given: read as before, once
+    assert meta.fingerprint == real(str(src)) and reads == [str(src)]
+
+
 def test_import_of_ffmpeg_decoded_file_stores_mp3_not_the_source(app_dir, monkeypatch):
     src = wav(app_dir / "video.wav").rename(app_dir / "video.mp4")   # pretend it's a video
     real = library._read
