@@ -193,6 +193,54 @@ def test_a_category_click_shows_and_hides_only_the_pads_it_changes(qapp):
         assert not p.isHidden()
 
 
+def test_filtered_pads_resize_when_they_are_shown_again(qapp):
+    grid = grid_of(12)
+    hidden = grid.pads[-1]
+    hidden.setProperty("filtered", True)
+    grid.relayout(force=True)
+    old_size = hidden.size()
+    grid.set_pad_width(140)
+    assert grid.pads[0].size() != old_size
+    assert hidden.isHidden() and hidden.size() == old_size
+
+    hidden.setProperty("filtered", False)
+    grid.relayout(force=True)
+    assert not hidden.isHidden() and hidden.size() == grid.pads[0].size()
+    assert grid.grid.indexOf(hidden) >= 0
+
+
+def test_changing_columns_preserves_pad_focus_order_without_rebuilding_it(qapp, monkeypatch):
+    from PySide6.QtWidgets import QPushButton, QWidget
+    grid = grid_of(12)
+    host = QWidget()
+    grid.setParent(host)
+    grid.tab_after = QPushButton(host)
+    grid.set_pads(grid.pads)
+    edits = []
+    original = QWidget.setTabOrder
+
+    def tab_order():
+        pads = []
+        widget = grid.tab_after.nextInFocusChain()
+        while widget is not grid.tab_after:
+            if isinstance(widget, Pad):
+                pads.append(widget)
+            widget = widget.nextInFocusChain()
+        return pads
+
+    def record(before, after):
+        edits.append(after)
+        original(before, after)
+
+    monkeypatch.setattr(QWidget, "setTabOrder", record)
+    grid.set_pad_width(155)
+    assert grid._cols != 4 and not edits
+    assert tab_order() == grid.pads
+    grid.set_pads(list(reversed(grid.pads)))
+    assert edits == grid.pads
+    assert tab_order() == grid.pads
+
+
 def test_a_new_order_moves_only_the_pads_that_moved(qapp):
     """Dropping a pad elsewhere: the pads between its old and new place move, the
     rest stay in the grid as they were; a pad gone from the list leaves the grid."""
