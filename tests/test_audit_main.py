@@ -432,6 +432,39 @@ def test_a_new_theme_keeps_the_spare_edit_sound(window, qapp, monkeypatch):
     assert sc._spare_editor is d
 
 
+def test_a_new_theme_lets_the_closed_settings_go_without_a_rebuild(window, qapp, monkeypatch):
+    """A theme switch frees the closed Settings and builds nothing behind it: a rebuild
+    a moment later ran its page builds into the next clicks and menus. The next open of
+    the cog builds Settings in the new theme."""
+    from soundboard.ui.window import themecontrol
+    sc = window.setctl
+    sc.preload_dialogs()
+    kept = sc._settings_kept
+    assert kept is not None
+    rebuilt = []
+    monkeypatch.setattr(sc, "_prebuild_settings", lambda *a, **k: rebuilt.append(a))
+    later = []
+
+    class Timer:   # the switch's timers, whatever their delay
+        @staticmethod
+        def singleShot(_ms, *args):  # noqa: N802 - Qt API
+            later.append(args[-1])
+    real_timer, themecontrol.QTimer = themecontrol.QTimer, Timer
+    try:
+        window.themectl.apply_theme("Light" if window.cfg.theme != "Light" else "Dark")
+    finally:
+        themecontrol.QTimer = real_timer
+    assert sc._settings_kept is None
+    for fn in later:
+        fn()
+    qapp.processEvents()
+    assert not rebuilt
+    dlg = sc.open_settings("audio")
+    assert dlg is not None and dlg is not kept and sc.settings_open()
+    sc.close_settings()
+    qapp.processEvents()
+
+
 def test_settings_kept_after_a_live_page_only_that_page_built_again(window, qapp, monkeypatch):
     """About (or Updates, Help...) shows live state. Closing Settings after one threw
     the whole Settings away: the next open built it all again (450 ms on a slower PC)
