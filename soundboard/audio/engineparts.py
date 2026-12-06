@@ -178,16 +178,6 @@ def close_quietly(s, what):
     except Exception:  # noqa: BLE001
         log.debug("closing %s raised", what, exc_info=True)
 
-
-def start_or_close(s, what):
-    """Start a freshly made stream; if that fails, close it before re-raising, or
-    every RETRY_S retry of a busy device leaks one PortAudio stream."""
-    try:
-        s.start()
-    except Exception:
-        close_quietly(s, what)
-        raise
-
 # --------------------------------------------------------------------------- helpers
 
 # A loop's end is crossfaded into its start over this long, so a loop not cut at a zero
@@ -200,11 +190,6 @@ def loop_xf(n: int, rate: int) -> int:
     """The loop crossfade, in frames, for a sound of n frames (0: too short for one)."""
     xf = int(LOOP_XF_S * rate)
     return xf if n > 4 * xf else 0
-
-
-def loop_wrap(p, n: int, xf: int):
-    """A position that ran past the end of a loop, brought back into [xf, n)."""
-    return p if p < n else xf + (p - xf) % (n - xf)
 
 
 def frames_of(data, a: int, b: int) -> np.ndarray:
