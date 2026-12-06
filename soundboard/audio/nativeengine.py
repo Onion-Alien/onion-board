@@ -241,8 +241,6 @@ def _declare(lib):
         ("ob_mp_clean", [i, i, f, c_double, i], None),
         ("ob_mp_clean_meter", [vp], None),
         ("ob_mp_clean_run", [vp, i, i, i, i, f, c_double, i], i),
-        ("ob_mp_quiet", [i, i], None),
-        ("ob_mp_quiet_take", [vp], f),
         ("ob_eng_frames", [i], i64),
         ("ob_eng_meter", [i, vp], i),
         ("ob_eng_where", [i, vp, i, vp], i),
@@ -927,19 +925,6 @@ class NativeEngine:
         return int(self.hold.ob_mp_clean_run(
             x.ctypes.data, len(x), int(block), int(fresh), int(strength), float(volume),
             float("nan") if sense is None else float(sense), int(agc))) == 0
-
-    def mic_quiet(self, on: bool, obs: int = -1):
-        """Python isn't handed each block (only mic_quiet_take now and then); lane `obs`
-        gets the voice from the pump meanwhile (-1: none)."""
-        self.hold.ob_mp_quiet(int(on), int(obs))
-
-    def mic_quiet_take(self) -> tuple[float, int, int, int, int, bool, int]:
-        """What the pump sent since the last call while quiet: (the mic's peak, frames, of
-        them clean mic, its blocks, the clean-mic frame the last ended at or -1, whether any
-        sample wasn't exactly zero, the mic's dead channel or -1)."""
-        a = (c_int64 * 6)()
-        pk = float(self.hold.ob_mp_quiet_take(ctypes.addressof(a)))
-        return pk, int(a[0]), int(a[1]), int(a[2]), int(a[3]), bool(a[4]), int(a[5])
 
     def frames(self, lane: int) -> int:
         """Frames the lane has mixed since it was made (-1: never made): its clock."""

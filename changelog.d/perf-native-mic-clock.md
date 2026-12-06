@@ -1,3 +1,3 @@
-- Straight into my mic uses less CPU: Clean mic (Light and Normal) now runs inside the
-  native mic pump with your voice effects, and the app no longer wakes up 100 times a
-  second to look at each block of your voice when nothing else needs it.
+- Less CPU while sounds play and with Straight into my mic: your outputs no longer keep a
+  silent stream of their own running underneath, and Clean mic (Light and Normal) now runs
+  inside the native mic pump with your voice effects.

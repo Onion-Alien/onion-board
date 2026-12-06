@@ -1006,42 +1006,6 @@ class EngineNative:
         if chain is not None and getattr(chain, "pump_meter", None) is not meter:
             chain.pump_meter = meter
 
-    def _native_pump_quiet(self) -> tuple[bool, int]:
-        """(the mic effect's feed thread) Nothing of Python's reads your voice now (the pump
-        makes it, nothing records it, taps it or hears it through Python): the pump needn't
-        hand over each block. With the lane of the stream output that gets your voice from
-        the pump meanwhile (-1: none)."""
-        nat = self.native
-        chain = self.voice_chain
-        if nat is None or (chain is not None and chain.active and not self._nat_voice):
-            return False, -1
-        if (self._mic_rec is not None and self._rec_buf is not None) or self._take is not None:
-            return False, -1
-        if (self.mic_check or self.voice_test) and not self._nat_hear:
-            return False, -1
-        if chain is not None and getattr(chain, "tap", None) is not None:
-            return False, -1
-        obs = LANES["obs"]
-        on = self.obs_voice and self.obs_stream is not None and nat.is_open(obs)
-        return True, obs if on else -1
-
-    def _native_pump_quiet_on(self):
-        """(the feed thread) Python stops getting each block: what it fed itself stops."""
-        if self._mon_fed:
-            if self._howl is not None:
-                self._howl.reset()
-            self._mon_fed = False
-            self._native_mic(np.zeros((0, 2), np.float32), False, False)
-
-    def _native_pump_meter(self, peak: float, blocks: int, dead: int):
-        """(the feed thread, while quiet) The mic's peak over `blocks` blocks of the clean
-        mic and its dead channel: the meter and the stall watch, as EngineBus._mic's."""
-        if self.rates["mic"] != nativeengine.RATE:
-            self.rates["mic"] = nativeengine.RATE
-        self._last_cb["mic"] = time.monotonic()
-        self._mic_dead = dead if dead >= 0 else None
-        self.level_mic = max(peak, self.level_mic * 0.85 ** max(blocks, 1))
-
     def _native_pump_ended(self):
         nat = self.native
         if nat is not None:
@@ -1455,15 +1419,6 @@ class MicPumpLink:
 
     def track(self, frames: int) -> bool:
         return self._eng._native_pump_track(frames)
-
-    def quiet(self) -> tuple[bool, int]:
-        return self._eng._native_pump_quiet()
-
-    def quiet_on(self):
-        self._eng._native_pump_quiet_on()
-
-    def meter(self, peak: float, blocks: int, dead: int):
-        self._eng._native_pump_meter(peak, blocks, dead)
 
 
 __all__ = ["EngineNative", "LANES", "MicPumpLink", "NativeCopy"]
