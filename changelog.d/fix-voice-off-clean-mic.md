@@ -1,0 +1,1 @@
+- Switching the voice changer off now really switches it off while Clean mic is on: others no longer go on hearing the voice you had.

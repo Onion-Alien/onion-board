@@ -606,6 +606,41 @@ def test_a_voice_picked_while_the_pump_runs_is_the_one_heard(eng, clean):
     link.ended()
 
 
+@pytest.mark.skipif(not cleanmic.available(), reason="no RNNoise here")
+def test_a_voice_switched_off_stays_off_with_clean_mic(eng):
+    """A voice on, then switched off, then Clean mic on: the pump makes your voice (Clean mic
+    only). The chain keeps the voice's effects made while it's off; the pump was handed them
+    all the same, so others went on hearing the voice you switched off."""
+    from soundboard.audio.enginenative import MicPumpLink
+    link = MicPumpLink(eng)
+    chain = voicefx.VoiceChain()
+    x = voice(nativeengine.RATE, 0.1)
+    eng.voice_chain, eng.voice_level = chain, False
+    pv = native.pump_voice(eng.native)
+
+    def settle():
+        for _ in range(3):
+            link.flags()
+            if eng._nat_quiet[0] == 0:   # Python handed the block (EngineBus._mic)
+                run_chain(chain, x, nativeengine.RATE)
+        link.flags()
+
+    run_chain(chain, x, nativeengine.RATE)
+    chain.configure(spec("Robot", quiet=True))
+    settle()
+    assert eng._nat_voice
+    m = np.ascontiguousarray(x, np.float32)
+    assert np.abs(pv.run(m) - m).max() > 0.05   # the voice, in the pump
+    chain.configure({**chain._spec, "enabled": False})
+    settle()
+    chain.set_clean(True)
+    settle()
+    assert eng._nat_voice   # (Clean mic, run by the pump)
+    pv.reset()
+    assert np.array_equal(pv.run(m), m), "the voice switched off is still on"
+    link.ended()
+
+
 PHASE2 = ("wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "ringmod", "growl",
           "polish", "robot", "monk", "harmony", "cat", "dog", "goat", "sheep", "cow", "duck",
           "pig", "farm", "fart", "chatter", "drums", "whistle", "kazoo", "nasal_hum",
