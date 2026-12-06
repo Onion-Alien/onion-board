@@ -1,0 +1,33 @@
+"""Steps along Qt's focus chain (Tab's order) without breaking PySide's bookkeeping.
+
+PySide makes the widget that QWidget.nextInFocusChain() / previousInFocusChain()
+returns a child of the one it was asked on, in its own records (not in Qt). Walking the
+chain to the end of a tab's page handed back the main window, so the window became the
+"child" of that page's last button. When that button went (an add-on removed, its tab
+rebuilt), PySide marked the Python side of everything under the window as deleted while
+Qt still had it: the Sounds toolbar's spacer, used on the next tab switch, raised
+"Internal C++ object already deleted".
+
+So every step goes through here: once Qt's answer is in hand, its record is put back to
+its real Qt parent. QObject.setParent with the parent it already has changes nothing in
+Qt (it returns at once), and PySide's record follows it."""
+from __future__ import annotations
+
+from PySide6.QtCore import QObject
+from PySide6.QtWidgets import QWidget
+
+
+def _owned_by_qt_parent(w: QWidget | None) -> QWidget | None:
+    if w is not None:
+        QObject.setParent(w, w.parent())   # same parent: a no-op in Qt, fixes PySide's record
+    return w
+
+
+def next_in_focus(w: QWidget) -> QWidget | None:
+    """`w.nextInFocusChain()`, leaving no false parent behind."""
+    return _owned_by_qt_parent(w.nextInFocusChain())
+
+
+def previous_in_focus(w: QWidget) -> QWidget | None:
+    """`w.previousInFocusChain()`, leaving no false parent behind."""
+    return _owned_by_qt_parent(w.previousInFocusChain())

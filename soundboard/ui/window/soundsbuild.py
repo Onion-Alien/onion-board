@@ -252,9 +252,11 @@ class SoundsPageBuild:
         tb.addWidget(vsep())
         tb.addWidget(mw.search, 1)
         tb.addWidget(mw.btn_yt)
-        tb.addStretch(0)   # past SEARCH_MAX_W: the room goes here, the library tools stay right
-        spare = tb.itemAt(tb.count() - 1)
-        assert spare is not None
+        # past SEARCH_MAX_W: the room goes here, the library tools stay right. Made here,
+        # not read back with itemAt(): that wrapper is only borrowed, and PySide can mark
+        # it deleted while Qt still has the item (focuschain.py)
+        spare = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        tb.addItem(spare)
         resources = mw.btn_resources = QPushButton(parent=mw.sounds_toolbar)
         resources.setObjectName("iconbutton")
         resources.setProperty("quiet", True)

@@ -16,6 +16,7 @@ from soundboard.sounds.library import AUDIO_EXTS
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.i18n import _
 from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.layouts import (take_out, widgets_of)
 from soundboard.ui.kit.pad import (LIST_ROW_H, LIST_ROW_W, MINI_PAD_MIN_W, PAD_MIME, PAD_RADIUS,
                                    PAD_SHRINK, Pad, SLIM_PAD_H, pad_height)
@@ -390,7 +391,7 @@ class PadGrid(QWidget):
         tab = Qt.FocusPolicy.TabFocus.value
         w = self.window().focusWidget() or self
         for _i in range(5000):   # (the chain is a ring: never round it twice)
-            w = w.nextInFocusChain() if forward else w.previousInFocusChain()
+            w = next_in_focus(w) if forward else previous_in_focus(w)
             if w is None:
                 return False
             if (w is not self and not self.isAncestorOf(w) and w.focusProxy() is None
