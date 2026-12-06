@@ -29,6 +29,7 @@ from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
+from soundboard.ui.kit.focuschain import previous_in_focus
 from soundboard.ui.window import sidebar, taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.downloadbar import DownloadBar
@@ -327,7 +328,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw._full_row.insertWidget(0, mw.rail)
         # Tab goes header, rail, page (as it did with the top tabs), not page, rail; the
         # page's box holds the download bar too, so the bar's buttons come just before it
-        prev = mw._tabs_box.previousInFocusChain()
+        prev = previous_in_focus(mw._tabs_box)
         assert prev is not None   # (the chain is a ring)
         status_focus: list[QWidget] = []
         for button in mw.rail.status:

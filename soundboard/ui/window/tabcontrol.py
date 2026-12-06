@@ -21,6 +21,7 @@ from soundboard.online import net
 from soundboard.core import achievements, usage
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, icons
+from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
 from soundboard.ui.kit.steps import WAITING, finish_making
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
@@ -145,7 +146,7 @@ def _tab_order_after(before: QWidget, page: QWidget):
     while w is not None and (w is page or page.isAncestorOf(w)):   # (together, at the end)
         if w.focusPolicy() != Qt.FocusPolicy.NoFocus:
             chain.append(w)
-        w = w.nextInFocusChain()
+        w = next_in_focus(w)
         if w is page:
             break
     for first, second in zip((before, *chain), chain):
@@ -429,10 +430,10 @@ class TabControl(Controller):
         if making is not None:   # being made a piece at a time: the rest now
             finish_making(making)
         t0 = time.perf_counter()
-        before = old.previousInFocusChain()   # where its page is in Tab's order: the
+        before = previous_in_focus(old)   # where its page is in Tab's order: the
         while (before is not None and before is not old       # last control before it
                and before.focusPolicy() == Qt.FocusPolicy.NoFocus):
-            before = before.previousInFocusChain()
+            before = previous_in_focus(before)
         if key == "radio":
             mw.netctl._radio_follow_switch(now=True)
         else:

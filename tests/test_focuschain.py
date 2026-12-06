@@ -1,0 +1,65 @@
+"""Walking Tab's order must not leave PySide thinking one widget owns another.
+
+The tab order put a lazily made page's controls after the rail by walking the focus
+chain to its end, which handed back the main window: PySide then counted the window as
+a child of that page's last button. Removing Onion Pocket destroyed that button, PySide
+marked the Python side of everything under the window as deleted, and the next switch
+to Sounds raised "Internal C++ object (QSpacerItem) already deleted" in the toolbar."""
+from __future__ import annotations
+
+import re
+
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QPushButton, QWidget
+from shiboken6 import Shiboken
+from test_mainwindow import window  # noqa: F401
+from test_modals import wait_for
+
+from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
+
+
+def _pyside_parent(o) -> str | None:
+    """The type of `o`'s parent as PySide keeps it (not Qt's parent)."""
+    m = re.search(r"parent\.+ <(\S+) at", Shiboken.dump(o))
+    return m.group(1) if m else None
+
+
+def test_steps_leave_no_false_parent(qapp):
+    win = QWidget()
+    lay = QHBoxLayout(win)
+    lay.addStretch(0)
+    borrowed = lay.itemAt(0)   # a wrapper PySide made for Qt's own item
+    page = QWidget(win)
+    first, last = QPushButton(page), QPushButton(page)
+    assert next_in_focus(first) is last
+    assert next_in_focus(last) is win   # the chain is a ring: back to the window
+    assert previous_in_focus(win) is last
+    assert _pyside_parent(win) is None
+    assert _pyside_parent(last).endswith("QWidget")   # its page, as in Qt
+    last.deleteLater()
+    del last
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert len(page.findChildren(QPushButton)) == 1
+    # the button going took nothing else with it
+    assert Shiboken.isValid(borrowed) and Shiboken.isValid(first)
+    win.deleteLater()
+
+
+def test_remove_pocket_then_back_to_sounds(window, qapp):  # noqa: F811
+    """The live run's order: every lazy tab made (Pocket last), the Pocket tab's last
+    button destroyed, then Sounds again: its toolbar lays out with no error."""
+    assert _pyside_parent(window) is None
+    window.resize(1920, 740)
+    window.show()
+    window.tabctl._open_tab("pocket")
+    button = window.pocket.btn_remove
+    button.deleteLater()
+    del button
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert not any(b.text() == "Remove Onion Pocket"
+                   for b in window.pocket.findChildren(QPushButton))
+    window.tabctl._open_tab("sounds")
+    window.resize(1800, 740)   # the side rail dragged: the toolbar moves its buttons again
+    assert wait_for(qapp, window.btn_resources.isVisible)
+    room = window.btn_more.x() - window.btn_resources.geometry().right()
+    assert room >= 10
