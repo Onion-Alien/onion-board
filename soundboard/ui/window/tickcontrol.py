@@ -11,6 +11,7 @@ import time
 from typing import TYPE_CHECKING
 
 import numpy as np
+from PySide6.QtGui import QGuiApplication
 from shiboken6 import isValid
 
 from soundboard.core import achievements
@@ -26,6 +27,7 @@ from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.window.livedot import set_tab_live
+from soundboard.win import covered
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -40,6 +42,15 @@ LEVEL_FALL = 0.88     # what the levels keep a tick (at 24 a second: as fast a f
 LEVEL_QUIET = 0.003  # a level below this (-50 dB) shows as nothing on the meters
 LEVEL_VOICE = 0.02   # the mic above this (-34 dB) is a voice, not the room: full pace
 RADIO_LAG = 0.1      # seconds between the radio's audio arriving and it being heard
+
+
+def _covered(mw: MainWindow) -> bool:
+    """Another program (a full-screen game, a maximised program) is in front and over all
+    of the window: Qt still calls it visible, but nobody sees its meters. Only asked of
+    Windows' own screen (an offscreen window has no real handle)."""
+    if QGuiApplication.platformName() != "windows":
+        return False
+    return covered.covered(int(mw.winId()))
 
 
 class TickControl(Controller):
@@ -109,9 +120,17 @@ class TickControl(Controller):
         self._tick_voice = voice
         return voice
 
+    def _on_screen(self) -> bool:
+        """The window can be seen: shown, not minimised and, with another program in
+        front, not under it all (a maximised program, a full-screen game: then the
+        meters and pads wait, like minimised)."""
+        mw = self.mw
+        return (mw.isVisible() and not mw.isMinimized()
+                and (appstate.active() or not _covered(mw)))
+
     def _set_tick_rate(self, *__):
         mw = self.mw
-        live = mw.isVisible() and not mw.isMinimized()
+        live = self._on_screen()
         was, mw._ui_live = mw._ui_live, live
         pace = self._tick_pace()
         if (live == was and mw.timer.interval() == pace) or getattr(mw, "_shut_down", False):
@@ -170,6 +189,10 @@ class TickControl(Controller):
                 paused for sid, (_p, paused) in playing.items()
                 if sid in mw._meta or sid == LINK_ID)))
         self._tick_busy = self._busy(playing)
+        if (not appstate.active() and mw.isVisible() and not mw.isMinimized()
+                and _covered(mw) == mw._ui_live):
+            # another program came over the window, or went: Qt says nothing of either
+            self._set_tick_rate()
         pace = self._tick_pace()
         if mw.timer.interval() != pace:
             mw.timer.start(pace)
