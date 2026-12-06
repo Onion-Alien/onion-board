@@ -407,7 +407,7 @@ jobs:
         if: matrix.part == 'tests'
         env:
           QT_QPA_PLATFORM: offscreen
-        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_livefx.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py tests/test_mixnative.py
+        run: .venv\Scripts\python -m pytest --durations=10 -rfER tests/test_nativedsp.py tests/test_sendfx.py tests/test_liveknobs.py tests/test_dsp.py tests/test_nativeengine.py tests/test_micpump.py tests/test_nativevoice.py tests/test_mixnative.py
       - name: Fuzz (60 s)
         if: matrix.part == 'checks'
         run: .venv\Scripts\python scripts/directmic/fuzz_directmic.py 60 2

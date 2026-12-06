@@ -3,9 +3,7 @@ stream output), whose blocks the native engine plays (enginenative: Python only 
 each sound's place and the meters), and the mic's, with the mic block (its way in is
 C++: nativeengine.mic_in) and what it feeds, and the howl guard (C++: howl.HowlGuard).
 Each callback is a thin guard around the work (an exception that escaped one would end
-its stream). Part of soundboard.audio.engine. Python's own block mixers, the reference
-the native engine is tested against, are soundboard.audio.reference (the app never
-imports it).
+its stream). Part of soundboard.audio.engine.
 """
 from __future__ import annotations
 

@@ -8,8 +8,7 @@ slider or switching a preset crossfades from the old curve to the new over ~20 m
 (dsp.SmoothSos): no clicks or thumps, even on the bass shelf.
 
 The filter itself runs in C++ (native/engine/obengine.cpp's Eq, on each output's sounds
-bus and mic): this module designs it. The Python filter it's tested against is
-reference.mixlegacy.EQ.
+bus and mic): this module only designs it.
 """
 from __future__ import annotations
 

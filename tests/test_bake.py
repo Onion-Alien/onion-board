@@ -1,8 +1,8 @@
-"""Baking a sound's effects in C++ (bakenative, native/dsp/obdsp.cpp) gives what the numpy
-it replaced gave (soundboard/audio/reference/bakelegacy.py): the keep-pitch stretch,
+"""Baking a sound's effects in C++ (bakenative, native/dsp/obdsp.cpp): the keep-pitch stretch,
 every effect kind, splices with their own settings, volume lines and fades, the effects'
-tail, the gain and the clip, int16 in and out. And the steps of a long sound's stream
-and a copied splice that moved to C++ with it."""
+tail, the gain and the clip, int16 in and out, each held to what it must give (finite,
+in range, the right length and pitch, the same twice). And the steps of a long sound's
+stream and a copied splice that moved to C++ with it."""
 import random
 
 import numpy as np
@@ -11,7 +11,6 @@ import pytest
 from soundboard import voicefx
 from soundboard.audio import bakenative, soundfx
 from soundboard.audio.engine import SR
-from soundboard.audio.reference import bakelegacy
 
 F32 = np.float32
 ONE_STEP = 1.5 / 32767   # an int16 step (the stretch's last float bit can round across one)
@@ -36,18 +35,37 @@ def same(a, b, tol=ONE_STEP):
         assert float(np.abs(a.astype(np.float64) - b).max()) <= tol
 
 
+def peak_hz(x):
+    """The loudest frequency of x's left channel."""
+    m = np.abs(np.fft.rfft(x[:, 0].astype(np.float64) * np.hanning(len(x))))
+    return float(np.argmax(m)) * SR / len(x)
+
+
+def tone(seconds=2.0, hz=440.0):
+    t = np.arange(int(seconds * SR)) / SR
+    return np.stack([0.5 * np.sin(2 * np.pi * hz * t)] * 2, 1).astype(F32)
+
+
 @pytest.mark.parametrize("factor", [0.25, 0.5, 0.8, 1.25, 2.0, 4.0])
-def test_stretch_is_the_numpy_phase_vocoder(factor):
-    x = song(2.2)
-    a, b = soundfx.stretch(x, factor), bakelegacy.stretch(x, factor)
-    same(a, b, 1e-6)
+def test_stretch_keeps_the_pitch_and_changes_the_length(factor):
+    x = tone()
+    a = soundfx.stretch(x, factor)
+    assert np.all(np.isfinite(a))
+    assert abs(len(a) - len(x) * factor) <= 0.02 * len(x) * factor + 2048
+    mid = a[len(a) // 4: 3 * len(a) // 4]
+    assert peak_hz(mid) == pytest.approx(440.0, abs=8.0)
+    # the level of a steady tone stays about where it was
+    assert np.sqrt(np.mean(mid ** 2)) == pytest.approx(np.sqrt(np.mean(x ** 2)), rel=0.25)
     # small chunks carry the same state from one to the next
-    same(soundfx.stretch(x, factor, chunk=3), b, 1e-6)
+    y = song(2.2)
+    same(soundfx.stretch(y, factor, chunk=3), soundfx.stretch(y, factor), 1e-6)
 
 
 def test_stretch_of_a_short_and_a_silent_sound():
-    for x in (song(0.01), np.zeros((30_000, 2), F32)):
-        same(soundfx.stretch(x, 1.7), bakelegacy.stretch(x, 1.7), 1e-6)
+    a = soundfx.stretch(song(0.01), 1.7)
+    assert np.all(np.isfinite(a)) and np.abs(a).max() <= 1.0
+    z = soundfx.stretch(np.zeros((30_000, 2), F32), 1.7)
+    assert abs(len(z) - 30_000 * 1.7) <= 4096 and not z.any()
 
 
 SETTINGS = {
@@ -74,12 +92,41 @@ SETTINGS = {
 }
 
 
+def sane(y, x, kind):
+    """A render: finite, in range, stereo, and not empty."""
+    assert y.ndim == 2 and y.shape[1] == 2 and len(y)
+    f = y.astype(np.float64) / (32767 if y.dtype == np.int16 else 1)
+    assert np.all(np.isfinite(f)) and np.abs(f).max() <= 1.0 + 1e-6
+
+
+# how long each setting makes song() (1.5 s), as a share of it
+LENGTH = {"speed": 1 / 1.5, "slow": 1 / 0.6, "pitch and speed": 1 / 1.2, "tape": 1 / 0.7,
+          "tape and pitch": 1 / 1.3, "backwards": 1 / 0.8, "trim": 0.9 / 1.5}
+
+
 @pytest.mark.parametrize("name", sorted(SETTINGS))
 @pytest.mark.parametrize("kind", ["float", "int16"])
-def test_a_render_is_what_numpy_made(name, kind):
+def test_a_render_is_sane_and_the_same_twice(name, kind):
     x = song()
     data = as_i16(x) if kind == "int16" else x
-    same(soundfx.render(data, SETTINGS[name]), bakelegacy.render(data, SETTINGS[name]))
+    a = soundfx.render(data, SETTINGS[name])
+    sane(a, data, kind)
+    assert np.array_equal(a, soundfx.render(data, SETTINGS[name]))
+    if name in LENGTH:
+        assert abs(len(a) - len(x) * LENGTH[name]) <= 0.03 * len(x) + 2048
+
+
+def test_a_render_does_what_its_setting_says():
+    x = song()
+    loud = soundfx.render(x, SETTINGS["quieter"])
+    assert np.abs(loud).max() == pytest.approx(np.abs(x).max() * 10 ** (-9 / 20), rel=0.02)
+    assert np.abs(soundfx.render(x, SETTINGS["boost past full"])).max() <= 1.0
+    back = soundfx.render(x, dict(reverse=True))
+    np.testing.assert_allclose(back, x[::-1], atol=ONE_STEP)
+    t = tone(1.5)
+    assert peak_hz(soundfx.render(t, dict(pitch=12))[SR // 4:SR]) == pytest.approx(880, abs=12)
+    slow = soundfx.render(t, dict(speed=0.5, tape=True))
+    assert peak_hz(slow[SR // 4:SR]) == pytest.approx(220, abs=8)
 
 
 def _seeded(monkeypatch):
@@ -88,35 +135,25 @@ def _seeded(monkeypatch):
                         lambda seed=None, *a: real(7 if seed is None else seed))
 
 
-# their C++ twins seed their random numbers from where they are in memory: two renders can
-# match by chance, a third not
-RANDOM = {"glitch", "radio", "extra_radio", "robot", "extra_robot"}
-
-
 @pytest.mark.parametrize("etype", [t for t in voicefx.REGISTRY if t != "voice_output"])
-def test_every_effect_kind_renders_as_before(etype, monkeypatch):
-    """Each effect on a sound, its tail trimmed back: as the numpy bake did. Effects that
-    are random on their own (an animal's pick, the glitch's cuts: two old renders already
-    differ) only have to come out a sound of about the same length, finite and clipped."""
+def test_every_effect_kind_renders_a_sane_sound(etype, monkeypatch):
+    """Each effect on a sound, its tail trimmed back: finite, clipped, about the sound's
+    length (plus at most its tail)."""
     _seeded(monkeypatch)
     x, fx = song(1.2), dict(effects={etype: {"on": True}})
     random.seed(1)
     a = soundfx.render(x, fx)
-    random.seed(1)
-    b = bakelegacy.render(x, fx)
-    random.seed(1)
-    c = bakelegacy.render(x, fx)
-    if etype not in RANDOM and b.shape == c.shape and np.array_equal(b, c):
-        same(a, b)
-    else:
-        assert abs(len(a) - len(b)) < soundfx.TAIL_S * SR
-        assert np.all(np.isfinite(a)) and np.abs(a).max() <= 1.0
+    sane(a, x, "float")
+    assert len(x) - 0.05 * SR <= len(a) <= len(x) + soundfx.TAIL_S * SR
 
 
-def test_a_voice_on_a_sound_renders_as_before():
+def test_a_voice_on_a_sound_renders():
     fx = dict(voice={"name": "v", "effects": {"pitch": {"on": True, "semitones": 4},
                                               "echo": {"on": True}}})
-    same(soundfx.render(song(), fx), bakelegacy.render(song(), fx))
+    a = soundfx.render(song(), fx)
+    sane(a, song(), "float")
+    assert len(a) >= len(song()) - 0.05 * SR
+    assert not np.allclose(a[:len(song())], song(), atol=0.01)
 
 
 def test_the_tail_of_a_noise_bed_is_cut_and_faded_as_before():

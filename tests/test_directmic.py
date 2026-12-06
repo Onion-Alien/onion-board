@@ -20,7 +20,7 @@ from conftest import own_module, real_pc_timing, said
 from test_mainwindow import window  # noqa: F401  (fixture)
 from usage_flat import name as flat_name
 
-from soundboard.audio.reference.micpump import ReferencePump
+from ringfeeder import RingFeeder
 from soundboard.mic import directmic as dm
 from soundboard.ui.kit import toast
 from soundboard.win import systools
@@ -202,7 +202,7 @@ def test_ring_rejects_other_versions(ring_file):
 def test_a_second_board_backs_off(ring_file, monkeypatch):
     """Two copies of the app (one on a test profile) never both write the mic's ring:
     the second one says so, and takes over once the first one has gone."""
-    first = ReferencePump(lambda out, *a: out.fill(0.5), ring_file)
+    first = RingFeeder(lambda out, *a: out.fill(0.5), ring_file)
     first.start()
     try:
         time.sleep(0.05)
@@ -210,7 +210,7 @@ def test_a_second_board_backs_off(ring_file, monkeypatch):
         other = real_getpid() + 1
         monkeypatch.setattr(dm.os, "getpid", lambda: other)   # another process
         with pytest.raises(RuntimeError, match="Another Onion Board"):
-            ReferencePump(lambda out, *a: out.fill(0.1), ring_file)
+            RingFeeder(lambda out, *a: out.fill(0.1), ring_file)
         w = dm.RingWriter(ring_file)
         assert w._get("enabled") == 1   # the first one's ring was left alone
         w.close(owner=False)
@@ -220,13 +220,13 @@ def test_a_second_board_backs_off(ring_file, monkeypatch):
         monkeypatch.setattr(dm.os, "getpid", real_getpid)
         first.close()
     monkeypatch.setattr(dm.os, "getpid", lambda: other)
-    second = ReferencePump(lambda out, *a: out.fill(0.1), ring_file)   # first gone
+    second = RingFeeder(lambda out, *a: out.fill(0.1), ring_file)   # first gone
     second.close()
     # a board that crashed (its process is gone) doesn't block the next one
     w = dm.RingWriter(ring_file)
     w._set("board_pid", 0x7FFFFFF0)
     w.set_enabled(True)
-    third = ReferencePump(lambda out, *a: out.fill(0.1), ring_file)
+    third = RingFeeder(lambda out, *a: out.fill(0.1), ring_file)
     third.close()
     w.close(owner=False)
 
@@ -1184,7 +1184,6 @@ def test_an_old_silent_note_is_no_retry(fake_reg, monkeypatch, tmp_path):
         {"at": time.time() - dm.RETRY_S - 5, "mics": [GUID]}), encoding="utf-8")
     assert dm.admin_install(GUID) == 0
     assert len([c for c in calls if c[0] is False]) == 1   # silent before: left alone
-
 
 
 def test_a_mic_the_effect_came_off_gets_no_extra_restarts(fake_reg, monkeypatch, tmp_path,
@@ -2151,7 +2150,7 @@ def test_stream_keeps_time_without_the_effect(ring_file):
         out.fill(0.25)
         calls.append(frames)
 
-    s = ReferencePump(cb, ring_file)
+    s = RingFeeder(cb, ring_file)
     s.start()
     try:
         assert s._ring.h[0]["enabled"] == 1
@@ -2165,7 +2164,7 @@ def test_stream_keeps_time_without_the_effect(ring_file):
 
 
 def test_publisher_change_restores_the_lead_without_a_stale_heartbeat(ring_file):
-    stream = ReferencePump(lambda out, *args: out.fill(0.4), ring_file)
+    stream = RingFeeder(lambda out, *args: out.fill(0.4), ring_file)
     stream.active = True
     ring = stream._ring
     try:
@@ -2193,7 +2192,7 @@ def test_publisher_change_restores_the_lead_without_a_stale_heartbeat(ring_file)
 def test_stream_sleeps_between_blocks_when_nobody_listens(ring_file):
     """Nobody records the mic: the thread wakes about once a block (10 ms), not every
     2 ms (that was 500 wakeups a second, a third of the board's CPU while idle)."""
-    s = ReferencePump(lambda out, frames, t, status: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, frames, t, status: out.fill(0), ring_file)
     wakes = []
     pump = s.pump
     s.pump = lambda: (wakes.append(1), pump())[1]
@@ -2209,7 +2208,7 @@ def test_feed_looks_again_just_in_time(ring_file):
     """When the thread looks again: just before the next mic block when it takes the
     mic itself, just after it when the mic callback does (the thread is only the
     stand-in then), every 2 ms once a block is due, and never more than a block away."""
-    s = ReferencePump(lambda out, frames, t, status: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, frames, t, status: out.fill(0), ring_file)
     try:
         s.mic_live = True
         now = time.perf_counter()
@@ -2239,7 +2238,7 @@ def test_stream_renders_whole_blocks_ahead_while_the_effect_reads(ring_file):
     second. In small steps every 2 ms it was 400, four times the CPU, and the window
     froze waiting for the audio thread."""
     calls, ahead = [], []
-    s = ReferencePump(lambda out, frames, t, status: (calls.append(frames),
+    s = RingFeeder(lambda out, frames, t, status: (calls.append(frames),
                                                            out.fill(0))[1], ring_file)
     w = dm.RingWriter(ring_file)
     stop = threading.Event()
@@ -2274,7 +2273,7 @@ def test_stream_renders_whole_blocks_ahead_while_the_effect_reads(ring_file):
 def test_two_blocks_at_once_still_wait_for_only_one(ring_file):
     """After a hiccup two blocks of mic can come at once: the thread still looks again a
     block later, not two (that would make the board late with the next one)."""
-    s = ReferencePump(lambda out, frames, t, status: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, frames, t, status: out.fill(0), ring_file)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True
@@ -2308,7 +2307,7 @@ def _reader(w: dm.RingWriter, lead_s: float):
 
 def _batch_kit(ring_file, lead_s=None, batch_ok=None):
     got, made = [], []
-    s = ReferencePump(lambda out, frames, t, status: (made.append(frames), out.fill(0))[1],
+    s = RingFeeder(lambda out, frames, t, status: (made.append(frames), out.fill(0))[1],
                            ring_file, mic_callback=lambda x, rate: got.append(len(x)),
                            lead_s=dm.CUSHION_S if lead_s is None else lead_s, batch_ok=batch_ok)
     s.active = True   # no thread: pump by hand
@@ -2412,7 +2411,7 @@ def test_stream_runs_on_the_clean_mic(ring_file):
         out.fill(0.5)
         made.append(frames)
 
-    s = ReferencePump(cb, ring_file, mic_callback=mic_cb)
+    s = RingFeeder(cb, ring_file, mic_callback=mic_cb)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True   # no thread: pump by hand
@@ -2449,7 +2448,7 @@ def test_a_mic_callback_that_fails_once_doesnt_stop_the_feed(ring_file):
         out.fill(0.5)
         made.append(frames)
 
-    s = ReferencePump(cb, ring_file, mic_callback=mic_cb)
+    s = RingFeeder(cb, ring_file, mic_callback=mic_cb)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True   # no thread: pump by hand
@@ -2466,7 +2465,7 @@ def test_a_mic_callback_that_fails_once_doesnt_stop_the_feed(ring_file):
 
 
 def test_the_feeds_thread_goes_on_after_an_exception(ring_file, monkeypatch):
-    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, *a: out.fill(0), ring_file)
     calls = []
 
     def pump():
@@ -2488,7 +2487,7 @@ def test_the_feeds_thread_goes_on_after_an_exception(ring_file, monkeypatch):
 
 def test_the_feeds_thread_goes_on_when_its_sleep_fails(ring_file, monkeypatch):
     """time.sleep raising OSError (Windows' timer) used to end the thread for good."""
-    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, *a: out.fill(0), ring_file)
     calls = []
 
     def pump():
@@ -2535,7 +2534,7 @@ def test_stream_knows_how_long_the_mic_sent_only_silence(ring_file, monkeypatch)
     nothing but zeros, back to 0 at the first real sample or when it stops coming."""
     clock = [100.0]
     monkeypatch.setattr(dm.time, "perf_counter", lambda: clock[0])
-    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, *a: out.fill(0), ring_file)
     w = dm.RingWriter(ring_file)
     try:
         s.active = True
@@ -2564,33 +2563,6 @@ def test_stream_knows_how_long_the_mic_sent_only_silence(ring_file, monkeypatch)
         s.close()
 
 
-def test_direct_fifo_pads_once_then_keeps_up():
-    from soundboard.audio.reference.enginelegacy import DirectFifo
-    f = DirectFifo()
-    assert f.read(480) is None
-    f.write(np.ones((470, 2), np.float32))   # a resampler's start-up: 10 short
-    x = f.read(480)
-    assert (x[:10] == 0).all() and (x[10:] == 1).all()
-    for _ in range(5):
-        f.write(np.full((480, 2), 2, np.float32))
-        assert (f.read(480) == 2).all()
-    f.write(np.full((4000, 2), 3, np.float32))   # a stall: nothing reads it...
-    f.write(np.full((480, 2), 4, np.float32))    # ...so the next write drops it
-    assert (f.read(480) == 4).all() and f.count == 0
-
-
-def test_direct_fifo_keeps_a_late_wake_up_whole():
-    """The board's thread woke 100 ms late: it writes all that mic at once and renders
-    it in 10 ms reads. Every frame goes out, in order (dropping all but the last read
-    cut holes in the voice whenever the PC was busy)."""
-    from soundboard.audio.reference.enginelegacy import DirectFifo
-    f = DirectFifo()
-    x = np.arange(4800, dtype=np.float32)[:, None].repeat(2, axis=1)
-    f.write(x)
-    got = np.concatenate([f.read(480) for _ in range(10)])
-    assert np.array_equal(got, x) and f.count == 0
-
-
 def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     """The clean mic from the mic effect switched the board's mic to the effect's rate,
     and nothing switched it back: once it stopped, the mic device's 44.1 kHz blocks were
@@ -2599,7 +2571,7 @@ def test_mic_rate_goes_back_to_the_devices_when_the_clean_mic_stops(ring_file):
     e = Engine()
     e.rates["main"] = e.rates["mon"] = e.rates["obs"] = 48000
     e._mic_dev_rate = e.rates["mic"] = 44100   # the mic device's rate
-    s = ReferencePump(lambda out, *a: out.fill(0), ring_file,
+    s = RingFeeder(lambda out, *a: out.fill(0), ring_file,
                            mic_callback=e._mic_direct, mic_stopped=e._mic_direct_stopped)
     w = dm.RingWriter(ring_file)
     try:
@@ -2631,7 +2603,7 @@ def test_the_device_mic_is_taken_under_the_feeds_lock(ring_file):
     and _mic ran on both threads at once at that flip."""
     from soundboard.audio.engine import Engine
     e = Engine()
-    s = ReferencePump(lambda out, *a: out.fill(0), ring_file)
+    s = RingFeeder(lambda out, *a: out.fill(0), ring_file)
     e.main_direct, e.main_stream = True, s
     held = []
     e._mic = lambda x, direct=False: held.append(s.lock.locked())
@@ -2692,7 +2664,7 @@ def _run_host(ring_file, rate, ch, seconds, mic=0.0, instances=1, mic_hz=0.0,
         out[:] = (0.5 * np.sin(2 * np.pi * 440 * n / dm.RATE)).astype(np.float32)[:, None]
         phase[0] += frames
 
-    s = ReferencePump(callback or tone, ring_file, mic_callback=mic_callback, mode=mode,
+    s = RingFeeder(callback or tone, ring_file, mic_callback=mic_callback, mode=mode,
                            lead_s=lead_s)
     s.start()
     out = ring_file.parent / "out.f32"
@@ -2993,7 +2965,7 @@ def test_the_feed_keeps_up_with_a_busy_board_while_mostly_asleep(ring_file):
 
 def _feed_beside_busy_ui(ring_file, taker, seconds, poll_every=None):
     """A stand-in for the effect publishes a 10 ms block of clean mic in real time while
-    a UI thread beside the board keeps Python busy (at the app's GIL switch interval).
+    a UI thread beside the board keeps the interpreter busy (at the app's GIL switch interval).
     Returns the blocks the board took later than the 20 ms lead the effect reads behind
     it (any later and the effect fills in with the clean mic: a gap in the sounds), how
     long it took with those, and the feed thread's wakeups a second. `poll_every`: the
@@ -3010,7 +2982,7 @@ def _feed_beside_busy_ui(ring_file, taker, seconds, poll_every=None):
             seen.setdefault(int(k), now)
 
     ring_file.write_bytes(dm.new_ring_bytes())
-    s = ReferencePump(lambda out, frames, t, status: out.fill(0.25), ring_file,
+    s = RingFeeder(lambda out, frames, t, status: out.fill(0.25), ring_file,
                            mic_callback=mic)
     if poll_every is not None:
         s._wait = lambda: poll_every
@@ -3099,7 +3071,7 @@ def test_board_tells_the_effect_where_its_audio_came_from(ring_file):
     w = dm.RingWriter(ring_file)
     w._set("mic_rate", 48000)
     w.close()
-    s = ReferencePump(lambda out, frames, t, st: out.fill(0), ring_file,
+    s = RingFeeder(lambda out, frames, t, st: out.fill(0), ring_file,
                            voice_delay=lambda: 144.0)
     try:
         ring = s._ring
@@ -3196,7 +3168,7 @@ def test_a_quick_reopen_keeps_the_board_on_the_mic(ring_file, gap):
         time.sleep(0.7)
         s.close()
         time.sleep(gap)
-        s2 = ReferencePump(board, ring_file, mic_callback=board.mic, mode=dm.MODE_REPLACE)
+        s2 = RingFeeder(board, ring_file, mic_callback=board.mic, mode=dm.MODE_REPLACE)
         s2.start()
         held.append(s2)
 
@@ -3443,7 +3415,7 @@ def test_board_uses_the_mic_rate_it_checked(ring_file, monkeypatch):
     w._set("mic_rate", 48000)
     w.close()
     rendered = []
-    s = ReferencePump(lambda out, frames, t, st: rendered.append(frames) or out.fill(0),
+    s = RingFeeder(lambda out, frames, t, st: rendered.append(frames) or out.fill(0),
                            ring_file)
     try:
         ring = s._ring
@@ -4357,7 +4329,6 @@ def test_nobody_goes_silent_before_the_mic_is_set_up(window, monkeypatch, state)
     w.cfg.main_device = CABLE_IN   # one picked once, not installed now: still nothing
     assert w.routectl._main_name() is None
     assert w.routectl._cable_out() is None
-
 
 
 def test_a_mixer_is_no_spare_cable(window, monkeypatch):  # noqa: F811

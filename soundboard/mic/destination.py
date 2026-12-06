@@ -35,7 +35,7 @@ A mode pre-shapes the sounds bus for that pipeline:
 Built-in modes are one per voice chat engine; custom ones (Settings) let you
 describe any other codec by the same knobs. The engine runs one per output in C++
 (native/engine/obengine.cpp's Dest, keeping its filter state), all reading the same Dest;
-this module designs the filters. The Python it's tested against: reference.mixlegacy.
+this module designs the filters.
 """
 from __future__ import annotations
 

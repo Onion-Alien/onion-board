@@ -23,7 +23,7 @@ from shiboken6 import isValid as qt_valid
 
 from soundboard.audio.engine import SR
 from soundboard.core import errors, usage
-from soundboard.audio import livefx, renderworker, soundfx
+from soundboard.audio import liveknobs, renderworker, soundfx
 from soundboard import voicefx
 from soundboard.sounds import library, stream, videos
 from soundboard.win import systools
@@ -460,12 +460,12 @@ class EditControl(Controller):
         e = mw.engine
         speed, pitch, own = base
         amounts = dict(e.sound_fx)
-        for q in livefx.PARAMS:
+        for q in liveknobs.PARAMS:
             amounts[q.key] = min(max(amounts.get(q.key, 0.0) + own.get(q.key, 0.0), q.lo),
                                  q.hi)
         sp = mw.speed_btn
         sp.load(e.sound_speed * speed, e.sound_pitch + pitch, e.sound_keep_pitch,
-                livefx.clean(amounts))
+                liveknobs.clean(amounts))
         sp.set_target(m.name if sid is not None and m is not None else None)
 
     def _playing_fx(self, sid: str, m: SoundMeta) -> dict:
@@ -488,10 +488,10 @@ class EditControl(Controller):
         """Live controls' effects, less what the playing pad has of its own."""
         own = self._pad_base[2]
         layer = dict(amounts)
-        for q in livefx.PARAMS:
+        for q in liveknobs.PARAMS:
             layer[q.key] = min(max(amounts.get(q.key, 0.0) - own.get(q.key, 0.0), q.lo),
                                q.hi)
-        self.mw.engine.sound_fx = livefx.clean(layer)
+        self.mw.engine.sound_fx = liveknobs.clean(layer)
         self._layer_to_editors()
 
     def _layer_from_edit(self, speed: float, pitch: float, keep: bool | None, knobs: dict):
@@ -500,9 +500,9 @@ class EditControl(Controller):
         sp = self.mw.speed_btn
         own_speed, own_pitch, own = self._pad_base
         amounts = {q.key: min(max(knobs.get(q.key, 0.0) + own.get(q.key, 0.0), q.lo), q.hi)
-                   for q in livefx.PARAMS}
+                   for q in liveknobs.PARAMS}
         sp.edit_set(speed * own_speed, pitch + own_pitch,
-                    sp.keep.isChecked() if keep is None else keep, livefx.clean(amounts))
+                    sp.keep.isChecked() if keep is None else keep, liveknobs.clean(amounts))
 
     def _layer_to(self, d: EditDialog):
         """Edit sound shows Live controls' speed, pitch and knobs on top of the

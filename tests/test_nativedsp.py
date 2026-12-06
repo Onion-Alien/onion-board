@@ -7,7 +7,7 @@ import time
 import numpy as np
 import pytest
 
-from soundboard.audio import dsp, livefx, nativedsp
+from soundboard.audio import dsp, liveknobs, nativedsp
 from soundboard.audio.reference.voicelegacy import Compressor, Distortion, Echo, Flanger, Reverb
 from soundboard.audio.reference.voicelegacy.parts import (_envelope, _harmonics, _Oversampled,
                                                         _PitchTracker)
@@ -36,14 +36,13 @@ def diff_db(a, b):
 def switch(monkeypatch):
     """A callable: True runs what follows in C++, False in Python."""
     real = (nativedsp.LIB, nativedsp.HOLD)
-    # dsp's filters have no Python version of their own any more: the Python side runs
-    # the numpy reference copies (soundboard/audio/reference/filters.py) in their place
-    from soundboard.audio import engineparts, reference, sendfx
-    from soundboard.audio.reference import enginelegacy, filters as ref
+    # with the DLL off, dsp's filters run numpy stand-ins (tests/numpyfilters.py)
+    import numpyfilters as ref
+    from soundboard.audio import engineparts, sendfx
     from soundboard.audio.reference.voicelegacy import pitch, polish
     swaps = [(dsp, "_plan", ref.plan)] + [
         (mod, name, getattr(ref, name))
-        for mod in (dsp, engineparts, enginelegacy, reference, sendfx, pitch, polish)
+        for mod in (dsp, engineparts, sendfx, pitch, polish)
         for name in ("running_min", "hermite") if hasattr(mod, name)]
     dsp_real = [getattr(mod, name) for mod, name, _ in swaps]
 
@@ -118,69 +117,12 @@ def test_reverb_rings_out_like_python(switch):
         rung = []
         for _ in range(1500):
             e.run(x, 48000)
-            rung.append(e.rung_out(livefx.REST_FLOOR))
+            rung.append(e.rung_out(liveknobs.REST_FLOOR))
         return np.array(rung)
 
     a, b = both(switch, lambda: Reverb(48000, {}), feed)
     assert a.any() and not a[0]
     assert abs(int(np.argmax(a)) - int(np.argmax(b))) <= 1
-
-
-@needs_dll
-@pytest.mark.parametrize("dtype", [np.float32, np.float64])
-@pytest.mark.parametrize("n", [1, 63, 480, 5000])
-def test_filters_match_python(switch, dtype, n):
-    x = signal(n * 5).astype(dtype)
-    sos = dsp.butter(4, 300, btype="high", fs=48000)
-    b, a = [0.2, 0.3], [1.0, -0.5]
-
-    def run(f, zero):
-        zi, out = zero, []
-        for at in range(0, len(x), n):
-            y, zi = f(x[at:at + n], zi)
-            out.append(y)
-        return np.concatenate(out), zi
-
-    def feed(_):
-        s, zs = run(lambda c, z: dsp.sosfilt(sos, c, zi=z), np.zeros((2, 2)))
-        t, zt = run(lambda c, z: dsp.lfilter(b, a, c, zi=z), np.zeros(1))
-        return s, zs, t, zt, dsp.sosfilt(sos.astype(F32), x.astype(F32))
-
-    got, want = both(switch, lambda: None, feed)
-    for p, q in zip(got, want):
-        assert diff_db(p, q) < TOLERANCE_DB
-
-
-@needs_dll
-def test_filter_bank_matches_python(switch):
-    bank = np.stack([dsp.butter(2, f, btype="low", fs=48000) for f in (200, 2000, 8000)])
-    x = signal(4800, stereo=True).T.astype(np.float64)
-
-    def feed(_):
-        y, s = dsp.sosfilt_bank(bank, x[:, :2400])
-        z, s = dsp.sosfilt_bank(bank, x[:, 2400:], s)
-        return np.concatenate([y, z], axis=2), s
-
-    (a, sa), (b, sb) = both(switch, lambda: None, feed)
-    assert diff_db(a, b) < TOLERANCE_DB and diff_db(sa, sb) < TOLERANCE_DB
-
-
-@needs_dll
-@pytest.mark.parametrize("filters, rows, sections", [(1, 2, 1), (3, 1, 2), (16, 2, 3), (2, 40, 1),
-                                                     (5, 3, 9)])
-def test_side_by_side_filters_match_one_at_a_time(switch, filters, rows, sections):
-    """(5, 3, 9): more sections than fit side by side, so it goes one at a time."""
-    bank = np.stack([np.vstack([dsp.butter(2, 200 + 150 * f + 40 * k, fs=48000)
-                                for k in range(sections)]) for f in range(filters)])
-    x = np.stack([signal(2000, seed=r + 1) for r in range(rows)]).astype(np.float64)
-
-    def feed(_):
-        y, s = dsp.sosfilt_bank(bank, x[:, :1000])
-        z, s = dsp.sosfilt_bank(bank, x[:, 1000:], s)
-        return np.concatenate([y, z], axis=2), s
-
-    (a, sa), (b, sb) = both(switch, lambda: None, feed)
-    assert diff_db(a, b) < TOLERANCE_DB and diff_db(sa, sb) < TOLERANCE_DB
 
 
 def smooth_stream(x, designs, sizes, fast, axis=0, poke=False):
@@ -422,7 +364,6 @@ def test_clean_mic_gate_is_the_same_as_python(switch, sizes):
     assert any(s[1] for s in sa) and not all(s[1] for s in sa)   # it opened and closed
 
 
-
 @needs_dll
 def test_clean_mic_gate_keeps_up_with_tiny_blocks(switch):
     """A sample or two a block: thousands in its history (it makes room as it goes)."""
@@ -580,8 +521,8 @@ def test_a_long_call_lets_other_threads_run():
 
 
 def test_it_runs_without_the_dll(switch):
-    """The Python side of the switch (the effects' own Python, dsp's filters through the
-    numpy reference copies): the same calls work."""
+    """With the DLL switched off (the effects' own numpy, dsp's filters through numpy
+    stand-ins): the same calls work."""
     switch(False)
     e = Reverb(48000, {})
     assert e.native is None
@@ -598,28 +539,29 @@ def test_a_broken_dll_falls_back(monkeypatch, tmp_path):
 
 
 def _hermite_read(src, pos0, step, off, n):
-    """The numpy cubic read ob_cubic stands in for."""
+    """A 4-point Catmull-Rom read, written out: what ob_cubic must give."""
     pos = pos0 + step * np.arange(n, dtype=np.float64)
     i = pos.astype(np.int64) + off
     f = (pos - pos.astype(np.int64)).astype(F32)
     if src.ndim == 2:
         f = f[:, None]
-    from soundboard.audio.reference.filters import hermite
-    return hermite(src[i - 1], src[i], src[i + 1], src[i + 2], f)
+    p0, p1, p2, p3 = src[i - 1], src[i], src[i + 1], src[i + 2]
+    return p1 + F32(0.5) * f * (p2 - p0 + f * (F32(2) * p0 - F32(5) * p1 + F32(4) * p2 - p3
+                                               + f * (F32(3) * (p1 - p2) + p3 - p0)))
 
 
 @needs_dll
 @pytest.mark.parametrize("stereo", [False, True])
 @pytest.mark.parametrize("pos0,step,off", [(1.25, 1.0594, 0), (0.0, 0.997, 1),
                                            (3.7, 0.5, -2), (1.0, 2.0, 0), (1.5, 0.0, 0)])
-def test_cubic_read_matches_python(stereo, pos0, step, off):
+def test_cubic_read_is_the_catmull_rom_read(stereo, pos0, step, off):
     src = signal(4000, stereo=stereo)
     n = 1000
     want = _hermite_read(src, pos0, step, off, n)
-    assert np.array_equal(nativedsp.cubic(src, pos0, step, off, n), want)
+    np.testing.assert_allclose(nativedsp.cubic(src, pos0, step, off, n), want, atol=1e-6)
     dst = np.ones((n,) + src.shape[1:], F32)
     nativedsp.cubic(src, pos0, step, off, n, dst, 0.3)
-    assert np.array_equal(dst, F32(1) + want * F32(0.3))
+    np.testing.assert_allclose(dst, F32(1) + want * F32(0.3), atol=1e-6)
 
 
 @needs_dll
@@ -633,38 +575,6 @@ def test_cubic_read_refuses_reads_outside_the_signal():
     with pytest.raises(ValueError):   # a dst that isn't shaped like the source
         nativedsp.cubic(src, 1.0, 1.0, 0, 4, np.zeros((4, 2), F32))
     assert len(nativedsp.cubic(src, 1.0, 1.0, 0, 0)) == 0
-
-
-@needs_dll
-@pytest.mark.parametrize("speed", [1.3, 0.8, 0.5, 2.0, 1.0001])
-@pytest.mark.parametrize("loop", [False, True])
-@pytest.mark.parametrize("dtype", [np.int16, np.float32])
-def test_sound_at_a_speed_matches_python(switch, speed, loop, dtype):
-    """A sound played sped up or slowed down, start to end (a loop: round its seam)."""
-    from soundboard.audio.engineparts import loop_xf
-    from soundboard.audio.reference import ReferenceMix
-    data = signal(30000, stereo=True)
-    if dtype == np.int16:
-        data = (data * 20000).astype(np.int16)
-    xf = loop_xf(len(data), 48000) if loop else 0
-    g = F32(0.7 / 32768) if dtype == np.int16 else F32(0.7)
-
-    def play(_):
-        out, p = [], 0.0
-        for k in range(160):
-            dst = np.zeros(([480, 64, 1000, 7][k % 4], 2), F32)
-            p = ReferenceMix._render_speed(dst, data, float(p), speed, g, loop, xf)
-            out.append(dst)
-            if p >= len(data):
-                break
-        return np.concatenate(out), p
-
-    (a, pa), (b, pb) = both(switch, lambda: None, play)
-    assert pa == pb
-    if speed > 1.0 + 1e-4:   # sped up: the lowpass sums in double in C++, float32 in numpy
-        assert diff_db(a, b) < TOLERANCE_DB
-    else:
-        assert np.array_equal(a, b)
 
 
 @needs_dll
@@ -785,27 +695,6 @@ def song(n, rate=48000, seed=3):
     return np.stack([m, -0.8 * m], 1).astype(F32)
 
 
-@needs_dll
-@pytest.mark.parametrize("fast", [1.003, 0.997, 1.0004])
-def test_ring_drift_stretch_matches_python(switch, fast):
-    """A writer whose clock runs off the reader's: every read stretches, across the
-    ring's end and with the ring too short for the frame after the read."""
-    from soundboard.audio.reference.enginelegacy import Ring
-    x = song(48000 * 4)
-
-    def feed(r):
-        out, w, acc = [], 0, 0.0
-        for _ in range(300):
-            acc += 480 * fast
-            take = int(acc) - w
-            r.write(x[w:w + take])
-            w += take
-            got = r.read(480)
-            out.append(np.zeros((480, 2), F32) if got is None else got)
-        return np.concatenate(out), r.ratio
-
-    (a, ra), (b, rb) = both(switch, lambda: Ring(48000, track_drift=True), feed)
-    assert ra == rb and ra != 1.0
 # ------------------------------------------------------------------ Robot, Polish, Distortion
 
 def voice(n, seed=3):

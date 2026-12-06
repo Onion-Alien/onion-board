@@ -114,11 +114,10 @@ callback at the device's pace but plays nothing, so no test is ever heard on
 the speakers or headphones (set `ONIONBOARD_TEST_REAL_AUDIO=1` to
 opt out).
 They're safe to run while someone is using the PC.
-The suite doesn't load the native playback engine into the app's `Engine`: `tests/conftest.py`
-plugs in Python's reference mixers (`soundboard/audio/reference/`, which the app never
-imports: `tests/test_reference_mix.py` checks that), and `tests/test_nativeengine.py` and
-`tests/test_micpump.py` hold the built engine to them block for block (skipped until
-`build_engine.py` has built it).
+Every `Engine` in the suite plays on the native playback engine (`tests/enginemix.py` reads
+its blocks with no device). The audio maths lives only in C++ (`native/`): there is no Python
+copy to compare against, so the tests check what comes out (finite, no clicks, level,
+length) and `tests/test_no_python_dsp.py` keeps Python DSP from coming back.
 
 Every `Engine` a test makes plays on the real native playback engine
 (`build\engine\obengine.dll`, with the audio maths' `build\dsp\obdsp.dll`): the first

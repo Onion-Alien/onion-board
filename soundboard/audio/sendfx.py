@@ -21,8 +21,7 @@ Measured with the codec bench (soundboard.sim.codecsim) and the voice chat check
 
 Each keeps its own state and is built for one output rate. The sound itself is worked
 out in C++: the limiter, mono and voice leveller in native/dsp/obdsp.cpp (nativedsp), the
-ducker in native/engine/obengine.cpp (nativefx). The Python they replaced is the tests'
-reference (soundboard.audio.reference.mixlegacy).
+ducker in native/engine/obengine.cpp (nativefx).
 """
 from __future__ import annotations
 

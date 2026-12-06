@@ -3,7 +3,6 @@ import numpy as np
 import pytest
 
 from soundboard import voicefx
-from soundboard.audio.engine import Engine
 from soundboard.voicefx import REGISTRY, VoiceChain, defaults
 
 RATE = 48000
@@ -64,19 +63,19 @@ def test_pitch_latency_is_a_few_blocks_and_stays_put(legacy_fx):
     assert len(e.inb) < RATE * 0.06           # ~ SEQ + SEEK + a block of backlog
 
 
-def test_live_pitch_switching_on_and_off_has_no_gap_or_click(legacy_fx):
+def test_live_pitch_switching_on_and_off_has_no_gap_or_click():
     """It used to start from silence for its latency (~40 ms) when switched on,
-    and jump when switched off."""
-    from soundboard.audio.engineparts import LivePitch
+    and jump when switched off. (The sounds bus's live pitch, in C++.)"""
+    from nativechain import LIBS, live_pitch
+    if LIBS is None:
+        pytest.skip("obengine isn't built here")
     x = np.repeat(sine(440, 1.0, amp=0.5)[:, None], 2, 1)
-    lp = LivePitch(RATE)
     sts = [0.0] * 10 + [3.0] * 30 + [0.0] * 20
-    y = np.concatenate([lp.process(x[i * 480:(i + 1) * 480], st) for i, st in enumerate(sts)])
+    y = live_pitch(x, sts)
     peaks = np.abs(y).reshape(-1, 480, 2).max(axis=(1, 2))
     assert peaks.min() > 0.3, peaks.round(2)
     assert np.abs(np.diff(y, axis=0)).max() < 0.1
-    assert not lp.shift.running                      # faded back to the dry signal
-    assert np.array_equal(y[-480:], x[len(sts) * 480 - 480:len(sts) * 480])
+    np.testing.assert_allclose(y[-480:], x[len(sts) * 480 - 480:len(sts) * 480], atol=1e-6)
 
 
 def test_echo_repeats_at_the_delay_and_decays():
@@ -309,19 +308,6 @@ def test_a_failing_tap_is_detached():
 
 
 # ---------------------------------------------------------------- engine hook
-
-def test_engine_mic_runs_through_the_chain(reference_mixers):
-    e = Engine()
-    e.main_stream = object()             # stands in for an open cable output
-    c = VoiceChain()
-    c.replace = True
-    e.voice_chain = c
-    e._mic(np.full((480, 1), 0.5, np.float32))
-    assert e.level_mic == pytest.approx(0.5)     # the meter shows the real mic
-    e.ring_main.prefill = 0
-    out = e.ring_main.read(480)
-    assert out is not None and not out.any()     # but the cable got the chain's output
-
 
 def test_effects_wait_for_the_mic_rate_before_starting(monkeypatch):
     class NeedsRate(voicefx.Effect):
