@@ -43,6 +43,7 @@ def _fx_words() -> dict[str, str]:
             "glitch": _("Glitchy cuts"), "bitcrush": _("8-bit crunch"),
             "chorus": _("Shimmery double"), "flanger": _("Jet swirl"), "wobble": _("Wobbly"),
             "pitch_wave": _("Swings up and down"),
+            "pitch_slide": _("Sinks as you talk"),
             "echo": _("Echoes"), "polish": _("Studio polish")}
 
 
@@ -100,7 +101,8 @@ VOICE_ICONS = {"Walkie-talkie": "radio", "Old telephone": "speech",
 # listed here (a new preset) lands in Funny until it's given a group.
 VOICE_GROUPS = (
     ("funny", _("Funny"), ("Chipmunk", "High voice", "Hothead", "Singing monk",
-                           "Underwater", "Drunk", "Rollercoaster", "Choir", "Goblin", "Fairy",
+                           "Underwater", "Drunk", "Rollercoaster", "Running Out of Steam",
+                           "Choir", "Goblin", "Fairy",
                            "Nightcore", "Slowed + reverb", "Cat", "Dog",
                            "Goat", "Duck", "Pig", "Sheep", "Cow", "Farm",
                            "Ear destroyer", "Critter chatter", "Fart", "Drum kit",

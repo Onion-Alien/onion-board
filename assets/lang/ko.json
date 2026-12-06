@@ -5664,5 +5664,13 @@
   "Pitch wave": "피치 웨이브",
   "Rollercoaster": "롤러코스터",
   "Swings up and down": "오르락내리락",
-  "Your pitch slowly swings low, high, low, high while you talk.": "말하는 동안 피치가 천천히 낮게, 높게, 낮게, 높게 오르내립니다."
+  "Your pitch slowly swings low, high, low, high while you talk.": "말하는 동안 피치가 천천히 낮게, 높게, 낮게, 높게 오르내립니다.",
+  "Gets there after talking for": "도달까지 말하는 시간",
+  "Pitch slide": "피치 슬라이드",
+  "Running Out of Steam": "배터리 방전",
+  "Sinks as you talk": "말할수록 낮아짐",
+  "Sinks to": "내려가는 피치",
+  "Starts again after a pause of": "다시 시작하는 쉬는 시간",
+  "Starts at": "시작 피치",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "오래 말할수록 목소리가 점점 낮아져요. 잠깐 쉬면 다시 높게 시작해요."
 }

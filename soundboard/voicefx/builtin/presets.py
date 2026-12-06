@@ -114,6 +114,10 @@ PRESETS: dict[str, dict[str, dict]] = {
     # back, round and round, while you talk
     "Rollercoaster": {"pitch_wave": {"low": -6, "high": 6, "cycle": 4},
                       "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
+    # funny: a toy whose battery is dying: high on the first word, sinking the longer you
+    # talk (to -9 st after 6 s of talk); pause and the next word starts high again
+    "Running Out of Steam": {"pitch_slide": {"start": 5, "end": -9, "talk": 6, "reset": 0.6},
+                             "compressor": {"threshold": -24, "ratio": 2.5, "boost": 5}},
     # a choir of you: you, a fifth and an octave above, in a hall
     "Choir": {"harmony": {"first": 7, "second": 12, "level": 1},
               "compressor": {"threshold": -24, "ratio": 3, "boost": 13},
@@ -415,4 +419,5 @@ PRESET_ICONS = {"Chipmunk": "🐿️", "Deep voice": "🐻", "High voice": "🎵
                 "Farm": "🚜",
                 "Ear destroyer": "💥", "Glitch": "👾", "8-bit": "🕹️", "Virtual idol": "🎧",
                 "80s robot": "📼", "Critter chatter": "🐹", "Fart": "💨", "Drum kit": "🥁",
-                "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢"}
+                "Whistle": "😗", "Kazoo": "🎺", "Rollercoaster": "🎢",
+                "Running Out of Steam": "🪫"}

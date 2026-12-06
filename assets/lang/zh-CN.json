@@ -5664,5 +5664,13 @@
   "Pitch wave": "音调波浪",
   "Rollercoaster": "过山车",
   "Swings up and down": "忽高忽低",
-  "Your pitch slowly swings low, high, low, high while you talk.": "说话时，你的音调会慢慢低、高、低、高地来回摆动。"
+  "Your pitch slowly swings low, high, low, high while you talk.": "说话时，你的音调会慢慢低、高、低、高地来回摆动。",
+  "Gets there after talking for": "说话多久后到达",
+  "Pitch slide": "音调下滑",
+  "Running Out of Steam": "电量不足",
+  "Sinks as you talk": "越说越低",
+  "Sinks to": "降到",
+  "Starts again after a pause of": "停顿多久后重来",
+  "Starts at": "起始音调",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "说得越久，声音越低。停一下，又从高音开始。"
 }

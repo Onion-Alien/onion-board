@@ -5780,5 +5780,13 @@
   "Pitch wave": "पिच की लहर",
   "Rollercoaster": "रोलर कोस्टर",
   "Swings up and down": "ऊपर-नीचे झूलती है",
-  "Your pitch slowly swings low, high, low, high while you talk.": "बोलते समय आपकी पिच धीरे-धीरे नीचे, ऊपर, नीचे, ऊपर झूलती है।"
+  "Your pitch slowly swings low, high, low, high while you talk.": "बोलते समय आपकी पिच धीरे-धीरे नीचे, ऊपर, नीचे, ऊपर झूलती है।",
+  "Gets there after talking for": "इतना बोलने के बाद वहाँ पहुँचती है",
+  "Pitch slide": "पिच की फिसलन",
+  "Running Out of Steam": "बैटरी खत्म",
+  "Sinks as you talk": "बोलते-बोलते गिरती है",
+  "Sinks to": "यहाँ तक गिरती है",
+  "Starts again after a pause of": "इतना रुकने के बाद फिर से शुरू",
+  "Starts at": "यहाँ से शुरू",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "जितना ज़्यादा बोलोगे, आवाज़ उतनी गहरी होती जाएगी। रुको और फिर से ऊँची आवाज़ से शुरू करो।"
 }

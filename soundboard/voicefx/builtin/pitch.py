@@ -86,6 +86,25 @@ class PitchWave(Effect):
               Param("cycle", "One swing takes", 0.5, 20, 4, " s", 0.5, ("quick", "slow")))
 
 
+@register
+class PitchSlide(Effect):
+    """The Pitch effect with its pitch gliding from a start to an end the longer you talk,
+    like a toy whose battery is running down: high on the first word, lower and lower as
+    you keep going. Only talk counts (a level gate on the input); in silence the pitch
+    holds, and after a pause the next word starts at the start again. A new pitch every
+    block. Its C++ twin is obvoice.cpp's PitchSlide, Pitch's shifter underneath."""
+
+    type = "pitch_slide"
+    name = "Pitch slide"
+    description = "The longer you talk, the deeper you sink. Pause and you start high again."
+    params = (Param("start", "Starts at", -12, 24, 5, " st", 0.5, ("lower", "higher")),
+              Param("end", "Sinks to", -12, 12, -9, " st", 0.5, ("lower", "higher")),
+              Param("talk", "Gets there after talking for", 1, 30, 6, " s", 0.5,
+                    ("quick", "slow")),
+              Param("reset", "Starts again after a pause of", 0.2, 3, 0.6, " s", 0.1,
+                    ("short", "long")))
+
+
 # --------------------------------------------------------------------------- growl
 
 

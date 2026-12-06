@@ -5780,5 +5780,13 @@
   "Pitch wave": "Вълна на тона",
   "Rollercoaster": "Влакче в увеселителен парк",
   "Swings up and down": "Качва се и слиза",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Тонът ти бавно се люшка ниско, високо, ниско, високо, докато говориш."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Тонът ти бавно се люшка ниско, високо, ниско, високо, докато говориш.",
+  "Gets there after talking for": "Стига дотам след говорене",
+  "Pitch slide": "Плъзгане на тона",
+  "Running Out of Steam": "Без сили",
+  "Sinks as you talk": "Слиза, докато говориш",
+  "Sinks to": "Слиза до",
+  "Starts again after a pause of": "Започва отново след пауза от",
+  "Starts at": "Започва от",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "Колкото повече говориш, толкова по-ниско потъваш. Спри за малко и пак започваш високо."
 }

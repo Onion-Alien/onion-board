@@ -5780,5 +5780,13 @@
   "Pitch wave": "Perde dalgası",
   "Rollercoaster": "Hız treni",
   "Swings up and down": "İnip çıkıyor",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Konuşurken sesinin perdesi yavaşça alçak, yüksek, alçak, yüksek gidip gelir."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Konuşurken sesinin perdesi yavaşça alçak, yüksek, alçak, yüksek gidip gelir.",
+  "Gets there after talking for": "Şu kadar konuşunca oraya varır",
+  "Pitch slide": "Kayan perde",
+  "Running Out of Steam": "Pili bitiyor",
+  "Sinks as you talk": "Konuştukça kalınlaşır",
+  "Sinks to": "İndiği yer",
+  "Starts again after a pause of": "Şu kadar duraklayınca baştan başlar",
+  "Starts at": "Başlangıç",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "Ne kadar uzun konuşursan sesin o kadar kalınlaşır. Biraz dur, yeniden ince başlarsın."
 }

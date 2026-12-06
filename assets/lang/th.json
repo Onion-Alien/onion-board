@@ -5664,5 +5664,13 @@
   "Pitch wave": "พิตช์เป็นคลื่น",
   "Rollercoaster": "รถไฟเหาะ",
   "Swings up and down": "ขึ้นๆ ลงๆ",
-  "Your pitch slowly swings low, high, low, high while you talk.": "พิตช์เสียงคุณค่อยๆ แกว่งต่ำ สูง ต่ำ สูง ขณะที่คุณพูด"
+  "Your pitch slowly swings low, high, low, high while you talk.": "พิตช์เสียงคุณค่อยๆ แกว่งต่ำ สูง ต่ำ สูง ขณะที่คุณพูด",
+  "Gets there after talking for": "ไปถึงหลังพูดนาน",
+  "Pitch slide": "พิตช์ไหลลง",
+  "Running Out of Steam": "แบตใกล้หมด",
+  "Sinks as you talk": "ต่ำลงขณะพูด",
+  "Sinks to": "ลดลงถึง",
+  "Starts again after a pause of": "เริ่มใหม่หลังหยุดนาน",
+  "Starts at": "เริ่มที่",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "ยิ่งพูดนาน เสียงยิ่งต่ำลง หยุดสักครู่แล้วจะเริ่มเสียงสูงใหม่"
 }

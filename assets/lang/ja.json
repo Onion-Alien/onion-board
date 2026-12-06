@@ -5664,5 +5664,13 @@
   "Pitch wave": "ピッチウェーブ",
   "Rollercoaster": "ジェットコースター",
   "Swings up and down": "上がったり下がったり",
-  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。"
+  "Your pitch slowly swings low, high, low, high while you talk.": "話している間、ピッチがゆっくり低い、高い、低い、高いと揺れます。",
+  "Gets there after talking for": "ここまで沈む話す時間",
+  "Pitch slide": "ピッチスライド",
+  "Running Out of Steam": "電池切れ",
+  "Sinks as you talk": "話すほど沈む",
+  "Sinks to": "沈む先",
+  "Starts again after a pause of": "リセットまでの間",
+  "Starts at": "開始のピッチ",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "話し続けるほど声が低く沈んでいく。少し止まると、また高い声から始まる。"
 }

@@ -5780,5 +5780,13 @@
   "Pitch wave": "Onda de tono",
   "Rollercoaster": "Montaña rusa",
   "Swings up and down": "Sube y baja",
-  "Your pitch slowly swings low, high, low, high while you talk.": "Tu tono sube y baja despacio mientras hablas: grave, agudo, grave, agudo."
+  "Your pitch slowly swings low, high, low, high while you talk.": "Tu tono sube y baja despacio mientras hablas: grave, agudo, grave, agudo.",
+  "Gets there after talking for": "Llega ahí tras hablar",
+  "Pitch slide": "Tono que baja",
+  "Running Out of Steam": "Sin batería",
+  "Sinks as you talk": "Baja mientras hablas",
+  "Sinks to": "Baja hasta",
+  "Starts again after a pause of": "Vuelve a empezar tras una pausa de",
+  "Starts at": "Empieza en",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "Cuanto más hablas, más grave te vuelves. Haz una pausa y empiezas agudo otra vez."
 }

@@ -6244,5 +6244,13 @@
   "Pitch wave": "موجة الحدّة",
   "Rollercoaster": "أفعوانية",
   "Swings up and down": "يصعد وينزل",
-  "Your pitch slowly swings low, high, low, high while you talk.": "حدّة صوتك تتأرجح ببطء: منخفضة، عالية، منخفضة، عالية وأنت تتكلم."
+  "Your pitch slowly swings low, high, low, high while you talk.": "حدّة صوتك تتأرجح ببطء: منخفضة، عالية، منخفضة، عالية وأنت تتكلم.",
+  "Gets there after talking for": "يصل بعد كلام لمدة",
+  "Pitch slide": "انزلاق الحدّة",
+  "Running Out of Steam": "نفدت البطارية",
+  "Sinks as you talk": "ينخفض وأنت تتكلم",
+  "Sinks to": "ينزل إلى",
+  "Starts again after a pause of": "يبدأ من جديد بعد توقف لمدة",
+  "Starts at": "يبدأ عند",
+  "The longer you talk, the deeper you sink. Pause and you start high again.": "كلما تكلمت أكثر، انخفض صوتك أكثر. توقف قليلًا وتبدأ عاليًا من جديد."
 }
