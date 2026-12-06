@@ -320,6 +320,7 @@ AURORA = (((0.12, 0.0, 0.55), "accent", 0.22), ((0.95, 1.05, 0.6), "accent2", 0.
 _GLOW_CACHE_MAX = 64
 _GLOW_CACHE_BYTES = 40 * 2**20
 _GLOW_MAX_SIDE = 4096
+_GLOW_ONE_THEME_PX = 400 * 300   # this big or bigger: one theme's picture kept per size
 _glow_cache: OrderedDict[tuple[int, int, float, bool, str, str], QPixmap] = OrderedDict()
 
 
@@ -358,6 +359,9 @@ def _glow_pixmap(w: int, h: int, dpr: float, light: bool, tk: dict[str, str]) ->
         _paint_glow_direct(gp, QRectF(0, 0, w, h), QPointF(0, 0), float(w), float(h), light, tk)
     finally:
         gp.end()
+    if w * h >= _GLOW_ONE_THEME_PX:   # a window's: the theme before's isn't drawn again
+        for old in [k for k in _glow_cache if k[:3] == key[:3]]:
+            del _glow_cache[old]   # (small previews show many themes at one size: kept)
     _glow_cache[key] = pm
     total = sum(_pixmap_bytes(v) for v in _glow_cache.values())
     while len(_glow_cache) > 1 and (len(_glow_cache) > _GLOW_CACHE_MAX

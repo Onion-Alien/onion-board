@@ -181,6 +181,23 @@ def test_paint_glow_cache_keeps_to_its_size_after_a_resize(qapp):
     textures._glow_cache.clear()
 
 
+def test_paint_glow_keeps_one_theme_per_window_size(qapp, monkeypatch):
+    """A theme switch doesn't leave the old theme's window-sized picture in RAM; small
+    previews of many themes at one size all stay."""
+    from collections import OrderedDict
+
+    from soundboard.style import textures
+
+    monkeypatch.setattr(textures, "_glow_cache", OrderedDict())
+    dark, light = dict(palettes.THEMES["Dark"]), dict(palettes.THEMES["Light"])
+    textures._glow_pixmap(1200, 800, 1.0, False, dark)
+    textures._glow_pixmap(1200, 800, 1.0, True, light)
+    assert [k[:4] for k in textures._glow_cache] == [(1200, 800, 1.0, True)]
+    textures._glow_pixmap(60, 40, 1.0, False, dark)
+    textures._glow_pixmap(60, 40, 1.0, True, light)
+    assert sum(k[:2] == (60, 40) for k in textures._glow_cache) == 2
+
+
 def test_window_resize_releases_old_background_and_keeps_preview(qapp, monkeypatch):
     from collections import OrderedDict
 
