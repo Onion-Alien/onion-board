@@ -391,7 +391,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
             mw.tabctl.load_tab(TAB_KEYS[mw.tabs.currentIndex()])
         mw.tabs.currentChanged.connect(mw.tabctl._open_lazy)
         mw.tabctl._focus_open_tab()
-        mw.tabs.currentChanged.connect(lambda i: mw.set_option("tab", i))
+        mw.tabs.currentChanged.connect(lambda i: mw.set_option("tab", i, quiet=True))
         mw.tabs.currentChanged.connect(mw.tabctl._count_tab)   # names only (usage.py)
         mw.tabctl._count_tab(mw.tabs.currentIndex())
         # Setup's hints and flow, fresh as it's opened (only there: on every tab it was
