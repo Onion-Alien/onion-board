@@ -5809,5 +5809,8 @@
   "Shouting is": "Skrik är",
   "Shouty squeak": "Skrikpip",
   "Squeakier when you shout": "Pipigare när du skriker",
-  "The louder you talk, the higher your voice goes.": "Ju högre du pratar, desto ljusare blir din röst."
+  "The louder you talk, the higher your voice goes.": "Ju högre du pratar, desto ljusare blir din röst.",
+  "Driver installed": "Drivrutin installerad",
+  "Driver not installed": "Drivrutin ej installerad",
+  "Speaker output": "Högtalarutgång"
 }

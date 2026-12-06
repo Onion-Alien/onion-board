@@ -5809,5 +5809,8 @@
   "Shouting is": "Ang pagsigaw ay",
   "Shouty squeak": "Sigaw na matinis",
   "Squeakier when you shout": "Mas matinis kapag sumisigaw ka",
-  "The louder you talk, the higher your voice goes.": "Habang lumalakas ang boses mo, tumataas ang pitch nito."
+  "The louder you talk, the higher your voice goes.": "Habang lumalakas ang boses mo, tumataas ang pitch nito.",
+  "Driver installed": "Naka-install ang driver",
+  "Driver not installed": "Hindi naka-install ang driver",
+  "Speaker output": "Output ng speaker"
 }

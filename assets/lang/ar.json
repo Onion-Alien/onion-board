@@ -6273,5 +6273,8 @@
   "Shouting is": "الصراخ عند",
   "Shouty squeak": "صرير الصراخ",
   "Squeakier when you shout": "يصير أرفع حين تصرخ",
-  "The louder you talk, the higher your voice goes.": "كلما علا صوتك، ارتفعت حدّته."
+  "The louder you talk, the higher your voice goes.": "كلما علا صوتك، ارتفعت حدّته.",
+  "Driver installed": "التعريف مثبّت",
+  "Driver not installed": "التعريف غير مثبّت",
+  "Speaker output": "مخرج السماعة"
 }

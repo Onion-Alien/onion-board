@@ -5925,5 +5925,8 @@
   "Shouting is": "Крик —",
   "Shouty squeak": "Пискливий крик",
   "Squeakier when you shout": "Пищить сильніше, коли кричиш",
-  "The louder you talk, the higher your voice goes.": "Що голосніше говориш, то вищий твій голос."
+  "The louder you talk, the higher your voice goes.": "Що голосніше говориш, то вищий твій голос.",
+  "Driver installed": "Драйвер встановлено",
+  "Driver not installed": "Драйвер не встановлено",
+  "Speaker output": "Вихід динаміків"
 }

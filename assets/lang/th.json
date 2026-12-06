@@ -5693,5 +5693,8 @@
   "Shouting is": "ตะโกนอยู่ที่",
   "Shouty squeak": "ตะโกนเสียงแหลม",
   "Squeakier when you shout": "แหลมขึ้นเมื่อตะโกน",
-  "The louder you talk, the higher your voice goes.": "ยิ่งพูดดัง เสียงก็ยิ่งสูง"
+  "The louder you talk, the higher your voice goes.": "ยิ่งพูดดัง เสียงก็ยิ่งสูง",
+  "Driver installed": "ติดตั้งไดรเวอร์แล้ว",
+  "Driver not installed": "ยังไม่ได้ติดตั้งไดรเวอร์",
+  "Speaker output": "เอาต์พุตลำโพง"
 }

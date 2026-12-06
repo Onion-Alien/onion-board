@@ -5809,5 +5809,8 @@
   "Shouting is": "Φωνή είναι",
   "Shouty squeak": "Τσιριχτή φωνάρα",
   "Squeakier when you shout": "Τσιρίζει πιο πολύ όταν φωνάζεις",
-  "The louder you talk, the higher your voice goes.": "Όσο πιο δυνατά μιλάς, τόσο πιο ψηλά πάει η φωνή σου."
+  "The louder you talk, the higher your voice goes.": "Όσο πιο δυνατά μιλάς, τόσο πιο ψηλά πάει η φωνή σου.",
+  "Driver installed": "Πρόγραμμα οδήγησης εγκατεστημένο",
+  "Driver not installed": "Δεν εγκαταστάθηκε πρόγραμμα οδήγησης",
+  "Speaker output": "Έξοδος ηχείων"
 }

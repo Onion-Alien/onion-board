@@ -5809,5 +5809,8 @@
   "Shouting is": "Викът е",
   "Shouty squeak": "Писклив вик",
   "Squeakier when you shout": "По-писклив, когато викаш",
-  "The louder you talk, the higher your voice goes.": "Колкото по-силно говориш, толкова по-висок става гласът ти."
+  "The louder you talk, the higher your voice goes.": "Колкото по-силно говориш, толкова по-висок става гласът ти.",
+  "Driver installed": "Драйверът е инсталиран",
+  "Driver not installed": "Драйверът не е инсталиран",
+  "Speaker output": "Изход за високоговорител"
 }

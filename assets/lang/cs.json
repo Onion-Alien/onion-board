@@ -5925,5 +5925,8 @@
   "Shouting is": "Křik je",
   "Shouty squeak": "Pištivý křik",
   "Squeakier when you shout": "Při křiku víc pištíš",
-  "The louder you talk, the higher your voice goes.": "Čím hlasitěji mluvíš, tím výš tvůj hlas jde."
+  "The louder you talk, the higher your voice goes.": "Čím hlasitěji mluvíš, tím výš tvůj hlas jde.",
+  "Driver installed": "Ovladač nainstalován",
+  "Driver not installed": "Ovladač není nainstalován",
+  "Speaker output": "Výstup reproduktorů"
 }

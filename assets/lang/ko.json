@@ -5693,5 +5693,8 @@
   "Shouting is": "소리치기 기준",
   "Shouty squeak": "꽥꽥 고함",
   "Squeakier when you shout": "소리칠수록 더 삑삑",
-  "The louder you talk, the higher your voice goes.": "크게 말할수록 목소리가 더 높아져요."
+  "The louder you talk, the higher your voice goes.": "크게 말할수록 목소리가 더 높아져요.",
+  "Driver installed": "드라이버 설치됨",
+  "Driver not installed": "드라이버 미설치",
+  "Speaker output": "스피커 출력"
 }

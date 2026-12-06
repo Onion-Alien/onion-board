@@ -5809,5 +5809,8 @@
   "Shouting is": "Huuto on",
   "Shouty squeak": "Kiljuva huuto",
   "Squeakier when you shout": "Kimeämpi, kun huudat",
-  "The louder you talk, the higher your voice goes.": "Mitä kovempaa puhut, sitä korkeammalle äänesi nousee."
+  "The louder you talk, the higher your voice goes.": "Mitä kovempaa puhut, sitä korkeammalle äänesi nousee.",
+  "Driver installed": "Ajuri asennettu",
+  "Driver not installed": "Ajuria ei asennettu",
+  "Speaker output": "Kaiutinlähtö"
 }

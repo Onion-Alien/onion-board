@@ -5809,5 +5809,8 @@
   "Shouting is": "Råb er",
   "Shouty squeak": "Råbepiv",
   "Squeakier when you shout": "Piver mere, når du råber",
-  "The louder you talk, the higher your voice goes.": "Jo højere du taler, jo lysere bliver din stemme."
+  "The louder you talk, the higher your voice goes.": "Jo højere du taler, jo lysere bliver din stemme.",
+  "Driver installed": "Driver installeret",
+  "Driver not installed": "Driver ikke installeret",
+  "Speaker output": "Højttaleroutput"
 }

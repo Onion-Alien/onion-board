@@ -5925,5 +5925,8 @@
   "Shouting is": "Krzyk to",
   "Shouty squeak": "Piskliwy krzyk",
   "Squeakier when you shout": "Piszczy bardziej, gdy krzyczysz",
-  "The louder you talk, the higher your voice goes.": "Im głośniej mówisz, tym wyżej idzie twój głos."
+  "The louder you talk, the higher your voice goes.": "Im głośniej mówisz, tym wyżej idzie twój głos.",
+  "Driver installed": "Sterownik zainstalowany",
+  "Driver not installed": "Sterownik niezainstalowany",
+  "Speaker output": "Wyjście głośników"
 }

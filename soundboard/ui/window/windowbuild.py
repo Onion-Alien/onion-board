@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from soundboard.core import usage
+from soundboard.mic import directmic
 from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _
@@ -426,6 +427,17 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
 
         # ---- mixer strip: the things that apply whatever tab you're on
         rv.addWidget(self._build_mixer())
+        # quick speaker / mic pickers inside the volume pop-ups (mirroring Setup's boxes)
+        def _pick_popup_dev(src, attr, index):
+            src.setCurrentIndex(index)
+            mw.routectl.on_device(src, attr)
+        mw.vol_presets.attach_device(
+            _("Speaker output"), mw.cb_mon,
+            lambda i: _pick_popup_dev(mw.cb_mon, "mon_device", i))
+        mw.mic_presets.attach_device(
+            _("Microphone"), mw.cb_mic,
+            lambda i: _pick_popup_dev(mw.cb_mic, "mic_device", i),
+            driver_status=lambda name: directmic.works(directmic.status(name)))
         # the download card stands on what shows at the page's foot
         mw.download_bar.float_in(body, mw._tabs_box, (mw.playing_row, mw.transport, mw.mixer))
 

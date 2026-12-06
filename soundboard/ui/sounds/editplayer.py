@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger(__name__)
 
-CHIPS_GAP = 6   # as the main window's Now playing row
+CHIPS_GAP = 8   # as the main window's Now playing row
 NAME_MIN = 60   # the name, at the least: cut short before the window is made wider
 
 

@@ -5809,5 +5809,8 @@
   "Shouting is": "Kiabálás:",
   "Shouty squeak": "Visító kiabálás",
   "Squeakier when you shout": "Kiabálva visítósabb",
-  "The louder you talk, the higher your voice goes.": "Minél hangosabban beszélsz, annál magasabb lesz a hangod."
+  "The louder you talk, the higher your voice goes.": "Minél hangosabban beszélsz, annál magasabb lesz a hangod.",
+  "Driver installed": "Illesztőprogram telepítve",
+  "Driver not installed": "Illesztőprogram nincs telepítve",
+  "Speaker output": "Hangszóró kimenet"
 }

@@ -228,9 +228,6 @@ QPushButton#settings { padding:6px 14px; font-weight:600; }
 QPushButton#langbutton { padding-left:7px; }   /* ui/settings/langpick.py: the round coin sits near its edge */
 QFrame#transport, QFrame#deck { background:$panel; border:1px solid $border; border-radius:12px; }
 QFrame#transport[tabbed="true"] { border:none; }   /* livedock.TabCut draws its edge round the tab */
-QFrame#nowpill { background:transparent; border:1px solid $accent; border-radius:13px; }   /* Live controls' Now playing (ui/sounds/livedock.py) */
-QLabel#nowpillname { color:$text_hi; }
-QLabel#nowpilldot { color:$danger_text; font-size:7pt; }
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (ui/sounds/livedock.py) */
 QDialog#transport { background:$panel; }
 QDialog[popover="true"] { background:$panel; border:1px solid $border; }

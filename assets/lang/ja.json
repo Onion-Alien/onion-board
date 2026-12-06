@@ -5693,5 +5693,8 @@
   "Shouting is": "叫び声の大きさ",
   "Shouty squeak": "叫ぶとキーキー",
   "Squeakier when you shout": "叫ぶほどキーキー声に",
-  "The louder you talk, the higher your voice goes.": "大きな声で話すほど、声が高くなります。"
+  "The louder you talk, the higher your voice goes.": "大きな声で話すほど、声が高くなります。",
+  "Driver installed": "ドライバー導入済み",
+  "Driver not installed": "ドライバー未導入",
+  "Speaker output": "スピーカー出力"
 }
