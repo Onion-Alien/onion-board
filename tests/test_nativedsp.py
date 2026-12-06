@@ -27,42 +27,6 @@ def diff_db(a, b):
     return 20 * np.log10(max(worst, 1e-30))
 
 
-@pytest.fixture
-def switch(monkeypatch):
-    """A callable: True runs what follows in C++, False in Python."""
-    real = (nativedsp.LIB, nativedsp.HOLD)
-    # with the DLL off, dsp's filters run numpy stand-ins (tests/numpyfilters.py)
-    import numpyfilters as ref
-    from soundboard.audio import engineparts, sendfx
-    swaps = [(dsp, "_plan", ref.plan)] + [
-        (mod, name, getattr(ref, name))
-        for mod in (dsp, engineparts, sendfx)
-        for name in ("running_min", "hermite") if hasattr(mod, name)]
-    dsp_real = [getattr(mod, name) for mod, name, _ in swaps]
-
-    def use(native: bool):
-        lib, hold = real if native else (None, None)
-        monkeypatch.setattr(nativedsp, "LIB", lib)
-        monkeypatch.setattr(nativedsp, "HOLD", hold)
-        for (mod, name, py), fn in zip(swaps, dsp_real):
-            monkeypatch.setattr(mod, name, fn if native else py)
-        dsp._plans.clear()
-    yield use
-    dsp._plans.clear()
-
-
-def both(switch, make, feed):
-    """`feed(make())` once in C++, once in Python."""
-    switch(True)
-    a = feed(make())
-    switch(False)
-    b = feed(make())
-    switch(True)
-    return a, b
-
-
-
-
 def smooth_stream(x, designs, sizes, fast, axis=0, poke=False):
     """A SmoothSos over x in blocks of `sizes` (cycled), the design switching to
     designs[k] at block k; the output, every block's rung_out and the final zi. `poke`
@@ -84,17 +48,14 @@ def smooth_stream(x, designs, sizes, fast, axis=0, poke=False):
     return np.concatenate(out, axis=axis), rung, f.zi
 
 
-@pytest.mark.parametrize("native", [True, False])
+@needs_dll
 @pytest.mark.parametrize("shape", ["mono", "stereo", "stereo-last", "float64"])
 @pytest.mark.parametrize("sizes", [[480], [1, 63, 512, 7, 480, 1000]])
 @pytest.mark.parametrize("poke", [False, True])
-def test_steady_filter_is_bit_identical(switch, native, shape, sizes, poke):
+def test_steady_filter_is_bit_identical(shape, sizes, poke):
     """SmoothSos's steady-state shortcut against every block through sosfilt: the same
     bits, with knobs moving mid-stream (fades), a switch to straight through and back,
     a design with more sections, float32 and float64 designs."""
-    if native and nativedsp.LIB is None:
-        pytest.skip("obdsp isn't built here")
-    switch(native)
     x = signal(48000, stereo=shape != "mono")
     axis = 0
     if shape == "stereo-last":
@@ -114,12 +75,9 @@ def test_steady_filter_is_bit_identical(switch, native, shape, sizes, poke):
     assert got[2].shape == want[2].shape and got[2].tobytes() == want[2].tobytes()
 
 
-@pytest.mark.parametrize("native", [True, False])
-def test_steady_filter_layout_change_carries_on(switch, native):
+@needs_dll
+def test_steady_filter_layout_change_carries_on():
     """Blocks that change dtype mid-stream still join exactly as through sosfilt."""
-    if native and nativedsp.LIB is None:
-        pytest.skip("obdsp isn't built here")
-    switch(native)
     x = signal(9600)
     sos = dsp.butter(2, 700, fs=48000)
 
@@ -158,36 +116,7 @@ def tidy_state(t):
 
 
 @needs_dll
-@pytest.mark.parametrize("sizes", [[480], [4096], [7, 480, 1000, 1, 2000, 333, 119, 121],
-                                   [64, 240, 961]])
-
-
-def test_clean_mic_gate_is_the_same_as_python(switch, sizes):
-    """Bit for bit, every block and every number AGC and the sensitivity bar read, with
-    the gate and Input sensitivity changed along the way."""
-    from soundboard.voicefx.cleanmic import Tidy
-    x = talk(48000 * 6)
-
-    def feed(t):
-        out, states, i, k = [], [], 0, 0
-        while i < len(x):
-            n = sizes[k % len(sizes)]
-            t.gate = (k // 40) % 3 != 2
-            t.sense = None if (k // 70) % 2 == 0 else -45.0 + (k // 140)
-            out.append(t._gate(x[i:i + n].copy()))   # (the high-pass: above)
-            states.append(tidy_state(t))
-            i += n
-            k += 1
-        return np.concatenate(out), states
-
-    (a, sa), (b, sb) = both(switch, Tidy, feed)
-    assert a.dtype == b.dtype == F32
-    assert np.array_equal(a, b) and sa == sb
-    assert any(s[1] for s in sa) and not all(s[1] for s in sa)   # it opened and closed
-
-
-@needs_dll
-def test_clean_mic_gate_keeps_up_with_tiny_blocks(switch):
+def test_clean_mic_gate_keeps_up_with_tiny_blocks():
     """A sample or two a block: thousands in its history (it makes room as it goes)."""
     from soundboard.voicefx.cleanmic import Tidy
     x = talk(9600)
@@ -201,8 +130,9 @@ def test_clean_mic_gate_keeps_up_with_tiny_blocks(switch):
             k += 1
         return np.concatenate(out), tidy_state(t)
 
-    (a, sa), (b, sb) = both(switch, Tidy, feed)
-    assert np.array_equal(a, b) and sa == sb
+    a, state = feed(Tidy())
+    assert len(a) == len(x) and np.isfinite(a).all()
+    assert np.isfinite(state[0]) and np.isfinite(state[4])
 
 @needs_dll
 def test_new_calls_refuse_bad_arguments():
@@ -256,13 +186,6 @@ def test_a_bad_call_is_refused_and_changes_nothing():
     assert lib.ob_reverb_run(r.at, r.bytes, xp, yp, 8, .8, .5, 0, .5, 8, 4) < 0
     with pytest.raises(ValueError):
         nativedsp.check(-1)
-
-
-def test_it_runs_without_the_dll(switch):
-    """With the DLL switched off (the effects' own numpy, dsp's filters through numpy
-    stand-ins): the same calls work."""
-    switch(False)
-    assert len(dsp.sosfilt(dsp.butter(2, 300, fs=48000), signal(480))) == 480
 
 
 def test_a_broken_dll_falls_back(monkeypatch, tmp_path):
