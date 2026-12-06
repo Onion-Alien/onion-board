@@ -29,8 +29,8 @@ def test_a_live_fit_does_not_walk_every_layout(qapp, monkeypatch):
     hidden_layout = QVBoxLayout(hidden)
     real, walks = responsive._visible_layouts, []
 
-    def measured(widget):
-        layouts = real(widget)
+    def measured(widget, hidden=None):
+        layouts = real(widget, hidden)
         walks.append(layouts)
         return layouts
 
