@@ -4960,6 +4960,11 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
     P.declick_out = 1;
     for (auto &s : P.st)
         s.store(0, std::memory_order_relaxed);
+    P.f_quiet.store(0, std::memory_order_relaxed);   // (each block to Python until it says)
+    P.f_obs.store(-1, std::memory_order_relaxed);
+    P.qa_frames.store(0, std::memory_order_relaxed), P.qa_live.store(0, std::memory_order_relaxed);
+    P.qa_blocks.store(0, std::memory_order_relaxed), P.qa_mic_end.store(-1, std::memory_order_relaxed);
+    P.qa_peak.store(0.0f, std::memory_order_relaxed), P.qa_nonzero.store(0, std::memory_order_relaxed);
     L->act = 1.0f;   // (no fade in: the ring's ramp does it, from Python's last sample)
     L->want_active.store(1, std::memory_order_relaxed);
     P.state.store(RUNNING, std::memory_order_release);

@@ -387,11 +387,14 @@ class PumpVoice(_Keeps):
 
     def runs(self, chain) -> bool:
         """Can the pump make this chain's voice itself? (Its effects all have twins, at the
-        pump's rate, and nothing else of the voice changer is on.)"""
-        if chain.source is not None or chain.replace or chain.cleaner \
-                is not None or chain.clean_on or chain._rate != nativeengine.RATE:
+        pump's rate, Clean mic is off or at a strength the pump runs (pump_clean), and
+        nothing else of the voice changer is on.)"""
+        if chain.source is not None or chain.replace or chain._rate != nativeengine.RATE:
             return False
-        return all_native(chain._effects if chain.enabled else ())
+        if chain.clean_on and not clean_here(chain):
+            return False
+        effects = chain._effects if chain.enabled else ()
+        return all_native(effects) if effects else chain.clean_on
 
     def sync(self, chain) -> bool:
         """The chain's effects and settings handed to the pump's chain (when they changed);
@@ -511,6 +514,51 @@ def render(effects, x: np.ndarray, rate: int, light: bool = False,
     if chain.lib.ob_vc_render(chain.h, y.ctypes.data, len(y), int(block)):
         return None
     return y
+
+
+# Clean mic's strengths the pump runs itself (ob_mp_clean): Strong is DeepFilterNet, Python's
+PUMP_CLEAN = {"off": 0, "light": 1, "normal": 2}
+_rn_handed: bool | None = None   # RNNoise handed to the pump (None: not tried yet)
+
+
+def clean_here(chain) -> bool:
+    """The pump can run Clean mic as `chain` wants it: a strength it has, and RNNoise."""
+    from soundboard.voicefx import cleanmic
+    return chain._clean_want in PUMP_CLEAN and cleanmic.available()
+
+
+def _hand_rnnoise(eng) -> bool:
+    """RNNoise (the rnnoise.dll Python loaded) handed to the pump, once a process."""
+    global _rn_handed
+    if _rn_handed is None:
+        from soundboard.voicefx import cleanmic
+        lib = cleanmic._load()
+        ok = False
+        if lib is not None:
+            def addr(fn):
+                return ctypes.cast(fn, ctypes.c_void_p).value
+            try:
+                ok = eng.mic_rnnoise(addr(lib.rnnoise_create), addr(lib.rnnoise_process_frame),
+                                     addr(lib.rnnoise_destroy))
+            except Exception as ex:  # noqa: BLE001 - Python cleans, as before
+                log.warning("Clean mic not handed to the mic pump: %s", ex)
+        _rn_handed = ok
+    return _rn_handed
+
+
+def pump_clean(eng, chain) -> bool:
+    """Clean mic as `chain` wants it, run by the pump of nativeengine.NativeEngine `eng`
+    (or switched off there: chain None, Clean mic off, or a strength it can't run). True
+    while the pump cleans: Python's Cleaner then isn't run."""
+    if chain is None or not chain.clean_on or not clean_here(chain) or not _hand_rnnoise(eng):
+        eng.mic_clean(False)
+        return False
+    o = chain._clean_opts
+    vol = min(max(float(o.get("volume", 100)), 0.0), 200.0) / 100
+    sense = o.get("sense")
+    eng.mic_clean(True, PUMP_CLEAN[chain._clean_want], vol,
+                  None if sense is None else float(sense), bool(o.get("agc")))
+    return True
 
 
 _pump: PumpVoice | None = None

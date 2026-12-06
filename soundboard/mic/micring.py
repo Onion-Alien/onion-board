@@ -51,6 +51,8 @@ AHEAD_MS = 50               # a tick this far ahead of our clock is still fresh:
                             # wrote it just after we read ours
 POLL_S = 0.002              # how often the feed looks while a block is due (or overdue)
 NAT_WAIT_S = 0.02           # with the native pump: the longest wait for its next block
+QUIET_WAIT_S = 0.04         # ...while it isn't handing each block over (quiet): how often
+                            # the thread looks how far it got (the sounds' places, the meter)
 EARLY_S = 0.002             # the feed itself takes the mic: it looks again this long before
                             # the next block is due (blocks come a bit early now and then)
 BLOCK_S = BLOCK / RATE
@@ -426,6 +428,10 @@ class DirectMicStream:
         self._nat_on = False         # it runs the steady state now
         self._nat_retry = 0.0        # perf_counter: no new try before this
         self._nat_buf = np.zeros((BLOCK, 2), np.float32)
+        # (quiet, the stream output's lane) as last told to the pump: quiet, Python isn't
+        # handed each block (nothing of its own reads the mic), only how far it got
+        self._quiet: tuple[bool, int] = (False, -1)
+        self._quiet_ever = False
         self._late_seen: int | None = None   # the effect's late count, all instances
         self._rest_until = 0.0      # perf_counter: no batches before this (BATCH_REST_S)
         if path is None:
@@ -657,6 +663,7 @@ class DirectMicStream:
                 ok = link.ok(False)
                 if ok:
                     nat.mic_flags(*link.flags())
+                    self._native_quiet(link)
             except Exception:  # noqa: BLE001
                 self._log_once("native pump check")
                 ok = False
@@ -664,6 +671,19 @@ class DirectMicStream:
             return True
         self._native_end()
         return False
+
+    def _native_quiet(self, link):
+        """The pump hands Python each block, or (quiet) only how far it got, as the engine
+        says it can (MicPumpLink.quiet)."""
+        ask = getattr(link, "quiet", None)
+        q = ask() if ask is not None else (False, -1)
+        if q == self._quiet:
+            return
+        if q[0] and not self._quiet[0]:
+            link.quiet_on()
+            self._quiet_ever = True
+        link.engine.mic_quiet(*q)
+        self._quiet = q
 
     def _native_live(self, rate: int):
         """The native pump takes the clean mic at `rate`, or (0) it stopped coming and the
@@ -681,12 +701,13 @@ class DirectMicStream:
             self._stopped()
 
     def _native_drain(self, insert: bool):
-        nat = self._link().engine
+        link = self._link()
+        nat = link.engine
         buf = self._nat_buf
         while True:
             n, seq, end, live = nat.mic_take(buf)
             if n <= 0:
-                return
+                break
             if not live:   # (its own clock: nothing of the mic in it, only time going on)
                 self._render(n, BLOCK)
                 continue
@@ -706,11 +727,32 @@ class DirectMicStream:
                 nat.mic_insert(seq, y)
             self._render(n, BLOCK)
             self._mic_pos = end
+        if not self._quiet_ever:
+            return
+        # what went by while quiet: only counted
+        pk, frames, live_n, blocks, end, nonzero, dead = nat.mic_quiet_take()
+        if live_n:
+            if nonzero:
+                self._zeros_since = None
+            elif self._zeros_since is None:
+                self._zeros_since = time.perf_counter()
+            self._fed_at, self._fed_period = time.perf_counter(), BLOCK_S
+            if end >= 0:
+                self._mic_pos = end
+            try:
+                link.meter(pk, blocks, dead)
+            except Exception:  # noqa: BLE001 - the meter misses those blocks, no more
+                self._log_once("quiet meter")
+        if frames:
+            self._render(frames, frames)
 
     def _native_end(self, drain: bool = True):
         """The native pump stopped: what it took is taken (`drain`), then this goes on from
         the clean-mic frame it stopped at, until it starts again."""
         nat = self._link().engine
+        if self._quiet != (False, -1):   # (back to each block, for whoever runs next)
+            nat.mic_quiet(False)
+            self._quiet = (False, -1)
         pos = nat.mic_stop()
         if drain:
             self._native_drain(insert=False)
@@ -830,7 +872,8 @@ class DirectMicStream:
                 wait = self._wait()
                 # the native pump hands its blocks over every 10 ms: wait for the next one
                 # (or a bit longer) instead of looking every POLL_S
-                if self._nat_on and self._link().engine.mic_wait(NAT_WAIT_S):
+                if self._nat_on and self._link().engine.mic_wait(
+                        QUIET_WAIT_S if self._quiet[0] else NAT_WAIT_S):
                     continue
             except Exception:  # noqa: BLE001 - logged once; the next block is tried as usual
                 self._log_once("pump")
