@@ -1434,7 +1434,21 @@ def test_effects_that_never_delay_the_voice_arent_built_to_ask(panel, monkeypatc
     p.fx.pick("Autotune")               # no mic yet: only the delay readout builds any
     assert p.fx.effects_delay() > 0 and "pitch" in built
     assert "robot" not in built         # its latency() is the base one: always 0
-    assert all(voicefx.REGISTRY[t].latency is not voicefx.Effect.latency for t in built)
+    assert set(built) <= voicefx.native.DELAYS
+
+
+def test_only_the_effects_said_to_delay_the_voice_do():
+    """The readout skips every built-in effect outside native.DELAYS: their C++ twins
+    must really say 0, at the defaults and turned all the way up."""
+    for t in voicefx.native.SLOTS:
+        cls = voicefx.REGISTRY.get(t)
+        if cls is None or t in voicefx.native.DELAYS:
+            continue
+        for pick in (lambda q: q.default, lambda q: q.hi):
+            assert cls(48000, {q.key: pick(q) for q in cls.params}).latency() == 0, t
+    deep = voicefx.REGISTRY["pitch"]
+    assert deep(48000, {**{q.key: q.default for q in deep.params}, "semitones": -5}
+                ).latency() > 0
 
 
 def test_resizing_within_one_column_count_does_no_layout_passes(panel, monkeypatch):
