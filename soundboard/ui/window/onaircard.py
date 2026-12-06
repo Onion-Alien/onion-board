@@ -767,6 +767,10 @@ class OutputBlock(QFrame):
         for panel in self.panels.values():
             panel.lay.invalidate()
             panel.updateGeometry()
+        # (Mute and Stop all's row: its padding under them just changed, so its height)
+        for row, lay in ((self.pair, self.pair_lay), (self.strip_row, self.strip_lay)):
+            lay.invalidate()
+            row.updateGeometry()
         self.box.invalidate()
         layout = self.layout()
         if layout is not None:   # (the card's own height follows at once)

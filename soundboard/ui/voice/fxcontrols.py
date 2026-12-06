@@ -168,6 +168,16 @@ class _NotchSlider(QSlider):
         p.drawLine(QPointF(x, y - 5), QPointF(x, y + 5))
 
 
+def _off_noise(q, v: float) -> float:
+    """v, or the step it is a hair off (under 0.001): a value worked out from saved ones
+    (a splice's 0.615 under Nightcore's 1.3 is 0.7995) shows as the 0.8 it was set to.
+    Saved values have 3 decimals, so none is ever that close to a step without being on it."""
+    if not q.step or q.step < 0.01:
+        return v
+    near = q.clamp(round(q.default + round((v - q.default) / q.step) * q.step, 9))
+    return near if abs(v - near) < 0.0009 else v
+
+
 class ParamSlider(QWidget):
     """One effect setting. Compact (the speed & pitch popup, a sound's effects): name,
     slider and value on one row. Otherwise (the Voice tab's effect cards): name and
@@ -321,7 +331,7 @@ class ParamSlider(QWidget):
         self.slider.blockSignals(True)
         self.slider.setValue(int(round(pos)))
         self.slider.blockSignals(False)
-        self._exact = v
+        self._exact = _off_noise(q, v)
         self._label()
 
     def text(self) -> str:

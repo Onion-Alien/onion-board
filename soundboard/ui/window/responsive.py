@@ -44,7 +44,10 @@ def hold_updates(widget: QWidget):
             widget.setUpdatesEnabled(True)
 
 
-def _visible_layouts(root: QWidget) -> list[QLayout]:
+def _visible_layouts(root: QWidget, hidden: list | None = None) -> list[QLayout]:
+    """The layouts of root and what of it is shown. `hidden` gets the own layout of each
+    hidden part (a tab out of sight): not measured, but what it asks for still counts
+    when a fit is kept (Fitter._start_from_kept)."""
     layouts = []
     direct = Qt.FindChildOption.FindDirectChildrenOnly
     pending = [root]
@@ -54,8 +57,13 @@ def _visible_layouts(root: QWidget) -> list[QLayout]:
         if layout is not None:
             layouts.append(layout)
             layouts.extend(layout.findChildren(QLayout))
-        pending.extend(child for child in widget.findChildren(QWidget, options=direct)
-                       if not child.isWindow() and not child.isHidden())
+        for child in widget.findChildren(QWidget, options=direct):
+            if child.isWindow():
+                continue
+            if not child.isHidden():
+                pending.append(child)
+            elif hidden is not None and child.layout() is not None:
+                hidden.append(child.layout())
     return layouts
 
 
@@ -188,6 +196,7 @@ class Fitter:
         # while fit() runs: the root's layouts (found once, not on every measure) and
         # the last need() (good until a step is applied or undone)
         self._layouts: list[QLayout] | None = None
+        self._hidden: list[QLayout] = []   # hidden parts' own layouts (_visible_layouts)
         self._known: QSize | None = None
         # the window's edge is being dragged (FitControl.live): need() trusts the sizes
         # Qt has cached, a step's touch() having dropped those it changed. Walking and
@@ -352,7 +361,7 @@ class Fitter:
             return None
         self.need()   # (every layout measured afresh)
         asked = []
-        for lay in self._layouts or ():
+        for lay in (*(self._layouts or ()), *self._hidden):
             if not qt_valid(lay):
                 continue
             least = lay.minimumSize()
@@ -374,7 +383,8 @@ class Fitter:
         # found once for the whole fit, not on each need(): with a few hundred pads the
         # search through every widget took longer than the measuring (a step only
         # shows, hides or retitles things, so the layouts stay the same meanwhile)
-        self._layouts = [] if self.live else _visible_layouts(self.root)
+        self._hidden = []
+        self._layouts = [] if self.live else _visible_layouts(self.root, self._hidden)
         self._known = None
         with hold_updates(self.root):
             keep_as = self._start_from_kept(size)
@@ -451,6 +461,7 @@ class Fitter:
             return need
         finally:
             self._layouts = self._known = None
+            self._hidden = []
 
     def compact_count(self) -> int:
         return len(self._at)
