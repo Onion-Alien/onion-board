@@ -29,7 +29,7 @@ import numpy as np
 
 log = logging.getLogger(__name__)
 
-ABI = 20
+ABI = 21
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -237,6 +237,13 @@ def _declare(lib):
         ("ob_mp_resample", [i, vp, i, vp, i, i], i),
         ("ob_mp_hear", [i], None),
         ("ob_mp_howled", [], i),
+        ("ob_mp_rnnoise", [vp, vp, vp], i),
+        ("ob_mp_clean", [i, i, f, c_double, i], None),
+        ("ob_mp_clean_meter", [vp], None),
+        ("ob_mp_clean_run", [vp, i, i, i, i, f, c_double, i], i),
+        ("ob_mp_quiet", [i, i], None),
+        ("ob_mp_quiet_take", [vp], f),
+        ("ob_eng_frames", [i], i64),
         ("ob_howl_new", [i], vp),
         ("ob_howl_free", [vp], None),
         ("ob_howl_reset", [vp], None),
@@ -891,6 +898,50 @@ class NativeEngine:
         if y.ndim != 2 or y.shape[1] != 2:
             return False
         return bool(self.hold.ob_mp_insert(int(seq), y.ctypes.data, len(y)))
+
+    def mic_rnnoise(self, create: int, frame: int, destroy: int) -> bool:
+        """Clean mic's RNNoise for the pump: the loaded rnnoise.dll's rnnoise_create,
+        rnnoise_process_frame and rnnoise_destroy (addresses). False: the pump can't clean."""
+        return bool(self.hold.ob_mp_rnnoise(create, frame, destroy))
+
+    def mic_clean(self, on: bool, strength: int = 2, volume: float = 1.0,
+                  sense: float | None = None, agc: bool = False):
+        """Clean mic run by the pump (strength 0 no network, 1 Light, 2 Normal; Input volume,
+        1 = as it is; Input sensitivity in dB, None automatic; AGC), or off."""
+        self.hold.ob_mp_clean(int(on), int(strength), float(volume),
+                              float("nan") if sense is None else float(sense), int(agc))
+
+    def mic_clean_meter(self) -> tuple[float, float, float]:
+        """While the pump cleans: (the cleaned voice's last peak, the loudest 2.5 ms of the
+        last frame in dB, where the gate opens in dB)."""
+        a = (ctypes.c_float * 3)()
+        self.hold.ob_mp_clean_meter(ctypes.addressof(a))
+        return float(a[0]), float(a[1]), float(a[2])
+
+    def mic_clean_run(self, x: np.ndarray, block: int, fresh: bool, strength: int,
+                      volume: float = 1.0, sense: float | None = None,
+                      agc: bool = False) -> bool:
+        """(Tests) Mono float32 `x` cleaned in place as the pump cleans, `block` at a time."""
+        return int(self.hold.ob_mp_clean_run(
+            x.ctypes.data, len(x), int(block), int(fresh), int(strength), float(volume),
+            float("nan") if sense is None else float(sense), int(agc))) == 0
+
+    def mic_quiet(self, on: bool, obs: int = -1):
+        """Python isn't handed each block (only mic_quiet_take now and then); lane `obs`
+        gets the voice from the pump meanwhile (-1: none)."""
+        self.hold.ob_mp_quiet(int(on), int(obs))
+
+    def mic_quiet_take(self) -> tuple[float, int, int, int, int, bool, int]:
+        """What the pump sent since the last call while quiet: (the mic's peak, frames, of
+        them clean mic, its blocks, the clean-mic frame the last ended at or -1, whether any
+        sample wasn't exactly zero, the mic's dead channel or -1)."""
+        a = (c_int64 * 6)()
+        pk = float(self.hold.ob_mp_quiet_take(ctypes.addressof(a)))
+        return pk, int(a[0]), int(a[1]), int(a[2]), int(a[3]), bool(a[4]), int(a[5])
+
+    def frames(self, lane: int) -> int:
+        """Frames the lane has mixed since it was made (-1: never made): its clock."""
+        return int(self.hold.ob_eng_frames(lane))
 
     def mic_stats(self) -> dict[str, int]:
         a = (c_int64 * 9)()

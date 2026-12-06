@@ -88,6 +88,10 @@ extern "C" int ob_reverb_run(void *state, i64 bytes, const float *x, float *y, i
 extern "C" int ob_reverb_rung_out(void *state, i64 bytes, float floor);
 // native/engine/obvoice.cpp: the voice changer's chain (your voice, run by the pump)
 extern "C" int ob_vc_run(void *chain, float *x, int n);
+extern "C" int ob_tidy_levels(const float *x, i64 n, const i64 *edges, i64 pieces, float *lv);
+extern "C" int ob_tidy_gate(const float *x, float *y, i64 n, const i64 *edges, i64 pieces,
+                            const float *db, const double *decay, double *hist, i64 cap,
+                            i64 *count, double *st, double sense, int gate);
 extern "C" int ob_vc_rate(void *chain);
 // ...its howl guard (howl.HowlGuard), and obdsp.cpp's leveler (sendfx.VoiceLeveler)
 extern "C" void *ob_howl_new(int rate);
@@ -98,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 20;
+constexpr int ABI = 21;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -3174,6 +3178,18 @@ struct Pump {
     // your voice's effects, run here (obvoice.cpp's chain; nullptr: Python's insert or none)
     std::atomic<void *> f_voice{nullptr};
     std::atomic<i64> native_blocks{0};
+    // Clean mic run here (ob_mp_clean: on, before the voice changer), its settings as Python
+    // posts them, and its meters back (ob_mp_clean_meter)
+    std::atomic<int> f_clean{0}, c_strength{2}, c_agc{0};
+    std::atomic<float> c_volume{1.0f};
+    std::atomic<double> c_sense{NAN};
+    // Python isn't handed each block (ob_mp_quiet): nothing of its own reads the mic, so its
+    // thread only looks now and then for how far the pump got and the mic's peak (qa_*).
+    // f_obs: the stream output's lane, fed the voice here meanwhile (-1: none)
+    std::atomic<int> f_quiet{0}, f_obs{-1};
+    std::atomic<i64> qa_frames{0}, qa_live{0}, qa_blocks{0}, qa_mic_end{-1};
+    std::atomic<float> qa_peak{0.0f};
+    std::atomic<int> qa_nonzero{0};
     // the pump's own
     Block pend[PENDING];
     int pstart = 0, pn = 0;
@@ -3269,6 +3285,27 @@ i64 readers_pos() {
 // are written.
 void to_python(const Block &b) {
     Pump &P = g_pump;
+    if (P.f_quiet.load(std::memory_order_acquire)) {   // only counted (ob_mp_quiet_take)
+        P.qa_frames.fetch_add(b.n, std::memory_order_relaxed);
+        if (b.live) {
+            float pk = 0.0f;
+            int nz = 0;
+            for (int i = 0; i < b.n * CH; ++i) {
+                float a = fabsf(b.x[i]);
+                pk = a > pk ? a : pk;
+                nz |= b.x[i] != 0.0f;
+            }
+            float was = P.qa_peak.load(std::memory_order_relaxed);
+            while (pk > was && !P.qa_peak.compare_exchange_weak(was, pk, std::memory_order_relaxed)) {
+            }
+            if (nz)
+                P.qa_nonzero.store(1, std::memory_order_relaxed);
+            P.qa_live.fetch_add(b.n, std::memory_order_relaxed);
+            P.qa_blocks.fetch_add(1, std::memory_order_relaxed);
+            P.qa_mic_end.store(b.mic_end, std::memory_order_release);
+        }
+        return;
+    }
     i64 h = P.qhead.load(std::memory_order_relaxed);
     if (h - P.qtail.load(std::memory_order_acquire) < QCAP) {
         Block &d = P.q[h & (QCAP - 1)];
@@ -3547,6 +3584,216 @@ void hear(const Block &b, int n, int dead) {
     P.hear_was = on;
 }
 
+// ------------------------------------------------------------------ Clean mic, in the pump
+// voicefx.cleanmic.Cleaner at RATE (the pump's rate), Light / Normal / no network ("off"):
+// Input volume, RNNoise 480 frames at a time (Light keeps the mic as it was 12 dB under,
+// lined up), Tidy (the 80 Hz high-pass and the gate: obdsp's ob_tidy_gate) and Agc. What
+// goes out trails what comes in by one frame of silence it starts with, as Python's.
+// Strong (DeepFilterNet) isn't here: Python's Cleaner does that one. RNNoise is the
+// rnnoise.dll Python loaded (ob_mp_rnnoise hands over its functions).
+typedef void *(*RnCreate)(void *);
+typedef float (*RnFrame)(void *, float *, const float *);
+typedef void (*RnDestroy)(void *);
+RnCreate g_rn_create = nullptr;
+RnDestroy g_rn_destroy = nullptr;
+std::atomic<RnFrame> g_rn_frame{nullptr};
+
+constexpr int CL_FRAME = 480, CL_DELAY = 960, CL_PIECES = 4, CL_HIST = 256;
+constexpr float CL_SCALE = 32768.0f;
+constexpr double CL_LIGHT_DRY = 0.25118864315095796;   // 10 ** (-12 / 20)
+constexpr int CL_OFF = 0, CL_LIGHT = 1, CL_NORMAL = 2;
+
+struct CleanCfg {
+    int strength;     // CL_OFF, CL_LIGHT, CL_NORMAL
+    float volume;     // Input volume (1: as it is)
+    double sense;     // Input sensitivity (dB), NaN: automatic
+    int agc;
+};
+
+struct Clean {
+    void *rn = nullptr;                 // its own RNNoise state
+    int fresh = 1;                      // started over at the next block
+    float pend[CL_FRAME];
+    int pn = 0;
+    float dry[CL_DELAY];                // the input the output trails (Light)
+    float fifo[2 * CL_FRAME + BLOCK + 8];
+    int fn = 0;
+    float frame[CL_FRAME], y[CL_FRAME], g[CL_FRAME];
+    double hp_b[3], hp_a[3], hp_z[2];   // Tidy's high-pass (butter(2, 80, "high"))
+    double st[6];                       // Tidy's gate: g, open, held, peak_db, floor_db, open_db
+    double hist[2 * CL_HIST];
+    i64 count = 0, edges[CL_PIECES + 1];
+    double decay[2 * CL_PIECES];
+    float lv[CL_PIECES], db[CL_PIECES];
+    int agc_was = 0, have_level = 0;    // Agc: on, and level_db set (talked once)
+    double level_db = 0.0, gain_db = 0.0, ag = 1.0;
+    std::atomic<float> level{0.0f};     // the cleaned voice's peak (the card's meter)
+    std::atomic<float> peak_db{-120.0f}, open_db{-60.0f};
+};
+
+void clean_reset(Clean &c) {
+    c.fresh = 0;
+    c.pn = 0;
+    memset(c.dry, 0, sizeof c.dry);
+    memset(c.fifo, 0, sizeof(float) * CL_FRAME);   // its first frame: silence
+    c.fn = CL_FRAME;
+    const double k = tan(3.14159265358979323846 * 80.0 / RATE), r2 = sqrt(2.0);
+    const double norm = 1.0 / (1.0 + r2 * k + k * k);
+    c.hp_b[0] = norm, c.hp_b[1] = -2.0 * norm, c.hp_b[2] = norm;
+    c.hp_a[0] = 1.0, c.hp_a[1] = 2.0 * (k * k - 1.0) * norm, c.hp_a[2] = (1.0 - r2 * k + k * k) * norm;
+    c.hp_z[0] = c.hp_z[1] = 0.0;
+    c.st[0] = 1.0, c.st[1] = 0.0, c.st[2] = 0.0, c.st[3] = -120.0, c.st[4] = -70.0, c.st[5] = -60.0;
+    c.count = 0;
+    for (int i = 0; i <= CL_PIECES; ++i)   // (np.linspace(0, 480, 5): whole numbers)
+        c.edges[i] = (i64)i * CL_FRAME / CL_PIECES;
+    for (int i = 0; i < CL_PIECES; ++i) {
+        const double piece = (double)(c.edges[i + 1] - c.edges[i]) / RATE;
+        c.decay[2 * i] = exp(-piece / 0.002);
+        c.decay[2 * i + 1] = exp(-piece / 0.06);
+    }
+    c.agc_was = 0;
+    c.level.store(0.0f, std::memory_order_relaxed);
+    c.peak_db.store(-120.0f, std::memory_order_relaxed);
+    c.open_db.store(-60.0f, std::memory_order_relaxed);
+}
+
+// cleanmic.Agc.run on a frame (y, in place), with Tidy's verdict on it
+void clean_agc(Clean &c, float *y, int n) {
+    const double dt = (double)n / RATE, peak_db = c.st[3];
+    const double PEAK = 0.8912509381337456;   // 10 ** (-1 / 20)
+    if (peak_db > c.st[5]) {   // talking
+        double lv = c.have_level ? c.level_db : peak_db;
+        c.level_db = lv + (peak_db - lv) * (1.0 - exp(-dt / 0.4));
+        c.have_level = 1;
+        double want = -20.0 - c.level_db;
+        want = want < -12.0 ? -12.0 : (want > 18.0 ? 18.0 : want);
+        double tau = want > c.gain_db ? 1.0 : 0.3;
+        c.gain_db = want + (c.gain_db - want) * exp(-dt / tau);
+    }
+    double g = pow(10.0, c.gain_db / 20.0);
+    float pk = 0.0f;
+    for (int i = 0; i < n; ++i)
+        pk = fabsf(y[i]) > pk ? fabsf(y[i]) : pk;
+    if ((double)pk * g > PEAK) {
+        g = PEAK / pk;
+        c.gain_db = 20.0 * log10(g);
+    }
+    float top = 0.0f;
+    for (int i = 0; i < n; ++i) {   // np.linspace(_g, g, n, dtype=float32)
+        double t = n > 1 ? c.ag + (g - c.ag) * (double)i / (double)(n - 1) : c.ag;
+        if (n > 1 && i == n - 1)
+            t = g;
+        y[i] *= (float)t;
+        top = fabsf(y[i]) > top ? fabsf(y[i]) : top;
+    }
+    if (top > PEAK) {   // (the ramp down from a louder gain: not over it either)
+        float s = (float)(PEAK / top);
+        for (int i = 0; i < n; ++i)
+            y[i] *= s;
+        double g2 = c.ag * PEAK / top;
+        g = g < g2 ? g : g2;
+        double gd = 20.0 * log10(g > 1e-6 ? g : 1e-6);
+        c.gain_db = c.gain_db < gd ? c.gain_db : gd;
+    }
+    c.ag = g;
+}
+
+// One whole frame of cleaned samples (y) through Tidy, then Agc, onto the fifo
+void clean_send(Clean &c, const CleanCfg &cf, float *y) {
+    for (int i = 0; i < CL_FRAME; ++i) {   // the high-pass (sosfilt: transposed direct form II)
+        double x = y[i], o = c.hp_b[0] * x + c.hp_z[0];
+        c.hp_z[0] = c.hp_b[1] * x - c.hp_a[1] * o + c.hp_z[1];
+        c.hp_z[1] = c.hp_b[2] * x - c.hp_a[2] * o;
+        y[i] = (float)o;
+    }
+    if (ob_tidy_levels(y, CL_FRAME, c.edges, CL_PIECES, c.lv) == 0) {
+        for (int i = 0; i < CL_PIECES; ++i)
+            c.db[i] = 20.0f * log10f(c.lv[i]);
+        if (c.count + 1 >= CL_HIST) {   // (1.5 s of frames is ~150: never, but kept sound)
+            memmove(c.hist, c.hist + 2, sizeof(double) * 2 * (size_t)(c.count - 1));
+            c.count--;
+        }
+        const int gate = cf.strength != CL_LIGHT || cf.sense == cf.sense;
+        if (ob_tidy_gate(y, c.g, CL_FRAME, c.edges, CL_PIECES, c.db, c.decay, c.hist, CL_HIST,
+                         &c.count, c.st, cf.sense, gate) == 0)
+            memcpy(y, c.g, sizeof(float) * CL_FRAME);
+        c.peak_db.store((float)c.st[3], std::memory_order_relaxed);
+        c.open_db.store((float)c.st[5], std::memory_order_relaxed);
+    }
+    if (cf.agc) {
+        if (!c.agc_was)   // a new Agc: from where Python's starts
+            c.have_level = 0, c.gain_db = 0.0, c.ag = 1.0;
+        clean_agc(c, y, CL_FRAME);
+    }
+    c.agc_was = cf.agc;
+    if (c.fn + CL_FRAME <= (int)(sizeof c.fifo / sizeof(float))) {
+        memcpy(c.fifo + c.fn, y, sizeof(float) * CL_FRAME);
+        c.fn += CL_FRAME;
+    }
+}
+
+// A block of n mono samples (n <= BLOCK) cleaned in place (Cleaner.process)
+void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
+    if (c.fresh)
+        clean_reset(c);
+    RnFrame rn = g_rn_frame.load(std::memory_order_acquire);
+    int net = cf.strength != CL_OFF && rn && c.rn;
+    const float mix = cf.strength == CL_LIGHT ? (float)CL_LIGHT_DRY : 0.0f;
+    for (int i = 0; i < n; ++i) {
+        float v = x[i] * cf.volume;
+        c.pend[c.pn++] = v;
+        if (c.pn < CL_FRAME)
+            continue;
+        c.pn = 0;
+        if (net) {
+            for (int j = 0; j < CL_FRAME; ++j)
+                c.frame[j] = c.pend[j] * CL_SCALE;
+            rn(c.rn, c.frame, c.frame);
+            for (int j = 0; j < CL_FRAME; ++j) {
+                float o = c.frame[j] * (float)(1.0 / CL_SCALE);
+                if (mix != 0.0f)   // Light: some of the mic as it was, lined up with the output
+                    o += c.dry[j] * mix;
+                c.y[j] = o;
+            }
+            memmove(c.dry, c.dry + CL_FRAME, sizeof(float) * (CL_DELAY - CL_FRAME));
+            memcpy(c.dry + CL_DELAY - CL_FRAME, c.pend, sizeof(float) * CL_FRAME);
+        } else {
+            memcpy(c.y, c.pend, sizeof(float) * CL_FRAME);
+        }
+        clean_send(c, cf, c.y);
+    }
+    // n out: what's ready, silence in front of it if the fifo is short
+    int have = c.fn < n ? c.fn : n, lead = n - have;
+    memset(x, 0, sizeof(float) * (size_t)lead);
+    memcpy(x + lead, c.fifo, sizeof(float) * (size_t)have);
+    memmove(c.fifo, c.fifo + have, sizeof(float) * (size_t)(c.fn - have));
+    c.fn -= have;
+    float pk = 0.0f;
+    for (int i = 0; i < n; ++i)
+        pk = fabsf(x[i]) > pk ? fabsf(x[i]) : pk;
+    if (n)
+        c.level.store(pk, std::memory_order_relaxed);
+}
+
+Clean g_clean;   // the pump's
+
+CleanCfg clean_cfg() {
+    Pump &P = g_pump;
+    return {P.c_strength.load(std::memory_order_relaxed), P.c_volume.load(std::memory_order_relaxed),
+            P.c_sense.load(std::memory_order_relaxed), P.c_agc.load(std::memory_order_relaxed)};
+}
+
+// The stream output's lane gets the voice as sent, while Python isn't handed the blocks
+void to_obs(int n) {
+    Pump &P = g_pump;
+    int k = P.f_obs.load(std::memory_order_acquire);
+    if (k < 0 || !lane_ok(k) || !P.f_quiet.load(std::memory_order_acquire))
+        return;
+    Lane *O = lane_if(k);
+    if (O && O->mode.load(std::memory_order_acquire))
+        ring_push(O->rings[RING_MIC], P.voice, n);
+}
+
 // Send the blocks whose voice is ready, or can't wait any longer (`flush`: all of them).
 void emit_ready(bool flush) {
     Pump &P = g_pump;
@@ -3555,7 +3802,10 @@ void emit_ready(bool flush) {
         int n = b.n, src;
         bool ins = P.f_insert.load(std::memory_order_relaxed) != 0;
         void *vc = P.f_voice.load(std::memory_order_acquire);
-        if (vc) {   // the voice changer runs here: nothing to wait for
+        const int cl = P.f_clean.load(std::memory_order_acquire);
+        if (!cl)
+            g_clean.fresh = 1;   // (on again: from scratch, as a new Cleaner)
+        if (vc || cl) {   // Clean mic and / or the voice changer run here: nothing to wait for
             src = SRC_NATIVE;
             P.native_blocks.fetch_add(1, std::memory_order_relaxed);
         } else if (!ins) {
@@ -3582,10 +3832,13 @@ void emit_ready(bool flush) {
                 for (int i = 0; i < n; ++i)
                     P.voice[i * CH + dead] = P.voice[i * CH + 1 - dead];
         }
-        if (src == SRC_NATIVE) {   // VoiceChain.process: the two channels' mean, changed
+        if (src == SRC_NATIVE) {   // VoiceChain.process: the two channels' mean, cleaned, changed
             for (int i = 0; i < n; ++i)
                 P.vmono[i] = (P.voice[i * CH] + P.voice[i * CH + 1]) * 0.5f;
-            ob_vc_run(vc, P.vmono, n);
+            if (cl)
+                clean_run(g_clean, clean_cfg(), P.vmono, n);
+            if (vc)
+                ob_vc_run(vc, P.vmono, n);
             for (int i = 0; i < n; ++i) {
                 float v = finite_f(P.vmono[i]) ? clampf(P.vmono[i], -4.0f, 4.0f) : 0.0f;
                 P.voice[i * CH] = P.voice[i * CH + 1] = v;
@@ -3606,6 +3859,7 @@ void emit_ready(bool flush) {
         if (P.last_src >= 0 && src != P.last_src)
             declick(P.voice, n);
         hear(b, n, dead);
+        to_obs(n);
         P.last_src = src;
         P.last_v[0] = P.voice[(n - 1) * CH];
         P.last_v[1] = P.voice[(n - 1) * CH + 1];
@@ -4834,6 +5088,125 @@ OB_API int ob_mp_voice(void *chain) {
 // Blocks whose voice the pump's chain made.
 OB_API i64 ob_mp_voice_blocks() {
     return mp::g_pump.native_blocks.load(std::memory_order_relaxed);
+}
+
+// Clean mic's RNNoise: the loaded rnnoise.dll's rnnoise_create, rnnoise_process_frame and
+// rnnoise_destroy (voicefx.cleanmic loads it; the DLL stays loaded for the process). The
+// pump's own state is made here, once. 1 = it can clean, 0 = not (a function missing, or no
+// state made).
+OB_API int ob_mp_rnnoise(void *create, void *frame, void *destroy) {
+    using namespace mp;
+    if (!create || !frame || !destroy)
+        return 0;
+    if (!g_rn_create) {
+        g_rn_create = (RnCreate)create;
+        g_rn_destroy = (RnDestroy)destroy;
+        g_clean.rn = g_rn_create(nullptr);
+    }
+    if (!g_clean.rn)
+        return 0;
+    g_rn_frame.store((RnFrame)frame, std::memory_order_release);
+    return 1;
+}
+
+// Clean mic in the pump: on (before your voice's effects, which then run here too or not at
+// all), with its settings: strength 0 no network, 1 Light, 2 Normal; Input volume (1 = as it
+// is); Input sensitivity in dB (NaN: automatic); AGC. Off: Python cleans, if anyone does.
+// Turned on again, it starts over (as a new Cleaner).
+OB_API void ob_mp_clean(int on, int strength, float volume, double sense, int agc) {
+    mp::Pump &P = mp::g_pump;
+    P.c_strength.store(strength < 0 ? 0 : (strength > 2 ? 2 : strength), std::memory_order_relaxed);
+    P.c_volume.store(finite_f(volume) ? clampf(volume, 0.0f, 2.0f) : 1.0f, std::memory_order_relaxed);
+    P.c_sense.store(sense == sense ? clamp_d(sense, -100.0, 0.0) : NAN, std::memory_order_relaxed);
+    P.c_agc.store(agc != 0, std::memory_order_relaxed);
+    P.f_clean.store(on != 0 && mp::g_rn_frame.load(std::memory_order_acquire) != nullptr,
+                    std::memory_order_release);
+}
+
+// Clean mic's meters while the pump cleans: [the cleaned voice's last peak, the loudest
+// 2.5 ms of the last frame (dB), where the gate opens (dB)] (Cleaner.level, gate_db).
+OB_API void ob_mp_clean_meter(float *out) {
+    if (!out)
+        return;
+    out[0] = mp::g_clean.level.load(std::memory_order_relaxed);
+    out[1] = mp::g_clean.peak_db.load(std::memory_order_relaxed);
+    out[2] = mp::g_clean.open_db.load(std::memory_order_relaxed);
+}
+
+// (Tests) n mono samples through a Clean of its own on the caller's thread, as the pump would
+// run them in blocks of `block`: `fresh` starts it over. 0, or -1 (bad arguments, or no
+// RNNoise when a network strength is asked for).
+OB_API int ob_mp_clean_run(float *x, int n, int block, int fresh, int strength, float volume,
+                           double sense, int agc) {
+    using namespace mp;
+    static Clean c;
+    if (!x || n < 0 || block < 1 || block > BLOCK)
+        return -1;
+    if (strength != CL_OFF) {
+        if (!g_rn_create || !g_rn_frame.load(std::memory_order_acquire))
+            return -1;
+        if (fresh && c.rn) {   // (a new Cleaner has a new network state)
+            g_rn_destroy(c.rn);
+            c.rn = nullptr;
+        }
+        if (!c.rn)
+            c.rn = g_rn_create(nullptr);
+        if (!c.rn)
+            return -1;
+    }
+    if (fresh)
+        c.fresh = 1;
+    CleanCfg cf{strength < 0 ? 0 : (strength > 2 ? 2 : strength), volume, sense, agc != 0};
+    for (int i = 0; i < n; i += block)
+        clean_run(c, cf, x + i, n - i < block ? n - i : block);
+    return 0;
+}
+
+// Python isn't handed each block (`on`): nothing of its own reads the mic. Its thread asks
+// now and then how far the pump got (ob_mp_quiet_take); the stream output's lane `obs` (-1:
+// none) gets the voice from the pump meanwhile. Turned off, this returns once the pump has
+// gone round its loop twice since (or 50 ms passed): it no longer writes that lane, Python may.
+OB_API void ob_mp_quiet(int on, int obs) {
+    mp::Pump &P = mp::g_pump;
+    int was_obs = P.f_quiet.load(std::memory_order_acquire) ? P.f_obs.load(std::memory_order_acquire) : -1;
+    P.f_obs.store(on && lane_ok(obs) ? obs : -1, std::memory_order_release);
+    P.f_quiet.store(on != 0, std::memory_order_release);
+    if (was_obs < 0 || (on && obs == was_obs) || P.state.load(std::memory_order_acquire) != mp::RUNNING)
+        return;
+    i64 w0 = P.wakes.load(std::memory_order_acquire);
+    double t0 = mp::now_s();
+    while (P.wakes.load(std::memory_order_acquire) < w0 + 2 && mp::now_s() - t0 < 0.05)
+#if defined(_WIN32)
+        Sleep(1);
+#else
+        { timespec d{0, 1000000}; nanosleep(&d, nullptr); }
+#endif
+}
+
+// (Python's thread, while quiet) What the pump sent since the last call, and zeroed: info[0]
+// frames (clean mic or its own clock: the voices moved on over them), [1] frames of clean
+// mic, [2] its blocks, [3] the clean-mic frame the last ended at (-1: none), [4] 1 if any
+// sample wasn't exactly zero, [5] the mic's dead channel (-1: none). The mic's peak.
+OB_API float ob_mp_quiet_take(i64 *info) {
+    mp::Pump &P = mp::g_pump;
+    if (!info)
+        return 0.0f;
+    info[0] = P.qa_frames.exchange(0, std::memory_order_acq_rel);
+    info[1] = P.qa_live.exchange(0, std::memory_order_acq_rel);
+    info[2] = P.qa_blocks.exchange(0, std::memory_order_acq_rel);
+    info[3] = P.qa_mic_end.exchange(-1, std::memory_order_acq_rel);
+    info[4] = P.qa_nonzero.exchange(0, std::memory_order_acq_rel);
+    info[5] = P.dead;
+    return P.qa_peak.exchange(0.0f, std::memory_order_acq_rel);
+}
+
+// Frames lane `lane` has mixed since it was made (its device's or the pump's), the clock
+// Python moves the sounds on by; -1 for a lane never made.
+OB_API i64 ob_eng_frames(int lane) {
+    if (!lane_ok(lane))
+        return -1;
+    Lane *L = lane_if(lane);
+    return L ? L->frames.load(std::memory_order_relaxed) : -1;
 }
 
 // (Python's thread) The next block of clean mic the pump took, into `x` (BLOCK frames of
