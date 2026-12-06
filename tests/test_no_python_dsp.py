@@ -1,6 +1,6 @@
 """The audio maths lives in native/ (C++). The old Python copies of it (the sounds bus's
-mixers, live effects, stereo pitch shifter, bake and voice effects) were deleted; this keeps them from
-coming back, under their old names or as a new reference folder."""
+mixers, live effects, stereo pitch shifter, bake and voice effects) were deleted; this keeps
+them from coming back, under their old names or as a new reference folder."""
 from __future__ import annotations
 
 import re
