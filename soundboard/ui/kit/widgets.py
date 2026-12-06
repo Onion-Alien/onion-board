@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractButton, QAbstractSlider, QApplication, Q
 from shiboken6 import isValid as qt_valid
 
 from soundboard.sounds import library
+from soundboard.style import textures
 from soundboard.ui.kit import theme
 from soundboard.ui.kit.layouts import (take_out, widget_at)  # noqa: F401
 from soundboard.ui.kit.meters import (EqCurve, LoadingBar, Meter,  # noqa: F401
@@ -146,6 +147,12 @@ class DropdownMenu(QMenu):
 class WindowRoot(QWidget):
     """The main window's page: it paints the theme's window background itself (flat, or
     the Textured accent glow), the same picture opaque widgets copy (PadGrid)."""
+
+    def resizeEvent(self, e):
+        old = e.oldSize()
+        if old.isValid() and old != e.size():
+            textures.discard_glow_size(old.width(), old.height())
+        super().resizeEvent(e)
 
     def paintEvent(self, e):
         p = QPainter(self)

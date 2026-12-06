@@ -179,3 +179,29 @@ def test_paint_glow_cache_keeps_to_its_size_after_a_resize(qapp):
     assert kept <= textures._GLOW_CACHE_BYTES
     assert next(reversed(textures._glow_cache))[:2] == (1340, 1000)
     textures._glow_cache.clear()
+
+
+def test_window_resize_releases_old_background_and_keeps_preview(qapp, monkeypatch):
+    from collections import OrderedDict
+
+    from soundboard.style import textures
+    from soundboard.ui.kit.widgets import WindowRoot
+
+    monkeypatch.setattr(textures, "_glow_cache", OrderedDict())
+    monkeypatch.setattr(theme, "textures_on", True)
+    monkeypatch.setattr(theme, "current_name", "Dark")
+    preview = textures._glow_pixmap(32, 40, 1.0, False, theme.T)
+    window = WindowRoot()
+    try:
+        window.resize(800, 600)
+        window.show()
+        qapp.processEvents()
+        window.grab()
+        assert any(key[:2] == (800, 600) for key in textures._glow_cache)
+        window.resize(900, 600)
+        qapp.processEvents()
+        window.grab()
+        assert {key[:2] for key in textures._glow_cache} == {(32, 40), (900, 600)}
+        assert textures._glow_pixmap(32, 40, 1.0, False, theme.T) is preview
+    finally:
+        window.close()

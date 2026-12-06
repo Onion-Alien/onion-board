@@ -323,6 +323,14 @@ _GLOW_MAX_SIDE = 4096
 _glow_cache: OrderedDict[tuple[int, int, float, bool, str, str], QPixmap] = OrderedDict()
 
 
+def discard_glow_size(width: int, height: int) -> None:
+    """Release the old window background on resize. Keep pictures at other sizes
+    available for surfaces such as the Appearance previews."""
+    for key in list(_glow_cache):
+        if key[:2] == (width, height):
+            del _glow_cache[key]
+
+
 def _paint_glow_direct(p: QPainter, rect, origin: QPointF, width: float, height: float,
                        light: bool, tk: dict[str, str]) -> None:
     side = max(width, height)
