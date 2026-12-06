@@ -405,23 +405,26 @@ class TileGrid(QWidget):
 class _Shown(QWidget):
     """Refresh on show and when the visible page gets an unlock."""
 
-    def __init__(self, on_show):
+    def __init__(self, page: AchievementsPage):
         super().__init__()
-        self._on_show = on_show
+        self._page = page
 
     def showEvent(self, e):
-        self._on_show()
+        self._page.refresh()
         super().showEvent(e)
 
     @Slot(str)
     def unlocked(self, _aid: str):
         if self.isVisible():
-            self._on_show()
+            self._page.refresh()
+        else:
+            # The next search must include the secret's newly revealed name.
+            self._page.dlg.mark_stale(("achievements",))
 
 
 class AchievementsPage(Page):
     def _achievements(self):
-        w = _Shown(self.refresh)
+        w = _Shown(self)
         # Counting can happen on a worker, and one unlock may earn several more.
         # Read the finished counts on the UI thread after the signal returns.
         self.mw.achievepops.earned.connect(w.unlocked, Qt.ConnectionType.QueuedConnection)

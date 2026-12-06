@@ -198,17 +198,22 @@ def test_reopening_keeps_tiles_and_filters_and_shows_new_progress(window, qapp):
     window.setctl.close_settings()
 
 
-def test_search_reads_newly_revealed_names_in_kept_tiles(window):  # noqa: F811
+@pytest.mark.parametrize("reopen", [True, False], ids=["reopen", "switch-page"])
+def test_search_reads_newly_revealed_names_in_kept_tiles(window, qapp, reopen):  # noqa: F811
     ach.attach(window.cfg, today="2026-10-19")
     window.show()
     dlg = window.setctl.open_settings("achievements")
     secret = next(t for t in dlg.ach_tiles if t.a.id == "rise_and_shine")
     assert secret.title.text() == "???"
-    window.setctl.close_settings()
+    if reopen:
+        window.setctl.close_settings()
+    else:
+        dlg.show_page("audio")
     usage.used("egg-bun-woken")
-    assert window.setctl.open_settings("audio") is dlg
-    dlg._apply_search("rise and shine")
-    assert dlg._page_keys[dlg.tabs.currentIndex()] == "achievements"
+    if reopen:
+        assert window.setctl.open_settings("audio") is dlg
+    dlg.search_box.setText("rise and shine")
+    assert process_events(qapp, lambda: dlg._page_keys[dlg.tabs.currentIndex()] == "achievements")
     assert secret in dlg.ach_tiles and secret.isVisibleTo(dlg)
     assert secret.title.text() == texts()["rise_and_shine"][0]
     window.setctl.close_settings()
