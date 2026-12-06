@@ -14,8 +14,7 @@
 Every sample goes through the C++ audio maths (native/dsp/obdsp.cpp, nativedsp): this
 module only designs filters (once per setting) and hands the samples over. Without the
 DLL the filters raise (nativedsp.need): the app is broken then and says so, it doesn't
-quietly run slower maths. The numpy versions it replaced are kept for the tests, in
-soundboard/audio/reference/filters.py.
+quietly run slower maths. There are no numpy versions.
 
 The state is kept in scipy's own layout (transposed direct form II per biquad), so
 `zi` arrays carry over unchanged and blocks join without a seam.
@@ -48,8 +47,8 @@ _plans: dict = {}
 def _plan(kind: str, coeffs: tuple[np.ndarray, ...], dtype) -> nativedsp.Iir:
     """The cached C++ filter for these coefficients. A plain dict (its get / set are
     atomic under the GIL, so the audio thread never waits on a lock); a design that
-    loses a race is simply built twice. `dtype` is part of the key only because the
-    tests swap in reference.filters.plan, whose plans depend on it."""
+    loses a race is simply built twice. `dtype` is part of the key: a plan is built for
+    one sample type."""
     key = (kind, dtype.char) + tuple((c.shape, c.tobytes()) for c in coeffs)
     p = _plans.get(key)
     if p is None:

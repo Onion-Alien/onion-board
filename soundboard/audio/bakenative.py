@@ -2,8 +2,7 @@
 the ob_bake_* calls): the keep-pitch stretch and the per-sample steps around a render
 (int16 <-> float, gain and clip, the ramps where splices meet, a splice's volume line,
 the effects' tail, a copied splice's fades). soundfx, sounds.stream and the splice panel
-call these; there is no Python version (the numpy they replaced is kept for the tests
-in soundboard/audio/reference/bakelegacy.py).
+call these; there is no Python version.
 
 Every call takes C-contiguous float32 (or int16) arrays and works on the array it's
 given where it says "in place"."""

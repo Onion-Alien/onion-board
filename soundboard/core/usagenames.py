@@ -115,11 +115,11 @@ VOICE_SERVERS = ("kokoro", "alltalk", "openedai", "other")
 # the Live controls' tabs (ui/voice/livesetups.py)
 LIVE_TABS = ("sounds", "radio", "apps")
 # the Live controls' sliders and switches (ui/sounds/speedpitch.py; the effects by their
-# livefx.PARAMS keys, "crunch" being Distortion)
+# liveknobs.PARAMS keys, "crunch" being Distortion)
 LIVE_CONTROLS = ("speed", "pitch", "keep-pitch", "redline", "repeat", "reset",
                  *(f"fx-{k}" for k in ("bass", "treble", "muffle", "reverb", "echo", "crunch",
                                           "volume")))
-# their effect presets (audio/livefx.py PRESETS, as dashed words); any other is "other"
+# their effect presets (audio/liveknobs.py PRESETS, as dashed words); any other is "other"
 LIVE_PRESETS = ("nightcore", "slowed-reverb", "bass-boosted", "chipmunk", "deep-voice",
                 "underwater", "other")
 # what was done to a Voice tab recording or an Apps tab saved clip (ui/apps/clipshelf.py)
