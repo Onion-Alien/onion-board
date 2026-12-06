@@ -308,6 +308,69 @@ def full_screen_in_front(user, screen: tuple[int, int, int, int], own) -> int:
     return front if fills_screen(win, screen, style) else 0
 
 
+def moved_on(covered: bool, front: int, own: int, front0: int, ours: bool,
+             input_since: bool) -> bool:
+    """Whether the user has gone on to something else while it loaded: a window they
+    brought up `covered` the card, or `front` (the window they're in) is another
+    program's, not the one in front when the card came up (`front0`: where they
+    started it from, or the installer's window), and they've clicked or typed since.
+    Then the main window doesn't jump in front of them when it's ready."""
+    if covered:
+        return True
+    if not front or front in (own, front0) or ours:
+        return False
+    return input_since
+
+
+def _where_the_user_is(own: int, front0: int, shown_tick: int) -> dict:
+    """moved_on's facts, read from Windows."""
+    import ctypes
+    from ctypes import wintypes as wt
+
+    user = ctypes.windll.user32
+    H = ctypes.c_void_p
+    user.GetWindow.restype = H
+    user.GetWindow.argtypes = [H, wt.UINT]
+    user.GetForegroundWindow.restype = H
+    user.GetWindowRect.argtypes = [H, H]
+    user.IsWindowVisible.argtypes = [H]
+    user.IsIconic.argtypes = [H]
+    user.GetWindowLongW.argtypes = [H, ctypes.c_int]
+    user.GetWindowThreadProcessId.argtypes = [H, H]
+    mine = wt.RECT()
+    user.GetWindowRect(H(own), ctypes.byref(mine))
+    covered = False
+    h = user.GetWindow(H(own), 3)   # GW_HWNDPREV: every window above it, nearest first
+    while h and not covered:
+        r = wt.RECT()
+        cloaked = wt.DWORD(0)
+        try:   # a hidden UWP window (Settings, Calculator) is "visible" but cloaked
+            ctypes.windll.dwmapi.DwmGetWindowAttribute(H(h), 14, ctypes.byref(cloaked), 4)
+        except OSError:
+            pass
+        covered = bool(user.IsWindowVisible(H(h)) and not user.IsIconic(H(h))
+                       and not cloaked.value
+                       and not user.GetWindowLongW(H(h), -20) & 0x8   # not always-on-top
+                       and user.GetWindowRect(H(h), ctypes.byref(r))
+                       and r.left < mine.right and mine.left < r.right
+                       and r.top < mine.bottom and mine.top < r.bottom)
+        h = user.GetWindow(H(h), 3)
+    front = user.GetForegroundWindow() or 0
+    pid = wt.DWORD(0)
+    if front:
+        user.GetWindowThreadProcessId(H(front), ctypes.byref(pid))
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", wt.UINT), ("dwTime", wt.DWORD)]
+
+    last = LASTINPUTINFO(cbSize=ctypes.sizeof(LASTINPUTINFO))
+    user.GetLastInputInfo(ctypes.byref(last))
+    since = (last.dwTime - shown_tick) & 0xFFFFFFFF   # tick counts wrap after 49 days
+    return {"covered": covered, "front": front, "own": own, "front0": front0,
+            "ours": pid.value == ctypes.windll.kernel32.GetCurrentProcessId(),
+            "input_since": 0 < since < 0x80000000}
+
+
 class Splash(QWidget):
     """The Qt splash, for platforms without the native one (the tests' offscreen)."""
 
@@ -329,10 +392,12 @@ class Splash(QWidget):
 
 
 class NativeSplash:
-    """The Windows splash: a click-through, never-activated layered window owned by
-    a thread that draws and shows every frame itself (see the module docstring). It
-    stays on top of ordinary windows, and goes behind a full-screen one (a game) for
-    as long as the user is in it."""
+    """The Windows splash: a layered window owned by a thread that draws and shows
+    every frame itself (see the module docstring). It behaves like any other window
+    (Discord's and Steam's loading screens do the same): it comes up in front without
+    taking the focus (behind a full-screen game the user is in), goes behind whatever
+    the user clicks next, has a button on the taskbar to bring it back, and can be
+    dragged anywhere by the card. There's no title bar: the card is the whole window."""
 
     def __init__(self):
         self._stop = threading.Event()
@@ -341,6 +406,9 @@ class NativeSplash:
         self._leave: float | None = None   # when his goodbye started (time.monotonic)
         self._switch = sys.getswitchinterval()
         self._born = time.monotonic()
+        self._hwnd = 0
+        self._front0 = 0   # the window in front when it came up
+        self._shown_tick = 0   # GetTickCount then: input after it is the user moving on
         sys.setswitchinterval(min(SWITCH_S, self._switch))   # never coarser than the app's
         self._mine = sys.getswitchinterval()
         self._thread = threading.Thread(target=self._run, name="splash", daemon=True)
@@ -373,6 +441,19 @@ class NativeSplash:
         main.py (core/earlystart.py), it was there before app.py tuned it for the audio."""
         if sys.getswitchinterval() == self._mine:
             sys.setswitchinterval(self._switch)
+
+    def in_front(self) -> bool:
+        """Whether the user is still on the loading screen: nothing they clicked since
+        it came up covers it, and they haven't gone to another window. The main window
+        only takes the focus then (app.py); otherwise it shows behind what they're in."""
+        if not self.isVisible() or not self._hwnd:
+            return True
+        try:
+            return not moved_on(**_where_the_user_is(self._hwnd, self._front0,
+                                                     self._shown_tick))
+        except Exception:  # noqa: BLE001 - can't tell: as before, it comes to the front
+            log.debug("splash in_front failed", exc_info=True)
+            return True
 
     def leaving(self) -> bool:
         return self._leave is not None and self._thread.is_alive()
@@ -418,6 +499,7 @@ class NativeSplash:
         user.GetWindowLongW.argtypes = [H, ctypes.c_int]
         user.SetWindowPos.argtypes = [H, H, ctypes.c_int, ctypes.c_int, ctypes.c_int,
                                       ctypes.c_int, wt.UINT]
+        ctypes.windll.kernel32.GetTickCount.restype = wt.DWORD
         gdi.CreateCompatibleDC.restype = H
         gdi.CreateCompatibleDC.argtypes = [H]
         gdi.CreateDIBSection.restype = H
@@ -453,12 +535,54 @@ class NativeSplash:
         x = (wa.left + wa.right) // 2 - w // 2
         y = (wa.top + wa.bottom) // 2 - h // 2
 
-        # WS_EX_LAYERED | TOPMOST | TOOLWINDOW | NOACTIVATE | TRANSPARENT (click-through)
-        ex = 0x80000 | 0x8 | 0x80 | 0x08000000 | 0x20
+        # WS_EX_LAYERED | APPWINDOW (a taskbar button, though it's a bare pop-up)
+        ex = 0x80000 | 0x40000
         hwnd = user.CreateWindowExW(ex, "Static", "Onion Board", 0x80000000,   # WS_POPUP
                                     x, y, w, h, None, None, None, None)
         if not hwnd:
             return
+        WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_ssize_t, H, wt.UINT, wt.WPARAM, wt.LPARAM)
+        user.SetWindowLongPtrW.restype = H
+        user.SetWindowLongPtrW.argtypes = [H, ctypes.c_int, H]
+        user.CallWindowProcW.restype = ctypes.c_ssize_t
+        user.CallWindowProcW.argtypes = [H, H, wt.UINT, wt.WPARAM, wt.LPARAM]
+        user.SetCapture.argtypes = [H]
+        user.GetMessagePos.restype = wt.DWORD
+        base: list = [None]
+        # dragging the card: where the mouse grabbed it, from its top left (None: not held).
+        # Done here rather than as a title bar (HTCAPTION): Windows' own drag runs a loop
+        # of its own that stops the frames, and didn't move a layered window in testing
+        grab: list = [None]
+
+        def proc(hw, m, wp, lp):
+            if m == 0x84:   # WM_NCHITTEST: all of it is the card (a Static is "transparent")
+                return 1   # HTCLIENT
+            if m == 0x10:   # WM_CLOSE (Alt+F4 on it): it goes when the app is up
+                return 0
+            if m in (0x201, 0x200, 0x202, 0x215):
+                at = user.GetMessagePos()   # where the mouse was then, not by now
+                cur = wt.POINT(ctypes.c_short(at & 0xFFFF).value,
+                               ctypes.c_short(at >> 16 & 0xFFFF).value)
+                if m == 0x201:   # WM_LBUTTONDOWN
+                    r = wt.RECT()
+                    user.GetWindowRect(hw, ctypes.byref(r))
+                    grab[0] = (cur.x - r.left, cur.y - r.top)
+                    user.SetCapture(hw)
+                elif m in (0x200, 0x202) and grab[0] is not None:   # moved / let go, held
+                    # SWP_NOSIZE | NOZORDER | NOACTIVATE
+                    user.SetWindowPos(hw, None, cur.x - grab[0][0], cur.y - grab[0][1],
+                                      0, 0, 0x15)
+                    if m == 0x202:   # WM_LBUTTONUP
+                        grab[0] = None
+                        user.ReleaseCapture()
+                elif m == 0x215:   # WM_CAPTURECHANGED: something else took the mouse
+                    grab[0] = None
+                return 0
+            return user.CallWindowProcW(base[0], hw, m, wp, lp)
+
+        wndproc = WNDPROC(proc)   # kept alive by this frame until the window's gone
+        base[0] = user.SetWindowLongPtrW(hwnd, -4, ctypes.cast(wndproc, H))   # GWLP_WNDPROC
+        self._hwnd = hwnd
 
         class BITMAPINFOHEADER(ctypes.Structure):
             _fields_ = [("biSize", wt.DWORD), ("biWidth", wt.LONG), ("biHeight", wt.LONG),
@@ -480,52 +604,99 @@ class NativeSplash:
         # premultiplied BGRA, as GDI wants
         img = QImage(w, h, QImage.Format.Format_ARGB32_Premultiplied)
         nbytes = w * h * 4
-        size, src, dst = wt.SIZE(w, h), wt.POINT(0, 0), wt.POINT(x, y)
+        size, src = wt.SIZE(w, h), wt.POINT(0, 0)
         blend = BLENDFUNCTION(0, 0, 255, 1)   # AC_SRC_OVER, per-pixel alpha
         msg = wt.MSG()
         t0 = time.monotonic()
-        behind: int | None = None   # the full-screen window it sits behind (0: on top)
+
+        def draw() -> bool:
+            """One frame; False once it's done (stopped, or his goodbye is over)."""
+            start = time.monotonic()
+            if self._stop.is_set():
+                return False
+            leaving = None
+            if self._leave is not None:
+                leaving = (start - self._leave) / splashacts.GOODBYE_S
+                if leaving >= 1:
+                    return False
+            img.fill(Qt.GlobalColor.transparent)
+            p = QPainter(img)
+            try:
+                p.scale(k, k)   # drawn at the monitor's real resolution, never stretched
+                paint_frame(p, start - t0, CARD_W, card_h(), k, leaving)
+            finally:
+                p.end()   # never leave img mid-paint: Qt aborts when it's freed
+            ctypes.memmove(bits, bytes(img.constBits()), nbytes)
+            blend.alpha = round(255 * fade(leaving))
+            # where it is now: no position, or a frame would put a dragged card back
+            user.UpdateLayeredWindow(hwnd, None, None, ctypes.byref(size),
+                                     dc, ctypes.byref(src), 0, ctypes.byref(blend), 2)
+            return True
+
         try:
-            while not self._stop.is_set():
+            while True:
                 start = time.monotonic()
-                # never over a game or a full-screen video the user is in: it sits
-                # right behind that window until they leave it, then it's on top again
-                front = full_screen_in_front(user, screen, hwnd)
-                if front != behind:
-                    behind = front
-                    # after `front`, or HWND_TOPMOST; SWP_NOSIZE | NOMOVE | NOACTIVATE
-                    user.SetWindowPos(hwnd, H(front or -1), 0, 0, 0, 0, 0x13)
-                leaving = None
-                if self._leave is not None:
-                    leaving = (start - self._leave) / splashacts.GOODBYE_S
-                    if leaving >= 1:
-                        break
-                img.fill(Qt.GlobalColor.transparent)
-                p = QPainter(img)
-                try:
-                    p.scale(k, k)   # drawn at the monitor's real resolution, never stretched
-                    paint_frame(p, start - t0, CARD_W, card_h(), k, leaving)
-                finally:
-                    p.end()   # never leave img mid-paint: Qt aborts when it's freed
-                ctypes.memmove(bits, bytes(img.constBits()), nbytes)
-                blend.alpha = round(255 * fade(leaving))
-                user.UpdateLayeredWindow(hwnd, None, ctypes.byref(dst), ctypes.byref(size),
-                                         dc, ctypes.byref(src), 0, ctypes.byref(blend), 2)
+                if not draw():
+                    break
                 if not self._up.is_set():
-                    user.ShowWindow(hwnd, 4)   # SW_SHOWNOACTIVATE
+                    self._front0 = user.GetForegroundWindow() or 0
+                    self._shown_tick = ctypes.windll.kernel32.GetTickCount()
+                    user.ShowWindow(hwnd, 4)   # SW_SHOWNOACTIVATE: never takes the focus
+                    # never over a game or a full-screen video the user is in: right
+                    # behind it (SWP_NOSIZE | NOMOVE | NOACTIVATE)
+                    if front := full_screen_in_front(user, screen, hwnd):
+                        user.SetWindowPos(hwnd, H(front), 0, 0, 0, 0, 0x13)
+                    else:   # in front: Windows shows a window that doesn't take the focus
+                        # under the one that has it, so lift it to the top of the
+                        # ordinary windows (on top, then not: it isn't kept there)
+                        user.SetWindowPos(hwnd, H(-1), 0, 0, 0, 0, 0x13)   # HWND_TOPMOST
+                        user.SetWindowPos(hwnd, H(-2), 0, 0, 0, 0, 0x13)   # HWND_NOTOPMOST
+                    _set_icon(user, hwnd, k)
                     self.ok = True
                     self._up.set()
                     if (took := time.monotonic() - self._born) > 1:
                         log.info("loading screen: first frame took %.1f s", took)
-                while user.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):   # PM_REMOVE
-                    user.TranslateMessage(ctypes.byref(msg))
-                    user.DispatchMessageW(ctypes.byref(msg))
-                self._stop.wait(frame_wait(time.monotonic() - start))
+                until = time.monotonic() + frame_wait(time.monotonic() - start)
+                while True:
+                    while user.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):   # PM_REMOVE
+                        user.TranslateMessage(ctypes.byref(msg))
+                        user.DispatchMessageW(ctypes.byref(msg))
+                    left = until - time.monotonic()
+                    # held: the card follows the mouse between frames too
+                    if left <= 0 or self._stop.wait(min(left, 0.008) if grab[0] else left):
+                        break
         finally:
+            self._hwnd = 0
             user.DestroyWindow(hwnd)
             gdi.SelectObject(dc, old)
             gdi.DeleteObject(dib)
             gdi.DeleteDC(dc)
+
+
+def _set_icon(user, hwnd, k: float):
+    """The taskbar button's and Alt+Tab's picture: the logo in the theme's colours,
+    as the main window's is (drawn on a QImage: this runs on the splash's thread)."""
+    from soundboard.ui.kit.logo import ICON_INSET, paint_logo
+    try:
+        for which, px in ((1, 32), (0, 16)):   # ICON_BIG, ICON_SMALL
+            sz = max(16, round(px * k))
+            img = QImage(sz, sz, QImage.Format.Format_ARGB32)
+            img.fill(Qt.GlobalColor.transparent)
+            p = QPainter(img)
+            try:
+                paint_logo(p, QRectF(0, 0, sz, sz), theme.T["accent"],
+                           theme.T.get("accent2", theme.T["accent"]), ICON_INSET)
+            finally:
+                p.end()
+            user.SendMessageW(hwnd, 0x80, which, int(img.toHICON()))   # WM_SETICON
+    except Exception:  # noqa: BLE001 - Windows' default picture then
+        log.debug("splash icon failed", exc_info=True)
+
+
+def in_front() -> bool:
+    """Whether the user is still on the loading screen (NativeSplash.in_front); yes
+    where it can't tell (no splash, the Qt one)."""
+    return not isinstance(_splash, NativeSplash) or _splash.in_front()
 
 
 class _PumpOnImport:
