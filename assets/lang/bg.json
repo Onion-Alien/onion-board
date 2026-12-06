@@ -5773,5 +5773,8 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Звуците ти не могат да се пускат, докато не стартира. Преинсталирането на Onion Board обикновено оправя това.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни „Опиши глас“ в Глас, за да създадеш глас от кратко описание, опитай 20 нови AI гласа и 21 нови офлайн шаблона и виж пълния поток на сигнала в Редактиране на глас.",
   "Repeat": "Повторение",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Звукът, който свири сега, и тези, които пуснеш след него, започват отначало всеки път щом свършат, докато не ги спреш"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Звукът, който свири сега, и тези, които пуснеш след него, започват отначало всеки път щом свършат, докато не ги спреш",
+  "Driver installed": "Драйверът е инсталиран",
+  "Driver not installed": "Драйверът не е инсталиран",
+  "Speaker output": "Изход за високоговорител"
 }

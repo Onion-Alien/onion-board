@@ -5889,5 +5889,8 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Пока он не запустится, твои звуки не могут играть. Переустановка Onion Board обычно это исправляет.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Нажмите «Опиши голос» во вкладке Голос, чтобы собрать голос по короткому описанию, попробуйте 20 новых ИИ-голосов и 21 офлайн-пресет и посмотрите всю цепочку сигнала в Изменить голос.",
   "Repeat": "Повтор",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Звук, который играет сейчас, и те, что ты включишь потом, начинаются заново каждый раз, когда заканчиваются, пока ты их не остановишь"
+  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Звук, который играет сейчас, и те, что ты включишь потом, начинаются заново каждый раз, когда заканчиваются, пока ты их не остановишь",
+  "Driver installed": "Драйвер установлен",
+  "Driver not installed": "Драйвер не установлен",
+  "Speaker output": "Выход динамиков"
 }
