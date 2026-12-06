@@ -16,7 +16,7 @@ import pytest
 
 from soundboard.audio import nativeengine
 from soundboard.audio.engine import Engine
-from soundboard.audio.enginenative import MicPumpLink
+from soundboard.audio.enginenative import LANES, MicPumpLink
 from soundboard.mic import micring as dm
 
 LIBS = nativeengine.load() if nativeengine._path().is_file() else None
@@ -185,6 +185,46 @@ def test_python_waits_for_the_pumps_next_block_instead_of_looking(nat, ring):
     t0 = time.perf_counter()
     nat.mic_wait(0.05)   # stopped: nothing comes, it waits the time out at most
     assert time.perf_counter() - t0 < 0.5
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the wait is Windows' (elsewhere Python looks)")
+def test_quiet_hands_python_no_block_and_switching_loses_or_doubles_none(nat, ring):
+    started(nat, ring)
+    eff = Effect(ring)
+    eff.t.start()
+    buf = np.zeros((nativeengine.MIC_BLOCK, 2), np.float32)
+    seqs, frames = [], [0]
+
+    def drain():
+        while (got := nat.mic_take(buf))[0] > 0:
+            seqs.append(got[1])
+            frames[0] += got[0]
+
+    try:
+        time.sleep(0.2)
+        drain()
+        nat.hold.ob_mp_quiet(1, -1)   # nothing of Python's needs the mic
+        drain()   # (what was queued before)
+        before, wakes, t0 = len(seqs), 0, time.perf_counter()
+        while time.perf_counter() - t0 < 2.0:
+            wakes += nat.lib.ob_mp_wait(80) == 1   # (1: a block came, 0: timed out)
+            drain()
+        assert len(seqs) == before and wakes <= 1   # not one block, not one wake-up
+        pk, quiet = nat.mic_quiet_take()
+        assert quiet >= 1.8 * SR and 0.25 < pk < 0.35   # (the meter: the sine's 0.3)
+        nat.hold.ob_mp_quiet(0, -1)   # Python needs it again: every block from here on
+        time.sleep(0.3)
+        drain()
+        assert len(seqs) - before >= 25
+    finally:
+        eff.stop.set()
+        eff.t.join()
+    nat.mic_stop()
+    drain()
+    pk, rest = nat.mic_quiet_take()
+    assert len(set(seqs)) == len(seqs) and seqs == sorted(seqs)   # none twice
+    assert frames[0] + quiet + rest == ring.write_pos   # every block sent: Python's or counted
+    assert nat.mic_stats()["lost"] == 0
 
 
 def test_an_insert_in_time_is_what_goes_out(nat, ring):
@@ -771,6 +811,7 @@ class Link:
 
     def __init__(self, n, flags=(True, True, None)):
         self.engine, self.okv, self.flags_v, self.ended_n = n, True, flags, 0
+        self.peaks: list[float] = []
 
     def ok(self, starting):
         if starting:
@@ -785,7 +826,9 @@ class Link:
         self.ended_n += 1
         self.engine.close(SEND)
 
-    def track(self, frames):   # (the engine's callback keeps the places: `render` counts them)
+    def track(self, frames, peak=-1.0):   # (the engine's callback keeps the places: `render`
+        if peak >= 0:                     # counts them)
+            self.peaks.append(peak)
         return False
 
 
@@ -836,6 +879,41 @@ def test_the_stream_starts_the_pump_and_starts_it_again_when_it_stops(ring_file,
         w.close()
     assert sum(seen) >= rendered[0] - 2 * B
     assert nat.mic_state() == nativeengine.MIC_OFF
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the wait is Windows' (elsewhere Python looks)")
+def test_quiet_the_stream_never_runs_python_on_the_mic_and_the_voice_still_goes_out(
+        ring_file, nat):
+    seen = []
+
+    def mic(x, rate):
+        seen.append(len(x))
+
+    link = Link(nat, flags=(False, False))   # (no voice effects: nothing to insert)
+    s = dm.DirectMicStream(lambda out, *a: out.fill(0), path=ring_file, mic_callback=mic,
+                           lead_s=0.03, native=link)
+    w = dm.RingWriter(ring_file)
+    eff = Effect(w)
+    try:
+        s.start()
+        eff.t.start()
+        assert wait_for(lambda: s._nat_on and len(seen) > 5)
+        nat.hold.ob_mp_quiet(1, -1)
+        time.sleep(0.1)
+        seen.clear()
+        wp = w.write_pos
+        time.sleep(2.0)
+        assert seen == []   # Python's mic callback: not once
+        assert w.write_pos - wp >= 1.8 * SR   # the voice still went out
+        assert len(link.peaks) >= 10 and max(link.peaks) > 0.25   # the meter still moves
+        assert s.mic_silent_s() == 0.0
+        nat.hold.ob_mp_quiet(0, -1)
+        assert wait_for(lambda: len(seen) >= 20)   # and every block again once it's needed
+    finally:
+        eff.stop.set()
+        eff.t.join()
+        s.close()
+        w.close()
 
 
 def test_the_pump_goes_on_while_the_clean_mic_stops_and_comes_back(ring_file, nat):
@@ -981,15 +1059,44 @@ def test_the_engine_lets_the_pump_play_whatever_is_on(eng):
 def test_the_engine_says_how_your_voice_is_treated(eng):
     link = MicPumpLink(eng)
     eng.voice_chain, eng.voice_level = None, False
-    assert link.flags() == (False, False, None)
+    assert link.flags() == (False, False)
     eng.voice_level = True   # Keep my voice at one volume: the pump's own, no insert
-    assert link.flags()[:2] == (False, False)
+    assert link.flags() == (False, False)
 
     class Chain:
-        active, changes_voice = True, True
+        active, changes_voice, tap = True, True, None
     eng.voice_chain = Chain()
-    eng._mic_dead = 0
-    assert link.flags() == (True, True, 0)
+    assert link.flags() == (True, True)
+
+
+def test_the_pump_hands_python_the_mic_only_while_something_of_pythons_needs_it(eng):
+    link = MicPumpLink(eng)
+    eng.voice_chain = None
+    link.flags()
+    assert eng._nat_quiet == (1, -1)   # nothing of Python's reads it
+    for need, on, off in (("_take", [], None), ("_mic_rec", [], None), ("_mon_fed", True, False),
+                          ("voice_test", True, False), ("mic_check", True, False)):
+        setattr(eng, need, on)   # (mic check / voice test: no headphones' lane for the pump)
+        link.flags()
+        assert eng._nat_quiet == (0, -1), need
+        setattr(eng, need, off)
+        link.flags()
+        assert eng._nat_quiet == (1, -1), need
+
+    class Chain:   # an effect with no C++ twin (or Clean mic Strong): Python's insert
+        active, changes_voice, tap = True, True, None
+    eng.voice_chain = Chain()
+    link.flags()
+    assert eng._nat_quiet[0] == 0
+    eng.voice_chain.active, eng.voice_chain.tap = False, print   # the speech / AI voice tap
+    link.flags()
+    assert eng._nat_quiet[0] == 0
+    eng.voice_chain = None
+    eng.obs_voice, eng.obs_stream = True, object()   # the stream output: the pump feeds it
+    link.flags()
+    assert eng._nat_quiet == (1, LANES["obs"])
+    link.ended()
+    assert eng._nat_quiet == (0, -1)   # (a new pump starts handing each block over)
 
 
 def test_the_engine_leaves_the_direct_send_lane_to_the_pump(eng):

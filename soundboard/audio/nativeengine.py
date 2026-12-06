@@ -242,6 +242,8 @@ def _declare(lib):
         ("ob_mp_clean", [i, i, f, c_double, i], None),
         ("ob_mp_clean_meter", [vp], None),
         ("ob_mp_clean_run", [vp, i, i, i, i, f, c_double, i], i),
+        ("ob_mp_quiet", [i, i], None),
+        ("ob_mp_quiet_take", [vp], f),
         ("ob_eng_frames", [i], i64),
         ("ob_eng_meter", [i, vp], i),
         ("ob_eng_where", [i, vp, i, vp], i),
@@ -840,8 +842,8 @@ class NativeEngine:
         keeps time itself (the board's mic is back on its own device)."""
         return int(self.hold.ob_mp_live())
 
-    def mic_flags(self, insert: bool, changed: bool, dead: int | None):
-        self.hold.ob_mp_flags(int(insert), int(changed), -1 if dead is None else int(dead))
+    def mic_flags(self, insert: bool, changed: bool, dead: int | None = None):
+        self.hold.ob_mp_flags(int(insert), int(changed), -1)   # (the pump finds `dead` itself)
 
     def mic_level(self, tune: np.ndarray | None):
         """Keep my voice at one volume in the pump (sendfx.VoiceLeveler's 9 tuning numbers,
@@ -892,6 +894,12 @@ class NativeEngine:
         info = (c_int64 * 3)()
         n = int(self.hold.ob_mp_take(buf.ctypes.data, len(buf), ctypes.addressof(info)))
         return n, int(info[0]), int(info[1]), bool(info[2])
+
+    def mic_quiet_take(self) -> tuple[float, int]:
+        """(ob_mp_quiet) The mic's peak (-1: no clean mic) and the frames sent since."""
+        info = (c_int64 * 6)()
+        pk = float(self.hold.ob_mp_quiet_take(ctypes.addressof(info)))
+        return pk if info[1] else -1.0, int(info[0])
 
     def mic_insert(self, seq: int, y: np.ndarray) -> bool:
         """The voice effects' version of block `seq`, (n, 2) float32."""

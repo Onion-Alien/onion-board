@@ -155,7 +155,6 @@ class EngineNative:
         direct_mode: int
         voice_chain: Any
         voice_level: bool
-        _mic_dead: int | None
         _mic_rec: Any
         _take: Any
         _mon_fed: bool
@@ -244,6 +243,7 @@ class EngineNative:
         # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
         self._nat_level = False
         self._nat_hear = False
+        self._nat_quiet = (0, -1)   # ob_mp_quiet's last (_native_pump_flags)
         self._nat_gain: float | None = None   # the mic effect's own level last sent (mic_gain)
         # a voice on the sounds, run by each lane's own C++ chain (_native_sound_voice)
         self._nat_sv: tuple | None = None   # (gen, does anything, its VoiceChain or None)
@@ -675,10 +675,13 @@ class EngineNative:
             y = rs(y)
         take.append(y)
 
-    def _native_pump_track(self, frames: int) -> bool:
+    def _native_pump_track(self, frames: int, peak: float = -1.0) -> bool:
         """(the mic effect's feed thread) The native mic pump wrote this stretch of what's
-        sent (the lane keeps the sounds' places: native_places)."""
+        sent (the lane keeps the sounds' places: native_places); `peak`: the mic's (_mic's)."""
         self._cb_seen("main")   # (the stall watch: what's sent is being made)
+        if peak >= 0:
+            self._last_cb["mic"] = time.monotonic()
+            self.level_mic = max(peak, self.level_mic)
         return True
 
     def _native_speed(self) -> float:
@@ -877,10 +880,9 @@ class EngineNative:
         finally:
             nat.lock.release()
 
-    def _native_pump_flags(self) -> tuple[bool, bool, int | None]:
-        """(the voice effects work on the mic, they change your voice, the mic's dead
-        channel): see nativeengine.NativeEngine.mic_flags. The pump is told whether it makes
-        your voice itself (_native_pump_voice) first."""
+    def _native_pump_flags(self) -> tuple[bool, bool]:
+        """(the voice effects work on the mic, they change your voice): see nativeengine.
+        NativeEngine.mic_flags. The pump is told whether it makes your voice itself first."""
         chain = self.voice_chain
         self._native_pump_voice(chain)
         self._native_pump_entry()
@@ -896,7 +898,17 @@ class EngineNative:
             if g != self._nat_gain:
                 nat.mic_gain(g)
                 self._nat_gain = g
-        return insert, changed, self._mic_dead
+            # nothing of Python's reads your voice (EngineBus._mic): the pump stops handing
+            # it each block (quiet), and feeds the stream output itself
+            q = not (self._take is not None or self._mic_rec is not None or self._mon_fed
+                     or ((self.mic_check or self.voice_test) and not self._nat_hear)
+                     or (chain is not None and (getattr(chain, "tap", None) is not None
+                                                or (insert and not self._nat_voice))))
+            q = (int(q), LANES["obs"] if q and self.obs_voice and self.obs_stream else -1)
+            if q != self._nat_quiet:
+                nat.hold.ob_mp_quiet(*q)
+                self._nat_quiet = q
+        return insert, changed
 
     def _native_pump_entry(self):
         """The mic's way in, run by the pump (EngineBus._mic's): Keep my voice at one volume
@@ -1025,6 +1037,7 @@ class EngineNative:
                 nat.mic_level(None)
                 self._nat_level = False
             nat.mic_gain(None)   # (EngineBus._direct_mic_gain sets it again)
+            self._nat_quiet = (0, -1)   # (ob_mp_start: each block to Python)
             self._nat_gain = None
             nat.close(LANES["main"])
 
@@ -1415,14 +1428,14 @@ class MicPumpLink:
     def ok(self, starting: bool) -> bool:
         return self._eng._native_pump_ok(starting)
 
-    def flags(self) -> tuple[bool, bool, int | None]:
+    def flags(self) -> tuple[bool, bool]:
         return self._eng._native_pump_flags()
 
     def ended(self):
         self._eng._native_pump_ended()
 
-    def track(self, frames: int) -> bool:
-        return self._eng._native_pump_track(frames)
+    def track(self, frames: int, peak: float = -1.0) -> bool:
+        return self._eng._native_pump_track(frames, peak)
 
 
 __all__ = ["EngineNative", "LANES", "MicPumpLink", "NativeCopy"]

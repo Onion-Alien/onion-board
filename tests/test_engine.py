@@ -926,7 +926,7 @@ def test_a_real_stereo_mic_is_left_as_it_is():
                       0.1 * np.sin(2 * np.pi * 330 * t)], 1).astype(np.float32)
     for _ in range(30):
         e._mic(block)
-    assert e._mic_dead is None
+    assert e._mic_dead_a[0] == -1
     out = sent[-1]
     assert not np.allclose(out[:, 0], out[:, 1])
 
