@@ -50,7 +50,8 @@ MIC_LIVE_MS = 150           # the clean mic arrived this recently: the board run
 AHEAD_MS = 50               # a tick this far ahead of our clock is still fresh: the effect
                             # wrote it just after we read ours
 POLL_S = 0.002              # how often the feed looks while a block is due (or overdue)
-NAT_WAIT_S = 0.02           # with the native pump: the longest wait for its next block
+NAT_WAIT_S = 0.08           # with the native pump: the longest wait for its next block (or,
+                            # quiet, its checks only: under GAP_NOTE_S and SENT_STALE_S)
 EARLY_S = 0.002             # the feed itself takes the mic: it looks again this long before
                             # the next block is due (blocks come a bit early now and then)
 BLOCK_S = BLOCK / RATE
@@ -686,7 +687,7 @@ class DirectMicStream:
         while True:
             n, seq, end, live = nat.mic_take(buf)
             if n <= 0:
-                return
+                break
             if not live:   # (its own clock: nothing of the mic in it, only time going on)
                 self._render(n, BLOCK)
                 continue
@@ -706,6 +707,11 @@ class DirectMicStream:
                 nat.mic_insert(seq, y)
             self._render(n, BLOCK)
             self._mic_pos = end
+        pk, n = nat.mic_quiet_take()   # (none handed over, quiet: only how far it went)
+        if n:
+            if pk >= 0:
+                self._zeros_since = None if pk else self._zeros_since or time.perf_counter()
+            self._link().track(n, pk)
 
     def _native_end(self, drain: bool = True):
         """The native pump stopped: what it took is taken (`drain`), then this goes on from

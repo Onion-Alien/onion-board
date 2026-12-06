@@ -556,21 +556,19 @@ def test_the_engine_hands_the_pump_a_voice_it_can_make(eng):
     assert not eng._nat_voice
 
 
-def test_python_skips_the_voice_the_pump_makes(eng):
+def test_python_isnt_handed_the_voice_the_pump_makes(eng):
+    from soundboard.audio.enginenative import MicPumpLink
+    link = MicPumpLink(eng)
     chain = voicefx.VoiceChain()
     chain.configure(spec("Ghost"))
+    run_chain(chain, voice(nativeengine.RATE, 0.02), nativeengine.RATE)
     eng.voice_chain, eng.voice_level = chain, False
-    eng.main_stream = object()   # (only "is there one")
-    x = np.stack([voice(nativeengine.RATE, 0.01)] * 2, 1)
-    y = eng._mic_direct(x.copy(), nativeengine.RATE)
-    assert np.abs(y).max() > 0.01   # Python made it (the pump doesn't yet)
-    eng._native_pump_voice(chain)
-    assert eng._nat_voice
-    y = eng._mic_direct(x.copy(), nativeengine.RATE)
-    assert isinstance(y, np.ndarray) and y.shape == x.shape and not y.any()   # never your voice
-    eng.mic_check = True   # something here hears it: Python makes it too
-    y = eng._mic_direct(x.copy(), nativeengine.RATE)
-    assert np.abs(y).max() > 0.01
+    link.flags()
+    assert eng._nat_voice and eng._nat_quiet[0] == 1   # the pump makes it: no block to Python
+    eng.mic_check = True   # something here hears it (no headphones' lane): Python is handed it
+    link.flags()
+    assert eng._nat_quiet[0] == 0
+    link.ended()
 
 
 PHASE2 = ("wobble", "flanger", "wah", "helmet", "shout", "bitcrush", "ringmod", "growl",

@@ -244,7 +244,6 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # each mic channel's recent power and the channel found dead, if one is (the mic's
         # way in: nativeengine.mic_in, kept here between blocks)
         self._mic_pow = np.zeros(2, np.float64)
-        self._mic_dead: int | None = None
         self._mic_dead_a = np.full(1, -1, np.int32)
         self._mon_fed = False        # the mic fed the headphones' lane last block (mic check)
         # Hear what they hear: the headphones play the send mix itself, as the send lane

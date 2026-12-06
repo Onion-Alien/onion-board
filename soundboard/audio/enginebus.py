@@ -94,7 +94,6 @@ class EngineBus:
         _quiet: dict[str, int]
         _mic_pow: np.ndarray
         _mic_dead_a: np.ndarray
-        _mic_dead: int | None
         _mon_fed: bool
         _howl: HowlGuard | None
         _leveler: VoiceLeveler | None
@@ -274,8 +273,6 @@ class EngineBus:
         if indata.dtype != np.float32 or not indata.flags.c_contiguous:
             indata = np.ascontiguousarray(indata, np.float32)
         pk = nat.mic_in(indata, buf, self._mic_pow, self._mic_dead_a)
-        d = int(self._mic_dead_a[0])
-        self._mic_dead = d if d >= 0 else None
         self.level_mic = max(pk, self.level_mic * 0.85)
         if not (want_rec or take is not None or listening or send_main or send_obs):
             # nothing takes your voice: no voice changer or leveler 100 times a second
@@ -294,14 +291,7 @@ class EngineBus:
         pump_hears = direct and getattr(self, "_nat_hear", False)
         heard = x[:, 0].copy() if listening and not pump_hears else None   # (the howl check)
         chain = self.voice_chain
-        others = want_rec or take is not None or (listening and not pump_hears) or send_obs
-        if (direct and getattr(self, "_nat_voice", False) and not others
-                and chain is not None and chain.tap is None):
-            # the native mic pump makes your voice itself (enginenative._native_pump_voice)
-            # and nothing else here wants it: no second run of the effects. Silence, never
-            # your own voice, is what Python has for a block the pump might still take
-            x = np.zeros_like(x)
-        elif chain is not None:   # after the meter: that judges the real mic
+        if chain is not None:   # after the meter: that judges the real mic
             x = chain.process(x, self.rates["mic"])
         if self.voice_level:   # after the voice changer: it levels what's sent
             lv = self._leveler
