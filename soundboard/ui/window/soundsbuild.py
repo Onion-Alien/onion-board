@@ -42,7 +42,7 @@ from soundboard.ui.kit.panel import (
 )
 from soundboard.ui.window.playbackcontrol import CHIPS_GAP
 from soundboard.ui.kit.playbutton import PlayButton
-from soundboard.ui.sounds.livedock import LiveDock, TabCut
+from soundboard.ui.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
 from soundboard.ui.sounds.speedpitch import SpeedPitchButton
 from soundboard.ui.window.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
@@ -580,12 +580,16 @@ class SoundsPageBuild:
         cv = QVBoxLayout(card)
         cv.setContentsMargins(0, 2, 0, 0)
         cv.setSpacing(0)
-        cv.addWidget(mw.live_dock)
-        mw.playing_row.setContentsMargins(12, 6, 12, 0)   # (Flow keeps no margins)
-        cv.addWidget(mw.playing_row)
+        # the card's top line: two pills side by side, Live controls (Sounds tab only)
+        # and Now playing beside it, or under it in a narrow window (livedock.PillRow)
+        top = QWidget()
+        PillRow(top, mw.live_dock, mw.playing_row)
+        # (Flow keeps no margins of its own)
+        mw.playing_row.setContentsMargins(TEXT_PAD, PILL_PAD, PILL_PAD, PILL_PAD)
+        cv.addWidget(top)
         cv.addWidget(f)
         mw.transport = card
-        # the Live controls header as a folder tab on the card (livedock.TabCut)
-        mw._tab_cut = TabCut(card, mw.live_dock.header)
+        # the pills' edges, the window's background round them (livedock.TabCut)
+        mw._tab_cut = TabCut(card, mw.live_dock.header, mw.playing_row)
         mw.playctl._set_pp_icon("play")
         return page
