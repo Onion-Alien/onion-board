@@ -383,7 +383,6 @@
   "Up next": "Als Nächstes",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Als Nächstes: „{name}“ (+{n} weitere) · „Alle stoppen“ leert die Warteschlange",
   "Up next: “{name}” · Stop all clears the queue": "Als Nächstes: „{name}“ · „Alle stoppen“ leert die Warteschlange",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Bis {redline:g}x Tempo und ±{hi:g} HT Tonhöhe",
   "Up to {value} minutes.": "Bis zu {value} Minuten.",
   "Update available": "Update verfügbar",
   "Update now": "Jetzt aktualisieren",
@@ -2203,7 +2202,6 @@
   "Pitch and effects of the radio": "Tonhöhe und Effekte des Radios",
   "The radio": "Das Radio",
   "Unlock silly pitch (±{hi:g} st)": "Verrückte Tonhöhe freischalten (±{hi:g} HT)",
-  "Up to ±{hi:g} st pitch": "Bis ±{hi:g} HT Tonhöhe",
   "No language matches “{text}”": "Keine Sprache passt zu „{text}“",
   "Pick the language Onion Board is shown in": "Wähl die Sprache, in der Onion Board angezeigt wird",
   "Search languages": "Sprachen suchen",
@@ -5826,5 +5824,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Trainiere eine KI-Stimme aus etwa 10 Minuten Clips, lass einen Sound mit der Stimme aus einem 10-Sekunden-Clip sprechen oder lade 41 Kokoro- und 100 Piper-Stimmen, die vorlesen, was du tippst.",
   "Train, copy or download a voice": "Stimme trainieren, kopieren oder laden",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Deine Sounds, das Radio und dein Mikro laufen jetzt in einer neuen Audio-Engine in C++. Ein schweres Spiel oder ein langsamerer PC lässt sie viel seltener aussetzen, und die App braucht weniger CPU und Speicher.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Einstellungen → Speicher zeigt, wie viel Platz deine Sounds brauchen. Dort setzt du ein Limit, wählst die Soundqualität und machst deine Sounds kleiner."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Einstellungen → Speicher zeigt, wie viel Platz deine Sounds brauchen. Dort setzt du ein Limit, wählst die Soundqualität und machst deine Sounds kleiner.",
+  "Up to {hi:g} st higher or lower": "Bis {hi:g} HT höher oder tiefer",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Bis {redline:g}x Tempo und {hi:g} HT höher oder tiefer"
 }

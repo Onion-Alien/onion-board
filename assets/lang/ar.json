@@ -433,7 +433,6 @@
   "Up next": "التالي",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "التالي: “{name}” (+{n} أخرى) · إيقاف الكل يمسح قائمة الانتظار",
   "Up next: “{name}” · Stop all clears the queue": "التالي: “{name}” · إيقاف الكل يمسح قائمة الانتظار",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "حتى سرعة {redline:g}x وحدّة ±{hi:g} st",
   "Up to {value} minutes.": "حتى {value} دقيقة.",
   "Update available": "تحديث متاح",
   "Update now": "حدّث الآن",
@@ -2422,7 +2421,6 @@
   "Pitch and effects of the radio": "حدّة ومؤثرات الراديو",
   "The radio": "الراديو",
   "Unlock silly pitch (±{hi:g} st)": "افتح حدّة مجنونة (±{hi:g} st)",
-  "Up to ±{hi:g} st pitch": "حدّة حتى ±{hi:g} st",
   "No language matches “{text}”": "لا توجد لغة تطابق \"{text}\"",
   "Pick the language Onion Board is shown in": "اختر لغة واجهة Onion Board",
   "Search languages": "بحث في اللغات",
@@ -6290,5 +6288,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "درّب صوت ذكاء اصطناعي من نحو 10 دقائق من المقاطع، أو اجعل صوتًا يقول شيئًا بصوت مقطع مدته 10 ثوانٍ، أو نزّل 41 صوت Kokoro و100 صوت Piper تقرأ ما تكتبه.",
   "Train, copy or download a voice": "درّب صوتًا أو انسخه أو نزّله",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "أصواتك والراديو والمايك تعمل الآن في محرك صوت جديد بلغة C++‏، فاللعبة الثقيلة أو الكمبيوتر الأبطأ يقطعها أقل بكثير، ويستهلك التطبيق معالجًا وذاكرة أقل.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "الإعدادات ← التخزين تعرض كم تشغل أصواتك من مساحة، وتتيح لك وضع حد واختيار جودة الصوت وتصغير الأصوات الموجودة لديك."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "الإعدادات ← التخزين تعرض كم تشغل أصواتك من مساحة، وتتيح لك وضع حد واختيار جودة الصوت وتصغير الأصوات الموجودة لديك.",
+  "Up to {hi:g} st higher or lower": "حدّة أعلى أو أخفض حتى {hi:g} st",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "حتى سرعة {redline:g}x وحدّة أعلى أو أخفض بـ {hi:g} st"
 }
