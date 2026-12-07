@@ -16,6 +16,8 @@ from PySide6.QtGui import (QColor, QFont, QFontMetrics, QImage, QPainter, QPaint
 from PySide6.QtWidgets import (QGridLayout, QLabel, QLayout, QSizePolicy,
                                QVBoxLayout, QWidget)
 
+from shiboken6 import isValid as qt_valid
+
 from soundboard.core import achievements as ach, usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import icons, theme
@@ -271,6 +273,33 @@ class _BadgeState:
         self._owner.update()
 
 
+class _TextLook(QWidget):
+    """Hidden stand-ins for a tile's words: a "section" label and a hint inside an
+    "achtile", styled by the app's style sheet like the labels tiles used to hold. Tiles
+    paint their words in these fonts and colours (one pair for the page, not three
+    labels per tile), so they follow the theme and the font size exactly."""
+
+    def __init__(self, host: QWidget):
+        super().__init__(host)
+        self.setObjectName("achtile")
+        self.hide()
+        self.title = QLabel(self)
+        self.title.setObjectName("section")
+        self.title.setWordWrap(True)
+        self.hint = hint_label("")
+        self.hint.setParent(self)
+
+    @staticmethod
+    def of(host: QWidget) -> tuple[QLabel, QLabel]:
+        look = getattr(host, "_text_look", None)
+        if look is None or not qt_valid(look):
+            look = _TextLook(host)
+            host._text_look = look  # pyright: ignore[reportAttributeAccessIssue] - one per grid, kept on it
+        look.title.ensurePolished()
+        look.hint.ensurePolished()
+        return look.title, look.hint
+
+
 class Tile(QWidget):
     """One achievement: badge, name, what earns it, and its rarity with how far along
     it is or when it was earned; a bar along the bottom while it's on its way.
@@ -302,22 +331,34 @@ class Tile(QWidget):
         self._progress: tuple[float, float, float] | None = None
         self.refresh()
 
+    def _styles(self) -> tuple[QFont, QColor, QFont, QColor]:
+        """The title's and hints' fonts and colours, as the style sheet gives them to a
+        "section" label and a hint in a tile (_TextLook): every theme, every font size."""
+        t, h = _TextLook.of(self.parentWidget() or self)
+        return (t.font(), t.palette().color(t.foregroundRole()),
+                h.font(), h.palette().color(h.foregroundRole()))
+
     def _fonts(self) -> tuple[QFont, QFont]:
-        tf = QFont(self.font())
-        tf.setPointSizeF(10.0)
-        tf.setWeight(QFont.Weight.DemiBold)
-        hf = QFont(self.font())
-        hf.setPointSizeF(8.5)
+        tf, _tc, hf, _hc = self._styles()
         return tf, hf
 
     def _text_heights(self, text_w: int) -> tuple[int, int, int]:
         tf, hf = self._fonts()
         w = max(40, text_w)
         tfm, hfm = QFontMetrics(tf), QFontMetrics(hf)
-        th = tfm.boundingRect(0, 0, w, 1000, self._WRAP, self.title.text()).height()
+        th = (tfm.boundingRect(0, 0, w, 1000, self._WRAP, self.title.text()).height()
+              + self._title_pad())
         wh = hfm.boundingRect(0, 0, w, 1000, self._WRAP, self.what.text()).height()
         sh = hfm.boundingRect(0, 0, w, 1000, self._WRAP, self.status.text()).height()
         return th, wh, sh
+
+    def _title_pad(self) -> int:
+        """The room the style sheet puts above a "section" title (its padding-top): what
+        a styled label one line tall needs over its font's line."""
+        t, _h = _TextLook.of(self.parentWidget() or self)
+        if t.text() != "X":
+            t.setText("X")
+        return max(0, t.heightForWidth(1000) - QFontMetrics(t.font()).height())
 
     def hasHeightForWidth(self) -> bool:
         return True
@@ -333,7 +374,10 @@ class Tile(QWidget):
         return QSize(TILE_W, self.heightForWidth(w))
 
     def minimumSizeHint(self) -> QSize:
-        return QSize(0, self.heightForWidth(TILE_W))
+        # the badge and padding, as the labels' layout gave: the grid's rows take the
+        # words' height for the width they get (heightForWidth), so a minimum measured
+        # at the narrowest width (more lines) left the grid short and squeezed its rows
+        return QSize(0, BADGE + self.PAD * 2)
 
     def refresh(self):
         a = self.a
@@ -412,18 +456,19 @@ class Tile(QWidget):
         # Three text lines (vertically centred to the right of the badge)
         tx = self.PAD + BADGE + self.GAP
         tw = max(1, self.width() - tx - self.PAD)
-        tf, hf = self._fonts()
+        tf, tcol, hf, hcol = self._styles()
         th, wh, sh = self._text_heights(tw)
         total_h = th + self.LINE_GAP + wh + self.LINE_GAP + sh
         ty = max(self.PAD, int((self.height() - total_h) / 2))
 
         p.setFont(tf)
-        p.setPen(QColor(tk.get("heading", tk["text_hi"])))
-        p.drawText(QRect(tx, ty, tw, th + 2), self._WRAP, self.title.text())
+        p.setPen(tcol)
+        pad = self._title_pad()
+        p.drawText(QRect(tx, ty + pad, tw, th - pad + 2), self._WRAP, self.title.text())
         ty += th + self.LINE_GAP
 
         p.setFont(hf)
-        p.setPen(QColor(tk["muted"]))
+        p.setPen(hcol)
         p.drawText(QRect(tx, ty, tw, wh + 2), self._WRAP, self.what.text())
         ty += wh + self.LINE_GAP
         p.drawText(QRect(tx, ty, tw, sh + 2), self._WRAP, self.status.text())

@@ -263,6 +263,13 @@ class _StarSlot(QObject):
     def isHidden(self) -> bool:
         return not self._visible
 
+    def isVisibleTo(self, _ancestor) -> bool:
+        return self._visible
+
+    def geometry(self) -> QRect:
+        """Where it's painted, in the tile."""
+        return self._tile._star_rect()
+
     def setToolTip(self, tip: str):
         self._tip = tip
 
@@ -420,7 +427,7 @@ class VoiceTile(QToolButton):
                 p.setBrush(QColor(theme.T["card"]))
                 p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 11, 11)
         color = "on_accent" if picked else ("accent" if on else "muted")
-        pm = icons.pixmap("star_filled" if on else "star", 16, theme.T[color])
+        pm = icons.pixmap("star_filled" if on else "star", 16, icons.resolve(color))
         x = sr.left() + (sr.width() - 16) // 2
         y = sr.top() + (sr.height() - 16) // 2
         p.drawPixmap(x, y, pm)

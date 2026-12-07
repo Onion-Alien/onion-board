@@ -28,6 +28,8 @@ def test_voicefx_editor_built_lazily_and_preserves_state(qapp):
     fx.ensure_editor()
     assert fx._editor_built
     assert len(fx.findChildren(QWidget)) > before + 500
+    # Recently deleted only shows with something in the bin, as when made up front
+    assert fx.btn_bin.isHidden() == (not fx.store.deleted)
     spec_after = fx.spec()
     assert spec_after["preset"] == "Robot"
     assert spec_after["effects"]["robot"]["on"] is True

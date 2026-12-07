@@ -942,12 +942,15 @@ class VoiceAdvanced(QWidget):
                 assert layout is not None
                 head = layout.findChildren(QHBoxLayout)[0]
                 head.setSpacing(8)
-                head.removeWidget(control.val)
-                control.val.hide()
+                # (raw_head: its name and value are real labels, as the box needs)
+                val, name = control.val, control.name
+                assert isinstance(val, QLabel) and isinstance(name, QLabel)
+                head.removeWidget(val)
+                val.hide()
                 head.addWidget(number)
                 # a long name wraps beside its number box, so a narrow window still fits
-                control.name.setWordWrap(True)
-                control.name.setMinimumWidth(0)
+                name.setWordWrap(True)
+                name.setMinimumWidth(0)
                 head.setStretch(0, 1)
                 number.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
             else:

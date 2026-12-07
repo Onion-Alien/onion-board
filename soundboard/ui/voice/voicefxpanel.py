@@ -513,6 +513,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             savedvoices.KEEP_DAYS))
         self.btn_bin.clicked.connect(self.show_deleted)
         srow.addWidget(self.btn_bin)
+        # (the saved voices were listed before this was made: only with something in it)
+        self.btn_bin.setVisible(bool(self.store.deleted))
         # the voices mixed in on top of this one: a chip each (click: its settings)
         self.mix_strip = QWidget()
         self.mix_strip.setObjectName("effectchips")

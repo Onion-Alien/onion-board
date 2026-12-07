@@ -25,6 +25,9 @@ else:
 
 class VoiceFxCards(_Base):
     if TYPE_CHECKING:   # what VoiceFxPanel has that these use
+        _row_state: Any
+        _row_dict: Any
+        ensure_editor: Any
         _delay_cache: Any
         _device_ms: Any
         _edited: Any

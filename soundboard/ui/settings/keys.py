@@ -3,16 +3,14 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QEvent, QRect, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QGridLayout,
-                               QHBoxLayout, QLabel, QPushButton, QSizePolicy,
-                               QSlider, QWidget)
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (QApplication, QBoxLayout, QCheckBox, QComboBox, QGridLayout,
+                               QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout,
+                               QWidget)
 from shiboken6 import isValid as qt_valid
 
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.pixels import snap_to_pixels
+from soundboard.ui.kit import icons
 from soundboard.ui.sounds import overlay as ovl
 # the actions, how a combo reads and the key picker live in ui/kit/hotkeypick.py (pads and
 # menus use them without loading Settings); here for the page and older imports
@@ -92,19 +90,36 @@ class KeysPage(Page):
         return w
 
     def _hk_row(self, lay, attr, label, desc):
-        holder = _HotkeyRow(label, desc)
+        holder = _HotkeyRow()
+        row = holder.row
+        text = QVBoxLayout()
+        text.setSpacing(0)
+        t = QLabel(label)
+        t.setStyleSheet("font-weight:600;")
+        text.addWidget(t)
+        if desc:
+            d = QLabel(desc)
+            d.setObjectName("hint")
+            d.setWordWrap(True)
+            text.addWidget(d)
+        row.addLayout(text, 1)
         b = QPushButton()
         b.setObjectName("hkbtn")
         b.clicked.connect(lambda __=False, a=attr: self._capture(a))
         # each row's buttons say which hotkey they're for (a screen reader read every
         # row as "Click to set" and "Clear")
         b.setAccessibleName(_("{label} hotkey", label=label))
+        keys = QHBoxLayout()   # the key and its ✕: beside the words, or under them narrow
+        keys.setSpacing(8)
+        keys.addWidget(b)
         x = QPushButton()
         x.setObjectName("small")
         icons.close_button(x, 24)
         x.setAccessibleName(_("Clear the {label} hotkey", label=label))
         x.clicked.connect(lambda __=False, a=attr: self._set_hk(a, ""))
-        holder.set_buttons(b, x)
+        keys.addWidget(x)
+        keys.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        row.addLayout(keys)
         lay.addWidget(holder)
         self.dlg.hk_buttons.setdefault(attr, []).append(b)
 
@@ -287,135 +302,24 @@ class KeysPage(Page):
 
 class _HotkeyRow(QWidget):
     """One hotkey's row: its name and what it does, then its key and ✕ beside them, or
-    under them in a narrow window (beside, the words got a word a line).
-
-    Paints the title and optional description directly (saving 2 QLabels per row,
-    ~40 QWidgets across Hotkeys and Overlay)."""
+    under them in a narrow window (beside, the words got a word a line)."""
 
     NARROW = 420   # px: under this the key goes under the words
-    GAP_WIDE = 16
-    GAP_NARROW = 6
-    _WRAP = int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
-                | Qt.TextFlag.TextWordWrap)
 
-    def __init__(self, label: str = "", desc: str = ""):
+    def __init__(self):
         super().__init__()
-        self._label = label
-        self._desc = desc
-        self.name = f"{label} {desc}".strip()   # indexed by SettingsDialog search
-        sp = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        sp.setHeightForWidth(True)
-        self.setSizePolicy(sp)
-        self.row = QHBoxLayout(self)
+        self.row = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
         self.row.setContentsMargins(0, 0, 0, 0)
-        self.row.setSpacing(8)
-        self._narrow = False
-        self._b: QPushButton | None = None
-        self._x: QPushButton | None = None
-
-    def set_buttons(self, b: QPushButton, x: QPushButton):
-        self._b, self._x = b, x
-        self.row.addStretch(1)
-        self.row.addWidget(b, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.row.addWidget(x, 0, Qt.AlignmentFlag.AlignVCenter)
-        self._sync_margins(max(self.NARROW, self.width()))
-
-    def _fonts(self) -> tuple[QFont, QFont]:
-        tf = QFont(self.font())
-        tf.setWeight(QFont.Weight.DemiBold)
-        df = QFont(self.font())
-        df.setPointSizeF(8.5)
-        return tf, df
-
-    def _buttons_size(self) -> QSize:
-        if self._b is None or self._x is None:
-            return QSize(0, 0)
-        bs, xs = self._b.sizeHint(), self._x.sizeHint()
-        return QSize(bs.width() + 8 + xs.width(), max(bs.height(), xs.height()))
-
-    def _text_block(self, text_w: int) -> tuple[int, int]:
-        tf, df = self._fonts()
-        w = max(40, text_w)
-        th = QFontMetrics(tf).boundingRect(0, 0, w, 1000, self._WRAP, self._label).height()
-        dh = (QFontMetrics(df).boundingRect(0, 0, w, 1000, self._WRAP, self._desc).height()
-              if self._desc else 0)
-        return th, dh
-
-    def _text_width(self, total_w: int) -> int:
-        if total_w < self.NARROW:
-            return max(40, total_w)
-        return max(40, total_w - self._buttons_size().width() - self.GAP_WIDE)
-
-    def _sync_margins(self, width: int):
-        narrow = width < self.NARROW
-        if narrow:
-            th, dh = self._text_block(width)
-            top = th + dh + self.GAP_NARROW
-            self.row.setContentsMargins(0, top, 0, 0)
-            if not self._narrow and self.row.count() == 3:
-                # Move stretch after the buttons so narrow buttons stay left-aligned.
-                self.row.takeAt(0)
-                self.row.addStretch(1)
-        else:
-            self.row.setContentsMargins(0, 0, 0, 0)
-            if self._narrow and self.row.count() == 3:
-                self.row.takeAt(2)
-                self.row.insertStretch(0, 1)
-        self._narrow = narrow
-
-    def hasHeightForWidth(self) -> bool:
-        return True
-
-    def heightForWidth(self, width: int) -> int:
-        bsz = self._buttons_size()
-        th, dh = self._text_block(self._text_width(width))
-        text_h = th + dh
-        if width < self.NARROW:
-            return text_h + self.GAP_NARROW + bsz.height()
-        return max(text_h, bsz.height())
-
-    def sizeHint(self) -> QSize:
-        w = max(self.NARROW, self.width()) if self.width() > 0 else self.NARROW
-        return QSize(w, self.heightForWidth(w))
-
-    def minimumSizeHint(self) -> QSize:
-        bsz = self._buttons_size()
-        return QSize(bsz.width(), max(bsz.height(), 24))
-
-    def changeEvent(self, e):
-        super().changeEvent(e)
-        if e.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
-            self._sync_margins(self.width() or self.NARROW)
-            self.updateGeometry()
-            self.update()
+        self.row.setSpacing(16)
 
     def resizeEvent(self, e):   # noqa: N802 - Qt
         super().resizeEvent(e)
         try:
-            old_m = self.row.contentsMargins().top()
-            self._sync_margins(e.size().width())
-            if self.row.contentsMargins().top() != old_m:
-                self.updateGeometry()
+            way = (QBoxLayout.Direction.TopToBottom if self.width() < self.NARROW
+                   else QBoxLayout.Direction.LeftToRight)
+            if self.row.direction() != way:   # (only when it changes: no resize loop)
+                self.row.setDirection(way)
+                # beside: a clear gap from the words; under: just below them
+                self.row.setSpacing(6 if way == QBoxLayout.Direction.TopToBottom else 16)
         except Exception:  # noqa: BLE001 - never raise from a Qt override
             log.exception("hotkey row: resize")
-
-    def paintEvent(self, _e):
-        tk = theme.tokens()
-        tf, df = self._fonts()
-        tw = self._text_width(self.width())
-        th, dh = self._text_block(tw)
-        total_h = th + dh
-        if self._narrow:
-            y = 0
-        else:
-            y = max(0, (self.height() - total_h) // 2)
-        p = QPainter(self)
-        snap_to_pixels(p)
-        p.setFont(tf)
-        p.setPen(QColor(tk["text"]))
-        p.drawText(QRect(0, y, tw, th + 2), self._WRAP, self._label)
-        if self._desc:
-            p.setFont(df)
-            p.setPen(QColor(tk["muted"]))
-            p.drawText(QRect(0, y + th, tw, dh + 2), self._WRAP, self._desc)
-        p.end()
