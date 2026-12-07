@@ -4,6 +4,8 @@ Changes not released yet are in [changelog.d/](changelog.d/), one file per chang
 
 ## 2.12.0 — 2026-12-07
 
+- Picking Clean mic's Strong for the first time no longer cuts what others hear for a
+  moment right after it downloads: the mic keeps going with Normal until Strong is ready.
 - The player's speed button is now the same size and look as the Repeat button beside it,
   and a long speed label (like "1.25x +2 · FX") is no longer cut off in a narrow window.
 - After removing the virtual cable with Voicemeeter still installed, picking Virtual cable
