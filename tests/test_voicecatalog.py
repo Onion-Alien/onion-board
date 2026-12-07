@@ -404,6 +404,11 @@ def test_an_add_on_from_before_kokoro_says_to_update(qapp, app_dir, monkeypatch)
         assert w.needs.isVisibleTo(w) and w.b_addon.text() == "Update AI voices"
         w.search.setText("kokoro")
         assert [x for x, r in w.rows.items() if r.isVisibleTo(w)] == [k.key]
+        # its button really starts the update (the ⋯ menu's Update is a QAction)
+        started = []
+        monkeypatch.setattr(p, "_install", lambda update=False: started.append(update))
+        w.b_addon.click()
+        assert started == [True] and w.b_addon.isHidden()
         w.close()
     finally:
         p.close()
