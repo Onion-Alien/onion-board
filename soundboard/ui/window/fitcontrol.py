@@ -207,6 +207,7 @@ class FitControl(Controller):
         mw.setMinimumSize(responsive.MIN_SIZE)
         self._settled: set[tuple] = set()   # states tried with nothing back (_settle)
         self._settle_now = False            # ...the next look tries, whatever it finds
+        self._clicked_at: tuple | None = None   # the state a click back in last tried
         self._most: QSize | None = None     # (_note_need)
         self._most_at: tuple | None = None
         self._settle_timer = QTimer(mw, singleShot=True)
@@ -351,7 +352,15 @@ class FitControl(Controller):
                                    or size.height() < MINI_SIZE.height())
 
     def window_activated(self):
-        """Back in the window: one try for anything nothing else told us about."""
+        """Back in the window: one try for anything nothing else told us about. Not
+        again at the same size, tab and parts given way: in a window too small for
+        everything (some part always given way) every click back in, from a game too,
+        fitted the whole window again for nothing, up to 200 ms on a slower PC under
+        load."""
+        key = self._settle_key()
+        if key == self._clicked_at:
+            return
+        self._clicked_at = key
         self._settled.clear()
         self._settle_now = True
         self._queue_settle()
