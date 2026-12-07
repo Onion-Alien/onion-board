@@ -303,6 +303,24 @@ def test_remove_on_the_cable_tab(win, opened, monkeypatch):
     assert not win._cable_gone and used == [1]
 
 
+def test_back_on_the_cable_after_removing_it_never_sends_into_the_gone_one(
+        win, opened, monkeypatch, devices):  # noqa: F811
+    """VB-Cable removed and the PC restarted, Voicemeeter still there: Virtual cable kept
+    the saved "CABLE Input" (its name reads as a cable), so the card said "Not sending"
+    and pointed at the switch already picked. It goes into a virtual output that's there."""
+    real = engine.list_devices
+    monkeypatch.setattr(engine, "list_devices", lambda kind: real(kind) + (
+        [{"name": VM_IN, "index": 90}] if kind == "output" else []))
+    win.routectl.set_route("off")
+    devices["cable"] = False   # gone after the restart
+    win.seg_cable.click()
+    devices_done(win)
+    win.statusctl._update_status()
+    assert win.cfg.route == "cable" and win.cfg.main_device == VM_IN
+    assert opened["main"][-1] == VM_IN
+    assert "Not sending" not in win.mic_line.text()
+
+
 def test_the_guide_only_offers_what_others_can_hear(wizard, devices):  # noqa: F811
     w, wiz = wizard
     devices["cable"] = False
