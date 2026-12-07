@@ -5812,5 +5812,9 @@
   "Driver installed": "Driver installato",
   "Driver not installed": "Driver non installato",
   "Speaker output": "Uscita altoparlanti",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ripeti: la canzone in riproduzione ricomincia ogni volta che finisce, finché non la fermi o non metti un'altra canzone"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ripeti: la canzone in riproduzione ricomincia ogni volta che finisce, finché non la fermi o non metti un'altra canzone",
+  "Download the {language} voice?": "Scaricare la voce in {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "La sua voce non è ancora scaricata ({size} MB). Clicca per scaricarla.",
+  "Voice not downloaded": "Voce non scaricata",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} è scaricato, ma non la voce che lo parla. Scaricarla ora? È un download unico di {size} MB."
 }

@@ -5812,5 +5812,9 @@
   "Driver installed": "Ajuri asennettu",
   "Driver not installed": "Ajuria ei asennettu",
   "Speaker output": "Kaiutinlähtö",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, kunnes pysäytät sen tai soitat toisen kappaleen"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, kunnes pysäytät sen tai soitat toisen kappaleen",
+  "Download the {language} voice?": "Ladataanko kielen {language} ääni?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Sen ääntä ei ole vielä ladattu ({size} Mt). Lataa klikkaamalla.",
+  "Voice not downloaded": "Ääntä ei ladattu",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Kieli {language} on ladattu, mutta ei ääntä, joka puhuu sitä. Ladataanko se nyt? Kertalataus on {size} Mt."
 }

@@ -5928,5 +5928,9 @@
   "Driver installed": "Sterownik zainstalowany",
   "Driver not installed": "Sterownik niezainstalowany",
   "Speaker output": "Wyjście głośników",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, dopóki jej nie zatrzymasz albo nie puścisz innej"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, dopóki jej nie zatrzymasz albo nie puścisz innej",
+  "Download the {language} voice?": "Pobrać głos dla języka {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Jego głos nie jest jeszcze pobrany ({size} MB). Kliknij, aby pobrać.",
+  "Voice not downloaded": "Głos niepobrany",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Język {language} jest pobrany, ale głos, który nim mówi, nie. Pobrać go teraz? To jednorazowe pobranie {size} MB."
 }

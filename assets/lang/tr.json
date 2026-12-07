@@ -5812,5 +5812,9 @@
   "Driver installed": "Sürücü yüklü",
   "Driver not installed": "Sürücü yüklü değil",
   "Speaker output": "Hoparlör çıkışı",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, sen durdurana ya da başka bir şarkı açana kadar"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, sen durdurana ya da başka bir şarkı açana kadar",
+  "Download the {language} voice?": "{language} sesi indirilsin mi?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Sesi henüz indirilmedi ({size} MB). İndirmek için tıklayın.",
+  "Voice not downloaded": "Ses indirilmedi",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} indirildi ama onu konuşan ses indirilmedi. Şimdi indirilsin mi? {size} MB'lık tek seferlik bir indirme."
 }

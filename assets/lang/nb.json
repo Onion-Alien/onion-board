@@ -5812,5 +5812,9 @@
   "Driver installed": "Driver installert",
   "Driver not installed": "Driver ikke installert",
   "Speaker output": "Høyttalerutgang",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Gjenta: sangen som spilles starter på nytt hver gang den slutter, til du stopper den eller spiller en annen sang"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Gjenta: sangen som spilles starter på nytt hver gang den slutter, til du stopper den eller spiller en annen sang",
+  "Download the {language} voice?": "Laste ned stemmen for {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Stemmen er ikke lastet ned ennå ({size} MB). Klikk for å laste den ned.",
+  "Voice not downloaded": "Stemmen er ikke lastet ned",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} er lastet ned, men ikke stemmen som snakker det. Laste den ned nå? Det er en engangsnedlasting på {size} MB."
 }

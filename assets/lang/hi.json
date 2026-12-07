@@ -5812,5 +5812,9 @@
   "Driver installed": "ड्राइवर इंस्टॉल है",
   "Driver not installed": "ड्राइवर इंस्टॉल नहीं है",
   "Speaker output": "स्पीकर आउटपुट",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "दोहराएँ: चल रहा गाना हर बार खत्म होने पर फिर से शुरू होता है, जब तक तुम उसे रोक न दो या कोई दूसरा गाना न चला दो"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "दोहराएँ: चल रहा गाना हर बार खत्म होने पर फिर से शुरू होता है, जब तक तुम उसे रोक न दो या कोई दूसरा गाना न चला दो",
+  "Download the {language} voice?": "{language} की आवाज़ डाउनलोड करें?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "इसकी आवाज़ अभी डाउनलोड नहीं हुई ({size} MB)। डाउनलोड करने के लिए क्लिक करें।",
+  "Voice not downloaded": "आवाज़ डाउनलोड नहीं हुई",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} डाउनलोड हो चुकी है, पर उसे बोलने वाली आवाज़ नहीं। अभी डाउनलोड करें? यह {size} MB का एक बार का डाउनलोड है।"
 }

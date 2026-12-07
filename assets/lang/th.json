@@ -5696,5 +5696,9 @@
   "Driver installed": "ติดตั้งไดรเวอร์แล้ว",
   "Driver not installed": "ยังไม่ได้ติดตั้งไดรเวอร์",
   "Speaker output": "เอาต์พุตลำโพง",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "เล่นซ้ำ: เพลงที่กำลังเล่นจะเริ่มใหม่ทุกครั้งที่จบ จนกว่าคุณจะหยุดหรือเปิดเพลงอื่น"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "เล่นซ้ำ: เพลงที่กำลังเล่นจะเริ่มใหม่ทุกครั้งที่จบ จนกว่าคุณจะหยุดหรือเปิดเพลงอื่น",
+  "Download the {language} voice?": "ดาวน์โหลดเสียงภาษา{language}ไหม?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "ยังไม่ได้ดาวน์โหลดเสียงของภาษานี้ ({size} MB) คลิกเพื่อดาวน์โหลด",
+  "Voice not downloaded": "ยังไม่ได้ดาวน์โหลดเสียง",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "ดาวน์โหลด{language}แล้ว แต่ยังไม่มีเสียงที่พูดภาษานี้ ดาวน์โหลดตอนนี้ไหม? ดาวน์โหลดครั้งเดียว {size} MB"
 }

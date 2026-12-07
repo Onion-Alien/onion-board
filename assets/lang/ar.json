@@ -6276,5 +6276,9 @@
   "Driver installed": "التعريف مثبّت",
   "Driver not installed": "التعريف غير مثبّت",
   "Speaker output": "مخرج السماعة",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، لين توقفها أو تشغّل أغنية ثانية"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، لين توقفها أو تشغّل أغنية ثانية",
+  "Download the {language} voice?": "تنزيل صوت {language}؟",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "صوتها غير منزّل بعد ({size} MB). انقر لتنزيله.",
+  "Voice not downloaded": "الصوت غير منزّل",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} منزّلة، لكن الصوت الذي يتحدث بها غير منزّل. هل تريد تنزيله الآن؟ تنزيل لمرة واحدة بحجم {size} ميغابايت."
 }

@@ -5928,5 +5928,9 @@
   "Driver installed": "Driver instalat",
   "Driver not installed": "Driver neinstalat",
   "Speaker output": "Ieșire difuzor",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetă: melodia care cântă reîncepe de fiecare dată când se termină, până o oprești sau pui altă melodie"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetă: melodia care cântă reîncepe de fiecare dată când se termină, până o oprești sau pui altă melodie",
+  "Download the {language} voice?": "Descarci vocea pentru {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Vocea ei nu e descărcată încă ({size} MB). Dă clic ca s-o descarci.",
+  "Voice not downloaded": "Vocea nu e descărcată",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} e descărcată, dar nu și vocea care o vorbește. O descarci acum? E o descărcare unică de {size} MB."
 }

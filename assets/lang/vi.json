@@ -5696,5 +5696,9 @@
   "Driver installed": "Đã cài trình điều khiển",
   "Driver not installed": "Chưa cài trình điều khiển",
   "Speaker output": "Đầu ra loa",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Lặp lại: bài đang phát sẽ phát lại mỗi khi kết thúc, cho đến khi bạn dừng hoặc phát bài khác"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Lặp lại: bài đang phát sẽ phát lại mỗi khi kết thúc, cho đến khi bạn dừng hoặc phát bài khác",
+  "Download the {language} voice?": "Tải giọng {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Chưa tải giọng của ngôn ngữ này ({size} MB). Bấm để tải.",
+  "Voice not downloaded": "Chưa tải giọng",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Đã tải {language} nhưng chưa có giọng nói ngôn ngữ đó. Tải ngay bây giờ? Tải một lần {size} MB."
 }

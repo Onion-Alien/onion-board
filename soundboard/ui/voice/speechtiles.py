@@ -71,9 +71,15 @@ class SpeechTiles(_Panel):
             b.setIconSize(QSize(TILE_ART, TILE_ART))
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.setProperty("missing", not m.installed)
-            b.set_detail(_("Downloaded") if m.installed else
+            # downloaded, but the voice that speaks it isn't in (its download failed, or
+            # it came before languages had voices): "Downloaded" alone hid that
+            no_voice = self._voice_missing(m)
+            b.set_detail(_("Voice not downloaded") if no_voice else
+                         _("Downloaded") if m.installed else
                          _("{size} MB to download", size=translation.size_mb(m)))
-            b.setToolTip(_("Others hear you in {language}.", language=name) if m.installed
+            b.setToolTip(_("Its voice isn't downloaded yet ({size} MB). Click to download "
+                           "it.", size=translation.size_mb(m)) if no_voice else
+                         _("Others hear you in {language}.", language=name) if m.installed
                          else _("Not downloaded yet ({size} MB). Click to download it.",
                                 size=translation.size_mb(m)))
             b.clicked.connect(lambda __=False, c=code: self._tile_clicked(c))

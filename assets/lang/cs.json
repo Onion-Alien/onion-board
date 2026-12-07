@@ -5928,5 +5928,9 @@
   "Driver installed": "Ovladač nainstalován",
   "Driver not installed": "Ovladač není nainstalován",
   "Speaker output": "Výstup reproduktorů",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Opakovat: hrající písnička začne znovu pokaždé, když skončí, dokud ji nezastavíš nebo nepustíš jinou"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Opakovat: hrající písnička začne znovu pokaždé, když skončí, dokud ji nezastavíš nebo nepustíš jinou",
+  "Download the {language} voice?": "Stáhnout hlas pro jazyk {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Jeho hlas zatím není stažený ({size} MB). Klikni pro stažení.",
+  "Voice not downloaded": "Hlas nestažený",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Jazyk {language} je stažený, ale hlas, který jím mluví, ne. Stáhnout ho teď? Je to jednorázové stažení {size} MB."
 }

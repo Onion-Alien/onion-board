@@ -5928,5 +5928,9 @@
   "Driver installed": "Драйвер установлен",
   "Driver not installed": "Драйвер не установлен",
   "Speaker output": "Выход динамиков",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтор: играющая песня начинается заново каждый раз, когда заканчивается, пока ты её не остановишь или не включишь другую"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтор: играющая песня начинается заново каждый раз, когда заканчивается, пока ты её не остановишь или не включишь другую",
+  "Download the {language} voice?": "Скачать голос для языка «{language}»?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Его голос ещё не скачан ({size} МБ). Нажми, чтобы скачать.",
+  "Voice not downloaded": "Голос не скачан",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Язык «{language}» скачан, а голос, который на нём говорит, нет. Скачать сейчас? Это разовая загрузка на {size} МБ."
 }

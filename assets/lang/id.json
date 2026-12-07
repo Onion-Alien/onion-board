@@ -5696,5 +5696,9 @@
   "Driver installed": "Driver terpasang",
   "Driver not installed": "Driver belum terpasang",
   "Speaker output": "Output speaker",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, sampai kamu menghentikannya atau memutar lagu lain"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, sampai kamu menghentikannya atau memutar lagu lain",
+  "Download the {language} voice?": "Unduh suara {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Suaranya belum diunduh ({size} MB). Klik untuk mengunduhnya.",
+  "Voice not downloaded": "Suara belum diunduh",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} sudah diunduh, tetapi suara yang berbicara bahasa itu belum. Unduh sekarang? Ini unduhan sekali sebesar {size} MB."
 }

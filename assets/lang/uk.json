@@ -5928,5 +5928,9 @@
   "Driver installed": "Драйвер встановлено",
   "Driver not installed": "Драйвер не встановлено",
   "Speaker output": "Вихід динаміків",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтор: пісня, що грає, починається знову щоразу, коли закінчується, поки ти її не зупиниш або не ввімкнеш іншу"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтор: пісня, що грає, починається знову щоразу, коли закінчується, поки ти її не зупиниш або не ввімкнеш іншу",
+  "Download the {language} voice?": "Завантажити голос для мови «{language}»?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Його голос ще не завантажено ({size} МБ). Клацніть, щоб завантажити.",
+  "Voice not downloaded": "Голос не завантажено",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Мову «{language}» завантажено, а голос, що нею говорить, ні. Завантажити зараз? Це одноразове завантаження на {size} МБ."
 }

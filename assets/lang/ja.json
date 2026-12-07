@@ -5696,5 +5696,9 @@
   "Driver installed": "ドライバー導入済み",
   "Driver not installed": "ドライバー未導入",
   "Speaker output": "スピーカー出力",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "リピート：再生中の曲は終わるたびに最初から流れます。止めるか別の曲を再生するまで続きます"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "リピート：再生中の曲は終わるたびに最初から流れます。止めるか別の曲を再生するまで続きます",
+  "Download the {language} voice?": "{language}の音声をダウンロードしますか？",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "音声がまだダウンロードされていません ({size} MB)。クリックでダウンロード。",
+  "Voice not downloaded": "音声未ダウンロード",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language}はダウンロード済みですが、それを話す音声がまだです。今ダウンロードしますか？ {size} MB の 1 回だけのダウンロードです。"
 }

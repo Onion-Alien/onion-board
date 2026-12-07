@@ -5812,5 +5812,9 @@
   "Driver installed": "Πρόγραμμα οδήγησης εγκατεστημένο",
   "Driver not installed": "Δεν εγκαταστάθηκε πρόγραμμα οδήγησης",
   "Speaker output": "Έξοδος ηχείων",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Επανάληψη: το τραγούδι που παίζει ξεκινά ξανά κάθε φορά που τελειώνει, μέχρι να το σταματήσεις ή να βάλεις άλλο τραγούδι"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Επανάληψη: το τραγούδι που παίζει ξεκινά ξανά κάθε φορά που τελειώνει, μέχρι να το σταματήσεις ή να βάλεις άλλο τραγούδι",
+  "Download the {language} voice?": "Λήψη της φωνής για {language};",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Η φωνή της δεν έχει κατέβει ακόμα ({size} MB). Κάνε κλικ για λήψη.",
+  "Voice not downloaded": "Η φωνή δεν έχει κατέβει",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Η γλώσσα {language} έχει κατέβει, αλλά όχι η φωνή που τη μιλά. Να κατέβει τώρα; Είναι μια λήψη {size} MB μία φορά."
 }

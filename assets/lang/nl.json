@@ -5812,5 +5812,9 @@
   "Driver installed": "Stuurprogramma geïnstalleerd",
   "Driver not installed": "Stuurprogramma niet geïnstalleerd",
   "Speaker output": "Luidsprekeruitvoer",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Herhalen: het nummer dat speelt begint opnieuw telkens als het afloopt, tot je het stopt of een ander nummer afspeelt"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Herhalen: het nummer dat speelt begint opnieuw telkens als het afloopt, tot je het stopt of een ander nummer afspeelt",
+  "Download the {language} voice?": "De stem voor {language} downloaden?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "De stem is nog niet gedownload ({size} MB). Klik om hem te downloaden.",
+  "Voice not downloaded": "Stem niet gedownload",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} is gedownload, maar de stem die het spreekt niet. Nu downloaden? Het is een eenmalige download van {size} MB."
 }

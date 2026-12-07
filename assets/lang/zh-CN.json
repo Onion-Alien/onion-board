@@ -5696,5 +5696,9 @@
   "Driver installed": "已安装驱动",
   "Driver not installed": "未安装驱动",
   "Speaker output": "扬声器输出",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "重复：正在播放的歌曲每次结束都会从头再放，直到你停止或播放另一首歌"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "重复：正在播放的歌曲每次结束都会从头再放，直到你停止或播放另一首歌",
+  "Download the {language} voice?": "下载{language}语音吗？",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "它的语音还没下载（{size} MB）。点击下载。",
+  "Voice not downloaded": "语音未下载",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language}已下载，但说这种语言的语音还没有。现在下载吗？只需下载一次，共 {size} MB。"
 }

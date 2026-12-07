@@ -5812,5 +5812,9 @@
   "Driver installed": "Pilote installé",
   "Driver not installed": "Pilote non installé",
   "Speaker output": "Sortie haut-parleur",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Répéter : la chanson en cours recommence à chaque fois qu'elle se termine, jusqu'à ce que tu l'arrêtes ou lances une autre chanson"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Répéter : la chanson en cours recommence à chaque fois qu'elle se termine, jusqu'à ce que tu l'arrêtes ou lances une autre chanson",
+  "Download the {language} voice?": "Télécharger la voix en {language} ?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Sa voix n'est pas encore téléchargée ({size} Mo). Clique pour la télécharger.",
+  "Voice not downloaded": "Voix pas téléchargée",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Le {language} est téléchargé, mais pas la voix qui le parle. La télécharger maintenant ? C'est un téléchargement unique de {size} Mo."
 }

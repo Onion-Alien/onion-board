@@ -5812,5 +5812,9 @@
   "Driver installed": "Drivrutin installerad",
   "Driver not installed": "Drivrutin ej installerad",
   "Speaker output": "Högtalarutgång",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Upprepa: låten som spelas börjar om varje gång den tar slut, tills du stoppar den eller spelar en annan låt"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Upprepa: låten som spelas börjar om varje gång den tar slut, tills du stoppar den eller spelar en annan låt",
+  "Download the {language} voice?": "Ladda ner rösten för {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Rösten är inte nedladdad än ({size} MB). Klicka för att ladda ner den.",
+  "Voice not downloaded": "Rösten är inte nedladdad",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} är nedladdat, men inte rösten som talar det. Ladda ned den nu? Det är en engångsnedladdning på {size} MB."
 }

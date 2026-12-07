@@ -5812,5 +5812,9 @@
   "Driver installed": "Naka-install ang driver",
   "Driver not installed": "Hindi naka-install ang driver",
   "Speaker output": "Output ng speaker",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, hanggang ihinto mo ito o magpatugtog ng ibang kanta"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, hanggang ihinto mo ito o magpatugtog ng ibang kanta",
+  "Download the {language} voice?": "I-download ang boses ng {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Hindi pa na-download ang boses nito ({size} MB). I-click para i-download.",
+  "Voice not downloaded": "Hindi pa na-download ang boses",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "Na-download na ang {language}, pero hindi pa ang boses na nagsasalita nito. I-download na ngayon? Isang beses na {size} MB na download ito."
 }

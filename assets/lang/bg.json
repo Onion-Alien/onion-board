@@ -5812,5 +5812,9 @@
   "Driver installed": "Драйверът е инсталиран",
   "Driver not installed": "Драйверът не е инсталиран",
   "Speaker output": "Изход за високоговорител",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтаряне: песента, която свири, започва отначало всеки път, щом свърши, докато не я спреш или не пуснеш друга песен"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтаряне: песента, която свири, започва отначало всеки път, щом свърши, докато не я спреш или не пуснеш друга песен",
+  "Download the {language} voice?": "Да се изтегли ли гласът за {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Гласът му още не е изтеглен ({size} MB). Щракни, за да го изтеглиш.",
+  "Voice not downloaded": "Гласът не е изтеглен",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} е изтеглен, но гласът, който го говори, не е. Да се изтегли ли сега? Еднократно изтегляне от {size} MB."
 }

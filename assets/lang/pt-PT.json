@@ -5812,5 +5812,9 @@
   "Driver installed": "Controlador instalado",
   "Driver not installed": "Controlador não instalado",
   "Speaker output": "Saída de altifalante",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetir: a música a tocar recomeça sempre que acaba, até a parares ou pores outra música"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetir: a música a tocar recomeça sempre que acaba, até a parares ou pores outra música",
+  "Download the {language} voice?": "Transferir a voz em {language}?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "A voz ainda não foi transferida ({size} MB). Clica para a transferir.",
+  "Voice not downloaded": "Voz não transferida",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "{language} já foi transferido, mas não a voz que fala essa língua. Transferir agora? É uma transferência única de {size} MB."
 }

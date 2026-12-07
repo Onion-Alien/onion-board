@@ -5812,5 +5812,9 @@
   "Driver installed": "Illesztőprogram telepítve",
   "Driver not installed": "Illesztőprogram nincs telepítve",
   "Speaker output": "Hangszóró kimenet",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ismétlés: a szóló dal minden alkalommal újraindul, amikor véget ér, amíg le nem állítod vagy másik dalt nem indítasz"
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ismétlés: a szóló dal minden alkalommal újraindul, amikor véget ér, amíg le nem állítod vagy másik dalt nem indítasz",
+  "Download the {language} voice?": "Letöltöd a(z) {language} hangot?",
+  "Its voice isn't downloaded yet ({size} MB). Click to download it.": "A hangja még nincs letöltve ({size} MB). Kattints a letöltéshez.",
+  "Voice not downloaded": "A hang nincs letöltve",
+  "{language} is downloaded, but not the voice that speaks it. Download it now? It's a one-time {size} MB download.": "A(z) {language} le van töltve, de az ezen beszélő hang nincs. Letöltöd most? Egyszeri {size} MB-os letöltés."
 }
