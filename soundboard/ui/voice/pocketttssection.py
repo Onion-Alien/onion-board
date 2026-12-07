@@ -496,7 +496,8 @@ class ClipVoicesSection(SourceSection):
         else:
             busy.toast(self.window(), html.escape(_(
                 "Install failed: {error}. Press it again to retry.",
-                error=err or self._last_line[-160:] or _("it stopped")).strip()), "error")
+                error=errors.inside(err or self._last_line[-160:] or _("it stopped"))).strip()),
+                "error")
 
     def _remove_addon(self):
         if self._installing or self.module is None:

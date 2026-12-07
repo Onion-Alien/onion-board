@@ -493,7 +493,7 @@ class TrainSection(SourceSection):
         else:
             busy.toast(self, html.escape(_(
                 "⚠ Install failed: {error}. Press it again to retry.",
-                error=err or self._last_line[-160:]).removeprefix("⚠ ")), "error")
+                error=errors.inside(err or self._last_line[-160:])).removeprefix("⚠ ")), "error")
 
     def _remove(self):
         m = self.control.module
