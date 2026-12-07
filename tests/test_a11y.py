@@ -118,17 +118,17 @@ def test_the_eq_preset_box_has_a_name_once_unfolded(window):
 
 def test_the_sounds_page_and_the_hear_switch_have_names(window, qapp):
     """The Sounds page takes the focus when switched to (its Ctrl+V), and a narrow
-    window blanks the Hear what they hear switch's words: both still have a name."""
+    window blanks the Hear mic output switch's words: both still have a name."""
     assert window.sounds_page.accessibleName() == "Sounds"
     b = window.btn_check
     b.setText("")   # what a narrow window does
-    assert b.accessibleName() == "Hear what they hear"
+    assert b.accessibleName() == "Hear mic output"
     b.setChecked(True)
     qapp.processEvents()
-    assert b.accessibleName() == "Stop hearing it"
+    assert b.accessibleName() == "Stop listening"
     b.setChecked(False)
     qapp.processEvents()
-    assert b.accessibleName() == "Hear what they hear"
+    assert b.accessibleName() == "Hear mic output"
 
 
 def test_every_tab_stop_in_settings_has_a_name(window):
