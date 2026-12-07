@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from PySide6.QtCore import QCoreApplication, QEvent, QMargins, QPoint
-from PySide6.QtWidgets import (QApplication, QDialog, QLabel, QLayout,
+from PySide6.QtCore import QCoreApplication, QEvent, QMargins
+from PySide6.QtWidgets import (QDialog, QLabel, QLayout,
                                QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
@@ -75,18 +75,19 @@ class CustomVoices(QDialog):
             lay.invalidate()
 
     def open_by(self, button: QWidget):
-        """Open under `button` (its right edge with the button's): the button sits at
-        the right end of the AI voices card. A hidden button: the window's middle."""
+        """Open in the middle of `button`'s window, as the app's other dialogs do. (It
+        opened under the button, its right edge with the button's: from the + card on
+        the left of AI voices that put it over the sidebar, half off the window.)"""
         self._check()
         self._style_again()
         self.adjustSize()
-        if button.isVisible():
-            at = button.mapToGlobal(QPoint(button.width(), button.height() + 6))
-            screen = fit.screen_room(QApplication.screenAt(at), button)
-            x = min(max(screen.left(), at.x() - self.width()), screen.right() - self.width() + 1)
-            y = min(at.y(), screen.bottom() - self.height() + 1)
-            self.move(x, max(screen.top(), y))
         self.open()
+        win = button.window()
+        if win.isVisible():   # (after open(): showing it can still widen it a little)
+            g = self.frameGeometry()
+            g.moveCenter(win.frameGeometry().center())
+            self.move(g.topLeft())
+            fit.move_on_screen(self)
         self.raise_()
 
 
