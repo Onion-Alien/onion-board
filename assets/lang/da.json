@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Træn en AI-stemme ud fra cirka 10 minutters klip, få en lyd til at sige noget med stemmen fra et klip på 10 sekunder, eller hent 41 Kokoro- og 100 Piper-stemmer, der læser det op, du skriver.",
   "Train, copy or download a voice": "Træn, kopiér eller hent en stemme",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Dine lyde, radioen og din mikrofon kører nu i en ny lydmotor i C++, så et tungt spil eller en langsommere pc får dem til at falde meget mindre ud, og appen bruger mindre CPU og hukommelse.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Indstillinger → Lagring viser, hvor meget plads dine lyde fylder, og lader dig sætte en grænse, vælge lydkvaliteten og gøre de lyde, du har, mindre."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Indstillinger → Lagring viser, hvor meget plads dine lyde fylder, og lader dig sætte en grænse, vælge lydkvaliteten og gøre de lyde, du har, mindre.",
+  "In your Favorites. Press {key} to take it out.": "I dine Favoritter. Tryk på {key} for at fjerne den.",
+  "Press {key} to add it to your Favorites.": "Tryk på {key} for at føje den til Favoritter."
 }

@@ -5942,5 +5942,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Natrénuj AI hlas z asi 10 minut klipů, nech zvuk něco říct hlasem z 10sekundového klipu, nebo stáhni 41 hlasů Kokoro a 100 hlasů Piper, které čtou, co napíšeš.",
   "Train, copy or download a voice": "Natrénuj, zkopíruj nebo stáhni hlas",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Tvoje zvuky, rádio a mikrofon teď běží v novém zvukovém enginu v C++, takže náročná hra nebo pomalejší PC je přerušuje mnohem méně a aplikace bere méně CPU a paměti.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Nastavení → Úložiště ukazuje, kolik místa tvoje zvuky zabírají, a nechá tě nastavit limit, vybrat kvalitu zvuku a zmenšit zvuky, které už máš."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Nastavení → Úložiště ukazuje, kolik místa tvoje zvuky zabírají, a nechá tě nastavit limit, vybrat kvalitu zvuku a zmenšit zvuky, které už máš.",
+  "In your Favorites. Press {key} to take it out.": "Je v Oblíbených. Stiskni {key} a odebereš ho.",
+  "Press {key} to add it to your Favorites.": "Stiskni {key} a přidáš ho do Oblíbených."
 }

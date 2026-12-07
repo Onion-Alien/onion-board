@@ -174,6 +174,8 @@ class VoiceFxSaved(_Base):
         if key:
             m.addAction(icons.icon("close"), _("Clear hotkey"),
                         lambda: self.hotkey_cleared.emit(name))
+        if (tile := self._tile.get(name)) is not None:
+            tile.add_star_action(m)
         if name in self.store.voices:
             m.addSeparator()
             m.addAction(icons.icon("edit"), _("Rename"), lambda: self.rename_voice(name))

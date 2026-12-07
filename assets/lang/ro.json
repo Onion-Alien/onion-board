@@ -5942,5 +5942,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Antrenează o voce AI din aproximativ 10 minute de clipuri, fă un sunet să spună ceva cu vocea dintr-un clip de 10 secunde sau descarcă 41 de voci Kokoro și 100 de voci Piper care citesc ce scrii.",
   "Train, copy or download a voice": "Antrenează, copiază sau descarcă o voce",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Sunetele tale, radioul și microfonul merg acum printr-un nou motor audio în C++, așa că un joc greu sau un PC mai lent le întrerupe mult mai rar, iar aplicația folosește mai puțin CPU și memorie.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Setări → Stocare arată cât loc ocupă sunetele tale și te lasă să pui o limită, să alegi calitatea sunetului și să micșorezi sunetele pe care le ai deja."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Setări → Stocare arată cât loc ocupă sunetele tale și te lasă să pui o limită, să alegi calitatea sunetului și să micșorezi sunetele pe care le ai deja.",
+  "In your Favorites. Press {key} to take it out.": "Este în Favorite. Apasă {key} ca s-o scoți.",
+  "Press {key} to add it to your Favorites.": "Apasă {key} ca s-o adaugi la Favorite."
 }

@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Kouluta tekoälyääni noin 10 minuutin klipeistä, anna äänen sanoa jotain 10 sekunnin klipin äänellä tai lataa 41 Kokoro- ja 100 Piper-ääntä, jotka lukevat kirjoittamasi.",
   "Train, copy or download a voice": "Kouluta, kopioi tai lataa ääni",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Äänesi, radio ja mikkisi kulkevat nyt uuden, C++:lla tehdyn äänimoottorin kautta, joten raskas peli tai hitaampi PC katkoo niitä paljon harvemmin, ja sovellus vie vähemmän suoritinta ja muistia.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Asetukset → Tallennustila näyttää, paljonko tilaa äänesi vievät. Siellä voit asettaa rajan, valita äänenlaadun ja pienentää jo olemassa olevia ääniä."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Asetukset → Tallennustila näyttää, paljonko tilaa äänesi vievät. Siellä voit asettaa rajan, valita äänenlaadun ja pienentää jo olemassa olevia ääniä.",
+  "In your Favorites. Press {key} to take it out.": "Suosikeissasi. Poista se painamalla {key}.",
+  "Press {key} to add it to your Favorites.": "Lisää se suosikkeihin painamalla {key}."
 }

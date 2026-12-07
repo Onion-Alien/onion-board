@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Treina uma voz de IA com cerca de 10 minutos de clipes, faz um som falar com a voz de um clipe de 10 segundos, ou transfere 41 vozes Kokoro e 100 vozes Piper que leem o que escreves.",
   "Train, copy or download a voice": "Treina, copia ou transfere uma voz",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Os teus sons, o rádio e o teu microfone correm agora num novo motor de áudio em C++: um jogo pesado ou um PC mais lento corta-os muito menos, e a app usa menos CPU e memória.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Definições → Armazenamento mostra quanto espaço os teus sons ocupam e deixa-te definir um limite, escolher a qualidade do som e encolher os sons que já tens."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Definições → Armazenamento mostra quanto espaço os teus sons ocupam e deixa-te definir um limite, escolher a qualidade do som e encolher os sons que já tens.",
+  "In your Favorites. Press {key} to take it out.": "Está nos teus Favoritos. Carrega em {key} para tirar.",
+  "Press {key} to add it to your Favorites.": "Carrega em {key} para adicionar aos Favoritos."
 }

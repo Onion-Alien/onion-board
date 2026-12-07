@@ -5942,5 +5942,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Обучи ИИ-голос по примерно 10 минутам клипов, заставь звук сказать что-то голосом из 10-секундного клипа или скачай 41 голос Kokoro и 100 голосов Piper, которые читают то, что ты пишешь.",
   "Train, copy or download a voice": "Обучи, скопируй или скачай голос",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Твои звуки, радио и микрофон теперь работают на новом аудиодвижке на C++, так что тяжёлая игра или более медленный ПК обрывает их гораздо реже, а приложение тратит меньше ЦП и памяти.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Хранилище показывает, сколько места занимают твои звуки, и даёт задать лимит, выбрать качество звука и ужать уже добавленные звуки."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Хранилище показывает, сколько места занимают твои звуки, и даёт задать лимит, выбрать качество звука и ужать уже добавленные звуки.",
+  "In your Favorites. Press {key} to take it out.": "В Избранном. Нажми {key}, чтобы убрать.",
+  "Press {key} to add it to your Favorites.": "Нажми {key}, чтобы добавить в Избранное."
 }

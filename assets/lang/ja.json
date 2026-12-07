@@ -5710,5 +5710,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "約10分のクリップからAIボイスをトレーニングしたり、10秒のクリップの声でサウンドにしゃべらせたり、入力した文字を読み上げるKokoro 41種とPiper 100種の声をダウンロードできます。",
   "Train, copy or download a voice": "声をトレーニング、コピー、ダウンロード",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "サウンド、ラジオ、マイクが新しいC++オーディオエンジンで動くようになりました。重いゲームや遅めのPCでも途切れがぐっと減り、アプリのCPUとメモリの使用量も減ります。",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "設定 → ストレージで、サウンドが使っている容量を確認できます。上限の設定、音質の選択、今あるサウンドの縮小もここでできます。"
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "設定 → ストレージで、サウンドが使っている容量を確認できます。上限の設定、音質の選択、今あるサウンドの縮小もここでできます。",
+  "In your Favorites. Press {key} to take it out.": "お気に入りに入っています。{key} キーで外せます。",
+  "Press {key} to add it to your Favorites.": "{key} キーでお気に入りに追加できます。"
 }

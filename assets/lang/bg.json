@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Обучи AI глас от около 10 минути клипове, накарай звук да каже нещо с гласа от 10-секунден клип или изтегли 41 гласа Kokoro и 100 гласа Piper, които четат каквото пишеш.",
   "Train, copy or download a voice": "Обучи, копирай или изтегли глас",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Звуците ти, радиото и микрофонът вече вървят през нов аудио двигател на C++, така че тежка игра или по-бавен компютър ги прекъсва много по-рядко, а приложението ползва по-малко CPU и памет.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Съхранение показва колко място заемат звуците ти и ти дава да зададеш лимит, да избереш качеството на звука и да смалиш звуците, които вече имаш."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Съхранение показва колко място заемат звуците ти и ти дава да зададеш лимит, да избереш качеството на звука и да смалиш звуците, които вече имаш.",
+  "In your Favorites. Press {key} to take it out.": "В Любими е. Натисни {key}, за да го махнеш.",
+  "Press {key} to add it to your Favorites.": "Натисни {key}, за да го добавиш в Любими."
 }

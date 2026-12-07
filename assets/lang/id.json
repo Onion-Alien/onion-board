@@ -5710,5 +5710,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Latih suara AI dari sekitar 10 menit klip, buat suara mengucapkan sesuatu dengan suara dari klip 10 detik, atau unduh 41 suara Kokoro dan 100 suara Piper yang membacakan yang kamu ketik.",
   "Train, copy or download a voice": "Latih, salin, atau unduh suara",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Suaramu, radio, dan mikmu sekarang berjalan di mesin audio C++ baru, jadi game berat atau PC yang lebih lambat jauh lebih jarang memutusnya, dan aplikasi memakai lebih sedikit CPU dan memori.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Pengaturan → Penyimpanan menunjukkan berapa banyak ruang yang dipakai suaramu, dan membiarkanmu memasang batas, memilih kualitas suara, dan mengecilkan suara yang sudah ada."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Pengaturan → Penyimpanan menunjukkan berapa banyak ruang yang dipakai suaramu, dan membiarkanmu memasang batas, memilih kualitas suara, dan mengecilkan suara yang sudah ada.",
+  "In your Favorites. Press {key} to take it out.": "Ada di Favorit. Tekan {key} untuk menghapusnya.",
+  "Press {key} to add it to your Favorites.": "Tekan {key} untuk menambahkannya ke Favorit."
 }

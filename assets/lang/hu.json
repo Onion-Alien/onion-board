@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Taníts be egy MI-hangot kb. 10 perc klipből, mondass valamit egy hanggal egy 10 másodperces klip hangján, vagy tölts le 41 Kokoro és 100 Piper hangot, amelyek felolvassák, amit beírsz.",
   "Train, copy or download a voice": "Taníts, másolj vagy tölts le egy hangot",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "A hangjaid, a rádió és a mikrofonod most egy új C++ hangmotoron fut, így egy nehéz játék vagy egy lassabb gép sokkal ritkábban szakítja meg őket, és az app kevesebb CPU-t és memóriát használ.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "A Beállítások → Tárhely megmutatja, mennyi helyet foglalnak a hangjaid, és itt korlátot állíthatsz, hangminőséget választhatsz, és kisebbre teheted a meglévő hangjaidat."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "A Beállítások → Tárhely megmutatja, mennyi helyet foglalnak a hangjaid, és itt korlátot állíthatsz, hangminőséget választhatsz, és kisebbre teheted a meglévő hangjaidat.",
+  "In your Favorites. Press {key} to take it out.": "A Kedvenceid között van. Nyomd meg a(z) {key} gombot az eltávolításhoz.",
+  "Press {key} to add it to your Favorites.": "Nyomd meg a(z) {key} gombot, hogy a Kedvencekhez add."
 }

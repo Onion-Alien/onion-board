@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Mag-train ng AI na boses mula sa mga 10 minuto ng clips, pagsalitain ang isang sound sa boses ng 10-segundong clip, o mag-download ng 41 Kokoro at 100 Piper na boses na nagbabasa ng tina-type mo.",
   "Train, copy or download a voice": "Mag-train, kumopya o mag-download ng boses",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Ang sounds mo, ang radio at ang mic mo ay tumatakbo na sa bagong C++ audio engine, kaya mas bihira na silang maputol ng mabigat na game o mas mabagal na PC, at mas kaunting CPU at memory ang gamit ng app.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ipinapakita ng Settings → Storage kung gaano kalaking espasyo ang kinukuha ng sounds mo, at puwede kang maglagay ng limitasyon, pumili ng kalidad ng sound at paliitin ang sounds na meron ka na."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ipinapakita ng Settings → Storage kung gaano kalaking espasyo ang kinukuha ng sounds mo, at puwede kang maglagay ng limitasyon, pumili ng kalidad ng sound at paliitin ang sounds na meron ka na.",
+  "In your Favorites. Press {key} to take it out.": "Nasa Mga paborito mo. Pindutin ang {key} para alisin ito.",
+  "Press {key} to add it to your Favorites.": "Pindutin ang {key} para idagdag ito sa Mga paborito."
 }

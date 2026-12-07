@@ -5826,5 +5826,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "लगभग 10 मिनट की क्लिप्स से एक AI आवाज़ ट्रेन करें, 10 सेकंड की क्लिप की आवाज़ में किसी साउंड से कुछ बुलवाएँ, या आपका लिखा पढ़ने वाली 41 Kokoro और 100 Piper आवाज़ें डाउनलोड करें।",
   "Train, copy or download a voice": "आवाज़ ट्रेन करें, कॉपी करें या डाउनलोड करें",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "आपकी साउंड्स, रेडियो और माइक अब नए C++ ऑडियो इंजन में चलते हैं, इसलिए भारी गेम या धीमा PC उन्हें बहुत कम काटता है, और ऐप कम CPU और मेमोरी लेता है।",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "सेटिंग्स → स्टोरेज दिखाता है कि आपकी साउंड्स कितनी जगह लेती हैं, और आपको सीमा तय करने, साउंड क्वालिटी चुनने और मौजूदा साउंड्स छोटी करने देता है।"
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "सेटिंग्स → स्टोरेज दिखाता है कि आपकी साउंड्स कितनी जगह लेती हैं, और आपको सीमा तय करने, साउंड क्वालिटी चुनने और मौजूदा साउंड्स छोटी करने देता है।",
+  "In your Favorites. Press {key} to take it out.": "आपके पसंदीदा में है। हटाने के लिए {key} दबाएँ।",
+  "Press {key} to add it to your Favorites.": "पसंदीदा में जोड़ने के लिए {key} दबाएँ।"
 }
