@@ -19,6 +19,7 @@ import logging
 import threading
 
 from PySide6.QtCore import QLocale, QObject, QSize, Qt, Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (QComboBox, QDialog, QFrame, QHBoxLayout, QLabel,
                                QLineEdit, QMenu, QPushButton, QScrollArea, QVBoxLayout,
                                QWidget)
@@ -379,7 +380,11 @@ class CatalogWindow(QDialog):
         btn = getattr(self, "_addon_btn", None)
         if btn is not None:
             usage.used("computer-voices-get-addon")
-            btn.click()
+            # Update is an item of the add-on's ⋯ menu (a QAction), Get / Install are buttons
+            if isinstance(btn, QAction):
+                btn.trigger()
+            else:
+                btn.click()
             self.b_addon.hide()
 
     def show_loading(self, on: bool, error: str = ""):
