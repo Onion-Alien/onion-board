@@ -148,5 +148,5 @@ def friendly(e: Exception) -> str:
                  "it). Try again later.")
     if isinstance(e, OSError):          # urllib's errors: offline, DNS, timeouts
         return _("Couldn't reach GitHub ({error}). Check your internet connection.",
-                 error=text)
+                 error=errors.inside(text))
     return text[:1].upper() + text[1:]

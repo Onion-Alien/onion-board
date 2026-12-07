@@ -356,3 +356,31 @@ def test_a_channels_live_page_while_its_off_air_says_live_streams_cant_be_added(
     assert str(out) == "Can't add a live stream, use Record instead."
     assert errors.download_reason(out) == "unsupported"
     assert "Report it" not in errors.html(out)
+
+
+def test_firewall_blocked_connection_is_not_worded_as_a_file():
+    # WinError 10013 (WSAEACCES) is errno EACCES too: a firewall blocking the
+    # connection, not a read-only file
+    e = urllib.error.URLError(PermissionError(13, "access forbidden", None, 10013))
+    assert errors.plain(e) == "The connection was refused."
+
+
+@pytest.mark.parametrize("text, inside", [
+    ("The connection was refused.", "The connection was refused"),
+    ("Couldn't reach GitHub (The disk is full.).", "Couldn't reach GitHub (The disk is full.)"),
+    ("it stopped", "it stopped"),
+    ("Downloading...", "Downloading..."),
+    ("", ""),
+])
+def test_inside_drops_the_errors_own_full_stop(text, inside):
+    assert errors.inside(text) == inside
+
+
+def test_offline_addon_error_has_no_doubled_punctuation():
+    from soundboard.addons import aiaddon
+    import socket
+    e = urllib.error.URLError(socket.gaierror(11001, "getaddrinfo failed"))
+    text = aiaddon.friendly(e)
+    assert ".)." not in text and ".." not in text
+    assert text == ("Couldn't reach GitHub (Couldn't reach the internet (the address "
+                    "couldn't be looked up)). Check your internet connection.")

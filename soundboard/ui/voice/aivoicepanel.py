@@ -757,10 +757,15 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
                        or _("AI voices are installed. Pick a voice to turn it on."), "ok")
         else:
             self._refresh()                 # the buttons come back to try again
-            busy.toast(self, html.escape(_(
-                "⚠ Install failed: {error}. Press it again to retry; if it keeps failing, "
-                "run install.bat in the add-on's folder to see why.",
-                error=err or self._last_line[-160:] or last).removeprefix("⚠ ")), "error")
+            why = errors.inside(err or self._last_line[-160:] or last)
+            # nothing downloaded yet (offline, GitHub down): there's no add-on folder
+            # with an install.bat to point at
+            text = (_("⚠ Install failed: {error}. Press it again to retry.", error=why)
+                    if self.module is None else
+                    _("⚠ Install failed: {error}. Press it again to retry; if it keeps "
+                      "failing, run install.bat in the add-on's folder to see why.",
+                      error=why))
+            busy.toast(self, html.escape(text.removeprefix("⚠ ")), "error")
         self.install_ended.emit(ok)
 
     def shutdown(self):
