@@ -249,7 +249,7 @@ class EditControl(Controller):
         if live is not None:   # its live stage stays on it until the render swaps in
             mw.engine.set_sound_live(m.id, None, now=False)
         old_key, old_hotkey = soundfx.key(m.fx), m.hotkey
-        old_fx = m.fx
+        old_fx, old_loop = m.fx, m.loop
         d.apply(m)
         if m.hotkey != old_hotkey:
             if mw.hkctl.keeps_stop_key(m.hotkey):
@@ -258,6 +258,8 @@ class EditControl(Controller):
                 mw.hkctl.everyday_note(m.hotkey)
         mw.hkctl._clear_dupe_hotkey(m)
         mw.engine.set_gain(m.id, mw.gain_for(m))
+        if m.loop != old_loop:
+            self._loop_now(m)
         new_key = soundfx.key(m.fx)
         now = mw.audio.get(m.id)
         if (live is not None and live.base == new_key and live.stage is None
@@ -272,6 +274,20 @@ class EditControl(Controller):
         if p is not None:
             p.update()
         mw.searchctl.apply_filter(mw.search.text())
+
+    def _loop_now(self, m: SoundMeta):
+        """Loop until stopped ticked or unticked and saved while the sound plays: it
+        loops (or ends at its end) from now on, not only from its next press. The web
+        search's copy of the same song (Add and Play both pressed) too: it is the one
+        the player has."""
+        mw = self.mw
+        loop = m.loop or mw.playctl.repeat
+        for sid in (m.id, LINK_ID):
+            if sid == LINK_ID and mw.searchctl._pad_for_link(mw.searchctl._link_url) != m.id:
+                continue
+            data = mw.audio.get(sid)
+            if data is not None and sid in mw.engine.playing():
+                mw.engine.swap(sid, data, loop=loop)
 
     def _save_open(self, d: EditDialog) -> bool:
         """Save with new effects that take a while to render (an AI voice, a long
