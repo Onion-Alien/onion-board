@@ -240,6 +240,7 @@ class WindowParts(_Window):
     sounds_page: Any
     sounds_toolbar: QFrame
     speed_btn: SpeedPitchButton
+    btn_repeat: QPushButton
     live_dock: Any
     _tab_cut: QWidget   # the window behind the card beside that header (livedock.TabCut)
     _sounds_left: Any

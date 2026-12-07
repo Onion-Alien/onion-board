@@ -5773,7 +5773,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Dine lyde kan ikke spille, før den starter. Geninstaller Onion Board, så plejer det at blive løst.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Klik på Beskriv en stemme i Stemme for at lave en stemme ud fra en kort beskrivelse, prøv 20 nye AI-stemmer og 21 nye offline-forudindstillinger, og se hele signalvejen i Rediger stemme.",
   "Repeat": "Gentag",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Lyden, der spiller nu, og dem, du spiller bagefter, starter forfra hver gang de slutter, indtil du stopper dem",
   "Highest pitch": "Højeste tonehøjde",
   "Lowest pitch": "Laveste tonehøjde",
   "One swing takes": "Ét sving tager",
@@ -5812,5 +5811,6 @@
   "The louder you talk, the higher your voice goes.": "Jo højere du taler, jo lysere bliver din stemme.",
   "Driver installed": "Driver installeret",
   "Driver not installed": "Driver ikke installeret",
-  "Speaker output": "Højttaleroutput"
+  "Speaker output": "Højttaleroutput",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Gentag: sangen, der spiller, starter forfra, hver gang den slutter, indtil du stopper den eller spiller en anden sang"
 }

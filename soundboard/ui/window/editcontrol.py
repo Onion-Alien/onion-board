@@ -281,13 +281,12 @@ class EditControl(Controller):
         search's copy of the same song (Add and Play both pressed) too: it is the one
         the player has."""
         mw = self.mw
-        loop = m.loop or mw.playctl.repeat
         for sid in (m.id, LINK_ID):
             if sid == LINK_ID and mw.searchctl._pad_for_link(mw.searchctl._link_url) != m.id:
                 continue
             data = mw.audio.get(sid)
             if data is not None and sid in mw.engine.playing():
-                mw.engine.swap(sid, data, loop=loop)
+                mw.engine.swap(sid, data, loop=m.loop or mw.playctl.repeats(sid))
 
     def _save_open(self, d: EditDialog) -> bool:
         """Save with new effects that take a while to render (an AI voice, a long

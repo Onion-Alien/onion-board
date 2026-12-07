@@ -166,6 +166,7 @@ class TickControl(Controller):
             e.howl_stopped = False
             mw._howl_stopped()
         playing = e.playing()
+        mw.playctl._repeat_tick(playing)
         if (mw.playctl._queue and LINK_ID not in playing
                 and not any(sid in mw._meta for sid in playing)
                 and not mw.playctl.starting()):   # the one before still being read in

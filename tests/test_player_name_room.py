@@ -106,7 +106,8 @@ def test_a_short_name_is_whole_where_sounds_for_others_turns_into_its_icon(windo
                 assert w.np_name.text() == name, (width, w.np_name.text())
             else:
                 assert w.np_name.width() >= ns.NAME_MIN, (width, name)
+    _fit_for(w, "Pick a sound", 900)
     assert lbl.text() == "" and not lbl.pixmap().isNull()   # the icon, at 900 px
     assert lbl.toolTip() and lbl.accessibleName() == words
-    _fit_for(w, "Pick a sound", 1300)
+    _fit_for(w, "Pick a sound", 1400)
     assert lbl.text() == words and lbl.pixmap().isNull()   # wide again: the words

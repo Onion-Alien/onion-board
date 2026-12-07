@@ -5773,7 +5773,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Äänesi eivät voi soida ennen kuin se käynnistyy. Onion Boardin uudelleenasennus yleensä korjaa tämän.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Luo ääni lyhyestä kuvauksesta Ääni-välilehden Kuvaile ääni -kohdasta, kokeile 20 uutta tekoälyääntä ja 21 offline-esiasetusta ja näe koko signaaliketju Muokkaa ääntä -ikkunassa.",
   "Repeat": "Toista",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Nyt soiva ääni ja seuraavaksi soittamasi alkavat alusta aina loputtuaan, kunnes pysäytät ne",
   "Highest pitch": "Korkein sävel",
   "Lowest pitch": "Matalin sävel",
   "One swing takes": "Yksi keinahdus kestää",
@@ -5812,5 +5811,6 @@
   "The louder you talk, the higher your voice goes.": "Mitä kovempaa puhut, sitä korkeammalle äänesi nousee.",
   "Driver installed": "Ajuri asennettu",
   "Driver not installed": "Ajuria ei asennettu",
-  "Speaker output": "Kaiutinlähtö"
+  "Speaker output": "Kaiutinlähtö",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, kunnes pysäytät sen tai soitat toisen kappaleen"
 }

@@ -174,6 +174,9 @@ class FitControl(Controller):
         f.add(14, "w", mw._show_np_time, cross=False)   # also hidden while it's blank
         f.add(45, "w", r.hide(mw.speed_btn), cross=False)
         f.add(30, "w", r.hide(mw.chk_monitor), cross=False)
+        # the player's Repeat steps aside before the volume for others does: that's
+        # what people reach for in a narrow window
+        f.add(35, "w", r.hide(mw.btn_repeat), cross=False)
         # the levels strip never drops a group: one is shown whole and the other two
         # become icons that bring theirs up (_fit_mixer)
         f.add(52, "w", fit_mixer, cross=False)

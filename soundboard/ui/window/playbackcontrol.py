@@ -66,7 +66,9 @@ class PlaybackControl(Controller):
         self._count_save.timeout.connect(mw._save_now)
         self.shuffle = ShuffleBag()       # the random-sound hotkeys
         self._last_sid: str | None = None   # the last sound played (its replay hotkey)
-        self.repeat = False   # Live controls' Repeat: every pad sound loops till stopped
+        self.repeat = False   # the player's Repeat: one song loops until it's stopped
+        self._repeat_sid: str | None = None   # ...which one (None: the next one started)
+        self._repeat_seen = False   # ...and it has played since (stopped then: Repeat off)
         self._queue: list[str] = []       # sounds waiting for the ones playing to finish
         self._stopped_at = (0.0, "")       # (when, which) a ■ for one sound last stopped
         self._cool: dict[str, float] = {}   # sid -> time.monotonic() its cooldown ends
@@ -157,7 +159,7 @@ class PlaybackControl(Controller):
         self.select(sid)
         self._last_sid = sid
         mw.cachectl.used(sid)
-        v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeat,
+        v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeats(sid, start=True),
                              mode=PRESS_MODE.get(m.mode, m.mode),
                              fade_in=0.0 if lined(m) else m.fade_in, fade_out=m.fade_out,
                              line=m.volume_line or None,
@@ -258,16 +260,52 @@ class PlaybackControl(Controller):
                    for sid, w in self._wanted.items())
 
     def set_repeat(self, on: bool):
-        """Live controls' Repeat: the pad sounds playing now go on looping until they're
-        stopped (on), or end at the end of the time round they're on (off), with no
-        restart; the ones played while it's on loop too. A pad set to loop keeps
-        looping either way."""
+        """The player's Repeat (the loop button by the speed): the player's song, if it's
+        playing (or else the next one started), goes on looping until it's stopped, with
+        no restart. Another sound started over it plays once as ever; the song stopped
+        or replaced by another, Repeat goes off (_repeat_tick). Off: it ends at its end.
+        A web search's song loops too. A pad set to loop keeps looping either way."""
         mw = self.mw
-        self.repeat = on
-        for sid in mw.engine.playing():
+        if on == self.repeat:
+            return self._show_repeat()
+        was, self.repeat = self._repeat_sid, on
+        playing = mw.engine.playing()
+        target = mw.current if on and mw.current in playing else None
+        self._repeat_sid, self._repeat_seen = target, False
+        sid = target if on else was   # the song it starts or stops looping now
+        if sid is not None and sid in playing:
             m, data = mw.meta(sid), mw.audio.get(sid)
-            if sid != LINK_ID and m is not None and data is not None and not m.loop:
+            if m is not None and data is not None and not m.loop:
                 mw.engine.swap(sid, data, loop=on)
+        if on:
+            usage.used("live-repeat")
+        self._show_repeat()
+
+    def repeats(self, sid: str, start: bool = False) -> bool:
+        """Does Repeat loop `sid`? `start`: it's starting now, so with Repeat on and no
+        song picked yet, it's the one."""
+        if not self.repeat:
+            return False
+        if start and self._repeat_sid is None:
+            self._repeat_sid = sid
+        return sid == self._repeat_sid
+
+    def _repeat_tick(self, playing):
+        """Repeat's song stopped, or another took its place: Repeat goes off."""
+        sid = self._repeat_sid
+        if not self.repeat or sid is None:
+            return
+        if sid in playing:
+            self._repeat_seen = True
+        elif self._repeat_seen:
+            self.set_repeat(False)
+
+    def _show_repeat(self):
+        b = getattr(self.mw, "btn_repeat", None)
+        if b is not None and b.isChecked() != self.repeat:
+            b.blockSignals(True)
+            b.setChecked(self.repeat)
+            b.blockSignals(False)
 
     def _board_song_playing(self, playing=None) -> bool:
         """Is one of the board's sounds playing or paused? A web search's Play waits
@@ -377,10 +415,12 @@ class PlaybackControl(Controller):
             mw.searchctl._drop_link()
             self.select(pad)
             mw.start_frac, sid = frac, pad
+            if self._repeat_sid == LINK_ID:
+                self._repeat_sid = pad
         m, data = mw.meta(sid), mw.audio.get(sid)
         if m and data is not None:
             frac = 0.0 if mw.start_frac >= 0.995 else mw.start_frac
-            mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeat,
+            mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeats(sid, start=True),
                            mode="restart", start=frac,
                            fade_in=m.fade_in if frac == 0 and not lined(m) else 0.0,
                            fade_out=m.fade_out,
