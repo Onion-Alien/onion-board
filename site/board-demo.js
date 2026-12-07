@@ -1762,9 +1762,9 @@
       var opts = [h("div", { class: "r" }, [h("span", { text: "If the AI voice stops" }),
         h("span", { class: "sel" }, [h("select", { "aria-label": "If the AI voice stops" }, ["A built-in voice (still hides yours)", "My real voice", "Silence"].map(function (o) { return h("option", { text: o }); }))])])];
       if (!aiInstalled) {
-        body.append(installBox(h("img", { class: "bun", src: "demo/ai/bun-robot.webp", alt: "" }), "AI voices need a one-time install first: about 90 MB (the voice model and its runtime).", "Install AI voices", function () {
+        body.append(installBox(h("img", { class: "bun", src: "demo/ai/bun-robot.webp", alt: "" }), "AI voices need a one-time install first: about 65 MB (the voice model and its runtime).", "Install AI voices", function () {
           aiInstalled = true; drawBody();
-          toast("Installed, for show", "In the app this is a one-time install of about 90 MB. Here the voices are ready right away.", true);
+          toast("Installed, for show", "In the app this is a one-time install of about 65 MB. Here the voices are ready right away.", true);
         }));
       } else {
         var favNames = VD.ai.filter(function (v) { return aiFavs[v.n]; });

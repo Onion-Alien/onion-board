@@ -1926,3 +1926,43 @@ def test_idle_player_refreshes_when_selected_audio_arrives(window):
     window.tickctl.tick()
     assert window.np_time.text().endswith("3.0s")
     assert window.mini_time.text() == window.np_time.text()
+
+
+def test_add_voices_opens_in_the_middle_of_the_window(window, qapp):
+    """From the + card on the left of AI voices it opened with its right edge on the
+    card's, over the sidebar and half off the window."""
+    from soundboard.ui.kit import fit
+    from soundboard.ui.window.tabcontrol import TAB_KEYS
+    window.resize(780, 760)   # (the offscreen screen is 800 x 800)
+    window.move(10, 10)
+    window.show()   # (offscreen: nothing is drawn on the screen)
+    window.tabs.setCurrentIndex(TAB_KEYS.index("voice"))
+    v = window.voice
+    v.show_computer_voices()
+    qapp.processEvents()
+    v.custom.open_by(v.ai.add_tile)
+    try:
+        qapp.processEvents()
+        d, w = v.custom.frameGeometry(), window.frameGeometry()
+        room = fit.screen_room(window)
+        if w.width() <= room.width() and w.height() <= room.height():
+            assert abs(d.center().x() - w.center().x()) <= 2
+            assert abs(d.center().y() - w.center().y()) <= 2
+        assert room.contains(d)
+    finally:
+        v.custom.reject()
+
+
+def test_the_voice_reading_typed_lines_has_its_card_lit_after_the_voices_load(window,
+                                                                               monkeypatch):
+    """Read by is filled with its signals off when the voices load, so a computer or clip
+    voice picked before a restart reads the lines but its card wasn't lit."""
+    v = window.voice
+    s = v.speech
+    lit, synced = [], []
+    monkeypatch.setattr(v.ai.computer, "set_current", lit.append)
+    monkeypatch.setattr(v.ai.sec_clips, "sync", synced.append)
+    s.s["voice"] = "piper:en_GB-alba-medium"
+    s._fill_voices(["Microsoft Zira Desktop", "piper:en_GB-alba-medium"], "")
+    assert s.cb_voice.currentData() == "piper:en_GB-alba-medium"
+    assert lit[-1] == synced[-1] == "piper:en_GB-alba-medium"

@@ -418,11 +418,11 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.lbl_missing = self.missing.words
         self.b_install = self.missing.add_button(GlowButton(_("Install AI voices")))
         icons.set_icon(self.b_install, "plus")
-        self.b_install.setToolTip(_("One-time download, about 90 MB."))
+        self.b_install.setToolTip(_("One-time download, about 65 MB."))
         self.b_install.clicked.connect(lambda: self._install())
         self.b_get = self.missing.add_button(GlowButton(_("Get AI voices")))
         icons.set_icon(self.b_get, "download")
-        self.b_get.setToolTip(_("An optional add-on: about 55 MB, from this project's GitHub "
+        self.b_get.setToolTip(_("An optional add-on: about 180 MB, from this project's GitHub "
                                 "page."))
         self.b_get.clicked.connect(self._get)
         self.lbl_install = self.missing.note
@@ -536,14 +536,14 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
             self.opts.hide()
             self.btn_opts.setChecked(False)
             self.lbl_missing.setText(_(
-                "AI voices are an optional add-on (about 55 MB, the voice model and its "
+                "AI voices are an optional add-on (about 180 MB, the voice model and its "
                 "runtime). Nothing is downloaded until you press Get AI voices."))
         elif m.broken:   # the Python they were set up with is gone (soundboard.online.pyget)
             self.lbl_missing.setText(_("AI voices stopped working: the Python they were set "
                                        "up with is gone from this PC. Press Repair to set "
                                        "them up again."))
         elif not ok:
-            self.lbl_missing.setText(_("AI voices need a one-time install first: about 90 MB "
+            self.lbl_missing.setText(_("AI voices need a one-time install first: about 65 MB "
                                        "(the voice model and its runtime)."))
         if not self._installing:
             fix = m is not None and m.broken
