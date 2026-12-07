@@ -201,6 +201,34 @@ def test_an_import_from_the_pc_can_be_linked_instead(window, monkeypatch, tmp_pa
     assert window.cfg.sounds[-1].file == str(src.absolute())
 
 
+def test_a_long_sound_playing_from_its_file_is_linked_too(window, monkeypatch, tmp_path,  # noqa: F811
+                                                         qapp):
+    """A long sound plays from its file (sounds.stream), which holds the library's copy
+    open: Link lets go of it, so the copy is deleted, and plays the PC's file."""
+    from soundboard.sounds import stream
+    _full(monkeypatch, window)
+    src = tmp_path / "Long.wav"
+    sf.write(src, _noise(40.0), library.SR, subtype="PCM_16")
+    window.impctl.import_files([str(src)])
+    assert process_events(qapp, lambda: getattr(window, "_library_full", None) is not None,
+                          timeout=30)
+    dlg = window._library_full
+    meta = dlg.metas[0]
+    copy = Path(meta.file)
+    assert process_events(qapp, lambda: meta.id in window.audio, timeout=30)
+    old = window.audio[meta.id]
+    assert stream.is_stream(old) and Path(old.path) == copy
+    assert np.abs(old.read(0, library.SR)).max() > 0   # its file is open now
+    del old
+    dlg.buttons[libraryfull.LINK].click()
+    assert Path(meta.file) == src.absolute() and not copy.exists()
+    assert src.is_file()
+    assert process_events(qapp, lambda: meta.id in window.audio, timeout=30)
+    new = window.audio[meta.id]
+    assert stream.is_stream(new) and Path(new.path) == src.absolute()
+    assert np.abs(new.read(0, library.SR)).max() > 0   # it plays, from the PC's file
+
+
 def test_a_download_is_never_offered_linking(window, monkeypatch):  # noqa: F811
     _full(monkeypatch, window)
     dest = files.new_file("Video", ".wav", "YouTube")

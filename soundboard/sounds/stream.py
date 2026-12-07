@@ -572,6 +572,28 @@ class _Core:
     def busy(self) -> bool:
         return bool(self.pieces) or self._play._f is not None or self._read._f is not None
 
+    def close(self) -> None:
+        """Its file let go of now (both readers and what's decoded), so it can be deleted.
+        Played or read again after, it opens the file again."""
+        self.want.clear()
+        self.read_at = -1
+        for i in list(self.pieces):
+            self._take(i)
+        with self._play_lock:
+            it, self._play_it = self._play_it, None
+            if it is not None:
+                with contextlib.suppress(Exception):
+                    it.close()
+            self._play.close()
+        with self._read_lock:
+            it, self._read_it = self._read_it, None
+            if it is not None:
+                with contextlib.suppress(Exception):
+                    it.close()
+            self._read.close()
+            self._read_buf = np.zeros((0, 2), F32)
+            self._read_pos = -1
+
     # ---- everything else: a plain read, on the caller's thread
     def read(self, a: int, b: int) -> np.ndarray:
         """Frames a..b as an array, decoded now (from the pieces playing, if they're all
@@ -769,6 +791,10 @@ class Streamed:
     @property
     def underruns(self) -> int:
         return self._core.underruns
+
+    def close(self) -> None:
+        """Its file let go of now (every slice of the same stream too): see _Core.close."""
+        self._core.close()
 
     # ---- an array, for everything else
     def read(self, a: int = 0, b: int | None = None) -> np.ndarray:

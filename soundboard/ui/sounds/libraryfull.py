@@ -211,13 +211,25 @@ class LibraryFullDialog(modalframe.ModalDialog):
         self.accept()
 
     def _link(self) -> None:
-        moved = 0
+        from soundboard.sounds import stream
+        mw, moved = self.mw, 0
         for m in linkable(self.metas, self.sources):
             copy, src = Path(m.file), self.sources[m.id]
+            # a long sound plays from its file (sounds.stream): that file is the copy, held
+            # open till the stream lets go of it, so it's let go of now and the sound read
+            # in again from the file on the PC
+            mw.engine.stop(m.id)
+            old = mw.audio.pop(m.id, None)
+            mw.engine.forget(m.id)
+            if stream.is_stream(old):
+                old.close()
+            del old
             m.file = str(Path(src).absolute())
             moved += 1
             _drop_copy(copy)
-        self.mw._save_now()
+        mw._save_now()
+        if moved:
+            mw.soundctl._load_all()   # (from the file on the PC now)
         self.mw.toast(ngettext("Linked to {n} file on your PC: it takes no room here.",
                                "Linked to {n} files on your PC: they take no room here.",
                                moved), "ok")
