@@ -567,6 +567,20 @@ def test_strong_starts_its_stream_where_it_is_picked(fake, monkeypatch):
     assert streams[1].closed
 
 
+def test_no_second_strong_model_loads_while_the_mic_pump_cleans(fake, monkeypatch):
+    from soundboard.voicefx import deepfilter
+    streams = []
+    monkeypatch.setattr(deepfilter, "Stream", lambda: streams.append(1))
+    monkeypatch.setattr(FakeCleaner, "wants_deep", lambda self, s: s == "strong")
+    monkeypatch.setattr(FakeCleaner, "set_strength", lambda self, s, deep=None: None)
+    ch = voicefx.VoiceChain()
+    ch.set_clean(True, "normal")
+    ch.process(block(), 48000)
+    ch.pump_meter = lambda: (0.0, -90.0, -60.0)   # the pump cleans (and runs Strong itself)
+    ch.set_clean(True, "strong")
+    assert streams == []
+
+
 @real
 def test_cleaner_takes_a_strong_stream_made_ahead():
     class Stream:

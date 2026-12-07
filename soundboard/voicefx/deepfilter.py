@@ -175,6 +175,48 @@ def _load_lib() -> ctypes.CDLL:
         return _lib
 
 
+_ahead: threading.Thread | None = None   # load_ahead's thread while it loads
+
+
+def _load_quietly():
+    """load_ahead's thread: deep_filter.dll loaded below normal priority (a new 50 MB DLL
+    takes Windows most of a second the first time, more on a slower PC)."""
+    global _load_failed
+    if sys.platform == "win32":
+        try:
+            k32 = ctypes.windll.kernel32
+            k32.SetThreadPriority(ctypes.c_void_p(k32.GetCurrentThread()), -1)   # below normal
+        except (OSError, AttributeError):
+            pass
+    try:
+        _load_lib()
+    except (OSError, RuntimeError, AttributeError) as ex:
+        _load_failed = True
+        log.warning("DeepFilterNet didn't load for the mic pump: %s", ex)
+
+
+def load_ahead() -> bool:
+    """deep_filter.dll is loaded (True), or it's being loaded on a thread of its own and
+    this says False at once. For the mic feed's thread, which must never wait for it:
+    loading it there held the feed long enough to be reopened as stalled."""
+    global _ahead
+    if _lib is not None:
+        return True
+    if _load_failed or not downloaded():
+        return False
+    with _lock:
+        if _ahead is None or not _ahead.is_alive():
+            _ahead = threading.Thread(target=_load_quietly, daemon=True,
+                                      name="clean-mic-strong-load")
+            _ahead.start()
+    return _lib is not None
+
+
+def load_failed() -> bool:
+    """deep_filter.dll was there but wouldn't load (said once)."""
+    return _load_failed
+
+
 def descriptor_addr() -> int | None:
     """The address of deep_filter.dll's ladspa_descriptor, for the native mic pump
     (nativeengine.NativeEngine.mic_deepfilter), or None: not downloaded, or it won't
