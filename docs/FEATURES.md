@@ -183,7 +183,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   friend and *Import a code* adds theirs; removed ones wait in *Recently deleted*),
   and the dice picks a random one; it shows how much delay the
   voice adds, starts off every time the app opens, and a big ON / OFF button shows
-  which it is), **AI voices** (optional: *Get AI voices* downloads about 55 MB, needs
+  which it is), **AI voices** (optional: *Get AI voices* downloads about 180 MB, needs
   Python 3.12+; 12 characters turn your voice into someone else's, live on your own
   CPU, about 75 ms behind you. *All voices* shows each as a card with **Hear it**,
   sorted under Men, Women and In between & fun, with chips for low, middle or high

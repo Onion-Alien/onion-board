@@ -357,7 +357,7 @@ class CatalogWindow(QDialog):
             words = _("You're offline: switch Offline mode off to download voices.")
             verb, btn = "", None
         elif m is None:
-            words = _("These voices are read by the AI voices add-on (about 55 MB). Get it "
+            words = _("These voices are read by the AI voices add-on (about 180 MB). Get it "
                       "first, then download the voices you like.")
             verb, btn = _("Get AI voices"), p.b_get
         elif m.installed and ready:     # reads Piper's, not yet Kokoro's
