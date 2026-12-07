@@ -392,6 +392,8 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         if TAB_KEYS[mw.tabs.currentIndex()] in mw.tabctl.LAZY:
             mw.tabctl.load_tab(TAB_KEYS[mw.tabs.currentIndex()])
         mw.tabs.currentChanged.connect(mw.tabctl._open_lazy)
+        mw.tabctl.note_tab(mw.tabs.currentIndex())
+        mw.tabs.currentChanged.connect(mw.tabctl.note_tab)
         mw.tabctl._focus_open_tab()
         mw.tabs.currentChanged.connect(lambda i: mw.set_option("tab", i, quiet=True))
         mw.tabs.currentChanged.connect(mw.tabctl._count_tab)   # names only (usage.py)

@@ -1,6 +1,7 @@
 """Live resource readings and manual cleanup, shared by the toolbar and Bun's menu."""
 from __future__ import annotations
 
+import linecache
 import logging
 import os
 import stat
@@ -22,6 +23,7 @@ from soundboard.sounds import paths, thumbs
 from soundboard.ui.kit import busy, fit, icons, worker
 from soundboard.ui.kit.panel import card, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
+from soundboard.ui.window import tabcontrol
 from soundboard.ui.window.controller import Controller
 
 log = logging.getLogger(__name__)
@@ -171,9 +173,9 @@ class ResourceControl(Controller):
                 or (speech is not None and speech.speaker.busy)):
             self._timer.start(RETRY_MS)
             return
-        self.release_ram()
+        self.release_ram(auto=True)
 
-    def release_ram(self):
+    def release_ram(self, auto: bool = False):
         mw = self.mw
         if mw._shut_down or self.releasing:
             return
@@ -199,6 +201,12 @@ class ResourceControl(Controller):
         thumbs.trim()             # pad pixmaps: rebuilt from small files on paint
         QPixmapCache.clear()
         mw.setctl._drop_spare_dialogs()   # closed Settings / Edit sound: rebuilt if opened again
+        # Store, Radio and Pocket out of sight: made again when opened (an automatic
+        # release, only ones left a while ago)
+        mw.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S if auto else 0.0)
+        # PySide reads the source of each module imported after it (to look for a
+        # `__feature__` import), and linecache keeps it all: megabytes, from source
+        linecache.clearcache()
         if (preview := sys.modules.get("soundboard.speech.aipreview")) is not None:
             preview.clear()
         if (ytfetch := sys.modules.get("soundboard.online.ytfetch")) is not None:
