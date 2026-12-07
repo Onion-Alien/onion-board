@@ -288,8 +288,8 @@ class SpeechSay(_Panel):
         self.cb_voice.blockSignals(True)
         self.cb_voice.clear()
         self.cb_voice.addItem(_("Windows default"), "")
-        for name in voices:   # custom and language voices only, never Windows' own
-            if name.startswith((customvoices.PREFIX, customvoices.piper.PREFIX)):
+        for name in voices:   # custom, clip and language voices only, never Windows' own
+            if name.startswith(customvoices.NOT_WINDOWS):
                 self.cb_voice.addItem(customvoices.label(name), name)
         found = self.cb_voice.findData(self.s["voice"])
         self._voice_standin = found < 0
