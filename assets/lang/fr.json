@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Une extension facultative : environ 180 Mo, depuis la page GitHub de ce projet.",
   "One-time download, about 65 MB.": "Téléchargement unique, environ 65 Mo.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Dite une fois avec la voix IA quand tu enregistres, puis gardée : ça prend quelques secondes sur ton PC, une minute ou plus pour une voix tirée d'un extrait. Les longues chansons ne sont pas changées.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Ces voix sont lues par l'extension Voix IA (environ 180 MB). Obtiens-la d'abord, puis télécharge les voix qui te plaisent."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Ces voix sont lues par l'extension Voix IA (environ 180 MB). Obtiens-la d'abord, puis télécharge les voix qui te plaisent.",
+  "A faster audio engine and voices of your own": "Un moteur audio plus rapide et vos propres voix",
+  "A space limit for your sounds": "Une limite d'espace pour vos sons",
+  "Fewer cut-outs, less CPU": "Moins de coupures, moins de CPU",
+  "New silly pitch voices": "Nouvelles voix rigolotes",
+  "Open Storage": "Ouvrir Stockage",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Montagnes russes, Fuite d'hélium, Roulette de hauteur, Escalier et Cri de souris font varier votre hauteur de voix pendant que vous parlez.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Entraînez une voix IA avec environ 10 minutes d'extraits, faites dire un son avec la voix d'un extrait de 10 secondes, ou téléchargez 41 voix Kokoro et 100 voix Piper qui lisent ce que vous tapez.",
+  "Train, copy or download a voice": "Entraîner, copier ou télécharger une voix",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Vos sons, la radio et votre micro passent maintenant par un nouveau moteur audio en C++ : un jeu gourmand ou un PC plus lent les coupe beaucoup moins, et l'appli utilise moins de CPU et de mémoire.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Paramètres → Stockage montre la place que prennent vos sons et vous permet de fixer une limite, choisir la qualité du son et réduire les sons que vous avez déjà."
 }

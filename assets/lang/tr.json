@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "İsteğe bağlı bir eklenti: yaklaşık 180 MB, bu projenin GitHub sayfasından.",
   "One-time download, about 65 MB.": "Tek seferlik indirme, yaklaşık 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Kaydettiğinizde bir kez yapay zekâ sesiyle söylenir, sonra öyle saklanır: bilgisayarınızda birkaç saniye, klipten yapılan bir seste bir dakika veya daha fazla sürer. Uzun şarkılar değiştirilmez.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Bu sesleri Yapay zekâ sesleri eklentisi okur (yaklaşık 180 MB). Önce onu al, sonra beğendiğin sesleri indir."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Bu sesleri Yapay zekâ sesleri eklentisi okur (yaklaşık 180 MB). Önce onu al, sonra beğendiğin sesleri indir.",
+  "A faster audio engine and voices of your own": "Daha hızlı ses motoru ve sana özel sesler",
+  "A space limit for your sounds": "Seslerin için alan sınırı",
+  "Fewer cut-outs, less CPU": "Daha az kesinti, daha az CPU",
+  "New silly pitch voices": "Yeni komik perde sesleri",
+  "Open Storage": "Depolamayı aç",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Hız treni, Helyum kaçağı, Perde ruleti, Merdiven ve Ciyak ciyak bağırış, sen konuşurken perdeni eğip büküyor.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Yaklaşık 10 dakikalık kliplerden bir yapay zekâ sesi eğit, bir sese 10 saniyelik bir klibin sesiyle bir şey söylet ya da yazdıklarını okuyan 41 Kokoro ve 100 Piper sesi indir.",
+  "Train, copy or download a voice": "Ses eğit, kopyala ya da indir",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Seslerin, radyo ve mikrofonun artık yeni bir C++ ses motorunda çalışıyor; ağır bir oyun ya da daha yavaş bir PC onları çok daha az kesiyor ve uygulama daha az CPU ve bellek kullanıyor.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ayarlar → Depolama, seslerinin ne kadar yer kapladığını gösterir; sınır koymanı, ses kalitesini seçmeni ve var olan seslerini küçültmeni sağlar."
 }

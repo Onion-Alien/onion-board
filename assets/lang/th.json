@@ -5700,5 +5700,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "ส่วนเสริมที่ไม่บังคับ: ประมาณ 180 MB จากหน้า GitHub ของโปรเจกต์นี้",
   "One-time download, about 65 MB.": "ดาวน์โหลดครั้งเดียวประมาณ 65 MB",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "พูดด้วยเสียง AI ครั้งเดียวตอนบันทึก แล้วเก็บไว้: ใช้เวลาไม่กี่วินาทีบนพีซีของคุณ หรือหนึ่งนาทีขึ้นไปสำหรับเสียงจากคลิป เพลงยาวจะไม่ถูกเปลี่ยน",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "เสียงเหล่านี้อ่านโดยส่วนเสริมเสียง AI (ประมาณ 180 MB) รับส่วนเสริมก่อน แล้วค่อยดาวน์โหลดเสียงที่คุณชอบ"
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "เสียงเหล่านี้อ่านโดยส่วนเสริมเสียง AI (ประมาณ 180 MB) รับส่วนเสริมก่อน แล้วค่อยดาวน์โหลดเสียงที่คุณชอบ",
+  "A faster audio engine and voices of your own": "เอนจินเสียงที่เร็วขึ้น และเสียงของคุณเอง",
+  "A space limit for your sounds": "จำกัดพื้นที่สำหรับเสียงของคุณ",
+  "Fewer cut-outs, less CPU": "เสียงขาดน้อยลง ใช้ CPU น้อยลง",
+  "New silly pitch voices": "เสียงพิตช์ตลกๆ ใหม่",
+  "Open Storage": "เปิดพื้นที่เก็บข้อมูล",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "รถไฟเหาะ ฮีเลียมรั่ว พิตช์รูเล็ต บันได และตะโกนเสียงแหลม จะบิดพิตช์เสียงของคุณไปมาขณะที่คุณพูด",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "ฝึกเสียง AI จากคลิปราว 10 นาที ให้เสียงพูดอะไรสักอย่างด้วยเสียงจากคลิป 10 วินาที หรือดาวน์โหลดเสียง Kokoro 41 เสียงและ Piper 100 เสียงที่อ่านสิ่งที่คุณพิมพ์",
+  "Train, copy or download a voice": "ฝึก คัดลอก หรือดาวน์โหลดเสียง",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "เสียงของคุณ วิทยุ และไมค์ ตอนนี้ทำงานบนเอนจินเสียง C++ ตัวใหม่ เกมหนักๆ หรือพีซีที่ช้ากว่าจึงทำให้เสียงขาดน้อยลงมาก และแอปใช้ CPU กับหน่วยความจำน้อยลง",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "การตั้งค่า → พื้นที่เก็บข้อมูล บอกว่าเสียงของคุณใช้พื้นที่เท่าไร และให้คุณตั้งขีดจำกัด เลือกคุณภาพเสียง และย่อขนาดเสียงที่มีอยู่แล้ว"
 }

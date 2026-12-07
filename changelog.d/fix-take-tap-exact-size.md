@@ -1,1 +1,0 @@
-- Recording what you play uses far less memory while it records.

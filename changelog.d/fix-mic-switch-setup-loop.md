@@ -1,2 +1,0 @@
-- On **Driver**, picking another mic no longer starts installing the sound driver by itself: the card says your sounds aren't in that mic yet, and its button sets it up when you click it. Switching mics quickly can't start a loop of installs any more.
-- While Onion Board sets up your mic, the mic box and the Driver / Virtual cable / Nobody switch are locked until it's done (it worked or not).

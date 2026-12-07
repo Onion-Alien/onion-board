@@ -1,1 +1,0 @@
-- Sounds and song pieces nothing plays any more are let go of within a few seconds, not only the next time you press a pad, so the app's memory goes back down while it sits idle.

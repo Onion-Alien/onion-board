@@ -35,6 +35,22 @@ def recent() -> tuple[Note, ...]:
     release (tests/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.12.0", _("A faster audio engine and voices of your own"), (
+            ("check", _("Fewer cut-outs, less CPU"),
+             _("Your sounds, the radio and your mic now run in a new C++ audio engine, so a "
+               "busy game or a slower PC cuts them out far less, and the app uses less CPU "
+               "and memory.")),
+            ("voice", _("Train, copy or download a voice"),
+             _("Train an AI voice from about 10 minutes of clips, make a sound say something "
+               "in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper "
+               "voices to read what you type.")),
+            ("voice", _("New silly pitch voices"),
+             _("Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend "
+               "your pitch around while you talk.")),
+            ("sounds", _("A space limit for your sounds"),
+             _("Settings → Storage shows how much room your sounds take and lets you set a "
+               "limit, pick the sound quality and shrink the sounds you already have.")),
+        ), "storage", _("Open Storage")),
         Note("2.11.0", _("Christmas theme, AI voice design, and a lighter app"), (
             ("star_filled", _("Christmas theme, for December only"),
              _("Pine green, berry red and gold with snowflakes, plus festive outfits for Bun "

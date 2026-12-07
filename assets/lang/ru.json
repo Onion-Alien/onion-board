@@ -5932,5 +5932,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Необязательное дополнение: около 180 МБ, со страницы этого проекта на GitHub.",
   "One-time download, about 65 MB.": "Разовая загрузка, около 65 МБ.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Озвучивается ИИ-голосом один раз при сохранении и остаётся: это занимает несколько секунд на твоём ПК, а с голосом из клипа минуту или больше. Длинные песни не меняются.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Эти голоса читает дополнение «ИИ-голоса» (около 180 МБ). Сначала скачай его, потом скачивай понравившиеся голоса."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Эти голоса читает дополнение «ИИ-голоса» (около 180 МБ). Сначала скачай его, потом скачивай понравившиеся голоса.",
+  "A faster audio engine and voices of your own": "Более быстрый аудиодвижок и свои голоса",
+  "A space limit for your sounds": "Лимит места для твоих звуков",
+  "Fewer cut-outs, less CPU": "Меньше обрывов, меньше нагрузки на ЦП",
+  "New silly pitch voices": "Новые смешные голоса с тоном",
+  "Open Storage": "Открыть Хранилище",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Американские горки, Утечка гелия, Рулетка тона, Лестница и Писклявый крик гнут твой тон, пока ты говоришь.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Обучи ИИ-голос по примерно 10 минутам клипов, заставь звук сказать что-то голосом из 10-секундного клипа или скачай 41 голос Kokoro и 100 голосов Piper, которые читают то, что ты пишешь.",
+  "Train, copy or download a voice": "Обучи, скопируй или скачай голос",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Твои звуки, радио и микрофон теперь работают на новом аудиодвижке на C++, так что тяжёлая игра или более медленный ПК обрывает их гораздо реже, а приложение тратит меньше ЦП и памяти.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Хранилище показывает, сколько места занимают твои звуки, и даёт задать лимит, выбрать качество звука и ужать уже добавленные звуки."
 }

@@ -1,1 +1,0 @@
-- Reopening the Sounds tab's sort, row size and multi-select menus uses less memory over a long session.

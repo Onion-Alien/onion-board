@@ -5932,5 +5932,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Volitelný doplněk: asi 180 MB, ze stránky tohoto projektu na GitHubu.",
   "One-time download, about 65 MB.": "Jednorázové stažení, cca 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Při uložení se jednou řekne AI hlasem a pak zůstane: trvá to pár sekund na tvém PC, u hlasu z klipu minutu i víc. Dlouhé písničky se nemění.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Tyto hlasy čte doplněk AI hlasů (asi 180 MB). Nejdřív ho získej, pak si stáhni hlasy, které se ti líbí."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Tyto hlasy čte doplněk AI hlasů (asi 180 MB). Nejdřív ho získej, pak si stáhni hlasy, které se ti líbí.",
+  "A faster audio engine and voices of your own": "Rychlejší zvukový engine a vlastní hlasy",
+  "A space limit for your sounds": "Limit místa pro tvoje zvuky",
+  "Fewer cut-outs, less CPU": "Méně výpadků, méně CPU",
+  "New silly pitch voices": "Nové praštěné hlasy s výškou",
+  "Open Storage": "Otevřít Úložiště",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Horská dráha, Únik helia, Ruleta výšky, Schodiště a Pištivý křik ohýbají výšku tvého hlasu, když mluvíš.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Natrénuj AI hlas z asi 10 minut klipů, nech zvuk něco říct hlasem z 10sekundového klipu, nebo stáhni 41 hlasů Kokoro a 100 hlasů Piper, které čtou, co napíšeš.",
+  "Train, copy or download a voice": "Natrénuj, zkopíruj nebo stáhni hlas",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Tvoje zvuky, rádio a mikrofon teď běží v novém zvukovém enginu v C++, takže náročná hra nebo pomalejší PC je přerušuje mnohem méně a aplikace bere méně CPU a paměti.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Nastavení → Úložiště ukazuje, kolik místa tvoje zvuky zabírají, a nechá tě nastavit limit, vybrat kvalitu zvuku a zmenšit zvuky, které už máš."
 }

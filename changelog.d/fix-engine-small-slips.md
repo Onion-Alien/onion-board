@@ -1,1 +1,0 @@
-- Fixed a few rare engine slips: two voice chains made at once, a sound device left open after a failed start, and an idle thread waking 4 times a second.

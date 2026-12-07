@@ -1,1 +1,0 @@
-- Turning on "Hear what they hear" no longer leaves a short gap in your headphones, and clicking it on and off fast doesn't click.

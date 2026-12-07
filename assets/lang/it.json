@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Un add-on facoltativo: circa 180 MB, dalla pagina GitHub di questo progetto.",
   "One-time download, about 65 MB.": "Download unico, circa 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Detto una volta con la voce IA quando salvi, poi tenuto: ci vuole qualche secondo sul tuo PC, un minuto o più per una voce da una clip. Le canzoni lunghe non vengono cambiate.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Queste voci le legge l'add-on delle voci IA (circa 180 MB). Prima ottienilo, poi scarica le voci che ti piacciono."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Queste voci le legge l'add-on delle voci IA (circa 180 MB). Prima ottienilo, poi scarica le voci che ti piacciono.",
+  "A faster audio engine and voices of your own": "Un motore audio più veloce e voci tutte tue",
+  "A space limit for your sounds": "Un limite di spazio per i tuoi suoni",
+  "Fewer cut-outs, less CPU": "Meno interruzioni, meno CPU",
+  "New silly pitch voices": "Nuove voci buffe di tono",
+  "Open Storage": "Apri Archiviazione",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Montagne russe, Fuga di elio, Roulette del tono, Scala e Urlo squittente piegano il tuo tono mentre parli.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Allena una voce IA con circa 10 minuti di clip, fai dire qualcosa a un suono con la voce di una clip di 10 secondi, o scarica 41 voci Kokoro e 100 voci Piper che leggono ciò che scrivi.",
+  "Train, copy or download a voice": "Allena, copia o scarica una voce",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "I tuoi suoni, la radio e il microfono ora passano da un nuovo motore audio in C++: un gioco pesante o un PC più lento li interrompe molto meno, e l'app usa meno CPU e memoria.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Impostazioni → Archiviazione mostra quanto spazio occupano i tuoi suoni e ti fa impostare un limite, scegliere la qualità del suono e rimpicciolire i suoni che hai già."
 }

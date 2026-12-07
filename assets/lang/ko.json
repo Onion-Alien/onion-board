@@ -5700,5 +5700,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "선택 애드온: 약 180 MB, 이 프로젝트의 GitHub 페이지에서 받습니다.",
   "One-time download, about 65 MB.": "한 번만 다운로드, 약 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "저장할 때 AI 음성으로 한 번 바꿔서 보관합니다: PC에서 몇 초, 클립으로 만든 목소리는 1분 이상 걸립니다. 긴 노래는 바꾸지 않습니다.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "이 음성은 AI 음성 애드온(약 180 MB)이 읽어 줍니다. 먼저 애드온을 받은 다음 마음에 드는 음성을 다운로드하세요."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "이 음성은 AI 음성 애드온(약 180 MB)이 읽어 줍니다. 먼저 애드온을 받은 다음 마음에 드는 음성을 다운로드하세요.",
+  "A faster audio engine and voices of your own": "더 빠른 오디오 엔진과 나만의 목소리",
+  "A space limit for your sounds": "사운드 저장 공간 한도",
+  "Fewer cut-outs, less CPU": "끊김은 줄고, CPU는 덜 쓰고",
+  "New silly pitch voices": "새로운 웃긴 피치 목소리",
+  "Open Storage": "저장 공간 열기",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "롤러코스터, 헬륨 누출, 피치 룰렛, 계단, 꽥꽥 고함이 말하는 동안 피치를 이리저리 비틀어요.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "약 10분 분량의 클립으로 AI 목소리를 학습시키거나, 10초 클립의 목소리로 사운드가 말하게 하거나, 입력한 글을 읽어 주는 Kokoro 목소리 41개와 Piper 목소리 100개를 다운로드하세요.",
+  "Train, copy or download a voice": "목소리 학습, 복사, 다운로드",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "사운드, 라디오, 마이크가 이제 새로운 C++ 오디오 엔진에서 돌아가요. 무거운 게임이나 느린 PC에서도 훨씬 덜 끊기고, 앱이 CPU와 메모리를 덜 써요.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "설정 → 저장 공간에서 사운드가 차지하는 공간을 보고, 한도를 정하고, 사운드 품질을 고르고, 이미 있는 사운드를 줄일 수 있어요."
 }

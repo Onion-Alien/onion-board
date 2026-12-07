@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Opsyonal na add-on: mga 180 MB, mula sa GitHub page ng project na ito.",
   "One-time download, about 65 MB.": "Isang beses na pag-download, mga 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Sinasabi nang isang beses sa AI voice kapag nag-save ka, saka itinatago: ilang segundo lang sa PC mo, isang minuto o higit pa para sa boses mula sa clip. Hindi binabago ang mahahabang kanta.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Binabasa ng AI voices add-on ang mga voice na ito (mga 180 MB). Kunin muna ito, tapos i-download ang mga voice na gusto mo."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Binabasa ng AI voices add-on ang mga voice na ito (mga 180 MB). Kunin muna ito, tapos i-download ang mga voice na gusto mo.",
+  "A faster audio engine and voices of your own": "Mas mabilis na audio engine at sarili mong mga boses",
+  "A space limit for your sounds": "Limitasyon sa espasyo ng sounds mo",
+  "Fewer cut-outs, less CPU": "Mas kaunting putol, mas kaunting CPU",
+  "New silly pitch voices": "Mga bagong kalokohang pitch na boses",
+  "Open Storage": "Buksan ang Storage",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Binabaluktot ng Roller coaster, Tagas ng helium, Pitch roulette, Hagdan at Sigaw na matinis ang pitch mo habang nagsasalita ka.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Mag-train ng AI na boses mula sa mga 10 minuto ng clips, pagsalitain ang isang sound sa boses ng 10-segundong clip, o mag-download ng 41 Kokoro at 100 Piper na boses na nagbabasa ng tina-type mo.",
+  "Train, copy or download a voice": "Mag-train, kumopya o mag-download ng boses",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Ang sounds mo, ang radio at ang mic mo ay tumatakbo na sa bagong C++ audio engine, kaya mas bihira na silang maputol ng mabigat na game o mas mabagal na PC, at mas kaunting CPU at memory ang gamit ng app.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ipinapakita ng Settings → Storage kung gaano kalaking espasyo ang kinukuha ng sounds mo, at puwede kang maglagay ng limitasyon, pumili ng kalidad ng sound at paliitin ang sounds na meron ka na."
 }

@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Et valgfritt tillegg: ca. 180 MB, fra dette prosjektets GitHub-side.",
   "One-time download, about 65 MB.": "Engangsnedlasting, ca. 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Sies én gang med AI-stemmen når du lagrer, og beholdes: det tar noen sekunder på PC-en din, et minutt eller mer for en stemme fra et klipp. Lange sanger endres ikke.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Disse stemmene leses av AI-stemmetillegget (omtrent 180 MB). Hent det først, og last så ned stemmene du liker."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Disse stemmene leses av AI-stemmetillegget (omtrent 180 MB). Hent det først, og last så ned stemmene du liker.",
+  "A faster audio engine and voices of your own": "En raskere lydmotor og dine egne stemmer",
+  "A space limit for your sounds": "En plassgrense for lydene dine",
+  "Fewer cut-outs, less CPU": "Færre utfall, mindre CPU",
+  "New silly pitch voices": "Nye tullete tonehøyde-stemmer",
+  "Open Storage": "Åpne Lagring",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Berg-og-dal-bane, Heliumlekkasje, Tone-rulett, Trapp og Ropepip bøyer tonehøyden din mens du snakker.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Tren en AI-stemme fra rundt 10 minutter med klipp, få en lyd til å si noe med stemmen fra et klipp på 10 sekunder, eller last ned 41 Kokoro- og 100 Piper-stemmer som leser opp det du skriver.",
+  "Train, copy or download a voice": "Tren, kopier eller last ned en stemme",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Lydene dine, radioen og mikrofonen din kjører nå i en ny lydmotor i C++, så et tungt spill eller en tregere PC får dem til å falle ut mye sjeldnere, og appen bruker mindre CPU og minne.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Innstillinger → Lagring viser hvor mye plass lydene dine tar, og lar deg sette en grense, velge lydkvaliteten og gjøre lydene du har mindre."
 }

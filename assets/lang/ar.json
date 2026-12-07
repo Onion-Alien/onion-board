@@ -6280,5 +6280,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "إضافة اختيارية: نحو 180 MB، من صفحة هذا المشروع على GitHub.",
   "One-time download, about 65 MB.": "تنزيل لمرة واحدة، نحو 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "يُقال مرة واحدة بصوت الذكاء الاصطناعي عند الحفظ ثم يُحتفظ به: يستغرق بضع ثوانٍ على جهازك، ودقيقة أو أكثر لصوت من مقطع. الأغاني الطويلة لا تتغير.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "هذه الأصوات تقرؤها إضافة أصوات الذكاء الاصطناعي (نحو 180 MB). احصل عليها أولًا، ثم نزّل الأصوات التي تعجبك."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "هذه الأصوات تقرؤها إضافة أصوات الذكاء الاصطناعي (نحو 180 MB). احصل عليها أولًا، ثم نزّل الأصوات التي تعجبك.",
+  "A faster audio engine and voices of your own": "محرك صوت أسرع وأصوات خاصة بك",
+  "A space limit for your sounds": "حد للمساحة لأصواتك",
+  "Fewer cut-outs, less CPU": "انقطاعات أقل واستهلاك أقل للمعالج",
+  "New silly pitch voices": "أصوات طبقة جديدة مضحكة",
+  "Open Storage": "فتح التخزين",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "أفعوانية وتسرّب الهيليوم وروليت الحدّة والدَّرَج وصرير الصراخ تلوي طبقة صوتك وأنت تتكلم.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "درّب صوت ذكاء اصطناعي من نحو 10 دقائق من المقاطع، أو اجعل صوتًا يقول شيئًا بصوت مقطع مدته 10 ثوانٍ، أو نزّل 41 صوت Kokoro و100 صوت Piper تقرأ ما تكتبه.",
+  "Train, copy or download a voice": "درّب صوتًا أو انسخه أو نزّله",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "أصواتك والراديو والمايك تعمل الآن في محرك صوت جديد بلغة C++‏، فاللعبة الثقيلة أو الكمبيوتر الأبطأ يقطعها أقل بكثير، ويستهلك التطبيق معالجًا وذاكرة أقل.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "الإعدادات ← التخزين تعرض كم تشغل أصواتك من مساحة، وتتيح لك وضع حد واختيار جودة الصوت وتصغير الأصوات الموجودة لديك."
 }

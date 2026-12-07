@@ -1,1 +1,0 @@
-- The Live controls tab on the Sounds tab is simpler: straight sides, no line across its top or under it, so it and the player are one card. Its hover is a rounded box with the same gap on every side.

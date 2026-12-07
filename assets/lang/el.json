@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Ένα προαιρετικό πρόσθετο: περίπου 180 MB, από τη σελίδα GitHub αυτού του έργου.",
   "One-time download, about 65 MB.": "Εφάπαξ λήψη, περίπου 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Λέγεται μία φορά με τη φωνή AI όταν αποθηκεύεις και μένει: παίρνει λίγα δευτερόλεπτα στον υπολογιστή σου, ένα λεπτό ή και περισσότερο για φωνή από κλιπ. Τα μεγάλα τραγούδια δεν αλλάζουν.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Αυτές τις φωνές τις διαβάζει το πρόσθετο φωνών AI (περίπου 180 MB). Πάρ' το πρώτα και μετά κατέβασε τις φωνές που σου αρέσουν."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Αυτές τις φωνές τις διαβάζει το πρόσθετο φωνών AI (περίπου 180 MB). Πάρ' το πρώτα και μετά κατέβασε τις φωνές που σου αρέσουν.",
+  "A faster audio engine and voices of your own": "Πιο γρήγορη μηχανή ήχου και δικές σου φωνές",
+  "A space limit for your sounds": "Όριο χώρου για τους ήχους σου",
+  "Fewer cut-outs, less CPU": "Λιγότερες διακοπές, λιγότερη CPU",
+  "New silly pitch voices": "Νέες αστείες φωνές τόνου",
+  "Open Storage": "Άνοιγμα Χώρου αποθήκευσης",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Τα Τρενάκι του λούνα παρκ, Διαρροή ηλίου, Ρουλέτα τόνου, Σκάλα και Τσιριχτή φωνάρα λυγίζουν τον τόνο σου όσο μιλάς.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Εκπαίδευσε μια φωνή AI από περίπου 10 λεπτά κλιπ, κάνε έναν ήχο να πει κάτι με τη φωνή από ένα κλιπ 10 δευτερολέπτων ή κατέβασε 41 φωνές Kokoro και 100 φωνές Piper που διαβάζουν ό,τι γράφεις.",
+  "Train, copy or download a voice": "Εκπαίδευσε, αντέγραψε ή κατέβασε μια φωνή",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Οι ήχοι σου, το ραδιόφωνο και το μικρόφωνό σου τρέχουν πλέον σε νέα μηχανή ήχου σε C++, οπότε ένα βαρύ παιχνίδι ή ένας πιο αργός υπολογιστής τους κόβει πολύ λιγότερο, και η εφαρμογή θέλει λιγότερη CPU και μνήμη.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ρυθμίσεις → Χώρος αποθήκευσης δείχνει πόσο χώρο πιάνουν οι ήχοι σου και σε αφήνει να βάλεις όριο, να διαλέξεις ποιότητα ήχου και να μικρύνεις τους ήχους που ήδη έχεις."
 }
