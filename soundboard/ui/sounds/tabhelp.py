@@ -51,7 +51,7 @@ def tab_card(key: str) -> tuple[str, list[tuple[str, str, str]]] | None:
             ("robot", _("AI voices"), _("Turn your voice into someone else's.")),
             ("speech", _("Type to talk"), _("Type a line and a computer voice says it.")),
             ("ear", _("Try it first"),
-             _("Press Hear what they hear at the bottom to check it.")),
+             _("Press Hear mic output at the bottom to check it.")),
         ]),
         "setup": (_("Where your sounds go, and how they sound."), [
             ("cable", _("Where sounds go"),

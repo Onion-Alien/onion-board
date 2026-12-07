@@ -370,7 +370,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
             _("Voice"),
             _("Change your voice live for whoever you send sounds to (pick a voice to "
               "turn it on), turn it into someone else's with AI voices, or type a line "
-              "and a computer voice says it. Hear what they hear at the bottom tries it.")))
+              "and a computer voice says it. Use Hear mic output at the bottom to try it.")))
         mw.tab_info.setdefault("setup_page", (
             _("Setup"),
             _("Where your sounds go (straight into your mic, the virtual cable, another "

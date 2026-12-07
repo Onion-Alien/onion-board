@@ -288,9 +288,11 @@ def test_now_playing_label_lines_up_with_its_chips(window, qapp):
 
 
 def test_mic_check_button_keeps_its_label(window):
+    assert window.btn_check.text() == window.btn_check.accessibleName() == "Hear mic output"
     window.btn_check.setChecked(True)
+    assert window.btn_check.text() == window.btn_check.accessibleName() == "Stop listening"
     window.btn_check.setChecked(False)
-    assert window.btn_check.text() == "Hear what they hear"
+    assert window.btn_check.text() == window.btn_check.accessibleName() == "Hear mic output"
 
 
 def test_seek_bar_starts_right_after_a_short_name(window, qapp):
