@@ -143,8 +143,8 @@ class VoicePicker(QDialog):
                                       "keep it here."))
             cv.addWidget(self.no_ai)
             cv.addWidget(hint_label(_("Said once in the AI voice when you save, then kept: it "
-                                      "takes a few seconds, on your PC. Long songs aren't "
-                                      "changed.")))
+                                      "takes a few seconds on your PC, a minute or more for a "
+                                      "voice from a clip. Long songs aren't changed.")))
         else:
             self.ai_chips = {}
             cv.addWidget(hint_label(_("Get AI voices on the Voice tab (AI voices) first: then "
