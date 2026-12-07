@@ -49,6 +49,18 @@ def test_settings_changed_while_the_voice_list_loads_keep_the_saved_voice(speech
     assert s.s["voice"] == "custom:Kokoro"
 
 
+def test_a_clip_voice_card_reads_the_typed_lines(speech, qapp):
+    s = speech
+    assert process_events(qapp, lambda: s.cb_voice.isEnabled())
+    s._fill_voices(["Microsoft Zira Desktop", "pockettts:clara"], "")   # a voice made from a clip
+    assert s.cb_voice.findData("pockettts:clara") > 0
+    s._server_switched("pockettts:clara", True)  # its card clicked
+    assert s.s["voice"] == "pockettts:clara"
+    assert s.ctl.speaker.voice == "pockettts:clara"
+    s._server_switched("pockettts:clara", False)  # and off again: Windows' voice reads
+    assert s.ctl.speaker.voice == ""
+
+
 def test_a_reload_asked_for_mid_load_runs_after_it(speech, qapp, monkeypatch):
     s = speech
     assert process_events(qapp, lambda: not s.installs._loading())

@@ -470,7 +470,7 @@ def language_voices() -> dict[str, tuple[Path, str, str]]:
 
 
 # the voices that aren't Windows' own: custom, clip (Pocket TTS) and language voices
-_NOT_WINDOWS = (PREFIX, piper.PREFIX, pocketttsvoices.PREFIX)
+NOT_WINDOWS = (PREFIX, piper.PREFIX, pocketttsvoices.PREFIX)
 
 
 class VoiceSet(SapiTTS):
@@ -489,11 +489,11 @@ class VoiceSet(SapiTTS):
         self.clip_voices: dict[str, pocketttsvoices.ClipVoice] = {}   # Pocket TTS's
 
     def _merge(self):
-        win = [v for v in self.voices if not v.startswith(_NOT_WINDOWS)]
+        win = [v for v in self.voices if not v.startswith(NOT_WINDOWS)]
         self.voices = (win + list(self.custom) + list(self.clip_voices) + list(self.languages)
                        + list(self.downloaded))
         self.voice_langs = {k: v for k, v in self.voice_langs.items()
-                            if not k.startswith(_NOT_WINDOWS)}
+                            if not k.startswith(NOT_WINDOWS)}
         self.voice_langs.update({k: v.language for k, v in self.custom.items()})
         self.voice_langs.update({k: pocketttsvoices.LANGUAGE for k in self.clip_voices})
         self.voice_langs.update({k: v[1] for k, v in (*self.languages.items(),
@@ -544,7 +544,7 @@ class VoiceSet(SapiTTS):
         for when a language's own voice can't be read (no AI voices add-on, or an old
         one without reader.py)."""
         return super().voice_for(lang, prefer, among=[
-            v for v in self.voices if not v.startswith(_NOT_WINDOWS)])
+            v for v in self.voices if not v.startswith(NOT_WINDOWS)])
 
     def warm_language(self, voice: str) -> None:
         """Load a language's voice now (a few seconds the first time), so the first
