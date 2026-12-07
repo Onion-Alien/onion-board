@@ -153,9 +153,10 @@ class VoiceSwitch(_Panel):
 
     def board_changed(self):
         """Sounds were added, renamed or deleted: the Background's names and loops again."""
-        refresh = getattr(self.fx.rows.get("backdrop"), "refresh_names", None)
-        if refresh is not None:
-            refresh()
+        if getattr(self.fx, "_editor_built", True):
+            refresh = getattr(self.fx.rows.get("backdrop"), "refresh_names", None)
+            if refresh is not None:
+                refresh()
         self._update_backdrop(self.fx.spec())
 
     def _clean_changed(self, s: dict):
