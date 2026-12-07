@@ -65,23 +65,32 @@ _PROGRAM_DATA = "{62AB5D82-FDC1-4DC3-A9DD-070D1D495D97}"    # FOLDERID_ProgramDa
 _PROGRAM_FILES = "{905e63b6-c1bf-494e-b29c-65b732d3d21a}"   # FOLDERID_ProgramFiles
 
 
+_shell = None   # (shell32, ole32), set up once: the mic effect's status is asked
+# every few seconds, and each WinDLL made a function class of its own (garbage that
+# piled up between the app's full collections)
+
+
 def known_folder(folder_id: str, default: str) -> Path:
     """A system folder as Windows itself says (SHGetKnownFolderPath), never from an
     environment variable: the admin step and the SYSTEM helper run with what the account
     that started them set, so %ProgramData% could point them at a folder of its own.
     `default` only off Windows, or if Windows can't say."""
+    global _shell
     if os.name == "nt":
         try:
             import ctypes
             import uuid
             from ctypes import wintypes
-            shell = ctypes.WinDLL("shell32")
-            ole = ctypes.WinDLL("ole32")
-            shell.SHGetKnownFolderPath.restype = ctypes.HRESULT
-            shell.SHGetKnownFolderPath.argtypes = [ctypes.c_char_p, wintypes.DWORD,
-                                                   wintypes.HANDLE,
-                                                   ctypes.POINTER(ctypes.c_wchar_p)]
-            ole.CoTaskMemFree.argtypes = [ctypes.c_void_p]
+            if _shell is None:
+                shell = ctypes.WinDLL("shell32")
+                ole = ctypes.WinDLL("ole32")
+                shell.SHGetKnownFolderPath.restype = ctypes.HRESULT
+                shell.SHGetKnownFolderPath.argtypes = [ctypes.c_char_p, wintypes.DWORD,
+                                                       wintypes.HANDLE,
+                                                       ctypes.POINTER(ctypes.c_wchar_p)]
+                ole.CoTaskMemFree.argtypes = [ctypes.c_void_p]
+                _shell = (shell, ole)
+            shell, ole = _shell
             out = ctypes.c_wchar_p()
             shell.SHGetKnownFolderPath(uuid.UUID(folder_id).bytes_le, 0, None,
                                        ctypes.byref(out))   # (raises on a failed HRESULT)
