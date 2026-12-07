@@ -46,6 +46,19 @@ def test_buttons_and_boxes_on_a_card_stand_out_from_it(name):
     assert fill != theme.THEMES[name]["panel"], fill
 
 
+@pytest.mark.parametrize("name", list(theme.THEMES))
+def test_voice_cards_on_a_card_show_their_edge(name):
+    """Light's and Flashbang's voice cards (AI voices, Languages) were white on the white
+    card, with no border: nothing showed where one ended until it was picked."""
+    css = theme.stylesheet(name)
+    rule = next(r for r in css.splitlines()
+                if r.startswith("QFrame#card QToolButton#voicetile {"))
+    fill = rule.split("background:")[1].split(";")[0].strip()
+    edge = rule.split("border:1px solid ")[1].split(";")[0].strip()
+    panel = theme.THEMES[name]["panel"]
+    assert theme._contrast(fill, panel) >= 1.03 or edge != "transparent", (fill, edge)
+
+
 @pytest.mark.parametrize("name", [n for n in theme.THEMES if theme.is_light(n)])
 def test_a_light_themes_buttons_and_boxes_show_on_every_surface(name):
     """Light's buttons were 1.06:1 on the window (a pop-up's Done read as words) and its
