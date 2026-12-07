@@ -8,6 +8,7 @@ from PySide6.QtTest import QTest
 
 from soundboard import voicefx
 from soundboard.ui.voice.effectrow import CALLERS
+from soundboard.ui.voice.voiceadvanced import _key
 from soundboard.ui.voice.voicefxpanel import VoiceFxPanel
 
 
@@ -568,3 +569,37 @@ def test_removing_selects_a_neighbour_and_the_last_leaves_the_library_reachable(
     assert a.btn_library.text() == "Add effect" and a.btn_library.isVisibleTo(a)
     a.btn_library.click()
     assert a.library.isVisibleTo(a)
+
+
+def test_undo_of_an_added_effect_takes_it_off_the_list(fx, qapp):
+    def listed():
+        return ([a.active.item(i).text() for i in range(a.active.count())],
+                a.count.text())
+    fx.pick("Robot")
+    a = fx.advanced_editor
+    fx.editor_modes.setCurrentIndex(1)
+    before = listed()
+    add(fx, "echo")
+    added = listed()
+    assert any("Echo" in t for t in added[0]) and len(added[0]) == len(before[0]) + 1
+    QTest.qWait(450)
+    fx.undo()
+    qapp.processEvents()
+    assert listed() == before   # not still there as "Echo · Off"
+    assert a._current() in [_key(a.active.item(i)) for i in range(a.active.count())]
+    fx.redo()
+    qapp.processEvents()
+    assert listed() == added
+    fx.undo()
+    fx.undo()   # (nothing before it: stays as it was)
+    qapp.processEvents()
+    assert listed() == before
+    fx.redo()
+    a._select(("fx", "echo"))
+    a.sync()
+    a._remove()
+    qapp.processEvents()
+    assert listed() == before
+    fx.undo()
+    qapp.processEvents()
+    assert listed() == added

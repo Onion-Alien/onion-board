@@ -829,6 +829,9 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             self._based_on, self._custom = snap["based_on"], dict(snap["custom"])
             self._clear_fresh()
             self._refresh()
+            editor = getattr(self, "advanced_editor", None)
+            if editor is not None:
+                editor.restored()
             self._emit()
         finally:
             self._restoring = False
