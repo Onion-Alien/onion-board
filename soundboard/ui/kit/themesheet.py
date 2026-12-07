@@ -148,6 +148,7 @@ QPushButton#danger[quiet="true"]:hover { background:$danger_bg; }
 QPushButton#danger:focus { border-color:$accent; }
 QPushButton#danger[mini="true"] { padding:0 6px; }   /* the mini player's "■ All": fits its narrowest row */
 QPushButton#small, QPushButton#danger[small="true"] { padding:2px 8px; font-size:8pt; }
+QPushButton#playerspeed { padding:0 11px; font-size:9pt; font-weight:600; }   /* the player's speed, Repeat's pair (no min-width: that let the bar squeeze its words) */
 QPushButton#backhome { background:$danger_bg; border:2px solid $danger_text; color:$danger_text;
     font-weight:600; font-size:10pt; padding:5px 13px 5px 9px; border-radius:8px;
     margin:5px; }   /* room for the glow ytsearch.BackHome paints around it */

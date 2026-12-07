@@ -541,7 +541,13 @@ class SoundsPageBuild:
         mw.speed_btn.opening.connect(mw.editctl.pad_opening)   # the playing pad's own
         mw.speed_btn.closed.connect(mw.editctl.pad_closed)
         mw.speed_btn.save_new.connect(lambda: mw.editctl.save_live_copy())
-        th.addWidget(mw.speed_btn)
+        # as tall as Repeat beside it and the player's other buttons, in the same box: a
+        # small pill next to a big square read as two different kinds of thing
+        mw.speed_btn.setObjectName("playerspeed")
+        mw.speed_btn.setFixedHeight(CONTROL_H)
+        pair = QHBoxLayout()   # the two side by side, closer than the bar's other gaps
+        pair.setSpacing(4)
+        pair.addWidget(mw.speed_btn)
         # Repeat by the speed, one click away: the player's song loops until it's
         # stopped, and goes off by itself once another song takes its place
         mw.btn_repeat = QPushButton()
@@ -553,7 +559,8 @@ class SoundsPageBuild:
         mw.btn_repeat.setAccessibleName(_("Repeat"))
         icons.set_icon(mw.btn_repeat, "repeat", checked_color="on_accent", size=18)
         mw.btn_repeat.toggled.connect(mw.playctl.set_repeat)
-        th.addWidget(mw.btn_repeat)
+        pair.addWidget(mw.btn_repeat)
+        th.addLayout(pair)
         sep = vsep()
         th.addWidget(sep)
         # what it changes said where it shows: people took it for their headphones' volume
