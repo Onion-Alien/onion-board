@@ -2,9 +2,9 @@
 `BigSwitch`, a card's main on/off."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter
-from PySide6.QtWidgets import QSizePolicy, QToolButton
+from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen
+from PySide6.QtWidgets import QSizePolicy, QToolButton, QToolTip
 
 from soundboard.ui.kit import theme
 from soundboard import voicefx
@@ -213,6 +213,69 @@ def voice_group(name: str) -> str:
     return next((k for k, _t, names in VOICE_GROUPS if name in names), VOICE_GROUPS[0][0])
 
 
+class _StarSlot(QObject):
+    """Lightweight non-widget state for VoiceTile's top-right favourite star.
+
+    Keeps the QToolButton API callers and tests expect (setChecked, isChecked,
+    click, toggled, hide/show/setVisible, toolTip/accessibleName) while saving
+    168 child QToolButton widgets across the Voice tab."""
+    toggled = Signal(bool)
+
+    def __init__(self, tile: VoiceTile):
+        super().__init__(tile)
+        self._tile = tile
+        self._checked = False
+        self._visible = True
+        self._tip = ""
+        self._a11y = ""
+
+    def isChecked(self) -> bool:
+        return self._checked
+
+    def setChecked(self, on: bool):
+        on = bool(on)
+        if on == self._checked:
+            return
+        self._checked = on
+        self._tile._show_star()
+        self._tile.update()
+        self.toggled.emit(on)
+
+    def click(self):
+        if self._visible:
+            self.setChecked(not self._checked)
+
+    def setVisible(self, on: bool):
+        on = bool(on)
+        if on != self._visible:
+            self._visible = on
+            self._tile.update()
+
+    def hide(self):
+        self.setVisible(False)
+
+    def show(self):
+        self.setVisible(True)
+
+    def isVisible(self) -> bool:
+        return self._visible and self._tile.isVisible()
+
+    def isHidden(self) -> bool:
+        return not self._visible
+
+    def setToolTip(self, tip: str):
+        self._tip = tip
+
+    def toolTip(self) -> str:
+        return self._tip
+
+    def setAccessibleName(self, name: str):
+        self._a11y = name
+
+    def accessibleName(self) -> str:
+        return self._a11y
+
+
 class VoiceTile(QToolButton):
     """A voice card: picture over name. A name too long for the card ends in "…" (a
     saved voice's can be 32 characters), the whole name in its tip; an "&" in it
@@ -227,6 +290,7 @@ class VoiceTile(QToolButton):
         self.setMinimumWidth(TILE_MIN_W)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(title)
+        self.setMouseTracking(True)
         self._tip = ""          # its own tip; a cut-short name shows the whole name
         self.detailed = False   # Advanced: a line under the name saying what it does
         self.detail = ""
@@ -234,33 +298,25 @@ class VoiceTile(QToolButton):
         self._detail_cut = False   # Advanced: its detail ends in "…" (the tip has it all)
         self._lines = -1           # Advanced: the lines its detail took last
         self.progress: float | None = None   # its download, 0 to 1, while it waits for it
-        # a favorite? the star in its top-right corner (always shown: never on hover only)
-        self.star = QToolButton(self)
-        self.star.setObjectName("voicestar")
-        self.star.setCheckable(True)
-        self.star.setFixedSize(STAR, STAR)
-        self.star.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.star.setFocusPolicy(Qt.FocusPolicy.TabFocus)
-        self.star.toggled.connect(self._show_star)
+        self._star_hover = False
+        self._star_down = False
+        # a favorite? the star in its top-right corner (painted directly on the tile)
+        self.star = _StarSlot(self)
         self.toggled.connect(self._show_star)   # on the picked (accent) card: white
         self.toggled.connect(self._show_tip)    # the lit card says a click turns it off
         self._show_star()
         self._fit_name(TILE_MIN_W)
 
+    def _star_rect(self) -> QRect:
+        return QRect(self.width() - STAR - 4, 4, STAR, STAR)
+
     def _show_star(self, *_a):
-        on, picked = self.star.isChecked(), self.isChecked()
-        # its hover circle: the hovered card itself is btn_hover, so a lighter one there
-        if self.star.property("picked") != picked:
-            self.star.setProperty("picked", picked)
-            self.star.style().unpolish(self.star)
-            self.star.style().polish(self.star)
-        icons.set_icon(self.star, "star_filled" if on else "star",
-                       "on_accent" if picked else "muted",
-                       "on_accent" if picked else "accent", size=16)
+        on = self.star.isChecked()
         tip = (_("Remove “{name}” from Favorites", name=self.title) if on
                else _("Add “{name}” to Favorites", name=self.title))
         self.star.setToolTip(tip)
         self.star.setAccessibleName(tip)
+        self.update()
 
     def setToolTip(self, tip: str):
         self._tip = tip
@@ -345,6 +401,69 @@ class VoiceTile(QToolButton):
             self._paint_detailed()
         if self.progress is not None:
             self._paint_progress(self.progress)
+        if not self.star.isHidden():
+            self._paint_star()
+
+    def _paint_star(self):
+        sr = self._star_rect()
+        on, picked = self.star.isChecked(), self.isChecked()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self._star_hover:
+            r = QRectF(sr)
+            if picked:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(theme.T["btn_hover"]))
+                p.drawRoundedRect(r, 11, 11)
+            else:
+                p.setPen(QPen(QColor(theme.T["border_hi"]), 1))
+                p.setBrush(QColor(theme.T["card"]))
+                p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 11, 11)
+        color = "on_accent" if picked else ("accent" if on else "muted")
+        pm = icons.pixmap("star_filled" if on else "star", 16, theme.T[color])
+        x = sr.left() + (sr.width() - 16) // 2
+        y = sr.top() + (sr.height() - 16) // 2
+        p.drawPixmap(x, y, pm)
+        p.end()
+
+    def mouseMoveEvent(self, e):
+        over = (not self.star.isHidden()) and self._star_rect().contains(e.position().toPoint())
+        if over != self._star_hover:
+            self._star_hover = over
+            self.update(self._star_rect())
+        super().mouseMoveEvent(e)
+
+    def leaveEvent(self, e):
+        if self._star_hover:
+            self._star_hover = False
+            self.update(self._star_rect())
+        super().leaveEvent(e)
+
+    def mousePressEvent(self, e):
+        if (e.button() == Qt.MouseButton.LeftButton and not self.star.isHidden()
+                and self._star_rect().contains(e.position().toPoint())):
+            self._star_down = True
+            e.accept()
+            return
+        self._star_down = False
+        super().mousePressEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        if self._star_down and e.button() == Qt.MouseButton.LeftButton:
+            self._star_down = False
+            if (not self.star.isHidden()
+                    and self._star_rect().contains(e.position().toPoint())):
+                self.star.click()
+            e.accept()
+            return
+        super().mouseReleaseEvent(e)
+
+    def event(self, e):
+        if (e.type() == QEvent.Type.ToolTip and not self.star.isHidden()
+                and self._star_rect().contains(e.pos())):
+            QToolTip.showText(e.globalPos(), self.star.toolTip(), self)
+            return True
+        return super().event(e)
 
     def _paint_progress(self, got: float):
         """The download's bar: a track along the card's foot, filled as far as it got."""
@@ -412,7 +531,6 @@ class VoiceTile(QToolButton):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._fit_name(self.width())
-        self.star.move(self.width() - STAR - 4, 4)
 
 
 def wrap_lines(fm: QFontMetrics, text: str, width: int, most: int) -> list[str]:
