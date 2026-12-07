@@ -77,6 +77,30 @@ def test_the_same_notice_counts_up_right_after_its_words(qapp):
     w.close()
 
 
+def test_a_count_that_wraps_the_words_grows_the_card(qapp):
+    # "×2" after words that just fit one line wraps them onto a second line: the card
+    # kept its one-line height, and the end of the words ("Setup.") was cut off
+    w = _host(qapp)
+    words = "Setting up the voice effect for your microphone now, almost done. Setup.".split()
+    for n in range(2, len(words) + 1):   # (where the line breaks depends on the font)
+        text = " ".join(words[-n:])
+        t = busy.toast(w, text, "warn", ms=0)
+        qapp.processEvents()
+        one = t.card.label.height()
+        busy.toast(w, text, "warn", ms=0)
+        qapp.processEvents()
+        label = t.card.label
+        need = label.heightForWidth(label.width())
+        assert label.height() >= need, text
+        t.dismiss()
+        qapp.processEvents()
+        if need > one:
+            break   # the count did wrap: that's the case that was cut off
+    else:
+        pytest.fail("no text length made the count wrap")
+    w.close()
+
+
 def test_at_most_three_and_the_newest_is_lowest(qapp):
     w = _host(qapp)
     for i in range(6):
