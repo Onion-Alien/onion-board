@@ -25,6 +25,9 @@ else:
 
 class VoiceFxCards(_Base):
     if TYPE_CHECKING:   # what VoiceFxPanel has that these use
+        _row_state: Any
+        _row_dict: Any
+        ensure_editor: Any
         _delay_cache: Any
         _device_ms: Any
         _edited: Any
@@ -56,6 +59,8 @@ class VoiceFxCards(_Base):
 
     def _backdrop_row(self):
         """The Background's card (None before it's made, or an add-on took its place)."""
+        if not getattr(self, "_editor_built", True):
+            return None
         from soundboard.ui.voice.backdroprow import BackdropRow
         row = self.rows.get("backdrop")
         return row if isinstance(row, BackdropRow) else None
@@ -80,6 +85,13 @@ class VoiceFxCards(_Base):
             names = {sid: name for sid, name, _c in row._list()}
             out["sounds"] = [(d["id"], names.get(d["id"]) or _("Sound not found"),
                               d.get("level", 0.5)) for d in row.picked]
+        elif not getattr(self, "_editor_built", True):
+            st = self._row_state.get("backdrop")
+            if isinstance(st, dict) and st.get("on"):
+                out["layers"] = {k: st.get(k, 0) for k in backdrop.LAYERS if st.get(k, 0) > 0}
+                names = {sid: name for sid, name, _c in self.sound_list()}
+                out["sounds"] = [(d["id"], names.get(d["id"]) or _("Sound not found"),
+                                  d.get("level", 0.5)) for d in st.get("sounds", ())]
         for t, key in EXTRAS:
             cfg = self._extras.get(t)
             if cfg is not None and t in voicefx.REGISTRY:
@@ -93,6 +105,31 @@ class VoiceFxCards(_Base):
         from soundboard.voicefx import backdrop
         row = self._backdrop_row()
         if key in backdrop.LAYERS or key.startswith("sound:"):
+            if not getattr(self, "_editor_built", True):
+                st = self._row_state.get("backdrop")
+                if not isinstance(st, dict):
+                    return
+                if key.startswith("sound:"):
+                    sid = key[len("sound:"):]
+                    picked = [dict(d) for d in st.get("sounds", ())]
+                    if value is None:
+                        picked = [d for d in picked if d.get("id") != sid]
+                    else:
+                        found = next((d for d in picked if d.get("id") == sid), None)
+                        if found is not None:
+                            found["level"] = float(value)
+                        else:
+                            picked.append({"id": sid, "level": float(value)})
+                    if picked:
+                        st["sounds"] = picked
+                    else:
+                        st.pop("sounds", None)
+                else:
+                    st[key] = 0.0 if value is None else float(value)
+                st["on"] = (any(st.get(k, 0) > 0 for k in backdrop.LAYERS)
+                            or bool(st.get("sounds")))
+                self._edited("backdrop")
+                return
             if row is None:
                 return
             if key.startswith("sound:"):
@@ -122,7 +159,14 @@ class VoiceFxCards(_Base):
 
     def _on_top_saved(self) -> dict:
         row = self._backdrop_row()
-        return {"backdrop": row.state() if row is not None else None,
+        if row is not None:
+            bd = row.state()
+        elif not getattr(self, "_editor_built", True):
+            st = self._row_state.get("backdrop")
+            bd = dict(st) if isinstance(st, dict) else None
+        else:
+            bd = None
+        return {"backdrop": bd,
                 "extras": {t: dict(c) for t, c in self._extras.items()}}
 
     def _put_on_top(self, saved: dict | None):
@@ -130,6 +174,11 @@ class VoiceFxCards(_Base):
         row = self._backdrop_row()
         if row is not None:
             row.load(saved["backdrop"] if saved else None)
+        elif not getattr(self, "_editor_built", True) and "backdrop" in self._row_state:
+            cls = voicefx.REGISTRY.get("backdrop")
+            if cls is not None:
+                self._row_state["backdrop"] = self._row_dict(
+                    "backdrop", cls, saved["backdrop"] if saved else None)
         self._extras = {t: dict(c) for t, c in saved["extras"].items()} if saved else {}
 
     def _on_top_changed(self):
@@ -185,6 +234,8 @@ class VoiceFxCards(_Base):
 
     def board_sound_menu(self):
         """The board's sounds, to add one behind your voice (None: no Background)."""
+        if not getattr(self, "_editor_built", True):
+            self.ensure_editor()
         row = self._backdrop_row()
         if row is None:
             return None
@@ -208,24 +259,28 @@ class VoiceFxCards(_Base):
         if not self.btn_power.isChecked() and self._preview is None:
             return 0.0
         total = 0.0
-        for t, r in self.rows.items():
-            if not r.chk.isChecked():
-                continue
-            if r.cls.latency is voicefx.Effect.latency and t not in voicefx.native.DELAYS:
+        items = ([(t, r.cls, r.state()) for t, r in self.rows.items() if r.chk.isChecked()]
+                 if getattr(self, "_editor_built", True) else
+                 [(t, voicefx.REGISTRY[t], c) for t, c in self._row_state.items()
+                  if c.get("on") and t in voicefx.REGISTRY])
+        for t, cls, st in items:
+            if cls.latency is voicefx.Effect.latency and t not in voicefx.native.DELAYS:
                 continue   # never delays the voice: no throwaway effect to ask (Robot's ~1 ms)
-            st = r.state()
-            key = (t, tuple(sorted(st.items())))
+            key = (t, tuple(sorted((k, v) for k, v in st.items()
+                                   if not isinstance(v, (dict, list)))))
             if key not in self._delay_cache:
                 if len(self._delay_cache) > 256:
                     self._delay_cache.clear()
                 try:
-                    self._delay_cache[key] = max(0.0, float(r.cls(48000, st).latency()))
+                    self._delay_cache[key] = max(0.0, float(cls(48000, st).latency()))
                 except Exception:  # noqa: BLE001 - an add-on's effect: not counted
                     self._delay_cache[key] = 0.0
             total += self._delay_cache[key]
         return total * 1000
 
     def _show_delay(self):
+        if not getattr(self, "_editor_built", True):
+            return
         on = self.btn_power.isChecked() or self._preview is not None
         self.delay.setVisible(on)
         if not on:
@@ -252,6 +307,13 @@ class VoiceFxCards(_Base):
 
     def add_new_effects(self):
         """Add cards for effect types registered since (modules loaded later)."""
+        if not getattr(self, "_editor_built", True):
+            for etype, cls in voicefx.REGISTRY.items():
+                if etype in self._row_state or cls.extra:
+                    continue
+                cfg = self._spec_effects.get(etype) or {}
+                self._row_state[etype] = self._row_dict(etype, cls, cfg)
+            return
         added = False
         for etype, cls in voicefx.REGISTRY.items():
             if etype in self.rows or cls.extra:   # (the extras live in the Effects pop-up)
@@ -280,6 +342,8 @@ class VoiceFxCards(_Base):
     def set_folded(self, types):
         """Fold these effects' cards (the rest open): what `folds_changed` said last time."""
         self._folded_fx = {t for t in types if isinstance(t, str)}
+        if not getattr(self, "_editor_built", True):
+            return
         for t, r in self.rows.items():
             r.set_folded(t in self._folded_fx)
 
@@ -347,6 +411,8 @@ class VoiceFxCards(_Base):
     def _count_tabs(self):
         """Each group's tab says how many of its effects are on, so none is missed
         behind another tab (Main is the first one seen: no count)."""
+        if not getattr(self, "_editor_built", True):
+            return
         for title, cards in self._ordered_cards():
             scroll = self._pages[title][0]
             n = sum(c.chk.isChecked() for c in cards)

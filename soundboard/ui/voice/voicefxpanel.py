@@ -131,6 +131,42 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     COLS = 3
 
+    _EDITOR_ATTRS = frozenset((
+        "dlg", "made_undo", "tweak", "dlg_pic", "dlg_name", "dlg_power_box",
+        "dlg_power_label", "dlg_power", "delay", "btn_test", "_test_hint",
+        "btn_rand", "btn_random", "btn_clear", "btn_design", "btn_mix", "btn_save",
+        "btn_share", "btn_bin", "mix_strip", "_mix_flow", "more", "_pages", "_fx_cols",
+        "_placed",
+        "_replace", "hero_box", "btn_undo", "btn_redo", "btn_reset", "_reset_glow",
+        "rows", "editor_modes", "advanced_editor", "btn_compare",
+    ))
+
+    @staticmethod
+    def _row_dict(etype: str, cls, cfg: dict | None) -> dict:
+        """Normalized per-effect state matching EffectRow.state() / BackdropRow.state()."""
+        d = cfg if isinstance(cfg, dict) else {}
+        out: dict = {"on": bool(d.get("on"))}
+        for q in cls.params:
+            val = d.get(q.key, q.default)
+            try:
+                out[q.key] = q.clamp(float(val))
+            except (TypeError, ValueError):
+                out[q.key] = q.default
+        if etype == "backdrop":
+            from soundboard.voicefx import backdrop
+            extra = backdrop.clean_extra(d)
+            if extra.get("tweaks"):
+                out["tweaks"] = {k: dict(v) for k, v in extra["tweaks"].items()}
+            if extra.get("sounds"):
+                out["sounds"] = [dict(p) for p in extra["sounds"]]
+        return out
+
+    def __getattr__(self, name: str):
+        if name in self._EDITOR_ATTRS and not self._editor_built:
+            self.ensure_editor()
+            return object.__getattribute__(self, name)
+        raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+
     def __init__(self, spec: dict, store: savedvoices.Store | None = None,
                  play_sample: Callable[[np.ndarray], object] | None = None):
         super().__init__()
@@ -321,6 +357,45 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         v.addWidget(self.picked)
         self.picked.installEventFilter(self)   # (after its buttons: _fit_picked reads them)
 
+        # ---- the "Edit voice" window (~1,458 widgets) is built lazily in ensure_editor()
+        self._editor_built = False
+        size = spec.get("panel_size")
+        self._dlg_size = QSize(*size) if size else None
+        self._folded_fx: set[str] = set()
+        self._spec_effects = dict(spec.get("effects", {}))
+        self._row_state: dict[str, dict] = {}
+        # the voices mixed in on top and your effects' order (voicefx.layers)
+        self._mix: dict = copy.deepcopy(fxlayers.of(self._spec_effects))
+        # the Effects pop-up's extras that are on: {type: settings}
+        self._extras: dict[str, dict] = {
+            t: dict(c) for t, c in self._spec_effects.items()
+            if isinstance(c, dict) and c.get("on") and t in voicefx.REGISTRY
+            and voicefx.REGISTRY[t].extra}
+        self.effects_pop = None
+        self._delay_cache: dict = {}
+        self._device_ms: float | None = None
+        self.add_new_effects()
+        self._fresh_timer = QTimer(self)
+        self._fresh_timer.setSingleShot(True)
+        self._fresh_timer.timeout.connect(self._clear_fresh)
+        # Undo / Redo: each settled change a step (a slider drag is one), and the voice
+        # you started from for Reset (set again when you pick a voice)
+        self._restoring = False
+        self._htimer = QTimer(self)
+        self._htimer.setSingleShot(True)
+        self._htimer.setInterval(400)
+        self._htimer.timeout.connect(self._record)
+        self._fill_saved()
+        self._mark_start()
+        if self.btn_power.isChecked():   # last time's voice: on once its downloads are in
+            self._held_for_download(quiet=True)
+        self._refresh()
+
+    def ensure_editor(self):
+        """Build the Edit voice dialog, its EffectRows and VoiceAdvanced on first use."""
+        if self._editor_built:
+            return
+        self._editor_built = True
         # ---- the "Edit voice" window: not modal, so the voices stay clickable
         self.dlg = QDialog(self)
         self.dlg.setWindowTitle(_("Edit voice"))
@@ -334,8 +409,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.made_undo = UndoBar(_("Back to your own mix as it was"))
         self.made_undo.setParent(self.dlg)
         self.made_undo.hide()
-        size = spec.get("panel_size")
-        self._dlg_size = QSize(*size) if size else None
         dv = QVBoxLayout(self.dlg)
         dv.setContentsMargins(0, 0, 0, 10)
         dv.setSpacing(8)
@@ -440,6 +513,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             savedvoices.KEEP_DAYS))
         self.btn_bin.clicked.connect(self.show_deleted)
         srow.addWidget(self.btn_bin)
+        # (the saved voices were listed before this was made: only with something in it)
+        self.btn_bin.setVisible(bool(self.store.deleted))
         # the voices mixed in on top of this one: a chip each (click: its settings)
         self.mix_strip = QWidget()
         self.mix_strip.setObjectName("effectchips")
@@ -506,7 +581,6 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._replace.setSingleShot(True)
         self._replace.setInterval(0)
         self._replace.timeout.connect(self._place_cards)
-        self._folded_fx: set[str] = set()
         # the footer: Undo, Redo and Reset (back to the voice you started from) on the
         # left; Save as a voice and Done on the right, as in Edit sound
         footer = Footer()
@@ -535,35 +609,10 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         dv.addWidget(footer)
 
         self.rows: dict[str, EffectRow] = {}
-        self._spec_effects = dict(spec.get("effects", {}))
-        # the voices mixed in on top and your effects' order (voicefx.layers)
-        self._mix: dict = copy.deepcopy(fxlayers.of(self._spec_effects))
-        # the Effects pop-up's extras that are on: {type: settings}
-        self._extras: dict[str, dict] = {
-            t: dict(c) for t, c in self._spec_effects.items()
-            if isinstance(c, dict) and c.get("on") and t in voicefx.REGISTRY
-            and voicefx.REGISTRY[t].extra}
-        self.effects_pop = None
-        self._delay_cache: dict = {}
-        self._device_ms: float | None = None
+        self._spec_effects = {t: dict(c) for t, c in self._row_state.items()}
         self.add_new_effects()
-        self._fresh_timer = QTimer(self)
-        self._fresh_timer.setSingleShot(True)
-        self._fresh_timer.timeout.connect(self._clear_fresh)
-        # Undo / Redo: each settled change a step (a slider drag is one), and the voice
-        # you started from for Reset (set again when you pick a voice)
-        self._restoring = False
-        self._htimer = QTimer(self)
-        self._htimer.setSingleShot(True)
-        self._htimer.setInterval(400)
-        self._htimer.timeout.connect(self._record)
         QShortcut(QKeySequence.StandardKey.Undo, self.dlg, self.undo)
         QShortcut(QKeySequence.StandardKey.Redo, self.dlg, self.redo)
-        self._fill_saved()
-        self._mark_start()
-        if self.btn_power.isChecked():   # last time's voice: on once its downloads are in
-            self._held_for_download(quiet=True)
-        self._refresh()
 
         # Simple and Advanced: one editing area (voiceadvanced.py) over the same rows.
         # The old category tabs of effect cards stay, unseen: the rows live there.
@@ -587,6 +636,15 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         test.insertWidget(1, self.btn_compare)
         if not self.COMPARE_ORIGINAL:   # (shown in both modes otherwise)
             self.btn_compare.hide()
+        self._show_dlg_power(self._live()[0])
+        self._show_edit_state()
+        self._count_tabs()
+        self._show_layers()
+        if self._editor_built:
+            mine = self._preset in self.store.voices
+            _enable(self.btn_share, mine, _("Turn on one of your saved voices to share it "
+                                            "(or right-click its button)"))
+            self._show_delay()
 
     def _editor_mode(self, index):
         """Simple or Advanced: the same voice, the same effect picked (no Undo step)."""
@@ -635,24 +693,47 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         fx = voicefx.PRESETS.get(name)
         saved = self.store.voices.get(name)
         self._based_on = name if saved is not None else ""
-        rows = {t: r for t, r in self.rows.items() if t not in KEEP}
-        if fx is not None:
-            self._own = False
-            for t, r in rows.items():
-                r.load({"on": True, **fx[t]} if t in fx else None)
-            self._set_mix(None)
-        elif saved is not None:   # stored whole, "on" and all, like Fine-tune's rows
-            self._own = False
-            for t, r in rows.items():
-                r.load(saved.get(t))
-            self._set_mix(saved)
-        elif name == CUSTOM:
-            if not mine and self._custom:
+        if self._editor_built:
+            rows = {t: r for t, r in self.rows.items() if t not in KEEP}
+            if fx is not None:
+                self._own = False
                 for t, r in rows.items():
-                    r.load(self._custom.get(t))
-                self._set_mix(self._custom)
-            self._own = True
-            self.open_tweak()   # your own mix lives in Edit voice
+                    r.load({"on": True, **fx[t]} if t in fx else None)
+                self._set_mix(None)
+            elif saved is not None:   # stored whole, "on" and all, like Fine-tune's rows
+                self._own = False
+                for t, r in rows.items():
+                    r.load(saved.get(t))
+                self._set_mix(saved)
+            elif name == CUSTOM:
+                if not mine and self._custom:
+                    for t, r in rows.items():
+                        r.load(self._custom.get(t))
+                    self._set_mix(self._custom)
+                self._own = True
+                self.open_tweak()   # your own mix lives in Edit voice
+        else:
+            keys = [t for t in self._row_state if t not in KEEP]
+            if fx is not None:
+                self._own = False
+                for t in keys:
+                    cls = voicefx.REGISTRY[t]
+                    self._row_state[t] = self._row_dict(
+                        t, cls, {"on": True, **fx[t]} if t in fx else None)
+                self._set_mix(None)
+            elif saved is not None:
+                self._own = False
+                for t in keys:
+                    self._row_state[t] = self._row_dict(t, voicefx.REGISTRY[t], saved.get(t))
+                self._set_mix(saved)
+            elif name == CUSTOM:
+                if not mine and self._custom:
+                    for t in keys:
+                        self._row_state[t] = self._row_dict(
+                            t, voicefx.REGISTRY[t], self._custom.get(t))
+                    self._set_mix(self._custom)
+                self._own = True
+                self.open_tweak()   # your own mix lives in Edit voice
         self.btn_power.blockSignals(True)
         self.btn_power.setChecked(True)
         self.btn_power.blockSignals(False)
@@ -671,9 +752,14 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         if self.wait_for_download(CUSTOM, on, lambda: self.use_mix(effects)):
             return
         self.reset_effects()
-        rows = {t: r for t, r in self.rows.items() if t not in KEEP}
-        for t, r in rows.items():
-            r.load(effects.get(t))
+        if self._editor_built:
+            rows = {t: r for t, r in self.rows.items() if t not in KEEP}
+            for t, r in rows.items():
+                r.load(effects.get(t))
+        else:
+            for t in list(self._row_state):
+                if t not in KEEP:
+                    self._row_state[t] = self._row_dict(t, voicefx.REGISTRY[t], effects.get(t))
         self._set_mix(effects)
         self._custom = self._state()
         self._preset = CUSTOM
@@ -689,6 +775,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def _drop_ai_note(self):
         """Another voice is on: Advanced's "What the AI made" was about the one before."""
+        if not self._editor_built:
+            return
         editor = getattr(self, "advanced_editor", None)   # (not made yet while building)
         if editor is not None:
             editor.show_ai_note("")
@@ -727,6 +815,10 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             return (snap["preset"] == CUSTOM and not snap["extras"] and not any(
                 isinstance(e, dict) and e.get("on") for e in snap["rows"].values())
                 and not fxlayers.playing(snap["rows"]))
+        if not self._editor_built:
+            return (self._preset == CUSTOM and not self._extras and not any(
+                c.get("on") for c in self._row_state.values())
+                and not fxlayers.playing(self._state()))
         return (self._preset == CUSTOM and not self._extras and not any(
             r.chk.isChecked() for r in self.rows.values()) and not fxlayers.playing(self._state()))
 
@@ -740,8 +832,12 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                 "based_on": self._based_on, "on": self.btn_power.isChecked()}
 
     def restore(self, snap: dict):
-        for t, r in self.rows.items():
-            r.load(snap["rows"].get(t))
+        if self._editor_built:
+            for t, r in self.rows.items():
+                r.load(snap["rows"].get(t))
+        else:
+            for t in list(self._row_state):
+                self._row_state[t] = self._row_dict(t, voicefx.REGISTRY[t], snap["rows"].get(t))
         self._set_mix(snap["rows"])
         self._extras = {t: dict(c) for t, c in snap["extras"].items()}
         self._custom, self._preset = dict(snap["custom"]), snap["preset"]
@@ -756,8 +852,12 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         """A fresh start: off, with no effects at all (your own mix emptied too, and
         what's on top of the voice)."""
         self._end_preview()
-        for r in self.rows.values():
-            r.load(None)
+        if self._editor_built:
+            for r in self.rows.values():
+                r.load(None)
+        else:
+            for t in list(self._row_state):
+                self._row_state[t] = self._row_dict(t, voicefx.REGISTRY[t], None)
         self._set_mix(None)
         self._extras = {}
         self._custom = {}
@@ -821,9 +921,15 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     def _load_snap(self, snap: dict):
         self._restoring = True
         try:
-            for t, r in self.rows.items():
-                if not on_top(t):
-                    r.load(snap["rows"].get(t))
+            if self._editor_built:
+                for t, r in self.rows.items():
+                    if not on_top(t):
+                        r.load(snap["rows"].get(t))
+            else:
+                for t in list(self._row_state):
+                    if not on_top(t):
+                        self._row_state[t] = self._row_dict(
+                            t, voicefx.REGISTRY[t], snap["rows"].get(t))
             self._set_mix(snap["rows"])
             self._preset, self._own = snap["preset"], snap["own"]
             self._based_on, self._custom = snap["based_on"], dict(snap["custom"])
@@ -938,7 +1044,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     def _state(self, keep: Callable[[str], bool] | None = None) -> dict:
         """The rows' settings ({type: settings}), with the voices mixed in on top and
         your effects' order (voicefx.layers.KEY) when there are any."""
-        out = {t: r.state() for t, r in self.rows.items() if keep is None or keep(t)}
+        if self._editor_built:
+            out = {t: r.state() for t, r in self.rows.items() if keep is None or keep(t)}
+        else:
+            out = {t: copy.deepcopy(c) for t, c in self._row_state.items()
+                   if keep is None or keep(t)}
         mix = {k: v for k, v in getattr(self, "_mix", {}).items() if v}
         if mix:
             out[fxlayers.KEY] = copy.deepcopy(mix)
@@ -980,7 +1090,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         """The chips under the buttons: one a voice mixed in, click for its settings.
         Made again only when the number of them changes: a slider drag changes their
         words on every step, and remaking them each time made the drag stutter."""
-        if not hasattr(self, "mix_strip"):
+        if not self._editor_built or not hasattr(self, "mix_strip"):
             return
         stack = self.layers()
         chips: list = getattr(self, "_chips", [])
@@ -1083,8 +1193,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         """Edit voice's top line and footer: the voice you're changing (", changed" once
         you have), Reset lit while there's anything to put back, Undo and Redo while
         there's a step to take."""
-        if not hasattr(self, "_start"):
-            return   # (still being made)
+        if not self._editor_built or not hasattr(self, "_start"):
+            return   # (still being made or editor not built yet)
         base = self._start["preset"]
         shown = _("My own mix") if base == CUSTOM else self.title_of(base)
         edited = self.edited_since_start()
@@ -1158,6 +1268,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def _clear_fresh(self):
         self._fresh_timer.stop()
+        if not self._editor_built:
+            return
         for r in self.rows.values():
             r.set_fresh(False)
 
@@ -1172,6 +1284,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def open_tweak(self):
         """Show the Edit voice window (at the size you left it), or bring it up."""
+        self.ensure_editor()
         if not self.dlg.isVisible():
             # owned by the app's window, not this panel: inside a card the theme makes
             # every widget see-through (QFrame#card QWidget), the window included
@@ -1198,6 +1311,8 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def _show_dlg_power(self, on: bool):
         """The switch at the top of Edit voice."""
+        if not self._editor_built:
+            return
         self.dlg_power.blockSignals(True)
         self.dlg_power.setChecked(on)
         self.dlg_power.blockSignals(False)
@@ -1217,7 +1332,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         """What the mic's chain runs: spec(), except during Test voice: the voice on screen,
         on, whatever the switch says. Nothing else hears it then, and it's never saved."""
         spec = self.spec()
-        if not self.btn_test.isChecked():
+        if not self._editor_built or not self.btn_test.isChecked():
             return spec
         if hasattr(self, "btn_compare") and self.btn_compare.isChecked():
             return {**spec, "enabled": True, "effects": {}}
@@ -1252,7 +1367,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     def hideEvent(self, e):
         super().hideEvent(e)
         # the app went to the tray (not just another tab): Edit voice goes with it
-        if self.dlg.isVisible():
+        if self._editor_built and self.dlg.isVisible():
             QTimer.singleShot(0, self.dlg, self._close_if_app_hidden)   # (dropped if it's gone)
 
     def _close_if_app_hidden(self):
@@ -1305,7 +1420,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
     def eventFilter(self, obj, e):
         if obj is self.picked and e.type() == QEvent.Type.Resize:
             self._fit_picked()
-        if obj is self.dlg and e.type() == QEvent.Type.Resize:
+        if self._editor_built and obj is self.dlg and e.type() == QEvent.Type.Resize:
             self._test_hint.setText(self.btn_test.toolTip() if e.size().width() >= 700 else "")
             if self.dlg.isVisible():
                 self._dlg_size = QSize(e.size())
@@ -1345,9 +1460,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
                    if self._dlg_size else {})}
 
     def show_errors(self, errors: dict[str, str]):
+        if not self._editor_built:
+            return
         for t, r in self.rows.items():
             r.set_error(errors.get(t, ""))
-        if hasattr(self, "advanced_editor"):
+        if self._editor_built and hasattr(self, "advanced_editor"):
             self.advanced_editor.schedule()
 
     # ------------------------------------------------------------------ internals
@@ -1378,9 +1495,13 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def _count_on(self, rows: dict | None = None) -> int:
         # the voice's own effects: what's on top of it is Effects' count
+        known = self.rows if self._editor_built else self._row_state
         if rows is not None:   # (a snapshot's)
             return sum(bool(isinstance(e, dict) and e.get("on")) for t, e in rows.items()
-                       if t in self.rows and t not in HERO and not on_top(t))
+                       if t in known and t not in HERO and not on_top(t))
+        if not self._editor_built:
+            return sum(bool(c.get("on")) for t, c in self._row_state.items()
+                       if t not in HERO and not on_top(t))
         return sum(r.chk.isChecked() for t, r in self.rows.items()
                    if t not in HERO and not on_top(t))
 
@@ -1437,10 +1558,11 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self.btn_effects.setText(text)
         self._fit_picked()   # a longer count may not fit beside the name any more
         self._show_layers()
-        mine = self._preset in self.store.voices
-        _enable(self.btn_share, mine, _("Turn on one of your saved voices to share it "
-                                        "(or right-click its button)"))
-        self._show_delay()
+        if self._editor_built:
+            mine = self._preset in self.store.voices
+            _enable(self.btn_share, mine, _("Turn on one of your saved voices to share it "
+                                            "(or right-click its button)"))
+            self._show_delay()
 
     def show_picked_row(self, room: bool | None = None):
         """The bar under the cards shows only while the voice changer is on: after
