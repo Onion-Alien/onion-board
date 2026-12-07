@@ -369,6 +369,14 @@ class PlaybackControl(Controller):
             mw.engine.set_paused(sid, not st[1])
             mw.tickctl._wake()
             return
+        pad = mw.searchctl._pad_for_link(mw.searchctl._link_url) if sid == LINK_ID else None
+        if pad is not None:
+            # a web search's song that ended, and Add put it on the board too: ▶ plays
+            # the sound (its loop, trim, volume), not the download that has none of them
+            frac = mw.start_frac
+            mw.searchctl._drop_link()
+            self.select(pad)
+            mw.start_frac, sid = frac, pad
         m, data = mw.meta(sid), mw.audio.get(sid)
         if m and data is not None:
             frac = 0.0 if mw.start_frac >= 0.995 else mw.start_frac
