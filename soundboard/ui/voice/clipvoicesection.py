@@ -353,10 +353,14 @@ class ClipVoiceSection(SourceSection):
         if ok:
             busy.toast(self, _("Voice from a clip is set up. Add a clip to make a voice."), "ok")
         else:
-            busy.toast(self, html.escape(_(
-                "⚠ Install failed: {error}. Press it again to retry; if it keeps failing, "
-                "run install.bat in the add-on's folder to see why.",
-                error=err or self._last_line[-160:]).removeprefix("⚠ ")), "error")
+            why = errors.inside(err or self._last_line[-160:])
+            # nothing downloaded yet (offline, GitHub down): no add-on folder to point at
+            text = (_("⚠ Install failed: {error}. Press it again to retry.", error=why)
+                    if self.module is None else
+                    _("⚠ Install failed: {error}. Press it again to retry; if it keeps "
+                      "failing, run install.bat in the add-on's folder to see why.",
+                      error=why))
+            busy.toast(self, html.escape(text.removeprefix("⚠ ")), "error")
 
     def _remove(self):
         m = self.module

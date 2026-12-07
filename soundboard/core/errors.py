@@ -73,6 +73,14 @@ def clean(text: str) -> str:
     return text
 
 
+def inside(text: str) -> str:
+    """An error's words for the middle of one of our sentences ("Install failed:
+    {error}. Press it again…"): without its own full stop, or the reader gets ".." and
+    ".).". A trailing "…" stays."""
+    text = str(text or "").strip()
+    return text if text.endswith("...") else text.rstrip(".").rstrip()
+
+
 def _upstream_wants_report(text: str) -> bool:
     return bool(re.search(r"(?:report|file)\s+(?:this|a)\s+(?:issue|bug)", text or "", re.I))
 
@@ -258,6 +266,8 @@ def _winerr(code: int) -> str:
                "try again."),
         1223: _("It was cancelled."),
         1392: _("The file is damaged and can't be read."),
+        # a firewall or antivirus blocking the app's connection (WSAEACCES): not a file
+        10013: _("The connection was refused."),
         10054: _("The connection was dropped."),
         10060: _("The connection timed out. Check your internet and try again."),
         10061: _("The connection was refused."),

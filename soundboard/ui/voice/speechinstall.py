@@ -506,4 +506,4 @@ class SpeechInstalls(QObject):
             busy.toast(p, html.escape(_(
                 "⚠ Install failed: {error}. Press it again to retry; if it keeps failing, "
                 "run install.bat in the add-on's folder to see why.",
-                error=err or last).removeprefix("⚠ ")), "error")
+                error=errors.inside(err or last)).removeprefix("⚠ ")), "error")
