@@ -90,13 +90,20 @@ def exe_name(pid: int) -> str:
         return ""
 
 
+_user32 = None   # user32, set up once by front_pid
+
+
 def front_pid() -> int:
     """The process of the window in front (0: none)."""
+    global _user32
     try:
-        u = ctypes.WinDLL("user32", use_last_error=True)
-        u.GetForegroundWindow.restype = wt.HWND
-        # (a handle above 31 bits doesn't fit the int ctypes passes without this)
-        u.GetWindowThreadProcessId.argtypes = (wt.HWND, ctypes.POINTER(wt.DWORD))
+        if _user32 is None:   # once: it's asked every EVERY_S (see tips._api)
+            u = ctypes.WinDLL("user32", use_last_error=True)
+            u.GetForegroundWindow.restype = wt.HWND
+            # (a handle above 31 bits doesn't fit the int ctypes passes without this)
+            u.GetWindowThreadProcessId.argtypes = (wt.HWND, ctypes.POINTER(wt.DWORD))
+            _user32 = u
+        u = _user32
         pid = wt.DWORD()
         u.GetWindowThreadProcessId(u.GetForegroundWindow(), ctypes.byref(pid))
         return pid.value
