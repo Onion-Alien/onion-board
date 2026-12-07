@@ -4246,6 +4246,33 @@ def test_the_mic_folders_come_from_windows_not_the_environment(monkeypatch, tmp_
     assert micbase.program_data().name.lower() == "programdata"
 
 
+def test_asking_for_the_mic_folders_again_makes_nothing_new():
+    """The mic effect's status asks for these every few seconds: each ask made two
+    WinDLLs (a function class each), garbage that piled up between full collections."""
+    import ctypes
+    import gc
+    import sys
+
+    from soundboard.mic import micbase
+    if sys.platform != "win32":
+        pytest.skip("Windows only")
+
+    def dlls():
+        return sum(isinstance(o, ctypes.CDLL) for o in gc.get_objects())
+    micbase.program_data()
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        before = dlls()
+        for _ in range(50):
+            micbase.program_data()
+            micbase.program_files()
+        assert dlls() == before
+    finally:
+        if was:
+            gc.enable()
+
+
 def test_the_admin_copy_turns_on_the_redirection_guard(monkeypatch):
     guarded = []
     monkeypatch.setattr(dm.safefs, "guard", lambda: guarded.append(True))
