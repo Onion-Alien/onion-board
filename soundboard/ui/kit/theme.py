@@ -303,6 +303,12 @@ def stylesheet(name: str | None = None) -> str:
     tk["nav_sel"] = max((stand_out(tk["bg"], (tk["accent"], tk["text"]), 1.6, tk),
                          tk["card_hi"]), key=lambda c: _contrast(c, tk["bg"]))
     tk["box_hover"] = _rgba(tk["text_hi"], 0.07)   # a hovered box in a card
+    # a voice card on a card: its own fill shows it in most themes (about 1.1:1), but
+    # where the two are the same colour (Light, Flashbang: white on white) it had no
+    # edge at all; there it takes card_hi and a resting border
+    flat = _contrast(tk["card"], tk["panel"]) < 1.03
+    tk["tile_bg"] = tk["card_hi"] if flat else tk["card"]
+    tk["tile_edge"] = tk["border"] if flat else "transparent"
     tk["accent_tint"] = _rgba(tk["accent"], 0.30)
     tk["accent_tint_hi"] = _rgba(tk["accent"], 0.42)
     # an icon's soft square (kit/modalframe.py): light enough that the accent icon on it
