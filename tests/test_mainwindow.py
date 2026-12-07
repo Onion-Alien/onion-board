@@ -1926,3 +1926,18 @@ def test_idle_player_refreshes_when_selected_audio_arrives(window):
     window.tickctl.tick()
     assert window.np_time.text().endswith("3.0s")
     assert window.mini_time.text() == window.np_time.text()
+
+
+def test_the_voice_reading_typed_lines_has_its_card_lit_after_the_voices_load(window,
+                                                                               monkeypatch):
+    """Read by is filled with its signals off when the voices load, so a computer or clip
+    voice picked before a restart reads the lines but its card wasn't lit."""
+    v = window.voice
+    s = v.speech
+    lit, synced = [], []
+    monkeypatch.setattr(v.ai.computer, "set_current", lit.append)
+    monkeypatch.setattr(v.ai.sec_clips, "sync", synced.append)
+    s.s["voice"] = "piper:en_GB-alba-medium"
+    s._fill_voices(["Microsoft Zira Desktop", "piper:en_GB-alba-medium"], "")
+    assert s.cb_voice.currentData() == "piper:en_GB-alba-medium"
+    assert lit[-1] == synced[-1] == "piper:en_GB-alba-medium"
