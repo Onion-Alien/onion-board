@@ -5889,7 +5889,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Поки він не запуститься, твої звуки не можуть грати. Перевстановлення Onion Board зазвичай це виправляє.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Натисни «Опиши голос» у вкладці Голос, щоб зібрати голос за коротким описом, спробуй 20 нових ШІ-голосів і 21 офлайн-пресет та переглянь увесь шлях сигналу в Редагуванні голосу.",
   "Repeat": "Повтор",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Звук, що грає зараз, і ті, що ти ввімкнеш далі, починаються спочатку щоразу, коли закінчуються, доки ти їх не зупиниш",
   "Highest pitch": "Найвища висота",
   "Lowest pitch": "Найнижча висота",
   "One swing takes": "Одне гойдання триває",
@@ -5928,5 +5927,6 @@
   "The louder you talk, the higher your voice goes.": "Що голосніше говориш, то вищий твій голос.",
   "Driver installed": "Драйвер встановлено",
   "Driver not installed": "Драйвер не встановлено",
-  "Speaker output": "Вихід динаміків"
+  "Speaker output": "Вихід динаміків",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтор: пісня, що грає, починається знову щоразу, коли закінчується, поки ти її не зупиниш або не ввімкнеш іншу"
 }

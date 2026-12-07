@@ -6237,7 +6237,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "لا يمكن تشغيل أصواتك حتى يبدأ. إعادة تثبيت Onion Board تحل هذا عادةً.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "انقر «صِف صوتًا» في الصوت لإنشاء صوت من وصف قصير، وجرّب 20 صوتاً جديداً بالذكاء الاصطناعي و21 إعداداً مسبقاً بلا إنترنت، وشاهد مسار الإشارة الكامل في تعديل الصوت.",
   "Repeat": "تكرار",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "الصوت الذي يعمل الآن، والأصوات التي تشغّلها بعده، تبدأ من جديد كلما انتهت، حتى توقفها",
   "Highest pitch": "أعلى حدّة",
   "Lowest pitch": "أدنى حدّة",
   "One swing takes": "مدة الأرجحة",
@@ -6276,5 +6275,6 @@
   "The louder you talk, the higher your voice goes.": "كلما علا صوتك، ارتفعت حدّته.",
   "Driver installed": "التعريف مثبّت",
   "Driver not installed": "التعريف غير مثبّت",
-  "Speaker output": "مخرج السماعة"
+  "Speaker output": "مخرج السماعة",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، لين توقفها أو تشغّل أغنية ثانية"
 }

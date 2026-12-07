@@ -83,3 +83,47 @@ def test_saving_without_a_loop_change_leaves_the_voices_alone(window, song):  # 
     d.apply = lambda target: None
     window.editctl._save_edits(m, d)
     assert not fake.swaps
+
+
+# --- the player's Repeat (the loop button by the speed): one song, until it's replaced
+
+def test_repeat_loops_the_song_playing_and_not_a_sound_played_over_it(window, song):  # noqa: F811
+    m, fake = song
+    window.playctl.play("s0")
+    window.btn_repeat.click()
+    assert ("s0", True) in fake.swaps and window.playctl.repeats("s0")
+    assert not window.playctl.repeats("other")   # an airhorn over it plays once
+
+
+def test_repeat_loops_a_web_song(window, song):  # noqa: F811
+    m, fake = song
+    window.playctl.select(LINK_ID)
+    window.btn_repeat.click()
+    assert (LINK_ID, True) in fake.swaps
+
+
+def test_repeat_with_nothing_playing_loops_the_next_song_started(window, song):  # noqa: F811
+    m, fake = song
+    fake.voices.clear()
+    window.btn_repeat.click()
+    window.playctl.play("s0")
+    assert fake.plays[-1] == ("s0", True)
+
+
+def test_repeat_goes_off_when_its_song_stops_or_another_takes_over(window, song):  # noqa: F811
+    m, fake = song
+    window.playctl.play("s0")
+    window.btn_repeat.click()
+    window.playctl._repeat_tick(window.engine.playing())   # it plays: seen
+    fake.voices.pop("s0")                                    # another song replaced it
+    window.playctl._repeat_tick(window.engine.playing())
+    assert not window.playctl.repeat and not window.btn_repeat.isChecked()
+
+
+def test_repeat_off_by_hand_lets_the_song_end(window, song):  # noqa: F811
+    m, fake = song
+    window.playctl.play("s0")
+    window.btn_repeat.click()
+    window.btn_repeat.click()
+    assert fake.swaps[-1] == ("s0", False) and not window.playctl.repeat
+

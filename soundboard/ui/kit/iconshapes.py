@@ -345,6 +345,24 @@ def _nav_arrow(direction):
     return draw
 
 
+def _repeat(p, fill):
+    """A media player's repeat: two halves of a loop, each with its arrow."""
+    top = QPainterPath(QPointF(4, 13))
+    top.lineTo(4, 10)
+    top.quadTo(4, 7, 7, 7)
+    top.lineTo(20, 7)
+    p.drawPath(top)
+    p.drawLine(QPointF(17, 4), QPointF(20, 7))
+    p.drawLine(QPointF(20, 7), QPointF(17, 10))
+    bottom = QPainterPath(QPointF(20, 11))
+    bottom.lineTo(20, 14)
+    bottom.quadTo(20, 17, 17, 17)
+    bottom.lineTo(4, 17)
+    p.drawPath(bottom)
+    p.drawLine(QPointF(7, 14), QPointF(4, 17))
+    p.drawLine(QPointF(4, 17), QPointF(7, 20))
+
+
 def _reload(p, fill):
     p.drawArc(QRectF(5, 5, 14, 14), 60 * 16, 290 * 16)
     p.drawLine(QPointF(15.5, 6), QPointF(19, 5))
@@ -1071,7 +1089,7 @@ SHAPES = {
     "bun": _bun,
     "youtube": _youtube, "ytmusic": _ytmusic, "soundcloud": _soundcloud,
     "tiktok": _tiktok, "myinstants": _myinstants, "twitch": _twitch,
-    "shuffle": _shuffle, "star": _star,
+    "shuffle": _shuffle, "repeat": _repeat, "star": _star,
     "star_filled": lambda p, fill: _star(p, fill, True), "like": _like, "copy": _copy,
     "dislike": _dislike,
     "upload": _upload, "flag": _flag, "store": _store, "chat": _chat,

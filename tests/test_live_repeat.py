@@ -1,5 +1,5 @@
-"""Live controls' Repeat: the sound playing now (and the ones played while it's on) loops
-until it's stopped; off, it ends at the end of the time round it's on."""
+"""The player's Repeat (the loop button by the speed): the song playing loops until it's
+stopped; off, it ends at the end of the time round it's on."""
 import numpy as np
 import pytest
 
@@ -44,40 +44,15 @@ def test_a_swap_keeps_the_loop_it_had_when_not_told():
     assert "a" in e.playing()
 
 
-def test_repeat_is_a_tick_box_beside_redline_that_moves_nothing(qapp):
-    from PySide6.QtWidgets import QCheckBox
-
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
-    b = SpeedPitchButton("sounds", inline=True)
-    b.pop.resize(900, 700)
-    b.pop.show()
-    qapp.processEvents()
-    told = []
-    b.repeat_changed.connect(told.append)
-    assert isinstance(b.repeat, QCheckBox) and not b.repeat.isChecked()
-    # one row with Redline: the card is no taller for it
-    assert abs(b.repeat.mapTo(b.pop, b.repeat.rect().topLeft()).y()
-               - b.redline.mapTo(b.pop, b.redline.rect().topLeft()).y()) <= 2
-    before = b.pop.sizeHint().height()
-    b.repeat.click()
-    b.repeat.click()
-    qapp.processEvents()
-    assert told == [True, False]
-    assert b.pop.sizeHint().height() == before
-    b.pop.hide()
-
-
-@pytest.mark.parametrize("what", ["radio", "apps"])
-def test_a_live_stream_has_no_repeat(qapp, what):
+@pytest.mark.parametrize("what", ["sounds", "radio", "apps"])
+def test_live_controls_have_no_repeat_box(qapp, what):
+    """Repeat moved to the player bar, by the speed (MainWindow.btn_repeat)."""
     from soundboard.ui.sounds.speedpitch import SpeedPitchButton
     b = SpeedPitchButton(what, inline=True)
-    b.pop.show()
-    qapp.processEvents()
-    assert not b.repeat.isVisible()
-    b.pop.hide()
+    assert not hasattr(b, "repeat") and not hasattr(b, "repeat_changed")
 
 
-def test_repeat_loops_the_sound_playing_and_the_next_ones(main_window, monkeypatch):  # noqa: F811
+def test_the_repeat_button_loops_the_sound_playing_and_its_replays(main_window, monkeypatch):  # noqa: F811
     w = main_window
     w.audio["s0"] = dc()
     played, swapped = [], []
@@ -86,11 +61,12 @@ def test_repeat_loops_the_sound_playing_and_the_next_ones(main_window, monkeypat
     monkeypatch.setattr(w.engine, "swap",
                         lambda sid, data, at=None, loop=None: swapped.append((sid, loop)))
     monkeypatch.setattr(w.engine, "playing", lambda: {"s0": (0.5, False)})
-    w.speed_btn.repeat.setChecked(True)          # the tick box reaches the player
+    w.playctl.select("s0")
+    w.btn_repeat.click()                          # the button reaches the player
     assert w.playctl.repeat and swapped == [("s0", True)]
-    w.playctl.play("s0", now=True)
+    w.playctl.play("s0", now=True)                # the same song again: still looping
     assert played == [("s0", True)]
-    w.speed_btn.repeat.setChecked(False)
+    w.btn_repeat.click()
     assert not w.playctl.repeat and swapped[-1] == ("s0", False)
     w.playctl.play("s0", now=True)
     assert played[-1] == ("s0", False)

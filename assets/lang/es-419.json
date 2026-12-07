@@ -5773,7 +5773,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "Tus sonidos no pueden sonar hasta que inicie. Reinstalar Onion Board suele solucionarlo.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Haz clic en Describe una voz en Voz para crear una voz con una breve descripción, prueba 20 nuevas voces de IA y 21 presets sin conexión, y mira todo el flujo de señal en Editar voz.",
   "Repeat": "Repetir",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "El sonido que suena ahora y los que reproduzcas después vuelven a empezar cada vez que terminan, hasta que los detengas",
   "Highest pitch": "Tono más agudo",
   "Lowest pitch": "Tono más grave",
   "One swing takes": "Una vuelta dura",
@@ -5812,5 +5811,6 @@
   "The louder you talk, the higher your voice goes.": "Cuanto más fuerte hablas, más aguda se vuelve tu voz.",
   "Driver installed": "Controlador instalado",
   "Driver not installed": "Controlador no instalado",
-  "Speaker output": "Salida de altavoz"
+  "Speaker output": "Salida de altavoz",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetir: la canción que suena vuelve a empezar cada vez que termina, hasta que la detengas o pongas otra canción"
 }

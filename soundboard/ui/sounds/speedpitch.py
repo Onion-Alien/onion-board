@@ -148,7 +148,6 @@ class SpeedPitchButton(QPushButton):
     setup_cancelled = Signal()   # Cancel while its AI voice gets ready
     opening = Signal()           # about to pop up: the setups list is brought up to date
     save_new = Signal()          # Save as new pad: the playing sound, these on it (sounds)
-    repeat_changed = Signal(bool)   # Repeat: the sounds loop until stopped (sounds)
     closed = Signal()            # the pop-up went away
 
     def __init__(self, what: str = "sounds", hint: str = "",
@@ -448,7 +447,6 @@ class SpeedPitchButton(QPushButton):
 
         # --- Redline: a tick box that widens the speed and pitch ranges. Nothing comes or
         # goes with it (a rev meter that showed up under it moved the whole card).
-        # Repeat beside it (sounds only): the card grows no taller for it
         v.addSpacing(2)
         v.addWidget(self._rule())
         ticks = QGridLayout()
@@ -470,18 +468,7 @@ class SpeedPitchButton(QPushButton):
         red_sub.setWordWrap(True)
         red_sub.setContentsMargins(self.redline.sizeHint().height() + 4, 0, 0, 0)
         ticks.addWidget(red_sub, 1, 0, Qt.AlignmentFlag.AlignTop)
-        # Repeat: what plays loops until it's stopped (a live stream can't)
-        self.repeat = QCheckBox(_("Repeat"))
-        self.repeat.setStyleSheet("QCheckBox { font-weight:700; }")
-        self.repeat.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.repeat.setToolTip(_("The sound playing now, and the ones you play next, start "
-                                 "again each time they end, until you stop them"))
-        self.repeat.toggled.connect(self._repeat_toggled)
-        # (no line of its own under it: Redline's then wrapped in half the width)
-        ticks.addWidget(self.repeat, 0, 1, Qt.AlignmentFlag.AlignRight)
         ticks.setColumnStretch(0, 1)
-        if not self.has_speed:
-            self.repeat.hide()
         v.addLayout(ticks)
 
         if inline:
@@ -542,11 +529,6 @@ class SpeedPitchButton(QPushButton):
         self.speed.set_param(self._speed_hi if on else SPEED)
         self.pitch.set_param(REDLINE_PITCH if on else PITCH)
         self._edited()
-
-    def _repeat_toggled(self, on: bool):
-        if on:
-            self._count("repeat")
-        self.repeat_changed.emit(on)
 
     def values(self) -> tuple[float, float, bool]:
         return self.speed.value(), self.pitch.value(), self.keep.isChecked()

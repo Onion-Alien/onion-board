@@ -5657,7 +5657,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "在它启动之前，你的声音无法播放。重新安装 Onion Board 通常可以解决。",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "点击声音页的“描述一个声线”即可用简短描述生成声音，试试 20 个新 AI 声音和 21 个新离线预设，并在编辑声音中查看完整信号流。",
   "Repeat": "重复",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "正在播放的声音和你接下来播放的声音，每次结束都会重新开始，直到你停止",
   "Highest pitch": "最高音调",
   "Lowest pitch": "最低音调",
   "One swing takes": "摆动一次用时",
@@ -5696,5 +5695,6 @@
   "The louder you talk, the higher your voice goes.": "你说话越大声，声音就越高。",
   "Driver installed": "已安装驱动",
   "Driver not installed": "未安装驱动",
-  "Speaker output": "扬声器输出"
+  "Speaker output": "扬声器输出",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "重复：正在播放的歌曲每次结束都会从头再放，直到你停止或播放另一首歌"
 }

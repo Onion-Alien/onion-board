@@ -5773,7 +5773,6 @@
   "Your sounds can't play until it does. Reinstalling Onion Board usually fixes this.": "O başlayana kadar seslerin çalamaz. Onion Board'u yeniden kurmak genelde bunu düzeltir.",
   "Click Describe a voice in the Voice tab to build a voice from a short description, try 20 new AI voices and 21 new offline presets, and see the full signal flow in Edit voice.": "Kısa bir tarifle ses oluşturmak için Ses sekmesindeki \"Bir ses tarif et\" seçeneğini kullan, 20 yeni yapay zekâ sesini ve 21 yeni çevrimdışı ön ayarı dene, Sesi düzenle ekranında tüm sinyal akışını gör.",
   "Repeat": "Tekrarla",
-  "The sound playing now, and the ones you play next, start again each time they end, until you stop them": "Şu an çalan ses ve sonra çaldıkların, her bittiğinde baştan başlar, sen durdurana kadar",
   "Highest pitch": "En yüksek perde",
   "Lowest pitch": "En alçak perde",
   "One swing takes": "Bir salınım süresi",
@@ -5812,5 +5811,6 @@
   "The louder you talk, the higher your voice goes.": "Ne kadar yüksek sesle konuşursan sesin o kadar incelir.",
   "Driver installed": "Sürücü yüklü",
   "Driver not installed": "Sürücü yüklü değil",
-  "Speaker output": "Hoparlör çıkışı"
+  "Speaker output": "Hoparlör çıkışı",
+  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, sen durdurana ya da başka bir şarkı açana kadar"
 }
