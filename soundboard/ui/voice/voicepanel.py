@@ -315,14 +315,16 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         # lists them again
         self.ai.computer.picked.connect(self.speech._server_switched)
         self.ai.computer.voices_changed.connect(self.speech.installs._recheck_voices)
-        self.speech.cb_voice.currentIndexChanged.connect(
-            lambda _i: self.ai.computer.set_current(self.speech.cb_voice.currentData() or ""))
         # Pocket TTS's clip voices: their cards switch the typed lines' voice the same way
-        clips, cbv = self.ai.sec_clips, self.speech.cb_voice
+        clips = self.ai.sec_clips
         clips.switched.connect(self.speech._server_switched)
         clips.voices_changed.connect(self.speech.installs._recheck_voices)
-        cbv.currentIndexChanged.connect(lambda _i: clips.sync(cbv.currentData() or ""))
-        clips.sync(cbv.currentData() or "")
+        # the card of the voice reading typed lines lit: when Read by changes, and when
+        # the voices load (that fills Read by with its signals off, so a voice picked
+        # before a restart needs this to light its card)
+        self.speech.cb_voice.currentIndexChanged.connect(lambda _i: self._light_reader())
+        self.speech.lang_changed.connect(self._light_reader)
+        self._light_reader()
         self.ai.custom_wanted.connect(lambda: self.custom.open_by(self.ai.add_tile))   # its + card
         # Mixes: your saved mixes as cards, the last tab, there once you have one
         from soundboard.ui.voice.voicesetupsbar import SetupsBar
@@ -422,6 +424,12 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
     def hideEvent(self, e):
         super().hideEvent(e)
         self._meter_timer.stop()   # no wake-ups while another tab is showing
+
+    def _light_reader(self):
+        """The computer or clip voice card reading typed lines now: lit, the rest not."""
+        voice = self.speech.cb_voice.currentData() or ""
+        self.ai.computer.set_current(voice)
+        self.ai.sec_clips.sync(voice)
 
     def _meter(self):
         if self.isVisible():

@@ -1951,3 +1951,18 @@ def test_add_voices_opens_in_the_middle_of_the_window(window, qapp):
         assert room.contains(d)
     finally:
         v.custom.reject()
+
+
+def test_the_voice_reading_typed_lines_has_its_card_lit_after_the_voices_load(window,
+                                                                               monkeypatch):
+    """Read by is filled with its signals off when the voices load, so a computer or clip
+    voice picked before a restart reads the lines but its card wasn't lit."""
+    v = window.voice
+    s = v.speech
+    lit, synced = [], []
+    monkeypatch.setattr(v.ai.computer, "set_current", lit.append)
+    monkeypatch.setattr(v.ai.sec_clips, "sync", synced.append)
+    s.s["voice"] = "piper:en_GB-alba-medium"
+    s._fill_voices(["Microsoft Zira Desktop", "piper:en_GB-alba-medium"], "")
+    assert s.cb_voice.currentData() == "piper:en_GB-alba-medium"
+    assert lit[-1] == synced[-1] == "piper:en_GB-alba-medium"
