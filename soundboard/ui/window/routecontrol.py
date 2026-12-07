@@ -151,8 +151,12 @@ class RouteControl(Controller):
         mw.micctl._declined = False   # (a No said under the old route is over now)
         if device is not None:
             c.main_device = device
-        elif route == "cable" and not is_virtual_cable(c.main_device):
-            c.main_device = next(iter(eng.virtual_outputs()), None) or c.main_device
+        elif route == "cable":
+            present = eng.virtual_outputs()
+            # a saved cable that's gone (VB-Cable removed, Voicemeeter still there) reads
+            # as a cable by its name, but sending into it is "device not found"
+            if not is_virtual_cable(c.main_device) or (present and c.main_device not in present):
+                c.main_device = next(iter(present), None) or c.main_device
         self._fill_combo(mw.cb_main, [d["name"] for d in eng.list_devices("output")],
                          c.main_device)
         self._show_route()
