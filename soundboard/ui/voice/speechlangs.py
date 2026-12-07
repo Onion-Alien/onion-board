@@ -115,16 +115,28 @@ class SpeechLangs(_Panel):
             self.set_language("")
         elif not m.installed:
             self._offer_download(m)
+        elif (self._voice_missing(m) and not self.voices_need and not self.ctl.live
+              and self.ctl.tts.voices and not self.can_say(m)):
+            # on, and its voice asked for here: the box's Download the voice is far
+            # down the card, under every language
+            self.set_language(code, tell=False)
+            self._offer_download(m)
         else:
             self.set_language(code)
 
-    def set_language(self, code: str):
+    def _voice_missing(self, m: mods.ModuleInfo) -> bool:
+        """`m` is downloaded but the voice that speaks it isn't."""
+        return (self._is_ready(m) and bool(getattr(m, "voice", None))
+                and not translation.voice_ready(m))
+
+    def set_language(self, code: str, tell: bool = True):
         """Turn `code` on (the AI voice or the voice changer says it, else the
-        language's own voice: VoicePanel decides), or "" every language off."""
+        language's own voice: VoicePanel decides), or "" every language off. `tell`:
+        a language that can't speak yet says why in a toast."""
         self.cb_lang.setCurrentIndex(max(0, self.cb_lang.findData(code)) if code else 0)
         self._mark_tiles()
         self._sync_switch()
-        self._tell_wait = bool(code)
+        self._tell_wait = bool(code) and tell
         self.tell_if_waiting()
 
     def tell_if_waiting(self):
@@ -164,7 +176,8 @@ class SpeechLangs(_Panel):
         self.b_on.update()
 
     def _offer_download(self, m: mods.ModuleInfo):
-        """A grey card: download it (with its voice) after a Yes."""
+        """A grey card: download it (with its voice) after a Yes; a downloaded one
+        missing its voice: that voice."""
         name = langnames.of(m)
         if net.offline():
             busy.toast(self, html.escape(_("Offline mode is on, so {language} can't be "
@@ -177,11 +190,17 @@ class SpeechLangs(_Panel):
             busy.toast(self, html.escape(_("Another language is downloading. Wait for it "
                                            "to finish.")))
             return
-        if not modalframe.confirm(
-                self, _("Download {language}?", language=name),
-                _("{language} isn't downloaded yet. Download it now? It's a one-time "
-                  "{size} MB download, with a voice that speaks {language}.",
-                  language=name, size=translation.size_mb(m)), _("Download")):
+        if m.installed:   # only its voice is missing
+            ask = (_("Download the {language} voice?", language=name),
+                   _("{language} is downloaded, but not the voice that speaks it. Download "
+                     "it now? It's a one-time {size} MB download.", language=name,
+                     size=translation.size_mb(m)))
+        else:
+            ask = (_("Download {language}?", language=name),
+                   _("{language} isn't downloaded yet. Download it now? It's a one-time "
+                     "{size} MB download, with a voice that speaks {language}.",
+                     language=name, size=translation.size_mb(m)))
+        if not modalframe.confirm(self, *ask, _("Download")):
             return
         self._wanted = m.language
         self.installs._download(m)
