@@ -1,1 +1,0 @@
-- Edit sound only shows Clear beside the hotkey when there is a hotkey to clear.

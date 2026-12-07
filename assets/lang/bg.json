@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Добавка по желание: около 180 MB от страницата на проекта в GitHub.",
   "One-time download, about 65 MB.": "Еднократно изтегляне, около 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Казва се веднъж с AI гласа при запазване и остава: отнема няколко секунди на твоя компютър, минута или повече за глас от клип. Дългите песни не се променят.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Тези гласове се четат от добавката за AI гласове (около 180 MB). Първо я вземи, после изтегли гласовете, които харесваш."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Тези гласове се четат от добавката за AI гласове (около 180 MB). Първо я вземи, после изтегли гласовете, които харесваш.",
+  "A faster audio engine and voices of your own": "По-бърз аудио двигател и твои собствени гласове",
+  "A space limit for your sounds": "Лимит на мястото за звуците ти",
+  "Fewer cut-outs, less CPU": "По-малко прекъсвания, по-малко CPU",
+  "New silly pitch voices": "Нови смешни гласове с тон",
+  "Open Storage": "Отвори Съхранение",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Влакче в увеселителен парк, Изтичащ хелий, Рулетка на тона, Стълбище и Писклив вик огъват тона ти, докато говориш.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Обучи AI глас от около 10 минути клипове, накарай звук да каже нещо с гласа от 10-секунден клип или изтегли 41 гласа Kokoro и 100 гласа Piper, които четат каквото пишеш.",
+  "Train, copy or download a voice": "Обучи, копирай или изтегли глас",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Звуците ти, радиото и микрофонът вече вървят през нов аудио двигател на C++, така че тежка игра или по-бавен компютър ги прекъсва много по-рядко, а приложението ползва по-малко CPU и памет.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Съхранение показва колко място заемат звуците ти и ти дава да зададеш лимит, да избереш качеството на звука и да смалиш звуците, които вече имаш."
 }

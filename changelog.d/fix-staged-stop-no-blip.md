@@ -1,1 +1,0 @@
-- A sound with its own effects, stopped right as it started, could still make a short blip about half a second later.

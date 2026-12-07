@@ -1,4 +1,0 @@
-- Windows' own tools (taskkill, shutdown, the Sound control panel, Notepad, the link opener and others) now always start from Windows' own folder, and programs like FFmpeg are never picked up from the folder the app was started in.
-- FFmpeg only opens real sound and video files: a file named like a sound that is really a playlist is refused instead of making FFmpeg open the files it lists.
-- Sound names in the Voice tab's *Background* rows and their tips show exactly as written, never as formatting or a picture to fetch.
-- A full backup no longer brings back a global hotkey that is a plain typing key (a letter, Enter) or one every app uses (Ctrl+C), the same as sound packs.

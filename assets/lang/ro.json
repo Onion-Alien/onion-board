@@ -5932,5 +5932,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Un supliment opțional: cam 180 MB, de pe pagina GitHub a proiectului.",
   "One-time download, about 65 MB.": "Descărcare unică, cam 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Spus o dată cu vocea AI când salvezi, apoi păstrat: durează câteva secunde pe PC-ul tău, un minut sau mai mult pentru o voce dintr-un clip. Melodiile lungi nu sunt schimbate.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Aceste voci sunt citite de suplimentul pentru voci AI (cam 180 MB). Ia-l mai întâi, apoi descarcă vocile care îți plac."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Aceste voci sunt citite de suplimentul pentru voci AI (cam 180 MB). Ia-l mai întâi, apoi descarcă vocile care îți plac.",
+  "A faster audio engine and voices of your own": "Un motor audio mai rapid și voci doar ale tale",
+  "A space limit for your sounds": "O limită de spațiu pentru sunete",
+  "Fewer cut-outs, less CPU": "Mai puține întreruperi, mai puțin CPU",
+  "New silly pitch voices": "Voci noi și amuzante de ton",
+  "Open Storage": "Deschide Stocare",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Montagne russe, Scurgere de heliu, Ruleta tonului, Scară și Strigăt chițăit îți îndoaie tonul cât vorbești.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Antrenează o voce AI din aproximativ 10 minute de clipuri, fă un sunet să spună ceva cu vocea dintr-un clip de 10 secunde sau descarcă 41 de voci Kokoro și 100 de voci Piper care citesc ce scrii.",
+  "Train, copy or download a voice": "Antrenează, copiază sau descarcă o voce",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Sunetele tale, radioul și microfonul merg acum printr-un nou motor audio în C++, așa că un joc greu sau un PC mai lent le întrerupe mult mai rar, iar aplicația folosește mai puțin CPU și memorie.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Setări → Stocare arată cât loc ocupă sunetele tale și te lasă să pui o limită, să alegi calitatea sunetului și să micșorezi sunetele pe care le ai deja."
 }

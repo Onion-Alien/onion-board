@@ -5700,5 +5700,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "可选插件：约 180 MB，来自本项目的 GitHub 页面。",
   "One-time download, about 65 MB.": "一次性下载，约 65 MB。",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "保存时用 AI 语音转换一次并保留：在你的电脑上需要几秒钟，用片段做的声音需要一分钟或更久。长歌曲不会被转换。",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "这些语音由 AI 语音插件朗读（约 180 MB）。先获取插件，再下载你喜欢的语音。"
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "这些语音由 AI 语音插件朗读（约 180 MB）。先获取插件，再下载你喜欢的语音。",
+  "A faster audio engine and voices of your own": "更快的音频引擎，还有你自己的声音",
+  "A space limit for your sounds": "音效空间上限",
+  "Fewer cut-outs, less CPU": "更少断音，更省 CPU",
+  "New silly pitch voices": "新的搞怪音调声音",
+  "Open Storage": "打开存储",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "过山车、氦气泄漏、音调轮盘、爬楼梯和大喊吱吱声会在你说话时把音调扭来扭去。",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "用大约 10 分钟的片段训练一个 AI 声音，让音效用 10 秒片段里的声音说话，或下载 41 个 Kokoro 和 100 个 Piper 声音来朗读你输入的文字。",
+  "Train, copy or download a voice": "训练、复制或下载声音",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "你的音效、电台和麦克风现在都在新的 C++ 音频引擎里运行，大型游戏或较慢的电脑都很少再让它们断掉，应用也更省 CPU 和内存。",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "设置 → 存储会显示你的音效占了多少空间，你还可以设上限、选择音质，并压缩已有的音效。"
 }

@@ -1,1 +1,0 @@
-- With "Hear what they hear" on and the mic effect running, your headphones now really switch over to what is sent; before, they could keep waiting for it forever.

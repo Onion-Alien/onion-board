@@ -5700,5 +5700,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "任意のアドオン: 約 180 MB、このプロジェクトの GitHub ページから。",
   "One-time download, about 65 MB.": "初回だけのダウンロード、約 65 MB。",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "保存時にAIボイスで一度だけ変換して保持します。PC上で数秒、クリップから作った声なら1分以上かかります。長い曲は変換されません。",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "これらのボイスは AI ボイスのアドオン（約 180 MB）で読み上げます。先にアドオンを入手してから、好きなボイスをダウンロードしてください。"
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "これらのボイスは AI ボイスのアドオン（約 180 MB）で読み上げます。先にアドオンを入手してから、好きなボイスをダウンロードしてください。",
+  "A faster audio engine and voices of your own": "より速いオーディオエンジンと、あなただけの声",
+  "A space limit for your sounds": "サウンドの容量制限",
+  "Fewer cut-outs, less CPU": "途切れが減って、CPUも軽く",
+  "New silly pitch voices": "新しいおもしろピッチボイス",
+  "Open Storage": "ストレージを開く",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "ジェットコースター、ヘリウム漏れ、ピッチルーレット、階段、叫ぶとキーキーが、話している間にピッチをぐにゃぐにゃ変えます。",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "約10分のクリップからAIボイスをトレーニングしたり、10秒のクリップの声でサウンドにしゃべらせたり、入力した文字を読み上げるKokoro 41種とPiper 100種の声をダウンロードできます。",
+  "Train, copy or download a voice": "声をトレーニング、コピー、ダウンロード",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "サウンド、ラジオ、マイクが新しいC++オーディオエンジンで動くようになりました。重いゲームや遅めのPCでも途切れがぐっと減り、アプリのCPUとメモリの使用量も減ります。",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "設定 → ストレージで、サウンドが使っている容量を確認できます。上限の設定、音質の選択、今あるサウンドの縮小もここでできます。"
 }

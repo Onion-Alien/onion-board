@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Valinnainen lisäosa: noin 180 Mt tämän projektin GitHub-sivulta.",
   "One-time download, about 65 MB.": "Kertalataus, noin 65 Mt.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Sanotaan kerran tekoälypuheäänellä, kun tallennat, ja säilytetään: se vie muutaman sekunnin PC:lläsi, klipistä tehdyllä äänellä minuutin tai enemmän. Pitkiä kappaleita ei muuteta.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Nämä puheäänet lukee Tekoälypuheäänet-lisäosa (noin 180 MB). Hae se ensin ja lataa sitten haluamasi puheäänet."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Nämä puheäänet lukee Tekoälypuheäänet-lisäosa (noin 180 MB). Hae se ensin ja lataa sitten haluamasi puheäänet.",
+  "A faster audio engine and voices of your own": "Nopeampi äänimoottori ja omat äänet",
+  "A space limit for your sounds": "Tilaraja äänillesi",
+  "Fewer cut-outs, less CPU": "Vähemmän katkoja, vähemmän suoritinta",
+  "New silly pitch voices": "Uusia hassuja sävelkorkeusääniä",
+  "Open Storage": "Avaa Tallennustila",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Vuoristorata, Heliumvuoto, Sävelruletti, Portaat ja Kiljuva huuto vääntelevät sävelkorkeuttasi, kun puhut.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Kouluta tekoälyääni noin 10 minuutin klipeistä, anna äänen sanoa jotain 10 sekunnin klipin äänellä tai lataa 41 Kokoro- ja 100 Piper-ääntä, jotka lukevat kirjoittamasi.",
+  "Train, copy or download a voice": "Kouluta, kopioi tai lataa ääni",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Äänesi, radio ja mikkisi kulkevat nyt uuden, C++:lla tehdyn äänimoottorin kautta, joten raskas peli tai hitaampi PC katkoo niitä paljon harvemmin, ja sovellus vie vähemmän suoritinta ja muistia.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Asetukset → Tallennustila näyttää, paljonko tilaa äänesi vievät. Siellä voit asettaa rajan, valita äänenlaadun ja pienentää jo olemassa olevia ääniä."
 }

@@ -5816,5 +5816,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Egy opcionális kiegészítő: körülbelül 180 MB, a projekt GitHub oldaláról.",
   "One-time download, about 65 MB.": "Egyszeri letöltés, körülbelül 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Mentéskor egyszer elhangzik az AI hangon, utána megmarad: pár másodperc a saját gépeden, klipből készült hanggal egy perc vagy több. A hosszú dalok nem változnak.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Ezeket a hangokat az AI hangok bővítmény olvassa fel (kb. 180 MB). Előbb azt szerezd be, aztán töltsd le a hangokat, amelyek tetszenek."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Ezeket a hangokat az AI hangok bővítmény olvassa fel (kb. 180 MB). Előbb azt szerezd be, aztán töltsd le a hangokat, amelyek tetszenek.",
+  "A faster audio engine and voices of your own": "Gyorsabb hangmotor és saját hangok",
+  "A space limit for your sounds": "Helykorlát a hangjaidnak",
+  "Fewer cut-outs, less CPU": "Kevesebb kiesés, kevesebb CPU",
+  "New silly pitch voices": "Új bolondos hangmagasság-hangok",
+  "Open Storage": "Tárhely megnyitása",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "A Hullámvasút, Héliumszivárgás, Hangrulett, Lépcső és Visító kiabálás hajlítgatja a hangmagasságod, miközben beszélsz.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Taníts be egy MI-hangot kb. 10 perc klipből, mondass valamit egy hanggal egy 10 másodperces klip hangján, vagy tölts le 41 Kokoro és 100 Piper hangot, amelyek felolvassák, amit beírsz.",
+  "Train, copy or download a voice": "Taníts, másolj vagy tölts le egy hangot",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "A hangjaid, a rádió és a mikrofonod most egy új C++ hangmotoron fut, így egy nehéz játék vagy egy lassabb gép sokkal ritkábban szakítja meg őket, és az app kevesebb CPU-t és memóriát használ.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "A Beállítások → Tárhely megmutatja, mennyi helyet foglalnak a hangjaid, és itt korlátot állíthatsz, hangminőséget választhatsz, és kisebbre teheted a meglévő hangjaidat."
 }

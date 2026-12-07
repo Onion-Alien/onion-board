@@ -5700,5 +5700,15 @@
   "An optional add-on: about 180 MB, from this project's GitHub page.": "Add-on opsional: sekitar 180 MB, dari halaman GitHub proyek ini.",
   "One-time download, about 65 MB.": "Download satu kali, sekitar 65 MB.",
   "Said once in the AI voice when you save, then kept: it takes a few seconds on your PC, a minute or more for a voice from a clip. Long songs aren't changed.": "Diucapkan sekali dengan suara AI saat Anda menyimpan, lalu disimpan: perlu beberapa detik di PC Anda, semenit atau lebih untuk suara dari klip. Lagu panjang tidak diubah.",
-  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Suara-suara ini dibacakan oleh add-on Suara AI (sekitar 180 MB). Dapatkan add-on itu dulu, lalu unduh suara yang Anda suka."
+  "These voices are read by the AI voices add-on (about 180 MB). Get it first, then download the voices you like.": "Suara-suara ini dibacakan oleh add-on Suara AI (sekitar 180 MB). Dapatkan add-on itu dulu, lalu unduh suara yang Anda suka.",
+  "A faster audio engine and voices of your own": "Mesin audio lebih cepat dan suara milikmu sendiri",
+  "A space limit for your sounds": "Batas ruang untuk suaramu",
+  "Fewer cut-outs, less CPU": "Lebih jarang putus, CPU lebih hemat",
+  "New silly pitch voices": "Suara nada konyol baru",
+  "Open Storage": "Buka Penyimpanan",
+  "Rollercoaster, Helium leak, Pitch roulette, Staircase and Shouty squeak bend your pitch around while you talk.": "Roller coaster, Bocor helium, Rolet nada, Tangga, dan Teriakan cicit membengkokkan nadamu saat kamu bicara.",
+  "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Latih suara AI dari sekitar 10 menit klip, buat suara mengucapkan sesuatu dengan suara dari klip 10 detik, atau unduh 41 suara Kokoro dan 100 suara Piper yang membacakan yang kamu ketik.",
+  "Train, copy or download a voice": "Latih, salin, atau unduh suara",
+  "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Suaramu, radio, dan mikmu sekarang berjalan di mesin audio C++ baru, jadi game berat atau PC yang lebih lambat jauh lebih jarang memutusnya, dan aplikasi memakai lebih sedikit CPU dan memori.",
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Pengaturan → Penyimpanan menunjukkan berapa banyak ruang yang dipakai suaramu, dan membiarkanmu memasang batas, memilih kualitas suara, dan mengecilkan suara yang sudah ada."
 }

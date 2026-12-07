@@ -2,6 +2,558 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.12.0 — 2026-12-07
+
+- The player's speed button is now the same size and look as the Repeat button beside it,
+  and a long speed label (like "1.25x +2 · FX") is no longer cut off in a narrow window.
+- After removing the virtual cable with Voicemeeter still installed, picking Virtual cable
+  again sends into Voicemeeter instead of the cable that's gone (it said "Not sending").
+- A notice shown again ("×2") no longer cuts off the end of its words when the count
+  pushes them onto a second line: the card grows to fit.
+- Edit voice: undoing an effect you just added takes it off the effect list again, instead
+  of leaving it there as "Off" and counting it in the voice.
+- Getting Pocket TTS or the voice trainer with no internet no longer shows a doubled full
+  stop ("connection.. Press") in the install-failed message.
+- Download computer voices: the Update AI voices button (shown when the AI voices add-on
+  is too old for Kokoro voices) now starts the update; before, pressing it did nothing.
+- "Your library is full" > "Link to the file instead" now frees the space for long sounds
+  too: the library's copy was kept open while the sound played from it, so it stayed.
+- Light and Flashbang themes: the voice cards on AI voices and Languages show their edge
+  instead of white on the white card.
+- Languages: a downloaded language whose voice is missing (its download failed) says
+  "Voice not downloaded" on its card instead of "Downloaded", and clicking it asks to
+  download that voice right there.
+- AI voices say how much they really download: about 180 MB for Get AI voices (it said
+  55 MB) and about 65 MB for Install AI voices (it said 90 MB). A sound's voice picker
+  says a voice from a clip takes a minute or more, not a few seconds.
+- Voice tab: the Custom voices dialog (the + card on AI voices, and Read by) opens in the
+  middle of the window instead of over the sidebar, half off the window.
+- Voice tab: after a restart, the computer voice or clip voice that reads your typed
+  lines has its card lit on AI voices again, as Read by already said.
+- Languages: on a fresh Windows, downloading a language's voice could fail with "The secure
+  connection failed" until the app was restarted. It now tries once more with the
+  certificates Windows has added since.
+- Repeat moved out of Live controls to a loop button next to the speed in the player bar, one
+  click away. It loops the song playing (web search songs too) and turns itself off when
+  you stop that song or another one takes its place; a sound played over it plays once.
+- Added a music-note icon to Live controls and renamed its nearby playback check
+  to Hear mic output.
+- Loop until stopped works on a song you both played and added from a web search: the
+  player's Play button now plays your saved sound with its loop, not the bare download.
+- Ticking or unticking Loop until stopped and saving now takes effect on the sound that's
+  already playing, not only from its next press.
+- Voice tab: clicking a clip voice's card now really picks it: typed lines are read in
+  that voice and Read by names it, instead of staying in the Windows voice.
+- Clicking back into a small window (from a game too) no longer redoes its whole layout
+  each time when nothing has changed: that was a short freeze on slower PCs while busy.
+- Getting AI voices, Voice from a clip, Pocket TTS, speech recognition or Onion Watch
+  while offline no longer shows a garbled error (".)." and ".."), no longer blames a
+  read-only file or an antivirus when a firewall blocks the download, and no longer says
+  to run an install.bat that isn't there yet.
+- Less memory churn while idle: the every-30-seconds health check counts the monitors
+  without making new objects each time.
+- Less memory churn while idle with the mic effect on: its status check no longer sets up
+  two Windows libraries again every few seconds.
+- Release RAM now also lets go of the Community, Radio and Pocket tabs when you're not on
+  them and nothing is playing there (about 30 MB): they're made again when you open them.
+  The automatic release only does this for tabs you left over 10 minutes ago.
+- Web search pictures are kept at most 960x540: a site's huge picture no longer takes tens
+  of MB of RAM per card while the results are open.
+- The app no longer slowly takes more memory while it sits idle (about 10 MB an hour):
+  the check for a full-screen game in front left a little behind every 2 seconds.
+- Removing Onion Watch and getting it again in the same run no longer keeps the old copy
+  in memory (about 13 MB each time). Removing Onion Pocket lets go of its old copy too.
+- Going back to the Sounds tab after removing or adding an add-on no longer shows an
+  error report.
+- Clicking the window you started Onion Board from (a browser, a chat app) now puts it
+  in front of the loading screen again. Before, the loading screen stayed on top of it.
+- Switching tabs off and on quickly no longer raises an error while the window measures a tab that is being closed.
+- Switching the voice changer off now really switches it off while Clean mic is on: others no longer go on hearing the voice you had.
+- Voice changer voices are heard again: picking one (or switching to another) while you
+  talk no longer leaves others hearing your plain voice, or the voice you had before.
+- Voice: turning a voice or Clean mic on or off no longer draws the Voice tab twice (once
+  half laid out, once fitted), so the window freezes for about a third less on each switch.
+- Less CPU with voice effects on while the window is busy: the mic's thread no longer spins
+  a whole core waiting for its turn after each block of your voice.
+- Less CPU with a sound playing while a full-screen game or a maximised program covers the
+  whole board: its meters and pads now wait, as when it's minimised, until it shows again.
+- A splice's speed under Nightcore shows the 0.8x you set again, not 0.799x.
+- The side menu's On Air card no longer sits 4 px too tall for a moment when a short
+  window tightens the menu.
+- A tab out of sight asking for more room is noticed again when you switch tabs, so the
+  window doesn't reuse a layout that no longer fits.
+- Straight into my mic: Clean mic's Strong now runs in the C++ engine too, so it no longer
+  needs the mic thread to wake up for every 10 ms of your voice. It still drops to Normal and
+  says why on the card when it can't keep up.
+- Straight into my mic: when nothing in the app needs your voice (no recording, voice test,
+  speech or AI voice, or voice effect the C++ engine can't run), the mic thread no longer wakes
+  up 100 times a second to look at every 10 ms of it. Less CPU, the same sound.
+- The Voice tab's delay readout counts the pitch voices, Distortion, Polish and Harmony
+  again: since the effects moved to C++ it showed 0 ms for every voice.
+- Your own voice mix no longer shifts by a hair (0.35 to 0.351) when Edit voice opens.
+- The loading screen is now an ordinary window: drag it anywhere, click another window
+  and it goes behind it, and bring it back from its taskbar button. It no longer sits on
+  top of everything while Onion Board starts.
+- If you went on to another window while Onion Board loaded, it now opens behind that
+  window and flashes its taskbar button instead of jumping in front of you.
+- The Textured background is drawn once per window size again and copied on each repaint,
+  so clicking pads, opening menus and leaving the window open use less CPU and the audio
+  runs smoother meanwhile. Only the current theme's background is kept per window size,
+  so a theme switch doesn't hold on to the old one's memory.
+- Switching the theme no longer rebuilds a closed Settings in the background, which made
+  menus and clicks stutter for a few seconds after the switch. Settings is built the next
+  time you open it.
+- Playing a sound costs less: the player card and its seek bar are only drawn again
+  when the bar has moved on screen, not on every tick.
+- Adding sound files does less over again: each file is identified once, and the
+  import card draws Bun once instead of for every sound that lands.
+- Bun's speech bubble on the empty Apps page (and everywhere else he talks) costs less to
+  draw: its words are measured once instead of on every frame.
+- Effect previews of short sounds and switching between tabs no longer write to the
+  disk each time: a preview is made in memory, and the open tab is saved with your next
+  change (or a little later) instead of the whole settings file after every click.
+- Talking with Onion Board behind a game or another program uses less CPU: the level
+  meters follow your voice 10 times a second there instead of 24. Sounds playing keep
+  them smooth, and so does having the window in front.
+- Starting with a board of sounds added by an older version no longer reads each sound's
+  file on the window's thread to tell it apart: it's done while the sounds load, so the
+  window doesn't stutter while it comes up.
+- The window comes up sooner: the voice changer's ~130 pictures are no longer all read
+  while it's built, only the ones on screen, as they're drawn.
+- The Sounds for others and My mic volume pop-ups now have a quick dropdown to switch the
+  speaker or microphone, and My mic says whether its driver is installed.
+- Live controls and Now playing sit as two neat pills above the player bar instead of a
+  stepped tab; Now playing moves under Live controls in a narrow window.
+- Less CPU while sounds play and with Straight into my mic: your outputs no longer keep a
+  silent stream of their own running underneath, and Clean mic (Light and Normal) now runs
+  inside the native mic pump with your voice effects.
+- New voice effect, Pitch wave: your pitch slowly swings low, high, low, high while you
+  talk. Set the lowest and highest pitch and how long one swing takes, or add it on top of
+  any voice.
+- New funny voice, Rollercoaster: Pitch wave from half an octave down to half an octave up,
+  one swing every 4 seconds.
+- New voice effect, Pitch slide: the longer you talk, the deeper your voice sinks, and after
+  a pause the next word starts high again. Set where it starts and ends, how many seconds
+  of talk it takes and how long a pause starts it over, or add it on top of any voice.
+- New funny voice, Running out of steam: a toy whose battery is dying, from 5 semitones up
+  down to 9 below over 6 seconds of talk.
+- New funny voice, Helium leak: the reverse, from 6 semitones down up to 9 above over 6
+  seconds of talk.
+- New voice effect, Pitch hop: every word you say comes out at a new pitch. When your voice
+  comes back after a short pause, the pitch glides to a new one and holds it till the next
+  word: a random one (never close to the last) or one step higher each word. Set the lowest
+  and highest pitch, the step and how long a pause starts a new word.
+- New funny voice, Pitch roulette: each word at a random pitch, from a bit over half an
+  octave down to almost an octave up.
+- New funny voice, Staircase: each word a step higher than the last, from half an octave
+  down; past the top or after a long pause it starts again at the bottom.
+- New voice effect, Loudness pitch: the louder you talk, the higher your voice goes. Set the
+  pitch for quiet talk and for shouting, and how loud each of those is, or add it on top of
+  any voice.
+- New funny voice, Shouty squeak: quiet talk a little low, normal talk a little high, and
+  shouting climbs an octave up, squeaky and silly.
+- Leaving Voice open uses less CPU. Offline benchmarks now skip the hidden Community tab.
+- Theme changes, opening Edit sound and switching Settings pages do less work at once.
+- Resizing and scrolling a large board reuse its background and give pad layout priority
+  over loading hidden Settings pages.
+- Reopening Achievements keeps your filters and updates progress in the existing tiles.
+  Newly earned badges also appear while the page is open.
+- Resizing the window releases the Textured backgrounds for its previous sizes,
+  so they take up less memory after a drag.
+- Resizing the Sounds board does less work on large libraries. Cards hidden by a
+  search or category take their new size when they come back into view.
+- Large soundboards use less CPU when idle or playing one sound. Radio spends
+  less time updating the playing station's badge in a long or filtered list.
+- Reopening the Sounds tab's sort, row size and multi-select menus uses less memory over a long session.
+- The Voice tab's typing bar no longer re-measures its buttons over and over while
+  nothing changes, so the app uses less CPU while it's open.
+- The old Python copy of the sounds' audio maths (live effects, stereo pitch, mixing and
+  bake) is gone: the C++ audio engine already ran all of it. Nothing sounds different.
+- Moving the live pitch up by a lot at once (a click on the slider, a preset) no longer
+  makes a click: the sound used to drop out for a moment just after the change.
+- In a debug run (`ONIONBOARD_DEBUG=1`), the resource monitor also shows what uses the CPU
+  and RAM: every thread by name, the RAM each part holds, the helper programs the app
+  started, disk use, handle counts and the biggest DLLs. Report a problem copies them
+  too. Normal runs look the same as before.
+- The voice changer's effects now run only in C++, also for the computer voice's lines and
+  the AI voice preview: a whole line goes through your voice in one go, the same sound as
+  before, without holding up the rest of the app.
+- Your mic, the radio and captured programs no longer also go through a second, unused
+  copy in Python on their way to the sound engine: a little less work for your PC while
+  you talk or listen. How they sound is unchanged.
+- Saving or previewing a sound with effects is faster: its keep-pitch speed change and the
+  steps around it (boost, fades, splices, the end of an echo) now run in C++, with the
+  same sound as before.
+- Effects baked into a sound when you save it in Edit sound, and recordings of your voice
+  over what's playing, now use the same C++ audio code as live playback (no Python
+  sample-by-sample work left in them). They sound the same.
+- Every audio filter now runs in the app's C++ audio maths, with no slower Python copy left
+  behind it; the sound is the same as before.
+- The player and the levels strip along the bottom are two neat cards with a thin edge, and
+  the Live controls tab now shows *Now playing* with the picked sound's name in a pill.
+- Echo, Helmet, Chorus, Flanger and Robot no longer click when you move their Mix (or
+  Echo's Repeats) while you talk: the change now glides smoothly.
+- With *Effect amount* below full, your original voice no longer cuts out for a moment
+  when an effect that adds delay (like a pitch change) turns on or off.
+- Shout blowout uses less CPU after you've been talking for a while.
+- A sound you press no longer waits while another output's device is opening or closing
+  (starting up, plugging in headphones, the default device changing): it plays at once on
+  every other output.
+- Turning a Live effect knob back up while it was still fading out no longer clicks: it
+  fades back in from where it had got to.
+- After the radio, a captured program or the sent mix runs dry once, its extra delay now
+  shrinks back after a clean half minute instead of staying for the rest of the session.
+- Curved parts of a sound's volume line cost the audio engine far less to play.
+- Robot voice no longer risks a crackle when its buzz pitch changes or follows your voice:
+  its sound tables are made ahead instead of while the mic is playing. The pitch effect's
+  formant stage also uses less CPU.
+- Sounds played very fast (4x and up, Redline included) take much less CPU: the
+  speed-up filter now works only on the bits of the sound that are actually heard.
+- The audio engine's threads now ask Windows for pro audio scheduling, so a game or other
+  busy program is less likely to make what goes into your mic cut out.
+- With two output devices of the same name, the audio engine now says so in the log instead
+  of maybe opening the wrong one.
+- A tab's first open is smooth: the loading circle keeps turning, and Radio and Apps come on
+  whole, with the map, the stations and the programs' cards already in, instead of an
+  empty tab that fills in seconds later. The map's maths for a new station list runs in
+  the background, so the window no longer freezes when the list comes in.
+- The loading circle turns with Windows' animation effects off too (only Lite mode stops
+  it): standing still, it looked as if the app had hung.
+- The loading circle stays up a moment even when a tab is quick, instead of flashing for a
+  frame.
+- A debug run now writes how much RAM the app holds every minute, and Release RAM writes
+  how much it freed, so a log alone shows what grew and when.
+- Live controls have a Repeat tick box: the sound playing now, and the ones you play
+  while it's on, start again each time they end until you stop them.
+- Opening Radio, Apps, Community or Pocket for the first time no longer freezes the window:
+  the loading circle shows at once and keeps turning while the tab is made, a piece at a
+  time.
+- A download you move to the front of the queue stays there when you press Play on another sound.
+- The audio engine does less while nothing plays: an output with no sounds on it skips
+  its sound and limiter work, and Straight into my mic's sender wakes about 100 to 200 times
+  a second instead of about 1,000 while no mic comes in. Sounds with only their own volume
+  changed no longer hold 4 MB of pitch-shifter memory on each output, and volume lines and
+  sounds at their own speeds take less work to play. Everything sounds the same as before.
+- The Live controls tab on the Sounds tab is simpler: straight sides, no line across its top or under it, so it and the player are one card. Its hover is a rounded box with the same gap on every side.
+- Play requests jump ahead of waiting Add downloads and download in the order you click them.
+- The voice changer uses less memory: a voice you switch off, or take off your sounds, is let
+  go of, recorded calls of effects you've moved on from no longer pile up, unused working
+  space inside each effect is gone, a voice on your sounds no longer makes a spare copy of
+  every effect just to read its settings, and mixed-in voices keep one delay line instead of
+  two. The pitch effect and mixed-in voices copy less audio each block, and the critter
+  voices skip their pitch check while you're quiet.
+- A preview played in your headphones (like an effects preview) now lets go of its memory
+  about a second after it stops, instead of 30 seconds later.
+- A long song read whole (for an edit, a waveform or effects) no longer stays in memory
+  after it's done: up to about 66 MB freed per song.
+- Fixed a few rare engine slips: two voice chains made at once, a sound device left open after a failed start, and an idle thread waking 4 times a second.
+- When your headphones or send device won't start, or stops partway (unplugged, or another app took it), Onion Board now says so and keeps trying to bring it back, instead of going quiet without a word.
+- Turning on "Hear what they hear" no longer leaves a short gap in your headphones, and clicking it on and off fast doesn't click.
+- With "Hear what they hear" on and the mic effect running, your headphones now really switch over to what is sent; before, they could keep waiting for it forever.
+- With "Hear what they hear" on, your headphones now play exactly what is sent: the sounds' echo, reverb and pitch no longer ring on from the old way when it switches over.
+- A voice with animal calls, drums or a background, turned off for a few minutes right after you changed it, could crash the app when you turned it back on.
+- Recording what you play uses far less memory while it records.
+- Sounds and song pieces nothing plays any more are let go of within a few seconds, not only the next time you press a pad, so the app's memory goes back down while it sits idle.
+- When the device your sounds are sent through (a virtual cable, say) wouldn't open, Onion Board could play what others hear on your speakers instead. It now leaves it off and says so in the log.
+- A sound with its own effects, stopped right as it started, could still make a short blip about half a second later.
+- A pad you hadn't pressed for a while could stay silent everywhere while one of your output devices was unplugged or asleep.
+- A device added to *Also play on* while sounds were already being sent stayed silent until something else changed.
+- A microphone running at a very high sample rate (above about 200 kHz) could crash the app when its sound arrived in big pieces.
+- With headphones or speakers that run at 44.1 kHz, Onion Board no longer keeps a second copy of
+  your sounds in memory (up to about 190 MB) that nothing played.
+- Onion Board uses less CPU while you're not playing anything: with "Straight into my mic" it
+  no longer checks for your mic's next bit of sound 500 times a second.
+- The voice changer uses far less memory: each of its effects is only set up once you use it
+  (it was all 45 at once, about 35 MB for each place a voice can run).
+- Onion Board reserves about 230 MB less memory: the playback engine now only sets aside room
+  for the outputs and effects you actually use.
+- Fixed a possible crash when a sound's live pitch went past about +73 semitones.
+- Sounds, the radio, captured programs and what goes into your mic are now all mixed by a
+  new C++ audio engine on its own threads, so a busy app or a slower PC no longer makes
+  them stutter or cut out of the call. That's everything: the live speed, pitch and Effects
+  knobs, Edit sound's live changes, volume lines, long songs, a voice on your sounds, Mic
+  check, Test voice, Also play on, Keep my voice at one volume, hearing yourself (with the
+  squeal stopper) and recording from what's playing. It all sounds the same as before.
+- Every built-in voice changer voice now runs in the fast audio engine too, so your voice
+  keeps going without gaps when your PC is busy. Straight into your mic, a block your voice
+  effects are too late for goes out silent while your voice is changed: your real voice
+  never slips out.
+- "Also play on" can send to up to 8 devices (it was 4).
+- When an output device won't open, the audio engine tries again by itself (a bigger
+  buffer, DirectSound, WinMM, exclusive mode, then your default device), and when the clean
+  mic from Straight into my mic stops or comes back at another rate, it keeps sending your
+  sounds on time.
+- Anything the audio engine can't run is left out and noted in the log instead (a voice on
+  your sounds with an add-on effect plays without it).
+- If the audio engine is missing or can't start (a damaged or blocked install), Onion Board
+  still opens and a card says so and that reinstalling usually fixes it; no sounds play
+  until then.
+- Holding a tab on the side menu to move it works again with a fast mouse: a small wobble
+  while you hold no longer cancels the move. Sliding off the tab before the second is up still
+  counts as a click.
+- New Settings → Storage page: see how much room your sounds take, set a space limit (1 GB to
+  50 GB, or no limit, the default), pick the Sound quality, choose whether files from your PC
+  are copied in, and shrink the sounds you already have to free room (old files go to the
+  Recycle Bin). Sound quality and *Copy into library* moved here from Data & quality.
+- When a new sound would take your library past its limit, Onion Board keeps it and asks:
+  save it as a small MP3, link to the file on your PC instead, or raise the limit.
+- The setup guide's *Choose myself* card has the space limit too.
+- The Radio, Apps, Community and Pocket tabs are made the first time you open them (a circle
+  turns for a moment), not at start-up: the app starts using about 110 MB less memory until
+  you open them, and sounds keep playing smoothly while they load.
+- Closing the app while the Radio's station list is still loading no longer reports an
+  error.
+- The setup guide asks how much room your sound library can take: Best quality, Balanced
+  (as before) or Save space, each with Bun, or Choose myself.
+- Settings → Data & quality: Save sounds as is now Sound quality, with five levels from
+  Original down to Tiny. Below High, files you add from your PC are saved smaller too when
+  that saves room.
+- My mic has the same volume pop-up as Sounds for others: a ▾ beside its title (or a
+  click on the title) opens Quiet (50%), Normal (100%) and Max (300%), and an exact
+  volume to two decimals with up / down buttons and the mouse wheel.
+- Double-click My mic to give it a name of your own (kept for next time), with a reset
+  button to go back. While your mic is muted it still says Mic muted.
+- Double-click Sounds for others to give it a name of your own (kept in your settings);
+  while you edit it, a reset button beside the box puts the original name back.
+- General fixes for voice trainer installation.
+- A ▾ beside Sounds for others opens a small volume pop-up: Quiet (50%), Normal (100%) and
+  Max (300%) in one click, and an exact volume to two decimals (0.50%), with up / down
+  buttons and the mouse wheel. Clicking Sounds for others opens it too.
+- Skipping around in a long song no longer goes quiet for a moment after each jump, and
+  the first jump far into a long MP3 no longer waits while the file is read up to there.
+- Freeze reports on a very busy PC no longer mark a thread doing its own work as only
+  waiting for the stuck window.
+- Narrow windows in long-word languages (German, Finnish) no longer turn the Voice or
+  Triggers tab into the mini player: the Triggers tab's "Add Onion Watch to this tab"
+  goes onto two lines. The Voice tab's mic bar folds "No mic open" into its icon and
+  then drops the word "Voices" instead of cutting words or drawing the meter over them,
+  and search boxes' clear button says "Clear" on hover.
+- Lists that refill in place (Up next, playing chips, settings lists, the download
+  queue and others) no longer keep a little memory each time they refill.
+- Fixed memory that kept growing while using the app, most of all each time the
+  Voice tab was opened.
+- The player bar no longer cuts a short sound name at about 1000 px wide ("Pick a sou…"):
+  "Sounds for others" turns into its speaker icon first (its tooltip still says what it
+  is), and the words come back when the window is wider.
+- The Voice tab fits a narrow window again instead of turning into the mini player:
+  "Save as sound" on its Say bar no longer holds the tab wide while it could show just
+  its +, which in some languages and fonts also pushed the Setup tab into the mini player.
+- Live controls open in a panel over your pads instead of pushing them up. It's no wider
+  than it needs to be, and its preset pictures are slimmer, so it fits a 1366x768 or
+  1280x720 window without a scroll bar. Their header, what's playing and the player now
+  sit together in one card at the bottom.
+- Redline is a plain tick box now. Nothing appears or jumps when you turn it on: it just
+  lets the speed go up to 10x and the pitch to ±36 semitones.
+- Edit sound only shows Clear beside the hotkey when there is a hotkey to clear.
+- The voice trainer add-on's updates no longer download its 445 MB trainer again: an
+  update keeps it along with its Python environment, so only the add-on's own code
+  comes in (unless an update brings a new trainer).
+- Sound lengths of 10 seconds and up read as minutes and seconds (0:45, 3:05) on the pads,
+  in the player and in the "Added" message, instead of 45.0s or 185.0s. Shorter clips
+  keep their tenths (4.2s).
+- Fix: a TikTok or Twitch live link from a channel that isn't streaming now says live streams
+  can't be added, instead of an unknown error with a Report button.
+- The Voice tab's Say bar now says which voice reads what you type (*Read by*). Click it
+  to pick another voice under AI voices → Computer voices.
+- Fewer buttons on the Voice tab's top row: the AI button is now a *Describe a voice*
+  card next to Make your own voice on the voice changer, and Custom voices opens from
+  Computer voices' *Add voices* card.
+- The voice trainer add-on now updates itself as the app starts, like AI voices, when
+  *Install updates by themselves* is on. It waits while a voice is training and keeps
+  its Python environment, so only its small code download comes in.
+- Live controls: opening them in a shorter window no longer switches to the mini player
+  and hides them. They shrink and scroll instead.
+- The app no longer freezes for up to half a minute when a busy virus scanner or slow
+  drive holds up the language list: the language files are looked up once per run.
+- An empty board now offers two ways to your first sound right in its drop box: Get free
+  sounds (the free sound packs: memes, gaming, TV and more, one click each) and Add sound
+  files. On a short window Bun sits closer so the buttons stay in sight.
+- Live controls: the six effects (bass, treble, muffle, reverb, echo, distortion) are round
+  knobs now. Drag one up or down, or use the arrow keys; double-click puts it back to no
+  change. You can still type an exact value under each one. Edit sound keeps its sliders.
+- With *Count me in* ticked, a new install now sends one anonymous `installed` count at the
+  end of the installer, and closing the app within its first minute still counts the first
+  start. Both follow the same switches as every other count (SECURITY.md lists them).
+- The app no longer closes by itself, or crashes while drawing, when every monitor goes
+  off or is unplugged for a moment (or a remote session ends) at an unlucky time.
+- A crash report from Qt itself now says which part of the app it happened in.
+- Freeze reports no longer blame the mic feed or the sound output when they were only
+  waiting for the stuck window: they're marked as waiting, so the count shows what
+  really held the app up.
+- The AI voices card now has four tabs under its switch: Onion voices, Trained voices,
+  Clip voices and Computer voices. You see one kind at a time instead of scrolling past
+  all of them, and the card opens on the tab you used last.
+- Edit sound's Advanced view is more compact: a smaller section list, the sliders in two
+  shorter columns, a shorter Equalizer, and the section panel only as tall as it needs, so
+  the waveform gets the rest.
+- The Save button's arrow half is the same height as Save and Cancel again, and the two
+  halves no longer change colour where they meet.
+- Dragging a point of the volume line down onto the middle line makes it silent, not 1%.
+- **My trained voices**: training on a GTX 16 series card (such as the GTX 1660) no
+  longer stops on its first step. These cards now train in full precision, and any
+  other card whose sums go wrong is trained once more that way. If it still goes
+  wrong, the card says so in plain words instead of "AssertionError".
+- The AI voices card's sections now all look and work the same way: a status pill by
+  each name (Not installed, Ready, Needs repair), the same box with a picture and a Get
+  button for every add-on, Update and Remove in a ⋯ menu by the name, and even gaps.
+- Clicking the speed button on the player bar no longer draws a focus ring round the
+  Live controls header. The ring still shows when you get there with the keyboard.
+- Download voices (Computer voices, AI voices card) now has 41 Kokoro voices too: natural-
+  sounding English (US and UK), Spanish, French, Hindi, Italian and Brazilian Portuguese.
+  The first one brings the 92 MB Kokoro model, the rest are under 1 MB each. They need
+  AI voices 0.6.0.
+- A report of the app closing by itself now also says, in counts only, whether Windows
+  had any monitor then, so the closes when every monitor goes off can be tracked down.
+- The resource monitor no longer crashes when it's opened while Windows has no screen
+  for a moment.
+- A question box (and other pop-ups) no longer crashes the app when Windows has no
+  screen for a moment, e.g. while every monitor is off.
+- **My trained voices** (Voice tab > AI voices): train an AI voice of your own from about
+  10 minutes of clips of one voice. Drop in or record clips, the app cuts out silence and
+  noise, then trains in the background at low priority with progress, Stop and Resume.
+  The finished voice joins your voices and runs live on the CPU like the others.
+  Training needs an NVIDIA graphics card and the optional voice trainer add-on (about
+  3 GB, downloaded only when you ask); without one, the card says so and links a free
+  Google Colab notebook instead.
+- Switching the Voice tab off no longer leaves the old voice panel running in the background.
+- The window no longer freezes for up to half a minute at start while an old update
+  installer is deleted (a virus scanner can hold the file); that now happens in the
+  background.
+- The AI voices card has a new Import a model section: drop a voice you trained yourself with
+  beatrice-trainer (a `checkpoint_….pt.gz` file) and it becomes an AI voice you can talk
+  with, one card per speaker. The first import sets up a small converter (about 140 MB to
+  download). Each import asks you to confirm you own the voice or have its owner's OK, and
+  a file that holds code instead of just a voice is refused. Needs AI voices 0.6.0.
+- AI voices have a new *Type in a clip's voice* section: get the optional Pocket TTS add-on
+  (about 120 MB), give it a short clip of a voice you own or have permission to use,
+  and your typed lines are read in that voice, on your own PC. The clip never leaves
+  your PC and isn't kept. English only for now.
+- Computer voices (AI voices card) has a new Download voices card: 100 free Piper voices in
+  39 languages, with a search, a language filter and Hear it. A downloaded voice gets its own
+  card that reads your typed lines; they run on your PC through the AI voices add-on.
+- New optional add-on, Voice from a clip (AI voices card → *Sounds in a clip's voice*): give it about 10 seconds of
+  someone talking and a sound can be said in that voice (Edit sound → Effects → Voice).
+  It runs on your PC (graphics card, or slower on the CPU), the clip never leaves it, and
+  each clip needs an "I own this voice or have permission" tick. For sounds only, not live.
+- The Live controls header on the Sounds tab is now a short tab on the player card, as wide
+  as its words, its right side curving down into the card (a click beside it opens nothing).
+- *Edit sound* has a new layout. Simple shows the pad's picture, name and colour first,
+  the trim right under them, then the hotkey, On press and Loop; hold to play, only
+  others hear it, the fades, wait and cooldown fold under *More playback options*, which
+  says which of them are on. *Save* has a ▾ beside it for *Save a copy*, and *Preview*
+  is a labelled button.
+- *Edit sound*'s Advanced view keeps the waveform on top and shows one group of settings
+  at a time under it: Speed & loudness, Fades, Effects, Equalizer or Splices, picked from
+  a list on the left (or a picker on a narrow window). Splices now has its own list, with
+  play, edit its effects, save as a new pad and remove on each splice.
+- Edit voice has a new layout: an effect library you can search and filter, where one click
+  adds an effect, the effects in your voice beside it, and the picked one's settings. Simple
+  shows two settings and the rest under More settings; Advanced numbers the effects in the
+  order they run and shows every setting. Switching keeps the effect you picked.
+- The AI voices card is split by where its voices come from: Onion voices (the voices you
+  talk as) and Computer voices (voice servers and voice packs that read out what you type),
+  each with a heading and a line on what it does. Computer voices ends with an Add voices
+  card, so there's a way in even before you have one.
+- A big board loads its sounds faster at start on PCs with 8 or more threads: a few at once
+  instead of one after another (120 sounds: about twice as fast).
+- Switching Clean mic on or to Strong, turning on a voice effect or picking a voice chat
+  mode no longer makes your mic skip for a moment: what the change needs is made before
+  the mic uses it.
+- Straight into my mic: setting it up is safer on PCs shared with other accounts. It no
+  longer takes over an Onion Board folder in ProgramData that another account made, it
+  reads only the end of the effect's log, and its temporary files get names nobody can
+  guess. It also finds ProgramData and Program Files from Windows itself.
+- Straight into my mic: the effect keeps up even when very quiet sounds or odd sample
+  rates would slow its maths down, and the board ignores a mic rate that changes while
+  it reads it.
+- Pressing a long song no longer starts new background workers each time, which could make the
+  window stall for a moment on a busy PC.
+- Store browsing and other runs of downloads from one site are quicker: the app keeps
+  the connection open for the next request instead of making a new one each time (through
+  Tor this saves the most). Idle connections close after 20 seconds.
+- Starting up skips loading the code of tabs you switched off.
+- Installing the virtual cable without a window (the installer's box, the setup guide) now
+  locks the folder VB-Audio's setup sits in before Windows runs it as admin: nothing can be
+  added, changed or swapped in it, and only the pack's own files may be there. Before, a
+  program running as you could slip a file in beside the genuine setup.
+- The installer starts Windows PowerShell by its full path instead of looking it up.
+- The release build only installs exact, hash-checked packages and tools: pip packages
+  with their SHA-256 hashes, GitHub Actions by commit, and the Inno Setup, MinGW-w64 and
+  wingetcreate downloads by SHA-256.
+- Chat commands: a viewer can no longer make themselves a mod by typing `&broadcaster=1`
+  into a bot that pastes chat into the link as it is. A role sent after `message=` isn't
+  used, and the docs' Streamer.bot link now puts the URL-encoded message last.
+- Alerts: a viewer's name or message pasted in unencoded can't add a sound, voice or
+  spoken line any more; only what the link itself says before them is used.
+- Chat replies like "!sound <name>" and "voices: …" count for the cooldown, so one viewer
+  can't flood chat with them.
+- The phone remote only answers home networks (and not test, reserved or carrier ranges).
+- Twitch reward names show as plain text in Settings.
+- Hearing what others hear, or only your voice, takes a little less work per audio block:
+  sound that isn't heard is skipped instead of copied and thrown away.
+- Windows' own tools (taskkill, shutdown, the Sound control panel, Notepad, the link opener and others) now always start from Windows' own folder, and programs like FFmpeg are never picked up from the folder the app was started in.
+- FFmpeg only opens real sound and video files: a file named like a sound that is really a playlist is refused instead of making FFmpeg open the files it lists.
+- Sound names in the Voice tab's *Background* rows and their tips show exactly as written, never as formatting or a picture to fetch.
+- A full backup no longer brings back a global hotkey that is a plain typing key (a letter, Enter) or one every app uses (Ctrl+C), the same as sound packs.
+- Long songs start faster again: their sound measurements are read back from the last start
+  instead of worked out again for every song (100 songs: about 2 s less at each start).
+- Letting go of a hold-to-play key, pressing ■, a second press of a toggle pad, a
+  trigger stopping or a stop from the control API now stops a sound that was still
+  being read in after Release RAM: before, it started anyway once it was in and kept
+  playing (a looping one until Stop all).
+- A long sound pressed while the board was still loading (Save space or Off storage)
+  now plays once it's read in, instead of the press being lost.
+- Edit sound reads a sound in that Release RAM put to sleep, so its first Preview plays.
+- ▶ after dragging the seek bar of a sound Release RAM put to sleep now starts where
+  you dragged to, not from the beginning.
+- Most played and the play-count achievements no longer count a press that played
+  nothing (a toggle pad being stopped, or no audio device open).
+- The Setup tab's Your mic card says "Removing…" while the driver is being removed, not
+  "Setting up…".
+- Long sounds (30 seconds and up) now play straight from their own file instead of a
+  full decoded copy in the cache: a 4-minute song no longer leaves about 45 MB behind,
+  and a board of long songs no longer grows to many GB. They still start at once.
+- Settings > General no longer has a Storage section and the "Your sounds take a lot
+  of space" pop-up is gone: there's nothing to pick now. Long sounds played backwards
+  or with effects are still prepared ahead, and those copies are kept to 2 GB.
+- Settings → Sound driver: the mic you're installing, removing or cleaning up shows it on
+  its own row now: the button says what it's doing, a line says your sound drops out for a
+  second, and the result appears right under that mic.
+- Removing the driver from a mic that's switched off no longer restarts Windows' audio
+  three more times afterwards, which could show your speakers as muted for a moment long
+  after the removal was done. Cleaning up the last leftover restarts the audio once, not
+  twice.
+- Edit sound: with Live controls on, changing the main track's speed, preset or knobs no
+  longer changes a splice too. Each splice keeps the levels it had.
+- On **Driver**, picking another mic no longer starts installing the sound driver by itself: the card says your sounds aren't in that mic yet, and its button sets it up when you click it. Switching mics quickly can't start a loop of installs any more.
+- While Onion Board sets up your mic, the mic box and the Driver / Virtual cable / Nobody switch are locked until it's done (it worked or not).
+- Add and Play on a link whose sound is already in your Sounds now still plays it,
+  instead of failing with the "already in your Sounds" message.
+- *Create a voice* over a mix you built yourself now shows an **Undo** card in Edit voice, which brings your own mix back as it was.
+- Opening and closing the Resource monitor quickly no longer keeps a CPU core busy: the
+  sounds folder is measured once every 30 seconds instead of at every opening, and the
+  last numbers stay up when it's opened again.
+- Release RAM counts the songs it lets go of that were being read from disk, so it says
+  how much it freed instead of just "Done". Pressing it again straight away does nothing
+  more, and the numbers update right after it.
+- After Release RAM, Onion Watch's ringing triggers, a trigger card's sound check and the
+  headphone preview read the sound back in and play it, instead of doing nothing.
+- Cancel on a link's download now stops the download itself, instead of letting it
+  carry on in the background until the whole file had come in.
+- Short sounds stay in RAM after you edit or remove a few: their room wasn't given
+  back, so later sounds were read from disk instead.
+- "Save space" and "Off for long songs" only pack away songs of 30 seconds and up again,
+  not short clips.
+- The window's glow keeps less in memory after a resize.
+- A clean quit is no longer sometimes reported as a crash on the next start.
+- Dragging a slider in Edit voice → Advanced no longer stutters when voices are mixed in:
+  the "Mixed in" chips and the effects list are no longer remade on every step.
+- Removing a mixed-in voice's chip keeps Advanced on the voice it was showing, instead of
+  jumping to another one.
+- Clicking Test on the Setup tab again and again no longer makes the app stutter.
+- *Create a voice*: pressing Enter in the description no longer closes the window and throws the voice away; it stays open while the AI service answers.
+- Edit voice no longer keeps showing *What the AI made* after you switch to another voice.
+
 ## 2.11.0 — 2026-12-03
 
 - Full Album unlocks when the last long sound ends. Its backdrop also clears
