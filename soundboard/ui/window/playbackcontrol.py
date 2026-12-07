@@ -272,9 +272,10 @@ class PlaybackControl(Controller):
         playing = mw.engine.playing()
         target = mw.current if on and mw.current in playing else None
         self._repeat_sid, self._repeat_seen = target, False
-        for sid in (target if on else was,):
+        sid = target if on else was   # the song it starts or stops looping now
+        if sid is not None and sid in playing:
             m, data = mw.meta(sid), mw.audio.get(sid)
-            if sid in playing and m is not None and data is not None and not m.loop:
+            if m is not None and data is not None and not m.loop:
                 mw.engine.swap(sid, data, loop=on)
         if on:
             usage.used("live-repeat")
