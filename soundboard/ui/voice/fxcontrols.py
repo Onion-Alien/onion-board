@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import functools
 
-from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import (QCheckBox, QHBoxLayout, QLabel, QSlider, QStyle, QStyleOptionSlider,
                                QVBoxLayout, QWidget)
 
@@ -178,11 +178,59 @@ def _off_noise(q, v: float) -> float:
     return near if abs(v - near) < 0.0009 else v
 
 
+class _PaintedSlot:
+    """Lightweight text slot for painted ParamSlider labels (keeps .text()/.setText() API)."""
+    __slots__ = ("_text", "_owner", "_shapes", "_bold")
+
+    def __init__(self, owner: ParamSlider, text: str = "", shapes: tuple[str, ...] = (),
+                 bold: bool = False):
+        self._text = text
+        self._owner = owner
+        self._shapes = shapes
+        self._bold = bold
+
+    def text(self) -> str:
+        return self._text
+
+    def setText(self, text: str):
+        if text != self._text:
+            self._text = text
+            self._owner.update()
+
+    def set_shapes(self, shapes: tuple[str, ...]):
+        self._shapes = shapes
+        self._owner.updateGeometry()
+
+    def ensurePolished(self):
+        self._owner.ensurePolished()
+
+    def fontMetrics(self) -> QFontMetrics:
+        nf, vf, _ef = self._owner._head_fonts()
+        return QFontMetrics(vf if self._bold else nf)
+
+    def sizeHint(self) -> QSize:
+        fm = self.fontMetrics()
+        if self._shapes:
+            zero = max("0123456789", key=fm.horizontalAdvance)
+            w = max((fm.horizontalAdvance(s.replace("0", zero)) for s in self._shapes),
+                    default=0)
+        else:
+            w = fm.horizontalAdvance(self._text)
+        return QSize(w, fm.height())
+
+    def contentsRect(self) -> QRect:
+        sz = self.sizeHint()
+        return QRect(0, 0, sz.width(), sz.height())
+
+
 class ParamSlider(QWidget):
     """One effect setting. Compact (the speed & pitch popup, a sound's effects): name,
     slider and value on one row. Otherwise (the Voice tab's effect cards): name and
     value on top, the slider, and (when the parameter names them) what its two ends
     mean underneath. A 0/1 setting is a switch instead (`slider` is then None).
+
+    Non-compact sliders paint their name, value and end labels directly (saving 3-4
+    child QLabel widgets per slider) unless `raw_head=True` (Advanced editor's spinbox).
 
     `centred`: the default ("no change": 1x, 0 st, +0 dB) sits in the middle of the
     slider even when the range is lopsided (0.25x to 2x), with a notch there; each
@@ -190,7 +238,7 @@ class ParamSlider(QWidget):
     changed = Signal()
 
     def __init__(self, q: voicefx.Param, value: float, compact: bool = True,
-                 centred: bool = False):
+                 centred: bool = False, *, raw_head: bool = False):
         super().__init__()
         self.q = q
         self.centred = centred
@@ -200,14 +248,12 @@ class ParamSlider(QWidget):
         self.steps = self._steps(q)
         self.slider: QSlider | None = None
         self.switch: Switch | None = None
-        self.name = QLabel(voicefx.shown(q.label))
-        self.name.setObjectName("fxparam")
-        # the effect cards' value, a slider's: as wide as its widest value
-        self.val = (_ValueLabel(_value_shapes(q.lo, q.hi, q.unit, self.steps))
-                    if not compact and not _is_switch(q) else QLabel())
-        self.val.setObjectName("fxvalue")
-        self.val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self._paint_head = False
+        self._paint_ends: tuple[str, ...] = ()
         if compact:
+            self.name = QLabel(voicefx.shown(q.label))
+            self.val = QLabel()
+            self.val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.setMinimumHeight(26)
             h = QHBoxLayout(self)
             h.setContentsMargins(22, 0, 0, 0)
@@ -225,42 +271,114 @@ class ParamSlider(QWidget):
             self.slider.valueChanged.connect(self._moved)
             return
         if _is_switch(q):
+            self.name = QLabel(voicefx.shown(q.label))
+            self.name.setObjectName("fxparam")
+            self.val = _PaintedSlot(self)
             h = QHBoxLayout(self)
             h.setContentsMargins(0, 2, 0, 2)
             self.switch = Switch(voicefx.shown(q.label), hover=False)
             h.addWidget(self.name)
             h.addStretch(1)
             h.addWidget(self.switch)
-            self.val.setParent(self)   # (unused, but never a window of its own)
-            self.val.hide()
             self.set_value(value)
             self.switch.toggled.connect(self._moved)
             return
         v = QVBoxLayout(self)
-        v.setContentsMargins(0, 2, 0, 2)
         v.setSpacing(2)
-        top = QHBoxLayout()
-        top.setSpacing(6)
-        top.addWidget(self.name)
-        top.addStretch(1)
-        top.addWidget(self.val)
-        v.addLayout(top)
+        if raw_head:
+            self.name = QLabel(voicefx.shown(q.label))
+            self.name.setObjectName("fxparam")
+            self.val = _ValueLabel(_value_shapes(q.lo, q.hi, q.unit, self.steps))
+            self.val.setObjectName("fxvalue")
+            self.val.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            top = QHBoxLayout()
+            top.setSpacing(6)
+            top.addWidget(self.name)
+            top.addStretch(1)
+            top.addWidget(self.val)
+            v.addLayout(top)
+        else:
+            self._paint_head = True
+            self.name = _PaintedSlot(self, voicefx.shown(q.label))
+            self.val = _PaintedSlot(self, "", _value_shapes(q.lo, q.hi, q.unit, self.steps),
+                                    bold=True)
         self.slider = _NotchSlider()
         self._set_range()
         self.slider.setMinimumWidth(90)
         no_wheel(self.slider)
         v.addWidget(self.slider)
         if any(q.ends):
-            ends = QHBoxLayout()
-            for i, word in enumerate(q.ends):
-                lbl = QLabel(voicefx.shown(word))
-                lbl.setObjectName("fxend")
-                ends.addWidget(lbl)
-                if i == 0:
-                    ends.addStretch(1)
-            v.addLayout(ends)
+            self._paint_ends = tuple(voicefx.shown(w) for w in q.ends)
+        self._sync_paint_margins()
         self.set_value(value)
         self.slider.valueChanged.connect(self._moved)
+
+    def _head_fonts(self) -> tuple[QFont, QFont, QFont]:
+        nf = QFont(self.font())
+        nf.setPointSizeF(9.0)
+        vf = QFont(nf)
+        vf.setBold(True)
+        ef = QFont(self.font())
+        ef.setPointSizeF(7.5)
+        return nf, vf, ef
+
+    def _sync_paint_margins(self):
+        lay = self.layout()
+        if lay is None or not (self._paint_head or self._paint_ends):
+            if lay is not None:
+                lay.setContentsMargins(0, 2, 0, 2)
+            return
+        nf, vf, ef = self._head_fonts()
+        top_m = (max(QFontMetrics(nf).height(), QFontMetrics(vf).height()) + 4
+                 if self._paint_head else 2)
+        bot_m = (QFontMetrics(ef).height() + 4) if self._paint_ends else 2
+        lay.setContentsMargins(0, top_m, 0, bot_m)
+
+    def changeEvent(self, e):
+        super().changeEvent(e)
+        if (self._paint_head or self._paint_ends) and e.type() in (
+                QEvent.Type.FontChange, QEvent.Type.StyleChange, QEvent.Type.EnabledChange):
+            self._sync_paint_margins()
+            self.update()
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        if not (self._paint_head or self._paint_ends):
+            return
+        tk = theme.tokens()
+        nf, vf, ef = self._head_fonts()
+        p = QPainter(self)
+        snap_to_pixels(p)
+        dim = 110 if not self.isEnabled() else 255
+        if self._paint_head:
+            h = max(QFontMetrics(nf).height(), QFontMetrics(vf).height())
+            row = QRect(0, 2, self.width(), h)
+            c_name = QColor(tk["text"])
+            c_name.setAlpha(dim)
+            p.setFont(nf)
+            p.setPen(c_name)
+            p.drawText(row, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                       self.name.text())
+            c_val = QColor(tk.get("accent_link", tk["accent"]))
+            c_val.setAlpha(dim)
+            p.setFont(vf)
+            p.setPen(c_val)
+            p.drawText(row, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                       self.val.text())
+        if self._paint_ends:
+            eh = QFontMetrics(ef).height()
+            row = QRect(0, self.height() - eh - 2, self.width(), eh)
+            c_end = QColor(tk["muted"])
+            c_end.setAlpha(dim)
+            p.setFont(ef)
+            p.setPen(c_end)
+            if len(self._paint_ends) >= 1 and self._paint_ends[0]:
+                p.drawText(row, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                           self._paint_ends[0])
+            if len(self._paint_ends) >= 2 and self._paint_ends[1]:
+                p.drawText(row, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                           self._paint_ends[1])
+        p.end()
 
     def set_param(self, q: voicefx.Param):
         """Swap the range (keeps the value, clamped into the new one)."""
@@ -271,7 +389,7 @@ class ParamSlider(QWidget):
             self.slider.blockSignals(True)
             self._set_range()
             self.slider.blockSignals(False)
-        if isinstance(self.val, _ValueLabel):
+        if isinstance(self.val, (_ValueLabel, _PaintedSlot)):
             self.val.set_shapes(_value_shapes(q.lo, q.hi, q.unit, self.steps))
         self.set_value(v)
 

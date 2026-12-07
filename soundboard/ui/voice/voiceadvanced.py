@@ -922,7 +922,7 @@ class VoiceAdvanced(QWidget):
 
     def _param(self, q, value, into):
         """One setting: its slider (Advanced: with a box to type the exact number in)."""
-        control = ParamSlider(q, value, compact=False)
+        control = ParamSlider(q, value, compact=False, raw_head=not self.simple)
         control.changed.connect(lambda key=q.key: self._slid(key))
         number = None
         if not self.simple:
