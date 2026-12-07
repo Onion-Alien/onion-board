@@ -10,7 +10,8 @@ from __future__ import annotations
 import re
 
 from PySide6.QtCore import QEvent
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QPushButton, QWidget
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QListWidget, QPushButton,
+                               QScrollArea, QTextEdit, QVBoxLayout, QWidget)
 from shiboken6 import Shiboken
 from test_mainwindow import window  # noqa: F401
 from test_modals import wait_for
@@ -42,6 +43,39 @@ def test_steps_leave_no_false_parent(qapp):
     assert len(page.findChildren(QPushButton)) == 1
     # the button going took nothing else with it
     assert Shiboken.isValid(borrowed) and Shiboken.isValid(first)
+    win.deleteLater()
+
+
+def test_steps_over_scroll_bars(qapp):
+    """A scroll bar's Qt parent is a private container PySide wraps only for the step:
+    the scroll bar handed back must still be usable afterwards (it raised "Internal C++
+    object (QScrollBar) already deleted" while the start-up tab was made)."""
+    import gc
+    win = QWidget()
+    lay = QVBoxLayout(win)
+    for kind in (QScrollArea, QListWidget, QTextEdit):
+        lay.addWidget(kind())
+    last = QPushButton(win)
+    lay.addWidget(last)
+    w, seen = last, set()
+    for _ in range(60):
+        w = previous_in_focus(w)
+        gc.collect()
+        assert w is not None
+        w.focusPolicy()   # raised on the scroll bars
+        seen.add(type(w).__name__)
+        if w is win:
+            break
+    assert w is win and "QScrollBar" in seen
+    w = win
+    for _ in range(60):
+        w = next_in_focus(w)
+        gc.collect()
+        assert w is not None
+        w.focusPolicy()
+        if w is win:
+            break
+    assert w is win
     win.deleteLater()
 
 
