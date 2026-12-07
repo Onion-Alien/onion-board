@@ -539,12 +539,16 @@ def clean_here(chain) -> bool:
     return chain._clean_want in PUMP_CLEAN and cleanmic.available()
 
 
-def _hand_deepfilter(eng) -> bool:
-    """DeepFilterNet (the deep_filter.dll Python loaded) handed to the pump, once a process."""
+def _hand_deepfilter(eng) -> bool | None:
+    """DeepFilterNet (the deep_filter.dll Python loaded) handed to the pump, once a process.
+    None while the DLL loads on a thread of its own (deepfilter.load_ahead): this runs on
+    the mic feed's thread, which must never wait for it."""
     global _df_handed
     if _df_handed:
         return True
     from soundboard.voicefx import deepfilter
+    if not deepfilter.load_ahead():
+        return None if deepfilter.downloaded() and not deepfilter.load_failed() else False
     addr = deepfilter.descriptor_addr()
     if not addr:
         return False
@@ -581,12 +585,13 @@ def pump_clean(eng, chain) -> bool:
     if chain is None or not chain.clean_on or not clean_here(chain) or not _hand_rnnoise(eng):
         eng.mic_clean(False)
         return False
-    if chain._clean_want == "strong":
-        _hand_deepfilter(eng)
+    want = chain._clean_want
+    if want == "strong" and _hand_deepfilter(eng) is None:
+        want = "normal"   # Strong's DLL is still loading: Normal cleans till it's there
     o = chain._clean_opts
     vol = min(max(float(o.get("volume", 100)), 0.0), 200.0) / 100
     sense = o.get("sense")
-    eng.mic_clean(True, PUMP_CLEAN[chain._clean_want], vol,
+    eng.mic_clean(True, PUMP_CLEAN[want], vol,
                   None if sense is None else float(sense), bool(o.get("agc")))
     return True
 
