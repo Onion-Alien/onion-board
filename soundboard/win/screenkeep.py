@@ -41,6 +41,7 @@ _kept: dict[str, Any] = {}   # the window, Qt's own procedure, ours (kept alive)
 # own count got the stand-in for, and when Windows last said the displays changed
 # (time.monotonic(); 0: not this run)
 _seen = {"held": 0, "stood_in": 0, "changed": 0.0, "standing_in": False}
+_ready: dict[str, Any] = {}   # made once: the MONITORINFO struct, status()'s own user32
 
 
 def status() -> dict:
@@ -52,7 +53,9 @@ def status() -> dict:
                            "stood_in": _seen["stood_in"]}
     if sys.platform == "win32":
         try:
-            out["monitors"] = _monitors(_kept.get("user32") or _user32())
+            if "user32" not in _kept and "status_user32" not in _ready:
+                _ready["status_user32"] = _user32()   # once: this runs every heartbeat
+            out["monitors"] = _monitors(_kept.get("user32") or _ready["status_user32"])
         except Exception:  # noqa: BLE001 - a report goes without it
             pass
     if _seen["changed"]:
@@ -73,13 +76,23 @@ def _user32():
     return u
 
 
+def _monitor_info() -> type:
+    """MONITORINFO, made once: _monitors runs on every crash-watch heartbeat (30 s), and
+    a struct class made on each call was garbage left for the app's full collections."""
+    if "info" not in _ready:
+        from ctypes import wintypes as wt
+
+        class Info(ctypes.Structure):
+            _fields_ = [("cbSize", wt.DWORD), ("rcMonitor", wt.RECT), ("rcWork", wt.RECT),
+                        ("dwFlags", wt.DWORD)]
+        _ready["info"] = Info
+    return _ready["info"]
+
+
 def _monitors(u) -> int:
     """How many monitors Windows lists and can describe (the ones Qt would take)."""
     from ctypes import wintypes as wt
-
-    class Info(ctypes.Structure):
-        _fields_ = [("cbSize", wt.DWORD), ("rcMonitor", wt.RECT), ("rcWork", wt.RECT),
-                    ("dwFlags", wt.DWORD)]
+    Info = _monitor_info()
     found = []
     proc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HMONITOR, wt.HDC, ctypes.c_void_p, wt.LPARAM)
 
