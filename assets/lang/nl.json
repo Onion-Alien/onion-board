@@ -383,7 +383,6 @@
   "Up next": "Hierna",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Hierna: “{name}” (+{n} meer) · Alles stoppen wist de wachtrij",
   "Up next: “{name}” · Stop all clears the queue": "Hierna: “{name}” · Alles stoppen wist de wachtrij",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Tot {redline:g}x snelheid en ±{hi:g} st toonhoogte",
   "Up to {value} minutes.": "Tot {value} minuten.",
   "Update available": "Update beschikbaar",
   "Update now": "Nu updaten",
@@ -2202,7 +2201,6 @@
   "Pitch and effects of the radio": "Toonhoogte en effecten van de radio",
   "The radio": "De radio",
   "Unlock silly pitch (±{hi:g} st)": "Gekke toonhoogte ontgrendelen (±{hi:g} st)",
-  "Up to ±{hi:g} st pitch": "Tot ±{hi:g} st toonhoogte",
   "No language matches “{text}”": "Geen taal past bij “{text}”",
   "Pick the language Onion Board is shown in": "Kies de taal waarin Onion Board wordt weergegeven",
   "Search languages": "Talen zoeken",
@@ -5826,5 +5824,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Train een AI-stem met zo'n 10 minuten aan clips, laat een geluid iets zeggen met de stem uit een clip van 10 seconden, of download 41 Kokoro- en 100 Piper-stemmen die voorlezen wat je typt.",
   "Train, copy or download a voice": "Een stem trainen, kopiëren of downloaden",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Je geluiden, de radio en je mic lopen nu via een nieuwe audio-engine in C++: een zware game of een tragere pc laat ze veel minder wegvallen, en de app gebruikt minder CPU en geheugen.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Instellingen → Opslag laat zien hoeveel ruimte je geluiden innemen. Daar stel je een limiet in, kies je de geluidskwaliteit en maak je je geluiden kleiner."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Instellingen → Opslag laat zien hoeveel ruimte je geluiden innemen. Daar stel je een limiet in, kies je de geluidskwaliteit en maak je je geluiden kleiner.",
+  "Up to {hi:g} st higher or lower": "Tot {hi:g} st hoger of lager",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tot {redline:g}x snelheid en {hi:g} st hoger of lager"
 }

@@ -403,7 +403,6 @@
   "Up next": "Tiếp theo",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Tiếp theo: “{name}” (+{n} nữa) · Dừng tất cả sẽ xóa hàng chờ",
   "Up next: “{name}” · Stop all clears the queue": "Tiếp theo: “{name}” · Dừng tất cả sẽ xóa hàng chờ",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Tốc độ đến {redline:g}x và cao độ ±{hi:g} st",
   "Up to {value} minutes.": "Tối đa {value} phút.",
   "Update available": "Có bản cập nhật",
   "Update now": "Cập nhật ngay",
@@ -2187,7 +2186,6 @@
   "Pitch and effects of the radio": "Cao độ và hiệu ứng của radio",
   "The radio": "Radio",
   "Unlock silly pitch (±{hi:g} st)": "Mở khóa cao độ điên rồ (±{hi:g} st)",
-  "Up to ±{hi:g} st pitch": "Cao độ tối đa ±{hi:g} st",
   "No language matches “{text}”": "Không có ngôn ngữ nào khớp với “{text}”",
   "Pick the language Onion Board is shown in": "Chọn ngôn ngữ hiển thị của Onion Board",
   "Search languages": "Tìm kiếm ngôn ngữ",
@@ -5710,5 +5708,7 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Huấn luyện một giọng AI từ khoảng 10 phút clip, cho một âm thanh nói gì đó bằng giọng từ một clip 10 giây, hoặc tải 41 giọng Kokoro và 100 giọng Piper để đọc những gì bạn gõ.",
   "Train, copy or download a voice": "Huấn luyện, sao chép hoặc tải giọng",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Âm thanh, radio và mic của bạn giờ chạy trên bộ máy âm thanh C++ mới, nên game nặng hay PC chậm hơn làm chúng bị ngắt ít hơn hẳn, và ứng dụng dùng ít CPU và bộ nhớ hơn.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Cài đặt → Lưu trữ cho biết âm thanh của bạn chiếm bao nhiêu chỗ, và cho bạn đặt giới hạn, chọn chất lượng âm thanh và thu nhỏ các âm thanh bạn đã có."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Cài đặt → Lưu trữ cho biết âm thanh của bạn chiếm bao nhiêu chỗ, và cho bạn đặt giới hạn, chọn chất lượng âm thanh và thu nhỏ các âm thanh bạn đã có.",
+  "Up to {hi:g} st higher or lower": "Cao độ lên hoặc xuống tối đa {hi:g} st",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tốc độ đến {redline:g}x và cao độ lên hoặc xuống {hi:g} st"
 }
