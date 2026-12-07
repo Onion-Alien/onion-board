@@ -432,6 +432,61 @@ def _forget(package: str):
         del sys.modules[name]
 
 
+def _dunder(name: str) -> bool:
+    return name.startswith("__") and name.endswith("__")
+
+
+def unload(package: str, after=None) -> None:
+    """Forget a removed add-on's package (as _forget) and let go of its code: see let_go.
+    `after`: a widget of the add-on still being deleted (deleteLater), to wait for."""
+    gone = [m for n, m in sys.modules.items() if n == package or n.startswith(package + ".")]
+    _forget(package)
+    let_go(gone, after)
+
+
+def let_go(mods, after=None) -> None:
+    """Empty these forgotten modules' globals once nothing of theirs runs any more: when
+    `after` (a QObject) is destroyed, else at the event loop's next turn. Forgetting a
+    package isn't enough to free it: an add-on's module-level Qt object (an event filter
+    kept in a global) holds its class, and PySide hides that link from Python's garbage
+    collector, so the class's methods kept every module of the add-on alive through their
+    globals: tens of MB more each time it was removed and got again in one run. Emptied,
+    the globals let go of that object and the cycle is gone. A module loaded again
+    meanwhile (the same object back in sys.modules) is left alone."""
+    mods = [m for m in mods if m is not None]
+    if not mods:
+        return
+
+    def clear(*_args):
+        for m in mods:
+            name = getattr(m, "__name__", None)
+            if name is not None and sys.modules.get(name) is m:
+                continue
+            d = vars(m)
+            own = [v for v in d.values() if isinstance(v, type) and v.__module__ == name]
+            for k in [k for k in d if not _dunder(k)]:
+                del d[k]
+            for cls in own:   # (PySide keeps some Qt classes: they keep no code then)
+                for k in [k for k in vars(cls) if not _dunder(k)]:
+                    try:
+                        delattr(cls, k)
+                    except (AttributeError, TypeError):
+                        pass
+        mods.clear()
+
+    from PySide6.QtCore import QCoreApplication, QTimer
+    if after is not None:
+        try:
+            after.destroyed.connect(clear)
+            return
+        except RuntimeError:   # already gone
+            pass
+    if QCoreApplication.instance() is None:
+        clear()
+    else:
+        QTimer.singleShot(0, clear)
+
+
 def _load_all(package: str, pkg_dir: Path):
     """Import every file of a loaded add-on now, not when a button first needs one.
     The running copy then never reads its folder again, so an update installed

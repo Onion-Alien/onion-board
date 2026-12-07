@@ -4,11 +4,16 @@ installed (saying the triggers are kept), getting it loads it straight into the 
 a broken or unreachable one says why, an update is offered and needs a restart, and
 the board host plays, rings and adds sounds through the board. A made-up add-on and
 a stand-in board; no network, nothing heard."""
+import gc
+import sys
+import types
+import weakref
 import zipfile
 
 import numpy as np
 import pytest
 from conftest import process_events
+from PySide6.QtCore import QCoreApplication, QEvent
 from test_triggers_module import make_module, zip_of
 
 from soundboard.core import updates
@@ -581,6 +586,64 @@ def test_remove_asks_first_then_uninstalls_it_and_keeps_the_triggers(qapp, tmp_p
     assert process_events(qapp, lambda: tab.panel is not None)
     assert tab.panel is not panel
     assert tab.panel.btn_more.menu().actions()[-1] is tab.act_remove
+
+
+# an add-on with a module-level Qt object, as Onion Watch has (an event filter kept in
+# a global): PySide hides the object's link to its class from the garbage collector, so
+# the class's methods kept every module of a removed add-on alive through their globals
+KEEPS_A_GLOBAL = PANEL + '''
+from PySide6.QtCore import QObject
+
+
+class _Guard(QObject):
+    def eventFilter(self, obj, ev):
+        return False
+
+
+_guard = _Guard()
+'''
+
+
+def _old_copies(pkg):
+    gc.collect()
+    return [m for m in gc.get_objects() if isinstance(m, types.ModuleType)
+            and str(getattr(m, "__name__", "")).startswith(pkg)
+            and sys.modules.get(m.__name__) is not m]
+
+
+def _deleted(qapp):
+    for _ in range(3):
+        QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
+        qapp.processEvents()
+
+
+def test_removing_it_lets_go_of_the_old_copy_every_time(qapp, tmp_path, pkg, monkeypatch):
+    """Removed, the add-on's tab, its modules and their objects are freed, also after
+    getting it again and removing it five times in one run (it kept ~13 MB a time)."""
+    src = make_module(tmp_path / "src" / "onion-watch", package=pkg, version="0.2.0",
+                      board=KEEPS_A_GLOBAL)
+    zip_path = zip_of(src, tmp_path / "w.zip")
+    base = tmp_path / "modules"
+    watchaddon.install(zip_path, base)
+    tab = TriggersTab(FakeHost(), [base])
+    monkeypatch.setattr(tab, "confirm_remove", lambda: True)
+    board = sys.modules[f"{pkg}.board"]
+    gone = [weakref.ref(x) for x in (tab.panel, board, board._guard, board._Guard)]
+    del board
+    tab.remove()
+    _deleted(qapp)
+    gc.collect()
+    assert [w() for w in gone] == [None] * 4
+    blocks = []
+    for _ in range(5):
+        watchaddon.install(zip_path, base)
+        assert tab.load()
+        tab.remove()
+        _deleted(qapp)
+        assert _old_copies(pkg) == []
+        blocks.append(sys.getallocatedblocks())
+    assert blocks[-1] - blocks[0] < 2000, blocks
+    tab.shutdown()
 
 
 def test_an_add_on_without_a_more_menu_gets_a_remove_button_under_it(qapp, tmp_path,
