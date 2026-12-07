@@ -382,10 +382,10 @@ class PlayerBuild:
         # Only the seek slider trims itself; matching must not resize this row.
         mw._bar_edges = EdgeMatch(mw.seek, mw._name_seek.set_pad_right,
                                   mw.out_meter)
-        mw.btn_check = QPushButton(_("Hear what they hear"))
+        mw.btn_check = QPushButton(_("Hear mic output"))
         mw.btn_check.setObjectName("miccheck")
         # its name by hand: a narrow window blanks the words (on_mic_check keeps it)
-        mw.btn_check.setAccessibleName(_("Hear what they hear"))
+        mw.btn_check.setAccessibleName(mw.btn_check.text())
         mw.btn_check.setProperty("short_text", _("Listen"))   # a narrow window's word
         mw.btn_check.setCheckable(True)
         mw.btn_check.setToolTip(_("Plays your mic into your headphones on top of the sounds, "

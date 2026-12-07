@@ -61,16 +61,21 @@ class FoldHeader(QAbstractButton):
         row.setSpacing(0)
         self.chev = QLabel()
         self.chev.setFixedSize(14, 14)
+        self.note = QLabel()
+        self.note.setFixedSize(16, 16)
+        icons.set_label_icon(self.note, "music", "accent", 16)
         self.title = QLabel(_("Live controls"))
         self.title.setObjectName("decktitle")   # matches Sounds for others / My mic (10pt 600)
         self.sub = sub
         sub.setParent(self)
         self.sep_sub = vsep()
         self.sep_sub.setFixedHeight(13)
-        for w in (self.chev, self.title, sub, self.sep_sub):
+        for w in (self.chev, self.note, self.title, sub, self.sep_sub):
             w.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         row.addWidget(self.chev)
-        row.addSpacing(4)   # (+ the glyph's own room: 8 to the words)
+        row.addSpacing(4)   # (+ the chevron's own room)
+        row.addWidget(self.note)
+        row.addSpacing(6)
         row.addWidget(self.title)
         row.addSpacing(8)
         row.addWidget(self.sep_sub)

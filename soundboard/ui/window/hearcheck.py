@@ -22,7 +22,7 @@ class HearCheck(WindowParts):
     # ------------------------------------------------------------------ test mode
     def on_mic_check(self, on):
         self.engine.mic_check = on
-        text = _("Stop hearing it") if on else _("Hear what they hear")
+        text = _("Stop listening") if on else _("Hear mic output")
         short = _("Stop") if on else _("Listen")
         self.btn_check.setProperty("full_text", text)   # what a compact window restores
         self.btn_check.setProperty("short_text", short)   # ...and what it shows meanwhile
@@ -71,6 +71,6 @@ class HearCheck(WindowParts):
                        "to squeal. Use headphones, or turn the speakers down."), "warn",
                      ms=12000, key="howl")
             return
-        self.say(_("Stopped <b>Hear what they hear</b>: your mic was picking up your "
+        self.say(_("Stopped <b>Hear mic output</b>: your mic was picking up your "
                    "speakers and started to squeal. Use headphones, or turn the speakers "
                    "down."), "warn", ms=12000, key="howl")
