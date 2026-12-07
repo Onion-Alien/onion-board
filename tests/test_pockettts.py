@@ -287,6 +287,22 @@ def test_without_the_add_on_it_offers_get(qapp, app_dir):
     holder.close()
 
 
+def test_an_offline_install_says_why_without_a_double_full_stop(qapp, app_dir, monkeypatch):
+    import socket
+
+    from soundboard.ui.kit import busy
+    toasts = []
+    monkeypatch.setattr(busy, "toast", lambda *a, **k: toasts.append(a[1]))
+    sec, holder = _section(qapp)
+    err = pockettts.friendly(socket.gaierror(11001, "getaddrinfo failed"))
+    assert err.endswith("connection.")              # a whole sentence of its own
+    sec._installing = True
+    sec._on_install_done(False, err)
+    assert len(toasts) == 1 and "internet connection. Press it again" in toasts[0]
+    assert ".." not in toasts[0]
+    holder.close()
+
+
 def test_installed_shows_a_card_per_voice_and_the_switch(qapp, app_dir, monkeypatch):
     d = app_dir / "v"
     clips.make("Alpha", _clip(app_dir / "c.wav", 4), True, d, encode=_fake_encode)

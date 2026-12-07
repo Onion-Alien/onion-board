@@ -504,3 +504,18 @@ def test_a_newer_trainer_installs_itself_quietly_but_not_while_training(
     section._get()                                     # Repair still sets up what's there
     assert process_events(qapp, lambda: not section._installing)
     assert calls == [("setup", "0.1.0")] and len(toasts) == 1
+
+
+def test_an_offline_install_says_why_without_a_double_full_stop(section, monkeypatch):
+    import socket
+
+    from soundboard.addons import aiaddon
+    from soundboard.ui.kit import busy
+    toasts = []
+    monkeypatch.setattr(busy, "toast", lambda *a, **k: toasts.append(a[1]))
+    err = aiaddon.friendly(socket.gaierror(11001, "getaddrinfo failed"))
+    assert err.endswith(".")
+    section._installing = True
+    section._on_install_done(False, err)
+    assert len(toasts) == 1 and "Press it again" in toasts[0]
+    assert ".." not in toasts[0]
