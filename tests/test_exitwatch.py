@@ -603,6 +603,33 @@ def test_the_heartbeat_keeps_the_screens(app_dir, monkeypatch):
                                              "screen_monitors": 1, "screen_change_s": 40}
 
 
+def test_the_heartbeats_screen_count_makes_nothing_new():
+    """Every heartbeat (HEARTBEAT_S) counts the monitors: each count made a struct
+    class, and without the screen keeper a WinDLL too, garbage that piled up between
+    the app's full collections."""
+    import ctypes
+    import gc
+    if sys.platform != "win32":
+        pytest.skip("Windows only")
+    from soundboard.win import screenkeep
+
+    def made():
+        objs = gc.get_objects()
+        return (sum(isinstance(o, ctypes.CDLL) for o in objs),
+                sum(type(o) is type(ctypes.Structure) for o in objs))
+    assert "monitors" in screenkeep.status()
+    was = gc.isenabled()
+    gc.disable()
+    try:
+        before = made()
+        for _ in range(50):
+            screenkeep.status()
+        assert made() == before
+    finally:
+        if was:
+            gc.enable()
+
+
 @pytest.mark.parametrize("screens, want", [
     (None, {}),
     ({"keep": "maybe", "held": True, "monitors": -1, "change_s": "12",
