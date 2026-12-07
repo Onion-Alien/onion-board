@@ -14,7 +14,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import QMargins, QPoint, Qt, Signal
-from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QMenu, QPushButton,
+from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton,
                                QVBoxLayout, QWidget)
 
 from soundboard import voicefx
@@ -38,6 +38,7 @@ def _row_slider(q: Param, value: float, name_w: int, centred: bool = False) -> P
     assert h is not None   # name, slider, value
     h.setContentsMargins(0, 0, 0, 0)
     h.setSpacing(GAP)
+    assert isinstance(s.name, QLabel) and isinstance(s.val, QLabel)   # (compact: real labels)
     s.name.setFixedWidth(name_w)
     s.val.setObjectName("")
     s.val.setFixedWidth(VAL_W)
@@ -255,6 +256,7 @@ class BackdropRow(EffectRow):
             q = Param("level", fm.elidedText(name, Qt.TextElideMode.ElideRight, self.name_w - 4),
                       0, 1, 0.5)
             s = _row_slider(q, d.get("level", 0.5), self.name_w)
+            assert isinstance(s.name, QLabel)
             s.name.setTextFormat(Qt.TextFormat.PlainText)
             s.setToolTip(plain_tip(name))
             s.changed.connect(lambda sl=s, i=sid: self._level(i, sl.value()))

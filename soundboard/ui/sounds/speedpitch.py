@@ -156,6 +156,9 @@ class SpeedPitchButton(QPushButton):
         "undo_row", "busy_row", "busy_text", "busy_bar", "setups_flow",
         "my_chips", "my_flow", "more_btn", "fx_note", "cols", "_head", "_head_w",
         "_head_btns", "_srow", "_setups_lab", "_setup_chips", "my_presets",
+        "_cards", "_cols", "_head_wide", "_mine_lab", "_name_w", "_outer", "_quick_x",
+        "busy_cancel", "mine_box", "mine_line", "pitch_note", "setups_box", "undo_btn",
+        "undo_text",
     ))
 
     def __init__(self, what: str = "sounds", hint: str = "",
