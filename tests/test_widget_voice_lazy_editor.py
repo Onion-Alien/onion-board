@@ -1,0 +1,34 @@
+"""VoiceFxPanel builds its Edit voice dialog and EffectRows lazily on first open."""
+from PySide6.QtWidgets import QWidget
+
+from soundboard.ui.voice.voicefxpanel import VoiceFxPanel, default_fx_spec
+
+
+def test_voicefx_editor_built_lazily_and_preserves_state(qapp):
+    fx = VoiceFxPanel(default_fx_spec())
+    assert not fx._editor_built
+    # Without the hidden 1,458-widget Edit voice dialog, VoiceFxPanel is lean (~180 widgets).
+    before = len(fx.findChildren(QWidget))
+    assert before < 300
+
+    # Picking presets and querying spec() works without building the editor dialog.
+    assert fx.pick("Robot")
+    assert not fx._editor_built
+    spec_before = fx.spec()
+    assert spec_before["enabled"] is True
+    assert spec_before["preset"] == "Robot"
+    assert spec_before["effects"]["robot"]["on"] is True
+
+    # On-top effects also work before the editor is built.
+    fx.set_on_top("rain", 0.4)
+    assert not fx._editor_built
+    assert fx.on_top_state()["layers"]["rain"] == 0.4
+
+    # Opening Edit voice builds the dialog and hydrates the exact state.
+    fx.ensure_editor()
+    assert fx._editor_built
+    assert len(fx.findChildren(QWidget)) > before + 500
+    spec_after = fx.spec()
+    assert spec_after["preset"] == "Robot"
+    assert spec_after["effects"]["robot"]["on"] is True
+    assert fx.on_top_state()["layers"]["rain"] == 0.4
