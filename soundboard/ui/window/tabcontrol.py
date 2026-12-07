@@ -59,6 +59,13 @@ WAIT_MS = 16
 READY_MAX_S = 10.0
 # The circle shows at least this long, so a tab made in a moment doesn't flash it
 MIN_LOADING_S = 0.4
+# Release RAM puts these back to their circle when they're built but out of sight and
+# idle (drop_idle_tabs): ~10-30 MB each that nothing else gives back. Made again, the
+# way they were first made, when next opened.
+DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab"}
+# ...an automatic release only drops one left at least this long ago (a manual one,
+# any): one used now and then isn't made again every few minutes
+DROP_AFTER_S = 600.0
 
 TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
 TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
@@ -166,6 +173,8 @@ class TabControl(Controller):
         self.made: dict[str, Any] = {}
         self._make_start: dict[str, tuple[float, float]] = {}   # (began, longest piece)
         self._opened_at: dict[str, float] = {}   # when each one's circle came up
+        self._shown_key = ""                     # the tab on screen (note_tab)...
+        self._left_at: dict[str, float] = {}     # ...and when each other one was left
 
     def _radio_live(self, on: bool):
         mw = self.mw
@@ -455,6 +464,60 @@ class TabControl(Controller):
                      "(the longest %.0f ms, putting it in %.0f ms)", key,
                      (time.perf_counter() - began[0]) * 1000, began[1] * 1000, took)
         return new
+
+    def note_tab(self, i: int):
+        """The tab switched to `i`: the one before it was left now (drop_idle_tabs)."""
+        if self._shown_key:
+            self._left_at[self._shown_key] = time.monotonic()
+        self._shown_key = TAB_KEYS[i] if 0 <= i < len(TAB_KEYS) else ""
+
+    def drop_idle_tabs(self, left_for: float = 0.0) -> list[str]:
+        """Release RAM: each built Store, Radio and Pocket tab that isn't the one open
+        and isn't doing anything (a station playing or recording, a sound being added
+        or voted on), left at least `left_for` seconds ago, goes back to its circle
+        (taboff.TabLoading) and is made again when next opened. Their widgets, the
+        Radio map's pictures and the lists they hold were kept until the app closed."""
+        mw = self.mw
+        now, dropped = time.monotonic(), []
+        for key, built in DROPPABLE.items():
+            tab = getattr(mw, key, None)
+            if (tab is None or type(tab).__name__ != built or key in self._making
+                    or key in self.made
+                    or mw.tabs.currentIndex() == TAB_INDEX[key]
+                    or now - self._left_at.get(key, float("-inf")) < left_for):
+                continue
+            if key == "radio":
+                recorder = getattr(tab, "recorder", None)
+                if tab.is_active() or (recorder is not None and recorder.recording):
+                    continue
+            elif getattr(tab, "_busy", None):   # (the Store's adds and votes)
+                continue
+            if key == "radio":
+                self._drop_radio()
+            else:
+                self._swap_tab(key)
+            dropped.append(key)
+        if dropped:
+            log.info("Release RAM: %s tab(s) back to their circle until opened",
+                     ", ".join(dropped))
+        return dropped
+
+    def _drop_radio(self):
+        """The Radio tab (nothing playing) back to its circle: like Settings' switch
+        off and on again (NetControl._radio_follow_switch), without the off."""
+        mw = self.mw
+        old = mw.radio
+        old.shutdown()
+        if hasattr(mw.fitctl, "_fit"):   # undone while the old tab's widgets still exist
+            mw.fitctl._fit.remove(mw._radio_steps)
+        mw.radio = mw._make_radio()
+        mw.radio_page.removeWidget(old)
+        old.deleteLater()
+        if hasattr(mw.fitctl, "_fit"):
+            mw._radio_steps = mw.radio.fit_steps()
+            mw.fitctl._fit.extend(mw._radio_steps)
+            if mw.isVisible():
+                mw.fitctl._refit()
 
     def _open_lazy(self, i: int):
         """A tab opened: one not made yet (LAZY) shows its circle for a moment, then is

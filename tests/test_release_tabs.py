@@ -1,0 +1,99 @@
+"""Release RAM puts the built Store, Radio and Pocket tabs back to their circle when
+they're out of sight and idle (TabControl.drop_idle_tabs): they're made again when next
+opened. The one open, a station playing and a Store add in progress are left alone."""
+import time
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QImage
+from PySide6.QtWidgets import QApplication
+
+from soundboard.ui.sounds import ytsearch
+from soundboard.ui.window import taboff, tabcontrol
+from soundboard.ui.window.tabcontrol import TAB_INDEX
+from test_mainwindow import window  # noqa: F401  (the real MainWindow)
+
+
+def _wait(cond, secs=3.0):
+    end = time.monotonic() + secs
+    while not cond() and time.monotonic() < end:
+        QApplication.processEvents()
+        time.sleep(0.005)
+    assert cond()
+
+
+def _built(w, *keys):
+    for key in keys:
+        w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
+        if not isinstance(getattr(w, key), taboff.TabLoading):
+            continue
+        w.tabctl.load_tab(key)
+        assert type(getattr(w, key)).__name__ == tabcontrol.DROPPABLE[key], key
+
+
+def test_release_drops_hidden_idle_tabs_and_they_come_back(window):  # noqa: F811
+    w = window
+    _built(w, "store", "radio")
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    assert {"store", "radio"} <= set(w.tabctl.drop_idle_tabs())
+    assert isinstance(w.store, taboff.TabLoading) and isinstance(w.radio, taboff.TabLoading)
+    assert w.radio_page.currentWidget() is w.radio
+    w.tabs.setCurrentWidget(w.store)
+    _wait(lambda: type(w.store).__name__ == "StoreTab", 15)
+    assert w.tabs.currentIndex() == TAB_INDEX["store"]
+
+
+def test_the_open_tab_and_busy_ones_stay(window, monkeypatch):  # noqa: F811
+    w = window
+    _built(w, "store", "radio")
+    w.tabs.setCurrentWidget(w.radio_page)   # the open one
+    w.store._busy.add(("s1", "add"))           # a sound being added
+    assert not {"store", "radio"} & set(w.tabctl.drop_idle_tabs())
+    w.store._busy.clear()
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    radio = w.radio
+    monkeypatch.setattr(radio, "is_active", lambda: True)   # a station playing
+    assert "store" in w.tabctl.drop_idle_tabs()
+    assert w.radio is radio
+
+
+def test_an_automatic_release_only_drops_tabs_left_a_while_ago(window):  # noqa: F811
+    w = window
+    _built(w, "store")
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])   # left just now
+    assert "store" not in w.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S)
+    w.tabctl._left_at["store"] -= tabcontrol.DROP_AFTER_S + 1
+    assert "store" in w.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S)
+
+
+def test_auto_release_passes_the_wait(window, monkeypatch):  # noqa: F811
+    asked = []
+    monkeypatch.setattr(window.tabctl, "drop_idle_tabs", lambda s=0.0: asked.append(s) or [])
+    window.set_option("ram_release_interval", 30)
+    window.resourcectl._auto_release()
+    _wait(lambda: not window.resourcectl.releasing, 10)
+    window.resourcectl._released_at = None
+    window.resourcectl.release_ram()
+    _wait(lambda: not window.resourcectl.releasing, 10)
+    assert asked == [tabcontrol.DROP_AFTER_S, 0.0]
+
+
+def test_big_thumbnails_are_kept_small():
+    big = QImage(3840, 2160, QImage.Format.Format_RGB32)
+    big.fill(QColor("red"))
+    from PySide6.QtCore import QBuffer, QByteArray
+    data = QByteArray()
+    buf = QBuffer(data)
+    buf.open(QBuffer.OpenModeFlag.WriteOnly)
+    big.save(buf, "PNG")
+    img = ytsearch._thumb_image(bytes(data))
+    assert (img.width(), img.height()) == (ytsearch.THUMB_KEEP_W, ytsearch.THUMB_KEEP_H)
+    small = QImage(320, 180, QImage.Format.Format_RGB32)
+    small.fill(Qt.GlobalColor.blue)
+    data2 = QByteArray()
+    buf2 = QBuffer(data2)
+    buf2.open(QBuffer.OpenModeFlag.WriteOnly)
+    small.save(buf2, "PNG")
+    assert ytsearch._thumb_image(bytes(data2)).size() == small.size()   # as it came
+    assert ytsearch._thumb_image(b"not a picture").isNull()

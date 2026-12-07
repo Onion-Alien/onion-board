@@ -53,6 +53,9 @@ KIND_BTN_H = 22          # Videos / Playlists: with the toggle's edge, as tall a
 PAGE = 20          # hits per search, and per Show more
 THUMB_TIMEOUT_MS = 15_000     # a picture with no bytes arriving for this long is dropped
 THUMB_MAX_BYTES = 5_000_000   # a thumbnail is ~100 kB; a page's og:image can be anything
+# ...and decoded, one is kept at most this big: a card is under 430 px wide, so this is
+# sharp at 200 %. A page's 4K picture was kept whole, ~33 MB a card, for as long as it showed.
+THUMB_KEEP_W, THUMB_KEEP_H = 960, 540
 _decoder: ThreadPoolExecutor | None = None   # thumbnails are decoded here, not on the UI thread
 MAX_RESULTS = 200  # Show more stops here: more cards would only cost memory and scrolling
 TIPS = {"youtube": _("Search YouTube"),
@@ -69,6 +72,16 @@ def _cap_thumb(reply, got: int, total: int) -> None:
     if got > THUMB_MAX_BYTES or total > THUMB_MAX_BYTES:
         reply.setProperty("too_big", True)
         reply.abort()
+
+
+def _thumb_image(data: bytes) -> QImage:
+    """A downloaded thumbnail decoded, scaled down to THUMB_KEEP if it's bigger (on the
+    decoding worker: QImage is safe off the UI thread)."""
+    img = QImage.fromData(data)
+    if not img.isNull() and (img.width() > THUMB_KEEP_W or img.height() > THUMB_KEEP_H):
+        img = img.scaled(THUMB_KEEP_W, THUMB_KEEP_H, Qt.AspectRatioMode.KeepAspectRatio,
+                         Qt.TransformationMode.SmoothTransformation)
+    return img
 
 
 def _thumb_decoder() -> ThreadPoolExecutor:
@@ -899,7 +912,7 @@ class SearchResults(RoundedFrame):
         url = row.result.url
 
         def decode():
-            busy.emit(self._thumb_decoded, gen, url, QImage.fromData(data))
+            busy.emit(self._thumb_decoded, gen, url, _thumb_image(data))
         _thumb_decoder().submit(decode)
 
     def _on_thumb_decoded(self, gen: int, url: str, img: QImage):
