@@ -13,6 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import weakref
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -213,20 +214,37 @@ class _HTTPConnection(_Logged, http.client.HTTPConnection):
 
 class _HTTPSConnection(_Logged, http.client.HTTPSConnection):
     def connect(self):
+        ctx = self._context   # pyright: ignore[reportAttributeAccessIssue]
         try:
-            self._handshake(self._context)   # pyright: ignore[reportAttributeAccessIssue]
+            self._handshake(ctx)
         except ssl.SSLCertVerificationError as exc:
+            if sys.platform != "win32" or self._stale():
+                raise
+            if exc.verify_code == 20 and ctx in _shared:
+                # A fresh Windows adds a root the first time its own networking
+                # needs one; the shared context read the store up to TLS_KEEP_S ago,
+                # so it can lack a root Windows has since added (a language's voice
+                # failed "secure connection" until the app was restarted). Read the
+                # store again, once, and try again with Windows' own roots.
+                fresh = _tls_context(renew=True)
+                if fresh is not ctx:
+                    self._context = fresh   # pyright: ignore[reportAttributeAccessIssue]
+                    try:
+                        self._handshake(fresh)
+                        return
+                    except ssl.SSLCertVerificationError as again:
+                        if self._stale():
+                            raise
+                        exc = again
             # Windows' intermediate cache can contain an expired copy of the CA
             # the server just sent (10), or a fresh Windows hasn't fetched the
             # site's root yet (20: Windows adds roots the first time its own
             # networking needs one; OpenSSL only reads the store). Try the server's
             # chain against the bundled public roots before sending HTTP.
-            if (sys.platform != "win32" or exc.verify_code not in _ROOTS_RETRY.get(
-                    self.feature, ()) or self._stale()):
-                raise
             # Only the named public services may use the bundled public roots.
-            if self.host not in _public_hosts(self.feature):
-                raise
+            if (exc.verify_code not in _ROOTS_RETRY.get(self.feature, ())
+                    or self.host not in _public_hosts(self.feature)):
+                raise exc from None
             self._handshake(_community_tls_context())
 
     def _handshake(self, ctx: ssl.SSLContext):
@@ -446,7 +464,9 @@ class _HTTPSHandler(urllib.request.HTTPSHandler):
 
 
 TLS_KEEP_S = 3600   # the shared TLS context is made again after this long
+TLS_RENEW_S = 30    # and after a "root not found", if it's at least this old
 _tls: tuple[ssl.SSLContext | None, float] = (None, 0.0)   # (context, made at)
+_shared: weakref.WeakSet[ssl.SSLContext] = weakref.WeakSet()   # every one made
 _tls_lock = threading.Lock()
 
 
@@ -490,7 +510,7 @@ def _community_tls_context() -> ssl.SSLContext:
     return ctx
 
 
-def _tls_context() -> ssl.SSLContext:
+def _tls_context(renew: bool = False) -> ssl.SSLContext:
     """The TLS settings stock urllib uses (http.client._create_https_context): ALPN
     http/1.1 and post-handshake auth on top of the defaults. Without them the
     handshake looks different, and Cloudflare (in front of Myinstants) answered every
@@ -498,16 +518,20 @@ def _tls_context() -> ssl.SSLContext:
 
     One context for every request, made again after TLS_KEEP_S (so a certificate
     Windows adds is picked up): making one reads Windows' certificate store, ~20 ms of
-    CPU on a fast PC, and it was made for every request (ten downloads, a search)."""
+    CPU on a fast PC, and it was made for every request (ten downloads, a search).
+    `renew`: a handshake found no root for the site, so make it again now if it's
+    TLS_RENEW_S old (Windows may have added that root since)."""
     global _tls
     with _tls_lock:
         ctx, at = _tls
         now = time.monotonic()
-        if ctx is None or not 0 <= now - at < TLS_KEEP_S:
+        if (ctx is None or not 0 <= now - at < TLS_KEEP_S
+                or renew and now - at >= TLS_RENEW_S):
             ctx = ssl.create_default_context()
             ctx.set_alpn_protocols(["http/1.1"])
             ctx.post_handshake_auth = True
             _tls = (ctx, now)
+            _shared.add(ctx)
         return ctx
 
 
