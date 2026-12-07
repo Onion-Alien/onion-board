@@ -614,7 +614,7 @@ class TriggersTab(QWidget):
         if was_active:
             self.active_changed.emit(False)
         try:
-            watchaddon.remove(info, self._base())
+            watchaddon.remove(info, self._base(), after=panel)
         except modules.ModuleError as e:
             log.warning("Onion Watch couldn't be removed: %s", e)
             busy.toast(self, html.escape(_("Onion Watch wasn't removed: {error}",

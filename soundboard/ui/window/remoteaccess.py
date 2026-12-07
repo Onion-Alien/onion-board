@@ -101,6 +101,7 @@ class RemoteAccess(Controller):
         self.remote_addons = [(i, a) for i, a in self.remote_addons if i.id != info.id]
         self.remote_addons.append((info, addon))
         self._pocket_card()
+        modules.let_go(saved.values())   # the old copy's code, now nothing uses it
         return addon
 
     def remove_remote_addon(self, info, base=None):
@@ -127,11 +128,14 @@ class RemoteAccess(Controller):
                 except Exception:  # noqa: BLE001
                     log.exception("remote add-on %s didn't start again", info.id)
             raise
+        gone = [m for n, m in sys.modules.items()
+                if info.package and (n == info.package or n.startswith(info.package + "."))]
         if info.package:
             modules._forget(info.package)
         self.remote_addons = [(i, a) for i, a in self.remote_addons if i.id != info.id]
         log.info("remote add-on %s %s was removed", info.id, info.version)
-        self._pocket_card()
+        self._pocket_card()      # (its card in the tabs goes: deleted at the next turn)
+        modules.let_go(gone)
 
     def _pocket_card(self):
         """Onion Pocket's card on Setup (shown or gone with the add-on) and its tab

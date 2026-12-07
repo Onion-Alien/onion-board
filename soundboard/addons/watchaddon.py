@@ -113,14 +113,15 @@ def removable(info: ModuleInfo, base: Path | None = None) -> bool:
     return modules.is_base_copy(info, MODULE_ID, base)
 
 
-def remove(info: ModuleInfo, base: Path | None = None) -> None:
-    """Uninstall it (modules.uninstall) and forget its loaded package, so getting it
-    again in this run loads the new copy afresh. The triggers and their pictures are
-    the board's (Config.screen, the triggers folder) and are kept. Raises
+def remove(info: ModuleInfo, base: Path | None = None, after=None) -> None:
+    """Uninstall it (modules.uninstall) and unload its package (modules.unload: freed
+    once `after`, its tab being deleted, is gone), so getting it again in this run loads
+    the new copy afresh and the old one's memory is given back. The triggers and their
+    pictures are the board's (Config.screen, the triggers folder) and are kept. Raises
     modules.ModuleError."""
     modules.uninstall(MODULE_ID, base)
     if info.package:
-        modules._forget(info.package)
+        modules.unload(info.package, after)
 
 
 def check_update(dirs: list[Path] | None = None) -> Offer | None:
