@@ -789,6 +789,7 @@ def show(window: QWidget | None, text: str, kind: str = "", ms: int = TOAST_MS, 
     if (t is not None and key is None and progress is None and not action and not on_close
             and picture is None):
         t.bump(ms)
+        _remeasure(t)   # "×2" can wrap the words onto another line
         stack.place()
         return t
     if t is None and kind != "busy" and key is None:
@@ -808,15 +809,20 @@ def show(window: QWidget | None, text: str, kind: str = "", ms: int = TOAST_MS, 
             t.glide_to(t.pos(), from_below=True)
             stack.place()   # the older cards make room
     else:
-        # its layouts still hold the old text's height: a longer one was cut off
-        for w in (*t.findChildren(QWidget), t):
-            w.updateGeometry()
-            lay = w.layout()
-            if lay is not None:
-                lay.invalidate()
+        _remeasure(t)
         stack.place()
     _announce(t, text)
     return t
+
+
+def _remeasure(t: _Toast):
+    """A card already up got new words: its layouts still hold the old text's height,
+    so a longer one was cut off. Make them measure again (place() then sizes it)."""
+    for w in (*t.findChildren(QWidget), t):
+        w.updateGeometry()
+        lay = w.layout()
+        if lay is not None:
+            lay.invalidate()
 
 
 def close(window: QWidget | None, key: str):
