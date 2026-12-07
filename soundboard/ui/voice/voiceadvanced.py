@@ -1167,12 +1167,7 @@ class VoiceAdvanced(QWidget):
         else:
             return
         self._say(_("Removed {effect}", effect=gone))
-        # the one after it (or before it, at the end) that's still there
-        after = keys[keys.index(current) + 1:] if current in keys else []
-        before = keys[:keys.index(current)][::-1] if current in keys else []
-        left = self._keys()
-        nxt = next((k for k in after + before if k in left and k[0] == current[0]), None)
-        nxt = nxt or next((k for k in after + before if k in left), None)
+        nxt = self._neighbour(current, keys)
         if nxt is not None:
             self._select(nxt)
         self.sync()
@@ -1182,6 +1177,29 @@ class VoiceAdvanced(QWidget):
             self.search.setFocus()
         else:
             self.btn_library.setFocus()
+
+    def _neighbour(self, current: tuple, keys: list[tuple]) -> tuple | None:
+        """What's selected once `current` has left the list (`keys`, as it was): the
+        one after it (or before it, at the end) that's still there."""
+        after = keys[keys.index(current) + 1:] if current in keys else []
+        before = keys[:keys.index(current)][::-1] if current in keys else []
+        left = self._keys()
+        nxt = next((k for k in after + before if k in left and k[0] == current[0]), None)
+        return nxt or next((k for k in after + before if k in left), None)
+
+    def restored(self):
+        """Undo / Redo put the voice back as it was: an effect of yours that's selected
+        but isn't in the voice there (Undo of adding it) leaves the list, and its
+        neighbour is selected, as with Remove."""
+        t = self.selected
+        if t in self.rows and not self.rows[t].chk.isChecked() and t not in self.locked:
+            keys = self._keys()
+            self.selected = ""
+            if self.layer is None:
+                nxt = self._neighbour(("fx", t), keys)
+                if nxt is not None:
+                    self._select(nxt)
+        self.sync()
 
     # ------------------------------------------------------------------ layout
     def resizeEvent(self, event):
