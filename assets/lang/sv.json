@@ -5826,5 +5826,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Dina ljud, radion och din mikrofon körs nu i en ny ljudmotor i C++, så ett tungt spel eller en långsammare dator får dem att hacka mycket mindre, och appen använder mindre CPU och minne.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Inställningar → Lagring visar hur mycket plats dina ljud tar och låter dig sätta en gräns, välja ljudkvaliteten och krympa ljuden du redan har.",
   "Up to {hi:g} st higher or lower": "Upp till {hi:g} st högre eller lägre",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Upp till {redline:g}x hastighet och {hi:g} st högre eller lägre"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Upp till {redline:g}x hastighet och {hi:g} st högre eller lägre",
+  "In your Favorites. Press {key} to take it out.": "I dina Favoriter. Tryck på {key} för att ta bort den.",
+  "Press {key} to add it to your Favorites.": "Tryck på {key} för att lägga till den i Favoriter."
 }

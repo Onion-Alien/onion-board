@@ -5710,5 +5710,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "사운드, 라디오, 마이크가 이제 새로운 C++ 오디오 엔진에서 돌아가요. 무거운 게임이나 느린 PC에서도 훨씬 덜 끊기고, 앱이 CPU와 메모리를 덜 써요.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "설정 → 저장 공간에서 사운드가 차지하는 공간을 보고, 한도를 정하고, 사운드 품질을 고르고, 이미 있는 사운드를 줄일 수 있어요.",
   "Up to {hi:g} st higher or lower": "피치는 위아래로 {hi:g} 반음까지",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "최대 {redline:g}배속, 피치는 위아래로 {hi:g} 반음까지"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "최대 {redline:g}배속, 피치는 위아래로 {hi:g} 반음까지",
+  "In your Favorites. Press {key} to take it out.": "즐겨찾기에 있어요. {key} 키를 누르면 빠져요.",
+  "Press {key} to add it to your Favorites.": "{key} 키를 누르면 즐겨찾기에 추가돼요."
 }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPen
-from PySide6.QtWidgets import QSizePolicy, QToolButton, QToolTip
+from PySide6.QtWidgets import QMenu, QSizePolicy, QToolButton, QToolTip
 
 from soundboard.ui.kit import theme
 from soundboard import voicefx
@@ -140,6 +140,7 @@ GROUP_ICONS = {"funny": "laugh", "scary": "ghost", "scifi": "robot", "disguise":
 FAVS = "favs"
 ALL = ""
 STAR = 22   # px: the favorite star in a voice card's corner
+STAR_KEY = Qt.Key.Key_F   # on a focused voice card: add it to Favorites or take it out
 
 
 class BigSwitch(Switch):
@@ -249,7 +250,7 @@ class _StarSlot(QObject):
         on = bool(on)
         if on != self._visible:
             self._visible = on
-            self._tile.update()
+            self._tile._show_star()
 
     def hide(self):
         self.setVisible(False)
@@ -323,7 +324,43 @@ class VoiceTile(QToolButton):
                else _("Add “{name}” to Favorites", name=self.title))
         self.star.setToolTip(tip)
         self.star.setAccessibleName(tip)
+        # the star is painted, not a widget, so the card itself says whether it's a
+        # favorite and how to change that from the keyboard
+        if self.star.isHidden():
+            self.setAccessibleDescription("")
+        elif on:
+            self.setAccessibleDescription(_("In your Favorites. Press {key} to take it out.",
+                                            key="F"))
+        else:
+            self.setAccessibleDescription(_("Press {key} to add it to your Favorites.",
+                                            key="F"))
         self.update()
+
+    def add_star_action(self, menu: QMenu):
+        """Its Add to / Remove from Favorites in a right-click menu (none when it has
+        no star)."""
+        if self.star.isHidden():
+            return
+        tip = self.star.toolTip()
+        menu.addAction(icons.icon("star_filled" if self.star.isChecked() else "star"),
+                       tip, self.star.click)
+
+    def keyPressEvent(self, e):   # noqa: N802 - Qt
+        if (e.key() == STAR_KEY and not self.star.isHidden() and not e.isAutoRepeat()
+                and not e.modifiers() & ~Qt.KeyboardModifier.KeypadModifier):
+            self.star.click()
+            e.accept()
+            return
+        super().keyPressEvent(e)
+
+    def contextMenuEvent(self, e):   # noqa: N802 - Qt
+        """A card with no menu of its own still offers its star (mouse or Menu key)."""
+        if self.star.isHidden():
+            super().contextMenuEvent(e)
+            return
+        m = QMenu(self)
+        self.add_star_action(m)
+        m.exec(e.globalPos())
 
     def setToolTip(self, tip: str):
         self._tip = tip

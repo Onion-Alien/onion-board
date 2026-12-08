@@ -5826,5 +5826,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Tus sonidos, la radio y tu micro ahora van por un nuevo motor de audio en C++: un juego pesado o un PC más lento los corta mucho menos, y la app usa menos CPU y memoria.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ajustes → Almacenamiento muestra cuánto ocupan tus sonidos y te deja poner un límite, elegir la calidad del sonido y reducir los sonidos que ya tienes.",
   "Up to {hi:g} st higher or lower": "Hasta {hi:g} st más agudo o más grave",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Hasta {redline:g}x de velocidad y {hi:g} st más agudo o más grave"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Hasta {redline:g}x de velocidad y {hi:g} st más agudo o más grave",
+  "In your Favorites. Press {key} to take it out.": "Está en tus Favoritos. Pulsa {key} para quitarla.",
+  "Press {key} to add it to your Favorites.": "Pulsa {key} para añadirla a tus Favoritos."
 }

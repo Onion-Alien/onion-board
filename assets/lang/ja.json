@@ -5710,5 +5710,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "サウンド、ラジオ、マイクが新しいC++オーディオエンジンで動くようになりました。重いゲームや遅めのPCでも途切れがぐっと減り、アプリのCPUとメモリの使用量も減ります。",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "設定 → ストレージで、サウンドが使っている容量を確認できます。上限の設定、音質の選択、今あるサウンドの縮小もここでできます。",
   "Up to {hi:g} st higher or lower": "ピッチは上下 {hi:g} 半音まで",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "最大 {redline:g}倍速、ピッチは上下 {hi:g} 半音まで"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "最大 {redline:g}倍速、ピッチは上下 {hi:g} 半音まで",
+  "In your Favorites. Press {key} to take it out.": "お気に入りに入っています。{key} キーで外せます。",
+  "Press {key} to add it to your Favorites.": "{key} キーでお気に入りに追加できます。"
 }

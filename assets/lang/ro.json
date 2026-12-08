@@ -5942,5 +5942,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Sunetele tale, radioul și microfonul merg acum printr-un nou motor audio în C++, așa că un joc greu sau un PC mai lent le întrerupe mult mai rar, iar aplicația folosește mai puțin CPU și memorie.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Setări → Stocare arată cât loc ocupă sunetele tale și te lasă să pui o limită, să alegi calitatea sunetului și să micșorezi sunetele pe care le ai deja.",
   "Up to {hi:g} st higher or lower": "Ton cu până la {hi:g} st mai sus sau mai jos",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Până la viteza {redline:g}x și ton cu {hi:g} st mai sus sau mai jos"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Până la viteza {redline:g}x și ton cu {hi:g} st mai sus sau mai jos",
+  "In your Favorites. Press {key} to take it out.": "Este în Favorite. Apasă {key} ca s-o scoți.",
+  "Press {key} to add it to your Favorites.": "Apasă {key} ca s-o adaugi la Favorite."
 }

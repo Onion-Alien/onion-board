@@ -5942,5 +5942,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Твої звуки, радіо й мікрофон тепер працюють на новому аудіорушії на C++, тож важка гра чи повільніший ПК обриває їх набагато рідше, а застосунок витрачає менше ЦП і пам'яті.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Налаштування → Сховище показує, скільки місця займають твої звуки, і дає встановити ліміт, вибрати якість звуку та зменшити вже наявні звуки.",
   "Up to {hi:g} st higher or lower": "Висота до {hi:g} пт вище або нижче",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x швидкості й висота до {hi:g} пт вище або нижче"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x швидкості й висота до {hi:g} пт вище або нижче",
+  "In your Favorites. Press {key} to take it out.": "В обраному. Натисни {key}, щоб прибрати.",
+  "Press {key} to add it to your Favorites.": "Натисни {key}, щоб додати в обране."
 }

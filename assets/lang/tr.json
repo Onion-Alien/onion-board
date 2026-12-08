@@ -5826,5 +5826,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Seslerin, radyo ve mikrofonun artık yeni bir C++ ses motorunda çalışıyor; ağır bir oyun ya da daha yavaş bir PC onları çok daha az kesiyor ve uygulama daha az CPU ve bellek kullanıyor.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ayarlar → Depolama, seslerinin ne kadar yer kapladığını gösterir; sınır koymanı, ses kalitesini seçmeni ve var olan seslerini küçültmeni sağlar.",
   "Up to {hi:g} st higher or lower": "En fazla {hi:g} yarım ton daha ince ya da kalın",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "En fazla {redline:g}x hız ve {hi:g} yarım ton daha ince ya da kalın"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "En fazla {redline:g}x hız ve {hi:g} yarım ton daha ince ya da kalın",
+  "In your Favorites. Press {key} to take it out.": "Favorilerinde. Çıkarmak için {key} tuşuna bas.",
+  "Press {key} to add it to your Favorites.": "Favorilere eklemek için {key} tuşuna bas."
 }

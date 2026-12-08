@@ -5710,5 +5710,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Âm thanh, radio và mic của bạn giờ chạy trên bộ máy âm thanh C++ mới, nên game nặng hay PC chậm hơn làm chúng bị ngắt ít hơn hẳn, và ứng dụng dùng ít CPU và bộ nhớ hơn.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Cài đặt → Lưu trữ cho biết âm thanh của bạn chiếm bao nhiêu chỗ, và cho bạn đặt giới hạn, chọn chất lượng âm thanh và thu nhỏ các âm thanh bạn đã có.",
   "Up to {hi:g} st higher or lower": "Cao độ lên hoặc xuống tối đa {hi:g} st",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tốc độ đến {redline:g}x và cao độ lên hoặc xuống {hi:g} st"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tốc độ đến {redline:g}x và cao độ lên hoặc xuống {hi:g} st",
+  "In your Favorites. Press {key} to take it out.": "Đang trong Yêu thích. Nhấn {key} để bỏ ra.",
+  "Press {key} to add it to your Favorites.": "Nhấn {key} để thêm vào Yêu thích."
 }

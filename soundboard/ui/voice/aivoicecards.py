@@ -399,6 +399,8 @@ class AiVoiceCards(_Panel):
         if key:
             m.addAction(icons.icon("close"), _("Clear hotkey"),
                         lambda: self.hotkey_cleared.emit(vid))
+        if (tile := self._tile.get(vid)) is not None:
+            tile.add_star_action(m)
         if vo.get("imported"):
             m.addSeparator()
             m.addAction(icons.icon("trash", "danger_text"), _("Delete"),

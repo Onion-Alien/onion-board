@@ -5826,5 +5826,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Звуците ти, радиото и микрофонът вече вървят през нов аудио двигател на C++, така че тежка игра или по-бавен компютър ги прекъсва много по-рядко, а приложението ползва по-малко CPU и памет.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Настройки → Съхранение показва колко място заемат звуците ти и ти дава да зададеш лимит, да избереш качеството на звука и да смалиш звуците, които вече имаш.",
   "Up to {hi:g} st higher or lower": "Тон до {hi:g} полутона по-високо или по-ниско",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x скорост и тон до {hi:g} пт по-високо или по-ниско"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x скорост и тон до {hi:g} пт по-високо или по-ниско",
+  "In your Favorites. Press {key} to take it out.": "В Любими е. Натисни {key}, за да го махнеш.",
+  "Press {key} to add it to your Favorites.": "Натисни {key}, за да го добавиш в Любими."
 }

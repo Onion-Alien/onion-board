@@ -5710,5 +5710,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "เสียงของคุณ วิทยุ และไมค์ ตอนนี้ทำงานบนเอนจินเสียง C++ ตัวใหม่ เกมหนักๆ หรือพีซีที่ช้ากว่าจึงทำให้เสียงขาดน้อยลงมาก และแอปใช้ CPU กับหน่วยความจำน้อยลง",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "การตั้งค่า → พื้นที่เก็บข้อมูล บอกว่าเสียงของคุณใช้พื้นที่เท่าไร และให้คุณตั้งขีดจำกัด เลือกคุณภาพเสียง และย่อขนาดเสียงที่มีอยู่แล้ว",
   "Up to {hi:g} st higher or lower": "พิตช์สูงขึ้นหรือต่ำลงได้ถึง {hi:g} st",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "ความเร็วถึง {redline:g}x และพิตช์สูงขึ้นหรือต่ำลงได้ {hi:g} st"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "ความเร็วถึง {redline:g}x และพิตช์สูงขึ้นหรือต่ำลงได้ {hi:g} st",
+  "In your Favorites. Press {key} to take it out.": "อยู่ในรายการโปรดแล้ว กด {key} เพื่อเอาออก",
+  "Press {key} to add it to your Favorites.": "กด {key} เพื่อเพิ่มในรายการโปรด"
 }

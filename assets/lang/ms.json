@@ -5710,5 +5710,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Bunyi anda, radio dan mikrofon kini berjalan dalam enjin audio C++ baharu, jadi permainan berat atau PC yang lebih perlahan jauh kurang memutuskannya, dan aplikasi menggunakan kurang CPU dan memori.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Tetapan → Storan menunjukkan berapa banyak ruang yang digunakan bunyi anda, dan membolehkan anda menetapkan had, memilih kualiti bunyi dan mengecilkan bunyi yang sudah ada.",
   "Up to {hi:g} st higher or lower": "Sehingga {hi:g} st lebih tinggi atau rendah",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Sehingga {redline:g}x kelajuan dan {hi:g} st lebih tinggi atau rendah"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Sehingga {redline:g}x kelajuan dan {hi:g} st lebih tinggi atau rendah",
+  "In your Favorites. Press {key} to take it out.": "Dalam Kegemaran anda. Tekan {key} untuk membuangnya.",
+  "Press {key} to add it to your Favorites.": "Tekan {key} untuk menambahnya ke Kegemaran."
 }

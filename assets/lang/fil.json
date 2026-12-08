@@ -5826,5 +5826,7 @@
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Ang sounds mo, ang radio at ang mic mo ay tumatakbo na sa bagong C++ audio engine, kaya mas bihira na silang maputol ng mabigat na game o mas mabagal na PC, at mas kaunting CPU at memory ang gamit ng app.",
   "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ipinapakita ng Settings → Storage kung gaano kalaking espasyo ang kinukuha ng sounds mo, at puwede kang maglagay ng limitasyon, pumili ng kalidad ng sound at paliitin ang sounds na meron ka na.",
   "Up to {hi:g} st higher or lower": "Hanggang {hi:g} st pataas o pababa",
-  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Hanggang {redline:g}x bilis at {hi:g} st pataas o pababa"
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Hanggang {redline:g}x bilis at {hi:g} st pataas o pababa",
+  "In your Favorites. Press {key} to take it out.": "Nasa Mga paborito mo. Pindutin ang {key} para alisin ito.",
+  "Press {key} to add it to your Favorites.": "Pindutin ang {key} para idagdag ito sa Mga paborito."
 }
