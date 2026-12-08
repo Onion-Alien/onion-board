@@ -69,6 +69,7 @@ def test_a_name_with_room_is_shown_whole_in_unhinted_text(window):  # noqa: F811
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
+    _fit_for(w, "Pick a sound", 1500)   # room for these names in any test font
     f = QFont(w.np_name.font())
     f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     w.np_name.setFont(f)
