@@ -206,9 +206,10 @@ class FitControl(Controller):
                           (mw.speed_btn,), (mw.np_name,))
         for priority, step in zip((30, 35, 40, 45, 50), player):
             f.add(priority, "w", step, cross=False)
-        # Overlap drops its word once the volume has gone (a square like Repeat then,
-        # its tooltip says the rest), and goes with Repeat after that
-        f.add(37, "w", self._overlap_step(), cross=False)
+        # Overlap drops its word first of all (a square like Repeat beside it, its
+        # tooltip says the rest), and goes with Repeat later: kept until the volume had
+        # gone, its word took the room "Sounds for others" and the sound's name needed
+        f.add(8, "w", self._overlap_step(), cross=False)
         # the levels strip never drops a group: one is shown whole and the other two
         # become icons that bring theirs up (_fit_mixer)
         f.add(52, "w", fit_mixer, cross=False)

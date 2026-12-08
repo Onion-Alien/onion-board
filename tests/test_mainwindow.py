@@ -1566,7 +1566,16 @@ def test_full_screen_caps_only_the_search_box(window, qapp):
     last = window._pad_size[1]   # Pad size: the toolbar's last control
     right = last.mapTo(window.sounds_toolbar, last.rect().topRight()).x()
     assert window.sounds_toolbar.width() - right < 40
-    assert window._name_seek.width() > 720   # its old cap: it follows the window now
+    # its old cap was 720 px: it follows the window now (a set width would read the
+    # player bar's buttons and the font as much as the cap)
+    ns = window._name_seek
+    assert ns.maximumWidth() > 1920
+    full = ns.width()
+    window.resize(1820, 1080)
+    QTest.qWait(150)
+    assert full - ns.width() >= 90
+    window.resize(1920, 1080)
+    QTest.qWait(150)
     margins = window.grid.grid.contentsMargins()
     assert window.grid.drop_area().width() == (
         window.grid.width() - margins.left() - margins.right() - 4)
