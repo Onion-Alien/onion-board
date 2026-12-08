@@ -26,6 +26,19 @@ def _fit_for(w, name: str, width: int):
     return set(w.fitctl._fit.applied()), w.chk_monitor.isVisible()
 
 
+def icon_width(w, name: str = "Pick a sound", drop_gone: bool = False) -> int:
+    """The widest window (in this font) where Sounds for others shows as its speaker icon
+    (and with `drop_gone`, its ▾ has gone too): a little narrower and the whole volume
+    steps aside."""
+    title = w._transport_vol[1]
+    for width in range(1500, 700, -10):
+        _fit_for(w, name, width)
+        if (title.isVisible() and title.text() == ""
+                and not (drop_gone and w.vol_presets.isVisible())):
+            return width
+    raise AssertionError("Sounds for others never turned into its icon")
+
+
 def test_a_long_name_never_takes_the_hear_it_myself_box(window):  # noqa: F811
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
@@ -106,8 +119,8 @@ def test_a_short_name_is_whole_where_sounds_for_others_turns_into_its_icon(windo
                 assert w.np_name.text() == name, (width, w.np_name.text())
             else:
                 assert w.np_name.width() >= ns.NAME_MIN, (width, name)
-    _fit_for(w, "Pick a sound", 900)
-    assert lbl.text() == "" and not lbl.pixmap().isNull()   # the icon, at 900 px
+    _fit_for(w, "Pick a sound", icon_width(w))
+    assert lbl.text() == "" and not lbl.pixmap().isNull()   # the icon
     assert lbl.toolTip() and lbl.accessibleName() == words
     _fit_for(w, "Pick a sound", 1400)
     assert lbl.text() == words and lbl.pixmap().isNull()   # wide again: the words
