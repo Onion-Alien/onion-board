@@ -51,3 +51,33 @@ def test_build_ps1_uses_it():
     build = (ROOT / "build.ps1").read_text(encoding="utf-8")
     assert "scripts\\buildtools\\version_info.py" in build
     assert "--version-file installer\\version_info.txt" in build
+
+
+def test_mic_effect_version_is_its_own(tmp_path, monkeypatch):
+    """obmic.dll's version resource never takes the app's version: the app tells an
+    outdated mic effect by the DLL's bytes, so an app update alone must not change them
+    (that asked for the admin repair after every update)."""
+    sys.path.insert(0, str(ROOT / "scripts" / "directmic"))
+    import build_directmic as bd
+
+    texts = []
+    for app in ("2.11.0", "2.12.0"):
+        monkeypatch.setattr(bd, "version", lambda app=app: app)
+        rc = tmp_path / f"{app}.rc"
+        bd.write_obmic_rc(rc)
+        text = rc.read_text(encoding="utf-8")
+        assert app not in text
+        texts.append(text)
+    assert texts[0] == texts[1]
+
+    # the effect's own version follows its code, whatever the line endings
+    src = tmp_path / "src"
+    src.mkdir()
+    monkeypatch.setattr(bd, "SRC", src)
+    (src / "obmic.cpp").write_bytes(b"int a;\nint b;\n")
+    lf = bd.effect_version()
+    (src / "obmic.cpp").write_bytes(b"int a;\r\nint b;\r\n")
+    assert bd.effect_version() == lf
+    (src / "obmic.cpp").write_bytes(b"int a;\nint c;\n")
+    assert bd.effect_version() != lf
+    assert bd.numbers(lf).count(",") == 3
