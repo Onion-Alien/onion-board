@@ -304,7 +304,7 @@ class VoiceTile(QToolButton):
         self.detail = ""
         self._cut = False
         self._detail_cut = False   # Advanced: its detail ends in "…" (the tip has it all)
-        self._lines = -1           # Advanced: the lines its detail took last
+        self._lines = -1           # Advanced: the detail lines its height was last measured with
         self.progress: float | None = None   # its download, 0 to 1, while it waits for it
         self._star_hover = False
         self._star_down = False
@@ -425,7 +425,7 @@ class VoiceTile(QToolButton):
     def _detailed_h(self) -> int:
         """An Advanced card's height: picture, name and the lines its detail takes now
         (a card left room for three, so most had an empty foot)."""
-        lines = len(self._detail_lines(max(self.width(), DETAIL_MIN_W)))
+        lines = self._lines = len(self._detail_lines(max(self.width(), DETAIL_MIN_W)))
         return (DETAIL_TOP + self.iconSize().height() + 4 + self.fontMetrics().height() + 2
                 + lines * QFontMetrics(self._detail_font()).lineSpacing() + DETAIL_FOOT)
 
@@ -568,9 +568,13 @@ class VoiceTile(QToolButton):
         lines = self._detail_lines(width) if self.detailed else []
         self._detail_cut = bool(lines) and " ".join(lines) != self.detail
         self.setToolTip(self._tip)
-        if self.detailed and len(lines) != self._lines:
-            self._lines = len(lines)   # a line more or less: its row's height changes
-            self.updateGeometry()
+        # its height said one line more or less than it takes now: its row's height
+        # changes. (Against the lines its last height was measured with, not the last
+        # resize's: a hidden tab's layout can measure it at a width it never gets a
+        # resize for, and the row kept that height, cutting off its last line.)
+        if (self.detailed
+                and len(self._detail_lines(max(width, DETAIL_MIN_W))) != self._lines):
+            self.updateGeometry()   # (its sizeHint measures it again)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
