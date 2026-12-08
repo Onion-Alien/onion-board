@@ -509,7 +509,7 @@ begin
   Later.Width := ImportPage.SurfaceWidth;
   Later.Top := ImportTop + ScaleY(4);
   Later.ShowAccelChar := False;
-  Later.Caption := 'Rather do it later? In Onion Board: Backup > Import from another soundboard.';
+  Later.Caption := 'Rather do it later? In Onion Board: Library > Import from another soundboard.';
   Later.AdjustHeight;
 end;
 
@@ -1570,7 +1570,7 @@ begin
   RunExtra('Live voice-to-speech',
     'Setting up live voice-to-speech (downloads about 300 MB, can take a few minutes)...',
     ExpandConstant('{app}\{#AppExeName}.exe'), '--install-addon live-voice',
-    ExpandConstant('{app}'), 'Voice tab > Install', 20, Code);
+    ExpandConstant('{app}'), 'Voice tab > Install speech recognition', 20, Code);
 end;
 
 // The "tor" box: the app downloads Tor itself (OnionBoard.exe --get-tor, the same

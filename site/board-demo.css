@@ -612,7 +612,8 @@
 .ob-mic .grp.vol { flex: none; }
 .ob-mic .grp.lv .ob-meter { min-width: 60px; }
 .ob-mic .hear .ts { display: none; }
-@container ob (max-width: 1240px) { .ob-mic .hear .t { display: none; } .ob-mic .hear .ts { display: inline; } }
+.ob-mic .btn.hear { flex: none; }
+@container ob (max-width: 1240px) { .ob-mic .hear .t { display: none; } .ob-mic .hear .ts { display: inline; } .ob-mic .ob-micp { display: none; } }
 /* the box can't size itself from its own container query: board-demo.js sets .narrow */
 .ob.narrow { grid-template-columns: 52px minmax(0, 1fr); height: 680px; }
 /* the onion mark, as the app paints it: the theme's accents behind a white onion */
@@ -620,7 +621,10 @@
 .ob-brand .logo.mark .i { width: 100%; height: 100%; }
 
 /* ------------------------------------------------------------------ Live controls (the 1x / Effects pop-up) */
-.ob-player .btn.ob-lc { min-height: 22px; padding: 0 9px; border-radius: 11px; font-size: 12px; }
+/* the speed, Repeat and Overlap: a pair of buttons as tall as the player's others (soundsbuild.py) */
+.ob-pair2 { display: flex; align-items: center; gap: 4px; flex: none; }
+.ob-player .btn.ob-lc { min-height: 32px; min-width: 32px; padding: 0 7px; border-radius: 8px; font-size: 12px; }
+.ob-pair2 .btn .i { width: 16px; height: 16px; }
 .ob .btn.ob-lc.set { color: var(--warn_text); font-weight: 600; }
 .ob .btn.ob-lc.hot { color: #ff4d4f; }
 .ob-lpop { position: absolute; z-index: 33; display: flex; flex-direction: column; gap: 8px; width: min(746px, calc(100% - 16px));
@@ -751,7 +755,10 @@
 .ob-vchips .ob-vfind { flex: 1; min-width: 0; }
 .ob-vtabrow { display: flex; align-items: flex-start; gap: 12px; flex: none; }
 .ob-vtabrow .ob-vtabs { flex: 1; min-width: 0; }
-.ob-light { flex: none; margin-top: 8px; white-space: nowrap; }
+.ob-light { flex: none; align-self: center; white-space: nowrap; margin: 0 4px; }
+.ob .btn.ob-vcode { color: var(--text); }
+.ob .btn.ob-vcode .i { color: var(--muted); }
+.ob-reader { gap: 5px; padding: 0 8px; font-weight: 500; }
 .ob-views { display: flex; gap: 2px; padding: 2px; border-radius: 8px; border: 1px solid var(--border); flex: none; }
 .ob-views button { display: grid; place-items: center; width: 28px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--muted); }
 .ob-views button[aria-pressed="true"] { background: var(--accent); color: var(--on_accent); }
@@ -971,3 +978,50 @@
   .ob-vcard .hd b { white-space: nowrap; }
   .ob-fxpop { max-height: calc(100% - 16px); overflow-y: auto; }
 }
+
+/* Pocket (ui/pocket/pockettab.py): one card in the middle, words left, Bun diving right */
+.ob-pocket { align-items: center; padding: 8px 0 0; }
+.ob-pocket::before { content: ""; flex: 1 1 0; }
+.ob-pocket::after { content: ""; flex: 2 1 0; }
+.ob-pkcard { display: flex; align-items: center; gap: 18px; width: 100%; max-width: 740px; padding: 18px; border-radius: 12px;
+             background: var(--panel); box-sizing: border-box; flex: none; }
+.ob-pktext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ob-pktext > .hint:nth-child(2) { margin-top: -6px; }
+.ob-pkhead { display: flex; align-items: center; gap: 8px; }
+.ob-pkhead b { font-size: 13.5px; font-weight: 600; color: var(--text_hi); }
+.ob-pkhead svg { color: var(--text); }
+.ob-pkline { display: flex; align-items: flex-start; gap: 8px; color: var(--text); }
+.ob-pkline svg { flex: none; margin-top: 1px; color: var(--accent_hi); }
+.ob-pkbun { flex: none; width: 206px; height: 196px; }
+@container ob (max-width: 600px) {
+  .ob-pkcard { flex-direction: column-reverse; align-items: stretch; }
+  .ob-pkbun { align-self: center; width: 165px; height: auto; }
+}
+
+/* the player's pair on a narrow board: Overlap's word steps aside first, then the pair goes
+   (Live controls stay one click away on the pill above the player) */
+@container ob (max-width: 1000px) { .ob-ovl .t { display: none; } .ob-ovl { width: 32px; padding: 0; } }
+@container ob (max-width: 600px) { .ob-pair2 { display: none; } }
+
+/* the bottom: the player and the levels as edged cards, Live controls as a pill over the
+   player card (ui/sounds/livedock.py, themesheet QFrame#transport) */
+.ob-transport { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: none; min-width: 0; }
+.ob-transport[hidden] { display: none; }
+.ob-transport > .ob-player { align-self: stretch; }
+.ob-player, .ob-mic, .ob-rplayer { border: 1px solid var(--border); }
+.ob-lcpill { display: inline-flex; align-items: center; gap: 0; height: 32px; padding: 0 14px 0 8px; border-radius: 16px; max-width: 100%;
+             border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; white-space: nowrap; }
+.ob-lcpill:hover { background: var(--card_hi); }
+.ob-lcpill .chev { display: inline-flex; width: 14px; height: 14px; margin-right: 4px; color: var(--accent); }
+.ob-lcpill .chev .i { width: 14px; height: 14px; }
+.ob-lcpill .note { width: 16px; height: 16px; margin-right: 6px; color: var(--accent); flex: none; }
+.ob-lcpill b { font-weight: 500; font-size: 12.5px; color: var(--text_hi); }
+.ob-lcpill .ob-lcsep { width: 1px; height: 13px; margin: 0 8px; background: var(--border_hi); flex: none; }
+.ob-lcpill .ob-lcsub { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.ob-volp { display: inline-grid; place-items: center; width: 22px; height: 26px; padding: 0; flex: none; border: 0; border-radius: 6px;
+           background: none; color: var(--muted); cursor: pointer; }
+.ob-volp:hover { background: var(--btn_hover); color: var(--text); }
+.ob-volp .i { width: 14px; height: 14px; }
+.ob-scard2 .lb.ob-stbig { flex: 0 0 auto; align-self: baseline; font-size: 15px; font-weight: 600; color: var(--text_hi); }
+.ob-scard2 .lb.ob-stbig + .lb { flex: 1; align-self: baseline; }
+.ob-voices.adv .ob-voice { border: 1px solid var(--border); }

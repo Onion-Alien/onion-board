@@ -1,6 +1,7 @@
 # Backup and sound pack format
 
-What *Backup → Export* writes and *Import* reads (`soundboard/core/backup.py`). It's a
+What *Library → Export everything* (or *Export this category*) writes and *Import a backup
+or sound pack* reads (`soundboard/core/backup.py`). It's a
 plain `.zip` of JSON files and the original audio, so it can be opened, edited,
 made or taken apart with any zip tool or script — no Onion Board needed.
 

@@ -5,7 +5,7 @@ The full list. The [README](../README.md) has the short version and how to get s
 - **Pads:** add by button, drag-and-drop (files or folders), or by dropping files into
   the sounds folder (**Sounds folder** opens it; they join the board by themselves). Plays mp3, wav, ogg,
   flac, m4a and more, and pulls the audio out of video files. Search, reorder,
-  resize, set colours. **Pictures on pads:** right-click → *Add picture…*, or drop or
+  resize, set colours. **Pictures on pads:** right-click → *Edit* → *Change picture*, or drop or
   paste (Ctrl+V) a picture onto a pad; a link's thumbnail or a file's cover art is
   used by itself. **Pads from videos** have a *Video* button that shows the video in
   step with the sound (only you see it). **Pick several pads** with Ctrl+click,
@@ -14,7 +14,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   between pads, Enter or Space plays, F2 renames, Alt+Enter opens Edit, Delete
   removes (the picked pads, or the one you're on) and Ctrl+F jumps to the search box.
   Right-click a pad for *Rename*, *Duplicate* (a second pad with its own file, for
-  its own effects or hotkey) and *Open file location*.
+  its own effects or hotkey), *Play next* and *Open file location*.
 - **Record a sound with your mic, or from what's playing:** **Add** → *Record*. Record your own voice, your voice through the voice changer while
   it's on, or *What's playing*: a bit of a sound, a web search result or the radio as
   you hear it (the window stays out of the way, so you can play it while it records);
@@ -23,22 +23,23 @@ The full list. The [README](../README.md) has the short version and how to get s
   the pad (it joins the category showing). Up to 15 minutes, spooled to disk as it
   records; nobody hears you while you record.
 - **Categories:** the tabs above the pads (the *+* after the last tab makes one). Right-click a
-  pad → *Categories* to put it in any number of them; right-click a category to
+  pad → *Categories* to put it in any number of them (*Move to category* takes it out of
+  the others, *Copy to category* keeps it where it is); right-click a category to
   rename, export or delete it. The in-game overlay shows the same category, and
   its **R** key (numpad **\***) switches to the next one. Right-click a category to
   give it a random-sound hotkey. With
   *Use hotkeys per category* (Settings → Hotkeys) each category is its own set of
   keys: one key, a different sound per category.
 - **Remove can be undone:** *Removed “…” · Undo* stays up for 10 seconds. After that
-  the sound waits in **Recently deleted** (the *Backup* menu, or the bin button that
+  the sound waits in **Recently deleted** (the *Library* menu, or the bin button that
   shows while it holds sounds) for 30 days, and *Bring back* returns it exactly as it
   was. Only when it ages out does its audio file go to the Recycle Bin.
-- **Backup / share (*Backup* button, or Settings → General):** *Export everything*
+- **Backup / share (*Library* button, or Settings → General → *Backup*):** *Export everything*
   writes every sound (picture, effects, hotkey, categories) and your settings to
   one `.zip`; import it on a new PC (which audio devices and where sounds go stay
   per PC). A category or a single pad exports as a sound pack to share; importing
   skips sounds you already have, and asks before a pack's hotkeys take keys your
-  sounds already use. *Backup → My sound packs* lists the packs you imported: reset
+  sounds already use. *Library → My sound packs* lists the packs you imported: reset
   one to how it came (its pads' edits undone, removed ones back) or remove it in one
   go. *Import from another soundboard* brings sounds over
   from Soundpad, Resanance, Soundux or EXP Soundboard. The format is a plain
@@ -46,13 +47,14 @@ The full list. The [README](../README.md) has the short version and how to get s
   [BACKUP-FORMAT.md](BACKUP-FORMAT.md).
 - **Per sound:** global hotkey (works in-game) or MIDI pad, volume, loop, what
   pressing does: **Solo**, the default (one sound at a time: it stops every other
-  sound first), **Overlap** (layers over the others), **Toggle**, **Queue** (waits for the sounds playing to finish; right-click any
+  sound first, but a loop keeps playing), **Overlap** (layers over the others; the
+  player's *Overlap* button does it for every sound), **Toggle**, **Queue** (waits for the sounds playing to finish; right-click any
   pad → *Play next* does it once), **Only others hear it** (not in your
   headphones), a **wait** before it plays, a **cooldown** against spamming, **fade in /
   fade out**, and **Hold to play** (plays only while you hold its key or pad down, like
   an air horn).
 - **Effects on any sound** (right-click a pad → **Edit** → *Effects*): speed and pitch (separately, or together like a record player
-  with *Tape mode*), **trim** (drag the start and end on the sound's waveform, or
+  with *Keep pitch when changing speed* unticked), **trim** (drag the start and end on the sound's waveform, or
   type exact times — keep one line out of a 4-minute video), a 7-band EQ, a boost
   up to +36 dB that clips on purpose,
   play backwards, and every voice effect (echo, reverb, distortion, radio, robot,
@@ -85,10 +87,15 @@ The full list. The [README](../README.md) has the short version and how to get s
   Output Capture* (or, for a cable, *Audio Input Capture* of its Output end) and your
   sounds and screen triggers are their own track, with their own volume. Your voice
   goes with them unless you untick it.
-- **Transport bar:** play/pause, stop, a seek slider, and **speed, pitch and live
-  effects while it plays** (the `1x` button: 0.25×–2×, ±12 semitones, keep the pitch
-  or not, plus bass, treble, muffle, reverb, echo, distortion and presets on every
-  sound playing). That's for listening and isn't saved; use Effects to keep a version.
+- **Player bar:** play/pause, stop, a seek slider, **Repeat** (loops the song playing
+  until you stop it or another takes its place), **Overlap** (sounds play over each
+  other instead of stopping the one playing) and *Sounds for others* (how loud others
+  hear your sounds, with *Hear it myself*). **Speed, pitch and live effects while it
+  plays:** the speed button (`1x`) or the *Live controls* pill above the bar: 0.25×–2×,
+  ±12 semitones, keep the pitch or not, plus bass, treble, muffle, reverb, echo,
+  distortion and presets on every sound playing (the mouse wheel turns a knob). That's
+  for listening and isn't saved; use Effects to keep a version. *Now playing* sits
+  beside it.
 - **Cards or a list:** two icons at the top right of the Sounds and Apps tabs. The list
   fits many more on the screen: sounds as one-line rows, each program on one line. Each
   tab remembers its choice.
@@ -133,7 +140,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   world map to tune in (hover one for its country, genres, quality and how popular
   it is; drag to move, scroll to zoom: zoomed in, the cities and towns with stations
   are named), or search by name, genre, country or city. Star stations for
-  *★ Favorites*; *Popular* and *Recent* list the most played and the ones you had on. One click plays a station; it plays in your headphones, goes out through
+  *Favorites*; *Popular* and *Recent* list the most played and the ones you had on. One click plays a station; it plays in your headphones, goes out through
   your mic when you press **Send**, and can *Record* it as a pad.
   The bar's live controls change the pitch (up to ±36 semitones with *Redline*) and
   add bass, treble, muffle, reverb, echo, distortion or a preset.
@@ -192,7 +199,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   *Read by*, which names the voice reading your typed lines: a TTS server on your PC such as
   Kokoro or AllTalk — any OpenAI-style `/v1/audio/speech` address — a TTS program, or
   Piper voice packs dropped into the voices folder), and **live voice-to-speech**:
-  press *Start talking as the voice* and each sentence you say is spoken by a
+  press *Start the computer voice* and each sentence you say is spoken by a
   computer voice instead of yours. Speech recognition runs on your PC (the first time, the Voice tab's *Install speech
   recognition* button downloads it, about 300 MB; needs Python 3.12+).
   *Speak in* makes the voice say it in one of 30 languages (Chinese, Spanish,
@@ -217,8 +224,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   your triggers are kept for when you get it again.
   Everything happens on your PC: the screen is never saved or sent anywhere. If
   a game still shows up black, set it to Borderless or Windowed fullscreen.
-- **Sound modes** (Sounds tab's *Listening* box, Setup → *Who's listening*,
-  Settings → Audio): **Game** and **Voice chat** shape your sounds for the voice
+- **Sound modes** (Setup → *Who's listening*, Settings → Audio → *Who's listening*): **Game** and **Voice chat** shape your sounds for the voice
   chat on the other end, working out which one by themselves; **Clean** sends them
   as mixed; **Advanced** picks an exact voice chat or your own custom mode.
   Only what's sent is shaped: your own playback stays as mixed, unless you turn on
@@ -265,26 +271,26 @@ The full list. The [README](../README.md) has the short version and how to get s
   chops up your sounds (Custom profile, noise suppression, echo cancellation, automatic
   gain and sensitivity off). Discord has to be closed while he writes: if it's open, he
   asks first, closes it, and opens it again on its voice settings. A copy of its settings
-  folder is kept first. Discord's own noise suppression stays off: *Clean mic* (Settings →
-  Audio) takes the background noise out of your voice instead, without touching your
-  sounds. *Put Discord back* (Settings → Audio → Mic effect) undoes it,
+  folder is kept first. Discord's own noise suppression stays off: *Clean mic* (Setup's *Your
+  mic*) takes the background noise out of your voice instead, without touching your
+  sounds. *Put Discord back* (Settings → Audio → *Sound driver*) undoes it,
   and *Turn Discord mode off when I close Onion Board* does it whenever Onion Board closes. On the
   virtual cable you still pick *CABLE Output* as Discord's mic; its guide shows where. With *Straight into my mic*, an app that opens your mic
   in "raw" mode (and so skips your sounds) is named in a warning bar too.
 - **Your language:** Settings → Appearance → *Language* opens a searchable list of English
   and 32 other languages, each in its own name (Arabic right to left). Windows set to one of them
   gets a one-time offer to switch.
-- **Tabs:** a new install starts with Sounds, Voice and Setup; the rest wait under
-  **+ More tabs** and are added when clicked. Settings → Tabs switches any of Radio,
-  Apps, Triggers or Voice off so it doesn't load at all.
+- **Tabs:** a new install starts with Sounds, Voice and Setup; the rest (Radio, Apps,
+  Triggers, Community and Pocket) wait under **+ More tabs** and are added when
+  clicked. Settings → Tabs switches any of them off so it doesn't load at all.
 - **Community:** *Join the Discord* (Settings, the tray menu, *What's new*) opens the
   Onion Board Discord for help and news.
 - **Data & quality** (Settings): *Use less data*, download quality, the radio's
   bitrate limit, *Slow or patchy connection* (waits longer before giving up), *Also
-  save the video* for links, and *Show pictures and like counts* in search results.
+  save the video* for links, and *Show pictures* in search results.
 - **Screen readers:** buttons that only show an icon are read out by name.
 - **⚙ Settings** (a search box above the categories keeps only the cards with the word
-  you type; changes apply at once):
+  you type; changes apply at once; the less used pages wait under *Show advanced*):
   - **Privacy & security:** a switch for each thing the app does online, and Offline mode.
   - **Connection:** direct, a proxy or Tor, *Network activity*, and *Keep an app log*
     (off stops `onionboard.log` being written and deletes it).
@@ -292,18 +298,23 @@ The full list. The [README](../README.md) has the short version and how to get s
   - **General:** *Play pads with one click*, tips,
     starting with Windows, backups and *Start over* (*Reset* just the parts you pick,
     with a restore point first; *Restore points* undoes it).
-  - **Tabs:** switch the Radio, Apps, Triggers or Voice tab off so it doesn't load at all.
+  - **Tabs:** switch the Radio, Apps, Triggers, Voice, Community or Pocket tab off so it
+    doesn't load at all.
+  - **Storage:** where your sound library is kept, a space limit, the quality sounds are
+    kept in, and *Shrink sounds I already have*.
   - **Appearance:** 35 themes in four groups, switched live, the season's limited edition first (Halloween in
     October, Fireworks in November, Christmas in December): Classic (Dark, Light,
     true-black Midnight, High Contrast…), Colourful, Wild (Synthwave, Hacker, Amber
     Terminal…) and Meme (Flashbang, Deep Fried, Retro 98, Comic Sans…); your own
     highlight colour, how live tabs show (a tint or a dot), the language, the
     interface size.
-  - **Audio:** devices, *Also play on*, the stream output and buffering (Low or Safer,
-    with a count of drop-outs).
+  - **Audio:** *Mic and speakers* (devices, *Also play on*, the stream output),
+    *Who's listening*, *Voices* (Clean mic) and *Sound driver* (the mic effect on each
+    mic, and *Put Discord back*), plus buffering (Low or Safer, with a count of
+    drop-outs).
   - **Hotkeys**, **Overlay**, **Updates** (when to check, maintenance), **Add-ons**
-    (Onion Watch and Onion Pocket), **Remote**, and **About** (version, links, the
-    Discord, feedback, bug reports and support).
+    (Onion Watch and Onion Pocket), **Remote**, **Achievements**, and **About** (version,
+    links, the Discord, feedback, bug reports and support).
 - **MIDI pads and macro keypads:** a pad controller (Akai LPD8 / MPD, Launchpad,
   any USB MIDI keyboard) works without extra software: set a hotkey and hit a pad
   instead of pressing a key. Pads work for sounds, stop / pause, random sounds and
@@ -333,8 +344,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   commands (Streamer.bot), and **Copy AI prompt** gives ChatGPT / Claude everything
   it needs (the links, your sounds) to set up whatever tools you use with you.
 - **Your pads on your phone (Onion Pocket add-on, optional, off by default):**
-  Settings → Remote → *Get Onion Pocket* downloads and installs it (from its GitHub
-  release, checked first); then its card is there. Scan the
+  the Pocket tab (under **+ More tabs**) → *Get Onion Pocket* downloads and installs it
+  (from its GitHub release, checked first); then its settings are there. Scan the
   code with your phone's camera and your pads show up in its browser (iPhone or
   Android, nothing to install); a tap plays the sound on the PC. It has its own key
   (*Forget phones* makes a new one), only answers phones on your home network, and

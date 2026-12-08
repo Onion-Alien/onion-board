@@ -97,7 +97,7 @@
 
   var S = {                       // everything the demo remembers (only for this visit)
     page: "sounds", tab: "All", tabs: ["All", "Memes", "Reactions", "Music"], q: "",
-    sort: "mine", view: "pads", pad: 150, speed: 1, vol: 1, phones: 0.7, hear: true,
+    sort: "mine", view: "pads", pad: 150, speed: 1, vol: 1, phones: 0.7, hear: true, repeat: false, overlap: false,
     live: true, mic: 1, theme: "Dark", textured: true, rail: false, src: "youtube", removed: [], last: null,
     setPage: "audio", advanced: false, toldSettings: false
   };
@@ -109,6 +109,8 @@
     var a = site.audio && site.audio();
     if (!a) return;
     did("pad");
+    if (!S.overlap && playing.length) stopAll();   // Overlap off (the app's default): the new one takes over
+    if (S.repeat && S.last && S.last !== p) setRepeat(false);   // Repeat goes off once another song takes over
     var buf = p.buf || (site.clip && site.clip(p.sfx)), item = { pad: p, t0: performance.now() };
     if (buf) {
       var src = a.ac.createBufferSource(), g = a.ac.createGain();
@@ -120,7 +122,7 @@
       item.src = src; item.g = g; item.buf = buf; item.off = offset;
       item.dur = (buf.duration - offset) / S.speed;
       p.len = buf.duration;
-      src.onended = function () { end(item); };
+      src.onended = function () { end(item); if (S.repeat && S.last === p) start(p); };
       if (site.talk) site.talk(item.dur);
     } else {
       item.dur = (site.play ? site.play(p.sfx) : 0) || p.len || 1;
@@ -141,6 +143,10 @@
       el.querySelector(".prog").style.transform = "scaleX(0)";
     }
     showNow();
+  }
+  function setRepeat(on) {
+    S.repeat = on;
+    if (R.repeat) R.repeat.setAttribute("aria-pressed", String(on));
   }
   function stopAll() {
     playing.slice().forEach(function (it) {
@@ -827,6 +833,14 @@
       end(it); start(it.pad, at);
     });
     var speed = liveBtn("sounds");
+    // Repeat and Overlap beside the speed, a pair as tall as it (soundsbuild.py)
+    var repeat = btn("icon ob-tog", null, "repeat", function () {
+      setRepeat(!S.repeat);
+    }, { "aria-label": "Repeat", "aria-pressed": "false", title: "Repeat: the song playing starts again each time it ends, until you stop it or play another song" });
+    R.repeat = repeat;
+    var overlap = btn("ob-tog ob-ovl", "Overlap", "layers", function () {
+      S.overlap = !S.overlap; overlap.setAttribute("aria-pressed", String(S.overlap));
+    }, { "aria-label": "Overlap", "aria-pressed": "false", title: "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others." });
     var vol = h("input", { type: "range", min: "0", max: "300", value: String(S.vol * 100), "aria-label": "Sounds for others" });
     var volPct = h("span", { class: "pct", text: Math.round(S.vol * 100) + "%" });
     setRange(vol);
@@ -836,9 +850,9 @@
       S.hear = hear.checked; regain();
       if (!S.hear) toast("Hear it myself: off", "In the app your friends still hear your sounds, you just don't. Here nobody else is listening, so it goes quiet.");
     });
-    R.now = h("div", { class: "now" }, [R.nowName, R.seek, speed]);
+    R.now = h("div", { class: "now" }, [R.nowName, R.seek, h("div", { class: "ob-pair2" }, [speed, repeat, overlap])]);
     var player = h("div", { class: "ob-bar ob-player" }, [R.playBtn, stop, next, R.now, h("span", { class: "ob-sep ob-hide-s" }),
-      h("span", { class: "ob-hide-s", text: "Sounds for others", style: "white-space:nowrap" }), h("div", { class: "ob-hide-s", style: "width:90px;display:flex" }, [vol]), h("span", { class: "ob-hide-s" }, [volPct]),
+      h("span", { class: "ob-hide-s", text: "Sounds for others", style: "white-space:nowrap" }), presetsBtn(vol, "Sounds for others", "ob-hide-s"), h("div", { class: "ob-hide-s", style: "width:90px;display:flex" }, [vol]), h("span", { class: "ob-hide-s" }, [volPct]),
       h("label", { class: "chk ob-hide-m" }, [hear, h("span", { text: "Hear it myself" })])]);
 
     var others = h("input", { type: "checkbox", checked: S.live });
@@ -854,15 +868,33 @@
     setRange(phones);
     phones.addEventListener("input", function () { S.phones = phones.value / 100; phPct.textContent = phones.value + "%"; setRange(phones); regain(); });
     var mbar = h("div", { class: "ob-bar ob-mic" }, [
-      h("div", { class: "grp vol" }, [icon("mic", "s"), h("span", { class: "ob-hide-s", text: "My mic" }), h("label", { class: "chk", title: "Others hear it" }, [others, h("span", { class: "ob-hide-m", text: "Others hear it" })]), h("i", { class: "ob-lvdot" }), mic, micPct]),
+      h("div", { class: "grp vol" }, [icon("mic", "s"), h("span", { class: "ob-hide-s", text: "My mic" }), presetsBtn(mic, "My mic", "ob-hide-s ob-micp"), h("label", { class: "chk", title: "Others hear it" }, [others, h("span", { class: "ob-hide-m", text: "Others hear it" })]), h("i", { class: "ob-lvdot" }), mic, micPct]),
       h("span", { class: "ob-sep sep2" }),
       h("div", { class: "grp lv" }, [icon("live", "s"), h("span", { class: "lbl2", text: "What others hear" }), h("span", { class: "ob-meter" }, [R.meter]),
-        (function () { var b = btn("hear ob-hide-m", "Hear what they hear", "ear", function () { tryIt("Listening to what your friends hear"); }); b.appendChild(h("span", { class: "ts", text: "Listen" })); return b; })()]),
+        (function () { var b = btn("hear ob-hide-m", "Hear mic output", "ear", function () { tryIt("Hearing your mic in your headphones, exactly what others hear"); }, { title: "Plays your mic into your headphones on top of the sounds, exactly what others hear." }); b.appendChild(h("span", { class: "ts", text: "Listen" })); return b; })()]),
       h("span", { class: "ob-sep sep2" }),
       h("div", { class: "grp vol hp" }, [icon("headphones", "s"), h("span", { class: "ob-hide-m", text: "My headphones" }), phones, phPct])
     ]);
-    R.player = player;
-    return [player, mbar];
+    // the player card's top line (ui/sounds/livedock.py FoldHeader): a pill with a chevron,
+    // "Live controls" and what they change; a click opens them over the pads
+    var chev = h("span", { class: "chev" }, [icon("fold", "s")]);
+    var pill = h("button", { type: "button", class: "ob-lcpill", "aria-haspopup": "dialog", "aria-expanded": "false",
+      title: "Speed, pitch and effects of the sounds playing now" }, [chev, icon("music", "s note"), h("b", { text: "Live controls" }), h("span", { class: "ob-lcsep" }), h("span", { class: "ob-lcsub", text: "All sounds" })]);
+    pill.addEventListener("click", function () { openLive("sounds", pill); });
+    new MutationObserver(function () { chev.replaceChildren(icon(pill.getAttribute("aria-expanded") === "true" ? "fold_open" : "fold", "s")); })
+      .observe(pill, { attributes: true, attributeFilter: ["aria-expanded"] });
+    R.player = h("div", { class: "ob-transport" }, [pill, player]);
+    return [R.player, mbar];
+  }
+  function presetsBtn(range, name, cls) {
+    var b = h("button", { type: "button", class: "ob-volp" + (cls ? " " + cls : ""), "aria-haspopup": "menu", "aria-label": name + ": volume presets",
+      title: "Volume presets and an exact volume" }, [icon("chevd", "s")]);
+    b.addEventListener("click", function () {
+      menuAt(b, [["Quiet", 50], ["Normal", 100], ["Max", 300]].map(function (q) {
+        return { t: q[0] + "  " + q[1] + "%", tick: +range.value === q[1], fn: function () { range.value = String(q[1]); range.dispatchEvent(new Event("input")); } };
+      }));
+    });
+    return b;
   }
   function regain() { playing.forEach(function (it) { if (it.g) it.g.gain.value = gainNow() * 0.7 * (it.pad.vol === undefined ? 1 : it.pad.vol); }); }
   var toldLive = false;
@@ -1317,9 +1349,10 @@
     if (S.appW) body.style.setProperty("--appw", S.appW + "px");
     body.classList.toggle("listed", !!S.appsList);
     body.appendChild(h("div", { class: "ob-apps-top" }, [liveBtn("apps"),
-      btn("small", "Category", "plus", function () { tryIt("Sorting apps into your own categories"); }), h("span", { style: "flex:1" }),
-      h("span", { class: "hint ob-hide-m", style: "white-space:nowrap;color:var(--text)", text: "Card size" }), h("div", { class: "ob-hide-m", style: "width:110px;display:flex" }, [asize]),
-      viewToggle(function () { return !!S.appsList; }, function (l) { S.appsList = l; body.classList.toggle("listed", l); })]));
+      btn("small", "Category", "plus", function () { tryIt("Sorting apps into your own categories"); }),
+      // Card size and the view beside Category, as the app's Apps tab has them (not pushed to the right)
+      h("span", { class: "hint ob-hide-m", style: "white-space:nowrap;color:var(--text);margin-left:8px", text: "Card size" }), h("div", { class: "ob-hide-m", style: "width:100px;display:flex" }, [asize]),
+      viewToggle(function () { return !!S.appsList; }, function (l) { S.appsList = l; body.classList.toggle("listed", l); }), h("span", { style: "flex:1" })]));
     Object.keys(grps).forEach(function (g) {
       body.appendChild(h("div", { class: "ob-sect", text: g }));
       var grid = h("div", { class: "ob-appgrid" });
@@ -1565,7 +1598,7 @@
   // effects and AI voices come from the app (board-demo-data.js, D.voices).
   var VD = D.voices, VGROUPS = VD.groups, PRESETS = VD.presets;
   function voicePic(name) { return name === "My own mix" ? "custom" : name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
-  var voiceTab = "fx", pickedVoice = null, fxLast = "Demon", voiceGroup = "", voiceFavs = { "Demon": true, "Robot": true }, voiceAdv = false,
+  var voiceTab = "fx", pickedVoice = null, fxLast = "Demon", voiceGroup = "", voiceFavs = { "Demon": true, "Robot": true }, voiceAdv = true,
       voiceOnTop = {}, voiceFold = {}, voiceSaid = [], voiceLang = "Spanish", voicePaused = {},
       cleanOn = false, cleanCog = false, cleanPreset = "normal", cleanLevel = "normal", voiceFind = "", voiceLight = false,
       aiInstalled = false, aiVoice = null, aiGroup = "", aiFind = "", aiFavs = {}, evOn = null;
@@ -1635,6 +1668,10 @@
     var strip = h("div", { class: "ob-bar ob-vstrip" });
     function drawAll() { if (voiceTab === "mixes" && !SETUPS.length) voiceTab = "fx"; drawTabs(); drawBody(); drawPicked(); drawStrip(); drawAir(); }
     R.voiceAll = drawAll;
+    var lightChk = h("label", { class: "chk ob-light", title: "For slower PCs: the voices use less CPU. The voice changer skips hiss removal and its robot voices and echoes are a little simpler." },
+      [h("input", { type: "checkbox", checked: voiceLight, onchange: function (e) { voiceLight = e.target.checked; } }), h("span", { text: "Use less CPU" })]);
+    var importB = btn("ob-vcode", "Import code", "download", function () { tryIt("Adding a voice someone sent you as a code"); }, { title: "Add a voice someone sent you as a code (it starts with “OB”)" });
+    var exportB = btn("ob-vcode", "Export code", "upload", function () { tryIt("Copying the voice you have on as a code for a friend"); }, { title: "Copy the voice you have on as a short code to paste to a friend" });
     function drawTabs() {
       tabs.replaceChildren();
       TAB_DEFS.forEach(function (t) {
@@ -1644,6 +1681,9 @@
         b.appendChild(h("i", { class: "dot" + (live ? " on" : "") }));   // every tab keeps the dot's room, so none jumps
         tabs.appendChild(b);
       });
+      tabs.appendChild(lightChk);
+      tabs.appendChild(importB);
+      if (pickedVoice || aiVoice) tabs.appendChild(exportB);   // once a voice is on
     }
     function head(ic, title, extra, end) {
       return h("div", { class: "hd" }, [h("span", { class: "ic" }, [icon(ic)]), h("b", { text: title })].concat(extra || [], [h("span", { class: "sp" })], end || []));
@@ -1660,12 +1700,6 @@
       closeLive();
       drawAll();
       if (pickedVoice) toast("Voice changer: " + v, "In the app your mic sounds like this, live. Save it as a voice combo and Live controls plays your sounds in it too.", true);
-    }
-    // Simple or Advanced cards: one switch for the voice changer and AI voices (ViewToggle)
-    function simpleToggle() {
-      return h("div", { class: "ob-seg ob-simple", role: "group", "aria-label": "Voices" }, [[false, "Simple", "Pictures and names"], [true, "Advanced", "Bigger cards that say what each voice does"]].map(function (o) {
-        return btn("small", o[1], null, function () { voiceAdv = o[0]; drawBody(); }, { "aria-pressed": voiceAdv === o[0] ? "true" : "false", title: o[2] });
-      }));
     }
     function tile(o) {
       return h("div", { class: "ob-voice" + (o.cls ? " " + o.cls : ""), role: "button", tabindex: "0", title: o.tip || null, "aria-pressed": o.on ? "true" : "false", onclick: o.fn,
@@ -1689,7 +1723,7 @@
       return tile({ name: "Random voice", cls: "die", tip: "Turns on one of the voices shown here, picked at random. Click again for another.", pic: h("img", { src: "demo/voices/random.webp", alt: "" }),
         fn: function () { var left = pool.filter(function (v) { return v !== pickedVoice; }); if (left.length) pick(left[Math.floor(Math.random() * left.length)]); } });
     }
-    // which voices show (voice/groupbar.py): a dropdown of the groups, a search box, Simple / Advanced
+    // which voices show (voice/groupbar.py): a dropdown of the groups and a search box
     function groupBar(names, cur, setCur, q, setQ, place) {
       var now = names.filter(function (g) { return g[0] === cur; })[0] || names[0];
       var pickBtn = dd(btn("ob-vpick", now[1], GROUP_ICONS[now[0]] || "sounds", null, { title: "Which voices show", "aria-haspopup": "menu" }));
@@ -1704,7 +1738,7 @@
         var f2 = body.querySelector(".ob-vfind input");
         if (f2) { f2.focus(); f2.setSelectionRange(at, at); }
       });
-      return h("div", { class: "ob-vchips" }, [pickBtn, h("label", { class: "field ob-vfind" }, [icon("search", "s"), find]), simpleToggle()]);
+      return h("div", { class: "ob-vchips" }, [pickBtn, h("label", { class: "field ob-vfind" }, [icon("search", "s"), find])]);
     }
     function drawChanger() {
       var sw = bigSwitch(fxLive(), "Voice changer", function () { if (fxLive()) { pickedVoice = null; drawAll(); } else pick(pickedVoice || fxLast); });
@@ -2081,15 +2115,16 @@
     }
     drawAll();
     return h("div", { class: "ob-page" }, [
-      h("div", { class: "ob-bar ob-say" }, [icon("speech", "s"), h("label", { class: "field" }, [say,
+      h("div", { class: "ob-bar ob-say" }, [h("button", { type: "button", class: "btn flat ob-reader", "aria-label": "Read by: Windows default",
+          title: "Windows default reads what you type (an AI voice or the voice changer, when one is on, changes it too). Click to pick another voice.",
+          onclick: function () { tryIt("Picking the voice that reads what you type"); } }, [icon("speech", "s"), h("span", { class: "ob-hide-m", text: "Read by:" }), h("span", { class: "ob-hide-s", text: "Windows default" })]), h("label", { class: "field" }, [say,
           h("button", { type: "button", class: "ob-infield", "aria-label": "Lines you've said", title: "Lines you've said", onclick: function () { tryIt("Saying a line again from your history"); } }, [icon("history", "s")]),
           h("button", { type: "button", class: "ob-infield", "aria-label": "Long text", title: "Long text", onclick: function () { tryIt("Saying a long text, line by line"); } }, [icon("expand", "s")])]),
         btn("", "Say", null, speak),
         btn("ob-hide-s", "Save as sound", "plus", function () { tryIt("Saving a spoken line as a pad"); }),
         btn("", "Stop", null, function () { if (window.speechSynthesis) speechSynthesis.cancel(); })]),
       h("div", { class: "ob-scroll ob-vscroll" }, [
-        h("div", { class: "ob-vtabrow" }, [tabs, h("label", { class: "chk ob-light", title: "For slower PCs: the voices use less CPU. The voice changer skips hiss removal and its robot voices and echoes are a little simpler." },
-          [h("input", { type: "checkbox", checked: voiceLight, onchange: function (e) { voiceLight = e.target.checked; } }), h("span", { text: "Use less CPU" })])]),
+        h("div", { class: "ob-vtabrow" }, [tabs]),
         h("hr", { class: "ob-vline" }), body]),
       picked, strip
     ]);
@@ -2301,6 +2336,24 @@
       box
     ]);
   }
+  // ------------------------------------------------------------------ Pocket
+  // The Pocket tab (ui/pocket/pockettab.py) before the add-on is in: one card in the
+  // middle, its points and Get Onion Pocket on the left, Bun diving on the right
+  // (divebun.py, drawn by the app and saved as a picture)
+  function pocketPage() {
+    var lines = [["phone", "Scan a code with your phone's camera to pair it"], ["sounds", "Tap a pad on the phone to play it here"],
+      ["browser", "iPhone or Android, in the browser: nothing to install on the phone"], ["shield", "Off until you turn it on, for phones on your own Wi-Fi"]];
+    var card = h("div", { class: "ob-pkcard" }, [
+      h("div", { class: "ob-pktext" }, [
+        h("div", { class: "ob-pkhead" }, [icon("phone", "s"), h("b", { text: "Onion Pocket" })]),
+        h("div", { class: "hint", text: "your pads on your phone" })].concat(
+        lines.map(function (l) { return h("div", { class: "ob-pkline" }, [icon(l[0], "s"), h("span", { text: l[1] })]); }), [
+        h("div", null, [btn("acc", "Get Onion Pocket", "phone", function () { tryIt("Getting Onion Pocket: your pads on your phone"); })]),
+        h("div", { class: "hint", text: "Free, from GitHub, and only downloaded when you click." })])),
+      h("img", { class: "ob-pkbun", src: "demo/pocket-bun.webp", alt: "", width: "206", height: "196" })]);
+    return h("div", { class: "ob-page ob-scroll ob-pocket" }, [card]);
+  }
+
   function setupPage() {
     function devSel(c) {
       var s = h("select", { "aria-label": c.label });
@@ -2353,7 +2406,7 @@
 
   // ------------------------------------------------------------------ Settings
   // (the app's own pages and icons: settings.py SettingsDialog)
-  var SET_PAGES = [["Audio", "audio", "volume"], ["Appearance", "appearance", "palette"], ["Hotkeys", "hotkeys", "keyboard"], ["Tabs", "tabs", "sounds"],
+  var SET_PAGES = [["Audio", "audio", "volume"], ["Appearance", "appearance", "palette"], ["Hotkeys", "hotkeys", "keyboard"], ["Tabs", "tabs", "sounds"], ["Storage", "storage", "archive"],
     ["General", "general", "settings"], ["About", "about", "star"]];
   var SET_ADV = [["Overlay", "overlay", "gamepad"], ["Privacy & security", "privacy", "shield"], ["Connection", "connection", "radio"],
     ["Data & quality", "data", "wave"], ["Updates", "updates", "reload"], ["Add-ons", "help", "plus"], ["Remote", "remote", "cable"],
@@ -2383,6 +2436,7 @@
         if (it.on === "section") return h("div", { class: "head" }, [ri === 0 ? icon(card.icon || HEAD_ICONS[card.title] || "settings", "s") : null, h("span", { class: "t", html: it.t })]);
         var t = /^Version [\d.]+$/.test(it.t) ? "Version " + S.version : it.t;
         if (it.on === "pill") return h("span", { class: "ob-pill2", html: t });
+        if (it.on === "tabcardtitle") return h("div", { class: "lb ob-stbig", html: t });   // Storage's "0 MB", its words right after it
         return h("div", { class: (it.on === "hint" || it.on === "muted" ? "h " : "") + "lb", html: t });
       }
       if (it.k === "check" && it.dis && card.title === "Tabs") return h("div", { class: "chk lb ob-always", title: it.tip || null }, [h("span", { class: "tk" }), h("span", { text: it.t })]);
@@ -2585,7 +2639,7 @@
     S.page = page;
     did("page-" + page);
     var p = page === "sounds" ? soundsPage() : page === "voice" ? voicePage() : page === "settings" ? settingsPage() : page === "radio" ? radioPage() : page === "apps" ? appsPage() :
-            page === "triggers" ? triggersPage() : page === "store" ? storePage() : setupPage();
+            page === "triggers" ? triggersPage() : page === "store" ? storePage() : page === "pocket" ? pocketPage() : setupPage();
     R.page.replaceWith(p);
     R.page = p;
     Array.prototype.forEach.call(R.nav.children, function (b) { b.setAttribute("aria-current", b.dataset.p === page ? "page" : "false"); });
@@ -2602,9 +2656,9 @@
       if (site.play) site.play("squeak");
     } }, [logoMark(), h("div", null, [h("b", { text: "Onion Board" }), h("small", { text: "by Onion Alien · v" + version })])]);
     R.nav = h("nav", { class: "ob-nav" });
-    [["sounds", "Sounds"], ["radio", "Radio"], ["apps", "Apps"], ["triggers", "Triggers"], ["voice", "Voice"], ["store", "Community"], ["setup", "Setup"]].forEach(function (n) {
+    [["sounds", "Sounds"], ["radio", "Radio"], ["apps", "Apps"], ["triggers", "Triggers"], ["voice", "Voice"], ["store", "Community"], ["pocket", "Pocket"], ["setup", "Setup"]].forEach(function (n) {
       R.nav.appendChild(h("button", { type: "button", "data-p": n[0], title: n[1], "aria-current": n[0] === "sounds" ? "page" : "false", onclick: function () { go(n[0]); } },
-        [icon(n[0] === "voice" ? "voice" : n[0]), h("span", { class: "t", text: n[1] }), n[0] === "store" ? h("span", { class: "ob-new", text: "New" }) : null]));
+        [icon(n[0] === "pocket" ? "phone" : n[0]), h("span", { class: "t", text: n[1] }), n[0] === "store" ? h("span", { class: "ob-new", text: "New" }) : null]));
     });
     R.live = h("button", { type: "button", class: "ob-live", title: "Others hear your sounds and mic: click to mute both", "aria-label": "Others hear me", onclick: function () { setLive(!S.live); } }, [icon("live"), h("span", { class: "t", text: "On" })]);
     var stopB = h("button", { type: "button", class: "ob-stopall", title: "Stop all sounds", "aria-label": "Stop all sounds", onclick: stopAll }, [h("span", { class: "sq" }), h("span", { class: "t", text: "Stop all" })]);
