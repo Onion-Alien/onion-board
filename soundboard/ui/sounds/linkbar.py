@@ -659,7 +659,7 @@ class LinkBar(QFrame):
                              _("No video was saved: this site only gave the sound.")
                              if library._ffmpeg() else
                              _("No video was saved: saving videos needs FFmpeg "
-                               "(Settings > Data & quality)."))
+                               "(Settings > Updates)."))
                 except OSError as e:
                     log.warning("couldn't keep the video of %s: %s", url, e)
                     saved = _("The video couldn't be saved ({error}).",

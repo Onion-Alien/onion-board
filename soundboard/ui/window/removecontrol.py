@@ -113,7 +113,7 @@ class RemoveControl(Controller):
         t = mw.toast(html.escape(text), "", UNDO_S * 1000, key=UNDO_KEY,
                        action=(_("Undo"), self.undo_remove), on_close=self._finish_removals)
         if t is not None:
-            t.card.action.setToolTip(_("Put the sound back, exactly as it was. Later: Backup "
+            t.card.action.setToolTip(_("Put the sound back, exactly as it was. Later: Library "
                                        "→ Recently deleted sounds"))
 
     def undo_remove(self):

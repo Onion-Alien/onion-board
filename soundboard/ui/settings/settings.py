@@ -897,7 +897,7 @@ class SettingsDialog(QDialog, Built):
         "sounds_web": _("Searches and pasted links on the Sounds tab go to that site, and "
                         "search results show its thumbnails. Off: the search bar only "
                         "searches your own sounds."),
-        "sound_packs": _("Free sound packs (Sounds tab → Backup) reads the list of packs "
+        "sound_packs": _("Free sound packs (Sounds tab → Library) reads the list of packs "
                          "from GitHub, and downloads one from there when you press Add."),
         "sound_store": _("The Community tab: the project's own store, for its list, the "
                          "sounds and voices you play or add, your votes and what you share."),
@@ -923,7 +923,7 @@ class SettingsDialog(QDialog, Built):
         "tor_download": _("Get Tor / Update Tor (Connection page) downloads Tor from the "
                           "Tor Project (dist.torproject.org). Off: a Tor that's already "
                           "here still works."),
-        "ffmpeg_download": _("Get FFmpeg (Data & quality) installs FFmpeg, the free tool "
+        "ffmpeg_download": _("Get FFmpeg (Updates) installs FFmpeg, the free tool "
                              "that plays M4A, AAC and video files (through Microsoft's "
                              "winget). Off: install it yourself from ffmpeg.org."),
         "usage_stats": _("Anonymous usage stats once a day, and a log with your mic's name "
