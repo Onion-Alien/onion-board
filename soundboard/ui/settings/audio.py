@@ -150,8 +150,8 @@ class AudioPage(Page):
         driver = tabs.add("driver", _("Sound driver"), "cable")
         # Setup's Your mic card on top, the same live card (CardVisit)
         from soundboard.ui.setup.cardhome import CardVisit
+        # (Clean mic, its switch and Mic settings, are in it: setupbuild._clean_line)
         mic.addWidget(CardVisit(self.mw.how_home, margins=self.dlg.CARD_MARGINS))
-        mic.addWidget(self._clean_card())   # your mic, cleaned: right under it
         mic.addWidget(self._devices_card())
         from soundboard.ui.setup.audiorecovery import RecoveryCard
         adv = self.dlg._advanced_only   # (Show advanced: the expert cards)
@@ -214,21 +214,6 @@ class AudioPage(Page):
         mic.addWidget(adv(more, show_when_basic=True), 0, Qt.AlignmentFlag.AlignLeft)
         tabs.done()
         return w
-
-    def _clean_card(self):
-        """Clean mic: the window's own card (cardhome: it visits while this page shows),
-        under this card's title. It cleans with or without the Voice tab."""
-        from soundboard.ui.setup.cardhome import CardVisit
-        card, cv = self._card(_("Clean mic"), _(
-            "Takes fans, keyboards and other background noise out of your mic while you "
-            "talk. It runs on this PC and works with every app and every voice."), icon="mic")
-        # (its own words are only searchable while it's here)
-        card.setProperty("search_words", _("Input volume, sensitivity, noise suppression "
-                                           "and gain control"))
-        self.mw.clean_mic.intro.hide()   # (the card's hint says it)
-        cv.addWidget(CardVisit(self.mw.clean_home))
-        self.dlg.clean_card = card
-        return card
 
     def _voices_card(self):
         """Custom text-to-speech voices live on the Voice tab (behind Add voices); this

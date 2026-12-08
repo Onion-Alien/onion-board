@@ -484,13 +484,10 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
 
     def _build_clean_mic(self):
         """Clean mic, on the window's voice chain: it cleans whatever tab shows, with or
-        without the Voice tab. Its card lives here, hidden, and visits Settings → Audio
-        (cardhome: the same live card, never a copy)."""
+        without the Voice tab. Its card goes in Setup's Your mic, under Mic settings
+        (setupbuild._clean_line), and Settings → Audio borrows that card."""
         mw = self.mw
-        from soundboard.ui.setup.cardhome import CardHome
         from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
         speech = mw.cfg.speech if isinstance(mw.cfg.speech, dict) else {}
         mw.clean_mic = CleanMicPanel(mw.voice_chain, mw.engine, speech.get("clean"))
         mw.clean_mic.changed.connect(mw._clean_mic_changed)
-        mw.clean_home = CardHome(mw.clean_mic, mw)
-        mw.clean_home.hide()   # (never shown: the card only shows in Settings)

@@ -4,6 +4,8 @@ import pytest
 from conftest import process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
+from PySide6.QtWidgets import QFrame
+
 from soundboard.ui.settings.settings import SettingsDialog
 from soundboard.ui.setup.audiorecovery import RecoveryCard
 from soundboard.ui.setup.destpanel import DestPanel
@@ -35,7 +37,6 @@ def test_one_tab_shows_at_a_time_and_each_holds_its_cards(page):
     assert _showing(page) == [tabs.pages[0]] and tabs.chips[0].isChecked()
     assert tabs.pages[0].isAncestorOf(page.dev_combos[0][0])   # the output device
     assert tabs.pages[1].findChild(DestPanel) is not None
-    assert tabs.pages[0].isAncestorOf(page.clean_card)   # Clean mic: under Your mic
     assert tabs.pages[2].isAncestorOf(page.voices_card)
     assert tabs.pages[3].findChild(RecoveryCard) is not None
     for i, chip in enumerate(tabs.chips):
@@ -123,10 +124,9 @@ def test_the_voices_tab_goes_with_the_voice_tab(page, window, qapp):  # noqa: F8
         window.tabctl.set_tab_on("voice", False)
         qapp.processEvents()
         assert "Voices" not in _chips(page)
-        assert not page.clean_card.isHidden()   # Clean mic stays: it's not the Voice tab's
         window.tabctl.set_tab_on("voice", True)
         qapp.processEvents()
-        assert "Voices" in _chips(page) and not page.clean_card.isHidden()
+        assert "Voices" in _chips(page)
     finally:
         page._set_advanced(False)
 
@@ -150,7 +150,7 @@ def test_a_search_finds_a_card_on_any_tab_and_clearing_it_restores_the_tab(page,
     page._apply_search(query)
     assert page._page_keys[page.tabs.currentIndex()] == "audio"
     assert tabs.bar.isHidden() and not tabs.pages[tab].isHidden()
-    assert any(not c.isHidden() for c in tabs.pages[tab].findChildren(type(page.clean_card),
+    assert any(not c.isHidden() for c in tabs.pages[tab].findChildren(QFrame,
                                                                       "setcard"))
     page._apply_search("")
     assert not tabs.bar.isHidden() and _showing(page) == [tabs.pages[was]]

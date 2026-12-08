@@ -546,29 +546,62 @@ class SetupPageBuild:
         return page
 
     def _clean_line(self, v):
-        """Clean mic's switch in Your mic, as Discord's card has it: switched off, it asks
-        first (CleanMicPanel.ask_off). Hidden without the cleaner (chatguide.clean_mic)."""
+        """Clean mic in Your mic: its switch, as Discord's card has it (switched off, it
+        asks first: CleanMicPanel.ask_off), and Mic settings under its words, opening its
+        whole card right under it. Settings → Audio borrows Your mic with all of it.
+        Hidden without the cleaner (chatguide.clean_mic)."""
         from soundboard.ui.setup import chatguide
         from soundboard.ui.setup.discordcard import DiscordCard
         mw = self.mw
         clean = mw.clean_mic
         row, why, switch = DiscordCard._line(v, "mic", _("Clean mic"))
-        mw.setup_clean_row, mw.setup_clean = row, switch
+        cog = QPushButton(_("Mic settings"))
+        cog.setCheckable(True)
+        icons.set_icon(cog, "settings", size=16)
+        cog.setToolTip(_("Input volume, sensitivity, noise suppression and gain control"))
+        line = row.layout()
+        item = line.itemAt(1) if line is not None else None
+        words = item.layout() if item is not None else None
+        assert isinstance(words, QVBoxLayout)   # (DiscordCard._line: icon, words, switch)
+        words.addSpacing(6)
+        words.addWidget(cog, 0, Qt.AlignmentFlag.AlignLeft)
+        more = QWidget()   # the whole card, while Mic settings is open
+        mv = QVBoxLayout(more)
+        mv.setContentsMargins(0, 0, 0, 0)
+        mv.addWidget(clean)
+        for w in (clean.head, clean.intro, clean.b_cog):
+            w.hide()   # (the row above is its switch, its words and its Mic settings)
+        more.hide()
+        v.addWidget(more)
+        mw.setup_clean_row, mw.setup_clean, mw.setup_clean_cog = row, switch, cog
+        mw.setup_clean_more = more
 
         def show():
             on = clean.is_on()
-            row.setVisible(chatguide.clean_mic(mw) is not None)
+            there = chatguide.clean_mic(mw) is not None
+            row.setVisible(there)
+            more.setVisible(there and cog.isChecked())
             switch.blockSignals(True)
             switch.setChecked(on)
             switch.blockSignals(False)
             why.setText(_("Takes background noise out of your voice, never your sounds.")
                         if on else _("Off: others hear your mic as it is, noise and all."))
 
+        def opened(open_: bool):
+            if open_:
+                clean.b_cog.setChecked(True)   # its settings, not only the meters
+            show()
+
         def clicked(on: bool):
+            if not on:
+                switch.blockSignals(True)
+                switch.setChecked(True)   # still on while it asks
+                switch.blockSignals(False)
             if on or clean.ask_off(mw):   # (asked: kept on)
                 clean.set_on(on)
             show()
         switch.clicked.connect(clicked)
+        cog.toggled.connect(opened)
         clean.live_changed.connect(lambda _on: show())
         show()
 

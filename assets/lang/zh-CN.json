@@ -5715,5 +5715,5 @@
   "Turn off Clean mic?": "关闭麦克风降噪？",
   "Turn off anyway": "仍然关闭",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> in Onion Board's <b>Settings → Audio</b> instead: it cleans your voice and never touches your sounds.": "还是想去掉背景噪音？改为在 Onion Board 的<b>设置 → 音频</b>里开启<b>麦克风降噪</b>：它只清理你的声音，从不碰你的音效。",
-  "Without it, everyone you talk to hears the noise around you: fans, keyboard clicks, a TV, people talking in the room. Only turn it off if your mic or chat app already cleans your voice.": "关掉后，和你说话的每个人都会听到你周围的噪音：风扇、键盘声、电视、房间里有人说话。只有在你的麦克风或聊天软件已经在清理你的声音时才关掉它。"
+  "Your voice and your Onion Board sounds go out to others together. Clean mic cleans only your voice, so your sounds get through whole.\n\nWithout it, others hear your fan, keyboard and room. And if you turn on Discord's or a game's own noise cleaning instead, it cuts out your sounds too.\n\nKeep it on unless your voice sounds wrong with it.": "你的声音和 Onion Board 的音效会一起传给别人。麦克风降噪只清理你的声音，所以音效能完整传过去。\n\n关掉后，别人会听到你的风扇、键盘和房间里的声音。如果改开 Discord 或游戏自带的降噪，它还会把你的音效也切掉。\n\n除非开着它你的声音听起来不对，否则请保持开启。"
 }

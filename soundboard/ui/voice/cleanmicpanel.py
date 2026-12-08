@@ -273,9 +273,11 @@ class CleanMicPanel(QWidget):
         turn it off."""
         from soundboard.ui.kit import modalframe
         return modalframe.confirm(parent or self.window(), _("Turn off Clean mic?"), _(
-            "Without it, everyone you talk to hears the noise around you: fans, keyboard "
-            "clicks, a TV, people talking in the room. Only turn it off if your mic or chat "
-            "app already cleans your voice."),
+            "Your voice and your Onion Board sounds go out to others together. Clean mic "
+            "cleans only your voice, so your sounds get through whole.\n\n"
+            "Without it, others hear your fan, keyboard and room. And if you turn on "
+            "Discord's or a game's own noise cleaning instead, it cuts out your sounds too.\n\n"
+            "Keep it on unless your voice sounds wrong with it."),
             _("Turn off anyway"), danger=True, cancel=_("Keep it on"))
 
     def _toggle(self, on: bool):

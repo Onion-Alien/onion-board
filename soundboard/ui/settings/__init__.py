@@ -46,7 +46,6 @@ class Built:
     box_programs: Any
     box_tips: Any
     btn_ffmpeg: Any
-    clean_card: Any
     copy_local_sounds: Any
     count_dialog: Any
     count_eye: Any
