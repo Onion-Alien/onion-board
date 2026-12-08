@@ -58,6 +58,7 @@ def _assert_reset(btn: QPushButton):
 def test_resets_are_one_family(window):  # noqa: F811
     from soundboard.ui.voice.voicepanel import EffectRow
     _assert_reset(panel.reset_button("Back to how it was"))
+    window.speed_btn.ensure_pop()   # built on first open
     pop = window.speed_btn.pop
     resets = [b for b in pop.findChildren(QPushButton) if b.text() == "Reset"]
     assert len(resets) == 1
@@ -67,6 +68,7 @@ def test_resets_are_one_family(window):  # noqa: F811
     assert live_reset.minimumWidth() >= 96 and live_reset.minimumHeight() >= 36
     assert not live_reset.icon().isNull()
     assert live_reset.toolTip()
+    window.voice.fx.ensure_editor()   # its EffectRows are built on first open
     rows = window.voice.fx.findChildren(EffectRow) or window.voice.findChildren(EffectRow)
     assert rows
     _assert_reset(rows[0].btn_reset)
