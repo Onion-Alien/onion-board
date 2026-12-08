@@ -17,6 +17,7 @@ from soundboard.sounds import videos
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.ui.kit import worker
+from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import fmt_pos
@@ -44,10 +45,22 @@ class TransportControl(Controller):
         doesn't take the room the rest of the time)."""
         mw = self.mw
         from_tick = playing is not None
-        sounds = mw.tabs.currentWidget() is mw.sounds_page and not mw.setctl.settings_open()
+        page = mw.tabs.currentWidget()
+        settings = mw.setctl.settings_open()
+        sounds = page is mw.sounds_page and not settings
         dock = getattr(mw, "live_dock", None)   # its header: the card's top line there
-        if dock is not None and dock.isHidden() == sounds:
-            dock.setVisible(sounds)
+        if dock is not None:
+            # Live controls on Sounds and on Free sounds (what you play from there
+            # changes with them too); open, the panel floats over the tab showing
+            store = (not settings and page is getattr(mw, "store", None)
+                     and not isinstance(page, (taboff.TabOff, taboff.TabLoading)))
+            if store:
+                dock.move_to(mw.tabs, left=0)   # in line with the player card
+            elif dock.host() is not mw.sounds_page:
+                dock.move_to(mw.sounds_page, mw._pad_scroll, mw.sounds_toolbar)
+            here = sounds or store
+            if dock.isHidden() == here:
+                dock.setVisible(here)
         if sounds:
             want = True
         else:

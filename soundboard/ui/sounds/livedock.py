@@ -310,7 +310,10 @@ class TabCut(QWidget):
     def _sync_state(self):
         if not self._alive():
             return
-        tabbed = bool(self.pills())
+        # Now playing shown counts even with no chip in it: its chips are made again on
+        # every play and pause, and for that moment the card's edge came back and moved
+        # everything in it by a pixel (on a tab with no Live controls header)
+        tabbed = bool(self.pills()) or self._shown(self.playing_row)
         if self.card.property("tabbed") != tabbed:
             self.card.setProperty("tabbed", tabbed)
             self.card.style().unpolish(self.card)
@@ -537,20 +540,39 @@ class LiveDock(QWidget):
         self.panel.hide()
         self._outside = _ClickOutside(self)   # (its own object: gone with the dock)
         self._host = self._below = self._above = None
+        self._left: int | None = None
         self.header.toggled.connect(self._toggled)
         btn.pop.installEventFilter(self)   # its height changes: so does the panel's
 
     def float_over(self, host: QWidget, below: QWidget | None = None,
-                   above: QWidget | None = None):
+                   above: QWidget | None = None, left: int | None = None):
         """The panel floats in `host` (the Sounds page), along its bottom edge, its
         top no higher than `below`'s (the pads: the categories stay in view) unless it
         needs more room, then no higher than under `above` (the toolbar)."""
+        if self._host is not None and self._host is not host and shiboken6.isValid(self._host):
+            self._host.removeEventFilter(self)
         self._host = host
         self._below = below
         self._above = above
+        self._left = left   # its left edge when there are no pads to line up with
         self.panel.setParent(host)
         self.panel.hide()
         host.installEventFilter(self)
+
+    def host(self) -> QWidget | None:
+        return self._host
+
+    def move_to(self, host: QWidget, below: QWidget | None = None,
+                above: QWidget | None = None, left: int | None = None):
+        """The panel floats in `host` from now on (the Sounds page, or the tabs' area
+        over another tab that shows the header): open, it shows there at once."""
+        if host is self._host:
+            return
+        self.float_over(host, below, above, left)
+        if self.is_open():
+            self._place()
+            self.panel.show()
+            self.panel.raise_()
 
     def is_open(self) -> bool:
         return self.header.isChecked()
@@ -595,7 +617,7 @@ class LiveDock(QWidget):
         host = self._host
         if host is None:
             return PANEL_GAP, PANEL_W
-        x = PANEL_GAP
+        x = PANEL_GAP if self._left is None else self._left
         if self._below is not None and self._below.isVisible():   # (in line with the
             x = max(0, self._below.mapTo(host, QPoint(0, 0)).x())   # player card too)
         w = min(PANEL_W, host.width() - x - PANEL_GAP)
