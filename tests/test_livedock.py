@@ -421,3 +421,49 @@ def test_tab_cut_has_no_dark_edge_on_a_scaled_screen(window, monkeypatch):  # no
     p.end()
     for x in (2, cut.width() - 1, cut.width() + 0.4):   # inside, and the half pixel past
         assert canvas.pixelColor(int(x * 1.25), 8) == QColor("#0000ff"), x
+
+
+def test_on_free_sounds_too_and_opens_over_it(window, monkeypatch):  # noqa: F811
+    """Live controls on the Free sounds tab while a sound plays: the header shows,
+    and open, the panel floats over that tab, lined up with the player card; back on
+    Sounds it's over the pads again."""
+    w = window
+    monkeypatch.setattr(w.engine, "playing", lambda *a, **k: {"s0": (0.2, False)})
+    dock = shown(w)
+    w.tabs.setCurrentWidget(w.store)
+    w.playctl.select("s0")
+    w.tickctl.tick()
+    pump()
+    assert w.transport.isVisible() and dock.isVisible()
+    dock.set_open(True)
+    pump()
+    assert dock.panel.isVisible() and dock.panel.parentWidget() is w.tabs
+    card_x = w.transport.mapTo(w, QPoint(0, 0)).x()
+    assert dock.panel.mapTo(w, QPoint(0, 0)).x() == card_x
+    w.tabs.setCurrentWidget(w.radio_page)
+    pump()
+    assert not dock.isVisible() and not dock.panel.isVisible()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    pump()
+    assert dock.panel.parentWidget() is w.sounds_page and dock.panel.isVisible()
+
+
+def test_play_pause_never_moves_the_bar(window, monkeypatch):  # noqa: F811
+    """Each play and pause makes Now playing's chips again: the card kept its pill
+    look while they were made, so nothing in it moved, not even for one frame."""
+    w = window
+    state = {"s0": (0.2, False)}
+    monkeypatch.setattr(w.engine, "playing", lambda *a, **k: dict(state))
+    monkeypatch.setattr(w.engine, "state", lambda sid: state.get(sid))
+    shown(w)
+    w.tabs.setCurrentWidget(w.radio_page)   # no Live controls header: Now playing alone
+    w.playctl.select("s0")
+    w.tickctl.tick()
+    pump()
+    at = w.btn_pp.mapTo(w, QPoint(0, 0))
+    for paused in (True, False, True):
+        state["s0"] = (0.2, paused)
+        w.playctl._update_chips(dict(state))
+        assert w.btn_pp.mapTo(w, QPoint(0, 0)) == at   # (before any event round)
+        pump()
+        assert w.btn_pp.mapTo(w, QPoint(0, 0)) == at

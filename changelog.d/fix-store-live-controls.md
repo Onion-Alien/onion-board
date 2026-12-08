@@ -1,0 +1,2 @@
+- Live controls are back on the Free sounds tab while a sound plays, and open over that tab.
+- Play and pause no longer nudge the player bar by a pixel on tabs other than Sounds.
