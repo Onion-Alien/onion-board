@@ -548,15 +548,15 @@ class SetupPageBuild:
     def _clean_line(self, v):
         """Clean mic in Your mic: its switch, as Discord's card has it (switched off, it
         asks first: CleanMicPanel.ask_off), and Mic settings under its words, opening its
-        whole card right under it. Settings → Audio borrows Your mic with all of it.
-        Hidden without the cleaner (chatguide.clean_mic)."""
+        settings as a pop-up card (CleanMicPanel.settings_card). Settings → Audio borrows
+        Your mic with all of it. Hidden without the cleaner (chatguide.clean_mic)."""
         from soundboard.ui.setup import chatguide
         from soundboard.ui.setup.discordcard import DiscordCard
         mw = self.mw
         clean = mw.clean_mic
         row, why, switch = DiscordCard._line(v, "mic", _("Clean mic"))
         cog = QPushButton(_("Mic settings"))
-        cog.setCheckable(True)
+        cog.setCursor(Qt.CursorShape.PointingHandCursor)
         icons.set_icon(cog, "settings", size=16)
         cog.setToolTip(_("Input volume, sensitivity, noise suppression and gain control"))
         line = row.layout()
@@ -565,32 +565,35 @@ class SetupPageBuild:
         assert isinstance(words, QVBoxLayout)   # (DiscordCard._line: icon, words, switch)
         words.addSpacing(6)
         words.addWidget(cog, 0, Qt.AlignmentFlag.AlignLeft)
-        more = QWidget()   # the whole card, while Mic settings is open
-        mv = QVBoxLayout(more)
-        mv.setContentsMargins(0, 0, 0, 0)
-        mv.addWidget(clean)
-        for w in (clean.head, clean.intro, clean.b_cog):
-            w.hide()   # (the row above is its switch, its words and its Mic settings)
-        more.hide()
-        v.addWidget(more)
+        keep = QWidget()   # the card itself stays in the window, never shown: the pop-up
+        keep.hide()        # borrows its settings, and it keeps cleaning
+        QVBoxLayout(keep).addWidget(clean)
+        v.addWidget(keep)
         mw.setup_clean_row, mw.setup_clean, mw.setup_clean_cog = row, switch, cog
-        mw.setup_clean_more = more
+        mw.setup_clean_card = None
 
         def show():
             on = clean.is_on()
             there = chatguide.clean_mic(mw) is not None
             row.setVisible(there)
-            more.setVisible(there and cog.isChecked())
             switch.blockSignals(True)
             switch.setChecked(on)
             switch.blockSignals(False)
             why.setText(_("Takes background noise out of your voice, never your sounds.")
                         if on else _("Off: others hear your mic as it is, noise and all."))
 
-        def opened(open_: bool):
-            if open_:
-                clean.b_cog.setChecked(True)   # its settings, not only the meters
-            show()
+        def opened():
+            """Mic settings: a pop-up card, centred on the window (never the Your mic card
+            grown 900 px tall)."""
+            card = clean.settings_card(mw)
+            card.fit_height()
+            mid = mw.mapToGlobal(mw.rect().center())
+            card.place_at(mid.x() - card.width() // 2, mid.y() - card.height() // 2)
+            mw.setup_clean_card = card   # (tests: the open one)
+            card.exec()
+            clean.settings_back()
+            mw.setup_clean_card = None
+            card.deleteLater()
 
         def clicked(on: bool):
             if not on:
@@ -601,7 +604,7 @@ class SetupPageBuild:
                 clean.set_on(on)
             show()
         switch.clicked.connect(clicked)
-        cog.toggled.connect(opened)
+        cog.clicked.connect(opened)
         clean.live_changed.connect(lambda _on: show())
         show()
 

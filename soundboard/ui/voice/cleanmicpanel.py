@@ -112,6 +112,7 @@ class CleanMicPanel(QWidget):
         self.settings.strength_picked.connect(self._pick)
         self.settings.preset_picked.connect(self._preset)
         bv.addWidget(self.settings)
+        self._settings_home = bv   # (settings_card borrows them, then puts them back)
         self.b_strength = self.settings.b_strength
         self.lbl_strength = self.settings.lbl_strength
         sv = self.settings.under_strength
@@ -424,6 +425,55 @@ class CleanMicPanel(QWidget):
                else _("Off: others hear your mic as it is, noise and all."))
         if now != self.lbl_now.text():
             self.lbl_now.setText(now)
+
+    # ------------------------------------------------------------ Mic settings, a pop-up
+    def settings_card(self, parent: QWidget):
+        """Mic settings on their own, as a pop-up card (Setup's Your mic card opens it):
+        the settings move into it, the sensitivity bar runs, and they go back here when it
+        shuts. The caller places it and opens it (`exec`)."""
+        from soundboard.ui.kit.modalframe import InfoCard
+        card = InfoCard(_("Mic settings"), mascot="", button=_("Done"), width=560,
+                        parent=parent)
+        home, at = self._settings_home, self._settings_home.indexOf(self.settings)
+        lay = self.settings.layout()
+        margins = lay.contentsMargins() if lay is not None else None
+        self._borrowed(True, margins)   # on the card's own surface, lined up with its title
+        card.frame.body.addWidget(self.settings)
+        self.b_cog.setChecked(True)   # (shown, and _tick feeds its bar)
+        self.settings.show()
+        self._meters.start()
+
+        def back(_r=0):
+            if home.indexOf(self.settings) >= 0:
+                return   # (back already)
+            if not self.isVisible():
+                self._meters.stop()
+            self._borrowed(False, margins)
+            home.insertWidget(at, self.settings)
+            self.settings.setVisible(self.b_cog.isChecked())
+        card.finished.connect(back)
+        self._back = back
+        return card
+
+    def settings_back(self) -> None:
+        """Mic settings back in this card, from the pop-up (call before deleting it: they
+        mustn't go with it)."""
+        back = getattr(self, "_back", None)
+        if back is not None:
+            back()
+
+    def _borrowed(self, on: bool, margins) -> None:
+        """In the pop-up: see-through, no padding of its own (its box is for the card)."""
+        w = self.settings
+        w.setObjectName("modalpoint" if on else "cleansettings")
+        lay = w.layout()
+        if lay is not None and margins is not None:
+            if on:
+                lay.setContentsMargins(0, 0, 0, 0)
+            else:
+                lay.setContentsMargins(margins)
+        w.style().unpolish(w)
+        w.style().polish(w)
 
     # ------------------------------------------------------------ meters
     def showEvent(self, e):

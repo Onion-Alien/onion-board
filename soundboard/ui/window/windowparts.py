@@ -271,8 +271,8 @@ class WindowParts(_Window):
     clean_mic: Any     # ui.voice.cleanmicpanel.CleanMicPanel, shown in Settings → Audio
     setup_clean_row: Any   # its switch on Setup, in Your mic (setupbuild._clean_line)
     setup_clean: Any
-    setup_clean_cog: Any    # Mic settings: opens the whole card under it
-    setup_clean_more: Any
+    setup_clean_cog: Any    # Mic settings: opens its settings as a pop-up
+    setup_clean_card: Any   # Mic settings' pop-up, while it's open
     voice_only: QPushButton
     store: Any   # the Store tab (StoreTab), or its stand-in while switched off
     vol_mic: VolumeControl

@@ -105,3 +105,23 @@ def test_setups_switch_follows_and_asks_before_off(window, monkeypatch):  # noqa
     assert clean.is_on() and switch.isChecked() and answers == []
     clean.set_on(False)              # switched elsewhere (Settings, the tray): it follows
     assert not switch.isChecked()
+
+
+def test_setups_mic_settings_open_as_a_pop_up(window, monkeypatch):  # noqa: F811
+    """Mic settings on Setup open a pop-up with only the settings; shut, they go back to
+    the card (never deleted with the pop-up) and Your mic stays its size."""
+    from soundboard.ui.kit import modalframe
+    w = window
+    clean = w.clean_mic
+    seen = []
+
+    def exec_(card):
+        seen.append((card, clean.settings.window() is card, clean.settings.isVisibleTo(card)))
+        card.done(1)
+        return 1
+    monkeypatch.setattr(modalframe.InfoCard, "exec", exec_)
+    for _ in range(2):   # (twice: the second pop-up gets them back as well)
+        w.setup_clean_cog.click()
+    assert len(seen) == 2 and all(inside and shown for _c, inside, shown in seen)
+    assert clean.settings.window() is w and w.setup_clean_card is None
+    assert clean.settings.objectName() == "cleansettings"
