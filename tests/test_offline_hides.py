@@ -314,7 +314,7 @@ def test_share_to_the_store_goes_from_voice_combos(window, monkeypatch):  # noqa
 
 def test_clean_mics_strong_has_no_dead_download(window, monkeypatch):  # noqa: F811
     from soundboard.voicefx import deepfilter
-    clean = window.voice.clean
+    clean = window.clean_mic   # (Settings → Audio's: no Voice tab needed)
     strong = clean.b_strength["strong"]
     monkeypatch.setattr(deepfilter, "downloaded", lambda: False)
     clean.s["strength"] = "normal"
@@ -322,7 +322,7 @@ def test_clean_mics_strong_has_no_dead_download(window, monkeypatch):  # noqa: F
     assert not strong.isHidden()
     offline(window, True)
     try:
-        window.voice._follow_offline()
+        clean.follow_offline()
         assert strong.isHidden()
         presets = clean.settings.b_preset
         assert presets["loud"].isHidden() and presets["voice"].isHidden()   # they need Strong
@@ -330,17 +330,17 @@ def test_clean_mics_strong_has_no_dead_download(window, monkeypatch):  # noqa: F
         clean._pick("strong")   # a voice combo saved with Strong can still ask for it
         assert clean.b_get.isHidden() and "Offline mode" in clean.lbl_get.text()
         offline(window, False)
-        window.voice._follow_offline()   # back online with the offer open: Download's back
+        clean.follow_offline()   # back online with the offer open: Download's back
         assert not strong.isHidden() and not presets["loud"].isHidden()
         assert not clean.b_get.isHidden() and "download" in clean.lbl_get.text()
         clean.get_box.hide()
         monkeypatch.setattr(deepfilter, "downloaded", lambda: True)
         offline(window, True)
-        window.voice._follow_offline()
+        clean.follow_offline()
         assert not strong.isHidden()   # it's here: it works offline
     finally:
         offline(window, False)
-        window.voice._follow_offline()
+        clean.follow_offline()
 
 
 def test_twitch_card_goes_offline(window, monkeypatch):  # noqa: F811

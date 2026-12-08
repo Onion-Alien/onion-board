@@ -52,11 +52,11 @@ source run uses the QuickJS the build ships once `.venv\Scripts\python scripts\b
 has put it in `build\qjs\` (pinned release, SHA-256-checked). Without either, yt-dlp
 goes without (fewer YouTube formats).
 
-Clean mic (the Voice tab's first tab) needs RNNoise: a source run finds it once
+Clean mic (Settings → Audio) needs RNNoise: a source run finds it once
 `.venv\Scripts\python scripts\buildtools\fetch_rnnoise.py` has put `rnnoise.dll` in
 `build\rnnoise\` (built with MinGW-w64's gcc from Xiph's pinned source and model, both
 SHA-256-checked; about 30 s the first time). Without it
-the tab says Clean mic isn't in this copy, and its tests on the real library are skipped.
+its card says Clean mic isn't in this copy, and its tests on the real library are skipped.
 
 A `.venv` can't be moved or copied to another folder (its launchers hard-code the
 path). If the repo moves, delete `.venv` and recreate it. The same goes for a

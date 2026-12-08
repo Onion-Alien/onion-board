@@ -1,4 +1,6 @@
-"""The Voice tab's Clean mic card: background noise out of your mic (voicefx.cleanmic).
+"""Clean mic: background noise out of your mic (voicefx.cleanmic), on unless switched off.
+The main window owns it (it cleans with or without the Voice tab) and Settings → Audio
+shows it (cleanmichost).
 
 On or off, Mic settings (cleanmicsettings: presets, Input volume, Input sensitivity,
 Noise suppression off, Light, Normal or Strong (DeepFilterNet, downloaded the first time
@@ -37,8 +39,9 @@ RETEST_MS = 400       # a setting changed: Hear the difference's After again, on
 
 class CleanMicPanel(QWidget):
     """`changed(settings)`: cleanmic.clean_settings' to keep with the speech settings.
-    `chain`: the Voice tab's VoiceChain; `engine`: for the mic's level, the test
-    recording and playing it in your headphones."""
+    `chain`: the main window's VoiceChain; `engine`: for the mic's level, the test
+    recording and playing it in your headphones. Switched off by hand, it asks first
+    (ask_off): without it the room's noise reaches everyone."""
     changed = Signal(dict)
     live_changed = Signal(bool)
     _cleaned = Signal(object, object)   # the test's (raw, cleaned), from its worker
@@ -49,21 +52,25 @@ class CleanMicPanel(QWidget):
         super().__init__()
         self.chain, self.engine = chain, engine
         self.s = cleanmic.clean_settings(saved)
-        self._by_voice_next = False   # set_on(by_voice=True) switching it now
+        self.s["by_voice"] = False   # (older versions: on with a voice; it's always on now)
+        self._quiet = False   # set_on at work: no question before it goes off
         self.ok = cleanmic.available()
         if not self.ok:
             self.s["on"] = False
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(12)
+        # its name is the Settings card's title (cleanmichost), the big ON/OFF under it
         self.title = section_label(_("Clean mic"))
+        self.title.hide()
         v.addWidget(self.title)
-        # the big ON/OFF, as the other cards': the Voice tab puts `head` after the name
         self.b_on = BigSwitch(_("Clean mic"))
         self.head = QWidget()
         hh = QHBoxLayout(self.head)
         hh.setContentsMargins(0, 0, 0, 0)
         hh.addWidget(self.b_on)
+        hh.addStretch(1)
+        v.addWidget(self.head)
         self.intro = hint_label(_(
             "Takes fans, keyboards and other background noise out of your mic while you "
             "talk. It runs on this PC and works with every app and every voice."))
@@ -251,22 +258,33 @@ class CleanMicPanel(QWidget):
     def is_on(self) -> bool:
         return self.b_on.isChecked()
 
-    def set_on(self, on: bool, by_voice: bool = False):
-        """Switched from elsewhere (the status bar's chip): as if the switch was flipped.
-        `by_voice`: a voice going on switched it on (VoicePanel._clean_with_voice), so it
-        goes off again with the voice; switched any other way, it's yours and stays."""
+    def set_on(self, on: bool):
+        """Switched from elsewhere (the tray, Bun's Discord set-up): as if the switch was
+        flipped, without the question (ask_off first, where a person switches it off)."""
         if self.ok and on != self.is_on():
-            self._by_voice_next = by_voice
-            self.b_on.setChecked(on)
+            self._quiet = True
+            try:
+                self.b_on.setChecked(on)
+            finally:
+                self._quiet = False
 
-    def by_voice(self) -> bool:
-        """On only because a voice went on (nobody switched it since)."""
-        return self.is_on() and self.s["by_voice"]
+    def ask_off(self, parent: QWidget | None = None) -> bool:
+        """Switching it off by hand: what that does, Keep it on or Turn off anyway. True to
+        turn it off."""
+        from soundboard.ui.kit import modalframe
+        return modalframe.confirm(parent or self.window(), _("Turn off Clean mic?"), _(
+            "Without it, everyone you talk to hears the noise around you: fans, keyboard "
+            "clicks, a TV, people talking in the room. Only turn it off if your mic or chat "
+            "app already cleans your voice."),
+            _("Turn off anyway"), danger=True, cancel=_("Keep it on"))
 
     def _toggle(self, on: bool):
+        if not on and not self._quiet and not self.ask_off():
+            self.b_on.blockSignals(True)   # kept on: as if it was never clicked
+            self.b_on.setChecked(True)
+            self.b_on.blockSignals(False)
+            return
         self.s["on"] = on
-        self.s["by_voice"] = on and self._by_voice_next
-        self._by_voice_next = False
         self._apply()
         if on:
             usage.used("clean-mic")   # switched on (never how strong)

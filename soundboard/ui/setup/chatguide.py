@@ -49,9 +49,8 @@ def _warn() -> str:
 
 
 def clean_mic(mw):
-    """The Voice tab's Clean mic (voice.cleanmicpanel), or None: the tab switched off
-    (taboff.VoiceOff) or no Clean mic in this copy."""
-    clean = getattr(getattr(mw, "voice", None), "clean", None)
+    """The window's Clean mic (voice.cleanmicpanel), or None: no Clean mic in this copy."""
+    clean = getattr(mw, "clean_mic", None)
     return clean if getattr(clean, "ok", False) else None
 
 
@@ -62,9 +61,9 @@ def clean_mic_tip(mw=None) -> str:
     if clean is not None and clean.is_on():
         return _("<b>Clean mic</b> is on: it takes background noise out of your voice "
                  "instead, and never touches your sounds.")
-    return _("Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion "
-             "Board's <b>Voice</b> tab instead: it cleans your voice and never touches your "
-             "sounds.")
+    return _("Want the background noise gone anyway? Turn on <b>Clean mic</b> in Onion "
+             "Board's <b>Settings → Audio</b> instead: it cleans your voice and never touches "
+             "your sounds.")
 
 
 def _noise_on(s: discordcfg.Settings) -> bool:
@@ -94,12 +93,9 @@ def clean_mic_takes_over(mw, before: discordcfg.Settings) -> str:
 
 
 def open_clean_mic(mw):
-    """The Voice tab, on its Clean mic card."""
-    if not mw.tabctl.tab_on("voice"):
-        return
+    """Settings → Audio, on its Clean mic card."""
     usage.used("clean-mic-open")
-    mw.tabs.setCurrentWidget(mw.voice)
-    mw.voice._open_card("clean")
+    mw.setctl.open_audio("mic")   # (its card is right under Your mic)
 
 
 def _result_label() -> QLabel:

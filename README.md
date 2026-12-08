@@ -84,7 +84,7 @@ Then drag sounds onto the window, and right-click a pad to give it a hotkey.
 > [!TIP]
 > **In Discord** (*User Settings → Voice & Video*): set *Input Profile* to **Custom**, *Noise Suppression*
 > to **None** and turn *Echo Cancellation* off. Onion Board reads these and warns you if one is in the way.
-> For less background noise, switch on **Clean mic** on the *Voice* tab instead: it cleans your voice before
+> For less background noise, keep **Clean mic** on (*Settings → Audio*, on by default): it cleans your voice before
 > your sounds are added, so they aren't touched.
 
 <details>

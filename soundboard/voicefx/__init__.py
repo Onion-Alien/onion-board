@@ -181,7 +181,7 @@ def downloads(effects: dict) -> list[str]:
 # reading the new name shows Custom with the same effects, so nothing is lost)
 RENAMED = {"Female voice": "High voice"}
 # effects that were taken out, still found in older settings, saved voices and codes:
-# dropped quietly ("cleanup", Clean up my mic: Clean mic on the Voice tab does it now)
+# dropped quietly ("cleanup", Clean up my mic: Clean mic does it now)
 RETIRED = frozenset({"cleanup"})
 
 
@@ -354,6 +354,17 @@ class VoiceChain:
         effects = self._make(rate)
         return self._told(tuple(e for e in effects if id(e) not in running), _light,
                           keep=effects)
+
+    def voices_off(self):
+        """(UI thread.) The Voice tab went: every voice off (effects, the AI voice, the
+        listening tap, a replacement) and its loops let go. Clean mic stays as it is."""
+        self.tap = None
+        self.replace = False
+        self.source = None
+        self.source_fx = None
+        self.beds = None
+        self.errors.clear()
+        self.configure({})
 
     def set_clean(self, on: bool, strength: str = "normal", opts: dict | None = None):
         """(UI thread.) Clean mic on (at that strength, with cleanmic.options() `opts`)

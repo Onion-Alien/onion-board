@@ -140,9 +140,10 @@ class WindowTabs(WindowParts):
             return taboff.VoiceOff()
         if key == "voice":
             from soundboard.ui.voice.voicepanel import VoicePanel
-            v = VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech)
+            v = VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech,
+                           chain=self.voice_chain)
             v.fx_changed.connect(self._voice_fx_changed)
-            v.speech_changed.connect(lambda s: self.set_option("speech", s))
+            v.speech_changed.connect(self._speech_changed)
             v.clip_ready.connect(self.soundctl.on_clip)
             v.fx.hotkey_asked.connect(self.hkctl.set_voice_hotkey)
             v.share_asked.connect(self.share_voice)
@@ -166,7 +167,6 @@ class WindowTabs(WindowParts):
             v.fx.renamed.connect(self.hkctl.voice_renamed)
             v.fx.keys = dict(self.cfg.voice_hotkeys)
             v.board_sounds = lambda: self.cfg.sounds   # the Background's "from my board"
-            v.clean_with_voice = lambda: self.cfg.clean_with_voice
             v.board_changed()
             v.room_changed.connect(self.fitctl.voice_room_changed)
             v.live_tabs_changed.connect(self.fitctl.voice_room_changed)

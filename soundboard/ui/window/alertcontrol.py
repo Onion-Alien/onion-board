@@ -59,8 +59,9 @@ def clean_mic_note(rich: bool = True) -> str:
     if not cleanmic.available():
         return ""
     if rich:
-        return _("Onion Board's <b>Clean mic</b> (Voice tab) takes out the noise instead.")
-    return _("Onion Board's Clean mic (Voice tab) takes out the noise instead.")
+        return _("Onion Board's <b>Clean mic</b> (Settings → Audio) takes out the noise "
+                 "instead.")
+    return _("Onion Board's Clean mic (Settings → Audio) takes out the noise instead.")
 
 
 DISCORD_QUIT_S = 4.0   # the longest quitting waits for Discord's settings to be put back

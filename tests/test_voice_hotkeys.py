@@ -98,16 +98,37 @@ def test_tray_favorites_has_a_menu_per_kind_and_shows_whats_on(window, monkeypat
     assert not fx.btn_power.isChecked() and now["ai"] is None
 
 
-def test_tray_menu_clean_mic_toggles(window):
+def test_tray_menu_clean_mic_toggles(window, monkeypatch):
+    """The tray's Clean mic: on at once; off only after "Turn off Clean mic?" says yes.
+    It's there with the Voice tab switched off too (Clean mic is a setting now)."""
     w = window
-    clean = w.voice.clean
-    if not clean.ok:
-        return
-    was = clean.is_on()
+    clean = w.clean_mic
+    monkeypatch.setattr(clean, "ok", True)    # as if RNNoise were there
+    monkeypatch.setattr(clean, "_apply", lambda: None)
+    answer = []
+    monkeypatch.setattr(clean, "ask_off", lambda parent=None: answer.pop(0))
+    clean.set_on(False)
     rows, _favs, _inner = _tray(w)
     rows["Clean mic"].trigger()
-    assert clean.is_on() != was
-    clean.set_on(was)
+    assert clean.is_on()
+    answer.append(False)                      # Keep it on
+    rows, _favs, _inner = _tray(w)
+    rows["Clean mic"].trigger()
+    assert clean.is_on() and not answer
+    answer.append(True)                       # Turn off anyway
+    rows, _favs, _inner = _tray(w)
+    rows["Clean mic"].trigger()
+    assert not clean.is_on()
+    w.tabctl.set_tab_on("voice", False)
+    try:
+        w._tray_voices = QMenu()
+        w._fill_tray_voices()
+        texts = [a.text() for a in w._tray_voices.actions() if not a.isSeparator()]
+        assert texts == ["Clean mic", "The Voice tab is switched off"]
+        w._tray_voices.actions()[0].trigger()   # still works: on again
+        assert clean.is_on()
+    finally:
+        w.tabctl.set_tab_on("voice", True)
 
 
 def test_tray_menu_without_favorites_says_how(window, monkeypatch):

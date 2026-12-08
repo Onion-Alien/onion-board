@@ -528,22 +528,8 @@ def test_voice_lines_switch_off_and_back_on_from_the_card(window, qapp, monkeypa
     qapp.processEvents()
     assert not voice.fx.btn_power.isChecked() and line("fx")[1] is None
     assert "fx" not in voice.paused_keys()
-    # Clean mic: as if RNNoise were there (not on a test PC); what it does to the sound
-    # isn't what this is about
-    monkeypatch.setattr(voice.clean, "ok", True)
-    monkeypatch.setattr(voice.clean, "_apply", lambda: None)
-    voice.clean.set_on(True)
-    qapp.processEvents()
-    window.netctl._net_follow()
-    QTest.mouseClick(line("clean")[0], Qt.MouseButton.LeftButton)
-    qapp.processEvents()
-    assert not voice.clean.is_on() and line("clean")[1].tone == "error"
-    QTest.mouseClick(line("clean")[0], Qt.MouseButton.LeftButton)
-    qapp.processEvents()
-    assert voice.clean.is_on() and line("clean")[1].tone == "ok"
-    window.netctl.remove_voice("clean")
-    qapp.processEvents()
-    assert not voice.clean.is_on() and line("clean")[1] is None
+    # (Clean mic has no line here: it's a setting, Settings → Audio, not a voice)
+    assert line("clean")[1] is None
 
 
 def test_stop_all_takes_the_voice_lines_off_the_card(window, qapp):  # noqa: F811
@@ -579,7 +565,7 @@ def test_stop_all_takes_the_voice_lines_off_the_card(window, qapp):  # noqa: F81
     assert not voice.fx.picked.isHidden() and voice.fx._paused   # its bar stays, paused
 
 
-@pytest.mark.parametrize("key", ["fx", "ai", "speak", "clean"])
+@pytest.mark.parametrize("key", ["fx", "ai", "speak"])
 def test_voice_line_remove_takes_a_paused_voice_off_the_card_and_its_bar(
         window, qapp, monkeypatch, key):  # noqa: F811
     """Remove on a Voice tab's line, playing or paused (from the line or its bar's
@@ -592,8 +578,7 @@ def test_voice_line_remove_takes_a_paused_voice_off_the_card_and_its_bar(
     window.rail.set_open(True)
     voice = window.voice
     bar_key = {"speak": "lang"}.get(key, key)
-    panel = {"clean": voice.clean_bar, "fx": voice.fx, "ai": voice.ai,
-             "lang": voice.lang_bar}[bar_key]
+    panel = {"fx": voice.fx, "ai": voice.ai, "lang": voice.lang_bar}[bar_key]
     if key == "speak":   # German, read by its own voice (not a real helper in a test)
         _ready(monkeypatch, {"de"})
         monkeypatch.setattr("soundboard.speech.spoken.heard", lambda: True)
@@ -602,9 +587,6 @@ def test_voice_line_remove_takes_a_paused_voice_off_the_card_and_its_bar(
         s.voices_need = ""
         monkeypatch.setattr(s.ctl, "start_live", lambda *a, **k: None)
         monkeypatch.setattr(s.ctl.tts, "voice_for", lambda lang, prefer="": "piper:" + lang)
-    elif key == "clean":   # as if RNNoise were there
-        monkeypatch.setattr(voice.clean, "ok", True)
-        monkeypatch.setattr(voice.clean, "_apply", lambda: None)
 
     def turn_on():
         if key == "fx":
@@ -615,10 +597,8 @@ def test_voice_line_remove_takes_a_paused_voice_off_the_card_and_its_bar(
             voice.ai.b_start.blockSignals(False)
             voice.ai.show_picked_row()
             voice._emit_active()
-        elif key == "speak":
-            voice.speech.set_language("de")
         else:
-            voice.clean.set_on(True)
+            voice.speech.set_language("de")
         window.netctl._net_follow()
         qapp.processEvents()
 

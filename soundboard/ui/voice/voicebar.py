@@ -1,9 +1,8 @@
 """A voice's bar for a voice without a cards panel of its own to carry one (the
-computer voice, Clean mic): the same as the voice changer's and the AI voice's bars,
-pinned under the Voice tab's cards while it's on. Its picture, its name and what kind of
-voice it is, Effects (the voice changer's pop-up: one list for every bar; none for Clean
-mic, which isn't a voice) and Edit voice; the Voice tab adds the pause and stop
-(VoicePanel._make_bar_controls).
+computer voice): the same as the voice changer's and the AI voice's bars, pinned under
+the Voice tab's cards while it's on. Its picture, its name and what kind of voice it is,
+Effects (the voice changer's pop-up: one list for every bar) and Edit voice; the Voice
+tab adds the pause and stop (VoicePanel._make_bar_controls).
 
 It has what VoicePanel reads from a barred panel (`picked`, `picked_box`,
 `picked_pic`, `picked_name`, `show_picked_row`, `set_paused`, `layout()`: the card it

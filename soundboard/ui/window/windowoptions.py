@@ -41,6 +41,17 @@ class WindowOptions(WindowParts):
         else:
             self._save_later()
 
+    def _clean_mic_changed(self, s: dict):
+        """Clean mic's settings, kept with the speech settings (as before it left the
+        Voice tab, so older versions find them where they look)."""
+        speech = self.cfg.speech if isinstance(self.cfg.speech, dict) else {}
+        self.set_option("speech", {**speech, "clean": dict(s)})
+
+    def _speech_changed(self, s: dict):
+        """The Voice tab's speech settings: Clean mic's are the window's own (its copy
+        there is from when the tab was made)."""
+        self.set_option("speech", {**s, "clean": dict(self.clean_mic.s)})
+
     def light_voice_on(self) -> bool:
         """Use less CPU for the voice features: the switch's choice, or lite mode's."""
         c = self.cfg.light_voice

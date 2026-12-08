@@ -1,8 +1,8 @@
-"""The Voice tab: lays out its cards (Clean mic, voice changer, AI voices, Languages)
-and the tab's bottom bar.
+"""The Voice tab: lays out its cards (voice changer, AI voices, Languages) and the tab's
+bottom bar. (Clean mic is the main window's, in Settings → Audio: it runs before them.)
 
-The cards live in their own files: `CleanMicPanel` (cleanmicpanel.py), `VoiceFxPanel`
-(voicefxpanel.py), `SpeechPanel` (speechpanel.py) and `AiVoicePanel` (aivoicepanel.py).
+The cards live in their own files: `VoiceFxPanel` (voicefxpanel.py), `SpeechPanel`
+(speechpanel.py) and `AiVoicePanel` (aivoicepanel.py).
 `VoicePanel` owns the chain wiring between them. Its methods live in four mixins beside
 it: `voicecombos` (My voice combos), `voiceswitch` (voices on and off), `voicecards` (the
 cards, tabs and status chips) and `voiceaddons` (finding add-ons, custom voices).
@@ -88,19 +88,17 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.chk_light.setChecked(bool(on))
         self.chk_light.blockSignals(False)
 
-    def __init__(self, engine, fx_spec: dict | None = None, speech: dict | None = None):
+    def __init__(self, engine, fx_spec: dict | None = None, speech: dict | None = None,
+                 chain: voicefx.VoiceChain | None = None):
+        """`chain`: the main window's (Clean mic runs on it too); without one, its own."""
         super().__init__()
         self.engine = engine
         self._active = None              # last is_active() sent out (active_changed)
         # the warning shown (_show_problem): its panel is made further down, but a
         # signal can already flip the voice on while the tab is still being built
         self._oops_for = ""
-        # Clean mic goes on with a voice unless Settings > Audio says not to (set by the
-        # main window), and the voices that were on when it last looked (_clean_with_voice;
-        # None while the tab is built or Undo puts the voices back: nothing was picked)
-        self.clean_with_voice: Callable[[], bool] = lambda: True
-        self._voices_seen: dict | None = None
-        self.chain = voicefx.VoiceChain()
+        self._own_chain = chain is None
+        self.chain = chain if chain is not None else voicefx.VoiceChain()
         engine.voice_chain = self.chain
         # the Background's loops (changed built-in sounds, board sounds), made on a
         # worker and handed straight to the chain
@@ -124,7 +122,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         # the ones Stop all turned off: remembered for Voices ON, but not left on the On
         # Air card in red
         self._stopped: set[str] = set()
-        self._stopping_all = False   # Stop all at work: Clean mic stays (_clean_with_voice)
+        self._stopping_all = False   # Stop all at work
         # the voice changer's ✕: ON won't turn its picked voice on until it's on again
         self._fx_forgot = False
         self._switching = False          # set_voices / toggle_one at work (_update_bar)
@@ -208,25 +206,6 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         # My voice combos: under the tabs, so it's there whichever part is showing
         self.setups = voicesetups.Store()   # (its bar is placed once the panels are made)
         outer.addWidget(scroll, 1)
-
-        # Clean mic, the first tab: noise out of your mic before any voice. Unlike the
-        # voices it stays on from last time: it doesn't change who you sound like
-        from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
-        self.clean = CleanMicPanel(self.chain, engine,
-                                   speech.get("clean") if isinstance(speech, dict) else None)
-        self.clean.changed.connect(self._clean_changed)
-        self.clean.live_changed.connect(self._clean_live)
-        self._section("clean", self.clean, self.clean.title, self.clean.head)
-        # its bar, as a voice's: its preset by name, and Edit for its Mic settings (no
-        # Effects: it isn't a voice). Its pause turns it off with the bar kept, dimmed
-        from soundboard.ui.voice.voicebar import VoiceBar
-        self.clean_bar = VoiceBar(self.clean, self.clean.is_on, effects=False)
-        self.clean_bar.btn_tweak.setText(_("Edit"))   # (not a voice: "Edit voice" was wrong)
-        self.clean_bar.btn_tweak.setToolTip(_("Input volume, sensitivity, noise suppression "
-                                              "and gain control"))
-        self.clean_bar.edit_wanted.connect(self._edit_clean)
-        self._clean_paused = False
-        self._show_clean_bar()
 
         # the voice changer. It always starts off (the voice you picked is kept):
         # left on from last time, it changed your mic the moment the app opened.
@@ -409,7 +388,6 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         # a flip while the tab was built (the loading screen runs queued signals during
         # its imports) came before the warning's panel: show what applies now
         self._refresh_problem(activating=bool(self._active))
-        self._voices_seen = self._voices_now()
 
         # the voice changer's mic meter (only while the tab is showing)
         self._meter_timer = QTimer(self)
@@ -447,9 +425,9 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         return [(50, "w", r.hide(self.speech.say_stop))]
 
     def _barred(self):
-        """The cards with a picked voice's bar: (tab key, panel). Clean mic's first, as
-        the sound goes through it."""
-        bars = (("clean", self.clean_bar), ("fx", self.fx), ("ai", self.ai))
+        """The cards with a picked voice's bar: (tab key, panel), as the sound goes
+        through them."""
+        bars = (("fx", self.fx), ("ai", self.ai))
         lang = getattr(self, "lang_bar", None)   # (made after the other cards)
         return bars + (("lang", lang),) if lang is not None else bars
 
@@ -558,11 +536,13 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         """Closing the app, or the tab switched off in Settings > Tabs. A download or
         install still running finishes quietly (busy.emit) or, a translation, stops."""
         self._meter_timer.stop()
-        self.clean.shutdown()
         if getattr(self, "recordings", None) is not None:
             self.recordings.shutdown()
         self.speech.installs._dl_cancel = True
         self.ai.shutdown()
         self.controller.shutdown()
         self.backdrop.close()
-        self.engine.voice_chain = None
+        if self._own_chain:
+            self.engine.voice_chain = None
+        else:   # the window's: Clean mic goes on cleaning, the voices are gone
+            self.chain.voices_off()

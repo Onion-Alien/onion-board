@@ -5,9 +5,9 @@ have a way out.
 **Discord mode** on: Discord's own filters are off, so sounds and voice effects get through
 (chatguide.DiscordSetUp). Off: they're back the way you talk (discordtalk.restore).
 Discord only takes either while it's closed: open, it's asked first, closed, and opened
-again. **Clean mic** is the Voice tab's own switch: with Discord's filters off, it takes the
-background noise out of your voice instead. **Headphones or speakers** is what you hear
-calls on (config hear_on, the same tiles as Settings → Audio): only headphones turn
+again. **Clean mic** is the window's own switch (Settings → Audio): with Discord's filters
+off, it takes the background noise out of your voice instead. **Headphones or speakers** is
+what you hear calls on (config hear_on, the same tiles as Settings → Audio): only headphones turn
 Discord's echo cancellation off. The tick is `cfg.discord_restore`: Discord
 mode goes off by itself when Onion Board closes (AlertControl.discord_quit).
 
@@ -205,7 +205,7 @@ class DiscordCard(QObject):
         self.chk_off.blockSignals(False)
 
     def _refresh_clean(self, mode_on: bool):
-        """Clean mic's row: none without the Voice tab or the cleaner (chatguide.clean_mic)."""
+        """Clean mic's row: none without the cleaner (chatguide.clean_mic)."""
         clean = chatguide.clean_mic(self.mw)
         self.clean_row.setVisible(clean is not None)
         if clean is None:
@@ -250,7 +250,7 @@ class DiscordCard(QObject):
     # ------------------------------------------------------------------ the switches
     def _clean_clicked(self, on: bool):
         clean = chatguide.clean_mic(self.mw)
-        if clean is not None:
+        if clean is not None and (on or clean.ask_off(self.mw)):   # (asked: kept on)
             clean.set_on(on)
         self.refresh()
 

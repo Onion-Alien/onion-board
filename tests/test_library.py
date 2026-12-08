@@ -386,6 +386,7 @@ def test_clean_up_my_mic_moves_to_clean_mic_once_for_voice_changer_users():
     whoever used the voice changer gets Clean mic on (Normal) once; nobody else."""
     old = library.Config().to_raw()
     old.pop("clean_moved")
+    old["clean_on"] = True   # (Clean mic on for everyone: test_clean_mic_default.py)
     NORMAL = {"on": True, "strength": "normal"}
 
     def clean(voice_fx, speech=None):

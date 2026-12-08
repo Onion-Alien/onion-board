@@ -36,7 +36,8 @@ def test_off_hides_the_tab_and_on_builds_it_again(window):
         assert not isinstance(getattr(w, key), cls)
         assert not w.tabs.isTabVisible(i)
         assert key in w.cfg.tabs_off
-    assert w.engine.voice_chain is None        # the voice chain went with the tab
+    # the voices went with the tab; the chain stays for Clean mic (Settings → Audio)
+    assert w.engine.voice_chain is w.voice_chain and not w.voice_chain.changes_voice
     assert w.tabs.count() == len(TABS)    # every tab keeps its place
     for key, cls in REAL.items():
         w.tabctl.set_tab_on(key, True)
@@ -48,7 +49,7 @@ def test_off_hides_the_tab_and_on_builds_it_again(window):
         # no description on hover: just the name, and only while the tab is icon-only
         assert w.tabs.tabToolTip(i) in ("", TABS[i][0])
     assert w.cfg.tabs_off == []
-    assert w.engine.voice_chain is w.voice.chain
+    assert w.engine.voice_chain is w.voice_chain is w.voice.chain
 
 
 def test_switching_tabs_doesnt_write_the_settings_each_time(window):
@@ -115,7 +116,7 @@ def test_a_switched_off_tab_is_never_built(qapp, app_dir, monkeypatch):
         assert w.tabs.isTabVisible(w.tabs.currentIndex())   # not the saved, hidden one
         assert [w.tabs.isTabVisible(i) for i in range(w.tabs.count())] == [
             True, False, False, False, False, True, False, False]
-        assert w.engine.voice_chain is None
+        assert w.engine.voice_chain is w.voice_chain and not w.voice_chain.changes_voice
     finally:
         w.close()
         w.soundctl._load_thread.join(15)
@@ -321,7 +322,7 @@ def test_importing_settings_switches_the_tabs_live(window, qapp):
     assert isinstance(window.voice, taboff.VoiceOff)
     assert not isinstance(window.radio, RadioTab)
     assert not window.tabs.isTabVisible(TAB_INDEX["voice"])
-    assert window.engine.voice_chain is None
+    assert window.engine.voice_chain is window.voice_chain   # (kept: Clean mic)
     window.impctl._apply_backup_settings({"tabs_off": []})
     assert isinstance(window.radio, taboff.TabLoading)   # made when it's first opened
     window.tabctl.load_tab("radio")
@@ -449,13 +450,13 @@ def test_off_on_cycles_leave_nothing_behind(window, qapp, fake_watch):
             if key == "triggers":
                 calls.append(w.triggers.panel.calls)
             w.tabctl.set_tab_on(key, False)
-            assert w.engine.voice_chain is (None if key == "voice" else w.voice.chain)
+            assert w.engine.voice_chain is w.voice_chain   # (Clean mic's: never goes)
             w.tabctl.set_tab_on(key, True)
             w.tabctl.load_tab(key)   # (Radio, Apps, Store, Pocket: as if opened)
             assert isinstance(getattr(w, key), REAL[key])
             if key == "triggers":   # switched back on: Onion Watch is loaded again at once
                 assert not w.triggers.pending and w.triggers.panel is not None
-        assert w.engine.voice_chain is w.voice.chain
+        assert w.engine.voice_chain is w.voice_chain is w.voice.chain
         assert w.triggers.panel is not None
         assert counts() == before
     assert len(calls) == 4 and all("shutdown" in c for c in calls)
@@ -500,12 +501,12 @@ def test_off_from_the_start_then_on_and_off_again(qapp, app_dir, monkeypatch, fa
                     w.tabctl.load_tab(key)
                 assert isinstance(getattr(w, key), cls)
                 assert w.tabs.isTabVisible(TAB_INDEX[key])
-            assert w.engine.voice_chain is w.voice.chain
+            assert w.engine.voice_chain is w.voice_chain is w.voice.chain
             assert not w.triggers.pending   # switched on: Onion Watch loads at once
             assert w.triggers.panel is not None
             for key in REAL:
                 w.tabctl.set_tab_on(key, False)
-            assert w.engine.voice_chain is None
+            assert w.engine.voice_chain is w.voice_chain and not w.voice_chain.changes_voice
             assert len(w.fitctl._fit.steps) == steps
         w.resize(500, 400)
         w.fitctl._refit()
@@ -641,7 +642,7 @@ def test_a_small_window_and_setup_leave_nothing_collapsed_for_good(window, qapp,
     w.resize(1700, 950)
     w.show()
     w.tabs.setCurrentIndex(TAB_INDEX["voice"])
-    bar = w.voice.clean_bar
+    bar = w.voice.lang_bar
     monkeypatch.setattr(bar, "_is_on", lambda: True)
     bar.show_picked_row(True)
     process_events(qapp, lambda: False, 0.3)

@@ -486,6 +486,7 @@ class Config:
     duck_on: bool = False     # older versions switch ducking on once unless this is set
     duck_off: bool = False    # the old -12 dB default went back to Off once (from_raw)
     clean_moved: bool = False   # Clean up my mic moved to Clean mic once (from_raw)
+    clean_on: bool = False   # Clean mic switched on once, when it became the default (from_raw)
     mic_gate: bool = False    # mute your mic while a sound plays (only the sound goes out)
     discord_restore: bool = True   # put Discord back for talking on quit (discordtalk)
     discord_off: bool = False   # Discord mode switched off on purpose: no Fix Discord bar
@@ -508,8 +509,8 @@ class Config:
     list_rows: str = "medium"  # the list view's row height: LIST_ROWS
     app_card_width: int = 300
     app_view: str = "grid"     # the Apps tab: cards or a list (PAD_VIEWS)
-    # Clean mic switches on whenever a voice is turned on (Settings > Audio). Older
-    # versions keep it untouched
+    # Clean mic switched on with a voice (Settings > Audio). No longer used (Clean mic is
+    # always on now, unless it's switched off); kept so an older version finds it
     clean_with_voice: bool = True
     app_clip_height: int = 0   # saved clips: 0 fits the rows, otherwise the dragged height
     app_clip_group: str = "app"   # saved clips grouped by app, day, or newest first
@@ -859,6 +860,7 @@ class Config:
         cfg.duck_on = True
         cfg.duck_off = True
         cfg.clean_moved = True
+        cfg.clean_on = True
         # a plain soundboard first; + More tabs adds them ("chat": the removed Chat tab, so
         # 2.3.0 / 2.3.1 opening this config keep it hidden)
         cfg.tabs_off = [*BASIC_TABS_OFF, "chat"]
@@ -958,6 +960,9 @@ class Config:
         if not raw.get("clean_moved"):
             _move_clean_up(raw)
             raw["clean_moved"] = True
+        if not raw.get("clean_on"):
+            _clean_on(raw)
+            raw["clean_on"] = True
         _rename_theme(raw, "Barbie", "Bubblegum")   # the pink theme's old name
         sounds = []
         blank = SoundMeta(id="", name="", file="")
@@ -1217,6 +1222,19 @@ def _move_clean_up(raw: dict) -> None:
         return
     raw["speech"] = {**(speech if isinstance(speech, dict) else {}),
                      "clean": {"on": True, "strength": "normal"}}
+
+
+def _clean_on(raw: dict) -> None:
+    """Once: Clean mic became the default, on for everyone. Switched off before, it goes
+    on too: it used to go off by itself whenever a voice did, and turning it off never
+    said what that does, so an old "off" isn't a choice made knowing that. Its strength
+    and mic settings stay as they were; switched off from now on, it stays off."""
+    speech = raw.get("speech")
+    if not isinstance(speech, dict):
+        return   # (nothing saved: clean_settings starts it on)
+    clean = speech.get("clean")
+    if isinstance(clean, dict):
+        speech["clean"] = {**clean, "on": True, "by_voice": False}
 
 
 def _migrate_1_to_2(raw: dict) -> dict:

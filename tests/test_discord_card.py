@@ -17,12 +17,17 @@ FILTERS_OFF = discordcfg.Settings("Discord", "CUSTOM", False, False, False, Fals
 
 
 class Clean:
-    """The Voice tab's Clean mic, as far as the card cares."""
+    """The window's Clean mic, as far as the card cares."""
     ok = True
 
     def __init__(self):
         self.on = False
         self.live_changed = _Signal()
+        self.answer, self.asked = True, 0   # "Turn off Clean mic?": what's clicked
+
+    def ask_off(self, parent=None):
+        self.asked += 1
+        return self.answer
 
     def is_on(self):
         return self.on
@@ -157,14 +162,19 @@ def test_no_fix_discord_bar_once_switched_off_on_purpose(window, card):  # noqa:
 
 def test_clean_mic_row(window, card, monkeypatch):  # noqa: F811
     show(window, FILTERS_OFF)
-    assert card.clean_row.isHidden()   # no Voice tab or no cleaner: no row
+    assert card.clean_row.isHidden()   # no cleaner: no row
     clean = Clean()
     monkeypatch.setattr(chatguide, "clean_mic", lambda mw: clean)
     card.refresh()
     assert not card.clean_row.isHidden() and "Recommended" in card.clean_why.text()
     card.clean.click()
-    assert clean.on and "Recommended" not in card.clean_why.text()
-    clean.on = False
+    assert clean.on and "Recommended" not in card.clean_why.text() and not clean.asked
+    clean.answer = False
+    card.clean.click()                       # off: asked first, Keep it on
+    assert clean.asked == 1 and clean.on and card.clean.isChecked()
+    clean.answer = True
+    card.clean.click()                       # Turn off anyway
+    assert clean.asked == 2 and not clean.on
     show(window, FILTERS_ON)   # Discord's filter is doing the job
     assert "Recommended" not in card.clean_why.text()
 

@@ -273,7 +273,8 @@ def clean_settings(raw) -> dict:
     "light" | "normal" | "strong", "volume": 0-200 (%), "auto_sense": bool, "sense_db":
     -100-0, "agc": bool, "by_voice": bool (a voice going on switched it on: it goes off
     with the voice)}. (Versions before the ⚙ saved only on and strength, and drop the
-    rest; "off" there reads as Normal.)"""
+    rest; "off" there reads as Normal.) On unless it was switched off: nothing saved yet
+    (a new user) is on."""
     raw = raw if isinstance(raw, dict) else {}
     s = raw.get("strength")
 
@@ -282,7 +283,7 @@ def clean_settings(raw) -> dict:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not np.isfinite(v):
             return default
         return min(max(round(v), lo), hi)
-    return {"on": raw.get("on") is True, "strength": s if s in LEVELS else DEFAULT,
+    return {"on": raw.get("on") is not False, "strength": s if s in LEVELS else DEFAULT,
             "volume": num("volume", 0, VOLUME_MAX, 100),
             "auto_sense": raw.get("auto_sense") is not False,
             "sense_db": num("sense_db", SENSE_LO, 0, SENSE_DEFAULT),

@@ -89,13 +89,22 @@ class WindowLife(WindowParts):
         QApplication.setQuitOnLastWindowClosed(False)
 
     def _fill_tray_voices(self):
-        """The tray's Voice changer menu: Clean mic; Favorites, with the voices you
+        """The tray's Voice changer menu: Clean mic (the Voice tab on or not); Favorites,
+        with the voices you
         starred on the Voice tab in two menus, Voice changer and AI voices (one of
         each can be on: picking one swaps it, picking the ticked one turns it off);
         what's on now as plain rows; and the switch for the voices. Made each time it
         opens, so it's never out of date."""
         m = self._tray_voices
         m.clear()
+        clean = self.clean_mic
+        a = m.addAction(_("Clean mic"), lambda: (usage.used("tray-clean-mic"),
+                                                 self._tray_clean_mic(),
+                                                 self._sync_tray_voices()))
+        a.setCheckable(True)
+        a.setChecked(clean.is_on())
+        a.setEnabled(clean.ok)
+        rows = self._tray_rows = {"clean": a, "fx": [], "ai": []}
         fx = self.hkctl._voice_fx()
         if fx is None:
             m.addAction(_("The Voice tab is switched off")).setEnabled(False)
@@ -103,14 +112,6 @@ class WindowLife(WindowParts):
         ai = self.hkctl._ai_panel()
         ai_on = ai is not None and ai.is_on()
         ai_now = ai.current_voice() if ai is not None and ai_on else None
-        clean = self.voice.clean
-        a = m.addAction(_("Clean mic"), lambda: (usage.used("tray-clean-mic"),
-                                                 clean.set_on(not clean.is_on()),
-                                                 self._sync_tray_voices()))
-        a.setCheckable(True)
-        a.setChecked(clean.is_on())
-        a.setEnabled(clean.ok)
-        rows = self._tray_rows = {"clean": a, "fx": [], "ai": []}
         voices = fx.voice_names()
         favs = [n for n in fx.favorites if n in voices]
         ids = {vo["id"] for vo in ai.voices} if ai is not None else set()
@@ -151,6 +152,14 @@ class WindowLife(WindowParts):
             self._sync_tray_voices()))
         self._sync_tray_voices()
 
+    def _tray_clean_mic(self):
+        """The tray's Clean mic: on, or off once its question says so."""
+        clean = self.clean_mic
+        if not clean.is_on():
+            clean.set_on(True)
+        elif clean.ask_off(self):
+            clean.set_on(False)
+
     def _tray_voices_on(self) -> bool:
         fx, ai = self.hkctl._voice_fx(), self.hkctl._ai_panel()
         return bool(fx is not None and fx.btn_power.isChecked()) or bool(
@@ -178,11 +187,11 @@ class WindowLife(WindowParts):
         """The Voice changer menus' ticks and words as they are now: the menus stay open
         when a row is clicked, so they're brought up to date in place."""
         rows = getattr(self, "_tray_rows", None)
+        if rows:
+            rows["clean"].setChecked(self.clean_mic.is_on())
         fx, ai = self.hkctl._voice_fx(), self.hkctl._ai_panel()
         if not rows or fx is None:
             return
-        clean = self.voice.clean
-        rows["clean"].setChecked(clean.is_on())
         fx_on = fx.btn_power.isChecked()
         ai_on = ai is not None and ai.is_on()
         ai_now = ai.current_voice() if ai is not None and ai_on else None
