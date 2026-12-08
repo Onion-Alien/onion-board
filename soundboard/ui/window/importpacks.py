@@ -131,7 +131,8 @@ class PackImport(_Ctl):
         if self._packs_page is dlg:
             self._packs_page = None
             mw._content.currentChanged.disconnect(self._packs_watch)
-        had_focus = dlg.isAncestorOf(mw.focusWidget()) if mw.focusWidget() else False
+        had_focus = dlg.had_focus or (
+            dlg.isAncestorOf(mw.focusWidget()) if mw.focusWidget() else False)
         if mw._content.currentWidget() is dlg:
             mw._content.setCurrentWidget(mw._tabs_area)
         mw._content.removeWidget(dlg)
