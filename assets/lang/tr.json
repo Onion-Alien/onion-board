@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "En fazla {hi:g} yarım ton daha ince ya da kalın",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "En fazla {redline:g}x hız ve {hi:g} yarım ton daha ince ya da kalın",
   "In your Favorites. Press {key} to take it out.": "Favorilerinde. Çıkarmak için {key} tuşuna bas.",
-  "Press {key} to add it to your Favorites.": "Favorilere eklemek için {key} tuşuna bas."
+  "Press {key} to add it to your Favorites.": "Favorilere eklemek için {key} tuşuna bas.",
+  "Copy to category": "Kategoriye kopyala"
 }

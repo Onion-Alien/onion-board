@@ -5944,5 +5944,6 @@
   "Up to {hi:g} st higher or lower": "Ton cu până la {hi:g} st mai sus sau mai jos",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Până la viteza {redline:g}x și ton cu {hi:g} st mai sus sau mai jos",
   "In your Favorites. Press {key} to take it out.": "Este în Favorite. Apasă {key} ca s-o scoți.",
-  "Press {key} to add it to your Favorites.": "Apasă {key} ca s-o adaugi la Favorite."
+  "Press {key} to add it to your Favorites.": "Apasă {key} ca s-o adaugi la Favorite.",
+  "Copy to category": "Copiază în categorie"
 }

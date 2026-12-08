@@ -5712,5 +5712,6 @@
   "Up to {hi:g} st higher or lower": "피치는 위아래로 {hi:g} 반음까지",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "최대 {redline:g}배속, 피치는 위아래로 {hi:g} 반음까지",
   "In your Favorites. Press {key} to take it out.": "즐겨찾기에 있어요. {key} 키를 누르면 빠져요.",
-  "Press {key} to add it to your Favorites.": "{key} 키를 누르면 즐겨찾기에 추가돼요."
+  "Press {key} to add it to your Favorites.": "{key} 키를 누르면 즐겨찾기에 추가돼요.",
+  "Copy to category": "카테고리에 복사"
 }

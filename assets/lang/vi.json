@@ -5712,5 +5712,6 @@
   "Up to {hi:g} st higher or lower": "Cao độ lên hoặc xuống tối đa {hi:g} st",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tốc độ đến {redline:g}x và cao độ lên hoặc xuống {hi:g} st",
   "In your Favorites. Press {key} to take it out.": "Đang trong Yêu thích. Nhấn {key} để bỏ ra.",
-  "Press {key} to add it to your Favorites.": "Nhấn {key} để thêm vào Yêu thích."
+  "Press {key} to add it to your Favorites.": "Nhấn {key} để thêm vào Yêu thích.",
+  "Copy to category": "Sao chép vào danh mục"
 }

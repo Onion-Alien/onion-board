@@ -37,6 +37,48 @@ def test_moving_from_all_only_adds(window):
     assert window.meta("s2").tags == ["lol"]
 
 
+def test_menu_move_from_all_leaves_every_other_category_and_undo_puts_it_back(
+        window, monkeypatch):
+    window.cfg.categories.append("memes")
+    window.cfg.subcategories = {"test": ["a"]}
+    window.meta("s0").tags = ["test", "test / a", "memes"]
+    toasts = []
+    monkeypatch.setattr(window, "toast", lambda *a, **kw: toasts.append((a, kw)))
+    window.catctl.set_category("")
+    window.catctl.move_to_category(["s0"], "lol", undo=True, everywhere=True)
+    assert window.meta("s0").tags == ["lol"]
+    assert toasts[-1][0][0].startswith("Moved")
+    toasts[-1][1]["action"][1]()   # Undo
+    assert window.meta("s0").tags == ["test", "test / a", "memes"]
+
+
+def test_copy_keeps_the_sound_where_it_is(window):
+    window.catctl.set_category("test")
+    window.catctl.move_to_category(["s0"], "lol", copy=True)
+    assert window.meta("s0").tags == ["test", "lol"]
+
+
+def test_pad_menu_has_move_and_copy(window, monkeypatch):
+    from PySide6.QtWidgets import QMenu
+    from soundboard.ui.window import padcontrol
+    window.catctl.set_category("")
+    pick = {}
+
+    class Shown(QMenu):   # Qt's own exec can't be patched on the class
+        def exec(self, *a):
+            cats = next(a for a in self.actions() if a.text() == "Categories").menu()
+            sub = next(a for a in cats.actions() if a.text() == pick["menu"]).menu()
+            return next(a for a in sub.actions() if a.text() == "lol")
+    monkeypatch.setattr(padcontrol, "QMenu", Shown)
+    pick["menu"] = "Copy to category"
+    window.padctl.pad_menu("s0", QPoint(0, 0))
+    assert window.meta("s0").tags == ["test", "lol"]
+    window.meta("s0").tags = ["test"]
+    pick["menu"] = "Move to category"
+    window.padctl.pad_menu("s0", QPoint(0, 0))
+    assert window.meta("s0").tags == ["lol"]
+
+
 def test_moving_takes_the_subcategories_along_and_ignores_the_same_category(window):
     window.cfg.subcategories = {"test": ["a"]}
     window.meta("s0").tags = ["test", "test / a"]

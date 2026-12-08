@@ -314,11 +314,20 @@ class PadSelection(QObject):
             menu.addSeparator()
         menu.addAction(icons.icon("plus"), _("New category"), self.new_category)
         if targets := [c for c in cfg.categories if c != cfg.category]:
-            mv = menu.addMenu(icons.icon("folder"), _("Move to category"))
-            for c in targets:
-                mv.addAction(icons.icon("tag"), c.replace("&", "&&"),
-                             lambda __=False, c=c: self.mw.catctl.move_to_category(
-                                 [x.id for x in self.sounds()], c))
+            for title, icon, copy, to in (
+                    (_("Move to category"), "folder", False, targets),
+                    # a copy only goes where they aren't all yet
+                    (_("Copy to category"), "copy", True,
+                     [c for c in targets if not all_in(c)])):
+                if not to:
+                    continue
+                sub = menu.addMenu(icons.icon(icon), title)
+                for c in to:
+                    sub.addAction(icons.icon("tag"), c.replace("&", "&&"),
+                                  lambda __=False, c=c, copy=copy:
+                                  self.mw.catctl.move_to_category(
+                                      [x.id for x in self.sounds()], c, undo=not copy,
+                                      copy=copy, everywhere=not copy))
 
     def _changed(self):
         for sid in self.picked:

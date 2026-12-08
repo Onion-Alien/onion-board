@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "Hanggang {hi:g} st pataas o pababa",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Hanggang {redline:g}x bilis at {hi:g} st pataas o pababa",
   "In your Favorites. Press {key} to take it out.": "Nasa Mga paborito mo. Pindutin ang {key} para alisin ito.",
-  "Press {key} to add it to your Favorites.": "Pindutin ang {key} para idagdag ito sa Mga paborito."
+  "Press {key} to add it to your Favorites.": "Pindutin ang {key} para idagdag ito sa Mga paborito.",
+  "Copy to category": "Kopyahin sa kategorya"
 }

@@ -5712,5 +5712,6 @@
   "Up to {hi:g} st higher or lower": "音调升降最多 {hi:g} 个半音",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "最高 {redline:g} 倍速，音调升降最多 {hi:g} 个半音",
   "In your Favorites. Press {key} to take it out.": "已在收藏中。按 {key} 移出。",
-  "Press {key} to add it to your Favorites.": "按 {key} 加入收藏。"
+  "Press {key} to add it to your Favorites.": "按 {key} 加入收藏。",
+  "Copy to category": "复制到分类"
 }

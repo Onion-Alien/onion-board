@@ -5944,5 +5944,6 @@
   "Up to {hi:g} st higher or lower": "Тон до {hi:g} пт выше или ниже",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x скорости и тон до {hi:g} пт выше или ниже",
   "In your Favorites. Press {key} to take it out.": "В Избранном. Нажми {key}, чтобы убрать.",
-  "Press {key} to add it to your Favorites.": "Нажми {key}, чтобы добавить в Избранное."
+  "Press {key} to add it to your Favorites.": "Нажми {key}, чтобы добавить в Избранное.",
+  "Copy to category": "Копировать в категорию"
 }

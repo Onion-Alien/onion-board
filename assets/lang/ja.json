@@ -5712,5 +5712,6 @@
   "Up to {hi:g} st higher or lower": "ピッチは上下 {hi:g} 半音まで",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "最大 {redline:g}倍速、ピッチは上下 {hi:g} 半音まで",
   "In your Favorites. Press {key} to take it out.": "お気に入りに入っています。{key} キーで外せます。",
-  "Press {key} to add it to your Favorites.": "{key} キーでお気に入りに追加できます。"
+  "Press {key} to add it to your Favorites.": "{key} キーでお気に入りに追加できます。",
+  "Copy to category": "カテゴリにコピー"
 }

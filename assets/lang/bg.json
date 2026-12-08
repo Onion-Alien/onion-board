@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "Тон до {hi:g} полутона по-високо или по-ниско",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x скорост и тон до {hi:g} пт по-високо или по-ниско",
   "In your Favorites. Press {key} to take it out.": "В Любими е. Натисни {key}, за да го махнеш.",
-  "Press {key} to add it to your Favorites.": "Натисни {key}, за да го добавиш в Любими."
+  "Press {key} to add it to your Favorites.": "Натисни {key}, за да го добавиш в Любими.",
+  "Copy to category": "Копиране в категория"
 }

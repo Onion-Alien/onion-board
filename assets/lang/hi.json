@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "पिच {hi:g} st तक ऊपर या नीचे",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "अधिकतम {redline:g}x स्पीड और पिच {hi:g} st ऊपर या नीचे",
   "In your Favorites. Press {key} to take it out.": "आपके पसंदीदा में है। हटाने के लिए {key} दबाएँ।",
-  "Press {key} to add it to your Favorites.": "पसंदीदा में जोड़ने के लिए {key} दबाएँ।"
+  "Press {key} to add it to your Favorites.": "पसंदीदा में जोड़ने के लिए {key} दबाएँ।",
+  "Copy to category": "श्रेणी में कॉपी करें"
 }
