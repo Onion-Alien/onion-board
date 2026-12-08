@@ -168,7 +168,7 @@ static const Field FIELDS[] = {
     {24, 8, false}, {32, 4, false}, {36, 4, false}, {40, 4, true}, {44, 4, true},
     {48, 4, false}, {52, 4, false}, {56, 8, false}, {64, 4, false}, {68, 4, false},
     {72, 8, false}, {80, 4, false}, {84, 4, false}, {88, 4, false},
-    {96, 8, false}, {104, 8, false},   // (not pad1 at 92: the fuzz build's fault switch)
+    {96, 8, false}, {104, 8, false}, {112, 4, false},   // (not pad1 at 92: the fuzz build's fault switch)
 };
 static const uint32_t NFIELDS = sizeof FIELDS / sizeof FIELDS[0];
 

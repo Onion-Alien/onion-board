@@ -4949,7 +4949,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "अपने माइक्रोफ़ोन पहले जैसे करें और Onion Board का ड्राइवर हटाएँ। साउंड सीधे आपके माइक में जाना बंद हो जाएँगे।",
   "Wait until the driver is done, then try again.": "ड्राइवर पूरा होने तक रुकें, फिर से कोशिश करें।",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "ड्राइवर की पुष्टि नहीं हो सकी। PC रीस्टार्ट करें, फिर ड्राइवर ठीक करें दोबारा आज़माएँ।",
-  "It comes off {mic}: the driver works on one mic at a time.": "यह {mic} से हट जाएगा: ड्राइवर एक समय में एक ही माइक पर चलता है।",
   "Driver removed": "ड्राइवर हट गया",
   "Driver reinstalled. Test it in your voice chat.": "ड्राइवर फिर से इंस्टॉल हो गया। इसे अपने वॉइस चैट में आज़माएँ।",
   "Driver removed from {mic}": "{mic} से ड्राइवर हट गया",

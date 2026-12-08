@@ -4855,7 +4855,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "マイクの設定を元に戻し、Onion Boardのドライバーを削除します。サウンドはマイクに直接送られなくなります。",
   "Wait until the driver is done, then try again.": "ドライバーが終わるまで待ってから、もう一度試してください。",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "ドライバーを確認できませんでした。PCを再起動して、もう一度「ドライバーを修復」を試してください。",
-  "It comes off {mic}: the driver works on one mic at a time.": "{mic}からは外れます。ドライバーは一度に1つのマイクでしか動作しません。",
   "Driver removed": "ドライバーを削除しました",
   "Driver reinstalled. Test it in your voice chat.": "ドライバーを再インストールしました。ボイスチャットで試してください。",
   "Driver removed from {mic}": "{mic}からドライバーを削除しました",

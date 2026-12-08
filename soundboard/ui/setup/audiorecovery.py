@@ -5,8 +5,8 @@ two mics can share a name, and one can be unplugged) as a row of its own: the mi
 name, where the mic effect stands on it, and each action it can take as a button,
 with nothing behind a menu. A mic with the effect gets its fix (update, or repair
 when Windows took it off), a clean reinstall and remove; a mic without it gets install
-and a clean-up of anything a cut-off set-up left. The effect sits on one mic at a time
-(they'd share one ring), so installing it on another mic says it moves there. While a
+and a clean-up of anything a cut-off set-up left. The effect can be on several mics
+(the board tells it which one it sends into: micring only_mic), and stays on each. While a
 fix runs, the setup guide's show plays under the list (ui/setup/setupshow.py: Bun builds a
 speaker, then it thumps and he cheers, or it goes BOOM)."""
 from __future__ import annotations
@@ -779,11 +779,6 @@ class RecoveryCard(QFrame):
         target = mic if mic["guid"] else None   # unlisted: the app's mic, by name
         lines = [explanation(action, name)]
         if target is not None and action in INSTALLS:
-            moved = [self.name_of(m) for m in self.mics
-                     if has_effect(m["state"]) and m is not mic]
-            if moved:
-                lines.append(_("It comes off {mic}: the driver works on one mic at a "
-                               "time.", mic=moved[0]))
             if mic["pa"] and mic["pa"] != self.mw.cfg.mic_device:
                 lines.append(_("Onion Board will send your sounds into {mic} from now on.",
                                mic=name))

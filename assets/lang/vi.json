@@ -4855,7 +4855,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Khôi phục micro và gỡ driver của Onion Board. Âm thanh sẽ không còn được gửi trực tiếp vào mic.",
   "Wait until the driver is done, then try again.": "Đợi driver xong rồi thử lại.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Không thể xác minh driver. Khởi động lại PC, rồi thử Sửa driver lần nữa.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Nó sẽ được gỡ khỏi {mic}: mỗi lúc driver chỉ chạy trên một mic.",
   "Driver removed": "Đã gỡ driver",
   "Driver reinstalled. Test it in your voice chat.": "Đã cài lại driver. Hãy thử trong voice chat.",
   "Driver removed from {mic}": "Đã gỡ driver khỏi {mic}",
