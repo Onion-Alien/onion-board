@@ -383,7 +383,6 @@
   "Up next": "Prossimo",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Prossimo: “{name}” (+{n} altri) · Ferma tutto svuota la coda",
   "Up next: “{name}” · Stop all clears the queue": "Prossimo: “{name}” · Ferma tutto svuota la coda",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Fino a {redline:g}x di velocità e ±{hi:g} st di tono",
   "Up to {value} minutes.": "Fino a {value} minuti.",
   "Update available": "Aggiornamento disponibile",
   "Update now": "Aggiorna ora",
@@ -2202,7 +2201,6 @@
   "Pitch and effects of the radio": "Tono ed effetti della radio",
   "The radio": "La radio",
   "Unlock silly pitch (±{hi:g} st)": "Sblocca il tono assurdo (±{hi:g} st)",
-  "Up to ±{hi:g} st pitch": "Fino a ±{hi:g} st di tono",
   "No language matches “{text}”": "Nessuna lingua corrisponde a “{text}”",
   "Pick the language Onion Board is shown in": "Scegli la lingua in cui viene mostrato Onion Board",
   "Search languages": "Cerca lingue",
@@ -5826,5 +5824,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Allena una voce IA con circa 10 minuti di clip, fai dire qualcosa a un suono con la voce di una clip di 10 secondi, o scarica 41 voci Kokoro e 100 voci Piper che leggono ciò che scrivi.",
   "Train, copy or download a voice": "Allena, copia o scarica una voce",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "I tuoi suoni, la radio e il microfono ora passano da un nuovo motore audio in C++: un gioco pesante o un PC più lento li interrompe molto meno, e l'app usa meno CPU e memoria.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Impostazioni → Archiviazione mostra quanto spazio occupano i tuoi suoni e ti fa impostare un limite, scegliere la qualità del suono e rimpicciolire i suoni che hai già."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Impostazioni → Archiviazione mostra quanto spazio occupano i tuoi suoni e ti fa impostare un limite, scegliere la qualità del suono e rimpicciolire i suoni che hai già.",
+  "Up to {hi:g} st higher or lower": "Fino a {hi:g} st più acuto o più grave",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Fino a {redline:g}x di velocità e {hi:g} st più acuto o più grave",
+  "In your Favorites. Press {key} to take it out.": "Nei tuoi Preferiti. Premi {key} per toglierla.",
+  "Press {key} to add it to your Favorites.": "Premi {key} per aggiungerla ai Preferiti."
 }

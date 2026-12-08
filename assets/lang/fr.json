@@ -383,7 +383,6 @@
   "Up next": "À suivre",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "À suivre : « {name} » (+{n} de plus) · Tout arrêter vide la file",
   "Up next: “{name}” · Stop all clears the queue": "À suivre : « {name} » · Tout arrêter vide la file",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Jusqu'à {redline:g}x de vitesse et ±{hi:g} dt de hauteur",
   "Up to {value} minutes.": "Jusqu'à {value} minutes.",
   "Update available": "Mise à jour disponible",
   "Update now": "Mettre à jour",
@@ -2202,7 +2201,6 @@
   "Pitch and effects of the radio": "Hauteur et effets de la radio",
   "The radio": "La radio",
   "Unlock silly pitch (±{hi:g} st)": "Débloquer la hauteur délirante (±{hi:g} dt)",
-  "Up to ±{hi:g} st pitch": "Jusqu'à ±{hi:g} dt de hauteur",
   "No language matches “{text}”": "Aucune langue ne correspond à « {text} »",
   "Pick the language Onion Board is shown in": "Choisis la langue d'affichage d'Onion Board",
   "Search languages": "Rechercher des langues",
@@ -5826,5 +5824,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Entraînez une voix IA avec environ 10 minutes d'extraits, faites dire un son avec la voix d'un extrait de 10 secondes, ou téléchargez 41 voix Kokoro et 100 voix Piper qui lisent ce que vous tapez.",
   "Train, copy or download a voice": "Entraîner, copier ou télécharger une voix",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Vos sons, la radio et votre micro passent maintenant par un nouveau moteur audio en C++ : un jeu gourmand ou un PC plus lent les coupe beaucoup moins, et l'appli utilise moins de CPU et de mémoire.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Paramètres → Stockage montre la place que prennent vos sons et vous permet de fixer une limite, choisir la qualité du son et réduire les sons que vous avez déjà."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Paramètres → Stockage montre la place que prennent vos sons et vous permet de fixer une limite, choisir la qualité du son et réduire les sons que vous avez déjà.",
+  "Up to {hi:g} st higher or lower": "Jusqu'à {hi:g} dt plus aigu ou plus grave",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Jusqu'à {redline:g}x de vitesse et {hi:g} dt plus aigu ou plus grave",
+  "In your Favorites. Press {key} to take it out.": "Dans tes Favoris. Appuie sur {key} pour la retirer.",
+  "Press {key} to add it to your Favorites.": "Appuie sur {key} pour l'ajouter à tes Favoris."
 }

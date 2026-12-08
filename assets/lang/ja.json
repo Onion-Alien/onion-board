@@ -403,7 +403,6 @@
   "Up next": "次に再生",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "次: 「{name}」（ほか {n} 件） · 「すべて停止」でキューを消去",
   "Up next: “{name}” · Stop all clears the queue": "次: 「{name}」 · 「すべて停止」でキューを消去",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "最大 {redline:g}倍速、ピッチ ±{hi:g} 半音",
   "Up to {value} minutes.": "最大 {value} 分。",
   "Update available": "アップデートがあります",
   "Update now": "今すぐ更新",
@@ -2187,7 +2186,6 @@
   "Pitch and effects of the radio": "ラジオのピッチとエフェクト",
   "The radio": "ラジオ",
   "Unlock silly pitch (±{hi:g} st)": "ありえないピッチを解除（±{hi:g} 半音）",
-  "Up to ±{hi:g} st pitch": "ピッチ最大 ±{hi:g} 半音",
   "No language matches “{text}”": "「{text}」に一致する言語はありません",
   "Pick the language Onion Board is shown in": "Onion Board の表示言語を選んでください",
   "Search languages": "言語を検索",
@@ -5710,5 +5708,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "約10分のクリップからAIボイスをトレーニングしたり、10秒のクリップの声でサウンドにしゃべらせたり、入力した文字を読み上げるKokoro 41種とPiper 100種の声をダウンロードできます。",
   "Train, copy or download a voice": "声をトレーニング、コピー、ダウンロード",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "サウンド、ラジオ、マイクが新しいC++オーディオエンジンで動くようになりました。重いゲームや遅めのPCでも途切れがぐっと減り、アプリのCPUとメモリの使用量も減ります。",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "設定 → ストレージで、サウンドが使っている容量を確認できます。上限の設定、音質の選択、今あるサウンドの縮小もここでできます。"
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "設定 → ストレージで、サウンドが使っている容量を確認できます。上限の設定、音質の選択、今あるサウンドの縮小もここでできます。",
+  "Up to {hi:g} st higher or lower": "ピッチは上下 {hi:g} 半音まで",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "最大 {redline:g}倍速、ピッチは上下 {hi:g} 半音まで",
+  "In your Favorites. Press {key} to take it out.": "お気に入りに入っています。{key} キーで外せます。",
+  "Press {key} to add it to your Favorites.": "{key} キーでお気に入りに追加できます。"
 }

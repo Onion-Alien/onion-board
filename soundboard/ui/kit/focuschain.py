@@ -19,7 +19,13 @@ from PySide6.QtWidgets import QWidget
 
 def _owned_by_qt_parent(w: QWidget | None) -> QWidget | None:
     if w is not None:
-        QObject.setParent(w, w.parent())   # same parent: a no-op in Qt, fixes PySide's record
+        parent = w.parent()
+        QObject.setParent(w, parent)   # same parent: a no-op in Qt, fixes PySide's record
+        # ...and that parent's Python side has to live as long as w's: a scroll bar's
+        # parent is Qt's private container, whose wrapper PySide makes just for this
+        # call. When it went, PySide marked the scroll bar deleted ("Internal C++
+        # object (QScrollBar) already deleted" on the next step, at start-up).
+        w._qt_parent_ref = parent  # pyright: ignore[reportAttributeAccessIssue]
     return w
 
 

@@ -153,13 +153,15 @@ def as_knob(s: ParamSlider) -> ParamSlider:
     h.setDirection(QBoxLayout.Direction.TopToBottom)
     h.setSpacing(2)
     centre = Qt.AlignmentFlag.AlignHCenter
-    name = s.name   # (name_of(s): the same label)
+    name, val = s.name, s.val   # (name_of(s): the same label)
+    # (compact: a real label; the value is popup_slider's ValueBox)
+    assert isinstance(name, QLabel) and isinstance(val, QWidget)
     name.setMinimumWidth(0)
     name.setMaximumWidth(16777215)
     name.setAlignment(centre)
-    for w in (name, k, s.val):
+    for w in (name, k, val):
         h.setAlignment(w, centre)
-    s.val.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    val.setAlignment(Qt.AlignmentFlag.AlignCenter)
     return s
 
 
@@ -177,8 +179,10 @@ def popup_slider(q: voicefx.Param, value: float, name_w: int = NAME_W) -> ParamS
     name_label.setFixedWidth(name_w)
     box = ValueBox(s)
     box.setFixedWidth(VAL_W)
-    h.replaceWidget(s.val, box)
-    s.val.deleteLater()
+    old = s.val
+    assert isinstance(old, QLabel)   # (compact: a real label)
+    h.replaceWidget(old, box)
+    old.deleteLater()
     s.val = box  # pyright: ignore[reportAttributeAccessIssue] - it stands in for the label (setText)
     s._label()
     return s

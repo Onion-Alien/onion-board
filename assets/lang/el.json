@@ -1060,7 +1060,6 @@
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Επόμενο: «{name}» (+{n} ακόμα) · το Σταμάτα όλα αδειάζει την ουρά",
   "Up next: “{name}” · Stop all clears the queue": "Επόμενο: «{name}» · το Σταμάτα όλα αδειάζει την ουρά",
   "Up to {height}p": "Έως {height}p",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Έως {redline:g}x ταχύτητα και ±{hi:g} st τόνο",
   "Up to {value} minutes.": "Έως {value} λεπτά.",
   "Update Onion Watch": "Ενημέρωση Onion Watch",
   "Update Tor": "Ενημέρωση Tor",
@@ -2214,7 +2213,6 @@
   "Pitch and effects of the radio": "Τόνος και εφέ του ραδιοφώνου",
   "The radio": "Το ραδιόφωνο",
   "Unlock silly pitch (±{hi:g} st)": "Ξεκλείδωμα τρελού τόνου (±{hi:g} ημιτόνια)",
-  "Up to ±{hi:g} st pitch": "Τόνος έως ±{hi:g} ημιτόνια",
   "No language matches “{text}”": "Καμία γλώσσα δεν ταιριάζει με το \"{text}\"",
   "Pick the language Onion Board is shown in": "Διάλεξε τη γλώσσα του Onion Board",
   "Search languages": "Αναζήτηση γλωσσών",
@@ -5826,5 +5824,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Εκπαίδευσε μια φωνή AI από περίπου 10 λεπτά κλιπ, κάνε έναν ήχο να πει κάτι με τη φωνή από ένα κλιπ 10 δευτερολέπτων ή κατέβασε 41 φωνές Kokoro και 100 φωνές Piper που διαβάζουν ό,τι γράφεις.",
   "Train, copy or download a voice": "Εκπαίδευσε, αντέγραψε ή κατέβασε μια φωνή",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Οι ήχοι σου, το ραδιόφωνο και το μικρόφωνό σου τρέχουν πλέον σε νέα μηχανή ήχου σε C++, οπότε ένα βαρύ παιχνίδι ή ένας πιο αργός υπολογιστής τους κόβει πολύ λιγότερο, και η εφαρμογή θέλει λιγότερη CPU και μνήμη.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ρυθμίσεις → Χώρος αποθήκευσης δείχνει πόσο χώρο πιάνουν οι ήχοι σου και σε αφήνει να βάλεις όριο, να διαλέξεις ποιότητα ήχου και να μικρύνεις τους ήχους που ήδη έχεις."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ρυθμίσεις → Χώρος αποθήκευσης δείχνει πόσο χώρο πιάνουν οι ήχοι σου και σε αφήνει να βάλεις όριο, να διαλέξεις ποιότητα ήχου και να μικρύνεις τους ήχους που ήδη έχεις.",
+  "Up to {hi:g} st higher or lower": "Έως {hi:g} ημιτόνια ψηλότερα ή χαμηλότερα",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Έως {redline:g}x ταχύτητα και {hi:g} st ψηλότερα ή χαμηλότερα",
+  "In your Favorites. Press {key} to take it out.": "Στα Αγαπημένα σου. Πάτα {key} για να το αφαιρέσεις.",
+  "Press {key} to add it to your Favorites.": "Πάτα {key} για να το προσθέσεις στα Αγαπημένα."
 }

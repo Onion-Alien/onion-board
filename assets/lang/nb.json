@@ -1053,7 +1053,6 @@
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Neste i køen: «{name}» (+{n} til) · Stopp alt tømmer køen",
   "Up next: “{name}” · Stop all clears the queue": "Neste i køen: «{name}» · Stopp alt tømmer køen",
   "Up to {height}p": "Opptil {height}p",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "Opptil {redline:g}x hastighet og ±{hi:g} st tonehøyde",
   "Up to {value} minutes.": "Opptil {value} minutter.",
   "Update Onion Watch": "Oppdater Onion Watch",
   "Update Tor": "Oppdater Tor",
@@ -2202,7 +2201,6 @@
   "Pitch and effects of the radio": "Tonehøyde og effekter for radioen",
   "The radio": "Radioen",
   "Unlock silly pitch (±{hi:g} st)": "Lås opp vanvittig tonehøyde (±{hi:g} st)",
-  "Up to ±{hi:g} st pitch": "Opptil ±{hi:g} st tonehøyde",
   "No language matches “{text}”": "Ingen språk passer til «{text}»",
   "Pick the language Onion Board is shown in": "Velg språket Onion Board vises på",
   "Search languages": "Søk etter språk",
@@ -5826,5 +5824,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Tren en AI-stemme fra rundt 10 minutter med klipp, få en lyd til å si noe med stemmen fra et klipp på 10 sekunder, eller last ned 41 Kokoro- og 100 Piper-stemmer som leser opp det du skriver.",
   "Train, copy or download a voice": "Tren, kopier eller last ned en stemme",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Lydene dine, radioen og mikrofonen din kjører nå i en ny lydmotor i C++, så et tungt spill eller en tregere PC får dem til å falle ut mye sjeldnere, og appen bruker mindre CPU og minne.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Innstillinger → Lagring viser hvor mye plass lydene dine tar, og lar deg sette en grense, velge lydkvaliteten og gjøre lydene du har mindre."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Innstillinger → Lagring viser hvor mye plass lydene dine tar, og lar deg sette en grense, velge lydkvaliteten og gjøre lydene du har mindre.",
+  "Up to {hi:g} st higher or lower": "Opptil {hi:g} st høyere eller lavere",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "Opptil {redline:g}x hastighet og {hi:g} st høyere eller lavere",
+  "In your Favorites. Press {key} to take it out.": "I Favoritter. Trykk {key} for å fjerne den.",
+  "Press {key} to add it to your Favorites.": "Trykk {key} for å legge den til i Favoritter."
 }

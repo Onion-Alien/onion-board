@@ -109,12 +109,12 @@ def test_bar_shows_a_fraction_as_it_is(window):  # noqa: F811
 def test_narrow_bar_the_speaker_icon_opens_it(window):  # noqa: F811
     """The ▾ gives way before Sounds for others' words do (the bar is no wider than before
     it had one), and the title, words or speaker icon, opens the pop-up instead."""
-    from test_player_name_room import _fit_for, _settle
+    from test_player_name_room import _fit_for, _settle, icon_width
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
     b, title = w.vol_presets, w._transport_vol[1]
-    _fit_for(w, "Pick a sound", 900)
+    _fit_for(w, "Pick a sound", icon_width(w, drop_gone=True))
     _settle()
     assert title.text() == "" and title.isVisible() and not b.isVisible()
     QTest.mouseClick(title, Qt.MouseButton.LeftButton)
@@ -174,7 +174,7 @@ def test_double_click_renames_the_title_and_reset_puts_it_back(window):  # noqa:
 
 
 def test_a_renamed_title_survives_the_narrow_icon(window):  # noqa: F811
-    from test_player_name_room import _fit_for, _settle
+    from test_player_name_room import _fit_for, _settle, icon_width
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
@@ -182,7 +182,7 @@ def test_a_renamed_title_survives_the_narrow_icon(window):  # noqa: F811
     w.vol_presets.rename.finish(None)
     w.vol_presets.rename.name = "My very loud soundboard"
     w.vol_presets.rename.show_name()
-    _fit_for(w, "Pick a sound", 900)
+    _fit_for(w, "Pick a sound", icon_width(w))
     _settle()
     assert title.text() == "" and title.accessibleName() == "My very loud soundboard"
     _fit_for(w, "Pick a sound", 1500)
@@ -455,4 +455,46 @@ def test_mic_popup_switches_mic_and_shows_driver_status(window, monkeypatch):  #
     assert w.cfg.mic_device == "Webcam Mic"
     assert b.driver_lbl.text() == "Driver not installed"
     assert b.driver_lbl.property("tone") == "error"
+    b.pop.hide()
+
+
+def test_rename_box_shows_how_many_letters_are_left_near_the_limit(window):  # noqa: F811
+    """Past 30 letters the box shows "n/40", so the 40-letter stop is no surprise."""
+    from soundboard.ui.window.volpresets import NAME_MAX
+    w = window
+    w.show()
+    pump()
+    r = w.mic_presets.rename
+    r.start()
+    pump()
+    r.edit.setText("short")
+    assert r.count.isHidden()
+    r.edit.setText("x" * 35)
+    assert not r.count.isHidden() and r.count.text() == f"35/{NAME_MAX}"
+    r.edit.setText("y" * 60)   # (the box takes 40)
+    assert r.count.text() == f"{NAME_MAX}/{NAME_MAX}" and r.count.property("tone") == "warn"
+    r.finish(None)
+
+
+def test_long_device_names_end_in_dots_with_the_whole_name_as_tooltip(window):  # noqa: F811
+    from soundboard.ui.kit.cutcombo import CutCombo
+    w = window
+    long = "Speakers (Realtek High Definition Audio)"
+    for cb in (w.cb_mon, w.cb_mic, w.cb_route):
+        assert isinstance(cb, CutCombo)
+    b = w.vol_presets
+    w.resize(1500, 860)
+    w.show()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    w.cb_mon.blockSignals(True)
+    w.cb_mon.clear()
+    w.cb_mon.addItem(long, long)
+    w.cb_mon.setCurrentIndex(0)
+    w.cb_mon.blockSignals(False)
+    b.open_pop()
+    pump()
+    box = b.device_box
+    assert isinstance(box, CutCombo)
+    box.grab()   # (a paint: the tooltip follows the choice)
+    assert box.toolTip() == long
     b.pop.hide()

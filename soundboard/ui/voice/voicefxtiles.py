@@ -323,7 +323,8 @@ class VoiceFxTiles(_Base):
                            "with it; right-click to rename or delete it.", name=name))
             self._saved_tiles.append(b)
         self._place_tiles()
-        self.btn_bin.setVisible(bool(self.store.deleted))
+        if getattr(self, "_editor_built", True):
+            self.btn_bin.setVisible(bool(self.store.deleted))
         self._refresh()
 
     def _place_tiles(self):

@@ -446,7 +446,7 @@ class _ClickOutside(QObject):
     """On the app while the panel is open: a left press in the dock's window, off the
     panel, the header and the player bar's button (those open and fold it themselves),
     folds it, and the press goes on to what it was on. A press in another window (a
-    menu or a dialog the panel opened) leaves it open."""
+    menu or a dialog the panel opened) leaves it open. Esc in the panel folds it too."""
 
     def __init__(self, dock: LiveDock):
         super().__init__(dock)
@@ -463,6 +463,15 @@ class _ClickOutside(QObject):
                     and not any(w.isVisible() and w.rect().contains(w.mapFromGlobal(at))
                                 for w in (dock.panel, dock, dock.btn))):
                 dock.set_open(False)
+        elif (ev.type() == QEvent.Type.KeyPress and ev.key() == Qt.Key.Key_Escape
+                and isinstance(obj, QWidget) and obj.window() is self.dock.window()):
+            # Esc with the keyboard in the panel or on its header folds it, as Esc
+            # closes a pop-up (a menu or a dialog it opened is a window of its own)
+            dock = self.dock
+            fw = QApplication.focusWidget()
+            if fw is not None and (fw is dock.header or dock.panel.isAncestorOf(fw)):
+                dock.set_open(False, focus=True, ring=True)
+                return True
         return False
 
 

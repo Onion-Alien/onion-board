@@ -71,6 +71,7 @@ class ThemeControl(Controller):
         mw.statusctl._update_status()   # the hints and flow, in this theme's status colours
         mw.rail.refresh_output()   # its status icon is a copy of the pill's: redrawn
         self._paint_logo()
+        mw.fitctl.theme_changed()
         mw._save_later()
 
     def keep_limited(self, save: bool = True):

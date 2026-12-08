@@ -1,0 +1,2 @@
+- Fixed: in a narrow window the player bar's Speed and Repeat no longer vanish while the seek bar still has room, or come back as the window gets smaller. The volume for others now steps aside first, then Repeat, Speed and the sound's name.
+- Fixed: after switching to a theme with a wider font (Amber Terminal), "Others hear it" under My mic was cut short until the window was resized.

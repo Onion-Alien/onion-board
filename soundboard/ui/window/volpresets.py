@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QBoxLayout, QComb
 
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, fit, icons
+from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.panelcontrols import VolumeControl
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -37,6 +38,7 @@ def presets() -> list[tuple[str, float]]:
 
 
 NAME_MAX = 40       # letters a title of your own may have
+COUNT_FROM = 30     # the box shows "31/40" from here on, so the limit is no surprise
 
 FINE_BELOW = 10.0   # % under which a step is FINE, not 1 %
 FINE = 0.1
@@ -86,6 +88,7 @@ class TitleRename:
         self.name = name.strip()[:NAME_MAX] if isinstance(name, str) else ""
         self.edit: QLineEdit | None = None
         self.reset: QPushButton | None = None
+        self.count: QLabel | None = None
         self._double_at = 0.0   # (the release after a double-click is no click)
         self._click_timer = QTimer(label)
         self._click_timer.setSingleShot(True)
@@ -130,6 +133,11 @@ class TitleRename:
         e.setAccessibleName(_("Name"))
         e.returnPressed.connect(lambda: self.finish(e.text()))
         e.installEventFilter(_EditKeys(self, e))
+        c = self.count = QLabel(e)   # "38/40" at the box's end: past 40 nothing more goes in
+        c.setObjectName("hint")
+        c.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        c.hide()
+        e.textChanged.connect(self._show_count)
         r = self.reset = icon_button("reload", _("Back to “{name}”", name=self.default),
                                      size=14)
         r.setFixedSize(24, 24)
@@ -147,11 +155,32 @@ class TitleRename:
         assert e is not None and r is not None
         e.setText(self.shown())   # selected: typing replaces it
         e.setFixedWidth(max(140, self.label.width() + 24))
+        self._show_count()
         self.label.hide()
         e.show()
         r.setVisible(bool(self.name))
         e.selectAll()
         e.setFocus(Qt.FocusReason.MouseFocusReason)
+
+    def _show_count(self, *_a):
+        e, c = self.edit, self.count
+        if e is None or c is None:
+            return
+        n = len(e.text())
+        if n <= COUNT_FROM:
+            c.hide()
+            e.setTextMargins(0, 0, 0, 0)
+            return
+        c.setText(f"{n}/{NAME_MAX}")
+        tone = "warn" if n >= NAME_MAX else ""
+        if c.property("tone") != tone:
+            c.setProperty("tone", tone)
+            c.style().unpolish(c)
+            c.style().polish(c)
+        c.adjustSize()
+        c.move(e.width() - c.width() - 6, (e.height() - c.height()) // 2)
+        e.setTextMargins(0, 0, c.width() + 4, 0)
+        c.show()
 
     def finish(self, text: str | None):
         """None: as it was (Escape)."""
@@ -177,6 +206,8 @@ class _EditKeys(QObject):
 
     def eventFilter(self, obj, ev):
         t = ev.type()
+        if t == QEvent.Type.Resize:
+            self.owner._show_count()   # (the counter sits at the box's end)
         if t == QEvent.Type.ShortcutOverride and ev.key() in (
                 Qt.Key.Key_Escape, Qt.Key.Key_Return, Qt.Key.Key_Enter):
             ev.accept()   # the box's, not the window's shortcuts
@@ -207,9 +238,8 @@ class VolumePresetsButton(QPushButton):
         self._icons: tuple[QWidget, ...] = ()   # (a click on these opens it too)
         self.rename: TitleRename | None = None
         self.vol = vol
-        self.device_box: QComboBox | None = None
-        self.driver_icon: QLabel | None = None
-        self.driver_lbl: QLabel | None = None
+        self._pop_built = False
+        self._device_args: tuple | None = None   # attach_device's, until the pop-up is made
         self._dev_src: QComboBox | None = None
         self._dev_pick: Callable[[int], None] | None = None
         self._driver_status: Callable[[str | None], bool | None] | None = None
@@ -223,6 +253,33 @@ class VolumePresetsButton(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._hidden_at = 0.0
 
+        self.clicked.connect(self._toggle)
+        vol.changed.connect(lambda _g: self._show_value())
+
+    # The pop-up's widgets, made on its first open (or the first time one is asked
+    # for): most people never open it, and both bars have one (~22 widgets each)
+    _POP_ATTRS = frozenset(("pop", "_pop_title", "buttons", "box", "up_btn", "down_btn",
+                            "device_box", "driver_icon", "driver_lbl"))
+
+    def __getattr__(self, name: str):
+        if name in VolumePresetsButton._POP_ATTRS:
+            try:
+                built = object.__getattribute__(self, "_pop_built")
+            except AttributeError:
+                built = True
+            if not built:
+                self._build_pop()
+                return object.__getattribute__(self, name)
+        raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+
+    def _build_pop(self):
+        if self._pop_built:
+            return
+        self._pop_built = True
+        title = self.default
+        self.device_box: QComboBox | None = None
+        self.driver_icon: QLabel | None = None
+        self.driver_lbl: QLabel | None = None
         self.pop = QDialog(self, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         fit.watch(self.pop)
         self.pop.setWindowTitle(title)
@@ -234,7 +291,8 @@ class VolumePresetsButton(QPushButton):
         v.setContentsMargins(12, 10, 12, 12)
         v.setSpacing(8)
 
-        heading = self._pop_title = QLabel(title)
+        heading = self._pop_title = QLabel(
+            self.rename.shown() if self.rename is not None else title)
         heading.setStyleSheet("font-weight:700;")
         heading.setTextFormat(Qt.TextFormat.PlainText)   # (a name of yours, as typed)
         v.addWidget(heading)
@@ -282,8 +340,8 @@ class VolumePresetsButton(QPushButton):
         exact.addWidget(self.down_btn)
         v.addLayout(exact)
 
-        self.clicked.connect(self._toggle)
-        vol.changed.connect(lambda _g: self._show_value())
+        if self._device_args is not None:
+            self._add_device(*self._device_args)
 
     def attach_device(self, label: str, src: QComboBox,
                       pick: Callable[[int], None],
@@ -295,6 +353,11 @@ class VolumePresetsButton(QPushButton):
         self._dev_src = src
         self._dev_pick = pick
         self._driver_status = driver_status
+        self._device_args = (label, driver_status is not None)
+        if self._pop_built:
+            self._add_device(*self._device_args)
+
+    def _add_device(self, label: str, driver: bool):
         lay = self.pop.layout()
         assert isinstance(lay, QVBoxLayout)
 
@@ -309,7 +372,7 @@ class VolumePresetsButton(QPushButton):
         lbl.setObjectName("hint")
         hdr.addWidget(lbl)
         hdr.addStretch(1)
-        if driver_status is not None:
+        if driver:
             self.driver_icon = QLabel()
             self.driver_icon.setFixedSize(14, 14)
             self.driver_lbl = QLabel()
@@ -318,7 +381,7 @@ class VolumePresetsButton(QPushButton):
             hdr.addWidget(self.driver_lbl)
         lay.addLayout(hdr)
 
-        cb = self.device_box = QComboBox()
+        cb = self.device_box = CutCombo(whole_names=True)
         cb.setObjectName("voldevice")
         cb.setAccessibleName(label)
         cb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
@@ -330,6 +393,8 @@ class VolumePresetsButton(QPushButton):
         lay.addWidget(cb)
 
     def _sync_device(self):
+        if not self._pop_built:
+            return
         cb, src = self.device_box, self._dev_src
         if cb is None or src is None:
             return
@@ -350,7 +415,8 @@ class VolumePresetsButton(QPushButton):
         self._show_driver_status()
 
     def _show_driver_status(self):
-        if self._driver_status is None or self.driver_icon is None or self.driver_lbl is None:
+        if (not self._pop_built or self._driver_status is None
+                or self.driver_icon is None or self.driver_lbl is None):
             return
         cb = self.device_box
         name = cb.currentData() if cb is not None and cb.currentIndex() >= 0 else None
@@ -392,7 +458,8 @@ class VolumePresetsButton(QPushButton):
         self.rename = TitleRename(title, self.default, name,
                                   save or (lambda _n: None), self._toggle, instead)
         self.rename.save = self._renamed(self.rename.save)
-        self._pop_title.setText(self.rename.shown())
+        if self._pop_built:
+            self._pop_title.setText(self.rename.shown())
         self._title, self._icons = title, icons
         for w in (title, *icons):
             w.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -401,7 +468,8 @@ class VolumePresetsButton(QPushButton):
     def _renamed(self, save: Callable[[str], None]) -> Callable[[str], None]:
         def both(name: str):
             save(name)
-            self._pop_title.setText(name or self.default)
+            if self._pop_built:
+                self._pop_title.setText(name or self.default)
         return both
 
     def set_compact(self, compact: bool):
@@ -440,6 +508,8 @@ class VolumePresetsButton(QPushButton):
         self._show_value()
 
     def _show_value(self):
+        if not self._pop_built:
+            return
         pct = round(self.vol.value() * 100, 2)
         self.box.blockSignals(True)
         self.box.setValue(min(pct, TOP))
@@ -448,7 +518,7 @@ class VolumePresetsButton(QPushButton):
             b.setChecked(abs(p - pct) < 0.005)
 
     def eventFilter(self, obj, ev):
-        if obj is self.pop and ev.type() == QEvent.Type.Hide:
+        if self._pop_built and obj is self.pop and ev.type() == QEvent.Type.Hide:
             self._hidden_at = time.monotonic()
         elif obj is self._title and self.rename is not None and self.rename.mouse(ev):
             return True
@@ -466,6 +536,7 @@ class VolumePresetsButton(QPushButton):
         self.open_pop()
 
     def open_pop(self):
+        self._build_pop()
         self._show_value()
         self._sync_device()
         self.pop.setScreen(self.screen())

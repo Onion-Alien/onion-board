@@ -1,8 +1,10 @@
 """The Sounds tab's Live controls, folded in under the pads (ui/sounds/livedock.py)."""
+import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton
 
+from soundboard import i18n
 from soundboard.ui.sounds import presettile
 from soundboard.ui.sounds.presettile import PresetTile
 from soundboard.ui.voice import art
@@ -334,3 +336,41 @@ def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
     w.resize(1400, 900)   # back: beside again (the decision never sticks)
     pump()
     check(beside=True)
+
+
+def test_escape_folds_it(window):  # noqa: F811
+    dock = shown(window)
+    dock.set_open(True)
+    pump()
+    sp = window.speed_btn
+    sp.redline.setFocus()
+    pump()
+    QTest.keyClick(sp.redline, Qt.Key.Key_Escape)
+    pump()
+    assert not dock.is_open()
+    assert dock.header.hasFocus()   # the keyboard's spot back on the header
+    QTest.keyClick(dock.header, Qt.Key.Key_Escape)   # folded: Esc does nothing more
+    pump()
+    assert not dock.is_open()
+
+
+@pytest.fixture
+def german(qapp):
+    i18n.set_language("de")   # before the window: all its words German
+    yield
+    i18n.set_language("en")
+
+
+def test_save_preset_keeps_its_words_in_german(german, window):  # noqa: F811
+    dock = shown(window, 1700)
+    dock.set_open(True)
+    pump(10)
+    sp = window.speed_btn
+    assert sp.save_btn.text() == "Als neues Pad speichern"
+    # too long beside My presets: the buttons go above it rather than Save preset
+    # giving way to a bare + there (measured against the row, not in pixels: CI's
+    # fallback font is much wider, so its words may still not fit above)
+    assert sp.save_preset_btn.text() == "Vorlage speichern" or not sp._head_wide
+    window.resize(1280, 900)
+    pump(10)
+    assert sp.save_preset_btn.text() == "Vorlage speichern" or not sp._head_wide

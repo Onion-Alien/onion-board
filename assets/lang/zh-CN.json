@@ -403,7 +403,6 @@
   "Up next": "下一个",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "下一个：“{name}”（还有 {n} 个）· “全部停止”会清空队列",
   "Up next: “{name}” · Stop all clears the queue": "下一个：“{name}”· “全部停止”会清空队列",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "最高 {redline:g} 倍速和 ±{hi:g} 半音音调",
   "Up to {value} minutes.": "最长 {value} 分钟。",
   "Update available": "有可用更新",
   "Update now": "立即更新",
@@ -2187,7 +2186,6 @@
   "Pitch and effects of the radio": "电台的音调和效果",
   "The radio": "电台",
   "Unlock silly pitch (±{hi:g} st)": "解锁疯狂音调（±{hi:g} 半音）",
-  "Up to ±{hi:g} st pitch": "最高 ±{hi:g} 半音音调",
   "No language matches “{text}”": "没有语言匹配“{text}”",
   "Pick the language Onion Board is shown in": "选择 Onion Board 显示的语言",
   "Search languages": "搜索语言",
@@ -5710,5 +5708,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "用大约 10 分钟的片段训练一个 AI 声音，让音效用 10 秒片段里的声音说话，或下载 41 个 Kokoro 和 100 个 Piper 声音来朗读你输入的文字。",
   "Train, copy or download a voice": "训练、复制或下载声音",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "你的音效、电台和麦克风现在都在新的 C++ 音频引擎里运行，大型游戏或较慢的电脑都很少再让它们断掉，应用也更省 CPU 和内存。",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "设置 → 存储会显示你的音效占了多少空间，你还可以设上限、选择音质，并压缩已有的音效。"
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "设置 → 存储会显示你的音效占了多少空间，你还可以设上限、选择音质，并压缩已有的音效。",
+  "Up to {hi:g} st higher or lower": "音调升降最多 {hi:g} 个半音",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "最高 {redline:g} 倍速，音调升降最多 {hi:g} 个半音",
+  "In your Favorites. Press {key} to take it out.": "已在收藏中。按 {key} 移出。",
+  "Press {key} to add it to your Favorites.": "按 {key} 加入收藏。"
 }

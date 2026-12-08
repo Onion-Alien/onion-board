@@ -95,6 +95,7 @@ class WindowTabs(WindowParts):
         elif net.allowed("radio") and self.tabctl.tab_on("radio"):
             r = self._made_tab("radio")
             r.clip_ready.connect(self.soundctl.on_clip)
+            self._hook_live_setups("radio", r)
         else:
             r = taboff.RadioOff()
             r.open_settings.connect(lambda: self.setctl.open_settings("privacy"))
@@ -173,6 +174,7 @@ class WindowTabs(WindowParts):
             v = self._made_tab("apps")
             v.clip_ready.connect(self.soundctl.on_clip)
             self.tab_info["apps"] = v.info
+            self._hook_live_setups("apps", v)
         elif key in ("pocket", "store"):
             # (Pocket: nothing live on it, no live dot)
             return self._made_tab(key)
@@ -184,6 +186,13 @@ class WindowTabs(WindowParts):
             v = TriggersTab(BoardHost(self), defer=True)
         v.active_changed.connect(lambda on, k=key: self.tabctl._tab_live(k, on))
         return v
+
+    def _hook_live_setups(self, key: str, tab):
+        """My voice combos in a Radio or Apps tab made after the window (LiveSetups wires
+        the ones there when it's made)."""
+        live = getattr(self, "livesetups", None)
+        if live is not None:
+            live.hook(key, getattr(tab, "fx_btn", None))
 
     def _voice_hooks(self):
         """What the Store's Voices use of the Voice tab (its lists of your voices)."""

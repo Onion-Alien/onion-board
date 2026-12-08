@@ -279,6 +279,7 @@ class AdvancedView(QWidget):
         self.btn_redo.clicked.connect(d.redo)
         bar.addWidget(self.btn_undo)
         bar.addWidget(self.btn_redo)
+        self.show_undo(False, False)   # (the window lights them once there's a step)
         bar.addStretch(1)
         self.splices = SpliceBar(d)
         d.btn_preview.clicked.connect(lambda: self.splices.trim.clear_solo())
@@ -458,6 +459,17 @@ class AdvancedView(QWidget):
         self.show_thumb()
 
     # ------------------------------------------------------------------ in and out
+
+    def show_undo(self, undo: bool, redo: bool):
+        """Undo / Redo lit when there's a step to take. The one just clicked keeps the
+        keyboard focus: greyed by busy.set_busy, not setEnabled(False) (that moves the
+        focus on to the next control)."""
+        for b, on in ((self.btn_undo, undo), (self.btn_redo, redo)):
+            if not on and b.hasFocus():
+                busy.set_busy(b, True)
+                continue
+            busy.set_busy(b, False)
+            b.setEnabled(on)
     def attach(self, scrolls: list[QScrollArea], width: int):
         """Show the dialog's three pages (their scroll areas) in their sections, the trim
         big on top, the section list or (`width` too narrow) the picker."""

@@ -150,6 +150,17 @@ class SpeedPitchButton(QPushButton):
     save_new = Signal()          # Save as new pad: the playing sound, these on it (sounds)
     closed = Signal()            # the pop-up went away
 
+    _POP_ATTRS = frozenset((
+        "pop", "panel", "speed", "pitch", "keep", "redline", "fx", "fx_presets",
+        "volume", "dj", "save_preset_btn", "preset_menu_btn", "save_btn",
+        "undo_row", "busy_row", "busy_text", "busy_bar", "setups_flow",
+        "my_chips", "my_flow", "more_btn", "fx_note", "cols", "_head", "_head_w",
+        "_head_btns", "_srow", "_setups_lab", "_setup_chips", "my_presets",
+        "_cards", "_cols", "_head_wide", "_mine_lab", "_name_w", "_outer", "_quick_x",
+        "busy_cancel", "mine_box", "mine_line", "pitch_note", "setups_box", "undo_btn",
+        "undo_text",
+    ))
+
     def __init__(self, what: str = "sounds", hint: str = "",
                  redline: tuple[float, float] = REDLINE_SPEED, inline: bool = False,
                  steps: bool = False):
@@ -159,16 +170,10 @@ class SpeedPitchButton(QPushButton):
         `inline`: no pop-up; `pop` is a plain widget that livedock.LiveDock folds in
         and out under the Sounds tab's pads (this button opens and folds it), its
         two columns as cards side by side or stacked, its presets as picture tiles.
-        `steps`: only begun; the rest is made a piece at a time by driving `build_steps`
-        (kit.steps: the Radio and Apps tabs' first open, behind their loading circle)."""
+        `steps`: kept for tab builders; the popup body is built lazily on first open."""
         super().__init__()
-        gen = self._build(what, hint, redline, inline)
-        if steps:
-            self.build_steps = gen
-        else:
-            finish(gen)
-
-    def _build(self, what: str, hint: str, redline: tuple[float, float], inline: bool):
+        self._init_args = (what, hint, redline, inline)
+        self._pop_built = False
         self.inline = inline
         self.dock = None   # the LiveDock round `pop` (inline), set by it
         self.has_speed = what == "sounds"
@@ -176,6 +181,23 @@ class SpeedPitchButton(QPushButton):
         self._seen = (1.0, 0.0, True)   # speed, pitch, keep: what a change is told by
         self._seen_fx: dict[str, float] = {}
         self._counted: set[str] = set()   # usage names counted since the pop-up opened
+        self._speed_val = 1.0
+        self._pitch_val = 0.0
+        self._keep_val = True
+        self._redline_val = False
+        self._fx_vals: dict[str, float] = {}
+        self._vol_val = VOLUME.default
+        self.setup_name = ""
+        self._pending_setups: tuple[list, str] | None = None
+        self._pending_busy: tuple[str, float | None] = ("", None)
+        self._mine_on = ""
+        self._before_preset = None
+        self._deleted = None
+        self._mine_stale = False
+        self._hidden_at = 0.0
+        self._laid_w = -1   # (inline) the width the columns and tiles were laid out for
+        self._live = False   # (inline) open and on screen, or told so (set_live)
+        self.hint = hint
         self.setObjectName("small")
         self.setProperty("speedpitch", True)
         self.setToolTip({"radio": _("Pitch and effects of the radio"),
@@ -188,15 +210,78 @@ class SpeedPitchButton(QPushButton):
         if not self.has_speed:   # "Effects" on its own reads as a label: show it's a control
             icons.set_icon(self, "wave", size=14)
         self._speed_hi = redline_speed(*redline)
+        sub = QLabel({"radio": _("The radio"), "apps": _("All programs")}.get(
+            what, _("All sounds")))
+        sub.setObjectName("muted")
+        sub.setMinimumWidth(1)   # the first to give way when a language's buttons are long
+        self._sub = sub
+        self._sub_all = sub.text()
+        sub.setTextFormat(Qt.TextFormat.PlainText)   # (a pad's name: set_target)
+        if inline:
+            # LiveDock wraps `pop` at creation time; keep it an empty 1-widget container
+            # until the user unfolds Live controls.
+            self.pop = _Body(self)
+            self.pop.setObjectName("livebody")
+            self.pop.setStyleSheet("QWidget#livebody { background:transparent; }")
+            self.pop.installEventFilter(self)
+        self.clicked.connect(self._toggle)
+        self._label()
+        if steps:
+            self.build_steps = iter(())
+
+    def __getattr__(self, name: str):
+        if name in self._POP_ATTRS and not self._pop_built:
+            self.ensure_pop()
+            return object.__getattribute__(self, name)
+        raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+
+    def ensure_pop(self):
+        """Build the popup's widgets on first open and hydrate them with current state."""
+        if self._pop_built:
+            return
+        self._pop_built = True
+        saved_setup = self.setup_name
+        what, hint, redline, inline = self._init_args
+        finish(self._build(what, hint, redline, inline))
+        # Hydrate widgets from any state set before the popup was opened, silently.
+        self.blockSignals(True)
+        try:
+            if self._redline_val:
+                self.redline.setChecked(True)
+            if (self._speed_val, self._pitch_val, self._keep_val) != (1.0, 0.0, True):
+                self.speed.set_value(self._speed_val)
+                self.pitch.set_value(self._pitch_val)
+                self.keep.blockSignals(True)
+                self.keep.setChecked(self._keep_val)
+                self.keep.blockSignals(False)
+            if self._fx_vals or self._vol_val != VOLUME.default:
+                for k, s in self.fx.items():
+                    s.set_value(self._fx_vals.get(k, 0.0))
+                self.volume.set_value(self._vol_val)
+            if self._pending_setups is not None:
+                items, cur = self._pending_setups
+                self._pending_setups = None
+                self.set_setups(items, saved_setup or cur)
+            elif saved_setup:
+                self.set_setup(saved_setup)
+            if self._pending_busy[0]:
+                text, frac = self._pending_busy
+                self._pending_busy = ("", None)
+                self.set_busy(text, frac)
+            self._seen = self.values()
+            self._seen_fx = self.fx_values()
+            self._light_presets()
+            self._pitch_note()
+            self._label()
+        finally:
+            self.blockSignals(False)
+
+    def _build(self, what: str, hint: str, redline: tuple[float, float], inline: bool):
         top = redline[1]
 
         # A pop-up over the board, beside its button: a click outside, Escape or the
         # button again closes it (the settings stay, it's only hidden)
-        if inline:
-            self.pop = _Body(self)
-            self.pop.setObjectName("livebody")
-            self.pop.setStyleSheet("QWidget#livebody { background:transparent; }")
-        else:
+        if not inline:
             self.pop = QDialog(self, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
             fit.watch(self.pop)
             self.pop.setWindowTitle(_("Live controls"))
@@ -205,10 +290,7 @@ class SpeedPitchButton(QPushButton):
             # Keep a style of its own so deferred theme updates refresh the entire
             # popup, including headings and dividers measured before it first opens.
             self.pop.setStyleSheet("QDialog#transport { }")
-        self.pop.installEventFilter(self)
-        self._hidden_at = 0.0
-        self._laid_w = -1   # (inline) the width the columns and tiles were laid out for
-        self._live = False   # (inline) open and on screen, or told so (set_live)
+            self.pop.installEventFilter(self)
         v = QVBoxLayout(self.pop)
         if inline:
             v.setContentsMargins(8, 4, 8, 10)
@@ -222,13 +304,7 @@ class SpeedPitchButton(QPushButton):
         head.setSpacing(8)
         title = QLabel(_("Live controls"))
         title.setStyleSheet("font-weight:700; font-size:10.5pt;")
-        sub = QLabel({"radio": _("The radio"), "apps": _("All programs")}.get(
-            what, _("All sounds")))
-        sub.setObjectName("muted")
-        sub.setMinimumWidth(1)   # the first to give way when a language's buttons are long
-        self._sub = sub
-        self._sub_all = sub.text()
-        sub.setTextFormat(Qt.TextFormat.PlainText)   # (a pad's name: set_target)
+        sub = self._sub
         reset = reset_button(_("Back to 1x, no pitch change, no effects and 100 % volume")
                              if self.has_speed else
                              _("Back to no pitch change, no effects and 100 % volume"))
@@ -461,9 +537,10 @@ class SpeedPitchButton(QPushButton):
                                 else _("Unlock silly pitch (±{hi:g} st)", hi=REDLINE_PITCH.hi))
         self.redline.toggled.connect(self.set_redline)
         ticks.addWidget(self.redline, 0, 0)
-        red_sub = QLabel(_("Up to {redline:g}x speed and ±{hi:g} st pitch",
+        # (no ±: the small font draws it like a *)
+        red_sub = QLabel(_("Up to {redline:g}x speed and {hi:g} st higher or lower",
                            redline=top, hi=REDLINE_PITCH.hi) if self.has_speed
-                         else _("Up to ±{hi:g} st pitch", hi=REDLINE_PITCH.hi))
+                         else _("Up to {hi:g} st higher or lower", hi=REDLINE_PITCH.hi))
         red_sub.setObjectName("hint")
         red_sub.setWordWrap(True)
         red_sub.setContentsMargins(self.redline.sizeHint().height() + 4, 0, 0, 0)
@@ -487,7 +564,6 @@ class SpeedPitchButton(QPushButton):
         p.knobs_edited.connect(self._fx_edited)
         p.volume_edited.connect(self._fx_edited)
         p.preset_clicked.connect(self._preset_clicked)
-        self.clicked.connect(self._toggle)
         self.fill_my_presets()
         self._label()
 
@@ -521,6 +597,15 @@ class SpeedPitchButton(QPushButton):
 
     def set_redline(self, on: bool):
         """Unlock (or lock again) the silly range. Locking pulls the values back in."""
+        if not self._pop_built:
+            if self._redline_val == on:
+                return
+            self._redline_val = on
+            if not on:
+                self._speed_val = max(SPEED.lo, min(SPEED.hi, self._speed_val))
+                self._pitch_val = max(PITCH.lo, min(PITCH.hi, self._pitch_val))
+            self._edited()
+            return
         if self.redline.isChecked() != on:
             self.redline.setChecked(on)   # comes back here through toggled
             return
@@ -531,6 +616,8 @@ class SpeedPitchButton(QPushButton):
         self._edited()
 
     def values(self) -> tuple[float, float, bool]:
+        if not self._pop_built:
+            return self._speed_val, self._pitch_val, self._keep_val
         return self.speed.value(), self.pitch.value(), self.keep.isChecked()
 
     def is_default(self) -> bool:
@@ -538,6 +625,16 @@ class SpeedPitchButton(QPushButton):
         return abs(s - 1) < 1e-3 and abs(p) < 1e-3
 
     def set_values(self, speed: float, pitch: float, keep: bool):
+        if not self._pop_built:
+            if not SPEED.lo <= speed <= SPEED.hi or not PITCH.lo <= pitch <= PITCH.hi:
+                self._redline_val = True
+            sp = self._speed_hi if self._redline_val else SPEED
+            pp = REDLINE_PITCH if self._redline_val else PITCH
+            self._speed_val = max(sp.lo, min(sp.hi, float(speed)))
+            self._pitch_val = max(pp.lo, min(pp.hi, float(pitch)))
+            self._keep_val = bool(keep)
+            self._edited()
+            return
         if not SPEED.lo <= speed <= SPEED.hi or not PITCH.lo <= pitch <= PITCH.hi:
             self.redline.setChecked(True)     # a value only the Redline range holds
         self.speed.set_value(speed)
@@ -562,11 +659,11 @@ class SpeedPitchButton(QPushButton):
         """The knobs show the sound `name` plays with (its own effects with these on
         top: its name in the header), or every sound's layer alone again (None)."""
         self._sub.setText(short(name, 20) if name else self._sub_all)
-        if self.pop.isVisible():
+        if self._pop_built and self.pop.isVisible():
             self._open()
 
     def _save_new(self):
-        if not self.inline:
+        if not self.inline and self._pop_built:
             self.pop.hide()   # a name box comes up next: the pop-up would sit over it
         self.save_new.emit()
 
@@ -574,7 +671,8 @@ class SpeedPitchButton(QPushButton):
         self._count("reset")
         self._mine_on = ""
         self._before_preset = None
-        self.set_values(1.0, 0.0, self.keep.isChecked())
+        keep = self._keep_val if not self._pop_built else self.keep.isChecked()
+        self.set_values(1.0, 0.0, keep)
         self.set_fx({})
         if self.setup_name:
             self.setup_picked.emit("")
@@ -592,6 +690,12 @@ class SpeedPitchButton(QPushButton):
     # ---- voice setups (ui.livesetups fills them in and applies them)
     def set_setups(self, items, current: str):
         """items: [(name, icon or None, tip)]: a chip each, after "No voice"."""
+        if not self._pop_built:
+            items_list = list(items)
+            self._pending_setups = (items_list, current)
+            names = {"", *(n for n, _i, _t in items_list)}
+            self.set_setup(current if current in names else "")
+            return
         while self.setups_flow.count():
             it = self.setups_flow.takeAt(0)
             w = it.widget() if it is not None else None
@@ -621,13 +725,17 @@ class SpeedPitchButton(QPushButton):
     def set_setup(self, name: str):
         """The setup that's on now ("" = none): its chip lit, its name on the button."""
         self.setup_name = name
-        for n, c in self._setup_chips.items():
-            c.setChecked(n == name)
+        if self._pop_built:
+            for n, c in self._setup_chips.items():
+                c.setChecked(n == name)
         self._label()
 
     def set_busy(self, text: str = "", frac: float | None = None):
         """A setup's AI voice getting ready: `text` with a bar (frac 0..1, None: no
         idea how long) and Cancel; "" hides it."""
+        if not self._pop_built:
+            self._pending_busy = (text, frac)
+            return
         self.busy_row.setVisible(bool(text))
         self.busy_text.setText(text)
         if frac is None:
@@ -640,6 +748,8 @@ class SpeedPitchButton(QPushButton):
 
     def fx_values(self) -> dict[str, float]:
         """The effect knobs off 0 and the volume off 100 % (liveknobs.clean)."""
+        if not self._pop_built:
+            return liveknobs.clean({**self._fx_vals, VOLUME.key: self._vol_val})
         amounts = {k: s.value() for k, s in self.fx.items()}
         if hasattr(self, "volume"):   # (the effects column is built before it)
             amounts[VOLUME.key] = self.volume.value()
@@ -647,6 +757,11 @@ class SpeedPitchButton(QPushButton):
 
     def set_fx(self, amounts: dict):
         """Set every effect knob and the volume (missing ones go to 0, and 100 %)."""
+        if not self._pop_built:
+            self._fx_vals = {k: float(v) for k, v in amounts.items() if k != VOLUME.key}
+            self._vol_val = float(amounts.get(VOLUME.key, VOLUME.default))
+            self._fx_edited()
+            return
         for k, s in self.fx.items():
             s.set_value(amounts.get(k, 0.0))
         self.volume.set_value(amounts.get(VOLUME.key, VOLUME.default))
@@ -654,20 +769,24 @@ class SpeedPitchButton(QPushButton):
 
     def _keep_volume(self, amounts: dict) -> dict:
         """`amounts` with the volume as it is now: a preset never changes it."""
-        return {**amounts, VOLUME.key: self.volume.value()}
+        vol = self._vol_val if not self._pop_built else self.volume.value()
+        return {**amounts, VOLUME.key: vol}
 
     def _preset(self, name: str) -> dict:
         """A built-in preset, or one of yours."""
-        return liveknobs.PRESETS.get(name) or self.my_presets.get(name, {})
+        mine = self.my_presets if self._pop_built else mypresets.load("live")
+        return liveknobs.PRESETS.get(name) or mine.get(name, {})
 
     def apply_preset(self, name: str):
         """Set a preset's knobs, and its speed and pitch when it has them (Nightcore).
         One of yours sets the volume too: it was saved with it."""
-        p = self._preset(name)
+        mine = self.my_presets if self._pop_built else mypresets.load("live")
+        p = liveknobs.PRESETS.get(name) or mine.get(name, {})
         t = liveknobs.tuning(p, self.has_speed)
         if t is not None:
-            self.set_values(t[0], t[1], t[2] if self.has_speed else self.keep.isChecked())
-        self.set_fx(p if name in self.my_presets else self._keep_volume(p))
+            keep = self._keep_val if not self._pop_built else self.keep.isChecked()
+            self.set_values(t[0], t[1], t[2] if self.has_speed else keep)
+        self.set_fx(p if name in mine else self._keep_volume(p))
 
     def preset_on(self, name: str) -> bool:
         """The knobs (and the speed and pitch, if it sets them) are the preset's, at
@@ -716,7 +835,7 @@ class SpeedPitchButton(QPushButton):
         self.set_fx(fx if mine else self._keep_volume(fx))
 
     def _light_presets(self):
-        if hasattr(self, "volume"):   # (the effects column is built before the sliders)
+        if self._pop_built and hasattr(self, "volume"):   # (effects column built first)
             for name, b in (*self.fx_presets.items(), *self.my_chips.items()):
                 b.setChecked(self.preset_on(name))
             self.more_btn.setChecked(any(self.preset_on(n) for n in self._more_names()))
@@ -976,7 +1095,8 @@ class SpeedPitchButton(QPushButton):
         self.fx_changed.emit(now)
 
     def eventFilter(self, obj, ev):
-        if obj is self.pop and ev.type() == QEvent.Type.Hide and not self.inline:
+        if (self._pop_built and obj is self.pop and ev.type() == QEvent.Type.Hide
+                and not self.inline):
             self._hidden_at = time.monotonic()
             self.closed.emit()
             if self._deleted is not None:   # Undo is for while it's open
@@ -1017,6 +1137,7 @@ class SpeedPitchButton(QPushButton):
             return
         self._live = on
         if on:
+            self.ensure_pop()
             self.opening.emit()   # (the playing pad's values: editcontrol)
             self._reflow()
             if self._mine_stale:
@@ -1025,10 +1146,12 @@ class SpeedPitchButton(QPushButton):
         self.closed.emit()
         if self._deleted is not None:   # Undo is for while it's open
             self._deleted = None
-            self.undo_row.hide()
+            if self._pop_built:
+                self.undo_row.hide()
 
     def unfolding(self):
         """(inline) About to unfold: counted as an opening, your presets read again."""
+        self.ensure_pop()
         usage.used(f"live-opened-{self._what}")   # the tab's name only (usage.py)
         self._counted.clear()   # each control counts once per opening (_count)
         self.my_presets = mypresets.load("live")   # (saved from another tab's too)
@@ -1046,6 +1169,8 @@ class SpeedPitchButton(QPushButton):
         return 2 * CARD_W + self._cols.spacing() + 16
 
     def _reflow(self):
+        if not self._pop_built:
+            return
         """(inline) The cards side by side when both fit at their width, else stacked;
         the tiles in as many columns as fit; the header's words as the room allows."""
         w = self._room()
@@ -1071,23 +1196,33 @@ class SpeedPitchButton(QPushButton):
                 card.style().polish(card)
         self._outer.setContentsMargins(*((2, 4, 2, 10) if tight else (8, 4, 8, 10)))
         self.panel.flow_presets(w - 20)   # (less the body's margins)
-        if side != self._head_wide:   # the buttons onto My presets' row, or above it
-            self._head_wide = side
-            self._head_w.setParent(None)
-            centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-            self._srow.setAlignment(self._mine_lab, centre if side
-                                    else Qt.AlignmentFlag.AlignTop)
-            if side:
-                self._srow.addWidget(self._head_w, 0, 2, 1, 1,
-                                     Qt.AlignmentFlag.AlignVCenter)
-            else:
-                self._outer.insertWidget(0, self._head_w)
-            self._head_w.show()
+        self._place_head(side)
         self._fit_head()   # (after the move: measured for the row it's on now)
+        if side and not self.save_preset_btn.text():
+            # Save preset's words don't fit beside My presets (a long language): the
+            # buttons above it, where they keep them, rather than a bare +
+            self._place_head(False)
+            self._fit_head()
         if self.pop.isVisible():
             self.fill_my_presets()
 
+    def _place_head(self, side: bool):
+        """(inline) The header's buttons onto My presets' row, or above it."""
+        if side == self._head_wide:
+            return
+        self._head_wide = side
+        self._head_w.setParent(None)
+        centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        self._srow.setAlignment(self._mine_lab, centre if side
+                                else Qt.AlignmentFlag.AlignTop)
+        if side:
+            self._srow.addWidget(self._head_w, 0, 2, 1, 1, Qt.AlignmentFlag.AlignVCenter)
+        else:
+            self._outer.insertWidget(0, self._head_w)
+        self._head_w.show()
+
     def _open(self):
+        self.ensure_pop()
         if self.inline:   # unfold it (once open: lay it out again for what changed)
             if self.dock is not None and not self.dock.is_open():
                 self.dock.set_open(True)
@@ -1238,7 +1373,7 @@ class SpeedPitchButton(QPushButton):
         """Something changed while the pop-up is open, by hand (not the values put back
         at start): for the usage count, which tab's and which controls, by name only.
         Each once per opening: a slider drag changes it dozens of times."""
-        if names and self.pop.isVisible():
+        if names and self._pop_built and self.pop.isVisible():
             if "pitch" in names:   # Chipmunk / Demon Mode
                 achievements.pitched(self.pitch.value())
             if "speed" in names:   # Fast Forward / Slow Mo
@@ -1259,4 +1394,5 @@ class SpeedPitchButton(QPushButton):
         self.changed.emit(*self.values())
 
     def _pitch_note(self):
-        self.panel.show_pitch_note()
+        if self._pop_built:
+            self.panel.show_pitch_note()

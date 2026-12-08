@@ -80,12 +80,17 @@ class LiveSetups(Controller):
         self._poll.setInterval(POLL_MS)
         self._poll.timeout.connect(self._check_streams)
         for tab in TABS:
-            b = self.button(tab)
-            if b is None:
-                continue
-            b.opening.connect(lambda t=tab: self.refresh(t))
-            b.setup_picked.connect(lambda name, t=tab: self.pick(t, name))
-            b.setup_cancelled.connect(lambda t=tab: self.cancel(t))
+            self.hook(tab, self.button(tab))
+
+    def hook(self, tab: str, b: SpeedPitchButton | None):
+        """Wire `tab`'s Live controls button to its voice combos. Radio and Apps are made
+        after this (TabControl.LAZY, or switched on again later), so their new tab calls
+        this itself (WindowTabs._make_tab, _make_radio)."""
+        if b is None:
+            return
+        b.opening.connect(lambda t=tab: self.refresh(t))
+        b.setup_picked.connect(lambda name, t=tab: self.pick(t, name))
+        b.setup_cancelled.connect(lambda t=tab: self.cancel(t))
 
     # ------------------------------------------------------------ the list
     def button(self, tab: str) -> SpeedPitchButton | None:
