@@ -9,11 +9,13 @@ statically, so it needs only DLLs every Windows 10/11 PC has.
 
 obmic.dll also gets a version resource (Windows' Details tab and security tools read
 it): an unsigned, nameless audio effect looks more suspicious to anti-cheat and AV
-heuristics than one that says what it is. The version comes from soundboard.__version__
-and the text is a fixed string, so the same source still gives the same bytes.
+heuristics than one that says what it is. Its version is the effect's own
+(effect_version(): from obmic.cpp's text), not the app's, and the text is a fixed string,
+so the same effect source gives the same bytes in every app version.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -74,6 +76,22 @@ def version() -> str:
     return m.group(1)
 
 
+def effect_version() -> str:
+    """obmic.dll's own version, '1.<a>.<b>' from a hash of obmic.cpp (line endings
+    ignored, so a CRLF checkout gives the same one). The app tells an outdated mic
+    effect by its bytes (micstate.same_dll), so the DLL must not carry the app's
+    version: that changed its bytes at every app update and asked for the admin repair
+    although the effect hadn't changed."""
+    text = (SRC / "obmic.cpp").read_bytes().replace(b"\r\n", b"\n")
+    d = hashlib.sha256(text).digest()
+    return f"1.{int.from_bytes(d[:2], 'big')}.{int.from_bytes(d[2:4], 'big')}"
+
+
+def write_obmic_rc(path: Path) -> None:
+    """obmic.dll's version resource, stamped with the effect's own version."""
+    write_rc(path, effect_version())
+
+
 def numbers(v: str) -> str:
     """'1.6.5' -> '1,6,5,0'; a suffix like '1.7.0b1' keeps only the numbers."""
     parts = [int(p) for p in re.findall(r"\d+", v.split("+")[0])[:3]]
@@ -132,7 +150,7 @@ def build(testhost: bool = False, fuzz: bool = False) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     rc = OUT / "obmic.rc"
     res = OUT / "obmic_res.o"
-    write_rc(rc, version())
+    write_obmic_rc(rc)
     r = subprocess.run([windres, "-O", "coff", "-o", str(res), str(rc)], cwd=SRC)
     if r.returncode:
         return r.returncode
