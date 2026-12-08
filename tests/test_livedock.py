@@ -143,7 +143,7 @@ def test_every_preset_has_its_picture():
         assert art.exists(presettile.art_key(name)), name
 
 
-def test_edit_sound_keeps_plain_preset_buttons():
+def test_edit_sound_keeps_plain_preset_buttons(qapp):
     from soundboard.ui.sounds.soundpanel import SoundPanel
     from soundboard.ui.sounds.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
     p = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK)
@@ -204,9 +204,29 @@ def test_open_it_floats_over_the_pads_and_moves_nothing(window):  # noqa: F811
     assert not panel.isVisible() and not dock.isVisible()
 
 
-def test_no_scroll_bar_at_common_laptop_sizes(window):  # noqa: F811
+@pytest.mark.windows
+def test_no_scroll_bar_at_common_laptop_sizes():
     """At 1366x768, 1280x720 and 1000x760 everything fits without a scroll bar (one
-    turned up for the last few pixels); only a window too small for it scrolls."""
+    turned up for the last few pixels); only a window too small for it scrolls.
+    Measured with Windows' own fonts, as people see it: CI's tests run without them
+    (Qt's fallback font is taller), so the check runs in its own process with them."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    fonts = Path(os.environ.get("WINDIR", "")) / "Fonts"
+    if not (fonts / "segoeui.ttf").exists():
+        pytest.skip("needs Windows' own fonts")
+    env = {**os.environ, "QT_QPA_FONTDIR": str(fonts), "OB_LIVEDOCK_FIT": "1"}
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-n0", "-p", "no:cacheprovider",
+                        f"{__file__}::test_fits_with_windows_fonts"],
+                       env=env, capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stdout[-4000:]
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("OB_LIVEDOCK_FIT"),
+                    reason="run by test_no_scroll_bar_at_common_laptop_sizes")
+def test_fits_with_windows_fonts(window):  # noqa: F811
     dock = shown(window)
     dock.set_open(True)
     for size in ((1366, 768), (1280, 720), (1000, 760)):
