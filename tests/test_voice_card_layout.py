@@ -311,10 +311,10 @@ def test_a_tab_thats_on_keeps_its_padding_before_the_icon(qapp):
     showed up as extra space before the icon."""
     from soundboard.ui.kit import icons
     from soundboard.ui.voice.voicecards import CARD_ICONS, _VoiceTab
-    b = _VoiceTab("Clean mic")
+    b = _VoiceTab("Voice changer")
     b.setStyleSheet("QPushButton { padding:9px 16px; background:#202020; color:#ffffff;"
                     " border:none; }")
-    icons.set_icon(b, CARD_ICONS["clean"], size=16)
+    icons.set_icon(b, CARD_ICONS["fx"], size=16)
     b.resize(b.sizeHint())
     off = _icon_left(b)
     b.setProperty("live", True)

@@ -153,9 +153,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   controls change the pitch and effects of every program you send. A closed editor
   doesn't listen or keep anything. A program you removed comes back, settings and
   all, from *Forgotten programs*.
-- **Clean mic** (Settings → Audio, *Your mic*): fans, keyboards and other background noise
-  taken out of your mic while you talk, inside Onion Board and before your sounds are
-  mixed in, so the sounds are never touched (that's why Discord's and games' own noise
+- **Clean mic** (Settings → Audio, *Your mic*; its switch is on Setup's *Your mic* too):
+  fans, keyboards and other background noise taken out of your mic while you talk,
+  inside Onion Board and before your sounds are mixed in, so the sounds are never touched (that's why Discord's and games' own noise
   suppression can stay off). On by default, on this PC, with or without a voice on, and
   with the Voice tab switched off too. Switching it off (there, from the tray or on
   Discord's card) first asks, saying what others will hear without it. Strength: *Light*

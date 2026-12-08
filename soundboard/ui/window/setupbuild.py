@@ -441,6 +441,7 @@ class SetupPageBuild:
             else _("Couldn't, see below")))
         mw.btn_cablefix.hide()
         cv.addWidget(mw.btn_cablefix, 0, Qt.AlignmentFlag.AlignLeft)
+        self._clean_line(cv)   # your mic, cleaned: its switch (all of it in Settings → Audio)
         helpcard, hv = card(_("Set up your voice apps"), roomy=True, icon="speech")
         mw.chat_hint = hint_label(_("Choose your app for the recommended microphone settings."))
         hv.addWidget(mw.chat_hint)
@@ -543,6 +544,33 @@ class SetupPageBuild:
         from soundboard.ui.setup.destpanel import apply_send
         apply_send(mw.cfg, mw.engine)          # ...and mono / ducking
         return page
+
+    def _clean_line(self, v):
+        """Clean mic's switch in Your mic, as Discord's card has it: switched off, it asks
+        first (CleanMicPanel.ask_off). Hidden without the cleaner (chatguide.clean_mic)."""
+        from soundboard.ui.setup import chatguide
+        from soundboard.ui.setup.discordcard import DiscordCard
+        mw = self.mw
+        clean = mw.clean_mic
+        row, why, switch = DiscordCard._line(v, "mic", _("Clean mic"))
+        mw.setup_clean_row, mw.setup_clean = row, switch
+
+        def show():
+            on = clean.is_on()
+            row.setVisible(chatguide.clean_mic(mw) is not None)
+            switch.blockSignals(True)
+            switch.setChecked(on)
+            switch.blockSignals(False)
+            why.setText(_("Takes background noise out of your voice, never your sounds.")
+                        if on else _("Off: others hear your mic as it is, noise and all."))
+
+        def clicked(on: bool):
+            if on or clean.ask_off(mw):   # (asked: kept on)
+                clean.set_on(on)
+            show()
+        switch.clicked.connect(clicked)
+        clean.live_changed.connect(lambda _on: show())
+        show()
 
     @staticmethod
     def _device_box(cb: QComboBox):

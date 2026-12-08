@@ -78,3 +78,30 @@ def test_the_voice_tabs_saves_never_undo_clean_mics(window, monkeypatch):  # noq
     clean.set_on(True)
     w._speech_changed({"voice": "Zira", "clean": {"on": False}})   # a stale copy
     assert w.cfg.speech["clean"]["on"] is True and w.cfg.speech["voice"] == "Zira"
+
+
+
+# ---------------------------------------------------------------- its switch on Setup
+def test_setups_switch_follows_and_asks_before_off(window, monkeypatch):  # noqa: F811
+    """Setup's Your mic has Clean mic's switch: off asks first ("Keep it on" keeps it),
+    and it follows a switch made anywhere else."""
+    from soundboard.ui.kit import modalframe
+    w = window
+    clean, switch = w.clean_mic, w.setup_clean
+    monkeypatch.setattr(clean, "ok", True)
+    monkeypatch.setattr(clean, "_apply", lambda: None)
+    answers = []
+    monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: answers.pop(0))
+    clean.set_on(False)
+    clean.set_on(True)
+    assert switch.isChecked() and not w.setup_clean_row.isHidden()
+    answers.append(False)            # Keep it on
+    switch.click()
+    assert clean.is_on() and switch.isChecked()
+    answers.append(True)             # Turn off anyway
+    switch.click()
+    assert not clean.is_on() and not switch.isChecked()
+    switch.click()                   # on again: never asks
+    assert clean.is_on() and switch.isChecked() and answers == []
+    clean.set_on(False)              # switched elsewhere (Settings, the tray): it follows
+    assert not switch.isChecked()

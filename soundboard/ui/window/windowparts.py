@@ -270,6 +270,8 @@ class WindowParts(_Window):
     voice_chain: Any   # voicefx.VoiceChain: the window's (Clean mic, the voices)
     clean_mic: Any     # ui.voice.cleanmicpanel.CleanMicPanel, shown in Settings → Audio
     clean_home: Any    # its hidden home (ui.setup.cardhome.CardHome)
+    setup_clean_row: Any   # its switch on Setup, in Your mic (setupbuild._clean_line)
+    setup_clean: Any
     voice_only: QPushButton
     store: Any   # the Store tab (StoreTab), or its stand-in while switched off
     vol_mic: VolumeControl
