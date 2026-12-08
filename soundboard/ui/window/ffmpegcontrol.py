@@ -74,7 +74,7 @@ class FfmpegControl(Controller):
         self.prog.hide()
         self.bar.add_row(self.prog)
         self.never_btn = self.bar.add_button(_("Don't ask again"))
-        self.never_btn.setToolTip(_("Settings → Data & quality still has it"))
+        self.never_btn.setToolTip(_("Settings → Updates still has it"))
         self.never_btn.clicked.connect(self._never)
         self.stop_btn = self.bar.add_button(_("Stop"))
         self.stop_btn.clicked.connect(self._stop)
@@ -158,7 +158,7 @@ class FfmpegControl(Controller):
             netlog.cause(ffmpegget.FEATURE,
                          "FFmpeg was missing or wouldn't start when the app started" if auto
                          else "You clicked Fix it, Get FFmpeg or Reinstall (the FFmpeg bar, "
-                              "or Settings > Data & quality)")
+                              "or Settings > Updates)")
             err: object = ""
             try:
                 ffmpegget.fix(force, progress, stop)
@@ -338,4 +338,4 @@ class FfmpegControl(Controller):
         if ASK_OFF not in mw.cfg.tips_seen:
             mw.cfg.tips_seen.append(ASK_OFF)
         mw._save_later()
-        mw.toast(_("Won't ask about FFmpeg again. Settings → Data & quality still has it."))
+        mw.toast(_("Won't ask about FFmpeg again. Settings → Updates still has it."))

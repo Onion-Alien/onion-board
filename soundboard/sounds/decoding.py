@@ -223,7 +223,7 @@ def _ffmpeg_source(path: str, cause: BaseException | None = None):
         from soundboard.core import usage  # the name only, never the file
         usage.used_once("needs-ffmpeg")   # once a run: every pad and file asks again
         raise NeedsFFmpeg(_("This file needs FFmpeg to play. Get it in "
-                            "Settings > Data & quality.")) from cause
+                            "Settings > Updates.")) from cause
     with tempfile.TemporaryFile() as err:
         try:
             p = subprocess.Popen([ff, "-v", "error", "-format_whitelist", FORMATS,
