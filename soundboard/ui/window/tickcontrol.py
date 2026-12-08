@@ -168,7 +168,7 @@ class TickControl(Controller):
         playing = e.playing()
         mw.playctl._repeat_tick(playing)
         if (mw.playctl._queue and LINK_ID not in playing
-                and not any(sid in mw._meta for sid in playing)
+                and not any(mw.playctl.in_the_way(sid) for sid in playing)
                 and not mw.playctl.starting()):   # the one before still being read in
             mw.playctl._next_in_queue()   # it waits for a web search's song too
             playing = e.playing()

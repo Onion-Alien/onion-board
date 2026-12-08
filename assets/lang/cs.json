@@ -917,7 +917,6 @@
   "Skip this version": "Přeskočit tuto verzi",
   "Slow or patchy connection": "Pomalé nebo nestabilní připojení",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Sólo: nejdřív zastaví všechny ostatní zvuky",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "Část Nedávno smazaných nešla vrátit: zůstává v tomto bodu obnovení.",
   "Some sounds weren't imported": "Některé zvuky se neimportovaly",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Při posílání do mikrofonu se něco pokazilo. Oprav to níže, nebo místo toho posílej přes virtuální kabel.",
@@ -5945,5 +5944,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Až {redline:g}x rychlost a výška až o {hi:g} půltónů výš nebo níž",
   "In your Favorites. Press {key} to take it out.": "Je v Oblíbených. Stiskni {key} a odebereš ho.",
   "Press {key} to add it to your Favorites.": "Stiskni {key} a přidáš ho do Oblíbených.",
-  "Copy to category": "Kopírovat do kategorie"
+  "Copy to category": "Kopírovat do kategorie",
+  "Overlap": "Překrývat",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Překrývat: zvuky hrají přes sebe, místo aby zastavily ten, který hraje. Opakované zvuky pod ostatními hrají vždy dál.",
+  "Solo: stops the other sounds first (loops keep playing)": "Sólo: nejdřív zastaví ostatní zvuky (opakované hrají dál)"
 }

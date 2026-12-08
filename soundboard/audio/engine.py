@@ -461,10 +461,12 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 if mode == "toggle" and existing:
                     log.debug("play %s (toggle): stopped %d playing", sid, len(existing))
                     return None
-            if mode == "solo":   # other pads only: not previews, cues, TTS or checks
+            if mode == "solo":   # other pads only: not previews, cues, TTS or checks,
+                # and not a loop: that's a background (rain, a tavern) the one-shots
+                # play over; its own press or Stop ends it
                 for v in self.voices:
                     if (v.sid != sid and not v.preview and not v.sid.startswith("__")
-                            and not is_fixed(v.sid)):
+                            and not is_fixed(v.sid) and not v.loop):
                         v.stopping = True
                         self._native_stop(v)
         rates_used = {o: self.rates[o] for o in outs}

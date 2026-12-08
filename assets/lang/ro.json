@@ -917,7 +917,6 @@
   "Skip this version": "Sari peste versiunea asta",
   "Slow or patchy connection": "Conexiune lentă sau instabilă",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Solo: oprește întâi toate celelalte sunete",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "O parte din Șterse recent n-a putut fi readusă: e păstrată în punctul ăsta de restaurare.",
   "Some sounds weren't imported": "Unele sunete nu s-au importat",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Ceva n-a mers la trimiterea în microfon. Repară mai jos, sau trimite prin cablul virtual.",
@@ -5945,5 +5944,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Până la viteza {redline:g}x și ton cu {hi:g} st mai sus sau mai jos",
   "In your Favorites. Press {key} to take it out.": "Este în Favorite. Apasă {key} ca s-o scoți.",
   "Press {key} to add it to your Favorites.": "Apasă {key} ca s-o adaugi la Favorite.",
-  "Copy to category": "Copiază în categorie"
+  "Copy to category": "Copiază în categorie",
+  "Overlap": "Suprapus",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Suprapus: sunetele se aud unul peste altul în loc să-l oprească pe cel care rulează. Sunetele în buclă continuă mereu sub celelalte.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: oprește întâi celelalte sunete (buclele continuă)"
 }

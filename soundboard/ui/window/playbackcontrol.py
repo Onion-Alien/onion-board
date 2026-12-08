@@ -88,6 +88,29 @@ class PlaybackControl(Controller):
         self._zero_vol_said = False   # the "Sounds volume is at 0%" toast, once per time
         self._muted_said = False      # the "you're muted" one, once per mute
 
+    def press_mode(self, m) -> str:
+        """How a press of pad `m` plays (engine.play's mode): its own On press, with
+        the player's Overlap on a Solo sound only restarts itself, the others play on."""
+        mode: str = PRESS_MODE.get(m.mode) or m.mode
+        if mode == "solo" and self.mw.cfg.overlap_sounds:
+            return "restart"
+        return mode
+
+    def in_the_way(self, sid: str) -> bool:
+        """Does a playing `sid` hold up the queue (and make way for Play all / ⏭)? A
+        board sound does; a looping one is a background and never ends, so it doesn't."""
+        m = self.mw._meta.get(sid)
+        return m is not None and not m.loop
+
+    def set_overlap(self, on: bool):
+        """The player's Overlap button: every Solo sound plays over the others."""
+        mw = self.mw
+        if on != mw.cfg.overlap_sounds:
+            mw.set_option("overlap_sounds", on)
+        b = getattr(mw, "btn_overlap", None)
+        if b is not None and b.isChecked() != on:
+            b.setChecked(on)
+
     def play(self, sid, now: bool = False):
         """Play a pad's sound as its settings say (by default one at a time: a new
         sound stops the others, PRESS_MODE): its cooldown, a Queue sound waiting
@@ -143,7 +166,7 @@ class PlaybackControl(Controller):
                 mw.toast(_("“{name}” is still loading…", name=html.escape(m.name)), "warn")
             return
         if sid != LINK_ID and LINK_ID in mw.engine.playing() and (
-                (PRESS_MODE.get(m.mode, m.mode) == "solo" and not m.loop)
+                (self.press_mode(m) == "solo" and not m.loop)
                 or mw.searchctl._pad_for_link(mw.searchctl._link_url) == sid):
             # a sound that stops the others stops the web search's song too (the
             # engine leaves that voice alone): it played over it, two songs at once.
@@ -160,7 +183,7 @@ class PlaybackControl(Controller):
         self._last_sid = sid
         mw.cachectl.used(sid)
         v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeats(sid, start=True),
-                             mode=PRESS_MODE.get(m.mode, m.mode),
+                             mode=self.press_mode(m),
                              fade_in=0.0 if lined(m) else m.fade_in, fade_out=m.fade_out,
                              line=m.volume_line or None,
                              only=("main", "obs") if m.only_them else None)
@@ -246,7 +269,7 @@ class PlaybackControl(Controller):
     def _pads_playing(self) -> bool:
         """Is one of the board's sounds playing (not a preview, cue or the radio)?"""
         mw = self.mw
-        return any(sid in mw._meta and not paused
+        return any(self.in_the_way(sid) and not paused
                    for sid, (_p, paused) in mw.engine.playing().items())
 
     def starting(self) -> bool:
@@ -344,8 +367,8 @@ class PlaybackControl(Controller):
         if shuffled:
             self.shuffle.rng.shuffle(sids)
         self._queue = sids
-        for sid in mw.engine.playing():   # the board's sounds make way (not the radio)
-            if sid in mw._meta:
+        for sid in mw.engine.playing():   # the board's sounds make way (not the radio
+            if self.in_the_way(sid):        # or a looping background)
                 mw.engine.stop(sid)
         self._next_in_queue()
 
@@ -476,7 +499,7 @@ class PlaybackControl(Controller):
         mw = self.mw
         if self._queue:
             for sid in mw.engine.playing():   # (it waits for a web search's song too)
-                if sid in mw._meta or sid == LINK_ID:
+                if self.in_the_way(sid) or sid == LINK_ID:   # (a loop plays on)
                     mw.engine.stop(sid)
             mw.searchctl._drop_link()
             self._next_in_queue()

@@ -899,7 +899,6 @@
   "Skip this version": "Spring denne version over",
   "Slow or patchy connection": "Langsom eller ustabil forbindelse",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Solo: stopper alle andre lyde først",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "Noget af Nyligt slettet kunne ikke hentes tilbage: det gemmes i dette gendannelsespunkt.",
   "Some sounds weren't imported": "Nogle lyde blev ikke importeret",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Noget gik galt med at sende ind i din mikrofon. Reparér det nedenfor, eller send gennem det virtuelle kabel i stedet.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Op til {redline:g}x hastighed og {hi:g} st højere eller lavere",
   "In your Favorites. Press {key} to take it out.": "I dine Favoritter. Tryk på {key} for at fjerne den.",
   "Press {key} to add it to your Favorites.": "Tryk på {key} for at føje den til Favoritter.",
-  "Copy to category": "Kopiér til kategori"
+  "Copy to category": "Kopiér til kategori",
+  "Overlap": "Overlap",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Overlap: lyde spiller oven i hinanden i stedet for at stoppe den, der spiller. Lyde i loop bliver altid ved med at spille under de andre.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: stopper de andre lyde først (loops spiller videre)"
 }

@@ -2407,7 +2407,6 @@
   "Only others hear it, not played in my headphones": "Чуват го само другите, не се пуска в слушалките ми",
   "Overlap: every press plays a new copy": "Наслагване: всяко натискане пуска ново копие",
   "Toggle: press again stops it": "Превключване: ново натискане го спира",
-  "Solo: stops every other sound first": "Соло: първо спира всички други звуци",
   "Queue: waits for the sounds playing to finish": "Опашка: чака звучащите звуци да свършат",
   "Hold to play: stops when you let go of its hotkey": "Задръж, за да звучи: спира, когато пуснеш бързия му клавиш",
   "Not loaded yet: try again in a moment": "Още не е заредено: опитай пак след малко",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x скорост и тон до {hi:g} пт по-високо или по-ниско",
   "In your Favorites. Press {key} to take it out.": "В Любими е. Натисни {key}, за да го махнеш.",
   "Press {key} to add it to your Favorites.": "Натисни {key}, за да го добавиш в Любими.",
-  "Copy to category": "Копиране в категория"
+  "Copy to category": "Копиране в категория",
+  "Overlap": "Наслагване",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Наслагване: звуците свирят един върху друг, вместо да спират този, който върви. Звуците на повторение винаги продължават под другите.",
+  "Solo: stops the other sounds first (loops keep playing)": "Соло: първо спира другите звуци (повтарящите се продължават)"
 }

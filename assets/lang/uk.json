@@ -337,7 +337,6 @@
   "Show the install log": "Показати журнал встановлення",
   "Show this sound in the player (keeps playing)": "Показати цей звук у плеєрі (грає далі)",
   "Skip this version": "Пропустити цю версію",
-  "Solo: stops every other sound first": "Соло: спершу зупиняє всі інші звуки",
   "Some sounds weren't imported": "Деякі звуки не імпортовано",
   "Sorry, Onion Board couldn't start.": "Вибачте, Onion Board не вдалося запустити.",
   "Sorry, something went wrong.": "Вибачте, щось пішло не так.",
@@ -5945,5 +5944,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x швидкості й висота до {hi:g} пт вище або нижче",
   "In your Favorites. Press {key} to take it out.": "В обраному. Натисни {key}, щоб прибрати.",
   "Press {key} to add it to your Favorites.": "Натисни {key}, щоб додати в обране.",
-  "Copy to category": "Копіювати в категорію"
+  "Copy to category": "Копіювати в категорію",
+  "Overlap": "Накладання",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Накладання: звуки грають один поверх одного, а не зупиняють той, що грає. Зациклені звуки завжди грають далі під іншими.",
+  "Solo: stops the other sounds first (loops keep playing)": "Соло: спершу зупиняє інші звуки (зациклені грають далі)"
 }

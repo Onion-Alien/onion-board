@@ -905,7 +905,6 @@
   "Skip this version": "Παράλειψη αυτής της έκδοσης",
   "Slow or patchy connection": "Αργή ή ασταθής σύνδεση",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Σόλο: σταματάει πρώτα κάθε άλλο ήχο",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "Κάποια από τα Πρόσφατα διαγραμμένα δεν επανήλθαν: κρατιούνται σε αυτό το σημείο επαναφοράς.",
   "Some sounds weren't imported": "Κάποιοι ήχοι δεν εισήχθησαν",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Κάτι πήγε στραβά στην αποστολή στο μικρόφωνό σου. Επισκεύασέ το παρακάτω, ή στείλε μέσω του εικονικού καλωδίου.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Έως {redline:g}x ταχύτητα και {hi:g} st ψηλότερα ή χαμηλότερα",
   "In your Favorites. Press {key} to take it out.": "Στα Αγαπημένα σου. Πάτα {key} για να το αφαιρέσεις.",
   "Press {key} to add it to your Favorites.": "Πάτα {key} για να το προσθέσεις στα Αγαπημένα.",
-  "Copy to category": "Αντιγραφή σε κατηγορία"
+  "Copy to category": "Αντιγραφή σε κατηγορία",
+  "Overlap": "Επικάλυψη",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Επικάλυψη: οι ήχοι παίζουν ο ένας πάνω στον άλλο αντί να σταματούν αυτόν που παίζει. Οι ήχοι σε επανάληψη συνεχίζουν πάντα κάτω από τους άλλους.",
+  "Solo: stops the other sounds first (loops keep playing)": "Σόλο: σταματά πρώτα τους άλλους ήχους (οι επαναλήψεις συνεχίζουν)"
 }

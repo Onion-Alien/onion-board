@@ -909,7 +909,6 @@
   "Skip this version": "Langkau versi ini",
   "Slow or patchy connection": "Sambungan perlahan atau tidak stabil",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Solo: hentikan setiap bunyi lain dahulu",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "Sebahagian Baru dipadam tidak dapat dikembalikan: ia disimpan dalam titik pemulihan ini.",
   "Some sounds weren't imported": "Sesetengah bunyi tidak diimport",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Ada yang tidak kena semasa menghantar ke mikrofon anda. Baikinya di bawah, atau hantar melalui kabel maya.",
@@ -5713,5 +5712,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Sehingga {redline:g}x kelajuan dan {hi:g} st lebih tinggi atau rendah",
   "In your Favorites. Press {key} to take it out.": "Dalam Kegemaran anda. Tekan {key} untuk membuangnya.",
   "Press {key} to add it to your Favorites.": "Tekan {key} untuk menambahnya ke Kegemaran.",
-  "Copy to category": "Salin ke kategori"
+  "Copy to category": "Salin ke kategori",
+  "Overlap": "Bertindih",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Bertindih: bunyi dimainkan bertindih, bukan menghentikan bunyi yang sedang dimainkan. Bunyi berulang sentiasa terus dimainkan di bawah yang lain.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: hentikan bunyi lain dahulu (bunyi berulang terus dimainkan)"
 }

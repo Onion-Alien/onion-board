@@ -905,7 +905,6 @@
   "Skip this version": "Ezt a verziót kihagyom",
   "Slow or patchy connection": "Lassú vagy akadozó kapcsolat",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Szóló: előbb minden más hangot leállít",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "A Nemrég törölt egy részét nem sikerült visszahozni: ebben a visszaállítási pontban megmarad.",
   "Some sounds weren't imported": "Néhány hang nem lett importálva",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Hiba történt a mikrofonodba küldéskor. Javítsd meg lent, vagy küldj inkább a virtuális kábelen át.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Akár {redline:g}x sebesség és {hi:g} félhanggal magasabb vagy mélyebb",
   "In your Favorites. Press {key} to take it out.": "A Kedvenceid között van. Nyomd meg a(z) {key} gombot az eltávolításhoz.",
   "Press {key} to add it to your Favorites.": "Nyomd meg a(z) {key} gombot, hogy a Kedvencekhez add.",
-  "Copy to category": "Másolás kategóriába"
+  "Copy to category": "Másolás kategóriába",
+  "Overlap": "Átfedés",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Átfedés: a hangok egymásra szólnak, ahelyett hogy leállítanák az éppen szólót. Az ismétlődő hangok mindig szólnak tovább a többi alatt.",
+  "Solo: stops the other sounds first (loops keep playing)": "Szóló: előbb leállítja a többi hangot (az ismétlődők szólnak tovább)"
 }

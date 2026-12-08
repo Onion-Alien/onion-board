@@ -921,7 +921,6 @@
   "Skip this version": "Laktawan ang version na ito",
   "Slow or patchy connection": "Mabagal o putol-putol na connection",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Solo: itinitigil muna ang lahat ng ibang sound",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "May bahagi ng Kamakailang binura na hindi maibalik: nakatago ito sa restore point na ito.",
   "Some sounds weren't imported": "May mga sound na hindi na-import",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "May nangyaring mali sa pagpapadala sa mic mo. I-repair sa ibaba, o ipadala na lang sa virtual cable.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Hanggang {redline:g}x bilis at {hi:g} st pataas o pababa",
   "In your Favorites. Press {key} to take it out.": "Nasa Mga paborito mo. Pindutin ang {key} para alisin ito.",
   "Press {key} to add it to your Favorites.": "Pindutin ang {key} para idagdag ito sa Mga paborito.",
-  "Copy to category": "Kopyahin sa kategorya"
+  "Copy to category": "Kopyahin sa kategorya",
+  "Overlap": "Overlap",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Overlap: sabay-sabay tumutugtog ang mga tunog sa halip na ihinto ang tumutugtog. Laging tuloy ang mga naka-loop na tunog sa ilalim ng iba.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: ihihinto muna ang ibang tunog (tuloy ang mga naka-loop)"
 }

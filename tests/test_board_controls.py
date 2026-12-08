@@ -1252,3 +1252,44 @@ def test_a_wide_window_shows_the_playing_sounds_whole_name(window):
     w.playctl._fit_chip_name()
     assert name.text() != long and name.text().endswith("…")
     assert name.minimumWidth() < name.fontMetrics().horizontalAdvance(long)
+
+
+def test_overlap_button_lets_solo_sounds_play_over_each_other(window, calls):
+    """The player's Overlap: a Solo pad plays without stopping the others (it only
+    restarts itself), saved in the config; a Toggle pad keeps its own way."""
+    w = window
+    assert not w.btn_overlap.isChecked() and not w.cfg.overlap_sounds
+    w.playctl.play("s0")
+    assert calls[-1][1]["mode"] == "solo"
+    w.btn_overlap.click()
+    assert w.cfg.overlap_sounds and w.btn_overlap.isChecked()
+    w.playctl.play("s0")
+    assert calls[-1][1]["mode"] == "restart"
+    w.meta("s1").mode = "toggle"
+    w.playctl.play("s1")
+    assert calls[-1][1]["mode"] == "toggle"
+    w.btn_overlap.click()
+    w.playctl.play("s0")
+    assert not w.cfg.overlap_sounds and calls[-1][1]["mode"] == "solo"
+
+
+def test_a_queue_sound_does_not_wait_for_a_looping_background(window, monkeypatch, calls):
+    """A loop never ends: a Queue sound pressed over one plays now, and the queue's
+    next sound starts once the one-shots are done, the loop still going."""
+    w = window
+    w.meta("s0").loop = True
+    w.meta("s1").mode = "queue"
+    playing(monkeypatch, w, ["s0"])
+    w.playctl.play("s1")
+    assert [c[0] for c in calls] == ["s1"] and w.playctl._queue == []
+
+
+def test_play_next_leaves_a_looping_background_playing(window, monkeypatch, calls):
+    w = window
+    stopped = []
+    monkeypatch.setattr(w.engine, "stop", stopped.append)
+    w.meta("s0").loop = True
+    playing(monkeypatch, w, ["s0"])
+    w.playctl._queue = ["s1"]
+    w.btn_skip.click()
+    assert stopped == [] and [c[0] for c in calls] == ["s1"]

@@ -331,7 +331,6 @@
   "Show the install log": "Kurulum günlüğünü göster",
   "Show this sound in the player (keeps playing)": "Bu sesi oynatıcıda göster (çalmaya devam eder)",
   "Skip this version": "Bu sürümü atla",
-  "Solo: stops every other sound first": "Tek başına: önce diğer tüm sesleri durdurur",
   "Some sounds weren't imported": "Bazı sesler içe aktarılmadı",
   "Sorry, Onion Board couldn't start.": "Üzgünüz, Onion Board başlatılamadı.",
   "Sorry, something went wrong.": "Üzgünüz, bir şeyler ters gitti.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "En fazla {redline:g}x hız ve {hi:g} yarım ton daha ince ya da kalın",
   "In your Favorites. Press {key} to take it out.": "Favorilerinde. Çıkarmak için {key} tuşuna bas.",
   "Press {key} to add it to your Favorites.": "Favorilere eklemek için {key} tuşuna bas.",
-  "Copy to category": "Kategoriye kopyala"
+  "Copy to category": "Kategoriye kopyala",
+  "Overlap": "Üst üste",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Üst üste: sesler çalanı durdurmak yerine birbirinin üstünde çalar. Döngüdeki sesler her zaman diğerlerinin altında çalmaya devam eder.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: önce diğer sesleri durdurur (döngüler çalmaya devam eder)"
 }

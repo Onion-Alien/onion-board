@@ -345,7 +345,6 @@
   "Show the install log": "แสดงล็อกการติดตั้ง",
   "Show this sound in the player (keeps playing)": "แสดงเสียงนี้ในเครื่องเล่น (เล่นต่อไป)",
   "Skip this version": "ข้ามเวอร์ชันนี้",
-  "Solo: stops every other sound first": "เดี่ยว: หยุดเสียงอื่นทั้งหมดก่อน",
   "Some sounds weren't imported": "บางเสียงไม่ได้นำเข้า",
   "Sorry, Onion Board couldn't start.": "ขอโทษ, Onion Board เปิดไม่ได้",
   "Sorry, something went wrong.": "ขอโทษ, มีบางอย่างผิดพลาด",
@@ -5713,5 +5712,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "ความเร็วถึง {redline:g}x และพิตช์สูงขึ้นหรือต่ำลงได้ {hi:g} st",
   "In your Favorites. Press {key} to take it out.": "อยู่ในรายการโปรดแล้ว กด {key} เพื่อเอาออก",
   "Press {key} to add it to your Favorites.": "กด {key} เพื่อเพิ่มในรายการโปรด",
-  "Copy to category": "คัดลอกไปยังหมวดหมู่"
+  "Copy to category": "คัดลอกไปยังหมวดหมู่",
+  "Overlap": "ซ้อนกัน",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "ซ้อนกัน: เสียงจะเล่นซ้อนกันแทนที่จะหยุดเสียงที่กำลังเล่น เสียงที่วนซ้ำจะเล่นต่อใต้เสียงอื่นเสมอ",
+  "Solo: stops the other sounds first (loops keep playing)": "โซโล: หยุดเสียงอื่นก่อน (เสียงที่วนซ้ำเล่นต่อ)"
 }
