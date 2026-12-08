@@ -363,6 +363,16 @@ def _repeat(p, fill):
     p.drawLine(QPointF(4, 17), QPointF(7, 20))
 
 
+def _layers(p, fill):
+    """Overlap: two sheets stacked, the top one whole and the one under it peeking out."""
+    top = QPainterPath(QPointF(12, 4))
+    for x, y in ((20, 8.5), (12, 13), (4, 8.5), (12, 4)):
+        top.lineTo(x, y)
+    p.drawPath(top)
+    p.drawPolyline([QPointF(4, 13), QPointF(12, 17.5), QPointF(20, 13)])
+    p.drawPolyline([QPointF(4, 17), QPointF(12, 21.5), QPointF(20, 17)])
+
+
 def _reload(p, fill):
     p.drawArc(QRectF(5, 5, 14, 14), 60 * 16, 290 * 16)
     p.drawLine(QPointF(15.5, 6), QPointF(19, 5))
@@ -1089,7 +1099,7 @@ SHAPES = {
     "bun": _bun,
     "youtube": _youtube, "ytmusic": _ytmusic, "soundcloud": _soundcloud,
     "tiktok": _tiktok, "myinstants": _myinstants, "twitch": _twitch,
-    "shuffle": _shuffle, "repeat": _repeat, "star": _star,
+    "shuffle": _shuffle, "repeat": _repeat, "layers": _layers, "star": _star,
     "star_filled": lambda p, fill: _star(p, fill, True), "like": _like, "copy": _copy,
     "dislike": _dislike,
     "upload": _upload, "flag": _flag, "store": _store, "chat": _chat,

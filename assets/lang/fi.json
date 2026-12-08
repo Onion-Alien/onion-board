@@ -905,7 +905,6 @@
   "Skip this version": "Ohita tämä versio",
   "Slow or patchy connection": "Hidas tai pätkivä yhteys",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Soolo: pysäyttää ensin kaikki muut äänet",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "Osaa Äskettäin poistetuista ei voitu palauttaa: se säilyy tässä palautuspisteessä.",
   "Some sounds weren't imported": "Joitain ääniä ei tuotu",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Jokin meni pieleen mikkiisi lähetettäessä. Korjaa se alta, tai lähetä virtuaalikaapelin kautta.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Jopa {redline:g}x nopeus ja {hi:g} st ylemmäs tai alemmas",
   "In your Favorites. Press {key} to take it out.": "Suosikeissasi. Poista se painamalla {key}.",
   "Press {key} to add it to your Favorites.": "Lisää se suosikkeihin painamalla {key}.",
-  "Copy to category": "Kopioi kategoriaan"
+  "Copy to category": "Kopioi kategoriaan",
+  "Overlap": "Päällekkäin",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Päällekkäin: äänet soivat toistensa päällä sen sijaan, että soiva pysähtyisi. Toistuvat äänet soivat aina muiden alla.",
+  "Solo: stops the other sounds first (loops keep playing)": "Soolo: pysäyttää ensin muut äänet (toistuvat soivat edelleen)"
 }

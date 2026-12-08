@@ -2459,7 +2459,6 @@
   "Only others hear it, not played in my headphones": "Слышат только другие, в моих наушниках не играет",
   "Overlap: every press plays a new copy": "Наложение: каждое нажатие играет новую копию",
   "Toggle: press again stops it": "Переключатель: повторное нажатие останавливает",
-  "Solo: stops every other sound first": "Соло: сначала останавливает все остальные звуки",
   "Queue: waits for the sounds playing to finish": "Очередь: ждёт, пока доиграют текущие звуки",
   "Hold to play: stops when you let go of its hotkey": "Играть, пока зажато: останавливается, когда отпускаешь горячую клавишу",
   "Not loaded yet: try again in a moment": "Ещё не загружено: попробуй чуть позже",
@@ -5945,5 +5944,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x скорости и тон до {hi:g} пт выше или ниже",
   "In your Favorites. Press {key} to take it out.": "В Избранном. Нажми {key}, чтобы убрать.",
   "Press {key} to add it to your Favorites.": "Нажми {key}, чтобы добавить в Избранное.",
-  "Copy to category": "Копировать в категорию"
+  "Copy to category": "Копировать в категорию",
+  "Overlap": "Наложение",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Наложение: звуки играют поверх друг друга, а не останавливают текущий. Зацикленные звуки всегда продолжают играть под остальными.",
+  "Solo: stops the other sounds first (loops keep playing)": "Соло: сначала останавливает другие звуки (зацикленные играют дальше)"
 }

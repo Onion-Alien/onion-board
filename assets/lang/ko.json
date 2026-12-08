@@ -345,7 +345,6 @@
   "Show the install log": "설치 로그 보기",
   "Show this sound in the player (keeps playing)": "이 사운드를 플레이어에 표시(계속 재생)",
   "Skip this version": "이 버전 건너뛰기",
-  "Solo: stops every other sound first": "단독: 다른 사운드를 모두 멈추고 재생",
   "Some sounds weren't imported": "일부 사운드를 가져오지 못했습니다",
   "Sorry, Onion Board couldn't start.": "죄송합니다, Onion Board를 시작하지 못했습니다.",
   "Sorry, something went wrong.": "죄송합니다, 문제가 생겼습니다.",
@@ -5713,5 +5712,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "최대 {redline:g}배속, 피치는 위아래로 {hi:g} 반음까지",
   "In your Favorites. Press {key} to take it out.": "즐겨찾기에 있어요. {key} 키를 누르면 빠져요.",
   "Press {key} to add it to your Favorites.": "{key} 키를 누르면 즐겨찾기에 추가돼요.",
-  "Copy to category": "카테고리에 복사"
+  "Copy to category": "카테고리에 복사",
+  "Overlap": "겹치기",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "겹치기: 재생 중인 사운드를 멈추지 않고 위에 겹쳐서 재생해요. 반복하는 사운드는 항상 다른 사운드 아래에서 계속 재생돼요.",
+  "Solo: stops the other sounds first (loops keep playing)": "솔로: 다른 사운드를 먼저 멈춰요 (반복은 계속 재생)"
 }

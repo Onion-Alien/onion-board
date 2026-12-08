@@ -202,10 +202,13 @@ class FitControl(Controller):
         # Repeat, the speed, the name last. Each takes the ones before it along, so
         # nothing comes back at a smaller width: the name's room brought Repeat and the
         # speed back for a moment, and they flipped on and off as the window narrowed
-        player = _in_turn((mw.chk_monitor,), mw._transport_vol, (mw.btn_repeat,),
+        player = _in_turn((mw.chk_monitor,), mw._transport_vol, (mw.btn_repeat, mw.btn_overlap),
                           (mw.speed_btn,), (mw.np_name,))
         for priority, step in zip((30, 35, 40, 45, 50), player):
             f.add(priority, "w", step, cross=False)
+        # Overlap drops its word once the volume has gone (a square like Repeat then,
+        # its tooltip says the rest), and goes with Repeat after that
+        f.add(37, "w", self._overlap_step(), cross=False)
         # the levels strip never drops a group: one is shown whole and the other two
         # become icons that bring theirs up (_fit_mixer)
         f.add(52, "w", fit_mixer, cross=False)
@@ -336,6 +339,20 @@ class FitControl(Controller):
         if (abs(new.width() - old.width()) >= JUMP_PX
                 or abs(new.height() - old.height()) >= JUMP_PX):
             fit.retry_all()
+
+    def _overlap_step(self) -> Callable[[bool], None]:
+        """The player's Overlap: its icon alone, as square as Repeat beside it."""
+        b = self.mw.btn_overlap
+        words = responsive.icon_only(b)
+
+        def apply(tight: bool):
+            words(tight)
+            if tight:
+                b.setFixedWidth(b.height())
+            else:
+                b.setMinimumWidth(0)
+                b.setMaximumWidth(16777215)   # (QWIDGETSIZE_MAX)
+        return apply
 
     def _cat_bar_step(self, compact: bool):
         """The fitter's say on the category bar: it hides it when the window is short."""

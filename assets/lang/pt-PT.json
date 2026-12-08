@@ -899,7 +899,6 @@
   "Skip this version": "Saltar esta versão",
   "Slow or patchy connection": "Ligação lenta ou instável",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Solo: para todos os outros sons primeiro",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "Parte de Eliminados recentemente não pôde ser recuperada: fica guardada neste ponto de restauro.",
   "Some sounds weren't imported": "Alguns sons não foram importados",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Algo correu mal ao enviar para o teu microfone. Repara-o abaixo, ou envia pelo cabo virtual.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Até {redline:g}x de velocidade e {hi:g} st mais agudo ou mais grave",
   "In your Favorites. Press {key} to take it out.": "Está nos teus Favoritos. Carrega em {key} para tirar.",
   "Press {key} to add it to your Favorites.": "Carrega em {key} para adicionar aos Favoritos.",
-  "Copy to category": "Copiar para a categoria"
+  "Copy to category": "Copiar para a categoria",
+  "Overlap": "Sobrepor",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Sobrepor: os sons tocam uns por cima dos outros em vez de parar o que está a tocar. Sons em loop continuam sempre a tocar por baixo dos outros.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: para primeiro os outros sons (os loops continuam a tocar)"
 }

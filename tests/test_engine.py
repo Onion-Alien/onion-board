@@ -95,6 +95,15 @@ def test_solo_mode_stops_the_other_sounds_but_not_previews_or_cues():
     assert first.stopping and not again.stopping
 
 
+def test_solo_mode_leaves_a_looping_background_playing():
+    """Ambience under one-shots: a Solo press stops the other sounds, not a loop."""
+    e = engine_with("main")
+    rain = e.play("rain", tone(), 1.0, loop=True)
+    once = e.play("b", tone(), 1.0)
+    e.play("a", tone(), 1.0, mode="solo")
+    assert once.stopping and not rain.stopping
+
+
 # ---------------------------------------------------------------- rendering
 
 def test_render_plays_data_then_finishes_and_is_pruned():

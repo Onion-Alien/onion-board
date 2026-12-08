@@ -329,7 +329,6 @@
   "Show the install log": "Mostrar o registro da instalação",
   "Show this sound in the player (keeps playing)": "Mostrar este som no player (continua tocando)",
   "Skip this version": "Pular esta versão",
-  "Solo: stops every other sound first": "Solo: para todos os outros sons antes",
   "Some sounds weren't imported": "Alguns sons não foram importados",
   "Sorry, Onion Board couldn't start.": "Desculpe, o Onion Board não conseguiu abrir.",
   "Sorry, something went wrong.": "Desculpe, algo deu errado.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Até {redline:g}x de velocidade e {hi:g} st mais agudo ou mais grave",
   "In your Favorites. Press {key} to take it out.": "Está nos seus Favoritos. Aperte {key} para tirar.",
   "Press {key} to add it to your Favorites.": "Aperte {key} para adicionar aos Favoritos.",
-  "Copy to category": "Copiar para a categoria"
+  "Copy to category": "Copiar para a categoria",
+  "Overlap": "Sobrepor",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Sobrepor: os sons tocam um por cima do outro em vez de parar o que está tocando. Sons em loop sempre continuam tocando por baixo dos outros.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: para os outros sons primeiro (loops continuam tocando)"
 }

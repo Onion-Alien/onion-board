@@ -440,6 +440,7 @@ class Config:
     mon_vol: float = 0.7
     mic_enabled: bool = True
     monitor_sounds: bool = True
+    overlap_sounds: bool = False      # the player's Overlap: a Solo press doesn't stop others
     level_volumes: bool = True
     stop_hotkey: str = "ctrl+alt+s"
     pause_hotkey: str = ""

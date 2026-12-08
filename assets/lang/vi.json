@@ -345,7 +345,6 @@
   "Show the install log": "Hiện nhật ký cài đặt",
   "Show this sound in the player (keeps playing)": "Hiện âm thanh này trong trình phát (vẫn phát tiếp)",
   "Skip this version": "Bỏ qua phiên bản này",
-  "Solo: stops every other sound first": "Solo: dừng mọi âm thanh khác trước",
   "Some sounds weren't imported": "Một số âm thanh không được nhập",
   "Sorry, Onion Board couldn't start.": "Xin lỗi, Onion Board không khởi động được.",
   "Sorry, something went wrong.": "Xin lỗi, đã có lỗi xảy ra.",
@@ -5713,5 +5712,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tốc độ đến {redline:g}x và cao độ lên hoặc xuống {hi:g} st",
   "In your Favorites. Press {key} to take it out.": "Đang trong Yêu thích. Nhấn {key} để bỏ ra.",
   "Press {key} to add it to your Favorites.": "Nhấn {key} để thêm vào Yêu thích.",
-  "Copy to category": "Sao chép vào danh mục"
+  "Copy to category": "Sao chép vào danh mục",
+  "Overlap": "Chồng lên",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Chồng lên: âm thanh phát chồng lên nhau thay vì dừng âm thanh đang phát. Âm thanh lặp luôn tiếp tục phát bên dưới.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: dừng các âm thanh khác trước (âm thanh lặp vẫn phát)"
 }

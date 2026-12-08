@@ -329,7 +329,6 @@
   "Show the install log": "Het installatielog tonen",
   "Show this sound in the player (keeps playing)": "Dit geluid in de speler tonen (blijft spelen)",
   "Skip this version": "Deze versie overslaan",
-  "Solo: stops every other sound first": "Solo: stopt eerst alle andere geluiden",
   "Some sounds weren't imported": "Sommige geluiden zijn niet geïmporteerd",
   "Sorry, Onion Board couldn't start.": "Sorry, Onion Board kon niet starten.",
   "Sorry, something went wrong.": "Sorry, er ging iets mis.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tot {redline:g}x snelheid en {hi:g} st hoger of lager",
   "In your Favorites. Press {key} to take it out.": "In je Favorieten. Druk op {key} om hem eruit te halen.",
   "Press {key} to add it to your Favorites.": "Druk op {key} om hem aan je Favorieten toe te voegen.",
-  "Copy to category": "Kopieer naar categorie"
+  "Copy to category": "Kopieer naar categorie",
+  "Overlap": "Overlappen",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Overlappen: geluiden spelen over elkaar heen in plaats van het spelende te stoppen. Herhalende geluiden spelen altijd door onder de rest.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: stopt eerst de andere geluiden (herhalende spelen door)"
 }

@@ -899,7 +899,6 @@
   "Skip this version": "Hoppa över den här versionen",
   "Slow or patchy connection": "Långsam eller ojämn anslutning",
   "Snowflake": "Snowflake",
-  "Solo: stops every other sound first": "Solo: stoppar alla andra ljud först",
   "Some of Recently deleted couldn't be brought back: it's kept in this restore point.": "En del av Nyligen raderade kunde inte återställas: det sparas i den här återställningspunkten.",
   "Some sounds weren't imported": "Vissa ljud importerades inte",
   "Something went wrong sending into your mic. Repair it below, or send through the virtual cable instead.": "Något gick fel när det skickades till din mikrofon. Reparera det nedan, eller skicka via den virtuella kabeln i stället.",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Upp till {redline:g}x hastighet och {hi:g} st högre eller lägre",
   "In your Favorites. Press {key} to take it out.": "I dina Favoriter. Tryck på {key} för att ta bort den.",
   "Press {key} to add it to your Favorites.": "Tryck på {key} för att lägga till den i Favoriter.",
-  "Copy to category": "Kopiera till kategori"
+  "Copy to category": "Kopiera till kategori",
+  "Overlap": "Överlappa",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Överlappa: ljud spelas ovanpå varandra i stället för att stoppa det som spelas. Ljud som loopar spelar alltid vidare under de andra.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: stoppar de andra ljuden först (loopar spelar vidare)"
 }

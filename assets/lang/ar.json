@@ -375,7 +375,6 @@
   "Show the install log": "أظهر سجل التثبيت",
   "Show this sound in the player (keeps playing)": "أظهر هذا الصوت في المشغّل (يستمر التشغيل)",
   "Skip this version": "تخطَّ هذا الإصدار",
-  "Solo: stops every other sound first": "منفرد: يوقف كل صوت آخر أولًا",
   "Some sounds weren't imported": "بعض الأصوات لم تُستورد",
   "Sorry, Onion Board couldn't start.": "عذرًا، تعذّر تشغيل Onion Board.",
   "Sorry, something went wrong.": "عذرًا، حدث خطأ ما.",
@@ -6293,5 +6292,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "حتى سرعة {redline:g}x وحدّة أعلى أو أخفض بـ {hi:g} st",
   "In your Favorites. Press {key} to take it out.": "في المفضلة. اضغط {key} لإزالته.",
   "Press {key} to add it to your Favorites.": "اضغط {key} لإضافته إلى المفضلة.",
-  "Copy to category": "نسخ إلى فئة"
+  "Copy to category": "نسخ إلى فئة",
+  "Overlap": "تداخل",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "تداخل: تُشغَّل الأصوات فوق بعضها بدل إيقاف الصوت الذي يعمل. الأصوات المتكررة تبقى تعمل دائمًا تحت الأخرى.",
+  "Solo: stops the other sounds first (loops keep playing)": "منفرد: يوقف الأصوات الأخرى أولًا (الأصوات المتكررة تستمر)"
 }

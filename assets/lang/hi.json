@@ -351,7 +351,6 @@
   "Show the install log": "इंस्टॉल लॉग दिखाएँ",
   "Show this sound in the player (keeps playing)": "इस साउंड को प्लेयर में दिखाएँ (चलता रहेगा)",
   "Skip this version": "यह वर्शन छोड़ें",
-  "Solo: stops every other sound first": "सोलो: पहले बाक़ी सब साउंड रोक देता है",
   "Some sounds weren't imported": "कुछ साउंड इम्पोर्ट नहीं हुए",
   "Sorry, Onion Board couldn't start.": "माफ़ करें, Onion Board शुरू नहीं हो सका।",
   "Sorry, something went wrong.": "माफ़ करें, कुछ गड़बड़ हो गई।",
@@ -5829,5 +5828,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "अधिकतम {redline:g}x स्पीड और पिच {hi:g} st ऊपर या नीचे",
   "In your Favorites. Press {key} to take it out.": "आपके पसंदीदा में है। हटाने के लिए {key} दबाएँ।",
   "Press {key} to add it to your Favorites.": "पसंदीदा में जोड़ने के लिए {key} दबाएँ।",
-  "Copy to category": "श्रेणी में कॉपी करें"
+  "Copy to category": "श्रेणी में कॉपी करें",
+  "Overlap": "ओवरलैप",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "ओवरलैप: चल रही आवाज़ को रोकने के बजाय आवाज़ें एक-दूसरे के ऊपर चलती हैं। लूप वाली आवाज़ें हमेशा बाकी के नीचे चलती रहती हैं।",
+  "Solo: stops the other sounds first (loops keep playing)": "सोलो: पहले बाकी आवाज़ें रोकता है (लूप चलते रहते हैं)"
 }

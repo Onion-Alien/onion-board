@@ -345,7 +345,6 @@
   "Show the install log": "インストールログを表示",
   "Show this sound in the player (keeps playing)": "このサウンドをプレーヤーに表示（再生は続きます）",
   "Skip this version": "このバージョンをスキップ",
-  "Solo: stops every other sound first": "ソロ：ほかのサウンドをすべて止めてから再生",
   "Some sounds weren't imported": "一部のサウンドがインポートされませんでした",
   "Sorry, Onion Board couldn't start.": "申し訳ありません。Onion Board を起動できませんでした。",
   "Sorry, something went wrong.": "申し訳ありません。問題が起きました。",
@@ -5713,5 +5712,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "最大 {redline:g}倍速、ピッチは上下 {hi:g} 半音まで",
   "In your Favorites. Press {key} to take it out.": "お気に入りに入っています。{key} キーで外せます。",
   "Press {key} to add it to your Favorites.": "{key} キーでお気に入りに追加できます。",
-  "Copy to category": "カテゴリにコピー"
+  "Copy to category": "カテゴリにコピー",
+  "Overlap": "重ねる",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "重ねる：再生中のサウンドを止めずに上に重ねて再生します。ループするサウンドは常に他の下で鳴り続けます。",
+  "Solo: stops the other sounds first (loops keep playing)": "ソロ：先に他のサウンドを止める（ループは鳴り続ける）"
 }

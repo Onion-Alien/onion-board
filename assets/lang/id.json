@@ -345,7 +345,6 @@
   "Show the install log": "Tampilkan log instalasi",
   "Show this sound in the player (keeps playing)": "Tampilkan suara ini di pemutar (tetap diputar)",
   "Skip this version": "Lewati versi ini",
-  "Solo: stops every other sound first": "Solo: hentikan semua suara lain dulu",
   "Some sounds weren't imported": "Beberapa suara tidak terimpor",
   "Sorry, Onion Board couldn't start.": "Maaf, Onion Board gagal dimulai.",
   "Sorry, something went wrong.": "Maaf, ada yang salah.",
@@ -5713,5 +5712,8 @@
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Sampai {redline:g}x kecepatan dan nada {hi:g} st lebih tinggi atau rendah",
   "In your Favorites. Press {key} to take it out.": "Ada di Favorit. Tekan {key} untuk menghapusnya.",
   "Press {key} to add it to your Favorites.": "Tekan {key} untuk menambahkannya ke Favorit.",
-  "Copy to category": "Salin ke kategori"
+  "Copy to category": "Salin ke kategori",
+  "Overlap": "Tumpuk",
+  "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Tumpuk: suara diputar saling menumpuk, bukan menghentikan yang sedang diputar. Suara yang diulang selalu tetap diputar di bawah yang lain.",
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: hentikan suara lain dulu (yang diulang tetap diputar)"
 }

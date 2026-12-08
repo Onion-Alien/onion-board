@@ -560,6 +560,21 @@ class SoundsPageBuild:
         icons.set_icon(mw.btn_repeat, "repeat", checked_color="on_accent", size=18)
         mw.btn_repeat.toggled.connect(mw.playctl.set_repeat)
         pair.addWidget(mw.btn_repeat)
+        # Overlap, the whole board at once: a Solo sound plays over the others instead
+        # of stopping them (a pad's own On press still says it for that one pad)
+        mw.btn_overlap = QPushButton(_("Overlap"))
+        mw.btn_overlap.setCheckable(True)
+        mw.btn_overlap.setChecked(c.overlap_sounds)
+        mw.btn_overlap.setFixedHeight(CONTROL_H)
+        # never squeezed under its word ("Überl…"): the fitter takes the word away instead
+        mw.btn_overlap.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        mw.btn_overlap.setToolTip(_("Overlap: sounds play over each other instead of "
+                                    "stopping the one playing. Looping sounds always "
+                                    "keep playing under the others."))
+        mw.btn_overlap.setAccessibleName(_("Overlap"))
+        icons.set_icon(mw.btn_overlap, "layers", checked_color="on_accent", size=18)
+        mw.btn_overlap.toggled.connect(mw.playctl.set_overlap)
+        pair.addWidget(mw.btn_overlap)
         th.addLayout(pair)
         sep = vsep()
         th.addWidget(sep)
