@@ -881,11 +881,13 @@ class ModalDialog(QDialog):
 
 
 def confirm(parent, title: str, text: str, verb: str, *, danger: bool = False,
-            mascot: str = "", rich: bool = False, keep_open: bool = False) -> bool:
+            mascot: str = "", rich: bool = False, keep_open: bool = False,
+            cancel: str = "") -> bool:
     """Ask a yes / no question: `text` says what happens, `verb` is the button that does it
-    ("Delete for good"), then Cancel. True if `verb` was pressed. `danger`: the verb in the
-    danger style (it can't be undone). Enter, Esc, the ✕ and a click outside are Cancel;
-    `keep_open`: a click outside does nothing (a question the user must answer)."""
+    ("Delete for good"), then Cancel (or `cancel`'s words: "Keep it on"). True if `verb`
+    was pressed. `danger`: the verb in the danger style (it can't be undone). Enter, Esc,
+    the ✕ and a click outside are Cancel; `keep_open`: a click outside does nothing (a
+    question the user must answer)."""
     dlg = ModalDialog(parent, title, mascot=mascot)
     if keep_open:
         from soundboard.ui.kit import modals
@@ -893,7 +895,7 @@ def confirm(parent, title: str, text: str, verb: str, *, danger: bool = False,
     if text:   # (no words: no empty gap above the buttons)
         dlg.frame.add_text(text, rich=rich)
     yes = dlg.frame.add_button(verb, primary=not danger, danger=danger)
-    no = dlg.frame.add_button(_("Cancel"))
+    no = dlg.frame.add_button(cancel or _("Cancel"))
     yes.setDefault(False)
     no.setDefault(True)   # the safe one on Enter
     yes.clicked.connect(dlg.accept)

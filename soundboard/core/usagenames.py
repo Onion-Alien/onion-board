@@ -49,7 +49,7 @@ OWN_VOICE = "own"
 # PHONE_PARTS): a button pressed there, never a page only reading what's on
 PHONE_PARTS = ("pads", "queue", "replay", "sound", "voice", "radio", "apps", "setups", "hotkeys")
 # the Voice tab's tabs (ui/voice/voicepanel.py VoicePanel._section keys)
-VOICE_TABS = ("clean", "fx", "ai", "speak", "mixes")
+VOICE_TABS = ("fx", "ai", "speak", "mixes")
 # The Mic effect card's actions (ui/setup/audiorecovery.py; "cleanup-none" counts as cleanup)
 RECOVERY = ("install", "repair", "update", "reinstall", "cleanup", "remove")
 # why one of them failed: an install's reason (MIC_FAILS), or leftovers still there after

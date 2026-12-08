@@ -160,13 +160,12 @@ The full list. The [README](../README.md) has the short version and how to get s
   controls change the pitch and effects of every program you send. A closed editor
   doesn't listen or keep anything. A program you removed comes back, settings and
   all, from *Forgotten programs*.
-- **Clean mic** (the Voice tab's first tab): fans, keyboards and other background noise
-  taken out of your mic while you talk, inside Onion Board and before your sounds are
-  mixed in, so the sounds are never touched (that's why Discord's and games' own noise
-  suppression can stay off). On this PC, with or without a voice on, and it stays on from
-  last time; its chip in the Voice tab's bottom bar turns it off. Turning on a voice
-  (any of the Voice tab's, from anywhere) switches it on too, unless *Turn on Clean mic
-  with a voice* is off in Settings > Audio; a voice going off leaves it. Strength: *Light*
+- **Clean mic** (Settings → Audio, *Your mic*; its switch is on Setup's *Your mic* too):
+  fans, keyboards and other background noise taken out of your mic while you talk,
+  inside Onion Board and before your sounds are mixed in, so the sounds are never touched (that's why Discord's and games' own noise
+  suppression can stay off). On by default, on this PC, with or without a voice on, and
+  with the Voice tab switched off too. Switching it off (there, from the tray or on
+  Discord's card) first asks, saying what others will hear without it. Strength: *Light*
   (noise turned well down, your voice most natural), *Normal* (RNNoise, about 5% of one
   CPU core, ~30 ms) or *Strong* (DeepFilterNet: nearly everything but your voice goes,
   about twice Normal's CPU; a one-time ~50 MB download the first time it's picked, which
@@ -272,8 +271,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   chops up your sounds (Custom profile, noise suppression, echo cancellation, automatic
   gain and sensitivity off). Discord has to be closed while he writes: if it's open, he
   asks first, closes it, and opens it again on its voice settings. A copy of its settings
-  folder is kept first. Discord's own noise suppression stays off: *Clean mic* on the
-  Voice tab takes the background noise out of your voice instead, without touching your
+  folder is kept first. Discord's own noise suppression stays off: *Clean mic* (Setup's *Your
+  mic*) takes the background noise out of your voice instead, without touching your
   sounds. *Put Discord back* (Settings → Audio → *Sound driver*) undoes it,
   and *Turn Discord mode off when I close Onion Board* does it whenever Onion Board closes. On the
   virtual cable you still pick *CABLE Output* as Discord's mic; its guide shows where. With *Straight into my mic*, an app that opens your mic

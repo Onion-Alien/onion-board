@@ -581,7 +581,7 @@ def test_the_discord_guide_offers_to_do_it(wizard):
 # ---------------------------------------------------------- Clean mic takes over
 
 class _Clean:
-    """The Voice tab's Clean mic stood in: ok (in this copy), and its switch."""
+    """The window's Clean mic stood in: ok (in this copy), and its switch."""
 
     def __init__(self, on=False, ok=True):
         self.on, self.ok, self.asked = on, ok, []
@@ -604,12 +604,12 @@ def _boxes(monkeypatch):
     return shown
 
 
-def _set_up_with(qapp, monkeypatch, w, voice):
-    """Bun sets Discord up with this Voice tab stood in (put back before the window
+def _set_up_with(qapp, monkeypatch, w, clean):
+    """Bun sets Discord up with this Clean mic stood in (put back before the window
     closes: closing it shuts the real one down)."""
     done = []
     with monkeypatch.context() as m:
-        m.setattr(w, "voice", voice, raising=False)
+        m.setattr(w, "clean_mic", clean, raising=False)
         chatguide.set_up_discord(w, then=lambda: done.append(1))
         assert process_events(qapp, lambda: done, timeout=5)
 
@@ -622,7 +622,7 @@ def test_setting_discord_up_turns_clean_mic_on_in_its_place(qapp, wizard, monkey
     fake = _Setup(monkeypatch, {"done": [("Discord", _talking(), _sound())],
                                 "running": [], "failed": [], "talk": {}})
     shown = _boxes(monkeypatch)
-    _set_up_with(qapp, monkeypatch, w, SimpleNamespace(clean=clean))
+    _set_up_with(qapp, monkeypatch, w, clean)
     assert clean.asked == [True] and clean.on
     words, button = shown[0]
     assert "Bun turned on" in words and "Clean mic" in words
@@ -634,17 +634,16 @@ def test_setting_discord_up_turns_clean_mic_on_in_its_place(qapp, wizard, monkey
     (lambda: _Clean(on=True), True, "is on"),     # already on: left alone
     (_Clean, False, "Turn on"),                   # Discord's filter was off already
     (lambda: _Clean(ok=False), True, None),       # no Clean mic in this copy
-    (lambda: None, True, None),                   # the Voice tab switched off
+    (lambda: None, True, None),                   # no Clean mic made
 ])
 def test_clean_mic_is_left_alone_when_it_should_be(qapp, wizard, monkeypatch, make,
                                                    noisy, says):
     w, _wiz = wizard
     clean, before = make(), _talking() if noisy else _sound()
-    voice = SimpleNamespace(clean=clean) if clean is not None else SimpleNamespace()
     _Setup(monkeypatch, {"done": [("Discord", before, _sound())], "running": [],
                          "failed": [], "talk": {}})
     shown = _boxes(monkeypatch)
-    _set_up_with(qapp, monkeypatch, w, voice)
+    _set_up_with(qapp, monkeypatch, w, clean)
     if clean is not None:
         assert clean.asked == []
     words, button = shown[0]
@@ -654,22 +653,18 @@ def test_clean_mic_is_left_alone_when_it_should_be(qapp, wizard, monkeypatch, ma
         assert says in words and button is not None
 
 
-def test_open_clean_mic_shows_its_card_on_the_voice_tab(monkeypatch):
-    opened, current = [], []
-    mw = SimpleNamespace(tabctl=SimpleNamespace(tab_on=lambda key: key == "voice"),
-                         tabs=SimpleNamespace(setCurrentWidget=current.append),
-                         voice=SimpleNamespace(_open_card=opened.append))
+def test_open_clean_mic_opens_settings_audio_on_your_mic(monkeypatch):
+    """Clean mic lives in Settings → Audio (Your mic): it opens there, Voice tab or not."""
+    opened = []
+    mw = SimpleNamespace(setctl=SimpleNamespace(open_audio=opened.append))
     monkeypatch.setattr(chatguide.usage, "used", lambda key: None)
     chatguide.open_clean_mic(mw)
-    assert current == [mw.voice] and opened == ["clean"]
-    mw.tabctl = SimpleNamespace(tab_on=lambda key: False)   # the tab off: nowhere to go
-    chatguide.open_clean_mic(mw)
-    assert opened == ["clean"]
+    assert opened == ["mic"]
 
 
 def test_the_guides_say_clean_mic_is_on_or_how_to_turn_it_on():
-    on = SimpleNamespace(voice=SimpleNamespace(clean=_Clean(on=True)))
+    on = SimpleNamespace(clean_mic=_Clean(on=True))
     assert "is on" in chatguide.clean_mic_tip(on)
     assert "Turn on" in chatguide.clean_mic_tip(None)
-    assert "Turn on" in chatguide.clean_mic_tip(SimpleNamespace(voice=SimpleNamespace(
-        clean=_Clean())))
+    off = chatguide.clean_mic_tip(SimpleNamespace(clean_mic=_Clean()))
+    assert "Turn on" in off and "Settings → Audio" in off

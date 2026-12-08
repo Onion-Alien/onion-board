@@ -1893,7 +1893,7 @@ def test_languages_tab_hides_when_speech_recognition_cant_hear_the_app(qapp, mon
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {"tab": "speak"})
     try:
         assert not p._tabs["speak"].isVisibleTo(p) and p.current_tab() == "fx"
-        assert p._tabs["fx"].isVisibleTo(p) and p._tabs["clean"].isVisibleTo(p)
+        assert p._tabs["fx"].isVisibleTo(p) and p._tabs["ai"].isVisibleTo(p)
     finally:
         p.shutdown()
         p.deleteLater()
@@ -2160,10 +2160,10 @@ def test_status_bar_off_label_cannot_open_a_card(panel, monkeypatch):
     assert isinstance(label, QLabel)
     assert label.focusPolicy() == Qt.NoFocus
     assert label.cursor().shape() == Qt.ArrowCursor
-    p.show_tab("clean")
+    p.show_tab("mixes")
     QTest.mouseClick(label, Qt.LeftButton)
     p._open_card("none")
-    assert not opened and p.current_tab() == "clean"
+    assert not opened and p.current_tab() == "mixes"
     monkeypatch.setattr(p.ai, "is_on", lambda: True)
     monkeypatch.setattr(p.ai, "status", lambda: "starting")
     p._update_bar()
@@ -2177,12 +2177,12 @@ def test_status_bar_chip_click_turns_that_one_off_and_on_again(panel):
     p, _ = panel
     p.fx.pick("Robot")
     assert p.bar.texts() == [] and bar(p, "fx") == "on"
-    p.show_tab("clean")
+    p.show_tab("mixes")
     pause = p._bar_ctl["fx"][0]
     QTest.mouseClick(pause, Qt.LeftButton)   # its bar's pause
     assert not p.fx.btn_power.isChecked()
     assert bar(p, "fx") == "paused" and "back on" in pause.toolTip()
-    assert p.current_tab() == "clean"                  # a click doesn't jump tabs
+    assert p.current_tab() == "mixes"                  # a click doesn't jump tabs
     QTest.mouseClick(pause, Qt.LeftButton)              # ...and back on, the same voice
     assert p.fx.btn_power.isChecked() and p.fx.preset == "Robot"
     assert bar(p, "fx") == "on" and "Pause" in pause.toolTip()

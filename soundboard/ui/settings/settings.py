@@ -838,8 +838,7 @@ class SettingsDialog(QDialog, Built):
             self._watch_refresh()
         if key == "voice" and hasattr(self, "voices_card"):
             self.voices_card.setVisible(on and (self._advanced or not self.voices_card.property(
-                "adv_card")))
-            self.clean_card.setVisible(on)   # (and with both gone, the Voices tab goes)
+                "adv_card")))   # (gone, the Voices tab goes)
 
     def _link_button(self, text: str, url: str, icon: str = "") -> QPushButton:
         btn = WrapButton(text)   # a long translation wraps rather than widen the page

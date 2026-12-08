@@ -159,23 +159,12 @@ class VoiceSwitch(_Panel):
                 refresh()
         self._update_backdrop(self.fx.spec())
 
-    def _clean_changed(self, s: dict):
-        self.speech.s["clean"] = s         # kept with the speech settings
-        self.speech_changed.emit(dict(self.speech.s))
-        self._show_clean_bar()             # (its preset's name)
-
-    def _clean_live(self, on: bool):
-        if on:                             # on again, from its card: no longer paused
-            self._clean_paused = False
-        self._update_heads()
-
     def _ai_changed(self, s: dict):
         if s.get("voice") != self._ai_voice:   # another AI voice: as with the voice changer's
             self._ai_voice = s.get("voice")
             self.fx.reset_effects()
         self.speech.s["ai"] = s            # kept with the speech settings
         self.speech_changed.emit(dict(self.speech.s))
-        self._clean_with_voice()           # (another AI voice picked while it's on)
         self._apply_ai_fx()                # (another AI voice: its own effects)
 
     def _edit_ai_voice(self):
@@ -387,12 +376,6 @@ class VoiceSwitch(_Panel):
         """A status bar chip clicked: that one goes off (remembered, its chip stays
         grey), or a grey one comes back on."""
         usage.used("voice-chip-toggle")
-        if key == "clean":   # not a voice: Voices ON leaves it alone. Its bar's pause: off,
-            on = not self.clean.is_on()   # the bar kept, dimmed, to turn it back on
-            self._clean_paused = not on
-            self.clean.set_on(on)
-            self._update_heads()
-            return
         before = self.on_keys()
         self._stopped.discard(key)   # paused by hand now: its line comes back, in red
         self._switching = True
@@ -414,10 +397,7 @@ class VoiceSwitch(_Panel):
 
     def forget_one(self, key: str):
         """A chip's ✕: that one goes off, and Voices ON won't bring it back."""
-        if key == "clean":
-            self._clean_paused = False   # (its bar goes too)
-            self.clean.set_on(False)
-        # (else its chip came straight back as the voice ON turns on: a dead ✕)
+        # (its chip came straight back as the voice ON turns on: a dead ✕)
         self._fx_forgot = self._fx_forgot or key == "fx"
         self._back = [k for k in self._back if k != key]
         if key in self.on_keys():
@@ -426,18 +406,12 @@ class VoiceSwitch(_Panel):
             self._sync_translate()
         self._update_heads()
 
-    def clean_paused(self) -> bool:
-        """Clean mic paused (its bar's pause, or its On Air card line): its bar stays,
-        dimmed, to turn it back on."""
-        return self._clean_paused and not self.clean.is_on()
-
     def reset_voices(self):
         """The bar's Reset: a fresh start. Every voice goes off and is forgotten (Voices
         ON won't bring any back) and the voice changer's effects are cleared; Undo puts
         it all back."""
         was = {"on": self.on_keys(), "back": list(self._back), "back_lang": self._back_lang,
-               "lang": self.speech.cb_lang.currentData() or "", "fx": self.fx.snapshot(),
-               "clean_by_voice": self.clean.by_voice()}
+               "lang": self.speech.cb_lang.currentData() or "", "fx": self.fx.snapshot()}
         self._switching = True
         try:
             self.controller.stop_speaking()
@@ -452,7 +426,6 @@ class VoiceSwitch(_Panel):
         self.reset_undo.show_for(_("Voices reset"), lambda: self._unreset(was))
 
     def _unreset(self, was: dict):
-        self._voices_seen = None         # Undo puts back, it picks nothing: Clean mic stays
         self._switching = True
         try:
             self.fx.restore(was["fx"])
@@ -464,9 +437,6 @@ class VoiceSwitch(_Panel):
             self._back, self._back_lang = was["back"], was["back_lang"]
         finally:
             self._switching = False
-            self._voices_seen = self._voices_now()
-        if was["clean_by_voice"] and self._voices_seen:   # it went off with them: back too
-            self.clean.set_on(True, by_voice=True)
         self._update_heads()
 
     def stop_one(self, key: str):
@@ -493,38 +463,6 @@ class VoiceSwitch(_Panel):
             self._active = on
             self.active_changed.emit(on)
             self._refresh_problem(activating=on)
-        self._clean_with_voice()
-
-    def _voices_now(self) -> dict:
-        """The voices changing your mic, each with the one picked: {"fx": the voice
-        changer's voice, "ai": the AI voice's id, "lang": the language spoken in}."""
-        now = {}
-        if self.fx.btn_power.isChecked():
-            now["fx"] = self.fx.preset
-        if self.ai.is_on():
-            now["ai"] = self.ai.s.get("voice", "")
-        m = self.speech.translating()
-        if m is not None:
-            now["lang"] = m.language
-        return now
-
-    def _clean_with_voice(self):
-        """A voice turned on, or another one picked, whatever did it (its card, a hotkey,
-        the tray, the remote control, Voices ON): Clean mic goes on with it (at its own
-        strength), unless Settings says not to. Every voice off again: Clean mic goes
-        off too, but only when it was a voice that switched it on (not by Stop all);
-        switched on or off by hand, it's yours and stays as it is. Editing your own mix
-        picks no voice."""
-        seen = self._voices_seen
-        if seen is None:
-            return
-        now = self._voices_now()
-        self._voices_seen = now
-        picked = any(k not in seen or (v != seen[k] and v != CUSTOM) for k, v in now.items())
-        if picked and self.clean_with_voice():
-            self.clean.set_on(True, by_voice=True)
-        elif seen and not now and self.clean.by_voice() and not self._stopping_all:
-            self.clean.set_on(False)
 
     # ---- Speak in: the voice that's on says the translated lines
     def _sync_translate(self):

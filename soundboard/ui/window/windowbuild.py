@@ -263,6 +263,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.tabs.addTab(mw.apps, "")
         mw.triggers = mw._make_tab("triggers")
         mw.tabs.addTab(mw.triggers, "")
+        self._build_clean_mic()
         mw.voice = mw._make_tab("voice")
         mw.tabs.addTab(mw.voice, "")
         mw.setup_page = self._build_setup_page()
@@ -480,3 +481,13 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.ytresults.thumb_ready.connect(mw.mini_download_bar.set_thumb)
 
 
+
+    def _build_clean_mic(self):
+        """Clean mic, on the window's voice chain: it cleans whatever tab shows, with or
+        without the Voice tab. Its card goes in Setup's Your mic, under Mic settings
+        (setupbuild._clean_line), and Settings → Audio borrows that card."""
+        mw = self.mw
+        from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
+        speech = mw.cfg.speech if isinstance(mw.cfg.speech, dict) else {}
+        mw.clean_mic = CleanMicPanel(mw.voice_chain, mw.engine, speech.get("clean"))
+        mw.clean_mic.changed.connect(mw._clean_mic_changed)

@@ -267,6 +267,12 @@ class WindowParts(_Window):
     _video_for: tuple[str | None, Path | None]
     _video_win: Any
     voice: Any
+    voice_chain: Any   # voicefx.VoiceChain: the window's (Clean mic, the voices)
+    clean_mic: Any     # ui.voice.cleanmicpanel.CleanMicPanel, shown in Settings → Audio
+    setup_clean_row: Any   # its switch on Setup, in Your mic (setupbuild._clean_line)
+    setup_clean: Any
+    setup_clean_cog: Any    # Mic settings: opens its settings as a pop-up
+    setup_clean_card: Any   # Mic settings' pop-up, while it's open
     voice_only: QPushButton
     store: Any   # the Store tab (StoreTab), or its stand-in while switched off
     vol_mic: VolumeControl
@@ -342,3 +348,5 @@ class WindowParts(_Window):
         def set_light_voice(self, on: bool) -> None: ...
         def set_sending(self, on: bool) -> None: ...
         def _save_later(self) -> None: ...
+        def _clean_mic_changed(self, s: dict) -> None: ...
+        def _speech_changed(self, s: dict) -> None: ...

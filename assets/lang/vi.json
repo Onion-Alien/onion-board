@@ -4373,8 +4373,6 @@
     "Thêm {n} mẫu của bạn"
   ],
   "“{name}” is a built-in preset's name. Pick another one.": "“{name}” là tên của một mẫu có sẵn. Hãy chọn tên khác.",
-  "Onion Board's Clean mic (Voice tab) takes out the noise instead.": "Thay vào đó, Mic sạch của Onion Board (thẻ Giọng nói) sẽ lọc tiếng ồn.",
-  "Onion Board's <b>Clean mic</b> (Voice tab) takes out the noise instead.": "Thay vào đó, <b>Mic sạch</b> của Onion Board (thẻ Giọng nói) sẽ lọc tiếng ồn.",
   "Tips point to Clean mic": "Mẹo giờ chỉ đến Mic sạch",
   "Where Onion Board says to switch off an app's noise suppression, it now points to Clean mic on the Voice tab: it takes the noise out of your mic before your sounds are mixed in.": "Ở chỗ Onion Board bảo tắt chống ồn của một ứng dụng, giờ nó chỉ đến Mic sạch trong thẻ Giọng nói: nó lọc tiếng ồn khỏi mic trước khi âm thanh của bạn được trộn vào.",
   "Fix Discord turns on Clean mic": "Sửa Discord bật Mic sạch",
@@ -4383,10 +4381,8 @@
   "Bun swaps Discord's noise filter for Clean mic, so your sounds don't get cut off.": "Bun thay bộ lọc tiếng ồn của Discord bằng Mic sạch, để âm thanh của bạn không bị cắt.",
   "Bun swaps Discord's noise filter for Clean mic, then shows you which mic to pick.": "Bun thay bộ lọc tiếng ồn của Discord bằng Mic sạch, rồi chỉ cho bạn chọn mic nào.",
   "Bun turned on <b>Clean mic</b> in place of Discord's noise filter: it takes background noise out of your voice and never touches your sounds.": "Bun đã bật <b>Mic sạch</b> thay cho bộ lọc tiếng ồn của Discord: nó lọc tiếng ồn nền khỏi giọng của bạn và không bao giờ đụng vào âm thanh của bạn.",
-  "Bun turns on Clean mic on the Voice tab in its place: it takes background noise out of your voice and never touches your sounds.": "Thay vào đó, Bun bật Mic sạch ở thẻ Giọng nói: nó lọc tiếng ồn nền khỏi giọng của bạn và không bao giờ đụng vào âm thanh của bạn.",
   "Open Clean mic": "Mở Mic sạch",
   "They think music is background noise and cut your sounds up.": "Chúng coi nhạc là tiếng ồn nền và cắt vụn âm thanh của bạn.",
-  "Want the background noise gone anyway? Turn on <b>Clean mic</b> on Onion Board's <b>Voice</b> tab instead: it cleans your voice and never touches your sounds.": "Vẫn muốn bỏ tiếng ồn nền? Hãy bật <b>Mic sạch</b> ở thẻ <b>Giọng nói</b> của Onion Board thay vào đó: nó làm sạch giọng của bạn và không bao giờ đụng vào âm thanh của bạn.",
   "Add effect": "Thêm hiệu ứng",
   "No effect has that name.": "Không có hiệu ứng nào tên như vậy.",
   "Pick an effect to turn on": "Chọn một hiệu ứng để bật",
@@ -4484,7 +4480,6 @@
   ],
   "(AI voice)": "(Giọng AI)",
   "(Voice changer)": "(Bộ đổi giọng)",
-  "(Clean mic)": "(Mic sạch)",
   "{n} new": [
     "{n} mới"
   ],
@@ -4570,7 +4565,6 @@
   "Fewer bits and a lower sample rate: an old game console.": "Ít bit hơn và tần số lấy mẫu thấp hơn: máy chơi game đời cũ.",
   "Sample rate": "Tần số lấy mẫu",
   "Farm": "Nông trại",
-  "Turn on Clean mic with a voice": "Bật Mic sạch cùng giọng",
   "Every syllable you say is a different farm animal, with the odd cowbell and donkey.": "Mỗi âm tiết bạn nói là một con vật nông trại khác, thỉnh thoảng có chuông bò hoặc con lừa.",
   "80s robot": "Robot thập niên 80",
   "Virtual idol": "Thần tượng ảo",
@@ -4587,7 +4581,6 @@
   "No mic": "Không có micrô",
   "No mic picked": "Chưa chọn micrô",
   "Pick my mic": "Chọn micrô",
-  "When you turn on a voice, Clean mic goes on too, so the voice comes out without your background noise. It goes off again with the voice, unless you turned it on yourself.": "Khi bạn bật một giọng, Mic sạch cũng bật, nên giọng phát ra không có tiếng ồn xung quanh. Mic sạch sẽ tắt theo giọng, trừ khi bạn tự bật nó.",
   "Cartoon": "Hoạt hình",
   "Feminine": "Nữ tính",
   "From your voice or a mix": "Từ giọng bạn hoặc một bản trộn",
@@ -5714,5 +5707,13 @@
   "Copy to category": "Sao chép vào danh mục",
   "Overlap": "Chồng lên",
   "Overlap: sounds play over each other instead of stopping the one playing. Looping sounds always keep playing under the others.": "Chồng lên: âm thanh phát chồng lên nhau thay vì dừng âm thanh đang phát. Âm thanh lặp luôn tiếp tục phát bên dưới.",
-  "Solo: stops the other sounds first (loops keep playing)": "Solo: dừng các âm thanh khác trước (âm thanh lặp vẫn phát)"
+  "Solo: stops the other sounds first (loops keep playing)": "Solo: dừng các âm thanh khác trước (âm thanh lặp vẫn phát)",
+  "Bun turns on Clean mic in its place: it takes background noise out of your voice and never touches your sounds.": "Thay vào đó, Bun bật Mic sạch: nó lọc tiếng ồn nền khỏi giọng của bạn và không bao giờ đụng vào âm thanh của bạn.",
+  "Keep it on": "Giữ bật",
+  "Onion Board's <b>Clean mic</b> (Settings → Audio) takes out the noise instead.": "Thay vào đó, <b>Mic sạch</b> của Onion Board (Cài đặt → Âm thanh) sẽ lọc tiếng ồn.",
+  "Onion Board's Clean mic (Settings → Audio) takes out the noise instead.": "Thay vào đó, Mic sạch của Onion Board (Cài đặt → Âm thanh) sẽ lọc tiếng ồn.",
+  "Turn off Clean mic?": "Tắt Mic sạch?",
+  "Turn off anyway": "Vẫn tắt",
+  "Want the background noise gone anyway? Turn on <b>Clean mic</b> in Onion Board's <b>Settings → Audio</b> instead: it cleans your voice and never touches your sounds.": "Vẫn muốn bỏ tiếng ồn nền? Hãy bật <b>Mic sạch</b> trong <b>Cài đặt → Âm thanh</b> của Onion Board thay vào đó: nó làm sạch giọng của bạn và không bao giờ đụng vào âm thanh của bạn.",
+  "Your voice and your Onion Board sounds go out to others together. Clean mic cleans only your voice, so your sounds get through whole.\n\nWithout it, others hear your fan, keyboard and room. And if you turn on Discord's or a game's own noise cleaning instead, it cuts out your sounds too.\n\nKeep it on unless your voice sounds wrong with it.": "Giọng bạn và âm thanh Onion Board của bạn đến tai người khác cùng lúc. Mic sạch chỉ làm sạch giọng bạn, nên âm thanh của bạn đi qua trọn vẹn.\n\nKhông có nó, người khác nghe thấy quạt, bàn phím và tiếng phòng của bạn. Còn nếu bạn bật lọc ồn riêng của Discord hay của game thay vào đó, nó cũng cắt mất âm thanh của bạn.\n\nCứ để bật, trừ khi giọng bạn nghe lạ khi bật nó."
 }

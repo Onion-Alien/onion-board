@@ -19,7 +19,7 @@ def bars_on(window, qapp, size=(1180, 624)):  # noqa: F811
     window.resize(*size)
     window.show()
     window.rail.set_open(True)
-    for bar in (window.voice.clean_bar, window.voice.fx, window.voice.ai):
+    for bar in (window.voice.lang_bar, window.voice.fx, window.voice.ai):
         bar.set_paused(True)
     window.tabs.setCurrentWidget(window.sounds_page)
     qapp.processEvents()
@@ -186,7 +186,7 @@ def test_a_fit_with_nothing_picked_doesnt_walk_the_pads(window, monkeypatch):  #
 
 
 def voices_on(window, qapp, monkeypatch, size=(1188, 655)):  # noqa: F811
-    """Clean mic, the voice changer and an AI voice on (as test_voice_bars_fit does), on a
+    """The voice changer and an AI voice on (as test_voice_bars_fit does), on a
     window short enough that their bars go into their cards on the Voice tab."""
     from soundboard.ui.window.tabcontrol import TAB_KEYS
     window.resize(*size)
@@ -194,11 +194,8 @@ def voices_on(window, qapp, monkeypatch, size=(1188, 655)):  # noqa: F811
     window.tabs.setCurrentIndex(TAB_KEYS.index("voice"))
     v = window.voice
     v.show_tab("fx")
-    monkeypatch.setattr(v.clean, "ok", True)
-    monkeypatch.setattr(v.clean, "_apply", lambda: None)
     monkeypatch.setattr(v, "_show_problem", lambda why: None)
     v.fx._tile["Robot"].click()
-    v.clean.set_on(True)
     b = v.ai.b_start
     b.blockSignals(True)
     b.setChecked(True)
@@ -216,7 +213,7 @@ def test_a_hop_through_settings_leaves_the_voices_bars_where_they_are(window, qa
     without moving or restyling it."""
     voice_page = voices_on(window, qapp, monkeypatch)
     v, fit = window.voice, window.fitctl
-    bars = [p.picked for k, p in v._barred() if k in ("clean", "fx", "ai")]
+    bars = [p.picked for k, p in v._barred() if k in ("fx", "ai")]
     assert all(p.isVisible() and p.property("pinned") for p in bars)
 
     def round_trip():
@@ -255,6 +252,6 @@ def test_bars_stay_pinned_after_resizing_in_settings(window, qapp, monkeypatch):
     window.setctl.close_settings()
     for _ in range(5):
         qapp.processEvents()
-    bars = [p.picked for k, p in v._barred() if k in ("clean", "fx", "ai")]
+    bars = [p.picked for k, p in v._barred() if k in ("fx", "ai")]
     assert all(p.isVisible() and p.property("pinned") for p in bars)
     assert v._scroll.minimumHeight() == 0

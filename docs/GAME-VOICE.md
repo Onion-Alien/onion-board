@@ -128,7 +128,7 @@ given back; the compressor columns are on top of the 80 Hz cut.)
   and the codec's ceiling (12 kHz for Steam and Photon, 8 kHz for the low-bandwidth
   codecs). Epic Online Services came out the same as Vivox; it stays its own entry
   so its players find it, with a note to turn its noise suppression off (and to use
-  *Clean mic* on the Voice tab for the background noise instead).
+  *Clean mic* in Settings → Audio for the background noise instead).
 - **The compressor never paid.** Even behind an automatic gain it cost 2-5 dB and
   added distortion. Mumble's AGC levels everything anyway, and there a light
   compressor did pump a little less (6.3 → 5.5 dB), for more distortion and less

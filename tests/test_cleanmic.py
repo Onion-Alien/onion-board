@@ -3,7 +3,6 @@ import numpy as np
 import pytest
 
 from soundboard import voicefx
-from soundboard.speech import tts
 from soundboard.voicefx import cleanmic
 from test_voicepanel import FakeEngine
 
@@ -54,10 +53,11 @@ def block(n=480, v=0.2):
 
 # ---------------------------------------------------------------- settings
 def test_saved_settings_are_cleaned():
-    default = {"on": False, "strength": "normal", "volume": 100, "auto_sense": True,
+    default = {"on": True, "strength": "normal", "volume": 100, "auto_sense": True,
                "sense_db": -50, "agc": False, "by_voice": False}
     assert cleanmic.clean_settings(None) == default
     assert cleanmic.clean_settings({"on": 1, "strength": "max"}) == default
+    assert cleanmic.clean_settings({"on": False})["on"] is False   # switched off: stays off
     # (a config from before the cog: on and strength only)
     assert cleanmic.clean_settings({"on": True, "strength": "light"}) == {
         **default, "on": True, "strength": "light"}
@@ -300,33 +300,84 @@ def test_off_runs_no_network_but_the_volume_and_the_rest():
 
 
 # ---------------------------------------------------------------- the card
+class Holder:
+    """What the old tests read off the Voice tab: the panel, its chain and what it saved."""
+
+    def __init__(self, c, chain):
+        self.clean, self.chain = c, chain
+        self.asked: list = []    # every "Turn off Clean mic?" shown
+        self.answer = True       # ...and what the user clicks on it
+
+
+def _make(engine, saved_settings=None):
+    from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
+    chain = voicefx.VoiceChain()
+    return CleanMicPanel(chain, engine, saved_settings), chain
+
+
 @pytest.fixture
 def panel(qapp, monkeypatch, fake):
-    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     monkeypatch.setattr(cleanmic, "available", lambda: True)
-    from soundboard.ui.voice.voicepanel import VoicePanel
-    eng = FakeEngine()
+    from soundboard.ui.kit import modalframe
+    c, chain = _make(FakeEngine(), {"on": False})
+    h = Holder(c, chain)
+
+    def confirm(parent, title, text, verb, **k):
+        h.asked.append((title, text, verb, k.get("cancel"), k.get("danger")))
+        return h.answer
+    monkeypatch.setattr(modalframe, "confirm", confirm)
     saved = []
-    p = VoicePanel(eng, {"enabled": False, "effects": {}}, {"voice": "Microsoft Zira Desktop"})
-    p.speech_changed.connect(saved.append)
-    yield p, saved
-    p.shutdown()
-    p.deleteLater()
+    c.changed.connect(lambda s: saved.append({"clean": dict(s)}))
+    yield h, saved
+    c.shutdown()
+    c.deleteLater()
 
 
-def test_clean_mic_is_the_first_tab_and_switches_the_chain(panel):
+def test_a_new_user_has_it_on(qapp, monkeypatch, fake):
+    monkeypatch.setattr(cleanmic, "available", lambda: True)
+    c, chain = _make(FakeEngine())
+    try:
+        assert c.is_on() and chain.clean_on and c.b_on.isChecked()
+    finally:
+        c.shutdown()
+        c.deleteLater()
+
+
+def test_the_switch_switches_the_chain(panel):
     p, saved = panel
-    assert list(p._tabs)[0] == "clean"
     c = p.clean
     assert not c.is_on() and not p.chain.clean_on
     c.b_on.click()
     assert p.chain.clean_on and saved[-1]["clean"] == {
         "on": True, "strength": "normal", "volume": 100, "auto_sense": True, "sense_db": -50,
-        "agc": False, "by_voice": False}   # (switched on by hand: yours)
-    assert c.b_on.text() == "On" and p._tabs["clean"].property("live")
+        "agc": False, "by_voice": False}
+    assert c.b_on.text() == "On"
     c.b_strength["light"].click()
     assert p.chain._clean_want == "light" and saved[-1]["clean"]["strength"] == "light"
     assert "Light" in c.lbl_strength.text()
+
+
+def test_switching_it_off_asks_first_and_keep_it_on_keeps_it(panel):
+    p, saved = panel
+    c, asked = p.clean, p.asked
+    c.b_on.click()
+    assert not asked                         # turning it on never asks
+    p.answer = False
+    n = len(saved)
+    c.b_on.click()                           # Keep it on
+    assert asked and asked[-1][0] == "Turn off Clean mic?"
+    words = asked[-1][1]
+    assert "together" in words and "your sounds too" in words
+    assert asked[-1][2:] == ("Turn off anyway", "Keep it on", True)
+    assert c.is_on() and c.b_on.isChecked() and p.chain.clean_on and len(saved) == n
+    p.answer = True
+    c.b_on.click()                           # Turn off anyway
+    assert not c.is_on() and not p.chain.clean_on and saved[-1]["clean"]["on"] is False
+    asked.clear()
+    c.b_on.click()                           # on again: nothing to ask
+    assert c.is_on() and not asked
+    c.set_on(False)                          # the code's own switch never asks
+    assert not c.is_on() and not asked
 
 
 def test_the_cog_opens_mic_settings_and_presets_set_them(panel, monkeypatch):
@@ -377,80 +428,28 @@ def test_a_strong_preset_offers_the_download_first(panel, monkeypatch):
     assert c.s["auto_sense"] is False and c.s["sense_db"] == -50
 
 
-def test_its_bar_shows_pauses_and_goes_and_voices_leave_it_alone(panel):
-    """Clean mic has a bar as a voice does (its preset by name, "(Clean mic)", Edit, a
-    pause and a ✕), not a chip; the Voices switch leaves it alone."""
-    p, _saved = panel
-    b = p.clean_bar
-    p.resize(1000, 600)
-    p.show()
-    p.show_tab("fx")
-    assert b.picked.isHidden()
-    p.clean.b_on.click()
-    assert not b.picked.isHidden() and "clean" not in p.bar.chips   # a bar, no chip
-    assert (b.picked_name.text(), b.picked_kind.text()) == ("Normal", "(Clean mic)")
-    assert b.btn_tweak.text() == "Edit" and b.btn_effects.isHidden()   # not a voice
-    assert not b.picked_pic.pixmap().isNull()
-    p.set_voices(False)                       # the Voices switch: a voice thing only
-    p.set_voices(True)
-    assert p.clean.is_on() and not b.picked.isHidden()
-    pause, close = p._bar_ctl["clean"]
-    pause.click()                             # off, its bar kept, dimmed
-    assert not p.clean.is_on() and not p.chain.clean_on
-    assert not b.picked.isHidden() and "back on" in pause.toolTip()
-    assert p._bar_dim["clean"][0].opacity() < 1
-    assert p.current_tab() == "fx"            # a click doesn't jump tabs
-    pause.click()                             # ...and back on
-    assert p.clean.is_on() and p._bar_dim["clean"][0].opacity() == 1
-    close.click()                             # its ✕: off, and its bar goes
-    assert not p.clean.is_on() and b.picked.isHidden()
-    p.clean.b_on.click()                      # on, off again on its card: no paused bar
-    p.clean.b_on.click()
-    assert b.picked.isHidden()
-    p.clean.b_on.click()
-    p.clean.settings.agc.click()              # its own settings: Custom, by name
-    assert b.picked_name.text() == "Custom"
-
-
-def test_its_bar_edit_opens_mic_settings_on_its_tab(panel):
-    p, _saved = panel
-    p.resize(1000, 600)
-    p.show()
-    p.show_tab("ai")
-    p.clean.b_on.click()
-    assert p.clean.settings.isHidden()
-    p.clean_bar.btn_tweak.click()
-    assert p.current_tab() == "clean" and not p.clean.settings.isHidden()
-
-
 def test_it_comes_back_on_from_last_time(qapp, monkeypatch, fake):
-    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     monkeypatch.setattr(cleanmic, "available", lambda: True)
-    from soundboard.ui.voice.voicepanel import VoicePanel
-    p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}},
-                   {"clean": {"on": True, "strength": "light", "agc": True}})
+    c, chain = _make(FakeEngine(), {"on": True, "strength": "light", "agc": True})
     try:
-        assert p.clean.is_on() and p.chain._clean_want == "light"
-        assert p.clean.b_strength["light"].isChecked() and p.chain._clean_opts["agc"]
+        assert c.is_on() and chain._clean_want == "light"
+        assert c.b_strength["light"].isChecked() and chain._clean_opts["agc"]
     finally:
-        p.shutdown()
-        p.deleteLater()
+        c.shutdown()
+        c.deleteLater()
 
 
 def test_without_rnnoise_it_says_so_and_cant_be_switched_on(qapp, monkeypatch, fake):
-    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     monkeypatch.setattr(cleanmic, "available", lambda: False)
-    from soundboard.ui.voice.voicepanel import VoicePanel
-    p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}},
-                   {"clean": {"on": True}})
+    c, chain = _make(FakeEngine(), {"on": True})
     try:
-        assert not p.clean.is_on() and not p.chain.clean_on
-        assert not p.clean.b_on.isEnabled() and not p.clean.lbl_missing.isHidden()
-        assert not p.clean.b_cog.isVisibleTo(p.clean)
-        assert p.clean.body.isHidden()            # no greyed-out controls under it
+        assert not c.is_on() and not chain.clean_on
+        assert not c.b_on.isEnabled() and not c.lbl_missing.isHidden()
+        assert not c.b_cog.isVisibleTo(c)
+        assert c.body.isHidden()            # no greyed-out controls under it
     finally:
-        p.shutdown()
-        p.deleteLater()
+        c.shutdown()
+        c.deleteLater()
 
 
 def test_hear_the_difference_records_then_plays_before_and_after(panel, monkeypatch, qapp):

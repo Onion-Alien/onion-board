@@ -288,8 +288,8 @@ class LookStep(WizardStep):
                  "any time: Settings → Audio → Sound driver → Put Discord back.")
         from soundboard.ui.setup.chatguide import clean_mic
         if clean_mic(self.win) is not None:   # chatguide.clean_mic_takes_over
-            text += " " + _("Bun turns on Clean mic on the Voice tab in its place: it takes "
-                            "background noise out of your voice and never touches your sounds.")
+            text += " " + _("Bun turns on Clean mic in its place: it takes background noise "
+                            "out of your voice and never touches your sounds.")
         if self._discord_needed():
             mic = eng.virtual_mic_for(self.win.routectl._main_name()) or "CABLE Output"
             text += " " + _("Then pick {mic} as your mic in Discord: Bun shows you where.",

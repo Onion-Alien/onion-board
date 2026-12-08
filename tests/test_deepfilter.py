@@ -10,9 +10,8 @@ import numpy as np
 import pytest
 
 from soundboard.core import updates
-from soundboard.speech import tts
 from soundboard.voicefx import cleanmic, deepfilter
-from test_cleanmic import FakeCleaner, _db, _noisy
+from test_cleanmic import FakeCleaner, Holder, _db, _make, _noisy
 from test_voicepanel import FakeEngine
 
 F = deepfilter.FRAME
@@ -281,15 +280,15 @@ def test_the_real_plugin_takes_the_noise_out(app_dir):
 def card(qapp, monkeypatch, app_dir):
     FakeCleaner.made = []
     monkeypatch.setattr(cleanmic, "Cleaner", FakeCleaner)
-    monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     monkeypatch.setattr(cleanmic, "available", lambda: True)
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.ui.kit import modalframe
+    monkeypatch.setattr(modalframe, "confirm", lambda *a, **k: True)   # "Turn off anyway"
+    c, chain = _make(FakeEngine(), {"on": False})
     saved = []
-    p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {})
-    p.speech_changed.connect(saved.append)
-    yield p, saved
-    p.shutdown()
-    p.deleteLater()
+    c.changed.connect(lambda s: saved.append({"clean": dict(s)}))
+    yield Holder(c, chain), saved
+    c.shutdown()
+    c.deleteLater()
 
 
 def _wait(qapp, cond):

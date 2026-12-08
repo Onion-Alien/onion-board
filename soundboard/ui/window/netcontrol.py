@@ -28,11 +28,11 @@ if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
 
 
-VOICE_TAB = "voice:"   # a card line's page that's a Voice tab ("voice:clean"), not Settings
+VOICE_TAB = "voice:"   # a card line's page that's a Voice tab ("voice:fx"), not Settings
 # the Voice tabs a click on their card line switches off and on, and the voices that are
-# (VoiceSwitch's keys; Clean mic isn't a voice): Languages is the computer voice and the
-# translating both. Add-ons isn't one: its line opens its tab
-VOICE_SWITCHES = {"clean": (), "fx": ("fx",), "ai": ("ai",), "speak": ("speak", "lang")}
+# (VoiceSwitch's keys): Languages is the computer voice and the translating both. Add-ons
+# isn't one: its line opens its tab
+VOICE_SWITCHES = {"fx": ("fx",), "ai": ("ai",), "speak": ("speak", "lang")}
 
 
 class NetControl(Controller):
@@ -59,6 +59,7 @@ class NetControl(Controller):
         (needs_online) out of the tab bar and + More tabs; back when it's off."""
         mw = self.mw
         self._net_follow()
+        mw.clean_mic.follow_offline()   # (Strong's download: not offered offline)
         for key in ("radio", "triggers", "store"):
             i = TAB_INDEX[key]
             shown = mw.tabctl.tab_shown(key)
@@ -147,8 +148,8 @@ class NetControl(Controller):
                 *(line for line in (self._lite_line(),) if line)]
 
     def _voice_lines(self) -> list[onaircard.Line]:
-        """A line for each Voice tab that's on (Clean mic, the voice changer, an AI voice,
-        another language): they change your mic on every tab, so the card says so
+        """A line for each Voice tab that's on (the voice changer, an AI voice, another
+        language): they change your mic on every tab, so the card says so
         wherever you are, in green. One switched off from here (or paused on the Voice
         tab) stays, in red, to switch back on with a click, until the app closes."""
         voice = getattr(self.mw, "voice", None)
@@ -165,8 +166,7 @@ class NetControl(Controller):
                 tip = (_("Click to turn it off. Right-click to open it.")
                        if key in VOICE_SWITCHES else _("Click to change it."))
                 tone = "ok"
-            elif (voice.clean_paused() if key == "clean"
-                  else paused & set(VOICE_SWITCHES.get(key, ()))):
+            elif paused & set(VOICE_SWITCHES.get(key, ())):
                 tip, tone = _("Off. Click to turn it back on. Right-click to open it."), "error"
             else:
                 continue
@@ -179,19 +179,16 @@ class NetControl(Controller):
         back as it was: as its bar's pause on the Voice tab (VoiceSwitch.toggle_one), its
         bar kept, dimmed."""
         voice = self.mw.voice
-        if key == "clean":
-            voice.toggle_one("clean")
-        else:
-            keys = VOICE_SWITCHES[key]
-            on = [k for k in keys if k in voice.on_keys()]
-            for k in on or [k for k in keys if k in voice.paused_keys()]:
-                voice.toggle_one(k)
+        keys = VOICE_SWITCHES[key]
+        on = [k for k in keys if k in voice.on_keys()]
+        for k in on or [k for k in keys if k in voice.paused_keys()]:
+            voice.toggle_one(k)
         self._net_follow()
 
     def remove_voice(self, key: str):
         """A Voice tab's line's Remove: off, and its line goes (as the Voice tab's close
         button: the Voices switch won't bring it back either), paused or not."""
-        for k in VOICE_SWITCHES[key] or (key,):   # (Clean mic: its own)
+        for k in VOICE_SWITCHES[key]:
             self.mw.voice.forget_one(k)
         self._net_follow()
 

@@ -247,6 +247,10 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self.cfg.live_color = theme.live_override
             app.commitDataRequest.connect(self._on_session_end)   # log-off / installer
         self.engine = Engine()
+        # what changes your mic before it goes out (Clean mic, then the voices): the
+        # window's, so Clean mic cleans with the Voice tab switched off too
+        self.voice_chain = voicefx.VoiceChain()
+        self.engine.voice_chain = self.voice_chain
         self.audio: dict[str, np.ndarray] = {}
         self.pads: dict[str, Pad] = {}
         self._meta: dict[str, SoundMeta] = {}   # id -> meta, rebuilt when the list changes

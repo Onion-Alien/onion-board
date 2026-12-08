@@ -441,6 +441,7 @@ class SetupPageBuild:
             else _("Couldn't, see below")))
         mw.btn_cablefix.hide()
         cv.addWidget(mw.btn_cablefix, 0, Qt.AlignmentFlag.AlignLeft)
+        self._clean_line(cv)   # your mic, cleaned: its switch (all of it in Settings → Audio)
         helpcard, hv = card(_("Set up your voice apps"), roomy=True, icon="speech")
         mw.chat_hint = hint_label(_("Choose your app for the recommended microphone settings."))
         hv.addWidget(mw.chat_hint)
@@ -543,6 +544,69 @@ class SetupPageBuild:
         from soundboard.ui.setup.destpanel import apply_send
         apply_send(mw.cfg, mw.engine)          # ...and mono / ducking
         return page
+
+    def _clean_line(self, v):
+        """Clean mic in Your mic: its switch, as Discord's card has it (switched off, it
+        asks first: CleanMicPanel.ask_off), and Mic settings under its words, opening its
+        settings as a pop-up card (CleanMicPanel.settings_card). Settings → Audio borrows
+        Your mic with all of it. Hidden without the cleaner (chatguide.clean_mic)."""
+        from soundboard.ui.setup import chatguide
+        from soundboard.ui.setup.discordcard import DiscordCard
+        mw = self.mw
+        clean = mw.clean_mic
+        row, why, switch = DiscordCard._line(v, "mic", _("Clean mic"))
+        cog = QPushButton(_("Mic settings"))
+        cog.setCursor(Qt.CursorShape.PointingHandCursor)
+        icons.set_icon(cog, "settings", size=16)
+        cog.setToolTip(_("Input volume, sensitivity, noise suppression and gain control"))
+        line = row.layout()
+        item = line.itemAt(1) if line is not None else None
+        words = item.layout() if item is not None else None
+        assert isinstance(words, QVBoxLayout)   # (DiscordCard._line: icon, words, switch)
+        words.addSpacing(6)
+        words.addWidget(cog, 0, Qt.AlignmentFlag.AlignLeft)
+        keep = QWidget()   # the card itself stays in the window, never shown: the pop-up
+        keep.hide()        # borrows its settings, and it keeps cleaning
+        QVBoxLayout(keep).addWidget(clean)
+        v.addWidget(keep)
+        mw.setup_clean_row, mw.setup_clean, mw.setup_clean_cog = row, switch, cog
+        mw.setup_clean_card = None
+
+        def show():
+            on = clean.is_on()
+            there = chatguide.clean_mic(mw) is not None
+            row.setVisible(there)
+            switch.blockSignals(True)
+            switch.setChecked(on)
+            switch.blockSignals(False)
+            why.setText(_("Takes background noise out of your voice, never your sounds.")
+                        if on else _("Off: others hear your mic as it is, noise and all."))
+
+        def opened():
+            """Mic settings: a pop-up card, centred on the window (never the Your mic card
+            grown 900 px tall)."""
+            card = clean.settings_card(mw)
+            card.fit_height()
+            mid = mw.mapToGlobal(mw.rect().center())
+            card.place_at(mid.x() - card.width() // 2, mid.y() - card.height() // 2)
+            mw.setup_clean_card = card   # (tests: the open one)
+            card.exec()
+            clean.settings_back()
+            mw.setup_clean_card = None
+            card.deleteLater()
+
+        def clicked(on: bool):
+            if not on:
+                switch.blockSignals(True)
+                switch.setChecked(True)   # still on while it asks
+                switch.blockSignals(False)
+            if on or clean.ask_off(mw):   # (asked: kept on)
+                clean.set_on(on)
+            show()
+        switch.clicked.connect(clicked)
+        cog.clicked.connect(opened)
+        clean.live_changed.connect(lambda _on: show())
+        show()
 
     @staticmethod
     def _device_box(cb: QComboBox):

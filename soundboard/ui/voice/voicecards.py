@@ -61,18 +61,18 @@ class CardBadge(QWidget):
         p.end()
 
 
-# Clean mic first: your mic is cleaned before any voice changes it
-CARD_ICONS = {"clean": "mic", "fx": "voice", "ai": "wave", "speak": "browser",
+# (Clean mic isn't here: it's in Settings → Audio, and cleans your mic before any of these)
+CARD_ICONS = {"fx": "voice", "ai": "wave", "speak": "browser",
               "mixes": "shuffle"}   # (Mixes: once you've saved one, voicesetupsbar)
 TAB_KEYS = tuple(CARD_ICONS)   # the Voice tab's own tabs, in order
 ORDER = ("fx", "ai", "lang")   # the status bar's chips, as the sound goes through
-TAB_NAMES = {"clean": lambda: _("Clean mic"), "fx": lambda: _("Voice changer"),
+TAB_NAMES = {"fx": lambda: _("Voice changer"),
              "ai": lambda: _("AI voices"), "speak": lambda: _("Languages"),
              "mixes": lambda: _("Voice combos")}
 
 
 class _VoiceTab(QPushButton):
-    """A Voice tab: with property "live" (its voice or Clean mic is on) a small green
+    """A Voice tab: with property "live" (its voice is on) a small green
     dot after its name, picked or not. (Blue words for it looked like a glitch.)
     Every tab keeps the dot's room, on or off: room only while it showed made the
     tabs after it jump sideways each time a voice went on or off."""
@@ -249,8 +249,7 @@ class VoiceCards(_Panel):
             if key not in getattr(self, "_bar_ctl", {}):
                 continue
             pause, _close = self._bar_ctl[key]
-            is_paused = ((self._clean_paused and not self.clean.is_on()) if key == "clean"
-                         else key in paused and key not in on)
+            is_paused = key in paused and key not in on
             icons.set_icon(pause, "play" if is_paused else "pause", size=18)
             tip = (_("Paused: click to turn this voice back on") if is_paused
                    else _("Pause this voice (click again to bring it back)"))
@@ -275,9 +274,6 @@ class VoiceCards(_Panel):
         if "fx" in on:   # on again (a voice picked): ON may turn it on again
             self._fx_forgot = False
         click_off = _("Click to turn it off. Right-click to open it.")
-        # Clean mic has its own bar over this one too (it isn't a voice, so the Voices
-        # switch leaves it alone)
-        clean = getattr(self, "clean", None)
         # the voice changer, an AI voice and a language have their own bars over this one
         # (with pause and ✕), so no chip; an AI voice still starting, or failed, says so here
         if self.ai.is_on() and self.ai.status() in ("starting", "failed"):
@@ -288,19 +284,17 @@ class VoiceCards(_Panel):
                          ("ai", title + "…", "on", "wave", None,
                           _("AI voice: {voice}, starting.", voice=title) + " " + click_off))
         # what Voices ON brings back shows on its bar, dimmed
-        # (with Clean mic's bar there, "Mic unchanged" beside it read as if Clean mic did
-        # nothing)
         paused = self.back_keys() if not on else self._back
-        if not on and not (clean is not None and clean.is_on()):
+        if not on:
             items.append(("none", _("Mic unchanged"), "off", "mic", None,
                           _("Pick a voice to turn one on")))
         self.bar.set_items(items)
         self._show_bar_controls(on, paused)
         save = getattr(self, "save_mix_row", None)
-        if save is not None:   # (Clean mic isn't in a mix: it doesn't count)
+        if save is not None:
             save.setVisible(len(on) > 1)
         export = getattr(self, "btn_export_code", None)
-        if export is not None:   # something to share: anything but Clean mic on its own
+        if export is not None:   # something to share
             export.setVisible(bool(on))
         names = ", ".join(  # what ON brings back: the paused bars' voices
             self._fx_shown()[0] if k == "fx" else self.ai.voice_title() if k == "ai"
@@ -315,27 +309,6 @@ class VoiceCards(_Panel):
         name = self.fx.preset
         shown = _("My own mix") if name == CUSTOM else voicefx.shown(name)
         return shown, art.icon(art.voice_key(name)) if name != CUSTOM else None
-
-    def _show_clean_bar(self):
-        """Clean mic's bar: its preset by name, as a voice's (Loud room (Clean mic))."""
-        from soundboard.ui.voice.cleanmicsettings import preset_names
-        from soundboard.voicefx import cleanmic
-        bar = self.clean_bar
-        preset = cleanmic.preset_of(self.clean.s)
-        name = preset_names().get(preset) or _("Custom")
-        if bar.picked_pic.pixmap().isNull():   # (it follows the theme from here)
-            icons.set_label_icon(bar.picked_pic, "mic", "text", 24)
-            bar.picked_kind.setText(_("(Clean mic)"))
-        if bar.picked_name.text() != name:
-            bar.picked_name.setText(name)
-            bar._fit_picked()
-
-    def _edit_clean(self):
-        """Clean mic's Edit: its Mic settings, open on its tab."""
-        self.show_tab("clean", asked=True)
-        self.clean.b_cog.setChecked(True)
-        QTimer.singleShot(0, self._scroll, lambda: self._scroll.ensureWidgetVisible(
-            self.clean.settings))
 
     def _lang_code(self) -> str:
         """The language spoken (or paused from its bar)."""
@@ -399,7 +372,6 @@ class VoiceCards(_Panel):
         speaking = m is not None and spoken.heard()
         # its switch and its lit card already say which: no words beside the switch
         self._set_state("speak", speaking, "")
-        self._set_state("clean", self.clean.is_on(), "")
 
     def _set_state(self, key: str, on: bool, note: str):
         st = self._states[key]

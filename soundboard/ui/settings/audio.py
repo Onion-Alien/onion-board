@@ -35,7 +35,8 @@ class AudioTabs(QWidget):
     """The Audio page's tabs: a row of chips (the look box's on Appearance) over one group
     of cards at a time. All on one page it was too much for a new user to take in. A tab
     with no card to show has no chip (Sound driver off the mic route, Voices without the
-    Voice tab). A search shows every card it finds, whichever tab it's on, without the row."""
+    Voice tab or Show advanced). A search shows every card it finds, whichever tab it's on,
+    without the row."""
 
     def __init__(self):
         super().__init__()
@@ -149,6 +150,7 @@ class AudioPage(Page):
         driver = tabs.add("driver", _("Sound driver"), "cable")
         # Setup's Your mic card on top, the same live card (CardVisit)
         from soundboard.ui.setup.cardhome import CardVisit
+        # (Clean mic, its switch and Mic settings, are in it: setupbuild._clean_line)
         mic.addWidget(CardVisit(self.mw.how_home, margins=self.dlg.CARD_MARGINS))
         mic.addWidget(self._devices_card())
         from soundboard.ui.setup.audiorecovery import RecoveryCard
@@ -167,7 +169,6 @@ class AudioPage(Page):
         self.mw.mini_mic.toggled.connect(send.setChecked)   # (it sets chk_mic silently)
         cv.addWidget(send)
         mic.addWidget(adv(card))   # (the footer's Others hear it is the everyday one)
-        voices.addWidget(self._clean_card())
         voices.addWidget(adv(self._voices_card(), also=lambda: self.mw.tabctl.tab_on("voice")))
         card, cv = self._card(_("Who's listening"),
                               _("Voice chat squashes your sounds: mono, no deep bass, and in "
@@ -213,23 +214,6 @@ class AudioPage(Page):
         mic.addWidget(adv(more, show_when_basic=True), 0, Qt.AlignmentFlag.AlignLeft)
         tabs.done()
         return w
-
-    def _clean_card(self):
-        """Clean mic on with every voice (VoicePanel._clean_with_voice), on by default.
-        Only with the Voice tab, where Clean mic and the voices are."""
-        card, cv = self._card(_("Clean mic"),
-                              _("When you turn on a voice, Clean mic goes on too, so the voice "
-                                "comes out without your background noise. It goes off again "
-                                "with the voice, unless you turned it on yourself."),
-                              icon="mic")
-        chk = WrapCheck(_("Turn on Clean mic with a voice"))
-        chk.setChecked(self.mw.cfg.clean_with_voice)
-        chk.toggled.connect(lambda on: self.mw.set_option("clean_with_voice", on))
-        cv.addWidget(chk)
-        if not self.mw.tabctl.tab_on("voice"):
-            card.hide()   # (never show() it here: not in its page yet)
-        self.dlg.clean_card = card
-        return card
 
     def _voices_card(self):
         """Custom text-to-speech voices live on the Voice tab (behind Add voices); this
