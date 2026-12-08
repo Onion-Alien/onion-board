@@ -537,9 +537,10 @@ class SpeedPitchButton(QPushButton):
                                 else _("Unlock silly pitch (±{hi:g} st)", hi=REDLINE_PITCH.hi))
         self.redline.toggled.connect(self.set_redline)
         ticks.addWidget(self.redline, 0, 0)
-        red_sub = QLabel(_("Up to {redline:g}x speed and ±{hi:g} st pitch",
+        # (no ±: the small font draws it like a *)
+        red_sub = QLabel(_("Up to {redline:g}x speed and {hi:g} st higher or lower",
                            redline=top, hi=REDLINE_PITCH.hi) if self.has_speed
-                         else _("Up to ±{hi:g} st pitch", hi=REDLINE_PITCH.hi))
+                         else _("Up to {hi:g} st higher or lower", hi=REDLINE_PITCH.hi))
         red_sub.setObjectName("hint")
         red_sub.setWordWrap(True)
         red_sub.setContentsMargins(self.redline.sizeHint().height() + 4, 0, 0, 0)
@@ -1195,21 +1196,30 @@ class SpeedPitchButton(QPushButton):
                 card.style().polish(card)
         self._outer.setContentsMargins(*((2, 4, 2, 10) if tight else (8, 4, 8, 10)))
         self.panel.flow_presets(w - 20)   # (less the body's margins)
-        if side != self._head_wide:   # the buttons onto My presets' row, or above it
-            self._head_wide = side
-            self._head_w.setParent(None)
-            centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-            self._srow.setAlignment(self._mine_lab, centre if side
-                                    else Qt.AlignmentFlag.AlignTop)
-            if side:
-                self._srow.addWidget(self._head_w, 0, 2, 1, 1,
-                                     Qt.AlignmentFlag.AlignVCenter)
-            else:
-                self._outer.insertWidget(0, self._head_w)
-            self._head_w.show()
+        self._place_head(side)
         self._fit_head()   # (after the move: measured for the row it's on now)
+        if side and not self.save_preset_btn.text():
+            # Save preset's words don't fit beside My presets (a long language): the
+            # buttons above it, where they keep them, rather than a bare +
+            self._place_head(False)
+            self._fit_head()
         if self.pop.isVisible():
             self.fill_my_presets()
+
+    def _place_head(self, side: bool):
+        """(inline) The header's buttons onto My presets' row, or above it."""
+        if side == self._head_wide:
+            return
+        self._head_wide = side
+        self._head_w.setParent(None)
+        centre = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        self._srow.setAlignment(self._mine_lab, centre if side
+                                else Qt.AlignmentFlag.AlignTop)
+        if side:
+            self._srow.addWidget(self._head_w, 0, 2, 1, 1, Qt.AlignmentFlag.AlignVCenter)
+        else:
+            self._outer.insertWidget(0, self._head_w)
+        self._head_w.show()
 
     def _open(self):
         self.ensure_pop()

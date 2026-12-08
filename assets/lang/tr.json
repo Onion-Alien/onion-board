@@ -385,7 +385,6 @@
   "Up next": "Sıradaki",
   "Up next: “{name}” (+{n} more) · Stop all clears the queue": "Sıradaki: “{name}” (+{n} tane daha) · Hepsini durdur sırayı temizler",
   "Up next: “{name}” · Stop all clears the queue": "Sıradaki: “{name}” · Hepsini durdur sırayı temizler",
-  "Up to {redline:g}x speed and ±{hi:g} st pitch": "En fazla {redline:g}x hız ve ±{hi:g} yarım ton perde",
   "Up to {value} minutes.": "En fazla {value} dakika.",
   "Update available": "Güncelleme var",
   "Update now": "Şimdi güncelle",
@@ -2214,7 +2213,6 @@
   "Pitch and effects of the radio": "Radyonun perdesi ve efektleri",
   "The radio": "Radyo",
   "Unlock silly pitch (±{hi:g} st)": "Çılgın perdenin kilidini aç (±{hi:g} yarım ton)",
-  "Up to ±{hi:g} st pitch": "En fazla ±{hi:g} yarım ton perde",
   "No language matches “{text}”": "“{text}” ile eşleşen dil yok",
   "Pick the language Onion Board is shown in": "Onion Board'un gösterileceği dili seçin",
   "Search languages": "Dilleri ara",
@@ -5826,5 +5824,9 @@
   "Train an AI voice from about 10 minutes of clips, make a sound say something in the voice from a 10-second clip, or download 41 Kokoro and 100 Piper voices to read what you type.": "Yaklaşık 10 dakikalık kliplerden bir yapay zekâ sesi eğit, bir sese 10 saniyelik bir klibin sesiyle bir şey söylet ya da yazdıklarını okuyan 41 Kokoro ve 100 Piper sesi indir.",
   "Train, copy or download a voice": "Ses eğit, kopyala ya da indir",
   "Your sounds, the radio and your mic now run in a new C++ audio engine, so a busy game or a slower PC cuts them out far less, and the app uses less CPU and memory.": "Seslerin, radyo ve mikrofonun artık yeni bir C++ ses motorunda çalışıyor; ağır bir oyun ya da daha yavaş bir PC onları çok daha az kesiyor ve uygulama daha az CPU ve bellek kullanıyor.",
-  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ayarlar → Depolama, seslerinin ne kadar yer kapladığını gösterir; sınır koymanı, ses kalitesini seçmeni ve var olan seslerini küçültmeni sağlar."
+  "Settings → Storage shows how much room your sounds take and lets you set a limit, pick the sound quality and shrink the sounds you already have.": "Ayarlar → Depolama, seslerinin ne kadar yer kapladığını gösterir; sınır koymanı, ses kalitesini seçmeni ve var olan seslerini küçültmeni sağlar.",
+  "Up to {hi:g} st higher or lower": "En fazla {hi:g} yarım ton daha ince ya da kalın",
+  "Up to {redline:g}x speed and {hi:g} st higher or lower": "En fazla {redline:g}x hız ve {hi:g} yarım ton daha ince ya da kalın",
+  "In your Favorites. Press {key} to take it out.": "Favorilerinde. Çıkarmak için {key} tuşuna bas.",
+  "Press {key} to add it to your Favorites.": "Favorilere eklemek için {key} tuşuna bas."
 }

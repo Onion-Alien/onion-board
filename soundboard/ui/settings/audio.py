@@ -8,12 +8,13 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QGridLayout, QLa
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.settings import Page, _button_row
+from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.wrapbutton import WrapCheck
 from soundboard.ui.window.responsive import settled, touch
 
 
-class _DeviceBox(QComboBox):
+class _DeviceBox(CutCombo):
     """A device box: as wide as `want` while there's room (whole names, one width for the
     column), narrower when there isn't, so the page never goes wider than the window."""
     want = 0
@@ -287,7 +288,7 @@ class AudioPage(Page):
         self.dlg.dev_combos = []
         for r, text, src, attr in (
                 (0, _("Play on"), mw.cb_mon, "mon_device"),):
-            cb = _DeviceBox()
+            cb = _DeviceBox(whole_names=True)
             cb.setAccessibleName(text)   # its label beside it, for a screen reader
             cb.setMinimumWidth(120)
             # sized for a short name, the list opens wide enough for whole ones (long

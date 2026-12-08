@@ -29,7 +29,8 @@ from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.store import storelook
 from soundboard.ui.kit.panel import hint_label, icon_button, section_label
-from soundboard.ui.store.storefit import CARD_GAP, LIST_GAP, CutCombo, StoreFit
+from soundboard.ui.kit.cutcombo import CutCombo
+from soundboard.ui.store.storefit import CARD_GAP, LIST_GAP, StoreFit
 from soundboard.ui.store.storeplay import StorePlay
 from soundboard.ui.store.storerow import SoundRow, count_text
 from soundboard.ui.store.storeshare import ShareDialog, error_text

@@ -205,6 +205,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/removecontrol.py` | taking sounds off the board (`MainWindow.rmctl`): asking first, removing one or several, the Undo bar, the Recently deleted bin and restoring from it |
 | `soundboard/ui/sounds/padbatch.py` | picking several pads (Ctrl / Shift+click, Ctrl+A) and changing them together: delete with one Undo, colour, volume, fades, categories |
 | `soundboard/ui/kit/busy.py` | click feedback for buttons: a greyed-out *Scanning…* while the work runs, then a short *✓ done* on the button (`run_busy`, `hold`, `flash`) |
+| `soundboard/ui/kit/cutcombo.py` | `CutCombo`: a dropdown whose choice ends in "…" when it is squeezed; with `whole_names` the whole choice is its tooltip and the open list widens to it (device boxes, the Store's categories) |
 | `soundboard/ui/setup/cardhome.py` | one card in two places: Setup's Your mic card (`MainWindow.how_home`) moves to the top of Settings → Audio when that page shows, and home when Setup shows (not on every close: each move restyles the card) |
 | `soundboard/ui/setup/cableconfirm.py` | the are-you-sure box before the virtual cable: what it means (CABLE Output in every app), and the mic as its main button |
 | `soundboard/ui/setup/virtualmicbox.py` | the box when the picked mic is another app's virtual one: names the app, and use the real mic / try again / try anyway / the cable |

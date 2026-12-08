@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLayout, QLineEdit, QPushButton,
-                               QScrollArea, QStyle, QStyleOptionComboBox, QStylePainter, QWidget)
+                               QScrollArea, QWidget)
 
 from soundboard.online import store
 from soundboard.i18n import _
@@ -18,24 +18,6 @@ CARD_GAP = 8                  # between the cards
 LINE_GAP = 4                  # between a list's lines (the sounds)
 LIST_GAP = 8                  # between the cards and the scroll bar (DESIGN.md, *Breathing room*)
 ONE_ROW = 720                 # a narrower tab puts the toolbar on two rows
-
-
-class CutCombo(QComboBox):
-    """The category dropdown: squeezed below its words (a narrow tab), its choice ends
-    in "…" instead of a letter cut in half."""
-
-    def paintEvent(self, e):
-        p = QStylePainter(self)
-        opt = QStyleOptionComboBox()
-        self.initStyleOption(opt)
-        p.drawComplexControl(QStyle.ComplexControl.CC_ComboBox, opt)
-        room = self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
-                                           QStyle.SubControl.SC_ComboBoxEditField, self).width()
-        if not opt.currentIcon.isNull():
-            room -= opt.iconSize.width() + 4   # (the style's gap after the icon)
-        opt.currentText = self.fontMetrics().elidedText(opt.currentText,
-                                                        Qt.TextElideMode.ElideRight, room)
-        p.drawControl(QStyle.ControlElement.CE_ComboBoxLabel, opt)
 
 
 # what the mixin gets from StoreTab, for the type checker only: at run time

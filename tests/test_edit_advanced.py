@@ -490,3 +490,27 @@ def test_applying_the_effects_grows_the_window_for_its_bar(window):  # noqa: F81
     QApplication.processEvents()
     assert d.height() == h
     d.close()
+
+
+def test_undo_and_redo_are_lit_only_with_a_step_to_take(window):  # noqa: F811
+    """Nothing changed: both grey. A change: Undo. Undone: Redo, and the Undo just
+    clicked keeps the keyboard focus (greyed, not disabled)."""
+    from soundboard.ui.kit import busy
+    d = _dialog(window)
+    d.show()
+    d.set_advanced(True)
+    QApplication.processEvents()
+    u, r = d.adv.btn_undo, d.adv.btn_redo
+    assert not u.isEnabled() and not r.isEnabled()
+    d.fade_in.setValue(d.fade_in.value() + 100)
+    assert u.isEnabled() and not busy.is_busy(u)   # (still settling: one step to undo)
+    d._flush()
+    assert u.isEnabled() and not r.isEnabled()
+    u.setFocus()
+    u.click()
+    QApplication.processEvents()
+    assert r.isEnabled()
+    assert u.hasFocus() and busy.is_busy(u)        # nothing more to undo, focus kept
+    d.redo()
+    assert not busy.is_busy(u) and u.isEnabled() and not r.isEnabled()
+    d.close()
