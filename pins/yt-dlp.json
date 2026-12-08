@@ -2,6 +2,30 @@
   "about": "yt-dlp versions Onion Board's Update now may install (soundboard/online/ytdl.py). Added by scripts/pinbump/ytdlp.py, which checks each wheel against PyPI's SHA-256 and its attestation from the yt-dlp GitHub repos; a merged PR approves a version. The app waits until a version has been on PyPI for 3 days.",
   "versions": [
     {
+      "version": "2026.12.6",
+      "uploaded": "2026-12-06T01:09:17.258024Z",
+      "wheels": [
+        {
+          "name": "yt-dlp",
+          "version": "2026.12.6",
+          "filename": "yt_dlp-2026.12.6-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/0c/76/fe095c284a3f5e2e58d13e3df86a9b0469685e1807472d23a3e8891b7ded/yt_dlp-2026.12.6-py3-none-any.whl",
+          "sha256": "68889fa4cd4a5fc89487cd0c53bb7e33ec1ec8213df249604a6a6bb7adde1992",
+          "size": 3194206,
+          "requires_python": ">=3.11"
+        },
+        {
+          "name": "yt-dlp-ejs",
+          "version": "0.9.0",
+          "filename": "yt_dlp_ejs-0.9.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/96/5b/283da7401a1450e3da44781dc95c6877ffb66769094e4cccf2a3f5443a66/yt_dlp_ejs-0.9.0-py3-none-any.whl",
+          "sha256": "26645e3c6ef8cf9fe1ecd99fbbc56c4e2571ee00d0e405bf042b8ceeed55659b",
+          "size": 48415,
+          "requires_python": ">=3.11"
+        }
+      ]
+    },
+    {
       "version": "2026.11.23",
       "uploaded": "2026-11-23T23:50:00.052942Z",
       "wheels": [
