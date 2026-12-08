@@ -473,9 +473,9 @@ def test_install_acts_only_on_that_mic(window, qapp, monkeypatch):  # noqa: F811
     card.rows[GUID_B].buttons['install'].click()
     assert card.dialog.windowTitle() == 'Install driver'
     words = ' '.join(lbl.text() for lbl in card.dialog.findChildren(QLabel))
-    # the dialog names the mic, says the effect moves, and that sounds go there now
+    # the dialog names the mic and that sounds go there now; the other mic keeps it
     assert "driver on #2 Headset Mic (USB)" in words
-    assert 'comes off #1 Headset Mic (USB)' in words
+    assert 'comes off' not in words
     assert 'send your sounds into #2 Headset Mic (USB)' in words
     next(b for b in card.dialog.findChildren(QPushButton)
          if b.text() == 'Install driver').click()

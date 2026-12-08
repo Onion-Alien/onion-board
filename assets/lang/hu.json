@@ -4945,7 +4945,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Állítsd vissza a mikrofonokat, és távolítsd el az Onion Board hangillesztőjét. A hangok többé nem kerülnek közvetlenül a mikrofonba.",
   "Wait until the driver is done, then try again.": "Várd meg, amíg a hangillesztő végez, aztán próbáld újra.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Nem sikerült ellenőrizni a hangillesztőt. Indítsd újra a gépet, majd próbáld újra a hangillesztő javítását.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Lekerül erről: {mic}. A hangillesztő egyszerre csak egy mikrofonon működik.",
   "Driver removed": "Hangillesztő eltávolítva",
   "Driver reinstalled. Test it in your voice chat.": "A hangillesztő újratelepítve. Próbáld ki a hangcsevegésben.",
   "Driver removed from {mic}": "Hangillesztő eltávolítva innen: {mic}",

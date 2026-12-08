@@ -4917,7 +4917,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Restaura os teus microfones e remove o controlador do Onion Board. Os sons deixarão de ir diretamente para o teu microfone.",
   "Wait until the driver is done, then try again.": "Espera que o controlador termine e tenta outra vez.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Não foi possível verificar o controlador. Reinicia o PC e experimenta Reparar controlador outra vez.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Sai de {mic}: o controlador funciona num microfone de cada vez.",
   "Driver removed": "Controlador removido",
   "Driver reinstalled. Test it in your voice chat.": "Controlador reinstalado. Testa-o no teu chat de voz.",
   "Driver removed from {mic}": "Controlador removido de {mic}",

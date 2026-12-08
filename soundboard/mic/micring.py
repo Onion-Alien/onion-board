@@ -77,11 +77,11 @@ if np is not None:
         "names": ["magic", "version", "rate", "capacity", "write_pos", "board_tick", "enabled",
                   "mode", "gain", "mic_gain", "mic_capacity", "publisher", "mic_write_pos",
                   "mic_rate", "lead", "mic_tick", "effect_version", "board_pid", "sync_seq",
-                  "sync_wp", "sync_mic"],
+                  "sync_wp", "sync_mic", "only_mic"],
         "formats": ["<u4", "<u4", "<u4", "<u4", "<u8", "<u8", "<u4", "<u4", "<f4", "<f4", "<u4",
-                    "<i4", "<u8", "<u4", "<u4", "<u8", "<u4", "<u4", "<u4", "<u8", "<u8"],
+                    "<i4", "<u8", "<u4", "<u4", "<u8", "<u4", "<u4", "<u4", "<u8", "<u8", "<u4"],
         "offsets": [0, 4, 8, 12, 16, 24, 32, 36, 40, 44, 48, 52, 56, 64, 68, 72, 80, 84, 88, 96,
-                    104],
+                    104, 112],
         "itemsize": SLOT_OFFSET})
     SLOT = np.dtype({
         "names": ["owner", "rate", "channels", "flags", "tick", "read_pos", "lead", "underruns",
@@ -100,6 +100,17 @@ if sys.platform == "win32":
     # of uptime, so the ring's u64 tick can't be written and the mic effect never opens
     _GetTickCount64.restype = ctypes.c_uint64
     _GetTickCount64.argtypes = []
+
+
+def mic_hash(guid: str | None) -> int:
+    """The ring's only_mic for the mic with endpoint GUID `guid` (obmic.cpp micHash:
+    FNV-1a over its lower-case text, never 0); 0 for none: every mic with the effect."""
+    if not guid:
+        return 0
+    h = 2166136261
+    for c in guid.lower():
+        h = ((h ^ (ord(c) & 0xFFFF)) * 16777619) & 0xFFFFFFFF
+    return h or 1
 
 
 def _rate_ok(rate: int) -> bool:
@@ -315,6 +326,12 @@ class RingWriter:
     def set_mode(self, mode: int):
         self._set("mode", mode)
 
+    def set_only_mic(self, guid: str | None):
+        """Send only into the mic with endpoint GUID `guid` (None: every mic with the
+        effect). The effect stays on each mic it was set up on; the others get the mic
+        as it is."""
+        self._set("only_mic", mic_hash(guid))
+
     def set_mic_gain(self, g: float):
         self._set("mic_gain", np.float32(g))
 
@@ -377,6 +394,7 @@ class RingWriter:
         try:
             if owner and int(self._get("board_pid")) in (0, os.getpid()):
                 self._set("enabled", 0)
+                self._set("only_mic", 0)   # (an older board doesn't know the field)
                 self._set("board_pid", 0)
         except (ValueError, TypeError, AttributeError, KeyError):
             pass
@@ -465,6 +483,10 @@ class DirectMicStream:
         self._zeros_since: float | None = None
         # what has failed on the feed's thread and been logged: once each, not every block
         self._logged: set[str] = set()
+
+    def only_mic(self, guid: str | None):
+        """RingWriter.set_only_mic: the board sends into this mic (endpoint GUID) only."""
+        self._ring.set_only_mic(guid)
 
     def start(self):
         self._ring.set_enabled(True)

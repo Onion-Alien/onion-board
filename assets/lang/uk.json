@@ -5039,7 +5039,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Відновити мікрофони й видалити драйвер Onion Board. Звуки більше не йтимуть прямо в мікрофон.",
   "Wait until the driver is done, then try again.": "Зачекайте, поки драйвер закінчить, і спробуйте ще раз.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Не вдалося перевірити драйвер. Перезапустіть ПК і спробуйте «Відновити драйвер» ще раз.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Його буде знято з {mic}: драйвер працює лише на одному мікрофоні водночас.",
   "Driver removed": "Драйвер видалено",
   "Driver reinstalled. Test it in your voice chat.": "Драйвер перевстановлено. Перевірте його в голосовому чаті.",
   "Driver removed from {mic}": "Драйвер видалено з {mic}",

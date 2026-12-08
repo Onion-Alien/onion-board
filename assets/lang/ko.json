@@ -4855,7 +4855,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "마이크 설정을 원래대로 복원하고 Onion Board의 드라이버를 제거합니다. 사운드가 더 이상 마이크로 바로 들어가지 않습니다.",
   "Wait until the driver is done, then try again.": "드라이버가 끝날 때까지 기다린 뒤 다시 시도하세요.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "드라이버를 확인할 수 없습니다. PC를 다시 시작한 다음 드라이버 복구를 다시 시도하세요.",
-  "It comes off {mic}: the driver works on one mic at a time.": "{mic}에서는 빠집니다. 드라이버는 한 번에 마이크 하나에서만 작동합니다.",
   "Driver removed": "드라이버 제거됨",
   "Driver reinstalled. Test it in your voice chat.": "드라이버를 다시 설치했습니다. 보이스 채팅에서 테스트해 보세요.",
   "Driver removed from {mic}": "{mic}에서 드라이버 제거됨",

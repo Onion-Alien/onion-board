@@ -5039,7 +5039,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Restabilește microfoanele și elimină driverul Onion Board. Sunetele nu vor mai fi trimise direct în microfon.",
   "Wait until the driver is done, then try again.": "Așteaptă să termine driverul, apoi încearcă din nou.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Driverul nu a putut fi verificat. Repornește PC-ul, apoi încearcă din nou Repară driverul.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Va fi scos de pe {mic}: driverul merge pe un singur microfon odată.",
   "Driver removed": "Driver eliminat",
   "Driver reinstalled. Test it in your voice chat.": "Driverul a fost reinstalat. Testează-l în chatul vocal.",
   "Driver removed from {mic}": "Driver eliminat de pe {mic}",

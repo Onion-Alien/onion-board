@@ -166,6 +166,7 @@ class EngineDevices:
                                  native=None if self.native is None else MicPumpLink(self))
         except FileNotFoundError:
             raise RuntimeError(_("Onion Board isn't attached to your mic yet")) from None
+        self._only_mic(s)
         self._cushioned = False   # a new stream starts at LEAD_S (check_streams re-cushions)
         self._last_cb["main"] = time.monotonic()
         self._fresh.add("main")
@@ -173,6 +174,17 @@ class EngineDevices:
         self._out_opened("main", directmic.RATE)
         log.info("opened main output: straight into the mic")
         return s
+
+    def _only_mic(self, s=None):
+        """The mic effect can be on several mics: the board's sounds go into the mic it
+        records (names["mic"]) only, the others carry on as they are."""
+        s = self.main_stream if s is None else s
+        if not isinstance(s, directmic.DirectMicStream):
+            return
+        try:
+            s.only_mic(directmic.endpoint_for(self.names.get("mic")))
+        except Exception:  # noqa: BLE001 - the effect then runs on every mic it's on
+            log.warning("couldn't tell the mic effect which mic to use", exc_info=True)
 
     def effect_alive(self) -> bool:
         """The mic effect is running: a program is recording the mic it's on."""
@@ -356,6 +368,7 @@ class EngineDevices:
         self.errors.pop("mic", None)
         self.names["mic"] = name
         self._last_try["mic"] = time.monotonic()
+        self._only_mic()
         if name:
             idx = _eng.find_device("input", name)
             old_rate = self.rates["mic"]

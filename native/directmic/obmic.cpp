@@ -191,7 +191,7 @@ static const wchar_t *STATE_KEY = L"SOFTWARE\\OnionBoard\\MicPlugin\\Endpoints";
 #ifndef OBMIC_STATE_ROOT   // a test build reads the notes from HKEY_CURRENT_USER
 #define OBMIC_STATE_ROOT HKEY_LOCAL_MACHINE
 #endif
-static const uint32_t EFFECT_VERSION = 5;        // directmic.EFFECT_VERSION
+static const uint32_t EFFECT_VERSION = 6;        // directmic.EFFECT_VERSION
 // Windows' device class of audio effects ("AudioProcessingObject"): a Windows 11 driver's
 // effect is registered in its device's key under this (createDriverApo).
 static const wchar_t *APO_CLASS_KEY =
@@ -281,6 +281,9 @@ struct RingHeader {                // offset
     uint32_t pad1;                 // 92
     volatile uint64_t sync_wp;     // 96
     volatile uint64_t sync_mic;    // 104
+    // board: micHash() of the mic it sends into (0 = every mic). The effect can be on
+    // several mics; only that one's instances add the board's audio and publish the mic
+    volatile uint32_t only_mic;    // 112
 };
 #pragma pack(pop)
 
@@ -298,6 +301,18 @@ static void initDataDir() {
     if (!n || n >= MAX_PATH) wcscpy(base, L"C:\\ProgramData");
     _snwprintf(g_dataDir, MAX_PATH, L"%ls\\OnionBoard\\MicPlugin", base);
     g_dataDir[MAX_PATH - 1] = 0;
+}
+
+// The board's only_mic for an endpoint GUID string: FNV-1a over its lower-case text
+// (soundboard/mic/micring.py mic_hash). Never 0, which means every mic.
+static uint32_t micHash(const wchar_t *s) {
+    uint32_t h = 2166136261u;
+    for (; *s; s++) {
+        wchar_t c = *s;
+        if (c >= L'A' && c <= L'Z') c = (wchar_t)(c - L'A' + L'a');
+        h = (h ^ (uint32_t)(c & 0xFFFF)) * 16777619u;
+    }
+    return h ? h : 1;
 }
 
 // Windows' Application event log, source "Onion Board mic": for problems only.
@@ -695,6 +710,7 @@ public:
                 PropVariantClear(&v);
             }
             loadChild(endpoint, cb, data);
+            m_micHash = endpoint[0] ? micHash(endpoint) : 0;
         }
         logf("initialize: endpoint %ls, %u bytes, discovery %d, child %s", endpoint, cb,
              (int)discovery, m_child ? "yes" : "no");
@@ -1354,6 +1370,13 @@ private:
             *nowhere = 1;   // cppcheck-suppress nullPointer ; the fault, on purpose
         }
 #endif
+        uint32_t only = h->only_mic;
+        if (only && m_micHash && only != m_micHash) {
+            // on this mic too, but the board sends into another one: the mic as it is
+            InterlockedCompareExchange(&h->publisher, 0, m_id);
+            standDown();
+            return;
+        }
         uint64_t now = GetTickCount64();
         if (m_slot && m_slot->owner != m_id) m_slot = NULL;
         if (!m_slot && m_locked) claimSlot(true);
@@ -1572,6 +1595,7 @@ private:
     uint32_t m_mask = 0;
     uint32_t m_micMask = 0;
     uint32_t m_boardRate = 48000;
+    uint32_t m_micHash = 0;    // micHash() of this instance's mic (0: unknown, runs anyway)
     UINT32 m_channels = 0;
     UINT32 m_rate = 0;
     SampleKind m_kind = KIND_NONE;   // the locked format's samples

@@ -4855,7 +4855,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "還原你的麥克風並移除 Onion Board 的驅動程式。音效將不再直接送進你的麥克風。",
   "Wait until the driver is done, then try again.": "請等驅動程式完成後再試一次。",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "無法確認驅動程式。請重新啟動電腦，然後再試一次「修復驅動程式」。",
-  "It comes off {mic}: the driver works on one mic at a time.": "它會從 {mic} 移除：驅動程式一次只能裝在一支麥克風上。",
   "Driver removed": "已移除驅動程式",
   "Driver reinstalled. Test it in your voice chat.": "已重新安裝驅動程式。請在語音聊天中測試。",
   "Driver removed from {mic}": "已從 {mic} 移除驅動程式",

@@ -4917,7 +4917,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Återställ dina mikrofoner och ta bort Onion Boards drivrutin. Ljud skickas då inte längre direkt till din mikrofon.",
   "Wait until the driver is done, then try again.": "Vänta tills drivrutinen är klar och försök sedan igen.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Drivrutinen kunde inte verifieras. Starta om datorn och försök sedan reparera drivrutinen igen.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Den tas bort från {mic}: drivrutinen fungerar på en mikrofon i taget.",
   "Driver removed": "Drivrutinen borttagen",
   "Driver reinstalled. Test it in your voice chat.": "Drivrutinen har installerats om. Testa den i din röstchatt.",
   "Driver removed from {mic}": "Drivrutinen borttagen från {mic}",

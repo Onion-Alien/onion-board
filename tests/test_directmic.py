@@ -166,6 +166,36 @@ def test_ring_layout_matches_the_effect(ring_file):
         w.close()
 
 
+def test_ring_tells_the_effect_which_mic(ring_file):
+    """The effect can be on several mics: the board names the one it sends into (the
+    hash obmic.cpp's micHash makes of the mic's endpoint GUID), and leaving clears it."""
+    src = (Path(__file__).resolve().parent.parent / "native" / "directmic"
+           / "obmic.cpp").read_text()
+    assert dm.HEAD.fields["only_mic"][1] == 112 and "only_mic;    // 112" in src
+    assert "2166136261u" in src and "16777619u" in src
+    guid = "{0.0.1.00000000}.{AbCd}"
+    assert dm.mic_hash(guid) == dm.mic_hash(guid.lower()) != 0
+    assert dm.mic_hash("{a}") != dm.mic_hash("{b}") and dm.mic_hash(None) == 0
+    h = 2166136261
+    for c in "{a}":
+        h = ((h ^ ord(c)) * 16777619) & 0xFFFFFFFF
+    assert dm.mic_hash("{A}") == h
+    w = dm.RingWriter(ring_file)
+    try:
+        w.set_only_mic(guid)
+        assert int(w._get("only_mic")) == dm.mic_hash(guid)
+        w.set_only_mic(None)
+        assert int(w._get("only_mic")) == 0
+        w.set_only_mic(guid)
+    finally:
+        w.close()
+    w = dm.RingWriter(ring_file)
+    try:
+        assert int(w._get("only_mic")) == 0   # an older board, next, sends into its mic
+    finally:
+        w.close(owner=False)
+
+
 def test_ring_write_wraps(ring_file):
     w = dm.RingWriter(ring_file)
     try:
@@ -594,6 +624,35 @@ def test_a_mic_that_is_gone_is_just_forgotten(fake_reg):
     fake_reg.keys.pop(FXKEY.lower())   # the driver reinstalled: a new endpoint GUID
     dm._uninstall_endpoint(GUID)
     assert not fake_reg.installed_on()
+
+
+def test_a_second_mic_keeps_the_first_ones_effect(fake_reg, monkeypatch, tmp_path):
+    """Setting the effect up on another mic leaves it on the mics it was on: switching
+    back to one needs no set-up (and no admin prompt) again."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"dll")
+    monkeypatch.setattr(dm, "bundled_dll", lambda: dll)
+    monkeypatch.setattr(dm, "install_dir", lambda: tmp_path / "pf")
+    monkeypatch.setattr(dm, "_enable_privileges", lambda *a: None)
+    monkeypatch.setattr(dm, "_running_dependents", lambda: [])
+    monkeypatch.setattr(dm, "_audio_comes_back", lambda deps: None)
+    monkeypatch.setattr(dm, "_audio_service", lambda start, deps=(): True)
+    monkeypatch.setattr(dm, "_register_com", lambda path: None)
+    monkeypatch.setattr(dm, "_make_ring", lambda: None)
+    other = "{99999999-2222-3333-4444-555555555555}"
+    _mic(fake_reg, MICS["a stream effect"])
+    fake_reg.keys[rf"{dm.CAPTURE_KEY}\{other}\FxProperties".lower()] = dict(
+        MICS["a stream effect"])
+    monkeypatch.setattr(dm, "capture_endpoints", lambda: [
+        {"guid": GUID, "name": "A", "active": True},
+        {"guid": other, "name": "B", "active": True}])
+    assert dm.admin_install(GUID) == 0
+    assert dm.admin_install(other) == 0
+    assert sorted(fake_reg.installed_on()) == sorted([GUID, other])
+    assert dm.admin_install(GUID) == 0   # done afresh on its own mic, the other kept
+    assert sorted(fake_reg.installed_on()) == sorted([GUID, other])
+    assert dm.admin_uninstall(GUID) == 0
+    assert fake_reg.installed_on() == [other]
 
 
 def test_admin_step_brings_the_audio_back_whatever_happens(fake_reg, monkeypatch, tmp_path):

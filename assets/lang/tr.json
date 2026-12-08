@@ -4945,7 +4945,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Mikrofonlarınızı eski haline getirir ve Onion Board'un sürücüyü kaldırır. Sesler artık doğrudan mikrofonunuza gitmez.",
   "Wait until the driver is done, then try again.": "Sürücü bitene kadar bekleyin, sonra tekrar deneyin.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Sürücü doğrulanamadı. Bilgisayarınızı yeniden başlatın, sonra Sürücüyü onar'ı tekrar deneyin.",
-  "It comes off {mic}: the driver works on one mic at a time.": "{mic} üzerinden kalkar: sürücü aynı anda tek bir mikrofonda çalışır.",
   "Driver removed": "Sürücü kaldırıldı",
   "Driver reinstalled. Test it in your voice chat.": "Sürücü yeniden kuruldu. Sesli sohbetinizde deneyin.",
   "Driver removed from {mic}": "Sürücü {mic} üzerinden kaldırıldı",

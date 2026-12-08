@@ -4855,7 +4855,6 @@
   "Restore your microphones and remove Onion Board's driver. Sounds will stop going straight into your mic.": "Pulihkan mikrofon anda dan buang pemacu Onion Board. Bunyi tidak lagi dihantar terus ke mikrofon anda.",
   "Wait until the driver is done, then try again.": "Tunggu sehingga pemacu selesai, kemudian cuba lagi.",
   "The driver could not be verified. Restart your PC, then try Repair driver again.": "Pemacu tidak dapat disahkan. Mulakan semula PC, kemudian cuba Baiki pemacu sekali lagi.",
-  "It comes off {mic}: the driver works on one mic at a time.": "Ia akan dibuang daripada {mic}: pemacu berfungsi pada satu mikrofon pada satu masa.",
   "Driver removed": "Pemacu dibuang",
   "Driver reinstalled. Test it in your voice chat.": "Pemacu dipasang semula. Cuba dalam sembang suara anda.",
   "Driver removed from {mic}": "Pemacu dibuang daripada {mic}",

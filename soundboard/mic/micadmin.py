@@ -1872,12 +1872,16 @@ def _put_on(guid: str, slot: str | None, dll: Path) -> int:
         if old != target:
             _remove(old)
     _unmark([target, ring_path()])
-    for other in installed_on():   # one mic at a time; this one is done afresh
-        _uninstall_endpoint(other)
+    # the effect stays on the other mics it's on (the board tells it which one it sends
+    # into: micring only_mic), so switching back to one needs no set-up again. This one
+    # is done afresh
+    kept = [g for g in installed_on() if g != guid.lower()]
+    if guid.lower() in installed_on():
+        _uninstall_endpoint(guid)
     for e in capture_endpoints():
         # an older version's set-up cut off (or its notes lost) left the effect in
         # this mic's slots with nothing to put back: just take it out
-        if e["guid"] != guid and any(without_ours(v)[0]
+        if e["guid"] != guid and e["guid"] not in kept and any(without_ours(v)[0]
                                      for v in _fx_values(e["guid"]).values()):
             _strip_endpoint(e["guid"])
     try:
@@ -1893,7 +1897,8 @@ def _put_on(guid: str, slot: str | None, dll: Path) -> int:
 
 
 def admin_reinstall(guid: str) -> int:
-    """The old effect off completely, then this app's on: one admin prompt, one lock
+    """The old effect off this mic completely (the other mics keep theirs), then this
+    app's on: one admin prompt, one lock
     and one restart of Windows' audio (it was two, ~35 s; now ~18 s). Never leaves the
     mic without a working effect: a failed install is tried once more, and if that
     fails too the part that was there is put back."""
@@ -1918,7 +1923,7 @@ def admin_reinstall(guid: str) -> int:
             backup = None
 
     def work() -> int:
-        result = _take_off(None)
+        result = _take_off(guid)   # (only this mic: the others keep theirs)
         if result:
             return result   # keep the failed endpoint's recovery notes for another attempt
         result = _try_put_on(guid, dll)
