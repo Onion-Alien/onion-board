@@ -293,6 +293,25 @@ def test_tab_cut_skips_repaints_inside_the_card(window):  # noqa: F811
     assert cut.pills()[0].width() != wide and cut.cut_path() is not kept
 
 
+def test_tab_cut_rounds_the_body_corners_and_covers_the_edges(window):  # noqa: F811
+    """Under the band the card's body has round top corners: the cut covers the card's
+    square background there, and reaches past each side so a scaled screen shows no
+    sliver of it down the edge. Inside the body it covers nothing."""
+    from PySide6.QtCore import QPointF
+    w = window
+    shown(w, 1400)
+    cut = w._tab_cut
+    path = cut.cut_path()
+    r = cut.rect()
+    top = cut.body_top(cut.pills())
+    for x in (0.6, r.width() - 0.6):   # the body's top corners, just inside the card
+        assert path.contains(QPointF(x, top + 1))
+    for x in (-0.5, r.width() + 0.5):   # past the sides, down the band
+        assert path.contains(QPointF(x, top / 2))
+    assert not path.contains(QPointF(r.width() / 2, (top + r.height()) / 2))
+    assert not path.contains(QPointF(r.width() - 20, top + 20))
+
+
 def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
     """Now playing is a pill of its own beside Live controls, hugging its chips
     (PILL_PAD round them, words TEXT_PAD in); in a window too narrow for its chips
