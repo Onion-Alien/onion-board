@@ -366,7 +366,7 @@ def test_switching_it_off_asks_first_and_keep_it_on_keeps_it(panel):
     n = len(saved)
     c.b_on.click()                           # Keep it on
     assert asked and asked[-1][0] == "Turn off Clean mic?"
-    assert "fans" in asked[-1][1] and asked[-1][2:] == ("Turn off anyway", "Keep it on", True)
+    assert "together" in asked[-1][1] and "your sounds too" in asked[-1][1] and asked[-1][2:] == ("Turn off anyway", "Keep it on", True)
     assert c.is_on() and c.b_on.isChecked() and p.chain.clean_on and len(saved) == n
     p.answer = True
     c.b_on.click()                           # Turn off anyway
