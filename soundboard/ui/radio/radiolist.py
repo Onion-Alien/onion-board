@@ -472,7 +472,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         # genre chips
         self.tab.genre_box = QWidget()
         self.tab.genre_box.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
-        flow = _Flow(self.tab.genre_box, gap=5)
+        flow = _Flow(self.tab.genre_box, gap=5, even=True)   # lines up in columns
         self.tab._genres = QButtonGroup(self.tab)
         self.tab._genre_btns = {}
         for g in ("", *(name for name, _words in GENRES)):
