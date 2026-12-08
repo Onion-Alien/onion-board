@@ -278,14 +278,6 @@ def main():
                        (w.setup_page, "setup")):
         w.tabs.setCurrentWidget(page)
         spin()
-        if page is w.voice:
-            # after the resize above a row of three-line voice cards kept the height
-            # their old width gave (and cut their last line): measure them again
-            from soundboard.ui.voice.voicetiles import VoiceTile
-            for tile in w.voice.findChildren(VoiceTile):
-                tile._lines = -1
-                tile._fit_name(tile.width())
-            spin()
         save(w, name)
     if watch:
         w.triggers.ensure_loaded()        # the add-on loads when its tab is first shown
