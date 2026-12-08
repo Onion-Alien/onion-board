@@ -2848,11 +2848,14 @@
       });
       if (!hits) body.appendChild(h("div", { class: "ob-none", text: "No settings match “" + q + "”." }));
     }
-    find.addEventListener("input", function () { search(find.value); });
+    // a narrow Settings (the icon column): the search sits over the page, as in the app
+    var find2 = h("input", { type: "search", placeholder: "Search", "aria-label": "Search settings" });
+    find.addEventListener("input", function () { find2.value = find.value; search(find.value); });
+    find2.addEventListener("input", function () { find.value = find2.value; search(find2.value); });
     nav.appendChild(h("button", { type: "button", class: "back", onclick: function () { go("sounds"); } }, [icon("nav_back", "g"), h("span", { class: "t", text: "Settings" }), icon("settings", "cog")]));
     nav.appendChild(h("label", { class: "field" }, [icon("search", "s"), find]));
     function navBtn(p) {
-      return h("button", { type: "button", class: "pg", "data-k": p[1], title: p[0], onclick: function () { find.value = ""; show(p[1]); } }, [icon(p[2], "s"), h("span", { class: "t", text: p[0] })]);
+      return h("button", { type: "button", class: "pg", "data-k": p[1], title: p[0], onclick: function () { find.value = find2.value = ""; show(p[1]); } }, [icon(p[2], "s"), h("span", { class: "t", text: p[0] })]);
     }
     SET_PAGES.forEach(function (p) { nav.appendChild(navBtn(p)); });
     nav.appendChild(h("hr"));
@@ -2867,7 +2870,8 @@
     adv.hidden = !S.advanced;
     nav.appendChild(adv);
     show(S.setPage);
-    return h("div", { class: "ob-page" }, [h("div", { class: "ob-settings" }, [nav, body])]);
+    return h("div", { class: "ob-page" }, [h("div", { class: "ob-settings" }, [nav,
+      h("div", { class: "ob-scol" }, [h("label", { class: "field ob-sfind" }, [icon("search", "s"), find2]), body])])]);
   }
 
   // ------------------------------------------------------------------ frame and pages

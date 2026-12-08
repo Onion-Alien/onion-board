@@ -429,6 +429,9 @@
 .ob-snav button.pg[aria-expanded="true"] .more { transform: rotate(90deg); }
 .ob-snav hr { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid var(--border); }
 .ob-spage { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding-right: 4px; }
+.ob-scol { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.ob-scol > .ob-spage { flex: 1 1 auto; }
+.ob .ob-sfind { display: none; flex: none; }
 .ob-scard2 { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); }
 .ob-scard2 .r { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .ob-scard2 .r > .lb { flex: 1 1 200px; min-width: 0; }
@@ -485,6 +488,8 @@
   .ob-snav button.pg { justify-content: center; padding: 0; }
   .ob-snav .back { justify-content: center; }
   .ob-snav .back .cog { display: none; }
+  .ob-snav .pg .arr { display: none; }
+  .ob .ob-sfind { display: flex; }   /* (the column has no room for it: it sits over the page, as in the app) */
   .ob-fx { grid-template-columns: 1fr; }
   .ob-player .ob-vlbl { display: none; }
   .ob-player .now > span { min-width: 56px; }
@@ -522,6 +527,27 @@
   .ob-mic .pct { display: none; }
   .ob-settings { grid-template-columns: 40px minmax(0, 1fr); gap: 8px; }   /* (the app's narrowest Settings: the icon column stays) */
   .ob-snav button.pg { height: 34px; }
+  /* a phone's Settings: every row inside its card, as the app's narrowest window keeps them */
+  .ob-vtabs.ob-audiotabs { gap: 6px; }
+  .ob-vtabs.ob-audiotabs .btn { max-width: 100%; padding: 0 12px; }
+  .ob-spage .ob-scard.ob-inset, .ob-spage .ob-scard2 { padding: 10px 10px 12px; }
+  .ob-scard .head { gap: 6px; }
+  .ob-scard .head > span { white-space: nowrap; }
+  .ob-scard .head .ob-pill { padding: 2px 6px; }
+  .ob-microw { gap: 8px; }
+  .ob-microw .ob-micsel { flex: 1 1 0; }
+  .ob-microw .ob-meter { flex: 0 0 28%; }
+  /* the route switch takes the card's width on its own line; its (i) moves up by "How your sounds get in" */
+  .ob-how { gap: 8px; }
+  .ob-how > span:first-child { flex: 0 1 auto; }
+  .ob-howsw { display: contents; }
+  .ob-howsw > .btn { order: 1; }
+  .ob-route { order: 2; display: flex; flex: 1 1 100%; min-width: 0; }
+  .ob .ob-route .btn { flex: 1 1 auto; min-width: 0; padding: 0 6px; }
+  .ob-scard2 .r > .lb { max-width: 100%; }
+  .ob-scard2 > .r:first-child { flex-wrap: nowrap; }
+  .ob-scard2 .head { min-width: 0; }
+  .ob-scard2 .sel { min-width: 0; }
   .ob-dev { grid-template-columns: 22px minmax(0, 1fr); }
   .ob-dev > .lbl { display: none; }
   .ob-toast, .ob-undo { bottom: 104px; }
@@ -532,6 +558,12 @@
   .ob-themes { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
   .ob-dlg { padding: 12px; }
   .ob-dlg .row > .lbl { width: 100%; }
+}
+
+@container ob (max-width: 335px) {   /* a small phone: Your mic's state drops under its title, the route switch tightens */
+  .ob-scard .head { flex-wrap: wrap; row-gap: 6px; }
+  .ob .ob-how > span:first-child { font-size: 0.85em; }
+  .ob .ob-how .ob-route .btn { padding: 0 4px; font-size: 0.85em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
