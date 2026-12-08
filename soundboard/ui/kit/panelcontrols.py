@@ -65,6 +65,23 @@ class _Pct(QSpinBox):
         # a value between whole numbers (0.5 %, from the volume pop-up's box), shown as
         # it is while the box holds the whole number nearest it: None = the box's own
         self.exact: float | None = None
+        self._wheel = 0   # a touchpad's part-notches, kept until they add up to one
+        # (its wheelEvent: the wheel over the box changes it, not the page)
+        self.setProperty("noWheel", True)
+
+    def wheelEvent(self, e):
+        """The wheel over the box: 1 % a notch, up = louder (the page scrolls only
+        when the mouse isn't on it)."""
+        if not self.isEnabled():
+            e.ignore()
+            return
+        self._wheel += e.angleDelta().y()
+        notches = int(self._wheel / 120)
+        if notches:
+            self._wheel -= notches * 120
+            self.stepBy(notches)
+            self.lineEdit().deselect()   # (Qt selects the number on a step: a blue box)
+        e.accept()
 
     def textFromValue(self, v: int) -> str:
         if self.exact is not None and round(self.exact) == v:
@@ -132,7 +149,7 @@ class VolumeControl(QWidget):
             self.slider.setToolTip(tip)
         h.addWidget(self.slider, 1)
         h.addWidget(self.spin)
-        no_wheel(self.slider, self.spin)
+        no_wheel(self.slider)   # (the % box takes the wheel itself: _Pct.wheelEvent)
 
         self.set_value(value, emit=False)
         self.slider.valueChanged.connect(self._from_slider)
