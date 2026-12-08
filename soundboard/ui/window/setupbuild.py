@@ -43,6 +43,7 @@ from soundboard.ui.setup.setupshow import SetupShow
 from soundboard.ui.window.sidebar import SHUT_W
 from soundboard.ui.setup import cableconfirm
 from soundboard.ui.kit.failreport import FailReport
+from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.glow import Glow
 from soundboard.ui.kit.widgets import Meter
 from soundboard.ui.kit.wheelguard import AppStyle, no_wheel
@@ -181,7 +182,7 @@ class SetupPageBuild:
         # the mic, the only place it's picked on this tab, and its live level
         pick = QHBoxLayout()
         pick.setSpacing(10)
-        mw.cb_mic = QComboBox()
+        mw.cb_mic = CutCombo(whole_names=True)
         mw.cb_mic.setAccessibleName(_("Your mic"))
         self._device_box(mw.cb_mic)
         pick.addWidget(mw.cb_mic)
@@ -250,7 +251,7 @@ class SetupPageBuild:
         rp = QHBoxLayout(mw.route_pick)
         rp.setContentsMargins(0, 0, 0, 0)
         rp.setSpacing(10)
-        mw.cb_route = QComboBox()
+        mw.cb_route = CutCombo(whole_names=True)
         self._device_box(mw.cb_route)
         rp_label = QLabel(_("Send to"))
         rp_label.setBuddy(mw.cb_route)   # a screen reader reads the label as the box's name
@@ -475,7 +476,7 @@ class SetupPageBuild:
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(12)
         # cb_main isn't shown: it keeps the device list the picked device is checked against
-        mw.cb_main, mw.cb_mon = QComboBox(), QComboBox()
+        mw.cb_main, mw.cb_mon = QComboBox(), CutCombo(whole_names=True)
         row = (icon_label("headphones"), QLabel(_("Play on")), mw.cb_mon)
         row[1].setBuddy(mw.cb_mon)   # a screen reader reads the label as the box's name
         for col, w in enumerate(row):

@@ -1774,6 +1774,7 @@ class EditDialog(EditDialogParts, QDialog):
             if self.adv is None:
                 self.adv = AdvancedView(self)
                 self.adv.switch.picked.connect(self._switch_picked)
+                self._history_moved()
                 # the whole view scrolls when the window is smaller than it (a small
                 # screen): Save and Cancel stay on the screen
                 scroll = self.adv_scroll = QScrollArea(self)
@@ -1893,10 +1894,12 @@ class EditDialog(EditDialogParts, QDialog):
         """Start the history afresh (a sound opened): how it is now is the first step."""
         self._htimer.stop()
         self._history, self._hpos = [self._snap()], 0
+        self._history_moved()
 
     def _note_change(self, *_a):
         if not self._restoring:
             self._htimer.start()   # a drag's many changes: one step when it settles
+            self._history_moved()
 
     def _record(self):
         snap = self._snap()
@@ -1906,6 +1909,7 @@ class EditDialog(EditDialogParts, QDialog):
         self._history.append(snap)
         del self._history[:-HISTORY_STEPS]
         self._hpos = len(self._history) - 1
+        self._history_moved()
 
     def _flush(self):
         if self._htimer.isActive():
@@ -1918,6 +1922,7 @@ class EditDialog(EditDialogParts, QDialog):
             usage.used("edit-undo")
             self._hpos -= 1
             self._restore(self._history[self._hpos])
+        self._history_moved()
 
     def redo(self):
         self._flush()
@@ -1925,6 +1930,16 @@ class EditDialog(EditDialogParts, QDialog):
             usage.used("edit-redo")
             self._hpos += 1
             self._restore(self._history[self._hpos])
+        self._history_moved()
+
+    def _history_moved(self):
+        """Advanced's Undo and Redo: lit only when there's a step to go back or forward
+        (a change still settling counts as one to undo)."""
+        adv = getattr(self, "adv", None)   # (made later than the history starts)
+        if adv is not None:
+            settling = self._htimer.isActive()
+            adv.show_undo(self._hpos > 0 or settling,
+                               not settling and self._hpos < len(self._history) - 1)
 
     def _restore(self, snap: tuple[str, int, int, str, str]):
         fx, fade_in, fade_out, line, layer = snap

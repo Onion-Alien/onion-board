@@ -456,3 +456,45 @@ def test_mic_popup_switches_mic_and_shows_driver_status(window, monkeypatch):  #
     assert b.driver_lbl.text() == "Driver not installed"
     assert b.driver_lbl.property("tone") == "error"
     b.pop.hide()
+
+
+def test_rename_box_shows_how_many_letters_are_left_near_the_limit(window):  # noqa: F811
+    """Past 30 letters the box shows "n/40", so the 40-letter stop is no surprise."""
+    from soundboard.ui.window.volpresets import NAME_MAX
+    w = window
+    w.show()
+    pump()
+    r = w.mic_presets.rename
+    r.start()
+    pump()
+    r.edit.setText("short")
+    assert r.count.isHidden()
+    r.edit.setText("x" * 35)
+    assert not r.count.isHidden() and r.count.text() == f"35/{NAME_MAX}"
+    r.edit.setText("y" * 60)   # (the box takes 40)
+    assert r.count.text() == f"{NAME_MAX}/{NAME_MAX}" and r.count.property("tone") == "warn"
+    r.finish(None)
+
+
+def test_long_device_names_end_in_dots_with_the_whole_name_as_tooltip(window):  # noqa: F811
+    from soundboard.ui.kit.cutcombo import CutCombo
+    w = window
+    long = "Speakers (Realtek High Definition Audio)"
+    for cb in (w.cb_mon, w.cb_mic, w.cb_route):
+        assert isinstance(cb, CutCombo)
+    b = w.vol_presets
+    w.resize(1500, 860)
+    w.show()
+    w.tabs.setCurrentWidget(w.sounds_page)
+    w.cb_mon.blockSignals(True)
+    w.cb_mon.clear()
+    w.cb_mon.addItem(long, long)
+    w.cb_mon.setCurrentIndex(0)
+    w.cb_mon.blockSignals(False)
+    b.open_pop()
+    pump()
+    box = b.device_box
+    assert isinstance(box, CutCombo)
+    box.grab()   # (a paint: the tooltip follows the choice)
+    assert box.toolTip() == long
+    b.pop.hide()

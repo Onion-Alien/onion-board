@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QBoxLayout, QComb
 
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, fit, icons
+from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.panelcontrols import VolumeControl
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -37,6 +38,7 @@ def presets() -> list[tuple[str, float]]:
 
 
 NAME_MAX = 40       # letters a title of your own may have
+COUNT_FROM = 30     # the box shows "31/40" from here on, so the limit is no surprise
 
 FINE_BELOW = 10.0   # % under which a step is FINE, not 1 %
 FINE = 0.1
@@ -86,6 +88,7 @@ class TitleRename:
         self.name = name.strip()[:NAME_MAX] if isinstance(name, str) else ""
         self.edit: QLineEdit | None = None
         self.reset: QPushButton | None = None
+        self.count: QLabel | None = None
         self._double_at = 0.0   # (the release after a double-click is no click)
         self._click_timer = QTimer(label)
         self._click_timer.setSingleShot(True)
@@ -130,6 +133,11 @@ class TitleRename:
         e.setAccessibleName(_("Name"))
         e.returnPressed.connect(lambda: self.finish(e.text()))
         e.installEventFilter(_EditKeys(self, e))
+        c = self.count = QLabel(e)   # "38/40" at the box's end: past 40 nothing more goes in
+        c.setObjectName("hint")
+        c.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        c.hide()
+        e.textChanged.connect(self._show_count)
         r = self.reset = icon_button("reload", _("Back to “{name}”", name=self.default),
                                      size=14)
         r.setFixedSize(24, 24)
@@ -147,11 +155,32 @@ class TitleRename:
         assert e is not None and r is not None
         e.setText(self.shown())   # selected: typing replaces it
         e.setFixedWidth(max(140, self.label.width() + 24))
+        self._show_count()
         self.label.hide()
         e.show()
         r.setVisible(bool(self.name))
         e.selectAll()
         e.setFocus(Qt.FocusReason.MouseFocusReason)
+
+    def _show_count(self, *_a):
+        e, c = self.edit, self.count
+        if e is None or c is None:
+            return
+        n = len(e.text())
+        if n <= COUNT_FROM:
+            c.hide()
+            e.setTextMargins(0, 0, 0, 0)
+            return
+        c.setText(f"{n}/{NAME_MAX}")
+        tone = "warn" if n >= NAME_MAX else ""
+        if c.property("tone") != tone:
+            c.setProperty("tone", tone)
+            c.style().unpolish(c)
+            c.style().polish(c)
+        c.adjustSize()
+        c.move(e.width() - c.width() - 6, (e.height() - c.height()) // 2)
+        e.setTextMargins(0, 0, c.width() + 4, 0)
+        c.show()
 
     def finish(self, text: str | None):
         """None: as it was (Escape)."""
@@ -177,6 +206,8 @@ class _EditKeys(QObject):
 
     def eventFilter(self, obj, ev):
         t = ev.type()
+        if t == QEvent.Type.Resize:
+            self.owner._show_count()   # (the counter sits at the box's end)
         if t == QEvent.Type.ShortcutOverride and ev.key() in (
                 Qt.Key.Key_Escape, Qt.Key.Key_Return, Qt.Key.Key_Enter):
             ev.accept()   # the box's, not the window's shortcuts
@@ -350,7 +381,7 @@ class VolumePresetsButton(QPushButton):
             hdr.addWidget(self.driver_lbl)
         lay.addLayout(hdr)
 
-        cb = self.device_box = QComboBox()
+        cb = self.device_box = CutCombo(whole_names=True)
         cb.setObjectName("voldevice")
         cb.setAccessibleName(label)
         cb.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
