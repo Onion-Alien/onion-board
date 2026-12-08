@@ -13,9 +13,12 @@ else in the window folds it, as a click outside a dialog closes it (kit/modals.p
 the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
+import math
+
 import shiboken6
 from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPixmap, QRegion
+from PySide6.QtGui import (QBrush, QColor, QPainter, QPainterPath, QPen, QPixmap, QRegion,
+                           QTransform)
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
                                QLayout,
                                QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
@@ -427,18 +430,30 @@ class TabCut(QWidget):
         p.drawPath(outline)
         p.end()
 
-    def _paint_cut(self, path: QPainterPath):
+    def _cut_brush(self) -> QBrush:
+        """The window's background where the cut lies, a little past each side: on a
+        scaled screen (125 %) the card's last pixel lies past a picture just its size,
+        and the brush wrapped round to its far side there, a dark line down the
+        card's edge."""
         win = self.window()
         at = self.mapTo(win, QPoint(0, 0))
-        bg = QPixmap(self.size() * self.devicePixelRatioF())
-        bg.setDevicePixelRatio(self.devicePixelRatioF())
+        m = 2
+        dpr = self.devicePixelRatioF()
+        w, h = self.width() + 2 * m, self.height() + 2 * m
+        bg = QPixmap(math.ceil(w * dpr), math.ceil(h * dpr))
+        bg.setDevicePixelRatio(dpr)
         q = QPainter(bg)
-        theme.paint_window_bg(q, QRectF(0, 0, self.width(), self.height()),
-                              QPointF(-at.x(), -at.y()), win.width(), win.height())
+        theme.paint_window_bg(q, QRectF(0, 0, w, h),
+                              QPointF(m - at.x(), m - at.y()), win.width(), win.height())
         q.end()
+        brush = QBrush(bg)
+        brush.setTransform(QTransform.fromTranslate(-m, -m))
+        return brush
+
+    def _paint_cut(self, path: QPainterPath):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.fillPath(path, QBrush(bg))
+        p.fillPath(path, self._cut_brush())
         p.end()
 
 
