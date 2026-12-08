@@ -6,26 +6,236 @@
   <link rel="stylesheet" href="inspector.css">
 </head>
 <body>
-  <div class="status" id="status"><span class="dot"></span><span id="status-text">Looking for Onion Board…</span></div>
-  <p class="help" id="problem" hidden></p>
+  <div class="status-card">
+    <div class="status" id="status"><span class="dot"></span><span id="status-text">Looking for Onion Board…</span></div>
+    <button type="button" class="btn-mini" id="retry" title="Refresh from Onion Board">Refresh</button>
+  </div>
+  <p class="help error" id="problem" hidden></p>
   <p class="help" id="get" hidden><a href="#" id="get-link">Get Onion Board (free)</a></p>
 
+  <!-- Play sound -->
   <div class="for" data-for="play">
-    <label class="row"><span>Sound</span><input type="search" id="search" placeholder="Search your sounds"></label>
-    <div class="row"><span></span><select id="sound" size="8"></select></div>
+    <div class="picker-bar">
+      <input type="search" id="search" placeholder="Search sounds…">
+      <select id="sound-cat" title="Filter by category"></select>
+      <button type="button" class="btn-mini" id="stop-preview" title="Stop preview">■</button>
+    </div>
+    <div class="sound-list" id="sound-list" role="listbox" aria-label="Sounds"></div>
     <p class="help" id="none" hidden>No sounds yet: add some in Onion Board first.</p>
+    <label class="row"><span>Press mode</span>
+      <select id="play-mode">
+        <option value="default">Default (pad's own mode)</option>
+        <option value="toggle">Toggle (play / stop)</option>
+        <option value="hold">Hold to play</option>
+        <option value="queue">Queue next</option>
+        <option value="solo">Solo (stop others first)</option>
+      </select>
+    </label>
   </div>
 
+  <!-- Stop all -->
+  <div class="for" data-for="stop">
+    <p class="help">Stops every sound that's playing. Lights up red with a count while sounds play.</p>
+    <label class="check-row"><input type="checkbox" id="stop-clear-queue"> Also clear the play queue</label>
+  </div>
+
+  <!-- Random sound -->
   <div class="for" data-for="random">
     <label class="row"><span>From</span><select id="category"></select></label>
   </div>
 
+  <!-- Switch -->
   <div class="for" data-for="toggle">
     <label class="row"><span>Switch</span><select id="what"></select></label>
   </div>
 
-  <div class="for" data-for="stop">
-    <p class="help">Stops every sound that's playing.</p>
+  <!-- Voice changer -->
+  <div class="for" data-for="voice">
+    <label class="row"><span>Action</span>
+      <select id="voice-mode">
+        <option value="pick">Pick a specific voice</option>
+        <option value="random">Random voice</option>
+      </select>
+    </label>
+    <div id="voice-pick-row">
+      <label class="row"><span>Voice</span><select id="voice-name"></select></label>
+      <label class="check-row"><input type="checkbox" id="voice-toggle-off" checked> Turn off if already active</label>
+    </div>
+    <label class="row"><span>Duration (s)</span><input type="number" id="voice-seconds" min="0" max="600" placeholder="0 = stay on"></label>
+  </div>
+
+  <!-- Say (TTS) -->
+  <div class="for" data-for="say">
+    <label class="row"><span>Mode</span>
+      <select id="say-mode">
+        <option value="text">Speak preset text</option>
+        <option value="clipboard">Read clipboard</option>
+        <option value="again">Repeat last line</option>
+        <option value="stop">Stop speaking</option>
+      </select>
+    </label>
+    <div id="say-text-rows">
+      <label class="row top"><span>Text</span><textarea id="say-text" placeholder="Line to speak…"></textarea></label>
+      <label class="row"><span>Key label</span><input type="text" id="say-label" maxlength="32" placeholder="(optional short label)"></label>
+    </div>
+  </div>
+
+  <!-- Board control -->
+  <div class="for" data-for="control">
+    <label class="row"><span>Control</span>
+      <select id="ctrl-kind">
+        <option value="last">Play last sound again</option>
+        <option value="replay">Save instant replay</option>
+        <option value="category">Switch category</option>
+        <option value="mode">Switch sound mode</option>
+        <option value="queue_cat">Queue a category</option>
+        <option value="queue_clear">Clear play queue</option>
+      </select>
+    </label>
+    <div id="ctrl-cat-row" hidden>
+      <label class="row"><span>Category</span><select id="ctrl-cat"></select></label>
+    </div>
+    <div id="ctrl-mode-row" hidden>
+      <label class="row"><span>Mode</span><select id="ctrl-mode"></select></label>
+    </div>
+    <div id="ctrl-shuffle-row" hidden>
+      <label class="check-row"><input type="checkbox" id="ctrl-shuffle"> Shuffle order</label>
+    </div>
+  </div>
+
+  <!-- Live FX & combos -->
+  <div class="for" data-for="fx">
+    <label class="row"><span>Action</span>
+      <select id="fx-mode">
+        <option value="preset">Live FX preset</option>
+        <option value="setup">My voice combo</option>
+        <option value="reset">Reset speed, pitch &amp; FX</option>
+      </select>
+    </label>
+    <div id="fx-preset-row">
+      <label class="row"><span>Preset</span><select id="fx-preset"></select></label>
+    </div>
+    <div id="fx-setup-row" hidden>
+      <label class="row"><span>Combo</span><select id="fx-setup"></select></label>
+      <label class="row"><span>Apply to</span>
+        <select id="fx-tab">
+          <option value="sounds">Sounds</option>
+          <option value="radio">Radio</option>
+          <option value="apps">Apps</option>
+        </select>
+      </label>
+    </div>
+    <div id="fx-toggle-row">
+      <label class="check-row"><input type="checkbox" id="fx-toggle-off" checked> Turn off if already active</label>
+    </div>
+  </div>
+
+  <!-- Radio -->
+  <div class="for" data-for="radio">
+    <label class="row"><span>Action</span>
+      <select id="radio-mode">
+        <option value="station">Play favorite station</option>
+        <option value="random">Random station</option>
+        <option value="star">Star / unstar playing</option>
+      </select>
+    </label>
+    <div id="radio-station-row">
+      <label class="row"><span>Station</span><select id="radio-station"></select></label>
+      <label class="check-row"><input type="checkbox" id="radio-toggle-off" checked> Stop if already playing</label>
+    </div>
+    <div id="radio-list-row" hidden>
+      <label class="row"><span>List</span>
+        <select id="radio-list">
+          <option value="">Current Radio tab list</option>
+          <option value="favorites">Favorites</option>
+          <option value="popular">Popular</option>
+          <option value="recent">Recent</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <!-- App audio -->
+  <div class="for" data-for="app">
+    <label class="row"><span>Program</span><select id="app-name"></select></label>
+    <p class="help">Programs come from Onion Board's Apps tab.</p>
+  </div>
+
+  <!-- Dynamic sound slot -->
+  <div class="for" data-for="slot">
+    <label class="row"><span>Slot #</span><input type="number" id="slot-num" min="1" max="32" value="1"></label>
+    <label class="row"><span>Category</span><select id="slot-scope"></select></label>
+    <label class="row"><span>Press mode</span>
+      <select id="slot-mode">
+        <option value="default">Default (pad's own mode)</option>
+        <option value="toggle">Toggle (play / stop)</option>
+        <option value="hold">Hold to play</option>
+        <option value="queue">Queue next</option>
+        <option value="solo">Solo (stop others first)</option>
+      </select>
+    </label>
+    <label class="row"><span>Page size</span><input type="number" id="slot-pagesize" min="0" max="32" placeholder="Auto (highest slot)"></label>
+    <p class="help">Place multiple Dynamic sound slots (1, 2, 3…) and a Dynamic page key to mirror Onion Board automatically.</p>
+  </div>
+
+  <!-- Dynamic page -->
+  <div class="for" data-for="page">
+    <label class="row"><span>Action</span>
+      <select id="page-dir">
+        <option value="next">Next page</option>
+        <option value="prev">Previous page</option>
+        <option value="set">Jump to page #</option>
+      </select>
+    </label>
+    <div id="page-num-row" hidden>
+      <label class="row"><span>Page #</span><input type="number" id="page-num" min="1" max="99" value="1"></label>
+    </div>
+    <label class="row"><span>Category</span><select id="page-scope"></select></label>
+    <label class="row"><span>Page size</span><input type="number" id="page-pagesize" min="0" max="32" placeholder="Auto (highest slot)"></label>
+  </div>
+
+  <!-- Dial: Volume -->
+  <div class="for" data-for="dial-volume">
+    <label class="row"><span>Target</span>
+      <select id="dial-vol-target">
+        <option value="sounds">Sounds volume</option>
+        <option value="radio">Radio volume</option>
+        <option value="app">Program volume</option>
+      </select>
+    </label>
+    <div id="dial-vol-app-row" hidden>
+      <label class="row"><span>Program</span><select id="dial-vol-app"></select></label>
+    </div>
+    <label class="row"><span>Step (%)</span>
+      <select id="dial-vol-step">
+        <option value="2">2%</option>
+        <option value="5">5% (default)</option>
+        <option value="10">10%</option>
+        <option value="15">15%</option>
+      </select>
+    </label>
+    <p class="help">Rotate to adjust, press dial to mute/unmute, tap touch strip to reset to 100%.</p>
+  </div>
+
+  <!-- Dial: Speed / Pitch / FX -->
+  <div class="for" data-for="dial-fx">
+    <label class="row"><span>Control</span><select id="dial-fx-param"></select></label>
+    <div id="dial-fx-keep-row">
+      <label class="check-row"><input type="checkbox" id="dial-fx-keep"> Dial press toggles "Keep pitch"</label>
+    </div>
+    <p class="help">Rotate to adjust live, press or tap touch strip to snap back to normal.</p>
+  </div>
+
+  <!-- Dial: Browse -->
+  <div class="for" data-for="dial-browse">
+    <label class="row"><span>Browse</span>
+      <select id="dial-browse-target">
+        <option value="voices">Voices</option>
+        <option value="categories">Categories</option>
+        <option value="stations">Favorite radio stations</option>
+      </select>
+    </label>
+    <p class="help">Rotate to scroll, press dial or tap touch strip to activate.</p>
   </div>
 
   <details id="manual">

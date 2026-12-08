@@ -1,0 +1,31 @@
+{
+  "id": "com.onionalien.onionboard.bar",
+  "items": [
+    {
+      "key": "title",
+      "type": "text",
+      "rect": [14, 10, 172, 24],
+      "font": { "size": 16, "weight": 600 },
+      "alignment": "left",
+      "color": "#a8a8b8"
+    },
+    {
+      "key": "value",
+      "type": "text",
+      "rect": [14, 34, 172, 30],
+      "font": { "size": 24, "weight": 700 },
+      "alignment": "left",
+      "color": "#ffffff"
+    },
+    {
+      "key": "indicator",
+      "type": "bar",
+      "rect": [14, 72, 172, 14],
+      "value": 50,
+      "subtype": 4,
+      "border_w": 0,
+      "bar_bg_c": "#2c2c38",
+      "bar_fill_c": "#7c5cff"
+    }
+  ]
+}

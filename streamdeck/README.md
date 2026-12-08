@@ -1,17 +1,30 @@
 # Onion Board for Stream Deck
 
-A plugin for Elgato's Stream Deck app that plays your Onion Board sounds.
+A plugin for Elgato's Stream Deck and Stream Deck+ that gives you full hardware control over Onion Board.
 
-| Key | What it does |
-|---|---|
-| **Play sound** | Plays the sound you pick from a list. The key looks like the pad on your board (its picture, name and theme) and lights up while it plays. |
-| **Stop all sounds** | Stops everything that's playing. |
-| **Random sound** | A random sound: from any category, the one showing in Onion Board, or one you pick. |
-| **Switch** | Live / Muted, the voice changer, "others hear my mic" or hotkeys, on and off. The key shows which it is, even when you change it in the app. |
+## Actions
+
+| Action | Controller | What it does |
+|---|---|---|
+| **Play sound** | Keypad | Plays, toggles, holds (`keyDown`/`keyUp`), solos, or queues one of your sounds. Shows its pad card in your Onion Board theme and lights up with live playback progress. |
+| **Stop all sounds** | Keypad | Stops every playing sound (and optionally clears the queue). Lights up crimson with an active count badge while sounds play. |
+| **Random sound** | Keypad | Plays a random sound from any category, the category showing, or a specific category. |
+| **Switch** | Keypad | Toggles **Live / Muted**, **Voice changer**, **My mic**, **Hear what they hear**, **Mic gate**, **Hotkeys**, **Pause / Resume**, **Radio**, **Radio live**, **Hear radio**, **Stream alerts**, or **Chat commands**, with live synced state. |
+| **Voice changer** | Keypad | Picks a specific voice or a random voice, with optional timed duration and toggle-off. |
+| **Say (TTS)** | Keypad | Speaks a preset line, reads your clipboard, repeats the last line, or stops TTS. |
+| **Board control** | Keypad | Play last sound, save instant replay, switch category (specific / next / prev), switch sound mode, queue a category, or clear the queue. |
+| **Live FX & combos** | Keypad | Applies a live FX preset, puts one of your saved *My voice combos* on Sounds / Radio / Apps, or resets speed, pitch, and FX. |
+| **Radio** | Keypad | Plays a favorite station, picks a random station, or stars the playing station. |
+| **App audio** | Keypad | Toggles sending a program's sound (e.g. Spotify, Chrome) to others and shows its live status/volume. |
+| **Dynamic sound slot** | Keypad | Auto-populates with a pad from the active (or pinned) category and page, mirroring your Onion Board automatically. |
+| **Dynamic page** | Keypad | Steps through pages of Dynamic sound slots and displays the current page (`1 / 4`). |
+| **Volume dial** | Stream Deck+ | Rotate to adjust Sounds, Radio, or App volume; press to mute/unmute; tap touch strip to reset to 100%. |
+| **Speed / Pitch / FX dial** | Stream Deck+ | Rotate to adjust live Speed, Pitch, Bass, Treble, Muffle, Reverb, Echo, or Crunch; press or tap to reset. |
+| **Browse dial** | Stream Deck+ | Rotate to browse Voices, Categories, or Favorite radio stations; press or tap to activate. |
 
 Onion Board draws every key itself (`/api/key_image`) with its own pad card, in your theme
 and language, so the keys look like the board. When it can't be reached, or it's an older
-version, the keys fall back to the plugin's own pictures.
+version, the keys fall back to the plugin's own SVG artwork.
 
 It talks to Onion Board's control API (Settings → Remote → *Remote control*, off by
 default). There's nothing to copy: the plugin reads the port and key from Onion Board's
@@ -24,19 +37,18 @@ hand* for the port and key from Settings → Remote.
 Plain JavaScript for the Node 24 that Stream Deck 7.1+ runs plugins with: no libraries and
 no build step.
 
-- `com.onionalien.onionboard.sdPlugin/manifest.json`: the plugin and its four keys.
+- `com.onionalien.onionboard.sdPlugin/manifest.json`: the plugin, its keypad actions, and Stream Deck+ encoders.
 - `bin/plugin.js`: Stream Deck starts this; it connects and hands every event to…
-- `bin/actions.js`: what each key does and keeping keys up to date (asks `/api/status`
-  every second while a key is showing, every 3 s while Onion Board can't be reached).
-- `bin/onionboard.js`: finding the API, the requests, drawing a key (SVG).
-- `ui/`: a key's settings panel in the Stream Deck app.
-- `imgs/`: made by `scripts/pictures/make_streamdeck_icons.py` (the icons from the app's
-  logo); don't edit them by hand.
+- `bin/actions.js`: action logic, dynamic board pagination, dial handling, and adaptive polling (250 ms while playing or interacting, 1 s idle, 3 s disconnected).
+- `bin/onionboard.js`: finding the API, requests, switch/knob definitions, and fallback SVG drawing.
+- `layouts/`: custom Stream Deck+ touch strip layouts (`bar.json`, `browse.json`).
+- `ui/`: visual Property Inspector with sound search, category filter, colour swatches, and inline preview.
+- `imgs/`: made by `scripts/pictures/make_streamdeck_icons.py`; don't edit them by hand.
 
 ## Trying it
 
 ```bash
-node --test streamdeck/test/
+node --test streamdeck/test/plugin.test.mjs
 ```
 
 runs the tests (a stand-in for Onion Board's API; CI runs them too). To try it in the real
@@ -56,7 +68,4 @@ npx @elgato/cli@1.10.5 pack streamdeck/com.onionalien.onionboard.sdPlugin -o dis
 
 makes `dist/com.onionalien.onionboard.streamDeckPlugin`: double-clicking it installs the
 plugin. `build.ps1` does this after the installer (`scripts/buildtools/pack_streamdeck.py`)
-and every release carries the file. The Marketplace copy-protects (DRM) every plugin it
-takes, which needs `SDKVersion` 3 and Stream Deck 6.9+ in the manifest; the plugin must
-also never read `manifest.json` or change its own files while it runs. The manifest's `Version` is the app's plus `.0`:
-`scripts/release.py` moves both, and Stream Deck only updates a plugin whose version went up.
+and every release carries the file.

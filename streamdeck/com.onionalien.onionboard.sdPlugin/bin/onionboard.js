@@ -33,7 +33,7 @@ export async function readConnection(path = configPath()) {
   }
   let cfg;
   try {
-    cfg = JSON.parse(text.replace(/^﻿/, ""));
+    cfg = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch {
     return null;   // half-written while the app saves: the next try reads it
   }
@@ -82,7 +82,11 @@ export class OnionBoard {
     const conn = await this.connection();
     if (!conn) return { ok: false, status: 0, body: null, problem: "no_app" };
     if (!conn.enabled || !conn.token) return { ok: false, status: 0, body: null, problem: "remote_off" };
-    const query = new URLSearchParams(params).toString();
+    const clean = {};
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== undefined && v !== null) clean[k] = String(v);
+    }
+    const query = new URLSearchParams(clean).toString();
     const url = `http://127.0.0.1:${conn.port}/api/${action}${query ? `?${query}` : ""}`;
     let res;
     try {
@@ -146,18 +150,23 @@ function shade(hex, f) {   // f < 1 darker, f > 1 lighter
   return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-function svgUrl(svg) {
+export function svgUrl(svg) {
   return `data:image/svg+xml;charset=utf8,${encodeURIComponent(svg)}`;
 }
 
-// A Play sound key: the pad's colour, dimmed; full colour with a white ring while it plays,
-// grey with a "!" when Onion Board can't be reached. The name is the key's title.
-export function soundImage({ color = "#7c5cff", playing = false, problem = null } = {}) {
+// A Play sound key: the pad's colour, dimmed; full colour with a white ring and optional
+// progress bar while it plays; grey with a "!" when Onion Board can't be reached.
+export function soundImage({ color = "#7c5cff", playing = false, progress = 0, problem = null } = {}) {
   const base = problem ? "#5a5a66" : (HEX.test(color) ? color : "#7c5cff");
   const fill = playing ? base : shade(base, 0.55);
   const wave = playing ? "#ffffff" : shade(base, 1.6);
   const ring = playing
     ? '<rect x="4" y="4" width="136" height="136" rx="22" fill="none" stroke="#ffffff" stroke-width="8"/>'
+    : "";
+  const pct = playing && progress > 0 ? Math.max(0, Math.min(1, Number(progress) || 0)) : 0;
+  const bar = pct > 0
+    ? '<rect x="16" y="124" width="112" height="8" rx="4" fill="rgba(0,0,0,0.35)"/>'
+      + `<rect x="16" y="124" width="${Math.max(8, Math.round(112 * pct))}" height="8" rx="4" fill="#ffffff"/>`
     : "";
   const badge = problem
     ? '<circle cx="114" cy="30" r="20" fill="#ff5c5c"/><rect x="111" y="16" width="6" height="18" rx="3" fill="#fff"/><circle cx="114" cy="41" r="3.5" fill="#fff"/>'
@@ -168,13 +177,54 @@ export function soundImage({ color = "#7c5cff", playing = false, problem = null 
     // a small sound wave near the top, so the title has the middle and bottom
     + `<g fill="${wave}"><rect x="46" y="30" width="8" height="20" rx="4"/>`
     + '<rect x="60" y="20" width="8" height="40" rx="4"/><rect x="74" y="26" width="8" height="28" rx="4"/>'
-    + `<rect x="88" y="33" width="8" height="14" rx="4"/></g>${badge}</svg>`);
+    + `<rect x="88" y="33" width="8" height="14" rx="4"/></g>${bar}${badge}</svg>`);
 }
 
-// the switches a Toggle key can be, and what /api/status calls each
+// Fallback SVG for non-pad action keys when Onion Board is offline or older.
+export function controlImage({ color = "#7c5cff", active = false, problem = null, empty = false } = {}) {
+  if (empty) {
+    return svgUrl(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">'
+      + '<rect width="144" height="144" rx="26" fill="#23232a"/>'
+      + '<rect x="6" y="6" width="132" height="132" rx="20" fill="none" stroke="#343440" stroke-width="2" stroke-dasharray="6 6"/></svg>');
+  }
+  const base = problem ? "#5a5a66" : (HEX.test(color) ? color : "#7c5cff");
+  const fill = active ? base : "#2e2e38";
+  const ring = active
+    ? '<rect x="4" y="4" width="136" height="136" rx="22" fill="none" stroke="#ffffff" stroke-width="6"/>'
+    : "";
+  const badge = problem
+    ? '<circle cx="114" cy="30" r="20" fill="#ff5c5c"/><rect x="111" y="16" width="6" height="18" rx="3" fill="#fff"/><circle cx="114" cy="41" r="3.5" fill="#fff"/>'
+    : "";
+  return svgUrl(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">'
+    + `<rect width="144" height="144" rx="26" fill="${fill}"/>${ring}${badge}</svg>`);
+}
+
+// the switches a Toggle key can be, how /api/status reports each, and how to toggle it
 export const TOGGLES = {
-  live: { label: "Live / Muted", on: "Live", off: "Muted" },
-  voice: { label: "Voice changer", on: "Voice\non", off: "Voice\noff" },
-  mic: { label: "Others hear my mic", on: "Mic\non", off: "Mic\noff" },
-  hotkeys: { label: "Hotkeys", on: "Hotkeys\non", off: "Hotkeys\noff" },
+  live:       { label: "Live / Muted",          on: "Live",       off: "Muted",        api: "live",       read: (s) => Boolean(s?.live) },
+  voice:      { label: "Voice changer",         on: "Voice\non",  off: "Voice\noff",   api: "voice",      read: (s) => Boolean(s?.voice) },
+  mic:        { label: "Others hear my mic",    on: "Mic\non",    off: "Mic\noff",     api: "mic",        read: (s) => Boolean(s?.mic) },
+  hotkeys:    { label: "Hotkeys",               on: "Hotkeys\non", off: "Hotkeys\noff", api: "hotkeys",   read: (s) => Boolean(s?.hotkeys) },
+  hear:       { label: "Hear what they hear",   on: "Hear\non",   off: "Hear\noff",    api: "hear",       read: (s) => Boolean(s?.hear) },
+  mic_gate:   { label: "Mic gate (mute while playing)", on: "Mic gate\non", off: "Mic gate\noff", api: "mic_gate", cardLabel: "Mic gate", read: (s) => Boolean(s?.mic_gate) },
+  pause:      { label: "Pause / Resume sounds", on: "Paused",     off: "Pause",        api: "pause",      read: (s) => Boolean(s?.paused) },
+  radio:      { label: "Radio on / off",        on: "Radio\non",  off: "Radio\noff",   api: "radio",      read: (s) => Boolean(s?.radio?.on) },
+  radio_live: { label: "Radio live (others hear)", on: "Radio\nlive", off: "Radio\nmuted", api: "radio_live", cardLabel: "Radio live", read: (s) => Boolean(s?.radio?.live) },
+  radio_hear: { label: "Hear radio myself",     on: "Hear\nradio", off: "Radio\nsilent", api: "radio_hear", cardLabel: "Hear radio", read: (s) => Boolean(s?.radio?.hear) },
+  alerts:     { label: "Stream alerts",         on: "Alerts\non", off: "Alerts\noff",  api: "alerts",     read: (s) => s?.alerts_on !== false },
+  chat:       { label: "Chat commands",         on: "Chat\non",   off: "Chat\noff",    api: "chat_rules", read: (s) => s?.chat_on !== false },
+};
+
+// Stream Deck+ dial targets for Speed / Pitch / Live FX
+export const FX_KNOBS = {
+  speed:  { label: "Speed",  lo: 0.25, hi: 2.0, def: 1.0, step: 0.05, fmt: (v) => `${Number(v).toFixed(2)}x` },
+  pitch:  { label: "Pitch",  lo: -12,  hi: 12,  def: 0,   step: 1,    fmt: (v) => `${v > 0 ? "+" : ""}${Math.round(v)} st` },
+  bass:   { label: "Bass",   lo: -12,  hi: 18,  def: 0,   step: 1,    fmt: (v) => `${v > 0 ? "+" : ""}${Math.round(v)} dB` },
+  treble: { label: "Treble", lo: -12,  hi: 12,  def: 0,   step: 1,    fmt: (v) => `${v > 0 ? "+" : ""}${Math.round(v)} dB` },
+  muffle: { label: "Muffle", lo: 0,    hi: 1,   def: 0,   step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
+  reverb: { label: "Reverb", lo: 0,    hi: 1,   def: 0,   step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
+  echo:   { label: "Echo",   lo: 0,    hi: 1,   def: 0,   step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
+  crunch: { label: "Crunch", lo: 0,    hi: 1,   def: 0,   step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
 };

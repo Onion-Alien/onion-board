@@ -44,6 +44,9 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
         from soundboard.control import keyimage
         return 200, {"version": __version__, "category": cfg.category,
                      "playing": [s for s in sounding if s in mw.pads],
+                     "playing_progress": {pad_of(v): round(float(prog), 3)
+                                          for v, (prog, _) in playing.items()
+                                          if pad_of(v) in mw.pads},
                      "paused": bool(playing) and all(p for _, p in playing.values()),
                      "live": bool(mw.engine.sending),
                      "voice": mw.voice.fx.btn_power.isChecked(),
@@ -55,6 +58,8 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
                      "hotkeys": bool(mw.hkctl.hotkeys_on),
                      "keys": keyimage.controls_look(cfg.theme, cfg.language),
                      "mic_gate": bool(cfg.mic_gate),
+                     "alerts_on": streamapi.alerts_on(mw),
+                     "chat_on": bool(streamapi.chat_rules(mw).get("on", True)),
                      **queue_state(mw),
                      "volume": mw.vol_sound.spin.value(),
                      **live_state(mw), **mode_state(mw, full=False),
@@ -244,12 +249,24 @@ def key_image(mw: MainWindow, params: dict, sounding: list[str]) -> tuple[int, o
     if kind:
         if kind not in keyimage.CONTROLS:
             return 404, {"error": "no such control", "controls": list(keyimage.CONTROLS)}
+        r = radio_state(mw)
+        playing_map = mw.engine.playing()
         now = {"live": bool(mw.engine.sending), "voice": mw.voice.fx.btn_power.isChecked(),
-               "mic": bool(mw.cfg.mic_enabled), "hotkeys": bool(mw.hkctl.hotkeys_on)}
+               "mic": bool(mw.cfg.mic_enabled), "hotkeys": bool(mw.hkctl.hotkeys_on),
+               "hear": bool(mw.engine.mic_check), "mic_gate": bool(mw.cfg.mic_gate),
+               "pause": bool(playing_map) and all(p for _, p in playing_map.values()),
+               "radio": bool(r.get("on")), "radio_live": bool(r.get("live")),
+               "radio_hear": bool(r.get("hear")), "alerts": streamapi.alerts_on(mw),
+               "chat": bool(streamapi.chat_rules(mw).get("on", True))}
         on = on_value(params, now.get(kind, False)) if params.get("on") else now.get(kind, False)
         if on is None:
             return 400, BAD_ON
-        data = base64.b64encode(keyimage.control_png(kind, on, size)).decode("ascii")
+        label = params.get("label") or ""
+        sub = params["sub"] if "sub" in params else None
+        color = (params.get("color") or "").strip()
+        data = base64.b64encode(
+            keyimage.control_png(kind, on, size, label=label, sub=sub, color=color)
+        ).decode("ascii")
         return 200, {"control": kind, "on": on,
                      "look": keyimage.controls_look(mw.cfg.theme, mw.cfg.language),
                      "image": f"data:image/png;base64,{data}"}
@@ -258,6 +275,10 @@ def key_image(mw: MainWindow, params: dict, sounding: list[str]) -> tuple[int, o
         return no_sound(mw.cfg, params)
     flag = (params.get("playing") or "").strip().lower()
     playing = m.id in sounding if flag == "" else flag in ("1", "true", "on", "yes")
-    data = base64.b64encode(keyimage.png(m, playing, size)).decode("ascii")
+    try:
+        progress = float(params.get("progress") or 0.0)
+    except ValueError:
+        progress = 0.0
+    data = base64.b64encode(keyimage.png(m, playing, size, progress=progress)).decode("ascii")
     return 200, {"id": m.id, "look": keyimage.look(m, mw.cfg.theme),
                  "image": f"data:image/png;base64,{data}"}
