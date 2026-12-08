@@ -2,12 +2,14 @@
 (range, value, valueChanged, the arrow keys, Page Up/Down, Home/End) drives it the same.
 
 Drag up or right to turn it up, down or left to turn it down (the whole range is
-`DRAG_PX` of mouse travel); a double-click puts it back on "no change" (`notch`, or the
-bottom of the range). The arc lights from "no change" to the value in the accent, so
-a centred setting (bass, ±dB) lights to either side of the top."""
+`DRAG_PX` of mouse travel); the wheel over it turns it a step a notch; a double-click
+puts it back on "no change" (`notch`, or the bottom of the range). The arc lights from
+"no change" to the value in the accent, so a centred setting (bass, ±dB) lights to
+either side of the top."""
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
@@ -27,6 +29,11 @@ class Knob(QSlider):
         self.notch: int | None = None   # the "no change" position (a centred range)
         self._press: tuple[QPointF, int] | None = None
         self._ring = False   # the focus ring: only when the keyboard brought the focus
+        self._wheel = 0      # a touchpad's part-notches, kept until they add up to one
+        # what a wheel notch does (+1 up, -1 down): None = one position of the knob
+        self.wheel_step: Callable[[int], None] | None = None
+        # (its wheelEvent: the wheel over the knob turns it, not the page)
+        self.setProperty("noWheel", True)
         self.setFixedSize(SIZE, SIZE)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setCursor(Qt.CursorShape.SizeVerCursor)
@@ -73,6 +80,22 @@ class Knob(QSlider):
     def mouseDoubleClickEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton:
             self.setValue(self.rest())
+        e.accept()
+
+    def wheelEvent(self, e):
+        """The wheel over the knob: a step a notch, up = more (the page scrolls only
+        when the mouse isn't on it)."""
+        if not self.isEnabled():
+            e.ignore()
+            return
+        self._wheel += e.angleDelta().y()
+        notches = int(self._wheel / 120)
+        if notches:
+            self._wheel -= notches * 120
+            if self.wheel_step is not None:
+                self.wheel_step(notches)
+            else:
+                self.setValue(self.value() + notches * self.singleStep())
         e.accept()
 
     def focusInEvent(self, e):
