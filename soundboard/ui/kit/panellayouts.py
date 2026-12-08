@@ -50,16 +50,12 @@ class ShownStack(QStackedWidget):
 
 class Flow(QLayout):
     """Lays its widgets out left to right, wrapping onto new lines (the Radio tab's
-    genre chips, the Triggers tab's settings). With `even` on, the lines form columns,
-    each as wide as its widest item, stretched to fill the row once they wrap (the
-    genre chips' second line used to sit out of step with the first)."""
+    genre chips, the Triggers tab's settings)."""
 
-    even = False   # a class default too: Qt can lay it out from super().__init__
-
-    def __init__(self, parent=None, gap: int = 6, even: bool = False):
+    def __init__(self, parent=None, gap: int = 6):
         super().__init__(parent)
         self._height_at: tuple[int, int] | None = None
-        self._items, self._gap, self.even = [], gap, even
+        self._items, self._gap = [], gap
         self._widgets: list = []   # each item's widget (None for a spacer), in step
         self.setContentsMargins(0, 0, 0, 0)
 
@@ -144,23 +140,6 @@ class Flow(QLayout):
             size = size.expandedTo(it.minimumSize())
         return size
 
-    def _columns(self, items: list, width: int) -> list[int] | None:
-        """`even`: the widths of the most columns that fit `width`, each as wide as its
-        widest item and, once they wrap, stretched to fill the line. None when even one
-        column doesn't fit (the ordinary wrapping then shrinks what's too wide)."""
-        if not items or width <= 0:
-            return None
-        hints = [it.sizeHint().width() for it in items]
-        for cols in range(len(items), 0, -1):
-            cw = [max(hints[c::cols]) for c in range(cols)]
-            used = sum(cw) + self._gap * (cols - 1)
-            if used <= width:
-                if cols < len(items):   # it wraps: share out what's left
-                    extra = width - used
-                    cw = [w + extra // cols + (c < extra % cols) for c, w in enumerate(cw)]
-                return cw
-        return None
-
     def _place(self, rect: QRect, move: bool) -> int:
         """Each item is centred on its line's height: a label beside taller chips
         ("Now playing" before the sounds' ■ chips) sat at their top edge instead."""
@@ -179,15 +158,10 @@ class Flow(QLayout):
                                    if rtl else r)
             row.clear()
 
-        items = [it for it in self._alive() if not it.isEmpty()]
-        widths = self._columns(items, rect.width()) if self.even else None
-        for i, it in enumerate(items):
+        for it in self._alive():
+            if it.isEmpty():
+                continue
             hint = it.sizeHint()
-            if widths:
-                hint.setWidth(widths[i % len(widths)])
-                if i and not i % len(widths):   # a new line, like the wrap below
-                    put()
-                    x, y, line = rect.x(), y + line + self._gap, 0
             if hint.width() > rect.width() > 0:   # wider than the whole row: as narrow
                 hint.setWidth(max(rect.width(), it.minimumSize().width()))   # as it goes
                 if it.hasHeightForWidth():   # and as tall as it then needs (WrapButton)

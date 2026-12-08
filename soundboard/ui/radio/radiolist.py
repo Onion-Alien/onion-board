@@ -472,7 +472,9 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         # genre chips
         self.tab.genre_box = QWidget()
         self.tab.genre_box.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
-        flow = _Flow(self.tab.genre_box, gap=5, even=True)   # lines up in columns
+        flow = _Flow(self.tab.genre_box, gap=5)
+        # in by the bar's margin, so All starts under Popular, not 3 px left of it
+        self.tab.genre_box.setContentsMargins(3, 0, 0, 0)
         self.tab._genres = QButtonGroup(self.tab)
         self.tab._genre_btns = {}
         for g in ("", *(name for name, _words in GENRES)):
@@ -491,7 +493,7 @@ QFrame#stations QFrame#rule { background:$border; max-height:1px; border:none; }
         # country | quality | sort, then "312 of 3,000 stations"  ·  Clear filters
         self.tab.filter_box = QWidget()
         fv = QVBoxLayout(self.tab.filter_box)
-        fv.setContentsMargins(0, 0, 0, 0)
+        fv.setContentsMargins(3, 0, 0, 0)   # lined up with Popular and All too
         fv.setSpacing(8)
         self.tab.cmb_country = QComboBox()
         self.tab.cmb_country.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
