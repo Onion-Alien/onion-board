@@ -19,7 +19,6 @@ from soundboard import voicefx
 from soundboard.audio import liveknobs
 from soundboard.i18n import _
 from soundboard.ui.kit.knob import Knob
-from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.sounds.presettile import MIN_W as MIN_TILE_W, PresetTile
 from soundboard.ui.kit.panel import hint_label
 from soundboard.ui.kit.widgets import widget_at
@@ -146,7 +145,13 @@ def as_knob(s: ParamSlider) -> ParamSlider:
     k.setAccessibleName(voicefx.shown(s.q.label))
     k.setToolTip(_("Drag up or down. Double-click: back to no change"))
     k.valueChanged.connect(s._moved)
-    no_wheel(k)
+    if isinstance(s.val, ValueBox):   # the wheel steps the value as typed: 1 dB, 1 %
+        box = s.val
+
+        def step(n: int):
+            box.stepBy(n)
+            box.lineEdit().deselect()   # (Qt selects the number on a step: a blue box)
+        k.wheel_step = step
     h.replaceWidget(old, k)
     old.deleteLater()
     s.slider = k
