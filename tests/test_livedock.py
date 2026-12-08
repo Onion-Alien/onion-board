@@ -393,3 +393,31 @@ def test_save_preset_keeps_its_words_in_german(german, window):  # noqa: F811
     window.resize(1280, 900)
     pump(10)
     assert sp.save_preset_btn.text() == "Vorlage speichern" or not sp._head_wide
+
+
+def test_tab_cut_has_no_dark_edge_on_a_scaled_screen(window, monkeypatch):  # noqa: F811
+    """At 125 % the card can start between two screen pixels (the side rail shut):
+    its last pixel then lies just past a picture of the window's background only the
+    card's size, and the brush wrapped round to the picture's far side there, a dark
+    line down the card's right edge. The picture reaches past every side now."""
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QColor, QImage, QPainter
+    from soundboard.ui.kit import theme
+
+    def window_bg(p, rect, *_a, **_k):   # the picture's first column marked red
+        p.fillRect(rect, QColor("#0000ff"))
+        p.fillRect(QRectF(rect.x(), rect.y(), 1, rect.height()), QColor("#ff0000"))
+    w = window
+    shown(w, 1400)
+    cut = w._tab_cut
+    monkeypatch.setattr(theme, "paint_window_bg", window_bg)
+    monkeypatch.setattr(cut, "devicePixelRatioF", lambda: 1.25)
+    brush = cut._cut_brush()
+    canvas = QImage(int((cut.width() + 2) * 1.25), 20, QImage.Format.Format_ARGB32)
+    canvas.setDevicePixelRatio(1.25)
+    canvas.fill(QColor("#ffffff"))
+    p = QPainter(canvas)
+    p.fillRect(QRectF(0, 0, cut.width() + 1, 16), brush)
+    p.end()
+    for x in (2, cut.width() - 1, cut.width() + 0.4):   # inside, and the half pixel past
+        assert canvas.pixelColor(int(x * 1.25), 8) == QColor("#0000ff"), x
