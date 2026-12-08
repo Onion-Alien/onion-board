@@ -29,6 +29,11 @@
       else el.setAttribute(k, v === true ? "" : v);
     });
     (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    if (tag === "img") el.addEventListener("error", function retry() {   // a dropped picture (a phone on a bad network): ask once more
+      el.removeEventListener("error", retry);
+      var src = el.getAttribute("src");
+      if (src) setTimeout(function () { el.setAttribute("src", src + (src.indexOf("?") < 0 ? "?" : "&") + "again=1"); }, 400);
+    });
     return el;
   }
   function icon(name, cls) {
@@ -1073,7 +1078,7 @@
     if (R.othersChk) R.othersChk.checked = on;
     R.live.classList.toggle("muted", !on);
     R.live.replaceChild(icon(on ? "live" : "live_off"), R.live.firstChild);
-    R.live.lastChild.textContent = on ? "On" : "Muted";
+    R.live.querySelector(".t").textContent = on ? "On" : "Muted";
     R.live.title = on ? "Others hear your sounds and mic: click to mute both" : "Muted for others: click to send again";
     if (!toldLive) { toldLive = true; toast(on ? "Others hear you again" : "Muted for others", "In the app this cuts your sounds and mic from Discord or your game at once. The meter shows what they'd hear."); }
     tick();
@@ -1883,7 +1888,7 @@
     function grid(kids) { return h("div", { class: "ob-voices" + (voiceAdv ? " adv" : "") }, kids); }
     function card(v) {
       return tile({ name: v, on: pickedVoice === v, detail: (PRESETS[v] || {}).d, star: star(voiceFavs, v), fn: function () { pick(v); },
-        pic: h("img", { src: "demo/voices/" + voicePic(v) + ".webp", alt: "", loading: "lazy" }) });
+        pic: h("img", { src: "demo/voices/" + voicePic(v) + ".webp", alt: "", width: "96", height: "96" }) });
     }
     function plusTile(name, detail, fn, tip) { return tile({ name: name, detail: detail, fn: fn, tip: tip, cls: "plus", pic: icon("plus", "bigplus") }); }
     function makeTile() {
@@ -2349,14 +2354,15 @@
     { sfx: "hoot", name: "Owl at night", by: "by Hoot", tags: "animal, spooky", up: 410, down: 2, cat: "spooky", art: "🦉", days: 14 }
   ];
   var SHARED_VOICES = [
-    { name: "Raid boss", by: "by bassboi", kind: "Voice changer", pic: "dark-lord", up: 1320, down: 12, days: 4 },
-    { name: "Space station AI", by: "Shared by a player", kind: "Voice changer", pic: "ship-computer", up: 990, down: 8, days: 9 },
-    { name: "Radio DJ at 3am", by: "by dj_onion", kind: "A setup", pic: "podcast-voice", up: 760, down: 5, days: 2 },
-    { name: "Grumpy goblin", by: "Shared by a player", kind: "Voice changer", pic: "goblin", up: 540, down: 9, days: 17 },
-    { name: "Cathedral choir", by: "by Onion Board", kind: "A setup", pic: "choir", up: 380, down: 1, days: 30 }
+    { name: "Raid boss", about: "Deep and growly", kind: "Voice changer", art: "😈", hue: 52, up: 1320, down: 12, days: 4 },
+    { name: "Space station AI", about: "Calm computer", kind: "Voice changer", art: "🤖", hue: 222, up: 990, down: 8, days: 9 },
+    { name: "Radio DJ at 3am", about: "Late-night radio", kind: "Voice combo", art: "📻", hue: 44, up: 760, down: 5, days: 2 },
+    { name: "Grumpy goblin", about: "Small and cross", kind: "Voice changer", art: "👺", hue: 112, up: 540, down: 9, days: 17 },
+    { name: "Cathedral choir", about: "Big hall", kind: "Voice combo", art: "⛪", hue: 300, up: 380, down: 1, days: 30 }
   ];
   var store = { tab: "sounds", pick: "trending", kind: "", q: "", voted: {}, told: false, playing: "" };
-  function catHue(cat) { return Math.round(CATS.indexOf(cat) * 360 / CATS.length + 12) % 360; }
+  var CAT_ICON = { memes: "laugh", reactions: "wow", games: "gamepad", movies: "clapper", tv: "tv", music: "music", sports: "ball", viral: "star",
+    pranks: "wink", politics: "columns", streamer: "live", esports: "trophy", podcast: "mic", spooky: "ghost" };
   function ago(d) { return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 14 ? d + " days ago" : d < 60 ? Math.round(d / 7) + " weeks ago" : Math.round(d / 30) + " months ago"; }
   function count(n) { return n >= 1000 ? (n / 1000).toFixed(1).replace(".0", "") + "k" : String(n); }
   function storePage() {
@@ -2372,12 +2378,44 @@
       return [btn("vote", count(s.up + (v === 1 ? 1 : 0)), "like", function () { vote(s, 1); }, { title: "I like it", "aria-pressed": v === 1 ? "true" : "false" }),
         btn("vote", count(s.down + (v === -1 ? 1 : 0)), "dislike", function () { vote(s, -1); }, { title: "Not for me", "aria-pressed": v === -1 ? "true" : "false" })];
     }
-    // one card: its picture, name and votes, who shared it, its category and when, then Play, Add and Report
-    function cardEl(pic, name, meta, where, s, acts, report) {
-      return h("div", { class: "ob-scard3" }, [pic,
-        h("div", { class: "ob-ct" }, [h("b", { text: name, title: name })].concat(voteBtns(s))),
-        h("div", { class: "ob-cm" }, [h("small", { class: "ob-meta", text: meta, title: meta }), h("small", { class: "ob-where", text: where })]),
-        h("div", { class: "ob-ca" }, acts.concat([h("span", { class: "sp" }), report]))]);
+    // a voice's card (storevoices.VoiceRow): its picture, name and votes, what it is, then
+    // Play and Add, when it came and Report
+    function cardEl(v) {
+      var meta = v.kind + " · " + v.about;
+      return h("div", { class: "ob-ccard" }, [
+        h("button", { type: "button", class: "tile", style: "--h:" + v.hue, "aria-label": "Hear " + v.name, title: "Hear a line in it (only you)", onclick: function () { tryIt("Hearing a shared voice"); } }, [h("span", { text: v.art })]),
+        h("div", { class: "ob-ct" }, [h("b", { text: v.name, title: v.name })].concat(voteBtns(v))),
+        h("small", { class: "ob-cm", text: meta, title: meta }),
+        h("div", { class: "ob-ca" }, [
+          btn("", "Play", "play", function () { tryIt("Hearing a shared voice"); }, { title: "Hear a line in it (only you)", "aria-label": "Play" }),
+          btn("", "Add", "plus", function () { tryIt("Adding a shared voice to your Voice tab"); }, { title: "Add it to your voices", "aria-label": "Add" }),
+          h("span", { class: "sp" }), h("small", { class: "ob-where", text: ago(v.days) }),
+          btn("flat icon", null, "flag", function () { tryIt("Reporting a voice"); }, { "aria-label": "Report it", title: "Report it" })])]);
+    }
+    // a sound's line (storerow.SoundRow): Play, its name, its facts (who shared it, sound
+    // effect or music, how long), the votes, Play next, Add and Report. Narrow, Play stands
+    // beside two lines: the name and Add, then the facts and the quiet buttons.
+    function secs(s) { return Math.max(1, Math.round(LENS[s.sfx] || 1)) + "s"; }
+    function lineEl(s, on, hear, add) {
+      var who = s.by.indexOf("by ") === 0 ? s.by.slice(3) : "";
+      var music = s.cat === "music";
+      var said = [who ? "by " + who : "Shared by a player", CAT_NAMES[s.cat], music ? "Music" : "Sound effect", secs(s), ago(s.days)].join(" · ");
+      var facts = h("span", { class: "ob-facts", title: said, "aria-label": said }, [
+        h("span", { class: "src" }, [icon(who ? "onion" : "person", "s"), h("span", { text: who || "Player" })]),
+        h("span", { class: "kind" }, [icon(music ? "music" : "wave", "s" + (music ? " acc" : "")), h("span", { class: "w", text: music ? "Music" : "Sound effect" })]),
+        h("span", { class: "len" }, [icon("clock", "s"), h("b", { text: secs(s) })]),
+        h("span", { class: "age", text: ago(s.days) })]);
+      var brief = h("span", { class: "ob-brief", title: said }, [icon(music ? "music" : "wave", "s" + (music ? " acc" : "")), h("span", { text: (music ? "Music" : "Sound") + "  ·  " + secs(s) })]);
+      var vb = voteBtns(s);
+      vb[0].classList.add("up"); vb[1].classList.add("dn"); add.classList.add("ob-ladd");
+      var next = btn("ob-lnext", null, "next", function () { tryIt("Queueing a sound: it waits for the sounds playing to finish"); }, { "aria-label": "Play next", title: "Queue: waits for the sounds playing to finish" });
+      var flag = btn("flat icon ob-lflag", null, "flag", function () { tryIt("Reporting a sound"); }, { "aria-label": "Report this sound", title: "Report this sound" });
+      next.appendChild(icon("list_plus", "s ob-nar"));   // (a narrow line's pictures: Play next and a "…" for Report)
+      flag.appendChild(icon("more", "s ob-nar"));
+      return h("div", { class: "ob-sline" + (on ? " on" : "") }, [
+        btn("ob-lplay" + (on ? " on" : ""), null, "play", hear, { "aria-label": "Play", title: "Hear it (only you)" }),
+        h("b", { class: "nm", text: s.name, title: s.name }), facts, brief, vb[0], vb[1],
+        next, add, flag]);
     }
     function hot(s) { return s.up / Math.pow(s.days + 2, 0.8); }   // popular right now: votes, newer ones weighed up
     function trending(a, b) { return hot(b) - hot(a); }
@@ -2393,17 +2431,15 @@
       if (store.tab === "voices") {
         var vs = SHARED_VOICES.filter(function (v) { return (!store.kind || v.kind === store.kind) && (!q || (v.name + " " + v.kind).toLowerCase().indexOf(q) >= 0); });
         vs.sort(function (a, b) { return b.up - a.up; });
-        vs.forEach(function (v) {
-          list.appendChild(cardEl(h("img", { class: "tile", src: "demo/voices/" + v.pic + ".webp", alt: "" }), v.name, v.by, v.kind + " · " + ago(v.days), v,
-            [btn("", "Hear", "headphones", function () { tryIt("Hearing a shared voice"); }, { title: "Hear a line in it (only you)" }),
-              btn("", "Add", "plus", function () { tryIt("Adding a shared voice to your Voice tab"); }, { title: "Add it to your voices" })],
-            btn("flat icon", null, "flag", function () { tryIt("Reporting a voice"); }, { "aria-label": "Report it", title: "Report it" })));
-        });
+        list.className = "ob-store ob-vgrid";
+        vs.forEach(function (v) { list.appendChild(cardEl(v)); });
         if (!vs.length) list.appendChild(h("div", { class: "ob-none", text: "Nothing matches. Try other words." }));
         return;
       }
+      list.className = "ob-store ob-slist";
       var cat = CATS.indexOf(store.pick) >= 0 ? store.pick : "";
-      var rows = order(STORE.filter(function (s) { return (!cat || s.cat === cat) && (!q || (s.name + " " + s.tags).toLowerCase().indexOf(q) >= 0); }));
+      var ours = store.pick === "ours";
+      var rows = order(STORE.filter(function (s) { return (!cat || s.cat === cat) && (!ours || s.by !== "by Onion Board") && (!q || (s.name + " " + s.tags).toLowerCase().indexOf(q) >= 0); }));
       rows.forEach(function (s) {
         var added = PADS.some(function (p) { return p.fromStore === s.name; });
         var on = store.playing === s.name;
@@ -2420,11 +2456,7 @@
           draw();
           toast("Added “" + s.name + "”", "It's on your Sounds tab now. Shared sounds are free for anyone to use (CC0).");
         }, { title: added ? "On your Sounds tab" : "Add it to your Sounds" });
-        list.appendChild(cardEl(h("button", { type: "button", class: "tile", style: "--h:" + catHue(s.cat), "aria-label": "Hear " + s.name, title: "Hear it (only you)", onclick: hear }, [h("span", { text: s.art })]),
-          s.name, s.by + " · " + s.tags, CAT_NAMES[s.cat] + " · " + ago(s.days), s,
-          [btn(on ? "on" : "", "Play", "play", hear, { title: "Hear it (only you)" }),
-           btn("", "Play next", "next", function () { tryIt("Queueing a sound: it waits for the sounds playing to finish"); }, { title: "Queue: waits for the sounds playing to finish" }), add],
-          btn("flat icon", null, "flag", function () { tryIt("Reporting a sound"); }, { "aria-label": "Report this sound", title: "Report this sound" })));
+        list.appendChild(lineEl(s, on, hear, add));
       });
       if (!rows.length) list.appendChild(h("div", { class: "ob-none", text: "Nothing matches. Try other words." }));
     }
@@ -2439,7 +2471,7 @@
         }, { "aria-pressed": store.tab === t[0] ? "true" : "false" }));
       });
     }
-    var find = h("input", { type: "search", placeholder: store.tab === "voices" ? "Search voices" : "Search sounds", "aria-label": "Search the store", value: store.q });
+    var find = h("input", { type: "search", placeholder: store.tab === "voices" ? "Search the voices" : "Search sounds", "aria-label": "Search the store", value: store.q });
     find.addEventListener("input", function () { store.q = find.value; draw(); });
     // the sounds: Trending, Most liked, Newest, then each category; the voices: each kind
     var cs = h("select", { "aria-label": "Order and category" });
@@ -2448,14 +2480,14 @@
     function drawPick() {
       cs.replaceChildren();
       if (store.tab === "voices") {
-        [["", "All categories"], ["Voice changer", "Voice changer"], ["A setup", "A setup"]].forEach(function (c) { cs.appendChild(h("option", { value: c[0], text: c[1], selected: store.kind === c[0] })); });
-        pickIc.replaceChildren(icon("grid", "s"));
+        [["", "All categories"], ["Voice changer", "Voice changer"], ["AI voice", "AI voice"], ["Voice combo", "Voice combo"]].forEach(function (c) { cs.appendChild(h("option", { value: c[0], text: c[1], selected: store.kind === c[0] })); });
+        pickIc.replaceChildren(icon("sounds", "s"));
         return;
       }
-      [["trending", "Trending"], ["top", "Most liked"], ["new", "Newest"]].forEach(function (c) { cs.appendChild(h("option", { value: c[0], text: c[1], selected: store.pick === c[0] })); });
+      [["trending", "Trending"], ["top", "Most liked"], ["new", "Newest"], ["ours", "Community uploads"]].forEach(function (c) { cs.appendChild(h("option", { value: c[0], text: c[1], selected: store.pick === c[0] })); });
       cs.appendChild(h("option", { disabled: true, text: "──────────" }));
       CATS.forEach(function (c) { cs.appendChild(h("option", { value: c, text: CAT_NAMES[c], selected: store.pick === c })); });
-      pickIc.replaceChildren(icon({ trending: "flame", top: "like", "new": "history" }[store.pick] || "grid", "s"));
+      pickIc.replaceChildren(icon({ trending: "flame", top: "like", "new": "history", ours: "onion" }[store.pick] || CAT_ICON[store.pick] || "sounds", "s"));
     }
     cs.addEventListener("change", function () { if (store.tab === "voices") store.kind = cs.value; else store.pick = cs.value; drawPick(); draw(); });
     var share = btn("acc", store.tab === "voices" ? "Share a voice" : "Share a sound", "upload", function () { tryIt("Sharing your own " + (store.tab === "voices" ? "voice" : "sound") + " with everyone"); });
@@ -2870,7 +2902,7 @@
       R.nav.appendChild(h("button", { type: "button", "data-p": n[0], title: n[1], "aria-current": n[0] === "sounds" ? "page" : "false", onclick: function () { go(n[0]); } },
         [icon(n[0] === "pocket" ? "phone" : n[0]), h("span", { class: "t", text: n[1] }), n[0] === "store" ? h("span", { class: "ob-new", text: "New" }) : null]));
     });
-    R.live = h("button", { type: "button", class: "ob-live", title: "Others hear your sounds and mic: click to mute both", "aria-label": "Others hear me", onclick: function () { setLive(!S.live); } }, [icon("live"), h("span", { class: "t", text: "On" })]);
+    R.live = h("button", { type: "button", class: "ob-live", title: "Others hear your sounds and mic: click to mute both", "aria-label": "Others hear me", onclick: function () { setLive(!S.live); } }, [icon("live"), h("span", { class: "t", text: "On" }), h("span", { class: "ob-odot" }), h("span", { class: "ob-osw" })]);
     var stopB = h("button", { type: "button", class: "ob-stopall", title: "Stop all sounds", "aria-label": "Stop all sounds", onclick: stopAll }, [h("span", { class: "sq" }), h("span", { class: "t", text: "Stop all" })]);
     R.setBtn = h("button", { type: "button", title: "Settings", "aria-label": "Settings", "aria-pressed": "false", onclick: function () { go(S.page === "settings" ? "sounds" : "settings"); } }, [icon("settings")]);
     var fold = h("button", { type: "button", title: "Fold the sidebar", "aria-label": "Fold the sidebar", onclick: function () {
