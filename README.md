@@ -39,7 +39,7 @@ If it helps you, a star helps other people find it. ⭐
 
 <br>
 
-![Onion Board's sound pads](site/screenshots/sounds.png?v=97f8f9b9)
+![Onion Board's sound pads](site/screenshots/sounds.png?v=3fce880d)
 
 <sub>Works with **Discord** · **your games** · **Zoom** · **Google Meet** · **OBS** · **Voicemeeter** · **Stream Deck** · **MIDI pads**</sub>
 
@@ -67,9 +67,9 @@ If it helps you, a star helps other people find it. ⭐
 
 | | |
 |:---:|:---:|
-| ![Clean mic, voice changer and text-to-speech](site/screenshots/voice.png?v=ca7fcee8) | ![Screen triggers](site/screenshots/triggers.png?v=594d0a79) |
+| ![Clean mic, voice changer and text-to-speech](site/screenshots/voice.png?v=5a8bb1ae) | ![Screen triggers](site/screenshots/triggers.png?v=7fc2da9c) |
 | **Voice** · clean the noise out of your mic, change your voice live, or type and a computer voice says it | **Triggers** · a sound the moment "YOU DIED" shows up in your game |
-| ![Send a program's sound](site/screenshots/apps.png?v=1edb1206) | ![Setup at a glance](site/screenshots/setup.png?v=67427044) |
+| ![Send a program's sound](site/screenshots/apps.png?v=d3b792cb) | ![Setup at a glance](site/screenshots/setup.png?v=39a83f78) |
 | **Apps** · send one program's sound (music, a video) to your friends | **Setup** · one look tells you whether others can hear you |
 
 ## Get started in about a minute
