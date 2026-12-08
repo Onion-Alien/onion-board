@@ -36,6 +36,7 @@ class TransportControl(Controller):
         super().__init__(mw)
         self._scroll_at = 0.0
         self._refit_due = False   # a refit for the player bar is on its way
+        self._no_video = False    # this copy can't show videos: the button stays hidden
         self._video_ask = 0       # the Video button's latest click: only its answer opens
         self._video_checked.connect(self._open_video)
 
@@ -207,14 +208,16 @@ class TransportControl(Controller):
                 self._ask_video(now)
             return
         mw._video_for = (sid, path)
-        if mw.btn_video.isHidden() == (path is not None):
-            mw.btn_video.setVisible(path is not None)
+        show = path is not None and not self._no_video
+        if mw.btn_video.isHidden() == show:
+            mw.btn_video.setVisible(show)
 
     def _update_video(self, sid, m, playing):
         mw = self.mw
         path = self._video_of(sid) if m else None
-        if mw.btn_video.isHidden() == (path is not None):
-            mw.btn_video.setVisible(path is not None)
+        show = path is not None and not self._no_video
+        if mw.btn_video.isHidden() == show:
+            mw.btn_video.setVisible(show)
         w = mw._video_win
         if w is None or not w.isVisible():
             return
@@ -258,6 +261,7 @@ class TransportControl(Controller):
                 from soundboard.ui.sounds.videowindow import VideoWindow
             except ImportError:
                 log.exception("can't show videos")
+                self._no_video = True   # (the player's next update would show it again)
                 mw.btn_video.hide()
                 mw.toast(_("Videos can't be shown in this copy of Onion Board"), "warn")
                 return
