@@ -369,8 +369,16 @@ class TabCut(QWidget):
     def _make_cut(self, pills: list[QRectF]) -> QPainterPath | None:
         if not pills:
             return None
+        # everything round the card's body, not only the band over it: the card's
+        # square background would show at the body's top corners, and a pixel past
+        # each side so a scaled screen (125 %) leaves no sliver of it down the edge
         band = QPainterPath()
-        band.addRect(QRectF(0, 0, self.width(), self.body_top(pills)))
+        band.addRect(QRectF(-1, -1, self.width() + 2, self.height() + 2))
+        top = self.body_top(pills)
+        body = QPainterPath()
+        body.addRoundedRect(QRectF(0.5, top + 0.5, self.width() - 1,
+                                   self.height() - top - 1), CARD_R, CARD_R)
+        band = band.subtracted(body)
         for r in pills:
             pill = QPainterPath()
             pill.addRoundedRect(r, HEAD_H / 2, HEAD_H / 2)
