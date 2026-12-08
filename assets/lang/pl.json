@@ -5944,5 +5944,6 @@
   "Up to {hi:g} st higher or lower": "Do {hi:g} półt. wyżej lub niżej",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Do {redline:g}x prędkości i {hi:g} półt. wyżej lub niżej",
   "In your Favorites. Press {key} to take it out.": "Jest w Ulubionych. Naciśnij {key}, aby usunąć.",
-  "Press {key} to add it to your Favorites.": "Naciśnij {key}, aby dodać do Ulubionych."
+  "Press {key} to add it to your Favorites.": "Naciśnij {key}, aby dodać do Ulubionych.",
+  "Copy to category": "Kopiuj do kategorii"
 }

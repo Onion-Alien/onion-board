@@ -6292,5 +6292,6 @@
   "Up to {hi:g} st higher or lower": "حدّة أعلى أو أخفض حتى {hi:g} st",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "حتى سرعة {redline:g}x وحدّة أعلى أو أخفض بـ {hi:g} st",
   "In your Favorites. Press {key} to take it out.": "في المفضلة. اضغط {key} لإزالته.",
-  "Press {key} to add it to your Favorites.": "اضغط {key} لإضافته إلى المفضلة."
+  "Press {key} to add it to your Favorites.": "اضغط {key} لإضافته إلى المفضلة.",
+  "Copy to category": "نسخ إلى فئة"
 }

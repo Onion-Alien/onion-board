@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "Fino a {hi:g} st più acuto o più grave",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Fino a {redline:g}x di velocità e {hi:g} st più acuto o più grave",
   "In your Favorites. Press {key} to take it out.": "Nei tuoi Preferiti. Premi {key} per toglierla.",
-  "Press {key} to add it to your Favorites.": "Premi {key} per aggiungerla ai Preferiti."
+  "Press {key} to add it to your Favorites.": "Premi {key} per aggiungerla ai Preferiti.",
+  "Copy to category": "Copia nella categoria"
 }

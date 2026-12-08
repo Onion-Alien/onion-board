@@ -5712,5 +5712,6 @@
   "Up to {hi:g} st higher or lower": "พิตช์สูงขึ้นหรือต่ำลงได้ถึง {hi:g} st",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "ความเร็วถึง {redline:g}x และพิตช์สูงขึ้นหรือต่ำลงได้ {hi:g} st",
   "In your Favorites. Press {key} to take it out.": "อยู่ในรายการโปรดแล้ว กด {key} เพื่อเอาออก",
-  "Press {key} to add it to your Favorites.": "กด {key} เพื่อเพิ่มในรายการโปรด"
+  "Press {key} to add it to your Favorites.": "กด {key} เพื่อเพิ่มในรายการโปรด",
+  "Copy to category": "คัดลอกไปยังหมวดหมู่"
 }

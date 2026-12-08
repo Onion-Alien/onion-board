@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "Tot {hi:g} st hoger of lager",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Tot {redline:g}x snelheid en {hi:g} st hoger of lager",
   "In your Favorites. Press {key} to take it out.": "In je Favorieten. Druk op {key} om hem eruit te halen.",
-  "Press {key} to add it to your Favorites.": "Druk op {key} om hem aan je Favorieten toe te voegen."
+  "Press {key} to add it to your Favorites.": "Druk op {key} om hem aan je Favorieten toe te voegen.",
+  "Copy to category": "Kopieer naar categorie"
 }

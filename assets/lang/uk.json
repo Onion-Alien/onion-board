@@ -5944,5 +5944,6 @@
   "Up to {hi:g} st higher or lower": "Висота до {hi:g} пт вище або нижче",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "До {redline:g}x швидкості й висота до {hi:g} пт вище або нижче",
   "In your Favorites. Press {key} to take it out.": "В обраному. Натисни {key}, щоб прибрати.",
-  "Press {key} to add it to your Favorites.": "Натисни {key}, щоб додати в обране."
+  "Press {key} to add it to your Favorites.": "Натисни {key}, щоб додати в обране.",
+  "Copy to category": "Копіювати в категорію"
 }

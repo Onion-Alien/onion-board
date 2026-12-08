@@ -608,20 +608,26 @@ class CategoryControl(Controller):
         mw.toast(msg)
 
     def move_to_category(self, sids: list[str], name: str, src: str | None = None,
-                         undo: bool = False):
+                         undo: bool = False, copy: bool = False, everywhere: bool = False):
         """Put the sounds in category `name` and take them out of `src` (default: the
-        category showing), a move. On All there is nothing to leave: they are just added.
-        `undo` puts an Undo button on the toast that gives each sound its old categories."""
+        category showing), a move. On All there is nothing to leave, so they are just
+        added, unless `everywhere`: then they leave every other category (the pad menu's
+        Move to category). `copy` only adds, wherever they are. `undo` puts an Undo
+        button on the toast that gives each sound its old categories."""
         mw = self.mw
         if src is None:
             src = mw.cfg.category
         sounds = [m for sid in sids if (m := mw.meta(sid))]
         if not sounds or name not in mw.cfg.categories or name == src:
             return
+        if copy:
+            src, everywhere = None, False
         was = [(m, list(m.tags)) for m in sounds]
         for m in sounds:
             if src:   # out of a category is out of its subcategories too
                 m.tags = [t for t in m.tags if library.split_tag(t)[0] != src]
+            elif everywhere:
+                m.tags = [t for t in m.tags if library.split_tag(t)[0] == name]
             if name not in m.tags:
                 m.tags.append(name)
         cat = html.escape(name)
@@ -631,7 +637,7 @@ class CategoryControl(Controller):
         mw._save_now()
         self._fill_categories()
         mw.searchctl.apply_filter(mw.search.text())
-        if src:
+        if src or everywhere:
             mw.toast(_("Moved “{name}” to {category}", name=one, category=cat)
                      if len(sounds) == 1 else
                      _("Moved {count} to {category}", count=count(len(sounds)), category=cat),

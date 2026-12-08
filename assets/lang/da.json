@@ -5828,5 +5828,6 @@
   "Up to {hi:g} st higher or lower": "Op til {hi:g} st højere eller lavere",
   "Up to {redline:g}x speed and {hi:g} st higher or lower": "Op til {redline:g}x hastighed og {hi:g} st højere eller lavere",
   "In your Favorites. Press {key} to take it out.": "I dine Favoritter. Tryk på {key} for at fjerne den.",
-  "Press {key} to add it to your Favorites.": "Tryk på {key} for at føje den til Favoritter."
+  "Press {key} to add it to your Favorites.": "Tryk på {key} for at føje den til Favoritter.",
+  "Copy to category": "Kopiér til kategori"
 }
