@@ -214,6 +214,8 @@ def test_a_build_without_qt_video_still_starts_and_just_hides_the_button(window,
     w.btn_video.click()
     assert process_events(qapp, lambda: w.btn_video.isHidden(), 3)
     assert w._video_win is None
+    w.transctl._update_transport({})   # the player's next update keeps it hidden
+    assert w.btn_video.isHidden()
 
 
 def test_picking_a_pad_never_reads_videos_json_on_the_ui_thread(window, monkeypatch, qapp):
