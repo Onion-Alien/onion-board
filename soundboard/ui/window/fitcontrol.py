@@ -7,10 +7,10 @@ thread."""
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QSize, QTimer
-from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidgetItem
+from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget, QWidgetItem
 
 from soundboard.core import achievements
 from soundboard.ui.window import responsive
@@ -88,6 +88,30 @@ class _BeforePaint(QObject):
     def customEvent(self, e):   # noqa: N802 - Qt
         if e.type() == self._TYPE:
             self._run()
+
+
+def _in_turn(*groups: tuple[QWidget, ...]) -> list[Callable[[bool], None]]:
+    """One fitter step per group of widgets, each hiding its own group and every group
+    before it: while a later step is on, the earlier ones stay hidden even when the
+    fitter gives their steps back. Only a group whose state changes is shown or hidden:
+    a part another step hides too (the volume's ▾) stays as that step left it."""
+    on = [False] * len(groups)
+    was = [False] * len(groups)
+
+    def step(k: int):
+        def apply(tight: bool):
+            on[k] = tight
+            changed = []
+            for i, ws in enumerate(groups):
+                gone = any(on[i:])
+                if gone != was[i]:
+                    was[i] = gone
+                    for w in ws:
+                        w.setVisible(not gone)
+                    changed += ws
+            responsive.touch(*changed)
+        return apply
+    return [step(k) for k in range(len(groups))]
 
 
 class FitControl(Controller):
@@ -172,16 +196,18 @@ class FitControl(Controller):
         # read "Pick a sou…" while the words took 120 px
         f.add(13, "w", r.label_icon(mw._transport_vol[1], "volume"), cross=False)
         f.add(14, "w", mw._show_np_time, cross=False)   # also hidden while it's blank
-        f.add(45, "w", r.hide(mw.speed_btn), cross=False)
-        f.add(30, "w", r.hide(mw.chk_monitor), cross=False)
-        # the player's Repeat steps aside before the volume for others does: that's
-        # what people reach for in a narrow window
-        f.add(35, "w", r.hide(mw.btn_repeat), cross=False)
+        # the player bar's parts, in the order they go: Hear it myself, the volume for
+        # others (the most room: the seek line gets it back before any button goes),
+        # Repeat, the speed, the name last. Each takes the ones before it along, so
+        # nothing comes back at a smaller width: the name's room brought Repeat and the
+        # speed back for a moment, and they flipped on and off as the window narrowed
+        player = _in_turn((mw.chk_monitor,), mw._transport_vol, (mw.btn_repeat,),
+                          (mw.speed_btn,), (mw.np_name,))
+        for priority, step in zip((30, 35, 40, 45, 50), player):
+            f.add(priority, "w", step, cross=False)
         # the levels strip never drops a group: one is shown whole and the other two
         # become icons that bring theirs up (_fit_mixer)
         f.add(52, "w", fit_mixer, cross=False)
-        f.add(40, "w", r.hide(*mw._transport_vol), cross=False)
-        f.add(50, "w", r.hide(mw.np_name), cross=False)
         f.add(60, "w", bar_step(60, r.icon_only(mw.btn_add)), cross=False)
         f.add(62, "w", bar_step(62, lambda tight: None), cross=False)   # the box: SEARCH_TIGHT_W
         # very narrow: the search button (and its site menu) goes; Enter still searches
@@ -263,6 +289,15 @@ class FitControl(Controller):
         if not hasattr(self, "_fit"):
             return   # (before _init_fit: the first fit sizes it all)
         self._fit.retry(self._bar_steps)
+        self._refit()
+
+    def theme_changed(self):
+        """A new theme can bring a wider or narrower font (Amber Terminal's is wider):
+        what gave way is tried again and the window fitted to it. With no resize to come,
+        the levels strip kept the old font's fit and cut "Others hear it" short."""
+        if not self._fit_ready:
+            return   # (before _init_fit: the first fit sizes it all)
+        self._fit.retry_all()
         self._refit()
 
     def strip_changed(self):

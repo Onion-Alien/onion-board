@@ -109,12 +109,12 @@ def test_bar_shows_a_fraction_as_it_is(window):  # noqa: F811
 def test_narrow_bar_the_speaker_icon_opens_it(window):  # noqa: F811
     """The ▾ gives way before Sounds for others' words do (the bar is no wider than before
     it had one), and the title, words or speaker icon, opens the pop-up instead."""
-    from test_player_name_room import _fit_for, _settle
+    from test_player_name_room import _fit_for, _settle, icon_width
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
     b, title = w.vol_presets, w._transport_vol[1]
-    _fit_for(w, "Pick a sound", 900)
+    _fit_for(w, "Pick a sound", icon_width(w, drop_gone=True))
     _settle()
     assert title.text() == "" and title.isVisible() and not b.isVisible()
     QTest.mouseClick(title, Qt.MouseButton.LeftButton)
@@ -174,7 +174,7 @@ def test_double_click_renames_the_title_and_reset_puts_it_back(window):  # noqa:
 
 
 def test_a_renamed_title_survives_the_narrow_icon(window):  # noqa: F811
-    from test_player_name_room import _fit_for, _settle
+    from test_player_name_room import _fit_for, _settle, icon_width
     w = window
     w.tabs.setCurrentWidget(w.sounds_page)
     w.show()
@@ -182,7 +182,7 @@ def test_a_renamed_title_survives_the_narrow_icon(window):  # noqa: F811
     w.vol_presets.rename.finish(None)
     w.vol_presets.rename.name = "My very loud soundboard"
     w.vol_presets.rename.show_name()
-    _fit_for(w, "Pick a sound", 900)
+    _fit_for(w, "Pick a sound", icon_width(w))
     _settle()
     assert title.text() == "" and title.accessibleName() == "My very loud soundboard"
     _fit_for(w, "Pick a sound", 1500)
