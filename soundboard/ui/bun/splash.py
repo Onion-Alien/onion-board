@@ -490,6 +490,12 @@ class NativeSplash:
     def leaving(self) -> bool:
         return self._leave is not None and self._thread.is_alive()
 
+    def off_taskbar(self):
+        """Take its taskbar button away, so the main window's comes up alone instead of
+        next to it while the window shows and he waves."""
+        if self._hwnd:
+            drop_taskbar_button(self._hwnd)
+
     def deleteLater(self):
         pass
 
@@ -739,6 +745,51 @@ def _set_icon(user, hwnd, k: float):
             user.SendMessageW(hwnd, 0x80, which, int(img.toHICON()))   # WM_SETICON
     except Exception:  # noqa: BLE001 - Windows' default picture then
         log.debug("splash icon failed", exc_info=True)
+
+
+def drop_taskbar_button(hwnd: int):
+    """Remove a window's taskbar button (ITaskbarList::DeleteTab); the window stays."""
+    import ctypes
+    from ctypes import wintypes as wt
+
+    class GUID(ctypes.Structure):
+        _fields_ = [("a", wt.DWORD), ("b", wt.WORD), ("c", wt.WORD), ("d", ctypes.c_ubyte * 8)]
+
+    def guid(a, b, c, d):
+        return GUID(a, b, c, (ctypes.c_ubyte * 8)(*d))
+
+    tail = (0x95, 0x8A, 0x00, 0x60, 0x97, 0xC9, 0xA0, 0x90)
+    clsid = guid(0x56FDF344, 0xFD6D, 0x11D0, tail)   # CLSID_TaskbarList
+    iid = guid(0x56FDF342, 0xFD6D, 0x11D0, tail)     # IID_ITaskbarList
+    ole = ctypes.windll.ole32
+    ole.CoInitializeEx(None, 2)   # COINIT_APARTMENTTHREADED; Qt's thread already is
+    obj = ctypes.c_void_p()
+    if ole.CoCreateInstance(ctypes.byref(clsid), None, 1, ctypes.byref(iid),
+                            ctypes.byref(obj)) or not obj:   # CLSCTX_INPROC_SERVER
+        return
+    vtbl = ctypes.cast(ctypes.cast(obj, ctypes.POINTER(ctypes.c_void_p))[0],
+                       ctypes.POINTER(ctypes.c_void_p))
+
+    def call(i, *args):
+        f = ctypes.WINFUNCTYPE(ctypes.HRESULT, ctypes.c_void_p,
+                               *[ctypes.c_void_p] * len(args))(vtbl[i])
+        return f(obj, *args)
+
+    try:
+        call(3)                                # HrInit
+        call(5, ctypes.c_void_p(hwnd))         # DeleteTab
+    finally:
+        call(2)                                # Release
+
+
+def off_taskbar():
+    """Take the loading screen's taskbar button away (just before the main window
+    shows: two "Onion Board" buttons for a moment otherwise)."""
+    if isinstance(_splash, NativeSplash):
+        try:
+            _splash.off_taskbar()
+        except Exception:  # noqa: BLE001 - only a button for a moment longer
+            log.debug("splash off_taskbar failed", exc_info=True)
 
 
 def in_front() -> bool:
