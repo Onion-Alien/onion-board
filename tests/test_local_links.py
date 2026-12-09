@@ -1,4 +1,5 @@
 """Storage choices must share playback and never damage an external source."""
+import gc
 import zipfile
 from pathlib import Path
 
@@ -26,6 +27,8 @@ def test_setting_defaults_and_roundtrips(app_dir):
 def test_link_and_copy_share_cache_effects_and_live_playback(app_dir, monkeypatch, speed, use_map):
     if use_map:
         monkeypatch.setattr(mapped, "MAP_MIN_BYTES", 1)
+    else:   # short sounds read into RAM, as they were before RAM_BUDGET went to 0
+        monkeypatch.setattr(mapped, "RAM_BUDGET", 64 << 20)
     src = wav(app_dir / "local.wav")
     linked, a = library.import_file(str(src), "#123456", copy=False)
     copied, b = library.import_file(str(src), "#123456")
@@ -90,6 +93,8 @@ def test_missing_link_fails_after_cache_is_cleared(app_dir):
     meta, data = library.import_file(str(src), "#123456", copy=False)
     src.unlink()
     np.testing.assert_array_equal(library.load_original(meta), data)
+    del data   # a mapped cache file can't be deleted while it's in use (mapped.py)
+    gc.collect()
     library.unlink_cache(meta.id)
     with pytest.raises(RuntimeError):
         library.load_original(meta)
