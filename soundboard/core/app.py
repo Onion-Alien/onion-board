@@ -907,6 +907,7 @@ def main():
             w.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)   # the focus
         if not w.cfg.setup_done:
             w.setup_backdrop()   # the first launch: the guide's backdrop from the first frame
+        splash.off_taskbar()   # one "Onion Board" button on the taskbar, not two
         w.show()
         if not to_front:
             w.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, False)
