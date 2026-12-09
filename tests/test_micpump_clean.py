@@ -9,13 +9,15 @@ import ctypes
 import os
 import threading
 import time
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 
 from soundboard.audio import nativeengine
+from soundboard.audio.enginenative import MicPumpLink
 from soundboard.mic import micring as dm
-from soundboard.voicefx import cleanmic, deepfilter
+from soundboard.voicefx import VoiceChain, cleanmic, deepfilter
 
 from test_micpump import (Effect, Link, eng, nat, publish, ring, ring_file,  # noqa: F401
                           started, wait_for)
@@ -75,12 +77,80 @@ def test_the_clean_mic_in_blocks_of_any_size_is_the_same(nat):  # noqa: F811
     assert np.array_equal(a, b)
 
 
+@needs_rn
+@pytest.mark.parametrize("strength", ["light", "normal"])
+def test_rnnoise_sleeps_on_digital_silence_and_wakes_on_the_first_sample(nat, strength):  # noqa: F811
+    lib = cleanmic._load()
+    assert lib is not None
+    ptr = ctypes.POINTER(ctypes.c_float)
+    calls = 0
+
+    @ctypes.CFUNCTYPE(ctypes.c_float, ctypes.c_void_p, ptr, ptr)
+    def count_frame(state, out, inp):
+        nonlocal calls
+        calls += 1
+        return lib.rnnoise_process_frame(state, out, inp)
+
+    def addr(fn):
+        return ctypes.cast(fn, ctypes.c_void_p).value
+
+    frame = 480
+    mode = STRENGTH[strength]
+    assert nat.mic_rnnoise(addr(lib.rnnoise_create), addr(count_frame), addr(lib.rnnoise_destroy))
+    try:
+        assert nat.mic_clean_run(voice_like(0.1), 160, True, mode)
+        silence = np.zeros(100 * frame, np.float32)
+        assert nat.mic_clean_run(silence, 160, False, mode)
+        assert calls < 50
+        assert not np.any(silence[-frame:])
+
+        before = calls
+        quiet = np.zeros(frame, np.float32)
+        quiet[-1] = 1e-5
+        assert nat.mic_clean_run(quiet, 160, False, mode)
+        assert calls == before + 1
+    finally:
+        assert hand_rnnoise(nat)
+
+
 def test_bad_arguments_are_refused():
     n = nativeengine.NativeEngine(LIBS)
     try:
         assert not n.mic_clean_run(np.zeros(4, np.float32), 0, True, 0)   # (block 0: bad)
     finally:
         n.close()
+
+
+@needs_rn
+def test_muting_only_silences_clean_mic_when_no_one_is_using_it(eng, monkeypatch):  # noqa: F811
+    chain = eng.voice_chain = VoiceChain()
+    chain.set_clean(True, "normal", {"volume": 150})
+    chain.settings_only(SR)
+    apply_clean = Mock(wraps=eng.native.mic_clean)
+    monkeypatch.setattr(eng.native, "mic_clean", apply_clean)
+    link = MicPumpLink(eng)
+    try:
+        link.flags()
+        apply_clean.assert_called_with(True, 2, 1.5, None, False)
+        eng.mic_muted = True
+        link.flags()
+        apply_clean.assert_called_with(True, 2, 0.0, None, False)
+        for name, value in (("mic_check", True), ("voice_test", True),
+                            ("_take", []), ("_mic_rec", [])):
+            previous = getattr(eng, name)
+            setattr(eng, name, value)
+            link.flags()
+            apply_clean.assert_called_with(True, 2, 1.5, None, False)
+            setattr(eng, name, previous)
+        eng.mic_muted = False
+        eng.mic_enabled = False
+        link.flags()
+        apply_clean.assert_called_with(True, 2, 0.0, None, False)
+        eng.mic_enabled = True
+        link.flags()
+        apply_clean.assert_called_with(True, 2, 1.5, None, False)
+    finally:
+        eng._native_pump_ended()
 
 
 # ------------------------------------------------------------------ in the running pump
