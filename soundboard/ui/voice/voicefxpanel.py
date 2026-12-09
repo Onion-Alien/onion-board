@@ -52,7 +52,6 @@ from soundboard.ui.voice.voicefxtiles import VoiceFxTiles
 from soundboard.ui.voice.voicefxsaved import VoiceFxSaved
 from soundboard.ui.voice.voicefxcards import VoiceFxCards
 from soundboard.ui.voice.voicepics import PicLabel
-from soundboard.ui.voice.voiceadvanced import VoiceAdvanced
 
 log = logging.getLogger(__name__)
 
@@ -396,6 +395,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def ensure_editor(self):
         """Build the Edit voice dialog, its EffectRows and VoiceAdvanced on first use."""
+        from soundboard.ui.voice.voiceadvanced import VoiceAdvanced
         if self._editor_built:
             return
         self._editor_built = True

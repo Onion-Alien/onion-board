@@ -13,8 +13,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
-from soundboard.online import net, tor
-from soundboard.sounds import packs
+from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
@@ -76,6 +75,7 @@ class NetControl(Controller):
     @staticmethod
     def packs_reachable() -> bool:
         """Free sound packs has something to add: online, or a pack already here."""
+        from soundboard.sounds import packs
         return not net.offline() or any(p.downloaded() for p in packs.built_in())
 
     def _search_follow_switch(self):
@@ -220,6 +220,7 @@ class NetControl(Controller):
 
     def _network_line(self) -> onaircard.Line | None:
         """Offline mode, a proxy or Tor (and how far Tor got), or None when direct."""
+        from soundboard.online import tor
         if net.offline():
             return onaircard.Line("offline", _("Offline"), "",
                                 _("Offline mode is on: nothing goes online, and what needs "
@@ -299,6 +300,7 @@ class NetControl(Controller):
 
     def _on_tor(self):
         """Something is waiting for Tor: say so (once), and when it's ready or failed."""
+        from soundboard.online import tor
         mw = self.mw
         self._net_follow()
         t = tor.manager()

@@ -25,6 +25,7 @@ from __future__ import annotations
 import logging
 import math
 import time
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import (QRect, QTimer)
 from PySide6.QtGui import (QGuiApplication)
@@ -55,7 +56,9 @@ from soundboard.ui.sounds.overlaysettings import (  # noqa: F401
     SLOTS,
     SWITCH_KEYS,
 )
-from soundboard.ui.sounds.overlaywindow import _AnyInput, OverlayWindow  # noqa: F401
+
+if TYPE_CHECKING:
+    from soundboard.ui.sounds.overlaywindow import OverlayWindow
 
 log = logging.getLogger(__name__)
 
@@ -73,6 +76,7 @@ class Overlay:
     PREFIX = "__ov:"
 
     def __init__(self, host, settings: dict | None = None):
+        from soundboard.ui.sounds.overlaywindow import _AnyInput
         self.host = host
         self.s = OverlaySettings.from_dict(settings)
         self.page = 0
@@ -104,6 +108,7 @@ class Overlay:
 
     @property
     def window(self) -> OverlayWindow:
+        from soundboard.ui.sounds.overlaywindow import OverlayWindow
         if self._window is None:
             self._window = OverlayWindow(self)
         return self._window

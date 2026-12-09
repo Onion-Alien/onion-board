@@ -176,9 +176,8 @@ def test_ctrl_click_toggles_and_shift_click_picks_a_range(window, monkeypatch):
     order = [p.meta.id for p in w.grid.pads]            # s0 s1 x0 x1
     played = []
     w.playctl.play = played.append
-    for p in w.pads.values():                           # reconnect to the stub
-        p.activated.disconnect()
-        p.activated.connect(w.playctl.play)
+    w._pad_signals.activated.disconnect()              # reconnect to the stub
+    w._pad_signals.activated.connect(w.playctl.play)
     click(w.pads["s0"], Qt.ControlModifier)
     assert w.selection.picked == {"s0"} and w.pads["s0"].picked
     assert not w.selection.bar.isHidden()
@@ -285,15 +284,15 @@ def test_keyboard_plays_picks_and_moves_focus(window):
     w = window
     played = []
     pad = w.pads["s0"]
-    pad.activated.disconnect()
-    pad.activated.connect(played.append)
+    w._pad_signals.activated.disconnect()   # (the board's pads all send through it)
+    w._pad_signals.activated.connect(played.append)
     key(pad, Qt.Key_Return)
     assert played == ["s0"]
     key(pad, Qt.Key_Space, Qt.ControlModifier)
     assert w.selection.picked == {"s0"}
     moved = []
-    pad.step.disconnect()
-    pad.step.connect(lambda p, dx, dy: moved.append((p.meta.id, dx, dy)))
+    w._pad_signals.step.disconnect()
+    w._pad_signals.step.connect(lambda p, dx, dy: moved.append((p.meta.id, dx, dy)))
     key(pad, Qt.Key_Right)
     assert moved == [("s0", 1, 0)]
 
@@ -336,8 +335,8 @@ def test_click_selects_double_click_plays(window, monkeypatch):
     w = window
     played = []
     pad = w.pads["s0"]
-    pad.activated.disconnect()
-    pad.activated.connect(played.append)
+    w._pad_signals.activated.disconnect()
+    w._pad_signals.activated.connect(played.append)
     QTest.mouseClick(pad, Qt.LeftButton, pos=QPoint(10, 10))
     assert played == [] and w.current == "s0"
     QTest.mouseDClick(pad, Qt.LeftButton, pos=QPoint(10, 10))

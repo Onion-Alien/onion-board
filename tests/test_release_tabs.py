@@ -97,3 +97,73 @@ def test_big_thumbnails_are_kept_small():
     small.save(buf2, "PNG")
     assert ytsearch._thumb_image(bytes(data2)).size() == small.size()   # as it came
     assert ytsearch._thumb_image(b"not a picture").isNull()
+
+
+def test_leaving_a_tab_or_hiding_starts_the_idle_release(window):  # noqa: F811
+    res = window.resourcectl
+    res._idle.stop()
+    window.tabs.setCurrentIndex(TAB_INDEX["voice"])
+    window.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    assert res._idle.isActive()
+    assert res._idle.interval() == int(tabcontrol.DROP_AFTER_S * 1000)
+    res._idle.stop()
+
+
+def test_idle_release_frees_the_ui_but_never_puts_sounds_to_sleep(window, monkeypatch):  # noqa: F811
+    from soundboard.sounds import thumbs
+    from soundboard.ui.voice import art
+    w = window
+    _built(w, "store", "radio")
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    calls = []
+    monkeypatch.setattr(w.cachectl, "sleep_all", lambda *a, **k: calls.append("sleep"))
+    monkeypatch.setattr(w.setctl, "_drop_spare_dialogs", lambda: calls.append("dialogs"))
+    monkeypatch.setattr(thumbs, "trim", lambda: calls.append("thumbs"))
+    monkeypatch.setattr(art, "release", lambda: calls.append("art"))
+    radio = w.radio
+    monkeypatch.setattr(radio, "is_active", lambda: True)   # a station playing
+    w.resourcectl.idle_release()   # store left just now: kept
+    assert type(w.store).__name__ == "StoreTab" and w.radio is radio
+    assert "sleep" not in calls and {"dialogs", "thumbs", "art"} <= set(calls)
+    w.tabctl._left_at["store"] -= tabcontrol.DROP_AFTER_S + 1
+    w.tabctl._left_at["radio"] = w.tabctl._left_at["store"]
+    w.store._busy.add(("s1", "vote"))   # a vote in flight
+    w.resourcectl.idle_release()
+    assert type(w.store).__name__ == "StoreTab" and w.radio is radio
+    w.store._busy.clear()
+    w.resourcectl.idle_release()
+    assert isinstance(w.store, taboff.TabLoading)   # back to its circle
+    assert w.radio is radio                          # still playing
+    assert "sleep" not in calls
+
+
+def test_putting_a_tab_back_in_never_moves_focus_to_the_side_bar(window):  # noqa: F811
+    """A tab let go by a release shows its circle when reopened; putting the made tab
+    in its place removed the circle, which held the focus, and Qt gave it to the side
+    bar's first button (a focus ring on Sounds while Community was open)."""
+    from PySide6.QtWidgets import QAbstractButton
+    w = window
+    w.show()
+    _built(w, "store")
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.activateWindow()
+    w.tabs.currentWidget().setFocus()
+    _wait(lambda: QApplication.focusWidget() is w.tabs.currentWidget())
+    before = QApplication.focusWidget()
+    for left_for in (0.0, tabcontrol.DROP_AFTER_S):   # Release RAM, then the idle one
+        if left_for:
+            _built(w, "store")
+            w.tabctl._left_at["store"] -= left_for + 1
+        assert "store" in w.tabctl.drop_idle_tabs(left_for)
+        QApplication.processEvents()
+        assert QApplication.focusWidget() is before   # the drop moves nothing
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.store.setFocus()   # the circle has the focus, as after a click on its tab
+    _wait(lambda: QApplication.focusWidget() is not None)
+    _wait(lambda: type(w.store).__name__ == "StoreTab", 15)
+    QApplication.processEvents()
+    focused = QApplication.focusWidget()
+    assert focused is not None and (focused is w.store or w.store.isAncestorOf(focused))
+    assert not isinstance(focused, QAbstractButton)

@@ -57,16 +57,23 @@ class SharpEngine(QIconEngine):
     18 / 14 / 12 px the app asks for, and to 22 / 18 / 15 px on a 125 % screen,
     which blurs thin lines. This draws each size the first time it's needed, once.
     `draw(px, mode, state)` returns a `px`-pixel square QPixmap. `pad`: empty pixels
-    after it, so a button's words sit TEXT_GAP from its icon (Qt's own gap is 4 px)."""
+    after it, so a button's words sit TEXT_GAP from its icon (Qt's own gap is 4 px).
+    `uniform`: the picture looks the same in every mode and state (a photo), so it's
+    drawn and kept once per size, not once per size, mode and state."""
 
-    def __init__(self, draw, pad: int = 0):
+    def __init__(self, draw, pad: int = 0, uniform: bool = False):
         super().__init__()
         self._draw = draw
         self._pad = pad
+        self._uniform = uniform
         self._made: dict[tuple, QPixmap] = {}
+        self._padded: dict[tuple, QPixmap] = {}   # _made's key + (side, scale): with the pad
+
+    def _key(self, px: int, mode, state) -> tuple:
+        return (px,) if self._uniform else (px, mode, state)
 
     def _get(self, px: int, mode, state) -> QPixmap:
-        key = (px, mode, state)
+        key = self._key(px, mode, state)
         pm = self._made.get(key)
         if pm is None:
             pm = self._made[key] = self._draw(px, mode, state)
@@ -74,16 +81,24 @@ class SharpEngine(QIconEngine):
 
     def scaledPixmap(self, size, mode, state, scale):
         side = max(1, min(size.width() - self._pad, size.height()))
-        pm = QPixmap(self._get(max(1, round(side * scale)), mode, state))
-        if self._pad:
+        px = max(1, round(side * scale))
+        if not self._pad:
+            pm = QPixmap(self._get(px, mode, state))
+            pm.setDevicePixelRatio(scale)
+            return pm
+        # padded: made once (a button paints its icon on every repaint)
+        key = (*self._key(px, mode, state), side, scale)
+        wide = self._padded.get(key)
+        if wide is None:
+            pm = self._get(px, mode, state)
             wide = QPixmap(round((side + self._pad) * scale), pm.height())
             wide.fill(Qt.GlobalColor.transparent)
             p = QPainter(wide)
             p.drawPixmap(0, 0, pm)
             p.end()
-            pm = wide
-        pm.setDevicePixelRatio(scale)
-        return pm
+            wide.setDevicePixelRatio(scale)
+            self._padded[key] = wide
+        return QPixmap(wide)   # (a shallow copy: the pixels are shared until written)
 
     def pixmap(self, size, mode, state):
         return self.scaledPixmap(size, mode, state, 1.0)
@@ -103,7 +118,7 @@ class SharpEngine(QIconEngine):
         # a copy (QIcon detaching, e.g. on addPixmap, which this engine ignores): Qt
         # deletes it, but PySide drops the Python side as soon as this returns, so
         # keep it here (rare: the app never adds pixmaps to these icons)
-        c = SharpEngine(self._draw, self._pad)
+        c = SharpEngine(self._draw, self._pad, self._uniform)
         _clones.append(c)
         return c
 
@@ -114,9 +129,10 @@ class SharpEngine(QIconEngine):
 _clones: list[SharpEngine] = []
 
 
-def sharp_icon(draw) -> QIcon:
-    """A QIcon drawn by `draw(px, mode, state) -> QPixmap` at the exact size shown."""
-    return QIcon(SharpEngine(draw))   # the QIcon owns the engine
+def sharp_icon(draw, uniform: bool = False) -> QIcon:
+    """A QIcon drawn by `draw(px, mode, state) -> QPixmap` at the exact size shown.
+    `uniform`: it ignores mode and state, so each size is drawn once (SharpEngine)."""
+    return QIcon(SharpEngine(draw, uniform=uniform))   # the QIcon owns the engine
 
 
 _cache: dict[tuple, QIcon] = {}

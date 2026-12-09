@@ -59,14 +59,28 @@ class Meter(QWidget):
                 self._col = "#ffb020"
         return frac, "#ff4d4f" if self._hot else self._col
 
+    def _look(self, frac: float, col: str):
+        """What the meter's picture depends on: the bar's end in px and its colour.
+        A subclass that paints the level some other way says what its picture depends
+        on instead (it's then repainted whole when that changes)."""
+        return (round(self.width() * frac), col if frac > 0 else "")
+
     def set_level(self, v):
         self.level = v
-        frac, col = self._bar()
         # fed 20-30 times a second: repaint only when the bar would look different
-        drawn = (round(self.width() * frac), col if frac > 0 else "")
-        if drawn != self._drawn:
-            self._drawn = drawn
+        drawn = self._look(*self._bar())
+        was, self._drawn = self._drawn, drawn
+        if drawn == was:
+            return
+        # a new colour: all of the bar ("" is no bar at all, so any colour fits it)
+        if (was is None or type(self)._look is not Meter._look
+                or (was[1] and drawn[1] and was[1] != drawn[1])):
             self.update()
+            return
+        # only the strip the bar's end moved over, plus its rounded end each side: the
+        # meter isn't opaque, so all of it meant the window behind it repainted too
+        a, b = was[0], drawn[0]
+        self.update(min(a, b) - 4, 0, abs(a - b) + 8, self.height())
 
     def resizeEvent(self, e):
         super().resizeEvent(e)

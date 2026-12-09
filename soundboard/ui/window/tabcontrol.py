@@ -14,7 +14,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QMenu, QWidget
+import shiboken6
+from PySide6.QtWidgets import QApplication, QMenu, QWidget
 
 from soundboard.control import winkeys
 from soundboard.online import net
@@ -64,7 +65,8 @@ MIN_LOADING_S = 0.4
 # way they were first made, when next opened.
 DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab"}
 # ...an automatic release only drops one left at least this long ago (a manual one,
-# any): one used now and then isn't made again every few minutes
+# any): one used now and then isn't made again every few minutes. The idle release
+# (ResourceControl.idle_release) runs this long after a tab is left or the window hidden
 DROP_AFTER_S = 600.0
 
 TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
@@ -143,6 +145,14 @@ def qt_keys(combo: str) -> QKeySequence | None:
     else:
         return None
     return QKeySequence(key | mod)
+
+
+def _focus_back(was: QWidget | None):
+    """Swapping a tab's page out made Qt hand the keyboard focus to the next control
+    (the side bar's first button, drawn with its focus ring): give it back to `was`."""
+    if (was is not None and shiboken6.isValid(was) and was.isVisible()
+            and QApplication.focusWidget() is not was):
+        was.setFocus(Qt.FocusReason.OtherFocusReason)
 
 
 def _tab_order_after(before: QWidget, page: QWidget):
@@ -439,6 +449,8 @@ class TabControl(Controller):
         if making is not None:   # being made a piece at a time: the rest now
             finish_making(making)
         t0 = time.perf_counter()
+        focused = QApplication.focusWidget()   # the circle (it's the open page) or other
+        held = focused is not None and (focused is old or old.isAncestorOf(focused))
         before = previous_in_focus(old)   # where its page is in Tab's order: the
         while (before is not None and before is not old       # last control before it
                and before.focusPolicy() == Qt.FocusPolicy.NoFocus):
@@ -448,6 +460,9 @@ class TabControl(Controller):
         else:
             self._swap_tab(key, now=True)
         new = getattr(mw, key)
+        # removing the circle that held the focus moved it to the next control: the
+        # side bar's Sounds button, with a focus ring while this tab is open
+        _focus_back(new if held else focused)
         if hasattr(mw.fitctl, "_fit"):   # fits kept for the old page's sizes are stale
             mw.fitctl._fit.changes += 1
         if before is not None:
@@ -470,6 +485,8 @@ class TabControl(Controller):
         if self._shown_key:
             self._left_at[self._shown_key] = time.monotonic()
         self._shown_key = TAB_KEYS[i] if 0 <= i < len(TAB_KEYS) else ""
+        if (res := getattr(self.mw, "resourcectl", None)) is not None:
+            res.idle_soon()   # dropped once it's been left DROP_AFTER_S
 
     def drop_idle_tabs(self, left_for: float = 0.0) -> list[str]:
         """Release RAM: each built Store, Radio and Pocket tab that isn't the one open
@@ -479,6 +496,7 @@ class TabControl(Controller):
         Radio map's pictures and the lists they hold were kept until the app closed."""
         mw = self.mw
         now, dropped = time.monotonic(), []
+        focused = QApplication.focusWidget()
         for key, built in DROPPABLE.items():
             tab = getattr(mw, key, None)
             if (tab is None or type(tab).__name__ != built or key in self._making
@@ -498,6 +516,7 @@ class TabControl(Controller):
                 self._swap_tab(key)
             dropped.append(key)
         if dropped:
+            _focus_back(focused)   # a release never moves the keyboard focus
             log.info("Release RAM: %s tab(s) back to their circle until opened",
                      ", ".join(dropped))
         return dropped

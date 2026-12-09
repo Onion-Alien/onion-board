@@ -26,7 +26,7 @@ from soundboard.audio import engine as eng
 from soundboard.i18n import _
 from soundboard.win import systools
 from soundboard.ui.kit import busy, icons, modalframe, pcrestart, reveal, worker
-from soundboard.ui.setup import audiorecovery, virtualmicbox
+from soundboard.ui.setup import virtualmicbox
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.routecontrol import MIC_FAILED
 
@@ -175,6 +175,7 @@ class MicControl(Controller):
         without one (the first set-up, a No, no usable mic helper, a repair that
         failed); otherwise it's the status box, and Windows taking it off the mic is
         fixed by itself. `step`: what the old card said for this state."""
+        from soundboard.ui.setup import audiorecovery
         mw = self.mw
         e = mw.engine
         ask = michelper.will_ask()
@@ -720,8 +721,8 @@ class MicControl(Controller):
     def _ask_mic_effect(self, action: str):
         """The status box's Reinstall / Remove: Settings' audio recovery, on this mic,
         after the same are-you-sure box."""
-        mw = self.mw
         from soundboard.ui.setup import audiorecovery
+        mw = self.mw
         recovery = audiorecovery.recovery_of(mw)
         if recovery.running or mw._attaching:
             return
