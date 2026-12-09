@@ -234,7 +234,7 @@ def import_file(src: str, color: str, name: str = "",
     `fp`: `src`'s fingerprint() when the caller has it already (an import checks it
     first): read again from the file otherwise."""
     sid = uuid.uuid4().hex[:10]
-    folder = home(folder)
+    origin, folder = folder, home(folder)
     fp = fp or fingerprint(src)
     srcp = Path(src)
     name = name.strip() or srcp.stem.replace("_", " ").strip()
@@ -260,7 +260,7 @@ def import_file(src: str, color: str, name: str = "",
             meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
-                             fingerprint=fp)
+                             fingerprint=fp, origin=origin)
             if got.audio is None:   # it plays from its file (sounds.stream): no cache
                 return meta, decoding.load_original(meta)
             return meta, got.audio
@@ -283,7 +283,7 @@ def import_file(src: str, color: str, name: str = "",
         # Only persistent local files may use this path; temporary imports must copy.
         meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
                          file=str(srcp.absolute()), color=color, level_gain=level_gain(data),
-                         duration=len(data) / SR, fingerprint=fp)
+                         duration=len(data) / SR, fingerprint=fp, origin=origin)
         return meta, store_cached(sid, data)
     try:
         dest = new_file(name, stored_ext() if convert else srcp.suffix, folder)
@@ -293,7 +293,7 @@ def import_file(src: str, color: str, name: str = "",
             shutil.copy2(srcp, dest)
         meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
                          file=str(dest), color=color, level_gain=level_gain(data),
-                         duration=len(data) / SR, fingerprint=fp)
+                         duration=len(data) / SR, fingerprint=fp, origin=origin)
         return meta, store_cached(sid, data)
     except Exception as e:
         log.warning("couldn't copy %s into the library", src, exc_info=True)
@@ -318,7 +318,7 @@ def save_clip(data: np.ndarray, name: str, color: str,
         raise
     meta = SoundMeta(id=sid, name=name[:40], file=str(dest), color=color, added=time.time(),
                      level_gain=level_gain(data), duration=len(data) / SR,
-                     fingerprint=fingerprint(str(dest)))
+                     fingerprint=fingerprint(str(dest)), origin=folder)
     return meta, store_cached(sid, data)
 
 
@@ -358,7 +358,7 @@ def duplicate(meta: SoundMeta, name: str) -> SoundMeta:
                      fade_in=meta.fade_in, fade_out=meta.fade_out,
                      volume_line=[list(p) for p in meta.volume_line], hold=meta.hold,
                      only_them=meta.only_them, delay=meta.delay, cooldown=meta.cooldown,
-                     source=dict(meta.source))
+                     source=dict(meta.source), origin=meta.origin)
 
 
 def recycle(path: Path, warn_if_permanent: bool = False) -> bool:

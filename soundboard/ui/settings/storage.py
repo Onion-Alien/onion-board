@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import threading
-from pathlib import Path
 
 from PySide6.QtCore import QLocale, QObject, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter
@@ -157,12 +156,6 @@ class _Found(QObject):
     found = Signal(int, object)
 
 
-class _Moving(QObject):
-    """relocate.copy_over from its thread: how far (0..1), then (moved, error words)."""
-    progress = Signal(float)
-    done = Signal(object, str)
-
-
 class StoragePage(Page):
     """Settings → Storage."""
 
@@ -268,14 +261,22 @@ class StoragePage(Page):
             row.addWidget(b)
         (d.organize_by_source if self.mw.cfg.organize_by_source else d.organize_flat
          ).setChecked(True)
-        d.organize_by_source.toggled.connect(
-            lambda b: self._syncing or self.mw.set_option("organize_by_source", b))
+        d.organize_by_source.toggled.connect(self._organize_changed)
         cv.addLayout(row)
         self._own_folders_part(cv)
-        sub = QLabel(_("For new sounds; the ones you have stay where they are."))
-        sub.setObjectName("hint")
-        sub.setWordWrap(True)
-        cv.addWidget(sub)
+        # the sounds you have stay put until you move them: how many, and the button
+        sort_row = QHBoxLayout()
+        sort_row.setSpacing(12)
+        d.library_sort_words = QLabel()
+        d.library_sort_words.setObjectName("hint")
+        d.library_sort_words.setWordWrap(True)
+        sort_row.addWidget(d.library_sort_words, 1)
+        d.library_sort = QPushButton(_("Move my sounds to match"))
+        d.library_sort.clicked.connect(self.mw.movectl.sort_now)
+        sort_row.addWidget(d.library_sort, 0, Qt.AlignmentFlag.AlignTop)
+        cv.addLayout(sort_row)
+        self.mw.movectl.changed.connect(self._moves_changed)
+        self._show_sort()
         v.addWidget(card)
         v.addStretch(1)
         self._syncing = False
@@ -308,9 +309,32 @@ class StoragePage(Page):
         d.own_folders_box.setVisible(not self.mw.cfg.organize_by_source)
         d.organize_flat.toggled.connect(d.own_folders_box.setVisible)
 
+    def _organize_changed(self, b: bool) -> None:
+        if not self._syncing:
+            self.mw.set_option("organize_by_source", b)
+            self._show_sort()
+
     def _own_folders_changed(self) -> None:
         self.mw.set_option("own_folders",
                            [n for n, b in self.dlg.own_folders.items() if b.isChecked()])
+        self._show_sort()
+
+    def _moves_changed(self) -> None:
+        from shiboken6 import isValid
+        if isValid(self.dlg) and isValid(self.dlg.library_sort):
+            self._show_folder()
+            self._show_sort()
+
+    def _show_sort(self) -> None:
+        """How many of the sounds you have aren't where the choices put them now, and
+        Move my sounds to match (not while a move runs)."""
+        d = self.dlg
+        n = 0 if self.mw.movectl.busy() else len(self.mw.movectl.to_sort().items)
+        d.library_sort.setVisible(n > 0)
+        d.library_sort_words.setVisible(n > 0)
+        d.library_sort_words.setText(ngettext(
+            "{n} sound you have isn't sorted this way yet. New sounds are.",
+            "{n} sounds you have aren't sorted this way yet. New sounds are.", n, n=n))
 
     def _folder_part(self, cv) -> None:
         """Where the sounds folder is, Change (copies the sounds there, then takes them
@@ -318,11 +342,6 @@ class StoragePage(Page):
         from soundboard.ui.settings import _button_row
         from soundboard.ui.settings.privacy import _PathLabel
         d = self.dlg
-        self._mover = _Moving(self)
-        self._mover.progress.connect(lambda f: d.library_bar.setValue(round(f * 1000)))
-        self._mover.done.connect(self._moved)
-        self._move_stop = None
-        self._move_from = None
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.setContentsMargins(0, 4, 0, 0)
@@ -352,8 +371,8 @@ class StoragePage(Page):
         d.library_bar.setTextVisible(False)
         d.library_bar.setFixedHeight(6)
         bar_row.addWidget(d.library_bar, 1)
-        d.library_stop = QPushButton(_("Cancel"))
-        d.library_stop.clicked.connect(self._stop_move)
+        d.library_stop = QPushButton(_("Show progress"))
+        d.library_stop.clicked.connect(self.mw.movectl.show_window)
         bar_row.addWidget(d.library_stop)
         grid.addLayout(bar_row, 3, 1, 1, 2)
         d.library_bar.hide()
@@ -361,18 +380,23 @@ class StoragePage(Page):
         d.library_words = QLabel()
         d.library_words.setObjectName("hint")
         d.library_words.setWordWrap(True)
-        d.library_words.hide()
+        d.library_words.setText(_("Moving your sounds… You can keep using the app."))
         grid.addWidget(d.library_words, 2, 1, 1, 2)
         grid.setColumnStretch(2, 1)   # (as Save videos in: the label column stays narrow)
         cv.addLayout(grid)
         self._show_folder()
 
     def _show_folder(self) -> None:
-        from soundboard.sounds import paths, relocate
+        from soundboard.sounds import movejobs, paths, relocate
         d = self.dlg
         d.library_folder.set_path(str(paths.SOUNDS_DIR))
-        moving = self._move_stop is not None
+        moving = self.mw.movectl.mover.unfinished()
         d.library_buttons.setVisible(not moving)
+        for w in (d.library_words, d.library_bar, d.library_stop):
+            w.setVisible(bool(moving))
+        if moving:   # (the one moving now, not one waiting its turn)
+            now = next((j for j in moving if j.state != movejobs.WAITING), moving[0])
+            d.library_bar.setValue(round(now.progress * 1000))
         d.library_default.setVisible(
             relocate._norm(paths.SOUNDS_DIR) != relocate._norm(paths.default_sounds_dir()))
 
@@ -389,10 +413,11 @@ class StoragePage(Page):
         self._move_library(str(paths.default_sounds_dir()))
 
     def _move_library(self, target: str) -> None:
-        """Ask, then copy the library's files to `target` on a thread (_moved goes on)."""
+        """Ask, then move the library's files to `target` (MoveControl.move_folder)."""
         from soundboard.sounds import paths, relocate
         from soundboard.ui.kit import modalframe
-        if self._move_stop is not None:
+        if self.mw.movectl.busy():
+            self.mw.movectl.show_window()
             return
         try:
             new = relocate.check(target)
@@ -421,73 +446,7 @@ class StoragePage(Page):
         if not modalframe.confirm(self.dlg, _("Move your sounds?"), text, _("Move")):
             log.info("Storage: moving the sounds folder turned down")
             return
-        self._start_move(found, new, removed)
-
-    def _start_move(self, found, new, removed) -> None:
-        from soundboard.sounds import paths, relocate
-        d = self.dlg
-        stop = self._move_stop = threading.Event()
-        self._move_from = paths.SOUNDS_DIR
-        self._move_args = (new, removed)
-        mover = self._mover
-        d.library_bar.setValue(0)
-        d.library_bar.show()
-        d.library_stop.setEnabled(True)
-        d.library_stop.show()
-        d.library_words.setText(_("Moving your sounds… You can keep using the app."))
-        d.library_words.show()
-        self._show_folder()
-
-        def run():
-            moved, err = None, ""
-            try:
-                moved = relocate.copy_over(found, new, mover.progress.emit, stop)
-            except OSError as e:
-                log.warning("Storage: copying the sounds to the new folder failed",
-                            exc_info=True)
-                err = str(e.strerror or e) if isinstance(e.strerror, str) else str(e)
-            except Exception as e:  # noqa: BLE001 - said, nothing changed
-                log.warning("Storage: moving the sounds failed", exc_info=True)
-                err = str(e)
-            try:
-                mover.done.emit(moved, err)
-            except RuntimeError:   # the page went meanwhile: the copies stay unused
-                pass
-        threading.Thread(target=run, daemon=True, name="library-move").start()
-
-    def _stop_move(self) -> None:
-        if self._move_stop is not None:
-            self._move_stop.set()
-            self.dlg.library_stop.setEnabled(False)
-
-    def _moved(self, moved, err: str) -> None:
-        from shiboken6 import isValid
-        from soundboard.sounds import relocate
-        old, (new, removed) = self._move_from, self._move_args
-        assert old is not None
-        self._move_stop = None
-        d = self.dlg
-        if isValid(d.library_bar):
-            d.library_bar.hide()
-            d.library_stop.hide()
-            d.library_words.hide()
-        if err:
-            self.mw.toast(_("Couldn't move your sounds: {error}. Nothing was changed.",
-                            error=err), "warn")
-        elif moved is None:
-            self.mw.toast(_("Stopped. Your sounds stay where they were."), "ok")
-        elif not relocate.commit(self.mw.cfg, removed, moved, new):
-            self.mw.toast(_("Couldn't save your settings, so your sounds stay where they "
-                            "were."), "warn")
-            relocate._remove([Path(v) for v in moved.values()])
-        else:
-            threading.Thread(target=relocate.drop_old, args=(moved, old), daemon=True,
-                             name="library-tidy").start()
-            self.mw.impctl.rewatch_sounds_folder(old)
-            self.mw.toast(_("Your sounds are in {folder} now.", folder=str(new)), "ok")
-        if isValid(d.library_bar):
-            self._show_folder()
-            self.refresh()
+        self.mw.movectl.move_folder(new)
 
     def _shrink_part(self, cv) -> None:
         """"Shrink sounds I already have": what it would free (found on a thread), a
@@ -677,6 +636,7 @@ class StoragePage(Page):
             for n, b in d.own_folders.items():
                 b.setChecked(n in cfg.own_folders)
             self._show_folder()
+            self._show_sort()
         finally:
             self._syncing = False
         self._look_for_shrinks()

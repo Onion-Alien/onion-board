@@ -383,6 +383,15 @@ def _a_private_network(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _sounds_sorted_into_folders(monkeypatch):
+    """Each test starts with the Sounds folder choices at their defaults: a window test
+    that picks All in one folder (set_option) changes them for the whole process."""
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", True)
+    monkeypatch.setattr(files, "OWN_FOLDERS", set())
+
+
+@pytest.fixture(autouse=True)
 def _no_engine_failure_left_over(monkeypatch):
     """A native engine load tried by one test (and failed: no engine build here) stayed
     for the rest of the run, so every window made later put up "The audio engine didn't
