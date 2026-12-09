@@ -220,3 +220,48 @@ def test_preload_next_page_polishes_only_the_new_page(win, qapp, monkeypatch):
     polished.clear()
     sc._preload_next_page()
     assert not polished and sc._preload_pages == remaining
+
+
+def test_lite_mode_builds_nothing_ahead(win, qapp, monkeypatch):
+    """Lite mode: no Settings or Edit sound waiting closed in RAM, and the warm-ups
+    leave the Live controls pop-ups, the About menu and a toast to their first open.
+    Each still opens."""
+    from soundboard.ui.settings import lite
+    monkeypatch.setattr(lite, "_on", True)
+    sc = win.setctl
+    done = _spy(monkeypatch)
+    while sc.warm_first_opens(early=True):
+        pass
+    sc.preload_dialogs(warm_pages=False)
+    assert sc._settings_kept is None and sc._spare_editor is None
+    win.show()
+    qapp.processEvents()
+    sc.warm_settings()
+    sc.warm_first_opens()
+    assert win.voice.fx.dlg in done   # (it exists anyway)
+    assert win.about_menu not in done
+    assert win.speed_btn.pop not in done
+    dlg = sc.open_settings()
+    assert dlg is not None and sc.settings_open()
+    sc.close_settings()
+    qapp.processEvents()
+    d = win.editctl.edit(win.cfg.sounds[0].id)
+    assert d is not None and d.isVisible()
+    d.reject()
+    qapp.processEvents()
+
+
+def test_settings_built_again_after_a_search_builds_one_page(win, qapp, monkeypatch):
+    """A Settings closed with text in its search box can't be kept: the one made ahead
+    in its place builds its first page only, as at start (not every page)."""
+    monkeypatch.setattr(settingscontrol, "REBUILD_MS", 0)
+    sc = win.setctl
+    calls = []
+    monkeypatch.setattr(sc, "_prebuild_settings", lambda **k: calls.append(k))
+    win.show()
+    dlg = sc.open_settings()
+    dlg.search_box.setText("mic")
+    sc.close_settings()
+    for _ in range(5):
+        qapp.processEvents()
+    assert calls == [{"warm_pages": False}]

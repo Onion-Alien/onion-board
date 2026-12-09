@@ -506,9 +506,14 @@ def test_settings_kept_after_a_live_page_only_that_page_built_again(window, qapp
     process_events(qapp, lambda: False, timeout=0.3)
     assert sc._settings_kept is first
     made = []
-    real = settingscontrol.SettingsDialog
-    monkeypatch.setattr(settingscontrol, "SettingsDialog",
-                        lambda *a, **k: made.append(a) or real(*a, **k))
+    from soundboard.ui.settings import settings as settings_mod
+    real = settings_mod.SettingsDialog
+
+    class Spy(real):
+        def __init__(self, *a, **k):
+            made.append(a)
+            super().__init__(*a, **k)
+    monkeypatch.setattr(settings_mod, "SettingsDialog", Spy)
     t0 = time.perf_counter()
     assert sc.open_settings() is first and sc.settings_open()
     ms = (time.perf_counter() - t0) * 1000
