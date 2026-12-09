@@ -6,6 +6,7 @@ whether files from the PC are copied in or linked (Config.copy_local_sounds).
 library step and the "Your library is full" pop-up."""
 from __future__ import annotations
 
+import logging
 import threading
 
 from PySide6.QtCore import QLocale, QObject, QRectF, Qt, Signal
@@ -18,6 +19,8 @@ from soundboard.sounds import space
 from soundboard.ui.kit import theme
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.settings import Page
+
+log = logging.getLogger(__name__)
 
 
 def _nobreak(s: str) -> str:
@@ -292,6 +295,7 @@ class StoragePage(Page):
             try:
                 cands = shrink.find(sounds)
             except Exception:  # noqa: BLE001 - only the hint is lost
+                log.warning("Storage: looking for sounds to shrink failed", exc_info=True)
                 cands = []
             try:
                 finder.found.emit(token, cands)
@@ -339,6 +343,7 @@ class StoragePage(Page):
                          quality=quality.SOUND_QUALITIES[quality.current.sound_quality],
                          size=size_words(shrink.room_saved(self._cands))),
                 _("Shrink")):
+            log.info("Storage: shrink of %d sound(s) turned down", n)
             return
         self._start_shrink()
 
@@ -431,6 +436,7 @@ class StoragePage(Page):
     def _set_limit(self, gb: int) -> None:
         if self._syncing:
             return
+        log.info("Storage: space limit set to %s", f"{gb} GB" if gb else "none")
         self.mw.set_option("library_cap_gb", gb)
         self.refresh()
 
@@ -439,6 +445,7 @@ class StoragePage(Page):
         if self._syncing:
             return
         key = self.dlg.storage_quality.currentData()
+        log.info("Storage: sound quality set to %s", key)
         self.mw.set_option("data", quality.change(**quality.quality_fields(key)))
         self.refresh()
 
@@ -447,6 +454,7 @@ class StoragePage(Page):
         from PySide6.QtGui import QDesktopServices
         from soundboard.sounds import paths
         paths.SOUNDS_DIR.mkdir(parents=True, exist_ok=True)
+        log.info("Storage: opening the sounds folder")
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.SOUNDS_DIR)))
 
 

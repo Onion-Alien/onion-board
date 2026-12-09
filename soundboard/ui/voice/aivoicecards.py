@@ -3,6 +3,7 @@ cards and the bar under the voice that's on (Edit voice). Mixed into AiVoicePane
 (aivoicepanel.py)."""
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import QPoint, QSize, Qt
@@ -22,6 +23,8 @@ from soundboard.ui.voice.speechtiles import lang_icon
 from soundboard.ui.voice.voicefxpanel import (DETAIL_MIN_W, MAX_COLS, PICKED_ART, TILE_ART,
                                               TILE_GAP, TILE_MIN_W, VoiceTile)
 from soundboard.ui.voice.voiceservers import picture_pixmap
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
 
@@ -461,6 +464,7 @@ class AiVoiceCards(_Panel):
         """Make this the voice: the next Start, or now if it's on."""
         if vid not in self._tile:
             return
+        log.info("AI voices: picked %s (on: %s)", vid, self.ctl.running)
         self.s["voice"] = vid
         self._show_about()
         if self.ctl.running:

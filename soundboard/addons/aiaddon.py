@@ -120,6 +120,7 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
     and loses what its install added (the Python environment and the voice model), so
     Install gets it back. The user's AI voice settings stay in the config. Raises
     modules.ModuleError."""
+    log.info("AI voices add-on: removing %s %s", info.id, info.version)
     if removable(info, base):
         modules.uninstall(MODULE_ID, base)
         return
@@ -130,9 +131,11 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
         try:
             os.rename(model, gone)
         except OSError as e:
+            log.warning("AI voices add-on: its voice model couldn't be removed: %s", e)
             raise modules.ModuleError(
                 _("it couldn't be removed ({error})", error=errors.plain(e))) from e
         shutil.rmtree(gone, ignore_errors=True)
+        log.info("AI voices add-on: voice model removed (the copy that came with the app stays)")
 
 
 def friendly(e: Exception) -> str:

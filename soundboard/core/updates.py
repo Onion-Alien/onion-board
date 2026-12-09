@@ -418,11 +418,18 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
     thread."""
     if offer.local is not None:
         if not offer.local.is_file():
+            log.warning("add-on %s: the local zip from %s isn't there", asset, local_env)
             raise UpdateError(f"{offer.local} isn't there ({local_env})")
+        log.info("add-on %s %s: using the local zip (%s)", asset, offer.version, local_env)
         return offer.local
     dest = UPDATES_DIR / f"{asset.removesuffix('.zip')}-{offer.version}.zip"
-    return fetch(offer.url, offer.sha256, dest, (downloads,), max_size, "add-on",
-                 offer.size, progress, cancelled, feature)
+    log.info("add-on %s %s: downloading (%s bytes)", asset, offer.version, offer.size or "?")
+    try:
+        return fetch(offer.url, offer.sha256, dest, (downloads,), max_size, "add-on",
+                     offer.size, progress, cancelled, feature)
+    except UpdateError as e:
+        log.warning("add-on %s %s: download failed: %s", asset, offer.version, e)
+        raise
 
 
 def installer_args(path: Path) -> list[str]:

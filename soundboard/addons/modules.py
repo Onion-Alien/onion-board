@@ -749,6 +749,9 @@ def install_fetched(path: Path, module_id: str, kind: str, base: Path | None,
     local one stays). Raises ModuleError."""
     try:
         return install_zip(path, module_id, kind, base)
+    except ModuleError as e:
+        log.warning("add-on %s: install from %s failed: %s", module_id, path.name, e)
+        raise
     finally:
         if path.parent == downloads:
             path.unlink(missing_ok=True)

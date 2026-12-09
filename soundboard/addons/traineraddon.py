@@ -16,12 +16,15 @@ instead of GitHub, to try a build before it's released
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from pathlib import Path
 
 from soundboard.addons import aiaddon, modules
 from soundboard.addons.modules import ModuleInfo
 from soundboard.core import updates
+
+log = logging.getLogger(__name__)
 
 REPO = aiaddon.REPO
 PAGE = aiaddon.PAGE
@@ -82,6 +85,7 @@ def removable(info: ModuleInfo, base: Path | None = None) -> bool:
 def remove(info: ModuleInfo, base: Path | None = None) -> None:
     """The add-on goes whole (its code, the trainer and its 3 GB Python environment).
     Your trained voices stay: their models are in your own folder, not the add-on's."""
+    log.info("voice trainer add-on: removing %s %s", info.id, info.version)
     if modules.is_base_copy(info, MODULE_ID, base):
         modules.uninstall(MODULE_ID, base)
     else:

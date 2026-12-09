@@ -8,6 +8,7 @@ the buttons it drives; the panel puts them in its layout.
 from __future__ import annotations
 
 import html
+import logging
 import threading
 import time
 from typing import TYPE_CHECKING
@@ -30,6 +31,8 @@ from soundboard.i18n import _, ngettext
 
 if TYPE_CHECKING:
     from soundboard.ui.voice.speechpanel import SpeechPanel
+
+log = logging.getLogger(__name__)
 
 
 class SpeechInstalls(QObject):
@@ -295,6 +298,7 @@ class SpeechInstalls(QObject):
         if m is None or self._dl_busy is not None:
             return
         self._dl_busy, self._dl_cancel = m, False
+        log.info("translation: downloading %s%s", m.language, " (by itself)" if why else "")
         busy.set_busy(self.b_dl, True)
         _enable(p.cb_lang, False, _("Waiting for the download to finish"))
         _enable(p.livevoice.b_live, False, _("Waiting for the download to finish"))
@@ -321,6 +325,7 @@ class SpeechInstalls(QObject):
                          name="translation-download", daemon=True).start()
 
     def _cancel_download(self):
+        log.info("translation: download cancelled")
         self._dl_cancel = True
         busy.set_busy(self.b_dl_cancel, True)
         if self._dl_busy is not None:
@@ -344,6 +349,11 @@ class SpeechInstalls(QObject):
                 _("Waiting for the install to finish"))
         busy.set_busy(self.b_dl_cancel, False)
         p._fill_langs()
+        if m is not None:
+            if err and err != "cancelled":
+                log.warning("translation: %s download failed: %s", m.language, err)
+            else:
+                log.info("translation: %s download %s", m.language, err or "done")
         if err == "cancelled" and m is not None:
             busy.toast(p, html.escape(_("Download cancelled.")))
         elif err and m is not None:
@@ -363,6 +373,7 @@ class SpeechInstalls(QObject):
                 _("Delete the downloaded {language} translation? You can download it again "
                   "any time.", language=langnames.of(m)), _("Delete"), danger=True):
             return
+        log.info("translation: deleting the %s download", m.language)
 
         def go():
             translation.remove(m)
@@ -371,6 +382,8 @@ class SpeechInstalls(QObject):
             return not translation.model_dir(m).exists()
 
         def said(gone: bool):
+            if not gone:
+                log.warning("translation: %s not fully deleted (a file in use)", m.language)
             if gone:
                 busy.toast(p, _("✓ Deleted the {language} download",
                                 language=html.escape(langnames.of(m))), "ok")
@@ -392,11 +405,13 @@ class SpeechInstalls(QObject):
                   "You can get them again any time."), _("Remove"), danger=True):
             return
         m, langs = p.module, list(p.langs)
+        log.info("speech recognition: removing it and %d language(s)", len(langs))
 
         def go():
             try:
                 return live.remove_recognition(m, langs)
-            except mods.ModuleError:   # a file in its environment is in use
+            except mods.ModuleError as e:   # a file in its environment is in use
+                log.warning("speech recognition: couldn't remove it all: %s", e)
                 return False
 
         def said(gone: bool):
@@ -462,6 +477,7 @@ class SpeechInstalls(QObject):
         if m is None or self._installing:
             return          # one pip at a time: two into the same environment break it
         self._installing = True
+        log.info("speech recognition: installing %s %s", m.id, m.version)
         for b in (self.b_install, self.b_update, self.b_remove, self.p.livevoice.b_live):
             busy.set_busy(b, True)
         self.b_install.setText(_("Installing… (a few minutes)"))
@@ -496,11 +512,13 @@ class SpeechInstalls(QObject):
         self.b_update.setText(_("Update speech recognition"))
         _enable(b_live, self._dl_busy is None, _("Waiting for the download to finish"))
         if ok:
+            log.info("speech recognition: installed")
             self.lbl_install.hide()
             self._refresh_module()
             p.livevoice.lbl_state.setText(_("Installed. Pick a language and talk."))
         else:
             last = self.lbl_install.text()
+            log.warning("speech recognition: install failed: %s", err or last)
             self.lbl_install.hide()
             self._refresh_module()   # Repair stays Repair
             busy.toast(p, html.escape(_(

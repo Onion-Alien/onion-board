@@ -289,12 +289,17 @@ def _why(code: int, err: str) -> str:
 
 
 def _call(method: str, path: str, install: str, body: dict | None = None) -> dict:
-    data = store._request(method, path, install,   # noqa: SLF001 - the store's one client
-                          json.dumps(body).encode() if body is not None else None,
-                          "application/json" if body is not None else "", why=_why)
+    try:
+        data = store._request(method, path, install,   # noqa: SLF001 - the store's client
+                              json.dumps(body).encode() if body is not None else None,
+                              "application/json" if body is not None else "", why=_why)
+    except store.StoreError as e:
+        log.warning("store voices: %s %s failed: %s", method, path.split("?")[0], e)
+        raise
     try:
         got = json.loads(data.decode("utf-8"))
     except ValueError:
+        log.warning("store voices: %s %s answered with no JSON", method, path.split("?")[0])
         raise store.StoreError(_("The sound store had a problem. Try again in a bit.")) from None
     if not isinstance(got, dict):
         raise store.StoreError(_("The sound store had a problem. Try again in a bit."))
@@ -309,7 +314,10 @@ def browse(install: str, kind: str = "", sort: str = "top", query: str = "",
                                 **({"kind": kind} if kind in KINDS else {}),
                                 **({"q": query[:60]} if query.strip() else {}),
                                 **({"offset": offset} if offset else {})})
-    return parse(_call("GET", f"/v1/voices?{q}", install))
+    voices, more = parse(_call("GET", f"/v1/voices?{q}", install))
+    log.info("store voices: %d read (kind %s, sort %s, offset %d, search %s, more %s)",
+             len(voices), kind or "all", sort, offset, bool(query.strip()), more)
+    return voices, more
 
 
 def share(install: str, payload: dict) -> str:
@@ -319,12 +327,15 @@ def share(install: str, payload: dict) -> str:
     got = _call("POST", "/v1/voices", install, payload)
     vid = got.get("id")
     if not isinstance(vid, str):
+        log.warning("store voices: share gave no id")
         raise store.StoreError(_("The sound store had a problem. Try again in a bit."))
+    log.info("store voices: shared a %s voice as %s", payload.get("kind", "?"), vid)
     return vid
 
 
 def vote(install: str, voice_id: str, value: int) -> tuple[int, int, int]:
     netlog.cause(store.FEATURE, "You voted on a voice in the store")
+    log.info("store voices: vote %+d on %s", value, voice_id)
     d = _call("POST", f"/v1/voices/{voice_id}/vote", install, {"value": value})
     try:
         return int(d["up"]), int(d["down"]), int(d["mine"])
@@ -334,6 +345,7 @@ def vote(install: str, voice_id: str, value: int) -> tuple[int, int, int]:
 
 def report(install: str, voice_id: str, reason: str) -> None:
     netlog.cause(store.FEATURE, "You reported a voice in the store")
+    log.info("store voices: reported %s (%s)", voice_id, reason if reason in REASONS else "other")
     _call("POST", f"/v1/voices/{voice_id}/report", install,
           {"reason": reason if reason in REASONS else "other"})
 
@@ -354,16 +366,20 @@ def take_fx(v: Voice, saved: savedvoices.Store) -> str:
     """A voice changer voice from the store, saved as one of yours. Its name ("" if you
     have the most voices there can be)."""
     if saved.full():
+        log.info("store voices: can't keep %s, the saved voices are full", v.id)
         return ""
     builtin = {n.casefold() for n in voicefx.PRESETS}
     name = v.name if v.name.casefold() not in builtin else f"{v.name[:MAX_NAME - 9]} (shared)"
+    log.info("store voices: kept effects voice %s (%d effects)", v.id, len(v.effects))
     return saved.put(saved.free_name(name), v.effects)
 
 
 def take_ai(v: Voice, ai_store: avl.Store, name: str = "") -> dict | None:
     """An AI voice (or a setup's own AI voice) from the store, kept as one of yours."""
     if ai_store.full():
+        log.info("store voices: can't keep AI voice %s, the AI voices are full", v.id)
         return None
+    log.info("store voices: kept AI voice %s", v.id)
     return ai_store.put({"id": avl.new_id(), "name": plain(name or v.name, avl.MAX_NAME),
                          "emoji": v.emoji, "about": v.about, "description": v.about,
                          "tags": [], **{k: v.ai[k] for k in ("mix", "formant", "pitch_hz")}})
@@ -380,10 +396,12 @@ def take_setup(v: Voice, setups: voicesetups.Store, ai_store: avl.Store) -> str:
                                  "emoji": v.emoji, "tags": [],
                                  **{k: v.ai[k] for k in ("mix", "formant", "pitch_hz")}})
             if mine is None:
+                log.info("store voices: can't keep setup %s, the AI voices are full", v.id)
                 return ""
             ai["id"] = mine["id"]
         setup["ai"] = ai
     name = _free(v.name, setups.taken)
+    log.info("store voices: kept setup %s (AI voice: %s)", v.id, bool(v.ai))
     return setups.put(name, setup)
 
 
@@ -410,6 +428,8 @@ def preview(v: Voice, ai_module=None) -> tuple[np.ndarray, bool]:
         y = resample(aipreview.render(ai_module, voice, line), aipreview.OUT_RATE, SR)
     else:
         left_out = bool(blend)
+        if left_out:
+            log.info("store voices: preview of %s without its AI voice (add-on missing)", v.id)
         y = resample(line, aipreview.IN_RATE, SR)
     x = np.ascontiguousarray(np.stack([y, y], axis=1), np.float32)
     if v.effects:

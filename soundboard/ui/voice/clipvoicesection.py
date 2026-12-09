@@ -295,6 +295,8 @@ class ClipVoiceSection(SourceSection):
             return
         m = self.module
         self._getting = True
+        log.info("Voice from a clip: %s", "downloading the add-on" if m is None
+                 else f"setting up {m.version}")
         self._last_line = ""
         busy.set_busy(self.b_get, True)
         self.b_get.setText(_("Getting voice from a clip…"))
@@ -351,9 +353,11 @@ class ClipVoiceSection(SourceSection):
         self._changed()     # a fresh download is a new module folder
         self.refresh()
         if ok:
+            log.info("Voice from a clip: set up")
             busy.toast(self, _("Voice from a clip is set up. Add a clip to make a voice."), "ok")
         else:
             why = errors.inside(err or self._last_line[-160:])
+            log.warning("Voice from a clip: install failed: %s", why)
             # nothing downloaded yet (offline, GitHub down): no add-on folder to point at
             text = (_("⚠ Install failed: {error}. Press it again to retry.", error=why)
                     if self.module is None else
@@ -372,6 +376,7 @@ class ClipVoiceSection(SourceSection):
                                     "already said in them keep how they sound."),
                                   _("Remove"), danger=True):
             return
+        log.info("Voice from a clip: removing the add-on")
 
         def go():
             clipaddon.remove(m)
@@ -404,6 +409,7 @@ class ClipVoiceSection(SourceSection):
             try:
                 busy.emit(self._added, clipvoices.add(path, name, True), "", owner=self)
             except ValueError as e:
+                log.info("clip not added: %s", e)
                 busy.emit(self._added, None, str(e), owner=self)
             except Exception as e:  # noqa: BLE001 - a file it can't read: say so
                 log.info("clip %s not added: %s", path, e)
@@ -433,6 +439,7 @@ class ClipVoiceSection(SourceSection):
             try:
                 clipvoices.restore(clip, data)
             except OSError as e:
+                log.warning("couldn't put back clip %s: %s", clip["id"], e)
                 busy.toast(self, html.escape(errors.plain(e)), "error")
             self._fill()
 

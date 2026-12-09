@@ -13,6 +13,19 @@ from soundboard.ui.window.windowparts import WindowParts
 log = logging.getLogger("soundboard.ui.window.mainwindow")
 
 QUIET_SAVE_MS = 10_000   # _save_quietly: where you were, saved at most this late
+# set_option's log line: a slider sends many (debug run only); a proxy can hold a
+# password and bridges are private: only that it changed
+_SLIDERS = frozenset({"sound_vol", "mic_vol", "mon_vol", "obs_vol", "playing_background_opacity"})
+_PRIVATE = frozenset({"net_proxy", "tor_bridges"})
+
+
+def _log_option(attr: str, old, v, quiet: bool) -> None:
+    say = log.debug if quiet or attr in _SLIDERS else log.info
+    plain = isinstance(v, (bool, int, float, str, type(None))) and len(repr(v)) <= 80
+    if plain and attr not in _PRIVATE:
+        say("setting %s: %r -> %r", attr, old, v)
+    else:   # a whole dict or list (speech, data...), or private: only that it changed
+        say("setting %s changed", attr)
 
 
 class WindowOptions(WindowParts):
@@ -31,7 +44,10 @@ class WindowOptions(WindowParts):
         attribute) and save shortly after. The small public surface the Settings
         window and dialogs use. `quiet`: only where you were (the open tab), saved
         with the next save or QUIET_SAVE_MS after (_save_quietly)."""
+        old = getattr(self.cfg, attr, None)
         setattr(self.cfg, attr, v)
+        if old != v:
+            _log_option(attr, old, v, quiet)
         if attr in ("playing_background", "playing_background_opacity"):
             self.transctl._update_playing_background(self.engine.playing())
         if hasattr(self.engine, attr):

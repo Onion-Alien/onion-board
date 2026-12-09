@@ -609,6 +609,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         if self._installing:
             return
         self._installing = True
+        log.info("AI voices: Get AI voices pressed, downloading the add-on")
         busy.set_busy(self.b_get, True)
         self.b_get.setText(_("Getting AI voices…"))
         self._done_note = ""
@@ -649,6 +650,8 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         m = self.module
         if m is None or self.ctl.running or self._installing:
             return
+
+        log.info("AI voices: removing the add-on")
 
         def go():
             aiaddon.remove(m)
@@ -696,7 +699,9 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
             log.info("AI voices: couldn't ask for a newer version: %s", e)
             return m
         if offer is None or not updates.newer(offer.version, m.version):
+            log.info("AI voices: %s is the newest, repairing it in place", m.version)
             return m
+        log.info("AI voices: updating %s -> %s", m.version, offer.version)
         return aiaddon.install(aiaddon.fetch(offer, progress))
 
     def _install(self, done_note: str = "", update: bool = False):
@@ -704,6 +709,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         if m is None or self._installing:
             return
         self._installing = True
+        log.info("AI voices: %s %s", "update" if update else "install", m.version)
         self._done_note = done_note
         self.install_started.emit()
         self._refresh()
@@ -751,6 +757,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.missing.stop()
         self.bun_robot.stop_building(ok)
         if ok:
+            log.info("AI voices: install done")
             self.modules_changed.emit()     # a fresh download is a new module folder
             self._refresh()
             busy.toast(self, self._done_note
@@ -758,6 +765,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         else:
             self._refresh()                 # the buttons come back to try again
             why = errors.inside(err or self._last_line[-160:] or last)
+            log.warning("AI voices: install failed: %s", why)
             # nothing downloaded yet (offline, GitHub down): there's no add-on folder
             # with an install.bat to point at
             text = (_("⚠ Install failed: {error}. Press it again to retry.", error=why)

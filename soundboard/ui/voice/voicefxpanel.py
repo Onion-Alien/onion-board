@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import html
 import json
+import logging
 import random
 from collections.abc import Callable
 
@@ -52,6 +53,8 @@ from soundboard.ui.voice.voicefxsaved import VoiceFxSaved
 from soundboard.ui.voice.voicefxcards import VoiceFxCards
 from soundboard.ui.voice.voicepics import PicLabel
 from soundboard.ui.voice.voiceadvanced import VoiceAdvanced
+
+log = logging.getLogger(__name__)
 
 
 def default_fx_spec() -> dict:
@@ -678,7 +681,9 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         self._make_back = None   # a voice picked on purpose: it stays when Edit voice closes
         if self.wait_for_download(name, self.effects_of(name),
                                   lambda: self.pick(name, keep_effects)):
+            log.info("voice changer: %s picked, waiting for its download", name)
             return False
+        log.info("voice changer: %s picked%s", name, " (for a moment)" if keep_effects else "")
         if not keep_effects and name != self._preset:
             self.reset_effects()
         self._load_voice(name)
@@ -745,6 +750,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         """Turn the changer on with these effects as your own mix (a setup made from a
         voice that's gone since), without opening Edit voice. Once its downloads are in,
         like pick."""
+        log.info("voice changer: own mix of %d effect(s) on", len(effects))
         self._end_preview()
         self._drop_ai_note()
         self._make_back = None
@@ -786,6 +792,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         Edit voice open on Advanced, with what the AI says it made (`summary`) on top
         and the effects it set lit up for a while, like randomize. A mix of your own it
         replaces can come back with the Undo on the card it shows."""
+        log.info("voice changer: a described voice made, %d effect(s)", len(effects))
         before = self.snapshot()
         own = before["rows"] if before["preset"] == CUSTOM else before["custom"]
         replaced = any(isinstance(c, dict) and c.get("on") for c in own.values())
@@ -1074,6 +1081,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
 
     def remove_layer(self, index: int):
         if 0 <= index < len(self.layers()):
+            log.info("voice changer: layer %d removed", index)
             del self.layers()[index]
             usage.used("voice-layer-removed")
             editor = getattr(self, "advanced_editor", None)
