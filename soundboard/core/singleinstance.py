@@ -126,6 +126,17 @@ def bring_to_front(w):
         log.debug("couldn't bring the window to the front", exc_info=True)
 
 
+HWND_NOTOPMOST = -2
+
+
+def behind(front: int, pinned: bool) -> int:
+    """What to put the window after so it sits behind `front`. Right after an
+    always-on-top window would make ours always-on-top too (Windows does that), and it
+    stayed over every other app; then it goes on top of the ordinary windows instead,
+    which is still under `front`."""
+    return HWND_NOTOPMOST if pinned else front
+
+
 def stay_behind(w):
     """The window is up, but the user went on to another window while it loaded: put
     it right behind the one they're in and flash its taskbar button, like any app that
@@ -142,10 +153,12 @@ def stay_behind(w):
                         ("dwFlags", wintypes.DWORD), ("uCount", wintypes.UINT),
                         ("dwTimeout", wintypes.DWORD)]
 
+        u32.GetWindowLongW.argtypes = (wintypes.HWND, ctypes.c_int)
         hwnd = int(w.winId())
         front = u32.GetForegroundWindow()
         if front and front != hwnd:   # SWP_NOSIZE | NOMOVE | NOACTIVATE
-            u32.SetWindowPos(hwnd, front, 0, 0, 0, 0, 0x13)
+            pinned = bool(u32.GetWindowLongW(front, -20) & 0x8)   # GWL_EXSTYLE: TOPMOST
+            u32.SetWindowPos(hwnd, behind(front, pinned), 0, 0, 0, 0, 0x13)
         # FLASHW_TRAY | FLASHW_TIMERNOFG: the button glows until they open it
         info = FLASHWINFO(ctypes.sizeof(FLASHWINFO), hwnd, 0x2 | 0xC, 0, 0)
         u32.FlashWindowEx(ctypes.byref(info))

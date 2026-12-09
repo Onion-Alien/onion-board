@@ -126,3 +126,35 @@ def test_uninstaller_spares_its_own_first_half():
     procs = iss[iss.index("function BoardProcesses(Kill: Boolean): Integer;\nvar"):]
     procs = procs[:procs.index("\nend;")]
     assert "-notlike ''unins*''" in procs
+
+
+def test_behind_a_pinned_window_goes_under_it_not_pinned():
+    """Coming up behind an always-on-top window must not pin the board on top too."""
+    assert si.behind(1234, pinned=False) == 1234
+    assert si.behind(1234, pinned=True) == si.HWND_NOTOPMOST
+
+
+def test_stay_behind_a_pinned_window_leaves_ours_unpinned():
+    from ctypes import wintypes as wt
+
+    u = ctypes.WinDLL("user32")
+    H = ctypes.c_void_p
+    u.CreateWindowExW.restype = H
+    u.CreateWindowExW.argtypes = [wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD, ctypes.c_int,
+                                  ctypes.c_int, ctypes.c_int, ctypes.c_int, H, H, H, H]
+    u.SetWindowPos.argtypes = [H, H, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                               wt.UINT]
+    u.GetWindowLongW.argtypes = [H, ctypes.c_int]
+    u.DestroyWindow.argtypes = [H]
+    # never shown, far off screen: a pinned tool window and an ordinary one
+    pinned = u.CreateWindowExW(0x8 | 0x80, "Static", "pinned", 0x80000000,
+                               -9000, -9000, 10, 10, None, None, None, None)
+    ours = u.CreateWindowExW(0, "Static", "ours", 0x80000000,
+                             -9000, -9000, 10, 10, None, None, None, None)
+    try:
+        assert u.GetWindowLongW(pinned, -20) & 0x8
+        u.SetWindowPos(ours, H(si.behind(pinned, True)), 0, 0, 0, 0, 0x13)
+        assert not u.GetWindowLongW(ours, -20) & 0x8
+    finally:
+        u.DestroyWindow(ours)
+        u.DestroyWindow(pinned)
