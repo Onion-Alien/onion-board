@@ -9,6 +9,7 @@ its keys, and a square outline was cut off at the corners."""
 from __future__ import annotations
 
 import hashlib
+import re
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap, QPolygonF
@@ -43,20 +44,20 @@ CONTROLS = {
     "alerts": ("switch", lambda on: _("Alerts")),
     "chat": ("switch", lambda on: _("Chat")),
     "voice_pick": ("voice", lambda on: _("Voice")),
-    "say": ("say", lambda on: _("Chat")),
+    "say": ("say", lambda on: _("Say")),
     "last": ("replay_last", lambda on: _("Last")),
     "replay": ("clip", lambda on: _("Instant replay")),
     "category": ("folder", lambda on: _("Category")),
     "mode": ("mode", lambda on: _("Sound")),
     "fx": ("fx", lambda on: _("Effects")),
     "reset": ("reset", lambda on: _("Reset")),
-    "queue": ("queue", lambda on: _("Play")),
+    "queue": ("queue", lambda on: _("Up next")),
     "app": ("app", lambda on: _("Apps")),
     "page": ("page", lambda on: _("Category")),
     "empty": ("empty", lambda on: ""),
 }
 _LIT_ICONS = {"switch", "pause", "radio", "voice", "folder", "mode", "fx", "app"}
-_HEX_COLOR = ("#",)
+_HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
 def look(meta: SoundMeta, theme: str) -> str:
@@ -108,7 +109,7 @@ def control_png(kind: str, on: bool, size: int = SIZE, label: str = "",
     C = pad_colours()
     switch = icon == "switch"
     text = (label or "").strip()[:48] or default_label(on)
-    if color and len(color) == 7 and color[0] == "#" and all(c in "0123456789abcdefABCDEF" for c in color[1:]):
+    if _HEX.fullmatch(color):
         card_color = color
     elif icon == "stop" and on:
         card_color = C["error_text"].name()
@@ -197,6 +198,12 @@ def _card(meta: SoundMeta, lit: bool, size: int,
     return pm, pad.shown
 
 
+def _pen(ink: QColor, width: float) -> QPen:
+    """A rounded pen for the icons' strokes."""
+    return QPen(ink, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                Qt.PenJoinStyle.RoundJoin)
+
+
 def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = False):
     """The control's icon between the name and the footer (logical CARD x CARD); lower
     and a little smaller under a name on two lines."""
@@ -229,7 +236,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
     elif icon == "radio":
         p.setBrush(ink)
         p.drawEllipse(QRectF(-4, -4, 8, 8))
-        pen = QPen(ink, 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = _pen(ink, 2.8)
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
         for r in (10, 16):
@@ -238,14 +245,14 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
     elif icon == "voice":
         p.setBrush(ink)
         p.drawRoundedRect(QRectF(-6, -15, 12, 18), 6, 6)
-        pen = QPen(ink, 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = _pen(ink, 2.8)
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawArc(QRectF(-12, -8, 24, 18), 180 * 16, 180 * 16)
         p.drawLine(QPointF(0, 10), QPointF(0, 15))
         p.drawLine(QPointF(-7, 15), QPointF(7, 15))
     elif icon == "say":
-        pen = QPen(ink, 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        pen = _pen(ink, 2.8)
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawRoundedRect(QRectF(-16, -13, 32, 22), 7, 7)
@@ -255,7 +262,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
         for dx in (-7, 0, 7):
             p.drawEllipse(QRectF(dx - 2.2, -4.2, 4.4, 4.4))
     elif icon in ("replay_last", "reset"):
-        pen = QPen(ink, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = _pen(ink, 3)
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawArc(QRectF(-13, -13, 26, 26), 40 * 16, 290 * 16)
@@ -271,7 +278,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
         p.setBrush(QColor(C["error_text"]))
         p.drawEllipse(QRectF(-7, -7, 14, 14))
     elif icon == "folder":
-        pen = QPen(ink, 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        pen = _pen(ink, 2.8)
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawRoundedRect(QRectF(-16, -9, 32, 22), 5, 5)
@@ -279,7 +286,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
         p.setBrush(ink)
         p.drawRoundedRect(QRectF(-16, -13, 14, 6), 3, 3)
     elif icon == "mode":
-        pen = QPen(ink, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = _pen(ink, 3)
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.drawArc(QRectF(-14, -13, 28, 26), 0, 180 * 16)
@@ -288,7 +295,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
         p.drawRoundedRect(QRectF(-16, -2, 7, 14), 3, 3)
         p.drawRoundedRect(QRectF(9, -2, 7, 14), 3, 3)
     elif icon == "fx":
-        pen = QPen(ink, 2.6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = _pen(ink, 2.6)
         p.setPen(pen)
         for x, ky in ((-11, -5), (0, 5), (11, -2)):
             p.drawLine(QPointF(x, -13), QPointF(x, 13))
@@ -297,7 +304,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
             p.drawEllipse(QRectF(x - 4, ky - 4, 8, 8))
             p.setPen(pen)
     elif icon == "queue":
-        pen = QPen(ink, 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        pen = _pen(ink, 2.8)
         p.setPen(pen)
         for y in (-10, -2, 6):
             p.drawLine(QPointF(-15, y), QPointF(4, y))
@@ -314,7 +321,7 @@ def _icon(p: QPainter, icon: str, on: bool, C: dict[str, QColor], two: bool = Fa
         p.setBrush(ink)
         p.drawPolygon(QPolygonF([QPointF(-4, -1), QPointF(7, 4), QPointF(-4, 9)]))
     elif icon == "page":
-        pen = QPen(ink, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        pen = _pen(ink, 3)
         p.setPen(pen)
         p.drawLine(QPointF(-6, -10), QPointF(-14, 0))
         p.drawLine(QPointF(-14, 0), QPointF(-6, 10))

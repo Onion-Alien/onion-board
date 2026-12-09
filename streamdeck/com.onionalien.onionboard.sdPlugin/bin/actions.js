@@ -35,6 +35,11 @@ export const POLL_MS = 1000;        // connected and idle
 export const IDLE_POLL_MS = 3000;   // while Onion Board can't be reached
 export const SOUNDS_MS = 10000;     // how often lists (sounds, voices, stations…) refresh
 const CARD_CACHE_MAX = 400;
+const DIALS = new Set([DIAL_VOLUME, DIAL_FX, DIAL_BROWSE]);
+const DYNAMIC = new Set([SLOT, PAGE]);   // keys that redraw together when the page changes
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const sameName = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
 
 export class Plugin {
   constructor(send, { board = new OnionBoard(), timers = globalThis } = {}) {
@@ -158,14 +163,24 @@ export class Plugin {
   }
 
   async drawAllSlotsOrOne(context) {
-    const key = this.keys.get(context);
-    if (key && (key.action === SLOT || key.action === PAGE)) {
-      for (const [ctx, k] of this.keys) {
-        if (k.action === SLOT || k.action === PAGE) await this.draw(ctx);
-      }
-    } else {
-      await this.draw(context);
+    if (DYNAMIC.has(this.keys.get(context)?.action)) await this.redrawDynamic();
+    else await this.draw(context);
+  }
+
+  async redrawDynamic() {
+    for (const [ctx, k] of this.keys) {
+      if (DYNAMIC.has(k.action)) await this.draw(ctx);
     }
+  }
+
+  // the voice changer is on with this voice
+  voiceOn(name) {
+    return Boolean(this.status?.voice) && sameName(this.status?.voice_name, name);
+  }
+
+  // remember whether Onion Board answered (an "error" answer still means it's there)
+  noteResult(res) {
+    this.problem = res.ok || res.problem === "error" ? null : res.problem;
   }
 
   // ------------------------------------------------------------------ pressing a key
@@ -228,11 +243,9 @@ export class Plugin {
       let next = cur;
       if (dir === "next") next = (cur + 1) % total;
       else if (dir === "prev") next = (cur - 1 + total) % total;
-      else if (dir === "set") next = Math.max(0, Math.min(total - 1, (Number(settings.page) || 1) - 1));
+      else if (dir === "set") next = clamp((Number(settings.page) || 1) - 1, 0, total - 1);
       this.pages.set(scope, next);
-      for (const [ctx, k] of this.keys) {
-        if (k.action === SLOT || k.action === PAGE) await this.draw(ctx);
-      }
+      await this.redrawDynamic();
       return;
     } else if (action === STOP) {
       res = await this.board.call("stop");
@@ -262,9 +275,7 @@ export class Plugin {
         res = await this.board.call("voice", { random: 1, seconds });
       } else {
         if (!settings.voice) return this.alert(context);
-        const alreadyOn = Boolean(this.status?.voice)
-          && String(this.status?.voice_name || "").toLowerCase() === String(settings.voice).toLowerCase();
-        if (alreadyOn && settings.toggleOff !== false) {
+        if (this.voiceOn(settings.voice) && settings.toggleOff !== false) {
           res = await this.board.call("voice", { on: 0 });
         } else {
           res = await this.board.call("voice", { name: settings.voice, seconds });
@@ -322,8 +333,7 @@ export class Plugin {
       } else {
         const name = settings.preset || "";
         if (!name) return this.alert(context);
-        const cur = this.status?.preset || "";
-        if (cur && cur.toLowerCase() === name.toLowerCase() && settings.toggleOff !== false) {
+        if (sameName(this.status?.preset, name) && settings.toggleOff !== false) {
           res = await this.board.call("effects", { reset: 1 });
         } else {
           res = await this.board.call("effects", { preset: name });
@@ -354,7 +364,7 @@ export class Plugin {
       return;
     }
 
-    this.problem = res.ok || res.problem === "error" ? null : res.problem;
+    this.noteResult(res);
     if (!res.ok) this.alert(context);
     else if (showOk) this.send({ event: "showOk", context });
     await this.tick();
@@ -367,28 +377,21 @@ export class Plugin {
     let res = { ok: true, problem: null };
     if (action === DIAL_VOLUME) {
       const target = settings.target || "sounds";
-      const step = Math.max(1, Math.min(25, Number(settings.step) || 5));
+      const step = clamp(Number(settings.step) || 5, 1, 25);
+      const next = clamp(this.volumeOf(settings).value + ticks * step, 0, 200);
       if (target === "radio") {
-        const cur = Number(this.status?.radio?.volume ?? 100);
-        const next = Math.max(0, Math.min(200, cur + ticks * step));
         res = await this.board.call("radio_volume", { set: next });
       } else if (target === "app" && settings.app) {
-        const app = this.findApp(settings.app);
-        const cur = Number(app?.volume ?? 100);
-        const next = Math.max(0, Math.min(200, cur + ticks * step));
         res = await this.board.call("app", { name: settings.app, volume: next });
         if (res.ok && res.body?.exe) this.updateAppCache(res.body);
       } else {
-        const cur = Number(this.status?.volume ?? 100);
-        const next = Math.max(0, Math.min(200, cur + ticks * step));
         res = await this.board.call("volume", { set: next });
       }
     } else if (action === DIAL_FX) {
       const param = FX_KNOBS[settings.param] ? settings.param : "speed";
       const spec = FX_KNOBS[param];
       const cur = this.readFxValue(param);
-      const raw = cur + ticks * spec.step;
-      const next = Math.round(Math.max(spec.lo, Math.min(spec.hi, raw)) * 100) / 100;
+      const next = Math.round(clamp(cur + ticks * spec.step, spec.lo, spec.hi) * 100) / 100;
       if (param === "speed") res = await this.board.call("speed", { set: next });
       else if (param === "pitch") res = await this.board.call("pitch", { set: Math.round(next) });
       else res = await this.board.call("effects", { [param]: next });
@@ -403,7 +406,7 @@ export class Plugin {
     } else {
       return;
     }
-    this.problem = res.ok || res.problem === "error" ? null : res.problem;
+    this.noteResult(res);
     await this.tick();
   }
 
@@ -443,16 +446,12 @@ export class Plugin {
       } else if (target === "stations") {
         res = await this.board.call("radio", { id: item.id });
       } else {
-        const alreadyOn = Boolean(this.status?.voice)
-          && String(this.status?.voice_name || "").toLowerCase() === item.id.toLowerCase();
-        res = alreadyOn
-          ? await this.board.call("voice", { on: 0 })
-          : await this.board.call("voice", { name: item.id });
+        res = await this.board.call("voice", this.voiceOn(item.id) ? { on: 0 } : { name: item.id });
       }
     } else {
       return;
     }
-    this.problem = res.ok || res.problem === "error" ? null : res.problem;
+    this.noteResult(res);
     await this.tick();
   }
 
@@ -603,7 +602,7 @@ export class Plugin {
 
   currentPage(scope = "*", total) {
     const cur = this.pages.get(scope) || 0;
-    return Math.max(0, Math.min(total - 1, cur));
+    return clamp(cur, 0, total - 1);
   }
 
   slotSound(settings) {
@@ -614,6 +613,20 @@ export class Plugin {
     const total = Math.max(1, Math.ceil(list.length / size));
     const page = this.currentPage(scope, total);
     return list[page * size + (slot - 1)] || null;
+  }
+
+  // what a volume dial controls: its name, level (0-200 %) and whether it's muted
+  volumeOf(settings) {
+    const target = settings.target || "sounds";
+    if (target === "radio") {
+      const r = this.status?.radio;
+      return { title: "Radio", value: Number(r?.volume ?? 100), muted: !r?.on };
+    }
+    if (target === "app") {
+      const app = this.findApp(settings.app);
+      return { title: app?.name || settings.app || "App", value: Number(app?.volume ?? 100), muted: !app?.sending };
+    }
+    return { title: "Sounds", value: Number(this.status?.volume ?? 100), muted: this.status?.live === false };
   }
 
   readFxValue(param) {
@@ -640,11 +653,25 @@ export class Plugin {
     if (!key) return;
     const { action, settings } = key;
 
-    if (action === DIAL_VOLUME || action === DIAL_FX || action === DIAL_BROWSE) {
+    if (DIALS.has(action)) {
       this.drawDial(context, key);
       return;
     }
 
+    const look = await this.lookOf(action, settings);
+    this.show(context, key, look);
+  }
+
+  // an action key's card from Onion Board, or a plain picture + title when it can't draw one
+  async controlLook(ctrl, active, label, sub = "") {
+    const card = await this.controlCard(ctrl, active, label, sub);
+    return card
+      ? { image: card, title: "" }
+      : { image: controlImage({ active, problem: this.problem }), title: keyTitle(label) };
+  }
+
+  // what a key should show now: { image, title, state }
+  async lookOf(action, settings) {
     const look = {};
     if (action === PLAY || action === SLOT) {
       const sound = action === SLOT ? this.slotSound(settings) : this.sounds.get(settings.sound);
@@ -685,109 +712,41 @@ export class Plugin {
     } else if (action === VOICE) {
       const isRandom = settings.mode === "random";
       const label = isRandom ? "Random voice" : (settings.voice || "Voice");
-      const active = !isRandom && Boolean(this.status?.voice)
-        && String(this.status?.voice_name || "").toLowerCase() === String(settings.voice || "").toLowerCase();
+      const active = !isRandom && this.voiceOn(settings.voice);
       const sub = Number(settings.seconds) > 0 ? `${settings.seconds}s` : (active ? "Active" : "");
-      const card = await this.controlCard("voice_pick", active, label, sub);
-      look.image = card || controlImage({ active, problem: this.problem });
-      look.title = card ? "" : keyTitle(label);
+      return this.controlLook("voice_pick", active, label, sub);
     } else if (action === SAY) {
       const mode = settings.mode || "text";
-      const label = mode === "clipboard" ? "Say clipboard"
-        : mode === "again" ? "Say again"
-        : mode === "stop" ? "Stop TTS"
-        : (settings.label || settings.text || "Say");
-      const card = await this.controlCard("say", false, label, mode === "text" ? "TTS" : "");
-      look.image = card || controlImage({ problem: this.problem });
-      look.title = card ? "" : keyTitle(label);
+      const label = { clipboard: "Say clipboard", again: "Say again", stop: "Stop TTS" }[mode]
+        || settings.label || settings.text || "Say";
+      return this.controlLook("say", false, label, mode === "text" ? "TTS" : "");
     } else if (action === CONTROL) {
-      const kind = settings.kind || "last";
-      let ctrl = "last";
-      let label = "Play last";
-      let sub = "";
-      let active = false;
-      if (kind === "replay") {
-        ctrl = "replay";
-        label = "Instant replay";
-      } else if (kind === "category") {
-        ctrl = "category";
-        const target = settings.category ?? "next";
-        if (target === "next") label = "Next category";
-        else if (target === "prev") label = "Prev category";
-        else {
-          label = target || "All sounds";
-          active = this.problem === null && (this.status?.category || "") === target;
-        }
-      } else if (kind === "mode") {
-        ctrl = "mode";
-        const m = settings.mode || "game";
-        const found = this.simples.find((s) => s.key === m) || this.modes.find((s) => s.key === m);
-        label = found?.label || m;
-        active = this.problem === null && (this.status?.simple === m || this.status?.mode === m);
-      } else if (kind === "queue_cat") {
-        ctrl = "queue";
-        label = settings.category ? `Queue ${settings.category}` : "Queue category";
-        sub = settings.shuffle ? "Shuffle" : "";
-      } else if (kind === "queue_clear") {
-        ctrl = "queue";
-        const qn = this.status?.queue?.length || 0;
-        label = "Clear queue";
-        sub = qn > 0 ? `${qn} queued` : "";
-        active = qn > 0;
-      }
-      const card = await this.controlCard(ctrl, active, label, sub);
-      look.image = card || controlImage({ active, problem: this.problem });
-      look.title = card ? "" : keyTitle(label);
+      return this.controlKeyLook(settings);
     } else if (action === FX) {
       const mode = settings.mode || "preset";
-      let ctrl = "fx";
-      let label = "FX";
-      let sub = "";
-      let active = false;
-      if (mode === "reset") {
-        ctrl = "reset";
-        label = "Reset FX";
-      } else if (mode === "setup") {
+      if (mode === "reset") return this.controlLook("reset", false, "Reset FX");
+      if (mode === "setup") {
         const tab = settings.tab || "sounds";
-        label = settings.setup || "Voice combo";
-        sub = tab !== "sounds" ? tab : "";
-        active = Boolean(settings.setup && this.setupsOn?.[tab] === settings.setup);
-      } else {
-        label = settings.preset || "FX preset";
-        active = Boolean(settings.preset
-          && String(this.status?.preset || "").toLowerCase() === String(settings.preset).toLowerCase());
+        const active = Boolean(settings.setup && this.setupsOn?.[tab] === settings.setup);
+        return this.controlLook("fx", active, settings.setup || "Voice combo", tab !== "sounds" ? tab : "");
       }
-      const card = await this.controlCard(ctrl, active, label, sub);
-      look.image = card || controlImage({ active, problem: this.problem });
-      look.title = card ? "" : keyTitle(label);
+      const active = Boolean(settings.preset) && sameName(this.status?.preset, settings.preset);
+      return this.controlLook("fx", active, settings.preset || "FX preset");
     } else if (action === RADIO) {
       const mode = settings.mode || "station";
-      let label = "Radio";
-      let sub = "";
-      let active = false;
-      if (mode === "random") {
-        label = "Random radio";
-        sub = settings.list || "";
-      } else if (mode === "star") {
-        label = "Star station";
-        active = Boolean(this.status?.radio?.station?.fav);
-        sub = active ? "Starred" : "";
-      } else {
-        label = settings.stationName || "Radio station";
-        active = Boolean(this.status?.radio?.on && this.status?.radio?.station?.id === settings.station);
-        sub = active ? "Playing" : "";
+      const radio = this.status?.radio;
+      if (mode === "random") return this.controlLook("radio", false, "Random radio", settings.list || "");
+      if (mode === "star") {
+        const starred = Boolean(radio?.station?.fav);
+        return this.controlLook("radio", starred, "Star station", starred ? "Starred" : "");
       }
-      const card = await this.controlCard("radio", active, label, sub);
-      look.image = card || controlImage({ active, problem: this.problem });
-      look.title = card ? "" : keyTitle(label);
+      const active = Boolean(radio?.on && radio?.station?.id === settings.station);
+      return this.controlLook("radio", active, settings.stationName || "Radio station", active ? "Playing" : "");
     } else if (action === APP) {
       const app = this.findApp(settings.app);
-      const label = app?.name || settings.app || "App audio";
       const active = Boolean(app?.sending);
       const sub = app ? (app.running ? (active ? `${app.volume}%` : "Off") : "Closed") : "";
-      const card = await this.controlCard("app", active, label, sub);
-      look.image = card || controlImage({ active, problem: this.problem });
-      look.title = card ? "" : keyTitle(label);
+      return this.controlLook("app", active, app?.name || settings.app || "App audio", sub);
     } else if (action === PAGE) {
       const scope = settings.scope ?? "*";
       const total = this.totalPages(scope, settings.pageSize);
@@ -795,11 +754,44 @@ export class Plugin {
       const dir = settings.dir || "next";
       const label = dir === "prev" ? "Prev page" : dir === "set" ? `Page ${settings.page || 1}` : "Next page";
       const sub = `${cur + 1} / ${total}`;
-      const card = await this.controlCard("page", false, label, sub);
-      look.image = card || controlImage({ problem: this.problem });
-      look.title = card ? "" : `${label}\n${sub}`;
+      const out = await this.controlLook("page", false, label, sub);
+      if (out.title) out.title = `${label}\n${sub}`;
+      return out;
     }
+    return look;
+  }
 
+  // a Board control key: play last, instant replay, category, sound mode, queue
+  async controlKeyLook(settings) {
+    const kind = settings.kind || "last";
+    const ok = this.problem === null;
+    if (kind === "replay") return this.controlLook("replay", false, "Instant replay");
+    if (kind === "category") {
+      const target = settings.category ?? "next";
+      if (target === "next") return this.controlLook("category", false, "Next category");
+      if (target === "prev") return this.controlLook("category", false, "Prev category");
+      const active = ok && (this.status?.category || "") === target;
+      return this.controlLook("category", active, target || "All sounds");
+    }
+    if (kind === "mode") {
+      const m = settings.mode || "game";
+      const found = this.simples.find((s) => s.key === m) || this.modes.find((s) => s.key === m);
+      const active = ok && (this.status?.simple === m || this.status?.mode === m);
+      return this.controlLook("mode", active, found?.label || m);
+    }
+    if (kind === "queue_cat") {
+      const label = settings.category ? `Queue ${settings.category}` : "Queue category";
+      return this.controlLook("queue", false, label, settings.shuffle ? "Shuffle" : "");
+    }
+    if (kind === "queue_clear") {
+      const qn = this.status?.queue?.length || 0;
+      return this.controlLook("queue", qn > 0, "Clear queue", qn > 0 ? `${qn} queued` : "");
+    }
+    return this.controlLook("last", false, "Play last");
+  }
+
+  // send Stream Deck only what changed since the key was last drawn
+  show(context, key, look) {
     const before = this.shown.get(context) || {};
     if (look.image !== undefined && look.image !== before.image) {
       const payload = look.image === null ? { target: 0 } : { image: look.image, target: 0 };
@@ -821,21 +813,8 @@ export class Plugin {
     if (this.problem) {
       feedback = { title: "Onion Board", value: "Offline", indicator: { value: 0, bar_fill_c: "#5a5a66" } };
     } else if (action === DIAL_VOLUME) {
-      const target = settings.target || "sounds";
-      let title = "Sounds";
-      let val = Number(this.status?.volume ?? 100);
-      let muted = this.status?.live === false;
-      if (target === "radio") {
-        title = "Radio";
-        val = Number(this.status?.radio?.volume ?? 100);
-        muted = !this.status?.radio?.on;
-      } else if (target === "app") {
-        const app = this.findApp(settings.app);
-        title = app?.name || settings.app || "App";
-        val = Number(app?.volume ?? 100);
-        muted = !app?.sending;
-      }
-      const pct = Math.max(0, Math.min(100, Math.round((val / 200) * 100)));
+      const { title, value: val, muted } = this.volumeOf(settings);
+      const pct = clamp(Math.round((val / 200) * 100), 0, 100);
       feedback = {
         title,
         value: muted ? `Muted (${val}%)` : `${val}%`,
@@ -845,7 +824,7 @@ export class Plugin {
       const param = FX_KNOBS[settings.param] ? settings.param : "speed";
       const spec = FX_KNOBS[param];
       const val = this.readFxValue(param);
-      const pct = Math.max(0, Math.min(100, Math.round(((val - spec.lo) / (spec.hi - spec.lo)) * 100)));
+      const pct = clamp(Math.round(((val - spec.lo) / (spec.hi - spec.lo)) * 100), 0, 100);
       const changed = Math.abs(val - spec.def) > 0.001;
       feedback = {
         title: spec.label,
@@ -862,8 +841,7 @@ export class Plugin {
       if (item) {
         if (target === "categories") active = (this.status?.category || "") === item.id;
         else if (target === "stations") active = this.status?.radio?.on && this.status?.radio?.station?.id === item.id;
-        else active = Boolean(this.status?.voice)
-          && String(this.status?.voice_name || "").toLowerCase() === item.id.toLowerCase();
+        else active = this.voiceOn(item.id);
       }
       feedback = {
         title: `${title} ${items.length ? `${idx + 1}/${items.length}` : ""}`.trim(),

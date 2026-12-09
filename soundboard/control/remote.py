@@ -177,19 +177,23 @@ def _network_refusal(host: str) -> str:
 # every endpoint, in the order they're listed (the 404 answer, /api/help, the
 # setup prompt and Settings all read this)
 ENDPOINTS = {
-    "status": "version, what's playing and what's queued, the category showing, live / "
+    "status": "version, what's playing (playing_progress: how far each is, 0-1) and what's "
+              "queued, the category showing, live / "
               "voice (and which voice) / voices_on (what's changing your mic: fx, ai, lang) / "
               "setup_ok (false: others can't hear your sounds yet) / mic / hear / hotkeys / "
-              "mic_gate / volume, the live speed and effects, the sound mode, the radio",
+              "mic_gate / alerts_on / chat_on / volume, the live speed and effects, the "
+              "sound mode, the radio",
     "sounds": "every sound: [{id, name, hotkey, categories, color, playing, volume (%), "
               "loop, press (what pressing does), plays, duration (s), effects, look (changes "
               "when its key_image would)}]; "
               "?q=horn keeps the names holding that, ?category=Chill one category's",
     "categories": "the category names",
     "key_image": "a sound's pad as a picture for a Stream Deck key, drawn as on the board: "
-                 "?id=… or ?name=…, &playing=1 lit up (default: as it is now), &size=72-288 "
-                 "px (144); answers {id, look, image: a data:image/png URL}. ?control=stop / "
-                 "random / live / voice / mic / hotkeys [&on=1|0] draws that key instead "
+                 "?id=… or ?name=…, &playing=1 lit up (default: as it is now), &progress=0-1 "
+                 "how far it has played, &size=72-288 px (144); answers {id, look, image: a "
+                 "data:image/png URL}. ?control=stop / random / live / voice / mic / hotkeys "
+                 "/ … (a wrong one lists them all) [&on=1|0] draws that key instead, with "
+                 "&label= / &sub= (the text under it) / &color=#rrggbb to change it "
                  "(status's keys changes when those would)",
     "play": "play one sound: ?name=Airhorn (exact name, any case) or ?id=…",
     "stop": "stop one sound (?name= or ?id=); with neither, stop everything",

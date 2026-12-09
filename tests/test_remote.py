@@ -624,6 +624,15 @@ def test_key_image_draws_stop_random_and_the_switches_as_cards_too(qapp, window)
     assert d("key_image", control="hotkeys")[1]["on"] is False
     assert d("key_image", control="nope")[0] == 404
     assert d("key_image", control="mic", on="maybe") == (400, remote.BAD_ON)
+    plain = d("key_image", control="queue", on="0")[1]["image"]
+    labelled = d("key_image", control="queue", on="0", label="Chill", sub="2 queued")[1]
+    assert labelled["image"] != plain
+    assert d("key_image", control="queue", on="0", color="#12ab34")[1]["image"] != plain
+    assert d("key_image", control="queue", on="0", color="red;x")[1]["image"] == plain  # ignored
+    sid = d("sounds")[1][0]["id"]
+    half = d("key_image", id=sid, playing="1", progress="0.5")[1]["image"]
+    assert half != d("key_image", id=sid, playing="1")[1]["image"]
+    assert d("key_image", id=sid, playing="1", progress="nope")[0] == 200
     w.cfg.theme = "Light" if w.cfg.theme != "Light" else "Dark"
     assert d("status")[1]["keys"] != tag               # a plugin draws them again
 

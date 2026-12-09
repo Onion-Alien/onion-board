@@ -237,6 +237,19 @@ def dispatch_queue(mw: MainWindow, params: dict) -> tuple[int, object]:
     return 200, {"playing" if now else "queued": m.id, "name": m.name, **queue_state(mw)}
 
 
+def switches(mw: MainWindow) -> dict[str, bool]:
+    """Whether each on/off control key (keyimage.CONTROLS) is on right now."""
+    r = radio_state(mw)
+    playing = mw.engine.playing()
+    return {"live": bool(mw.engine.sending), "voice": mw.voice.fx.btn_power.isChecked(),
+            "mic": bool(mw.cfg.mic_enabled), "hotkeys": bool(mw.hkctl.hotkeys_on),
+            "hear": bool(mw.engine.mic_check), "mic_gate": bool(mw.cfg.mic_gate),
+            "pause": bool(playing) and all(p for _, p in playing.values()),
+            "radio": bool(r.get("on")), "radio_live": bool(r.get("live")),
+            "radio_hear": bool(r.get("hear")), "alerts": streamapi.alerts_on(mw),
+            "chat": bool(streamapi.chat_rules(mw).get("on", True))}
+
+
 def key_image(mw: MainWindow, params: dict, sounding: list[str]) -> tuple[int, object]:
     from soundboard.control import keyimage
 
@@ -249,15 +262,7 @@ def key_image(mw: MainWindow, params: dict, sounding: list[str]) -> tuple[int, o
     if kind:
         if kind not in keyimage.CONTROLS:
             return 404, {"error": "no such control", "controls": list(keyimage.CONTROLS)}
-        r = radio_state(mw)
-        playing_map = mw.engine.playing()
-        now = {"live": bool(mw.engine.sending), "voice": mw.voice.fx.btn_power.isChecked(),
-               "mic": bool(mw.cfg.mic_enabled), "hotkeys": bool(mw.hkctl.hotkeys_on),
-               "hear": bool(mw.engine.mic_check), "mic_gate": bool(mw.cfg.mic_gate),
-               "pause": bool(playing_map) and all(p for _, p in playing_map.values()),
-               "radio": bool(r.get("on")), "radio_live": bool(r.get("live")),
-               "radio_hear": bool(r.get("hear")), "alerts": streamapi.alerts_on(mw),
-               "chat": bool(streamapi.chat_rules(mw).get("on", True))}
+        now = switches(mw)
         on = on_value(params, now.get(kind, False)) if params.get("on") else now.get(kind, False)
         if on is None:
             return 400, BAD_ON
