@@ -728,7 +728,7 @@ class Child:
         return round((time.perf_counter() - t0) * 1000, 1)
 
     def sc_shown_after_rest(self):
-        """Shown again after tray_rested gave its memory back: pages read back."""
+        """Shown again after idle_end's long stay in the tray."""
         return self.sc_shown_again()
 
     def sc_import_sounds(self):
@@ -1284,19 +1284,6 @@ class Child:
 
     def sc_idle_end(self):
         self.w.hide()
-        self.run_for(self.secs)
-        return {"memory_parts": self.memory_parts()}
-
-    def sc_tray_rested(self):
-        """In the tray past memtrim.AFTER_S: memory given back to Windows."""
-        self.w.hide()
-        tick = self.w.tickctl
-        try:
-            from soundboard.core import memtrim
-            self.run_until(lambda: getattr(tick, "_given_back", False),
-                           memtrim.AFTER_S + 5, 0.25)
-        except ImportError:   # (a checkout from before it)
-            self.run_for(35.0)
         self.run_for(self.secs)
         return {"memory_parts": self.memory_parts()}
 
