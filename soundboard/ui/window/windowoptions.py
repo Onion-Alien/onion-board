@@ -55,6 +55,9 @@ class WindowOptions(WindowParts):
         if attr == "organize_by_source":   # where new sounds' files go
             from soundboard.sounds import files
             files.ORGANIZE_BY_SOURCE = bool(v)
+        if attr == "own_folders":
+            from soundboard.sounds import files
+            files.OWN_FOLDERS = set(v)
         if quiet:
             self._save_quietly()
         else:

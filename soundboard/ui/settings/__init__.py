@@ -48,6 +48,16 @@ class Built:
     btn_ffmpeg: Any
     copy_local_sounds: Any
     organize_by_source: Any
+    organize_flat: Any
+    own_folders: Any
+    own_folders_box: Any
+    library_buttons: Any
+    library_folder: Any
+    library_change: Any
+    library_default: Any
+    library_bar: Any
+    library_stop: Any
+    library_words: Any
     count_dialog: Any
     count_eye: Any
     data_folder: Any

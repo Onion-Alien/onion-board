@@ -134,9 +134,25 @@ def test_organize_by_source_toggle_applies_and_survives_reload(window):  # noqa:
     from soundboard.sounds import files
     d = window.setctl.open_settings("storage")
     assert d.organize_by_source.isChecked() and files.ORGANIZE_BY_SOURCE   # on by default
-    d.organize_by_source.setChecked(False)
+    d.organize_flat.setChecked(True)
     assert not window.cfg.organize_by_source and not files.ORGANIZE_BY_SOURCE
     assert not library.Config.from_raw(window.cfg.to_raw()).organize_by_source
     d.organize_by_source.setChecked(True)
     assert window.cfg.organize_by_source and files.ORGANIZE_BY_SOURCE
+    window.setctl.close_settings()
+
+
+def test_all_in_one_folder_with_a_source_ticked_keeps_that_folder(window):  # noqa: F811
+    from soundboard.sounds import files
+    d = window.setctl.open_settings("storage")
+    assert not d.own_folders_box.isVisibleTo(d)   # only under "All in one folder"
+    d.organize_flat.setChecked(True)
+    assert d.own_folders_box.isVisibleTo(d)
+    d.own_folders["YouTube"].setChecked(True)
+    assert window.cfg.own_folders == ["YouTube"]
+    assert files.home("YouTube") == "YouTube" and files.home("TikTok") == ""
+    assert library.Config.from_raw(window.cfg.to_raw()).own_folders == ["YouTube"]
+    d.own_folders["YouTube"].setChecked(False)
+    d.organize_by_source.setChecked(True)
+    assert files.home("TikTok") == "TikTok"
     window.setctl.close_settings()
