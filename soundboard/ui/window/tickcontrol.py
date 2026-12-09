@@ -141,6 +141,7 @@ class TickControl(Controller):
             mw.mic_meter.set_level(0.0)
             if not mw.isVisible():   # to the tray: the pads' pictures are made again
                 thumbs.trim()          # from their small files when it's back
+                mw.resourcectl.idle_soon()   # the rest, if it stays hidden
 
     def tick(self):
         mw = self.mw

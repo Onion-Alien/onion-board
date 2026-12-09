@@ -23,6 +23,7 @@ from soundboard.sounds import paths, thumbs
 from soundboard.ui.kit import busy, fit, icons, worker
 from soundboard.ui.kit.panel import card, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
+from soundboard.ui.voice import art
 from soundboard.ui.window import tabcontrol
 from soundboard.ui.window.controller import Controller
 
@@ -133,6 +134,12 @@ class ResourceControl(Controller):
         self.library: tuple[int | None, float] | None = None   # (bytes, when measured)
         self._timer = QTimer(self, singleShot=True)
         self._timer.timeout.connect(self._auto_release)
+        # The UI part of a release, on by default (Auto-release is off by default): a
+        # tab left, or the window hidden, this long frees the tabs and pictures nobody
+        # is looking at. Sounds stay awake: one put to sleep is slow to play first.
+        self._idle = QTimer(self, singleShot=True)
+        self._idle.setInterval(int(tabcontrol.DROP_AFTER_S * 1000))
+        self._idle.timeout.connect(self.idle_release)
         self._work_done.connect(self._on_work_done)
         self.released.connect(self._finished)
 
@@ -175,6 +182,27 @@ class ResourceControl(Controller):
             return
         self.release_ram(auto=True)
 
+    def idle_soon(self):
+        """A tab was left or the window hidden: idle_release once nothing else changes
+        for tabcontrol.DROP_AFTER_S."""
+        if not self.mw._shut_down:
+            self._idle.start()
+
+    def idle_release(self):
+        """Free what's out of sight without touching sounds: built tabs left a while ago
+        (drop_idle_tabs skips one playing, recording or voting), closed dialogs kept for
+        reuse, and cached pictures. Each is made again when next needed."""
+        mw = self.mw
+        if mw._shut_down or self.releasing:
+            return
+        dropped = mw.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S)
+        mw.setctl._drop_spare_dialogs()
+        thumbs.trim()
+        art.release()
+        QPixmapCache.clear()
+        log.info("Idle release: pictures and closed dialogs let go%s",
+                 f", {', '.join(dropped)} tab(s) back to their circle" if dropped else "")
+
     def release_ram(self, auto: bool = False):
         mw = self.mw
         if mw._shut_down or self.releasing:
@@ -201,6 +229,7 @@ class ResourceControl(Controller):
         thumbs.trim()             # pad pixmaps: rebuilt from small files on paint
         QPixmapCache.clear()
         mw.setctl._drop_spare_dialogs()   # closed Settings / Edit sound: rebuilt if opened again
+        art.release()             # voice pictures: read again when next drawn
         # Store, Radio and Pocket out of sight: made again when opened (an automatic
         # release, only ones left a while ago)
         mw.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S if auto else 0.0)

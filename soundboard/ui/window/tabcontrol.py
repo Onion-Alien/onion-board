@@ -64,7 +64,8 @@ MIN_LOADING_S = 0.4
 # way they were first made, when next opened.
 DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab"}
 # ...an automatic release only drops one left at least this long ago (a manual one,
-# any): one used now and then isn't made again every few minutes
+# any): one used now and then isn't made again every few minutes. The idle release
+# (ResourceControl.idle_release) runs this long after a tab is left or the window hidden
 DROP_AFTER_S = 600.0
 
 TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
@@ -470,6 +471,8 @@ class TabControl(Controller):
         if self._shown_key:
             self._left_at[self._shown_key] = time.monotonic()
         self._shown_key = TAB_KEYS[i] if 0 <= i < len(TAB_KEYS) else ""
+        if (res := getattr(self.mw, "resourcectl", None)) is not None:
+            res.idle_soon()   # dropped once it's been left DROP_AFTER_S
 
     def drop_idle_tabs(self, left_for: float = 0.0) -> list[str]:
         """Release RAM: each built Store, Radio and Pocket tab that isn't the one open
