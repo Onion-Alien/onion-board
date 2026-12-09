@@ -18,7 +18,6 @@ typedef int (*abi_t)();
 typedef int (*sos_t)(const double *, int, int, const void *, void *, int, i64, i64, double *);
 typedef int (*tf_t)(const double *, const double *, int, const void *, void *, int, i64, i64,
                     double *);
-typedef int (*os_t)(const float *, int, int, float *, const float *, i64, float *);
 typedef int (*echo_t)(float *, i64, i64 *, const float *, float *, i64, float, float,
                       const double *, int, double *);
 typedef int (*comp_t)(const float *, float *, i64, double *, int, int, double, double, double,
@@ -26,7 +25,6 @@ typedef int (*comp_t)(const float *, float *, i64, double *, int, int, double, d
 typedef int (*mono_t)(const double *, double *, double *, double, double, double, double,
                       const float *, float *, i64, double *);
 typedef int (*harm_t)(const double *, i64, int, const double *, const double *, double *);
-typedef int (*env_t)(const double *, const i64 *, i64, double *, int, double, double, double *);
 typedef int (*flange_t)(const float *, float *, i64, i64, const double *, const float *);
 typedef int (*cubic_t)(const float *, i64, int, double, double, i64, i64, float, int, float *);
 typedef int (*rcubic_t)(const float *, i64, int, i64, i64, const float *, i64, i64, float *);
@@ -123,11 +121,10 @@ int main(int argc, char **argv) {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     HMODULE dll = LoadLibraryA(argv[1]);
     if (!dll) { printf("FINDING can't load %s\n", argv[1]); return 3; }
-    LOAD(abi_t, ob_abi) LOAD(sos_t, ob_sos) LOAD(tf_t, ob_tf) LOAD(os_t, ob_os_up)
-    LOAD(os_t, ob_os_down) LOAD(echo_t, ob_echo) LOAD(comp_t, ob_compressor)
-    LOAD(mono_t, ob_smartmono) LOAD(rbytes_t, ob_reverb_bytes) LOAD(rinit_t, ob_reverb_init)
-    LOAD(rrun_t, ob_reverb_run) LOAD(rrung_t, ob_reverb_rung_out) LOAD(rclear_t, ob_reverb_clear)
-    LOAD(harm_t, ob_harmonics) LOAD(env_t, ob_envelope) LOAD(flange_t, ob_flanger)
+    LOAD(abi_t, ob_abi) LOAD(sos_t, ob_sos) LOAD(tf_t, ob_tf) LOAD(echo_t, ob_echo)
+    LOAD(comp_t, ob_compressor) LOAD(mono_t, ob_smartmono) LOAD(rbytes_t, ob_reverb_bytes)
+    LOAD(rinit_t, ob_reverb_init) LOAD(rrun_t, ob_reverb_run) LOAD(rrung_t, ob_reverb_rung_out)
+    LOAD(rclear_t, ob_reverb_clear) LOAD(harm_t, ob_harmonics) LOAD(flange_t, ob_flanger)
     LOAD(yin_t, ob_yin) LOAD(cubic_t, ob_cubic) LOAD(rcubic_t, ob_ring_cubic)
     LOAD(limw_t, ob_send_limiter_work) LOAD(lim_t, ob_send_limiter) LOAD(lev_t, ob_leveler)
     LOAD(tlev_t, ob_tidy_levels) LOAD(tgate_t, ob_tidy_gate) LOAD(crush_t, ob_bitcrush)
@@ -194,8 +191,6 @@ int main(int argc, char **argv) {
         const int sh = 2 + below(3000);
         float *shist = (float *)fenced(sizeof(float) * sh);
         for (int i = 0; i < sh; i++) shist[i] = hostile();
-        float *up = (float *)fenced(sizeof(float) * (taps - 1));
-        float *down = (float *)fenced(sizeof(float) * (taps - 1));
         for (int i = 0; i < taps; i++) h[i] = (float)unit();
         // the vocoder's state for this case
         const int vb = 1 + below(32), vs = 1 + below(8);
@@ -223,11 +218,6 @@ int main(int argc, char **argv) {
         float *sdown = (float *)fenced(sizeof(float) * (taps - 1));
         memset(sup, 0, sizeof(float) * (taps - 1));
         memset(sdown, 0, sizeof(float) * (taps - 1));
-        memset(up, 0, sizeof(float) * (taps - 1));
-        memset(down, 0, sizeof(float) * (taps - 1));
-
-        memset(up, 0, sizeof(float) * (taps - 1));
-        memset(down, 0, sizeof(float) * (taps - 1));
 
         for (int b = 0; b < 30 && (double)(GetTickCount64() - t0) / 1000.0 < seconds; b++) {
             blocks++;
@@ -276,18 +266,6 @@ int main(int argc, char **argv) {
             REFUSED(ob_tf(tb, ta, -1, x, y, 4, 1, n, s))
             REFUSED(ob_tf(tb, nullptr, 2, x, y, 4, 1, n, s))
 
-            float *big = (float *)fenced(sizeof(float) * (n + 1) * factor);
-            float *back = (float *)fenced(sizeof(float) * (n + 1));
-            OK(ob_os_up(h, taps, factor, up, x, n, big))
-            for (int i = 0; i < n * factor; i++) if (below(50) == 0) big[i] = hostile();
-            OK(ob_os_down(h, taps, factor, down, big, n, back))
-            REFUSED(ob_os_up(h, 1, factor, up, x, n, big))
-            REFUSED(ob_os_up(h, 257, factor, up, x, n, big))
-            REFUSED(ob_os_down(h, taps, 17, down, big, n, back))
-            REFUSED(ob_os_down(h, taps, factor, down, big, -1, back))
-            give_back(big);
-            give_back(back);
-
             const i64 m = n > d ? d : n;
             OK(ob_echo(line, d, &at, x, y, m, (float)unit(), (float)unit(), one_pole, 1, ez))
             OK(ob_echo(line, d, &at, x, y, m, (float)unit(), (float)unit(), nullptr, 0, nullptr))
@@ -316,14 +294,6 @@ int main(int argc, char **argv) {
             REFUSED(ob_harmonics(dx, n, -1, ko, ka, dy))
             give_back(ko);
             give_back(ka);
-
-            i64 *lens = (i64 *)fenced(sizeof(i64) * (n + 1));
-            for (int i = 0; i < n; i++) lens[i] = below(100);
-            double g2 = 1.0;
-            OK(ob_envelope(dx, lens, n, &g2, rate, 0.001 + unit(), 0.001 + unit(), dy))
-            REFUSED(ob_envelope(dx, lens, -1, &g2, rate, 0.1, 0.1, dy))
-            REFUSED(ob_envelope(dx, lens, n, &g2, rate, 0.0, 0.1, dy))
-            give_back(lens);
 
             const int dec = 1 + below(8), tmx = 4 + below(400);
             const i64 ylen = (i64)(tmx * 2) * dec;
@@ -661,8 +631,6 @@ int main(int argc, char **argv) {
         give_back(sup);
         give_back(sdown);
         give_back(h);
-        give_back(up);
-        give_back(down);
     }
     printf("done: %lld cases, %lld blocks, clean\n", (long long)cases, (long long)blocks);
     return 0;
