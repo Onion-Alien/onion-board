@@ -115,3 +115,24 @@ def test_a_picture_that_cant_be_read_draws_as_nothing(qapp, art_dir):
     assert ic is not None
     assert not ic.pixmap(24, 24).isNull()   # an empty picture, no crash
     assert not art.exists("voice-robot")    # known now: the menus leave it out
+
+
+def test_a_picture_is_kept_once_per_size_and_let_go_on_release(qapp, art_dir, monkeypatch):
+    """A voice picture looks the same in every state: one pixmap per size, not one per
+    size, mode and state. A release lets the full-size picture go; it's read again."""
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QIcon
+    _png(art_dir, "voice-robot")
+    ic = art.icon("voice-robot")
+    drawn = []
+    real = art.pixmap
+    monkeypatch.setattr(art, "pixmap", lambda key, px: drawn.append(px) or real(key, px))
+    for mode in (QIcon.Mode.Normal, QIcon.Mode.Disabled, QIcon.Mode.Selected, QIcon.Mode.Active):
+        for state in (QIcon.State.Off, QIcon.State.On):
+            assert not ic.pixmap(QSize(32, 32), 1.0, mode, state).isNull()
+    assert drawn == [32]
+    assert "voice-robot" in art._images
+    art.release()
+    assert not art._images and not art._icons
+    assert art.exists("voice-robot")
+    assert not art.icon("voice-robot").pixmap(24, 24).isNull()   # read again

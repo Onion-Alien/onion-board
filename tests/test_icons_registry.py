@@ -73,3 +73,20 @@ def test_registering_an_icon_never_scans_the_others(qapp, monkeypatch):
     assert all(btn in icons._applied for btn in buttons)
     icons.recolor(buttons[0], "accent")
     assert icons._applied[buttons[0]][1] == "accent"
+
+
+def test_padded_icons_come_from_the_cache(qapp):
+    """A button paints its icon on every repaint: an icon with a pad was made into a
+    wider pixmap (a new one and a painter) each time."""
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QIcon
+
+    ic = icons.icon("play", pad=6)
+    a = ic.pixmap(QSize(24, 18), 1.25, QIcon.Mode.Normal, QIcon.State.Off)
+    b = ic.pixmap(QSize(24, 18), 1.25, QIcon.Mode.Normal, QIcon.State.Off)
+    assert a.cacheKey() == b.cacheKey()   # the same pixels, not drawn again
+    assert a.width() == round(24 * 1.25)
+    c = ic.pixmap(QSize(24, 18), 1.0, QIcon.Mode.Normal, QIcon.State.Off)
+    assert c.cacheKey() != a.cacheKey() and c.width() == 24
+    d = ic.pixmap(QSize(24, 18), 1.25, QIcon.Mode.Disabled, QIcon.State.Off)
+    assert d.cacheKey() != a.cacheKey()   # another state: its own colour

@@ -89,7 +89,8 @@ def file_icon(path: Path) -> QIcon | None:
     """A picture file as a rounded-square icon, like the art's, or None."""
     if _file_image(path) is None:
         return None
-    return icons.sharp_icon(lambda px, _mode, _state: file_pixmap(path, px) or QPixmap())
+    return icons.sharp_icon(lambda px, _mode, _state: file_pixmap(path, px) or QPixmap(),
+                            uniform=True)
 
 
 def file_pixmap(path: Path, size: int) -> QPixmap | None:
@@ -121,7 +122,8 @@ def icon(key: str) -> QIcon | None:
     if not exists(key):
         return None
     if key not in _icons:   # drawn at the exact size shown (sharp on scaled screens)
-        _icons[key] = icons.sharp_icon(lambda px, _mode, _state: pixmap(key, px) or _blank(px))
+        _icons[key] = icons.sharp_icon(lambda px, _mode, _state: pixmap(key, px) or _blank(px),
+                                       uniform=True)
     return _icons[key]
 
 
@@ -170,7 +172,7 @@ def random_icon() -> QIcon:
     if pic is not None:
         return pic
     if "dice" not in _icons:
-        _icons["dice"] = icons.sharp_icon(lambda px, _mode, _state: _dice(px))
+        _icons["dice"] = icons.sharp_icon(lambda px, _mode, _state: _dice(px), uniform=True)
     return _icons["dice"]
 
 
@@ -200,13 +202,22 @@ def _mystery(size: int) -> QPixmap:
 def mystery_icon() -> QIcon:
     """For a voice tile without a picture of its own (yet)."""
     if "mystery" not in _icons:
-        _icons["mystery"] = icons.sharp_icon(lambda px, _mode, _state: _mystery(px))
+        _icons["mystery"] = icons.sharp_icon(lambda px, _mode, _state: _mystery(px), uniform=True)
     return _icons["mystery"]
 
 
 def first(*keys: str) -> str:
     """The first of `keys` that has a picture ("" if none do)."""
     return next((k for k in keys if k and exists(k)), "")
+
+
+def release():
+    """Let the pictures read so far go (Release RAM, the idle release): each is read
+    again from its file when next drawn. Tiles keep the icons they have, at the sizes
+    they drew; the full-size picture behind them is the big part."""
+    _images.clear()
+    _icons.clear()
+    _files.clear()
 
 
 def reload():
