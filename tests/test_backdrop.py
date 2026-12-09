@@ -618,7 +618,7 @@ def test_the_effects_play_on_the_ai_voice_with_the_voice_changer_off():
     """Only an AI voice on: Rain and Echo from the Effects pop-up are heard on it, the
     voice changer's own voice (Robot) isn't, and with both on they run once."""
     x = _voice(1.5)
-    effects = {"robot": {"on": True}, "extra_echo": {"on": True, "mix": 0.6},
+    effects = {"robot": {"on": True, "noise": 0}, "extra_echo": {"on": True, "mix": 0.6},
                "backdrop": {"on": True, "rain": 1.0}}
 
     def chain(enabled, effects, src=True):
