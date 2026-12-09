@@ -136,3 +136,34 @@ def test_idle_release_frees_the_ui_but_never_puts_sounds_to_sleep(window, monkey
     assert isinstance(w.store, taboff.TabLoading)   # back to its circle
     assert w.radio is radio                          # still playing
     assert "sleep" not in calls
+
+
+def test_putting_a_tab_back_in_never_moves_focus_to_the_side_bar(window):  # noqa: F811
+    """A tab let go by a release shows its circle when reopened; putting the made tab
+    in its place removed the circle, which held the focus, and Qt gave it to the side
+    bar's first button (a focus ring on Sounds while Community was open)."""
+    from PySide6.QtWidgets import QAbstractButton
+    w = window
+    w.show()
+    _built(w, "store")
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.activateWindow()
+    w.tabs.currentWidget().setFocus()
+    _wait(lambda: QApplication.focusWidget() is w.tabs.currentWidget())
+    before = QApplication.focusWidget()
+    for left_for in (0.0, tabcontrol.DROP_AFTER_S):   # Release RAM, then the idle one
+        if left_for:
+            _built(w, "store")
+            w.tabctl._left_at["store"] -= left_for + 1
+        assert "store" in w.tabctl.drop_idle_tabs(left_for)
+        QApplication.processEvents()
+        assert QApplication.focusWidget() is before   # the drop moves nothing
+    w.tabs.setCurrentIndex(TAB_INDEX["store"])
+    w.store.setFocus()   # the circle has the focus, as after a click on its tab
+    _wait(lambda: QApplication.focusWidget() is not None)
+    _wait(lambda: type(w.store).__name__ == "StoreTab", 15)
+    QApplication.processEvents()
+    focused = QApplication.focusWidget()
+    assert focused is not None and (focused is w.store or w.store.isAncestorOf(focused))
+    assert not isinstance(focused, QAbstractButton)
