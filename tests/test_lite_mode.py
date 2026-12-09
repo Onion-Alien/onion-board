@@ -175,7 +175,8 @@ def test_pad_hover_has_no_fade(qapp):
     lite.set_on(True)
     pad._fade_hover(True)
     assert pad._hover_k == 1.0
-    assert pad._hover_anim.state() != QAbstractAnimation.State.Running
+    from soundboard.ui.kit.pad import HoverFades
+    assert not HoverFades.get().running(pad)
     pad._fade_hover(False)
     assert pad._hover_k == 0.0
 

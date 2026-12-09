@@ -706,6 +706,25 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         v = m.volume if volume is None else volume
         return v * (m.level_gain if self.cfg.level_volumes else 1.0)
 
+    def _pad_relay(self):
+        """What every pad's clicks, keys and menu reach the window through."""
+        r = getattr(self, "_pad_signals", None)
+        if r is None:
+            from soundboard.ui.kit.pad import PadSignals   # (here: the imports are busy)
+            r = self._pad_signals = PadSignals(self)
+            r.activated.connect(self.playctl.clicked)
+            r.space.connect(self.playctl.space_pad)
+            r.chosen.connect(self.playctl.select)
+            r.pick.connect(self.selection.on_pick)
+            r.step.connect(self.grid.focus_step)
+            r.menu.connect(self.padctl.pad_menu)
+            r.nudge.connect(self.padctl.nudge_volume)
+            r.rename.connect(self.soundctl.rename_sound)
+            r.edit.connect(self.editctl.edit)
+            r.stop_render.connect(self.editctl.stop_render)
+            r.seen.connect(self.newctl.seen)
+        return r
+
     def _rebuild_pads(self):
         """Sync the pad widgets with cfg.sounds: keep the ones that still exist, create
         the new ones, drop the removed ones."""
@@ -725,17 +744,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             p = self.pads.get(m.id)
             if p is None:
                 p = Pad(m, self.cfg.pad_width)
-                p.activated.connect(self.playctl.clicked)
-                p.space.connect(self.playctl.space_pad)
-                p.chosen.connect(self.playctl.select)
-                p.pick.connect(self.selection.on_pick)
-                p.step.connect(self.grid.focus_step)
-                p.menu.connect(self.padctl.pad_menu)
-                p.nudge.connect(self.padctl.nudge_volume)
-                p.rename.connect(self.soundctl.rename_sound)
-                p.edit.connect(self.editctl.edit)
-                p.stop_render.connect(self.editctl.stop_render)
-                p.seen.connect(self.newctl.seen)
+                p.relay = self._pad_relay()   # (wired once for every pad, not per pad)
                 self.pads[m.id] = p
                 r = self.editctl.rendering(m.id)
                 if r is not None:   # (a new pad for a sound whose effects are rendering)
