@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import time
+from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QEvent, QMimeData, QRect, Qt, Signal
 from PySide6.QtGui import (QActionGroup, QColor, QDrag, QFont, QKeySequence, QPainter, QShortcut)
@@ -19,7 +20,6 @@ from soundboard.sounds.clipedit import LiveBuffer
 from soundboard.i18n import _
 from soundboard.audio.recorder import ArmedRecorder
 from soundboard.ui.kit import icons
-from soundboard.ui.apps.clipeditor import ClipEditor
 from soundboard.ui.kit.panel import CardGrid, HoverCard, VolumeControl, icon_button
 from soundboard.ui.apps.windowview import WindowView
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -35,6 +35,9 @@ from soundboard.ui.apps.applister import (  # noqa: F401
     saved_volume,
 )
 from soundboard.ui.apps.approwparts import AppRowParts
+
+if TYPE_CHECKING:
+    from soundboard.ui.apps.clipeditor import ClipEditor
 
 log = logging.getLogger(__name__)
 

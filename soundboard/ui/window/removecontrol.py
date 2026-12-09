@@ -14,7 +14,7 @@ import numpy as np
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog
 
-from soundboard.core import achievements, backup, trash
+from soundboard.core import achievements, trash
 from soundboard.sounds import library
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
@@ -169,6 +169,7 @@ class RemoveControl(Controller):
         (soundboard.core.trash), where they can still be brought back for a while."""
         # let go of their audio first: Windows won't delete a mapped cache file
         # (soundboard.audio.mapped) while an array still points into it
+        from soundboard.core import backup
         mw = self.mw
         done, self._removed = [(m, i) for m, i, _d in self._removed], []
         toastmod.close(mw, UNDO_KEY)   # (its on_close comes back here: nothing left)

@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from soundboard.core import backup
 from soundboard import otherboards
 from soundboard.i18n import _
 from soundboard.sounds.library import PAD_COLORS
@@ -43,7 +42,6 @@ from soundboard.ui.kit.panel import (
 from soundboard.ui.window.playbackcontrol import CHIPS_GAP
 from soundboard.ui.kit.playbutton import PlayButton
 from soundboard.ui.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
-from soundboard.ui.sounds.speedpitch import SpeedPitchButton
 from soundboard.ui.window.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
@@ -52,7 +50,6 @@ from soundboard.ui.kit.widgets import (
     SeekSlider,
     fit_placeholder,
 )
-from soundboard.ui.sounds.ytsearch import SearchResults
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.seek import TIME_WIDEST
 from soundboard.ui.kit.panellabels import steady_number
@@ -116,6 +113,9 @@ class SoundsPageBuild:
         mw: MainWindow
 
     def _build_sounds_page(self) -> QWidget:
+        from soundboard.ui.sounds.ytsearch import SearchResults
+        from soundboard.core import backup
+        from soundboard.ui.sounds.speedpitch import SpeedPitchButton
         mw = self.mw
         c = mw.cfg
         page = QWidget()

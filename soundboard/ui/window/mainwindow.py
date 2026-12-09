@@ -22,7 +22,7 @@ from soundboard.core import achievements, autostart, reset, trash
 from soundboard.sounds import library
 from soundboard import voicefx
 from soundboard.control import remote
-from soundboard.online import ffmpegget, net, netlog, tor
+from soundboard.online import ffmpegget, net, netlog
 from soundboard.mic import profiles
 from soundboard.online import quality
 from soundboard.core import usage
@@ -50,7 +50,6 @@ from soundboard.ui.window.languagecontrol import LanguageControl
 from soundboard.ui.window.tipcontrol import TipControl
 from soundboard.ui.window.hotkeycontrol import HotkeyControl
 from soundboard.ui.window.aboutcontrol import AboutControl
-from soundboard.ui.window.resourcemonitor import ResourceControl
 from soundboard.ui.window.enjoycontrol import EnjoyControl
 from soundboard.ui.window.themecontrol import ThemeControl
 from soundboard.ui.window.settingscontrol import SettingsControl
@@ -81,7 +80,6 @@ from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.settings import lite
 from soundboard.ui.window import livesize, responsive
 from soundboard.ui.window import sidebar  # noqa: F401  (tests read it here)
-from soundboard.ui.bun import splash
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.window import konami, mouseback
 from soundboard.ui.window.newsounds import NewSounds
@@ -174,6 +172,9 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     TOP_BARS = ("urgent_bar", "setup_bar", "ff_bar", "addon_bar")
 
     def __init__(self):
+        from soundboard.ui.bun import splash
+        from soundboard.ui.window.resourcemonitor import ResourceControl
+        from soundboard.online import tor
         super().__init__()
         self.netctl = NetControl(self)
         self.soundctl = SoundsControl(self)
@@ -883,6 +884,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         when Windows ends the session while the window is hidden in the tray. Each
         step runs even if an earlier one failed, so a held push-to-talk key is always
         let go and settings are always saved."""
+        from soundboard.online import tor
         if self._shut_down:
             return
         self._shut_down = True

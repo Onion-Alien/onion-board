@@ -32,11 +32,11 @@ from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sou
 from soundboard.ui.kit import modalframe, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.crashdialog import free_dialog, rehome_crash_reports
-from soundboard.ui.sounds.dialogs import EditDialog
 from soundboard.ui.sounds.editplayer import EditPlayer
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 
 if TYPE_CHECKING:
+    from soundboard.ui.sounds.dialogs import EditDialog
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)
@@ -307,6 +307,7 @@ class EditControl(Controller):
         return self.rendering(m.id) is not None
 
     def _new_editor(self, m: SoundMeta, tab: str) -> EditDialog:
+        from soundboard.ui.sounds.dialogs import EditDialog
         mw = self.mw
         d = EditDialog(m, mw.hotkeys, mw.playctl.preview, mw, tab=tab,
                        others=lambda: list(mw._meta.values()), pick_voice=self.pick_voice,
@@ -402,6 +403,7 @@ class EditControl(Controller):
 
     def pick_voice(self, voice: dict, parent=None, sound_name: str = "") -> dict | None:
         """Edit sound → Effects → Voice: the picker on `voice`; the new voice, or None."""
+        from soundboard.ui.sounds.dialogs import EditDialog
         from soundboard.ui.sounds.voicepicker import VoicePicker
         if not sound_name and isinstance(parent, EditDialog):
             sound_name = parent.name.text().strip() or parent.meta.name

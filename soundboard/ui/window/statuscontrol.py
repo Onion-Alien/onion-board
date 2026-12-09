@@ -20,7 +20,6 @@ from soundboard.online import net
 from soundboard.audio import engine as eng
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, icons, reveal
-from soundboard.ui.setup import audiorecovery
 from soundboard.ui.window import sidebar
 from soundboard.ui.window.alertcontrol import clean_mic_note
 from soundboard.ui.window.controller import Controller
@@ -178,6 +177,7 @@ class StatusControl(Controller):
         return "no-stream" if self.mw.engine.main_stream is None else "not-running"
 
     def _update_flow(self):
+        from soundboard.ui.setup import audiorecovery
         mw = self.mw
         e = mw.engine
         vm = self.virtual_mic
@@ -543,6 +543,7 @@ class StatusControl(Controller):
 
     def _show_route_status(self, state: str, cable_mic: bool, dev: str | None, step: str) -> str:
         """The status box off the mic route (on it: _show_mic_status). Gives its reason."""
+        from soundboard.ui.setup import audiorecovery
         mw = self.mw
         voice = bool(mw.cfg.mic_device) and mw.cfg.mic_enabled
         if mw._attaching and audiorecovery.taking_off(mw):
