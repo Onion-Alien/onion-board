@@ -151,6 +151,18 @@ class ImportControl(BackupImport, PackImport, Controller):
         self._folder_watch.directoryChanged.connect(lambda _p: self._loose_timer.start())
         self._loose_timer.start()
 
+    def rewatch_sounds_folder(self, old: Path):
+        """The sounds folder moved (Settings > Storage): watch the new one, and take in
+        the sound files already there."""
+        watch = getattr(self, "_folder_watch", None)
+        if watch is None:
+            self._watch_sounds_folder()
+            return
+        watch.removePath(str(old))
+        watch.addPath(str(library.SOUNDS_DIR))
+        self._loose_sizes, self._loose_empty = {}, {}
+        self._loose_timer.start()
+
     def _take_loose(self):
         """Import the sounds folder's loose files once they're done copying in (the
         same size on two looks in a row). The folder is listed on a thread (it can be

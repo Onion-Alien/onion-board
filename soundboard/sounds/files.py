@@ -54,15 +54,24 @@ def fingerprint(path: str) -> str:
 RECORDINGS = "Recordings"   # recorded clips, Replay, voice lines saved as sounds
 MY_SOUNDS = "My sounds"     # files added from the PC, other soundboards, old sounds
 DOWNLOADS = "Downloads"     # a link from a site not named in _SITES
-# Settings > Storage > "Organize sounds by source" (Config.organize_by_source), set by
-# the window: off, new sounds go straight into SOUNDS_DIR, no folder per source
+# Settings > Storage > Sounds folder (Config.organize_by_source, Config.own_folders), set
+# by the window: "All in one folder" puts new sounds straight into SOUNDS_DIR, except
+# for the sources ticked under it, which keep their own folder
 ORGANIZE_BY_SOURCE = True
+OWN_FOLDERS: set[str] = set()
 
 
 def home(folder: str) -> str:
     """The library folder a new sound goes in: `folder` ("YouTube"), or "" (the
-    sounds folder itself) when sounds aren't organized by source."""
-    return folder if ORGANIZE_BY_SOURCE else ""
+    sounds folder itself) when sounds aren't sorted by source and that one isn't ticked."""
+    return folder if ORGANIZE_BY_SOURCE or folder in OWN_FOLDERS else ""
+
+
+def source_folders() -> list[str]:
+    """Every folder a new sound can go in, the ones most people use first (the ticks
+    under "All in one folder")."""
+    sites = list(dict.fromkeys(_SITES.values()))
+    return [RECORDINGS, MY_SOUNDS, *sites, DOWNLOADS]
 _SITES = {"youtube.com": "YouTube", "youtu.be": "YouTube", "tiktok.com": "TikTok",
           "soundcloud.com": "SoundCloud", "instagram.com": "Instagram",
           "twitter.com": "X", "x.com": "X", "reddit.com": "Reddit", "redd.it": "Reddit",

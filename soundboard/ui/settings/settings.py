@@ -451,6 +451,8 @@ class SettingsDialog(QDialog, Built):
         dropdown items (tags stripped: some labels are rich text)."""
         bits = [card.property("search_words") or ""]
         for w in card.findChildren(QWidget):
+            if w.property("no_search"):   # a folder path: its letters aren't a setting
+                continue
             # a painted name (ThemeCard): only text, not a widget kept as `name`
             if isinstance(name := getattr(w, "name", None), str) and name:
                 bits.append(name)
