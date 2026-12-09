@@ -136,6 +136,7 @@ def _card(meta: SoundMeta, lit: bool, size: int,
           foot: str | None = None, progress: float = 0.0) -> tuple[QPixmap, str]:
     """The card as a pixmap, and its name as drawn (on two lines: a newline in it)."""
     from soundboard.control import midi
+    from soundboard.ui.kit import pad as padkit
     from soundboard.ui.kit import widgets
     from soundboard.ui.kit.hotkeypick import pretty_key
 
@@ -178,22 +179,27 @@ def _card(meta: SoundMeta, lit: bool, size: int,
 
     pad = KeyPad(meta, CARD)
     pad.shown = meta.name
-    radius = widgets.PAD_RADIUS
-    widgets.PAD_RADIUS = KEY_RADIUS   # the key's own curve (the corners outside: card colour)
+    radius = padkit.PAD_RADIUS   # pad.py draws with it (widgets only has a copy)
     try:
         pad.setFixedSize(CARD + 2 * EDGE, CARD + 2 * EDGE)
         pad.state = "ready"
-        if lit:
-            pad.progress = progress
-            pad.wash = FLASH
         pm = QPixmap(size, size)
         pm.setDevicePixelRatio(size / CARD)
         pm.fill(widgets.pad_colours()["card"])
         # no window background: a widget of its own paints the theme's behind it, and
-        # the corners outside the curve came out that dark instead of the card colour
-        pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=QWidget.RenderFlag.DrawChildren)
+        # the corners outside the curve came out that dark instead of the card colour.
+        # Under the curve's corners goes the card itself drawn square (one flat colour
+        # matched its gradient at the top only: the bottom corners looked cut square)
+        flags = QWidget.RenderFlag.DrawChildren
+        padkit.PAD_RADIUS = 0
+        pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=flags)
+        padkit.PAD_RADIUS = KEY_RADIUS   # the key's own curve
+        if lit:
+            pad.progress = progress
+            pad.wash = FLASH
+        pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=flags)
     finally:
-        widgets.PAD_RADIUS = radius
+        padkit.PAD_RADIUS = radius
         pad.deleteLater()
     return pm, pad.shown
 
