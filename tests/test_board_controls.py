@@ -1012,8 +1012,8 @@ def test_pad_keys_rename_edit_delete_and_find(window, monkeypatch, qapp, modal_a
     qapp.processEvents()
     assert pad.hasFocus()   # the keys carry on where they were
     edited = []
-    pad.edit.disconnect()   # (wired to the real Edit sound when the pad was made)
-    pad.edit.connect(edited.append)
+    w._pad_signals.edit.disconnect()   # (the board's pads all send through it)
+    w._pad_signals.edit.connect(edited.append)
     QTest.keyClick(pad, Qt.Key_Return, Qt.AltModifier)
     assert edited == ["s0"]
     asked = []
