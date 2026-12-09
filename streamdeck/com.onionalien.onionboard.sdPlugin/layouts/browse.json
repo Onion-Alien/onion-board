@@ -1,0 +1,21 @@
+{
+  "id": "com.onionalien.onionboard.browse",
+  "items": [
+    {
+      "key": "title",
+      "type": "text",
+      "rect": [14, 14, 172, 24],
+      "font": { "size": 15, "weight": 600 },
+      "alignment": "center",
+      "color": "#9d87ff"
+    },
+    {
+      "key": "value",
+      "type": "text",
+      "rect": [10, 44, 180, 40],
+      "font": { "size": 22, "weight": 700 },
+      "alignment": "center",
+      "color": "#ffffff"
+    }
+  ]
+}

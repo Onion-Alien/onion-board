@@ -3,7 +3,7 @@
   "Name": "Onion Board",
   "Version": "2.12.0.0",
   "Author": "OnionAlien",
-  "Description": "Play your Onion Board sounds from Stream Deck keys. Pick a sound from a list and its key lights up while it plays. Also: stop every sound, a random sound, and switches for Live / Muted, the voice changer, your mic and hotkeys. Needs Onion Board with Settings → Remote → Remote control on.",
+  "Description": "Full Stream Deck and Stream Deck+ control for Onion Board: play or queue sounds with live progress, dynamic auto-board pages, voice changer & TTS, live FX & combos, radio, app audio, switches, and tactile volume/speed/pitch/FX dials. Needs Onion Board with Settings → Remote → Remote control on.",
   "UUID": "com.onionalien.onionboard",
   "URL": "https://onionalien.com/onionboard/",
   "SupportURL": "https://github.com/Onion-Alien/onion-board/issues",
@@ -29,7 +29,7 @@
     {
       "UUID": "com.onionalien.onionboard.play",
       "Name": "Play sound",
-      "Tooltip": "Plays one of your sounds. The key shows its colour and lights up while it plays.",
+      "Tooltip": "Plays, toggles, holds, solos, or queues one of your sounds. Shows its pad card and lights up with live progress while it plays.",
       "Icon": "imgs/play",
       "Controllers": [
         "Keypad"
@@ -45,7 +45,7 @@
     {
       "UUID": "com.onionalien.onionboard.stop",
       "Name": "Stop all sounds",
-      "Tooltip": "Stops every sound that's playing.",
+      "Tooltip": "Stops every sound that's playing (and optionally clears the queue). Shows how many sounds are active.",
       "Icon": "imgs/stop",
       "Controllers": [
         "Keypad"
@@ -73,7 +73,7 @@
     {
       "UUID": "com.onionalien.onionboard.toggle",
       "Name": "Switch",
-      "Tooltip": "Turns Live / Muted, the voice changer, your mic or hotkeys on and off, and shows which it is.",
+      "Tooltip": "Toggles Live / Muted, Voice changer, My mic, Hear mic, Mic gate, Hotkeys, Pause, Radio, Chat commands, or Stream alerts.",
       "Icon": "imgs/toggle",
       "Controllers": [
         "Keypad"
@@ -91,6 +91,200 @@
           "Image": "imgs/toggle-off",
           "TitleAlignment": "bottom",
           "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.voice",
+      "Name": "Voice changer",
+      "Tooltip": "Picks a specific voice or a random voice, with optional timed duration and toggle-off.",
+      "Icon": "imgs/voice",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/voice-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.say",
+      "Name": "Say (TTS)",
+      "Tooltip": "Speaks a preset line, reads your clipboard, repeats the last line, or stops TTS.",
+      "Icon": "imgs/say",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/say-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.control",
+      "Name": "Board control",
+      "Tooltip": "Play last sound, save instant replay, switch category or sound mode, or manage the play queue.",
+      "Icon": "imgs/control",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/control-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.fx",
+      "Name": "Live FX & combos",
+      "Tooltip": "Applies a live FX preset, puts one of your saved voice combos on, or resets speed, pitch, and FX.",
+      "Icon": "imgs/fx",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/fx-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.radio",
+      "Name": "Radio",
+      "Tooltip": "Plays a favorite or recent radio station, picks a random station, or stars the one playing.",
+      "Icon": "imgs/radio",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/radio-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.app",
+      "Name": "App audio",
+      "Tooltip": "Toggles sending a program's sound (e.g. Spotify, Chrome) to others.",
+      "Icon": "imgs/app",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/app-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.slot",
+      "Name": "Dynamic sound slot",
+      "Tooltip": "Auto-populates with a pad from the active (or chosen) category and page, mirroring your Onion Board automatically.",
+      "Icon": "imgs/slot",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/play-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.page",
+      "Name": "Dynamic page",
+      "Tooltip": "Steps through pages of Dynamic sound slots and shows the current page number.",
+      "Icon": "imgs/page",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/page-key",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.dial-volume",
+      "Name": "Volume dial",
+      "Tooltip": "Stream Deck+ dial for Sounds volume, Radio volume, or a program's volume. Press to mute, tap screen to reset.",
+      "Icon": "imgs/dial-volume",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/bar.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust volume",
+          "Push": "Mute / unmute",
+          "Touch": "Reset to 100%"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/play-key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.dial-fx",
+      "Name": "Speed / Pitch / FX dial",
+      "Tooltip": "Stream Deck+ dial for live Speed, Pitch, Bass, Treble, Muffle, Reverb, Echo, or Crunch. Press or tap to reset.",
+      "Icon": "imgs/dial-fx",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/bar.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust value",
+          "Push": "Reset to neutral",
+          "Touch": "Reset to neutral"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/fx-key"
+        }
+      ]
+    },
+    {
+      "UUID": "com.onionalien.onionboard.dial-browse",
+      "Name": "Browse dial",
+      "Tooltip": "Stream Deck+ dial to scroll through Voices, Categories, or Favorite radio stations. Press to activate.",
+      "Icon": "imgs/dial-browse",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/browse.json",
+        "TriggerDescription": {
+          "Rotate": "Browse items",
+          "Push": "Activate / toggle",
+          "Touch": "Activate / toggle"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/voice-key"
         }
       ]
     }

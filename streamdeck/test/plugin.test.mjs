@@ -6,8 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { OnionBoard, keyTitle, readConnection, soundImage, configPath } from
   "../com.onionalien.onionboard.sdPlugin/bin/onionboard.js";
-import { Plugin, PLAY, STOP, RANDOM, TOGGLE } from
-  "../com.onionalien.onionboard.sdPlugin/bin/actions.js";
+import {
+  Plugin, PLAY, STOP, RANDOM, TOGGLE, VOICE, SAY, CONTROL, FX, RADIO, APP,
+  SLOT, PAGE, DIAL_VOLUME, DIAL_FX, DIAL_BROWSE,
+  FAST_POLL_MS, POLL_MS, IDLE_POLL_MS,
+} from "../com.onionalien.onionboard.sdPlugin/bin/actions.js";
 
 const TOKEN = "k".repeat(32);
 
@@ -20,10 +23,21 @@ function tempConfig(cfg) {
 
 // a stand-in for Onion Board's API: answers like soundboard/control/remote.py
 function fakeApp(state = {}) {
-  const s = { playing: [], live: true, voice: false, mic: true, hotkeys: true,
-              sounds: [{ id: "s0", name: "Airhorn", color: "#ff5c8a", categories: ["Memes"] },
-                       { id: "s1", name: "Sad trombone", color: "#1fb6ff", categories: [] }],
-              categories: ["Memes"], calls: [], down: false, ...state };
+  const s = { playing: [], playing_progress: {}, live: true, voice: false, voice_name: "",
+              mic: true, hear: false, hotkeys: true, mic_gate: false, paused: false,
+              alerts_on: true, chat_on: true, category: "", volume: 100,
+              speed: 1.0, pitch: 0, keep_pitch: false, effects: { bass: 0, reverb: 0 }, preset: "",
+              simple: "game", mode: "game", queue: [],
+              radio: { available: true, on: false, live: true, hear: true, volume: 100, station: null },
+              sounds: [{ id: "s0", name: "Airhorn", color: "#ff5c8a", categories: ["Memes"], duration: 2.0 },
+                       { id: "s1", name: "Sad trombone", color: "#1fb6ff", categories: [], duration: 5.0 }],
+              categories: ["Memes"],
+              voices: [{ name: "Robot", shown: "Robot", saved: false }, { name: "Helium", shown: "Helium", saved: false }],
+              presets: ["Canyon", "Underwater"],
+              setups: ["Stream"], setupsOn: { sounds: "" },
+              apps: [{ name: "Spotify", exe: "Spotify.exe", running: true, sending: false, volume: 80 }],
+              stations: [{ id: "st1", name: "Lofi Girl", fav: true, playing: false }],
+              calls: [], down: false, ...state };
   s.fetch = async (url, opts) => {
     if (s.down) throw new TypeError("fetch failed");
     const u = new URL(url);
@@ -33,19 +47,57 @@ function fakeApp(state = {}) {
     const reply = (status, body) => ({ status, ok: status < 400, json: async () => body });
     if (opts.headers["X-Token"] !== TOKEN) return reply(401, { error: "wrong key" });
     if (action === "status") {
-      return reply(200, { version: "9.9.9", playing: s.playing, live: s.live, voice: s.voice,
-                          mic: s.mic, hotkeys: s.hotkeys, ...(s.keys ? { keys: s.keys } : {}) });
+      return reply(200, {
+        version: "9.9.9", playing: s.playing, playing_progress: s.playing_progress,
+        paused: s.paused, live: s.live, voice: s.voice, voice_name: s.voice_name,
+        mic: s.mic, hear: s.hear, hotkeys: s.hotkeys, mic_gate: s.mic_gate,
+        alerts_on: s.alerts_on, chat_on: s.chat_on, category: s.category,
+        volume: s.volume, speed: s.speed, pitch: s.pitch, keep_pitch: s.keep_pitch,
+        effects: s.effects, preset: s.preset, simple: s.simple, mode: s.mode,
+        queue: s.queue, radio: s.radio, ...(s.keys ? { keys: s.keys } : {}),
+      });
     }
     if (action === "sounds") return reply(200, s.sounds);
     if (action === "categories") return reply(200, s.categories);
+    if (action === "voices") return reply(200, { voice: s.voice, voice_name: s.voice_name, voices: s.voices });
+    if (action === "effects") {
+      if (p.reset) { s.effects = { bass: 0, reverb: 0 }; s.preset = ""; }
+      else if (p.preset) { s.preset = p.preset; }
+      else {
+        for (const k of ["bass", "treble", "muffle", "reverb", "echo", "crunch"]) {
+          if (p[k] !== undefined) s.effects[k] = Number(p[k]);
+        }
+      }
+      return reply(200, { effects: s.effects, preset: s.preset, presets: s.presets });
+    }
+    if (action === "setups") return reply(200, { setups: s.setups, on: s.setupsOn });
+    if (action === "setup") {
+      s.setupsOn[p.tab || "sounds"] = p.name || "";
+      return reply(200, { setups: s.setups, on: s.setupsOn });
+    }
+    if (action === "apps") return reply(200, s.apps);
+    if (action === "app") {
+      const a = s.apps.find((x) => x.exe.toLowerCase() === p.name?.toLowerCase() || x.name.toLowerCase() === p.name?.toLowerCase());
+      if (!a) return reply(404, { error: "no app" });
+      if (p.send) a.sending = p.send === "toggle" ? !a.sending : p.send === "1";
+      if (p.volume !== undefined) a.volume = Number(p.volume);
+      return reply(200, a);
+    }
+    if (action === "stations") return reply(200, { stations: s.stations });
+    if (action === "mode") {
+      if (p.simple) { s.simple = p.simple; s.mode = p.simple; }
+      if (p.set) { s.mode = p.set; }
+      return reply(200, { simple: s.simple, mode: s.mode, simples: [{ key: "game", label: "Game" }], modes: [] });
+    }
     if (action === "key_image" && p.control) {
       return reply(200, { control: p.control, image: `data:image/png;base64,${p.control}-${s.keys}-${p.on}` });
     }
     if (action === "key_image") {
       const m = s.sounds.find((x) => x.id === p.id);
       if (!m) return reply(404, { error: "no such sound" });
+      const prog = p.progress ? `-${p.progress}` : "";
       return reply(200, { id: m.id, look: m.look,
-                          image: `data:image/png;base64,${m.id}-${m.look}-${p.playing}` });
+                          image: `data:image/png;base64,${m.id}-${m.look}-${p.playing}${prog}` });
     }
     if (action === "play") {
       const m = s.sounds.find((x) => x.id === p.id || x.name.toLowerCase() === p.name?.toLowerCase());
@@ -53,11 +105,55 @@ function fakeApp(state = {}) {
       s.playing = [m.id];
       return reply(200, { playing: m.id, name: m.name });
     }
-    if (action === "stop") { s.playing = []; return reply(200, { stopped: "all" }); }
+    if (action === "stop") {
+      s.playing = p.id ? s.playing.filter((x) => x !== p.id) : [];
+      return reply(200, { stopped: p.id || "all" });
+    }
+    if (action === "queue") {
+      if (p.clear) s.queue = [];
+      else if (p.id) s.queue.push({ id: p.id, name: p.id });
+      return reply(200, { queue: s.queue });
+    }
     if (action === "random") return reply(200, { playing: "s1", name: "Sad trombone" });
-    if (["live", "voice", "mic", "hotkeys"].includes(action)) {
+    if (action === "last") return reply(200, { playing: "s0", name: "Airhorn" });
+    if (action === "replay") return reply(200, { saved: true });
+    if (action === "say") return reply(200, { saying: p.text || "ok" });
+    if (action === "category") {
+      if (p.name !== undefined) s.category = p.name;
+      else if (p.step === "next") s.category = s.categories[0] || "";
+      return reply(200, { category: s.category });
+    }
+    if (action === "volume") { s.volume = Number(p.set ?? s.volume); return reply(200, { volume: s.volume }); }
+    if (action === "speed") {
+      if (p.set !== undefined) s.speed = Number(p.set);
+      if (p.keep === "toggle") s.keep_pitch = !s.keep_pitch;
+      return reply(200, { speed: s.speed, keep_pitch: s.keep_pitch });
+    }
+    if (action === "pitch") { s.pitch = Number(p.set ?? s.pitch); return reply(200, { pitch: s.pitch }); }
+    if (action === "reset") { s.speed = 1.0; s.pitch = 0; s.preset = ""; return reply(200, { speed: 1.0, pitch: 0 }); }
+    if (action === "voice") {
+      if (p.name) { s.voice = true; s.voice_name = p.name; }
+      else if (p.random) { s.voice = true; s.voice_name = "Helium"; }
+      else { s.voice = p.on === "toggle" ? !s.voice : p.on === "1"; }
+      return reply(200, { voice: s.voice, voice_name: s.voice_name });
+    }
+    if (action === "radio") {
+      if (p.id) { s.radio.on = true; s.radio.station = s.stations.find((x) => x.id === p.id) || { id: p.id, name: p.id }; }
+      else { s.radio.on = p.on === "toggle" ? !s.radio.on : p.on === "1"; }
+      return reply(200, s.radio);
+    }
+    if (action === "radio_random") { s.radio.on = true; return reply(200, s.radio); }
+    if (action === "radio_star") return reply(200, { fav: true });
+    if (action === "radio_volume") { s.radio.volume = Number(p.set ?? s.radio.volume); return reply(200, s.radio); }
+    if (action === "alerts") { s.alerts_on = p.on === "toggle" ? !s.alerts_on : p.on === "1"; return reply(200, { on: s.alerts_on }); }
+    if (action === "chat_rules") { s.chat_on = p.on === "1"; return reply(200, { rules: { on: s.chat_on } }); }
+    if (["live", "mic", "hotkeys", "hear", "mic_gate"].includes(action)) {
       s[action] = p.on === "toggle" ? !s[action] : p.on === "1";
       return reply(200, { [action]: s[action] });
+    }
+    if (action === "pause") {
+      s.paused = p.on === "toggle" ? !s.paused : p.on === "1";
+      return reply(200, { paused: s.paused });
     }
     return reply(404, { error: "unknown" });
   };
@@ -278,7 +374,7 @@ test("names wrap to fit a key", () => {
   assert.equal(keyTitle(""), "");
 });
 
-test("the manifest's pictures and files exist", () => {
+test("the manifest's pictures, layouts and files exist", () => {
   const root = new URL("../com.onionalien.onionboard.sdPlugin/", import.meta.url);
   const m = JSON.parse(readFileSync(new URL("manifest.json", root), "utf8"));
   const exists = (p, exts) => exts.some((e) => {
@@ -286,8 +382,17 @@ test("the manifest's pictures and files exist", () => {
   });
   const pics = [m.Icon, m.CategoryIcon, ...m.Actions.flatMap((a) => [a.Icon, ...a.States.map((s) => s.Image)])];
   for (const p of pics) assert.ok(exists(p, [".svg", ".png"]), p);
+  for (const a of m.Actions) {
+    if (a.Encoder?.layout) {
+      const layout = JSON.parse(readFileSync(new URL(a.Encoder.layout, root), "utf8"));
+      assert.ok(Array.isArray(layout.items) && layout.items.length > 0, a.Encoder.layout);
+    }
+  }
   assert.ok(exists(m.CodePath, [""]) && exists(m.PropertyInspectorPath, [""]));
-  assert.deepEqual(m.Actions.map((a) => a.UUID), [PLAY, STOP, RANDOM, TOGGLE]);
+  assert.deepEqual(m.Actions.map((a) => a.UUID), [
+    PLAY, STOP, RANDOM, TOGGLE, VOICE, SAY, CONTROL, FX, RADIO, APP,
+    SLOT, PAGE, DIAL_VOLUME, DIAL_FX, DIAL_BROWSE,
+  ]);
 });
 
 test("a play key shows the pad as Onion Board draws it, and fetches it again only when it changes", async () => {
@@ -351,6 +456,186 @@ test("Stop, Random and switch keys are cards Onion Board draws, kept until the t
     assert.deepEqual(of(sent, "setImage", "s").at(-1).payload, { target: 0 });
     assert.deepEqual(of(sent, "setImage", "v").at(-1).payload, { target: 0 });
     assert.equal(of(sent, "setTitle", "v").at(-1).payload.title, "Voice\noff");
+  } finally {
+    conf.done();
+  }
+});
+
+
+test("Play sound press modes: toggle, hold-to-play, queue, solo, and live progress", async () => {
+  const app = fakeApp();
+  app.sounds = app.sounds.map((x) => ({ ...x, look: "a1" }));
+  const { plugin, sent, conf } = setup(undefined, app);
+  try {
+    // toggle mode: plays when stopped, stops when playing
+    await plugin.handle(appear(PLAY, "k1", { sound: "s0", pressMode: "toggle" }));
+    await plugin.tick();
+    await plugin.handle({ event: "keyDown", action: PLAY, context: "k1", payload: { settings: { sound: "s0", pressMode: "toggle" } } });
+    assert.deepEqual(app.playing, ["s0"]);
+    await plugin.handle({ event: "keyDown", action: PLAY, context: "k1", payload: { settings: { sound: "s0", pressMode: "toggle" } } });
+    assert.deepEqual(app.playing, []);
+
+    // hold-to-play: keyDown plays, keyUp stops
+    await plugin.handle(appear(PLAY, "k2", { sound: "s1", pressMode: "hold" }));
+    await plugin.handle({ event: "keyDown", action: PLAY, context: "k2", payload: { settings: { sound: "s1", pressMode: "hold" } } });
+    assert.deepEqual(app.playing, ["s1"]);
+    await plugin.handle({ event: "keyUp", action: PLAY, context: "k2", payload: { settings: { sound: "s1", pressMode: "hold" } } });
+    assert.deepEqual(app.playing, []);
+
+    // queue mode
+    await plugin.handle({ event: "keyDown", action: PLAY, context: "k1", payload: { settings: { sound: "s0", pressMode: "queue" } } });
+    assert.equal(app.queue.length, 1);
+
+    // live playback progress on long sounds (>= 3s)
+    app.playing = ["s1"];
+    app.playing_progress = { s1: 0.42 };
+    await plugin.tick();
+    assert.equal(of(sent, "setImage", "k2").at(-1).payload.image, "data:image/png;base64,s1-a1-1-0.4");
+  } finally {
+    conf.done();
+  }
+});
+
+test("expanded switches, voice picker, say, control, fx, radio, and app actions", async () => {
+  const app = fakeApp({ keys: "t1" });
+  const { plugin, sent, conf } = setup(undefined, app);
+  try {
+    // expanded switches
+    await plugin.handle(appear(TOGGLE, "h", { what: "hear" }));
+    await plugin.handle(appear(TOGGLE, "mg", { what: "mic_gate" }));
+    await plugin.handle(appear(TOGGLE, "p", { what: "pause" }));
+    await plugin.handle(appear(TOGGLE, "al", { what: "alerts" }));
+    await plugin.handle(appear(TOGGLE, "ch", { what: "chat" }));
+    await plugin.tick();
+    await plugin.handle({ event: "keyDown", action: TOGGLE, context: "h", payload: { settings: { what: "hear" } } });
+    assert.equal(app.hear, true);
+    await plugin.handle({ event: "keyDown", action: TOGGLE, context: "al", payload: { settings: { what: "alerts" } } });
+    assert.equal(app.alerts_on, false);
+    await plugin.handle({ event: "keyDown", action: TOGGLE, context: "ch", payload: { settings: { what: "chat" } } });
+    assert.equal(app.chat_on, false);
+
+    // voice picker (on + toggle off)
+    await plugin.handle(appear(VOICE, "v", { mode: "pick", voice: "Robot", seconds: 30, toggleOff: true }));
+    await plugin.handle({ event: "keyDown", action: VOICE, context: "v", payload: { settings: { mode: "pick", voice: "Robot", seconds: 30, toggleOff: true } } });
+    assert.equal(app.voice, true);
+    assert.equal(app.voice_name, "Robot");
+    await plugin.handle({ event: "keyDown", action: VOICE, context: "v", payload: { settings: { mode: "pick", voice: "Robot", seconds: 30, toggleOff: true } } });
+    assert.equal(app.voice, false);
+
+    // say (TTS)
+    await plugin.handle({ event: "keyDown", action: SAY, context: "say1", payload: { settings: { mode: "text", text: "Hello chat" } } });
+    assert.ok(app.calls.some(([a, p]) => a === "say" && p.text === "Hello chat"));
+
+    // control: replay, category, mode
+    await plugin.handle({ event: "keyDown", action: CONTROL, context: "c1", payload: { settings: { kind: "replay" } } });
+    assert.ok(app.calls.some(([a]) => a === "replay"));
+    await plugin.handle({ event: "keyDown", action: CONTROL, context: "c2", payload: { settings: { kind: "category", category: "Memes" } } });
+    assert.equal(app.category, "Memes");
+    await plugin.handle({ event: "keyDown", action: CONTROL, context: "c3", payload: { settings: { kind: "mode", mode: "voice" } } });
+    assert.equal(app.simple, "voice");
+
+    // fx preset & setup & reset
+    await plugin.handle({ event: "keyDown", action: FX, context: "fx1", payload: { settings: { mode: "preset", preset: "Canyon" } } });
+    assert.equal(app.preset, "Canyon");
+    await plugin.handle({ event: "keyDown", action: FX, context: "fx2", payload: { settings: { mode: "setup", setup: "Stream", tab: "sounds" } } });
+    assert.equal(app.setupsOn.sounds, "Stream");
+    await plugin.handle({ event: "keyDown", action: FX, context: "fx3", payload: { settings: { mode: "reset" } } });
+    assert.equal(app.preset, "");
+
+    // radio & app audio
+    await plugin.handle({ event: "keyDown", action: RADIO, context: "r1", payload: { settings: { mode: "station", station: "st1" } } });
+    assert.equal(app.radio.on, true);
+    await plugin.handle({ event: "keyDown", action: APP, context: "a1", payload: { settings: { app: "Spotify.exe" } } });
+    assert.equal(app.apps[0].sending, true);
+    assert.ok(sent.length > 0);
+  } finally {
+    conf.done();
+  }
+});
+
+test("Dynamic sound slots and Dynamic page mirror categories and paginate cleanly", async () => {
+  const app = fakeApp({
+    sounds: [
+      { id: "s0", name: "One", color: "#ff0000", categories: ["Memes"], look: "l0" },
+      { id: "s1", name: "Two", color: "#00ff00", categories: ["Memes"], look: "l1" },
+      { id: "s2", name: "Three", color: "#0000ff", categories: ["Memes"], look: "l2" },
+    ],
+    category: "Memes",
+  });
+  const { plugin, sent, conf } = setup(undefined, app);
+  try {
+    await plugin.handle(appear(SLOT, "sl1", { slot: 1, scope: "*" }));
+    await plugin.handle(appear(SLOT, "sl2", { slot: 2, scope: "*" }));
+    await plugin.handle(appear(PAGE, "pg", { dir: "next", scope: "*" }));
+    await plugin.tick();
+
+    // Page 1 shows s0 and s1
+    assert.equal(of(sent, "setImage", "sl1").at(-1).payload.image, "data:image/png;base64,s0-l0-0");
+    assert.equal(of(sent, "setImage", "sl2").at(-1).payload.image, "data:image/png;base64,s1-l1-0");
+
+    // Step to page 2: slot 1 shows s2, slot 2 is empty
+    await plugin.handle({ event: "keyDown", action: PAGE, context: "pg", payload: { settings: { dir: "next", scope: "*" } } });
+    assert.equal(of(sent, "setImage", "sl1").at(-1).payload.image, "data:image/png;base64,s2-l2-0");
+
+    // Pressing slot 1 plays s2
+    await plugin.handle({ event: "keyDown", action: SLOT, context: "sl1", payload: { settings: { slot: 1, scope: "*" } } });
+    assert.deepEqual(app.playing, ["s2"]);
+
+    // Changing active category resets page back to 1
+    app.category = "";
+    await plugin.tick();
+    assert.equal(plugin.pages.get("*"), 0);
+  } finally {
+    conf.done();
+  }
+});
+
+test("Stream Deck+ dials adjust volume, speed/pitch/FX, and browse voices/categories", async () => {
+  const app = fakeApp();
+  const { plugin, sent, conf } = setup(undefined, app);
+  try {
+    // Volume dial
+    await plugin.handle(appear(DIAL_VOLUME, "dv", { target: "sounds", step: 10 }));
+    await plugin.tick();
+    assert.equal(of(sent, "setFeedback", "dv").at(-1).payload.value, "100%");
+    await plugin.handle({ event: "dialRotate", action: DIAL_VOLUME, context: "dv", payload: { settings: { target: "sounds", step: 10 }, ticks: 2 } });
+    assert.equal(app.volume, 120);
+    assert.equal(of(sent, "setFeedback", "dv").at(-1).payload.value, "120%");
+    await plugin.handle({ event: "dialDown", action: DIAL_VOLUME, context: "dv", payload: { settings: { target: "sounds", step: 10 } } });
+    assert.equal(app.live, false);
+    await plugin.handle({ event: "touchTap", action: DIAL_VOLUME, context: "dv", payload: { settings: { target: "sounds", step: 10 } } });
+    assert.equal(app.volume, 100);
+
+    // FX dial (pitch)
+    await plugin.handle(appear(DIAL_FX, "df", { param: "pitch" }));
+    await plugin.tick();
+    await plugin.handle({ event: "dialRotate", action: DIAL_FX, context: "df", payload: { settings: { param: "pitch" }, ticks: 3 } });
+    assert.equal(app.pitch, 3);
+    assert.equal(of(sent, "setFeedback", "df").at(-1).payload.value, "+3 st");
+    await plugin.handle({ event: "dialDown", action: DIAL_FX, context: "df", payload: { settings: { param: "pitch" } } });
+    assert.equal(app.pitch, 0);
+
+    // Browse dial (voices)
+    await plugin.handle(appear(DIAL_BROWSE, "db", { target: "voices" }));
+    plugin.extrasAt = 0;
+    await plugin.tick();
+    await plugin.handle({ event: "dialRotate", action: DIAL_BROWSE, context: "db", payload: { settings: { target: "voices" }, ticks: 1 } });
+    assert.equal(of(sent, "setFeedback", "db").at(-1).payload.value, "Helium");
+    await plugin.handle({ event: "dialDown", action: DIAL_BROWSE, context: "db", payload: { settings: { target: "voices" } } });
+    assert.equal(app.voice, true);
+    assert.equal(app.voice_name, "Helium");
+
+    // Adaptive polling intervals
+    app.playing = ["s0"];
+    await plugin.tick();
+    assert.equal(plugin.nextPollMs(), FAST_POLL_MS);
+    app.playing = [];
+    plugin.fastUntil = 0;
+    await plugin.tick();
+    assert.equal(plugin.nextPollMs(), POLL_MS);
+    app.down = true;
+    await plugin.tick();
+    assert.equal(plugin.nextPollMs(), IDLE_POLL_MS);
   } finally {
     conf.done();
   }

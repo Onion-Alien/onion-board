@@ -578,11 +578,9 @@ def test_key_image_draws_the_pad_as_a_stream_deck_key(qapp, window):
     img = picture(body)
     assert (img.width(), img.height()) == (144, 144)
     assert img.pixelColor(72, 72).alpha() == 255          # the card fills the key
-    # outside the key's curve: the card colour, never the window's darker background
-    from soundboard.ui.kit.widgets import pad_colours
-    card = pad_colours()["card"].name()
+    # a rounded tile: see-through outside the key's curve, all four corners alike
     corners = ((0, 0), (143, 0), (0, 143), (143, 143))
-    assert [img.pixelColor(x, y).name() for x, y in corners] == [card] * 4
+    assert [img.pixelColor(x, y).alpha() for x, y in corners] == [0] * 4
     lit = d("key_image", id="s0", playing="1")[1]
     assert lit["image"] != body["image"]                  # lit up while it plays
     assert picture(d("key_image", name="airhorn", size="9999")[1]).width() == 288
@@ -624,6 +622,15 @@ def test_key_image_draws_stop_random_and_the_switches_as_cards_too(qapp, window)
     assert d("key_image", control="hotkeys")[1]["on"] is False
     assert d("key_image", control="nope")[0] == 404
     assert d("key_image", control="mic", on="maybe") == (400, remote.BAD_ON)
+    plain = d("key_image", control="queue", on="0")[1]["image"]
+    labelled = d("key_image", control="queue", on="0", label="Chill", sub="2 queued")[1]
+    assert labelled["image"] != plain
+    assert d("key_image", control="queue", on="0", color="#12ab34")[1]["image"] != plain
+    assert d("key_image", control="queue", on="0", color="red;x")[1]["image"] == plain  # ignored
+    sid = d("sounds")[1][0]["id"]
+    half = d("key_image", id=sid, playing="1", progress="0.5")[1]["image"]
+    assert half != d("key_image", id=sid, playing="1")[1]["image"]
+    assert d("key_image", id=sid, playing="1", progress="nope")[0] == 200
     w.cfg.theme = "Light" if w.cfg.theme != "Light" else "Dark"
     assert d("status")[1]["keys"] != tag               # a plugin draws them again
 

@@ -1,43 +1,199 @@
-/* Close to Stream Deck's own settings panels: dark, small text, a label column. */
-:root { color-scheme: dark; }
+/* Onion Board Stream Deck Property Inspector — sleek dark UI matching Elgato's chrome
+   with Onion Board's purple accent (#7c5cff). Zero dependencies. */
+:root {
+  color-scheme: dark;
+  --bg: #242428;
+  --surface: #2f2f36;
+  --surface-hover: #383842;
+  --border: #3d3d48;
+  --text: #e6e6ee;
+  --muted: #9898a8;
+  --accent: #7c5cff;
+  --accent-soft: rgba(124, 92, 255, 0.22);
+  --ok: #19d46b;
+  --bad: #ff5c6c;
+}
+* { box-sizing: border-box; }
 body {
   margin: 0;
-  padding: 8px 12px 12px 0;
-  background: #2d2d2d;
-  color: #d8d8d8;
-  font: 9pt "Segoe UI", system-ui, sans-serif;
+  padding: 10px 12px 14px 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: 9pt/1.35 "Segoe UI", system-ui, sans-serif;
 }
+
+/* Status banner */
+.status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.status { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--muted); flex: none;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.status.ok .dot { background: var(--ok); box-shadow: 0 0 6px rgba(25, 212, 107, 0.65); }
+.status.bad .dot { background: var(--bad); box-shadow: 0 0 6px rgba(255, 92, 108, 0.6); }
+#status-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+
+.btn-mini {
+  background: var(--surface-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 8.2pt;
+  cursor: pointer;
+  flex: none;
+}
+.btn-mini:hover { border-color: var(--accent); color: #fff; }
+
+.help {
+  margin: 4px 0 8px 0;
+  color: var(--muted);
+  font-size: 8.5pt;
+  line-height: 1.4;
+}
+.help.error { color: #ff8e98; }
+a { color: #a792ff; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Rows & inputs */
 .row {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 84px 1fr;
   align-items: center;
   gap: 8px;
-  margin: 6px 0;
+  margin: 7px 0;
 }
-.row > span { text-align: right; color: #969696; }
-input, select {
-  box-sizing: border-box;
+.row.top { align-items: start; }
+.row > span { text-align: right; color: var(--muted); font-size: 8.6pt; }
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
   width: 100%;
-  background: #3d3d3d;
-  color: #d8d8d8;
-  border: 0;
-  border-radius: 3px;
-  padding: 4px 6px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 7px;
   font: inherit;
+  outline: none;
+  transition: border-color 0.12s;
 }
-select[size] { padding: 2px; }
-option { padding: 2px 4px; }
-input:focus, select:focus { outline: 1px solid #7c5cff; }
-.status { display: flex; align-items: center; gap: 6px; margin: 2px 0 6px 104px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: #969696; flex: none; }
-.status.ok .dot { background: #13ce66; }
-.status.bad .dot { background: #ff5c5c; }
-.help { margin: 4px 0 6px 104px; color: #969696; line-height: 1.4; }
-a { color: #9d87ff; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 54px; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 7px 0 7px 92px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.check-row input { width: auto; accent-color: var(--accent); margin: 0; }
+
+/* Visual Sound Picker */
+.picker-bar {
+  display: grid;
+  grid-template-columns: 1fr 112px auto;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.sound-list {
+  max-height: 176px;
+  overflow-y: auto;
+  background: #1d1d22;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px;
+}
+.sound-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.sound-item:hover { background: var(--surface); }
+.sound-item.selected {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.swatch {
+  width: 10px; height: 10px; border-radius: 3px; flex: none;
+}
+.sound-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sound-dur {
+  color: var(--muted);
+  font-size: 7.8pt;
+  flex: none;
+}
+.play-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  width: 22px; height: 20px;
+  padding: 0;
+  font-size: 8pt;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.play-btn:hover { background: var(--surface-hover); color: #fff; border-color: var(--border); }
+
+/* Action visibility */
 .for { display: none; }
 body[data-action="play"] .for[data-for="play"],
+body[data-action="stop"] .for[data-for="stop"],
 body[data-action="random"] .for[data-for="random"],
 body[data-action="toggle"] .for[data-for="toggle"],
-body[data-action="stop"] .for[data-for="stop"] { display: block; }
-details { margin-top: 12px; }
-summary { margin-left: 104px; cursor: pointer; color: #969696; }
+body[data-action="voice"] .for[data-for="voice"],
+body[data-action="say"] .for[data-for="say"],
+body[data-action="control"] .for[data-for="control"],
+body[data-action="fx"] .for[data-for="fx"],
+body[data-action="radio"] .for[data-for="radio"],
+body[data-action="app"] .for[data-for="app"],
+body[data-action="slot"] .for[data-for="slot"],
+body[data-action="page"] .for[data-for="page"],
+body[data-action="dial-volume"] .for[data-for="dial-volume"],
+body[data-action="dial-fx"] .for[data-for="dial-fx"],
+body[data-action="dial-browse"] .for[data-for="dial-browse"] { display: block; }
+
+details {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 8.5pt;
+  user-select: none;
+}
+summary:hover { color: var(--text); }
