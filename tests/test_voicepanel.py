@@ -2381,7 +2381,7 @@ def test_speech_install_and_cancel_keep_focus(panel, qapp, monkeypatch):
     s = p.speech
     assert process_events(qapp, lambda: not s.installs._loading())
     from types import SimpleNamespace
-    s.module = SimpleNamespace(installed=True, broken=False, id="live")   # Update: it's in
+    s.module = SimpleNamespace(installed=True, broken=False, id="live", version="1.0")
     s.installs._refresh_module()
     p.show_tab("speak")
     p.show()
