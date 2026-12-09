@@ -62,6 +62,7 @@ from soundboard.ui.window.devicecontrol import DeviceControl
 from soundboard.ui.window.editcontrol import EditControl
 from soundboard.ui.window.addonnotice import AddonNotice
 from soundboard.ui.window.removecontrol import RemoveControl
+from soundboard.ui.window.movecontrol import MoveControl
 from soundboard.ui.window.padcontrol import PadControl
 from soundboard.ui.window.remoteaccess import RemoteAccess
 from soundboard.ui.window.buncontrol import BunControl
@@ -202,6 +203,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.devctl = DeviceControl(self)
         self.editctl = EditControl(self)
         self.rmctl = RemoveControl(self)
+        self.movectl = MoveControl(self)
         self.padctl = PadControl(self)
         self.remctl = RemoteAccess(self)
         self.bunctl = BunControl(self)
@@ -362,6 +364,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         splash.pump()
         self.load_triggers()   # behind the loading screen, not on the tab's first click
         splash.pump()
+        self.movectl.start()   # a move left half-way last time carries on
         self.impctl._watch_sounds_folder()
         self.hkctl._fit_overlay_key()
         self.hkctl.register_hotkeys()
@@ -896,7 +899,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.hide()
         if self.bunctl.bun_mode is not None:   # (cfg.bun["on"] stays: it starts as Bun next time)
             self.bunctl.bun_mode.close()
-        for step in (self.rmctl._finish_removals, self.rmctl._wait_bin, self.timer.stop,
+        for step in (self.movectl.shut_down,   # first: a move stops where it is
+                     self.rmctl._finish_removals, self.rmctl._wait_bin, self.timer.stop,
                      self.resourcectl.stop,
                      self._voice_timer.stop, self.devctl._default_poll.stop,
                      self.alertctl._discord_poll.stop, self.alertctl._raw_poll.stop,

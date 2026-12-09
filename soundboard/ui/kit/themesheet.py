@@ -679,7 +679,8 @@ QTreeWidget#cliplist::item:selected { background:transparent; border:none; }
 QFrame#setcard QPlainTextEdit { background:$card; color:$text;
     border:1px solid transparent; border-radius:6px; padding:8px;
     selection-background-color:$btn_press; selection-color:$text_hi; }
-QProgressBar#downloadprogress, QFrame#card QProgressBar#downloadprogress, QProgressBar#updatebar {
+QProgressBar#downloadprogress, QFrame#card QProgressBar#downloadprogress, QProgressBar#updatebar,
+QFrame#setcard QProgressBar#updatebar {
     background:$groove; border:none; border-radius:2px; }
 QProgressBar#downloadprogress::chunk, QProgressBar#updatebar::chunk { background:$accent; border-radius:2px; }
 QPushButton#hkbtn { min-width:150px; font-weight:600; }

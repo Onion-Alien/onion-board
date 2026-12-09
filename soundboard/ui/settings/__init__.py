@@ -57,6 +57,8 @@ class Built:
     library_default: Any
     library_bar: Any
     library_stop: Any
+    library_sort: Any
+    library_sort_words: Any
     library_words: Any
     count_dialog: Any
     count_eye: Any

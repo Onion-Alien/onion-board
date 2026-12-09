@@ -400,6 +400,7 @@ class SoundMeta:
     pack: str = ""            # the sound pack it came from (backup.packs()), or ""
     pack_item: str = ""       # its folder in that pack, to reset it to how it came
     source: dict = field(default_factory=dict)   # the video it came from (sourceinfo)
+    origin: str = ""          # the library folder it came from ("YouTube"): movejobs.origin_of
 
 
 @dataclass

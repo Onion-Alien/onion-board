@@ -168,7 +168,10 @@ class ImportControl(BackupImport, PackImport, Controller):
         same size on two looks in a row). The folder is listed on a thread (it can be
         big, or on OneDrive): _loose_found does the rest."""
         mw = self.mw
-        if self._loose_looking:   # one look at a time: this one looks again after it
+        movectl = getattr(mw, "movectl", None)
+        if self._loose_looking or (movectl is not None and movectl.busy()):
+            # one look at a time (this one looks again after it); and not while sounds
+            # are being moved about in the folder: they aren't new
             self._loose_timer.start()
             return
         self._loose_looking = True
