@@ -1,45 +1,33 @@
-// The plugin's keys & Stream Deck+ dials: what each does when pressed or turned, and
-// keeping them up to date with Onion Board (pads glow with live progress while playing,
-// switches show on/off, dials show live volume/FX/browse state).
+// The plugin's core: Stream Deck's events in, Onion Board polled for what's going on, and
+// each key or Stream Deck+ dial redrawn when it changes. What each key does when pressed
+// and how it looks lives with its feature in features/ (sounds, pages, switches, voice,
+// board control, FX, radio, apps, dials).
 // `send(message)` goes to Stream Deck; plugin.js connects it. Tests drive this directly.
-import {
-  FX_KNOBS,
-  OnionBoard,
-  PROBLEMS,
-  SITE,
-  TOGGLES,
-  controlImage,
-  keyTitle,
-  soundImage,
-} from "./onionboard.js";
+import { FX_KNOBS, OnionBoard, PROBLEMS, SITE, TOGGLES, controlImage, keyTitle } from "./onionboard.js";
+import apps from "./features/apps.js";
+import control from "./features/control.js";
+import dials from "./features/dials.js";
+import fx from "./features/fx.js";
+import pages from "./features/pages.js";
+import radio from "./features/radio.js";
+import sounds from "./features/sounds.js";
+import switches from "./features/switches.js";
+import voice from "./features/voice.js";
 
-export const UUID = "com.onionalien.onionboard";
-export const PLAY = `${UUID}.play`;
-export const STOP = `${UUID}.stop`;
-export const RANDOM = `${UUID}.random`;
-export const TOGGLE = `${UUID}.toggle`;
-export const VOICE = `${UUID}.voice`;
-export const SAY = `${UUID}.say`;
-export const CONTROL = `${UUID}.control`;
-export const FX = `${UUID}.fx`;
-export const RADIO = `${UUID}.radio`;
-export const APP = `${UUID}.app`;
-export const SLOT = `${UUID}.slot`;
-export const PAGE = `${UUID}.page`;
-export const DIAL_VOLUME = `${UUID}.dial-volume`;
-export const DIAL_FX = `${UUID}.dial-fx`;
-export const DIAL_BROWSE = `${UUID}.dial-browse`;
+export * from "./common.js";
 
 export const FAST_POLL_MS = 250;    // while sounds play or right after interaction
 export const POLL_MS = 1000;        // connected and idle
 export const IDLE_POLL_MS = 3000;   // while Onion Board can't be reached
 export const SOUNDS_MS = 10000;     // how often lists (sounds, voices, stations…) refresh
 const CARD_CACHE_MAX = 400;
-const DIALS = new Set([DIAL_VOLUME, DIAL_FX, DIAL_BROWSE]);
-const DYNAMIC = new Set([SLOT, PAGE]);   // keys that redraw together when the page changes
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const sameName = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+// action id → its feature: { press, release, look } for a key, { rotate, push, feedback }
+// for a dial; `extras: true` (or a test of its settings) if it needs the voices, presets,
+// apps, stations and modes; `dynamic` if it redraws when the page changes
+const FEATURES = new Map(
+  [sounds, pages, switches, voice, control, fx, radio, apps, dials].flat().map((f) => [f.action, f]),
+);
 
 export class Plugin {
   constructor(send, { board = new OnionBoard(), timers = globalThis } = {}) {
@@ -163,19 +151,14 @@ export class Plugin {
   }
 
   async drawAllSlotsOrOne(context) {
-    if (DYNAMIC.has(this.keys.get(context)?.action)) await this.redrawDynamic();
+    if (FEATURES.get(this.keys.get(context)?.action)?.dynamic) await this.redrawDynamic();
     else await this.draw(context);
   }
 
   async redrawDynamic() {
     for (const [ctx, k] of this.keys) {
-      if (DYNAMIC.has(k.action)) await this.draw(ctx);
+      if (FEATURES.get(k.action)?.dynamic) await this.draw(ctx);
     }
-  }
-
-  // the voice changer is on with this voice
-  voiceOn(name) {
-    return Boolean(this.status?.voice) && sameName(this.status?.voice_name, name);
   }
 
   // remember whether Onion Board answered (an "error" answer still means it's there)
@@ -183,280 +166,38 @@ export class Plugin {
     this.problem = res.ok || res.problem === "error" ? null : res.problem;
   }
 
-  // ------------------------------------------------------------------ pressing a key
+  alert(context) {
+    this.send({ event: "showAlert", context });
+  }
 
-  async playSoundAction(context, soundId, fallbackName, pressMode = "default") {
-    if (!soundId) return { ok: false, status: 400, body: null, problem: "error" };
-    const isPlaying = Boolean(this.status?.playing?.includes(soundId));
-    if (pressMode === "toggle" && isPlaying) {
-      return this.board.call("stop", { id: soundId });
-    }
-    if (pressMode === "queue") {
-      return this.board.call("queue", { id: soundId });
-    }
-    if (pressMode === "solo") {
-      await this.board.call("stop");
-    }
-    let res = await this.board.call("play", { id: soundId });
-    if (!res.ok && res.status === 404 && fallbackName) {
-      res = await this.board.call("play", { name: fallbackName });
-    }
-    if (pressMode === "hold" && res.ok) {
-      const key = this.keys.get(context);
-      if (key) key.heldSound = soundId;
-    }
-    return res;
+  // ------------------------------------------------------------------ keys and dials used
+
+  async press(context, action, settings) {
+    const out = await FEATURES.get(action)?.press?.(this, context, settings);
+    if (!out?.res) return;   // nothing sent: a no-op, or it showed its own alert
+    this.noteResult(out.res);
+    if (!out.res.ok) this.alert(context);
+    else if (out.showOk) this.send({ event: "showOk", context });
+    await this.tick();
   }
 
   async release(context, action, settings) {
-    const key = this.keys.get(context);
-    if (!key?.heldSound) return;
-    if ((action === PLAY || action === SLOT) && settings.pressMode === "hold") {
-      const id = key.heldSound;
-      key.heldSound = null;
-      this.bumpFast();
-      await this.board.call("stop", { id });
-      await this.tick();
-    } else {
-      key.heldSound = null;
-    }
+    await FEATURES.get(action)?.release?.(this, context, settings);
   }
-
-  async press(context, action, settings) {
-    let res;
-    let showOk = false;
-
-    if (action === PLAY) {
-      if (!settings.sound) return this.alert(context);
-      res = await this.playSoundAction(context, settings.sound, settings.name, settings.pressMode || "default");
-      showOk = settings.pressMode === "queue";
-    } else if (action === SLOT) {
-      const sound = this.slotSound(settings);
-      if (!sound) return;   // empty slot: no-op, don't flash an angry alert
-      res = await this.playSoundAction(context, sound.id, sound.name, settings.pressMode || "default");
-      showOk = settings.pressMode === "queue";
-    } else if (action === PAGE) {
-      const scope = settings.scope ?? "*";
-      const total = this.totalPages(scope, settings.pageSize);
-      const cur = this.currentPage(scope, total);
-      const dir = settings.dir || "next";
-      let next = cur;
-      if (dir === "next") next = (cur + 1) % total;
-      else if (dir === "prev") next = (cur - 1 + total) % total;
-      else if (dir === "set") next = clamp((Number(settings.page) || 1) - 1, 0, total - 1);
-      this.pages.set(scope, next);
-      await this.redrawDynamic();
-      return;
-    } else if (action === STOP) {
-      res = await this.board.call("stop");
-      if (res.ok && settings.clearQueue) await this.board.call("queue", { clear: 1 });
-      showOk = true;
-    } else if (action === RANDOM) {
-      const params = settings.category === undefined || settings.category === "*"
-        ? {} : { category: settings.category };
-      res = await this.board.call("random", params);
-      showOk = true;
-    } else if (action === TOGGLE) {
-      const what = TOGGLES[settings.what] ? settings.what : "live";
-      const spec = TOGGLES[what];
-      if (what === "chat") {
-        const cur = spec.read(this.status);
-        res = await this.board.call("chat_rules", { on: cur ? 0 : 1 });
-      } else {
-        res = await this.board.call(spec.api, { on: "toggle" });
-      }
-      if (res.ok && res.body && typeof res.body[what] === "boolean") {
-        this.status = { ...(this.status || {}), [what]: res.body[what] };
-      }
-    } else if (action === VOICE) {
-      const mode = settings.mode || "pick";
-      const seconds = Number(settings.seconds) > 0 ? Number(settings.seconds) : undefined;
-      if (mode === "random") {
-        res = await this.board.call("voice", { random: 1, seconds });
-      } else {
-        if (!settings.voice) return this.alert(context);
-        if (this.voiceOn(settings.voice) && settings.toggleOff !== false) {
-          res = await this.board.call("voice", { on: 0 });
-        } else {
-          res = await this.board.call("voice", { name: settings.voice, seconds });
-        }
-      }
-    } else if (action === SAY) {
-      const mode = settings.mode || "text";
-      if (mode === "clipboard") res = await this.board.call("say", { clipboard: 1 });
-      else if (mode === "again") res = await this.board.call("say", { again: 1 });
-      else if (mode === "stop") res = await this.board.call("say", { stop: 1 });
-      else {
-        const text = String(settings.text || "").trim();
-        if (!text) return this.alert(context);
-        res = await this.board.call("say", { text });
-      }
-      showOk = true;
-    } else if (action === CONTROL) {
-      const kind = settings.kind || "last";
-      if (kind === "last") {
-        res = await this.board.call("last");
-        showOk = true;
-      } else if (kind === "replay") {
-        res = await this.board.call("replay");
-        showOk = true;
-      } else if (kind === "category") {
-        const target = settings.category ?? "next";
-        if (target === "next" || target === "prev") res = await this.board.call("category", { step: target });
-        else res = await this.board.call("category", { name: target });
-      } else if (kind === "mode") {
-        const m = settings.mode || "game";
-        if (["game", "voice", "clean", "advanced"].includes(m)) res = await this.board.call("mode", { simple: m });
-        else res = await this.board.call("mode", { set: m });
-      } else if (kind === "queue_cat") {
-        const cat = settings.category || this.status?.category || "";
-        if (!cat) return this.alert(context);
-        res = await this.board.call("queue", { category: cat, shuffle: settings.shuffle ? 1 : 0 });
-        showOk = true;
-      } else if (kind === "queue_clear") {
-        res = await this.board.call("queue", { clear: 1 });
-        showOk = true;
-      } else {
-        return;
-      }
-    } else if (action === FX) {
-      const mode = settings.mode || "preset";
-      if (mode === "reset") {
-        res = await this.board.call("reset");
-        showOk = true;
-      } else if (mode === "setup") {
-        const tab = settings.tab || "sounds";
-        const cur = this.setupsOn?.[tab] || "";
-        const name = cur && cur === settings.setup && settings.toggleOff !== false ? "" : (settings.setup || "");
-        res = await this.board.call("setup", { name, tab });
-        if (res.ok && res.body?.on) this.setupsOn = res.body.on;
-      } else {
-        const name = settings.preset || "";
-        if (!name) return this.alert(context);
-        if (sameName(this.status?.preset, name) && settings.toggleOff !== false) {
-          res = await this.board.call("effects", { reset: 1 });
-        } else {
-          res = await this.board.call("effects", { preset: name });
-        }
-      }
-    } else if (action === RADIO) {
-      const mode = settings.mode || "station";
-      if (mode === "random") {
-        const params = settings.list ? { list: settings.list } : {};
-        res = await this.board.call("radio_random", params);
-      } else if (mode === "star") {
-        res = await this.board.call("radio_star", { on: "toggle" });
-        showOk = true;
-      } else {
-        if (!settings.station) return this.alert(context);
-        const playingThis = this.status?.radio?.on && this.status?.radio?.station?.id === settings.station;
-        if (playingThis && settings.toggleOff !== false) {
-          res = await this.board.call("radio", { on: 0 });
-        } else {
-          res = await this.board.call("radio", { id: settings.station });
-        }
-      }
-    } else if (action === APP) {
-      if (!settings.app) return this.alert(context);
-      res = await this.board.call("app", { name: settings.app, send: "toggle" });
-      if (res.ok && res.body?.exe) this.updateAppCache(res.body);
-    } else {
-      return;
-    }
-
-    this.noteResult(res);
-    if (!res.ok) this.alert(context);
-    else if (showOk) this.send({ event: "showOk", context });
-    await this.tick();
-  }
-
-  // ------------------------------------------------------------------ Stream Deck+ dials
 
   async rotate(context, action, settings, ticks) {
     if (!ticks) return;
-    let res = { ok: true, problem: null };
-    if (action === DIAL_VOLUME) {
-      const target = settings.target || "sounds";
-      const step = clamp(Number(settings.step) || 5, 1, 25);
-      const next = clamp(this.volumeOf(settings).value + ticks * step, 0, 200);
-      if (target === "radio") {
-        res = await this.board.call("radio_volume", { set: next });
-      } else if (target === "app" && settings.app) {
-        res = await this.board.call("app", { name: settings.app, volume: next });
-        if (res.ok && res.body?.exe) this.updateAppCache(res.body);
-      } else {
-        res = await this.board.call("volume", { set: next });
-      }
-    } else if (action === DIAL_FX) {
-      const param = FX_KNOBS[settings.param] ? settings.param : "speed";
-      const spec = FX_KNOBS[param];
-      const cur = this.readFxValue(param);
-      const next = Math.round(clamp(cur + ticks * spec.step, spec.lo, spec.hi) * 100) / 100;
-      if (param === "speed") res = await this.board.call("speed", { set: next });
-      else if (param === "pitch") res = await this.board.call("pitch", { set: Math.round(next) });
-      else res = await this.board.call("effects", { [param]: next });
-    } else if (action === DIAL_BROWSE) {
-      const key = this.keys.get(context);
-      const items = this.browseItems(settings);
-      if (key && items.length) {
-        key.browseIdx = ((key.browseIdx || 0) + ticks % items.length + items.length) % items.length;
-        await this.draw(context);
-      }
-      return;
-    } else {
-      return;
-    }
-    this.noteResult(res);
-    await this.tick();
+    await this.dialSent(await FEATURES.get(action)?.rotate?.(this, context, settings, ticks));
   }
 
   async dialPress(context, action, settings, isTouch) {
-    let res = { ok: true, problem: null };
-    if (action === DIAL_VOLUME) {
-      const target = settings.target || "sounds";
-      if (isTouch) {
-        if (target === "radio") res = await this.board.call("radio_volume", { set: 100 });
-        else if (target === "app" && settings.app) res = await this.board.call("app", { name: settings.app, volume: 100 });
-        else res = await this.board.call("volume", { set: 100 });
-      } else {
-        if (target === "radio") res = await this.board.call("radio", { on: "toggle" });
-        else if (target === "app" && settings.app) res = await this.board.call("app", { name: settings.app, send: "toggle" });
-        else res = await this.board.call("live", { on: "toggle" });
-      }
-    } else if (action === DIAL_FX) {
-      const param = FX_KNOBS[settings.param] ? settings.param : "speed";
-      const spec = FX_KNOBS[param];
-      if (param === "speed" && !isTouch && settings.pressKeepPitch) {
-        res = await this.board.call("speed", { keep: "toggle" });
-      } else if (param === "speed") {
-        res = await this.board.call("speed", { set: spec.def });
-      } else if (param === "pitch") {
-        res = await this.board.call("pitch", { set: spec.def });
-      } else {
-        res = await this.board.call("effects", { [param]: spec.def });
-      }
-    } else if (action === DIAL_BROWSE) {
-      const key = this.keys.get(context);
-      const items = this.browseItems(settings);
-      const item = items[(key?.browseIdx || 0) % Math.max(1, items.length)];
-      if (!item) return;
-      const target = settings.target || "voices";
-      if (target === "categories") {
-        res = await this.board.call("category", { name: item.id });
-      } else if (target === "stations") {
-        res = await this.board.call("radio", { id: item.id });
-      } else {
-        res = await this.board.call("voice", this.voiceOn(item.id) ? { on: 0 } : { name: item.id });
-      }
-    } else {
-      return;
-    }
-    this.noteResult(res);
-    await this.tick();
+    await this.dialSent(await FEATURES.get(action)?.push?.(this, context, settings, isTouch));
   }
 
-  alert(context) {
-    this.send({ event: "showAlert", context });
+  async dialSent(res) {
+    if (!res) return;
+    this.noteResult(res);
+    await this.tick();
   }
 
   // ------------------------------------------------------------------ keeping keys current
@@ -488,12 +229,8 @@ export class Plugin {
 
   needsExtras() {
     for (const { action, settings } of this.keys.values()) {
-      if (action === VOICE || action === FX || action === RADIO || action === APP
-          || action === DIAL_BROWSE
-          || (action === DIAL_VOLUME && settings.target === "app")
-          || (action === CONTROL && settings.kind === "mode")) {
-        return true;
-      }
+      const extras = FEATURES.get(action)?.extras;
+      if (extras === true || (typeof extras === "function" && extras(settings))) return true;
     }
     return false;
   }
@@ -561,105 +298,19 @@ export class Plugin {
     }
   }
 
-  updateAppCache(updated) {
-    const i = this.apps.findIndex((a) => a.exe === updated.exe);
-    if (i >= 0) this.apps[i] = updated;
-    else this.apps.push(updated);
-  }
-
-  findApp(name) {
-    const q = String(name || "").toLowerCase();
-    return this.apps.find((a) => a.exe?.toLowerCase() === q
-      || a.exe?.toLowerCase().replace(/\.exe$/, "") === q
-      || a.name?.toLowerCase() === q);
-  }
-
-  // ------------------------------------------------------------------ dynamic board helpers
-
-  scopedSounds(scope = "*") {
-    if (scope === "") return this.soundList;
-    const cat = scope === "*" ? (this.status?.category || "") : scope;
-    if (!cat) return this.soundList;
-    return this.soundList.filter((s) => Array.isArray(s.categories) && s.categories.includes(cat));
-  }
-
-  pageSizeFor(scope = "*", explicit) {
-    const n = Number(explicit);
-    if (n > 0) return n;
-    let maxSlot = 0;
-    for (const k of this.keys.values()) {
-      if (k.action === SLOT && (k.settings.scope ?? "*") === scope) {
-        maxSlot = Math.max(maxSlot, Number(k.settings.slot) || 1);
-      }
-    }
-    return Math.max(1, maxSlot || 8);
-  }
-
-  totalPages(scope = "*", explicitPageSize) {
-    const size = this.pageSizeFor(scope, explicitPageSize);
-    return Math.max(1, Math.ceil(this.scopedSounds(scope).length / size));
-  }
-
-  currentPage(scope = "*", total) {
-    const cur = this.pages.get(scope) || 0;
-    return clamp(cur, 0, total - 1);
-  }
-
-  slotSound(settings) {
-    const scope = settings.scope ?? "*";
-    const slot = Math.max(1, Number(settings.slot) || 1);
-    const list = this.scopedSounds(scope);
-    const size = this.pageSizeFor(scope, settings.pageSize);
-    const total = Math.max(1, Math.ceil(list.length / size));
-    const page = this.currentPage(scope, total);
-    return list[page * size + (slot - 1)] || null;
-  }
-
-  // what a volume dial controls: its name, level (0-200 %) and whether it's muted
-  volumeOf(settings) {
-    const target = settings.target || "sounds";
-    if (target === "radio") {
-      const r = this.status?.radio;
-      return { title: "Radio", value: Number(r?.volume ?? 100), muted: !r?.on };
-    }
-    if (target === "app") {
-      const app = this.findApp(settings.app);
-      return { title: app?.name || settings.app || "App", value: Number(app?.volume ?? 100), muted: !app?.sending };
-    }
-    return { title: "Sounds", value: Number(this.status?.volume ?? 100), muted: this.status?.live === false };
-  }
-
-  readFxValue(param) {
-    if (param === "speed") return Number(this.status?.speed ?? 1.0);
-    if (param === "pitch") return Number(this.status?.pitch ?? 0);
-    return Number(this.status?.effects?.[param] ?? FX_KNOBS[param]?.def ?? 0);
-  }
-
-  browseItems(settings) {
-    const target = settings.target || "voices";
-    if (target === "categories") {
-      return [{ id: "", label: "All sounds" }, ...this.categories.map((c) => ({ id: c, label: c }))];
-    }
-    if (target === "stations") {
-      return this.stations.map((s) => ({ id: s.id, label: s.name }));
-    }
-    return this.voices.map((v) => ({ id: v.name, label: v.shown || v.name }));
-  }
-
   // ------------------------------------------------------------------ drawing keys & dials
 
   async draw(context) {
     const key = this.keys.get(context);
-    if (!key) return;
-    const { action, settings } = key;
+    const feature = key && FEATURES.get(key.action);
+    if (!feature) return;
+    if (feature.feedback) this.drawDial(context, key, feature);
+    else if (feature.look) this.show(context, key, await feature.look(this, key.settings));
+  }
 
-    if (DIALS.has(action)) {
-      this.drawDial(context, key);
-      return;
-    }
-
-    const look = await this.lookOf(action, settings);
-    this.show(context, key, look);
+  // a plain picture for when Onion Board can't draw the card (not running, too old)
+  plainImage(opts = {}) {
+    return controlImage({ ...opts, problem: this.problem });
   }
 
   // an action key's card from Onion Board, or a plain picture + title when it can't draw one
@@ -667,127 +318,7 @@ export class Plugin {
     const card = await this.controlCard(ctrl, active, label, sub);
     return card
       ? { image: card, title: "" }
-      : { image: controlImage({ active, problem: this.problem }), title: keyTitle(label) };
-  }
-
-  // what a key should show now: { image, title, state }
-  async lookOf(action, settings) {
-    const look = {};
-    if (action === PLAY || action === SLOT) {
-      const sound = action === SLOT ? this.slotSound(settings) : this.sounds.get(settings.sound);
-      if (action === SLOT && !sound) {
-        const card = await this.controlCard("empty", false, "", "");
-        look.image = card || controlImage({ empty: true, problem: this.problem });
-        look.title = "";
-      } else {
-        const id = sound?.id || settings.sound;
-        const playing = Boolean(id && this.status?.playing?.includes(id));
-        const rawProg = playing ? Number(this.status?.playing_progress?.[id] || 0) : 0;
-        const prog = playing && (sound?.duration || 0) >= 3 ? Math.round(rawProg * 20) / 20 : 0;
-        const card = sound?.look && this.problem === null ? await this.card(sound, playing, prog) : null;
-        if (card) {
-          look.image = card;
-          look.title = "";
-        } else {
-          look.image = soundImage({ color: sound?.color, playing, progress: prog, problem: this.problem });
-          look.title = keyTitle(sound?.name || settings.name || "");
-        }
-      }
-    } else if (action === TOGGLE) {
-      const what = TOGGLES[settings.what] ? settings.what : "live";
-      const spec = TOGGLES[what];
-      const on = spec.read(this.status);
-      look.state = on ? 0 : 1;
-      const card = await this.controlCard(what, on, spec.cardLabel || "");
-      look.image = card;
-      look.title = card ? "" : spec[on ? "on" : "off"];
-    } else if (action === STOP) {
-      const n = this.status?.playing?.length || 0;
-      const sub = n > 0 ? `${n} playing` : "";
-      look.image = await this.controlCard("stop", n > 0, "", sub);
-      if (!look.image) look.title = n > 0 ? `Stop\n(${n})` : "";
-    } else if (action === RANDOM) {
-      const sub = settings.category && settings.category !== "*" ? settings.category : "";
-      look.image = await this.controlCard("random", false, "", sub);
-    } else if (action === VOICE) {
-      const isRandom = settings.mode === "random";
-      const label = isRandom ? "Random voice" : (settings.voice || "Voice");
-      const active = !isRandom && this.voiceOn(settings.voice);
-      const sub = Number(settings.seconds) > 0 ? `${settings.seconds}s` : (active ? "Active" : "");
-      return this.controlLook("voice_pick", active, label, sub);
-    } else if (action === SAY) {
-      const mode = settings.mode || "text";
-      const label = { clipboard: "Say clipboard", again: "Say again", stop: "Stop TTS" }[mode]
-        || settings.label || settings.text || "Say";
-      return this.controlLook("say", false, label, mode === "text" ? "TTS" : "");
-    } else if (action === CONTROL) {
-      return this.controlKeyLook(settings);
-    } else if (action === FX) {
-      const mode = settings.mode || "preset";
-      if (mode === "reset") return this.controlLook("reset", false, "Reset FX");
-      if (mode === "setup") {
-        const tab = settings.tab || "sounds";
-        const active = Boolean(settings.setup && this.setupsOn?.[tab] === settings.setup);
-        return this.controlLook("fx", active, settings.setup || "Voice combo", tab !== "sounds" ? tab : "");
-      }
-      const active = Boolean(settings.preset) && sameName(this.status?.preset, settings.preset);
-      return this.controlLook("fx", active, settings.preset || "FX preset");
-    } else if (action === RADIO) {
-      const mode = settings.mode || "station";
-      const radio = this.status?.radio;
-      if (mode === "random") return this.controlLook("radio", false, "Random radio", settings.list || "");
-      if (mode === "star") {
-        const starred = Boolean(radio?.station?.fav);
-        return this.controlLook("radio", starred, "Star station", starred ? "Starred" : "");
-      }
-      const active = Boolean(radio?.on && radio?.station?.id === settings.station);
-      return this.controlLook("radio", active, settings.stationName || "Radio station", active ? "Playing" : "");
-    } else if (action === APP) {
-      const app = this.findApp(settings.app);
-      const active = Boolean(app?.sending);
-      const sub = app ? (app.running ? (active ? `${app.volume}%` : "Off") : "Closed") : "";
-      return this.controlLook("app", active, app?.name || settings.app || "App audio", sub);
-    } else if (action === PAGE) {
-      const scope = settings.scope ?? "*";
-      const total = this.totalPages(scope, settings.pageSize);
-      const cur = this.currentPage(scope, total);
-      const dir = settings.dir || "next";
-      const label = dir === "prev" ? "Prev page" : dir === "set" ? `Page ${settings.page || 1}` : "Next page";
-      const sub = `${cur + 1} / ${total}`;
-      const out = await this.controlLook("page", false, label, sub);
-      if (out.title) out.title = `${label}\n${sub}`;
-      return out;
-    }
-    return look;
-  }
-
-  // a Board control key: play last, instant replay, category, sound mode, queue
-  async controlKeyLook(settings) {
-    const kind = settings.kind || "last";
-    const ok = this.problem === null;
-    if (kind === "replay") return this.controlLook("replay", false, "Instant replay");
-    if (kind === "category") {
-      const target = settings.category ?? "next";
-      if (target === "next") return this.controlLook("category", false, "Next category");
-      if (target === "prev") return this.controlLook("category", false, "Prev category");
-      const active = ok && (this.status?.category || "") === target;
-      return this.controlLook("category", active, target || "All sounds");
-    }
-    if (kind === "mode") {
-      const m = settings.mode || "game";
-      const found = this.simples.find((s) => s.key === m) || this.modes.find((s) => s.key === m);
-      const active = ok && (this.status?.simple === m || this.status?.mode === m);
-      return this.controlLook("mode", active, found?.label || m);
-    }
-    if (kind === "queue_cat") {
-      const label = settings.category ? `Queue ${settings.category}` : "Queue category";
-      return this.controlLook("queue", false, label, settings.shuffle ? "Shuffle" : "");
-    }
-    if (kind === "queue_clear") {
-      const qn = this.status?.queue?.length || 0;
-      return this.controlLook("queue", qn > 0, "Clear queue", qn > 0 ? `${qn} queued` : "");
-    }
-    return this.controlLook("last", false, "Play last");
+      : { image: this.plainImage({ active }), title: keyTitle(label) };
   }
 
   // send Stream Deck only what changed since the key was last drawn
@@ -807,47 +338,10 @@ export class Plugin {
     this.shown.set(context, look);
   }
 
-  drawDial(context, key) {
-    const { action, settings } = key;
-    let feedback;
-    if (this.problem) {
-      feedback = { title: "Onion Board", value: "Offline", indicator: { value: 0, bar_fill_c: "#5a5a66" } };
-    } else if (action === DIAL_VOLUME) {
-      const { title, value: val, muted } = this.volumeOf(settings);
-      const pct = clamp(Math.round((val / 200) * 100), 0, 100);
-      feedback = {
-        title,
-        value: muted ? `Muted (${val}%)` : `${val}%`,
-        indicator: { value: pct, bar_fill_c: muted ? "#ff5c5c" : "#7c5cff" },
-      };
-    } else if (action === DIAL_FX) {
-      const param = FX_KNOBS[settings.param] ? settings.param : "speed";
-      const spec = FX_KNOBS[param];
-      const val = this.readFxValue(param);
-      const pct = clamp(Math.round(((val - spec.lo) / (spec.hi - spec.lo)) * 100), 0, 100);
-      const changed = Math.abs(val - spec.def) > 0.001;
-      feedback = {
-        title: spec.label,
-        value: spec.fmt(val),
-        indicator: { value: pct, bar_fill_c: changed ? "#7c5cff" : "#6c6c7a" },
-      };
-    } else if (action === DIAL_BROWSE) {
-      const target = settings.target || "voices";
-      const items = this.browseItems(settings);
-      const idx = (key.browseIdx || 0) % Math.max(1, items.length);
-      const item = items[idx];
-      const title = target === "categories" ? "Category" : target === "stations" ? "Radio" : "Voice";
-      let active = false;
-      if (item) {
-        if (target === "categories") active = (this.status?.category || "") === item.id;
-        else if (target === "stations") active = this.status?.radio?.on && this.status?.radio?.station?.id === item.id;
-        else active = this.voiceOn(item.id);
-      }
-      feedback = {
-        title: `${title} ${items.length ? `${idx + 1}/${items.length}` : ""}`.trim(),
-        value: item ? `${active ? "● " : ""}${item.label}` : "None",
-      };
-    }
+  drawDial(context, key, feature) {
+    const feedback = this.problem
+      ? { title: "Onion Board", value: "Offline", indicator: { value: 0, bar_fill_c: "#5a5a66" } }
+      : feature.feedback(this, key);
     const sig = JSON.stringify(feedback);
     if (this.shown.get(context)?.feedback !== sig) {
       this.send({ event: "setFeedback", context, payload: feedback });

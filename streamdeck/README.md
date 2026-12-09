@@ -39,10 +39,12 @@ no build step.
 
 - `com.onionalien.onionboard.sdPlugin/manifest.json`: the plugin, its keypad actions, and Stream Deck+ encoders.
 - `bin/plugin.js`: Stream Deck starts this; it connects and hands every event to…
-- `bin/actions.js`: action logic, dynamic board pagination, dial handling, and adaptive polling (250 ms while playing or interacting, 1 s idle, 3 s disconnected).
+- `bin/actions.js`: the core: Stream Deck's events, adaptive polling (250 ms while playing or interacting, 1 s idle, 3 s disconnected), drawing only what changed, and the picture cache.
+- `bin/features/`: one file per feature, with what its keys do when pressed and how they look: `sounds.js` (Play, Stop all, Random), `pages.js` (Dynamic slot and page), `switches.js`, `voice.js` (Voice changer, Say), `control.js` (Board control), `fx.js`, `radio.js`, `apps.js`, `dials.js` (the Stream Deck+ dials).
+- `bin/common.js`: the action ids and small shared helpers.
 - `bin/onionboard.js`: finding the API, requests, switch/knob definitions, and fallback SVG drawing.
 - `layouts/`: custom Stream Deck+ touch strip layouts (`bar.json`, `browse.json`).
-- `ui/`: visual Property Inspector with sound search, category filter, colour swatches, and inline preview.
+- `ui/`: a key's settings panel (sound search, category filter, colour swatches, preview). `ui/panel/` has one script per feature, named like `bin/features/`, plus `common.js` and `main.js` (the connection).
 - `imgs/`: made by `scripts/pictures/make_streamdeck_icons.py`; don't edit them by hand.
 
 ## Trying it
