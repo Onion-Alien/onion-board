@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from soundboard.audio import mapped
 from soundboard.sounds import library
 from soundboard.sounds.library import (SR, SoundMeta, cache_path, fingerprint, import_file,
                                        load_cached, load_sound, prune_cache, save_clip,
@@ -63,6 +64,7 @@ def test_cache_round_trip_and_damage_tolerance(app_dir):
     assert cache_path("abc").exists() and not list(library.CACHE_DIR.glob("*.tmp.npy"))
     back = load_cached("abc")
     assert back.dtype == np.int16 and np.array_equal(back, i)
+    del i, back  # Windows locks the file while either array maps it.
     cache_path("abc").write_bytes(b"garbage")
     assert load_cached("abc") is None
     np.save(cache_path("abc"), np.zeros((10, 3), np.int16))     # wrong shape
@@ -74,6 +76,9 @@ def test_two_writers_of_one_cache_leave_a_whole_file_and_no_temp(app_dir, monkey
     """A pack import or Undo during a slow first load could store one sound's cache on
     two threads at once. With one shared temp name the second writer overwrote the
     first's half-written file and then found it gone; each has its own now."""
+    # Exercise the two replacements without either result keeping the file locked.
+    # The mapped-file fallback is covered in test_mapped.py.
+    monkeypatch.setattr(mapped, "RAM_BUDGET", 64 << 20)
     a = np.full((SR, 2), 0.25, np.float32)
     b = np.full((SR, 2), -0.5, np.float32)
     both = threading.Barrier(2, timeout=10)
@@ -264,10 +269,12 @@ def test_save_clip_writes_mp3_on_time_and_returns_int16(app_dir):
 
 
 def test_delete_removes_library_file_and_cache(app_dir):
-    meta, _ = import_file(str(wav(app_dir / "x.wav")), "#000000")
+    meta, audio = import_file(str(wav(app_dir / "x.wav")), "#000000")
+    assert Path(meta.file).is_file() and cache_path(meta.id).is_file()
+    del audio  # Simulate removal after the engine has released the audio.
     library.delete_file(meta)
     assert not cache_path(meta.id).exists()
-    assert not (library.SOUNDS_DIR / f"{meta.id}_x.wav").exists()
+    assert not Path(meta.file).exists()
 
 
 def test_fingerprint_identifies_same_content(app_dir):
