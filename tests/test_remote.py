@@ -578,11 +578,9 @@ def test_key_image_draws_the_pad_as_a_stream_deck_key(qapp, window):
     img = picture(body)
     assert (img.width(), img.height()) == (144, 144)
     assert img.pixelColor(72, 72).alpha() == 255          # the card fills the key
-    # outside the key's curve: the card itself (its gradient), never the window's darker
-    # background, and the same at the bottom as at the top (no corner cut square)
-    for y in (0, 143):
-        row = img.pixelColor(30, y).name()
-        assert img.pixelColor(0, y).name() == row == img.pixelColor(143, y).name()
+    # a rounded tile: see-through outside the key's curve, all four corners alike
+    corners = ((0, 0), (143, 0), (0, 143), (143, 143))
+    assert [img.pixelColor(x, y).alpha() for x, y in corners] == [0] * 4
     lit = d("key_image", id="s0", playing="1")[1]
     assert lit["image"] != body["image"]                  # lit up while it plays
     assert picture(d("key_image", name="airhorn", size="9999")[1]).width() == 288

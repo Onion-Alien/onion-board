@@ -185,19 +185,16 @@ def _card(meta: SoundMeta, lit: bool, size: int,
         pad.state = "ready"
         pm = QPixmap(size, size)
         pm.setDevicePixelRatio(size / CARD)
-        pm.fill(widgets.pad_colours()["card"])
-        # no window background: a widget of its own paints the theme's behind it, and
-        # the corners outside the curve came out that dark instead of the card colour.
-        # Under the curve's corners goes the card itself drawn square (one flat colour
-        # matched its gradient at the top only: the bottom corners looked cut square)
-        flags = QWidget.RenderFlag.DrawChildren
-        padkit.PAD_RADIUS = 0
-        pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=flags)
+        # see-through outside the key's curve: a rounded tile, lit or not. A colour there
+        # left a pocket between a lit key's rounded glow and the square edge (and one
+        # flat colour matched the card's gradient at the top only). No window background
+        # either: a widget of its own paints the theme's behind it.
+        pm.fill(Qt.GlobalColor.transparent)
         padkit.PAD_RADIUS = KEY_RADIUS   # the key's own curve
         if lit:
             pad.progress = progress
             pad.wash = FLASH
-        pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=flags)
+        pad.render(pm, QPoint(-EDGE, -EDGE), renderFlags=QWidget.RenderFlag.DrawChildren)
     finally:
         padkit.PAD_RADIUS = radius
         pad.deleteLater()
