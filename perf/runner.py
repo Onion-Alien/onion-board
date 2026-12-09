@@ -25,9 +25,8 @@ BOARD_QUICK = ["idle_front", "idle_behind", "settle", "idle_settled", "minimised
                "tabs_tour", "dialogs", "voice_preset", "mic_check_front", "mic_check_behind",
                "apps_tab_shown", "apps_tab_wait",
                "apps_tab_rested", "apps_tab_left", "route_mic", "leak_loop", "idle_end",
-               "tray_rested", "shown_after_rest"]
-BOARD_FULL = BOARD_QUICK[:-3] + ["stereo_mic", "voice_heavy", "idle_end", "tray_rested",
-                                 "shown_after_rest"]
+               "shown_after_rest"]
+BOARD_FULL = BOARD_QUICK[:-2] + ["stereo_mic", "voice_heavy", "idle_end", "shown_after_rest"]
 TRIGGERS = ["trig_idle_off", "trig_watch_hidden", "trig_tab_shown", "trig_tray_watching"]
 WATCH = ["ow_shown", "ow_tray", "ow_watching_tray"]
 # idle_front is the first seconds after start (the kept Settings' pages being built,

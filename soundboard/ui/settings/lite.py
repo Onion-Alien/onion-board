@@ -15,7 +15,8 @@ It turns off what only decorates and still costs CPU while the app is open:
   kept it at full pace for as long as the window was open);
 - the meters and the playing screen while something plays: 15 updates a second
   instead of 24 (`tickcontrol.TICK_LITE_MS`). Each meter update also repaints the
-  window behind it, so this is most of what the window costs while it's quiet.
+  window behind the strip of bar that moved, so this is most of what the window costs
+  while it's quiet.
 - the audio's block: every stream (mic, send device, headphones, stream output) calls
   back every 20 ms instead of 10 (`engineparts.LITE_BLOCK_S`), so the audio
   callbacks cost about half; your voice goes out ~20 ms later. The streams change

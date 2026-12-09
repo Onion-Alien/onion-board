@@ -40,6 +40,9 @@ class _LevelDot(Meter):
         self.setAccessibleName(_("Audio activity"))
         self.setToolTip(_("Audio activity: green is signal, amber is loud, red is near clipping"))
 
+    def _look(self, frac, col):
+        return col if frac > 0 else ""   # (lit or not, and its colour: not how far)
+
     def paintEvent(self, e):
         frac, color = self._bar()
         p = QPainter(self)

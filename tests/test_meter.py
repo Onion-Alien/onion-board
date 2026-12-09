@@ -59,3 +59,48 @@ def test_meter_tops_out_at_its_ceiling(qapp):
     assert meter._bar() == (pytest.approx(1.0), RED)
     meter.set_level(10 ** ((CEILING_DB - 9) / 20))
     assert meter._bar()[1] == YELLOW
+
+
+def test_moving_bar_repaints_only_the_strip_it_moved_over(qapp):
+    """The meter isn't opaque: a repaint of all of it repaints the window behind it
+    too. A bar that only moves marks the strip between its old and new end (plus the
+    rounded end); a new colour marks all of it."""
+    meter = Meter()
+    meter.resize(200, 8)
+    calls = []
+    meter.update = lambda *a: calls.append(a)
+    db = lambda frac: 10 ** ((frac * 50 - 50) / 20)   # level for a bar fraction
+    meter.set_level(db(0.30))          # first level: all of it
+    assert calls == [()]
+    calls.clear()
+    meter.set_level(db(0.35))          # green, 60 -> 70 px
+    assert calls == [(56, 0, 18, 8)]
+    calls.clear()
+    meter.set_level(db(0.20))          # back down, 70 -> 40 px
+    assert calls == [(36, 0, 38, 8)]
+    calls.clear()
+    meter.set_level(db(0.20))          # no change: nothing
+    assert calls == []
+    meter.set_level(0)                 # silence: the bar's gone, a strip again
+    assert calls == [(-4, 0, 48, 8)]
+    calls.clear()
+    meter.set_level(db(0.20))          # back from silence
+    assert calls == [(-4, 0, 48, 8)]
+    calls.clear()
+    meter.set_level(db(0.90))          # yellow now: all of it
+    assert calls == [()]
+
+
+def test_level_dot_repaints_whole_and_only_when_its_look_changes(qapp):
+    """The volume control's dot is a meter that paints a lit circle, not a bar: a
+    strip would leave part of it stale, and how far the level went doesn't show."""
+    from soundboard.ui.kit.panelcontrols import _LevelDot
+    dot = _LevelDot()
+    calls = []
+    dot.update = lambda *a: calls.append(a)
+    dot.set_level(10 ** (-30 / 20))    # lit green
+    dot.set_level(10 ** (-25 / 20))    # further, same look: nothing
+    dot.set_level(10 ** (-20 / 20))
+    assert calls == [()]
+    dot.set_level(0)                   # off: all of it
+    assert calls == [(), ()]
