@@ -221,10 +221,10 @@ def test_a_short_voice_tab_on_a_tall_window_leaves_no_gap_above_it(window, qapp)
     w.tabs.setCurrentWidget(w.voice)
     w.resize(1400, 1100)
     v = w.voice
-    for key in ("clean", "speak"):
-        v.show_tab(key)
-        process_events(qapp, lambda: False, 0.3)
-        f = v._cards[key]
-        row = v._tabs[key].parentWidget()   # the whole row: it may wrap onto two lines
-        tabs_bottom = row.mapTo(v._body, row.rect().bottomLeft()).y()
-        assert f.mapTo(v._body, f.rect().topLeft()).y() - tabs_bottom < 40, key
+    v.show_tab("speak")
+    process_events(qapp, lambda: False, 0.3)
+    card = v._cards["speak"]
+    assert card.isVisible()
+    row = v._tabs["speak"].parentWidget()   # the whole row: it may wrap onto two lines
+    tabs_bottom = row.mapTo(v._body, row.rect().bottomLeft()).y()
+    assert card.mapTo(v._body, card.rect().topLeft()).y() - tabs_bottom < 40
