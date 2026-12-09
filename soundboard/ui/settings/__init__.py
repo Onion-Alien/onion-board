@@ -47,6 +47,7 @@ class Built:
     box_tips: Any
     btn_ffmpeg: Any
     copy_local_sounds: Any
+    organize_by_source: Any
     count_dialog: Any
     count_eye: Any
     data_folder: Any

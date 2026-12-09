@@ -105,3 +105,18 @@ def test_the_button_opens_the_sounds_folder(window, monkeypatch):
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda u: opened.append(u))
     window.btn_folder.click()
     assert opened and library.Path(opened[0].toLocalFile()) == library.SOUNDS_DIR
+
+
+def test_with_no_folders_by_source_a_dropped_sound_is_used_where_it_is(window, qapp,
+                                                                       monkeypatch):
+    """Copied in, it came out "Name (2)" beside the one dropped there (deleted then)."""
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", False)
+    dropped = library.SOUNDS_DIR / "Bonk.wav"
+    _wav(dropped)
+    window.impctl._loose_timer.start()
+    assert process_events(qapp, lambda: any(m.name == "Bonk" for m in window.cfg.sounds))
+    m = next(m for m in window.cfg.sounds if m.name == "Bonk")
+    assert library.Path(m.file) == dropped and dropped.is_file() and library.owns(m.file)
+    assert process_events(qapp, lambda: not window.impctl._pending_imports)
+    assert not (library.SOUNDS_DIR / "Bonk (2).wav").exists()

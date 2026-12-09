@@ -5715,5 +5715,7 @@
   "Turn off Clean mic?": "關閉麥克風降噪？",
   "Turn off anyway": "仍然關閉",
   "Want the background noise gone anyway? Turn on <b>Clean mic</b> in Onion Board's <b>Settings → Audio</b> instead: it cleans your voice and never touches your sounds.": "還是想去掉背景噪音？改為在 Onion Board 的<b>設定 → 音訊</b>裡開啟<b>麥克風降噪</b>：它只清理你的聲音，從不碰你的音效。",
-  "Your voice and your Onion Board sounds go out to others together. Clean mic cleans only your voice, so your sounds get through whole.\n\nWithout it, others hear your fan, keyboard and room. And if you turn on Discord's or a game's own noise cleaning instead, it cuts out your sounds too.\n\nKeep it on unless your voice sounds wrong with it.": "你的聲音和 Onion Board 的音效會一起傳給別人。麥克風降噪只清理你的聲音，所以音效能完整傳過去。\n\n關掉後，別人會聽到你的風扇、鍵盤和房間裡的聲音。如果改開 Discord 或遊戲內建的降噪，它也會把你的音效切掉。\n\n除非開著它你的聲音聽起來不對，否則請保持開啟。"
+  "Your voice and your Onion Board sounds go out to others together. Clean mic cleans only your voice, so your sounds get through whole.\n\nWithout it, others hear your fan, keyboard and room. And if you turn on Discord's or a game's own noise cleaning instead, it cuts out your sounds too.\n\nKeep it on unless your voice sounds wrong with it.": "你的聲音和 Onion Board 的音效會一起傳給別人。麥克風降噪只清理你的聲音，所以音效能完整傳過去。\n\n關掉後，別人會聽到你的風扇、鍵盤和房間裡的聲音。如果改開 Discord 或遊戲內建的降噪，它也會把你的音效切掉。\n\n除非開著它你的聲音聽起來不對，否則請保持開啟。",
+  "On: new sounds go in a folder for where they came from (YouTube, Recordings, My sounds…). Off: every new sound goes straight into the sounds folder. Sounds you already have stay where they are.": "開啟：新音效依來源放進各自的資料夾（YouTube、錄音、我的音效…）。關閉：所有新音效直接放進音效資料夾。已有的音效維持原位。",
+  "Organize sounds by source": "依來源整理音效"
 }

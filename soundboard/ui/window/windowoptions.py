@@ -52,6 +52,9 @@ class WindowOptions(WindowParts):
             self.transctl._update_playing_background(self.engine.playing())
         if hasattr(self.engine, attr):
             setattr(self.engine, attr, v)
+        if attr == "organize_by_source":   # where new sounds' files go
+            from soundboard.sounds import files
+            files.ORGANIZE_BY_SOURCE = bool(v)
         if quiet:
             self._save_quietly()
         else:

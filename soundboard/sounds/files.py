@@ -54,6 +54,15 @@ def fingerprint(path: str) -> str:
 RECORDINGS = "Recordings"   # recorded clips, Replay, voice lines saved as sounds
 MY_SOUNDS = "My sounds"     # files added from the PC, other soundboards, old sounds
 DOWNLOADS = "Downloads"     # a link from a site not named in _SITES
+# Settings > Storage > "Organize sounds by source" (Config.organize_by_source), set by
+# the window: off, new sounds go straight into SOUNDS_DIR, no folder per source
+ORGANIZE_BY_SOURCE = True
+
+
+def home(folder: str) -> str:
+    """The library folder a new sound goes in: `folder` ("YouTube"), or "" (the
+    sounds folder itself) when sounds aren't organized by source."""
+    return folder if ORGANIZE_BY_SOURCE else ""
 _SITES = {"youtube.com": "YouTube", "youtu.be": "YouTube", "tiktok.com": "TikTok",
           "soundcloud.com": "SoundCloud", "instagram.com": "Instagram",
           "twitter.com": "X", "x.com": "X", "reddit.com": "Reddit", "redd.it": "Reddit",
@@ -216,6 +225,7 @@ def import_file(src: str, color: str, name: str = "",
     `fp`: `src`'s fingerprint() when the caller has it already (an import checks it
     first): read again from the file otherwise."""
     sid = uuid.uuid4().hex[:10]
+    folder = home(folder)
     fp = fp or fingerprint(src)
     srcp = Path(src)
     name = name.strip() or srcp.stem.replace("_", " ").strip()
@@ -291,7 +301,7 @@ def save_clip(data: np.ndarray, name: str, color: str,
     """Store recorded audio ((n, 2) float32 at SR) as stored_ext() says; return
     metadata + int16 audio."""
     sid = uuid.uuid4().hex[:10]
-    dest = new_file(name, stored_ext(), folder)
+    dest = new_file(name, stored_ext(), home(folder))
     try:
         write_stored(dest, data)
     except BaseException:
@@ -310,7 +320,7 @@ def duplicate(meta: SoundMeta, name: str) -> SoundMeta:
     src = Path(meta.file)
     dest = src
     if src.is_file():   # next to the original (one from outside: in My sounds)
-        dest = new_file(name, src.suffix, _folder_of(src) or MY_SOUNDS)
+        dest = new_file(name, src.suffix, _folder_of(src) or home(MY_SOUNDS))
         try:
             shutil.copy2(src, dest)
         except BaseException:
@@ -489,7 +499,8 @@ def tidy_files(cfg: Config) -> int:
             rest = Path(p.name[11:]).stem
             dest = None
             try:
-                dest = new_file(m.name or rest, p.suffix, _old_folder(rest), note=False)
+                dest = new_file(m.name or rest, p.suffix, home(_old_folder(rest)),
+                                note=False)
                 if journal is None:
                     journal = open(_tidy_journal(), "a", encoding="utf-8")  # noqa: SIM115
                 journal.write(f"{p}\t{dest}\n")

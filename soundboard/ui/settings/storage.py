@@ -1,6 +1,7 @@
 """Settings → Storage: how much room the sound library takes (a bar), its space limit
 (sounds.space), the Sound quality new sounds are saved at (online.quality) and
-whether files from the PC are copied in or linked (Config.copy_local_sounds).
+whether files from the PC are copied in or linked (Config.copy_local_sounds) and
+whether new sounds get a folder per source (Config.organize_by_source).
 
 `UsageBar`, `LimitSlider` and the size words are shared with the setup guide's
 library step and the "Your library is full" pop-up."""
@@ -241,6 +242,17 @@ class StoragePage(Page):
             self.mw.cfg.copy_local_sounds,
             lambda b: self.mw.set_option("copy_local_sounds", b))
         v.addWidget(card)
+
+        # ---- where the library keeps its files
+        card, cv = self._card(_("Sounds folder"), icon="sounds")
+        d.organize_by_source = self._option(
+            cv, _("Organize sounds by source"),
+            _("On: new sounds go in a folder for where they came from (YouTube, "
+              "Recordings, My sounds…). Off: every new sound goes straight into the "
+              "sounds folder. Sounds you already have stay where they are."),
+            self.mw.cfg.organize_by_source,
+            lambda b: self.mw.set_option("organize_by_source", b))
+        v.addWidget(card)
         v.addStretch(1)
         self._syncing = False
         self.refresh()
@@ -429,6 +441,7 @@ class StoragePage(Page):
             d.storage_quality.setCurrentIndex(max(0, d.storage_quality.findData(q)))
             d.storage_song.setText(quality.song_words(q))
             d.copy_local_sounds.setChecked(cfg.copy_local_sounds)
+            d.organize_by_source.setChecked(cfg.organize_by_source)
         finally:
             self._syncing = False
         self._look_for_shrinks()

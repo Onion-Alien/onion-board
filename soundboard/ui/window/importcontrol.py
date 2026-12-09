@@ -352,9 +352,14 @@ class ImportControl(BackupImport, PackImport, Controller):
                         raise importreport.AlreadyAdded(had)
                     x = extras.get(shown)   # from another soundboard: named as it was there
                     local = shown in local_files and not library.owns(Path(f))
+                    # put straight into the sounds folder with no folders by source:
+                    # it's there already, used as it is (a copy came out "Name (2)")
+                    in_place = (Path(f).parent == library.SOUNDS_DIR
+                                and not library.home(library.MY_SOUNDS))
                     meta, data = import_file(f, PAD_COLORS[(start + i) % len(PAD_COLORS)],
                                              name=x.name if x is not None else "",
-                                             copy=copy_local or not local, fp=fp)
+                                             copy=(copy_local or not local) and not in_place,
+                                             fp=fp)
                     if local and library.owns(meta.file):   # a copy of a file on the PC
                         self._import_src[meta.id] = f
                     if x is not None:

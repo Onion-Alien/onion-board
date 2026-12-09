@@ -128,3 +128,15 @@ def test_settings_toggle_applies_and_survives_reload(window):  # noqa: F811
     d.copy_local_sounds.setChecked(True)
     assert window.cfg.copy_local_sounds
     window.setctl.close_settings()
+
+
+def test_organize_by_source_toggle_applies_and_survives_reload(window):  # noqa: F811
+    from soundboard.sounds import files
+    d = window.setctl.open_settings("storage")
+    assert d.organize_by_source.isChecked() and files.ORGANIZE_BY_SOURCE   # on by default
+    d.organize_by_source.setChecked(False)
+    assert not window.cfg.organize_by_source and not files.ORGANIZE_BY_SOURCE
+    assert not library.Config.from_raw(window.cfg.to_raw()).organize_by_source
+    d.organize_by_source.setChecked(True)
+    assert window.cfg.organize_by_source and files.ORGANIZE_BY_SOURCE
+    window.setctl.close_settings()

@@ -67,6 +67,28 @@ def test_a_download_is_named_after_its_title_in_the_sites_folder(app_dir, tmp_pa
     assert b.file == str(library.SOUNDS_DIR / "YouTube" / "Never Gonna Give You Up (2).wav")
 
 
+def test_not_organized_by_source_every_new_sound_goes_in_the_sounds_folder(
+        app_dir, tmp_path, monkeypatch):
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "ORGANIZE_BY_SOURCE", False)
+    m, _ = library.import_file(str(_wav(tmp_path / "air_horn.wav")), "#123456")
+    assert m.file == str(library.SOUNDS_DIR / "air horn.wav")
+    yt, _ = library.import_file(str(_wav(tmp_path / "id.wav")), "#1", name="Song",
+                                folder="YouTube")
+    assert yt.file == str(library.SOUNDS_DIR / "Song.wav")
+    clip, _ = library.save_clip(np.zeros((SR // 10, 2), np.float32), "Replay", "#1")
+    assert clip.file == str(library.SOUNDS_DIR / "Replay.mp3")
+    assert library.owns(clip.file)
+    copy = library.duplicate(yt, "Song copy")   # next to its original, as always
+    assert copy.file == str(library.SOUNDS_DIR / "Song copy.wav")
+    assert not [p for p in library.SOUNDS_DIR.iterdir() if p.is_dir()]   # no folders made
+
+
+def test_organize_by_source_is_on_by_default_and_saved():
+    assert Config.from_raw({}).organize_by_source
+    assert not Config.from_raw(Config(organize_by_source=False).to_raw()).organize_by_source
+
+
 def test_files_and_clips_and_copies_have_their_folders(app_dir, tmp_path):
     m, _ = library.import_file(str(_wav(tmp_path / "air_horn.wav")), "#123456")
     assert m.file == str(library.SOUNDS_DIR / "My sounds" / "air horn.wav")
