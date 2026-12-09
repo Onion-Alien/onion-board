@@ -3662,6 +3662,7 @@ RnDestroy g_rn_destroy = nullptr;
 std::atomic<RnFrame> g_rn_frame{nullptr};
 
 constexpr int CL_FRAME = 480, CL_DELAY = 960, CL_PIECES = 4, CL_HIST = 256;
+constexpr int CL_RN_SILENT_FRAMES = 20;  // 200 ms to drain RNNoise's history and Light's dry delay
 constexpr float CL_SCALE = 32768.0f;
 constexpr double CL_LIGHT_DRY = 0.25118864315095796;   // 10 ** (-12 / 20)
 constexpr int CL_OFF = 0, CL_LIGHT = 1, CL_NORMAL = 2, CL_STRONG = 3;
@@ -3916,6 +3917,7 @@ struct CleanCfg {
 
 struct Clean {
     void *rn = nullptr;                 // its own RNNoise state
+    int rn_silent = 0;                  // consecutive zero frames already fed to RNNoise
     int fresh = 1;                      // started over at the next block
     float pend[CL_FRAME];
     int pn = 0;
@@ -3943,6 +3945,7 @@ struct Clean {
 
 void clean_reset(Clean &c) {
     c.fresh = 0;
+    c.rn_silent = 0;
     c.pn = 0;
     memset(c.dry, 0, sizeof c.dry);
     memset(c.fifo, 0, sizeof(float) * CL_FRAME);   // its first frame: silence
@@ -4111,7 +4114,9 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
         }
     }
     RnFrame rn = g_rn_frame.load(std::memory_order_acquire);
-    int net = cf.strength != CL_OFF && rn && c.rn;
+    const bool net = cf.strength != CL_OFF && rn && c.rn;
+    if (!net)
+        c.rn_silent = 0;
     const float mix = cf.strength == CL_LIGHT ? (float)CL_LIGHT_DRY : 0.0f;
     for (int i = 0; i < n; ++i) {
         float v = x[i] * cf.volume;
@@ -4120,6 +4125,7 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
             continue;
         c.pn = 0;
         if (cf.strength == CL_STRONG && c.df_ready) {
+            c.rn_silent = 0;
             i64 ih = g_deep.in_head.load(std::memory_order_relaxed);
             if (ih - g_deep.in_tail.load(std::memory_order_acquire) < DF_QCAP) {
                 memcpy(g_deep.in_buf[ih & (DF_QCAP - 1)], c.pend, sizeof(float) * CL_FRAME);
@@ -4158,17 +4164,27 @@ void clean_run(Clean &c, const CleanCfg &cf, float *x, int n) {
                 }
             }
         } else if (net) {
-            for (int j = 0; j < CL_FRAME; ++j)
-                c.frame[j] = c.pend[j] * CL_SCALE;
-            rn(c.rn, c.frame, c.frame);
+            bool silent = true;
             for (int j = 0; j < CL_FRAME; ++j) {
-                float o = c.frame[j] * (float)(1.0 / CL_SCALE);
-                if (mix != 0.0f)   // Light: some of the mic as it was, lined up with the output
-                    o += c.dry[j] * mix;
-                c.y[j] = o;
+                c.frame[j] = c.pend[j] * CL_SCALE;
+                silent &= c.pend[j] == 0.0f;
             }
-            memmove(c.dry, c.dry + CL_FRAME, sizeof(float) * (CL_DELAY - CL_FRAME));
-            memcpy(c.dry + CL_DELAY - CL_FRAME, c.pend, sizeof(float) * CL_FRAME);
+            // A muted input can send zeros indefinitely. Keep the frame clock and wake on
+            // any nonzero sample so quiet speech never has to cross another gate.
+            if (silent && c.rn_silent == CL_RN_SILENT_FRAMES) {
+                memset(c.y, 0, sizeof c.y);
+            } else {
+                c.rn_silent = silent ? c.rn_silent + 1 : 0;
+                rn(c.rn, c.frame, c.frame);
+                for (int j = 0; j < CL_FRAME; ++j) {
+                    float o = c.frame[j] * (float)(1.0 / CL_SCALE);
+                    if (mix != 0.0f)   // Light: some of the mic as it was, lined up with the output
+                        o += c.dry[j] * mix;
+                    c.y[j] = o;
+                }
+                memmove(c.dry, c.dry + CL_FRAME, sizeof(float) * (CL_DELAY - CL_FRAME));
+                memcpy(c.dry + CL_DELAY - CL_FRAME, c.pend, sizeof(float) * CL_FRAME);
+            }
         } else {
             memcpy(c.y, c.pend, sizeof(float) * CL_FRAME);
         }

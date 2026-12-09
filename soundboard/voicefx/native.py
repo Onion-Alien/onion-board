@@ -578,7 +578,7 @@ def _hand_rnnoise(eng) -> bool:
     return _rn_handed
 
 
-def pump_clean(eng, chain) -> bool:
+def pump_clean(eng, chain, *, muted: bool = False) -> bool:
     """Clean mic as `chain` wants it, run by the pump of nativeengine.NativeEngine `eng`
     (or switched off there: chain None, Clean mic off, or a strength it can't run). True
     while the pump cleans: Python's Cleaner then isn't run."""
@@ -589,7 +589,8 @@ def pump_clean(eng, chain) -> bool:
     if want == "strong" and _hand_deepfilter(eng) is None:
         want = "normal"   # Strong's DLL is still loading: Normal cleans till it's there
     o = chain._clean_opts
-    vol = min(max(float(o.get("volume", 100)), 0.0), 200.0) / 100
+    # The pump can sleep RNNoise on zeros even if the muted device still captures sound.
+    vol = 0.0 if muted else min(max(float(o.get("volume", 100)), 0.0), 200.0) / 100
     sense = o.get("sense")
     eng.mic_clean(True, PUMP_CLEAN[want], vol,
                   None if sense is None else float(sense), bool(o.get("agc")))

@@ -948,7 +948,11 @@ class EngineNative:
         pv = vnative.pump_voice(nat) if nat is not None else None
         on = bool(pv is not None and isinstance(chain, voicefx.VoiceChain) and pv.sync(chain))
         if nat is not None:   # Clean mic: in the pump with the rest, or in Python's insert
-            clean = vnative.pump_clean(nat, chain if on else None)
+            muted = ((self.mic_muted or not self.mic_enabled)
+                     and not (self.mic_check or self.voice_test or self._mon_fed
+                              or self._take is not None or self._mic_rec is not None
+                              or getattr(chain, "tap", None) is not None))
+            clean = vnative.pump_clean(nat, chain if on else None, muted=muted)
             if on and chain.clean_on and not clean:
                 on = False
             self._native_pump_clean(chain, clean)

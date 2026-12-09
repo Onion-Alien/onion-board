@@ -1,0 +1,1 @@
+- Clean mic uses less CPU while your microphone is muted or sending silence.
