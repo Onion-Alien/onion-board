@@ -655,38 +655,6 @@ inline void os_down_part(const float *h, int taps, int factor, float *hist, cons
 }
 }  // namespace
 
-// x (n samples) stuffed with factor - 1 zeros and lowpassed: y gets n * factor samples.
-OB_API int ob_os_up(const float *h, int taps, int factor, float *hist, const float *x,
-                    i64 n, float *y) {
-    if (!h || !hist || !x || !y || taps < 2 || taps > OS_MAX_TAPS || factor < 1
-        || factor > OS_MAX_FACTOR || n < 0 || n > MAX_LEN)
-        return OB_BAD_ARGS;
-    Denormals d;
-    float buf[OS_MAX_TAPS + OS_PART * OS_MAX_FACTOR];
-    for (i64 at = 0; at < n;) {
-        const int c = n - at < OS_PART ? (int)(n - at) : OS_PART;
-        os_up_part(h, taps, factor, hist, x + at, c, y + at * factor, buf);
-        at += c;
-    }
-    return OB_OK;
-}
-
-// z (n * factor samples) lowpassed and kept every factor-th: y gets n samples.
-OB_API int ob_os_down(const float *h, int taps, int factor, float *hist, const float *z,
-                      i64 n, float *y) {
-    if (!h || !hist || !z || !y || taps < 2 || taps > OS_MAX_TAPS || factor < 1
-        || factor > OS_MAX_FACTOR || n < 0 || n > MAX_LEN)
-        return OB_BAD_ARGS;
-    Denormals d;
-    float buf[OS_MAX_TAPS + OS_PART * OS_MAX_FACTOR];
-    for (i64 at = 0; at < n;) {
-        const int c = n - at < OS_PART ? (int)(n - at) : OS_PART;
-        os_down_part(h, taps, factor, hist, z + at * factor, c, y + at, buf);
-        at += c;
-    }
-    return OB_OK;
-}
-
 // ------------------------------------------------------------------ echo
 // One stretch of voicefx.builtin.space.Echo, no longer than its delay and with its tone
 // filter settled: the delay line is the caller's array, `at` its oldest sample.
@@ -901,23 +869,6 @@ OB_API int ob_harmonics(const double *ph, i64 n, int count, const double *old,
     }
 #endif
     harmonics_plain(ph, n, count, old, amps, wave);
-    return OB_OK;
-}
-
-// A gain chasing target[k] over each chunk of lengths[k] samples, from *g.
-OB_API int ob_envelope(const double *target, const i64 *lengths, i64 count, double *g, int rate,
-                       double attack, double release, double *out) {
-    if (!target || !lengths || !g || !out || count < 0 || count > MAX_LEN || rate < 1
-        || !(attack > 0.0) || !(release > 0.0))
-        return OB_BAD_ARGS;
-    double was = *g;
-    for (i64 k = 0; k < count; k++) {
-        const double t = target[k];
-        const double tau = t < was ? attack : release;
-        was = t + (was - t) * exp(-(double)lengths[k] / (rate * tau));
-        out[k] = was;
-    }
-    *g = was;
     return OB_OK;
 }
 
@@ -1566,7 +1517,7 @@ T pairwise(const T *a, i64 n) {
 // np.add.reduceat's sum of one chunk: its first value, then the pairwise sum of the rest.
 inline float chunk_sum(const float *a, i64 n) { return a[0] + pairwise(a + 1, n - 1); }
 
-// One step of the envelope follower (ob_envelope): from `was` towards t over m samples.
+// One step of an envelope follower: from `was` towards t over m samples.
 inline double chase(double was, double t, i64 m, int rate, double attack, double release) {
     const double tau = t < was ? attack : release;
     return t + (was - t) * exp(-(double)m / (rate * tau));
