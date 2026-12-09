@@ -207,6 +207,8 @@ def test_release_ram_matches_private_working_set_and_clears_caches_on_ui_thread(
     monkeypatch.setattr(resourcemonitor.hangwatch, "working_set",
                         lambda: (_ for _ in ()).throw(AssertionError("should not use working_set")))
     monkeypatch.setattr(resourcemonitor.ytworker, "drop_all", lambda: None)
+    # the test board's sounds are on disk (mapped): their pages read in aren't counted here
+    monkeypatch.setattr(resourcemonitor, "_on_disk_resident", lambda spans: 0)
 
     gc_threads = []
     real_collect = resourcemonitor.uigc.collect_all

@@ -1,7 +1,10 @@
-"""Long sounds stay on disk: their decoded cache files are memory-mapped, not read in.
+"""Sounds stay on disk: their decoded cache files are memory-mapped, not read in.
 
 A board of 100 three-minute songs held ~3.5 GB of int16 audio in RAM from the start,
-almost none of it playing. A mapped file costs no RAM until its pages are read, and
+almost none of it playing. Short sounds were read in up to RAM_BUDGET (64 MB) at every
+start, played or not: now they're mapped too, and read in by their first press.
+
+A mapped file costs no RAM until its pages are read, and
 what has been read is the system's file cache, which Windows takes back when it needs
 the memory (it isn't counted as the app's own memory either).
 
@@ -42,8 +45,9 @@ log = logging.getLogger(__name__)
 
 SR = 48000
 FRAME_BYTES = 4                   # int16 stereo
-MAP_MIN_BYTES = 10 * SR * FRAME_BYTES   # sounds over ~10 s are mapped...
-RAM_BUDGET = 64 * 2**20           # ...and every sound once this much is held in RAM
+MAP_MIN_BYTES = 10 * SR * FRAME_BYTES   # sounds over ~10 s are always mapped...
+RAM_BUDGET = 0                    # ...and shorter ones once this much is held in RAM:
+                                  # none, so nothing is read in until it's pressed
 WARM_S = 1.0                      # read on a worker thread before it plays
 WARM_WAIT_S = 0.15                # a press waits this long for it, then plays when it's in
 AHEAD_S = 120.0                   # asked for in the background ahead of where it plays

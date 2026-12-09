@@ -33,6 +33,7 @@ def song(seconds=2.0):
 
 def test_long_sounds_are_mapped_short_ones_read_in(app_dir, monkeypatch):
     monkeypatch.setattr(mapped, "MAP_MIN_BYTES", SR * 4)   # over a second is "long"
+    monkeypatch.setattr(mapped, "RAM_BUDGET", 64 << 20)    # with room for short ones
     short = store_cached("short", song(0.5))
     long_ = store_cached("long", song(2.0))
     a, b = load_cached("short"), load_cached("long")
@@ -42,10 +43,14 @@ def test_long_sounds_are_mapped_short_ones_read_in(app_dir, monkeypatch):
     assert not b.flags.writeable            # nothing can scribble on the cache file
 
 
-def test_past_the_ram_budget_everything_is_mapped(app_dir, monkeypatch):
-    monkeypatch.setattr(mapped, "RAM_BUDGET", 0)
-    store_cached("a", song(0.2))
-    assert mapped.is_mapped(load_cached("a"))
+def test_short_sounds_stay_on_disk_until_pressed(app_dir, monkeypatch):
+    """No RAM budget by default: a board's short sounds aren't all read in at start."""
+    monkeypatch.setattr(mapped, "_held", 0)
+    monkeypatch.setattr(mapped, "_counted", set())
+    a = store_cached("a", song(0.2))
+    b = load_cached("a")
+    assert mapped.is_mapped(a) and mapped.is_mapped(b)
+    assert mapped.held() == 0
 
 
 def test_a_freed_sound_gives_back_its_ram_budget_however_it_went(app_dir, monkeypatch):
