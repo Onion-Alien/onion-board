@@ -4,6 +4,7 @@ sharing them as codes."""
 from __future__ import annotations
 
 import html
+import logging
 import uuid
 from typing import TYPE_CHECKING
 
@@ -19,6 +20,8 @@ from soundboard.ui.kit import busy, icons, modalframe
 from soundboard.ui.voice import art, voicepics
 from soundboard.ui.voice.aivoicebrowser import HEAR
 from soundboard.ui.voice.voicetiles import CUSTOM
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from typing import Any
@@ -98,6 +101,7 @@ class VoiceFxSaved(_Base):
         name = self._ask_name(_("Save as a voice"), suggestion)
         if not name:
             return
+        log.info("voice changer: saving a voice of your own")
         effects = self._state()
         if self._mine():
             self._custom = effects   # "My own mix" stays what it was too
@@ -294,6 +298,7 @@ class VoiceFxSaved(_Base):
         if item is None:
             return
         was_on = self._preset == name
+        log.info("voice changer: a saved voice deleted (was on: %s)", was_on)
         if was_on:
             self._preset = CUSTOM
         if self._based_on == name:

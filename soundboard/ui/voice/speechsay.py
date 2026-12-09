@@ -2,6 +2,7 @@
 computer voices and their settings. Mixed into SpeechPanel (speechpanel.py)."""
 from __future__ import annotations
 
+import logging
 import html
 import threading
 import time
@@ -17,6 +18,8 @@ from soundboard.ui.voice import saybig, sayhistory
 from soundboard.ui.kit.widgets import widget_at
 from soundboard.core import errors
 from soundboard.i18n import _, ngettext
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     class _Panel(QWidget):
@@ -364,14 +367,18 @@ class SpeechSay(_Panel):
             kept = path.read_bytes()
             path.unlink()
         except OSError as e:
+            log.warning("custom voice %s not removed: %s", cv.id, e)
             self._tts_error(_("Couldn't remove it: {error}", error=errors.plain(e)))
             return
         was_on = self.cb_voice.currentData() == cv.id
+        log.info("custom voice %s removed (was on: %s)", cv.id, was_on)
 
         def undo():
+            log.info("custom voice %s: remove undone", cv.id)
             try:
                 path.write_bytes(kept)
             except OSError as e:
+                log.warning("custom voice %s not put back: %s", cv.id, e)
                 self._tts_error(_("Couldn't put it back: {error}", error=errors.plain(e)))
                 return
             if was_on:

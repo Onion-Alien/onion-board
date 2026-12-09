@@ -11,6 +11,7 @@ as it was and cleaned, in your headphones only. The chain does the cleaning
 """
 from __future__ import annotations
 
+import logging
 import threading
 
 import numpy as np
@@ -27,6 +28,8 @@ from soundboard.ui.voice.cleanmicsettings import MicSettings
 from soundboard.ui.voice.voicetiles import BigSwitch
 from soundboard.ui.voice.livevoice import download_bar
 from soundboard.voicefx import cleanmic, deepfilter
+
+log = logging.getLogger(__name__)
 
 TEST_S = 5            # Hear the difference: seconds recorded
 METER_MS = 40         # the two meters' refresh while the card shows
@@ -288,6 +291,7 @@ class CleanMicPanel(QWidget):
             self.b_on.blockSignals(False)
             return
         self.s["on"] = on
+        log.info("Clean mic %s (%s)", "on" if on else "off", self.s.get("strength"))
         self._apply()
         if on:
             usage.used("clean-mic")   # switched on (never how strong)
@@ -297,8 +301,11 @@ class CleanMicPanel(QWidget):
 
     def _pick(self, key: str):
         if key == "strong" and not deepfilter.downloaded():
+            log.info("Clean mic: Strong picked, offering its download")
             self._offer()   # it stays as it was until the download is here
             return
+        if key != self.s["strength"]:
+            log.info("Clean mic: %s -> %s", self.s["strength"], key)
         self.get_box.setVisible(self._getting)
         if key == self.s["strength"]:
             self._show()
@@ -399,9 +406,11 @@ class CleanMicPanel(QWidget):
     def _remove_download(self):
         if self.s["strength"] == "strong":
             self._pick("normal")
+        log.info("Clean mic: removing Strong's download")
         try:
             deepfilter.remove()
         except OSError as ex:
+            log.warning("Clean mic: Strong's download not removed: %s", ex)
             self._fallback(_("Couldn't remove Strong's download: {error}",
                              error=errors.plain(ex)))
         self._show()

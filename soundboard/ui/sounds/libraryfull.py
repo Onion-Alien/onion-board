@@ -74,6 +74,8 @@ def after_add(mw, metas: list[SoundMeta], sources: dict[str, str] | None = None)
     if old is not None and isValid(old) and old.isVisible():
         old.add(new, sources or {})   # a second add while it's open: one pop-up
         return
+    log.info("library over its %d GB limit after %d new sound(s): asking how to fit them",
+             cfg.library_cap_gb, len(new))
     dlg = LibraryFullDialog(mw, new, sources or {})
     mw._library_full = dlg
     dlg.open()
@@ -193,6 +195,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
 
     # ------------------------------------------------------------------ choices
     def _pick(self, key: str) -> None:
+        log.info("library full: %s picked for %d sound(s)", key, len(self.metas))
         self.choice = key
         self.picked.emit(key)
         if key == RAISE:
@@ -204,6 +207,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
 
     def _raise(self) -> None:
         gb = space.step_that_fits(space.used())
+        log.info("library full: space limit raised to %s", f"{gb} GB" if gb else "none")
         self.mw.set_option("library_cap_gb", gb)
         self.mw.toast(_("Space limit raised to {limit}.", limit=limit_words(gb)) if gb
                       else _("The space limit is off."), "ok")
@@ -228,6 +232,7 @@ class LibraryFullDialog(modalframe.ModalDialog):
             moved += 1
             _drop_copy(copy)
         mw._save_now()
+        log.info("library full: %d sound(s) now linked to their file on the PC", moved)
         if moved:
             mw.soundctl._load_all()   # (from the file on the PC now)
         self.mw.toast(ngettext("Linked to {n} file on your PC: it takes no room here.",

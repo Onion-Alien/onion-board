@@ -2,6 +2,7 @@
 voices (with Undo), pitch, the backup voice. Mixed into AiVoicePanel (aivoicepanel.py)."""
 from __future__ import annotations
 
+import logging
 import html
 from typing import TYPE_CHECKING, Any
 
@@ -14,6 +15,8 @@ from soundboard.speech import aivoicelist as avl
 from soundboard.ui.kit import busy
 from soundboard.ui.voice import art, voicepics
 from soundboard.ui.voice.aivoicebrowser import AiVoiceEditor
+
+log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     class _Panel(QWidget):
@@ -124,11 +127,13 @@ class AiVoiceMine(_Panel):
         item = self.store.remove(vid)
         if item is None:
             return
+        log.info("my AI voices: deleted %s", vid)
         self._resync()
         self.undo_bar.show_for(_("Deleted “{name}”", name=item.name),
                                lambda: self._undo(item.id))
 
     def _undo(self, item_id: str):
+        log.info("my AI voices: delete of %s undone", item_id)
         it = self.store.take(item_id)
         if it is not None and self.store.restore(it) is not None:
             self._resync()

@@ -12,6 +12,7 @@ is reloaded to pick it up, however it was installed.
 from __future__ import annotations
 
 import base64
+import logging
 import re
 import shutil
 import subprocess
@@ -21,6 +22,8 @@ from pathlib import Path
 from soundboard.online import net
 from soundboard.core import errors
 from soundboard.win import systools
+
+log = logging.getLogger(__name__)
 
 INSTALL_TIMEOUT_S = 30 * 60      # a slow Windows Update download
 ERROR_CANCELLED = 1223           # the UAC prompt was answered No
@@ -151,10 +154,13 @@ def install(lang: str, timeout: float = INSTALL_TIMEOUT_S) -> str:
     (also when "Download voices and speech models" is off: Windows Update can't be
     sent through the app's connection, so it isn't started at all)."""
     if not net.allowed("voices"):
+        log.info("Windows voice %s not installed: voice downloads are off", lang)
         raise RuntimeError(net.off_message("voices"))
     locale = locale_for(lang)
     if not LOCALE_RE.fullmatch(locale):
+        log.warning("Windows voice: %r is not a language name", locale)
         raise RuntimeError(f"not a language name: {locale!r}")
+    log.info("Windows voice: installing %s (asks for admin)", locale)
     tmp = Path(tempfile.mkdtemp(prefix="sb-voice-"))
     try:
         out = tmp / "answer.txt"   # only what it says: swapped, it just says something else
@@ -170,10 +176,21 @@ def install(lang: str, timeout: float = INSTALL_TIMEOUT_S) -> str:
                 capture_output=True, text=True, errors="replace", timeout=timeout,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except subprocess.TimeoutExpired:
+            log.warning("Windows voice %s: timed out after %.0f s", locale, timeout)
             raise RuntimeError("Windows took too long downloading the voice") from None
         except OSError as e:
+            log.warning("Windows voice %s: couldn't start PowerShell: %s", locale, e)
             raise RuntimeError(f"couldn't start PowerShell: {errors.plain(e)}") from None
         answer = out.read_text(encoding="utf-8-sig") if out.exists() else ""
-        return outcome(r.returncode, r.stdout or "", answer)
+        try:
+            got = outcome(r.returncode, r.stdout or "", answer)
+        except Cancelled:
+            log.info("Windows voice %s: the admin prompt was turned down", locale)
+            raise
+        except RuntimeError as e:
+            log.warning("Windows voice %s failed (exit code %s): %s", locale, r.returncode, e)
+            raise
+        log.info("Windows voice %s: %s", locale, got)
+        return got
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

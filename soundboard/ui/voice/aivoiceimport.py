@@ -415,10 +415,13 @@ class ImportSection(SourceSection):
         try:
             found = imp.inspect(path)
         except imp.Refused as e:
+            log.info("import a model: %s refused (%s)", path.suffix, e.why)
             self._note(refused_text(e.why), refused=True)
             return
         self._note("")
+        log.info("import a model: a %s model picked", found.kind)
         if (self.rvc if found.kind == "rvc" else self.store).full():
+            log.info("import a model: the %s voices are full", found.kind)
             self._show_failed("full")
             return
         conv = self.converter
@@ -440,6 +443,7 @@ class ImportSection(SourceSection):
             self._go(*self._last)
 
     def stop(self):
+        log.info("import a model: stop pressed")
         self._cancel.set()
         self.b_stop.setEnabled(False)
 
@@ -487,6 +491,8 @@ class ImportSection(SourceSection):
         self._busy = False
         self.bar.stop()
         self.work.hide()
+        log.info("import a model: %s", "done: " + ", ".join(v["id"] for v in voices) if ok
+                 else why)
         if ok:
             self.store.reload()
             self.rvc.reload()
@@ -513,11 +519,13 @@ class ImportSection(SourceSection):
         gone = self.store.remove(vid)
         if not gone:
             return
+        log.info("import a model: deleted voice %s", vid)
         self.panel._resync()
         self.undo_bar.show_for(_("Deleted “{name}”", name=gone[0]["name"]),
                                lambda: self._undo(gone))
 
     def _undo(self, gone: list[dict]):
+        log.info("import a model: delete undone")
         if self.store.restore(gone):
             self.panel._resync()
 
@@ -525,11 +533,13 @@ class ImportSection(SourceSection):
         gone = self.rvc.remove(vid)
         if not gone:
             return
+        log.info("import a model: deleted RVC voice %s", vid)
         self.panel._resync()
         self.undo_bar.show_for(_("Deleted “{name}”", name=gone[0]["name"]),
                                lambda: self._undo_rvc(gone))
 
     def _undo_rvc(self, gone: list[dict]):
+        log.info("import a model: RVC delete undone")
         if self.rvc.restore(gone):
             self.panel._resync()
 

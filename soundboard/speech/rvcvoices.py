@@ -124,17 +124,23 @@ def setup(converter, on_step: Callable[[str], None] = lambda _s: None,
     ("install")."""
     py = _python(converter)
     said: list[str] = []
+    log.info("RVC: first import, setting up the converter's packages")
     on_step("rvc-install")
     code = imp._run([py, "-m", "pip", "install", "--disable-pip-version-check",
                      "--timeout", "60", "-r", str(converter.path / "requirements.txt")],
                     converter.path, _env(), SETUP_S, said.append, cancelled)
     if code != 0:
+        log.warning("RVC: pip install failed (exit code %s): %s", code, said[-1:] or "-")
         raise imp.Failed("install", (said[-1] if said else f"pip: exit code {code}")[:300])
+    log.info("RVC: packages ready, downloading the RVC files")
     on_step("rvc-download")
     code = imp._run(converter.resolved_command(["--download-rvc"]), converter.path, _env(),
                     SETUP_S, said.append, cancelled)
     if code != 0 or not ready(converter):
+        log.warning("RVC: download of the RVC files failed (exit code %s): %s", code,
+                    said[-1:] or "-")
         raise imp.Failed("install", (said[-1] if said else f"exit code {code}")[:300])
+    log.info("RVC: set up")
 
 
 def run_import(converter, found: imp.Found, name: str,
@@ -150,6 +156,7 @@ def run_import(converter, found: imp.Found, name: str,
         setup(converter, on_step, cancelled)
     name = imp.clean_name(name) or found.name
     vid = new_id()
+    log.info("RVC: importing %s as %s", found.checkpoint.name, vid)
     root = imp.models_dir()
     part, out = root / (vid + ".part"), root / vid
     try:
@@ -182,9 +189,11 @@ def run_import(converter, found: imp.Found, name: str,
             raise imp.Failed("bad-file", f"the converter stopped (exit code {code})")
         part.rename(out)
     except OSError as e:
+        log.warning("RVC: import of %s failed on disk: %s", vid, e)
         shutil.rmtree(part, ignore_errors=True)
         raise imp.Failed("disk", str(e)) from None
-    except imp.Failed:
+    except imp.Failed as e:
+        log.warning("RVC: import of %s failed: %s %s", vid, e.why, e.text)
         shutil.rmtree(part, ignore_errors=True)
         raise
     voice = clean({"id": vid, "model": vid, "name": name, "file": found.checkpoint.name,
@@ -195,10 +204,13 @@ def run_import(converter, found: imp.Found, name: str,
     try:
         on_step("test")
         voice["rtf"] = self_test(converter, out, cancelled)
-    except imp.Failed:
+    except imp.Failed as e:
+        log.warning("RVC: %s failed its self-test: %s", vid, e.why)
         shutil.rmtree(out, ignore_errors=True)
         raise
     store.add([voice])
+    log.info("RVC: %s imported (%s Hz, speed %.2fx real time)", vid, voice.get("sr"),
+             voice["rtf"])
     return [voice]
 
 
@@ -280,8 +292,11 @@ def render(mono: np.ndarray, rate: int, voice_id: str, pitch: float = 0.0, conv=
                             conv.path, _env(), max(120.0, 6 * len(mono) / rate + 60),
                             line, cancel)
         except imp.Failed as e:
+            log.warning("RVC: render in %s failed: %s", voice_id, e.why)
             raise Unavailable(e.why) from None
         if code != 0 or not out.is_file():
+            log.warning("RVC: render in %s gave nothing (exit code %s): %s", voice_id, code,
+                        result.get("text") or result.get("error"))
             raise Unavailable(str(result.get("text") or result.get("error")
                                   or f"exit code {code}"))
         y, yr = _read_wav(out)

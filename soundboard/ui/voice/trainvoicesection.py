@@ -126,10 +126,13 @@ class TrainControl(QObject):
         if state == "training":
             job.started, job.started_step = 0.0, job.step
         job.save()
+        log.info("voice trainer: %s %s (step %d, args %s)", state, job.id, job.step,
+                 " ".join(a for a in args if a.startswith("--")))
         self.run = vt.Run(self.module, args, lambda ev: busy.emit(self._event, ev, owner=self))
         try:
             self.run.start()
         except OSError as e:
+            log.warning("voice trainer: couldn't start %s: %s", job.id, e)
             self.run = None
             job.state, job.error = "failed", errors.plain(e)
             job.save()
@@ -141,6 +144,7 @@ class TrainControl(QObject):
 
     def stop(self):
         if self.run is not None:
+            log.info("voice trainer: stopping")
             self.run.stop()
 
     def _on_event(self, ev: dict):
@@ -158,9 +162,13 @@ class TrainControl(QObject):
                 job.save()
             self.changed.emit()
         elif t == "error":
+            log.warning("voice trainer: %s error %s: %s", job.id, ev.get("kind", ""),
+                        str(ev.get("text", ""))[:300])
             job.error = self.error_words(str(ev.get("kind", "")), str(ev.get("text", "")))
         elif t == "exported":
             voice = vt.add_voice(job, job.model, int(ev.get("pitch_hz", 150) or 150))
+            log.info("voice trainer: %s exported, voice %s", job.id,
+                     voice["id"] if voice else "not kept (voices full)")
             if voice is None:
                 job.error = _("Your voices are full: delete one, then press Make the voice "
                               "again.")
@@ -196,6 +204,8 @@ class TrainControl(QObject):
         elif was == "exporting":
             job.state = "done" if code == 0 and job.voice_id else "trained"
         job.save()
+        log.info("voice trainer: %s %s ended (exit code %s, stopped %s): now %s", was, job.id,
+                 code, stopped, job.state)
         if job.state == "failed" or (was == "exporting" and job.state != "done"):
             self.failed.emit(job.error or _("Something went wrong."))
         self.changed.emit()
@@ -411,6 +421,7 @@ class TrainSection(SourceSection):
                                     "for good. Your own audio files aren't touched."),
                                   _("Delete for good"), danger=True):
             return
+        log.info("voice trainer: deleting training %s", job.id)
         job.remove()
         self._refresh()
 
@@ -439,6 +450,8 @@ class TrainSection(SourceSection):
         m = self.control.module
         self._update = offer is not None
         self._installing = True
+        log.info("voice trainer: %s", f"updating to {offer.version}" if offer is not None
+                 else "downloading" if m is None else f"repairing {m.version}")
         self._last_line = ""
         busy.set_busy(self.b_get, True)
         self.box.start(_("asking GitHub for the add-on…"))
@@ -488,9 +501,11 @@ class TrainSection(SourceSection):
         if ok and self._update:
             log.info("the voice trainer updated itself")   # nothing new to press
         elif ok:
+            log.info("voice trainer: installed")
             busy.toast(self, html.escape(_("The voice trainer is installed. Press Train a "
                                            "voice to start.")), "ok")
         else:
+            log.warning("voice trainer: install failed: %s", err or self._last_line[-160:])
             busy.toast(self, html.escape(_(
                 "⚠ Install failed: {error}. Press it again to retry.",
                 error=errors.inside(err or self._last_line[-160:])).removeprefix("⚠ ")), "error")
@@ -499,6 +514,8 @@ class TrainSection(SourceSection):
         m = self.control.module
         if m is None or self.control.busy() or self._installing:
             return
+
+        log.info("voice trainer: removing the add-on")
 
         def done():
             self.modules_changed.emit()

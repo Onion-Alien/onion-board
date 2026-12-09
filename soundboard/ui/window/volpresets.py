@@ -12,6 +12,7 @@ renames it (`TitleRename`): any words of yours, kept in the config, with a reset
 button beside the box to go back to the app's own words."""
 from __future__ import annotations
 
+import logging
 import time
 
 from collections.abc import Callable
@@ -28,6 +29,8 @@ from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.panelcontrols import VolumeControl
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.window.responsive import touch
+
+log = logging.getLogger(__name__)
 
 TOP = 300.0   # % the box takes: as far as the slider goes
 
@@ -504,6 +507,7 @@ class VolumePresetsButton(QPushButton):
         return b
 
     def _set(self, pct: float):
+        log.info("%s volume: quick pick %g%%", self.default, pct)
         self.vol.set_value(pct / 100)   # the slider and its box follow; saved, applied
         self._show_value()
 

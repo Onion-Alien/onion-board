@@ -14,6 +14,7 @@ switched off in Settings > Privacy & security stops it (net.FeatureOff).
 """
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import uuid
@@ -25,6 +26,8 @@ from soundboard.addons.aiaddon import Offer, friendly as _friendly
 from soundboard.addons.modules import ModuleInfo
 from soundboard.core import errors, updates
 from soundboard.i18n import _
+
+log = logging.getLogger(__name__)
 
 REPO = "Onion-Alien/onion-board"
 PAGE = f"https://github.com/{REPO}"
@@ -78,6 +81,7 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
     voice model); a copy that came with the app keeps its own files and loses what its
     install added (the environment, the model, its self-test). Your clips stay (they're
     in your own folder, speech/clipvoices.py). Raises modules.ModuleError."""
+    log.info("Voice from a clip add-on: removing %s %s", info.id, info.version)
     if modules.is_base_copy(info, MODULE_ID, base):
         modules.uninstall(MODULE_ID, base)
         return
@@ -89,6 +93,7 @@ def remove(info: ModuleInfo, base: Path | None = None) -> None:
             try:
                 os.rename(d, gone)
             except OSError as e:
+                log.warning("Voice from a clip add-on: its %s couldn't be removed: %s", name, e)
                 raise modules.ModuleError(
                     _("it couldn't be removed ({error})", error=errors.plain(e))) from e
             shutil.rmtree(gone, ignore_errors=True)

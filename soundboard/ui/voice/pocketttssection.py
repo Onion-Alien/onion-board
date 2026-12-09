@@ -153,11 +153,13 @@ class MakeVoiceDialog(QDialog):
         busy.set_busy(self.b_make, True)
         self.b_make.setText(_("Making the voice…"))
         clip, name, owned = self.clip, self.name.text(), self.owned.isChecked()
+        log.info("Pocket TTS: Make voice pressed (%s)", clip.suffix)
 
         def work():
             try:
                 busy.emit(self._made, self._make(name, clip, owned), "", owner=self)
             except (clips.ClipError, RuntimeError, OSError) as e:
+                log.info("Pocket TTS: no voice made: %s", e)
                 busy.emit(self._made, None, errors.plain(e), owner=self)
             except Exception as e:  # noqa: BLE001 - the dialog must come back
                 applog.report(where="clip voice")
@@ -382,6 +384,7 @@ class ClipVoicesSection(SourceSection):
                 data, sr = clips.reader().synth(SAMPLE, v.path)
                 busy.emit(self._sampled, data, sr, "", owner=self)
             except Exception as e:  # noqa: BLE001 - said on the card
+                log.warning("Pocket TTS: sample of %s failed: %s", v.slug, e)
                 busy.emit(self._sampled, None, 0, errors.plain(e), owner=self)
 
         threading.Thread(target=work, name="clip-voice-sample", daemon=True).start()
@@ -399,6 +402,7 @@ class ClipVoicesSection(SourceSection):
         try:
             kept = clips.remove(v)
         except OSError as e:
+            log.warning("Pocket TTS: couldn't remove clip voice %s: %s", v.slug, e)
             busy.toast(self.window(), html.escape(_("Couldn't remove it: {error}",
                                                     error=errors.plain(e))), "error")
             return
@@ -409,6 +413,7 @@ class ClipVoicesSection(SourceSection):
             try:
                 clips.restore(kept)
             except OSError as e:
+                log.warning("Pocket TTS: couldn't bring back clip voice %s: %s", v.slug, e)
                 busy.toast(self.window(), html.escape(_("Couldn't bring it back: {error}",
                                                         error=errors.plain(e))), "error")
                 return
@@ -423,6 +428,7 @@ class ClipVoicesSection(SourceSection):
 
     def _start(self, text: str):
         self._installing = True
+        log.info("Pocket TTS: getting the add-on")
         self._last_line = ""
         self._show()
         busy.set_busy(self.b_get, True)
@@ -489,11 +495,13 @@ class ClipVoicesSection(SourceSection):
         self.missing.stop()
         self.refresh()
         if ok:
+            log.info("Pocket TTS: installed")
             busy.toast(self.window(), _("Pocket TTS is installed. Press Make a voice to "
                                         "make one from a clip."), "ok")
             if self.voices:
                 self.voices_changed.emit()
         else:
+            log.warning("Pocket TTS: install failed: %s", err or self._last_line[-160:] or "-")
             busy.toast(self.window(), html.escape(_(
                 "Install failed: {error}. Press it again to retry.",
                 error=errors.inside(err or self._last_line[-160:] or _("it stopped"))).strip()),

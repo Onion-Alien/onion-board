@@ -109,6 +109,7 @@ def install(path: Path, base: Path | None = None) -> ModuleInfo:
 def remove(base: Path | None = None) -> None:
     """Uninstall it whole: code, model and Python environment. The voices made with it
     stay (they're the user's, in the voices folder). Raises modules.ModuleError."""
+    log.info("Pocket TTS add-on: removing it")
     modules.uninstall(MODULE_ID, base)
 
 

@@ -73,7 +73,8 @@ def voices(d: Path | None = None) -> list[ClipVoice]:
         npy = meta.with_suffix(".npy")
         try:
             raw = json.loads(meta.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as e:
+            log.info("clip voice %s unreadable, skipped: %s", meta.name, e)
             continue
         if not isinstance(raw, dict) or not npy.is_file() or raw.get("owned") is not True:
             continue
@@ -146,15 +147,21 @@ def make(name: str, clip: Path, owned: bool, d: Path | None = None,
     npy = d / f"{slug}.npy"
     fd, tmp = tempfile.mkstemp(prefix="sb-clip-", suffix=".wav")
     os.close(fd)
+    log.info("Pocket TTS: making clip voice %s from a %.1f s clip", slug, len(mono) / RATE)
     try:
         write_wav(tmp, mono)
         (encode or reader().encode)(Path(tmp), npy)
+    except RuntimeError as e:
+        log.warning("Pocket TTS couldn't make clip voice %s: %s", slug, e)
+        raise
     finally:
         _remove(tmp)
     if not npy.is_file():
+        log.warning("Pocket TTS made no voice file for %s", slug)
         raise RuntimeError(_("Pocket TTS didn't make the voice. Try again."))
     meta = {"name": name, "owned": True, "made": datetime.date.today().isoformat()}
     (d / f"{slug}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    log.info("Pocket TTS: clip voice %s made", slug)
     return ClipVoice(slug, name, npy)
 
 
@@ -167,10 +174,12 @@ def remove(voice: ClipVoice) -> dict[Path, bytes]:
             p.unlink()
         except FileNotFoundError:
             pass
+    log.info("Pocket TTS: clip voice %s removed", voice.slug)
     return kept
 
 
 def restore(kept: dict[Path, bytes]) -> None:
+    log.info("Pocket TTS: %d clip voice file(s) put back (undo)", len(kept))
     for p, data in kept.items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(data)
@@ -232,9 +241,11 @@ class ClipReader(piper.PiperReader):
                     raise RuntimeError(piper.STOPPED) from None
                 ans = self._answer(ENCODE_TIMEOUT_S)
             except RuntimeError as e:
+                log.warning("Pocket TTS engine failed while making a voice: %s", e)
                 raise self._plain(e) from None
             self._used = time.monotonic()
         if not ans.get("ok"):
+            log.warning("Pocket TTS engine said no to a new voice: %s", ans.get("error"))
             raise RuntimeError(ans.get("error") or _("Pocket TTS couldn't make the voice."))
 
 

@@ -171,6 +171,7 @@ def add(path: str, name: str, owned: bool) -> dict:
     mono = _trim_quiet(mono, decoding.SR)
     secs = len(mono) / decoding.SR
     if secs < MIN_S:
+        log.info("clip voice not added: %.1f s of talk is too short", secs)
         raise ValueError(_("That clip is too short: use about 10 seconds of someone talking."))
     mono = mono[: int(MAX_KEEP_S * decoding.SR)]
     peak = float(np.abs(mono).max())
@@ -183,6 +184,7 @@ def add(path: str, name: str, owned: bool) -> dict:
     entry = {"id": cid, "name": name, "seconds": round(min(secs, MAX_KEEP_S), 1),
              "added": int(time.time()), "owned": True}
     _write_list(_read_list() + [entry])
+    log.info("clip voice %s added (%.1f s kept)", cid, entry["seconds"])
     return entry
 
 
@@ -195,6 +197,7 @@ def rename(cid: str, name: str) -> None:
 
 def remove(cid: str) -> None:
     """The clip and its file go (a sound already said in it keeps how it sounds)."""
+    log.info("clip voice %s removed", cid)
     _write_list([c for c in _read_list() if c["id"] != cid])
     if _ID.fullmatch(cid):
         (folder() / f"{cid}.wav").unlink(missing_ok=True)
@@ -213,6 +216,7 @@ def restore(clip: dict, data: bytes) -> None:
     """Undo of remove(): the clip and its file back as they were."""
     if not _ID.fullmatch(str(clip.get("id", ""))) or not data:
         return
+    log.info("clip voice %s put back (undo)", clip["id"])
     folder().mkdir(parents=True, exist_ok=True)
     (folder() / f"{clip['id']}.wav").write_bytes(data)
     _write_list([c for c in _read_list() if c["id"] != clip["id"]] + [clip])

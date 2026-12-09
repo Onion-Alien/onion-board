@@ -6,9 +6,12 @@ Used by Settings > Storage's "Shrink sounds I already have" and the "Your librar
 full" pop-up's small MP3 (one sound, at the Small quality)."""
 from __future__ import annotations
 
+import logging
 from PySide6.QtCore import QObject, Qt, Signal
 
 from soundboard.sounds.config import SoundMeta
+
+log = logging.getLogger(__name__)
 
 
 class ShrinkRun(QObject):
@@ -36,13 +39,17 @@ class ShrinkRun(QObject):
                                         quality=quality)
 
     def start(self) -> None:
+        from soundboard.sounds import shrink
+        log.info("shrink: %d sound(s) at %s quality, frees about %d MB", len(self.cands),
+                 self.shrinker.quality or "the picked",
+                 shrink.room_saved(self.cands) // 1_000_000)
         if not self.cands:   # nothing it would shrink: done at once, as an empty run
-            from soundboard.sounds import shrink
             self._finish(shrink.Outcome())
             return
         self.shrinker.start()
 
     def cancel(self) -> None:
+        log.info("shrink: cancel pressed")
         self.shrinker.cancel()
 
     def _point(self, old: str, new: str) -> None:
@@ -56,4 +63,7 @@ class ShrinkRun(QObject):
             saver.flush(5.0)   # on disk before the old file goes (shrink.Shrinker)
 
     def _finish(self, outcome) -> None:
+        log.info("shrink: %s, %d sound(s) smaller, %d MB freed",
+                 "cancelled" if outcome.cancelled else "done", outcome.shrunk,
+                 outcome.saved // 1_000_000)
         self.done.emit(outcome)
