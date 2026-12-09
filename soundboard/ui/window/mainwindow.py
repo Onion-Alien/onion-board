@@ -218,6 +218,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.setWindowTitle(self.title)
         self.setAcceptDrops(True)   # files dropped outside the pad grid: see dropEvent
         self.cfg = Config.load()
+        library.files.ORGANIZE_BY_SOURCE = self.cfg.organize_by_source
         # left off last time: ON starts from no picked voice, not one from an old run
         self.cfg.voice_fx = voicefxpanel.at_start(self.cfg.voice_fx)
         self.achievepops = AchievementPops(self)   # first: attach() can earn some

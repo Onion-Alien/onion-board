@@ -605,7 +605,7 @@ def _install_one(src: _Source, ps: PackedSound, name: str, color: str | None,
                  budget: _Budget | None = None) -> SoundMeta:
     sid = uuid.uuid4().hex[:10]
     ext = PurePosixPath(_safe(PurePosixPath(ps.audio).name, keep_ext=True)).suffix
-    dest = library.new_file(name, ext, _lib_folder(ps.entry.get("folder")))
+    dest = library.new_file(name, ext, library.home(_lib_folder(ps.entry.get("folder"))))
     try:
         _extract(src, ps.audio, dest, budget=budget)
         return _fill_meta(src, ps, sid, name, color, dest, budget)
