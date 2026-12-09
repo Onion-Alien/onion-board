@@ -29,7 +29,6 @@ from soundboard.sounds import library, sourceinfo, thumbs
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.hotkeypick import pretty_key
-from soundboard.ui.apps import clipeditor
 from soundboard.ui.window import responsive
 from soundboard.ui.sounds import sourcedialog
 from soundboard.ui.sounds.padbatch import fill_category_items
@@ -337,6 +336,7 @@ class PadControl(Controller):
         """Ctrl+V on the Sounds tab: a clip copied in the Apps tab's editor (or its
         Saved clips) is added as a sound; a copied picture goes on the picked pads,
         or else on the selected one."""
+        from soundboard.ui.apps import clipeditor
         mw = self.mw
         clip = clipeditor.pasted_clip()
         if clip is not None:

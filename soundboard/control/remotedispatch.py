@@ -6,7 +6,6 @@ from __future__ import annotations
 import base64
 from typing import TYPE_CHECKING
 
-from soundboard.control import streamapi
 from soundboard.control.remoteparams import (BAD_ON, find_category, find_sound, no_sound,
                                              on_value, set_volume)
 from soundboard.control.remotetabs import (APP_ACTIONS, LIVE_ACTIONS, RADIO_ACTIONS,
@@ -31,6 +30,7 @@ def pad_of(voice: str) -> str:
 
 def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     """Carry out one request on the window (UI thread)."""
+    from soundboard.control import streamapi
     cfg = mw.cfg
     playing = mw.engine.playing()
     sounding = list(dict.fromkeys(pad_of(v) for v in playing))
@@ -239,6 +239,7 @@ def dispatch_queue(mw: MainWindow, params: dict) -> tuple[int, object]:
 
 def switches(mw: MainWindow) -> dict[str, bool]:
     """Whether each on/off control key (keyimage.CONTROLS) is on right now."""
+    from soundboard.control import streamapi
     r = radio_state(mw)
     playing = mw.engine.playing()
     return {"live": bool(mw.engine.sending), "voice": mw.voice.fx.btn_power.isChecked(),

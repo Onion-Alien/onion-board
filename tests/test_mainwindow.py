@@ -103,7 +103,8 @@ def test_triggers_timer_during_start_up(qapp, app_dir, monkeypatch):
         for w in building:   # Discord isn't running: what its check says then
             w.bridge.discord.emit(([], None))
         qapp.processEvents()
-    monkeypatch.setattr(main.splash, "pump", slow_pump)
+    from soundboard.ui.bun import splash
+    monkeypatch.setattr(splash, "pump", slow_pump)
     Config(sounds=[]).save()
     w = main.MainWindow()
     try:

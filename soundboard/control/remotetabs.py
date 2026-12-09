@@ -7,7 +7,6 @@ import difflib
 import random
 from typing import TYPE_CHECKING
 
-from soundboard.control import streamapi
 from soundboard.control.remoteparams import BAD_ON, number, on_value, set_volume
 
 if TYPE_CHECKING:
@@ -49,6 +48,7 @@ def voice_state(mw: MainWindow) -> dict:
 
 
 def dispatch_voice(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
+    from soundboard.control import streamapi
     from soundboard import voicefx
     if not mw.tabctl.tab_on("voice"):
         return 409, VOICE_OFF
