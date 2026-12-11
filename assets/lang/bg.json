@@ -5881,5 +5881,9 @@
     "{n} твой звук още не е подреден така. Новите звуци са.",
     "{n} твои звука още не са подредени така. Новите звуци са."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} от {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} от {total}",
+  "Save edited copies on disk": "Запазвай редактирани копия на диска",
+  "Save edited copies on disk?": "Запазвай редактирани копия на диска?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Запазва изрязването и ефектите в нов WAV до оригинала. Оригиналът не се променя.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Важи за всички звуци. Промени в Настройки → Съхранение."
 }

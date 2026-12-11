@@ -5764,5 +5764,9 @@
   "{n} sound you have isn't sorted this way yet. New sounds are.": [
     "가지고 있는 사운드 {n}개가 아직 이렇게 정리되지 않았습니다. 새 사운드는 정리됩니다."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n}/{total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n}/{total}",
+  "Save edited copies on disk": "편집한 사본을 디스크에 저장",
+  "Save edited copies on disk?": "편집한 사본을 디스크에 저장할까요?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "자르기와 효과를 적용한 새 WAV 파일을 원본 옆에 저장합니다. 원본은 그대로 유지됩니다.",
+  "This applies to all sounds. Change it in Settings → Storage.": "모든 소리에 적용됩니다. 설정 → 저장 공간에서 변경하세요."
 }

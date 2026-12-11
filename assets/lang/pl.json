@@ -5998,5 +5998,9 @@
     "{n} twoje dźwięki nie są jeszcze tak posortowane. Nowe dźwięki są.",
     "{n} twoich dźwięków nie jest jeszcze tak posortowanych. Nowe dźwięki są."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} z {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} z {total}",
+  "Save edited copies on disk": "Zapisuj edytowane kopie na dysku",
+  "Save edited copies on disk?": "Zapisuj edytowane kopie na dysku?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Zapisuj przycięcia i efekty jako nowy plik WAV obok oryginału. Oryginał pozostaje bez zmian.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Dotyczy wszystkich dźwięków. Zmień w Ustawienia → Magazyn."
 }

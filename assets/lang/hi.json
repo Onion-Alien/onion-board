@@ -5881,5 +5881,9 @@
     "आपकी {n} आवाज़ अभी इस तरह नहीं छँटी है। नई आवाज़ें छँटती हैं।",
     "आपकी {n} आवाज़ें अभी इस तरह नहीं छँटी हैं। नई आवाज़ें छँटती हैं।"
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {total} में से {n}"
+  "{percent}% · {n} of {total}": "{percent}% · {total} में से {n}",
+  "Save edited copies on disk": "बदली हुई कॉपियाँ डिस्क पर सेव करें",
+  "Save edited copies on disk?": "बदली हुई कॉपियाँ डिस्क पर सेव करें?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "कट और इफ़ेक्ट मूल फ़ाइल के पास नई WAV फ़ाइल में सेव करें। मूल फ़ाइल नहीं बदलेगी।",
+  "This applies to all sounds. Change it in Settings → Storage.": "यह सभी साउंड पर लागू होता है। सेटिंग्स → स्टोरेज."
 }

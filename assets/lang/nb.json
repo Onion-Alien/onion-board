@@ -5881,5 +5881,9 @@
     "{n} lyd du har er ikke sortert slik ennå. Nye lyder er det.",
     "{n} lyder du har er ikke sortert slik ennå. Nye lyder er det."
   ],
-  "{percent}% · {n} of {total}": "{percent} % · {n} av {total}"
+  "{percent}% · {n} of {total}": "{percent} % · {n} av {total}",
+  "Save edited copies on disk": "Lagre redigerte kopier på disken",
+  "Save edited copies on disk?": "Lagre redigerte kopier på disken?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Lagre klipp og effekter som en ny WAV ved siden av originalen. Originalen endres ikke.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Gjelder alle lyder. Endre i Innstillinger → Lagring."
 }

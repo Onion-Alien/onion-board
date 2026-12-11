@@ -5998,5 +5998,9 @@
     "{n} ваші звуки ще не впорядковано так. Нові звуки — так.",
     "{n} ваших звуків ще не впорядковано так. Нові звуки — так."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} з {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} з {total}",
+  "Save edited copies on disk": "Зберігати змінені копії на диску",
+  "Save edited copies on disk?": "Зберігати змінені копії на диску?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Зберігати обрізку й ефекти в новому WAV поруч з оригіналом. Оригінал залишається без змін.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Для всіх звуків. Зміни в розділі Налаштування → Сховище."
 }

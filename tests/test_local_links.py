@@ -126,6 +126,12 @@ def test_local_import_obeys_setting_and_zip_keeps_file(window, qapp, tmp_path, c
 def test_settings_toggle_applies_and_survives_reload(window):  # noqa: F811
     d = window.setctl.open_settings("storage")
     assert d.back_btn is not None
+    assert not d.save_edits_on_disk.isChecked()
+    d.save_edits_on_disk.setChecked(True)
+    saved = library.Config.from_raw(window.cfg.to_raw())
+    assert saved.save_edits_on_disk and saved.asked_save_edits
+    d.save_edits_on_disk.setChecked(False)
+    assert not window.cfg.save_edits_on_disk and window.cfg.asked_save_edits
     assert d.copy_local_sounds.isChecked()   # on by default
     d.copy_local_sounds.setChecked(False)
     assert not window.cfg.copy_local_sounds

@@ -5764,5 +5764,9 @@
   "{n} sound you have isn't sorted this way yet. New sounds are.": [
     "手持ちのサウンド {n} 個がまだこの形で整理されていません。新しいサウンドは整理されます。"
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n}/{total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n}/{total}",
+  "Save edited copies on disk": "編集したコピーをディスクに保存",
+  "Save edited copies on disk?": "編集したコピーをディスクに保存しますか？",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "トリミングとエフェクトを反映した新しい WAV を元のファイルと同じ場所に保存します。元のファイルは変わりません。",
+  "This applies to all sounds. Change it in Settings → Storage.": "すべてのサウンドに適用されます。設定 → ストレージで変更できます。"
 }
