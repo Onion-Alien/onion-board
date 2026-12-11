@@ -28,6 +28,17 @@ def pad_of(voice: str) -> str:
     return voice.split(RING, 1)[0]
 
 
+def library_revision(cfg) -> str:
+    """Change detector for phones. Only computed on request, never sends dates or paths."""
+    return str(hash((tuple(cfg.categories), tuple(
+        (m.id, m.name, tuple(m.tags), m.hotkey, m.color, m.volume, m.loop, m.mode,
+         m.plays, m.duration, bool(m.fx), m.added) for m in cfg.sounds))))
+
+
+def queue_revision(mw: MainWindow) -> str:
+    return str(hash(tuple(s for s in mw.playctl._queue if mw.meta(s) is not None)))
+
+
 def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     """Carry out one request on the window (UI thread)."""
     from soundboard.control import streamapi
@@ -61,6 +72,11 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
                      "alerts_on": streamapi.alerts_on(mw),
                      "chat_on": bool(streamapi.chat_rules(mw).get("on", True)),
                      **queue_state(mw),
+                     **({"pad_sort": cfg.pad_sort, "library_revision": library_revision(cfg),
+                         "queue_revision": queue_revision(mw),
+                         "paused_ids": [sid for sid, (_, paused) in playing.items()
+                                        if paused and sid in mw.pads]}
+                        if params.get("pads") == "1" else {}),
                      "volume": mw.vol_sound.spin.value(),
                      **live_state(mw), **mode_state(mw, full=False),
                      "radio": radio_state(mw)}
@@ -73,18 +89,46 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
             if cat is None:
                 return 404, {"error": f"no category called {params['category']!r}",
                              "categories": list(cfg.categories)}
-        return 200, [{"id": m.id, "name": m.name, "hotkey": m.hotkey,
-                      "categories": list(m.tags), "color": m.color,
-                      "playing": m.id in sounding, "volume": round(m.volume * 100),
-                      "loop": m.loop, "press": m.mode, "plays": m.plays,
-                      "duration": round(m.duration, 2), "effects": bool(m.fx),
-                      "look": keyimage.look(m, cfg.theme)}
-                     for m in cfg.sounds
-                     if (not q or q in m.name.casefold()) and (cat is None or cat in m.tags)]
+        rows = [{"id": m.id, "name": m.name, "hotkey": m.hotkey,
+                 "categories": list(m.tags), "color": m.color,
+                 "playing": m.id in sounding, "volume": round(m.volume * 100),
+                 "loop": m.loop, "press": m.mode, "plays": m.plays,
+                 "duration": round(m.duration, 2), "effects": bool(m.fx),
+                 "look": keyimage.look(m, cfg.theme)}
+                for m in cfg.sounds
+                if (not q or q in m.name.casefold()) and (cat is None or cat in m.tags)]
+        if params.get("orders") == "1":
+            from soundboard.sounds.config import sorted_sounds
+            for how in ("name", "newest"):
+                ranks = {m.id: i for i, m in enumerate(sorted_sounds(cfg.sounds, how))}
+                for row in rows:
+                    row[how + "_rank"] = ranks[row["id"]]
+            return 200, {"sounds": rows, "categories": list(cfg.categories),
+                         "library_revision": library_revision(cfg)}
+        return 200, rows
     if action == "categories":
         return 200, list(cfg.categories)
     if action == "key_image":
         return key_image(mw, params, sounding)
+    if action == "seek" or (action == "pause" and "id" in params):
+        sid = params.get("id", "")
+        if not sid or sid not in mw.pads or sid not in playing:
+            return 409, {"error": "that pad is not playing"}
+        if action == "seek":
+            try:
+                at = float(params.get("at", ""))
+            except ValueError:
+                at = -1
+            if not 0 <= at <= 1:
+                return 400, {"error": "at= takes a fraction from 0 to 1"}
+            if not mw.engine.seek(sid, at):
+                return 409, {"error": "that pad is no longer playing"}
+            return 200, {"id": sid, "at": at}
+        on = on_value(params, playing[sid][1])
+        if on is None:
+            return 400, BAD_ON
+        mw.engine.set_paused(sid, on)
+        return 200, {"id": sid, "paused": on}
     if action == "pause":
         paused = bool(playing) and all(p for _, p in playing.values())
         on = on_value(params, paused)
@@ -212,6 +256,33 @@ def queue_state(mw: MainWindow) -> dict:
 
 def dispatch_queue(mw: MainWindow, params: dict) -> tuple[int, object]:
     """The play queue (the pad menu's Play next, a category's Play all)."""
+    if "index" in params or "edit" in params:
+        shown = tuple(mw.playctl._queue)
+        # A sound deleted on the PC can still be waiting, but queue_state skips it.
+        visible = [i for i, sid in enumerate(shown) if mw.meta(sid) is not None]
+        if params.get("revision") != queue_revision(mw):
+            return 409, {"error": "Up next changed. Try again."}
+        try:
+            i = int(params.get("index", ""))
+        except ValueError:
+            i = -1
+        if not 0 <= i < len(visible) or shown[visible[i]] != params.get("id"):
+            return 409, {"error": "That queue entry has changed."}
+        edit = params.get("edit")
+        if edit == "play":
+            mw.playctl._play_queued_now(visible[i], shown)
+        elif edit == "remove":
+            mw.playctl._queue.pop(visible[i])
+            mw.playctl._say_queue()
+            mw.playctl._update_chips(mw.engine.playing())
+        elif edit in ("up", "down"):
+            to = i + (1 if edit == "down" else -1)
+            if not 0 <= to < len(visible):
+                return 400, {"error": "cannot move past the end of the queue"}
+            mw.playctl._move_queued(visible[i], visible[to], shown)
+        else:
+            return 400, {"error": "edit= takes play, remove, up or down"}
+        return 200, queue_state(mw)
     if (params.get("clear") or "").strip() not in ("", "0"):
         mw.playctl._queue.clear()
         mw.playctl._say_queue()
