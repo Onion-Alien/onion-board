@@ -200,7 +200,8 @@ def run_busy(btn, text: str, fn: Callable[[], object],
             release(_("Didn't work, try again"))
             raise
         release(msg, ms)
-    QTimer.singleShot(0, go)
+    # The page can close before the next event loop turn (e.g. setup's Check again).
+    QTimer.singleShot(0, btn, go)
 
 
 TOAST_MS = toastmod.TOAST_MS
