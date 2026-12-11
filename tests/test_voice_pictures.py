@@ -82,12 +82,12 @@ def grid_row(grid, w) -> int:
     return grid.getItemPosition(grid.indexOf(w))[0]
 
 
-def test_voice_changer_mine_row_goes_first_once_you_save_one(window):  # noqa: F811
+def test_voice_changer_mine_row_goes_first_with_or_without_saved_voices(window):  # noqa: F811
     from soundboard.ui.voice.voicetiles import MINE
     fx = window.voice.fx
     g = fx._tile_grid
     first = next(iter(k for k in fx._heads if k != MINE))
-    assert grid_row(g, fx._heads[MINE]) > grid_row(g, fx._heads[first])   # none: last
+    assert grid_row(g, fx._heads[MINE]) == 0
     fx.store.put("Robo", ROBOT)
     fx._fill_saved()
     assert grid_row(g, fx._heads[MINE]) == 0                              # first
@@ -96,7 +96,7 @@ def test_voice_changer_mine_row_goes_first_once_you_save_one(window):  # noqa: F
     assert grid_row(g, fx.random_tile) < grid_row(g, fx._heads[first])
 
 
-def test_ai_mine_row_goes_first_once_you_have_one(window, monkeypatch):  # noqa: F811
+def test_ai_mine_row_goes_first_with_or_without_saved_voices(window, monkeypatch):  # noqa: F811
     from soundboard.ui.voice.aivoicecards import MINE
     ai = window.voice.ai
     monkeypatch.setattr(aivoicepanel, "read_voices",
@@ -104,7 +104,8 @@ def test_ai_mine_row_goes_first_once_you_have_one(window, monkeypatch):  # noqa:
     monkeypatch.setattr(ai, "can_make", lambda: True)
     ai.set_modules([], voices=[*avl.BUILT_IN])
     g = ai._tile_grid
-    assert grid_row(g, ai._heads[MINE]) > grid_row(g, ai._heads["men"])   # none: last
+    assert grid_row(g, ai._heads[MINE]) == 0
+    assert grid_row(g, ai.make_tile) == 1 < grid_row(g, ai._heads["men"])
     ai.save_copy(next(v for v in avl.BUILT_IN if v["id"] == "bjorn"), "My Bjorn")
     assert grid_row(g, ai._heads[MINE]) == 0
 

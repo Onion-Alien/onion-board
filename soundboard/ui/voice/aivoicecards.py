@@ -185,10 +185,6 @@ class AiVoiceCards(_Panel):
         if self._group == ALL:
             rows = [(k, [vo["id"] for vo in low_first if voice_kind(vo) == k])
                     for k, _t in KINDS]
-            # Mine first once you have a voice of your own, last until then
-            if not any(ids for k, ids in rows if k == MINE):
-                rows = [*(row for row in rows if row[0] != MINE),
-                        *(row for row in rows if row[0] == MINE)]
         elif self._group == FAVS:
             rows = [("", [i for i in self._favs if i in by_id])]
         else:

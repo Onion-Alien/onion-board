@@ -339,9 +339,7 @@ class VoiceFxTiles(_Base):
             g.removeWidget(w)
         rows: list[tuple[str, list[str]]]
         if self._group == ALL:
-            # Mine first once you've saved a voice, last until then
-            keys = [k for k, _t, _n in VOICE_GROUPS]
-            keys = [MINE, *keys] if self.store.voices else [*keys, MINE]
+            keys = [MINE, *(k for k, _t, _n in VOICE_GROUPS)]
             rows = [(k, [n for n in names if voice_group(n) == k]) for k in keys]
         elif self._group == FAVS:
             rows = [("", [n for n in self._favs if n in self._tile and self.offered(n)])]
