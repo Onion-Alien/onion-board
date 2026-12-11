@@ -5998,5 +5998,9 @@
     "{n} tvoje zvuky ještě nejsou takto seřazené. Nové zvuky ano.",
     "{n} tvých zvuků ještě není takto seřazených. Nové zvuky ano."
   ],
-  "{percent}% · {n} of {total}": "{percent} % · {n} z {total}"
+  "{percent}% · {n} of {total}": "{percent} % · {n} z {total}",
+  "Save edited copies on disk": "Ukládat upravené kopie na disk",
+  "Save edited copies on disk?": "Ukládat upravené kopie na disk?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Uloží ořez a efekty jako nový WAV vedle originálu. Originál zůstane beze změny.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Platí pro všechny zvuky. Změň v Nastavení → Úložiště."
 }

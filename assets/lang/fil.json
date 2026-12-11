@@ -5881,5 +5881,9 @@
     "{n} tunog mo ang hindi pa nakaayos nang ganito. Ang mga bago ay oo.",
     "{n} tunog mo ang hindi pa nakaayos nang ganito. Ang mga bago ay oo."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} sa {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} sa {total}",
+  "Save edited copies on disk": "I-save sa disk ang mga na-edit na kopya",
+  "Save edited copies on disk?": "I-save sa disk ang mga na-edit na kopya?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "I-save ang mga trim at effect bilang bagong WAV katabi ng orihinal. Hindi mababago ang orihinal.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Para ito sa lahat ng tunog. Baguhin sa Mga Setting → Storage."
 }

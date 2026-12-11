@@ -5881,5 +5881,9 @@
     "{n} äänesi ei ole vielä järjestetty näin. Uudet äänet ovat.",
     "{n} ääntäsi ei ole vielä järjestetty näin. Uudet äänet ovat."
   ],
-  "{percent}% · {n} of {total}": "{percent} % · {n}/{total}"
+  "{percent}% · {n} of {total}": "{percent} % · {n}/{total}",
+  "Save edited copies on disk": "Tallenna muokatut kopiot levylle",
+  "Save edited copies on disk?": "Tallenna muokatut kopiot levylle?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Tallenna rajaus ja tehosteet uutena WAV-tiedostona alkuperäisen viereen. Alkuperäinen ei muutu.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Koskee kaikkia ääniä. Muuta kohdassa Asetukset → Tallennustila."
 }

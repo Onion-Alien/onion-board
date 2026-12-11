@@ -5881,5 +5881,9 @@
     "{n} geluid dat je hebt is nog niet zo gesorteerd. Nieuwe geluiden wel.",
     "{n} geluiden die je hebt zijn nog niet zo gesorteerd. Nieuwe geluiden wel."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} van {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} van {total}",
+  "Save edited copies on disk": "Bewerkte kopieën op schijf opslaan",
+  "Save edited copies on disk?": "Bewerkte kopieën op schijf opslaan?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Sla bijsnijdingen en effecten op als een nieuw WAV-bestand naast het origineel. Het origineel blijft intact.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Geldt voor alle geluiden. Wijzig dit via Instellingen → Opslag."
 }

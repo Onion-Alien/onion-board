@@ -47,6 +47,7 @@ class Built:
     box_tips: Any
     btn_ffmpeg: Any
     copy_local_sounds: Any
+    save_edits_on_disk: Any
     organize_by_source: Any
     organize_flat: Any
     own_folders: Any

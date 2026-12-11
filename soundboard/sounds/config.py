@@ -406,6 +406,8 @@ class SoundMeta:
 @dataclass
 class Config:
     copy_local_sounds: bool = True   # new local imports get their own copy (False: a link)
+    save_edits_on_disk: bool = False
+    asked_save_edits: bool = False
     organize_by_source: bool = True   # new sounds in a folder per source (files.home)
     # with that off, the sources that still get their own folder ("YouTube"...)
     own_folders: list[str] = field(default_factory=list)

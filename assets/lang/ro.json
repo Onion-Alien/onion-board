@@ -5998,5 +5998,9 @@
     "{n} sunete pe care le ai nu sunt încă sortate așa. Sunetele noi sunt.",
     "{n} de sunete pe care le ai nu sunt încă sortate așa. Sunetele noi sunt."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} din {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} din {total}",
+  "Save edited copies on disk": "Salvează copii editate pe disc",
+  "Save edited copies on disk?": "Salvează copii editate pe disc?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Salvează tăieturile și efectele într-un WAV nou lângă original. Originalul rămâne intact.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Se aplică tuturor sunetelor. Modifică în Setări → Stocare."
 }

@@ -58,6 +58,7 @@ class Render:
     old_fx: dict | None        # what Stop puts back (None: nothing to go back to)
     old_data: Any = None       # the audio that goes with old_fx, when it was loaded
     keep: bool = False         # the sound plays on meanwhile; the new audio takes over
+    save_copy: bool = False
     frac: float = 0.0          # how far, 0..1
     t0: float = field(default_factory=time.monotonic)
 
@@ -110,6 +111,7 @@ class Live:
 
 class EditControl(Controller):
     """The Edit sound windows of one MainWindow (``mw``)."""
+    copy_written = Signal(str, str)
     live_ready = Signal(str, int, object)       # id, which change (gen), its audio|None
     live_progress = Signal(str, int, float)     # id, which change (gen), how far 0..1
 
@@ -125,6 +127,7 @@ class EditControl(Controller):
         self._play_timer = QTimer(self)   # the trim's playhead, while a window is open
         self._play_timer.setInterval(PLAYHEAD_MS)
         self._play_timer.timeout.connect(self._show_playing)
+        self.copy_written.connect(self._copy_written)
         self.live_ready.connect(self._live_ready)
         self.live_progress.connect(self._live_progress)
         self._editors: dict[str, EditDialog] = {}
@@ -261,12 +264,17 @@ class EditControl(Controller):
         if m.loop != old_loop:
             self._loop_now(m)
         new_key = soundfx.key(m.fx)
+        copy = mw.cfg.save_edits_on_disk and bool(new_key) and new_key != old_key
         now = mw.audio.get(m.id)
         if (live is not None and live.base == new_key and live.stage is None
                 and now is not None):
             m.duration = len(now) / SR   # made already: it plays on as it is
+            if copy:
+                self._write_copy(m, now)
         elif new_key != old_key:
             self._rerender(m, old_fx, live.saved if live else None, keep=True)
+            if copy:
+                self._renders[m.id].save_copy = True
         elif live is not None and (live.base != live.saved_key or live.stage is not None):
             self._live_put(m.id, live, live.saved, live.saved_key)
         mw._save_now()
@@ -298,6 +306,17 @@ class EditControl(Controller):
             return False
         fx = d.effects.fx()
         key = soundfx.key(fx)
+        if key and key != soundfx.key(m.fx) and not mw.cfg.asked_save_edits:
+            mw.set_option("asked_save_edits", True)
+            on = modalframe.confirm(
+                d, _("Save edited copies on disk?"),
+                _("Save trims and effects as a new WAV next to the original. "
+                  "The original stays unchanged.") + "\n\n" +
+                _("This applies to all sounds. Change it in Settings → Storage."),
+                _("Yes"), cancel=_("No"))
+            mw.set_option("save_edits_on_disk", on)
+            if self._editors.get(m.id) is not d:
+                return True
         if (key == soundfx.key(m.fx) or not key or not renderworker.worth_it(fx, m.duration)
                 or library.cache_path(m.id, key).is_file()
                 or (stream.plan_fx(fx) is not None and stream.long_enough(m))):
@@ -1067,6 +1086,21 @@ class EditControl(Controller):
         else:
             d.show_render(r.frac, self.render_words(sid), r.old_fx is not None)
 
+    def _write_copy(self, m: SoundMeta, data):
+        source = Path(m.file)
+
+        def write():
+            return str(library.files.save_edited_copy(source, data)), ""
+
+        worker.run(write, self.copy_written, "save-edit", owner=self,
+                   error=lambda e: ("", errors.plain(e)))
+
+    def _copy_written(self, path: str, error: str):
+        if path:
+            self.mw.toast(_("Saved “{name}”.", name=html.escape(path)), "ok")
+        else:
+            self.mw.toast(_("Couldn't save the clip: {error}", error=html.escape(error)), "warn")
+
     def _on_loaded(self, sid: str, data, err: str):
         """A sound (re)loaded: a render that was in flight for it is over."""
         r = self._renders.pop(sid, None)
@@ -1087,6 +1121,8 @@ class EditControl(Controller):
                 d.reject()   # saved already: closing it now keeps everything
             else:
                 d.show_render(None, _("Couldn't apply the effects: {why}", why=err or "?"))
+        if r.save_copy and data is not None and m is not None:
+            self._write_copy(m, data)
         if data is not None and m is not None and time.monotonic() - r.t0 >= DONE_TOAST_S:
             mw.toast(_("✓ “{name}” is ready to play", name=html.escape(m.name)), "ok")
 

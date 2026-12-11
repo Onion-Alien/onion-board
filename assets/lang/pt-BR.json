@@ -5881,5 +5881,9 @@
     "{n} som que você tem ainda não está organizado assim. Os novos já estão.",
     "{n} sons que você tem ainda não estão organizados assim. Os novos já estão."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} de {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} de {total}",
+  "Save edited copies on disk": "Salvar cópias editadas no disco",
+  "Save edited copies on disk?": "Salvar cópias editadas no disco?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Salve cortes e efeitos como um novo WAV ao lado do original. O original não muda.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Vale para todos os sons. Altere em Configurações → Armazenamento."
 }

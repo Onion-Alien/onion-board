@@ -5764,5 +5764,9 @@
   "{n} sound you have isn't sorted this way yet. New sounds are.": [
     "{n} âm thanh bạn có chưa được sắp xếp theo cách này. Âm thanh mới thì có."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n}/{total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n}/{total}",
+  "Save edited copies on disk": "Lưu bản đã chỉnh sửa vào ổ đĩa",
+  "Save edited copies on disk?": "Lưu bản đã chỉnh sửa vào ổ đĩa?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Lưu đoạn cắt và hiệu ứng thành tệp WAV mới cạnh bản gốc. Bản gốc không thay đổi.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Áp dụng cho mọi âm thanh. Đổi trong Cài đặt → Lưu trữ."
 }

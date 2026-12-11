@@ -242,6 +242,11 @@ class StoragePage(Page):
               "Applies to new local imports only."),
             self.mw.cfg.copy_local_sounds,
             lambda b: self.mw.set_option("copy_local_sounds", b))
+        d.save_edits_on_disk = self._option(
+            cv, _("Save edited copies on disk"),
+            _("Save trims and effects as a new WAV next to the original. "
+              "The original stays unchanged."),
+            self.mw.cfg.save_edits_on_disk, self._save_edits_changed)
         v.addWidget(card)
 
         # ---- where the library keeps its files
@@ -631,6 +636,7 @@ class StoragePage(Page):
             d.storage_quality.setCurrentIndex(max(0, d.storage_quality.findData(q)))
             d.storage_song.setText(quality.song_words(q))
             d.copy_local_sounds.setChecked(cfg.copy_local_sounds)
+            d.save_edits_on_disk.setChecked(cfg.save_edits_on_disk)
             (d.organize_by_source if cfg.organize_by_source else d.organize_flat
              ).setChecked(True)
             for n, b in d.own_folders.items():
@@ -640,6 +646,11 @@ class StoragePage(Page):
         finally:
             self._syncing = False
         self._look_for_shrinks()
+
+    def _save_edits_changed(self, on: bool):
+        if not self._syncing:
+            self.mw.set_option("asked_save_edits", True)
+            self.mw.set_option("save_edits_on_disk", on)
 
     def _set_limit(self, gb: int) -> None:
         if self._syncing:

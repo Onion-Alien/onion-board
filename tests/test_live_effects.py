@@ -57,6 +57,7 @@ def test_swap_needs_it_playing():
 @pytest.fixture
 def live(window, monkeypatch, qapp):  # noqa: F811
     """s0 playing; renders and the worker run in place; swaps recorded."""
+    window.cfg.asked_save_edits = True
     for _ in range(50):   # the board's own loads first
         qapp.processEvents()
         if "s0" in window.audio:

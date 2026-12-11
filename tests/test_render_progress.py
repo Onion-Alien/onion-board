@@ -48,6 +48,7 @@ class SlowRender:
 
 
 def _ready(qapp, w, sid="s0"):
+    w.cfg.asked_save_edits = True
     assert process_events(qapp, lambda: sid in w.audio, 10)
     return w.meta(sid)
 

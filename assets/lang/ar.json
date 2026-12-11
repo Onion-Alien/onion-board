@@ -6349,5 +6349,9 @@
     "{n} صوتًا لديك لم تُرتّب بهذه الطريقة بعد. الأصوات الجديدة تُرتّب.",
     "{n} صوت لديك لم تُرتّب بهذه الطريقة بعد. الأصوات الجديدة تُرتّب."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} من {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} من {total}",
+  "Save edited copies on disk": "حفظ نسخ معدّلة على القرص",
+  "Save edited copies on disk?": "حفظ نسخ معدّلة على القرص؟",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "احفظ القص والتأثيرات في ملف WAV جديد بجانب الأصل. يبقى الأصل كما هو.",
+  "This applies to all sounds. Change it in Settings → Storage.": "ينطبق على كل الأصوات. يمكنك تغييره في الإعدادات ← التخزين."
 }

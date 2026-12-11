@@ -5764,5 +5764,9 @@
   "{n} sound you have isn't sorted this way yet. New sounds are.": [
     "{n} suara yang kamu punya belum diurutkan begini. Suara baru sudah."
   ],
-  "{percent}% · {n} of {total}": "{percent}% · {n} dari {total}"
+  "{percent}% · {n} of {total}": "{percent}% · {n} dari {total}",
+  "Save edited copies on disk": "Simpan salinan hasil edit di disk",
+  "Save edited copies on disk?": "Simpan salinan hasil edit di disk?",
+  "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Simpan potongan dan efek sebagai WAV baru di samping file asli. File asli tetap utuh.",
+  "This applies to all sounds. Change it in Settings → Storage.": "Berlaku untuk semua suara. Ubah di Pengaturan → Penyimpanan."
 }

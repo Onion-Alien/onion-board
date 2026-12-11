@@ -15,6 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 
 from soundboard.sounds import sourceinfo
 from soundboard.audio.engine import SR
@@ -320,6 +321,20 @@ def save_clip(data: np.ndarray, name: str, color: str,
                      level_gain=level_gain(data), duration=len(data) / SR,
                      fingerprint=fingerprint(str(dest)), origin=folder)
     return meta, store_cached(sid, data)
+
+
+def save_edited_copy(source: Path, data) -> Path:
+    """Write the pad's rendered audio beside its source, never replacing a file.
+    Read a streamed song in pieces instead of decoding the whole thing into RAM."""
+    dest = new_file(f"{source.stem} (edit)", ".wav", str(source.absolute().parent), note=False)
+    try:
+        with sf.SoundFile(dest, "w", SR, 2, subtype="PCM_16") as out:
+            for a in range(0, len(data), SR * 10):
+                out.write(np.asarray(data[a:a + SR * 10]))
+        return dest
+    except BaseException:
+        dest.unlink(missing_ok=True)
+        raise
 
 
 def duplicate(meta: SoundMeta, name: str) -> SoundMeta:
