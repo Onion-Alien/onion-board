@@ -400,6 +400,11 @@ class PlayerBuild:
                                  _("Only what YOU hear. Doesn't change anything for others."))
         mw.vol_mon = VolumeControl(c.mon_vol, tip=_("Only what YOU hear, doesn't change "
                                                       "anything for others"))
+        hp_icon = widget_at(row, 0)
+        assert hp_icon is not None
+        mw.hp_presets = VolumePresetsButton(mw.vol_mon, _("My headphones"), above=mw.mixer)
+        mw.hp_presets.attach_title(mw.hp_lbl, icons=(hp_icon,))
+        row.addWidget(mw.hp_presets)
         row.addWidget(mw.vol_mon, 1)
         row.addStretch(0)
         for vol in (mw.vol_mic, mw.vol_mon):   # no gap between the slider and its %

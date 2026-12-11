@@ -1,6 +1,6 @@
 """The volume pop-ups (ui/window/volpresets.py): open from the ▾ beside
-Sounds for others or My mic, close on Escape or a click outside, its presets and its exact box
-set the same volume as the bar's slider, to two decimals; its arrow buttons and the
+Sounds for others, My headphones or My mic, close on Escape or a click outside.
+Presets and the exact box set the slider volume to two decimals. The arrow buttons and the
 mouse wheel over it step 0.1 % under 10 %, 1 % above."""
 from PySide6.QtCore import QPoint, QPointF, Qt
 from PySide6.QtGui import QWheelEvent
@@ -389,8 +389,26 @@ def test_mic_arrow_sits_right_after_the_words(window):  # noqa: F811
     assert lbl.text() == "My mic" and 0 < gap() <= 8
 
 
+def test_headphones_icon_opens_picker_without_title(window):  # noqa: F811
+    from test_player_name_room import _fit_for, _settle
+
+    w = window
+    w.show()
+    _fit_for(w, "Pick a sound", 760)
+    w._focus_deck(2)
+    _settle()
+    b = w.hp_presets
+    assert not b.isVisible() and not w.hp_lbl.isVisible()
+    icon = w._deck_rows[2].itemAt(0).widget()
+    assert icon.isVisible()
+    QTest.mouseClick(icon, Qt.MouseButton.LeftButton)
+    pump()
+    assert b.device_box.isVisible()
+    b.pop.hide()
+
+
 def test_speaker_popup_switches_output_device(window):  # noqa: F811
-    """Sounds for others' pop-up has a speaker output dropdown mirroring Setup's Play on."""
+    """Only My headphones has the speaker picker mirroring Setup's Play on."""
     w = window
     w.resize(1500, 860)
     w.show()
@@ -404,11 +422,16 @@ def test_speaker_popup_switches_output_device(window):  # noqa: F811
     w.cb_mon.blockSignals(False)
     pump()
 
-    b = w.vol_presets
+    assert w.vol_presets.device_box is None
+    b = w.hp_presets
     assert b.device_box is not None
     assert b.driver_lbl is None
-    b.open_pop()
+    QTest.mouseClick(w.hp_lbl, Qt.MouseButton.LeftButton)
     pump()
+    assert b.pop.isVisible()
+    sent = w.cfg.sound_vol
+    b.box.setValue(18)
+    assert w.cfg.mon_vol == 0.18 and w.cfg.sound_vol == sent
     assert b.device_box.count() == 3
     assert b.device_box.currentData() == "Headphones (Realtek)"
 
@@ -482,7 +505,7 @@ def test_long_device_names_end_in_dots_with_the_whole_name_as_tooltip(window):  
     long = "Speakers (Realtek High Definition Audio)"
     for cb in (w.cb_mon, w.cb_mic, w.cb_route):
         assert isinstance(cb, CutCombo)
-    b = w.vol_presets
+    b = w.hp_presets
     w.resize(1500, 860)
     w.show()
     w.tabs.setCurrentWidget(w.sounds_page)
