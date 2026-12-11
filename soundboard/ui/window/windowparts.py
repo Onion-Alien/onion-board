@@ -279,6 +279,7 @@ class WindowParts(_Window):
     vol_mon: VolumeControl
     vol_sound: VolumeControl
     vol_presets: VolumePresetsButton
+    hp_presets: VolumePresetsButton
     mic_presets: VolumePresetsButton
     _up_next_chip: Any
     _up_next_popup: Any

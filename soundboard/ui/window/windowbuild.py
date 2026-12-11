@@ -435,7 +435,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         def _pick_popup_dev(src, attr, index):
             src.setCurrentIndex(index)
             mw.routectl.on_device(src, attr)
-        mw.vol_presets.attach_device(
+        mw.hp_presets.attach_device(
             _("Speaker output"), mw.cb_mon,
             lambda i: _pick_popup_dev(mw.cb_mon, "mon_device", i))
         mw.mic_presets.attach_device(

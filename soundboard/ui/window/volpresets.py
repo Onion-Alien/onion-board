@@ -1,5 +1,5 @@
-"""The volume pop-up: a ▾ beside *Sounds for others* (the Sounds tab) or *My mic* (the
-levels strip) opens a small card
+"""The volume pop-up: a ▾ beside *Sounds for others* (the Sounds tab) or *My mic*
+or *My headphones* (the levels strip) opens a small card
 with Quiet / Normal / Max and a box that takes an exact volume to two decimals
 (0.50 %: the slider's whole percents stopped at 1 %, still too loud for one player).
 Its two arrow buttons, the arrow keys and the mouse wheel over it (no click first)
@@ -7,8 +7,8 @@ step it: 0.1 % at a time under 10 %, 1 % from there up.
 It sets the same volume as the slider it belongs to (`VolumeControl.set_value`).
 A click outside it, Escape or the ▾ again closes it.
 
-The title beside it opens it on a click, and a double-click
-renames it (`TitleRename`): any words of yours, kept in the config, with a reset
+The title beside it opens it on a click, and for Sounds for others and My mic a
+double-click renames it (`TitleRename`): any words of yours, kept in the config, with a reset
 button beside the box to go back to the app's own words."""
 from __future__ import annotations
 
@@ -455,14 +455,16 @@ class VolumePresetsButton(QPushButton):
                      instead: Callable[[], str] | None = None):
         """The group's title opens it too: a narrower window hides this ▾ first
         (set_compact), then shrinks the title to its icon; either way the title is the
-        way in (and `icons`, a click on them opens it as well). A double-click renames
-        it (TitleRename): `name` is the one kept, "" for the app's words; `save(name)`
-        keeps a new one; `instead`: TitleRename's."""
-        self.rename = TitleRename(title, self.default, name,
-                                  save or (lambda _n: None), self._toggle, instead)
-        self.rename.save = self._renamed(self.rename.save)
-        if self._pop_built:
-            self._pop_title.setText(self.rename.shown())
+        way in (and `icons`, a click on them opens it as well). With a save callback, a
+        double-click renames it (TitleRename): `name` is the one kept, "" for the app's words.
+        `save(name)` keeps a new one; `instead`: TitleRename's."""
+        if save is not None:
+            self.rename = TitleRename(title, self.default, name, self._renamed(save),
+                                      self._toggle, instead)
+            if self._pop_built:
+                self._pop_title.setText(self.rename.shown())
+        else:
+            icons = (title, *icons)
         self._title, self._icons = title, icons
         for w in (title, *icons):
             w.setCursor(Qt.CursorShape.PointingHandCursor)
