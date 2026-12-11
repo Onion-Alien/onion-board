@@ -197,14 +197,16 @@ ENDPOINTS = {
                  "(status's keys changes when those would)",
     "play": "play one sound: ?name=Airhorn (exact name, any case) or ?id=…",
     "stop": "stop one sound (?name= or ?id=); with neither, stop everything",
-    "pause": "pause everything (?on=1), resume it (?on=0), or flip (?on=toggle or nothing)",
+    "seek": "?id= and &at=0-1 jump to that fraction of a playing pad",
+    "pause": "pause one pad with ?id= or set all pads with ?on=1 / 0 / toggle",
     "random": "a random sound from ?category=… (default: the one showing; "
               "category= blank: any sound)",
     "last": "play the last sound again",
     "queue": "?name= / ?id= plays that sound once the ones playing now finish (answers "
              "\"playing\" when nothing was, so it played at once, else \"queued\"); "
              "?category=Chill plays every sound in it one after another (&shuffle=1: "
-             "in a random order); ?clear=1 empties the queue; alone: what's up next",
+             "in a random order); ?clear=1 empties the queue; alone: what's up next. "
+             "?edit=play/up/down/remove with index, id and revision edits one entry",
     "category": "show a category: ?name=Memes (name= blank: All) or ?step=next / prev",
     "volume": "the sounds' volume in %: ?set=0-1000 (100: normal) or ?step=up / down "
           "(10 % a step)",
@@ -291,7 +293,7 @@ ACTIONS = tuple(ENDPOINTS)
 # action belongs to. _PRESSED always do something; _SET only when the request says what to
 # (without, they read what's on now). An action in neither only reads, and isn't counted
 _PRESSED = {"play": "pads", "stop": "pads", "pause": "pads", "random": "pads", "last": "pads",
-            "queue": "queue", "replay": "replay", "reset": "sound", "say": "voice",
+            "seek": "pads", "queue": "queue", "replay": "replay", "reset": "sound", "say": "voice",
             "radio": "radio", "radio_random": "radio", "radio_star": "radio",
             "app": "apps", "setup": "setups"}
 _SET = {"category": "pads", "volume": "pads", "live": "pads", "speed": "sound", "pitch": "sound",

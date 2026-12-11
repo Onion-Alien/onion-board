@@ -32,6 +32,10 @@ guide* and *Copy AI prompt* buttons there help you set it up.
 | `/api/play?name=` / `?id=` | play a sound |
 | `/api/stop[?name=]` | stop one sound, or everything |
 | `/api/pause`, `/api/random[?category=]`, `/api/last`, `/api/queue` | pause, a random sound, the last one again, the play queue |
+| `/api/status?pads=1` | also returns the PC's `pad_sort`, `paused_ids`, and opaque `library_revision` and `queue_revision` values |
+| `/api/sounds?orders=1` | returns an object with `sounds` in custom order (including `name_rank` and `newest_rank`), `categories` and `library_revision`. Refresh when the revision changes. For `plays`, sort by descending play count, keeping ties in custom order. |
+| `/api/seek?id=…&at=0.5`, `/api/pause?id=…&on=1` | jump to a fraction from 0 to 1 or pause/resume one playing pad |
+| `/api/queue?edit=up&index=1&id=…&revision=…` | play now, move or remove one entry (`play`, `up`, `down`, `remove`). Use its zero-based index, sound id and the queue revision from the same status response. A stale edit returns 409. |
 | `/api/category`, `/api/volume` | the category showing, the sounds' volume |
 | `/api/live`, `/api/mic`, `/api/hear`, `/api/mic_gate` | the Live / Muted panic switch, your mic, *Hear what they hear*, *Mute my mic while a sound plays* |
 | `/api/voice?name=` / `?random=1` `[&seconds=30]` | the voice changer: a voice, a random one, for a while or for good |
