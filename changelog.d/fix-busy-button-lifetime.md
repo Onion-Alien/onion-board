@@ -1,0 +1,1 @@
+- Closing setup right after clicking Check again no longer risks a crash.

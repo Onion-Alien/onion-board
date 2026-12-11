@@ -29,6 +29,18 @@ def test_run_busy_ignores_a_second_click_while_running(qapp):
     assert calls == [1]
 
 
+def test_run_busy_skips_work_when_page_is_deleted(qapp):
+    import shiboken6
+    from PySide6.QtWidgets import QWidget
+
+    page = QWidget()
+    btn = QPushButton("Check again", page)
+    restart = QPushButton("Restart", page)
+    busy.run_busy(btn, "Checking…", lambda: restart.hide())
+    shiboken6.delete(page)
+    qapp.processEvents()
+
+
 def test_run_busy_says_when_it_failed(qapp, monkeypatch):
     btn = QPushButton("Go")
     errors = []
