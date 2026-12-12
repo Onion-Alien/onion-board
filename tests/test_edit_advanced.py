@@ -49,8 +49,8 @@ def test_switching_keeps_the_draft_and_gives_everything_back(window):  # noqa: F
     d.close()
 
 
-def test_wide_has_a_section_list_narrow_a_picker(window):  # noqa: F811
-    """One section at a time under the pinned waveform: a list on the left when the
+def test_wide_has_section_tabs_narrow_a_picker(window):  # noqa: F811
+    """One section at a time under the pinned waveform: tabs when the
     window is wide, a labelled picker over the same panel when it isn't. The section
     picked stays picked across the resize."""
     d = _dialog(window, advanced=True)
@@ -60,8 +60,13 @@ def test_wide_has_a_section_list_narrow_a_picker(window):  # noqa: F811
     assert adv.wide and not adv.nav.isHidden() and adv.pick_row.isHidden()
     assert adv.nav.count() == len(editadvanced.SECTIONS) == 5
     assert adv.section() == "effects" and adv.stack.currentIndex() == 2
+    QApplication.processEvents()
+    assert adv.nav.geometry().intersects(adv.fx_head_box.geometry()) is False
+    assert adv.nav.geometry().center().y() in range(adv.fx_head_box.y(),
+                                                   adv.fx_head_box.geometry().bottom())
+    assert d.effects.add_effect.isVisibleTo(d) and d.btn_reset.isVisibleTo(d)
     assert not adv.fits(editadvanced.WIDE_PX - 1) and adv.fits(editadvanced.WIDE_PX)
-    adv.nav.setCurrentRow(3)                           # a click on Equalizer
+    adv.nav.setCurrentIndex(3)                           # a click on Equalizer
     assert adv.section() == "eq" and adv.picker_box.currentIndex() == 3
     assert d.effects.eq.isVisibleTo(d)
     d.setFixedSize(760, 820)
@@ -69,7 +74,7 @@ def test_wide_has_a_section_list_narrow_a_picker(window):  # noqa: F811
     assert adv.section() == "eq" and adv.picker_box.currentData() == "eq"
     adv.picker_box.setCurrentIndex(1)
     adv.picker_box.activated.emit(1)                   # picked: Fades
-    assert adv.section() == "fades" and adv.nav.currentRow() == 1
+    assert adv.section() == "fades" and adv.nav.currentIndex() == 1
     assert adv.fade_in.isVisibleTo(d)
     d.show_tab("effects")
     assert adv.section() == "effects"
@@ -223,13 +228,14 @@ def test_a_drag_is_one_undo_step(window):  # noqa: F811
     d.close()
 
 
-def test_preset_and_voice_boxes_line_up(window):  # noqa: F811
-    d = _dialog(window, tab="effects")
+def test_preset_and_voice_share_the_toolbar(window):  # noqa: F811
+    d = _dialog(window, advanced=True)
     d.show()
+    d.resize(1320, 800)
     QApplication.processEvents()
     eff = d.effects
-    x = [w.mapTo(d, QPoint(0, 0)).x() for w in (eff.preset, eff.voice)]
-    assert x[0] == x[1]
+    p, v = (w.mapTo(d, w.rect().center()) for w in (eff.preset, eff.voice))
+    assert abs(p.y() - v.y()) <= 1 and v.x() > p.x()
     d.close()
 
 

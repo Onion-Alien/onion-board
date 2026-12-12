@@ -1,8 +1,8 @@
 """Edit sound's Advanced view (ui/sounds/dialogs.py `EditDialog`): a bigger window with
 the pad's picture, name and hotkey on top, its waveform pinned under them (trim handles,
 ruler, zoom, splices, the fades drawn on it), and under that one section at a time:
-Speed & loudness, Fades, Effects, Equalizer or Splices, picked from a list on the left
-(a labelled picker over the panel when the window is too narrow for the list). It shows
+Speed & loudness, Fades, Effects, Equalizer or Splices, picked from tabs
+(a labelled picker over the panel when the window is too narrow for the tabs). It shows
 the same widgets as the Simple view, moved here, so both views are always the same
 draft; switching sections or views keeps the selection, zoom, playhead and Undo.
 
@@ -17,7 +17,7 @@ from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QKeySequence
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFrame,
                                QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QLabel,
-                               QLineEdit, QListWidget, QListWidgetItem, QPushButton,
+                               QLineEdit, QTabBar, QPushButton,
                                QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
 
 from soundboard import voicefx
@@ -31,16 +31,12 @@ from soundboard.ui.kit.modalframe import SHADOW, ModalFrame
 from soundboard.ui.kit.panel import card, hint_label, section_label
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.sounds.splicepanel import SpliceBar, SpliceList
-from soundboard.ui.sounds.trim import line_tip
 from soundboard.ui.voice.effectrow import ADDON_GROUP, FX_ICONS, GROUPS
 
 if TYPE_CHECKING:
     from soundboard.ui.sounds.dialogs import EditDialog
 
-WIDE_PX = 900       # from this wide, the section list; narrower, a picker over the panel
-NAV_W = 164         # px: the section list
-NAV_ROW_H = 30      # px: one section in it
-PANEL_MAX_W = 1100  # px: the section panel's widest (longer sliders were hard to aim)
+WIDE_PX = 900       # from this wide, the tabs; narrower, a picker over the panel
 TWO_COLS_PX = 680   # px: from this wide, the panel's sliders sit in two columns
 ADV_THUMB = 40      # px: the pad's picture on the top line
 BODY_MIN_H = 200    # px: the sections' least height (the waveform gives way first)
@@ -263,8 +259,9 @@ class AdvancedView(QWidget):
         top.addWidget(self.switch)
         v.addLayout(top)
 
-        # the waveform, pinned: Undo / Redo, Add splices, zoom; then the trim (big)
+        # the waveform, pinned: Undo / Redo, fade buttons, zoom; then the trim (big)
         self.editor, ev = card()
+        self.editor.setProperty("soundEditor", True)
         bar = self.bar = QHBoxLayout()
         bar.setSpacing(8)
         self.btn_undo = QPushButton(_("Undo"))
@@ -283,9 +280,6 @@ class AdvancedView(QWidget):
         bar.addStretch(1)
         self.splices = SpliceBar(d)
         d.btn_preview.clicked.connect(lambda: self.splices.trim.clear_solo())
-        # its Splices (n) shows the Splices section (the list is there now)
-        self.splices.list.clicked.disconnect(self.splices._open)
-        self.splices.list.clicked.connect(lambda: self.show_section("splices"))
         bar.addWidget(self.splices)
         bar.addSpacing(8)
         self.btn_out, self.btn_in = QPushButton(), QPushButton()
@@ -302,12 +296,10 @@ class AdvancedView(QWidget):
         self.btn_in.clicked.connect(lambda: self._zoom(2.0))
         self.btn_fit.clicked.connect(lambda: self._zoom(None))
         ev.addLayout(bar)
-        self._bar_words = [(b, b.text()) for b in (self.btn_undo, self.btn_redo,
-                                                   self.splices.cut)]
+        self._bar_words = [(b, b.text()) for b in (self.btn_undo, self.btn_redo)]
         self.splices.installEventFilter(self)
         self.editor.installEventFilter(self)
-        for b in (self.btn_undo, self.btn_redo, self.splices.cut,
-                  self.splices.list, *self.splices.fades.values(), self.btn_out,
+        for b in (self.btn_undo, self.btn_redo, *self.splices.fades.values(), self.btn_out,
                   self.btn_in, self.btn_fit):
             b.setProperty("roomier", True)   # a touch bigger (the theme: 1 px more padding)
             b.style().unpolish(b)   # (already styled once: its size was asked for)
@@ -317,7 +309,6 @@ class AdvancedView(QWidget):
         self.trim_box = QVBoxLayout()
         self.trim_box.setContentsMargins(0, 0, 0, 0)
         ev.addLayout(self.trim_box, 1)
-        ev.addWidget(hint_label(line_tip()))   # (the hatching shows what's cut)
         v.addWidget(self.editor, 2)
 
         # a splice clicked: the sections under it are that splice's own now (EffectsPanel)
@@ -366,41 +357,28 @@ class AdvancedView(QWidget):
         # Splices: each one's times and buttons, Combine splices
         self.splice_list = SpliceList(self.splices)
 
-        # the sections: a list beside one panel; narrow, a picker over the same panel
+        # A single row for tabs and actions. A picker takes over at small widths.
         self.body, bv = card()
+        self.body.setProperty("soundEditor", True)
         self._body_lay = bv
-        bv.setContentsMargins(8, 8, 4, 8)
-        bh = QHBoxLayout()
-        bh.setSpacing(12)
-        bv.addLayout(bh, 1)
+        bv.setContentsMargins(14, 8, 12, 12)
         titles = {"speed": _("Speed & loudness"), "fades": _("Fades"),
                   "effects": _("Effects"), "eq": _("Equalizer"), "splices": _("Splices")}
-        self.nav = QListWidget()
+        self.nav = QTabBar()
         self.nav.setObjectName("editsections")
         self.nav.setAccessibleName(_("Sections"))
-        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav.setExpanding(False)
+        self.nav.setDrawBase(False)
         self.nav.setIconSize(QSize(16, 16))
-        self.nav.setSpacing(1)
         for key in SECTIONS:
-            item = QListWidgetItem(icons.icon(SECTION_ICONS[key]), titles[key])
-            item.setSizeHint(QSize(NAV_W - 8, NAV_ROW_H))
-            self.nav.addItem(item)
-        self.nav.setFixedWidth(NAV_W)
-        self.nav.currentRowChanged.connect(lambda r: self.show_section(SECTIONS[r]))
-        bh.addWidget(self.nav)
-        self.nav_rule = QFrame()
-        self.nav_rule.setObjectName("rule")   # (a card's thin divider)
-        self.nav_rule.setFixedWidth(1)
-        self.nav_rule.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
-        bh.addWidget(self.nav_rule)
-        # the panel: no wider than PANEL_MAX_W, at the left (the rest stays empty)
+            self.nav.addTab(icons.icon(SECTION_ICONS[key], checked_color="text_hi"),
+                            titles[key].replace("&", "&&"))
+        self.nav.currentChanged.connect(lambda r: self.show_section(SECTIONS[r]))
         self.section_panel = QWidget()
-        self.section_panel.setMaximumWidth(PANEL_MAX_W)
         right = self._panel_lay = QVBoxLayout(self.section_panel)
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(8)
-        bh.addWidget(self.section_panel, 100)
-        bh.addStretch(1)   # (only takes what's past PANEL_MAX_W, near enough)
+        bv.addWidget(self.section_panel, 1)
         self.pick_row = QWidget()
         pr = QHBoxLayout(self.pick_row)
         pr.setContentsMargins(0, 0, 0, 0)
@@ -417,16 +395,18 @@ class AdvancedView(QWidget):
         pick_lbl.setBuddy(self.picker_box)
         pr.addWidget(self.picker_box)
         self.pick_row.hide()
-        # the panel's top line: the picker (narrow), then Effects' Reset effects at its
-        # end (EditDialog._place puts it in fx_head), quiet: it turns every effect off
+        self.splices.count_changed.connect(self._show_count)
+        self._show_count(len(eff.trim.wave.splices))
         head = QHBoxLayout()
         head.setSpacing(8)
+        head.addWidget(self.nav)
         head.addWidget(self.pick_row)
         head.addStretch(1)
         self.fx_head_box = QWidget()
         self.fx_head = QHBoxLayout(self.fx_head_box)
         self.fx_head.setContentsMargins(0, 0, 0, 0)
         self.fx_head.setSpacing(8)
+        self.fx_head.addWidget(eff.add_effect)
         head.addWidget(self.fx_head_box)
         right.addLayout(head)
         self.stack = QStackedWidget()
@@ -472,7 +452,7 @@ class AdvancedView(QWidget):
             b.setEnabled(on)
     def attach(self, scrolls: list[QScrollArea], width: int):
         """Show the dialog's three pages (their scroll areas) in their sections, the trim
-        big on top, the section list or (`width` too narrow) the picker."""
+        big on top, the tabs or (`width` too narrow) the picker."""
         d, eff = self.d, self.d.effects
         self._scrolls = scrolls
         for key, s in zip(("speed", "effects", "eq"), scrolls):
@@ -557,19 +537,26 @@ class AdvancedView(QWidget):
             self._fetch_fine()
 
     # ------------------------------------------------------------------ sections
+    def _show_count(self, n: int):
+        i = SECTIONS.index("splices")
+        text = _("Splices ({n})", n=n)
+        if self.nav.tabText(i) != text:
+            self.nav.setTabText(i, text)
+            self.picker_box.setItemText(i, text)
+
     def section(self) -> str:
         return self._section
 
     def show_section(self, key: str):
-        """Section `key` (SECTIONS) in the panel; the list and the picker say it too."""
+        """Section `key` (SECTIONS) in the panel; the tabs and picker follow it."""
         if key not in SECTIONS:
             return
         i = SECTIONS.index(key)
         changed = key != self._section
         self._section = key
-        if self.nav.currentRow() != i:
+        if self.nav.currentIndex() != i:
             self.nav.blockSignals(True)
-            self.nav.setCurrentRow(i)
+            self.nav.setCurrentIndex(i)
             self.nav.blockSignals(False)
         if self.picker_box.currentIndex() != i:
             self.picker_box.blockSignals(True)
@@ -587,15 +574,14 @@ class AdvancedView(QWidget):
             self.show_section(OLD_PAGES[page])
 
     def set_wide(self, wide: bool, force: bool = False):
-        """Wide: the section list on the left. Narrow (it would squeeze the panel): a
+        """Wide: tabs above the panel. Narrow (it would squeeze the panel): a
         labelled picker over the same panel. The section picked stays picked; focus
-        on the list moves to the picker."""
+        on the tabs moves to the picker."""
         if wide == self.wide and not force:
             return
         had_focus = self.nav.hasFocus() or self.picker_box.hasFocus()
         self.wide = wide
         self.nav.setVisible(wide)
-        self.nav_rule.setVisible(wide)
         self.pick_row.setVisible(not wide)
         self._fit_body()
         if had_focus:
@@ -616,12 +602,12 @@ class AdvancedView(QWidget):
                 need = max(need, w.heightForWidth(width) if w.hasHeightForWidth()
                            else w.sizeHint().height())
         m = self._body_lay.contentsMargins()
-        if not self.wide:   # the picker over the panel
-            need += self.pick_row.sizeHint().height() + self._panel_lay.spacing()
+        need += max(self.nav.sizeHint().height(), self.pick_row.sizeHint().height(),
+                    self.fx_head_box.sizeHint().height()) + self._panel_lay.spacing()
         self.body.setMaximumHeight(max(BODY_MIN_H, need + m.top() + m.bottom() + 2))
 
     def fits(self, width: int) -> bool:
-        """Room for the section list beside a panel that isn't squeezed."""
+        """Room for tabs and effects actions."""
         return width >= WIDE_PX
 
     def eventFilter(self, obj, e):
@@ -654,7 +640,7 @@ class AdvancedView(QWidget):
             pass
 
     def _fit_bar(self):
-        """Undo, Redo and Add splices as their icons alone when the editor's button row
+        """Undo and Redo as their icons alone when the editor's button row
         doesn't fit with their words (their tooltips still say them)."""
         words = self._bar_words
         short = not words[0][0].text()

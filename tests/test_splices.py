@@ -96,28 +96,37 @@ def _click(wave, t: float):
     QTest.mouseClick(wave, LEFT, NO, QPoint(x, y))
 
 
-def test_clicks_make_splices_only_while_add_splices_is_on(window, monkeypatch):  # noqa: F811
+def _select(wave, a, b):
+    y = wave.height() // 2
+    start, end = QPoint(round(wave._x(a)), y), QPoint(round(wave._x(b)), y)
+    QTest.mousePress(wave, LEFT, NO, start)
+    QTest.mouseMove(wave, end)
+    QTest.mouseRelease(wave, LEFT, NO, end)
+
+
+def test_drag_then_make_splice(window, monkeypatch):  # noqa: F811
     d = _dialog(window, monkeypatch)
     trim = d.effects.trim
     wave = trim.wave
     L = wave.length
-    _click(wave, L * 0.3)                       # off: no splice, and the handles stay
-    assert (wave.start, wave.end) == (0.0, L) and not wave.splices
-    d.adv.splices.cut.click()
-    assert wave.cutting
-    _click(wave, L * 0.5)
-    _click(wave, L * 0.6)
+    _click(wave, L * 0.3)
+    assert wave.selection is None and not trim.cut.isEnabled()
+    _select(wave, L * 0.5, L * 0.65)
+    assert wave.selection and trim.cut.isEnabled() and not wave.splices
+    _select(wave, L * 0.65, L * 0.6)   # refine the right edge
+    trim.cut.click()
+    assert not trim.cut.isEnabled() and wave.selection is None
     assert len(wave.splices) == 1 and (wave.start, wave.end) == (0.0, L)   # handles kept
     a, b = wave.splices[0]
     assert abs(a - L * 0.5) < L * 0.01 and abs(b - L * 0.6) < L * 0.01
-    _click(wave, L * 0.9)                       # the next two clicks: splice 2, either way
-    _click(wave, L * 0.7)
+    _select(wave, L * 0.9, L * 0.7)  # right to left
+    trim.cut.click()
     assert len(wave.splices) == 2 and wave.splices[1][0] < wave.splices[1][1]
-    assert d.adv.splices.list.text() == "Splices (2)"
+    assert d.adv.nav.tabText(4) == "Splices (2)"
     # Esc lets go of a half-made splice, not the window
-    _click(wave, L * 0.1)
+    _select(wave, L * 0.1, L * 0.2)
     QTest.keyClick(wave, Qt.Key.Key_Escape)
-    assert wave._first is None and d.isVisible() and len(wave.splices) == 2
+    assert wave.selection is None and d.isVisible() and len(wave.splices) == 2
     # marks are saved with the sound but don't change what plays
     fx = d.effects.fx()
     assert len(fx["splices"]) == 2 and not fx["joined"]
@@ -125,13 +134,40 @@ def test_clicks_make_splices_only_while_add_splices_is_on(window, monkeypatch): 
     d.close()
 
 
+def test_draft_range_cancels_and_does_not_leak_into_simple(window, monkeypatch):  # noqa: F811
+    d = _dialog(window, monkeypatch)
+    trim = d.effects.trim
+    wave = trim.wave
+    d.resize(760, 700)
+    QApplication.processEvents()
+    assert trim.cut.isVisible() and trim.cut.visibleRegion().boundingRect() == trim.cut.rect()
+    _select(wave, 1, 3)
+    assert wave.selection
+    trim.cancel_range.click()
+    assert not wave.selection and not trim.cut.isEnabled()
+    _select(wave, 2, 4)
+    d.adv.switch.simple.click()
+    assert not wave.selection and not wave.splices and trim.splice_tools.isHidden()
+    d.switch.advanced.click()
+    assert not trim.cut.isEnabled()
+    _select(wave, 2, 4)
+    trim.cut.click()
+    assert len(wave.splices) == 1
+    d.undo()
+    assert not wave.splices and not wave.selection
+    d.redo()
+    assert len(wave.splices) == 1
+    d.close()
+
+
 def test_hover_names_the_splice_and_its_edges_drag(window, monkeypatch):  # noqa: F811
     d = _dialog(window, monkeypatch)
     wave = d.effects.trim.wave
     L = wave.length
-    d.adv.splices.cut.click()
-    _click(wave, L * 0.2)
-    _click(wave, L * 0.4)
+    _select(wave, L * 0.2, L * 0.4)
+    d.effects.trim.cut.click()
+    QApplication.processEvents()
+    QTest.mouseMove(wave, QPoint(round(wave._x(L * 0.1)), wave.height() // 2))
     QTest.mouseMove(wave, QPoint(round(wave._x(L * 0.3)), wave.height() // 2))
     assert wave._hover == 0
     QTest.mouseMove(wave, QPoint(round(wave._x(L * 0.6)), wave.height() // 2))
@@ -157,14 +193,13 @@ def test_the_splices_section_plays_removes_and_combines(window, monkeypatch):  #
     trim, bar = d.effects.trim, d.adv.splices
     wave = trim.wave
     L = wave.length
-    bar.cut.click()
     for a, b in ((0.1, 0.2), (0.5, 0.6), (0.3, 0.4)):
-        _click(wave, L * a)
-        _click(wave, L * b)
+        _select(wave, L * a, L * b)
+        trim.cut.click()
     d.adv.show_section("effects")
-    bar.list.click()
+    d.adv.nav.setCurrentIndex(4)
     lst = d.adv.splice_list
-    assert d.adv.section() == "splices" and bar.popup is None   # no pop-up any more
+    assert d.adv.section() == "splices"
     assert len(lst._row_widgets) == 3
     assert lst.how.isHidden() and not lst.combine.isHidden() and lst.split.isHidden()
 
@@ -210,7 +245,7 @@ def test_joined_splices_are_saved_and_load_again(window, monkeypatch):  # noqa: 
     L = trim.wave.length
     trim.load(soundfx.clean({"splices": [[L * 0.1, L * 0.2], [L * 0.5, L * 0.6]],
                              "joined": True}))
-    assert d.adv.splices.list.text() == "Splices (2)"
+    assert d.adv.nav.tabText(4) == "Splices (2)"
     fx = d.effects.fx()
     d.close()
     m = window.meta("s0")

@@ -1,7 +1,5 @@
-"""Splices in Edit sound's Advanced view: the Add splices switch (two clicks on the big
-waveform mark a part), the Splices section (SpliceList: each splice's times with
-buttons to play it, edit its own effects, save it as a pad or remove it; the pop-up
-SplicePopup is the same list), and Combine splices, which asks
+"""Splices in Edit sound's Advanced view: the selection on the waveform,
+the Splices section (times, play, effects, save or remove), and Combine splices, which asks
 whether the splices back to back become a new pad (with its name) or this pad's
 sound, and saves. The splices themselves live on the waveform (trim.Waveform) and in
 the sound's effects (soundfx)."""
@@ -16,7 +14,7 @@ from pathlib import Path
 import soundfile as sf
 from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QApplication, QDialog, QGraphicsDropShadowEffect, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout,
                                QLabel, QLineEdit, QMenu, QPushButton,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
@@ -33,7 +31,6 @@ from soundboard.ui.kit.panel import hint_label, icon_button
 from soundboard.ui.sounds.trim import BADGE_H, TrimPanel
 
 log = logging.getLogger(__name__)
-SHADOW = 14   # room round the pop-up's card for its shadow (it floats over the editor)
 
 
 def safe_name(name: str) -> str:
@@ -59,98 +56,6 @@ class Badge(QWidget):
         p.setPen(QColor(theme.T["on_accent"]))
         p.drawText(r, Qt.AlignmentFlag.AlignCenter, str(self.n))
         p.end()
-
-
-class SplicePopup(QWidget):
-    """The Splices pop-up: one row per splice, then Combine splices (or Split again).
-    Closes on a click outside or Esc. Its card floats over the editor on a soft shadow,
-    and belongs to the window (inside the editor's card it would be drawn see-through)."""
-
-    def __init__(self, bar: SpliceBar):
-        super().__init__(bar.window(), Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.bar = bar
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(SHADOW, SHADOW // 2, SHADOW, SHADOW + 4)
-        self.box = ModalFrame(_("Splices"), mascot="")
-        self.box.close_btn.clicked.connect(self.close)
-        self.box.setMinimumWidth(400)
-        v = self.box.body
-        v.setSpacing(8)
-        self.shadow = QGraphicsDropShadowEffect(self.box)
-        self.shadow.setBlurRadius(32)
-        self.shadow.setOffset(0, 6)
-        self.box.setGraphicsEffect(self.shadow)
-        outer.addWidget(self.box)
-        self.rows = QVBoxLayout()
-        self.rows.setSpacing(4)
-        v.addLayout(self.rows)
-        self.empty = hint_label(_("No splices yet. Turn on Add splices, then click where "
-                                  "a part starts and where it ends."))
-        v.addWidget(self.empty)
-        self.say = hint_label("")
-        v.addWidget(self.say)
-        self.combine = self.box.add_button(_("Combine splices"), primary=True)
-        self.combine.setDefault(False)   # (a pop-up: Enter isn't for it)
-        self.combine.clicked.connect(bar.ask_combine)
-        self.split = self.box.add_button(_("Split again"))
-        self.split.setToolTip(_("Play the sound as before: the splices stay marked"))
-        self.split.clicked.connect(lambda: bar.trim.set_joined(False))
-        self._row_widgets: list[QWidget] = []
-
-    def fill(self):
-        """Rows for the splices the waveform has now."""
-        for w in self._row_widgets:
-            w.setParent(None)
-            w.deleteLater()
-        self._row_widgets = []
-        wave = self.bar.trim.wave
-        for i, (a, b) in enumerate(wave.splices):
-            w = QWidget()
-            w.setObjectName("modalpoint")   # (see-through on the frame)
-            h = QHBoxLayout(w)
-            h.setContentsMargins(0, 0, 0, 0)
-            h.setSpacing(8)
-            h.addWidget(Badge(i + 1))
-            times = QLabel(f"{soundfx.fmt_s(a)} – {soundfx.fmt_s(b)}")
-            h.addWidget(times)
-            size = QLabel(_("{n} s", n=f"{b - a:.1f}"))
-            size.setObjectName("muted")
-            h.addWidget(size)
-            h.addStretch(1)
-            play = icon_button("play", _("Play splice {n}", n=i + 1), size=16)
-            play.setFixedSize(24, 24)
-            play.clicked.connect(lambda _c=False, i=i: self.bar.play(i))
-            drop = icon_button("close", _("Remove splice {n}", n=i + 1), size=16)
-            drop.setFixedSize(24, 24)
-            drop.clicked.connect(lambda _c=False, i=i: self.bar.trim.remove_splice(i))
-            h.addWidget(play)
-            h.addWidget(drop)
-            self.rows.addWidget(w)
-            self._row_widgets.append(w)
-        n = len(wave.splices)
-        self.empty.setVisible(not n)
-        self.say.setVisible(bool(n))
-        self.say.setText(_("Combined: the sound plays them back to back, 1 first.")
-                         if wave.joined else
-                         _("Combine splices makes the sound play them back to back, "
-                           "1 first."))
-        self.combine.setVisible(bool(n) and not wave.joined)
-        self.split.setVisible(wave.joined)
-        self.adjustSize()
-
-    def show_under(self, anchor: QWidget):
-        self.shadow.setColor(QColor(0, 0, 0, 70 if theme.is_light() else 150))   # (the theme now)
-        self.fill()
-        # the card (not its shadow's room) right-aligned under the button
-        at = anchor.mapToGlobal(QPoint(anchor.width() + SHADOW, anchor.height() + 6 - SHADOW // 2))
-        screen = fit.screen_room(anchor)
-        x = min(at.x() - self.width(), screen.right() - self.width() - 8)
-        y = at.y()
-        if y + self.height() > screen.bottom() - 8:   # no room under it: above it
-            y = anchor.mapToGlobal(QPoint(0, 0)).y() - self.height() - 6
-        self.move(max(x, screen.left() + 8), max(y, screen.top() + 8))
-        self.show()
 
 
 class CombineDialog(QDialog):
@@ -201,8 +106,8 @@ class CombineDialog(QDialog):
 
 
 class SpliceBar(QWidget):
-    """[Add splices] [Splices (n)] for Edit sound `d`'s editor button row (Advanced),
-    and a splice's right-click menu on the waveform (menu)."""
+    """Fade buttons and context menu for a marked splice."""
+    count_changed = Signal(int)
     copied = Signal(int, str, str)   # (which copy, its file or "", why not) from the worker
 
     def __init__(self, d):
@@ -215,17 +120,6 @@ class SpliceBar(QWidget):
         h = QHBoxLayout(self)
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(8)
-        self.cut = QPushButton(_("Add splices"))
-        icons.set_icon(self.cut, "scissors")
-        self.cut.setCheckable(True)
-        self.cut.setToolTip(_("Click where a part starts, then where it ends. Each part is "
-                              "a splice. Esc lets go of a half-made one."))
-        self.cut.toggled.connect(self._cutting)
-        self.list = QPushButton()
-        self.list.setToolTip(_("Each splice's times, play or remove one, combine them"))
-        self.list.clicked.connect(self._open)
-        h.addWidget(self.cut)
-        h.addWidget(self.list)
         # the picked splice's fades: one click on, one click off (its dots drag the length)
         self.fades = {}
         for key, text in (("fade_in", _("Fade in")), ("fade_out", _("Fade out"))):
@@ -235,7 +129,6 @@ class SpliceBar(QWidget):
             b.hide()
             h.addWidget(b)
             self.fades[key] = b
-        self.popup: SplicePopup | None = None
         self.dlg: CombineDialog | None = None
         self.trim = trim
         self.attach(trim)
@@ -256,11 +149,7 @@ class SpliceBar(QWidget):
         trim.wave.spliced.connect(self._sync)   # (also when loaded: the panel's are held)
         trim.wave.picked.connect(self._sync)
         trim.wave.menu_asked.connect(self.menu)
-        trim.wave.set_cutting(self.cut.isChecked())
         self._sync()
-
-    def _cutting(self, on: bool):
-        self.trim.wave.set_cutting(on)
 
     def _fade(self, key: str, on: bool):
         """Fade in / Fade out clicked: the picked splice's fade on (1 s, or a third of
@@ -276,7 +165,7 @@ class SpliceBar(QWidget):
     def _sync(self, *_a):
         wave = self.trim.wave
         n = len(wave.splices)
-        self.list.setText(_("Splices ({n})", n=n))
+        self.count_changed.emit(n)
         i = wave.selected
         picked = i is not None and 0 <= i < n
         fades = wave.part_fades(i) if i is not None and picked else (0.0, 0.0)
@@ -285,13 +174,6 @@ class SpliceBar(QWidget):
             b.setChecked(s > 0)
             b.blockSignals(False)
             b.setVisible(picked)
-        if self.popup is not None and self.popup.isVisible():
-            self.popup.fill()
-
-    def _open(self):
-        if self.popup is None:
-            self.popup = SplicePopup(self)
-        self.popup.show_under(self.list)
 
     def play(self, i: int):
         fx = self.trim.play_solo(i, self.d.effects.fx())
@@ -378,8 +260,6 @@ class SpliceBar(QWidget):
 
     def ask_combine(self):
         """Combine splices: ask new pad or this one, then join them and save that way."""
-        if self.popup is not None:
-            self.popup.close()
         n = len(self.trim.wave.splices)
         if not n:
             return
@@ -415,8 +295,7 @@ class SpliceList(QWidget):
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
         v.setSpacing(8)
-        self.how = hint_label(_("Turn on Add splices above the waveform, then click where a "
-                                "part starts and where it ends. Each part is a splice."))
+        self.how = hint_label(_("Drag across the waveform to select a splice."))
         v.addWidget(self.how)
         self.rows = QVBoxLayout()
         self.rows.setSpacing(4)

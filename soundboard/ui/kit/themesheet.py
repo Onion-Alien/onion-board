@@ -432,11 +432,9 @@ QListWidget#settingscategories { font-weight:600; }   /* as the rail's tabs */
 QListWidget#settingscategories::item { padding:4px; border-radius:8px; color:$muted; }
 QListWidget#settingscategories::item:selected { background:$nav_sel; color:$text_hi; }
 QListWidget#settingscategories::item:hover:!selected { background:$inset; color:$text; }
-QListWidget#editsections { background:transparent; border:none; outline:0; font-weight:600; }   /* Edit sound's sections, as Settings' list */
-QListWidget#editsections::item { padding:0 6px; border-radius:6px; color:$muted; }
-QListWidget#editsections::item:selected { background:$nav_sel; color:$text_hi; }
-QListWidget#editsections::item:hover:!selected { background:$inset; color:$text; }
-QListWidget#editsections:focus { border:1px solid $accent; border-radius:8px; }   /* Tab onto it: seen */
+QTabBar#editsections::tab:selected { color:$text_hi; border-bottom:2px solid $accent; }
+QDialog QFrame#card[soundEditor="true"], QDialog QFrame#setcard[soundEditor="true"] { background:$panel; background-image:none; }
+QPushButton#makeSplice:enabled { color:$text_hi; border:1px solid $accent; }
 QListWidget#pointlist { background:$inset; border:1px solid $border; border-radius:12px; padding:6px; outline:0; }
 QListWidget#pointlist::item { background:transparent; border:none; border-radius:8px; margin:2px 0; padding:0 12px; color:$muted; }   /* text 12 px in, like a restore point's row */
 QListWidget#pointlist::item:selected { background:$btn_press; color:$text_hi; }   /* muted on it: 3.6:1 in Deep Fried */

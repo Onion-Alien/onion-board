@@ -83,10 +83,11 @@ def test_splices_count_marked_played_and_combined(window, monkeypatch, used):  #
     d = _dialog(window, monkeypatch)
     bar, wave = d.adv.splices, d.effects.trim.wave
     L = wave.length
-    bar.cut.click()
-    _click(wave, L * 0.1)
-    assert "edit-splice-marked" not in used          # half a splice
-    _click(wave, L * 0.2)
+    y = wave.height() // 2
+    QTest.mousePress(wave, LEFT, NO, QPoint(round(wave._x(L * 0.1)), y))
+    QTest.mouseRelease(wave, LEFT, NO, QPoint(round(wave._x(L * 0.2)), y))
+    assert wave.selection and "edit-splice-marked" not in used
+    d.effects.trim.cut.click()
     assert "edit-splice-marked" in used
     bar.play(0)
     assert "edit-splice-play" in used

@@ -596,17 +596,16 @@ def test_scrolling_zooms_the_big_waveform(window, monkeypatch):  # noqa: F811
     d.close()
 
 
-def test_add_splices_on_a_click_in_a_splice_picks_it_and_fade_buttons_fade_it(
+def test_a_click_in_a_splice_picks_it_and_fade_buttons_fade_it(
         window, monkeypatch):  # noqa: F811
     d = _dialog(window, monkeypatch)
     eff, bar = d.effects, d.adv.splices
     wave = eff.trim.wave
     L = wave.length
     eff.trim.load(soundfx.clean({"splices": [[L * 0.2, L * 0.6]]}))
-    bar.cut.setChecked(True)                         # Add splices stays on
     assert all(b.isHidden() for b in bar.fades.values())
     QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.4))
-    assert wave.selected == 0 and wave._first is None   # picked, not a new splice
+    assert wave.selected == 0 and wave.selection is None   # picked, not a new splice
     assert len(wave.splices) == 1 and wave._env_points()  # its dots show
     fade_in, fade_out = bar.fades["fade_in"], bar.fades["fade_out"]
     assert fade_in.isVisible() and not fade_in.isChecked()
@@ -619,8 +618,8 @@ def test_add_splices_on_a_click_in_a_splice_picks_it_and_fade_buttons_fade_it(
     assert wave.part_fades(0) == (0.0, 1.0)
     QTest.keyClick(wave, Qt.Key.Key_Escape)          # the whole sound: buttons go
     assert fade_in.isHidden()
-    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.8))   # outside: a new one starts
-    assert wave._first is not None
+    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.8))   # a click alone marks nothing
+    assert wave.selection is None
     d.close()
 
 
@@ -642,10 +641,10 @@ def _made_under_nightcore(w, monkeypatch):
     _live_nightcore(w, eff)
     wave = eff.trim.wave
     L = wave.length
-    d.adv.splices.cut.click()                       # made by hand, as the owner does
-    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.2))
-    QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.4))
-    d.adv.splices.cut.click()
+    QTest.mousePress(wave, LEFT, NO, _at(wave, L * 0.2))
+    QTest.mouseMove(wave, _at(wave, L * 0.4))
+    QTest.mouseRelease(wave, LEFT, NO, _at(wave, L * 0.4))
+    eff.trim.cut.click()
     assert len(wave.splices) == 1 and eff.part is None
     QTest.mouseClick(wave, LEFT, NO, _at(wave, L * 0.3))   # the splice, then the empty track
     assert eff.part == 0 and _shows(eff) == NIGHTCORE

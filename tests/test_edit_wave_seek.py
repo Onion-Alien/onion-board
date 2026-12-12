@@ -163,13 +163,12 @@ def test_a_click_on_the_playhead_selects_too(qapp, t, picked):
     assert not got and w.play == t and w._drag is None and w._play_press is None
 
 
-def test_a_click_on_the_playhead_still_makes_a_splice(qapp):
+def test_clicks_alone_never_mark_a_range(qapp):
     w = _wave(50.0)
-    w.set_cutting(True)
     got = _scrubs(w)
     for t in (50.0, 80.0):
         QTest.mouseClick(w, LEFT, NO, QPoint(round(w._x(t)), 100))
-    assert w.splices == [[pytest.approx(50.0, abs=0.5), pytest.approx(80.0, abs=0.5)]]
+    assert not w.splices and w.selection is None
     assert not got
 
 
@@ -185,16 +184,17 @@ def test_dragging_the_playhead_leaves_the_selection(qapp):
     assert got[-1] == (pytest.approx(55.0, abs=0.5), True) and w.selected is None
 
 
-def test_nothing_playing_clicks_still_splice(qapp):
+def test_drag_to_select_does_not_seek(qapp):
     w = _wave(None)
     got = _scrubs(w)
     QTest.mouseClick(w, LEFT, NO, QPoint(round(w._x(30.0)), 100))
     assert (w.start, w.end) == (0.0, L)
     got.clear()
-    w.set_cutting(True)
     w.set_play(50.0)
-    for t in (60.0, 80.0):                           # away from the playhead: splices
-        QTest.mouseClick(w, LEFT, NO, QPoint(round(w._x(t)), 100))
+    QTest.mousePress(w, LEFT, NO, QPoint(round(w._x(60)), 100))
+    QTest.mouseRelease(w, LEFT, NO, QPoint(round(w._x(80)), 100))
+    assert w.selection == pytest.approx((60, 80), abs=0.5)
+    w.make_splice()
     assert len(w.splices) == 1 and not got
 
 
