@@ -20,7 +20,7 @@ import soundfile as sf
 from soundboard.sounds import sourceinfo
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
-from soundboard.sounds import decoding, paths
+from soundboard.sounds import decoding, paths, tags
 from soundboard.sounds.cachefiles import cache_path, store_cached, unlink_cache
 from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundMeta
 from soundboard.sounds.decoding import _Long, stored_ext, write_stored
@@ -239,6 +239,7 @@ def import_file(src: str, color: str, name: str = "",
     fp = fp or fingerprint(src)
     srcp = Path(src)
     name = name.strip() or srcp.stem.replace("_", " ").strip()
+    display_name = name[:tags.SOUND_NAME_MAX].strip() or "Sound"
     smaller = copy and decoding.shrinks(srcp)   # re-saved at the picked quality
     # Never fall back to using `src` in place: a download's temp folder is deleted
     # right after this. A failed copy leaves nothing behind and says what to do.
@@ -258,7 +259,7 @@ def import_file(src: str, color: str, name: str = "",
             if copy and dest is None:          # plain audio: copied as it is
                 dest = new_file(name, srcp.suffix, folder)
                 shutil.copy2(srcp, dest)
-            meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
+            meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
                              fingerprint=fp, origin=origin)
@@ -282,7 +283,7 @@ def import_file(src: str, color: str, name: str = "",
     if not copy:
         # The same decoded cache feeds playback and effects in either storage mode.
         # Only persistent local files may use this path; temporary imports must copy.
-        meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
+        meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                          file=str(srcp.absolute()), color=color, level_gain=level_gain(data),
                          duration=len(data) / SR, fingerprint=fp, origin=origin)
         return meta, store_cached(sid, data)
@@ -292,7 +293,7 @@ def import_file(src: str, color: str, name: str = "",
             write_stored(dest, data)
         else:
             shutil.copy2(srcp, dest)
-        meta = SoundMeta(id=sid, added=time.time(), name=name[:40].strip() or "Sound",
+        meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                          file=str(dest), color=color, level_gain=level_gain(data),
                          duration=len(data) / SR, fingerprint=fp, origin=origin)
         return meta, store_cached(sid, data)

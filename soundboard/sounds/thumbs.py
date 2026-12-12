@@ -178,17 +178,37 @@ def link_picture(page: str, base: str) -> str:
     return ""
 
 
-def _get(url: str) -> tuple[bytes, str]:
+def _get(url: str, timeout: int = 20) -> tuple[bytes, str]:
     """`url`'s answer, under the switch of the site it's on (ytdl.site_feature: a
     YouTube picture is YouTube's, whatever page named it)."""
     from soundboard.online import net, ytdl
     req = urllib.request.Request(url, headers=_HEADERS)
-    with net.urlopen(req, timeout=20, feature=ytdl.site_feature(url)) as r:
+    with net.urlopen(req, timeout=timeout, feature=ytdl.site_feature(url)) as r:
         body = r.read(MAX_LINK_BYTES + 1)
         kind = (r.headers.get_content_type() or "").lower()
     if len(body) > MAX_LINK_BYTES:
         raise LinkError(_("That picture is too big (over {mb} MB).", mb=MAX_LINK_BYTES >> 20))
     return body, kind
+
+
+def youtube_cover(url: str, sid: str) -> str:
+    """A missing download picture, including Add after Play. Never fetch the page."""
+    from soundboard.online import netlog, ytdl
+    from soundboard.sounds import sourceinfo
+    site = sourceinfo.site_of(url)
+    if not site or site[0] not in ("youtube", "ytmusic"):
+        return ""
+    match = _YOUTUBE.search(url)
+    if not match:
+        return ""
+    target = f"https://i.ytimg.com/vi/{match.group(1)}/hqdefault.jpg"
+    try:
+        netlog.cause(ytdl.FEATURE, "Getting the missing picture for a YouTube sound you added")
+        body, _kind = _get(target, timeout=5)
+        return store(QImage.fromData(body), sid)
+    except Exception:  # noqa: BLE001 - optional artwork must never lose the audio
+        log.debug("YouTube cover unavailable", exc_info=True)
+        return ""
 
 
 def fetch(url: str) -> QImage:

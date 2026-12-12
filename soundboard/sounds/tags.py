@@ -6,7 +6,7 @@ from __future__ import annotations
 
 SUB_SEP = " / "   # "Cat / Sub": the tag a sound in a subcategory carries (besides "Cat")
 CATEGORY_MAX = 30   # characters in a category's (and a subcategory's) name
-SOUND_NAME_MAX = 40   # ...and in a sound's
+SOUND_NAME_MAX = 300   # ...and in a sound's
 
 
 def split_tag(tag: str) -> tuple[str, str]:
