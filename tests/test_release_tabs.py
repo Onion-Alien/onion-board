@@ -207,3 +207,27 @@ def test_idle_retry_after_busy_tab_without_navigation(window):  # noqa: F811
     assert w.resourcectl._retry_tabs.isActive() and w.tabctl.loaded("store")
     w.store._busy.clear()
     _wait(lambda: not w.tabctl.loaded("store"))
+
+def test_unloaded_radio_is_collectible_with_retained_child(window):  # noqa: F811
+    """PySide can keep the search clear button wrapper after Qt deletes it."""
+    import weakref
+
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QToolButton
+
+    from soundboard.core import uigc
+
+    w = window
+    w.show()
+    _built(w, "radio")
+    w.tabs.setCurrentWidget(w.radio_page)
+    QApplication.processEvents()
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    old = weakref.ref(w.radio)
+    button = w.radio.search.findChild(QToolButton)
+    assert button is not None
+    w.resourcectl.show_monitor(w.btn_resources)
+    w.resourcectl._monitor._tab_rows["radio"][1].click()
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    uigc.collect_all()
+    assert old() is None

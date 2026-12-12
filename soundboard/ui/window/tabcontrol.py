@@ -22,7 +22,7 @@ from soundboard.online import net
 from soundboard.core import achievements, usage
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, icons
-from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus
+from soundboard.ui.kit.focuschain import next_in_focus, previous_in_focus, release_on_delete
 from soundboard.ui.kit.steps import WAITING, finish_making
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
@@ -524,6 +524,7 @@ class TabControl(Controller):
                 continue
             if now - self._left_at.get(key, float("-inf")) < left_for:
                 continue
+            release_on_delete(getattr(self.mw, key))
             if key == "radio":
                 self._drop_radio()
             else:

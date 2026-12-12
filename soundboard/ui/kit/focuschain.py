@@ -13,6 +13,8 @@ its real Qt parent. QObject.setParent with the parent it already has changes not
 Qt (it returns at once), and PySide's record follows it."""
 from __future__ import annotations
 
+import weakref
+
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QWidget
 
@@ -37,3 +39,18 @@ def next_in_focus(w: QWidget) -> QWidget | None:
 def previous_in_focus(w: QWidget) -> QWidget | None:
     """`w.previousInFocusChain()`, leaving no false parent behind."""
     return _owned_by_qt_parent(w.previousInFocusChain())
+
+
+def release_on_delete(page: QWidget):
+    """A window can retain a dead child wrapper (e.g. Radio's search clear button).
+    Once Qt destroys it, its focus-chain keepalive must no longer pin the whole page.
+    Keep the parent until then, including while deleteLater is still pending."""
+    for child in page.findChildren(QWidget):
+        if "_qt_parent_ref" in vars(child):
+            child.destroyed.connect(lambda _obj=None, ref=weakref.ref(child): _forget(ref))
+
+
+def _forget(ref):
+    child = ref()
+    if child is not None:
+        vars(child).pop("_qt_parent_ref", None)
