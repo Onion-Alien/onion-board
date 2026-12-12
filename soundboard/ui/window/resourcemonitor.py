@@ -21,7 +21,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
 from soundboard.sounds import paths, thumbs
 from soundboard.ui.kit import busy, fit, icons, worker
-from soundboard.ui.kit.panel import card, steady_number
+from soundboard.ui.kit.panel import card, hint_label, section_label, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
 from soundboard.ui.voice import art
 from soundboard.ui.window import tabcontrol
@@ -138,8 +138,14 @@ class ResourceControl(Controller):
         # tab left, or the window hidden, this long frees the tabs and pictures nobody
         # is looking at. Sounds stay awake: one put to sleep is slow to play first.
         self._idle = QTimer(self, singleShot=True)
+        self._idle.setTimerType(Qt.TimerType.PreciseTimer)   # never check before the cutoff
         self._idle.setInterval(int(tabcontrol.DROP_AFTER_S * 1000))
         self._idle.timeout.connect(self.idle_release)
+        # Collect cycles after Qt processes the discarded pages' deferred deletes.
+        self._collect = QTimer(self, singleShot=True, interval=100)
+        self._collect.timeout.connect(uigc.collect_all)
+        self._retry_tabs = QTimer(self, singleShot=True, interval=30_000)
+        self._retry_tabs.timeout.connect(self._release_tabs)
         self._work_done.connect(self._on_work_done)
         self.released.connect(self._finished)
 
@@ -186,16 +192,31 @@ class ResourceControl(Controller):
         """A tab was left or the window hidden: idle_release once nothing else changes
         for tabcontrol.DROP_AFTER_S."""
         if not self.mw._shut_down:
+            self._retry_tabs.stop()
             self._idle.start()
+
+    def _release_tabs(self) -> list[str]:
+        """Retry a busy tab without repeatedly flushing the picture caches."""
+        if self.mw._shut_down:
+            return []
+        tabs = self.mw.tabctl
+        dropped = [] if self.releasing else tabs.drop_idle_tabs(tabcontrol.DROP_AFTER_S)
+        if dropped:
+            self._collect.start()
+        if tabs.background_tabs():
+            self._retry_tabs.start()
+        return dropped
 
     def idle_release(self):
         """Free what's out of sight without touching sounds: built tabs left a while ago
         (drop_idle_tabs skips one playing, recording or voting), closed dialogs kept for
         reuse, and cached pictures. Each is made again when next needed."""
         mw = self.mw
-        if mw._shut_down or self.releasing:
+        if mw._shut_down:
             return
-        dropped = mw.tabctl.drop_idle_tabs(tabcontrol.DROP_AFTER_S)
+        dropped = self._release_tabs()
+        if self.releasing:
+            return
         mw.setctl._drop_spare_dialogs()
         thumbs.trim()
         art.release()
@@ -368,6 +389,27 @@ class ResourceMonitor(QWidget):
             body.addWidget(self._details)
             self.detailed.connect(self._show_details)
 
+        body.addWidget(section_label(_("Loaded tabs")))
+        self._resident = hint_label("")
+        body.addWidget(self._resident)
+        self._tab_rows: dict[str, tuple[QLabel, QPushButton]] = {}
+        self._last_unload = float("-inf")
+        rows = QGridLayout()
+        rows.setColumnStretch(0, 1)
+        for key in tabcontrol.LAZY:
+            if key not in tabcontrol.DROPPABLE:
+                continue
+            name = tabcontrol.TABS[tabcontrol.TAB_INDEX[key]][0]
+            label = QLabel(name)
+            button = QPushButton(_("Unload"))
+            button.setObjectName("small")
+            button.clicked.connect(lambda checked=False, k=key: self._unload(k))
+            row = len(self._tab_rows)
+            rows.addWidget(label, row, 0)
+            rows.addWidget(button, row, 1, Qt.AlignmentFlag.AlignTrailing)
+            self._tab_rows[key] = label, button
+        body.addLayout(rows)
+
         interval_label = QLabel(_("Auto-release RAM"))
         interval_label.setWordWrap(True)
         interval_label.setMinimumWidth(1)
@@ -412,10 +454,43 @@ class ResourceMonitor(QWidget):
         self._first_cpu = QTimer(self, singleShot=True, interval=FIRST_CPU_MS)
         self._first_cpu.timeout.connect(self._sample)
 
+    def _unload(self, key: str):
+        # A second click at the same position can now land on the next row.
+        if time.monotonic() - self._last_unload < QApplication.doubleClickInterval() / 1000:
+            return
+        if self._control.mw.tabctl.drop_idle_tabs(only=key):
+            self._last_unload = time.monotonic()
+            self._control._collect.start()
+        self._sample()
+
+    def _sync_tabs(self):
+        mw = self._control.mw
+        names = [tabcontrol.TABS[i][0] for i, key in enumerate(tabcontrol.TAB_KEYS)
+                 if key not in tabcontrol.DROPPABLE and mw.tabctl.loaded(key)]
+        self._resident.setText(QLocale().createSeparatedList(names))
+        changed = False
+        for key, (label, button) in self._tab_rows.items():
+            loaded = mw.tabctl.loaded(key)
+            changed |= label.isHidden() == loaded
+            label.setVisible(loaded)
+            button.setVisible(loaded)
+            if loaded:
+                ready = mw.tabctl.can_unload(key)
+                button.setEnabled(ready)
+                button.setText(_("Unload") if ready else _("In use"))
+                button.setAccessibleName(f"{button.text()} {label.text()}")
+        if changed and self.isVisible():
+            QTimer.singleShot(0, self, self._fit_rows)
+
+    def _fit_rows(self):
+        if self.isVisible():
+            self.resize(self.width(), self.heightForWidth(self.width()))
+
     def sync_interval(self):
         self._interval.setCurrentIndex(self._interval.findData(self._control.interval))
 
     def popup(self, anchor: QWidget, *, above: bool):
+        self._sync_tabs()
         self._anchor = anchor
         screen = fit.screen_room(anchor)   # (none for a moment: every monitor off)
         room = self._control.mw.geometry().intersected(screen)
@@ -424,7 +499,7 @@ class ResourceMonitor(QWidget):
             room = screen
         widest = 340 if self._details is None else 620
         self.setFixedWidth(max(self.minimumSizeHint().width(), min(widest, room.width())))
-        self.adjustSize()
+        self.resize(self.width(), self.heightForWidth(self.width()))
         self._place(anchor, room, above)
         self.show()
         self._place(anchor, room, above)
@@ -478,6 +553,7 @@ class ResourceMonitor(QWidget):
         super().hideEvent(event)
 
     def _sample(self):
+        self._sync_tabs()
         if self._sampling:
             self._sample_again = True   # (after a release: the one going may be from before)
             return

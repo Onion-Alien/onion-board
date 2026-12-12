@@ -6002,5 +6002,7 @@
   "Make splice": "Создать фрагмент",
   "Others": "Другие",
   "Preview privately": "Прослушать только у себя",
-  "Private preview": "Только для вас"
+  "Private preview": "Только для вас",
+  "Loaded tabs": "Загруженные вкладки",
+  "Unload": "Выгрузить"
 }

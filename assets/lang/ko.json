@@ -5768,5 +5768,7 @@
   "Make splice": "구간 만들기",
   "Others": "다른 사람",
   "Preview privately": "나만 미리 듣기",
-  "Private preview": "나만 미리 듣기"
+  "Private preview": "나만 미리 듣기",
+  "Loaded tabs": "로드된 탭",
+  "Unload": "메모리 해제"
 }

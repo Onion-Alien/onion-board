@@ -5768,5 +5768,7 @@
   "Make splice": "สร้างช่วงเสียง",
   "Others": "คนอื่น",
   "Preview privately": "ลองฟังคนเดียว",
-  "Private preview": "ฟังคนเดียว"
+  "Private preview": "ฟังคนเดียว",
+  "Loaded tabs": "แท็บที่โหลดแล้ว",
+  "Unload": "ยกเลิกการโหลด"
 }
