@@ -5999,5 +5999,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Platí pro všechny zvuky. Změň v Nastavení → Úložiště.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Použij jednu klávesu, třeba F8. Držení Ctrl, Alt, Shift nebo Windows ovlivňuje psaní.",
   "Drag across the waveform to select a splice.": "Tažením po vlně vyber úsek.",
-  "Make splice": "Vytvořit úsek"
+  "Make splice": "Vytvořit úsek",
+  "Others": "Ostatní",
+  "Preview privately": "Poslechnout soukromě",
+  "Private preview": "Soukromý poslech"
 }

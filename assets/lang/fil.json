@@ -5882,5 +5882,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Para ito sa lahat ng tunog. Baguhin sa Mga Setting → Storage.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gumamit ng isang key gaya ng F8. Nakakaapekto sa pag-type ang pagpindot nang matagal sa Ctrl, Alt, Shift o Windows.",
   "Drag across the waveform to select a splice.": "Mag-drag sa waveform para pumili ng hiwa.",
-  "Make splice": "Gumawa ng hiwa"
+  "Make splice": "Gumawa ng hiwa",
+  "Others": "Iba",
+  "Preview privately": "Pakinggan nang pribado",
+  "Private preview": "Pribadong preview"
 }

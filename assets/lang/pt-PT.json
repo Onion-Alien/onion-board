@@ -5882,5 +5882,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Aplica-se a todos os sons. Altera em Definições → Armazenamento.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Usa uma só tecla, como F8. Manter Ctrl, Alt, Shift ou Windows premida interfere com a escrita.",
   "Drag across the waveform to select a splice.": "Arrasta sobre a forma de onda para selecionar um excerto.",
-  "Make splice": "Criar excerto"
+  "Make splice": "Criar excerto",
+  "Others": "Os outros",
+  "Preview privately": "Ouvir em privado",
+  "Private preview": "Pré-escuta privada"
 }

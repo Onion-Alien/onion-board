@@ -5765,5 +5765,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "套用至所有音效。可在設定 → 儲存空間中變更。",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "請使用 F8 之類的單一按鍵。按住 Ctrl、Alt、Shift 或 Windows 鍵會影響打字。",
   "Drag across the waveform to select a splice.": "在波形上拖曳以選取片段。",
-  "Make splice": "建立片段"
+  "Make splice": "建立片段",
+  "Others": "其他人",
+  "Preview privately": "僅自己試聽",
+  "Private preview": "僅自己試聽"
 }

@@ -73,6 +73,26 @@ def test_preview_never_falls_through_to_the_cable():
     assert v.outs == {"main", "mon"}
 
 
+def test_pad_headphone_gain_is_independent_during_playback():
+    e = engine_with("main", "mon", "obs")
+    e.mon_vol = 1.0
+    v = e.play("pad", tone(), 0.0, mon_gain=0.5)
+    assert not block(e, "main").any()
+    assert not block(e, "obs").any()
+    assert np.max(block(e, "mon")) == pytest.approx(0.25, abs=0.001)
+    e.set_gain("pad", 1.0)
+    for lane in ("main", "obs", "mon"):
+        block(e, lane)
+        expected = 0.25 if lane == "mon" else 0.5
+        assert np.max(block(e, lane)) == pytest.approx(expected, abs=0.001)
+    e.set_gain("pad", 1.0, mon_gain=0.0)
+    block(e, "mon", 1440)   # allow the gain ramp to finish
+    assert not block(e, "mon").any()
+    assert block(e, "main").any()
+    e._nat_mon = "hear"
+    assert e._native_gain(v, "mon") == 1.0
+
+
 def test_modes():
     e = engine_with("main")
     a = e.play("a", tone(), 1.0, mode="overlap")

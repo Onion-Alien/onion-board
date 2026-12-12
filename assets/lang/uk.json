@@ -5999,5 +5999,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Для всіх звуків. Зміни в розділі Налаштування → Сховище.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Вибери одну клавішу, наприклад F8. Утримання Ctrl, Alt, Shift або Windows заважає вводити текст.",
   "Drag across the waveform to select a splice.": "Проведи мишею по хвилі, щоб виділити фрагмент.",
-  "Make splice": "Створити фрагмент"
+  "Make splice": "Створити фрагмент",
+  "Others": "Інші",
+  "Preview privately": "Прослухати лише для себе",
+  "Private preview": "Лише для вас"
 }

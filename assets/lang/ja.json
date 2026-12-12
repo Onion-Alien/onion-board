@@ -5765,5 +5765,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "すべてのサウンドに適用されます。設定 → ストレージで変更できます。",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 などのキーを 1 つ使ってください。Ctrl、Alt、Shift、Windows を押し続けると文字入力に影響します。",
   "Drag across the waveform to select a splice.": "波形をドラッグして区間を選択します。",
-  "Make splice": "区間を作成"
+  "Make splice": "区間を作成",
+  "Others": "ほかの人",
+  "Preview privately": "自分だけで試聴",
+  "Private preview": "自分だけの試聴"
 }

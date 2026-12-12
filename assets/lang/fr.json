@@ -5882,5 +5882,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Ce choix vaut pour tous les sons. Modifie-le dans Paramètres → Stockage.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Utilise une seule touche comme F8. Maintenir Ctrl, Alt, Maj ou Windows enfoncée gêne la saisie.",
   "Drag across the waveform to select a splice.": "Fais glisser sur la forme d’onde pour choisir un extrait.",
-  "Make splice": "Créer un extrait"
+  "Make splice": "Créer un extrait",
+  "Others": "Les autres",
+  "Preview privately": "Écouter en privé",
+  "Private preview": "Écoute privée"
 }

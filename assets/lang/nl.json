@@ -5882,5 +5882,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Geldt voor alle geluiden. Wijzig dit via Instellingen → Opslag.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gebruik één toets zoals F8. Als je Ctrl, Alt, Shift of Windows ingedrukt houdt, beïnvloedt dat het typen.",
   "Drag across the waveform to select a splice.": "Sleep over de golfvorm om een fragment te selecteren.",
-  "Make splice": "Fragment maken"
+  "Make splice": "Fragment maken",
+  "Others": "Anderen",
+  "Preview privately": "Privé beluisteren",
+  "Private preview": "Privévoorbeeld"
 }

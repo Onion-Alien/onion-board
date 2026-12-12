@@ -5882,5 +5882,8 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Gælder alle lyde. Skift i Indstillinger → Lagring.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Brug én tast som F8. Det påvirker din indtastning at holde Ctrl, Alt, Shift eller Windows nede.",
   "Drag across the waveform to select a splice.": "Træk hen over bølgeformen for at vælge et klip.",
-  "Make splice": "Opret klip"
+  "Make splice": "Opret klip",
+  "Others": "Andre",
+  "Preview privately": "Lyt privat",
+  "Private preview": "Privat lytning"
 }

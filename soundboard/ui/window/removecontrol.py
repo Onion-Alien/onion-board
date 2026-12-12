@@ -89,6 +89,7 @@ class RemoveControl(Controller):
         for m in gone:
             mw.engine.stop(m.id)
             mw.engine.stop(f"{m.id}:preview")
+            mw.playctl.preview_pad(m.id, stop=True)
             mw.playctl.drop_pending(m.id)   # off Up next (its count and list) too
             index = mw.cfg.sounds.index(m)
             mw.cfg.sounds.remove(m)

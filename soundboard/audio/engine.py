@@ -429,7 +429,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
              preview=False, src_rate: int = SR, start: float = 0.0,
              fade_in: float = 0.0, fade_out: float = 0.0,
              only: str | tuple[str, ...] | None = None,
-             line: Sequence | None = None) -> Voice | None:
+             line: Sequence | None = None, mon_gain: float | None = None) -> Voice | None:
         """mode: 'restart' (stop previous instance), 'overlap', 'toggle' (stop if playing),
         'solo' (stop every other sound, then restart this one).
         fade_in / fade_out (seconds): a rise from silence at the start; a fall to silence
@@ -494,6 +494,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         if fade_in <= 0 and (start > 0 or _hard_start(data)):
             fade_in = START_FADE_S   # starts mid-waveform: a tiny rise instead of a pop
         v = Voice(sid, per_out, gain, loop, preview=preview, rates=rates_used, line=line,
+                  mon_gain=mon_gain,
                   fade_in=max(0.0, float(fade_in)), fade_out=max(0.0, float(fade_out)),
                   fixed=is_fixed(sid), cut_share=self.cut_shares(sid, data, src_rate),
                   step=step, live=None if preview else self.sound_live.get(sid))
@@ -652,7 +653,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 if old.sid == sid and not old.stopping:
                     old.fade_out = SWAP_FADE_S   # not the sound's own (long) fade-out
         new = self.play(sid, data, gain, loop=loop, only=outs, start=min(frac, 0.999),
-                        fade_in=SWAP_FADE_S, fade_out=fade_out, line=line)
+                        fade_in=SWAP_FADE_S, fade_out=fade_out, line=line, mon_gain=v.mon_gain)
         if new is None:
             return False
         with self.lock:
@@ -797,11 +798,13 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             log.debug("%s all: %d voice(s)", "resume" if resume else "pause", len(live))
             return bool(live) and not resume
 
-    def set_gain(self, sid: str, gain: float):
+    def set_gain(self, sid: str, gain: float, *, mon_gain: float | None = None):
         with self.lock:
             for v in self.voices:
                 if v.sid == sid:
                     v.gain = gain
+                    if mon_gain is not None:
+                        v.mon_gain = mon_gain
                     self._native_regain(v)
 
     def set_line(self, sid: str, line: Sequence | None):

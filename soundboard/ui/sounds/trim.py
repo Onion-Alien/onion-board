@@ -1300,6 +1300,15 @@ class TrimPanel(QWidget):
                    if (item := self.times.itemAt(i)) is not None and not item.isEmpty())
         wrap = self.wave.big and need + max(hint + self.cut.sizeHint().width() + 10,
                                            self.splice_tools.sizeHint().width()) > self.width()
+        # On a separate line, start beside the left edge so the action stays
+        # reachable even if wide fonts make the editor itself scroll horizontally.
+        self.controls.setAlignment(self.splice_tools, Qt.AlignmentFlag.AlignLeft if wrap
+                                   else Qt.AlignmentFlag.AlignRight)
+        # QLabel's default wrapped size hint can be only a few words wide.
+        # Keep it on one line when it fits, or reserve space for two lines.
+        split = wrap and hint + self.cut.sizeHint().width() + 10 > self.width() * 0.85
+        self.range_label.setWordWrap(split)
+        self.range_label.setMinimumWidth(round(hint * 0.65) if split else 0)
         self.controls.setDirection(QBoxLayout.Direction.TopToBottom if wrap
                                    else QBoxLayout.Direction.LeftToRight)
 

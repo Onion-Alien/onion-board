@@ -520,6 +520,7 @@ class Voice:
     nat_epoch: dict = field(default_factory=dict)
     nat_src: np.ndarray | None = None
     nat_rate: int = 48000
+    mon_gain: float | None = None  # None shares the send gain
     nat_wait: bool = False
     nat_line: dict = field(default_factory=dict)   # out -> the volume line its lane has
     nat_refused: dict = field(default_factory=dict)   # out -> when its lane first refused it
