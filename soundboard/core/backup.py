@@ -96,9 +96,9 @@ LOCAL_SETTINGS = {"version", "sounds", "categories", "category", "main_device", 
                   # it speak or post as you (and what): set here, by hand, never by a file
                   "ptt_key", "hotkeys_share", "api_stream"}
 # per-sound fields that are written to sound.json (the paths are replaced by names)
-SOUND_FIELDS = ("name", "volume", "hotkey", "mode", "loop", "color", "level_gain",
-                "duration", "fingerprint", "fx", "tags", "fade_in", "fade_out", "volume_line",
-                "hold", "only_them", "delay", "cooldown")
+SOUND_FIELDS = ("name", "volume", "headphone_volume", "hotkey", "mode", "loop", "color",
+                "level_gain", "duration", "fingerprint", "fx", "tags", "fade_in", "fade_out",
+                "volume_line", "hold", "only_them", "delay", "cooldown")
 
 
 class BackupError(Exception):
@@ -664,6 +664,8 @@ def _apply_entry(meta: SoundMeta, entry: dict, color: str | None):
     if meta.hotkey and _typing_key(meta.hotkey):
         meta.hotkey = ""   # a pack (no prompt) taking a key every app uses: set by hand only
     meta.volume = min(max(meta.volume, 0.0), 2.0)
+    meta.headphone_volume = (min(max(meta.headphone_volume, 0.0), 2.0)
+                             if "headphone_volume" in entry else meta.volume)
     meta.level_gain = min(max(meta.level_gain, 0.1), 6.0)
     meta.fade_in, meta.fade_out = clean_fade(meta.fade_in), clean_fade(meta.fade_out)
     meta.volume_line = clean_volume_line(

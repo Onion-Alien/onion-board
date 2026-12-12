@@ -5886,5 +5886,8 @@
   "Save edited copies on disk?": "Bewerkte kopieën op schijf opslaan?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Sla bijsnijdingen en effecten op als een nieuw WAV-bestand naast het origineel. Het origineel blijft intact.",
   "This applies to all sounds. Change it in Settings → Storage.": "Geldt voor alle geluiden. Wijzig dit via Instellingen → Opslag.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gebruik één toets zoals F8. Als je Ctrl, Alt, Shift of Windows ingedrukt houdt, beïnvloedt dat het typen."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gebruik één toets zoals F8. Als je Ctrl, Alt, Shift of Windows ingedrukt houdt, beïnvloedt dat het typen.",
+  "Others": "Anderen",
+  "Preview privately": "Privé beluisteren",
+  "Private preview": "Privévoorbeeld"
 }

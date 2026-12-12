@@ -5886,5 +5886,8 @@
   "Save edited copies on disk?": "Szerkesztett másolatok mentése lemezre?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "A vágást és az effekteket új WAV-fájlba menti az eredeti mellé. Az eredeti nem változik.",
   "This applies to all sounds. Change it in Settings → Storage.": "Minden hangra érvényes. Módosítás: Beállítások → Tárhely.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Használj egyetlen billentyűt, például az F8-at. A Ctrl, Alt, Shift vagy Windows nyomva tartása zavarja a gépelést."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Használj egyetlen billentyűt, például az F8-at. A Ctrl, Alt, Shift vagy Windows nyomva tartása zavarja a gépelést.",
+  "Others": "Mások",
+  "Preview privately": "Csak én halljam",
+  "Private preview": "Privát előnézet"
 }

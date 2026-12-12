@@ -130,7 +130,8 @@ class WindowOptions(WindowParts):
     def on_level_toggle(self, b):
         self.set_option("level_volumes", b)
         for m in self.cfg.sounds:
-            self.engine.set_gain(m.id, self.gain_for(m))
+            self.engine.set_gain(m.id, self.gain_for(m),
+                                 mon_gain=self.gain_for(m, m.headphone_volume))
 
     def set_pad_width(self, w):
         self._pad_size_wait.stop()

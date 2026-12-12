@@ -348,7 +348,8 @@ class BackupImport(_Ctl):
         merge_tags(cats, mw.cfg.categories,   # a full backup's empty ones too
                    mw.cfg.subcategories)
         for m in pkg.restored:
-            mw.engine.set_gain(m.id, mw.gain_for(m))
+            mw.engine.set_gain(m.id, mw.gain_for(m),
+                                 mon_gain=mw.gain_for(m, m.headphone_volume))
         mw._save_now()
         mw._rebuild_pads()
         mw.catctl._fill_categories()

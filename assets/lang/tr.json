@@ -5886,5 +5886,8 @@
   "Save edited copies on disk?": "Düzenlenen kopyalar diske kaydedilsin mi?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Kesim ve efektleri orijinalin yanına yeni bir WAV olarak kaydet. Orijinal değişmez.",
   "This applies to all sounds. Change it in Settings → Storage.": "Tüm sesler için geçerlidir. Ayarlar → Depolama.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 gibi tek bir tuş kullan. Ctrl, Alt, Shift veya Windows tuşunu basılı tutmak yazmayı etkiler."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 gibi tek bir tuş kullan. Ctrl, Alt, Shift veya Windows tuşunu basılı tutmak yazmayı etkiler.",
+  "Others": "Diğerleri",
+  "Preview privately": "Sadece sen dinle",
+  "Private preview": "Özel önizleme"
 }

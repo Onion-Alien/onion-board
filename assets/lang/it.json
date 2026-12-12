@@ -5886,5 +5886,8 @@
   "Save edited copies on disk?": "Salva copie modificate su disco?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Salva tagli ed effetti in un nuovo WAV accanto all’originale. L’originale resta intatto.",
   "This applies to all sounds. Change it in Settings → Storage.": "Vale per tutti i suoni. Cambia in Impostazioni → Archiviazione.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Usa un solo tasto come F8. Tenere premuto Ctrl, Alt, Maiusc o Windows interferisce con la scrittura."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Usa un solo tasto come F8. Tenere premuto Ctrl, Alt, Maiusc o Windows interferisce con la scrittura.",
+  "Others": "Altri",
+  "Preview privately": "Ascolta in privato",
+  "Private preview": "Anteprima privata"
 }

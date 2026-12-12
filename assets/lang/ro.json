@@ -6003,5 +6003,8 @@
   "Save edited copies on disk?": "Salvează copii editate pe disc?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Salvează tăieturile și efectele într-un WAV nou lângă original. Originalul rămâne intact.",
   "This applies to all sounds. Change it in Settings → Storage.": "Se aplică tuturor sunetelor. Modifică în Setări → Stocare.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Folosește o singură tastă, de exemplu F8. Dacă ții apăsată tasta Ctrl, Alt, Shift sau Windows, scrierea este afectată."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Folosește o singură tastă, de exemplu F8. Dacă ții apăsată tasta Ctrl, Alt, Shift sau Windows, scrierea este afectată.",
+  "Others": "Ceilalți",
+  "Preview privately": "Ascultă în privat",
+  "Private preview": "Previzualizare privată"
 }

@@ -400,6 +400,7 @@ class SoundMeta:
     pack: str = ""            # the sound pack it came from (backup.packs()), or ""
     pack_item: str = ""       # its folder in that pack, to reset it to how it came
     source: dict = field(default_factory=dict)   # the video it came from (sourceinfo)
+    headphone_volume: float = 1.0  # 0..2, independent of the send volume
     origin: str = ""          # the library folder it came from ("YouTube"): movejobs.origin_of
 
 
@@ -1012,6 +1013,9 @@ class Config:
                               ("plays", 0, 10**9), ("added", 0.0, 1e11)):
                 if k in s:   # the Edit dialog's slider can't take any number
                     s[k] = min(max(s[k], lo), hi)
+            # Older boards used the same gain on both outputs.
+            headphones = s.get("headphone_volume", s.get("volume", 1.0))
+            s["headphone_volume"] = min(2.0, max(0.0, headphones))
             m = SoundMeta(**s)
             if extra:   # not dataclass fields on purpose (see _raw_extra above)
                 m._raw_extra = extra   # pyright: ignore[reportAttributeAccessIssue]
