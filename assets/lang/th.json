@@ -5771,5 +5771,6 @@
   "This applies to all sounds. Change it in Settings → Storage.": "ใช้กับทุกเสียง เปลี่ยนได้ที่การตั้งค่า → พื้นที่เก็บข้อมูล",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "ใช้ปุ่มเดียว เช่น F8 การกด Ctrl, Alt, Shift หรือ Windows ค้างไว้จะมีผลต่อการพิมพ์",
   "Others": "คนอื่น",
-  "Preview privately": "ลองฟังคนเดียว"
+  "Preview privately": "ลองฟังคนเดียว",
+  "Private preview": "ฟังคนเดียว"
 }

@@ -5771,5 +5771,6 @@
   "This applies to all sounds. Change it in Settings → Storage.": "适用于所有声音。可在设置 → 存储中更改。",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "请使用 F8 这样的单个按键。按住 Ctrl、Alt、Shift 或 Windows 键会影响打字。",
   "Others": "其他人",
-  "Preview privately": "仅自己试听"
+  "Preview privately": "仅自己试听",
+  "Private preview": "仅自己试听"
 }

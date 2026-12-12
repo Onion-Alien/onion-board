@@ -966,6 +966,40 @@ def test_pad_menu_preview_is_private_and_stops_separately(window, monkeypatch):
     assert e.state(m.id) is not None
 
 
+def test_preview_outlives_menu_and_has_separate_player_controls(window, monkeypatch):
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QMenu, QSlider
+    from test_engine import engine_with, tone
+    w = window
+    e = engine_with("main", "mon")
+    monkeypatch.setattr(w, "engine", e)
+    w.audio["s0"] = tone()
+    w.playctl.play("s0")
+    w.show()
+    w.padctl.open_audio("s0", w.btn_pp)
+    menu = QApplication.activePopupWidget()
+    assert isinstance(menu, QMenu)
+    button = menu.actions()[0].defaultWidget().findChild(QPushButton)
+    QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert menu.isVisible()
+    QTest.keyClick(menu, Qt.Key.Key_Escape)
+    assert not menu.isVisible() and w.playctl.previewing_pad("s0")
+    w.playctl._update_chips(e.playing())
+    assert not w.playing_row.isHidden()
+    assert set(w._chips) == {"s0"}
+    chip = w._chips_hl.itemAt(w._chips_hl.count() - 1).widget()
+    chip.findChild(QPushButton, "chipname").click()
+    menu = QApplication.activePopupWidget()
+    assert isinstance(menu, QMenu)
+    menu.actions()[2].defaultWidget().findChild(QSlider).setValue(25)
+    menu.close()
+    assert w.meta("s0").headphone_volume == 0.25
+    chip.findChild(QPushButton, "chipstop").click()
+    assert not w.playctl.previewing_pad("s0") and e.state("s0")
+    w.playctl._update_chips(e.playing())
+    assert w._chips_hl.count() == 2
+
+
 def test_pad_preview_waits_only_for_private_playback(window, monkeypatch, calls):
     w = window
     monkeypatch.setattr(w.cachectl, "wake", lambda sid: True)

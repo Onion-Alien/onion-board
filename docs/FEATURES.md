@@ -15,7 +15,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   removes (the picked pads, or the one you're on) and Ctrl+F jumps to the search box.
   Right-click a pad → *Audio* to set *Others* and *You* independently.
   Choose *Preview privately* to listen at the headphone volume without
-  sending the sound to your mic or stream. Press *Stop listening* to end the preview.
+  sending the sound to your mic or stream. Closing the menu keeps it playing.
+  Click the sound beside *Private preview* in the player to reopen Audio, or use
+  its stop button to end just the preview.
   The menu also has *Rename*, *Duplicate* (a second pad with its own file, for
   its own effects or hotkey), *Play next* and *Open file location*.
 - **Record a sound with your mic, or from what's playing:** **Add** → *Record*. Record your own voice, your voice through the voice changer while

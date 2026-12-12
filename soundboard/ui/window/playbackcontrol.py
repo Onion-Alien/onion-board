@@ -582,6 +582,8 @@ class PlaybackControl(Controller):
     def preview_pad(self, sid: str, *, stop=False):
         """Listen to one saved pad without changing normal playback or its queue."""
         mw = self.mw
+        if stop and self._pad_preview != sid:
+            return   # an old chip mustn't stop a newer preview
         if self._pad_preview is not None:
             mw.engine.stop(self._pad_preview + ":pad:preview")
         self._pad_preview = None
@@ -853,8 +855,12 @@ class PlaybackControl(Controller):
         # the link's chip says its name: another link (or Community sound) played over
         # it is the same voice, so its name is part of what's compared
         link = m.name if LINK_ID in ids and (m := mw.meta(LINK_ID)) is not None else ""
-        if (ids, queue, links, paused, link) != mw._chip_ids:
-            mw._chip_ids = (ids, queue, links, paused, link)
+        preview = self._pad_preview
+        if preview is not None and preview + ":pad:preview" not in playing:
+            preview = None
+        key = (ids, queue, links, paused, link, preview)
+        if key != mw._chip_ids:
+            mw._chip_ids = key
             while mw._chips_hl.count():
                 item = mw._chips_hl.takeAt(0)
                 w = item.widget() if item else None
@@ -879,6 +885,11 @@ class PlaybackControl(Controller):
                     mw._chips[sid] = chip
                     if self._wide_chip is None:
                         self._wide_chip = chip
+            if preview is not None:
+                lbl = QLabel(_("Private preview"))
+                lbl.setObjectName("muted")
+                mw._chips_hl.addWidget(lbl)
+                mw._chips_hl.addWidget(self._chip(preview, private=True))
             self._chip_groups = groups
             for p in mw.editctl.players():   # Edit sound's players have them too
                 p.set_chips(groups, self._chip)
@@ -909,7 +920,7 @@ class PlaybackControl(Controller):
             words = first is not None and isinstance(first.widget(), QLabel)
             lead = TEXT_PAD if words else PILL_PAD
             mw.playing_row.setContentsMargins(lead, PILL_PAD, PILL_PAD, PILL_PAD)
-            mw.playing_row.setVisible(bool(ids) or bool(queue) or bool(links))
+            mw.playing_row.setVisible(bool(ids or queue or links or preview))
             mw.transctl._show_transport()   # the card round it, on every tab
         for p in mw.editctl.players():
             p.mark_chip(mw.current)
@@ -920,7 +931,7 @@ class PlaybackControl(Controller):
                 chip.style().unpolish(chip)
                 chip.style().polish(chip)
 
-    def _chip(self, sid: str) -> QFrame:
+    def _chip(self, sid: str, *, private=False) -> QFrame:
         """One sound's chip: its name (into the player) and its own ■."""
         m = self.mw.meta(sid)
         chip = QFrame()
@@ -935,14 +946,21 @@ class PlaybackControl(Controller):
         name.setProperty("stopnext", True)
         chip.setProperty("full_name", full)
         chip.setProperty("shown_name", name.text().replace("&&", "&"))
-        name.setToolTip(_("Show this sound in the player (keeps playing)"))
-        name.clicked.connect(lambda __=False, s=sid: self.select(s))
         stop = QPushButton()
         stop.setObjectName("chipstop")
-        stop.setAccessibleName(_("Stop this sound"))
+        if private:
+            icons.set_icon(name, "headphones", "accent", size=16)
+            name.setToolTip(_("Preview (only you hear it)"))
+            name.clicked.connect(lambda: self.mw.padctl.open_audio(sid, name))
+            stop.setAccessibleName(_("Stop listening"))
+            stop.clicked.connect(lambda: self.preview_pad(sid, stop=True))
+        else:
+            name.setToolTip(_("Show this sound in the player (keeps playing)"))
+            name.clicked.connect(lambda: self.select(sid))
+            stop.setAccessibleName(_("Stop this sound"))
+            stop.clicked.connect(lambda: self._stop_one(sid))
         icons.set_icon(stop, "stop", "danger_text", size=12)
         stop.setFixedSize(24, 24)
-        stop.clicked.connect(lambda __=False, s=sid: self._stop_one(s))
         ch.addWidget(name)
         ch.addWidget(stop)
         return chip

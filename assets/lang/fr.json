@@ -5888,5 +5888,6 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Ce choix vaut pour tous les sons. Modifie-le dans Paramètres → Stockage.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Utilise une seule touche comme F8. Maintenir Ctrl, Alt, Maj ou Windows enfoncée gêne la saisie.",
   "Others": "Les autres",
-  "Preview privately": "Écouter en privé"
+  "Preview privately": "Écouter en privé",
+  "Private preview": "Écoute privée"
 }

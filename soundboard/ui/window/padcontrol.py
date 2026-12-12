@@ -196,6 +196,28 @@ class PadControl(Controller):
     def _audio_menu(self, menu: QMenu, m: SoundMeta):
         """Keep the preview button and both live sliders open together."""
         audio = menu.addMenu(icons.icon("headphones"), _("Audio"))
+        self._fill_audio(audio, m)
+
+    def open_audio(self, sid: str, anchor: QWidget):
+        """Reopen a preview's controls without needing to hover over its pad menu."""
+        m = self.mw.meta(sid)
+        if m is None:
+            return
+        audio = QMenu(self.mw)
+        self._fill_audio(audio, m)
+        before = m.volume, m.headphone_volume
+
+        def closed():
+            if (m.volume, m.headphone_volume) != before:
+                self.mw._save_now()
+            audio.deleteLater()
+
+        audio.aboutToHide.connect(closed)
+        pos = anchor.mapToGlobal(anchor.rect().topLeft())
+        pos.setY(pos.y() - audio.sizeHint().height())
+        audio.popup(pos)
+
+    def _fill_audio(self, audio: QMenu, m: SoundMeta):
         action = QWidgetAction(audio)
         panel = QWidget()
         box = QVBoxLayout(panel)

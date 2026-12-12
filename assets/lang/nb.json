@@ -5888,5 +5888,6 @@
   "This applies to all sounds. Change it in Settings → Storage.": "Gjelder alle lyder. Endre i Innstillinger → Lagring.",
   "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Bruk én tast som F8. Det påvirker skrivingen når du holder Ctrl, Alt, Shift eller Windows inne.",
   "Others": "Andre",
-  "Preview privately": "Lytt privat"
+  "Preview privately": "Lytt privat",
+  "Private preview": "Privat lytting"
 }
