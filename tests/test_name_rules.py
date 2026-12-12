@@ -100,11 +100,12 @@ def test_a_new_category_with_a_taken_name_says_so_and_goes_there(window):
 
 def test_sound_rename_rules(window):
     rename = window.soundctl.rename_sound
-    rename("s0", "N" * 60)
+    rename("s0", "N" * (library.SOUND_NAME_MAX + 1))
     assert window.meta("s0").name == "N" * library.SOUND_NAME_MAX
-    assert window.said[-1].startswith("Names can be up to 40 characters")
+    assert window.said[-1].startswith(f"Names can be up to {library.SOUND_NAME_MAX} characters")
     rename("s0", "   ")
-    assert window.meta("s0").name == "N" * 40 and window.said[-1] == "Type a name first."
+    assert window.meta("s0").name == "N" * library.SOUND_NAME_MAX
+    assert window.said[-1] == "Type a name first."
     rename("s0", "a\tb")
     assert window.meta("s0").name == "a b" and window.said[-1] == "✓ Renamed to “a b”"
     rename("s0", "airhorn")   # s1 is "Airhorn": allowed, but said

@@ -133,6 +133,43 @@ def test_failed_download_finishes_both_actions_without_retry(qapp, monkeypatch):
     assert not starts and not eng.played and not bar._queued
 
 
+@pytest.mark.parametrize("reuse", [False, True])
+@pytest.mark.parametrize("offline", [False, True])
+def test_add_keeps_title_and_retries_missing_youtube_picture(
+        qapp, monkeypatch, tmp_path, reuse, offline):
+    from soundboard.ui.sounds import linkbar
+
+    url = "https://youtu.be/abcdefghijk"
+    title = "A concert recording with an unusually long title and a second movement"
+    path = tmp_path / "clip.wav"
+    bar, eng = _bar()
+    bar.open(url, title)
+    data = np.zeros((480, 2), np.int16)
+    meta = SoundMeta(id="x1", name=title[:40], file=str(path))
+    monkeypatch.setattr(linkbar, "fingerprint", lambda path: "fp")
+    monkeypatch.setattr(linkbar, "import_file", lambda *a, **kw: (meta, data))
+    monkeypatch.setattr(linkbar.ytdl, "download_audio", lambda *a, **kw: (path, title))
+    monkeypatch.setattr(eng, "prepare", lambda *a: None, raising=False)
+    monkeypatch.setattr(linkbar.thumbs, "store", lambda image, sid: "cover.jpg")
+    calls = []
+
+    def get(target, timeout):
+        calls.append(target)
+        if offline:
+            raise TimeoutError
+        return b"", "image/png"
+
+    monkeypatch.setattr(linkbar.thumbs, "_get", get)
+    added = []
+    bar.sound_ready.connect(lambda sound, _: added.append(sound))
+    bar._busy, bar._busy_url = "add", url
+    got = (url, path, data, 1.0) if reuse else None
+    bar._work("add", url, got, "#fff", {}, False, shown=title)
+    assert calls == ["https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg"]
+    assert added == [meta] and meta.name == title
+    assert bool(meta.image) == (not offline)
+
+
 def test_thumbnail_failure_does_not_fail_successful_import(qapp, monkeypatch, tmp_path):
     from soundboard.ui.sounds import linkbar
 

@@ -77,7 +77,7 @@ def as_links(text: str) -> list[str]:
     return unique[:MAX_LINKS] if len(unique) > 1 else []
 
 
-TITLE_MAX = 300   # a title's characters looked at (a pad name keeps far fewer)
+TITLE_MAX = 300   # matches the sound name limit
 
 
 def clean_title(title: str) -> str:

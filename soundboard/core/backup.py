@@ -546,7 +546,7 @@ def install(pkg: Package, known_fingerprints: AbstractSet[str] | Mapping[str, Ab
     try:
         budget = _Budget(_check_room(src, pkg))
         for i, ps in enumerate(pkg.sounds):
-            name = str(ps.entry.get("name") or Path(ps.audio).stem)[:40]
+            name = str(ps.entry.get("name") or Path(ps.audio).stem)[:library.SOUND_NAME_MAX]
             fp = ps.entry.get("fingerprint")
             if (pkg.pack_id, ps.folder) in on_board:
                 out.skipped.append(name)
@@ -987,7 +987,7 @@ def reset_sounds(pkg: Package, on_board: dict[str, SoundMeta]) -> list[SoundMeta
             m = on_board.get(ps.folder)
             if m is None:
                 continue
-            m.name = str(ps.entry.get("name") or Path(ps.audio).stem)[:40]
+            m.name = str(ps.entry.get("name") or Path(ps.audio).stem)[:library.SOUND_NAME_MAX]
             _apply_entry(m, ps.entry, m.color)
             m.image = ""
             _put_picture(src, ps, m)

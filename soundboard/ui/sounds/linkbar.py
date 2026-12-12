@@ -477,9 +477,11 @@ class LinkBar(QFrame):
         if got is not None and (got[0] != self.url or video):
             _drop_temp(got[1])
             got = None
+        picture = self.picture_for(self.url)
         args = (kind, self.url, got, self._color_for(), self._known_for(),
                 bool(self.cfg.ytdlp_auto_optin), direct, video, self.title, self._job,
-                self._stop, self._add_too, self._play_too)
+                self._stop, self._add_too, self._play_too,
+                picture.toImage() if picture is not None else None)
         what = netlog.quoted(self.title) if self.title else "a link"
         netlog.cause(ytdl.FEATURE, (f"You clicked Play on {what}" if kind == "play" else
                                     f"You added {what} as a sound")
@@ -578,7 +580,8 @@ class LinkBar(QFrame):
 
     # ------------------------------------------------------------------ workers
     def _work(self, kind, url, got, color, known, auto_update, direct=False, video=False,
-              shown="", job=None, stop=None, add_too=None, play_too=None):
+              shown="", job=None, stop=None, add_too=None, play_too=None,
+              picture=None):
         """Download (unless `got` already holds it), then import or decode. `shown`:
         the link's title as the bar has it (the file's name when `got` is used)."""
         def emit(kind, url, payload):
@@ -642,6 +645,10 @@ class LinkBar(QFrame):
             try:
                 if (pic := thumbs.find_in(Path(path).parent)) is not None:
                     meta.image = thumbs.store(pic, meta.id)   # the video's thumbnail
+                if not meta.image and picture is not None:
+                    meta.image = thumbs.store(picture, meta.id)
+                if not meta.image:
+                    meta.image = thumbs.youtube_cover(url, meta.id)
             except OSError as e:
                 log.warning("couldn't keep the thumbnail of %s: %s", url, e)
             # the video's link, channel and views: the pad menu's Open on YouTube
@@ -711,7 +718,7 @@ class LinkBar(QFrame):
                 _drop_temp(payload[0])
             elif kind == "added":   # cancelled too late: it's in the library already
                 meta, data, title, _saved = payload
-                meta.name = (title or meta.name)[:40].strip()
+                meta.name = (title or meta.name)[:library.SOUND_NAME_MAX].strip()
                 self._count(url, "add", True)
                 self.sound_ready.emit(meta, data)
                 busy.toast(self.window(), _("✓ Added <b>{name}</b> to your Sounds.",
@@ -773,7 +780,8 @@ class LinkBar(QFrame):
                 meta.image = thumbs.store(pm.toImage(), meta.id)
             if current:   # one for a link no longer showing would never be played
                 self._kept = (url, data, meta.level_gain)
-            meta.name = (title or (current and self.title) or meta.name)[:40].strip()
+            name = title or (current and self.title) or meta.name
+            meta.name = name[:library.SOUND_NAME_MAX].strip()
             self.sound_ready.emit(meta, data)
             if current:
                 self._say(_("✓ Added <b>{name}</b> to your Sounds.",
