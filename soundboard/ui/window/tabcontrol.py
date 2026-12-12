@@ -488,27 +488,41 @@ class TabControl(Controller):
         if (res := getattr(self.mw, "resourcectl", None)) is not None:
             res.idle_soon()   # dropped once it's been left DROP_AFTER_S
 
-    def drop_idle_tabs(self, left_for: float = 0.0) -> list[str]:
+    def loaded(self, key: str) -> bool:
+        """Exclude disabled pages and the spinner used before first open."""
+        tab = getattr(self.mw, key, None)
+        if key in DROPPABLE:
+            return type(tab).__name__ == DROPPABLE[key]
+        if key == "apps":
+            return not isinstance(tab, taboff.TabOff)
+        return self.tab_on(key)
+
+    def background_tabs(self) -> list[str]:
+        """Loaded, disposable pages other than the one on screen, even if busy."""
+        return [key for key in DROPPABLE
+                if self.loaded(key) and self.mw.tabs.currentIndex() != TAB_INDEX[key]]
+
+    def can_unload(self, key: str) -> bool:
+        if key not in self.background_tabs() or key in self._making or key in self.made:
+            return False
+        tab = getattr(self.mw, key)
+        if key == "radio":
+            recorder = getattr(tab, "recorder", None)
+            return not (tab.is_active() or (recorder is not None and recorder.recording))
+        return not getattr(tab, "_busy", None)   # Community adds and votes
+
+    def drop_idle_tabs(self, left_for: float = 0.0, *, only: str | None = None) -> list[str]:
         """Release RAM: each built Store, Radio and Pocket tab that isn't the one open
         and isn't doing anything (a station playing or recording, a sound being added
         or voted on), left at least `left_for` seconds ago, goes back to its circle
         (taboff.TabLoading) and is made again when next opened. Their widgets, the
         Radio map's pictures and the lists they hold were kept until the app closed."""
-        mw = self.mw
         now, dropped = time.monotonic(), []
         focused = QApplication.focusWidget()
-        for key, built in DROPPABLE.items():
-            tab = getattr(mw, key, None)
-            if (tab is None or type(tab).__name__ != built or key in self._making
-                    or key in self.made
-                    or mw.tabs.currentIndex() == TAB_INDEX[key]
-                    or now - self._left_at.get(key, float("-inf")) < left_for):
+        for key in DROPPABLE:
+            if (only is not None and key != only) or not self.can_unload(key):
                 continue
-            if key == "radio":
-                recorder = getattr(tab, "recorder", None)
-                if tab.is_active() or (recorder is not None and recorder.recording):
-                    continue
-            elif getattr(tab, "_busy", None):   # (the Store's adds and votes)
+            if now - self._left_at.get(key, float("-inf")) < left_for:
                 continue
             if key == "radio":
                 self._drop_radio()

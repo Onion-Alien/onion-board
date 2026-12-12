@@ -5768,5 +5768,7 @@
   "Make splice": "创建片段",
   "Others": "其他人",
   "Preview privately": "仅自己试听",
-  "Private preview": "仅自己试听"
+  "Private preview": "仅自己试听",
+  "Loaded tabs": "已加载的标签页",
+  "Unload": "释放内存"
 }

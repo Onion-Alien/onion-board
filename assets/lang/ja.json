@@ -5768,5 +5768,7 @@
   "Make splice": "区間を作成",
   "Others": "ほかの人",
   "Preview privately": "自分だけで試聴",
-  "Private preview": "自分だけの試聴"
+  "Private preview": "自分だけの試聴",
+  "Loaded tabs": "読み込み済みのタブ",
+  "Unload": "メモリを解放"
 }

@@ -167,3 +167,43 @@ def test_putting_a_tab_back_in_never_moves_focus_to_the_side_bar(window):  # noq
     focused = QApplication.focusWidget()
     assert focused is not None and (focused is w.store or w.store.isAncestorOf(focused))
     assert not isinstance(focused, QAbstractButton)
+
+def test_monitor_unloads_only_selected_idle_tab(window, monkeypatch):  # noqa: F811
+    from PySide6.QtTest import QTest
+
+    w = window
+    _built(w, "store", "radio")
+    w.tabs.setCurrentWidget(w.radio_page)
+    w.resourcectl.show_monitor(w.btn_resources)
+    monitor = w.resourcectl._monitor
+    radio = monitor._tab_rows["radio"][1]
+    community = monitor._tab_rows["store"][1]
+    assert not radio.isEnabled() and community.isEnabled()
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    monitor._sample()
+    assert radio.isEnabled()
+    with monkeypatch.context() as patch:
+        patch.setattr(w.radio, "is_active", lambda: True)  # playback since last sample
+        QTest.mouseClick(radio, Qt.MouseButton.LeftButton)
+        assert not radio.isEnabled() and w.tabctl.loaded("radio")
+    monitor._sample()
+    QTest.mouseClick(radio, Qt.MouseButton.LeftButton)
+    assert radio.isHidden() and isinstance(w.radio, taboff.TabLoading)
+    QTest.mouseClick(community, Qt.MouseButton.LeftButton)  # accidental second click
+    assert w.tabctl.loaded("store")
+    monitor.close()
+    w.tabs.setCurrentWidget(w.radio_page)
+    _wait(lambda: w.tabctl.loaded("radio"), 15)
+
+
+def test_idle_retry_after_busy_tab_without_navigation(window):  # noqa: F811
+    w = window
+    _built(w, "store")
+    w.tabs.setCurrentIndex(TAB_INDEX["sounds"])
+    w.tabctl._left_at["store"] = time.monotonic() - tabcontrol.DROP_AFTER_S - 1
+    w.store._busy.add(("s1", "vote"))
+    w.resourcectl._retry_tabs.setInterval(20)
+    w.resourcectl.idle_release()
+    assert w.resourcectl._retry_tabs.isActive() and w.tabctl.loaded("store")
+    w.store._busy.clear()
+    _wait(lambda: not w.tabctl.loaded("store"))

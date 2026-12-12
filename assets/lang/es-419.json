@@ -5885,5 +5885,7 @@
   "Make splice": "Crear fragmento",
   "Others": "Los demás",
   "Preview privately": "Escuchar en privado",
-  "Private preview": "Vista previa privada"
+  "Private preview": "Vista previa privada",
+  "Loaded tabs": "Pestañas cargadas",
+  "Unload": "Liberar"
 }
