@@ -145,7 +145,8 @@ def _split(combo: str) -> list[str]:
 def check(combo: str, mouse: bool = False) -> tuple[str, str]:
     """Can `combo` ever fire? (the combo as saved, "") if so, else ("", why) with the
     reason in plain words (HTML-escaped, for a toast). One key plus any of Ctrl, Alt,
-    Shift and Windows, each once; or a MIDI pad; with `mouse`, a mouse side button too.
+    Shift and Windows, each once; or a MIDI pad. For auto push-to-talk
+    (`mouse`), a single key or a mouse side button.
     Everywhere a hotkey is set goes through this, so text no keyboard can send is never
     saved and shown as working."""
     combo = combo if isinstance(combo, str) else ""
@@ -188,6 +189,9 @@ def check(combo: str, mouse: bool = False) -> tuple[str, str]:
             return "", _("“{key}” isn't a key on a keyboard, so that hotkey could never be "
                          "pressed.", key=html.escape(key))
         keys.append(p)
+    # Auto push-to-talk holds the entire combo system-wide throughout playback.
+    if mouse and mods:
+        return "", _("Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.")
     if not keys:
         return "", _("{mod} alone can't be a hotkey: add a key, like {mod}+1.",
                      mod="+".join(m.title() for m in mods))

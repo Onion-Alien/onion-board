@@ -129,8 +129,8 @@ def _make_dialog():
 
         def __init__(self, hotkeys: Hotkeys, parent=None, pads: bool = True, mouse: bool = False,
                      in_app: str = ""):
-            super().__init__(parent, _("Press the key or combo you want…"), icon="keyboard",
-                             width=480)
+            title = _("Auto push-to-talk key") if mouse else _("Press the key or combo you want…")
+            super().__init__(parent, title, icon="keyboard", width=480)
             self.setWindowTitle(_("Set hotkey"))
             self.result_combo = None
             self._midi = hotkeys.midi if pads else None
@@ -166,7 +166,7 @@ def _make_dialog():
                 b.setAutoDefault(False)
                 b.setDefault(False)
             self._warned_vk = None
-            self._takes_keys = not hotkeys.share and not in_app   # read before pause() below
+            self._takes_keys = not mouse and not hotkeys.share and not in_app   # before pause()
             hotkeys.pause()   # so pressing an existing hotkey here doesn't trigger it
             if self._midi is not None:
                 self._midi.pressed.connect(self._on_pad)
@@ -242,7 +242,7 @@ def _make_dialog():
                     "typing everywhere (chat, games, browser). Add Ctrl, Alt or Shift, or press "
                     "it again to use it anyway.</span>", warn=warn, key=key))
                 return
-            combo, why = winkeys.check(winkeys.combo_name(mods, vk))
+            combo, why = winkeys.check(winkeys.combo_name(mods, vk), mouse=self._mouse)
             if why:   # a key Windows can't take as a hotkey: say so, keep listening
                 self.hint.setText(f"<span style='color:{theme.status('warn')}'>{why}</span>")
                 return

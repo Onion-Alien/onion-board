@@ -122,7 +122,9 @@ The full list. The [README](../README.md) has the short version and how to get s
     and keyboard. Settings → Overlay: tap to open or hold to show, number row or
     numpad, hide after picking or after a while, which monitor and where (or drag
     it), its size and background, and *Show preview*.
-  - Auto push-to-talk: holds your game's PTT key while a sound plays.
+  - Auto push-to-talk: holds your game's PTT key while a sound plays. Set the
+    same single key (such as F8) or mouse side button in both apps. Modifiers
+    like Ctrl would change what you type in every app during playback.
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.

@@ -5768,5 +5768,6 @@
   "Save edited copies on disk": "將編輯後的副本儲存到磁碟",
   "Save edited copies on disk?": "將編輯後的副本儲存到磁碟？",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "將裁剪和效果另存為原始檔旁的新 WAV 檔。原始檔不變。",
-  "This applies to all sounds. Change it in Settings → Storage.": "套用至所有音效。可在設定 → 儲存空間中變更。"
+  "This applies to all sounds. Change it in Settings → Storage.": "套用至所有音效。可在設定 → 儲存空間中變更。",
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "請使用 F8 之類的單一按鍵。按住 Ctrl、Alt、Shift 或 Windows 鍵會影響打字。"
 }
