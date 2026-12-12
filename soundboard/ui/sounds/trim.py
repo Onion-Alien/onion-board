@@ -3,8 +3,7 @@ handle to drag, and two boxes for exact times. Only the part between them plays;
 the file itself is never cut (the trim is part of the sound's effects, see
 soundfx.trim). Edit sound's Advanced view shows the same control big (`set_big`):
 a time ruler, zoom, and the volume line (an automation clip's: see volumeline), and
-splices: parts marked
-with two clicks each while Cut is on, numbered, that can be joined to play back to
+splices: numbered parts made from a dragged range that can be joined to play back to
 back (soundfx.join). On the big one the time ruler is a seek bar (a click or a drag
 moves the playing sound there) and the playhead can be dragged along too; a click on
 the wave itself only selects (a splice, or the whole sound), it never moves the playhead."""
@@ -15,13 +14,14 @@ from collections.abc import Sequence
 import numpy as np
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPen, QRegion, QValidator
-from PySide6.QtWidgets import (QDoubleSpinBox, QHBoxLayout, QLabel, QMenu, QPushButton,
+from PySide6.QtWidgets import (QBoxLayout, QDoubleSpinBox, QHBoxLayout, QLabel, QMenu, QPushButton,
                                QSizePolicy,
                                QToolTip, QVBoxLayout, QWidget)
 
 from soundboard.audio import soundfx, volumeline
 from soundboard.core import usage
-from soundboard.ui.kit import theme
+from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.i18n import _
 from soundboard.ui.kit.panellayouts import Flow
@@ -81,6 +81,7 @@ class Waveform(QWidget):
     between their neighbours (the ends up and down), the circle halfway along a slope
     curves it, a right-click on a point takes it out."""
     moved = Signal(float, float)
+    range_changed = Signal()
     spliced = Signal()
     scrubbed = Signal(float, bool)
     picked = Signal(object)
@@ -94,7 +95,7 @@ class Waveform(QWidget):
         self.length = max(length, 0.001)
         self.start, self.end = 0.0, self.length
         self.play: float | None = None   # where it's playing now (seconds), None: it isn't
-        # a handle, (splice, side) or "play": the ruler or the playhead
+        # a handle, (splice, side), "range" for a draft, or "play" to seek
         self._drag: str | tuple[int, int] | None = None
         self._grab: tuple[float, float] | None = None   # (x, view start): dragging it along
         self.big = False
@@ -111,12 +112,10 @@ class Waveform(QWidget):
         self.parts: list[dict] = []           # each one's own settings (soundfx "parts")
         self.selected: int | None = None      # the splice picked: the panels edit it
         self._rpress: QPointF | None = None   # a right press, until it's a click or a drag
-        self._press: QPointF | None = None    # where the left button went down
         self._play_press: QPointF | None = None   # ...on the big one's playhead (not yet a drag)
         self.joined = False                   # they play back to back (not the handles)
-        self.cutting = False                  # Cut is on: two clicks make a splice
-        self._first: float | None = None      # where the splice being made starts
-        self._at: float | None = None         # the pointer, while making one
+        self.selection: tuple[float, float] | None = None
+        self._anchor = 0.0
         self._hover: int | None = None        # the splice under the pointer
         self.setMinimumHeight(70)
         self.setCursor(Qt.CursorShape.SizeHorCursor)
@@ -144,7 +143,7 @@ class Waveform(QWidget):
         """Advanced's big waveform (ruler, zoom, fades) or the tab's small one."""
         self.big = on
         if not on:
-            self.set_cutting(False)
+            self.clear_range()
             self.pick(None)   # (Simple has no panels of a splice's own)
         self.view = (0.0, self.length)
         self.setMinimumHeight(BIG_H if on else 70)
@@ -164,16 +163,39 @@ class Waveform(QWidget):
         self.fine = None if peaks is None or not len(peaks) else np.asarray(peaks, np.float32)
         self.update()
 
-    def set_cutting(self, on: bool):
-        """Cut on: a click marks where a splice starts, the next where it ends (a click
-        inside a splice still picks it, and its level dots still drag)."""
-        self.cutting = on
-        self._first = None
-        self.setCursor(Qt.CursorShape.IBeamCursor if on else Qt.CursorShape.SizeHorCursor)
-        self.update()
+    def clear_range(self):
+        if self._drag == "range":
+            self._drag = None
+        if self.selection is not None:
+            self.selection = None
+            self.range_changed.emit()
+            self.update()
+
+    def _select_to(self, x: float):
+        t = self._t(x)
+        a, b = sorted((self._anchor, t))
+        if b - a < soundfx.MIN_TRIM_S * 2 or abs(x - self._x(self._anchor)) < PLAY_DRAG_PX:
+            span = None
+        else:
+            span = (round(a, 3), round(b, 3))
+        if self.selection != span:
+            self.selection = span
+            self.range_changed.emit()
+            self.update()
+
+    def make_splice(self):
+        if not self.big or self.selection is None or len(self.splices) >= soundfx.MAX_SPLICES:
+            return
+        self.splices.append(list(self.selection))
+        self.parts.append({})
+        self.clear_range()
+        usage.used("edit-splice-marked")
+        self.spliced.emit()
+        self.setFocus(Qt.FocusReason.MouseFocusReason)
 
     def set_splices(self, splices: list[list[float]], joined: bool,
                     parts: list[dict] | None = None):
+        self.clear_range()
         self.splices = [list(sp) for sp in splices]
         got = parts or []
         self.parts = [dict(got[i]) if i < len(got) else {} for i in range(len(self.splices))]
@@ -199,6 +221,8 @@ class Waveform(QWidget):
     def pick(self, i: int | None, again: bool = False):
         """Splice `i` picked (None: the whole sound): `picked` tells the panels.
         `again`: tell them even when it's the same (its place or settings changed)."""
+        if i is not None:
+            self.clear_range()
         if i != self.selected or again:
             self.selected = i
             self.update()
@@ -324,7 +348,7 @@ class Waveform(QWidget):
         points, ("bend", line, k) for the circle halfway along the part after point k
         (where that part slopes)."""
         out: list[tuple[QPointF, tuple]] = []
-        if not self._loaded() or self._first is not None:
+        if not self._loaded() or self.selection is not None:
             return out
         for i in self._env_lines():
             env, vol = self._env(i), self._vol(i)
@@ -354,7 +378,7 @@ class Waveform(QWidget):
     def _on_line(self, x: float, y: float) -> tuple[int, float] | None:
         """(line, seconds) where (x, y) is on a volume line, away from its points:
         a press there puts a point there."""
-        if self._in_ruler(y) or not self._loaded() or self._first is not None:
+        if self._in_ruler(y) or not self._loaded() or self.selection is not None:
             return None
         t = self._t(x)
         for i in reversed(self._env_lines()):
@@ -413,7 +437,7 @@ class Waveform(QWidget):
         joined splices' own lines, or the sound's between its handles times a splice's
         where there's one. The waveform is drawn that much smaller there."""
         out = np.ones(len(ts), np.float32)
-        if not self._loaded() or self._first is not None:
+        if not self._loaded() or self.selection is not None:
             return out
         for i in (range(len(self.splices)) if self.joined else [-1]):
             env = self._env(i)
@@ -477,10 +501,6 @@ class Waveform(QWidget):
         menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         menu.addAction(_("Delete point"), lambda: self._drop_point(i, k))
         menu.popup(pos)
-
-    def _on_splices(self) -> bool:
-        """Clicks work on the splices (Cut on, or they're what plays), not the handles."""
-        return self.big and (self.cutting or self.joined)
 
     def _splice_edge(self, x: float) -> tuple[int, int] | None:
         """(splice, 0 start / 1 end) whose edge is under `x`, the nearest one."""
@@ -633,7 +653,6 @@ class Waveform(QWidget):
     def _press_wave(self, pos: QPointF):
         """A left press on the wave, off the ruler and the playhead."""
         x, y = pos.x(), pos.y()
-        self._press = pos
         point = None if self._on_knob(x, y) else self._env_at(x, y)
         if point is None and not self._on_knob(x, y):
             on = self._on_line(x, y)
@@ -644,23 +663,30 @@ class Waveform(QWidget):
             if point[0] == "bend":
                 self._bend0 = (y, self._env(point[1])[point[2]][2])
             return
-        if self._on_splices() or (not self.big and self.joined):
-            self._press_splices(x)
-            return
         ds, de = abs(x - self._x(self.start)), abs(x - self._x(self.end))
-        if self.big and self.splices and min(ds, de) > HANDLE_PX:
-            # on a splice: its edge drags, inside it picks it; elsewhere, the handles
+        if self.big and self.selection is not None:
+            a, b = self.selection
+            if min(abs(x - self._x(t)) for t in (a, b)) <= HANDLE_PX:
+                self._anchor = max((a, b), key=lambda t: abs(x - self._x(t)))
+                self._drag = "range"
+                self.setFocus(Qt.FocusReason.MouseFocusReason)
+                return
+            self.clear_range()
+        if not self.joined and min(ds, de) <= HANDLE_PX:
+            self._drag = "start" if ds <= de else "end"
+        elif self.big:
             edge = self._splice_edge(x)
             if edge is not None:
                 self._drag = edge
                 return
-            i = self._splice_at(self._t(x))
-            self.pick(i)
-            if i is not None:
-                self.setFocus(Qt.FocusReason.MouseFocusReason)   # Esc: the whole sound
-                return
-        if min(ds, de) <= HANDLE_PX:   # only a handle itself drags it
-            self._drag = "start" if ds <= de else "end"
+            self._anchor = self._t(x)
+            self.pick(self._splice_at(self._anchor))
+            self.setFocus(Qt.FocusReason.MouseFocusReason)
+            if self.selected is None and len(self.splices) < soundfx.MAX_SPLICES:
+                self._drag = "range"
+                self._set_hover(None, None)
+        elif self.joined:
+            return
         elif self.play is not None and not self.big:
             # elsewhere: plays from there (the big one's ruler does that: there it selects)
             self._drag = "play"
@@ -672,11 +698,12 @@ class Waveform(QWidget):
     def _near_play(self, x: float) -> bool:
         """The playhead is under `x`, nearer than any handle or splice edge (where they
         meet, the handle wins: it can't be reached any other way)."""
-        if self.play is None or self._first is not None:
+        if self.play is None:
             return False
         d = abs(x - self._x(self.play))
         others = [abs(x - self._x(t)) for t in (self.start, self.end)] if not self.joined else []
         others += [abs(x - self._x(t)) for sp in self.splices for t in sp]
+        others += [abs(x - self._x(t)) for t in self.selection or ()]
         return d <= PLAY_PX and all(d < o for o in others)
 
     def _grabs_play(self, x: float, y: float) -> bool:
@@ -692,42 +719,9 @@ class Waveform(QWidget):
             usage.used("edit-wave-seek")
         self.scrubbed.emit(t, done)
 
-    def _press_splices(self, x: float):
-        if not self.big:   # the small one shows joined splices, the big one edits them
-            return
-        edge = self._splice_edge(x)
-        if edge is not None and self._first is None:
-            self._drag = edge
-            return
-        t = self._t(x)
-        inside = self._splice_at(t)
-        if not self.cutting or (self._first is None and inside is not None):
-            # (joined, or Cut on and inside a splice) a click on one picks it
-            self.pick(inside)
-            if inside is not None:
-                self.setFocus(Qt.FocusReason.MouseFocusReason)   # Esc: the whole sound
-            return
-        if self._first is None:
-            self._first = t
-            self.setFocus(Qt.FocusReason.MouseFocusReason)   # Esc lets go of it
-        else:
-            a, b = sorted((self._first, t))
-            if b - a < soundfx.MIN_TRIM_S * 2:   # the same spot twice: start again there
-                self._first = t
-            elif len(self.splices) < soundfx.MAX_SPLICES:
-                self._first = None
-                self.splices.append([round(a, 3), round(b, 3)])
-                self.parts.append({})
-                usage.used("edit-splice-marked")
-                self._hover = len(self.splices) - 1
-                self.setMouseTracking(True)
-                self.spliced.emit()
-        self.update()
-
     def keyPressEvent(self, e):
-        if e.key() == Qt.Key.Key_Escape and self._first is not None:
-            self._first = None   # let go of the half-made splice, not the window
-            self.update()
+        if e.key() == Qt.Key.Key_Escape and (self.selection is not None or self._drag == "range"):
+            self.clear_range()
             e.accept()
             return
         if e.key() == Qt.Key.Key_Escape and self.selected is not None:
@@ -744,7 +738,6 @@ class Waveform(QWidget):
         return super().event(e)
 
     def leaveEvent(self, e):
-        self._at = None
         self._ghost = None
         self._set_hover(None, None)
         self.update()
@@ -772,6 +765,10 @@ class Waveform(QWidget):
                 self._drag = "play"
                 self._scrub(e.position().x(), False)
             return
+        elif self._drag == "range":
+            self._select_to(e.position().x())
+            self.setCursor(Qt.CursorShape.IBeamCursor)
+            return
         elif self._drag == "play":
             self._scrub(e.position().x(), False)
             return
@@ -794,25 +791,17 @@ class Waveform(QWidget):
                                else Qt.CursorShape.SizeHorCursor)
                 self._set_hover(None, None)
                 return
-            if not self._drag and not self._on_splices():
-                handle = min(abs(x - self._x(t)) for t in (self.start, self.end)) <= HANDLE_PX
-                self.setCursor(Qt.CursorShape.SizeHorCursor if handle
-                               else Qt.CursorShape.PointingHandCursor if self.splices
-                               else Qt.CursorShape.ArrowCursor)   # (nothing to select)
-            if self.cutting:
-                self._at = self._t(x)
-                if self._first is not None:
-                    self.update()
-            i = self._splice_at(self._t(x)) if self._first is None else None
+            i = self._splice_at(self._t(x)) if self.selection is None else None
             if isinstance(self._drag, tuple):
                 i = self._drag[0]
             self._set_hover(i, e.globalPosition().toPoint())
-            if self._on_splices() and not self._drag:
-                edge = self._first is None and self._splice_edge(x) is not None
-                making = self.cutting and (self._first is not None or i is None)
-                self.setCursor(Qt.CursorShape.SizeHorCursor if edge else
-                               Qt.CursorShape.IBeamCursor if making
-                               else Qt.CursorShape.ArrowCursor)
+            if not self._drag:
+                ends = () if self.joined else (self.start, self.end)
+                handle = any(abs(x - self._x(t)) <= HANDLE_PX
+                             for t in (*ends, *(self.selection or ())))
+                self.setCursor(Qt.CursorShape.SizeHorCursor if handle or self._splice_edge(x)
+                               else Qt.CursorShape.PointingHandCursor if i is not None
+                               else Qt.CursorShape.IBeamCursor)
 
     def mouseReleaseEvent(self, e):
         if e.button() == Qt.MouseButton.LeftButton and self._play_press is not None:
@@ -830,16 +819,18 @@ class Waveform(QWidget):
         if e.button() == Qt.MouseButton.RightButton and rpress is not None:
             moved = (e.position() - rpress).manhattanLength()
             i = self._splice_at(self._t(e.position().x()))
-            if moved < MENU_PX and i is not None and self._first is None:
+            if moved < MENU_PX and i is not None and self.selection is None:
                 self._grab = None
-                self.setCursor(Qt.CursorShape.IBeamCursor if self.cutting
-                               else Qt.CursorShape.SizeHorCursor)
+                self.setCursor(Qt.CursorShape.ArrowCursor)
                 self.menu_asked.emit(i, e.globalPosition().toPoint())
                 return
         if self._grab is not None:
             self._grab = None
-            self.setCursor(Qt.CursorShape.IBeamCursor if self.cutting
-                           else Qt.CursorShape.SizeHorCursor)
+            self.setCursor(Qt.CursorShape.ArrowCursor)
+            return
+        if self._drag == "range":
+            self._select_to(e.position().x())
+            self._drag = None
             return
         if self._drag == "play":
             self._drag = None
@@ -1036,7 +1027,7 @@ class Waveform(QWidget):
     def _paint_splices(self, p: QPainter, r: QRectF, mid: float):
         """Each splice: a lit band with an edge to drag at each end and its number on a
         badge at the top ("Splice 2" while the pointer is on it); the one being made:
-        a dashed line where it starts, lit up to the pointer."""
+        a tinted selection with handles at both ends."""
         T = theme.T
         edge_c = QColor(T["text_hi"])
         fm = p.fontMetrics()
@@ -1070,24 +1061,25 @@ class Waveform(QWidget):
             p.drawRoundedRect(badge, BADGE_H / 2, BADGE_H / 2)
             p.setPen(QColor(T["on_accent"]))
             p.drawText(badge, Qt.AlignmentFlag.AlignCenter, text)
-        if self._first is not None:
-            xa = self._x(self._first)
-            if self._at is not None:
-                xb = self._x(self._at)
-                band = QColor(T["accent"])
-                band.setAlpha(50)
-                p.fillRect(QRectF(min(xa, xb), r.top() + 1, abs(xb - xa), r.height() - 2),
-                           band)
-            p.setPen(QPen(edge_c, 2, Qt.PenStyle.DashLine))
-            p.drawLine(QPointF(xa, r.top() + 2), QPointF(xa, r.bottom() - 2))
+        if self.selection is not None:
+            xa, xb = map(self._x, self.selection)
+            ink = QColor(T["accent2"])
+            band = QColor(ink)
+            band.setAlpha(55)
+            p.fillRect(QRectF(xa, r.top() + 1, xb - xa, r.height() - 2), band)
+            p.setBrush(ink)
+            p.setPen(QPen(ink, 2))
+            for x in (xa, xb):
+                p.drawLine(QPointF(x, r.top() + 2), QPointF(x, r.bottom() - 2))
+                p.drawRoundedRect(QRectF(x - 3, mid - 10, 6, 20), 2, 2)
 
     def _paint_levels(self, p: QPainter, r: QRectF):
         """Each splice's volume line over its waveform (and the sound's, while its
         handles play): full volume near the top, silence on the middle line. A dot on
         each point, a small circle halfway along each slope (it curves it), a faint dot
         where a click would put a point; on the big one, each fade's length beside it.
-        Hidden while a splice is half made (its end click next)."""
-        if self._first is not None or not self._loaded():
+        Hidden while the range handles are active."""
+        if self.selection is not None or not self._loaded():
             return
         T = theme.T
         p.save()
@@ -1218,13 +1210,13 @@ class TrimPanel(QWidget):
         self.wave.spliced.connect(self._from_splices)
         self.wave.scrubbed.connect(self.seek_to)
         self._solo: dict | None = None   # one splice playing on its own: its effects
-        v.addWidget(self.wave)
+        v.addWidget(self.wave, 1)
         # Start, End, how long it plays, Keep all: one line, wrapping onto two on a
         # narrow window (both times stay on show)
         row_w = QWidget()
         # (no taller than its lines: Advanced's big editor gave it the spare height)
         row_w.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
-        row = Flow(row_w, gap=10)
+        row = self.times = Flow(row_w, gap=10)
         self.info = QLabel()   # before the boxes: setting their values updates it
         self.info.setObjectName("muted")
         self.box_start, self.box_end = TimeBox(), TimeBox()
@@ -1255,13 +1247,61 @@ class TrimPanel(QWidget):
         reset.setToolTip(_("Undo the trim: play the whole sound"))
         reset.clicked.connect(self._keep_all)
         row.addWidget(reset)
-        v.addWidget(row_w)
+        self.splice_tools = QWidget()
+        tools = QHBoxLayout(self.splice_tools)
+        tools.setContentsMargins(0, 0, 0, 0)
+        tools.setSpacing(8)
+        self.range_label = QLabel()
+        self.range_label.setObjectName("muted")
+        tools.addWidget(self.range_label)
+        self.cut = QPushButton(_("Make splice"))
+        self.cut.setObjectName("makeSplice")
+        icons.set_icon(self.cut, "scissors")
+        self.cut.clicked.connect(self.wave.make_splice)
+        tools.addWidget(self.cut)
+        self.cancel_range = icon_button("close", _("Cancel"))
+        self.cancel_range.clicked.connect(self.wave.clear_range)
+        tools.addWidget(self.cancel_range)
+        self.wave.range_changed.connect(self._show_range)
+        self.wave.spliced.connect(self._show_range)
+        self.splice_tools.hide()
+        self.controls = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self.controls.setSpacing(10)
+        self.controls.addWidget(row_w, 1)
+        self.controls.addWidget(self.splice_tools, 0, Qt.AlignmentFlag.AlignRight)
+        v.addLayout(self.controls)
         self._show_info()
 
     def set_big(self, on: bool):
         """Advanced's big waveform, or the Trim & speed tab's small one."""
         self.wave.set_big(on)
+        self._show_range()
         self._box.setSpacing(8 if on else 6)
+
+    def _show_range(self):
+        span = self.wave.selection
+        self.splice_tools.setVisible(self.wave.big and len(self.wave.splices) < soundfx.MAX_SPLICES)
+        self.range_label.setText(" – ".join(self.box_start.textFromValue(t) for t in span) if span
+                                 else _("Drag across the waveform to select a splice."))
+        self.cut.setEnabled(span is not None)
+        self.cancel_range.setVisible(span is not None)
+        if self.wave._drag != "range":
+            self._fit_controls()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fit_controls()
+
+    def _fit_controls(self):
+        # Reserve enough room for the hint even when a shorter selection replaces it.
+        hint = self.range_label.fontMetrics().horizontalAdvance(
+            _("Drag across the waveform to select a splice."))
+        need = sum(item.sizeHint().width() + 10 for i in range(self.times.count())
+                   if (item := self.times.itemAt(i)) is not None and not item.isEmpty())
+        wrap = self.wave.big and need + max(hint + self.cut.sizeHint().width() + 10,
+                                           self.splice_tools.sizeHint().width()) > self.width()
+        self.controls.setDirection(QBoxLayout.Direction.TopToBottom if wrap
+                                   else QBoxLayout.Direction.LeftToRight)
 
     def show_playing(self, frac: float | None, fx: dict | None = None):
         """The playhead at `frac` (0..1) of what plays, the sound with effects `fx`

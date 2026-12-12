@@ -48,7 +48,6 @@
   "Audio activity: green is signal, amber is loud, red is near clipping": "ऑडियो गतिविधि: हरा मतलब सिग्नल, पीला मतलब तेज़, लाल मतलब क्लिपिंग के क़रीब",
   "Back to 1x, no pitch change and no effects": "वापस 1x पर, बिना पिच बदलाव और बिना इफ़ेक्ट",
   "Back to my sounds": "मेरे साउंड पर वापस",
-  "Back to the original sound (the trim stays)": "मूल साउंड पर वापस (ट्रिम बना रहेगा)",
   "Back to “{shown}” ({exe} closed)": "“{shown}” पर वापस ({exe} बंद हुआ)",
   "Backup": "बैकअप",
   "Balloon Lilt": "गुब्बारे की तान",
@@ -4487,13 +4486,9 @@
   "Save what you have now into “{name}”": "अभी की सेटिंग “{name}” में सेव करें",
   "Update “{name}”": "“{name}” अपडेट करें",
   "Update, reset or save as a new preset": "अपडेट, रीसेट या नए प्रीसेट के रूप में सेव करें",
-  "Add splices": "टुकड़े जोड़ें",
-  "Click where a part starts, then where it ends. Each part is a splice. Esc lets go of a half-made one.": "जहाँ हिस्सा शुरू हो वहाँ क्लिक करें, फिर जहाँ खत्म हो। हर हिस्सा एक टुकड़ा है। Esc अधूरा टुकड़ा छोड़ देता है।",
   "Combine splices": "टुकड़े जोड़कर चलाएँ",
   "Combine splices makes the sound play them back to back, 1 first.": "टुकड़े जोड़कर चलाएँ से साउंड उन्हें एक के बाद एक बजाता है, पहले 1।",
   "Combined: the sound plays them back to back, 1 first.": "जुड़े हुए: साउंड उन्हें एक के बाद एक बजाता है, पहले 1।",
-  "Each splice's times, play or remove one, combine them": "हर टुकड़े का समय, एक चलाएँ या हटाएँ, उन्हें जोड़ें",
-  "No splices yet. Turn on Add splices, then click where a part starts and where it ends.": "अभी कोई टुकड़ा नहीं। टुकड़े जोड़ें चालू करें, फिर जहाँ हिस्सा शुरू हो और जहाँ खत्म हो वहाँ क्लिक करें।",
   "Play splice {n}": "टुकड़ा {n} चलाएँ",
   "Play the sound as before: the splices stay marked": "साउंड पहले की तरह चलाएँ: टुकड़े निशान लगे रहते हैं",
   "Remove splice {n}": "टुकड़ा {n} हटाएँ",
@@ -5529,7 +5524,6 @@
   "Sections": "हिस्से",
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "फ़ेड वेवफ़ॉर्म पर वॉल्यूम लाइन के सिरे हैं: और के लिए वहाँ उसके पॉइंट खींचें।",
   "The settings in the other sections change only this part": "दूसरे हिस्सों की सेटिंग्स सिर्फ़ यही भाग बदलती हैं",
-  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "वेवफ़ॉर्म के ऊपर टुकड़े जोड़ें चालू करें, फिर जहाँ भाग शुरू होता है और जहाँ ख़त्म होता है वहाँ क्लिक करें। हर भाग एक टुकड़ा है।",
   "{name} {seconds} s": "{name} {seconds} से.",
   "About {size} MB, from this project's GitHub page": "लगभग {size} MB, इस प्रोजेक्ट के GitHub पेज से",
   "All languages": "सभी भाषाएँ",
@@ -5886,5 +5880,7 @@
   "Save edited copies on disk?": "बदली हुई कॉपियाँ डिस्क पर सेव करें?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "कट और इफ़ेक्ट मूल फ़ाइल के पास नई WAV फ़ाइल में सेव करें। मूल फ़ाइल नहीं बदलेगी।",
   "This applies to all sounds. Change it in Settings → Storage.": "यह सभी साउंड पर लागू होता है। सेटिंग्स → स्टोरेज.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 जैसी एक ही कुंजी चुनें। Ctrl, Alt, Shift या Windows दबाए रखने से टाइप करने में दिक्कत होती है।"
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 जैसी एक ही कुंजी चुनें। Ctrl, Alt, Shift या Windows दबाए रखने से टाइप करने में दिक्कत होती है।",
+  "Drag across the waveform to select a splice.": "टुकड़ा चुनने के लिए वेवफ़ॉर्म पर खींचें।",
+  "Make splice": "टुकड़ा बनाएँ"
 }

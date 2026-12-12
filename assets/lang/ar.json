@@ -52,7 +52,6 @@
   "Audio activity: green is signal, amber is loud, red is near clipping": "نشاط الصوت: الأخضر إشارة، والكهرماني مرتفع، والأحمر قريب من التشوّه",
   "Back to 1x, no pitch change and no effects": "العودة إلى 1x، بلا تغيير في الحدّة وبلا مؤثرات",
   "Back to my sounds": "العودة إلى أصواتي",
-  "Back to the original sound (the trim stays)": "العودة إلى الصوت الأصلي (يبقى القصّ)",
   "Back to “{shown}” ({exe} closed)": "العودة إلى “{shown}” (أُغلق {exe})",
   "Backup": "نسخ احتياطي",
   "Balloon Lilt": "نغمة البالون",
@@ -4827,13 +4826,9 @@
   "Save what you have now into “{name}”": "احفظ ما لديك الآن في “{name}”",
   "Update “{name}”": "حدّث “{name}”",
   "Update, reset or save as a new preset": "حدّث أو أعد الضبط أو احفظ كإعداد جديد",
-  "Add splices": "إضافة مقاطع",
-  "Click where a part starts, then where it ends. Each part is a splice. Esc lets go of a half-made one.": "انقر حيث يبدأ الجزء، ثم حيث ينتهي. كل جزء مقطع. Esc يلغي مقطعًا لم يكتمل.",
   "Combine splices": "دمج المقاطع",
   "Combine splices makes the sound play them back to back, 1 first.": "دمج المقاطع يجعل الصوت يشغّلها واحدًا تلو الآخر، بدءًا بالمقطع 1.",
   "Combined: the sound plays them back to back, 1 first.": "مدموجة: الصوت يشغّلها واحدًا تلو الآخر، بدءًا بالمقطع 1.",
-  "Each splice's times, play or remove one, combine them": "أوقات كل مقطع، شغّل أو احذف واحدًا، ادمجها",
-  "No splices yet. Turn on Add splices, then click where a part starts and where it ends.": "لا مقاطع بعد. شغّل إضافة مقاطع، ثم انقر حيث يبدأ الجزء وحيث ينتهي.",
   "Play splice {n}": "تشغيل المقطع {n}",
   "Play the sound as before: the splices stay marked": "شغّل الصوت كما كان: تبقى المقاطع محددة",
   "Remove splice {n}": "حذف المقطع {n}",
@@ -5937,7 +5932,6 @@
   "Sections": "الأقسام",
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "التلاشي هو طرفا خط الصوت على الموجة: اسحب نقاطه هناك للمزيد.",
   "The settings in the other sections change only this part": "الإعدادات في الأقسام الأخرى تغيّر هذا الجزء فقط",
-  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "شغّل «إضافة مقاطع» فوق الموجة، ثم انقر حيث يبدأ الجزء وحيث ينتهي. كل جزء مقطع.",
   "{name} {seconds} s": "{name} {seconds} ث",
   "About {size} MB, from this project's GitHub page": "نحو {size} MB، من صفحة هذا المشروع على GitHub",
   "All languages": "كل اللغات",
@@ -6354,5 +6348,7 @@
   "Save edited copies on disk?": "حفظ نسخ معدّلة على القرص؟",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "احفظ القص والتأثيرات في ملف WAV جديد بجانب الأصل. يبقى الأصل كما هو.",
   "This applies to all sounds. Change it in Settings → Storage.": "ينطبق على كل الأصوات. يمكنك تغييره في الإعدادات ← التخزين.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "استخدم مفتاحًا واحدًا مثل F8. الضغط المستمر على Ctrl أو Alt أو Shift أو Windows يؤثر على الكتابة."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "استخدم مفتاحًا واحدًا مثل F8. الضغط المستمر على Ctrl أو Alt أو Shift أو Windows يؤثر على الكتابة.",
+  "Drag across the waveform to select a splice.": "اسحب عبر الموجة لتحديد مقطع.",
+  "Make splice": "إنشاء مقطع"
 }

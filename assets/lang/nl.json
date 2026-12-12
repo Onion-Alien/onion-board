@@ -45,7 +45,6 @@
   "Audio activity: green is signal, amber is loud, red is near clipping": "Audioactiviteit: groen is signaal, oranje is luid, rood is bijna clippen",
   "Back to 1x, no pitch change and no effects": "Terug naar 1x, geen toonhoogte en geen effecten",
   "Back to my sounds": "Terug naar mijn geluiden",
-  "Back to the original sound (the trim stays)": "Terug naar het originele geluid (het inkorten blijft)",
   "Back to “{shown}” ({exe} closed)": "Terug naar “{shown}” ({exe} gesloten)",
   "Backup": "Back-up",
   "Bottom left": "Linksonder",
@@ -4455,13 +4454,9 @@
   "Save what you have now into “{name}”": "Sla je huidige instellingen op in “{name}”",
   "Update “{name}”": "“{name}” bijwerken",
   "Update, reset or save as a new preset": "Bijwerken, resetten of opslaan als nieuwe voorinstelling",
-  "Add splices": "Fragmenten maken",
-  "Click where a part starts, then where it ends. Each part is a splice. Esc lets go of a half-made one.": "Klik waar een stuk begint, dan waar het eindigt. Elk stuk is een fragment. Esc laat een half fragment los.",
   "Combine splices": "Fragmenten samenvoegen",
   "Combine splices makes the sound play them back to back, 1 first.": "Fragmenten samenvoegen laat het geluid ze direct na elkaar spelen, 1 eerst.",
   "Combined: the sound plays them back to back, 1 first.": "Samengevoegd: het geluid speelt ze direct na elkaar, 1 eerst.",
-  "Each splice's times, play or remove one, combine them": "De tijden van elk fragment, er een afspelen of weghalen, samenvoegen",
-  "No splices yet. Turn on Add splices, then click where a part starts and where it ends.": "Nog geen fragmenten. Zet Fragmenten maken aan en klik waar een stuk begint en waar het eindigt.",
   "Play splice {n}": "Fragment {n} afspelen",
   "Play the sound as before: the splices stay marked": "Het geluid speelt zoals eerst: de fragmenten blijven gemarkeerd",
   "Remove splice {n}": "Fragment {n} weghalen",
@@ -5529,7 +5524,6 @@
   "Sections": "Onderdelen",
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "De fades zijn de uiteinden van de volumelijn op de golfvorm: sleep daar de punten voor meer.",
   "The settings in the other sections change only this part": "De instellingen in de andere onderdelen veranderen alleen dit stuk",
-  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Zet Fragmenten maken boven de golfvorm aan en klik dan waar een stuk begint en waar het eindigt. Elk stuk is een fragment.",
   "{name} {seconds} s": "{name} {seconds} s",
   "About {size} MB, from this project's GitHub page": "Ongeveer {size} MB, van de GitHub-pagina van dit project",
   "All languages": "Alle talen",
@@ -5886,5 +5880,7 @@
   "Save edited copies on disk?": "Bewerkte kopieën op schijf opslaan?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Sla bijsnijdingen en effecten op als een nieuw WAV-bestand naast het origineel. Het origineel blijft intact.",
   "This applies to all sounds. Change it in Settings → Storage.": "Geldt voor alle geluiden. Wijzig dit via Instellingen → Opslag.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gebruik één toets zoals F8. Als je Ctrl, Alt, Shift of Windows ingedrukt houdt, beïnvloedt dat het typen."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gebruik één toets zoals F8. Als je Ctrl, Alt, Shift of Windows ingedrukt houdt, beïnvloedt dat het typen.",
+  "Drag across the waveform to select a splice.": "Sleep over de golfvorm om een fragment te selecteren.",
+  "Make splice": "Fragment maken"
 }

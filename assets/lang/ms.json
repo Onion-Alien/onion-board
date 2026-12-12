@@ -144,7 +144,6 @@
   "Back": "Kembali",
   "Back to 1x, no pitch change and no effects": "Kembali ke 1x, tiada perubahan pic dan tiada kesan",
   "Back to my sounds": "Kembali ke bunyi saya",
-  "Back to the original sound (the trim stays)": "Kembali ke bunyi asal (potongan kekal)",
   "Back to “{shown}” ({exe} closed)": "Kembali ke “{shown}” ({exe} ditutup)",
   "Background": "Latar belakang",
   "Backup": "Sandaran",
@@ -4402,13 +4401,9 @@
   "Save what you have now into “{name}”": "Simpan tetapan sekarang ke dalam “{name}”",
   "Update “{name}”": "Kemas kini “{name}”",
   "Update, reset or save as a new preset": "Kemas kini, tetapkan semula atau simpan sebagai pratetap baharu",
-  "Add splices": "Tambah keratan",
-  "Click where a part starts, then where it ends. Each part is a splice. Esc lets go of a half-made one.": "Klik di mana bahagian bermula, kemudian di mana ia tamat. Setiap bahagian ialah keratan. Esc lepaskan yang separuh siap.",
   "Combine splices": "Gabung keratan",
   "Combine splices makes the sound play them back to back, 1 first.": "Gabung keratan membuat bunyi memainkannya berturut-turut, 1 dahulu.",
   "Combined: the sound plays them back to back, 1 first.": "Digabung: bunyi memainkannya berturut-turut, 1 dahulu.",
-  "Each splice's times, play or remove one, combine them": "Masa setiap keratan, main atau buang satu, gabungkan",
-  "No splices yet. Turn on Add splices, then click where a part starts and where it ends.": "Belum ada keratan. Hidupkan Tambah keratan, kemudian klik di mana bahagian bermula dan tamat.",
   "Play splice {n}": "Main keratan {n}",
   "Play the sound as before: the splices stay marked": "Main bunyi seperti dahulu: keratan kekal ditanda",
   "Remove splice {n}": "Buang keratan {n}",
@@ -5427,7 +5422,6 @@
   "Sections": "Bahagian",
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Fade ialah hujung garisan kelantangan pada bentuk gelombang: seret titiknya di sana untuk lebih.",
   "The settings in the other sections change only this part": "Tetapan dalam bahagian lain hanya mengubah bahagian ini",
-  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Hidupkan Tambah keratan di atas bentuk gelombang, kemudian klik di mana satu bahagian bermula dan berakhir. Setiap bahagian ialah keratan.",
   "{name} {seconds} s": "{name} {seconds} s",
   "About {size} MB, from this project's GitHub page": "Kira-kira {size} MB, dari halaman GitHub projek ini",
   "All languages": "Semua bahasa",
@@ -5769,5 +5763,7 @@
   "Save edited copies on disk?": "Simpan salinan yang disunting pada cakera?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Simpan potongan dan kesan sebagai WAV baharu di sebelah fail asal. Fail asal tidak berubah.",
   "This applies to all sounds. Change it in Settings → Storage.": "Terpakai untuk semua bunyi. Ubah dalam Tetapan → Storan.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gunakan satu kekunci seperti F8. Menahan Ctrl, Alt, Shift atau Windows mengganggu penaipan."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Gunakan satu kekunci seperti F8. Menahan Ctrl, Alt, Shift atau Windows mengganggu penaipan.",
+  "Drag across the waveform to select a splice.": "Seret pada bentuk gelombang untuk memilih keratan.",
+  "Make splice": "Buat keratan"
 }

@@ -29,11 +29,9 @@ from soundboard.sounds.library import (MAX_COOLDOWN_S, MAX_DELAY_S, PAD_COLORS,
                                        SoundMeta, original_length, original_peaks)
 from soundboard.ui.bun import bunacts
 from soundboard.ui.kit import busy, fit, icons
-from soundboard.ui.kit.panel import (EqPanel, hint_label, icon_button, reset_button,
-                                     section_label)
+from soundboard.ui.kit.panel import (EqPanel, hint_label, icon_button, section_label)
 from soundboard.ui.kit.layouts import take_out
 from soundboard.ui.kit.panellayouts import Flow
-from soundboard.ui.kit.modalframe import MASCOT
 from soundboard.ui.sounds.editadvanced import AdvancedView, ModeSwitch
 from soundboard.ui.sounds.editsummary import Summary
 from soundboard.ui.sounds.soundpanel import SoundPanel, name_of, popup_slider, preset_name
@@ -159,26 +157,20 @@ class EffectsPanel(QObject):
         self.fx_page, v = _page()
         self.eq_page, ev = _page()
 
-        # Preset, Voice and Live controls: their names in one column, so the boxes
-        # after them start level whatever the language
-        top = QGridLayout()
-        top.setContentsMargins(0, 0, 0, 0)
-        top.setHorizontalSpacing(8)
-        top.setVerticalSpacing(8)
-        top.setColumnStretch(1, 1)
-        v.addLayout(top)
-        prow = QHBoxLayout()
-        top.addWidget(QLabel(_("Preset")), 0, 0)
-        top.addLayout(prow, 0, 1)
+        # Preset and voice share a compact toolbar, wrapping as groups when narrow.
+        tools = QWidget()
+        top = Flow(tools, gap=12)
+        v.addWidget(tools)
+        presets = QWidget()
+        prow = QHBoxLayout(presets)
+        prow.setContentsMargins(0, 0, 0, 0)
+        prow.addWidget(QLabel(_("Preset")))
+        top.addWidget(presets)
         self.preset = QComboBox()
         self.mine: dict[str, dict] = {}   # your own presets (audio/mypresets.py)
         self._fill_presets()
         no_wheel(self.preset)
         prow.addWidget(self.preset)
-        reset = reset_button(_("Back to the original sound (the trim stays)"))
-        reset.clicked.connect(lambda: self.preset.setCurrentIndex(0))   # the first preset
-        prow.addWidget(reset)
-        # Reset's slim look beside it: what's on now, kept as a preset of your own
         self.save_preset = QPushButton(_("Save as preset"))
         self.save_preset.setObjectName("reset")
         self.save_preset.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -207,11 +199,13 @@ class EffectsPanel(QObject):
         urow.addStretch(1)
         self.undo_row.hide()
         self._deleted: tuple[str, str, int, dict] | None = None   # (kind, name, at, it)
-        top.addWidget(self.undo_row, 1, 1)
+        v.addWidget(self.undo_row)
 
-        vrow = QHBoxLayout()
-        top.addWidget(QLabel(_("Voice")), 2, 0)
-        top.addLayout(vrow, 2, 1)
+        voices = QWidget()
+        vrow = QHBoxLayout(voices)
+        vrow.setContentsMargins(0, 0, 0, 0)
+        vrow.addWidget(QLabel(_("Voice")))
+        top.addWidget(voices)
         self.voice = QPushButton()
         self.voice.setToolTip(_("Says this sound in a voice from the Voice tab, the way your "
                                 "mic sounds with it: a voice changer voice, an AI voice or "
@@ -304,15 +298,11 @@ class EffectsPanel(QObject):
         self.groups: list[tuple[QLabel, list[EffectRow]]] = []
         self.addon_hint = hint_label(_("Effects from add-on modules show up here too."))
         v.addWidget(self.addon_hint)
-        # Advanced: right after the effects that are on, a button to add one more
-        self.add_effect = QPushButton(_("Add effect"))
+        # Advanced puts this next to Reset effects above the scroll area.
+        self.add_effect = QPushButton(_("Add effect"), self.fx_page)
         icons.set_icon(self.add_effect, "plus", size=14)
         self.add_effect.setToolTip(_("Pick an effect to turn on"))
         self.add_effect.hide()
-        arow = QHBoxLayout()
-        arow.addWidget(self.add_effect)
-        arow.addStretch(1)
-        v.addLayout(arow)
         v.addStretch(1)
 
         self.load(fx or {})
@@ -1122,6 +1112,7 @@ class EditDialog(EditDialogParts, QDialog):
 
         def card(title: str = "") -> QVBoxLayout:
             c = QFrame()
+            c.setProperty("soundEditor", True)
             c.setObjectName("setcard")   # (its buttons and boxes keep their fill)
             v = QVBoxLayout(c)
             v.setContentsMargins(14, 12, 14, 14)
@@ -1172,6 +1163,9 @@ class EditDialog(EditDialogParts, QDialog):
         self.name.setCursorPosition(0)   # a long name shows its start; it scrolls in its box
         name_lbl.setBuddy(self.name)
         g.addWidget(self.name, 1, 1)
+        hotkey_label = QLabel(_("Hotkey"))
+        hotkey_label.setObjectName("muted")
+        g.addWidget(hotkey_label, 0, 2)
         # same name as another pad: allowed, but two "Airhorn"s are hard to tell apart
         self.name_hint = hint_label(_("⚠ Another sound already has this name."))
         self.name_hint.hide()
@@ -1182,7 +1176,7 @@ class EditDialog(EditDialogParts, QDialog):
 
         # Change picture ▾ (a file, a link, remove), then the colours; they wrap
         crow_w = QWidget()
-        crow = Flow(crow_w, gap=8)
+        crow = Flow(crow_w, gap=5)
         self.btn_picture = QPushButton(_("Change picture"))
         icons.set_icon(self.btn_picture, "image")
         pic_menu = QMenu(self.btn_picture)
@@ -1234,7 +1228,7 @@ class EditDialog(EditDialogParts, QDialog):
         self.custom_swatch.clicked.connect(self._pick_custom)
         self.swatch_group.addButton(self.custom_swatch)
         crow.addWidget(self.custom_swatch)
-        g.addWidget(crow_w, 3, 1)
+        g.addWidget(crow_w, 3, 1, 1, 2)
         self.picture_fetched.connect(self._on_picture_fetched)
 
         # where a downloaded sound came from (soundboard.sounds.sourceinfo), under them
@@ -1282,7 +1276,8 @@ class EditDialog(EditDialogParts, QDialog):
         self.loop.setChecked(meta.loop)
         prow_w = QWidget()
         prow = Flow(prow_w, gap=16)   # one line when it fits, labelled rows when not
-        prow.addWidget(labelled(_("Hotkey"), self.hk_btn, self.hk_clear))
+        hotkey_label.setBuddy(self.hk_btn)
+        g.addWidget(labelled("", self.hk_btn, self.hk_clear), 1, 2)
         prow.addWidget(labelled(_("On press"), self.mode))
         prow.addWidget(self.loop)
         play.addWidget(prow_w)
@@ -1355,6 +1350,7 @@ class EditDialog(EditDialogParts, QDialog):
         self.simple_speed = card(_("Speed & loudness"))
         fx_card = QFrame()
         fx_card.setObjectName("setcard")
+        fx_card.setProperty("soundEditor", True)
         self.simple_fx = QVBoxLayout(fx_card)
         self.simple_fx.setContentsMargins(14, 12, 14, 14)
         self.simple_fx.setSpacing(8)
@@ -1396,7 +1392,7 @@ class EditDialog(EditDialogParts, QDialog):
         self.summary = Summary(eff)
         self.summary.set_sound(meta)
         self.bun = bunacts.EditBunny()
-        self.bun.set_height(MASCOT)      # (the shared frame's header size)
+        self.bun.set_height(44)
         self._head.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
         words = QVBoxLayout()
         words.setContentsMargins(0, 0, 0, 0)
@@ -1408,7 +1404,7 @@ class EditDialog(EditDialogParts, QDialog):
         words.addWidget(self.summary)
         words.addStretch(1)
         self._head.addLayout(words, 1)
-        self._head.addWidget(self.switch, 0, Qt.AlignmentFlag.AlignTop)
+        self._head.addWidget(self.switch, 0, Qt.AlignmentFlag.AlignVCenter)
         self.simple.setWidget(basics)
         self._place(False)
         self._more_note()
@@ -1528,7 +1524,7 @@ class EditDialog(EditDialogParts, QDialog):
             self.effects_reset.emit()
         self.btn_reset.clicked.connect(reset_all)
         from soundboard.ui.kit.glow import Halo
-        self._reset_glow = Halo(self.btn_reset)   # lit while there's anything to reset
+        self._reset_glow = Halo(self.btn_reset, pad=5)   # lit while there's anything to reset
         self._fx_head.addWidget(self._reset_glow)
         self.effects.changed.connect(self._light_reset)
         self._light_reset()
@@ -1841,7 +1837,6 @@ class EditDialog(EditDialogParts, QDialog):
             adv.top.insertWidget(0, self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
         else:
             self._head.insertWidget(0, self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.bun.set_height(MASCOT)
         self.bun.show()
 
     def set_player(self, player: QWidget):

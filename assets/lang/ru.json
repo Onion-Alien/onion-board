@@ -36,7 +36,6 @@
   "Audio activity: green is signal, amber is loud, red is near clipping": "Активность звука: зелёный значит сигнал, жёлтый громко, красный почти хрип",
   "Back to 1x, no pitch change and no effects": "Вернуть 1x, без смены тона и без эффектов",
   "Back to my sounds": "Назад к моим звукам",
-  "Back to the original sound (the trim stays)": "Вернуть исходный звук (обрезка останется)",
   "Back to “{shown}” ({exe} closed)": "Снова «{shown}» ({exe} закрыт)",
   "Backup": "Копия",
   "Bottom left": "Внизу слева",
@@ -4566,13 +4565,9 @@
   "Save what you have now into “{name}”": "Сохранить текущие настройки в «{name}»",
   "Update “{name}”": "Обновить «{name}»",
   "Update, reset or save as a new preset": "Обновить, сбросить или сохранить как новый пресет",
-  "Add splices": "Добавить фрагменты",
-  "Click where a part starts, then where it ends. Each part is a splice. Esc lets go of a half-made one.": "Нажми, где часть начинается, потом где заканчивается. Каждая часть — фрагмент. Esc отменяет недоделанный.",
   "Combine splices": "Склеить фрагменты",
   "Combine splices makes the sound play them back to back, 1 first.": "«Склеить фрагменты» — звук играет их подряд, начиная с 1.",
   "Combined: the sound plays them back to back, 1 first.": "Склеено: звук играет их подряд, начиная с 1.",
-  "Each splice's times, play or remove one, combine them": "Время каждого фрагмента, проиграть или убрать один, склеить",
-  "No splices yet. Turn on Add splices, then click where a part starts and where it ends.": "Фрагментов пока нет. Включи «Добавить фрагменты» и нажми, где часть начинается и где заканчивается.",
   "Play splice {n}": "Проиграть фрагмент {n}",
   "Play the sound as before: the splices stay marked": "Играть звук как раньше: фрагменты остаются отмеченными",
   "Remove splice {n}": "Убрать фрагмент {n}",
@@ -5631,7 +5626,6 @@
   "Sections": "Разделы",
   "The fades are the ends of the volume line on the waveform: drag its points there for more.": "Нарастание и затухание — это концы линии громкости на волне: перетаскивай там её точки, чтобы сделать больше.",
   "The settings in the other sections change only this part": "Настройки в других разделах меняют только эту часть",
-  "Turn on Add splices above the waveform, then click where a part starts and where it ends. Each part is a splice.": "Включи «Добавить фрагменты» над волной, потом нажми, где часть начинается и где заканчивается. Каждая часть — фрагмент.",
   "{name} {seconds} s": "{name} {seconds} с",
   "About {size} MB, from this project's GitHub page": "Около {size} МБ, со страницы этого проекта на GitHub",
   "All languages": "Все языки",
@@ -6003,5 +5997,7 @@
   "Save edited copies on disk?": "Сохранять изменённые копии на диске?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Сохранять обрезку и эффекты в новом WAV рядом с оригиналом. Оригинал остаётся без изменений.",
   "This applies to all sounds. Change it in Settings → Storage.": "Для всех звуков. Изменить можно в разделе Настройки → Хранилище.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Выбери одну клавишу, например F8. Если зажать Ctrl, Alt, Shift или Windows, это помешает набору текста."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Выбери одну клавишу, например F8. Если зажать Ctrl, Alt, Shift или Windows, это помешает набору текста.",
+  "Drag across the waveform to select a splice.": "Проведи мышью по волне, чтобы выделить фрагмент.",
+  "Make splice": "Создать фрагмент"
 }
