@@ -5769,5 +5769,7 @@
   "Save edited copies on disk?": "編集したコピーをディスクに保存しますか？",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "トリミングとエフェクトを反映した新しい WAV を元のファイルと同じ場所に保存します。元のファイルは変わりません。",
   "This applies to all sounds. Change it in Settings → Storage.": "すべてのサウンドに適用されます。設定 → ストレージで変更できます。",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 などのキーを 1 つ使ってください。Ctrl、Alt、Shift、Windows を押し続けると文字入力に影響します。"
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8 などのキーを 1 つ使ってください。Ctrl、Alt、Shift、Windows を押し続けると文字入力に影響します。",
+  "Others": "ほかの人",
+  "Preview privately": "自分だけで試聴"
 }

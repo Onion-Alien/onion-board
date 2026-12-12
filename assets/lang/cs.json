@@ -6003,5 +6003,7 @@
   "Save edited copies on disk?": "Ukládat upravené kopie na disk?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Uloží ořez a efekty jako nový WAV vedle originálu. Originál zůstane beze změny.",
   "This applies to all sounds. Change it in Settings → Storage.": "Platí pro všechny zvuky. Změň v Nastavení → Úložiště.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Použij jednu klávesu, třeba F8. Držení Ctrl, Alt, Shift nebo Windows ovlivňuje psaní."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Použij jednu klávesu, třeba F8. Držení Ctrl, Alt, Shift nebo Windows ovlivňuje psaní.",
+  "Others": "Ostatní",
+  "Preview privately": "Poslechnout soukromě"
 }

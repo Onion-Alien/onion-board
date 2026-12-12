@@ -5886,5 +5886,7 @@
   "Save edited copies on disk?": "Tallenna muokatut kopiot levylle?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Tallenna rajaus ja tehosteet uutena WAV-tiedostona alkuperäisen viereen. Alkuperäinen ei muutu.",
   "This applies to all sounds. Change it in Settings → Storage.": "Koskee kaikkia ääniä. Muuta kohdassa Asetukset → Tallennustila.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Käytä yhtä näppäintä, kuten F8. Ctrl-, Alt-, Vaihto- tai Windows-näppäimen pitäminen pohjassa haittaa kirjoittamista."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Käytä yhtä näppäintä, kuten F8. Ctrl-, Alt-, Vaihto- tai Windows-näppäimen pitäminen pohjassa haittaa kirjoittamista.",
+  "Others": "Muut",
+  "Preview privately": "Kuuntele itse"
 }

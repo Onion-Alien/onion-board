@@ -340,6 +340,9 @@ class EngineNative:
                 return 0.0
             if mode == "sent" and "main" in v.data:
                 return 0.0
+            # Mic check reproduces the outgoing mix, including its pad volume.
+            if mode != "hear" and v.mon_gain is not None:
+                return v.mon_gain
             if mode == "hear" and d is not None and d.lowcut:
                 return float(v.gain) * v.makeup(d.lowcut)
             return float(v.gain)

@@ -5886,5 +5886,7 @@
   "Save edited copies on disk?": "Gem redigerede kopier på disken?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Gem klip og effekter som en ny WAV ved siden af originalen. Originalen ændres ikke.",
   "This applies to all sounds. Change it in Settings → Storage.": "Gælder alle lyde. Skift i Indstillinger → Lagring.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Brug én tast som F8. Det påvirker din indtastning at holde Ctrl, Alt, Shift eller Windows nede."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Brug én tast som F8. Det påvirker din indtastning at holde Ctrl, Alt, Shift eller Windows nede.",
+  "Others": "Andre",
+  "Preview privately": "Lyt privat"
 }

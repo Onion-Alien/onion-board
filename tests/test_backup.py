@@ -33,6 +33,7 @@ def board(app_dir):
     img.fill(QColor("#ff0000"))
     assert img.save(str(pic))
     sounds = [SoundMeta(id="s0", name="Air horn", file=str(a), hotkey="f1", volume=1.5,
+                        headphone_volume=0.35,
                         fx={"speed": 1.5, "start": 0.05}, tags=["Memes"],
                         fingerprint=library.fingerprint(str(a))),
               SoundMeta(id="s1", name="Boom", file=str(b), image=str(pic), color="#13ce66",
@@ -79,6 +80,7 @@ def test_board_round_trips_into_a_fresh_library(board, tmp_path, app_dir, monkey
     assert [m.name for m in res.sounds] == ["Air horn", "Boom"] and not res.failed
     a, b = res.sounds
     assert a.id not in ("s0", "s1") and a.id != b.id
+    assert a.headphone_volume == 0.35
     assert a.hotkey == "f1" and a.volume == 1.5 and a.fx["speed"] == 1.5
     assert a.tags == ["Memes"] and b.tags == ["Memes", "Game"] and b.color == "#13ce66"
     for m in res.sounds:
@@ -123,6 +125,7 @@ def test_single_sound_zip_and_folder_import(app_dir, tmp_path):
         z.write(folder / "sound.json", "sound.json")
     res = backup.install(backup.read(zp), set())
     (m,) = res.sounds
+    assert m.headphone_volume == 0.5
     assert m.name == "Bruh" and m.volume == 0.5 and m.tags == ["Memes"] and m.fingerprint
 
 

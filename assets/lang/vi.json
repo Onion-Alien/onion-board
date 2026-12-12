@@ -5769,5 +5769,7 @@
   "Save edited copies on disk?": "Lưu bản đã chỉnh sửa vào ổ đĩa?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Lưu đoạn cắt và hiệu ứng thành tệp WAV mới cạnh bản gốc. Bản gốc không thay đổi.",
   "This applies to all sounds. Change it in Settings → Storage.": "Áp dụng cho mọi âm thanh. Đổi trong Cài đặt → Lưu trữ.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Dùng một phím như F8. Giữ Ctrl, Alt, Shift hoặc Windows sẽ ảnh hưởng đến việc gõ chữ."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Dùng một phím như F8. Giữ Ctrl, Alt, Shift hoặc Windows sẽ ảnh hưởng đến việc gõ chữ.",
+  "Others": "Người khác",
+  "Preview privately": "Nghe thử riêng"
 }

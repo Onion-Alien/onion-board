@@ -5769,5 +5769,7 @@
   "Save edited copies on disk?": "편집한 사본을 디스크에 저장할까요?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "자르기와 효과를 적용한 새 WAV 파일을 원본 옆에 저장합니다. 원본은 그대로 유지됩니다.",
   "This applies to all sounds. Change it in Settings → Storage.": "모든 소리에 적용됩니다. 설정 → 저장 공간에서 변경하세요.",
-  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8처럼 키 하나만 사용하세요. Ctrl, Alt, Shift 또는 Windows 키를 누르고 있으면 입력에 영향을 줍니다."
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "F8처럼 키 하나만 사용하세요. Ctrl, Alt, Shift 또는 Windows 키를 누르고 있으면 입력에 영향을 줍니다.",
+  "Others": "다른 사람",
+  "Preview privately": "나만 미리 듣기"
 }

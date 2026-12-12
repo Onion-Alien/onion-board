@@ -76,6 +76,8 @@ class PlaybackControl(Controller):
         self._wanted: dict[str, float] = {}   # sid -> when it was pressed while still loading
         self._wanted_now: dict[str, bool] = {}   # ... and whether that was play(now=True)
         self._wanted_seek: set[str] = set()   # ... by ▶ after a drag on the seek bar
+        self._pad_preview: str | None = None
+        self._preview_wait = 0.0
         self._preview_gen = 0            # newest effects preview (older renders are dropped)
         self._preview_done = None         # its done(ok) callback while it renders
         # what each sound's preview plays: (its effects, the share of the whole it starts
@@ -182,7 +184,8 @@ class PlaybackControl(Controller):
         self.select(sid)
         self._last_sid = sid
         mw.cachectl.used(sid)
-        v = mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeats(sid, start=True),
+        v = mw.engine.play(sid, data, mw.gain_for(m), mon_gain=mw.gain_for(m, m.headphone_volume),
+                             loop=m.loop or self.repeats(sid, start=True),
                              mode=self.press_mode(m),
                              fade_in=0.0 if lined(m) else m.fade_in, fade_out=m.fade_out,
                              line=m.volume_line or None,
@@ -443,11 +446,12 @@ class PlaybackControl(Controller):
         m, data = mw.meta(sid), mw.audio.get(sid)
         if m and data is not None:
             frac = 0.0 if mw.start_frac >= 0.995 else mw.start_frac
-            mw.engine.play(sid, data, mw.gain_for(m), loop=m.loop or self.repeats(sid, start=True),
+            mw.engine.play(sid, data, mw.gain_for(m), mon_gain=mw.gain_for(m, m.headphone_volume),
+                           loop=m.loop or self.repeats(sid, start=True),
                            mode="restart", start=frac,
                            fade_in=m.fade_in if frac == 0 and not lined(m) else 0.0,
-                           fade_out=m.fade_out,
-                           line=m.volume_line or None)
+                           fade_out=m.fade_out, line=m.volume_line or None,
+                           only=("main", "obs") if m.only_them else None)
             mw.tickctl._wake()
         elif m and sid in mw.cachectl.sleeping:   # a long one asleep: read in, then it plays
             self.play(sid)
@@ -569,6 +573,37 @@ class PlaybackControl(Controller):
                   "sent to its voice" if found else "not playing: ▶ starts there")
         if not found:
             mw.start_frac = frac   # not playing: ▶ will start from here
+
+    def previewing_pad(self, sid: str) -> bool:
+        return self._pad_preview == sid and (
+            time.monotonic() < self._preview_wait or
+            self.mw.engine.state(sid + ":pad:preview") is not None)
+
+    def preview_pad(self, sid: str, *, stop=False):
+        """Listen to one saved pad without changing normal playback or its queue."""
+        mw = self.mw
+        if self._pad_preview is not None:
+            mw.engine.stop(self._pad_preview + ":pad:preview")
+        self._pad_preview = None
+        self._preview_wait = 0.0
+        m = mw.meta(sid)
+        if stop or m is None:
+            return
+        data = mw.audio.get(sid)
+        if data is None:
+            self._pad_preview = sid
+            self._preview_wait = time.monotonic() + WANTED_S
+            mw.cachectl.wake(sid)
+            mw.toast(_("“{name}” is still loading…", name=html.escape(m.name)), "warn")
+            return
+        v = mw.engine.play(sid + ":pad:preview", data, mw.gain_for(m, m.headphone_volume),
+                           preview=True, fade_in=0.0 if lined(m) else m.fade_in,
+                           fade_out=m.fade_out, line=m.volume_line or None)
+        if v is None:
+            mw.toast(_("No headphones to play it in: pick them on the Setup tab."), "warn")
+            return
+        self._pad_preview = sid
+        mw.tickctl._wake()
 
     def preview(self, sid, volume=None, fx=None, fades=None, done=None, at: float = 0.0,
                 quiet: bool = False) -> str:
@@ -754,6 +789,8 @@ class PlaybackControl(Controller):
     def loaded(self, sid: str):
         """A sound finished loading: play it if it was pressed while it loaded, and
         not too long ago (a press from long before would come as a surprise)."""
+        if self._pad_preview == sid and time.monotonic() < self._preview_wait:
+            self.preview_pad(sid)
         t = self._wanted.pop(sid, None)
         now = self._wanted_now.pop(sid, False)   # (a queue's next one: no queueing again)
         seek = sid in self._wanted_seek
@@ -773,6 +810,8 @@ class PlaybackControl(Controller):
 
     def stop_all(self):
         mw = self.mw
+        self._pad_preview = None
+        self._preview_wait = 0.0
         self._wanted.clear()
         self._wanted_now.clear()
         self._wanted_seek.clear()
