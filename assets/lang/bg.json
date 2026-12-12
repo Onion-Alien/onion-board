@@ -5885,5 +5885,6 @@
   "Save edited copies on disk": "Запазвай редактирани копия на диска",
   "Save edited copies on disk?": "Запазвай редактирани копия на диска?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Запазва изрязването и ефектите в нов WAV до оригинала. Оригиналът не се променя.",
-  "This applies to all sounds. Change it in Settings → Storage.": "Важи за всички звуци. Промени в Настройки → Съхранение."
+  "This applies to all sounds. Change it in Settings → Storage.": "Важи за всички звуци. Промени в Настройки → Съхранение.",
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Избери един клавиш като F8. Задържането на Ctrl, Alt, Shift или Windows пречи на писането."
 }

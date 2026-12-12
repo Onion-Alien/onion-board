@@ -5885,5 +5885,6 @@
   "Save edited copies on disk": "Αποθήκευση επεξεργασμένων αντιγράφων στον δίσκο",
   "Save edited copies on disk?": "Αποθήκευση επεξεργασμένων αντιγράφων στον δίσκο;",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Αποθήκευση περικοπών και εφέ σε νέο WAV δίπλα στο πρωτότυπο. Το πρωτότυπο μένει ανέπαφο.",
-  "This applies to all sounds. Change it in Settings → Storage.": "Ισχύει για όλους τους ήχους. Άλλαξέ το στις Ρυθμίσεις → Χώρος αποθήκευσης."
+  "This applies to all sounds. Change it in Settings → Storage.": "Ισχύει για όλους τους ήχους. Άλλαξέ το στις Ρυθμίσεις → Χώρος αποθήκευσης.",
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Χρησιμοποίησε ένα πλήκτρο όπως το F8. Αν κρατάς πατημένο το Ctrl, Alt, Shift ή Windows, επηρεάζεται η πληκτρολόγηση."
 }

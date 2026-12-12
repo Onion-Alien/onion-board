@@ -5768,5 +5768,6 @@
   "Save edited copies on disk": "บันทึกสำเนาที่แก้ไขลงดิสก์",
   "Save edited copies on disk?": "บันทึกสำเนาที่แก้ไขลงดิสก์?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "บันทึกเสียงที่ตัดและใส่เอฟเฟกต์เป็นไฟล์ WAV ใหม่ข้างต้นฉบับ โดยไม่เปลี่ยนต้นฉบับ",
-  "This applies to all sounds. Change it in Settings → Storage.": "ใช้กับทุกเสียง เปลี่ยนได้ที่การตั้งค่า → พื้นที่เก็บข้อมูล"
+  "This applies to all sounds. Change it in Settings → Storage.": "ใช้กับทุกเสียง เปลี่ยนได้ที่การตั้งค่า → พื้นที่เก็บข้อมูล",
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "ใช้ปุ่มเดียว เช่น F8 การกด Ctrl, Alt, Shift หรือ Windows ค้างไว้จะมีผลต่อการพิมพ์"
 }

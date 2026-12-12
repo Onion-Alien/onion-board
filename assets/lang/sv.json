@@ -5885,5 +5885,6 @@
   "Save edited copies on disk": "Spara redigerade kopior på disken",
   "Save edited copies on disk?": "Spara redigerade kopior på disken?",
   "Save trims and effects as a new WAV next to the original. The original stays unchanged.": "Spara klipp och effekter som en ny WAV bredvid originalet. Originalet ändras inte.",
-  "This applies to all sounds. Change it in Settings → Storage.": "Gäller alla ljud. Ändra i Inställningar → Lagring."
+  "This applies to all sounds. Change it in Settings → Storage.": "Gäller alla ljud. Ändra i Inställningar → Lagring.",
+  "Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.": "Använd en enda tangent som F8. Att hålla ned Ctrl, Alt, Skift eller Windows påverkar vad du skriver."
 }
