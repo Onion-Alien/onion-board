@@ -40,6 +40,9 @@ HELPER_RETRY_S = 60.0   # a mic helper check that failed is tried again after th
 # goes missing on mics nobody here could test (a headset brand's own effect on the mic)
 # decides whether the card's Repair and the cut-off app's toast are switched on.
 PROBE_SHOWS = False
+# The probe is as quiet as a room, so a song going out to others at the same time drowns
+# it (it scores like "not there"). While one plays the probe waits, trying again after:
+PROBE_WAIT_S = 3.0
 
 
 class MicControl(Controller):
@@ -72,6 +75,7 @@ class MicControl(Controller):
     _alive_before: frozenset = frozenset()   # other mics with sound before the set-up
     _probe_due = False      # a set-up worked: probe_mic once it's running
     _probing = False
+    _probe_waiting = False  # a sound was playing: probe_mic is tried again (PROBE_WAIT_S)
     _probe_missing = False  # the probe didn't come out of the mic: the card says so
 
     def __init__(self, mw: MainWindow):
@@ -360,17 +364,24 @@ class MicControl(Controller):
         """Once a set-up works (statuscontrol, the card turned green): the board plays
         micprobe's probe into the mic only (never into your own headphones) and listens
         to the mic and the other mics that had sound before (micprobe.check). Not when
-        the sounds aren't sent at all (muted, voice only): nothing to find then."""
+        the sounds aren't sent at all (muted, voice only): nothing to find then. Not
+        while a sound plays to others either: it would drown the probe (PROBE_WAIT_S)."""
         mw = self.mw
         e = mw.engine
-        if not self._probe_due or self._probing or mw._attaching:
+        if not self._probe_due or self._probing or self._probe_waiting or mw._attaching:
             return
-        self._probe_due = False
         guid = directmic.endpoint_for(mw.cfg.mic_device)
         if (not guid or mw.cfg.route != "mic" or e.main_stream is None or not e.sending
                 or e.mic_only() or e.sound_vol <= 0.05):
+            self._probe_due = False
             log.info("mic probe skipped (nothing sent to others now)")
             return
+        if e.any_playing():
+            log.debug("mic probe waits: a sound is playing to others")
+            self._probe_waiting = True
+            QTimer.singleShot(int(PROBE_WAIT_S * 1000), mw, self._probe_again)
+            return
+        self._probe_due = False
         self._probing = True
         data = micprobe.probe()
         gain = min(1.0 / e.sound_vol, 10.0)   # the sounds' volume to others: undone
@@ -380,12 +391,24 @@ class MicControl(Controller):
             e.play("__probe__", data, gain, mode="restart", src_rate=micprobe.SR,
                    only="main")
 
+        def drowned(res):
+            # a sound started meanwhile and may have drowned the probe: can't tell
+            if res.real is False and e.any_playing():
+                log.info("mic probe: a sound started meanwhile, so it can't tell")
+                res.real = None
+            return res
+
         def work():
-            res = micprobe.check(play, guid, before)
+            res = drowned(micprobe.check(play, guid, before))
             if res.real is False:   # once more: a word said right then can hide it
-                res = micprobe.check(play, guid, before)
+                res = drowned(micprobe.check(play, guid, before))
             return res
         worker.run(work, mw.mic_probed, "mic-probe", error=lambda err: None, owner=mw)
+
+    def _probe_again(self):
+        self._probe_waiting = False
+        if not self.mw._shut_down:
+            self.probe_mic()
 
     def _mic_probed(self, res):
         mw = self.mw

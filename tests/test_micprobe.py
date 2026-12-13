@@ -210,6 +210,68 @@ def test_the_probe_runs_once_after_a_set_up_into_the_mic_only(window, monkeypatc
         w.engine.main_stream = None
 
 
+def test_a_song_playing_meanwhile_drowns_the_probe():
+    """Why the probe waits for quiet: a sound going out to others at a normal level
+    (here -20 dBFS) buries the room-quiet probe, which then scores like "not there"."""
+    rec = _with_probe(_room(mp.RECORD_S, -65), int(mp.LEAD_S * mp.SR))
+    assert mp.score(rec) >= mp.FOUND
+    song = _room(mp.RECORD_S, -20, seed=5)
+    assert mp.score(rec + song) < mp.FOUND
+
+
+def test_the_probe_waits_while_a_sound_plays_to_others(window, monkeypatch):  # noqa: F811
+    """A song still playing after the set-up: no probe yet (it would read as missing),
+    tried again every PROBE_WAIT_S, and run once the song is over."""
+    from soundboard.ui.window import miccontrol
+    w = window
+    _on_the_mic(w, monkeypatch)
+    runs, timers = [], []
+    playing = [True]
+    monkeypatch.setattr(w.engine, "play", lambda *a, **k: None)
+    monkeypatch.setattr(w.engine, "any_playing", lambda: playing[0])
+    monkeypatch.setattr(miccontrol.QTimer, "singleShot",
+                        lambda ms, owner, fn: timers.append((ms, fn)))
+    monkeypatch.setattr(miccontrol.worker, "run", lambda fn, sig, name, **k: runs.append(name))
+    w.engine.main_stream = object()
+    try:
+        w.micctl._probe_due = True
+        w.micctl.probe_mic()
+        w.micctl.probe_mic()                # (a status update meanwhile: one timer)
+        assert runs == [] and w.micctl._probe_due
+        (ms, again), = timers
+        assert ms == miccontrol.PROBE_WAIT_S * 1000
+        again()                             # still playing: waits on
+        assert runs == [] and len(timers) == 2
+        playing[0] = False
+        timers[-1][1]()
+        assert runs == ["mic-probe"] and not w.micctl._probe_due
+    finally:
+        w.engine.main_stream = None
+
+
+def test_a_sound_started_during_the_probe_makes_it_unsure(window, monkeypatch):  # noqa: F811
+    """Not found while a sound went out meanwhile: "can't tell", never "missing"."""
+    from soundboard.ui.window import miccontrol
+    w = window
+    _on_the_mic(w, monkeypatch)
+    playing, got = [False], []
+    monkeypatch.setattr(w.engine, "any_playing", lambda: playing[0])
+
+    def check(play, real, others):
+        playing[0] = True                   # pressed while the probe was recorded
+        return mp.Result(False, scores={REAL: 6.4})
+    monkeypatch.setattr(mp, "check", check)
+    monkeypatch.setattr(miccontrol.worker, "run", lambda fn, sig, name, **k: got.append(fn()))
+    w.engine.main_stream = object()
+    try:
+        w.micctl._probe_due = True
+        w.micctl.probe_mic()
+        (res,), = [got]
+        assert res.real is None
+    finally:
+        w.engine.main_stream = None
+
+
 @pytest.mark.parametrize("why", ["muted", "voice only", "no sounds volume"])
 def test_no_probe_when_nothing_goes_to_others(window, monkeypatch, why):  # noqa: F811
     from soundboard.ui.window import miccontrol
