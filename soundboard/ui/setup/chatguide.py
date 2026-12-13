@@ -369,9 +369,9 @@ def result_html(res: dict, vm: str, kept: bool = False) -> str:
             "<b>Studio</b> (or <b>Noise Suppression</b> to <b>None</b>)."),
         "gate": _(
             "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch "
-            "<b>Input Mode</b> to <b>Push to Talk</b> and turn on <b>Auto push-to-talk</b> "
-            "(Settings → Hotkeys), or turn off <b>Automatically determine input "
-            "sensitivity</b> and set the slider to about -65 dB."),
+            "<b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, "
+            "or turn off <b>Automatically determine input sensitivity</b> and set the slider "
+            "to about -65 dB."),
         "agc": _(
             "<b>Automatic gain control is pumping your volume.</b> Turn off <b>Automatic "
             "Gain Control</b> and <b>Echo Cancellation</b> (Input Profile <b>Custom</b>, not "
@@ -822,9 +822,8 @@ class DiscordGuide(QDialog):
               "<br><span style='font-size:9pt'>No Input Profile in your Discord? Set "
               "<b>Noise Suppression</b> to <b>None</b> and turn off <b>Echo "
               "Cancellation</b> and <b>Automatic Gain Control</b>.</span>"),
-            _("<b>Input Mode</b>: <b>Push to Talk</b> works best (set the same key under "
-              "Settings → Hotkeys → Auto push-to-talk and Onion Board holds it for you "
-              "while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically "
+            _("<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a "
+              "sound plays). On <b>Voice Activity</b>, turn off <b>Automatically "
               "determine input sensitivity</b> and set the slider to about -65 dB, "
               "or Discord keeps cutting your sounds out, loud ones too."),
             clean_mic_tip(mw),
@@ -854,9 +853,6 @@ class DiscordGuide(QDialog):
             DISCORD_VOICE_URL, opn, self, opened=_("✓ Opened Discord"),
             failed=_("Couldn't open Discord: is it installed? Open it yourself: ⚙ User "
                      "Settings → Voice & Video. The link was")))
-        ptt = QPushButton(_("Auto push-to-talk"))
-        icons.set_icon(ptt, "keyboard")
-        ptt.clicked.connect(lambda: mw.setctl.open_settings("hotkeys"))
         # Bun does it all: the same as every other Discord button (DiscordSetUp)
         auto = self.btn_auto = QPushButton(_("Set it up for me"))
         icons.set_icon(auto, "star")
@@ -865,7 +861,7 @@ class DiscordGuide(QDialog):
         # (the guide stays: on the cable its Input Device step is still to do, and its
         # live list ticks the settings off as Bun changes them)
         auto.clicked.connect(lambda: set_up_discord(mw, self, then=lambda: None))
-        actions(f, _copy_mic(self, vm, kept), opn, ptt, auto)
+        actions(f, _copy_mic(self, vm, kept), opn, auto)
         self.btn_check = f.add_button(_("Check Discord"), primary=True)
         self.btn_check.clicked.connect(self.check)
         f.add_button(_("Done")).clicked.connect(self.accept)
@@ -986,20 +982,15 @@ class GameGuide(QDialog):
               "clarity</b> or <b>automatic gain</b>. The AI denoisers (VRChat, Minecraft's "
               "Simple Voice Chat) wipe out music almost completely."),
             clean_mic_tip(mw),
-            _("<b>Push to talk</b> instead of open mic or voice activation, with the same key "
-              "under <b>Settings → Hotkeys → Auto push-to-talk</b>: voice activation cuts the "
-              "quiet parts of sounds, and some games send only speech on it, never music. "
-              "Some games' anti-cheat ignores keys other programs press: if your mic doesn't "
-              "open for a sound, <b>hold your push-to-talk key yourself</b> while it plays."),
+            _("<b>Push to talk</b> instead of open mic or voice activation, and hold your key "
+              "while a sound plays: voice activation cuts the quiet parts of sounds, and some "
+              "games send only speech on it, never music."),
             _("On the Setup tab, set <b>Who's listening</b> to <b>Game</b>. While the game is "
               "open it recognises Vivox and Unity voice chat and shapes your sounds for it by "
               "itself. For <b>Steam voice</b> (CS2, Dota 2), <b>Epic Online Services</b> "
               "(Fortnite) or <b>Low bandwidth</b> (older and console titles), choose "
               "<b>Advanced</b> and pick it.")))
-        ptt = QPushButton(_("Auto push-to-talk"))
-        icons.set_icon(ptt, "keyboard")
-        ptt.clicked.connect(lambda: mw.setctl.open_settings("hotkeys"))
-        actions(f, _copy_mic(self, vm, kept), ptt)
+        actions(f, _copy_mic(self, vm, kept))
         f.add_button(_("Done"), primary=True).clicked.connect(self.accept)
 
 

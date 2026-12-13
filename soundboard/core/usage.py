@@ -498,8 +498,6 @@ def features_now(cfg) -> list[str]:
         out.append("hotkeys-share-off")
     if cfg.voice_hotkeys:
         out.append("voice-hotkeys")
-    if cfg.ptt_key:
-        out.append("auto-ptt")
     if not cfg.voice_level:
         out.append("voice-leveler-off")
     voices = [(getattr(m, "fx", None) or {}).get("voice") for m in cfg.sounds]

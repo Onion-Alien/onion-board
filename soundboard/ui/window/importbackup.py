@@ -376,14 +376,12 @@ class BackupImport(_Ctl):
 
     def _settle_hotkeys(self, incoming: list[SoundMeta], name: str):
         """Hotkeys coming in with a pack that are already in use. Ones a sound here has:
-        ask whether the pack's sounds take them. App-wide keys, category keys and
-        push-to-talk always stay where they are. Whatever's still taken is cleared on
+        ask whether the pack's sounds take them. App-wide keys and category keys
+        always stay where they are. Whatever's still taken is cleared on
         the incoming sound (and a key twice in the pack goes to the first)."""
         mw = self.mw
         taken = {getattr(mw.cfg, a) for a, *__ in HOTKEY_ACTIONS if getattr(mw.cfg, a)}
         taken |= {k for k in mw.cfg.category_hotkeys.values() if k}
-        if mw.cfg.ptt_key:   # pressed by us for the game: never a sound's hotkey
-            taken.add(mw.cfg.ptt_key)
         ids = {m.id for m in incoming}
         mine = {o.hotkey: o for o in mw.cfg.sounds if o.hotkey and o.id not in ids}
         clashes, seen = [], set(taken)

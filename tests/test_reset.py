@@ -25,7 +25,7 @@ def _board(app_dir) -> Config:
                                 hotkey="f5" if sid == "a1" else "", tags=["Memes"]))
     cfg = Config(sounds=sounds, categories=["Memes"], theme="Neon", live_tab_green=True,
                  stop_hotkey="f9", random_hotkey="f10", main_device="Cable",
-                 setup_done=True, apps={"game.exe": {"vol": 0.5}}, ptt_key="v",
+                 setup_done=True, apps={"game.exe": {"vol": 0.5}},
                  radio={"favorites": [{"name": "Jazz"}], "vol": 0.3})
     assert cfg.save()
     return cfg
@@ -41,7 +41,7 @@ def test_settings_reset_keeps_sounds_devices_hotkeys_and_radio_favourites(app_di
     _board(app_dir)
     note, cfg = _run([reset.SETTINGS])
     assert "Settings" in note and "Restore points" in note
-    assert cfg.theme == Config().theme and not cfg.live_tab_green and cfg.ptt_key == "v"
+    assert cfg.theme == Config().theme and not cfg.live_tab_green
     assert [m.id for m in cfg.sounds] == ["a1", "b2"] and cfg.categories == ["Memes"]
     assert cfg.main_device == "Cable" and cfg.setup_done
     assert cfg.stop_hotkey == "f9" and cfg.apps
@@ -84,7 +84,7 @@ def test_a_restore_point_never_keeps_or_brings_back_keys(app_dir):
 def test_hotkeys_reset_and_sound_hotkeys(app_dir):
     _board(app_dir)
     _, cfg = _run([reset.HOTKEYS])
-    assert cfg.stop_hotkey == "ctrl+alt+s" and cfg.random_hotkey == "" and cfg.ptt_key == ""
+    assert cfg.stop_hotkey == "ctrl+alt+s" and cfg.random_hotkey == ""
     assert cfg.sounds[0].hotkey == "f5" and cfg.theme == "Neon"
     _, cfg = _run([reset.SOUND_KEYS])
     assert all(m.hotkey == "" for m in cfg.sounds)

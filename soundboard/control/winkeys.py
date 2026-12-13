@@ -16,14 +16,12 @@ game (the overlay's number keys while it's open) are still taken with RegisterHo
 """
 from __future__ import annotations
 
-import atexit
 import ctypes
 import ctypes.wintypes as wt
 import html
 import logging
 import os
 import threading
-import time
 
 from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QKeyEvent
@@ -124,14 +122,6 @@ def parse(combo: str) -> tuple[int, int] | None:
 
 MAX_COMBO = 80   # "ctrl+alt+shift+windows+play/pause media" is 39; a MIDI pad's name fits too
 MOUSE_VKS = {0x01, 0x02, 0x04, 0x05, 0x06}
-# the mouse's side (thumb) buttons: only auto push-to-talk takes one (check(mouse=True)),
-# as it presses the key for the game; Windows has no hotkey for a mouse button
-MOUSE_BUTTONS = {"mouse 4": 0x05, "mouse 5": 0x06}
-
-
-def mouse_button(combo: str) -> int | None:
-    """'mouse 4' -> 0x05 (VK_XBUTTON1), 'mouse 5' -> 0x06; None for anything else."""
-    return MOUSE_BUTTONS.get(combo.strip().lower()) if isinstance(combo, str) else None
 
 
 def _split(combo: str) -> list[str]:
@@ -142,19 +132,13 @@ def _split(combo: str) -> list[str]:
     return parts
 
 
-def check(combo: str, mouse: bool = False) -> tuple[str, str]:
+def check(combo: str) -> tuple[str, str]:
     """Can `combo` ever fire? (the combo as saved, "") if so, else ("", why) with the
     reason in plain words (HTML-escaped, for a toast). One key plus any of Ctrl, Alt,
-    Shift and Windows, each once; or a MIDI pad. For auto push-to-talk
-    (`mouse`), a single key or a mouse side button.
+    Shift and Windows, each once; or a MIDI pad.
     Everywhere a hotkey is set goes through this, so text no keyboard can send is never
     saved and shown as working."""
     combo = combo if isinstance(combo, str) else ""
-    if mouse_button(combo) is not None:
-        if mouse:
-            return combo.strip().lower(), ""
-        return "", _("A mouse button can only be the auto push-to-talk key: pick a key "
-                     "for this one.")
     if midi.is_midi(combo):
         if len(combo) <= MAX_COMBO and midi.parse(combo) is not None:
             return combo, ""
@@ -189,9 +173,6 @@ def check(combo: str, mouse: bool = False) -> tuple[str, str]:
             return "", _("“{key}” isn't a key on a keyboard, so that hotkey could never be "
                          "pressed.", key=html.escape(key))
         keys.append(p)
-    # Auto push-to-talk holds the entire combo system-wide throughout playback.
-    if mouse and mods:
-        return "", _("Use one key like F8. Holding Ctrl, Alt, Shift or Windows affects typing.")
     if not keys:
         return "", _("{mod} alone can't be a hotkey: add a key, like {mod}+1.",
                      mod="+".join(m.title() for m in mods))
@@ -803,22 +784,9 @@ def key_input(vk: int, up: bool) -> _INPUT:
     return inp
 
 
-def mouse_input(vk: int, up: bool) -> _INPUT:
-    """One mouse side-button INPUT record (exposed for tests; nothing is sent)."""
-    inp = _INPUT()
-    inp.type = INPUT_MOUSE
-    inp.mi.mouseData = 1 if vk == 0x05 else 2   # XBUTTON1 / XBUTTON2
-    inp.mi.dwFlags = MOUSEEVENTF_XUP if up else MOUSEEVENTF_XDOWN
-    return inp
-
-
 def key_sequence(combo: str, up: bool) -> list[tuple[int, bool]] | None:
     """The (vk, up) events that press (or release) a combo, in order: modifiers
-    down before the key, and released after it. None if the combo can't be parsed.
-    A mouse side button is its one event (pressed as a mouse button by _send_all)."""
-    button = mouse_button(combo)
-    if button is not None:
-        return [(button, up)]
+    down before the key, and released after it. None if the combo can't be parsed."""
     parsed = parse(combo)
     if not parsed:
         return None
@@ -835,8 +803,7 @@ _send_warned_err: int | None = None
 
 def _send_all(events: list[tuple[int, bool]]) -> bool:
     global _send_warned_err
-    arr = (_INPUT * len(events))(*[mouse_input(vk, up) if vk in (0x05, 0x06)
-                                   else key_input(vk, up) for vk, up in events])
+    arr = (_INPUT * len(events))(*[key_input(vk, up) for vk, up in events])
     sent = user32.SendInput(len(events), arr, ctypes.sizeof(_INPUT))
     if sent != len(events):
         err = ctypes.get_last_error()
@@ -851,7 +818,7 @@ def _send_all(events: list[tuple[int, bool]]) -> bool:
 
 
 def press(combo: str) -> bool:
-    """Hold a key (with its modifiers) down, e.g. a game's push-to-talk key."""
+    """Hold a key (with its modifiers) down (test scripts only: the app sends no keys)."""
     events = key_sequence(combo, up=False)
     return events is not None and _send_all(events)
 
@@ -859,67 +826,6 @@ def press(combo: str) -> bool:
 def release(combo: str) -> bool:
     events = key_sequence(combo, up=True)
     return events is not None and _send_all(events)
-
-
-# Auto push-to-talk's key, held by ptt_down until ptt_up. Windows never lets go of a
-# key a program pressed when that program freezes or dies, so a frozen UI thread (or a
-# crash) left the game's mic open: ptt_alive() comes from every UI tick, and a watch
-# thread lets go of the key once the ticks stop for HOLD_STALE_S. Quitting lets go too.
-HOLD_STALE_S = 2.0
-_ptt: dict = {"combo": None, "beat": 0.0}
-_ptt_lock = threading.Lock()
-_ptt_watch: list[threading.Thread] = []
-
-
-def ptt_down(combo: str) -> bool:
-    if not press(combo):
-        return False
-    with _ptt_lock:
-        _ptt.update(combo=combo, beat=time.monotonic())
-        if not _ptt_watch:
-            t = threading.Thread(target=_watch_ptt, name="ptt-watch", daemon=True)
-            _ptt_watch.append(t)
-            t.start()
-    return True
-
-
-def ptt_alive() -> None:
-    _ptt["beat"] = time.monotonic()
-
-
-def ptt_held() -> str | None:
-    """The key ptt_down holds; None once it was let go (by ptt_up or the watch)."""
-    return _ptt["combo"]
-
-
-def ptt_up(combo: str) -> bool:
-    if not release(combo):
-        return False
-    with _ptt_lock:
-        if _ptt["combo"] == combo:
-            _ptt["combo"] = None
-    return True
-
-
-def _let_go_stale(now: float) -> None:
-    with _ptt_lock:
-        combo = _ptt["combo"]
-        if combo and now - _ptt["beat"] > HOLD_STALE_S and release(combo):
-            _ptt["combo"] = None
-            log.warning("the app stopped answering: let go of the push-to-talk key")
-
-
-def _watch_ptt() -> None:
-    while True:
-        time.sleep(0.25)
-        _let_go_stale(time.monotonic())
-
-
-@atexit.register
-def _let_go_at_exit() -> None:
-    combo = _ptt["combo"]
-    if combo:
-        release(combo)
 
 
 # ---------------------------------------------------------------- overlay helpers

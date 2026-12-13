@@ -203,7 +203,7 @@ def clean_hotkey(combo: str, what: str) -> str:
     if not combo:
         return ""
     from soundboard.control import winkeys  # Win32; only needed once there's a key
-    if winkeys.check(combo, mouse=what == "ptt_key")[1]:   # a side button: PTT only
+    if winkeys.check(combo)[1]:
         log.warning("dropped the hotkey %r of %s: invalid binding", combo[:80], what)
         return ""
     return combo
@@ -212,7 +212,7 @@ def clean_hotkey(combo: str, what: str) -> str:
 def clean_setting(k: str, v):
     """Setting `k` (already of the right type) as the app can use it: brought into the
     range of its control. None if it's unusable, so the default applies instead."""
-    if k.endswith("_hotkey") or k == "ptt_key":
+    if k.endswith("_hotkey"):
         return clean_hotkey(v, k)
     if k in ("category_hotkeys", "voice_hotkeys"):   # {category / voice: its key}
         return {c: key for c, key in v.items()
@@ -505,7 +505,6 @@ class Config:
     # cancellation off; "speakers" or "" (never asked) keep it on (discordtalk.sound)
     hear_on: str = ""
     voice_level: bool = True  # keep your voice at one volume (sendfx.VoiceLeveler)
-    ptt_key: str = ""           # key held down while sounds play (game push-to-talk)
     # A quiet icon dot by default; saved bar preferences still take precedence.
     live_tab_green: bool = False
     playing_background: bool = False
@@ -1049,6 +1048,7 @@ class Config:
                 raw["net_off"] = [*off, "usage_stats"]
             elif "net_off" not in raw:
                 raw["net_off"] = ["usage_stats"]
+        raw.pop("ptt_key", None)   # auto push-to-talk, removed: never kept for an older version
         known = _typed(raw, cls(), "config")
         extra = {k: v for k, v in raw.items() if k not in cls.__dataclass_fields__}
         kept = {}
@@ -1067,11 +1067,6 @@ class Config:
             cfg._raw_extra = extra   # pyright: ignore[reportAttributeAccessIssue]
         if kept:
             cfg._raw_kept = kept   # pyright: ignore[reportAttributeAccessIssue]
-        old_ptt = raw.get("ptt_key")
-        if isinstance(old_ptt, str) and old_ptt and not cfg.ptt_key:
-            # a combo an older version took for auto push-to-talk (holding Ctrl and co.
-            # got in the way of typing): dropped, and the window says so once
-            cfg._ptt_dropped = old_ptt   # pyright: ignore[reportAttributeAccessIssue]
         # a "Cat / Sub" tab (an older version saved one for a subcategory, or a name
         # typed with " / " before there were any) is the subcategory again
         cats, cfg.categories = clean_tags(cfg.categories), []

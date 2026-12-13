@@ -26,8 +26,8 @@ in the same lobby / party / proximity range:
      how much of the first 30 ms of a sound after silence survived (a voice gate),
      and the level over time of steady noise (noise suppression).
 
---ptt KEY holds the game's push-to-talk key during each run, the way the app's Auto
-push-to-talk does. Games under kernel anti-cheat (Valorant) ignore injected keys: there
+--ptt KEY holds the game's push-to-talk key during each run, as a player would.
+Games under kernel anti-cheat (Valorant) ignore injected keys: there
 the player has to hold the key, and on voice activation only speech gets sent.
 
 If the game *can* run twice on one PC (a second Steam account in a sandbox, a
@@ -93,7 +93,7 @@ def find_chirps(rec: np.ndarray, count: int, min_gap_s: float) -> list[int]:
 def send(track: np.ndarray, mode: str, dest: str, sound_vol: float,
          ptt: str = "") -> np.ndarray:
     """Play one run into the cable and return what reached the cable's far end. With
-    `ptt`, hold that key for the whole run, as the app's Auto push-to-talk does."""
+    `ptt`, hold that key for the whole run."""
     cable: list[np.ndarray] = []
     ins = sd.InputStream(SR, channels=2, device=rt.wasapi("CABLE Output"), dtype="float32",
                          callback=lambda d, *_: cable.append(d.copy()))
@@ -224,7 +224,7 @@ def main():
     p.add_argument("--song", help="also send 15 s of this file (from 0:30)")
     p.add_argument("--sound-vol", type=float, default=1.0)
     p.add_argument("--ptt", default="", help="hold this key during each run (the game's "
-                   "push-to-talk, e.g. V), as the app's Auto push-to-talk does")
+                   "push-to-talk, e.g. V)")
     p.add_argument("--listener", help="a second copy of the game on this PC: its exe")
     p.add_argument("--out", default="game-roundtrip-out")
     q = sub.add_parser("analyze", help="compare the listener's recording with what was sent")

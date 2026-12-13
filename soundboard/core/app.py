@@ -826,7 +826,7 @@ def main():
         bootmark.clear(APP_DIR)   # that report is the trace: not a silent start failure
         sys.exit(1)
     # Windows logging off / shutting down while the window is hidden in the tray never
-    # calls closeEvent: still let go of push-to-talk and save the settings
+    # calls closeEvent: still save the settings
     app.aboutToQuit.connect(w.shutdown)
     debugrun.watch_window(w)   # (a debug run only: every tab switch)
     debugrun.watch_ram(w)   # (a debug run only: a RAM line every minute)

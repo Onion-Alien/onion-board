@@ -90,8 +90,6 @@ def test_app_wide_and_category_hotkeys_refuse_bad_ones_too(window, monkeypatch):
     window.hkctl.set_global_hotkey("stop_hotkey", "f8")
     window.hkctl.set_global_hotkey("stop_hotkey", "ctrl")
     assert window.cfg.stop_hotkey == "f8" and "Ctrl alone" in toasts[-1]
-    window.hkctl.set_global_hotkey("ptt_key", "f-1")
-    assert window.cfg.ptt_key == ""
     window.cfg.categories.append("Memes")
     window.hkctl.set_category_hotkey("Memes", "ctrl+ctrl+m")
     assert "Memes" not in window.cfg.category_hotkeys
@@ -101,7 +99,7 @@ def test_app_wide_and_category_hotkeys_refuse_bad_ones_too(window, monkeypatch):
 
 def test_an_old_config_with_bad_hotkeys_still_loads_without_them(app_dir, caplog):
     library.CONFIG_PATH.write_text(json.dumps({
-        "stop_hotkey": "ctrl", "pause_hotkey": "f9", "ptt_key": "   ",
+        "stop_hotkey": "ctrl", "pause_hotkey": "f9",
         "category_hotkeys": {"Memes": "ünïcödé🎮", "Fun": "ctrl+f"},
         "categories": ["Memes", "Fun"],
         "sounds": [{"id": "a", "name": "A", "file": "a.wav", "hotkey": "f-1"},
@@ -109,7 +107,7 @@ def test_an_old_config_with_bad_hotkeys_still_loads_without_them(app_dir, caplog
     }), encoding="utf-8")
     with caplog.at_level(logging.WARNING):
         cfg = Config.load()
-    assert cfg.stop_hotkey == "" and cfg.pause_hotkey == "f9" and cfg.ptt_key == ""
+    assert cfg.stop_hotkey == "" and cfg.pause_hotkey == "f9"
     assert cfg.category_hotkeys == {"Fun": "ctrl+f"}
     assert [m.hotkey for m in cfg.sounds] == ["", "Ctrl+1"]   # a good one stays as written
     assert "f-1" in caplog.text
@@ -176,86 +174,19 @@ def test_nothing_else_can_take_the_stop_everything_key(window, monkeypatch):  # 
     assert m.hotkey == "ctrl+alt+s" and cfg.stop_hotkey == "f9"
 
 
-def test_auto_ptt_takes_a_mouse_side_button_and_nothing_else_does(window, monkeypatch):  # noqa: F811
+def test_a_mouse_button_is_never_a_hotkey(window, monkeypatch):  # noqa: F811
     toasts = []
     monkeypatch.setattr(window, "toast", lambda text, *a, **k: toasts.append(text))
-    window.hkctl.set_global_hotkey("ptt_key", "mouse 4")
-    assert window.cfg.ptt_key == "mouse 4"
     window.hkctl.set_global_hotkey("stop_hotkey", "mouse 5")
-    assert window.cfg.stop_hotkey != "mouse 5" and "push-to-talk" in toasts[-1]
+    assert window.cfg.stop_hotkey != "mouse 5" and toasts
 
 
-def test_a_saved_mouse_ptt_key_loads(app_dir):
-    library.CONFIG_PATH.write_text(json.dumps({"ptt_key": "mouse 5", "pause_hotkey": "mouse 4"}),
+def test_an_old_push_to_talk_key_is_dropped_and_never_saved_again(app_dir):
+    """Auto push-to-talk was removed: an older config's key loads as nothing, and the
+    next save doesn't carry it on for an older version to press again."""
+    library.CONFIG_PATH.write_text(json.dumps({"ptt_key": "v", "pause_hotkey": "f9"}),
                                    encoding="utf-8")
     cfg = Config.load()
-    assert cfg.ptt_key == "mouse 5" and cfg.pause_hotkey == ""
-
-
-def test_the_ptt_picker_takes_a_side_button_click(window):  # noqa: F811
-    from PySide6.QtCore import QPointF, Qt
-    from PySide6.QtGui import QMouseEvent
-    from soundboard.ui.kit.hotkeypick import HotkeyDialog
-
-    def click(d, button):
-        d.mousePressEvent(QMouseEvent(QMouseEvent.Type.MouseButtonPress, QPointF(5, 5),
-                                      QPointF(5, 5), button, button,
-                                      Qt.KeyboardModifier.NoModifier))
-    plain = HotkeyDialog(window.hotkeys, window)
-    click(plain, Qt.MouseButton.XButton1)
-    assert plain.result_combo is None
-    ptt = HotkeyDialog(window.hotkeys, window, pads=False, mouse=True)
-    click(ptt, Qt.MouseButton.LeftButton)
-    assert ptt.result_combo is None
-    click(ptt, Qt.MouseButton.XButton2)
-    assert ptt.result_combo == "mouse 5"
-    window.hkctl.register_hotkeys()   # the pickers paused them
-
-
-@pytest.mark.parametrize("combo", ["ctrl+f8", "left ctrl+v", "shift+f9", "alt+v", "win+f8"])
-def test_auto_ptt_never_holds_modifiers(app_dir, combo):
-    assert winkeys.check(combo)[0]
-    assert winkeys.check(combo, mouse=True)[1]
-    library.CONFIG_PATH.write_text(json.dumps({"ptt_key": combo, "pause_hotkey": combo}),
-                                   encoding="utf-8")
-    cfg = Config.load()
-    assert cfg.ptt_key == "" and cfg.pause_hotkey == combo
-    assert cfg._ptt_dropped == combo   # the window says so once (ptt_dropped_note)
-
-
-def test_ptt_picker_waits_for_a_single_key(window):  # noqa: F811
-    from PySide6.QtCore import QEvent, Qt
-    from PySide6.QtGui import QKeyEvent
-    from soundboard.ui.kit.hotkeypick import HotkeyDialog
-
-    picker = HotkeyDialog(window.hotkeys, window, pads=False, mouse=True)
-
-    def press(mods):
-        picker.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_F8, mods, 0, 0x77, 0))
-
-    press(Qt.KeyboardModifier.ControlModifier)
-    assert picker.result_combo is None and "Ctrl" in picker.hint.text()
-    press(Qt.KeyboardModifier.NoModifier)
-    assert picker.result_combo == "f8"
-    window.hkctl.register_hotkeys()
-
-
-def test_a_dropped_ptt_combo_is_told_once(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.kit import toast
-    window.cfg._ptt_dropped = "ctrl+f8"
-    window.hkctl.ptt_dropped_note()
-    cards = [t for t in toast.shown(window) if t.key == "ptt-dropped"]
-    assert cards and "Ctrl+F8" in cards[0].words()
-    assert not hasattr(window.cfg, "_ptt_dropped")
-    from soundboard.ui.kit import hotkeypick
-
-    def pick(d):
-        d.result_combo = "f8"
-        return 1
-    monkeypatch.setattr(hotkeypick.HotkeyDialog, "exec", pick)
-    cards[0].card.action.click()   # Pick a key: the one-key picker, saved as the PTT key
-    assert window.cfg.ptt_key == "f8"
-    window.hkctl.ptt_dropped_note()   # nothing to say any more
-    assert not [t for t in toast.shown(window) if t.key == "ptt-dropped" and not t._leaving]
-    library.CONFIG_PATH.write_text(json.dumps({"ptt_key": "f8"}), encoding="utf-8")
-    assert not hasattr(Config.load(), "_ptt_dropped")   # a single key: nothing dropped
+    assert cfg.pause_hotkey == "f9" and not hasattr(cfg, "ptt_key")
+    cfg.save()
+    assert "ptt_key" not in json.loads(library.CONFIG_PATH.read_text(encoding="utf-8"))

@@ -36,8 +36,8 @@ Lethal Company's occlusion and walkie-talkie filters come from its decompiled
   14–21 dB quieter and badly smeared, and removed the test tones entirely. Only
   turning the denoiser off helps; no send mode saves it.
 - **Voice gates cut quiet sounds.** Unreal's noise gate, Mumble's voice activation
-  and VRChat's threshold silenced quiet test sounds completely. Push-to-talk (the
-  app's *Auto push-to-talk*) avoids it.
+  and VRChat's threshold silenced quiet test sounds completely. Push-to-talk (hold
+  your key while a sound plays) avoids it.
 - **Windows' default mic.** Voice SDKs ask Windows for the *default communication
   device*, which "Set as Default Device" doesn't change; the Setup tab's
   *Game has no microphone setting?* steps (shown on the cable route) now set both.
@@ -64,7 +64,7 @@ Lethal Company's occlusion and walkie-talkie filters come from its decompiled
   as a 12th-order high-pass at 80 Hz plus a 2nd-order one at 104 Hz: run on the same
   cable recordings it matches what the second PC heard within 0.7 dB in every band. On *Automatic* Valorant sends only speech: test tones, noise, sweeps
   and speech-shaped noise were never transmitted. Its anti-cheat ignores injected key
-  presses, so the app's *Auto push-to-talk* can't hold the key: hold it yourself.
+  presses: hold your push-to-talk key yourself.
 - **Fortnite, measured in a real party** (2026-10-08, main menu, open mic, Straight into
   my mic; four 15 s songs per run, the second PC's Fortnite recorded with voice volume
   at 100 %). Fortnite records the mic through the effect. Nothing was cut out in any

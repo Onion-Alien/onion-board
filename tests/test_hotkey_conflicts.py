@@ -1,4 +1,4 @@
-"""Hotkeys that would fight each other: the game's push-to-talk key, the overlay's own
+"""Hotkeys that would fight each other: the overlay's own
 keys and the keyboard layout under the default overlay key. Headless (the real
 MainWindow on Qt's offscreen platform, no hotkeys registered)."""
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
@@ -15,16 +15,6 @@ def registered(window, monkeypatch):  # noqa: F811
     monkeypatch.setattr(window.hotkeys, "register", lambda m: sent.append(dict(m)))
     window.hkctl.register_hotkeys()
     return sent[-1]
-
-
-def test_the_push_to_talk_key_is_never_one_of_our_hotkeys(window, monkeypatch):  # noqa: F811
-    window.hkctl.set_global_hotkey("pause_hotkey", "v")
-    window.hkctl.set_global_hotkey("ptt_key", "v")          # PTT takes it off the pause action
-    assert window.cfg.pause_hotkey == "" and window.cfg.ptt_key == "v"
-    window.hkctl.set_global_hotkey("pause_hotkey", "v")     # and the other way round
-    assert window.cfg.ptt_key == ""
-    window.cfg.ptt_key = window.cfg.overlay_hotkey    # an old config with both the same
-    assert window.cfg.ptt_key not in registered(window, monkeypatch)
 
 
 def test_the_overlay_follows_whats_playing_with_the_window_in_the_tray(window, monkeypatch):  # noqa: F811
@@ -76,34 +66,6 @@ def test_the_default_overlay_key_moves_off_a_letter_on_other_layouts(qapp, app_d
 
 def test_a_us_layout_keeps_the_backtick(window):  # noqa: F811
     assert window.cfg.overlay_hotkey == "`" and window.cfg.overlay_key_checked
-
-
-def test_a_blocked_ptt_key_up_is_tried_again(window, monkeypatch):  # noqa: F811
-    """An admin window in front makes Windows drop the key-up: the app must keep
-    trying, not forget it holds the key (the game's PTT would stay stuck down)."""
-    ok = {"up": False}
-    ups = []
-    monkeypatch.setattr(winkeys, "release", lambda k: ups.append(k) or ok["up"])
-    window._ptt_held = "v"
-    assert window.hkctl._release_ptt() is False and window._ptt_held == "v"
-    ok["up"] = True
-    assert window.hkctl._release_ptt() is True and window._ptt_held is None
-    assert ups == ["v", "v"]
-
-
-def test_the_ptt_key_is_let_go_when_the_ticks_stop(monkeypatch):
-    """Windows never lets go of a key a program pressed when it freezes or crashes:
-    a frozen UI thread left the game's push-to-talk (the mic) open."""
-    keys = []
-    monkeypatch.setattr(winkeys, "press", lambda k: keys.append(("press", k)) or True)
-    monkeypatch.setattr(winkeys, "release", lambda k: keys.append(("release", k)) or True)
-    monkeypatch.setattr(winkeys, "_ptt_watch", [object()])   # no real watch thread
-    assert winkeys.ptt_down("v")
-    beat = winkeys._ptt["beat"]
-    winkeys._let_go_stale(beat + winkeys.HOLD_STALE_S / 2)   # still ticking
-    assert winkeys.ptt_held() == "v"
-    winkeys._let_go_stale(beat + winkeys.HOLD_STALE_S + 1)   # stuck
-    assert winkeys.ptt_held() is None and keys == [("press", "v"), ("release", "v")]
 
 
 def test_a_sound_brought_back_gives_up_a_key_an_action_took_meanwhile(window, qapp):  # noqa: F811
@@ -173,17 +135,14 @@ def test_every_tab_has_an_about_this_tab(window):  # noqa: F811
         assert menu.actions()[0].text() == "About this tab", window.tabs.widget(i)
 
 
-def test_auto_ptt_goes_down_with_the_sound_not_on_the_next_tick(window, qapp, monkeypatch):  # noqa: F811
-    """Minimised, the tick runs every TICK_IDLE_MS: pressing the game's PTT key there
-    let the start of every sound out before the key was held (a game that only sends
-    while it's held cut it). The key goes down as the sound starts."""
+def test_playing_a_sound_never_presses_a_key(window, qapp, monkeypatch):  # noqa: F811
+    """Auto push-to-talk (pressing a key while a sound played) was removed: holding a
+    key from another program could leave the whole PC unusable. Playing and ticking
+    send no key at all."""
     from conftest import process_events
     assert process_events(qapp, lambda: "s0" in window.audio)
-    keys = []
-    monkeypatch.setattr(winkeys, "press", lambda k: keys.append(("press", k)) or True)
-    monkeypatch.setattr(winkeys, "release", lambda k: keys.append(("release", k)) or True)
-    window.timer.stop()                 # no tick from here: only the play itself
-    window.cfg.ptt_key = "v"
+    sent = []
+    monkeypatch.setattr(winkeys, "_send_all", lambda ev: sent.append(ev) or True)
     window.engine.sending = True
 
     class _Out:   # an open "send to others" output, so the sound really starts
@@ -192,7 +151,8 @@ def test_auto_ptt_goes_down_with_the_sound_not_on_the_next_tick(window, qapp, mo
         close = stop
     monkeypatch.setattr(window.engine, "main_stream", _Out())
     window.playctl.play("s0")
-    assert keys == [("press", "v")] and window._ptt_held == "v"
+    window.tickctl.tick()
+    assert sent == []
 
 
 def test_the_overlay_page_names_its_hotkey(window, qapp):  # noqa: F811

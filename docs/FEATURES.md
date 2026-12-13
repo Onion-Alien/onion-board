@@ -127,9 +127,6 @@ The full list. The [README](../README.md) has the short version and how to get s
     and keyboard. Settings → Overlay: tap to open or hold to show, number row or
     numpad, hide after picking or after a while, which monitor and where (or drag
     it), its size and background, and *Show preview*.
-  - Auto push-to-talk: holds your game's PTT key while a sound plays. Set the
-    same single key (such as F8) or mouse side button in both apps. Modifiers
-    like Ctrl would change what you type in every app during playback.
   - **Instant replay:** set its key and the last 30 seconds of everything your PC
     plays (a friend in Discord, the game, a video; not Onion Board's own sounds)
     are kept in memory. Press it after something funny and it becomes a pad.
@@ -138,7 +135,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   - Hotkeys can beep in your headphones (only you hear it), so you know they
     worked.
   - A game that runs as administrator: Windows doesn't let other programs hear the
-    keys pressed in it, so hotkeys (and auto push-to-talk) work there only when Onion
+    keys pressed in it, so hotkeys work there only when Onion
     Board runs as administrator too.
     When a full-screen game like that comes to the front, the board says so, with a
     *Restart as admin* button.

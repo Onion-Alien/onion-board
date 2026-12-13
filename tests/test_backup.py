@@ -276,11 +276,11 @@ def test_apply_settings_checks_types_and_skips_local_ones():
 
 
 def test_a_backup_never_brings_keys_sent_elsewhere_ids_or_twitch_chat_rules():
-    """A backup may be someone else's: it mustn't set the key sent to the game with
-    every sound (Alt+F4), who in Twitch chat may make the app speak or post as you,
-    this install's store id or privacy switches, or another PC's Discord state."""
+    """A backup may be someone else's: it mustn't set who in Twitch chat may make the
+    app speak or post as you, this install's store id or privacy switches, or another
+    PC's Discord state."""
     cfg = Config()
-    theirs = {"ptt_key": "alt+f4", "hotkeys_share": False, "store_id": "a" * 32,
+    theirs = {"hotkeys_share": False, "store_id": "a" * 32,
               "api_stream": {"tts": "everyone", "reply_missing": "follow me"},
               "netlog_keep": True, "app_log": False, "stats_ffmpeg_failed": True,
               "discord_talk": {"x": {"echoCancellation": False}}, "discord_restore": False}

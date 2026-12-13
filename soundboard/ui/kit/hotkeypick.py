@@ -123,27 +123,23 @@ def _make_dialog():
     from soundboard.ui.kit.modalframe import ModalDialog
 
     class HotkeyDialog(ModalDialog):
-        """Asks for a key combo, or (with `pads`) a hit on a MIDI pad controller, or (with
-        `mouse`) a click of a mouse side button on it. `in_app`: a key only this window
-        reads (a tab's), said as the hint; any key will do, it takes nothing from games."""
+        """Asks for a key combo, or (with `pads`) a hit on a MIDI pad controller.
+        `in_app`: a key only this window reads (a tab's), said as the hint; any key will
+        do, it takes nothing from games."""
 
-        def __init__(self, hotkeys: Hotkeys, parent=None, pads: bool = True, mouse: bool = False,
-                     in_app: str = ""):
-            title = _("Auto push-to-talk key") if mouse else _("Press the key or combo you want…")
-            super().__init__(parent, title, icon="keyboard", width=480)
+        def __init__(self, hotkeys: Hotkeys, parent=None, pads: bool = True, in_app: str = ""):
+            super().__init__(parent, _("Press the key or combo you want…"), icon="keyboard",
+                             width=480)
             self.setWindowTitle(_("Set hotkey"))
             self.result_combo = None
             self._midi = hotkeys.midi if pads else None
-            self._mouse = mouse
             # the hint and the pads' note in one box: a hidden row of its own in the card's
             # body made the card measure itself short and squash its button
             words = QWidget(self.frame)   # (with its parent: never a window of its own)
             col = QVBoxLayout(words)
             col.setContentsMargins(0, 0, 0, 0)
             col.setSpacing(8)
-            hint = in_app or (
-                _("…or click a mouse side button (Mouse 4 / 5) in this window. Esc = cancel.")
-                if mouse else _("Works globally, even while in-game.  Esc = cancel."))
+            hint = in_app or _("Works globally, even while in-game.  Esc = cancel.")
             self.hint = QLabel(hint, parent=words)
             self.hint.setObjectName("helpbody")
             self.pads_note = QLabel(parent=words)
@@ -166,7 +162,7 @@ def _make_dialog():
                 b.setAutoDefault(False)
                 b.setDefault(False)
             self._warned_vk = None
-            self._takes_keys = not mouse and not hotkeys.share and not in_app   # before pause()
+            self._takes_keys = not hotkeys.share and not in_app   # read before pause() below
             hotkeys.pause()   # so pressing an existing hotkey here doesn't trigger it
             if self._midi is not None:
                 self._midi.pressed.connect(self._on_pad)
@@ -209,15 +205,6 @@ def _make_dialog():
                 pass
             midi.capture(False)
 
-        def mousePressEvent(self, e):
-            button = {Qt.MouseButton.XButton1: "mouse 4",
-                      Qt.MouseButton.XButton2: "mouse 5"}.get(e.button())
-            if self._mouse and button and self.result_combo is None:
-                self.result_combo = button
-                self.accept()
-                return
-            super().mousePressEvent(e)
-
         def keyPressEvent(self, e):
             vk = e.nativeVirtualKey()
             if vk == 0x1B:            # Esc
@@ -242,7 +229,7 @@ def _make_dialog():
                     "typing everywhere (chat, games, browser). Add Ctrl, Alt or Shift, or press "
                     "it again to use it anyway.</span>", warn=warn, key=key))
                 return
-            combo, why = winkeys.check(winkeys.combo_name(mods, vk), mouse=self._mouse)
+            combo, why = winkeys.check(winkeys.combo_name(mods, vk))
             if why:   # a key Windows can't take as a hotkey: say so, keep listening
                 self.hint.setText(f"<span style='color:{theme.status('warn')}'>{why}</span>")
                 return

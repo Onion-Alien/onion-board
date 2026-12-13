@@ -1,4 +1,4 @@
-"""The main window: pads, transport, web search, the audio panel, auto push-to-talk."""
+"""The main window: pads, transport, web search, the audio panel."""
 from __future__ import annotations
 
 import logging
@@ -321,7 +321,6 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._raw_timer.timeout.connect(self.alertctl._raw_tick)
         if sys.platform == "win32":
             self._raw_timer.start()
-        self._ptt_held: str | None = None   # PTT key we're currently holding
         self.current: str | None = None   # sound shown in the transport bar
         self.start_frac = 0.0             # where ▶ starts if it isn't playing
         self._ui_live = True              # the window is on screen (see _set_tick_rate)
@@ -370,7 +369,6 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.impctl._watch_sounds_folder()
         self.hkctl._fit_overlay_key()
         self.hkctl.register_hotkeys()
-        QTimer.singleShot(1500, self.hkctl.ptt_dropped_note)   # on the window, once it's up
         # Stream Deck / scripts (Settings → Remote), only if turned on
         self.remote = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self)
         self.remctl.apply_remote()
@@ -782,7 +780,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     # ------------------------------------------------------------------ tick
     # The window's visibility sets the UI timer's pace: 24/s for the meters and
     # visualisers while it's on screen, even behind another program, TICK_IDLE_MS while it's
-    # hidden in the tray or minimised (nothing to paint, but push-to-talk, the stream
+    # hidden in the tray or minimised (nothing to paint, but the stream
     # watchdog must go on). Qt tells us through these three
     # events and applicationStateChanged.
     def showEvent(self, ev):
@@ -906,8 +904,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
     def shutdown(self):
         """Everything a real quit must do, once: from closeEvent, or from aboutToQuit
         when Windows ends the session while the window is hidden in the tray. Each
-        step runs even if an earlier one failed, so a held push-to-talk key is always
-        let go and settings are always saved."""
+        step runs even if an earlier one failed, so settings are always saved."""
         from soundboard.online import tor
         if self._shut_down:
             return
@@ -928,7 +925,6 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                      self._voice_timer.stop, self.devctl._default_poll.stop,
                      self.alertctl._discord_poll.stop, self.alertctl._raw_poll.stop,
                      self.micctl.sonar_poll.stop,
-                     self.hkctl._release_ptt,
                      self.alertctl.discord_quit,
                      self._remember_usage, self._count_at_quit, self.cfg.save,
                      self.overlay.shutdown,

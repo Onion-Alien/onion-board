@@ -1405,15 +1405,15 @@ def test_press_modes_count_every_day_and_match_the_library():
 
 
 def test_views_hotkeys_leveler_and_sound_voices_count_every_day():
-    """A tab shown as a list, hotkeys kept from the game, a voice key, auto push-to-talk,
+    """A tab shown as a list, hotkeys kept from the game, a voice key,
     the leveler off and sounds with a voice: names only, every day they're set."""
     ai = library.SoundMeta(id="a", name="A", file="a.wav",
                            fx={"voice": {"name": "Robot", "ai": {"id": "x"}}})
     cfg = Config(pad_view="list", app_view="list", hotkeys_share=False,
-                 voice_hotkeys={"Robot": "F9"}, ptt_key="v", voice_level=False, sounds=[ai])
+                 voice_hotkeys={"Robot": "F9"}, voice_level=False, sounds=[ai])
     got = set(usage.features_now(cfg))
     assert {"view-list-sounds", "view-list-apps", "hotkeys-share-off",
-            "voice-hotkeys", "auto-ptt", "voice-leveler-off", "sound-voice",
+            "voice-hotkeys", "voice-leveler-off", "sound-voice",
             "sound-ai-voice"} <= got
     assert got <= set(usage.FEATURES)
     fx = library.SoundMeta(id="b", name="B", file="b.wav", fx={"voice": {"name": "Robot"}})

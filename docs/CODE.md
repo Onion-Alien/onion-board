@@ -164,7 +164,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/core/app.py` | entry point: log file, crash hooks, runtime tuning, single instance, the window |
 | `soundboard/core/earlystart.py` | the loading screen from main.py, right after the start-up breadcrumb and before app.py's heavy imports: takes the single-instance lock first (a second launch shows nothing), then the language, interface size, QApplication and Bun; app.main() reuses them |
 | `soundboard/core/singleinstance.py` | named mutex + local socket so a second launch just raises the first |
-| `soundboard/ui/window/mainwindow.py` | the main window: pads, transport, tabs, the audio panel, test mode, auto push-to-talk |
+| `soundboard/ui/window/mainwindow.py` | the main window: pads, transport, tabs, the audio panel, test mode |
 | `soundboard/ui/window/windowparts.py` | `WindowParts`, the base of MainWindow's mixins below: the window's parts `WindowBuilder` makes, and (for the type checker only) what MainWindow provides; empty at run time |
 | `soundboard/ui/window/windowtoasts.py` | MainWindow's toasts (a mixin): `toast`, `say`, `tell`, `unsay`, where the cards stand and how they show, growing the window when a shrunk card is clicked |
 | `soundboard/ui/window/windowtabs.py` | MainWindow making its tabs (a mixin): Radio, Voice, Apps, Triggers and Store or their stand-ins when switched off, the Store's links and samples, sharing a voice, loading the Onion Watch add-on |
@@ -230,7 +230,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/ffmpegcontrol.py` | FFmpeg in the main window (`MainWindow.ffctl`): the check at start-up, getting it by itself when it's missing or won't start (tried again quietly for a few minutes, and at once when the PC is back online), Fix it / Get FFmpeg / Reinstall, and the top bar with how far it is and Stop |
 | `soundboard/ui/window/addonnotice.py` | *Last time Onion Board closed while installing …* (`MainWindow.addonctl`): the top bar at the start after an add-on install was cut off (`addonmarks`), with Install again (goes where it's installed and starts it) and Not now |
 | `soundboard/ui/window/fitcontrol.py` | the main window fitting its size (`MainWindow.fitctl`): what gives way as it gets smaller (the rail, the mixer, the category bar, the Setup page's columns, the toolbar), the mini player, laying it all out again |
-| `soundboard/ui/window/hotkeycontrol.py` | hotkeys in the main window (`MainWindow.hkctl`): registering them (per category when they follow it), what each key does pressed or let go, push-to-talk, MIDI and instant replay, setting a sound's, a category's or an app-wide key (a combo does one thing), the keyboard menu, all hotkeys off |
+| `soundboard/ui/window/hotkeycontrol.py` | hotkeys in the main window (`MainWindow.hkctl`): registering them (per category when they follow it), what each key does pressed or let go, MIDI and instant replay, setting a sound's, a category's or an app-wide key (a combo does one thing), the keyboard menu, all hotkeys off |
 | `soundboard/ui/window/importcontrol.py` | getting sounds in, in the main window (`MainWindow.impctl`): Add sounds / folder / link, dropped files, the sounds folder's loose files, other soundboards; its backups and sound packs are the mixins below |
 | `soundboard/ui/window/importbackup.py` | backups in the main window (a mixin of `ImportControl`): exporting the board, a category or some sounds, importing a backup with its settings and hotkeys |
 | `soundboard/ui/window/importpacks.py` | sound packs in the main window (a mixin of `ImportControl`): the Free packs page in the tabs' place, a pack's category, tidying, resetting and removing a pack |
@@ -791,9 +791,8 @@ backup is used, so the pad list is never silently reset.
 - Hotkeys use Windows' `RegisterHotKey`, not a keyboard hook. The app is never in
   the path of your other keypresses, so it can't lag or stick your keys. A hotkey
   you pick is reserved for the app, so don't use one your game needs.
-- Auto push-to-talk can't press keys in a game that runs as administrator unless
-  Onion Board also runs as administrator (Windows blocks it). Keys are injected with
-  `SendInput`, modifiers and key in one call.
+- The app never presses keys for you (no `SendInput`): with push-to-talk in a game
+  or Discord, hold your own key while a sound plays.
 - Windows draw the ordinary way (no `QT_WIDGETS_RHI`). Forcing GPU drawing gives every
   window its own Direct3D device (16 driver threads and ~30 MB each, never freed).
 - `OPENBLAS_NUM_THREADS` is set to 2 when the `soundboard` package is first imported,
