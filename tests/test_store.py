@@ -709,21 +709,21 @@ def test_no_categories_only_all(qapp, fake):
     t.shutdown()
 
 
-def test_sounds_list_fills_the_tab_one_a_row(qapp, fake):
+def test_sound_grid_fills_the_tab(qapp, fake):
     fake.sounds = {f"{i:012x}": _sound(i, cat="games", created=int(time.time()) - 3 * 86400)
                    for i in range(1, 7)}
     t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
-    t.resize(1800, 700)   # a wide window: each line uses its whole width, one a row
+    t.resize(1800, 700)
     t.show()
     assert _wait(qapp, lambda: len(t._rows) == 6 and t.stack.currentWidget() is t.list_area)
     process_events(qapp, lambda: False, timeout=0.3)
-    assert len({r.x() for r in t._rows}) == 1 and len({r.y() for r in t._rows}) == 6
-    assert t._rows[0].geometry().right() > 1600
+    assert len({r.x() for r in t._rows}) == 5 and len({r.y() for r in t._rows}) == 2
+    assert t._rows[4].geometry().right() > 1600
     t.resize(1150, 700)
     process_events(qapp, lambda: False, timeout=0.3)
     a, b = t._rows[:2]
     assert a.where.text() == "Games · 3 days ago"
-    assert a.x() == b.x() and b.y() > a.y()   # one a row
+    assert a.x() < b.x() and b.y() == a.y()
     assert a.btn_add.text()
     # every width down to the smallest window's tab: a line never wider than the list,
     # Add's word going (its picture stays) before Report would be cut off
@@ -915,9 +915,7 @@ def test_every_sound_gets_a_picture_from_its_name_tags_or_category():
     assert storelook.tile_hue(snd(id="abc")) == storelook.tile_hue(snd(id="abc"))
 
 
-def test_sounds_are_a_one_line_list(qapp, fake):
-    """Sounds are a plain list: one a row, one line each, no picture, Play and Play next
-    their pictures only (the words in their tooltips); Play stays on while it plays."""
+def test_sound_cards_keep_icon_controls_while_playing(qapp, fake):
     added, played = [], []
     t = _tab(qapp, added, played)
     assert _wait(qapp, lambda: len(t._rows) == 2)
@@ -925,8 +923,7 @@ def test_sounds_are_a_one_line_list(qapp, fake):
     assert a.tile is None and a.line
     assert a.btn_play.text() == "" and a.btn_queue.text() == ""
     assert a.btn_play.toolTip() and a.btn_queue.toolTip()
-    assert a.x() == b.x() and b.y() > a.y()   # (one column)
-    assert a.height() < 2 * a.btn_add.height() + 20   # (one line, not a card)
+    assert a.x() < b.x() and a.y() == b.y()
     a.btn_play.click()
     assert a.btn_play.isChecked()
     assert _wait(qapp, lambda: played)
