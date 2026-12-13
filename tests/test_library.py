@@ -1,4 +1,5 @@
 import json
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -287,14 +288,19 @@ def test_settings_named_like_the_windows_own_state_are_ignored():
 def test_settings_reach_the_disk_before_they_replace_the_old_file(app_dir, monkeypatch):
     """Renamed over config.json without a flush, a power cut could leave it empty or
     full of NULs."""
+    # Both writes are synchronous. The process-wide hooks also see unrelated
+    # background saves, which can interleave their own flush and rename.
+    writer = threading.current_thread()
     steps, real_fsync, real_replace = [], library.os.fsync, Path.replace
 
     def fsync(fd):
-        steps.append("fsync")
+        if threading.current_thread() is writer:
+            steps.append("fsync")
         real_fsync(fd)
 
     def replace(self, target):
-        steps.append(("replace", Path(target).name))
+        if threading.current_thread() is writer:
+            steps.append(("replace", Path(target).name))
         return real_replace(self, target)
 
     monkeypatch.setattr(library.os, "fsync", fsync)
