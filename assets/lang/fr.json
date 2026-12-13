@@ -5878,5 +5878,13 @@
   "e.g. a hotkey that stops all sounds": "ex. un raccourci qui arrête tous les sons",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b> : <b>Push to Talk</b> marche le mieux (maintiens ta touche pendant qu'un son joue). En <b>Voice Activity</b>, désactive <b>Automatically determine input sensitivity</b> et règle le curseur sur environ -65 dB, sinon Discord continue de couper tes sons, même les plus forts.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> au lieu du micro ouvert ou de l'activation vocale, et maintiens ta touche pendant qu'un son joue : l'activation vocale coupe les passages calmes des sons, et certains jeux n'envoient que la parole avec elle, jamais la musique.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Les passages calmes de tes sons sont coupés</b> (fondus, intros calmes). Passe <b>Input Mode</b> sur <b>Push to Talk</b> et maintiens ta touche pendant qu'un son joue, ou désactive <b>Automatically determine input sensitivity</b> et règle le curseur sur environ -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Les passages calmes de tes sons sont coupés</b> (fondus, intros calmes). Passe <b>Input Mode</b> sur <b>Push to Talk</b> et maintiens ta touche pendant qu'un son joue, ou désactive <b>Automatically determine input sensitivity</b> et règle le curseur sur environ -65 dB.",
+  "Approved": "Approuvé",
+  "Cover {n}": "Pochette {n}",
+  "Links": "Liens",
+  "My submissions": "Mes envois",
+  "New from members": "Nouveautés des membres",
+  "No submissions yet": "Aucun envoi pour le moment",
+  "Pending": "En attente",
+  "Rejected": "Refusé"
 }

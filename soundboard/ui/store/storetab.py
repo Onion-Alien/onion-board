@@ -28,6 +28,7 @@ from soundboard.online import net, store
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.store import storelook
+from soundboard.ui.store.members import Highlights, Submissions
 from soundboard.ui.kit.panel import hint_label, icon_button, section_label
 from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.store.storefit import CARD_GAP, LIST_GAP, StoreFit
@@ -45,10 +46,6 @@ SEARCH_WAIT_MS = 400          # typing pauses this long before the store is sear
 LINK_TICK_MS = 250            # how often the cards look at what the player is doing
 KEEP_S = 300                  # a list (and the categories) shown again this long without asking
 LOADING_OPACITY = 0.45        # the cards shown while the next list loads
-# the Sounds dropdown's first two (every sound, in an order): the order -> its key there
-TOPS = {"trending": "@trending", "top": "@top", "new": "@new"}
-# ... then Community uploads (the store's own sounds, store.OURS), then a line and the categories
-TOP_ROWS = len(TOPS) + 1
 # a list's cards are made a few at a time, the window answering between them: 50 at once held
 # it for over a second on a slower PC. This many or fewer are quick enough to make at once
 CARDS_AT_ONCE = 6
@@ -75,6 +72,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
     `open_privacy()` opens Settings > Privacy & security."""
     clip_ready = Signal(object, str)   # (the window wires every tab's; never sent here)
     active_changed = Signal(bool)
+    _featured = Signal(object)
     _listed = Signal(int, object, bool, str)     # worker -> UI: (serial, sounds, more, error)
     _fetched = Signal(object, object, str)       # (row, (what, path), error): "play" / "add"
     _voted = Signal(object, object, str)         # (row, (up, down, mine) or None, error)
@@ -127,7 +125,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._link_tick.timeout.connect(self._follow_links)
         net.on_change(self._net_changed)   # Settings > Privacy's switch, Offline mode
         self._cat = ""            # the category picked ("" all)
-        self._have_cats = False   # the categories came (the dropdown has more than its tops)
+        self._have_cats = False
         # the lists already had, by (mode, order, search, category, kind): (when, items,
         # more), so switching back shows one at once; Refresh asks again
         self._kept: dict[tuple, tuple[float, list, bool]] = {}
@@ -176,6 +174,13 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         words.addWidget(self.tagline)
         words.addStretch(1)
         top.addLayout(words, 1)
+        self.history = QPushButton(_("My submissions"))
+        self.history.setMinimumWidth(40)
+        self.history.setToolTip(self.history.text())
+        self.history.setAccessibleName(self.history.text())
+        icons.set_icon(self.history, "history")
+        self.history.clicked.connect(self._show_history)
+        top.addWidget(self.history)
         hv.addLayout(top)
         # the toolbar: Sounds or Voices, the search, the category, Share and Refresh. One
         # row in a wide tab; two in a narrow one, so the card fits the smallest window
@@ -235,6 +240,39 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._one_row: bool | None = None
         self._cat_short: list[str] = []   # the dropdown's names it always has room for
         self._lay_toolbar(False)
+        self._source = ""
+        self.filters = QWidget()
+        self.filters.setMinimumWidth(1)
+        filters = QHBoxLayout(self.filters)
+        filters.setContentsMargins(0, 0, 0, 0)
+        filters.setSpacing(8)
+        self.sources: dict[str, QPushButton] = {}
+        for key, label, icon in (("", _("All sounds"), "sounds"),
+                                 ("members", _("Community uploads"), "upload"),
+                                 ("links", _("Links"), "link")):
+            btn = QPushButton(label)
+            btn.setToolTip(label)
+            btn.setAccessibleName(label)
+            btn.setCheckable(True)
+            btn.setAutoExclusive(True)
+            btn.setChecked(not key)
+            icons.set_icon(btn, icon, "text", "on_accent")
+            btn.clicked.connect(lambda checked=False, k=key: self.set_source(k))
+            filters.addWidget(btn)
+            self.sources[key] = btn
+        filters.addStretch()
+        self.sort_pick = CutCombo()
+        self.sort_pick.setAccessibleName(_("Sort by"))
+        self.sort_pick.setToolTip(_("Sort by"))
+        self.sort_pick.addItem(_("Trending"), "trending")
+        self.sort_pick.addItem(_("Most liked"), "top")
+        self.sort_pick.addItem(_("Newest"), "new")
+        icons.set_item_icons(self.sort_pick, ["flame", "like", "history"])
+        wheelguard.snug_combo(self.sort_pick)
+        self.sort_pick.activated.connect(self._sort_picked)
+        filters.addWidget(self.sort_pick)
+        hv.addWidget(self.filters)
+        self._fit_sources()
         col.addWidget(head)
         self._sort = "trending"   # the default (the dropdown picks Most liked)
 
@@ -253,6 +291,11 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._grid = QGridLayout()   # the cards: as many a row as fit (_fit_columns)
         self._grid.setSpacing(CARD_GAP)
         self._cols = 0
+        self.highlights = Highlights(self)
+        self._highlights_until = 0.0
+        self._fetching_highlights = False
+        self._featured.connect(self._on_featured)
+        self._list.addWidget(self.highlights)
         self._list.addLayout(self._grid)
         self._fill_cats([])
         self.btn_more = QPushButton(_("Show more"))
@@ -340,6 +383,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         super().resizeEvent(e)
         self._fit_buns()
         self._fit_toolbar()
+        self._fit_sources()
 
     def _fit_buns(self):
         """The banner's Bun when there's room (`fits`), never while the red card's sad
@@ -360,6 +404,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if not self._loaded or (self._off and net.allowed(store.FEATURE)):
             self._loaded = True
             QTimer.singleShot(0, self, self.reload)
+        elif self._loaded:
+            self._update_highlights()
         self._link_tick.start()
 
     def _net_changed(self):
@@ -415,7 +461,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
     def _from_catalog(self) -> tuple[list, bool] | None:
         """The list asked for, from the catalog: the first page of an order, of the
         store's own or of a category (not a search, nor the voices)."""
-        if self._catalog is None or self._mode != "sounds" or self.search.text().strip():
+        if (self._catalog is None or self._mode != "sounds" or self._source
+                or self.search.text().strip()):
             return None
         return self._catalog.get(self._sort_key(), self._cat)
 
@@ -423,14 +470,63 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         """Trending (popular right now, the default), Votes (the best voted first, "top")
         or Added (the newest first, "new")."""
         self._sort = key if key in ("top", "new") else "trending"
-        self._show_picked(self._cat)
+        self.sort_pick.setCurrentIndex(self.sort_pick.findData(self._sort))
         self.reload()
 
-    def _pick_top(self, key: str):
-        """The dropdown's first three: every sound, Trending, Most liked ("top") or
-        Newest ("new")."""
-        self._cat = ""
+    def set_source(self, key: str):
+        self._source = key
+        self.sources[key].setChecked(True)
+        self.reload()
+
+    def _sort_picked(self, i: int):
+        key = self.sort_pick.itemData(i)
+        if key != "trending":
+            usage.used(f"store-sort-{key}")
         self.set_sort(key)
+
+    def _fit_sources(self):
+        room = self.width() - 28
+        space = self.sort_pick.sizeHint().width() + 32
+        for button in self.sources.values():
+            button.setText(button.toolTip())
+        for key in ("", "links", "members"):
+            if sum(b.sizeHint().width() for b in self.sources.values()) + space <= room:
+                break
+            self.sources[key].setText("")
+        self.history.setText(self.history.toolTip() if self.width() >= 720 else "")
+
+    def _show_history(self):
+        if not net.allowed(store.FEATURE):
+            busy.toast(self.window(), html.escape(net.off_message(store.FEATURE)), "error")
+            return
+        Submissions(self.install(), self).show()
+
+    def _update_highlights(self, fresh: bool = False):
+        visible = (self._mode == "sounds" and not self._source and not self._cat
+                   and not self.search.text().strip() and net.allowed(store.FEATURE))
+        self.highlights.setVisible(visible and bool(self.highlights.rows))
+        if not visible or self._fetching_highlights:
+            return
+        if not fresh and time.monotonic() < self._highlights_until:
+            return
+        self._fetching_highlights = True
+
+        def run():
+            try:
+                sounds = store.featured()
+            except Exception as e:  # noqa: BLE001
+                log.info("couldn't read member uploads: %s", e)
+                sounds = []
+            busy.emit(self._featured, sounds)
+
+        threading.Thread(target=run, daemon=True, name="store-featured").start()
+
+    def _on_featured(self, sounds):
+        self._fetching_highlights = False
+        if not self._closed:
+            self._highlights_until = time.monotonic() + KEEP_S
+            self.highlights.fill(sounds)
+            self._update_highlights()
 
     def set_cat(self, key: str):
         """Only one category's sounds ("" all of them)."""
@@ -439,8 +535,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.reload()
 
     def _show_picked(self, key: str):
-        if not key and self._mode == "sounds":   # every sound: the top that matches the order
-            key = TOPS.get(self._sort, "")
         i = self.cat_pick.findData(key)
         if i >= 0 or not key:
             self.cat_pick.setCurrentIndex(i)
@@ -449,11 +543,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         key = self.cat_pick.itemData(i) or ""
         if self._mode == "voices":
             self.set_kind(key)
-        elif key in TOPS.values():
-            sort = next(k for k, v in TOPS.items() if v == key)
-            if sort != "trending":
-                usage.used(f"store-sort-{sort}")
-            self._pick_top(sort)
         else:
             if key:
                 usage.used("store-category")
@@ -466,6 +555,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             self.mode_btns[self._mode].setChecked(True)
         voices = self._mode == "voices"
         self._share_look()
+        self.filters.setVisible(not voices)
+        self.history.setVisible(not voices)
         self.search.setPlaceholderText(_("Search the voices") if voices
                                        else _("Search sounds"))
         self._show_cats()
@@ -489,27 +580,12 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._show_picked(self._kind)
 
     def _fill_cats(self, items: list[tuple[str, str, str]]):
-        """The sounds: Trending, Most liked and Newest (every sound), Community uploads (only
-        the sounds shared here, none brought in from other sites), then (key, text, icon name)
-        for each category. The voices: "All categories", then each kind."""
         self.cat_pick.clear()
-        if self._mode == "sounds":
-            items = [(TOPS["trending"], _("Trending"), "flame"),
-                     (TOPS["top"], _("Most liked"), "like"),
-                     (TOPS["new"], _("Newest"), "history"),
-                     (store.OURS, _("Community uploads"), storelook.CAT_ICON[store.OURS]),
-                     *items]
-        else:
-            items = [("", _("All categories"), storelook.ALL_ICON), *items]
-        # (the voices' kinds are short: room for them all)
-        self._cat_short = [t for _k, t, _i in items[:len(TOPS) if self._mode == "sounds" else None]]
+        items = [("", _("All categories"), storelook.ALL_ICON), *items]
+        self._cat_short = [items[0][1]]
         for key, text, _icon in items:
             self.cat_pick.addItem(text, key)
         names = [i for _k, _t, i in items]
-        if self._mode == "sounds" and len(items) > TOP_ROWS:
-            # a line under the orders: "Most liked" read like one more category
-            self.cat_pick.insertSeparator(TOP_ROWS)
-            names.insert(TOP_ROWS, "")
         icons.set_item_icons(self.cat_pick, names)
         self._show_picked(self._kind if self._mode == "voices" else self._cat)
         wheelguard.snug_combo(self.cat_pick)
@@ -552,7 +628,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._fill_cats([(key, f"{store.cat_name(key)} ({count_text(n)})",
                           storelook.CAT_ICON.get(key, storelook.ALL_ICON))
                          for key, n in sorted(cats, key=lambda c: -c[1])
-                         if key != store.OURS])   # (it's up with the orders)
+                         if key != store.OURS])
         self._show_picked(self._cat)
 
     def _say(self, icon: str, title: str, text: str, button: str = "",
@@ -610,10 +686,12 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 self._fetch_cats(fresh=True)
             if store.failing("/v1/catalog"):   # (only asked for at start otherwise)
                 self._get_catalog()
+        self._update_highlights(fresh)
         self._fetch_list(replace=True, fresh=fresh)
 
     def _list_key(self) -> tuple:
-        return (self._mode, self._sort_key(), self.search.text().strip(), self._cat, self._kind)
+        return (self._mode, self._sort_key(), self.search.text().strip(),
+                self._cat, self._kind, self._source)
 
     def more(self):
         self._fetch_list(replace=False)
@@ -646,6 +724,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._serial += 1
         serial, sort, query, offset, cat = (self._serial, self._sort_key(), self.search.text(),
                                             0 if replace else self._offset, self._cat)
+        source = self._source
         install, voices, kind = self.install(), self._mode == "voices", self._kind
         if replace:
             # the cards shown stay, faded, until the new ones come: the whole list going
@@ -665,7 +744,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                     from soundboard.online import storevoices
                     found, more = storevoices.browse(install, kind, sort, query, offset)
                 else:
-                    found, more = store.browse(install, sort, query, offset, cat)
+                    found, more = store.browse(install, sort, query, offset, cat, source)
                 busy.emit(self._listed, serial, (replace, found, False, key), more, "")
             except Exception as e:  # noqa: BLE001 - offline, switched off, the server…
                 log.info("couldn't read the store: %s", e)
@@ -777,6 +856,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                     self._say("voice", _("No voices here yet"),
                               _("Be the first: share a voice you made."), _("Share a voice"),
                               self.share_voice)
+            elif self._source and not self._cat:
+                self._say("search", _("Nothing matches"), "", _("All sounds"),
+                          lambda: self.set_source(""))
             elif self._cat:   # a way back to All, right here
                 self._say("search", _("Nothing matches"), "", _("All"), lambda: self.set_cat(""))
             else:
@@ -845,7 +927,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.btn_more.hide()
 
     def _row_alive(self, row: SoundRow) -> bool:
-        return not self._closed and row in self._rows
+        return not self._closed and (row in self._rows or row in self.highlights.rows)
 
     # ------------------------------------------------------------------ hear and add
     def _get(self, row: SoundRow, what: str):

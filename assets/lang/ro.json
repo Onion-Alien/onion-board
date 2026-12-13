@@ -5995,5 +5995,13 @@
   "e.g. a hotkey that stops all sounds": "de ex. o tastă rapidă care oprește toate sunetele",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Mod de intrare</b>: <b>Apasă pentru a vorbi</b> merge cel mai bine (ține apăsată tasta cât se redă un sunet). La <b>Activitate vocală</b>, oprește <b>Determină automat sensibilitatea intrării</b> și pune glisorul pe aproximativ -65 dB, altfel Discord îți tot taie sunetele, chiar și pe cele tari.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Apasă pentru a vorbi</b> în loc de microfon deschis sau activare vocală, și ține apăsată tasta cât se redă un sunet: activarea vocală taie părțile încete ale sunetelor, iar unele jocuri trimit pe ea doar vorbire, niciodată muzică.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Părțile încete ale sunetelor sunt tăiate</b> (fade-uri, intro-uri încete). Schimbă <b>Mod de intrare</b> pe <b>Apasă pentru a vorbi</b> și ține apăsată tasta cât se redă un sunet, sau oprește <b>Determină automat sensibilitatea intrării</b> și pune glisorul pe aproximativ -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Părțile încete ale sunetelor sunt tăiate</b> (fade-uri, intro-uri încete). Schimbă <b>Mod de intrare</b> pe <b>Apasă pentru a vorbi</b> și ține apăsată tasta cât se redă un sunet, sau oprește <b>Determină automat sensibilitatea intrării</b> și pune glisorul pe aproximativ -65 dB.",
+  "Approved": "Aprobat",
+  "Cover {n}": "Copertă {n}",
+  "Links": "Linkuri",
+  "My submissions": "Contribuțiile mele",
+  "New from members": "Noutăți de la membri",
+  "No submissions yet": "Nicio contribuție încă",
+  "Pending": "În așteptare",
+  "Rejected": "Respins"
 }

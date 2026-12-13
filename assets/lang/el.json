@@ -5878,5 +5878,13 @@
   "e.g. a hotkey that stops all sounds": "π.χ. μια συντόμευση που σταματά όλους τους ήχους",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: το <b>Push to Talk</b> δουλεύει καλύτερα (κράτα το πλήκτρο σου πατημένο όσο παίζει ένας ήχος). Στο <b>Voice Activity</b>, κλείσε το <b>Automatically determine input sensitivity</b> και βάλε τη μπάρα περίπου στα -65 dB, αλλιώς το Discord συνεχίζει να κόβει τους ήχους σου, ακόμα και τους δυνατούς.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push to talk</b> αντί για ανοιχτό μικρόφωνο ή ενεργοποίηση με φωνή, και κράτα το πλήκτρο σου πατημένο όσο παίζει ένας ήχος: η ενεργοποίηση με φωνή κόβει τα ήσυχα σημεία των ήχων, και κάποια παιχνίδια στέλνουν μόνο ομιλία έτσι, ποτέ μουσική.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Τα ήσυχα σημεία των ήχων σου κόβονται</b> (σβησίματα, ήσυχες εισαγωγές). Γύρνα το <b>Input Mode</b> σε <b>Push to Talk</b> και κράτα το πλήκτρο σου πατημένο όσο παίζει ένας ήχος, ή κλείσε το <b>Automatically determine input sensitivity</b> και βάλε τη μπάρα περίπου στα -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Τα ήσυχα σημεία των ήχων σου κόβονται</b> (σβησίματα, ήσυχες εισαγωγές). Γύρνα το <b>Input Mode</b> σε <b>Push to Talk</b> και κράτα το πλήκτρο σου πατημένο όσο παίζει ένας ήχος, ή κλείσε το <b>Automatically determine input sensitivity</b> και βάλε τη μπάρα περίπου στα -65 dB.",
+  "Approved": "Εγκρίθηκε",
+  "Cover {n}": "Εξώφυλλο {n}",
+  "Links": "Σύνδεσμοι",
+  "My submissions": "Οι υποβολές μου",
+  "New from members": "Νέα από μέλη",
+  "No submissions yet": "Καμία υποβολή ακόμα",
+  "Pending": "Σε αναμονή",
+  "Rejected": "Απορρίφθηκε"
 }

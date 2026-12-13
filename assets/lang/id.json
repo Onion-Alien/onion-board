@@ -5761,5 +5761,13 @@
   "e.g. a hotkey that stops all sounds": "mis. hotkey untuk menghentikan semua suara",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> paling baik (tahan tombol Anda selama suara diputar). Pada <b>Voice Activity</b>, matikan <b>Automatically determine input sensitivity</b> dan atur penggesernya ke sekitar -65 dB, atau Discord akan terus memotong suara Anda, termasuk yang keras.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push to talk</b>, bukan open mic atau aktivasi suara, dan tahan tombol Anda selama suara diputar: aktivasi suara memotong bagian suara yang pelan, dan beberapa game hanya mengirim ucapan lewat mode itu, tidak pernah musik.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Bagian pelan dari suara Anda terpotong</b> (fade, intro yang pelan). Ubah <b>Input Mode</b> ke <b>Push to Talk</b> dan tahan tombol Anda selama suara diputar, atau matikan <b>Automatically determine input sensitivity</b> dan atur penggesernya ke sekitar -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Bagian pelan dari suara Anda terpotong</b> (fade, intro yang pelan). Ubah <b>Input Mode</b> ke <b>Push to Talk</b> dan tahan tombol Anda selama suara diputar, atau matikan <b>Automatically determine input sensitivity</b> dan atur penggesernya ke sekitar -65 dB.",
+  "Approved": "Disetujui",
+  "Cover {n}": "Sampul {n}",
+  "Links": "Tautan",
+  "My submissions": "Kiriman saya",
+  "New from members": "Terbaru dari anggota",
+  "No submissions yet": "Belum ada kiriman",
+  "Pending": "Menunggu",
+  "Rejected": "Ditolak"
 }

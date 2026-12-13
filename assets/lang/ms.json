@@ -5761,5 +5761,13 @@
   "e.g. a hotkey that stops all sounds": "cth. hotkey yang menghentikan semua bunyi",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> berfungsi paling baik (tahan kekunci anda semasa bunyi dimainkan). Pada <b>Voice Activity</b>, matikan <b>Automatically determine input sensitivity</b> dan tetapkan peluncur pada kira-kira -65 dB, atau Discord terus memotong bunyi anda, termasuk bunyi yang kuat.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push to talk</b> dan bukan mikrofon terbuka atau pengaktifan suara, dan tahan kekunci anda semasa bunyi dimainkan: pengaktifan suara memotong bahagian senyap bunyi, dan sesetengah permainan hanya menghantar pertuturan dengannya, bukan muzik.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Bahagian senyap bunyi anda terpotong</b> (fade, intro yang perlahan). Tukar <b>Input Mode</b> ke <b>Push to Talk</b> dan tahan kekunci anda semasa bunyi dimainkan, atau matikan <b>Automatically determine input sensitivity</b> dan tetapkan peluncur pada kira-kira -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Bahagian senyap bunyi anda terpotong</b> (fade, intro yang perlahan). Tukar <b>Input Mode</b> ke <b>Push to Talk</b> dan tahan kekunci anda semasa bunyi dimainkan, atau matikan <b>Automatically determine input sensitivity</b> dan tetapkan peluncur pada kira-kira -65 dB.",
+  "Approved": "Diluluskan",
+  "Cover {n}": "Kulit {n}",
+  "Links": "Pautan",
+  "My submissions": "Kiriman saya",
+  "New from members": "Terbaharu daripada ahli",
+  "No submissions yet": "Belum ada kiriman",
+  "Pending": "Menunggu",
+  "Rejected": "Ditolak"
 }

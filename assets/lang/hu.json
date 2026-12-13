@@ -5878,5 +5878,13 @@
   "e.g. a hotkey that stops all sounds": "pl. egy gyorsbillentyű, ami minden hangot leállít",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: a <b>Push to Talk</b> működik a legjobban (tartsd lenyomva a gombodat, amíg egy hang szól). <b>Voice Activity</b> esetén kapcsold ki az <b>Automatically determine input sensitivity</b> opciót, és állítsd a csúszkát kb. -65 dB-re, különben a Discord folyton levágja a hangjaidat, a hangosakat is.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push to talk</b> nyitott mikrofon vagy hangaktiválás helyett, és tartsd lenyomva a gombodat, amíg egy hang szól: a hangaktiválás levágja a hangok halk részeit, és néhány játék ilyenkor csak beszédet küld, zenét soha.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>A hangjaid halk részei levágódnak</b> (elhalkulások, halk intrók). Állítsd az <b>Input Mode</b> opciót erre: <b>Push to Talk</b>, és tartsd lenyomva a gombodat, amíg egy hang szól, vagy kapcsold ki az <b>Automatically determine input sensitivity</b> opciót, és állítsd a csúszkát kb. -65 dB-re."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>A hangjaid halk részei levágódnak</b> (elhalkulások, halk intrók). Állítsd az <b>Input Mode</b> opciót erre: <b>Push to Talk</b>, és tartsd lenyomva a gombodat, amíg egy hang szól, vagy kapcsold ki az <b>Automatically determine input sensitivity</b> opciót, és állítsd a csúszkát kb. -65 dB-re.",
+  "Approved": "Jóváhagyva",
+  "Cover {n}": "Borító {n}",
+  "Links": "Linkek",
+  "My submissions": "Beküldéseim",
+  "New from members": "Újdonságok a tagoktól",
+  "No submissions yet": "Még nincs beküldés",
+  "Pending": "Függőben",
+  "Rejected": "Elutasítva"
 }

@@ -4,9 +4,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QVBoxLayout)
 
+from soundboard.ui.voice.art import ART_DIR
 from soundboard.online import store
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
@@ -27,6 +29,11 @@ BTN_H = 32                    # the buttons under it
 ICON_W = 36                   # Report's and Play next's (their pictures only)
 GAP = 8                       # between the two rows, and between the buttons
 PLAY_GAP = 12                 # Play to the words beside it
+
+
+def cover_pixmap(cover: int, size: int) -> QPixmap:
+    return QPixmap(str(ART_DIR / f"store-{cover}.png")).scaledToHeight(
+        size, Qt.TransformationMode.SmoothTransformation)
 
 
 def meta_line(s: store.Sound) -> str:
@@ -138,6 +145,10 @@ class SoundRow(HoverCard):
         box.setSpacing(GAP)
         top = QHBoxLayout()
         top.setSpacing(PLAY_GAP)
+        if self.sound.cover:
+            picture = QLabel()
+            picture.setPixmap(cover_pixmap(self.sound.cover, 40))
+            top.addWidget(picture)
         top.addWidget(self.btn_play)
         top.addWidget(self.btn_stop)
         labels = QVBoxLayout()

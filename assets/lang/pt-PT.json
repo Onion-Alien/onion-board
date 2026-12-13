@@ -5878,5 +5878,13 @@
   "e.g. a hotkey that stops all sounds": "ex.: um atalho que pára todos os sons",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Modo de entrada</b>: <b>Premir para falar</b> funciona melhor (mantém a tua tecla premida enquanto um som toca). Em <b>Atividade de voz</b>, desliga <b>Determinar automaticamente a sensibilidade de entrada</b> e põe o controlo em cerca de -65 dB, senão o Discord continua a cortar os teus sons, até os altos.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Premir para falar</b> em vez de microfone aberto ou ativação por voz, e mantém a tua tecla premida enquanto um som toca: a ativação por voz corta as partes baixas dos sons, e alguns jogos só enviam fala nesse modo, nunca música.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>As partes baixas dos teus sons são cortadas</b> (fade-outs, introduções baixas). Muda <b>Input Mode</b> para <b>Push to Talk</b> e mantém a tua tecla premida enquanto um som toca, ou desliga <b>Automatically determine input sensitivity</b> e põe o controlo em cerca de -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>As partes baixas dos teus sons são cortadas</b> (fade-outs, introduções baixas). Muda <b>Input Mode</b> para <b>Push to Talk</b> e mantém a tua tecla premida enquanto um som toca, ou desliga <b>Automatically determine input sensitivity</b> e põe o controlo em cerca de -65 dB.",
+  "Approved": "Aprovado",
+  "Cover {n}": "Capa {n}",
+  "Links": "Ligações",
+  "My submissions": "Os meus envios",
+  "New from members": "Novidades dos membros",
+  "No submissions yet": "Ainda sem envios",
+  "Pending": "Pendente",
+  "Rejected": "Rejeitado"
 }

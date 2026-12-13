@@ -326,6 +326,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/store/storetab.py` | the *Store* tab: free CC0 sounds to hear, add, vote on or report; it re-exports the names of the pieces below |
 | `soundboard/ui/store/storerow.py` | one sound on the *Store* tab (`SoundRow`): a card with *Play*, its name, where it's from, the votes, *Play next*, *Add* and *Report* (a voice's card with its picture is laid out here too) |
 | `soundboard/ui/store/storeinfo.py` | a sound card's source and age (`InfoLabel`), with category, kind and duration in the tooltip |
+| `soundboard/ui/store/members.py` | recent member sounds and private submission history |
 | `soundboard/ui/store/storeshare.py` | the *Store* tab's *Share a sound* window (`ShareDialog`): a file or a link, then a thank-you |
 | `soundboard/ui/store/storefit.py` | `StoreFit`, a mixin of `StoreTab`: the toolbar on one row or two, as many sound or voice cards per row as fit the tab's width |
 | `soundboard/ui/store/storeplay.py` | `StorePlay`, a mixin of `StoreTab`: *Play* / *Stop* / *Play next*, hearing a sound first in your headphones, a shared link's card following the player |

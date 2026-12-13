@@ -5995,5 +5995,13 @@
   "e.g. a hotkey that stops all sounds": "напр. горячая клавиша, которая останавливает все звуки",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Режим ввода</b>: лучше всего работает <b>Режим рации</b> (держи клавишу, пока играет звук). При <b>Активации по голосу</b> выключи <b>Автоматическое определение чувствительности ввода</b> и поставь ползунок примерно на -65 дБ, иначе Discord будет обрезать твои звуки, даже громкие.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> вместо открытого микрофона или активации по голосу, и держи клавишу, пока играет звук: активация по голосу обрезает тихие части звуков, а некоторые игры при ней отправляют только речь, а музыку никогда.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Тихие части твоих звуков обрезаются</b> (затухания, тихие вступления). Переключи <b>Режим ввода</b> на <b>Режим рации</b> и держи клавишу, пока играет звук, или выключи <b>Автоматически определять чувствительность ввода</b> и поставь ползунок примерно на -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Тихие части твоих звуков обрезаются</b> (затухания, тихие вступления). Переключи <b>Режим ввода</b> на <b>Режим рации</b> и держи клавишу, пока играет звук, или выключи <b>Автоматически определять чувствительность ввода</b> и поставь ползунок примерно на -65 dB.",
+  "Approved": "Одобрено",
+  "Cover {n}": "Обложка {n}",
+  "Links": "Ссылки",
+  "My submissions": "Мои заявки",
+  "New from members": "Новинки от игроков",
+  "No submissions yet": "Заявок пока нет",
+  "Pending": "На проверке",
+  "Rejected": "Отклонено"
 }

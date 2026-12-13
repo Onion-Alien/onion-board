@@ -41,6 +41,8 @@ class StorePlay(_Base):
         _loaded_file: Signal
         _busy: set[tuple[str, str]]
         _playing: SoundRow | None
+        from soundboard.ui.store.members import Highlights
+        highlights: Highlights
         _rows: list[SoundRow]
         bun: BunnyWidget
         used: int
@@ -135,7 +137,7 @@ class StorePlay(_Base):
         and Up next stop, pause and start it too)."""
         if self._closed:
             return
-        for r in self._rows:
+        for r in (*self._rows, *self.highlights.rows):
             if self._is_link(r):
                 state = self._state(r)
                 if state != r.state:

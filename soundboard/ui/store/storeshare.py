@@ -6,14 +6,18 @@ import threading
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
-                               QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel,
+                               QLineEdit, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout,
+                               QWidget)
 
+from soundboard.ui.voice.art import ART_DIR
 from soundboard.core import errors, usage
 from soundboard.online import store
 from soundboard.i18n import _
 from soundboard.ui.kit.modalframe import ModalFrame
-from soundboard.ui.kit import busy, fit, icons
+from soundboard.ui.kit import busy, fit, icons, wheelguard
+from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.panel import hint_label
 
 log = logging.getLogger("soundboard.ui.store.storetab")
@@ -94,7 +98,33 @@ class ShareDialog(QDialog):
         self.name.setPlaceholderText(_("Name (what it is)"))
         self.name.setAccessibleName(_("Name"))
         self.name.textChanged.connect(self._ready)
-        v.addWidget(self.name)
+        details = QHBoxLayout()
+        details.addWidget(self.name, 1)
+        self.category = CutCombo()
+        self.category.setAccessibleName(_("Category"))
+        self.category.addItem(_("Category"), "")
+        for key in store.SITE_CATS:
+            self.category.addItem(store.cat_name(key), key)
+        wheelguard.snug_combo(self.category)
+        details.addWidget(self.category)
+        v.addLayout(details)
+        self.covers = QButtonGroup(self)
+        covers = QHBoxLayout()
+        covers.setSpacing(4)
+        for i in range(1, 11):
+            btn = QPushButton()
+            btn.setCheckable(True)
+            btn.setFixedSize(38, 38)
+            btn.setIcon(QIcon(str(ART_DIR / f"store-{i}.png")))
+            btn.setIconSize(QSize(30, 30))
+            btn.setStyleSheet("padding: 0;")
+            btn.setToolTip(_("Cover {n}", n=i))
+            btn.setAccessibleName(btn.toolTip())
+            self.covers.addButton(btn, i)
+            btn.setChecked(i == 1)
+            covers.addWidget(btn)
+        covers.addStretch()
+        v.addLayout(covers)
         self.tags = QLineEdit()
         self.tags.setMaxLength(200)
         self.tags.setPlaceholderText(_("Tags, with commas (optional): meme, horn, game"))
@@ -227,15 +257,16 @@ class ShareDialog(QDialog):
             return
         release = busy.hold(self.btn_send, _("Sharing…"))
         self._release = release
+        cover, cat = self.covers.checkedId(), self.category.currentData()
         path, name, tags, install = self.path, self.name.text(), self.tags.text(), self.install
         link = self.link.text().strip() if self.mode == "link" else ""
 
         def run():
             try:
                 if link:
-                    store.share_link(install, link, name, tags)
+                    store.share_link(install, link, name, tags, cover, cat)
                 else:
-                    store.upload(install, path, name, tags)
+                    store.upload(install, path, name, tags, cover, cat)
                 busy.emit(self._sent, "")
             except Exception as e:  # noqa: BLE001
                 log.info("couldn't share a sound: %s", e)
