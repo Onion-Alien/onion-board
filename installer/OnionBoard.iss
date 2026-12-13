@@ -1103,6 +1103,37 @@ begin
       'Uninstall.', mbInformation, MB_OK);
 end;
 
+// Uninstalled after a thumbs down with no reason given (soundboard/core/enjoy.py; the
+// uninstaller sets Goodbye, CurUninstallStepChanged below): an install after that says
+// goodbye and stops. Once, it lets them go on anyway; after that, never.
+function InitializeSetup: Boolean;
+var
+  Labels: TArrayOfString;
+begin
+  Result := True;
+  if not RegValueExists(HKCU, 'Software\OnionBoard', 'Goodbye') then
+    exit;
+  if RegValueExists(HKCU, 'Software\OnionBoard', 'SecondChanceUsed') or WizardSilent then
+  begin
+    SuppressibleMsgBox('Why are you reinstalling? You didn''t enjoy it last time. Nothing ' +
+      'has changed, goodbye.', mbInformation, MB_OK, IDOK);
+    Result := False;
+    exit;
+  end;
+  SetArrayLength(Labels, 2);
+  Labels[0] := 'Give it one more chance';
+  Labels[1] := 'Goodbye';
+  if TaskDialogMsgBox('Why are you reinstalling?', 'You didn''t enjoy it last time. ' +
+      'Nothing has changed, goodbye.', mbInformation, MB_YESNO, Labels, 0) = IDYES then
+  begin
+    // their one more chance: used up now, whatever comes next
+    RegWriteDWordValue(HKCU, 'Software\OnionBoard', 'SecondChanceUsed', 1);
+    RegDeleteValue(HKCU, 'Software\OnionBoard', 'Goodbye');
+  end
+  else
+    Result := False;
+end;
+
 #ifdef PREVIEW
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
@@ -1449,6 +1480,13 @@ begin
   RegDeleteValue(HKCU, 'Software\OnionBoard', 'InstalledCable');
   RegDeleteValue(HKCU, 'Software\OnionBoard', 'MicTest');
   RegDeleteValue(HKCU, 'Software\OnionBoard', 'MicTestAt');
+  // opened by a thumbs down with no reason (soundboard/core/enjoy.py) and gone through:
+  // the next install says goodbye (InitializeSetup). Kept after the uninstall on purpose.
+  if RegValueExists(HKCU, 'Software\OnionBoard', 'ThumbsDownUninstall') then
+  begin
+    RegWriteDWordValue(HKCU, 'Software\OnionBoard', 'Goodbye', 1);
+    RegDeleteValue(HKCU, 'Software\OnionBoard', 'ThumbsDownUninstall');
+  end;
   // a restart still pending: don't try to reopen an app that's gone
   RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\RunOnce',
     'OnionBoardResumeSetup');
