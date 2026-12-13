@@ -5887,5 +5887,8 @@
   "Preview privately": "अकेले सुनें",
   "Private preview": "निजी प्रीव्यू",
   "Loaded tabs": "लोड किए गए टैब",
-  "Unload": "अनलोड करें"
+  "Unload": "अनलोड करें",
+  "Auto push-to-talk is off": "ऑटो पुश-टू-टॉक बंद है",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "यह {combo} इस्तेमाल करता था। ऐसा कॉम्बो दबाए रखने से टाइप करने में दिक्कत होती है, इसलिए अब यह F8 जैसी एक ही कुंजी लेता है।",
+  "Pick a key": "कुंजी चुनें"
 }

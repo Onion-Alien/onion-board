@@ -6004,5 +6004,8 @@
   "Preview privately": "Poslechnout soukromě",
   "Private preview": "Soukromý poslech",
   "Loaded tabs": "Načtené karty",
-  "Unload": "Uvolnit"
+  "Unload": "Uvolnit",
+  "Auto push-to-talk is off": "Automatický push-to-talk je vypnutý",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Používal {combo}. Držení takové kombinace ruší psaní, proto teď bere jen jednu klávesu, třeba F8.",
+  "Pick a key": "Vybrat klávesu"
 }

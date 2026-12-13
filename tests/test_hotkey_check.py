@@ -220,6 +220,7 @@ def test_auto_ptt_never_holds_modifiers(app_dir, combo):
                                    encoding="utf-8")
     cfg = Config.load()
     assert cfg.ptt_key == "" and cfg.pause_hotkey == combo
+    assert cfg._ptt_dropped == combo   # the window says so once (ptt_dropped_note)
 
 
 def test_ptt_picker_waits_for_a_single_key(window):  # noqa: F811
@@ -237,3 +238,24 @@ def test_ptt_picker_waits_for_a_single_key(window):  # noqa: F811
     press(Qt.KeyboardModifier.NoModifier)
     assert picker.result_combo == "f8"
     window.hkctl.register_hotkeys()
+
+
+def test_a_dropped_ptt_combo_is_told_once(window, monkeypatch):  # noqa: F811
+    from soundboard.ui.kit import toast
+    window.cfg._ptt_dropped = "ctrl+f8"
+    window.hkctl.ptt_dropped_note()
+    cards = [t for t in toast.shown(window) if t.key == "ptt-dropped"]
+    assert cards and "Ctrl+F8" in cards[0].words()
+    assert not hasattr(window.cfg, "_ptt_dropped")
+    from soundboard.ui.kit import hotkeypick
+
+    def pick(d):
+        d.result_combo = "f8"
+        return 1
+    monkeypatch.setattr(hotkeypick.HotkeyDialog, "exec", pick)
+    cards[0].card.action.click()   # Pick a key: the one-key picker, saved as the PTT key
+    assert window.cfg.ptt_key == "f8"
+    window.hkctl.ptt_dropped_note()   # nothing to say any more
+    assert not [t for t in toast.shown(window) if t.key == "ptt-dropped" and not t._leaving]
+    library.CONFIG_PATH.write_text(json.dumps({"ptt_key": "f8"}), encoding="utf-8")
+    assert not hasattr(Config.load(), "_ptt_dropped")   # a single key: nothing dropped

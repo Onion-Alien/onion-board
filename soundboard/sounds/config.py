@@ -1060,6 +1060,11 @@ class Config:
             cfg._raw_extra = extra   # pyright: ignore[reportAttributeAccessIssue]
         if kept:
             cfg._raw_kept = kept   # pyright: ignore[reportAttributeAccessIssue]
+        old_ptt = raw.get("ptt_key")
+        if isinstance(old_ptt, str) and old_ptt and not cfg.ptt_key:
+            # a combo an older version took for auto push-to-talk (holding Ctrl and co.
+            # got in the way of typing): dropped, and the window says so once
+            cfg._ptt_dropped = old_ptt   # pyright: ignore[reportAttributeAccessIssue]
         # a "Cat / Sub" tab (an older version saved one for a subcategory, or a name
         # typed with " / " before there were any) is the subcategory again
         cats, cfg.categories = clean_tags(cfg.categories), []

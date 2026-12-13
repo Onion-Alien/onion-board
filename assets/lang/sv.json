@@ -5887,5 +5887,8 @@
   "Preview privately": "Lyssna privat",
   "Private preview": "Privat förhandslyssning",
   "Loaded tabs": "Inlästa flikar",
-  "Unload": "Frigör"
+  "Unload": "Frigör",
+  "Auto push-to-talk is off": "Automatisk push-to-talk är av",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Den använde {combo}. Att hålla ned en sådan kombination stör när du skriver, så den tar nu en enda tangent, som F8.",
+  "Pick a key": "Välj en tangent"
 }

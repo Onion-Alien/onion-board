@@ -5770,5 +5770,8 @@
   "Preview privately": "僅自己試聽",
   "Private preview": "僅自己試聽",
   "Loaded tabs": "已載入的分頁",
-  "Unload": "釋放記憶體"
+  "Unload": "釋放記憶體",
+  "Auto push-to-talk is off": "自動按鍵發話已關閉",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "之前用的是 {combo}。按住這樣的組合鍵會影響打字，所以現在只用一個按鍵，例如 F8。",
+  "Pick a key": "選擇按鍵"
 }

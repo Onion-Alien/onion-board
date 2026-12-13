@@ -5887,5 +5887,8 @@
   "Preview privately": "Lyt privat",
   "Private preview": "Privat lytning",
   "Loaded tabs": "Indlæste faner",
-  "Unload": "Frigør"
+  "Unload": "Frigør",
+  "Auto push-to-talk is off": "Auto-push-to-talk er slået fra",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Den brugte {combo}. At holde sådan en kombination nede forstyrrer din indtastning, så den tager nu én tast, som F8.",
+  "Pick a key": "Vælg en tast"
 }

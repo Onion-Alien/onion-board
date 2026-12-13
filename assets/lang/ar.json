@@ -6355,5 +6355,8 @@
   "Preview privately": "معاينة خاصة",
   "Private preview": "معاينة خاصة",
   "Loaded tabs": "علامات التبويب المحمّلة",
-  "Unload": "إلغاء التحميل"
+  "Unload": "إلغاء التحميل",
+  "Auto push-to-talk is off": "الضغط للتحدث التلقائي متوقف",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "كان يستخدم {combo}. الضغط المستمر على مجموعة مفاتيح كهذه يعيق الكتابة، لذا صار يأخذ مفتاحًا واحدًا مثل F8.",
+  "Pick a key": "اختر مفتاحًا"
 }

@@ -5770,5 +5770,8 @@
   "Preview privately": "Dengarkan sendiri",
   "Private preview": "Pratinjau pribadi",
   "Loaded tabs": "Tab yang dimuat",
-  "Unload": "Lepas"
+  "Unload": "Lepas",
+  "Auto push-to-talk is off": "Push-to-talk otomatis mati",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Sebelumnya memakai {combo}. Menahan kombinasi seperti itu mengganggu pengetikan, jadi sekarang hanya memakai satu tombol, seperti F8.",
+  "Pick a key": "Pilih tombol"
 }

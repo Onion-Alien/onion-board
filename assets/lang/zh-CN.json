@@ -5770,5 +5770,8 @@
   "Preview privately": "仅自己试听",
   "Private preview": "仅自己试听",
   "Loaded tabs": "已加载的标签页",
-  "Unload": "释放内存"
+  "Unload": "释放内存",
+  "Auto push-to-talk is off": "自动按键说话已关闭",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "之前用的是 {combo}。按住这样的组合键会影响打字，所以现在只用一个按键，比如 F8。",
+  "Pick a key": "选择按键"
 }

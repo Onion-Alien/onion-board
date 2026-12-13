@@ -5887,5 +5887,8 @@
   "Preview privately": "Privat anhören",
   "Private preview": "Private Vorschau",
   "Loaded tabs": "Geladene Tabs",
-  "Unload": "Entladen"
+  "Unload": "Entladen",
+  "Auto push-to-talk is off": "Auto-Push-to-Talk ist aus",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Es nutzte {combo}. Eine gedrückte Tastenkombination stört beim Tippen, deshalb geht jetzt nur eine einzelne Taste wie F8.",
+  "Pick a key": "Taste wählen"
 }

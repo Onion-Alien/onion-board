@@ -6004,5 +6004,8 @@
   "Preview privately": "Odsłuchaj prywatnie",
   "Private preview": "Prywatny odsłuch",
   "Loaded tabs": "Załadowane karty",
-  "Unload": "Zwolnij"
+  "Unload": "Zwolnij",
+  "Auto push-to-talk is off": "Automatyczny push-to-talk jest wyłączony",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Używał {combo}. Przytrzymanie takiej kombinacji utrudnia pisanie, więc teraz bierze jeden klawisz, np. F8.",
+  "Pick a key": "Wybierz klawisz"
 }

@@ -5770,5 +5770,8 @@
   "Preview privately": "Nghe thử riêng",
   "Private preview": "Nghe thử riêng",
   "Loaded tabs": "Các thẻ đã tải",
-  "Unload": "Giải phóng"
+  "Unload": "Giải phóng",
+  "Auto push-to-talk is off": "Tự động nhấn để nói đang tắt",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Trước đây dùng {combo}. Giữ tổ hợp phím như vậy sẽ cản trở việc gõ chữ, nên giờ chỉ dùng một phím, như F8.",
+  "Pick a key": "Chọn phím"
 }
