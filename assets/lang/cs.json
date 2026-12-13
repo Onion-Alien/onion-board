@@ -5269,10 +5269,6 @@
   "narrow": "úzké",
   "original": "originál",
   "wide": "široké",
-  "Keep it": "Nechat",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Klikni na toto tlačítko, abys Onion Board odinstaloval a úplně ho odstranil z počítače.",
-  "Sorry it's not for you": "Je nám líto, že to není pro tebe",
-  "Uninstall Onion Board": "Odinstalovat Onion Board",
   "Missing a feature": "Chybí mi funkce",
   "Sounds don't reach my mic": "Zvuky se nedostanou do mikrofonu",
   "Too hard to set up": "Moc složité nastavení",
@@ -5995,5 +5991,7 @@
   "e.g. a hotkey that stops all sounds": "např. zkratka, která zastaví všechny zvuky",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Režim vstupu</b>: nejlépe funguje <b>Push to Talk</b> (drž klávesu, zatímco hraje zvuk). U <b>Hlasové aktivity</b> vypni <b>Automaticky určovat citlivost vstupu</b> a nastav posuvník asi na -65 dB, jinak Discord bude tvoje zvuky dál uřezávat, i ty hlasité.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push to talk</b> místo otevřeného mikrofonu nebo hlasové aktivace a drž klávesu, zatímco hraje zvuk: hlasová aktivace uřízne tiché části zvuků a některé hry s ní posílají jen řeč, nikdy hudbu.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Tiché části tvých zvuků se uřezávají</b> (dozvuky, tichá intra). Přepni <b>Režim vstupu</b> na <b>Push to Talk</b> a drž klávesu, zatímco hraje zvuk, nebo vypni <b>Automaticky určovat citlivost vstupu</b> a posuvník nastav asi na -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Tiché části tvých zvuků se uřezávají</b> (dozvuky, tichá intra). Přepni <b>Režim vstupu</b> na <b>Push to Talk</b> a drž klávesu, zatímco hraje zvuk, nebo vypni <b>Automaticky určovat citlivost vstupu</b> a posuvník nastav asi na -65 dB.",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Snad si užiješ jiné soundboardy. Otevírám odinstalaci…",
+  "Sorry we weren't good enough": "Promiň, nebyli jsme dost dobří"
 }

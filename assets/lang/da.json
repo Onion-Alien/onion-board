@@ -5143,10 +5143,6 @@
   "narrow": "smal",
   "original": "original",
   "wide": "bred",
-  "Keep it": "Behold det",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Klik på denne knap for at afinstallere Onion Board og fjerne det helt fra din computer.",
-  "Sorry it's not for you": "Ærgerligt, at det ikke er noget for dig",
-  "Uninstall Onion Board": "Afinstaller Onion Board",
   "Missing a feature": "Mangler en funktion",
   "Sounds don't reach my mic": "Lydene når ikke min mikrofon",
   "Too hard to set up": "For svært at sætte op",
@@ -5878,5 +5874,7 @@
   "e.g. a hotkey that stops all sounds": "f.eks. en genvejstast, der stopper alle lyde",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Inputtilstand</b>: <b>Tryk for at tale</b> virker bedst (hold din tast nede, mens en lyd spiller). Ved <b>Stemmeaktivitet</b> skal du slå <b>Bestem automatisk inputfølsomhed</b> fra og sætte skyderen til ca. -65 dB, ellers bliver Discord ved med at skære dine lyde væk, også de høje.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> i stedet for åben mikrofon eller stemmeaktivering, og hold din tast nede, mens en lyd spiller: stemmeaktivering skærer de stille dele af lyde væk, og nogle spil sender kun tale med den, aldrig musik.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Stille dele af dine lyde bliver skåret væk</b> (fades, stille intros). Skift <b>Inputtilstand</b> til <b>Tryk for at tale</b> og hold din tast nede, mens en lyd spiller, eller slå <b>Bestem automatisk inputfølsomhed</b> fra og sæt skyderen til ca. -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Stille dele af dine lyde bliver skåret væk</b> (fades, stille intros). Skift <b>Inputtilstand</b> til <b>Tryk for at tale</b> og hold din tast nede, mens en lyd spiller, eller slå <b>Bestem automatisk inputfølsomhed</b> fra og sæt skyderen til ca. -65 dB.",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Vi håber, du nyder de andre soundboards derude. Åbner afinstallationen…",
+  "Sorry we weren't good enough": "Undskyld, vi var ikke gode nok"
 }

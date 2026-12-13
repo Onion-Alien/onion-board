@@ -5080,10 +5080,6 @@
   "narrow": "แคบ",
   "original": "เสียงเดิม",
   "wide": "กว้าง",
-  "Keep it": "เก็บไว้",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "โปรดคลิกปุ่มนี้เพื่อถอนการติดตั้ง Onion Board และลบออกจากคอมพิวเตอร์ของคุณทั้งหมด",
-  "Sorry it's not for you": "ขออภัยที่ไม่ถูกใจคุณ",
-  "Uninstall Onion Board": "ถอนการติดตั้ง Onion Board",
   "Missing a feature": "ขาดฟีเจอร์ที่ต้องการ",
   "Sounds don't reach my mic": "เสียงไม่เข้าไมค์ของฉัน",
   "Too hard to set up": "ตั้งค่ายากเกินไป",
@@ -5761,5 +5757,7 @@
   "e.g. a hotkey that stops all sounds": "เช่น ปุ่มลัดที่หยุดทุกเสียง",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> ใช้ได้ดีที่สุด (กดปุ่มค้างไว้ระหว่างที่เสียงเล่น) ถ้าใช้ <b>Voice Activity</b> ให้ปิด <b>Automatically determine input sensitivity</b> แล้วตั้งแถบเลื่อนไว้ที่ประมาณ -65 dB ไม่งั้น Discord จะตัดเสียงของคุณทิ้งเรื่อยๆ แม้แต่เสียงที่ดัง",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>ใช้กดเพื่อพูด</b> แทนการเปิดไมค์ค้างหรือการตรวจจับเสียง และกดปุ่มค้างไว้ระหว่างที่เสียงเล่น: การตรวจจับเสียงจะตัดส่วนที่เบาของเสียงออก และบางเกมจะส่งแค่เสียงพูดในโหมดนี้ ไม่ส่งเพลงเลย",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>ส่วนที่เบาของเสียงคุณถูกตัดหาย</b> (ช่วงเฟด อินโทรเบาๆ) เปลี่ยน <b>Input Mode</b> เป็น <b>Push to Talk</b> และกดปุ่มค้างไว้ระหว่างที่เสียงเล่น หรือปิด <b>Automatically determine input sensitivity</b> แล้วตั้งแถบเลื่อนไว้ที่ประมาณ -65 dB"
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>ส่วนที่เบาของเสียงคุณถูกตัดหาย</b> (ช่วงเฟด อินโทรเบาๆ) เปลี่ยน <b>Input Mode</b> เป็น <b>Push to Talk</b> และกดปุ่มค้างไว้ระหว่างที่เสียงเล่น หรือปิด <b>Automatically determine input sensitivity</b> แล้วตั้งแถบเลื่อนไว้ที่ประมาณ -65 dB",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "หวังว่าคุณจะสนุกกับซาวด์บอร์ดอื่น ๆ นะ กำลังเปิดตัวถอนการติดตั้ง…",
+  "Sorry we weren't good enough": "ขอโทษที่เราดีไม่พอ"
 }

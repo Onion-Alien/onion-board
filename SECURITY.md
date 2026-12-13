@@ -602,9 +602,9 @@ played or features used in all, counted only while the count is on; then at most
 more, each after 300 more and 3 weeks, and never again once you typed something) sends your thumb the same way, with a one-off random session: a
 `feedback` event with `positive` or `negative`, what you typed under it (at most 100
 characters, cleaned like the above), and `shown` / `dismissed` when it's shown or closed
-without a thumb. After a thumb down, the uninstall card it offers sends the same way
-`uninstall-shown` when it's shown and `uninstall-yes`, `uninstall-keep` or
-`uninstall-dismissed` for how it was closed. How many things you did each day stays on
+without a thumb. After a thumb down, a sorry card shows and then Onion Board's own
+uninstaller opens (it still asks before removing anything); that sends the same way
+`uninstall-shown` when the card shows and `uninstall-yes` when the uninstaller starts. How many things you did each day stays on
 your PC.
 
 **Switching it off** (the installer's box, or Settings) sends one last

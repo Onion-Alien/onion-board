@@ -5555,10 +5555,6 @@
   "narrow": "ضيق",
   "original": "أصلي",
   "wide": "عريض",
-  "Keep it": "احتفظ به",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "يُرجى النقر على هذا الزر لإلغاء تثبيت Onion Board وإزالته تمامًا من جهازك.",
-  "Sorry it's not for you": "آسفون أنه لم يعجبك",
-  "Uninstall Onion Board": "إلغاء تثبيت Onion Board",
   "Missing a feature": "تنقصه ميزة",
   "Sounds don't reach my mic": "الأصوات لا تصل إلى الميكروفون",
   "Too hard to set up": "إعداده صعب جدًا",
@@ -6346,5 +6342,7 @@
   "e.g. a hotkey that stops all sounds": "مثلًا: اختصار يوقف كل الأصوات",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> هو الأفضل (اضغط مفتاحك باستمرار أثناء تشغيل صوت). مع <b>Voice Activity</b>، أوقف <b>Automatically determine input sensitivity</b> واضبط المنزلق على نحو -65 dB، وإلا ظل Discord يقطع أصواتك، حتى العالية منها.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>اضغط للتحدث</b> بدل الميكروفون المفتوح أو التفعيل بالصوت، واضغط مفتاحك باستمرار أثناء تشغيل صوت: التفعيل بالصوت يقطع الأجزاء الهادئة من الأصوات، وبعض الألعاب ترسل الكلام فقط معه، لا الموسيقى أبدًا.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>الأجزاء الهادئة من أصواتك تنقطع</b> (التلاشي، المقدمات الهادئة). بدّل <b>Input Mode</b> إلى <b>Push to Talk</b> واضغط مفتاحك باستمرار أثناء تشغيل صوت، أو أوقف <b>Automatically determine input sensitivity</b> واضبط المنزلق على نحو -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>الأجزاء الهادئة من أصواتك تنقطع</b> (التلاشي، المقدمات الهادئة). بدّل <b>Input Mode</b> إلى <b>Push to Talk</b> واضغط مفتاحك باستمرار أثناء تشغيل صوت، أو أوقف <b>Automatically determine input sensitivity</b> واضبط المنزلق على نحو -65 dB.",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "نتمنى أن تستمتع بلوحات الأصوات الأخرى. جارٍ فتح برنامج الإزالة…",
+  "Sorry we weren't good enough": "آسفون، لم نكن جيدين بما يكفي"
 }
