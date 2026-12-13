@@ -5758,6 +5758,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>输入模式</b>：<b>按键说话</b> 效果最好（播放音效时按住你的键）。如果用 <b>语音激活</b>，请关闭 <b>自动确定输入灵敏度</b>，并把滑块设到约 -65 dB，否则 Discord 会一直切掉你的音效，响亮的也不例外。",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "用 <b>按键说话</b>，而不是开放麦克风或语音激活，并在播放音效时按住你的键：语音激活会切掉音效里安静的部分，有些游戏在语音激活下只发送人声，从不发送音乐。",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>音效里安静的部分被切掉了</b>（淡入淡出、安静的开头）。把 <b>输入模式</b> 切到 <b>按键说话</b>，并在播放音效时按住你的键，或关闭 <b>自动确定输入灵敏度</b>，把滑块设到约 -65 dB。",
+  "Approved": "已通过",
+  "Cover {n}": "封面 {n}",
+  "Links": "链接",
+  "My submissions": "我的投稿",
+  "New from members": "成员新作",
+  "No submissions yet": "暂无投稿",
+  "Pending": "待审核",
+  "Rejected": "未通过",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "希望你喜欢其他音效板。正在打开卸载程序…",
   "Sorry we weren't good enough": "抱歉，我们做得还不够好"
 }

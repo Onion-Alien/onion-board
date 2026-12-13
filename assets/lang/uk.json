@@ -5992,6 +5992,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Режим введення</b>: найкраще працює <b>Натисни й говори</b> (утримуйте клавішу, поки грає звук). З <b>Голосовою активністю</b> вимкніть <b>Автоматично визначати чутливість входу</b> і поставте повзунок приблизно на -65 дБ, інакше Discord обрізатиме ваші звуки, навіть гучні.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> замість відкритого мікрофона чи голосової активації, і утримуйте клавішу, поки грає звук: голосова активація обрізає тихі частини звуків, а деякі ігри з нею надсилають лише мову, а музику ніколи.",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Тихі частини ваших звуків обрізаються</b> (згасання, тихі вступи). Перемкніть <b>Режим введення</b> на <b>Натисни й говори</b> і утримуйте клавішу, поки грає звук, або вимкніть <b>Автоматично визначати чутливість входу</b> і поставте повзунок приблизно на -65 дБ.",
+  "Approved": "Схвалено",
+  "Cover {n}": "Обкладинка {n}",
+  "Links": "Посилання",
+  "My submissions": "Мої заявки",
+  "New from members": "Новинки від гравців",
+  "No submissions yet": "Заявок ще немає",
+  "Pending": "На розгляді",
+  "Rejected": "Відхилено",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Сподіваємося, тобі сподобаються інші саундборди. Відкриваємо видалення…",
   "Sorry we weren't good enough": "Вибач, ми виявилися недостатньо добрими"
 }

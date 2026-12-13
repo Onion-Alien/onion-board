@@ -5758,6 +5758,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Chế độ đầu vào</b>: <b>Nhấn để nói</b> là tốt nhất (giữ phím của bạn trong lúc âm thanh phát). Nếu dùng <b>Kích hoạt bằng giọng nói</b>, hãy tắt <b>Tự động xác định độ nhạy đầu vào</b> và đặt thanh trượt ở khoảng -65 dB, nếu không Discord sẽ cứ cắt âm thanh của bạn, kể cả âm thanh to.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Nhấn để nói</b> thay vì mở mic liên tục hay kích hoạt bằng giọng nói, và giữ phím của bạn trong lúc âm thanh phát: kích hoạt bằng giọng nói sẽ cắt các đoạn nhỏ tiếng của âm thanh, và một số game chỉ gửi lời nói khi dùng chế độ này, không bao giờ gửi nhạc.",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Các đoạn nhỏ tiếng trong âm thanh của bạn bị cắt</b> (đoạn tăng/giảm dần, đoạn mở đầu nhỏ). Chuyển <b>Chế độ đầu vào</b> sang <b>Nhấn để nói</b> và giữ phím của bạn trong lúc âm thanh phát, hoặc tắt <b>Tự động xác định độ nhạy đầu vào</b> và đặt thanh trượt ở khoảng -65 dB.",
+  "Approved": "Đã duyệt",
+  "Cover {n}": "Ảnh bìa {n}",
+  "Links": "Liên kết",
+  "My submissions": "Bài tôi gửi",
+  "New from members": "Mới từ thành viên",
+  "No submissions yet": "Chưa có bài gửi",
+  "Pending": "Chờ duyệt",
+  "Rejected": "Bị từ chối",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Mong bạn sẽ thích những soundboard khác ngoài kia. Đang mở trình gỡ cài đặt…",
   "Sorry we weren't good enough": "Xin lỗi vì chúng mình chưa đủ tốt"
 }

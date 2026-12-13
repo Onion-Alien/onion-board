@@ -109,9 +109,7 @@ class StoreFit(_Base):
 
     def _cat_floor(self) -> int:
         """The category dropdown's narrowest: room for the names in _cat_short (the
-        orders: Trending, Most liked, Newest). A longer one (Community uploads, a
-        category) is cut short in a narrow tab: counted whole, it made the window go
-        mini at 480 px."""
+        default label). Longer categories are elided so the tab can still shrink."""
         cb = self.cat_pick
         whole = cb.sizeHint().width()
         names = [cb.itemText(i) for i in range(cb.count())]

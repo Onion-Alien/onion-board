@@ -5875,6 +5875,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> सबसे अच्छा चलता है (साउंड चलते समय अपनी की दबाए रखें)। <b>Voice Activity</b> पर, <b>Automatically determine input sensitivity</b> बंद करें और स्लाइडर को लगभग -65 dB पर रखें, नहीं तो Discord आपके साउंड काटता रहेगा, तेज़ वाले भी।",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "ओपन माइक या वॉइस एक्टिवेशन की जगह <b>पुश-टू-टॉक</b>, और साउंड चलते समय अपनी की दबाए रखें: वॉइस एक्टिवेशन साउंड के धीमे हिस्से काट देता है, और कुछ गेम उस पर सिर्फ़ बोली भेजते हैं, म्यूज़िक कभी नहीं।",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>आपके साउंड के धीमे हिस्से कट रहे हैं</b> (फ़ेड, धीमे इंट्रो)। <b>Input Mode</b> को <b>Push to Talk</b> पर करें और साउंड चलते समय अपनी की दबाए रखें, या <b>Automatically determine input sensitivity</b> बंद करें और स्लाइडर को लगभग -65 dB पर रखें।",
+  "Approved": "स्वीकृत",
+  "Cover {n}": "कवर {n}",
+  "Links": "लिंक",
+  "My submissions": "मेरी पोस्ट",
+  "New from members": "सदस्यों की नई पोस्ट",
+  "No submissions yet": "अभी कोई पोस्ट नहीं",
+  "Pending": "लंबित",
+  "Rejected": "अस्वीकृत",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "उम्मीद है तुम्हें बाकी साउंडबोर्ड पसंद आएँगे। अनइंस्टॉलर खुल रहा है…",
   "Sorry we weren't good enough": "माफ़ करना, हम काफ़ी अच्छे नहीं थे"
 }

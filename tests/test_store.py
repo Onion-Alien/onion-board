@@ -44,9 +44,15 @@ class FakeStore:
         self.cats = []          # [(category, how many)] for /v1/categories
         self.fail_cats = False
         self.catalog: dict | None = None   # /v1/catalog's answer; None: an older store without
+        self.featured = []
+        self.history = []
         self.catalog_calls = 0
 
     def __call__(self, method, path, install="", body=None, ctype="", limit=0, timeout=0, **kw):
+        if path == "/v1/featured":
+            return json.dumps({"sounds": self.featured}).encode()
+        if path.startswith("/v1/submissions?"):
+            return json.dumps({"submissions": self.history}).encode()
         if path == "/v1/catalog":   # (asked as the tab is made: not in `calls`)
             self.catalog_calls += 1
             if self.catalog is None:
@@ -451,6 +457,8 @@ def test_share_needs_a_file_a_name_and_the_tick(qapp, fake, tmp_path):
     p.write_bytes(_wav())
     d = storetab.ShareDialog("id-1234567890abcdef")
     assert busy.is_busy(d.btn_send)
+    d.covers.button(10).click()
+    d.category.setCurrentIndex(d.category.findData("games"))
     d.set_file(str(p))
     assert d.name.text() == "my horn" and busy.is_busy(d.btn_send)
     d.agree.setChecked(True)
@@ -458,6 +466,8 @@ def test_share_needs_a_file_a_name_and_the_tick(qapp, fake, tmp_path):
     d.btn_send.click()
     assert _wait(qapp, lambda: d.sent)
     assert fake.calls[-1][1] == "/v1/sounds"
+    assert b'name="cat"\r\n\r\ngames' in fake.calls[-1][3]
+    assert b'name="cover"\r\n\r\n10' in fake.calls[-1][3]
     d.close()
 
 
@@ -592,6 +602,7 @@ def test_share_window_on_a_link(qapp, fake):
     d.btn_send.click()
     assert _wait(qapp, lambda: d.sent)
     assert fake.calls[-1][1] == "/v1/links"
+    assert json.loads(fake.calls[-1][3])["cover"] == 1
     d.close()
 
 
@@ -610,12 +621,9 @@ def test_categories_filter_the_list(qapp, fake):
     t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
     t.show()
     pick = t.cat_pick
-    assert _wait(qapp, lambda: len(t._rows) == 2 and pick.count() == 7)
-    # Trending (picked), Most liked and Newest: every sound; Community uploads; a line under
-    # them (an order read as one more category beside "Games (3)"); then the categories
-    assert [pick.itemText(i) for i in range(7)] == ["Trending", "Most liked", "Newest",
-                                                    "Community uploads", "",
-                                                    "Games (3)", "Memes (1)"]
+    assert _wait(qapp, lambda: len(t._rows) == 2 and pick.count() == 3)
+    assert [pick.itemText(i) for i in range(3)] == ["All categories", "Games (3)", "Memes (1)"]
+    assert t.sort_pick.currentData() == "trending"
     assert pick.currentIndex() == 0
     # it opens on Trending: what's popular right now
     assert "sort=trending" in next(c[1] for c in fake.calls if c[1].startswith("/v1/sounds"))
@@ -634,14 +642,14 @@ def test_categories_filter_the_list(qapp, fake):
     t.msg_btn.click()
     assert _wait(qapp, lambda: "cat=" not in fake.calls[-1][1])
     # every sound, newest first: the box says Newest
-    assert pick.currentData() == "@new"
+    assert t.sort_pick.currentData() == "new"
     # Trending was had when the tab opened: shown again as it was, the store not asked
     asked = len(fake.calls)
-    pick.activated.emit(pick.findData("@trending"))
+    t.sort_pick.activated.emit(t.sort_pick.findData("trending"))
     assert _wait(qapp, lambda: len(t._rows) == 2)
-    assert len(fake.calls) == asked and pick.currentData() == "@trending"
+    assert len(fake.calls) == asked and t.sort_pick.currentData() == "trending"
     # Most liked: every sound by votes, not had yet
-    pick.activated.emit(pick.findData("@top"))
+    t.sort_pick.activated.emit(t.sort_pick.findData("top"))
     assert _wait(qapp, lambda: "sort=top" in fake.calls[-1][1] and "cat=" not in fake.calls[-1][1])
     # Refresh asks for the list and the categories again
     asked = len(fake.calls)
@@ -681,21 +689,38 @@ def test_switched_back_on_the_store_says_so(qapp, fake):
 
 
 def test_community_uploads_lists_the_stores_own_sounds(qapp, fake):
-    # up with the orders, not among the categories; picking it asks for the store's own
-    # sounds only, and the box shows it picked
     fake.cats = [("onionboard", 2), ("games", 3)]
-    fake.sounds["000000000002"]["cat"] = "onionboard"   # never a sound's own category
+    fake.featured = [_sound(3, cover=8)]
     t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
     t.show()
     pick = t.cat_pick
-    assert _wait(qapp, lambda: len(t._rows) == 2 and pick.count() == 6)
-    assert pick.itemText(3) == "Community uploads" and pick.itemData(3) == "onionboard"
-    assert [pick.itemText(i) for i in range(5, 6)] == ["Games (3)"]
-    pick.activated.emit(pick.findData("onionboard"))
-    assert _wait(qapp, lambda: "cat=onionboard" in fake.calls[-1][1])
-    assert pick.currentText() == "Community uploads"
-    assert _wait(qapp, lambda: len(t._rows) == 2)
-    assert [s.cat for s in store.parse({"sounds": list(fake.sounds.values())})[0]] == ["", ""]
+    assert _wait(qapp, lambda: len(t._rows) == 2 and t.highlights.isVisible())
+    assert t.highlights.rows[0].sound.cover == 8
+    assert pick.count() == 2 and pick.itemText(1) == "Games (3)"
+    t.highlights.all.click()
+    assert _wait(qapp, lambda: "source=members" in fake.calls[-1][1])
+    assert not t.highlights.isVisible()
+    t.set_cat("games")
+    t.set_sort("new")
+    t.sources["links"].click()
+    assert _wait(qapp, lambda: all(q in fake.calls[-1][1]
+                                   for q in ("cat=games", "sort=new", "source=links")))
+    t.shutdown()
+
+
+def test_member_history(qapp, fake):
+    from soundboard.ui.store.members import Submissions
+    fake.history = [_sound(i, status=k, cover=2) for i, k in
+                    enumerate(("live", "pending", "rejected"))]
+    t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
+    t.show()
+    t.history.click()
+    dlg = t.findChild(Submissions)
+    assert _wait(qapp, lambda: dlg.offset == 3)
+    from PySide6.QtWidgets import QLabel
+    states = {w.text() for w in dlg.findChildren(QLabel, "pill")}
+    assert states == {"Approved", "Pending", "Rejected"}
+    dlg.close()
     t.shutdown()
 
 
@@ -705,7 +730,7 @@ def test_no_categories_only_all(qapp, fake):
     t.show()
     assert _wait(qapp, lambda: len(t._rows) == 2)
     qapp.processEvents()
-    assert t.cat_pick.count() == 4 and t.cat_pick.currentData() == "@trending"
+    assert t.cat_pick.count() == 1 and t.sort_pick.currentData() == "trending"
     t.shutdown()
 
 

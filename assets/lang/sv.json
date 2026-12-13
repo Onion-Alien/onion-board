@@ -5875,6 +5875,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> funkar bäst (håll ner din tangent medan ett ljud spelas). På <b>Voice Activity</b>, stäng av <b>Automatically determine input sensitivity</b> och ställ reglaget på ungefär -65 dB, annars fortsätter Discord att klippa bort dina ljud, även höga.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> i stället för öppen mikrofon eller röstaktivering, och håll ner din tangent medan ett ljud spelas: röstaktivering klipper bort tysta delar av ljud, och vissa spel skickar bara tal med den, aldrig musik.",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Tysta delar av dina ljud klipps bort</b> (fade-outs, tysta intron). Byt <b>Input Mode</b> till <b>Push to Talk</b> och håll ner din tangent medan ett ljud spelas, eller stäng av <b>Automatically determine input sensitivity</b> och ställ reglaget på ungefär -65 dB.",
+  "Approved": "Godkänd",
+  "Cover {n}": "Omslag {n}",
+  "Links": "Länkar",
+  "My submissions": "Mina bidrag",
+  "New from members": "Nytt från medlemmar",
+  "No submissions yet": "Inga bidrag än",
+  "Pending": "Väntar",
+  "Rejected": "Avvisad",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Hoppas du gillar de andra soundboardsen där ute. Öppnar avinstallationen…",
   "Sorry we weren't good enough": "Förlåt, vi var inte tillräckligt bra"
 }

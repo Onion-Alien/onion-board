@@ -5875,6 +5875,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Modo de entrada</b>: <b>Pressionar para falar</b> funciona melhor (segure sua tecla enquanto um som toca). Em <b>Atividade de voz</b>, desligue <b>Determinar automaticamente a sensibilidade de entrada</b> e coloque o controle em cerca de -65 dB, senão o Discord continua cortando seus sons, até os altos.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Pressionar para falar</b> em vez de microfone aberto ou ativação por voz, e segure sua tecla enquanto um som toca: a ativação por voz corta as partes baixas dos sons, e alguns jogos só enviam fala nela, nunca música.",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>As partes baixas dos seus sons são cortadas</b> (fades, introduções baixas). Mude <b>Modo de entrada</b> para <b>Pressionar para falar</b> e segure sua tecla enquanto um som toca, ou desligue <b>Determinar automaticamente a sensibilidade de entrada</b> e coloque o controle em cerca de -65 dB.",
+  "Approved": "Aprovado",
+  "Cover {n}": "Capa {n}",
+  "Links": "Links",
+  "My submissions": "Meus envios",
+  "New from members": "Novidades dos membros",
+  "No submissions yet": "Nenhum envio ainda",
+  "Pending": "Pendente",
+  "Rejected": "Rejeitado",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Esperamos que você curta as outras soundboards por aí. Abrindo o desinstalador…",
   "Sorry we weren't good enough": "Foi mal, não fomos bons o bastante"
 }

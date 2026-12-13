@@ -133,6 +133,7 @@ class Sound:
     link: str = ""     # a shared link (ext "link"): no file, the site's own download
     cat: str = ""      # one of SITE_CATS, or none
     source: str = ""   # "myinstants": brought in from that site by the server; "" shared here
+    cover: int = 0
     secs: float = 0.0  # how long it plays; 0 = the server doesn't know
 
     @property
@@ -164,6 +165,10 @@ def _secs(v) -> float:
     return float(v)
 
 
+def cover_id(value) -> int:
+    return value if type(value) is int and 1 <= value <= 10 else 0
+
+
 def parse(raw) -> tuple[list[Sound], bool]:
     """The sounds in a page of the list (anything odd is left out) and whether there
     are more."""
@@ -172,7 +177,8 @@ def parse(raw) -> tuple[list[Sound], bool]:
     for d in items if isinstance(items, list) else []:
         try:
             s = Sound(id=str(d["id"]), name=str(d["name"]).strip()[:60], ext=str(d["ext"]),
-                      size=int(d.get("size") or 0), up=max(0, int(d.get("up") or 0)),
+                      cover=cover_id(d.get("cover")), size=int(d.get("size") or 0),
+                      up=max(0, int(d.get("up") or 0)),
                       down=max(0, int(d.get("down") or 0)),
                       author=str(d.get("author") or "").strip()[:60],
                       created=int(d.get("created") or 0), mine=int(d.get("mine") or 0),
@@ -240,7 +246,8 @@ def _request(method: str, path: str, install: str = "", body: bytes | None = Non
         except (ValueError, AttributeError):
             said, err = {}, ""
         if e.code >= 500 and err not in ("queue full", "store full"):
-            _failing.add(key)
+            if key not in ("/v1/featured", "/v1/submissions"):
+                _failing.add(key)
             # the free plan's daily allowance ran out: it says how long until it's back
             wait = said.get("in") if err == "maintenance" else None
             ok = isinstance(wait, int) and 0 < wait <= 2 * 86400
@@ -286,12 +293,13 @@ def _why(code: int, err: str) -> str:
 
 
 def browse(install: str, sort: str = "top", query: str = "", offset: int = 0,
-           cat: str = "") -> tuple[list[Sound], bool]:
+           cat: str = "", source: str = "") -> tuple[list[Sound], bool]:
     """A page of the store: the best first ("top"), the newest ("new") or what's hot now
     ("trending"), only those in category `cat` and matching `query` when they're given.
     Call off the UI thread."""
     netlog.cause(FEATURE, "You opened the Store tab: reading the list of sounds")
     q = urllib.parse.urlencode({"sort": sort if sort in ("new", "trending") else "top",
+                                **({"source": source} if source in ("members", "links") else {}),
                                 **({"cat": cat} if cat in CATS else {}),
                                 **({"q": query[:60]} if query.strip() else {}),
                                 **({"offset": offset} if offset else {})})
@@ -300,6 +308,35 @@ def browse(install: str, sort: str = "top", query: str = "", offset: int = 0,
         return parse(json.loads(data.decode("utf-8")))
     except ValueError:
         raise StoreError(_("The sound store had a problem. Try again in a bit.")) from None
+
+
+def featured() -> list[Sound]:
+    netlog.cause(FEATURE, "You opened Community: reading recent member uploads")
+    raw = json.loads(_request("GET", "/v1/featured"))
+    return parse(raw)[0][:3]
+
+
+@dataclass(frozen=True)
+class Submission:
+    name: str
+    status: str
+    created: int
+    cover: int
+
+
+def submissions(install: str, offset: int = 0) -> tuple[list[Submission], bool]:
+    netlog.cause(FEATURE, "You opened your submission history")
+    raw = json.loads(_request("GET", f"/v1/submissions?offset={offset}", install))
+    items = raw.get("submissions") if isinstance(raw, dict) else None
+    rows = []
+    for r in items if isinstance(items, list) else []:
+        try:   # (anything odd is left out, as in parse)
+            if r["status"] in ("pending", "live", "rejected"):
+                rows.append(Submission(str(r["name"])[:60], r["status"],
+                                       int(r.get("created") or 0), cover_id(r.get("cover"))))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return rows, bool(rows and raw.get("more"))
 
 
 def categories(install: str) -> tuple[list[tuple[str, int]], int]:
@@ -540,7 +577,8 @@ def _form(fields: dict[str, str], file_name: str, data: bytes) -> tuple[bytes, s
     return b"".join(out), f"multipart/form-data; boundary={b}"
 
 
-def upload(install: str, path: str, name: str, tags: str = "") -> str:
+def upload(install: str, path: str, name: str, tags: str = "", cover: int = 1,
+           cat: str = "") -> str:
     """Share a sound: it waits to be checked before it shows. Its id. Raises
     StoreError. Call off the UI thread."""
     if why := check_file(path) or check_words(name, tags):
@@ -551,7 +589,9 @@ def upload(install: str, path: str, name: str, tags: str = "") -> str:
     except OSError:
         raise StoreError(_("That file can't be opened.")) from None
     body, ctype = _form({"name": name.strip()[:60], "tags": tags.strip()[:200],
-                         "agree": AGREEMENT}, "sound" + Path(path).suffix.lower(), data)
+                         "cat": cat if cat in SITE_CATS else "",
+                         "cover": str(cover_id(cover) or 1), "agree": AGREEMENT},
+                        "sound" + Path(path).suffix.lower(), data)
     out = _request("POST", "/v1/sounds", install, body, ctype, timeout=60)
     try:
         return str(json.loads(out.decode("utf-8"))["id"])
@@ -559,7 +599,8 @@ def upload(install: str, path: str, name: str, tags: str = "") -> str:
         raise StoreError(_("The sound store had a problem. Try again in a bit.")) from None
 
 
-def share_link(install: str, link: str, name: str, tags: str = "") -> str:
+def share_link(install: str, link: str, name: str, tags: str = "", cover: int = 1,
+           cat: str = "") -> str:
     """Share a link (a YouTube video…): only the link is kept, and it waits to be
     checked. Whoever adds it downloads it from the site. Its id. Raises StoreError."""
     link = link.strip()
@@ -570,7 +611,8 @@ def share_link(install: str, link: str, name: str, tags: str = "") -> str:
         raise StoreError(why)
     netlog.cause(FEATURE, f"You shared a link to {netlog.quoted(name)} with the store")
     body = json.dumps({"link": link[:500], "name": name.strip()[:60], "tags": tags.strip()[:200],
-                       "agree": LINK_AGREEMENT}).encode()
+                       "cat": cat if cat in SITE_CATS else "",
+                       "cover": cover_id(cover) or 1, "agree": LINK_AGREEMENT}).encode()
     out = _request("POST", "/v1/links", install, body, "application/json")
     try:
         return str(json.loads(out.decode("utf-8"))["id"])

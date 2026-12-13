@@ -5875,6 +5875,14 @@
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Input Mode</b>: <b>Push to Talk</b> funziona meglio (tieni premuto il tuo tasto mentre suona un suono). Con <b>Voice Activity</b>, disattiva <b>Automatically determine input sensitivity</b> e porta il cursore a circa -65 dB, altrimenti Discord continua a tagliare i tuoi suoni, anche quelli forti.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> invece del microfono aperto o dell'attivazione vocale, e tieni premuto il tuo tasto mentre suona un suono: l'attivazione vocale taglia le parti più piano dei suoni, e con essa alcuni giochi inviano solo la voce, mai la musica.",
   "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Le parti piano dei tuoi suoni vengono tagliate</b> (dissolvenze, intro piano). Passa <b>Input Mode</b> a <b>Push to Talk</b> e tieni premuto il tuo tasto mentre suona un suono, oppure disattiva <b>Automatically determine input sensitivity</b> e porta il cursore a circa -65 dB.",
+  "Approved": "Approvato",
+  "Cover {n}": "Copertina {n}",
+  "Links": "Link",
+  "My submissions": "I miei invii",
+  "New from members": "Novità dai membri",
+  "No submissions yet": "Nessun invio per ora",
+  "Pending": "In attesa",
+  "Rejected": "Rifiutato",
   "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Speriamo che ti piacciano le altre soundboard là fuori. Apertura del programma di disinstallazione…",
   "Sorry we weren't good enough": "Scusa, non siamo stati all'altezza"
 }
