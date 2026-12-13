@@ -65,7 +65,8 @@ And when someone answers *Enjoying Onion Board?* (asked after real use, a few ti
 enjoy.py), a `feedback` event with their thumb (`what`: positive, negative) and what
 they typed under it (`said`, other_tag), plus `shown` and `dismissed` to see how many
 answer, and after a thumb down the sorry card before the uninstaller opens
-(`uninstall-shown`, then `uninstall-yes` when the uninstaller starts),
+(`uninstall-shown`, then `uninstall-yes` when the uninstaller starts, and
+`uninstall-came-back` with the same ID if the app starts again after it),
 with a one-off random ID like the improve picks.
 And with the daily one, only for a streamer who ticked the Twitch card's "Let the Onion
 Board developer see this channel's name" (off until then) and only while connected, that
@@ -1131,7 +1132,7 @@ def improve(cfg, picks, other: str = "", bugs: str = "") -> bool:
 
 
 SURVEY = ("shown", "dismissed", "positive", "negative",   # feedback events' `what`
-          "uninstall-shown", "uninstall-yes")
+          "uninstall-shown", "uninstall-yes", "uninstall-came-back")
 
 
 def survey(sid: str, what: str, said: str = "") -> bool:

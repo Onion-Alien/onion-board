@@ -105,7 +105,13 @@ class EnjoyControl(Controller):
         return self.frame is not None
 
     def start(self):
-        """At start: due? Then looked at after START_DELAY_MS, then every RETRY_MS."""
+        """At start: due? Then looked at after START_DELAY_MS, then every RETRY_MS. Started
+        again after a thumb down opened the uninstaller: `uninstall-came-back`, once."""
+        cfg = self.mw.cfg
+        if cfg.enjoy_uninstall:
+            usage.survey(cfg.enjoy_uninstall, "uninstall-came-back")
+            cfg.enjoy_uninstall = ""
+            self.mw._save_later()
         self.due = enjoy.due(self.mw.cfg)
         if self.due:
             QTimer.singleShot(START_DELAY_MS, self, self._start)
@@ -266,6 +272,8 @@ class EnjoyControl(Controller):
             except OSError:
                 log.exception("couldn't start the uninstaller")
             else:
+                self.mw.cfg.enjoy_uninstall = self.sid   # still here at the next start: kept
+                self.mw._save_later()
                 QTimer.singleShot(QUIT_AFTER_MS, self.mw.quit_app)
                 return
         busy.open_url(INSTALLED_APPS, window=self.mw)

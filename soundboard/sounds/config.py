@@ -704,6 +704,9 @@ class Config:
     enjoy_at: int = 0
     enjoy_last: float = 0.0
     enjoy_told: bool = False
+    # the card's one-off random ID when its thumb down opened the uninstaller: the next
+    # start (the uninstaller cancelled) sends `uninstall-came-back` with it, then clears it
+    enjoy_uninstall: str = ""
     enjoy_days: dict = field(default_factory=dict)
     enjoy_state: str = ""
     # sounds fetched from a link or web search since the last daily count (usage.downloaded)

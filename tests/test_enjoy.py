@@ -281,6 +281,13 @@ def test_uninstall_runs_the_uninstaller_then_quits(window, monkeypatch, tmp_path
     c.uninstall()
     assert not c.is_open and sent[-1] == ("uninstall-yes", "")
     assert ran == [[str(exe)]] and later == [w.quit_app] and not opened
+    assert w.cfg.enjoy_uninstall == c.sid   # the next start says they came back, once
+    w.cfg.enjoy_told = True   # (not due again: only the came-back step runs at start)
+    c.start()
+    assert sent[-1] == ("uninstall-came-back", "") and w.cfg.enjoy_uninstall == ""
+    c.start()
+    assert sent[-1] == ("uninstall-came-back", "")
+    assert sum(what == "uninstall-came-back" for what, _ in sent) == 1
     monkeypatch.setattr(enjoycontrol, "uninstaller", lambda: None)   # a source run
     c.show()
     c.down.click()

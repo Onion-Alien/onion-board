@@ -604,7 +604,9 @@ more, each after 300 more and 3 weeks, and never again once you typed something)
 characters, cleaned like the above), and `shown` / `dismissed` when it's shown or closed
 without a thumb. After a thumb down, a sorry card shows and then Onion Board's own
 uninstaller opens (it still asks before removing anything); that sends the same way
-`uninstall-shown` when the card shows and `uninstall-yes` when the uninstaller starts. How many things you did each day stays on
+`uninstall-shown` when the card shows and `uninstall-yes` when the uninstaller starts.
+If Onion Board starts again after that (the uninstaller was cancelled), it sends
+`uninstall-came-back` once, with the same one-off random session. How many things you did each day stays on
 your PC.
 
 **Switching it off** (the installer's box, or Settings) sends one last
