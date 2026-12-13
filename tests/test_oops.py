@@ -150,16 +150,19 @@ def test_the_voice_strip_shows_while_the_voice_cant_work():
 
 
 
-def test_a_narrow_short_store_card_never_squeezes_its_words(window, qapp,  # noqa: F811
-                                                            monkeypatch):
+def test_a_narrow_short_store_card_never_squeezes_its_words(request, qapp, monkeypatch):
     """The Store tab narrow and short: Bun steps out, and the words keep the lines
     they wrap to (they were drawn on top of each other); with the room back, Bun too."""
     from soundboard.online import store
+    from uicheck import run_with_windows_fonts
+
+    if run_with_windows_fonts(request):
+        return
 
     def down(*_a, **_k):
         raise store.StoreError("Couldn't reach the sound store.")
     monkeypatch.setattr(store, "_request", down)
-    w = window
+    w = request.getfixturevalue("window")
     w.show()
     w.tabs.setCurrentWidget(w.store)
     w.store._problem("Couldn't open the store",
