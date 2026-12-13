@@ -5080,10 +5080,6 @@
   "narrow": "좁게",
   "original": "원래 목소리",
   "wide": "넓게",
-  "Keep it": "유지하기",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "이 버튼을 눌러 Onion Board를 제거하고 컴퓨터에서 완전히 삭제하세요.",
-  "Sorry it's not for you": "마음에 들지 않으셨다니 아쉬워요",
-  "Uninstall Onion Board": "Onion Board 제거",
   "Missing a feature": "필요한 기능이 없어요",
   "Sounds don't reach my mic": "소리가 마이크로 안 가요",
   "Too hard to set up": "설정이 너무 어려워요",
@@ -5769,5 +5765,7 @@
   "New from members": "멤버의 새 소리",
   "No submissions yet": "아직 제출한 항목이 없습니다",
   "Pending": "검토 중",
-  "Rejected": "거절됨"
+  "Rejected": "거절됨",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "다른 사운드보드를 즐기시길 바랄게요. 제거 프로그램을 여는 중…",
+  "Sorry we weren't good enough": "기대에 못 미쳐서 미안해요"
 }

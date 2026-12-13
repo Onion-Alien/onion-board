@@ -5175,10 +5175,6 @@
   "narrow": "makitid",
   "original": "orihinal",
   "wide": "malapad",
-  "Keep it": "Panatilihin",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Paki-click ang button na ito para i-uninstall ang Onion Board at tuluyan itong alisin sa computer mo.",
-  "Sorry it's not for you": "Pasensya na at hindi ito para sa iyo",
-  "Uninstall Onion Board": "I-uninstall ang Onion Board",
   "Missing a feature": "May kulang na feature",
   "Sounds don't reach my mic": "Hindi umaabot ang sounds sa mic ko",
   "Too hard to set up": "Masyadong mahirap i-set up",
@@ -5886,5 +5882,7 @@
   "New from members": "Bago mula sa mga miyembro",
   "No submissions yet": "Wala pang ipinasa",
   "Pending": "Naghihintay",
-  "Rejected": "Tinanggihan"
+  "Rejected": "Tinanggihan",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Sana ma-enjoy mo ang ibang soundboard diyan. Binubuksan ang uninstaller…",
+  "Sorry we weren't good enough": "Pasensya, hindi kami naging sapat"
 }

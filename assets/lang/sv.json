@@ -5143,10 +5143,6 @@
   "narrow": "smal",
   "original": "original",
   "wide": "bred",
-  "Keep it": "Behåll det",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Klicka på den här knappen för att avinstallera Onion Board och ta bort det helt från datorn.",
-  "Sorry it's not for you": "Synd att det inte är något för dig",
-  "Uninstall Onion Board": "Avinstallera Onion Board",
   "Missing a feature": "Saknar en funktion",
   "Sounds don't reach my mic": "Ljuden når inte min mikrofon",
   "Too hard to set up": "För svårt att ställa in",
@@ -5886,5 +5882,7 @@
   "New from members": "Nytt från medlemmar",
   "No submissions yet": "Inga bidrag än",
   "Pending": "Väntar",
-  "Rejected": "Avvisad"
+  "Rejected": "Avvisad",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Hoppas du gillar de andra soundboardsen där ute. Öppnar avinstallationen…",
+  "Sorry we weren't good enough": "Förlåt, vi var inte tillräckligt bra"
 }

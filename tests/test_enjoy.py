@@ -146,6 +146,9 @@ def test_survey_sends_fixed_names_and_cleaned_words(monkeypatch):
 def _ready(w, monkeypatch, sent):
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage, "survey", lambda sid, what, said="": sent.append((what, said)))
+    marks = w.enjoy_marks = []   # never this PC's registry
+    monkeypatch.setattr(enjoy, "mark_uninstall", lambda: marks.append("mark"))
+    monkeypatch.setattr(enjoy, "unmark_uninstall", lambda: marks.append("unmark"))
     monkeypatch.setattr(w, "isVisible", lambda: True)
     monkeypatch.setattr(w, "isActiveWindow", lambda: True)
     w.cfg.enjoy_total = enjoy.FIRST
@@ -217,31 +220,53 @@ def test_skip_after_a_thumb_sends_no_words(window, monkeypatch):  # noqa: F811
     c.said.setText("")
     c.send_said()
     assert c.asked_uninstall and sent == [("shown", ""), ("negative", ""), ("uninstall-shown", "")]
-    c.close()
+    c._hide()
 
 
-def test_thumb_down_words_then_the_uninstall_card(window, monkeypatch):  # noqa: F811
-    """Thumb down: what they typed is sent, then the uninstall card; Keep it closes it."""
+def test_thumb_down_with_words_just_thanks(window, monkeypatch):  # noqa: F811
+    """Thumb down and a reason typed: sent, thanks, and no sorry card or uninstaller."""
+    from soundboard.ui.window import enjoycontrol
     w, sent = window, []
     _ready(w, monkeypatch, sent)
+    ran = []
+    monkeypatch.setattr(enjoycontrol.EnjoyControl, "uninstall", lambda self: ran.append(1))
     c = w.enjoyctl
     c.show()
     c.down.click()
     c.said.setText("too many buttons")
     c.said.returnPressed.emit()
-    assert c.is_open and c.asked_uninstall and c.said is None
-    from PySide6.QtWidgets import QPushButton
-    assert c.frame.findChild(QPushButton, "danger") is not None   # the Uninstall button
-    c.keep()
-    assert not c.is_open
-    assert sent == [("shown", ""), ("negative", ""), ("negative", "too many buttons"),
-                    ("uninstall-shown", ""), ("uninstall-keep", "")]
+    assert not c.is_open and not c.asked_uninstall and not ran
+    assert sent == [("shown", ""), ("negative", ""), ("negative", "too many buttons")]
+
+
+def test_thumb_down_no_reason_sorry_then_the_uninstaller(window, monkeypatch):  # noqa: F811
+    """Thumb down and no reason (Send with nothing typed, Skip, ✕): the sorry card (no
+    buttons), then the uninstaller by itself, or at once on its ✕."""
+    from soundboard.ui.window import enjoycontrol
+    w, sent = window, []
+    _ready(w, monkeypatch, sent)
+    ran = []
+    monkeypatch.setattr(enjoycontrol.EnjoyControl, "uninstall", lambda self: ran.append(1))
+    c = w.enjoyctl
     c.show()
     c.down.click()
-    c.skip()   # Skip under the words: the card too, nothing typed sent
-    assert c.asked_uninstall
-    c.frame.close_btn.click()
-    assert not c.is_open and sent[-2:] == [("uninstall-shown", ""), ("uninstall-dismissed", "")]
+    c.said.returnPressed.emit()   # Send with nothing typed
+    assert c.is_open and c.asked_uninstall and c.said is None and c._sorry.isActive()
+    from PySide6.QtWidgets import QPushButton
+    assert [b for b in c.frame.findChildren(QPushButton) if b is not c.frame.close_btn] == []
+    assert sent == [("shown", ""), ("negative", ""), ("uninstall-shown", "")]
+    c._sorry.timeout.emit()
+    assert ran == [1]
+    c._hide()
+    for leave in (c.skip, lambda: c.frame.close_btn.click()):
+        ran.clear()
+        c.show()
+        c.down.click()
+        leave()   # Skip or ✕ under the words: the sorry card too
+        assert c.asked_uninstall and sent[-1] == ("uninstall-shown", "")
+        c.frame.close_btn.click()   # ✕ on the sorry card: the uninstaller at once
+        assert ran == [1]
+        c._hide()
 
 
 def test_thumb_up_never_asks_to_uninstall(window, monkeypatch):  # noqa: F811
@@ -273,6 +298,15 @@ def test_uninstall_runs_the_uninstaller_then_quits(window, monkeypatch, tmp_path
     c.uninstall()
     assert not c.is_open and sent[-1] == ("uninstall-yes", "")
     assert ran == [[str(exe)]] and later == [w.quit_app] and not opened
+    assert w.enjoy_marks == ["mark"]   # the uninstaller turns it into the reinstall goodbye
+    assert w.cfg.enjoy_uninstall == c.sid   # the next start says they came back, once
+    w.cfg.enjoy_told = True   # (not due again: only the came-back step runs at start)
+    c.start()
+    assert sent[-1] == ("uninstall-came-back", "") and w.cfg.enjoy_uninstall == ""
+    assert w.enjoy_marks == ["mark", "unmark"]   # not uninstalled after all: no goodbye
+    c.start()
+    assert sent[-1] == ("uninstall-came-back", "")
+    assert sum(what == "uninstall-came-back" for what, _ in sent) == 1
     monkeypatch.setattr(enjoycontrol, "uninstaller", lambda: None)   # a source run
     c.show()
     c.down.click()
@@ -348,25 +382,24 @@ def test_never_asks_with_the_count_off_or_not_due(window, monkeypatch):  # noqa:
     assert sent == []
 
 
-@pytest.mark.parametrize("thumb", ["up", "down"])
-def test_closing_after_a_thumb_still_counts_the_thumb(window, monkeypatch, thumb):  # noqa: F811
+def test_closing_after_a_thumb_up_still_counts_the_thumb(window, monkeypatch):  # noqa: F811
     """A thumb is sent the moment it's clicked: ✕, Esc or a click outside on the next
     card closes it with the thumb already counted (and never as dismissed)."""
     w, sent = window, []
     _ready(w, monkeypatch, sent)
     c = w.enjoyctl
-    what = "positive" if thumb == "up" else "negative"
     for close in (lambda: c.frame.close_btn.click(), c.close,
                   lambda: c.scrim.mousePressEvent(type("E", (), {"accept": lambda self: None})())):
         sent.clear()
         c.show()
-        getattr(c, thumb).click()
+        c.up.click()
         close()
-        assert not c.is_open and sent == [("shown", ""), (what, "")]
+        assert not c.is_open and sent == [("shown", ""), ("positive", "")]
 
 
 def test_thumb_down_offers_one_tap_reasons(window, monkeypatch):  # noqa: F811
-    """A reason is one tap: sent as its fixed tag (any language), then the uninstall card."""
+    """A reason is one tap: sent as its fixed tag (any language), then thanks: no
+    sorry card or uninstaller."""
     from PySide6.QtWidgets import QPushButton
 
     from soundboard.ui.window import enjoycontrol
@@ -378,9 +411,8 @@ def test_thumb_down_offers_one_tap_reasons(window, monkeypatch):  # noqa: F811
     chips = [b for b in c.frame.findChildren(QPushButton) if b.objectName() == "filterchip"]
     assert [b.text() for b in chips] == [words() for _, words in enjoycontrol.REASONS]
     chips[1].click()
-    assert sent[-2:] == [("negative", "reason-mic"), ("uninstall-shown", "")]
-    assert c.asked_uninstall
-    c.keep()
+    assert sent[-1] == ("negative", "reason-mic")
+    assert not c.is_open and not c.asked_uninstall
     c.show()
     c.up.click()   # a thumb up: just the box, no reasons
     assert not [b for b in c.frame.findChildren(QPushButton) if b.objectName() == "filterchip"]
@@ -391,3 +423,46 @@ def test_reason_tags_survive_the_word_cleaning():
     from soundboard.ui.window import enjoycontrol
     for tag, _words in enjoycontrol.REASONS:
         assert usage.other_tag(tag) == tag
+
+
+def test_uninstall_mark_in_the_registry(monkeypatch):
+    """mark_uninstall / unmark_uninstall: one DWORD under HKCU\\Software\\OnionBoard, which
+    the uninstaller reads (a fake winreg here: never this PC's)."""
+    store = {}
+
+    class _Key:
+        def __init__(self, path):
+            self.path = path
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    class _Reg:
+        HKEY_CURRENT_USER, KEY_SET_VALUE, REG_DWORD = 1, 2, 4
+
+        def CreateKey(self, root, path):   # noqa: N802 - winreg's names
+            return _Key(path)
+
+        def OpenKey(self, root, path, *a):   # noqa: N802
+            return _Key(path)
+
+        def SetValueEx(self, k, name, _r, typ, value):   # noqa: N802
+            store[(k.path, name)] = (typ, value)
+
+        def DeleteValue(self, k, name):   # noqa: N802
+            if (k.path, name) not in store:
+                raise OSError("missing")
+            del store[(k.path, name)]
+
+    monkeypatch.setattr(enjoy, "winreg", _Reg())
+    enjoy.mark_uninstall()
+    assert store == {(r"Software\OnionBoard", "ThumbsDownUninstall"): (4, 1)}
+    enjoy.unmark_uninstall()
+    enjoy.unmark_uninstall()   # already gone: no error
+    assert store == {}
+    monkeypatch.setattr(enjoy, "winreg", None)   # not Windows: nothing to do
+    enjoy.mark_uninstall()
+    enjoy.unmark_uninstall()

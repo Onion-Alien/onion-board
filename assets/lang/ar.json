@@ -5555,10 +5555,6 @@
   "narrow": "ضيق",
   "original": "أصلي",
   "wide": "عريض",
-  "Keep it": "احتفظ به",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "يُرجى النقر على هذا الزر لإلغاء تثبيت Onion Board وإزالته تمامًا من جهازك.",
-  "Sorry it's not for you": "آسفون أنه لم يعجبك",
-  "Uninstall Onion Board": "إلغاء تثبيت Onion Board",
   "Missing a feature": "تنقصه ميزة",
   "Sounds don't reach my mic": "الأصوات لا تصل إلى الميكروفون",
   "Too hard to set up": "إعداده صعب جدًا",
@@ -6354,5 +6350,7 @@
   "New from members": "جديد الأعضاء",
   "No submissions yet": "لا مشاركات بعد",
   "Pending": "قيد المراجعة",
-  "Rejected": "مرفوض"
+  "Rejected": "مرفوض",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "نتمنى أن تستمتع بلوحات الأصوات الأخرى. جارٍ فتح برنامج الإزالة…",
+  "Sorry we weren't good enough": "آسفون، لم نكن جيدين بما يكفي"
 }

@@ -5143,10 +5143,6 @@
   "narrow": "stretta",
   "original": "originale",
   "wide": "larga",
-  "Keep it": "Tienilo",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Fai clic su questo pulsante per disinstallare Onion Board e rimuoverlo completamente dal computer.",
-  "Sorry it's not for you": "Ci spiace che non faccia per te",
-  "Uninstall Onion Board": "Disinstalla Onion Board",
   "Missing a feature": "Manca una funzione",
   "Sounds don't reach my mic": "I suoni non arrivano al microfono",
   "Too hard to set up": "Troppo difficile da configurare",
@@ -5886,5 +5882,7 @@
   "New from members": "Novità dai membri",
   "No submissions yet": "Nessun invio per ora",
   "Pending": "In attesa",
-  "Rejected": "Rifiutato"
+  "Rejected": "Rifiutato",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Speriamo che ti piacciano le altre soundboard là fuori. Apertura del programma di disinstallazione…",
+  "Sorry we weren't good enough": "Scusa, non siamo stati all'altezza"
 }
