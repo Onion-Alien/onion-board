@@ -603,16 +603,12 @@ played or features used in all, counted only while the count is on; then at most
 more, each after 300 more and 3 weeks, and never again once you typed something) sends your thumb the same way, with a one-off random session: a
 `feedback` event with `positive` or `negative`, what you typed under it (at most 100
 characters, cleaned like the above), and `shown` / `dismissed` when it's shown or closed
-without a thumb. After a thumb down with no reason given (Skip, or closing it), a sorry
-card shows and then Onion Board's own uninstaller opens (it still asks before removing
-anything); that sends the same way
+without a thumb. After a thumb down, a sorry card shows and then Onion Board's own
+uninstaller opens (it still asks before removing anything); that sends the same way
 `uninstall-shown` when the card shows and `uninstall-yes` when the uninstaller starts.
 If Onion Board starts again after that (the uninstaller was cancelled), it sends
 `uninstall-came-back` once, with the same one-off random session. How many things you did each day stays on
-your PC. Nothing is sent about it, but an uninstall that started this way and went through
-leaves `Goodbye` (and, once used, `SecondChanceUsed`) under
-`HKCU\Software\OnionBoard`: the installer then says goodbye instead of installing, and
-lets you go on anyway once.
+your PC.
 
 **Switching it off** (the installer's box, or Settings) sends one last
 `opt-out/installer` or `opt-out/settings` with no ID, tag or session, so it can't be

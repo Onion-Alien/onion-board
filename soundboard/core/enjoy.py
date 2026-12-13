@@ -15,24 +15,10 @@ Config: enjoy_total (things done, ever), enjoy_asks (times shown), enjoy_at (enj
 when last shown), enjoy_last (when, epoch seconds), enjoy_told (they sent words: never
 again). enjoy_state is "done" once it was shown (what an older version reads: it never
 asks again after that) and enjoy_days the per-date counts an older version kept (only
-read once, to carry their count over).
-
-A thumb down with no reason opens the uninstaller (ui/window/enjoycontrol.py), which first
-marks HKCU\\Software\\OnionBoard ThumbsDownUninstall (mark_uninstall). If the uninstall goes
-through, the uninstaller turns that into Goodbye, and a later install says goodbye and
-offers one more chance, once (installer/OnionBoard.iss, InitializeSetup). The app
-starting again (the uninstaller cancelled) takes the mark away (unmark_uninstall)."""
+read once, to carry their count over)."""
 from __future__ import annotations
 
 import time
-
-try:
-    import winreg
-except ImportError:   # not Windows: no uninstaller, nothing to mark
-    winreg = None
-
-REG_KEY = r"Software\OnionBoard"
-REG_MARK = "ThumbsDownUninstall"
 
 FIRST = 60              # things done in all before it's first asked
 AGAIN = 300             # ...then this many more before each next time
@@ -113,26 +99,3 @@ def told(cfg) -> None:
 def forget_run() -> None:
     """Tests: a fresh run."""
     _seen.clear()
-
-
-def mark_uninstall() -> None:
-    """The uninstaller is about to open after a thumb down: its end turns this into the
-    reinstall goodbye (installer/OnionBoard.iss)."""
-    if winreg is None:
-        return
-    try:
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, REG_KEY) as k:
-            winreg.SetValueEx(k, REG_MARK, 0, winreg.REG_DWORD, 1)
-    except OSError:
-        pass
-
-
-def unmark_uninstall() -> None:
-    """Started again after that: the uninstall didn't happen, so no goodbye."""
-    if winreg is None:
-        return
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, REG_KEY, 0, winreg.KEY_SET_VALUE) as k:
-            winreg.DeleteValue(k, REG_MARK)
-    except OSError:
-        pass
