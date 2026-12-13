@@ -5,9 +5,11 @@ says when). A thumb is sent at once (usage.survey); the card then asks one plain
 (what they wish it had, or what annoyed them most) over a box with an example in it, with
 Send and a quiet Skip; after a thumb down, one-tap reasons above the box too (REASONS:
 sent as a fixed tag, the same in every language).
-After a thumb down, a reason, Skip, Send, the ✕, Esc or a click on the dimmed app then
-shows a short sorry card, and after SORRY_MS (or its own ✕) Onion Board's own uninstaller
-opens (the one Installed apps runs, which still asks "are you sure") and the app quits.
+After a thumb down, a reason (a one-tap one or typed words) just thanks them. Skip, Send
+with nothing typed, the ✕, Esc or a click on the dimmed app shows a short sorry card
+instead, and after SORRY_MS (or its own ✕) Onion Board's own uninstaller opens (the one
+Installed apps runs, which still asks "are you sure") and the app quits; an uninstall
+that goes through then makes a later install say goodbye (core/enjoy.mark_uninstall).
 Before a thumb, or after a thumb up, the ✕, Esc or a click outside just closes it.
 
 It's part of the window (child widgets, never a window of its own), so it never takes the
@@ -111,6 +113,7 @@ class EnjoyControl(Controller):
         if cfg.enjoy_uninstall:
             usage.survey(cfg.enjoy_uninstall, "uninstall-came-back")
             cfg.enjoy_uninstall = ""
+            enjoy.unmark_uninstall()   # not uninstalled after all: no reinstall goodbye
             self.mw._save_later()
         self.due = enjoy.due(self.mw.cfg)
         if self.due:
@@ -221,9 +224,11 @@ class EnjoyControl(Controller):
         self.said.setFocus()
 
     def send_reason(self, tag: str):
-        """A one-tap reason under a thumb down: sent as its tag, then on as Send goes."""
+        """A one-tap reason under a thumb down: sent as its tag, then thanks (they told us
+        why, so no uninstaller)."""
         usage.survey(self.sid, self.thumb, tag)
-        self.ask_uninstall()
+        self._hide()
+        busy.toast(self.mw, _("Thanks for telling us!"), "ok")
 
     def send_said(self):
         text = self.said.text().strip() if self.said is not None else ""
@@ -231,7 +236,7 @@ class EnjoyControl(Controller):
             usage.survey(self.sid, self.thumb, text)
             enjoy.told(self.mw.cfg)   # they told us: never asked again
             self.mw._save_later()
-        if self.thumb == "negative":
+        if self.thumb == "negative" and not text:   # no reason: the sorry card
             self.ask_uninstall()
             return
         self._hide()
@@ -266,11 +271,13 @@ class EnjoyControl(Controller):
         self._hide()
         exe = uninstaller()
         if exe is not None:
+            enjoy.mark_uninstall()   # (before it starts: it reads the mark at its end)
             try:
                 subprocess.Popen([str(exe)], cwd=str(exe.parent), close_fds=True,
                                  creationflags=0x00000008 | 0x00000200)   # detached, own group
             except OSError:
                 log.exception("couldn't start the uninstaller")
+                enjoy.unmark_uninstall()
             else:
                 self.mw.cfg.enjoy_uninstall = self.sid   # still here at the next start: kept
                 self.mw._save_later()
