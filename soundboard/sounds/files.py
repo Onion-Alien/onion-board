@@ -25,6 +25,7 @@ from soundboard.sounds.cachefiles import cache_path, store_cached, unlink_cache
 from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundMeta
 from soundboard.sounds.decoding import _Long, stored_ext, write_stored
 from soundboard.sounds.levels import level_gain
+from soundboard.sounds.saving import retry_locked
 
 log = logging.getLogger("soundboard.sounds.library")
 
@@ -188,16 +189,16 @@ def drop_unfinished(keep: list[str]) -> int:
         notes = [n for n in _adding_dir().glob("*.txt") if n.stat().st_mtime < _STARTED]
     except OSError:
         return 0
-    used = {os.path.normcase(f) for f in keep}
+    used = {os.path.normcase(os.path.normpath(f)) for f in keep}
     gone = 0
     for n in notes:
         try:
             p = Path(n.read_text(encoding="utf-8").strip())
-            if owns(p) and p.is_file() and os.path.normcase(str(p)) not in used:
-                log.warning("taking out %s: its add didn't finish", p)
+            if owns(p) and p.is_file() and os.path.normcase(os.path.normpath(str(p))) not in used:
                 if not (USE_RECYCLE_BIN and recycle(p)):
                     p.unlink()
                 discard(p)   # its folder too, when that's empty now
+                log.info("took out %s: its add didn't finish", p)
                 gone += 1
             n.unlink()
         except (OSError, ValueError):
@@ -430,7 +431,7 @@ def delete_file(meta: SoundMeta):
     p = Path(meta.file)
     try:
         if owns(p) and not (USE_RECYCLE_BIN and recycle(p)):
-            p.unlink(missing_ok=True)
+            retry_locked(lambda: p.unlink(missing_ok=True), 0.3)   # a scanner holds it
         if owns(p) and meta.source:
             sourceinfo.remove(p)
         if meta.image and Path(meta.image).parent == paths.THUMBS_DIR:

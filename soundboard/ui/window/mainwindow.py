@@ -10,6 +10,7 @@ from PySide6.QtCore import QEvent, QObject, QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QMainWindow, QPushButton,
                                QSystemTrayIcon)
 from PySide6.QtWidgets import QMenu  # noqa: F401  (tests swap menus in here)
+from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit import theme
 from soundboard.online import ytworker
@@ -444,19 +445,22 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
 
     def _warm_tls(self, tries: int = 0):
         """Qt sets up its TLS (reads Windows' certificates) on the first https request,
-        on the UI thread and holding Python's lock: ~17 ms, long enough to skip a sound
-        playing as the Radio tab or a web search's pictures first load. Done here, soon
-        after the start and while nothing plays (no network: nothing is sent)."""
+        which can stall on Windows' certificate store. Warm it up on a background thread
+        soon after startup while nothing plays (no network: nothing is sent)."""
         if self._shut_down:
             return
         if self.engine.any_playing() and tries < 20:
             QTimer.singleShot(TLS_WARM_MS, self, lambda: self._warm_tls(tries + 1))
             return
-        try:
-            from PySide6.QtNetwork import QSslConfiguration
-            QSslConfiguration.defaultConfiguration()
-        except Exception:  # noqa: BLE001 - a later request sets it up as before
-            log.debug("warming up TLS failed", exc_info=True)
+
+        def _warm():
+            try:
+                from PySide6.QtNetwork import QSslConfiguration
+                QSslConfiguration.defaultConfiguration()
+            except Exception:  # noqa: BLE001 - a later request sets it up as before
+                log.debug("warming up TLS failed", exc_info=True)
+
+        worker.run(_warm, name="warm-tls")
 
     _show_bun = False       # the set-up running is the first one: Bun's show explains it
 
@@ -881,9 +885,16 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
             self.hide()
             if not self._tray_told:
                 self._tray_told = True
-                self.tray.showMessage(_("Onion Board is still running"),
-                                      _("Your hotkeys keep working. Right-click this icon "
-                                        "to quit."), QSystemTrayIcon.MessageIcon.Information, 5000)
+
+                def _tell_tray():   # (next turn: the tray may be gone or hidden by then)
+                    tray = self.tray
+                    if (tray is not None and qt_valid(tray) and tray.isVisible()
+                            and not self._shut_down):
+                        tray.showMessage(
+                            _("Onion Board is still running"),
+                            _("Your hotkeys keep working. Right-click this icon to quit."),
+                            QSystemTrayIcon.MessageIcon.Information, 5000)
+                QTimer.singleShot(0, self, _tell_tray)
             return
         if self.tray is not None:
             self.tray.hide()

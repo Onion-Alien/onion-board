@@ -386,8 +386,11 @@ class ImportControl(BackupImport, PackImport, Controller):
                         known[fp] = meta.name   # the same file twice in one drop
                     mw.engine.prepare(meta.id, data)
                     if Path(f).parent == library.SOUNDS_DIR and Path(meta.file) != Path(f):
-                        Path(f).unlink(missing_ok=True)   # dragged into the folder: now
-                    emit(meta, data, None)   # it's in there as ours
+                        try:   # dragged into the folder: now it's in there as ours
+                            Path(f).unlink(missing_ok=True)
+                        except OSError as e:   # the import itself worked: keep it
+                            log.warning("couldn't remove %s after adding it: %s", f, e)
+                    emit(meta, data, None)
                 except Exception as e:  # noqa: BLE001
                     log.warning("can't import %s: %s", f, e)
                     emit(None, None, importreport.classify(shown, e))

@@ -16,12 +16,15 @@ def keep_focus_off(stack: QTabWidget | QStackedWidget):
     first button on the new page (an ⓘ, a combo), ringed as if tabbed to though nobody
     pressed a key. The new page itself takes it instead, as a click on the rail leaves
     it: no ring, and Tab still starts at its first control."""
-    old = stack.currentWidget()
+    old = stack.currentWidget() if qt_valid(stack) else None
     fw = QApplication.focusWidget()
-    moving = old is not None and fw is not None and (fw is old or old.isAncestorOf(fw))
+    moving = (old is not None and qt_valid(old) and fw is not None and qt_valid(fw)
+              and (fw is old or old.isAncestorOf(fw)))
     yield
+    if not qt_valid(stack):
+        return
     page = stack.currentWidget()
-    if moving and page is not None and page is not old:
+    if moving and page is not None and qt_valid(page) and page is not old:
         page.setFocus(Qt.FocusReason.OtherFocusReason)
 
 

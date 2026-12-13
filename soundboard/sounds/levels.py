@@ -122,11 +122,31 @@ def silence_bounds(data: np.ndarray, threshold: float = 0.002,
                    pad_s: float = 0.05) -> tuple[int, int]:
     """(start, end) frames of a recording with the dead air at both ends cut off (a
     tiny pad kept so it doesn't start abruptly); (0, 0) if it's all quiet."""
-    loud = np.flatnonzero(np.max(np.abs(data), axis=1) > threshold)
-    if not len(loud):
+    n = len(data)
+
+    def loud(lo: int, hi: int) -> np.ndarray:
+        """Frames lo..hi above the threshold, as offsets from lo. Looked at a second at
+        a time: abs() of the whole recording was a temporary copy as big as it."""
+        c = data[lo:hi]
+        hit = (c > threshold) | (c < -threshold)
+        return np.flatnonzero(hit.any(axis=1) if hit.ndim == 2 else hit)
+
+    first = last = -1
+    for lo in range(0, n, SR):
+        f = loud(lo, lo + SR)
+        if len(f):
+            first = lo + int(f[0])
+            break
+    if first < 0:
         return 0, 0
+    for hi in range(n, first, -SR):   # back from the end; stops at `first`, which is loud
+        lo = max(first, hi - SR)
+        f = loud(lo, hi)
+        if len(f):
+            last = lo + int(f[-1])
+            break
     pad = int(pad_s * SR)
-    return max(int(loud[0]) - pad, 0), min(int(loud[-1]) + pad, len(data))
+    return max(first - pad, 0), min(last + pad, n)
 
 
 def trim_silence(data: np.ndarray, threshold: float = 0.002, pad_s: float = 0.05) -> np.ndarray:

@@ -97,7 +97,7 @@ class Effect:
         """Seconds this effect delays the voice with its current settings (shown in
         the Voice tab): a built-in effect's C++ twin says. Most effects work sample by
         sample: 0."""
-        if native.ported(self):
+        if native.ported(self) and native.libs() is not None:
             return native.twin_of(self).latency(self)
         return 0.0
 

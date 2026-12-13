@@ -35,6 +35,14 @@ from soundboard.online.ytupdate import (_pkg_dir, _purge, _save_state, _state, c
 log = logging.getLogger("soundboard.online.ytdl")
 
 
+def _yt_quiet_logger() -> logging.Logger:
+    """A disabled non-soundboard logger for in-process yt-dlp so third-party warnings
+    don't emit unattributed soundboard.online.ytdl log records."""
+    quiet = logging.getLogger("yt_dlp")
+    quiet.disabled = True
+    return quiet
+
+
 # ---------------------------------------------------------------------- downloading
 
 def downloadable(url: str) -> bool:
@@ -504,6 +512,8 @@ def _sendable(opts: dict) -> dict:
 
 def _remote(e: ytworker.RemoteError) -> Exception:
     """yt-dlp's error from the helper as one of its own class name, for _readable."""
+    if e.kind == "builtins.MemoryError":
+        return MemoryError(str(e))
     module, _dot, name = e.kind.rpartition(".")
     out = type(name or "Error", (Exception,), {"__module__": module or "yt_dlp"})(str(e))
     cause = getattr(e, "cause", "")
@@ -703,7 +713,7 @@ def _opts(dest: Path | None = None, progress=None, thumbnail: bool = False,
         "cachedir": str(cache_dir()),  # ours, so Reinstall can clear it
         "js_runtimes": jsengine.runtimes(),   # YouTube's player challenge; works without
         "progress_hooks": [hook],
-        "logger": log,
+        "logger": _yt_quiet_logger(),
     }
     # the relay, as this site: Settings > Connection and Privacy & security;
     # `direct` is the user's "Try this one without Tor" (the switches still hold)

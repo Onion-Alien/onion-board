@@ -44,6 +44,10 @@ log = logging.getLogger("soundboard.audio.engine")
 
 STALL_DUMP_NAME = "stream-stall.txt"   # thread dumps taken at stalls, next to the log
 STALL_DUMP_FRAMES = 25   # innermost frames kept per thread
+# a device that keeps failing is tried less often (_retry_wait): RETRY_S doubled for each
+# failure after the first, up to this. A re-scan (a device plugged in) starts it over
+RETRY_MAX_S = 60.0
+LANE_OK_S = 15.0   # an output's lane that has played this long since its reopen is fine again
 
 
 class LaneOut:
@@ -207,6 +211,25 @@ class EngineDevices:
             if n not in keep:
                 self._open_copy(n)
 
+    def _retry_counts(self) -> dict[str, int]:
+        """Failed opens in a row, by tag (an output's key, "mic", "lane:<key>",
+        "copy:<name>"). (Engine.__init__ isn't this mixin's: made on first use.)"""
+        return self.__dict__.setdefault("_retry_n", {})
+
+    def _retry_wait(self, tag: str) -> float:
+        """How long `tag` waits before its next try: RETRY_S, doubled for each failure
+        after the first, at most RETRY_MAX_S. A re-scan (close_streams) or another
+        device starts it over."""
+        n = self._retry_counts().get(tag, 0)
+        return min(RETRY_S * 2 ** max(n - 1, 0), RETRY_MAX_S)
+
+    def _retry_bump(self, tag: str):
+        d = self._retry_counts()
+        d[tag] = d.get(tag, 0) + 1
+
+    def _retry_clear(self, tag: str):
+        self._retry_counts().pop(tag, None)
+
     def _open_copy(self, name: str):
         self._copy_try[name] = time.monotonic()
         try:
@@ -215,8 +238,10 @@ class EngineDevices:
             else:
                 raise RuntimeError("no native playback engine")
         except Exception as e:  # noqa: BLE001 - the rest still works; retried
+            self._retry_bump(f"copy:{name}")
             self._open_failed(name, e)
             return
+        self._retry_clear(f"copy:{name}")
         self._opened(name)
         self.copies = (*self.copies, t)
 
@@ -256,7 +281,8 @@ class EngineDevices:
 
     def _copies_due(self, now: float) -> bool:
         return (any(now - t.last_cb > STALL_S for t in self.copies)
-                or any(now - self._copy_try.get(n, 0.0) >= RETRY_S for n in self.copies_down()))
+                or any(now - self._copy_try.get(n, 0.0) >= self._retry_wait(f"copy:{n}")
+                       for n in self.copies_down()))
 
     @_holding_devices
     def _check_copies(self, now: float):
@@ -268,7 +294,7 @@ class EngineDevices:
                 t.close()
                 self._open_copy(t.name)
         for n in self.copies_down():
-            if now - self._copy_try.get(n, 0.0) >= RETRY_S:
+            if now - self._copy_try.get(n, 0.0) >= self._retry_wait(f"copy:{n}"):
                 self._open_copy(n)
 
     def direct_apps(self) -> int:
@@ -329,10 +355,14 @@ class EngineDevices:
         self._resume_voices(key, rate)
 
     def _set_out(self, key: str, name: str | None, what: str):
+        prev = self.names.get(key)
         self._close(f"{key}_stream")
         self.errors.pop(key, None)
         self._lane_down.pop(key, None)
         self.names[key] = name
+        if name != prev:
+            self._retry_clear(key)
+            self._retry_clear(f"lane:{key}")
         if key == "main":
             self.main_direct = name == directmic.DEVICE
         self._last_try[key] = time.monotonic()
@@ -340,9 +370,11 @@ class EngineDevices:
             try:
                 setattr(self, f"{key}_stream", self._open_out(key, name))
             except Exception as e:  # noqa: BLE001
+                self._retry_bump(key)
                 self._warn_open(f"{key}:{name}", f"can't open {what} %r: %s", name, e)
                 self.errors[key] = errors.plain(e)
             else:
+                self._retry_clear(key)
                 self._open_warned.discard(f"{key}:{name}")
 
     @_holding_devices
@@ -364,9 +396,12 @@ class EngineDevices:
 
     @_holding_devices
     def set_mic_device(self, name: str | None):
+        prev = self.names.get("mic")
         self._close("mic_stream")
         self.errors.pop("mic", None)
         self.names["mic"] = name
+        if name != prev:
+            self._retry_clear("mic")
         self._last_try["mic"] = time.monotonic()
         self._only_mic()
         if name:
@@ -390,9 +425,11 @@ class EngineDevices:
                 self._stream_opened("mic")
                 self.mic_stream = s
                 self._mic_dev_rate = rate
+                self._retry_clear("mic")
                 self._open_warned.discard(f"mic:{name}")
                 log.info("opened mic: %s @ %d Hz, %d ch", name, rate, chans)
             except Exception as e:  # noqa: BLE001
+                self._retry_bump("mic")
                 self._warn_open(f"mic:{name}", "can't open mic %r: %s", name, e)
                 self.errors["mic"] = errors.plain(e)
                 if s is not None:
@@ -458,7 +495,7 @@ class EngineDevices:
         if not self.names[key]:
             return None
         if getattr(self, f"{key}_stream") is None:
-            return "retry" if now - self._last_try[key] >= RETRY_S else None
+            return "retry" if now - self._last_try[key] >= self._retry_wait(key) else None
         if key == "main" and self.main_direct and key not in self._fresh:
             # (a new feed's first block can take ~0.4 s on a slower PC: STALL_S till then)
             since = max(self._last_cb[key], self._direct_grace)
@@ -476,8 +513,12 @@ class EngineDevices:
         # an output's lane device stopped (unplugged, taken by another app): as stalled
         if self.native is not None and self.native_down(key):
             since = self._lane_down.setdefault(key, now)
-            return "lane" if now - since > STALL_S else None
+            tag = f"lane:{key}"
+            wait = self._retry_wait(tag) if tag in self._retry_counts() else STALL_S
+            return "lane" if now - since > wait else None
         self._lane_down.pop(key, None)
+        if now - self._last_try[key] > LANE_OK_S:   # (it has played since its last reopen)
+            self._retry_clear(f"lane:{key}")
         return None
 
     def _never_ran(self, key: str) -> bool:
@@ -606,8 +647,10 @@ class EngineDevices:
                 touched.append(key)
             else:
                 if why == "lane":
-                    log.log(self._fault_level(), "%s device stopped playing; reopening %s",
-                            key, name)
+                    self._retry_bump(f"lane:{key}")
+                    again = self._retry_counts()[f"lane:{key}"] > 1   # (said the first time)
+                    log.log(logging.DEBUG if again else self._fault_level(),
+                            "%s device stopped playing; reopening %s", key, name)
                     touched.append(key)
                 setter(name)
                 if key not in self.errors and why == "retry":
@@ -659,6 +702,7 @@ class EngineDevices:
         try:
             for a in ("mic_stream", "main_stream", "mon_stream", "obs_stream"):
                 self._close(a)
+            self._retry_counts().clear()   # (a device plugged in: tried again at once)
             # what set_copy_devices(()) does, without its wait
             copies, self.copies, self.copy_names = self.copies, (), ()
             for t in copies:

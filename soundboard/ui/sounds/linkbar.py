@@ -683,8 +683,9 @@ class LinkBar(QFrame):
                 _("Couldn't play it: {error}", error=e))))
         except Exception as e:  # noqa: BLE001 - shown in the bar, logged
             why = errors.download_reason(e)
-            log.warning("link %s failed (%s, %s) for %s: %s", kind, why,
-                        getattr(e, "kind", "") or type(e).__name__, url, e)
+            log.log(logging.INFO if dup else logging.WARNING,
+                    "link %s failed (%s, %s) for %s: %s", kind, why,
+                    getattr(e, "kind", "") or type(e).__name__, url, e)
             emit("why", url, why)   # for the usage count only
             if why == "other" and not dup:   # what's known of it, never its words
                 # ...and the site's name (DL_SITES), so one site's breakage shows apart

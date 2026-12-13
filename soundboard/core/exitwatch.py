@@ -172,18 +172,23 @@ class ExitWatch:
         """Windows tells faulthandler about a native error before anyone gets to catch
         it, so a caught one (ctypes turns a bad read into an OSError) writes stacks
         too. Still running at a heartbeat: it was survived. Log it, start afresh."""
-        try:
-            if self._native is None or os.fstat(self._native.fileno()).st_size == 0:
+        with self._writing:   # stopped() closes the file: not while it's read here
+            if self._done or self._native is None:
                 return
-            text = (self.dir / NATIVE).read_text(encoding="utf-8", errors="replace")
-        except (OSError, ValueError):
-            return
+            try:
+                if os.fstat(self._native.fileno()).st_size == 0:
+                    return
+                text = (self.dir / NATIVE).read_text(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                return
+            self._arm()
         if only_harmless(text):   # Windows' own, handled by Windows: not worth a warning
             log.debug("a harmless Windows error code was caught: %s",
                       ", ".join(_FAULT_CODE.findall(text)))
         else:
-            log.warning("a native error was caught and survived:\n%s", text[:4000].strip())
-        self._arm()
+            from soundboard.core import applog
+            log.warning("a native error was caught and survived:\n%s",
+                        applog.scrub(text[:4000].strip()))
 
     def _write(self):
         with self._writing:
@@ -265,17 +270,18 @@ class ExitWatch:
         """The quit finished: nothing to explain next time."""
         self._stop.set()
         self._wake.set()
-        try:
-            faulthandler.disable()
-        except RuntimeError:
-            pass
-        if self._native is not None:
-            try:
-                self._native.close()
-            except OSError:
-                pass
         with self._writing:
             self._done = True
+            try:
+                faulthandler.disable()
+            except RuntimeError:
+                pass
+            if self._native is not None:
+                try:
+                    self._native.close()
+                except OSError:
+                    pass
+                self._native = None
             for name in (NATIVE, STATE, QT_FATAL):
                 try:
                     (self.dir / name).unlink(missing_ok=True)

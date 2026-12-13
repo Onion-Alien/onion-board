@@ -78,11 +78,15 @@ class SideTabs(QTabWidget):
         return page.heightForWidth(w - pad.width()) + bar + pad.height()
 
     def setCurrentIndex(self, i):
+        if not qt_valid(self):
+            return
         with keep_focus_off(self):
             super().setCurrentIndex(i)
         self.picked.emit()
 
     def setCurrentWidget(self, w):
+        if not qt_valid(self) or w is None or not qt_valid(w):
+            return
         with keep_focus_off(self):
             super().setCurrentWidget(w)
         self.picked.emit()

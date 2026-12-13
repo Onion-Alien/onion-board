@@ -353,6 +353,7 @@ class NativeEngine:
         self._page_lock = threading.Lock()
         self._paged: dict[int, list] = {}
         self._retired: list[tuple[np.ndarray, list[int]]] = []
+        self._open_logged: dict[tuple[int, str], tuple[int, int]] = {}
 
     # ------------------------------------------------------------------ devices
     def open(self, lane: int, name: str | None, null: bool = False) -> bool:
@@ -366,25 +367,34 @@ class NativeEngine:
         finally:
             with self.lock:
                 self._done((lane,), (name or "") if r == 0 else None)
+        way = self.open_way(lane) if r == 0 else -1
+        # the watchdog tries a failing device again and again: each outcome is a warning
+        # the first time in a row, then quiet till the device opens as asked
+        key = (lane, name or "")
+        quiet = self._open_logged.get(key) == (r, way)
+        self._open_logged[key] = (r, way)
+        lvl = logging.DEBUG if quiet else logging.WARNING
         if r == -4:
-            log.warning("native engine lane %d: more than one device is called %r; not "
-                        "guessing which", lane, name)
+            log.log(lvl, "native engine lane %d: more than one device is called %r; not "
+                    "guessing which", lane, name)
             return False
         if r:
-            log.warning("native engine lane %d: can't open %r any way (%d)", lane, name, r)
+            log.log(lvl, "native engine lane %d: can't open %r any way (%d)", lane, name, r)
             return False
-        way = self.open_way(lane)
         ways = self.open_ways()
         if name and lane != LANE_HEAR and way == len(ways) - 1:
             # the default device stood in for a named one: fine for your headphones, never
-            # for what others hear (a cable's send on your speakers) or a copy of it
+            # for what others hear (a cable's send on your speakers) or a copy of it (the
+            # engine refuses that itself: this is for a DLL that doesn't)
             self.close(lane)
-            log.warning("native engine lane %d: %r won't open; not playing it on the default "
-                        "device instead", lane, name)
+            log.log(lvl, "native engine lane %d: %r won't open; not playing it on the default "
+                    "device instead", lane, name)
             return False
         if way > 0:   # (the engine tried again itself: say how it got there)
-            log.warning("native engine lane %d: %r didn't open as asked; it plays with %s",
-                        lane, name or "default", ways[way])
+            log.log(lvl, "native engine lane %d: %r didn't open as asked; it plays with %s",
+                    lane, name or "default", ways[way])
+        else:
+            del self._open_logged[key]
         log.info("native engine lane %d playing on %r at %d Hz", lane, name or "default",
                  self.hold.ob_eng_device_rate(lane))
         return True

@@ -584,10 +584,13 @@ def test_large_shelf_groups_searches_and_cancels_stale_batches(tab, qapp):
     sh = tab.shelf
     seed = sh.add(tone(0.1), "Example", "Music")
     now = time.time()
-    sh.shelf.clips = [replace(seed, id=f"clip{i}", name=f"Clip {i}",
-                              src="Music" if i % 2 == 0 else "Browser",
-                              made=now - (i % 4) * 86400)
-                      for i in range(2000)]
+    if sh._worker is not None:   # the tab's first clean-up wrote back its own list
+        sh._worker.join(5)
+    with sh.shelf._lock:
+        sh.shelf.clips = [replace(seed, id=f"clip{i}", name=f"Clip {i}",
+                                  src="Music" if i % 2 == 0 else "Browser",
+                                  made=now - (i % 4) * 86400)
+                          for i in range(2000)]
     sh.group_by.setCurrentIndex(sh.group_by.findData("app"))
     assert len(sh._items) <= 100 and sh._fill_timer.isActive()
     for _turn in range(100):

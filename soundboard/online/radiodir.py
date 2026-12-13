@@ -206,7 +206,7 @@ class RadioDirectory(QObject):
                     path, done, fail, attempt, parse, direct, tor_tries - 1),
                     lambda: fail(directory_silent_over_tor()))
             else:
-                log.warning("radio directory %s failed (%s), the last mirror", base, err)
+                log.info("radio directory %s failed (%s), the last mirror", base, err)
                 fail(directory_silent_over_tor() if dropped else words)
         reply.finished.connect(finished)
         return reply

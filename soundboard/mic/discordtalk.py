@@ -631,14 +631,16 @@ def close_clients(client_dirs, wait_s: float = CLOSE_WAIT_S) -> bool:
     from soundboard.audio import appaudio
     from soundboard.win import systools
     exes = {EXES[c] for c in client_dirs if c in EXES}
-    for pid, (_parent, exe) in appaudio._process_table().items():
-        if exe in exes:
-            try:
-                subprocess.run([systools.tool("taskkill"), "/F", "/PID", str(pid)],
-                               capture_output=True, timeout=5, creationflags=getattr(subprocess,
-                                                                "CREATE_NO_WINDOW", 0))
-            except (OSError, subprocess.SubprocessError):
-                log.warning("closing %s (%d) failed", exe, pid, exc_info=True)
+    pids = [str(pid) for pid, (_parent, exe) in appaudio._process_table().items() if exe in exes]
+    if pids:
+        cmd = [systools.tool("taskkill"), "/F"]
+        for pid in pids:
+            cmd.extend(["/PID", pid])
+        try:
+            subprocess.run(cmd, capture_output=True, timeout=15,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, subprocess.SubprocessError) as e:
+            log.warning("closing Discord (%s) failed: %s", ", ".join(pids), e)
     end = time.monotonic() + wait_s
     while time.monotonic() < end:
         if not running_clients() & set(client_dirs):

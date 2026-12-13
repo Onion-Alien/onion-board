@@ -102,16 +102,15 @@ def atomic_write_text(path: Path, text: str):
 CONFIG_LOCK_WAIT_S = 4.0   # config.json is saved on Saver's thread, so it can wait longer
 
 
-def _replace(tmp: Path, path: Path, wait_s: float = 0.75):
-    """tmp.replace(path), tried again for up to `wait_s` seconds while something (an
-    antivirus scan, the search indexer, a backup tool) has `path` open: one such lock
-    made a whole save fail and showed "Couldn't save your settings" though the next
-    save was fine."""
+def retry_locked[T](action: Callable[[], T], wait_s: float = 0.75) -> T:
+    """action(), tried again for up to `wait_s` seconds while it raises PermissionError:
+    on Windows that's a file something (an antivirus scan, the search indexer, a backup
+    tool, audio still mapping it) has open for a moment. Sharing and lock violations
+    are PermissionErrors too. Other errors, and the last PermissionError, are raised."""
     waited, i = 0.0, 0
     while True:
         try:
-            tmp.replace(path)
-            return
+            return action()
         except PermissionError:
             if waited >= wait_s:
                 raise
@@ -119,6 +118,13 @@ def _replace(tmp: Path, path: Path, wait_s: float = 0.75):
             step = min(0.05 * i, 0.5, wait_s - waited)
             time.sleep(step)
             waited += step
+
+
+def _replace(tmp: Path, path: Path, wait_s: float = 0.75):
+    """tmp.replace(path), tried again while `path` is locked (retry_locked): one such
+    lock made a whole save fail and showed "Couldn't save your settings" though the
+    next save was fine."""
+    retry_locked(lambda: tmp.replace(path), wait_s)
 
 
 def _write(snap: tuple[int, dict, str]) -> bool:

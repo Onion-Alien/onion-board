@@ -150,7 +150,17 @@ def render_cached(sid: str, data: np.ndarray, fx: dict | None,
             _npy_header(f, n)
         if soundfx.clean(fx)["reverse"]:
             _reverse_frames(tmp, n)
-        tmp.replace(dest)
+        try:
+            _replace(tmp, dest, 0.25)
+        except PermissionError:
+            # dest is mapped by audio still playing it. It only ever appears by a
+            # rename of a finished render of these same effects, so it's whole: use it
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)
+            out = load_cached(sid, key)
+            if out is not None:
+                return out
+            raise
         _refused.discard(dest)
     except OSError:   # e.g. dest is mapped by audio still in use: prune_cache tidies up
         log.warning("couldn't write the effects cache for %s; rendering in memory", sid,

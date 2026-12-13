@@ -13,6 +13,8 @@ library somewhere else get their own bin.
 """
 from __future__ import annotations
 
+import contextlib
+import errno
 import json
 import logging
 import shutil
@@ -25,6 +27,7 @@ from pathlib import Path
 from soundboard.sounds import library, sourceinfo
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
+from soundboard.sounds.saving import retry_locked
 
 log = logging.getLogger(__name__)
 
@@ -132,7 +135,21 @@ def _move(src: Path, dest_dir: Path) -> Path:
     while dest.exists():
         dest = dest_dir / f"{src.stem}-{n}{src.suffix}"
         n += 1
-    shutil.move(str(src), dest)
+    try:
+        retry_locked(lambda: src.replace(dest), 0.5)   # a scanner can hold it a moment
+        return dest
+    except OSError as e:
+        if e.errno != errno.EXDEV:
+            raise
+    try:   # another drive: copy, then remove src
+        shutil.move(str(src), dest)
+    except BaseException:
+        # shutil.move removes a file only once it's copied whole: src still there
+        # means the copy in the bin is partial or surplus, never the only one
+        with contextlib.suppress(OSError):
+            if src.is_file() and dest.is_file():
+                dest.unlink()
+        raise
     return dest
 
 

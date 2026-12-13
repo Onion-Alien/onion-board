@@ -22,6 +22,7 @@ import contextlib
 import ctypes
 import logging
 import sys
+import threading
 import time
 from typing import Any
 
@@ -37,6 +38,8 @@ STAND_IN_NAME = "WinDisc"   # what Windows calls its monitor while every display
 STAND_IN_RECT = (0, 0, 1024, 768)
 
 _kept: dict[str, Any] = {}   # the window, Qt's own procedure, ours (kept alive), the timer
+_slot_lock = threading.Lock()
+_pinned_cbs: list[Any] = []   # ctypes trampolines kept alive past uninstall() for in-flight calls
 # for crash reports: the spells without monitors it held Qt's screens through, those Qt's
 # own count got the stand-in for, and when Windows last said the displays changed
 # (time.monotonic(); 0: not this run)
@@ -204,9 +207,10 @@ def _guard_qts_count() -> bool:
     ours_info = info_type(info)
 
     def stand_in(on: bool) -> None:
-        if on != _seen["standing_in"]:
-            _set_slot(info_slot, _address(ours_info) if on else real_info_at)
-            _seen["standing_in"] = on
+        with _slot_lock:   # (a count still running as uninstall() puts Qt's back: left be)
+            if "enum_slot" in _kept and on != _seen["standing_in"]:
+                _set_slot(info_slot, _address(ours_info) if on else real_info_at)
+                _seen["standing_in"] = on
 
     def enum(dc, clip, each, data):
         if dc:   # a monitor's DC is only good inside Windows' own call: never Qt's way
@@ -215,7 +219,8 @@ def _guard_qts_count() -> bool:
             found = []
 
             def one(mon, _dc, rect, _data):
-                found.append((mon, wt.RECT.from_buffer_copy(rect.contents)))
+                if rect:
+                    found.append((mon, wt.RECT.from_buffer_copy(rect.contents)))
                 return True
             ok = real_enum(None, clip, each_type(one), 0)
             probe = Info(cbSize=ctypes.sizeof(Info))
@@ -238,10 +243,12 @@ def _guard_qts_count() -> bool:
             return real_enum(dc, clip, each, data)
 
     ours_enum = enum_type(enum)
-    _set_slot(enum_slot, _address(ours_enum))
-    _kept.update(enum_slot=enum_slot, enum_old=_address(real_enum),
-                 info_slot=info_slot, info_old=real_info_at, enum_ours=ours_enum,
-                 info_ours=ours_info)
+    _pinned_cbs.extend((ours_enum, ours_info))
+    with _slot_lock:   # (listed first: Qt can count on another thread straight away)
+        _kept.update(enum_slot=enum_slot, enum_old=_address(real_enum),
+                     info_slot=info_slot, info_old=real_info_at, enum_ours=ours_enum,
+                     info_ours=ours_info)
+        _set_slot(enum_slot, _address(ours_enum))
     return True
 
 
@@ -271,6 +278,8 @@ def _install() -> bool:
     qts = {"proc": None}   # Qt's own procedure
 
     def hold_back(msg: int) -> bool:
+        if not _kept:
+            return False
         try:
             if msg == WM_DISPLAYCHANGE:
                 _seen["changed"] = time.monotonic()
@@ -291,15 +300,22 @@ def _install() -> bool:
 
     class _Filter(QAbstractNativeEventFilter):
         def nativeEventFilter(self, event_type, message):   # noqa: N802 - Qt API
+            if not _kept:
+                return False, 0
             try:
-                if (bytes(event_type) == b"windows_generic_MSG"
-                        and hold_back(wt.MSG.from_address(int(message)).message)):
-                    return True, 0
+                if event_type == b"windows_generic_MSG":
+                    ptr = int(message)
+                    if ptr and hold_back(wt.MSG.from_address(ptr).message):
+                        return True, 0
             except Exception:  # noqa: BLE001 - never break Qt's message loop
                 log.debug("the monitor check failed", exc_info=True)
             return False, 0
 
     def look():
+        if not _kept or not u.IsWindow(hwnd):
+            with contextlib.suppress(RuntimeError):
+                timer.stop()
+            return
         if _monitors(u):
             timer.stop()
             _seen["changed"] = time.monotonic()
@@ -308,6 +324,7 @@ def _install() -> bool:
 
     timer.timeout.connect(look)
     ours = proc_type(proc)
+    _pinned_cbs.append(ours)
     get = u.GetWindowLongPtrW
     get.argtypes, get.restype = (wt.HWND, ctypes.c_int), ctypes.c_void_p
     qts["proc"] = get(hwnd, GWLP_WNDPROC)   # known before the first message can come
@@ -344,9 +361,11 @@ def uninstall() -> None:
     if u.IsWindow(hwnd):
         u.SetWindowLongPtrW(hwnd, GWLP_WNDPROC, old)
     if "enum_slot" in _kept:   # Qt counts the monitors its own way again
-        _set_slot(_kept["enum_slot"], _kept["enum_old"])
-        _set_slot(_kept["info_slot"], _kept["info_old"])
-        _seen["standing_in"] = False
+        with _slot_lock:
+            _set_slot(_kept["enum_slot"], _kept["enum_old"])
+            _set_slot(_kept.pop("info_slot"), _kept["info_old"])
+            _kept.pop("enum_slot")   # a count still running sets no slot now
+            _seen["standing_in"] = False
     with contextlib.suppress(RuntimeError):   # Qt's side is gone already
         timer.stop()
     _kept.clear()

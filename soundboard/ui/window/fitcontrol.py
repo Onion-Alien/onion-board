@@ -663,18 +663,18 @@ class FitControl(Controller):
         mw = self.mw
         if mw.isMaximized() or mw.isFullScreen():
             mw.showNormal()
+        from soundboard.ui.kit import fit
         from soundboard.ui.window.buncontrol import FULL_FROM_BUN
-        room = mw.screen().availableGeometry() if mw.screen() else None
+        room = fit.screen_room(mw)
         g = mw.frameGeometry()
         want = FULL_FROM_BUN.expandedTo(self._fit.fit(mw._pages.size())
                                         if hasattr(self, "_fit") else MINI_SIZE)
-        if room is not None:
-            want = want.boundedTo(QSize(room.width() - 40, room.height() - 40))
+        want = want.boundedTo(QSize(room.width() - 40, room.height() - 40))
         mw.resize(want.expandedTo(mw.size()))
-        if room is not None:   # kept on the screen it grew on
-            x = min(max(g.x(), room.left()), room.right() - mw.frameGeometry().width())
-            y = min(max(g.y(), room.top()), room.bottom() - mw.frameGeometry().height())
-            mw.move(max(x, room.left()), max(y, room.top()))
+        # kept on the screen it grew on
+        x = min(max(g.x(), room.left()), room.right() - mw.frameGeometry().width())
+        y = min(max(g.y(), room.top()), room.bottom() - mw.frameGeometry().height())
+        mw.move(max(x, room.left()), max(y, room.top()))
         self._refit()
 
     def is_mini(self) -> bool:

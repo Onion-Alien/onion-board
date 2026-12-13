@@ -303,8 +303,16 @@ def source_of(url: str) -> tuple[str, str]:
     return "browser", host
 
 
+_ROUNDED_CACHE: dict[tuple[int, int, int, int, float], QPixmap] = {}
+_PLACEHOLDER_CACHE: dict[tuple[int, int, int, float, str, str, str], QPixmap] = {}
+
+
 def _rounded(pm: QPixmap, w: int, h: int, radius: int, dpr: float) -> QPixmap:
     """`pm` filled into a w x h box (cropped, not squashed) with rounded corners."""
+    key = (pm.cacheKey(), w, h, radius, dpr)
+    cached = _ROUNDED_CACHE.get(key)
+    if cached is not None:
+        return cached
     out = QPixmap(round(w * dpr), round(h * dpr))
     out.setDevicePixelRatio(dpr)
     out.fill(Qt.GlobalColor.transparent)
@@ -319,6 +327,9 @@ def _rounded(pm: QPixmap, w: int, h: int, radius: int, dpr: float) -> QPixmap:
     p.drawPixmap(QRectF(0, 0, w, h), src, QRectF(
         (src.width() - w * dpr) / 2, (src.height() - h * dpr) / 2, w * dpr, h * dpr))
     p.end()
+    if len(_ROUNDED_CACHE) >= 64:
+        _ROUNDED_CACHE.clear()
+    _ROUNDED_CACHE[key] = out
     return out
 
 
@@ -326,6 +337,10 @@ def _placeholder(w: int, h: int, radius: int, dpr: float) -> QPixmap:
     """The picture for a sound with none of its own (an MP3 link, a search card whose
     art hasn't come yet): the theme's accent in a soft gradient with a sound wave on it."""
     T = theme.T
+    key = (w, h, radius, dpr, T["card"], T["accent"], T["live_text"])
+    cached = _PLACEHOLDER_CACHE.get(key)
+    if cached is not None:
+        return cached
     out = QPixmap(round(w * dpr), round(h * dpr))
     out.setDevicePixelRatio(dpr)
     out.fill(Qt.GlobalColor.transparent)
@@ -342,6 +357,9 @@ def _placeholder(w: int, h: int, radius: int, dpr: float) -> QPixmap:
     glyph.setDevicePixelRatio(dpr)
     p.drawPixmap(round((w - side) / 2), round((h - side) / 2), glyph)
     p.end()
+    if len(_PLACEHOLDER_CACHE) >= 16:
+        _PLACEHOLDER_CACHE.clear()
+    _PLACEHOLDER_CACHE[key] = out
     return out
 
 

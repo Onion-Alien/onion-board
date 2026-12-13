@@ -11,6 +11,7 @@ import time
 from typing import TYPE_CHECKING
 
 from PySide6.QtWidgets import QCheckBox, QComboBox, QGraphicsOpacityEffect
+from shiboken6 import isValid as qt_valid
 
 from soundboard.audio import appaudio
 from soundboard.mic import directmic
@@ -256,8 +257,10 @@ class RouteControl(Controller):
             dlg = setctl._settings_dlg
             if getattr(dlg, "dev_combos", None):
                 dlg.audio._sync_devices()
-            for card in dlg.findChildren(RecoveryCard):
-                card._rebuild()
+            if qt_valid(dlg):
+                for card in dlg.findChildren(RecoveryCard):
+                    if qt_valid(card):
+                        card._rebuild()
     def use_mic(self):
         """The Your mic card's Driver switch: sounds go into the mic, always (it never
         bounces back to the cable), and never with Windows' admin prompt. A mic Onion

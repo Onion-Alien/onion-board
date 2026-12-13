@@ -16,6 +16,7 @@ on the reader thread.
 """
 from __future__ import annotations
 
+import contextlib
 import logging
 import queue
 import re
@@ -151,6 +152,8 @@ class ServiceHost:
         except subprocess.TimeoutExpired:
             log.warning("%s didn't quit; killing it", self.name)
             p.kill()
+            with contextlib.suppress(subprocess.SubprocessError):
+                p.wait(timeout=2)
 
     def _drain(self):
         try:

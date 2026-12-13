@@ -376,6 +376,19 @@ def memory_load() -> int | None:
         return None
 
 
+def _memory_info_fn(k32):
+    """GetProcessMemoryInfo, from kernel32 (K32…, Windows 7 and later) so psapi.dll
+    needn't be loaded, else from psapi. k32 is a WinDLL of its own: its argtypes don't
+    change anyone else's."""
+    import ctypes
+    from ctypes import wintypes
+    get = getattr(k32, "K32GetProcessMemoryInfo", None)
+    if get is None:
+        get = ctypes.WinDLL("psapi").GetProcessMemoryInfo
+    get.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD)
+    return get
+
+
 _basic_process_memory = None   # basic counters, supported by older Windows
 _process_memory = None   # (GetProcessMemoryInfo, the process, its struct), or False
 
@@ -402,8 +415,7 @@ def resident_share() -> float | None:
                             ("shared_commit", ctypes.c_ulonglong)]
             k32 = ctypes.WinDLL("kernel32")
             k32.GetCurrentProcess.restype = wintypes.HANDLE
-            get = ctypes.WinDLL("psapi").GetProcessMemoryInfo
-            get.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD)
+            get = _memory_info_fn(k32)
             _process_memory = (get, k32.GetCurrentProcess(), Counters)
         get, me, Counters = _process_memory
         c = Counters()
@@ -455,8 +467,7 @@ def private_working_set() -> int | None:
                             ("shared_commit", ctypes.c_uint64)]
             k32 = ctypes.WinDLL("kernel32")
             k32.GetCurrentProcess.restype = wintypes.HANDLE
-            get = ctypes.WinDLL("psapi").GetProcessMemoryInfo
-            get.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD)
+            get = _memory_info_fn(k32)
             _private_ws = (get, k32.GetCurrentProcess(), Counters)
         except (OSError, AttributeError):
             _private_ws = False
@@ -529,8 +540,7 @@ def _read_process_counters():
                                 "nonpaged", "pagefile", "peak_pagefile"))]
             k32 = ctypes.WinDLL("kernel32")
             k32.GetCurrentProcess.restype = wintypes.HANDLE
-            get = ctypes.WinDLL("psapi").GetProcessMemoryInfo
-            get.argtypes = (wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD)
+            get = _memory_info_fn(k32)
             _basic_process_memory = (get, k32.GetCurrentProcess(), Counters)
         get, me, Counters = _basic_process_memory
         c = Counters()

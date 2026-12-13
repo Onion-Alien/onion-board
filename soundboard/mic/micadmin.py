@@ -403,14 +403,14 @@ def _restart_audio(while_off=None) -> bool:
 
 def _register_com(dll: Path):
     clsid_key = rf"SOFTWARE\Classes\CLSID\{CLSID}"
-    with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, clsid_key, 0, winreg.KEY_ALL_ACCESS) as k:
+    with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, clsid_key, 0, winreg.KEY_WRITE) as k:
         winreg.SetValueEx(k, None, 0, winreg.REG_SZ, "Onion Board mic")
     with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, clsid_key + r"\InprocServer32", 0,
-                            winreg.KEY_ALL_ACCESS) as k:
+                            winreg.KEY_WRITE) as k:
         winreg.SetValueEx(k, None, 0, winreg.REG_SZ, str(dll))
         winreg.SetValueEx(k, "ThreadingModel", 0, winreg.REG_SZ, "Both")
     apo_key = rf"SOFTWARE\Classes\AudioEngine\AudioProcessingObjects\{CLSID}"
-    with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, apo_key, 0, winreg.KEY_ALL_ACCESS) as k:
+    with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, apo_key, 0, winreg.KEY_WRITE) as k:
         for name, value in (("FriendlyName", "Onion Board mic"),
                             ("Copyright", "Onion Board contributors"),
                             ("APOInterface0", "{FD7F2B29-24D0-4B5C-B177-592C39F9CA10}")):
@@ -1652,7 +1652,10 @@ def _sonar_back() -> None:
         except Exception:  # noqa: BLE001 - Sonar's server not back yet
             log.debug("Sonar didn't answer", exc_info=True)
         waited = time.monotonic() - start
-        if wrong == [] and waited >= SONAR_SETTLE_S:
+        # all set, or only channels Sonar refused are left (never its mic): Sonar picks
+        # those itself, and _sonar_mic_runs still checks the mic really runs
+        if wrong is not None and all(k in refused and k[1] != "mic" for k in wrong) \
+                and waited >= SONAR_SETTLE_S:
             _sonar_fixed = _sonar_mic_runs(address, now)
             if _sonar_fixed:
                 log.info("Sonar's devices are set as before the step")

@@ -49,6 +49,7 @@ RATE = 48000
 FRAME = 480          # its frame: 10 ms at 48 kHz
 DELAY = 960          # its output trails its input by two frames (measured: 20 ms)
 PRIME = 2 * FRAME    # Stream: silence the output starts with, for our thread's slack
+BACKLOG = 8 * FRAME  # Stream: mic waiting to be cleaned, at most (80 ms)
 # the plugin's ports after Audio In / Out: attenuation limit (100 dB: no limit), min
 # processing threshold, max ERB / DF thresholds, min buffer frames, post-filter beta.
 # Its thresholds skip the work on frames that are only noise or already clean voice:
@@ -159,12 +160,31 @@ def _fine_timer(on: bool):
         pass
 
 
+_PF_AVX = 39    # PF_AVX_INSTRUCTIONS_AVAILABLE
+_PF_AVX2 = 40   # PF_AVX2_INSTRUCTIONS_AVAILABLE
+
+
+def _cpu_supported() -> bool:
+    """This CPU has the AVX2 instructions deep_filter.dll is built for (without them its
+    first run takes the whole app down). True when it can't be asked."""
+    if sys.platform != "win32":
+        return True
+    try:
+        fn = ctypes.windll.kernel32.IsProcessorFeaturePresent
+        return bool(fn(_PF_AVX)) and bool(fn(_PF_AVX2))
+    except (OSError, AttributeError):
+        return True
+
+
 def _load_lib() -> ctypes.CDLL:
     """deep_filter.dll, loaded once (kept for the process). Raises RuntimeError or
     OSError."""
     global _lib
     with _lib_lock:
         if _lib is None:
+            if not _cpu_supported():
+                log.info("DeepFilterNet needs AVX2, which this CPU doesn't have")
+                raise RuntimeError(_("it didn't start"))   # (said on the card)
             p = path()
             if not p.is_file():
                 raise RuntimeError(_("Strong isn't downloaded"))
@@ -271,6 +291,8 @@ class _Plugin:
         once it's too slow to go on (`broken`)."""
         if self.broken:
             return None
+        if not np.all(np.isfinite(frame)):
+            frame = np.nan_to_num(frame, nan=0.0, posinf=0.0, neginf=0.0)
         self._in[:] = frame
         t = time.perf_counter()
         self._d.run(self._h, FRAME)
@@ -291,7 +313,10 @@ class _Plugin:
             if self._calm > 1000 and took < 0.5 and self._late > 0:
                 self._late -= 1
                 self._calm = 0
-        return self._out.copy()
+        out = self._out.copy()
+        if not np.all(np.isfinite(out)):
+            out = np.nan_to_num(out, nan=0.0, posinf=0.0, neginf=0.0)
+        return out
 
 
 def plugin(use: str) -> _Plugin:
@@ -321,6 +346,7 @@ class Stream:
         self._done: deque[np.ndarray] = deque()   # cleaned frames back
         self._have = np.zeros(PRIME, np.float32)  # cleaned, not given out yet
         self._late = 0      # silence given out when it fell short, for latency()
+        self._dropped = 0   # ...and mic left out after a hold-up (_work), which takes it back
         self._short_s = 0.0
         self._wake = threading.Event()
         self._plugin: _Plugin | None = None
@@ -330,7 +356,8 @@ class Stream:
 
     def latency(self) -> float:
         p = self._plugin
-        return ((p.delay() if p is not None else DELAY) + PRIME + self._late) / RATE
+        late = max(self._late - self._dropped, 0)
+        return ((p.delay() if p is not None else DELAY) + PRIME + late) / RATE
 
     def feed(self, x: np.ndarray) -> np.ndarray | None:
         if self.error:
@@ -383,6 +410,12 @@ class Stream:
                     while self._todo:
                         got.append(self._todo.popleft())
                     pending = np.concatenate(got) if len(got) > 1 else pending
+                    # after a hold-up only the newest BACKLOG: feed() gave out silence in
+                    # the meantime, so cleaning the rest would only add its length of delay
+                    # for good (the native pump's worker does the same)
+                    if len(pending) > BACKLOG:
+                        self._dropped += len(pending) - BACKLOG
+                        pending = pending[-BACKLOG:]
                     i = 0
                     while len(pending) - i >= FRAME and not self._stop:
                         y = p.run(pending[i:i + FRAME])

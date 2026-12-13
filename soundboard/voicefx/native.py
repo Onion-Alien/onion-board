@@ -83,7 +83,12 @@ def libs():
     global _libs
     if _libs is None:
         eng = nativeengine.get()
-        pair = (eng.lib, eng.hold) if eng is not None else nativeengine.load()
+        if eng is not None:
+            pair = (eng.lib, eng.hold)
+        elif nativeengine.failed():
+            pair = None
+        else:
+            pair = nativeengine.load()
         got = None
         if pair is not None:
             try:

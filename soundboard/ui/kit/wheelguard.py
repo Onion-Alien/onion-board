@@ -377,10 +377,9 @@ def snug_combo(cb: QComboBox, cap: int = AppStyle.COMBO_CAP):
         refit = lambda *_a: _refit_soon(cb, cap)  # noqa: E731
         for sig in (m.rowsInserted, m.rowsRemoved, m.modelReset, m.dataChanged):
             sig.connect(refit)
-        _refit(cb, cap)
     elif not managed:
         return
-    # (again) once the theme's stylesheet has polished it too (its padding counts)
+    # once the theme's stylesheet has polished it too (coalesced across all combos)
     _refit_soon(cb, cap)
 
 
