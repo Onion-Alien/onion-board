@@ -60,13 +60,6 @@ class KeysPage(Page):
                 hint.setWordWrap(True)
                 cv.addWidget(hint)
             v.addWidget(card)
-        card, cv = self._card(_("Auto push-to-talk (optional)"),
-                              _("Only if you use push-to-talk in a game or Discord: set your "
-                                "push-to-talk key and the app holds it for you while a sound, "
-                                "live radio or a program plays. Leave it Off for open mic."),
-                              icon="mic")
-        self._hk_row(cv, "ptt_key", _("Hold this key"), "")
-        v.addWidget(card)
         card, cv = self._card(_("Hotkey sounds"),
                               _("Short beeps in your headphones (only you hear them) when a "
                                 "hotkey does something you can't see in a game: switches "
@@ -127,14 +120,10 @@ class KeysPage(Page):
         for attr, buttons in self.dlg.hk_buttons.items():
             combo = getattr(self.mw.cfg, attr)
             for b in buttons:
-                b.setText(pretty_key(combo)
-                          or (_("Off") if attr == "ptt_key" else _("Click to set")))
+                b.setText(pretty_key(combo) or _("Click to set"))
 
     def _capture(self, attr):
-        # auto push-to-talk presses the key itself: that can't be a MIDI pad, but it can
-        # be a mouse side button (games and Discord take those for push-to-talk)
-        d = HotkeyDialog(self.mw.hotkeys, self.dlg, pads=attr != "ptt_key",
-                         mouse=attr == "ptt_key")
+        d = HotkeyDialog(self.mw.hotkeys, self.dlg)
         if d.exec() and d.result_combo:
             self._set_hk(attr, d.result_combo)
         else:

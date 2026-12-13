@@ -72,7 +72,7 @@ SPLIT = [
     ("hkctl", hotkeycontrol.HotkeyControl,
      ["register_hotkeys", "on_hotkey", "on_hotkey_released", "set_global_hotkey",
       "set_sound_hotkey", "set_category_hotkey", "toggle_hotkeys", "step_category",
-      "save_replay", "_release_ptt", "_clear_dupe_hotkey"]),
+      "save_replay", "_clear_dupe_hotkey"]),
     ("tipctl", tipcontrol.TipControl,
      ["_show_tab_info", "_show_help"]),
     ("langctl", languagecontrol.LanguageControl,

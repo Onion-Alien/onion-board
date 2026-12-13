@@ -118,14 +118,6 @@ def test_category_changes_reregister_scoped_hotkeys(window, monkeypatch):
     assert calls and "Music" in window.meta("s1").tags
 
 
-def test_a_sound_hotkey_takes_the_push_to_talk_key(window):
-    window.cfg.ptt_key = "f8"
-    m = window.meta("s0")
-    m.hotkey = "f8"
-    lost = window.hkctl._clear_dupe_hotkey(m)
-    assert window.cfg.ptt_key == "" and lost
-
-
 # --------------------------------------------------------------------------- still loading
 
 def test_a_press_while_loading_plays_once_loaded(window, monkeypatch):

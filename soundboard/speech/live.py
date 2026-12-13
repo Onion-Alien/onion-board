@@ -7,7 +7,7 @@ When live voice translates (a translation add-on), its lines come back already i
 that language and are spoken with `live_voice`, a voice that speaks it.
 
 Spoken lines are played like a sound (sid "tts"), so they go to the send device, your
-headphones and auto push-to-talk exactly as a pad would. While live voice is on,
+headphones exactly as a pad would. While live voice is on,
 the chain can also mute your real voice (`replace`), so others only hear the TTS.
 
 With an AI voice on, translated lines go to it instead (`dub`, the AI voice

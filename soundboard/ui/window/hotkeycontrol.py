@@ -1,5 +1,5 @@
 """Hotkeys in the main window: registering them (per category when hotkeys follow the
-category), what each app-wide key does when pressed or let go, push-to-talk, MIDI pads and
+category), what each app-wide key does when pressed or let go, MIDI pads and
 instant replay saying why they can't work, setting a sound's, a category's or an app-wide
 key (a combo does one thing: it comes off whatever had it), the Sounds tab's keyboard menu
 and turning every hotkey off and on.
@@ -117,9 +117,6 @@ class HotkeyControl(Controller):
         layer = mw.overlay.layer()   # its keys, only while it's open
         mapping.update(layer)
         mw.hotkeys.grab = set(layer)   # ...and they never reach the game
-        # the game's push-to-talk key is pressed by us (auto-PTT) and by the player: as a
-        # hotkey of ours, Windows would hand those presses to us instead of the game
-        mapping.pop(mw.cfg.ptt_key, None)
         mw.hotkeys.register(mapping)
         # instant replay listens only while its hotkey is set
         mw.replay.set_enabled(bool(mw.cfg.replay_hotkey), mw.cfg.replay_seconds)
@@ -141,22 +138,6 @@ class HotkeyControl(Controller):
                        "use your hotkeys there."),
                      "warn", 0, key="admin-game",
                      action=(_("Restart as admin"), self.restart_as_admin))
-
-    def ptt_dropped_note(self):
-        """An older version saved a key combo for auto push-to-talk: it's off now (it
-        held Ctrl, Alt or Shift down for the whole sound), so say so once, with a way
-        to pick one key. Nothing is saved for it: the next save has no key."""
-        mw = self.mw
-        old = getattr(mw.cfg, "_ptt_dropped", "")
-        if not old:
-            return
-        del mw.cfg._ptt_dropped   # pyright: ignore[reportAttributeAccessIssue]
-        mw.tell(_("Auto push-to-talk is off"),
-                _("It used {combo}. Holding a combo like that gets in the way of typing, "
-                  "so it now takes one key, like F8.",
-                  combo=html.escape(pretty_key(old) or old)),
-                "warn", 0, key="ptt-dropped", on_window=True,
-                action=(_("Pick a key"), lambda: self._quick_set_hotkey("ptt_key")))
 
     def restart_as_admin(self):
         """Start the board again as admin (Windows asks first), then quit this copy.
@@ -206,10 +187,10 @@ class HotkeyControl(Controller):
         self.register_hotkeys()
 
     def _global_combos(self) -> list[str]:
-        """Combos the app-wide actions, the push-to-talk key and category keys hold."""
+        """Combos the app-wide actions and category keys hold."""
         mw = self.mw
         return ([getattr(mw.cfg, a) for a, *__ in HOTKEY_ACTIONS if getattr(mw.cfg, a)]
-                + [c for c in (mw.cfg.ptt_key, *mw.cfg.category_hotkeys.values(),
+                + [c for c in (*mw.cfg.category_hotkeys.values(),
                                *mw.cfg.voice_hotkeys.values()) if c])
 
     def on_hotkey_released(self, action: str):
@@ -279,13 +260,12 @@ class HotkeyControl(Controller):
         self.mw.toast(_("Hotkeys stopped working. Restart Onion Board to get them back."),
                       "warn", key="hotkeys")
 
-    def _valid_hotkey(self, combo: str, mouse: bool = False) -> str | None:
+    def _valid_hotkey(self, combo: str) -> str | None:
         """`combo` as it's saved, or None (and a toast saying why) if no keyboard could
-        ever send it: such a key used to be saved and shown as working. `mouse`: a mouse
-        side button is fine too (auto push-to-talk)."""
+        ever send it: such a key used to be saved and shown as working."""
         if not combo:
             return combo
-        good, why = winkeys.check(combo, mouse)
+        good, why = winkeys.check(combo)
         if why:
             log.info("refused hotkey %r: %s", combo[:80], why)
             usage.used("hotkey-refused")   # never which key
@@ -314,12 +294,12 @@ class HotkeyControl(Controller):
                             key=html.escape(pretty_key(combo))), "warn", key="hotkey-everyday")
 
     def set_global_hotkey(self, attr: str, combo: str):
-        """Set one of the app-wide hotkeys (or ptt_key). A combo can only do one thing,
+        """Set one of the app-wide hotkeys. A combo can only do one thing,
         so it's taken off any other action or sound that had it, and a toast says what
         lost it: a key quietly going off a pad was a surprise the next time it was
         pressed in a game."""
         mw = self.mw
-        good = self._valid_hotkey(combo, mouse=attr == "ptt_key")
+        good = self._valid_hotkey(combo)
         if good is None:
             self.register_hotkeys()   # the capture paused them
             return
@@ -333,16 +313,13 @@ class HotkeyControl(Controller):
             lost += [_("a random sound from “{name}”", name=c)
                      for c in self._clear_category_hotkey(combo)]
             lost += [_("the voice “{name}”", name=n) for n in self._clear_voice_hotkey(combo)]
-            if attr != "ptt_key":
-                lost += self._take_ptt(combo)
         if attr == "replay_hotkey" and combo and not mw.cfg.replay_hotkey:
             mw.toast(REPLAY_NOTE)   # instant replay just went on
         setattr(mw.cfg, attr, combo)
         mw._save_now()
         self.register_hotkeys()
         if lost:
-            what = (_("auto push-to-talk") if attr == "ptt_key"
-                    else next((label for a, _ac, label, _d in HOTKEY_ACTIONS if a == attr), attr))
+            what = next((label for a, _ac, label, _d in HOTKEY_ACTIONS if a == attr), attr)
             mw.toast(_("{hotkey} is {what} now, it was the key for {lost}",
                          hotkey=html.escape(pretty_key(combo)), what=html.escape(what),
                          lost=html.escape(_(" and ").join(lost))), "warn")
@@ -354,10 +331,9 @@ class HotkeyControl(Controller):
         mw = self.mw
         menu.clear()
         labels = {attr: label for attr, _a, label, _d in HOTKEY_ACTIONS}
-        labels["ptt_key"] = _("Auto push-to-talk key")
-        for attr in (*mw.QUICK_HOTKEYS, "ptt_key"):
+        for attr in mw.QUICK_HOTKEYS:
             combo = getattr(mw.cfg, attr)
-            key = pretty_key(combo) or (_("Off") if attr == "ptt_key" else _("not set"))
+            key = pretty_key(combo) or _("not set")
             icons.set_icon(menu.addAction(f"{labels[attr]}	{key}",
                                           lambda a=attr: self._quick_set_hotkey(a)), "keyboard")
         menu.addSeparator()
@@ -367,7 +343,7 @@ class HotkeyControl(Controller):
 
     def _quick_set_hotkey(self, attr: str):
         mw = self.mw
-        d = HotkeyDialog(mw.hotkeys, mw, pads=attr != "ptt_key", mouse=attr == "ptt_key")
+        d = HotkeyDialog(mw.hotkeys, mw)
         if d.exec() and d.result_combo:
             self.set_global_hotkey(attr, d.result_combo)
         else:
@@ -493,7 +469,6 @@ class HotkeyControl(Controller):
                            for c in self._clear_category_hotkey(combo)]
             taken_from += [_("the voice “{name}”", name=n)
                            for n in self._clear_voice_hotkey(combo, keep=AI_KEY + vid)]
-            taken_from += self._take_ptt(combo)
             mw.cfg.voice_hotkeys[AI_KEY + vid] = combo
             msg = (_("✓ {combo} picks the voice “{name}”, it was the key for {lost}",
                      combo=html.escape(pretty_key(combo)), name=html.escape(name),
@@ -619,12 +594,11 @@ class HotkeyControl(Controller):
         mw.toast(_("Sounds: {new}%", new=new), key="volume")
 
     def _hotkey_taken(self, combo: str) -> bool:
-        """Does a sound, an app-wide action, the push-to-talk key or a category's
+        """Does a sound, an app-wide action or a category's
         random-sound key already have `combo`?"""
         mw = self.mw
         return (any(o.hotkey == combo for o in mw.cfg.sounds)
                 or any(getattr(mw.cfg, attr) == combo for attr, *__ in HOTKEY_ACTIONS)
-                or mw.cfg.ptt_key == combo
                 or combo in mw.cfg.category_hotkeys.values()
                 or combo in mw.cfg.voice_hotkeys.values())
 
@@ -648,7 +622,6 @@ class HotkeyControl(Controller):
         lost += [_("a random sound from “{name}”", name=c)
                  for c in self._clear_category_hotkey(m.hotkey)]
         lost += [_("the voice “{name}”", name=n) for n in self._clear_voice_hotkey(m.hotkey)]
-        lost += self._take_ptt(m.hotkey)   # as everywhere else a key is set
         if lost:
             mw.say(
                 _("<span style='color:{status}'>{hotkey} plays “{name}” now, it was the key for "
@@ -708,14 +681,6 @@ class HotkeyControl(Controller):
                     mw.pads[o.id].update()
         return lost
 
-    def _take_ptt(self, combo: str) -> list[str]:
-        """...and off auto push-to-talk."""
-        mw = self.mw
-        if mw.cfg.ptt_key == combo:
-            mw.cfg.ptt_key = ""
-            return [_("auto push-to-talk")]
-        return []
-
     def _ask_combo(self) -> str | None:
         """The key capture: the combo picked, or None."""
         mw = self.mw
@@ -773,7 +738,6 @@ class HotkeyControl(Controller):
                            for c in self._clear_category_hotkey(combo)]
             taken_from += [_("the voice “{name}”", name=n)
                            for n in self._clear_voice_hotkey(combo, keep=name)]
-            taken_from += self._take_ptt(combo)
             mw.cfg.voice_hotkeys[name] = combo
             msg = (_("✓ {combo} picks the voice “{name}”, it was the key for {lost}",
                      combo=html.escape(pretty_key(combo)), name=html.escape(name),
@@ -809,7 +773,6 @@ class HotkeyControl(Controller):
                           + self._take_sounds(combo))
             self._clear_category_hotkey(combo, keep=name)
             taken_from += [_("the voice “{name}”", name=n) for n in self._clear_voice_hotkey(combo)]
-            self._take_ptt(combo)   # (its toast doesn't name it)
             mw.cfg.category_hotkeys[name] = combo
             if taken_from:
                 msg = _("✓ {combo} plays a random “{name}” sound, it was the key for {lost}",
@@ -826,14 +789,3 @@ class HotkeyControl(Controller):
         mw._save_now()
         mw.catctl._fill_categories()
         self.register_hotkeys()
-
-    def _release_ptt(self) -> bool:
-        """Let go of the PTT key we hold. False if Windows refused the key-up (an
-        admin window or a UAC prompt in front blocks it): it stays ours to release,
-        or the game's push-to-talk would stay stuck down."""
-        mw = self.mw
-        if mw._ptt_held:
-            if not winkeys.ptt_up(mw._ptt_held):
-                return False
-            mw._ptt_held = None
-        return True

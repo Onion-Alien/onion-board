@@ -351,9 +351,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "sound-vol-0", "sound-vol-0-fixed", "hotkey-refused",
             # Cards or a list (features_now): the Sounds or Apps tab set to a list
             *(f"view-list-{k}" for k in ("sounds", "apps")),
-            # hotkeys: the game no longer gets the key (Settings), a key for a voice, auto
-            # push-to-talk's key set (all features_now)
-            "hotkeys-share-off", "voice-hotkeys", "auto-ptt",
+            # hotkeys: the game no longer gets the key (Settings), a key for a voice
+            # (both features_now)
+            "hotkeys-share-off", "voice-hotkeys",
             # the voice leveler switched off; a sound with a voice laid over it, an AI
             # voice among them (all features_now)
             "voice-leveler-off", "sound-voice", "sound-ai-voice",

@@ -327,7 +327,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                                self.obs_stream is not None))
 
     def radio_on_air(self) -> bool:
-        """True while the radio is audibly going out to others (drives auto push-to-talk)."""
+        """True while the radio is audibly going out to others."""
         return (self.radio_live and self.radio_vol > 0
                 and time.monotonic() - self._radio_heard < 0.5)
 
@@ -830,7 +830,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         return res
 
     def any_playing(self) -> bool:
-        """True while a sound is going out to others (drives auto push-to-talk)."""
+        """True while a sound is going out to others."""
         with self.lock:
             # a stopped sound still fading out is still being heard
             return any(not v.silent and not v.preview and not v.paused

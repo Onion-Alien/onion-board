@@ -195,7 +195,7 @@ def test_the_hotkey_dialog_takes_a_pad_hit(qapp):
         assert d.result_combo == "midi:note 36:LPD8" and d.result() == d.DialogCode.Accepted
         assert fake.opened == {}                # listening stopped with the dialog
 
-        d = HotkeyDialog(hk, pads=False)        # the push-to-talk key can't be a pad
+        d = HotkeyDialog(hk, pads=False)
         d.show()
         assert fake.opened == {} and d.pads_note.isHidden()
         d.reject()

@@ -49,11 +49,6 @@ class SteamGuide(QDialog):
             _("Restart the game if it was already open."),
         ]
         steps(f, *items)
-        rich(f, _(
-            "<b>Push-to-talk tip:</b> if you use push-to-talk in Steam or the game, set "
-            "the same key in Onion Board (⚙ Settings → <b>Hotkeys</b> → <b>Auto "
-            "push-to-talk</b>). Onion Board will then hold it down for you while a sound "
-            "plays."), hint=True)
         copy = QPushButton(_("Copy the mic name"))
         icons.set_icon(copy, "copy")
         copy.clicked.connect(lambda: (QApplication.clipboard().setText(mic_name),
