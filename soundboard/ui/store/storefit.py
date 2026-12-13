@@ -15,7 +15,7 @@ from soundboard.ui.kit.layouts import take_out
 
 CARD_MIN_W = 400              # a voice card's narrowest (room for its words): as many across as fit
 CARD_GAP = 8                  # between the cards
-LINE_GAP = 4                  # between a list's lines (the sounds)
+SOUND_MIN_W = 320             # Play and title above five actions
 LIST_GAP = 8                  # between the cards and the scroll bar (DESIGN.md, *Breathing room*)
 ONE_ROW = 720                 # a narrower tab puts the toolbar on two rows
 
@@ -50,8 +50,9 @@ class StoreFit(_Base):
         """The rows stay where they are on screen when something above the tab comes or
         goes: the download bar opening for a played link pushed the list down, so the row
         just clicked slid away (it looked like a jump back up the list)."""
-        vp = self.list_area.viewport()
-        top = vp.mapTo(self.window(), QPoint(0, 0)).y()
+        # Only compensate for movement above the tab. Its own toolbar wrapping
+        # during a resize must leave the first row fully visible.
+        top = self.mapTo(self.window(), QPoint(0, 0)).y()
         was, self._list_top = getattr(self, "_list_top", None), top
         if was is not None and top != was and self.isVisible():
             sb = self.list_area.verticalScrollBar()
@@ -162,10 +163,9 @@ class StoreFit(_Base):
         w = self.list_area.viewport().width() - LIST_GAP
         full, small = self._card_needs()
         compact = w < full
-        least = max(CARD_MIN_W, small if compact else full)
-        lines = self._rows[0].line   # sounds: a plain list, one a row
-        cols = 1 if lines else max(1, (w + CARD_GAP) // (least + CARD_GAP))
-        self._grid.setVerticalSpacing(LINE_GAP if lines and not compact else CARD_GAP)
+        minimum = SOUND_MIN_W if self._rows[0].line else CARD_MIN_W
+        least = max(minimum, small if compact else full)
+        cols = max(1, (w + CARD_GAP) // (least + CARD_GAP))
         if force or cols != self._cols:
             self._cols = cols
             for r in self._rows:
@@ -174,13 +174,8 @@ class StoreFit(_Base):
                 self._grid.addWidget(r, i // cols, i % cols)
             for c in range(max(cols, self._grid.columnCount())):
                 self._grid.setColumnStretch(c, 1 if c < cols else 0)
-        with_len = lines and any(r.sound.secs for r in self._rows)
         for r in self._rows:
-            if r.info is not None:   # (no line has a length: no column kept empty for it)
-                r.info.set_with_len(with_len)
             r.compact(compact)
-            if r.info is not None:   # (then its facts, and a narrow line's votes, fit it)
-                r._meta_w()
 
     def _card_needs(self) -> tuple[int, int]:
         """(with words, pictures only): the widest card's smallest width, each card as wide

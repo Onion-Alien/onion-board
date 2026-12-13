@@ -1,20 +1,16 @@
-"""One sound in the Store tab (`SoundRow`): a single line with Play, its name, its facts
-(storeinfo.InfoLabel: where it's from, music or a sound effect, how long, when it came),
-the votes, Play next, Add and Report. A voice's card (storevoices.VoiceRow) is the bigger
-card with a picture, laid out by the same code."""
+"""Community sound cards and the controls shared with voice cards."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                QVBoxLayout)
 
 from soundboard.online import store
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
-from soundboard.ui.store import storeinfo, storelook
+from soundboard.ui.store import storelook
 from soundboard.ui.store.storeinfo import InfoLabel
 from soundboard.core.trash import ago
 from soundboard.ui.kit.panel import HoverCard, icon_button
@@ -24,22 +20,19 @@ if TYPE_CHECKING:
     from soundboard.ui.store.storetab import StoreTab
 
 COUNT_W = "99.9k"             # the widest vote count count_text gives
-NAME_ROOM = 200               # a line's name keeps this much before its facts get more
-PLAY_W = 48                   # a line's Play (its picture only)
-# a narrow line (compact): Play a square beside two lines, the name and Add, then the
-# facts and the quiet buttons
-C_PAD = 12                    # the line's padding
-C_PLAY = 42                   # Play's square
-C_GAP = 12                    # Play to the lines beside it
-C_LINES = 8                   # between those two lines
-C_BTN = 32                    # Add's and the quiet buttons' height
-C_ADD_W = 63                  # Add at its narrowest
+# a sound's card: Play beside its name and facts, then a row of buttons
+PAD_X, PAD_Y = 12, 8          # the card's padding (sides, top and bottom)
+PLAY_W, PLAY_H = 48, 40       # Play (its picture only)
+BTN_H = 32                    # the buttons under it
+ICON_W = 36                   # Report's and Play next's (their pictures only)
+GAP = 8                       # between the two rows, and between the buttons
+PLAY_GAP = 12                 # Play to the words beside it
 
 
 def meta_line(s: store.Sound) -> str:
     """"by Onion Board · tavern, music", "Shared by a player", for a shared link
     "YouTube link · Shared by a player", and for one the server brought in
-    "From Myinstants" (its category has a column of its own)."""
+    "From Myinstants"."""
     from soundboard.sounds import sourceinfo
     site = sourceinfo.site_of(s.link) if s.is_link else None
     if s.source and site:
@@ -61,9 +54,10 @@ def count_text(n: int) -> str:
 
 
 class SoundRow(HoverCard):
-    """One sound on one line: Play, its name, where it's from, its category and when it
-    came, the votes, Play next, Add and Report. A link's Play plays it now (over a link
-    that's playing) and turns Pause while it plays; Play next waits for what's playing."""
+    """One sound's card: Play beside its name and where it's from, then the votes,
+    Report, Play next and Add. A link's Play plays it now (over a link that's playing)
+    and turns Pause while it plays; Play next waits for what's playing. A voice's card
+    (storevoices.VoiceRow) is laid out here too, with its picture (_lay_card)."""
 
     def __init__(self, s: store.Sound, tab: StoreTab, parent=None):
         super().__init__(parent)
@@ -72,8 +66,6 @@ class SoundRow(HoverCard):
 
     def _build(self, s, tab, meta: str, play_tip: str, add_tip: str, report_tip: str,
                line: bool = False):
-        """The parts: on one `line` (a sound), or a card with a picture (a voice:
-        storevoices.VoiceRow)."""
         self.sound = s
         self.state = ""   # its link in the player: "", "loading", "playing", "paused"
         self.line = line
@@ -88,7 +80,7 @@ class SoundRow(HoverCard):
         self.name = ClampLabel(s.name, lines=1)
         self.name.set_full(s.name, s.name)
         # (a voice's card: up to 3 lines, so its words, 140 characters at most, can be read)
-        self.info = InfoLabel(s, meta) if line else None   # (a line's facts, in columns)
+        self.info = InfoLabel(s, meta) if line else None
         self.meta = self.info or ClampLabel(meta, lines=3, bold=False)
         self.meta.setObjectName("hint")
         self.meta.set_full(meta, meta)
@@ -96,8 +88,6 @@ class SoundRow(HoverCard):
         for lbl in (self.name, self.meta):   # (they paint their text: never markup)
             lbl.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
             lbl.setMinimumWidth(40)
-        if line:
-            self.meta.setMinimumWidth(storeinfo.LEAST)
         self.where = QLabel()
         self.where.setObjectName("hint")
         self.where.setTextFormat(Qt.TextFormat.PlainText)
@@ -129,123 +119,43 @@ class SoundRow(HoverCard):
         self.btn_report = icon_button("flag", report_tip)
         self.btn_report.clicked.connect(lambda: tab.report_menu(self))
         if line:
-            self._lay_line()
+            self._lay_sound()
         else:
             self._lay_card()
         self.show_votes()
 
-    def _lay_line(self):
-        """Play, the name, where it's from, then its category and age, the votes, Play
-        next (its picture only), Add and Report, all on one line. Narrow (compact), Play
-        stands beside two lines: the name and Add, then the facts and the quiet buttons."""
-        self.btn_play.setText("")
-        self.btn_play.setFixedWidth(PLAY_W)   # (it came back 4 px narrower after a play)
-        self.btn_queue.setText("")   # (its tooltip says what it does)
-        self._box = box = QHBoxLayout(self)
-        box.setContentsMargins(8, 5, 8, 5)
-        box.setSpacing(6)
-        box.addWidget(self.btn_play)
-        box.addWidget(self.btn_stop)
-        self._col = col = QVBoxLayout()
-        col.setSpacing(2)
-        self._line = row = QHBoxLayout()
-        row.setSpacing(6)
-        self._under = QHBoxLayout()   # a narrow tab's second line (compact)
-        self._under.setSpacing(2)   # (quiet buttons side by side, as a vote pair)
-        self._under.addStretch(1)
-        col.addLayout(row)
-        col.addLayout(self._under)
-        box.addLayout(col, 1)
-        words = QHBoxLayout()   # (the labels' room for descenders put the words a little
-        words.setContentsMargins(4, 4, 6, 0)   # above the buttons' middle: down by 2 px)
-        words.setSpacing(12)
-        words.addWidget(self.name, 1)
-        # (its facts: set_where gives it the age.) Room goes to it first, up to its
-        # most (_meta_w): Stop coming takes it from the name, so it never moves
-        words.addWidget(self.meta, 1000)
-        self._words = words
-        self._meta_w()
+    def _lay_sound(self):
+        """A sound's card: Play beside its name and facts (InfoLabel), then the votes,
+        Report, Play next and Add underneath. Its category, kind and length are in the
+        facts' tooltip."""
         self.where.hide()
-        row.addLayout(words, 1)
-        for b in (self.btn_up, self.btn_down, self.btn_queue, self.btn_add, self.btn_report):
-            row.addWidget(b)
+        self.btn_play.setText("")
+        self.btn_play.setFixedSize(PLAY_W, PLAY_H)
+        self.btn_queue.setText("")   # (its tooltip says what it does)
+        self.btn_report.setProperty("quiet", False)
+        box = QVBoxLayout(self)
+        box.setContentsMargins(PAD_X, PAD_Y, PAD_X, PAD_Y)
+        box.setSpacing(GAP)
+        top = QHBoxLayout()
+        top.setSpacing(PLAY_GAP)
+        top.addWidget(self.btn_play)
+        top.addWidget(self.btn_stop)
+        labels = QVBoxLayout()
+        labels.setSpacing(0)
+        labels.addWidget(self.name)
+        labels.addWidget(self.meta)
+        top.addLayout(labels, 1)
+        box.addLayout(top)
 
-    def _meta_w(self):
-        """The facts as wide as the widest of their looks that leaves the name NAME_ROOM
-        (all four with their words, then fewer: InfoLabel.fit), the name the rest. Counted
-        without Stop, so it's the same on every line and lines up down the list. (Its
-        least stays the same: what a line needs never hangs on how wide it is.)"""
-        if self.info is None:
-            return
-        stop = self.btn_stop.minimumSizeHint().width() + 6 if not self.btn_stop.isHidden() else 0
-        if self._compact:   # (narrow: the facts share the second line with the buttons)
-            self._under.invalidate()
-            # (what the layout counts for the facts now, whatever they were)
-            meta = self._under.itemAt(self._under.indexOf(self.meta))
-            # (contentsRect: inside its frame; 16: the line's side margins; Play beside)
-            beside = self.contentsRect().width() - 2 * C_PAD - C_PLAY - C_GAP - stop
-            room = (beside - self._under.sizeHint().width()
-                    + (meta.sizeHint().width() if meta is not None else 0))
-            # as many facts as fit; none on the narrowest tab (their tooltip still says them)
-            self.info.setMaximumWidth(self.info.fit(room) if room >= storeinfo.SIDE else 0)
-            self._under.invalidate()
-            # the name on one line when it fits beside Add, else two (then "…")
-            room = beside - self._line.spacing() - max(C_ADD_W, self.btn_add.sizeHint().width())
-            fm = QFontMetrics(self.name.font())
-            lines = 1 if fm.horizontalAdvance(self.name.full) <= room else 2
-            if lines != self.name.lines:
-                self.name.lines = lines
-                self.name._fit()
-            return
-        # (the whole line's least, its side margins and Play included)
-        rest = (self._box.minimumSize().width() - self.name.minimumWidth()
-                - self.meta.minimumWidth() - stop)
-        self.info.setMaximumWidth(self.info.fit(self.width() - rest - NAME_ROOM))
-
-    def _dense(self, on: bool):
-        """A narrow line's look: Play a soft accent square beside both lines, Add the
-        filled button by the name, and the votes, Play next and Report quiet (no box
-        until hovered, a vote switched on a soft accent, so Add stays the one that
-        stands out) with 16 px pictures. Wide, they're back to the line's own looks."""
-        vote_on = "text" if on else "on_accent"   # (dark ink on the soft accent)
-        tools = (self.btn_up, self.btn_down, self.btn_queue, self.btn_report)
-        for b, icon, col, on_col, name in (
-                (self.btn_up, "like", "muted", vote_on, "votebutton"),
-                (self.btn_down, "dislike", "muted", vote_on, "votebutton"),
-                (self.btn_queue, "list_plus" if on else "next", "muted" if on else None, None,
-                 ""),
-                (self.btn_report, "more" if on else "flag", "muted" if on else None, None,
-                 "iconbutton"),
-                (self.btn_add, "plus", "on_accent" if on else None, None, "")):
-            b.setObjectName(("primary" if b is self.btn_add else "storetool") if on else name)
-            icons.set_icon(b, icon, col, on_col, size=16 if on else 18)
-        self.btn_add.setProperty("small", on)
-        self.btn_play.setObjectName("storeplay" if on else "")
-        for b in (*tools, self.btn_add, self.btn_play):
-            b.setMinimumSize(0, 0)
-            b.setMaximumSize(16777215, 16777215)
-        if on:
-            self.btn_play.setFixedSize(C_PLAY, C_PLAY)
-            for b in (*tools, self.btn_add):
-                b.setFixedHeight(C_BTN)
-            for b in (self.btn_queue, self.btn_report):
-                b.setFixedWidth(C_BTN)
-            self.btn_add.setMinimumWidth(C_ADD_W)
-        else:
-            self.btn_play.setFixedWidth(PLAY_W)
-        self._play_icon()
-        for b in (*tools, self.btn_add, self.btn_play):
-            b.style().unpolish(b)
-            b.style().polish(b)
-        for b in (self.btn_up, self.btn_down):   # (their room for the widest count, again)
-            b.setProperty("steady", False)
-            b.setMinimumWidth(0)
-        self.show_votes()
-
-    def resizeEvent(self, e):
-        super().resizeEvent(e)
-        if self.line:
-            self._meta_w()
+        actions = QHBoxLayout()
+        actions.setSpacing(GAP)
+        for b in (self.btn_up, self.btn_down, self.btn_report, self.btn_queue, self.btn_add):
+            b.setObjectName("storetool")
+            b.setFixedHeight(BTN_H)
+            if b in (self.btn_report, self.btn_queue):
+                b.setFixedWidth(ICON_W)
+            actions.addWidget(b)
+        box.addLayout(actions)
 
     def _lay_card(self):
         """A voice's card: its picture, name and votes, where it's from and when it came,
@@ -278,49 +188,15 @@ class SoundRow(HoverCard):
         self.where.setText(" · ".join(w for w in (cat, ago(created) if created else "") if w))
         if self.info is not None:   # (the whole sentence is their tooltip)
             self.info.set_when(cat, created)
-            self._meta_w()
 
     def compact(self, on: bool):
-        """A narrow card: Play, Play next and Add show their pictures only (the words
-        their tooltips), so Report never goes past the card's edge. A narrow line has
-        Play beside two lines: the name (on up to 2 lines) and Add, then its facts (as
-        many as fit) on the left and the votes, Play next and Report on the right."""
+        """A narrow card: its buttons show their pictures only (the words their
+        tooltips), so the last one never goes past the card's edge."""
         if on == self._compact:
             return
         self._compact = on
         if self.line:
-            btns = (self.btn_up, self.btn_down, self.btn_queue, self.btn_add, self.btn_report)
-            self.meta.setMinimumWidth(0 if on else storeinfo.LEAST)   # (see _meta_w)
-            box = self._box
-            if self.info is not None:
-                self.info.set_brief(on)
-            for b in btns:
-                self._line.removeWidget(b)
-                self._under.removeWidget(b)
-            if on:
-                self._words.removeWidget(self.meta)
-                self._under.insertWidget(0, self.meta, 1000, Qt.AlignmentFlag.AlignVCenter)
-                for b in btns:
-                    if b is self.btn_add:
-                        self._line.addWidget(b, 0, Qt.AlignmentFlag.AlignVCenter)
-                    else:
-                        self._under.addWidget(b)
-            else:
-                self._under.removeWidget(self.meta)
-                self._words.addWidget(self.meta, 1000)
-                for b in btns:
-                    self._line.addWidget(b)
-            # (Play in the middle of both lines; the name in the middle of Add)
-            mid = Qt.AlignmentFlag.AlignVCenter if on else Qt.AlignmentFlag(0)
-            box.setAlignment(self.btn_play, mid)
-            self._words.setAlignment(self.name, mid)
-            self.name.lines = 1   # (_meta_w makes it 2 when it needs them)
-            self.name._fit()
-            self._words.setContentsMargins(*((0, 2, 0, 0) if on else (4, 4, 6, 0)))
-            box.setContentsMargins(*((C_PAD,) * 4 if on else (8, 5, 8, 5)))
-            box.setSpacing(C_GAP if on else 6)
-            self._col.setSpacing(C_LINES if on else 2)
-            self._dense(on)
+            self.btn_add.setText("" if on else _("Add"))
             return
         for b, text in ((self.btn_play, self._play_word()), (self.btn_queue, _("Play next")),
                         (self.btn_add, _("Add"))):
@@ -370,15 +246,9 @@ class SoundRow(HoverCard):
             self.tile.set_playing(state == "playing")
 
     def _play_icon(self):
-        """Play's picture: Pause while its link plays, Stop while a sample plays, else
-        Play; on a narrow line's soft square, drawn as an outline in the accent."""
         name = ("pause" if self.state == "playing" else "play" if self.state
                 else "stop" if self.btn_play.isChecked() else "play")
-        if self._compact and self.line:
-            icons.set_icon(self.btn_play, "play_line" if name == "play" else name, "accent",
-                           "on_accent")
-        else:
-            icons.set_icon(self.btn_play, name, "text", "on_accent")
+        icons.set_icon(self.btn_play, name, "text", "on_accent")
 
     def _vote_button(self, icon: str, tip: str) -> QPushButton:
         b = QPushButton()
@@ -397,8 +267,8 @@ class SoundRow(HoverCard):
         for b, n, on in ((self.btn_up, s.up, s.mine == 1), (self.btn_down, s.down, s.mine == -1)):
             b.setText(count_text(n))
             b.setChecked(on)
-            # room for the widest count, so cards line up (a narrow line's: its own count)
-            if not b.property("steady") and not (self._compact and self.line):
+            # Voice cards reserve the widest count. Sound cards share the available space.
+            if not self.line and not b.property("steady"):
                 b.setProperty("steady", True)
                 was = b.text()
                 b.setText(COUNT_W)
