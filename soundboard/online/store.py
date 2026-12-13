@@ -327,9 +327,15 @@ class Submission:
 def submissions(install: str, offset: int = 0) -> tuple[list[Submission], bool]:
     netlog.cause(FEATURE, "You opened your submission history")
     raw = json.loads(_request("GET", f"/v1/submissions?offset={offset}", install))
-    rows = [Submission(str(r["name"])[:60], r["status"], int(r["created"]),
-                       cover_id(r.get("cover")))
-            for r in raw["submissions"] if r["status"] in ("pending", "live", "rejected")]
+    items = raw.get("submissions") if isinstance(raw, dict) else None
+    rows = []
+    for r in items if isinstance(items, list) else []:
+        try:   # (anything odd is left out, as in parse)
+            if r["status"] in ("pending", "live", "rejected"):
+                rows.append(Submission(str(r["name"])[:60], r["status"],
+                                       int(r.get("created") or 0), cover_id(r.get("cover"))))
+        except (KeyError, TypeError, ValueError):
+            continue
     return rows, bool(rows and raw.get("more"))
 
 

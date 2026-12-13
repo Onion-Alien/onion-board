@@ -26,7 +26,7 @@ class Highlight(SoundRow):
         box.setContentsMargins(12, 10, 12, 10)
         box.setSpacing(12)
         image = QLabel()
-        image.setPixmap(cover_pixmap(self.sound.cover or int(self.sound.id, 16) % 10 + 1, 84))
+        image.setPixmap(cover_pixmap(self.sound.cover or sum(map(ord, self.sound.id)) % 10 + 1, 84))
         box.addWidget(image)
         words = QVBoxLayout()
         words.setSpacing(3)
@@ -53,8 +53,10 @@ class Highlights(QFrame):
         box.setContentsMargins(12, 8, 12, 12)
         header = QHBoxLayout()
         header.addWidget(section_label(_("New from members")), 1)
-        self.all = QPushButton(_("Community uploads"))
+        # (the filter chip above already says "Community uploads": this one is just "All")
+        self.all = QPushButton(_("All"))
         self.all.setToolTip(_("Community uploads"))
+        self.all.setAccessibleName(_("Community uploads"))
         icons.set_icon(self.all, "upload")
         self.all.clicked.connect(lambda: tab.set_source("members"))
         header.addWidget(self.all)
@@ -79,7 +81,6 @@ class Highlights(QFrame):
         self.fit_cards()
 
     def fit_cards(self):
-        self.all.setText(_("All") if self.width() < 580 else _("Community uploads"))
         count = max(1, self.width() // 340)
         for i, row in enumerate(self.rows):
             row.setVisible(i < count)
