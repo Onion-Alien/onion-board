@@ -5013,12 +5013,9 @@
   "Mics with the same name": "Micrô trùng tên",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Giờ có thể chọn từng cái trong hai micrô trùng tên y hệt: cái thứ hai hiện là \"#2\".",
   "Enjoying Onion Board?": "Bạn có thích Onion Board không?",
-  "Nice! What do you like most?": "Tuyệt! Bạn thích gì nhất?",
   "Not really": "Không hẳn",
   "One click. It's anonymous.": "Một cú bấm. Hoàn toàn ẩn danh.",
-  "Optional. Never linked to you.": "Không bắt buộc. Không bao giờ gắn với bạn.",
   "Skip": "Bỏ qua",
-  "Sorry about that. What should we fix?": "Rất tiếc. Chúng tôi nên sửa gì?",
   "Thanks for telling us!": "Cảm ơn bạn đã cho biết!",
   "Yes, I like it": "Có, tôi thích",
   "Fewer freezes on a busy PC": "Ít bị đơ hơn trên PC đang bận",
@@ -5100,7 +5097,6 @@
   "Sorry it's not for you": "Rất tiếc vì nó không hợp với bạn",
   "Uninstall Onion Board": "Gỡ cài đặt Onion Board",
   "Missing a feature": "Thiếu một tính năng",
-  "Or type your own": "Hoặc tự nhập",
   "Sounds don't reach my mic": "Âm thanh không vào mic của tôi",
   "Too hard to set up": "Cài đặt quá khó",
   "Too slow or buggy": "Quá chậm hoặc nhiều lỗi",
@@ -5770,5 +5766,10 @@
   "Preview privately": "Nghe thử riêng",
   "Private preview": "Nghe thử riêng",
   "Loaded tabs": "Các thẻ đã tải",
-  "Unload": "Giải phóng"
+  "Unload": "Giải phóng",
+  "Nice! What's one thing you wish it had?": "Tuyệt! Bạn muốn có thêm điều gì?",
+  "e.g. friends can't hear my sounds": "vd: bạn bè không nghe được âm thanh",
+  "Sorry about that. What annoyed you most?": "Rất tiếc. Điều gì làm bạn khó chịu nhất?",
+  "We read every message. It's anonymous.": "Chúng tôi đọc mọi tin nhắn. Hoàn toàn ẩn danh.",
+  "e.g. a hotkey that stops all sounds": "vd: phím tắt dừng mọi âm thanh"
 }

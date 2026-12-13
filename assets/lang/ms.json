@@ -5013,12 +5013,9 @@
   "Mics with the same name": "Mikrofon dengan nama yang sama",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Dua mikrofon dengan nama yang betul-betul sama kini boleh dipilih setiap satu: yang kedua dipaparkan sebagai \"#2\".",
   "Enjoying Onion Board?": "Suka Onion Board?",
-  "Nice! What do you like most?": "Hebat! Apa yang paling anda suka?",
   "Not really": "Tidak sangat",
   "One click. It's anonymous.": "Satu klik. Ia tanpa nama.",
-  "Optional. Never linked to you.": "Pilihan. Tidak pernah dikaitkan dengan anda.",
   "Skip": "Langkau",
-  "Sorry about that. What should we fix?": "Maaf tentang itu. Apa yang patut kami baiki?",
   "Thanks for telling us!": "Terima kasih kerana memberitahu kami!",
   "Yes, I like it": "Ya, saya suka",
   "Fewer freezes on a busy PC": "Kurang beku pada PC yang sibuk",
@@ -5100,7 +5097,6 @@
   "Sorry it's not for you": "Maaf ia bukan untuk anda",
   "Uninstall Onion Board": "Nyahpasang Onion Board",
   "Missing a feature": "Kekurangan ciri",
-  "Or type your own": "Atau taip sendiri",
   "Sounds don't reach my mic": "Bunyi tidak sampai ke mikrofon saya",
   "Too hard to set up": "Terlalu susah untuk disediakan",
   "Too slow or buggy": "Terlalu perlahan atau banyak pepijat",
@@ -5770,5 +5766,10 @@
   "Preview privately": "Dengar sendiri",
   "Private preview": "Pratonton peribadi",
   "Loaded tabs": "Tab yang dimuatkan",
-  "Unload": "Nyahmuat"
+  "Unload": "Nyahmuat",
+  "Nice! What's one thing you wish it had?": "Bagus! Apa satu perkara yang anda mahu ada?",
+  "e.g. friends can't hear my sounds": "cth. kawan tak dengar bunyi saya",
+  "Sorry about that. What annoyed you most?": "Maaf tentang itu. Apa yang paling menjengkelkan?",
+  "We read every message. It's anonymous.": "Kami baca setiap mesej. Ia tanpa nama.",
+  "e.g. a hotkey that stops all sounds": "cth. hotkey yang menghentikan semua bunyi"
 }

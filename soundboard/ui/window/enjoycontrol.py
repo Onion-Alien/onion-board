@@ -1,9 +1,10 @@
 """*Enjoying Onion Board?*: a small card in the middle of the window, over a dimmed app,
-with Bun holding a survey and a thumb up and down. Asked once ever, at a start, of people
-who really used the app on a few days before (soundboard.core.enjoy says when). A thumb
-is sent at once (usage.survey); the card then asks "What do you like most?" or "What
-should we fix?" over a one-line box, with Skip and Send; after a thumb down, one-tap
-reasons above the box too (REASONS: sent as a fixed tag, the same in every language).
+with Bun holding a survey and a thumb up and down. Asked at a start of people who really
+use the app, a few times at most, never again once they sent words (soundboard.core.enjoy
+says when). A thumb is sent at once (usage.survey); the card then asks one plain question
+(what they wish it had, or what annoyed them most) over a box with an example in it, with
+Send and a quiet Skip; after a thumb down, one-tap reasons above the box too (REASONS:
+sent as a fixed tag, the same in every language).
 After a thumb down, a reason, Skip or Send then shows one more card: the button that
 uninstalls Onion Board (its own uninstaller, the one Installed apps runs), or Keep it; the
 answer is sent too. The ✕, Esc or a click on the dimmed app just closes it.
@@ -41,6 +42,7 @@ START_DELAY_MS = 4_000   # once the window has settled after a start
 RETRY_MS = 20_000        # not calm yet: looked at again this often...
 TRIES = 15               # ...this many times (5 minutes), then it waits for the next start
 SAID_MAX = 100           # characters of what they type (usage.other_tag keeps as much)
+SAID_H = 36              # the box's height (panel.CONTROL_H): roomier than a settings field
 WIDTH = 500             # the card's width, less in a narrow window
 EDGE = 16                # the least room around it
 BUN = 64                 # Bun's height in the card
@@ -119,7 +121,7 @@ class EnjoyControl(Controller):
 
     def maybe_show(self) -> bool:
         """Show the card if it's due and calm. True when there's nothing more to try."""
-        if self.is_open or not self.due or self.mw.cfg.enjoy_state == "done" or not usage.enabled():
+        if self.is_open or not self.due or not enjoy.due(self.mw.cfg) or not usage.enabled():
             self._timer.stop()
             return True
         if not self._calm():
@@ -151,7 +153,7 @@ class EnjoyControl(Controller):
         f.show()
         f.raise_()
         self.up.setFocus()
-        enjoy.asked(self.mw.cfg)   # once, ever: even if they ignore it or quit
+        enjoy.asked(self.mw.cfg)   # counts now: even if they ignore it or quit
         self.mw._save_later()
         usage.survey(self.sid, "shown")
 
@@ -175,9 +177,9 @@ class EnjoyControl(Controller):
         """A thumb: sent now, then what they'd say about it."""
         self.thumb = thumb
         usage.survey(self.sid, thumb)
-        f = self._frame(_("Nice! What do you like most?") if thumb == "positive"
-                        else _("Sorry about that. What should we fix?"),
-                        _("Optional. Never linked to you."))
+        f = self._frame(_("Nice! What's one thing you wish it had?") if thumb == "positive"
+                        else _("Sorry about that. What annoyed you most?"),
+                        _("We read every message. It's anonymous."))
         if thumb == "negative":
             from soundboard.ui.kit.panellayouts import Flow
             row = QWidget()
@@ -190,12 +192,18 @@ class EnjoyControl(Controller):
                 flow.addWidget(b)
             f.add_widget(row)
         self.said = QLineEdit()
-        self.said.setPlaceholderText(_("Or type your own") if thumb == "negative"
-                                     else _("Type here"))
+        self.said.setPlaceholderText(_("e.g. friends can't hear my sounds")
+                                     if thumb == "negative"
+                                     else _("e.g. a hotkey that stops all sounds"))
         self.said.setMaxLength(SAID_MAX)
+        self.said.setMinimumHeight(SAID_H)
         self.said.returnPressed.connect(self.send_said)
         f.add_widget(self.said)
-        f.add_button(_("Skip")).clicked.connect(self.skip)
+        skip = f.add_button(_("Skip"), left=True)   # quiet, apart: Send is the way on
+        skip.setProperty("quiet", True)
+        skip.style().unpolish(skip)   # (styled as it went in: again, as quiet)
+        skip.style().polish(skip)
+        skip.clicked.connect(self.skip)
         f.add_button(_("Send"), primary=True).clicked.connect(self.send_said)
         self._place()
         f.show()
@@ -211,6 +219,8 @@ class EnjoyControl(Controller):
         text = self.said.text().strip() if self.said is not None else ""
         if self.thumb and text:
             usage.survey(self.sid, self.thumb, text)
+            enjoy.told(self.mw.cfg)   # they told us: never asked again
+            self.mw._save_later()
         if self.thumb == "negative":
             self.ask_uninstall()
             return

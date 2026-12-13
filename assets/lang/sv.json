@@ -5075,12 +5075,9 @@
   "Mics with the same name": "Mikrofoner med samma namn",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Två mikrofoner med exakt samma namn kan nu väljas var för sig: den andra visas som \"#2\".",
   "Enjoying Onion Board?": "Gillar du Onion Board?",
-  "Nice! What do you like most?": "Grymt! Vad gillar du mest?",
   "Not really": "Inte direkt",
   "One click. It's anonymous.": "Ett klick. Det är anonymt.",
-  "Optional. Never linked to you.": "Valfritt. Aldrig kopplat till dig.",
   "Skip": "Hoppa över",
-  "Sorry about that. What should we fix?": "Det var tråkigt. Vad ska vi fixa?",
   "Thanks for telling us!": "Tack för att du berättade!",
   "Yes, I like it": "Ja, jag gillar det",
   "Fewer freezes on a busy PC": "Färre frysningar på en upptagen dator",
@@ -5163,7 +5160,6 @@
   "Sorry it's not for you": "Synd att det inte är något för dig",
   "Uninstall Onion Board": "Avinstallera Onion Board",
   "Missing a feature": "Saknar en funktion",
-  "Or type your own": "Eller skriv eget",
   "Sounds don't reach my mic": "Ljuden når inte min mikrofon",
   "Too hard to set up": "För svårt att ställa in",
   "Too slow or buggy": "För långsamt eller buggigt",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Lyssna privat",
   "Private preview": "Privat förhandslyssning",
   "Loaded tabs": "Inlästa flikar",
-  "Unload": "Frigör"
+  "Unload": "Frigör",
+  "Nice! What's one thing you wish it had?": "Toppen! Vad önskar du att den hade?",
+  "e.g. friends can't hear my sounds": "t.ex. vännerna hör inte mina ljud",
+  "Sorry about that. What annoyed you most?": "Ledsen för det. Vad irriterade dig mest?",
+  "We read every message. It's anonymous.": "Vi läser varje meddelande. Det är anonymt.",
+  "e.g. a hotkey that stops all sounds": "t.ex. en snabbtangent som stoppar alla ljud"
 }

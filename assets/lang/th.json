@@ -5013,12 +5013,9 @@
   "Mics with the same name": "ไมค์ที่ชื่อเหมือนกัน",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "ไมค์สองตัวที่ชื่อเหมือนกันทุกตัวอักษร ตอนนี้เลือกได้ทั้งคู่แล้ว ตัวที่สองจะแสดงเป็น \"#2\"",
   "Enjoying Onion Board?": "ชอบ Onion Board ไหม?",
-  "Nice! What do you like most?": "เยี่ยม! ชอบอะไรที่สุด?",
   "Not really": "ไม่ค่อย",
   "One click. It's anonymous.": "คลิกเดียว ไม่ระบุตัวตน",
-  "Optional. Never linked to you.": "ไม่บังคับ ไม่มีทางเชื่อมโยงกับคุณ",
   "Skip": "ข้าม",
-  "Sorry about that. What should we fix?": "ขอโทษด้วย เราควรแก้อะไร?",
   "Thanks for telling us!": "ขอบคุณที่บอกเรา!",
   "Yes, I like it": "ใช่ ชอบ",
   "Fewer freezes on a busy PC": "ค้างน้อยลงบน PC ที่ทำงานหนัก",
@@ -5100,7 +5097,6 @@
   "Sorry it's not for you": "ขออภัยที่ไม่ถูกใจคุณ",
   "Uninstall Onion Board": "ถอนการติดตั้ง Onion Board",
   "Missing a feature": "ขาดฟีเจอร์ที่ต้องการ",
-  "Or type your own": "หรือพิมพ์เอง",
   "Sounds don't reach my mic": "เสียงไม่เข้าไมค์ของฉัน",
   "Too hard to set up": "ตั้งค่ายากเกินไป",
   "Too slow or buggy": "ช้าเกินไปหรือมีบั๊ก",
@@ -5770,5 +5766,10 @@
   "Preview privately": "ลองฟังคนเดียว",
   "Private preview": "ฟังคนเดียว",
   "Loaded tabs": "แท็บที่โหลดแล้ว",
-  "Unload": "ยกเลิกการโหลด"
+  "Unload": "ยกเลิกการโหลด",
+  "Nice! What's one thing you wish it had?": "เยี่ยม! อยากให้มีอะไรเพิ่ม?",
+  "e.g. friends can't hear my sounds": "เช่น เพื่อนไม่ได้ยินเสียงของฉัน",
+  "Sorry about that. What annoyed you most?": "ขอโทษด้วย อะไรที่กวนใจคุณที่สุด?",
+  "We read every message. It's anonymous.": "เราอ่านทุกข้อความ ไม่ระบุตัวตน",
+  "e.g. a hotkey that stops all sounds": "เช่น ปุ่มลัดที่หยุดทุกเสียง"
 }

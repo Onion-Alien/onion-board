@@ -5483,12 +5483,9 @@
   "Mics with the same name": "ميكروفونات بنفس الاسم",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "يمكنك الآن اختيار كل ميكروفون من ميكروفونين لهما نفس الاسم تمامًا: الثاني يظهر باسم \"#2\".",
   "Enjoying Onion Board?": "هل يعجبك Onion Board؟",
-  "Nice! What do you like most?": "رائع! ما أكثر شيء يعجبك؟",
   "Not really": "ليس حقًا",
   "One click. It's anonymous.": "نقرة واحدة. بدون اسم.",
-  "Optional. Never linked to you.": "اختياري. لا يرتبط بك أبدًا.",
   "Skip": "تخطي",
-  "Sorry about that. What should we fix?": "آسفون لذلك. ما الذي يجب أن نصلحه؟",
   "Thanks for telling us!": "شكرًا لإخبارنا!",
   "Yes, I like it": "نعم، يعجبني",
   "Fewer freezes on a busy PC": "تجمّد أقل على جهاز مشغول",
@@ -5575,7 +5572,6 @@
   "Sorry it's not for you": "آسفون أنه لم يعجبك",
   "Uninstall Onion Board": "إلغاء تثبيت Onion Board",
   "Missing a feature": "تنقصه ميزة",
-  "Or type your own": "أو اكتب سببك",
   "Sounds don't reach my mic": "الأصوات لا تصل إلى الميكروفون",
   "Too hard to set up": "إعداده صعب جدًا",
   "Too slow or buggy": "بطيء جدًا أو فيه أخطاء",
@@ -6355,5 +6351,10 @@
   "Preview privately": "معاينة خاصة",
   "Private preview": "معاينة خاصة",
   "Loaded tabs": "علامات التبويب المحمّلة",
-  "Unload": "إلغاء التحميل"
+  "Unload": "إلغاء التحميل",
+  "Nice! What's one thing you wish it had?": "رائع! ما الشيء الذي تتمنى أن يكون فيه؟",
+  "e.g. friends can't hear my sounds": "مثلًا: أصدقائي لا يسمعون أصواتي",
+  "Sorry about that. What annoyed you most?": "آسفون على ذلك. ما أكثر شيء أزعجك؟",
+  "We read every message. It's anonymous.": "نقرأ كل رسالة. وهي مجهولة الهوية.",
+  "e.g. a hotkey that stops all sounds": "مثلًا: اختصار يوقف كل الأصوات"
 }

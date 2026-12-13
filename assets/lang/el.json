@@ -5105,12 +5105,9 @@
   "Mics with the same name": "Μικρόφωνα με το ίδιο όνομα",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Δύο μικρόφωνα με ακριβώς το ίδιο όνομα μπορούν πια να επιλεγούν το καθένα: το δεύτερο φαίνεται ως \"#2\".",
   "Enjoying Onion Board?": "Σου αρέσει το Onion Board;",
-  "Nice! What do you like most?": "Τέλεια! Τι σου αρέσει περισσότερο;",
   "Not really": "Όχι ιδιαίτερα",
   "One click. It's anonymous.": "Ένα κλικ. Είναι ανώνυμο.",
-  "Optional. Never linked to you.": "Προαιρετικό. Δεν συνδέεται ποτέ με σένα.",
   "Skip": "Παράλειψη",
-  "Sorry about that. What should we fix?": "Λυπούμαστε. Τι να διορθώσουμε;",
   "Thanks for telling us!": "Ευχαριστούμε που μας το είπες!",
   "Yes, I like it": "Ναι, μου αρέσει",
   "Fewer freezes on a busy PC": "Λιγότερα κολλήματα σε φορτωμένο PC",
@@ -5194,7 +5191,6 @@
   "Sorry it's not for you": "Λυπούμαστε που δεν σου ταιριάζει",
   "Uninstall Onion Board": "Απεγκατάσταση Onion Board",
   "Missing a feature": "Λείπει μια λειτουργία",
-  "Or type your own": "Ή γράψε δικό σου",
   "Sounds don't reach my mic": "Οι ήχοι δεν φτάνουν στο μικρόφωνο",
   "Too hard to set up": "Πολύ δύσκολο στη ρύθμιση",
   "Too slow or buggy": "Πολύ αργό ή με σφάλματα",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Ιδιωτική ακρόαση",
   "Private preview": "Ιδιωτική ακρόαση",
   "Loaded tabs": "Φορτωμένες καρτέλες",
-  "Unload": "Αποφόρτωση"
+  "Unload": "Αποφόρτωση",
+  "Nice! What's one thing you wish it had?": "Τέλεια! Τι θα ήθελες να έχει;",
+  "e.g. friends can't hear my sounds": "π.χ. οι φίλοι δεν ακούν τους ήχους μου",
+  "Sorry about that. What annoyed you most?": "Λυπούμαστε γι' αυτό. Τι σε ενόχλησε περισσότερο;",
+  "We read every message. It's anonymous.": "Διαβάζουμε κάθε μήνυμα. Είναι ανώνυμο.",
+  "e.g. a hotkey that stops all sounds": "π.χ. μια συντόμευση που σταματά όλους τους ήχους"
 }

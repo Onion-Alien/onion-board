@@ -597,9 +597,9 @@ daily count: `improve/sounds`, `improve/looks`… (only the names in `IMPROVE` i
 `improve/bugs/said/crashes-when-i-alt-tab`, at most 100 and 200 characters; anything
 that looks like an email address, a link or a long number is taken out first).
 
-**Enjoying Onion Board?** (a card asked once ever, at a start, after you really used the
-app on two earlier days: 10 or more sounds played or features used on each, counted only
-while the count is on) sends your thumb the same way, with a one-off random session: a
+**Enjoying Onion Board?** (a card asked at a start once you really used the app: 60 sounds
+played or features used in all, counted only while the count is on; then at most twice
+more, each after 300 more and 3 weeks, and never again once you typed something) sends your thumb the same way, with a one-off random session: a
 `feedback` event with `positive` or `negative`, what you typed under it (at most 100
 characters, cleaned like the above), and `shown` / `dismissed` when it's shown or closed
 without a thumb. After a thumb down, the uninstall card it offers sends the same way

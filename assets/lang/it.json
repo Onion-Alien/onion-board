@@ -5075,12 +5075,9 @@
   "Mics with the same name": "Microfoni con lo stesso nome",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Due microfoni con esattamente lo stesso nome ora si possono scegliere entrambi: il secondo appare come \"#2\".",
   "Enjoying Onion Board?": "Ti piace Onion Board?",
-  "Nice! What do you like most?": "Fantastico! Cosa ti piace di più?",
   "Not really": "Non proprio",
   "One click. It's anonymous.": "Un clic. È anonimo.",
-  "Optional. Never linked to you.": "Facoltativo. Mai collegato a te.",
   "Skip": "Salta",
-  "Sorry about that. What should we fix?": "Ci dispiace. Cosa dovremmo sistemare?",
   "Thanks for telling us!": "Grazie per avercelo detto!",
   "Yes, I like it": "Sì, mi piace",
   "Fewer freezes on a busy PC": "Meno blocchi su un PC impegnato",
@@ -5163,7 +5160,6 @@
   "Sorry it's not for you": "Ci spiace che non faccia per te",
   "Uninstall Onion Board": "Disinstalla Onion Board",
   "Missing a feature": "Manca una funzione",
-  "Or type your own": "Oppure scrivi tu",
   "Sounds don't reach my mic": "I suoni non arrivano al microfono",
   "Too hard to set up": "Troppo difficile da configurare",
   "Too slow or buggy": "Troppo lento o pieno di bug",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Ascolta in privato",
   "Private preview": "Anteprima privata",
   "Loaded tabs": "Schede caricate",
-  "Unload": "Scarica"
+  "Unload": "Scarica",
+  "Nice! What's one thing you wish it had?": "Fantastico! Cosa vorresti che avesse?",
+  "e.g. friends can't hear my sounds": "es. gli amici non sentono i miei suoni",
+  "Sorry about that. What annoyed you most?": "Ci dispiace. Cosa ti ha dato più fastidio?",
+  "We read every message. It's anonymous.": "Leggiamo ogni messaggio. È anonimo.",
+  "e.g. a hotkey that stops all sounds": "es. una scorciatoia che ferma tutti i suoni"
 }

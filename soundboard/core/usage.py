@@ -61,8 +61,8 @@ this PC's), the follow-up ticks under a pick (`improve/sounds/memes`: IMPROVE_MO
 and what they typed under Other or Fewer bugs as dashed
 words (`improve/other/more-anime-sounds`), with email addresses, links and long numbers
 taken out first.
-And when someone answers *Enjoying Onion Board?* (asked once ever, after real use on a few
-days: enjoy.py), a `feedback` event with their thumb (`what`: positive, negative) and what
+And when someone answers *Enjoying Onion Board?* (asked after real use, a few times at most:
+enjoy.py), a `feedback` event with their thumb (`what`: positive, negative) and what
 they typed under it (`said`, other_tag), plus `shown` and `dismissed` to see how many
 answer, and after a thumb down which button they pressed on the uninstall card
 (`uninstall-shown`, then `uninstall-yes`, `uninstall-keep` or `uninstall-dismissed`),

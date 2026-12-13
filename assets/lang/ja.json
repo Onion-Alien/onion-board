@@ -5013,12 +5013,9 @@
   "Mics with the same name": "同じ名前のマイク",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "まったく同じ名前のマイクが2つあっても、どちらも選べるようになりました。2つ目は「#2」と表示されます。",
   "Enjoying Onion Board?": "Onion Board を楽しんでいますか？",
-  "Nice! What do you like most?": "やった！ 一番気に入っているのは？",
   "Not really": "いまいち",
   "One click. It's anonymous.": "ワンクリック。匿名です。",
-  "Optional. Never linked to you.": "任意です。あなたとは結びつきません。",
   "Skip": "スキップ",
-  "Sorry about that. What should we fix?": "ごめんなさい。何を直せばいいですか？",
   "Thanks for telling us!": "教えてくれてありがとう！",
   "Yes, I like it": "うん、好き",
   "Fewer freezes on a busy PC": "忙しいPCでもフリーズが減りました",
@@ -5100,7 +5097,6 @@
   "Sorry it's not for you": "お気に召さず残念です",
   "Uninstall Onion Board": "Onion Board をアンインストール",
   "Missing a feature": "欲しい機能がない",
-  "Or type your own": "または自分で入力",
   "Sounds don't reach my mic": "サウンドがマイクに届かない",
   "Too hard to set up": "設定が難しすぎる",
   "Too slow or buggy": "遅い・バグが多い",
@@ -5770,5 +5766,10 @@
   "Preview privately": "自分だけで試聴",
   "Private preview": "自分だけの試聴",
   "Loaded tabs": "読み込み済みのタブ",
-  "Unload": "メモリを解放"
+  "Unload": "メモリを解放",
+  "Nice! What's one thing you wish it had?": "いいね！あったらいいなと思うものは？",
+  "e.g. friends can't hear my sounds": "例）友だちにサウンドが聞こえない",
+  "Sorry about that. What annoyed you most?": "ごめんなさい。一番イラッとしたことは？",
+  "We read every message. It's anonymous.": "メッセージはすべて読んでいます。匿名です。",
+  "e.g. a hotkey that stops all sounds": "例）すべてのサウンドを止めるホットキー"
 }
