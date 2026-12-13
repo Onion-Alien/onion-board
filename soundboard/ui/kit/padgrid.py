@@ -23,6 +23,9 @@ from soundboard.ui.kit.pad import (LIST_ROW_H, LIST_ROW_W, MINI_PAD_MIN_W, PAD_M
 
 
 EMPTY_FOOT = 4   # px under an empty board's drop box
+# an empty board's Bun moves this long, then holds still until a sound, a drag or a
+# click (drawing him every frame was most of the app's CPU on an empty board)
+BUN_REST_S = 30.0
 
 
 class PadGrid(QWidget):
@@ -68,7 +71,7 @@ class PadGrid(QWidget):
                    _("drop one on me!"), _("just one sound?"), _("I'm bored…")),
             hope_lines=(_("yes! drop it!"), _("ooh, for me?!")),
             joy_lines=(_("yay!!"), _("↑ Add sounds!"), _("hehe!")), pong=True, naps=True,
-            dances=True)
+            dances=True, rest_after_s=BUN_REST_S)
         ev.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignHCenter)
         # the drop box (drawn round it in paintEvent): its words, and on a board with
         # no sounds at all the two buttons that add one without a file to hand

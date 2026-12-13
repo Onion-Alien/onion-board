@@ -871,6 +871,32 @@ def test_the_apps_tabs_empty_bun_rests_after_30_s():
     assert "rest_after_s=BUN_REST_S" in inspect.getsource(ap)
 
 
+def test_the_empty_boards_bun_rests_after_30_s_and_a_drag_wakes_him(qapp, monkeypatch):
+    """Drawing him every frame was most of the app's CPU on an empty board: like the
+    Apps tab's, he holds still after 30 s with nothing going on (the timer off), and
+    files dragged over (hope) get him going again."""
+    from soundboard.ui.bun import bunnywidget as bw
+    from soundboard.ui.kit import padgrid
+    clock = _Clock()
+    monkeypatch.setattr(bw, "time", clock)
+    monkeypatch.setattr(bw, "local_hour", lambda: 12)
+    monkeypatch.setattr(bw.appstate, "active", lambda: True)
+    grid = padgrid.PadGrid()
+    b = grid.bun
+    b.clock = clock
+    grid.resize(900, 640)
+    grid.show()
+    qapp.processEvents()
+    assert b.isVisible() and b.rest_after_s == padgrid.BUN_REST_S == 30.0
+    _tick(b, round(25 / 0.035))
+    assert not b.resting and b._timer.isActive()   # still moving 25 s in
+    _settle(qapp, b, 20.0)
+    assert b.resting and not b._timer.isActive()   # then still: nothing ticks
+    b.hope(True)
+    assert not b.resting and b._timer.isActive()
+    grid.close()
+
+
 def test_a_skit_paw_gets_his_arm_on_its_side_instead_of_a_third_paw(qapp):
     """A skit's paw held his prop with no arm while both arms still rested at his
     sides: held_paws hands draw_bunny where it is, so that arm reaches out to it."""
