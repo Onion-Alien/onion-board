@@ -1,0 +1,1 @@
+- Community: the "New from members" cards now have the like, dislike and report buttons too, and the All sounds / Community uploads / Links filters are small round chips, so they no longer look like a second Sounds / Voices row.

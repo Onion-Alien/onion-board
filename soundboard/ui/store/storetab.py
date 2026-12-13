@@ -247,16 +247,19 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         filters.setContentsMargins(0, 0, 0, 0)
         filters.setSpacing(8)
         self.sources: dict[str, QPushButton] = {}
-        for key, label, icon in (("", _("All sounds"), "sounds"),
+        for key, label, icon in (("", _("All sounds"), ""),
                                  ("members", _("Community uploads"), "upload"),
                                  ("links", _("Links"), "link")):
             btn = QPushButton(label)
+            # (small round chips, so this row never reads as a second Sounds / Voices)
+            btn.setObjectName("filterchip")
             btn.setToolTip(label)
             btn.setAccessibleName(label)
             btn.setCheckable(True)
             btn.setAutoExclusive(True)
             btn.setChecked(not key)
-            icons.set_icon(btn, icon, "text", "on_accent")
+            if icon:   # (All has none: the Sounds tab above already has that picture)
+                icons.set_icon(btn, icon, "text", "on_accent")
             btn.clicked.connect(lambda checked=False, k=key: self.set_source(k))
             filters.addWidget(btn)
             self.sources[key] = btn
@@ -489,7 +492,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         space = self.sort_pick.sizeHint().width() + 32
         for button in self.sources.values():
             button.setText(button.toolTip())
-        for key in ("", "links", "members"):
+        for key in ("links", "members"):   # (All keeps its words: it has no picture)
             if sum(b.sizeHint().width() for b in self.sources.values()) + space <= room:
                 break
             self.sources[key].setText("")

@@ -14,7 +14,7 @@ from soundboard.ui.kit import busy, fit, icons
 from soundboard.ui.kit.modalframe import ModalFrame
 from soundboard.ui.kit.panel import section_label
 from soundboard.ui.sounds.ytlabels import ClampLabel
-from soundboard.ui.store.storerow import SoundRow, cover_pixmap
+from soundboard.ui.store.storerow import BTN_H, GAP, ICON_W, SoundRow, cover_pixmap
 from soundboard.ui.store.storeshare import error_text
 
 
@@ -32,13 +32,23 @@ class Highlight(SoundRow):
         words.setSpacing(3)
         words.addWidget(self.name)
         words.addWidget(self.meta)
+        # Play and Add, then the votes and Report, as on the cards below
         actions = QHBoxLayout()
+        actions.setSpacing(GAP)
         self.btn_play.setText("")
-        self.btn_play.setFixedSize(40, 32)
+        self.btn_play.setFixedSize(40, BTN_H)
         actions.addWidget(self.btn_play)
         actions.addWidget(self.btn_stop)
+        for b in (self.btn_add, self.btn_up, self.btn_down, self.btn_report):
+            b.setObjectName("storetool")
+            b.setFixedHeight(BTN_H)
+        self.btn_report.setProperty("quiet", False)
+        self.btn_report.setFixedWidth(ICON_W)
         actions.addWidget(self.btn_add)
         actions.addStretch()
+        actions.addWidget(self.btn_up)
+        actions.addWidget(self.btn_down)
+        actions.addWidget(self.btn_report)
         words.addLayout(actions)
         box.addLayout(words, 1)
 
@@ -81,10 +91,12 @@ class Highlights(QFrame):
         self.fit_cards()
 
     def fit_cards(self):
-        count = max(1, self.width() // 340)
+        # (a card needs about 420 px for its cover, Play, Add, the votes and Report;
+        # narrower, Add shows its picture only)
+        count = max(1, self.width() // 420)
         for i, row in enumerate(self.rows):
             row.setVisible(i < count)
-            row.compact(self.width() < 360)
+            row.compact(self.width() // count < 420)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
