@@ -20,6 +20,13 @@ if TYPE_CHECKING:
     from soundboard.ui.store.storetab import StoreTab
 
 COUNT_W = "99.9k"             # the widest vote count count_text gives
+# a sound's card: Play beside its name and facts, then a row of buttons
+PAD_X, PAD_Y = 12, 8          # the card's padding (sides, top and bottom)
+PLAY_W, PLAY_H = 48, 40       # Play (its picture only)
+BTN_H = 32                    # the buttons under it
+ICON_W = 36                   # Report's and Play next's (their pictures only)
+GAP = 8                       # between the two rows, and between the buttons
+PLAY_GAP = 12                 # Play to the words beside it
 
 
 def meta_line(s: store.Sound) -> str:
@@ -47,7 +54,10 @@ def count_text(n: int) -> str:
 
 
 class SoundRow(HoverCard):
-    """A sound card with playback beside the title and actions underneath."""
+    """One sound's card: Play beside its name and where it's from, then the votes,
+    Report, Play next and Add. A link's Play plays it now (over a link that's playing)
+    and turns Pause while it plays; Play next waits for what's playing. A voice's card
+    (storevoices.VoiceRow) is laid out here too, with its picture (_lay_card)."""
 
     def __init__(self, s: store.Sound, tab: StoreTab, parent=None):
         super().__init__(parent)
@@ -115,16 +125,19 @@ class SoundRow(HoverCard):
         self.show_votes()
 
     def _lay_sound(self):
+        """A sound's card: Play beside its name and facts (InfoLabel), then the votes,
+        Report, Play next and Add underneath. Its category, kind and length are in the
+        facts' tooltip."""
         self.where.hide()
         self.btn_play.setText("")
-        self.btn_play.setFixedSize(48, 40)
-        self.btn_queue.setText("")
+        self.btn_play.setFixedSize(PLAY_W, PLAY_H)
+        self.btn_queue.setText("")   # (its tooltip says what it does)
         self.btn_report.setProperty("quiet", False)
         box = QVBoxLayout(self)
-        box.setContentsMargins(12, 8, 12, 8)
-        box.setSpacing(8)
+        box.setContentsMargins(PAD_X, PAD_Y, PAD_X, PAD_Y)
+        box.setSpacing(GAP)
         top = QHBoxLayout()
-        top.setSpacing(12)
+        top.setSpacing(PLAY_GAP)
         top.addWidget(self.btn_play)
         top.addWidget(self.btn_stop)
         labels = QVBoxLayout()
@@ -135,12 +148,12 @@ class SoundRow(HoverCard):
         box.addLayout(top)
 
         actions = QHBoxLayout()
-        actions.setSpacing(8)
+        actions.setSpacing(GAP)
         for b in (self.btn_up, self.btn_down, self.btn_report, self.btn_queue, self.btn_add):
             b.setObjectName("storetool")
-            b.setFixedHeight(32)
+            b.setFixedHeight(BTN_H)
             if b in (self.btn_report, self.btn_queue):
-                b.setFixedWidth(36)
+                b.setFixedWidth(ICON_W)
             actions.addWidget(b)
         box.addLayout(actions)
 
@@ -177,7 +190,8 @@ class SoundRow(HoverCard):
             self.info.set_when(cat, created)
 
     def compact(self, on: bool):
-        """Use icon-only actions if even a single card cannot fit the labels."""
+        """A narrow card: its buttons show their pictures only (the words their
+        tooltips), so the last one never goes past the card's edge."""
         if on == self._compact:
             return
         self._compact = on

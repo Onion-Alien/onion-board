@@ -11,8 +11,8 @@ from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.sounds.ytlabels import ClampLabel
 
-ICON_GAP = 4
-SIDE = 14
+ICON_GAP = 4                  # a picture and its words
+SIDE = 14                     # a picture
 MUSIC_FROM = 30               # seconds: longer than this is music, whatever its category
 SITE_ICONS = ("youtube", "ytmusic", "tiktok", "soundcloud", "twitch", "myinstants")
 
@@ -51,6 +51,10 @@ def source_of(s: store.Sound) -> tuple[str, str]:
 
 
 class InfoLabel(ClampLabel):
+    """A sound card's facts, painted on one line: [site] Myinstants  ·  3 days ago.
+    `full` (its tooltip and what a screen reader says) is the whole sentence: the
+    category, music or a sound effect, and its length too."""
+
     def __init__(self, s: store.Sound, said: str):
         super().__init__(said, lines=1, bold=False)
         self.sound = s
