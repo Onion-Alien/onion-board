@@ -142,6 +142,22 @@ class HotkeyControl(Controller):
                      "warn", 0, key="admin-game",
                      action=(_("Restart as admin"), self.restart_as_admin))
 
+    def ptt_dropped_note(self):
+        """An older version saved a key combo for auto push-to-talk: it's off now (it
+        held Ctrl, Alt or Shift down for the whole sound), so say so once, with a way
+        to pick one key. Nothing is saved for it: the next save has no key."""
+        mw = self.mw
+        old = getattr(mw.cfg, "_ptt_dropped", "")
+        if not old:
+            return
+        del mw.cfg._ptt_dropped   # pyright: ignore[reportAttributeAccessIssue]
+        mw.tell(_("Auto push-to-talk is off"),
+                _("It used {combo}. Holding a combo like that gets in the way of typing, "
+                  "so it now takes one key, like F8.",
+                  combo=html.escape(pretty_key(old) or old)),
+                "warn", 0, key="ptt-dropped", on_window=True,
+                action=(_("Pick a key"), lambda: self._quick_set_hotkey("ptt_key")))
+
     def restart_as_admin(self):
         """Start the board again as admin (Windows asks first), then quit this copy.
         The prompt waits for an answer, so it's asked from a worker thread."""

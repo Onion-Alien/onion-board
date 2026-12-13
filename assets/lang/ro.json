@@ -6005,5 +6005,8 @@
   "e.g. friends can't hear my sounds": "de ex. prietenii nu-mi aud sunetele",
   "Sorry about that. What annoyed you most?": "Ne pare rău. Ce te-a deranjat cel mai mult?",
   "We read every message. It's anonymous.": "Citim fiecare mesaj. E anonim.",
-  "e.g. a hotkey that stops all sounds": "de ex. o tastă rapidă care oprește toate sunetele"
+  "e.g. a hotkey that stops all sounds": "de ex. o tastă rapidă care oprește toate sunetele",
+  "Auto push-to-talk is off": "Apasă-pentru-a-vorbi automat este oprit",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Folosea {combo}. Dacă ții apăsată o astfel de combinație, scrierea este afectată, așa că acum folosește o singură tastă, de exemplu F8.",
+  "Pick a key": "Alege o tastă"
 }

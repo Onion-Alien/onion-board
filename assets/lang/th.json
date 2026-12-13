@@ -5771,5 +5771,8 @@
   "e.g. friends can't hear my sounds": "เช่น เพื่อนไม่ได้ยินเสียงของฉัน",
   "Sorry about that. What annoyed you most?": "ขอโทษด้วย อะไรที่กวนใจคุณที่สุด?",
   "We read every message. It's anonymous.": "เราอ่านทุกข้อความ ไม่ระบุตัวตน",
-  "e.g. a hotkey that stops all sounds": "เช่น ปุ่มลัดที่หยุดทุกเสียง"
+  "e.g. a hotkey that stops all sounds": "เช่น ปุ่มลัดที่หยุดทุกเสียง",
+  "Auto push-to-talk is off": "กดเพื่อพูดอัตโนมัติปิดอยู่",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "เคยใช้ {combo} การกดปุ่มผสมแบบนั้นค้างไว้จะรบกวนการพิมพ์ ตอนนี้จึงใช้ปุ่มเดียว เช่น F8",
+  "Pick a key": "เลือกปุ่ม"
 }

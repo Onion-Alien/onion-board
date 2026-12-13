@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "जैसे दोस्तों को मेरे साउंड नहीं सुनते",
   "Sorry about that. What annoyed you most?": "इसके लिए माफ़ी। आपको सबसे ज़्यादा क्या खटका?",
   "We read every message. It's anonymous.": "हम हर मैसेज पढ़ते हैं। यह गुमनाम है।",
-  "e.g. a hotkey that stops all sounds": "जैसे एक हॉटकी जो सभी साउंड रोक दे"
+  "e.g. a hotkey that stops all sounds": "जैसे एक हॉटकी जो सभी साउंड रोक दे",
+  "Auto push-to-talk is off": "ऑटो पुश-टू-टॉक बंद है",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "यह {combo} इस्तेमाल करता था। ऐसा कॉम्बो दबाए रखने से टाइप करने में दिक्कत होती है, इसलिए अब यह F8 जैसी एक ही कुंजी लेता है।",
+  "Pick a key": "कुंजी चुनें"
 }

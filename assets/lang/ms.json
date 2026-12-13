@@ -5771,5 +5771,8 @@
   "e.g. friends can't hear my sounds": "cth. kawan tak dengar bunyi saya",
   "Sorry about that. What annoyed you most?": "Maaf tentang itu. Apa yang paling menjengkelkan?",
   "We read every message. It's anonymous.": "Kami baca setiap mesej. Ia tanpa nama.",
-  "e.g. a hotkey that stops all sounds": "cth. hotkey yang menghentikan semua bunyi"
+  "e.g. a hotkey that stops all sounds": "cth. hotkey yang menghentikan semua bunyi",
+  "Auto push-to-talk is off": "Push-to-talk automatik dimatikan",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Ia menggunakan {combo}. Menahan gabungan kekunci seperti itu mengganggu penaipan, jadi kini ia hanya mengambil satu kekunci, seperti F8.",
+  "Pick a key": "Pilih kekunci"
 }

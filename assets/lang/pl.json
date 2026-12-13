@@ -6005,5 +6005,8 @@
   "e.g. friends can't hear my sounds": "np. znajomi nie słyszą moich dźwięków",
   "Sorry about that. What annoyed you most?": "Przykro nam. Co najbardziej cię wkurzyło?",
   "We read every message. It's anonymous.": "Czytamy każdą wiadomość. To anonimowe.",
-  "e.g. a hotkey that stops all sounds": "np. skrót, który zatrzymuje wszystkie dźwięki"
+  "e.g. a hotkey that stops all sounds": "np. skrót, który zatrzymuje wszystkie dźwięki",
+  "Auto push-to-talk is off": "Automatyczny push-to-talk jest wyłączony",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Używał {combo}. Przytrzymanie takiej kombinacji utrudnia pisanie, więc teraz bierze jeden klawisz, np. F8.",
+  "Pick a key": "Wybierz klawisz"
 }

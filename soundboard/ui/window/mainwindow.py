@@ -370,6 +370,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.impctl._watch_sounds_folder()
         self.hkctl._fit_overlay_key()
         self.hkctl.register_hotkeys()
+        QTimer.singleShot(1500, self.hkctl.ptt_dropped_note)   # on the window, once it's up
         # Stream Deck / scripts (Settings → Remote), only if turned on
         self.remote = remote.RemoteControl(lambda a, p: remote.dispatch(self, a, p), self)
         self.remctl.apply_remote()

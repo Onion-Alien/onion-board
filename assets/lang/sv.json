@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "t.ex. vännerna hör inte mina ljud",
   "Sorry about that. What annoyed you most?": "Ledsen för det. Vad irriterade dig mest?",
   "We read every message. It's anonymous.": "Vi läser varje meddelande. Det är anonymt.",
-  "e.g. a hotkey that stops all sounds": "t.ex. en snabbtangent som stoppar alla ljud"
+  "e.g. a hotkey that stops all sounds": "t.ex. en snabbtangent som stoppar alla ljud",
+  "Auto push-to-talk is off": "Automatisk push-to-talk är av",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Den använde {combo}. Att hålla ned en sådan kombination stör när du skriver, så den tar nu en enda tangent, som F8.",
+  "Pick a key": "Välj en tangent"
 }

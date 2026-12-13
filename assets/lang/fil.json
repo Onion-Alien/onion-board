@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "hal. hindi naririnig ng friends ang sound ko",
   "Sorry about that. What annoyed you most?": "Pasensya na. Ano ang pinakanakainis sa iyo?",
   "We read every message. It's anonymous.": "Binabasa namin ang bawat mensahe. Anonymous ito.",
-  "e.g. a hotkey that stops all sounds": "hal. isang hotkey na nagpapatigil ng lahat ng sound"
+  "e.g. a hotkey that stops all sounds": "hal. isang hotkey na nagpapatigil ng lahat ng sound",
+  "Auto push-to-talk is off": "Naka-off ang kusang push-to-talk",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Gumamit ito ng {combo}. Nakakaabala sa pag-type ang pagpindot nang matagal sa ganyang combo, kaya isang key na lang ito ngayon, gaya ng F8.",
+  "Pick a key": "Pumili ng key"
 }

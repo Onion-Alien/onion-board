@@ -5771,5 +5771,8 @@
   "e.g. friends can't hear my sounds": "例）友だちにサウンドが聞こえない",
   "Sorry about that. What annoyed you most?": "ごめんなさい。一番イラッとしたことは？",
   "We read every message. It's anonymous.": "メッセージはすべて読んでいます。匿名です。",
-  "e.g. a hotkey that stops all sounds": "例）すべてのサウンドを止めるホットキー"
+  "e.g. a hotkey that stops all sounds": "例）すべてのサウンドを止めるホットキー",
+  "Auto push-to-talk is off": "自動プッシュトゥトークはオフです",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "{combo} を使っていました。このような組み合わせを押し続けると文字入力に影響するため、今は F8 などのキー 1 つだけを使います。",
+  "Pick a key": "キーを選ぶ"
 }

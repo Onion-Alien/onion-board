@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "напр. приятелите не чуват звуците ми",
   "Sorry about that. What annoyed you most?": "Съжаляваме. Какво те подразни най-много?",
   "We read every message. It's anonymous.": "Четем всяко съобщение. Анонимно е.",
-  "e.g. a hotkey that stops all sounds": "напр. бърз клавиш, който спира всички звуци"
+  "e.g. a hotkey that stops all sounds": "напр. бърз клавиш, който спира всички звуци",
+  "Auto push-to-talk is off": "Автоматичният push-to-talk е изключен",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Използваше {combo}. Задържането на такава комбинация пречи на писането, затова вече се ползва един клавиш, например F8.",
+  "Pick a key": "Избери клавиш"
 }

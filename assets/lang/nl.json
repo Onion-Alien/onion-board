@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "bijv. vrienden horen mijn geluiden niet",
   "Sorry about that. What annoyed you most?": "Sorry daarvoor. Wat stoorde je het meest?",
   "We read every message. It's anonymous.": "We lezen elk bericht. Het is anoniem.",
-  "e.g. a hotkey that stops all sounds": "bijv. een sneltoets die alle geluiden stopt"
+  "e.g. a hotkey that stops all sounds": "bijv. een sneltoets die alle geluiden stopt",
+  "Auto push-to-talk is off": "Automatische push-to-talk staat uit",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Het gebruikte {combo}. Zo'n combinatie ingedrukt houden zit typen in de weg, dus het neemt nu één toets, zoals F8.",
+  "Pick a key": "Kies een toets"
 }

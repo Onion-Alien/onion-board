@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "f.eks. vennerne kan ikke høre mine lyde",
   "Sorry about that. What annoyed you most?": "Det er vi kede af. Hvad irriterede dig mest?",
   "We read every message. It's anonymous.": "Vi læser hver besked. Det er anonymt.",
-  "e.g. a hotkey that stops all sounds": "f.eks. en genvejstast, der stopper alle lyde"
+  "e.g. a hotkey that stops all sounds": "f.eks. en genvejstast, der stopper alle lyde",
+  "Auto push-to-talk is off": "Auto-push-to-talk er slået fra",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Den brugte {combo}. At holde sådan en kombination nede forstyrrer din indtastning, så den tager nu én tast, som F8.",
+  "Pick a key": "Vælg en tast"
 }

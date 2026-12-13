@@ -6356,5 +6356,8 @@
   "e.g. friends can't hear my sounds": "مثلًا: أصدقائي لا يسمعون أصواتي",
   "Sorry about that. What annoyed you most?": "آسفون على ذلك. ما أكثر شيء أزعجك؟",
   "We read every message. It's anonymous.": "نقرأ كل رسالة. وهي مجهولة الهوية.",
-  "e.g. a hotkey that stops all sounds": "مثلًا: اختصار يوقف كل الأصوات"
+  "e.g. a hotkey that stops all sounds": "مثلًا: اختصار يوقف كل الأصوات",
+  "Auto push-to-talk is off": "الضغط للتحدث التلقائي متوقف",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "كان يستخدم {combo}. الضغط المستمر على مجموعة مفاتيح كهذه يعيق الكتابة، لذا صار يأخذ مفتاحًا واحدًا مثل F8.",
+  "Pick a key": "اختر مفتاحًا"
 }

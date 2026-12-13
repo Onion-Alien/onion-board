@@ -5771,5 +5771,8 @@
   "e.g. friends can't hear my sounds": "vd: bạn bè không nghe được âm thanh",
   "Sorry about that. What annoyed you most?": "Rất tiếc. Điều gì làm bạn khó chịu nhất?",
   "We read every message. It's anonymous.": "Chúng tôi đọc mọi tin nhắn. Hoàn toàn ẩn danh.",
-  "e.g. a hotkey that stops all sounds": "vd: phím tắt dừng mọi âm thanh"
+  "e.g. a hotkey that stops all sounds": "vd: phím tắt dừng mọi âm thanh",
+  "Auto push-to-talk is off": "Tự động nhấn để nói đang tắt",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Trước đây dùng {combo}. Giữ tổ hợp phím như vậy sẽ cản trở việc gõ chữ, nên giờ chỉ dùng một phím, như F8.",
+  "Pick a key": "Chọn phím"
 }

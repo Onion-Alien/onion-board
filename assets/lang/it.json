@@ -5888,5 +5888,8 @@
   "e.g. friends can't hear my sounds": "es. gli amici non sentono i miei suoni",
   "Sorry about that. What annoyed you most?": "Ci dispiace. Cosa ti ha dato più fastidio?",
   "We read every message. It's anonymous.": "Leggiamo ogni messaggio. È anonimo.",
-  "e.g. a hotkey that stops all sounds": "es. una scorciatoia che ferma tutti i suoni"
+  "e.g. a hotkey that stops all sounds": "es. una scorciatoia che ferma tutti i suoni",
+  "Auto push-to-talk is off": "Il push-to-talk automatico è spento",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "Usava {combo}. Tenere premuta una combinazione così interferisce con la scrittura, quindi ora usa un solo tasto, come F8.",
+  "Pick a key": "Scegli un tasto"
 }

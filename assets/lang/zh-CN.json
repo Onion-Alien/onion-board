@@ -5771,5 +5771,8 @@
   "e.g. friends can't hear my sounds": "例如：朋友听不到我的音效",
   "Sorry about that. What annoyed you most?": "很抱歉。最让你烦的是什么？",
   "We read every message. It's anonymous.": "每条留言我们都会看。完全匿名。",
-  "e.g. a hotkey that stops all sounds": "例如：一个停止所有音效的快捷键"
+  "e.g. a hotkey that stops all sounds": "例如：一个停止所有音效的快捷键",
+  "Auto push-to-talk is off": "自动按键说话已关闭",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "之前用的是 {combo}。按住这样的组合键会影响打字，所以现在只用一个按键，比如 F8。",
+  "Pick a key": "选择按键"
 }

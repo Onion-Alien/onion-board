@@ -5771,5 +5771,8 @@
   "e.g. friends can't hear my sounds": "예) 친구들이 내 사운드를 못 들어요",
   "Sorry about that. What annoyed you most?": "죄송해요. 가장 불편했던 점은?",
   "We read every message. It's anonymous.": "모든 메시지를 읽고 있어요. 익명이에요.",
-  "e.g. a hotkey that stops all sounds": "예) 모든 사운드를 멈추는 단축키"
+  "e.g. a hotkey that stops all sounds": "예) 모든 사운드를 멈추는 단축키",
+  "Auto push-to-talk is off": "자동 푸시 투 토크가 꺼져 있어요",
+  "It used {combo}. Holding a combo like that gets in the way of typing, so it now takes one key, like F8.": "{combo}을(를) 쓰고 있었어요. 이런 조합을 누르고 있으면 입력에 방해가 되어서, 이제 F8처럼 키 하나만 써요.",
+  "Pick a key": "키 고르기"
 }
