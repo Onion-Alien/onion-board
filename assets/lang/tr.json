@@ -5174,10 +5174,6 @@
   "narrow": "dar",
   "original": "orijinal",
   "wide": "geniş",
-  "Keep it": "Kalsın",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Onion Board'u kaldırmak ve bilgisayarından tamamen silmek için lütfen bu düğmeye tıkla.",
-  "Sorry it's not for you": "Sana göre olmadığı için üzgünüz",
-  "Uninstall Onion Board": "Onion Board'u kaldır",
   "Missing a feature": "Bir özellik eksik",
   "Sounds don't reach my mic": "Sesler mikrofonuma gitmiyor",
   "Too hard to set up": "Kurulumu çok zor",
@@ -5878,5 +5874,7 @@
   "e.g. a hotkey that stops all sounds": "ör. tüm sesleri durduran bir kısayol tuşu",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Giriş Modu</b>: en iyisi <b>Bas-Konuş</b> (bir ses çalarken tuşunuzu basılı tutun). <b>Ses Etkinliği</b>'nde <b>Giriş hassasiyetini otomatik olarak belirle</b>'yi kapatın ve kaydırıcıyı yaklaşık -65 dB'ye getirin, yoksa Discord seslerinizi, yüksek olanları da, kesmeye devam eder.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "Açık mikrofon ya da sesle etkinleştirme yerine <b>bas-konuş</b> kullanın ve bir ses çalarken tuşunuzu basılı tutun: sesle etkinleştirme seslerin sessiz kısımlarını keser ve bazı oyunlar onunla sadece konuşma gönderir, asla müzik göndermez.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Seslerinizin sessiz kısımları kesiliyor</b> (yavaş açılışlar, sessiz girişler). <b>Giriş Modu</b>'nu <b>Bas-Konuş</b> yapın ve bir ses çalarken tuşunuzu basılı tutun ya da <b>Giriş hassasiyetini otomatik olarak belirle</b>'yi kapatıp kaydırıcıyı yaklaşık -65 dB'ye getirin."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Seslerinizin sessiz kısımları kesiliyor</b> (yavaş açılışlar, sessiz girişler). <b>Giriş Modu</b>'nu <b>Bas-Konuş</b> yapın ve bir ses çalarken tuşunuzu basılı tutun ya da <b>Giriş hassasiyetini otomatik olarak belirle</b>'yi kapatıp kaydırıcıyı yaklaşık -65 dB'ye getirin.",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Diğer soundboard'ların tadını çıkarmanı dileriz. Kaldırma aracı açılıyor…",
+  "Sorry we weren't good enough": "Üzgünüz, yeterince iyi olamadık"
 }

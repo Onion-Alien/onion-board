@@ -5080,10 +5080,6 @@
   "narrow": "窄",
   "original": "原聲",
   "wide": "寬",
-  "Keep it": "保留",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "請點擊此按鈕解除安裝 Onion Board，並將它從你的電腦中完全移除。",
-  "Sorry it's not for you": "很抱歉它不適合你",
-  "Uninstall Onion Board": "解除安裝 Onion Board",
   "Missing a feature": "缺少某個功能",
   "Sounds don't reach my mic": "聲音傳不到我的麥克風",
   "Too hard to set up": "設定太難",
@@ -5761,5 +5757,7 @@
   "e.g. a hotkey that stops all sounds": "例如：一個停止所有音效的快速鍵",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>輸入模式</b>：<b>按鍵發話</b>效果最好（播放音效時按住你的按鍵）。如果用<b>語音活動</b>，請關掉<b>自動判斷輸入靈敏度</b>並把滑桿設到約 -65 dB，否則 Discord 會一直切掉你的音效，連大聲的也會。",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "用<b>按鍵發話</b>代替開放麥克風或聲控，並在播放音效時按住你的按鍵：聲控會切掉音效安靜的部分，而且有些遊戲用聲控時只傳送說話聲，不會傳送音樂。",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>音效安靜的部分被切掉了</b>（淡入淡出、安靜的前奏）。把<b>輸入模式</b>改成<b>按鍵發話</b>並在播放音效時按住你的按鍵，或關掉<b>自動判斷輸入靈敏度</b>並把滑桿設到約 -65 dB。"
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>音效安靜的部分被切掉了</b>（淡入淡出、安靜的前奏）。把<b>輸入模式</b>改成<b>按鍵發話</b>並在播放音效時按住你的按鍵，或關掉<b>自動判斷輸入靈敏度</b>並把滑桿設到約 -65 dB。",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "希望你喜歡其他音效板。正在開啟解除安裝程式…",
+  "Sorry we weren't good enough": "抱歉，我們做得還不夠好"
 }

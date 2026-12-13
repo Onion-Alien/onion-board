@@ -5269,10 +5269,6 @@
   "narrow": "wąsko",
   "original": "oryginał",
   "wide": "szeroko",
-  "Keep it": "Zostaw",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Kliknij ten przycisk, aby odinstalować Onion Board i całkowicie usunąć go z komputera.",
-  "Sorry it's not for you": "Szkoda, że to nie dla ciebie",
-  "Uninstall Onion Board": "Odinstaluj Onion Board",
   "Missing a feature": "Brakuje funkcji",
   "Sounds don't reach my mic": "Dźwięki nie trafiają do mikrofonu",
   "Too hard to set up": "Za trudna konfiguracja",
@@ -5995,5 +5991,7 @@
   "e.g. a hotkey that stops all sounds": "np. skrót, który zatrzymuje wszystkie dźwięki",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Tryb wejścia</b>: najlepiej działa <b>Naciśnij i mów</b> (przytrzymaj swój klawisz, gdy gra dźwięk). Przy <b>Aktywności głosowej</b> wyłącz <b>Automatycznie określaj czułość wejścia</b> i ustaw suwak na około -65 dB, bo inaczej Discord będzie wycinał twoje dźwięki, także głośne.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Naciśnij i mów</b> zamiast otwartego mikrofonu lub aktywacji głosem, i przytrzymaj swój klawisz, gdy gra dźwięk: aktywacja głosem ucina ciche fragmenty dźwięków, a niektóre gry wysyłają przy niej tylko mowę, nigdy muzykę.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Ciche fragmenty twoich dźwięków są ucinane</b> (wygaszenia, ciche wstępy). Przełącz <b>Tryb wejścia</b> na <b>Naciśnij i mów</b> i przytrzymaj swój klawisz, gdy gra dźwięk, albo wyłącz <b>Automatycznie określaj czułość wejścia</b> i ustaw suwak na około -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Ciche fragmenty twoich dźwięków są ucinane</b> (wygaszenia, ciche wstępy). Przełącz <b>Tryb wejścia</b> na <b>Naciśnij i mów</b> i przytrzymaj swój klawisz, gdy gra dźwięk, albo wyłącz <b>Automatycznie określaj czułość wejścia</b> i ustaw suwak na około -65 dB.",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Mamy nadzieję, że spodobają ci się inne soundboardy. Otwieram deinstalator…",
+  "Sorry we weren't good enough": "Sorry, nie byliśmy wystarczająco dobrzy"
 }

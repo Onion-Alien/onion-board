@@ -5143,10 +5143,6 @@
   "narrow": "smal",
   "original": "origineel",
   "wide": "breed",
-  "Keep it": "Houden",
-  "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Klik op deze knop om Onion Board te verwijderen en helemaal van je computer te halen.",
-  "Sorry it's not for you": "Jammer dat het niets voor je is",
-  "Uninstall Onion Board": "Onion Board verwijderen",
   "Missing a feature": "Ik mis een functie",
   "Sounds don't reach my mic": "Geluiden komen niet in mijn mic",
   "Too hard to set up": "Te moeilijk om in te stellen",
@@ -5878,5 +5874,7 @@
   "e.g. a hotkey that stops all sounds": "bijv. een sneltoets die alle geluiden stopt",
   "<b>Input Mode</b>: <b>Push to Talk</b> works best (hold your key while a sound plays). On <b>Voice Activity</b>, turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB, or Discord keeps cutting your sounds out, loud ones too.": "<b>Invoermodus</b>: <b>Push-to-talk</b> werkt het best (houd je toets ingedrukt terwijl er een geluid speelt). Zet bij <b>Spraakactiviteit</b> <b>Invoergevoeligheid automatisch bepalen</b> uit en zet de schuifregelaar op ongeveer -65 dB, anders blijft Discord je geluiden wegknippen, ook harde.",
   "<b>Push to talk</b> instead of open mic or voice activation, and hold your key while a sound plays: voice activation cuts the quiet parts of sounds, and some games send only speech on it, never music.": "<b>Push-to-talk</b> in plaats van open mic of spraakactivering, en houd je toets ingedrukt terwijl er een geluid speelt: spraakactivering knipt de stille stukken van geluiden weg, en sommige games sturen daarmee alleen spraak, nooit muziek.",
-  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Stille stukken van je geluiden worden weggeknipt</b> (fades, stille intro's). Zet <b>Invoermodus</b> op <b>Push-to-talk</b> en houd je toets ingedrukt terwijl er een geluid speelt, of zet <b>Invoergevoeligheid automatisch bepalen</b> uit en zet de schuifregelaar op ongeveer -65 dB."
+  "<b>Quiet parts of your sounds are cut off</b> (fades, quiet intros). Switch <b>Input Mode</b> to <b>Push to Talk</b> and hold your key while a sound plays, or turn off <b>Automatically determine input sensitivity</b> and set the slider to about -65 dB.": "<b>Stille stukken van je geluiden worden weggeknipt</b> (fades, stille intro's). Zet <b>Invoermodus</b> op <b>Push-to-talk</b> en houd je toets ingedrukt terwijl er een geluid speelt, of zet <b>Invoergevoeligheid automatisch bepalen</b> uit en zet de schuifregelaar op ongeveer -65 dB.",
+  "Hope you enjoy the other soundboards out there. Opening the uninstaller…": "Veel plezier met de andere soundboards. Het verwijderprogramma wordt geopend…",
+  "Sorry we weren't good enough": "Sorry, we waren niet goed genoeg"
 }

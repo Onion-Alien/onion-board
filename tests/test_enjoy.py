@@ -217,31 +217,39 @@ def test_skip_after_a_thumb_sends_no_words(window, monkeypatch):  # noqa: F811
     c.said.setText("")
     c.send_said()
     assert c.asked_uninstall and sent == [("shown", ""), ("negative", ""), ("uninstall-shown", "")]
-    c.close()
+    c._hide()
 
 
-def test_thumb_down_words_then_the_uninstall_card(window, monkeypatch):  # noqa: F811
-    """Thumb down: what they typed is sent, then the uninstall card; Keep it closes it."""
+def test_thumb_down_words_then_sorry_then_the_uninstaller(window, monkeypatch):  # noqa: F811
+    """Thumb down: what they typed is sent, then the sorry card (no buttons), then the
+    uninstaller by itself; Skip and the ✕ on the words step lead there too."""
+    from soundboard.ui.window import enjoycontrol
     w, sent = window, []
     _ready(w, monkeypatch, sent)
+    ran = []
+    monkeypatch.setattr(enjoycontrol.EnjoyControl, "uninstall", lambda self: ran.append(1))
     c = w.enjoyctl
     c.show()
     c.down.click()
     c.said.setText("too many buttons")
     c.said.returnPressed.emit()
-    assert c.is_open and c.asked_uninstall and c.said is None
+    assert c.is_open and c.asked_uninstall and c.said is None and c._sorry.isActive()
     from PySide6.QtWidgets import QPushButton
-    assert c.frame.findChild(QPushButton, "danger") is not None   # the Uninstall button
-    c.keep()
-    assert not c.is_open
+    assert [b for b in c.frame.findChildren(QPushButton) if b is not c.frame.close_btn] == []
     assert sent == [("shown", ""), ("negative", ""), ("negative", "too many buttons"),
-                    ("uninstall-shown", ""), ("uninstall-keep", "")]
-    c.show()
-    c.down.click()
-    c.skip()   # Skip under the words: the card too, nothing typed sent
-    assert c.asked_uninstall
-    c.frame.close_btn.click()
-    assert not c.is_open and sent[-2:] == [("uninstall-shown", ""), ("uninstall-dismissed", "")]
+                    ("uninstall-shown", "")]
+    c._sorry.timeout.emit()
+    assert ran == [1]
+    c._hide()
+    for leave in (c.skip, lambda: c.frame.close_btn.click()):
+        ran.clear()
+        c.show()
+        c.down.click()
+        leave()   # Skip or ✕ under the words: the sorry card too, nothing typed sent
+        assert c.asked_uninstall and sent[-1] == ("uninstall-shown", "")
+        c.frame.close_btn.click()   # ✕ on the sorry card: the uninstaller at once
+        assert ran == [1]
+        c._hide()
 
 
 def test_thumb_up_never_asks_to_uninstall(window, monkeypatch):  # noqa: F811
@@ -273,6 +281,13 @@ def test_uninstall_runs_the_uninstaller_then_quits(window, monkeypatch, tmp_path
     c.uninstall()
     assert not c.is_open and sent[-1] == ("uninstall-yes", "")
     assert ran == [[str(exe)]] and later == [w.quit_app] and not opened
+    assert w.cfg.enjoy_uninstall == c.sid   # the next start says they came back, once
+    w.cfg.enjoy_told = True   # (not due again: only the came-back step runs at start)
+    c.start()
+    assert sent[-1] == ("uninstall-came-back", "") and w.cfg.enjoy_uninstall == ""
+    c.start()
+    assert sent[-1] == ("uninstall-came-back", "")
+    assert sum(what == "uninstall-came-back" for what, _ in sent) == 1
     monkeypatch.setattr(enjoycontrol, "uninstaller", lambda: None)   # a source run
     c.show()
     c.down.click()
@@ -348,25 +363,23 @@ def test_never_asks_with_the_count_off_or_not_due(window, monkeypatch):  # noqa:
     assert sent == []
 
 
-@pytest.mark.parametrize("thumb", ["up", "down"])
-def test_closing_after_a_thumb_still_counts_the_thumb(window, monkeypatch, thumb):  # noqa: F811
+def test_closing_after_a_thumb_up_still_counts_the_thumb(window, monkeypatch):  # noqa: F811
     """A thumb is sent the moment it's clicked: ✕, Esc or a click outside on the next
     card closes it with the thumb already counted (and never as dismissed)."""
     w, sent = window, []
     _ready(w, monkeypatch, sent)
     c = w.enjoyctl
-    what = "positive" if thumb == "up" else "negative"
     for close in (lambda: c.frame.close_btn.click(), c.close,
                   lambda: c.scrim.mousePressEvent(type("E", (), {"accept": lambda self: None})())):
         sent.clear()
         c.show()
-        getattr(c, thumb).click()
+        c.up.click()
         close()
-        assert not c.is_open and sent == [("shown", ""), (what, "")]
+        assert not c.is_open and sent == [("shown", ""), ("positive", "")]
 
 
 def test_thumb_down_offers_one_tap_reasons(window, monkeypatch):  # noqa: F811
-    """A reason is one tap: sent as its fixed tag (any language), then the uninstall card."""
+    """A reason is one tap: sent as its fixed tag (any language), then the sorry card."""
     from PySide6.QtWidgets import QPushButton
 
     from soundboard.ui.window import enjoycontrol
@@ -380,7 +393,7 @@ def test_thumb_down_offers_one_tap_reasons(window, monkeypatch):  # noqa: F811
     chips[1].click()
     assert sent[-2:] == [("negative", "reason-mic"), ("uninstall-shown", "")]
     assert c.asked_uninstall
-    c.keep()
+    c._hide()
     c.show()
     c.up.click()   # a thumb up: just the box, no reasons
     assert not [b for b in c.frame.findChildren(QPushButton) if b.objectName() == "filterchip"]
