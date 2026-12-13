@@ -1,11 +1,34 @@
 """Layout checks any UI test can call on a real widget (DESIGN.md section 2, *Breathing
 room*). They catch what keeps slipping into pictures: a list's rows hard against its
 scroll bar, a control touching its card's edge."""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 from PySide6.QtCore import QPoint, QRect
 from PySide6.QtWidgets import QApplication, QFrame, QScrollArea, QWidget
 
 CARD_EDGE = 12   # nothing in a card nearer its edge than this (cards use 14-18)
 LIST_GAP = 8     # between a scrolling list's items and its scroll bar
+
+
+def run_with_windows_fonts(request) -> bool:
+    """Run this test in fresh Qt with system fonts, returning True to the parent.
+
+    Offscreen Qt otherwise measures placeholder boxes. Setting the font directory
+    after QApplication starts is too late, and other tests rely on fallback metrics.
+    """
+    if sys.platform != "win32" or os.environ.get("QT_QPA_FONTDIR"):
+        return False
+    fonts = Path(os.environ["SystemRoot"]) / "Fonts"
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-n0", "-p", "no:cacheprovider",
+         request.node.nodeid],
+        cwd=request.config.rootpath, env={**os.environ, "QT_QPA_FONTDIR": str(fonts)},
+        capture_output=True, text=True, timeout=90)
+    assert result.returncode == 0, result.stdout + result.stderr
+    return True
 
 
 def _shown(w: QWidget, root: QWidget) -> bool:
