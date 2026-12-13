@@ -979,7 +979,7 @@ RELAY_WORDS = ("off", "home", "dns", "conn-timeout", "refused", "no-connect")
 OUTPUT_WORDS = (*(w for w, _ in OUTPUT_WHY), *RELAY_WORDS, "silent", "other")
 # worth another go: a connection problem may pass, and a new .exe can be held by a virus
 # scan for a while. Not a certificate, a site that's refused, or a full disk
-RETRY_WHY = frozenset({"ssl", "proxy", "network", "hash", "in-use", "denied",
+RETRY_WHY = frozenset({"ssl", "proxy", "network", "hash", "in-use", "denied", "ensurepip",
                        "dns", "conn-timeout", "refused", "no-connect"})
 
 

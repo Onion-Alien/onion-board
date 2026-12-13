@@ -29,6 +29,7 @@ The requests carry no data about the user beyond what any HTTPS request does (se
 SECURITY.md)."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import logging
@@ -395,16 +396,20 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
                                 "(its checksum doesn't match), so it wasn't kept"))
         os.replace(part, dest)
     except UpdateError:
-        part.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
         raise
     except net.TooBig:
-        part.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
         raise UpdateError(too_big) from None
     except net.ProxyError as e:   # switched off / Offline / the connection changed: its
-        part.unlink(missing_ok=True)   # message already says so, in the user's words
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)   # message already says so, in the user's words
         raise UpdateError(str(e)) from e
     except OSError as e:   # offline, disk full, connection dropped…
-        part.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            part.unlink(missing_ok=True)
         raise UpdateError(_("the download failed ({error})", error=errors.plain(e))) from e
     log.info("downloaded %s (%d bytes, SHA-256 checked)", dest.name, dest.stat().st_size)
     return dest

@@ -433,6 +433,10 @@ class Hotkeys(QObject):
                         self._pending = self._last
                 if user32.PostThreadMessageW(self._tid, WM_APP, 0, 0):
                     return True
+                if not self._post_retry:
+                    self._post_retry = True
+                    QTimer.singleShot(50, self, self._retry_post)
+                return True
         self._broken = True
         log.error("hotkey thread couldn't be started again; hotkeys don't work this session")
         self.broken.emit()
@@ -826,14 +830,23 @@ def key_sequence(combo: str, up: bool) -> list[tuple[int, bool]] | None:
     return [(m, False) for m in mod_vks] + [(vk, False)]
 
 
+_send_warned_err: int | None = None
+
+
 def _send_all(events: list[tuple[int, bool]]) -> bool:
+    global _send_warned_err
     arr = (_INPUT * len(events))(*[mouse_input(vk, up) if vk in (0x05, 0x06)
                                    else key_input(vk, up) for vk, up in events])
     sent = user32.SendInput(len(events), arr, ctypes.sizeof(_INPUT))
     if sent != len(events):
-        log.warning("SendInput sent %d of %d events (error %d)", sent, len(events),
-                    ctypes.get_last_error())
+        err = ctypes.get_last_error()
+        if _send_warned_err != err:
+            _send_warned_err = err
+            log.warning("SendInput sent %d of %d events (error %d)", sent, len(events), err)
+        else:
+            log.debug("SendInput sent %d of %d events (error %d)", sent, len(events), err)
         return False
+    _send_warned_err = None
     return True
 
 

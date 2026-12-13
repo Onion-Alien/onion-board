@@ -240,6 +240,7 @@ class EngineNative:
         self._nat_voice = False
         self._nat_clean = False   # the pump runs Clean mic too (voicefx.native.pump_clean)
         self._nat_strong_err = 0
+        self._nat_strong_warned: set[int] = set()
         # ...and the mic's way in: Keep my voice at one volume, and your voice into the
         # headphones' lane while you hear yourself, with its howl guard (_native_pump_entry)
         self._nat_level = False
@@ -1039,7 +1040,9 @@ class EngineNative:
         code = strong_err() if strong_err is not None else 0
         if code and code != self._nat_strong_err:
             from soundboard.voicefx import deepfilter
-            log.warning("Clean mic Strong fell back to Normal: %s", deepfilter.error_text(code))
+            lvl = logging.INFO if code in self._nat_strong_warned else logging.WARNING
+            self._nat_strong_warned.add(code)   # (a warning once per reason, a run)
+            log.log(lvl, "Clean mic Strong fell back to Normal: %s", deepfilter.error_text(code))
         self._nat_strong_err = code
 
     def _native_pump_ended(self):
@@ -1390,7 +1393,7 @@ class EngineNative:
             p.sounds = 1.0
 
 
-_LEVEL_TUNE = VoiceLeveler(nativeengine.RATE)._tune.copy()   # (the pump's leveler: the same)
+_LEVEL_TUNE = VoiceLeveler.tune_array()   # (the pump's leveler: the same)
 
 
 class NativeCopy:
@@ -1407,6 +1410,7 @@ class NativeCopy:
         self.nat, self.lane, self.name = nat, free[0], name
         self.rate = nativeengine.RATE
         self._rs: StreamResampler | None = None
+        self._down_since: float | None = None
         if not nat.open(self.lane, name, null=null):
             raise RuntimeError(f"the native engine can't open {name!r}")
         try:
@@ -1418,8 +1422,17 @@ class NativeCopy:
 
     @property
     def last_cb(self) -> float:
-        """(for the watchdog) now while its stream plays, else never."""
-        return time.monotonic() if self.nat.alive(self.lane) else 0.0
+        """(for the watchdog) now while its stream plays, else when it first went down
+        (0.0 once closed)."""
+        if not self.nat.is_open(self.lane):
+            return 0.0
+        now = time.monotonic()
+        if self.nat.alive(self.lane):
+            self._down_since = None
+            return now
+        if self._down_since is None:
+            self._down_since = now
+        return self._down_since
 
     def write(self, mix: np.ndarray, rate: int = 0):
         """(Python's send mix, at `rate`: the engine's main rate) into the lane's ring."""

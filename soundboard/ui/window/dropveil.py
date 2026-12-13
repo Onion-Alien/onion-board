@@ -14,6 +14,7 @@ from pathlib import PurePath
 from PySide6.QtCore import QEvent, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QCursor, QDragEnterEvent, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QWidget
+from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit import theme
 from soundboard.i18n import _, ngettext
@@ -49,6 +50,8 @@ class DropVeil(QWidget):
             (QEvent.Type.DragEnter, QEvent.Type.DragLeave, QEvent.Type.Drop), self._drag)
 
     def _drag(self, ev: QEvent) -> bool:
+        if not qt_valid(self):
+            return False
         t = ev.type()
         if t == QEvent.Type.DragEnter and isinstance(ev, QDragEnterEvent):
             self._leave.stop()
@@ -62,6 +65,8 @@ class DropVeil(QWidget):
         return False
 
     def _check_left(self):
+        if not qt_valid(self) or not qt_valid(self._window):
+            return
         if not self._window.rect().contains(self._window.mapFromGlobal(QCursor.pos())):
             self.hide()
 

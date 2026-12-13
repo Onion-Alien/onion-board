@@ -41,16 +41,31 @@ OWNER_ROOM = "fit_owner_room"   # a card window: (left, top, right, bottom) of s
 NO_SCREEN = QRect(0, 0, 1920, 1080)   # what windows are sized for while Windows has no screen
 
 
+def _live_screen(o) -> QScreen | None:
+    """o's screen (o a widget, a window or a screen), the main screen for None, if it's
+    a live QScreen; else None. After a display change the wrapper Qt hands back can be
+    stale (deleted, or another type at the old address): no screen then. (Never
+    shiboken's invalidate() on it: that wrapper may be another object's, in use.)"""
+    try:
+        s = (QApplication.primaryScreen() if o is None else
+             o if isinstance(o, QScreen) else o.screen())
+    except (AttributeError, RuntimeError):   # no screen(), or its widget is gone
+        return None
+    return s if isinstance(s, QScreen) and qt_valid(s) else None
+
+
 def screen_room(*of) -> QRect:
     """The free room (task bar left out) of the first screen found: each of `of` is a
     widget, a window, a screen or None; then the main screen. For a moment Windows can
     have no screen at all (every monitor off, a remote session going away): NO_SCREEN."""
-    for o in of:
-        screen = o if o is None or isinstance(o, QScreen) else o.screen()
+    for o in (*(o for o in of if o is not None), None):
+        screen = _live_screen(o)
         if screen is not None:
-            return screen.availableGeometry()
-    screen = QApplication.primaryScreen()
-    return screen.availableGeometry() if screen is not None else QRect(NO_SCREEN)
+            try:
+                return screen.availableGeometry()
+            except RuntimeError:   # gone in between
+                continue
+    return QRect(NO_SCREEN)
 
 
 def room(w: QWidget) -> QRect:

@@ -448,7 +448,9 @@ class CableStep(WizardStep):
         if self.setup_show.on and not attaching:
             # the show is the mic's: a working cable doesn't make a failed mic set-up a win
             self.setup_show.finish(route == "mic" and self.route_ok())
-        if route == "mic" and not busy and not self._cable_tries and not self._needs_restart:
+        # (a cable install tried from here and not working yet: its restart / retry below)
+        cable_left = (self._cable_tries or self._needs_restart) and not self.cable_ok()
+        if route == "mic" and not busy and not cable_left:
             self.other_box.hide()
             if self.setup_show.on:
                 if self.route_ok():
@@ -504,19 +506,20 @@ class CableStep(WizardStep):
             self.btn_cable.hide()
             self.btn_recheck.hide()
             self.other_box.hide()
-        elif route != "cable":
+        elif route not in ("cable", "mic"):
             if self.other_box.isHidden():
                 self._show_other(True)
             dev = self.win.routectl._main_name()
+            ok = self.route_ok()
             self.status_card.set_state(
-                "ok" if self.route_ok() else "warn" if dev else "",
-                _("Working") if self.route_ok() else _("Not working") if dev else "")
+                "ok" if ok else "warn" if dev else "",
+                _("Working") if ok else _("Not working") if dev else "")
             if route == "off":
                 self.cable_status.setText(_("<b style='color:{colour}'>Sending nowhere.</b> "
                                             "Only you hear your sounds (and a device set to "
                                             "Clean, for streaming under Also play on).",
                                             colour=_ok()))
-            elif self.route_ok():
+            elif ok and dev:
                 self.cable_status.setText(_("<b style='color:{colour}'>Sending to "
                                             "{device}.</b> Press Next.", colour=_ok(),
                                             device=html.escape(dev)))

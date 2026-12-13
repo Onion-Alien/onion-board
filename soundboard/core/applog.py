@@ -451,17 +451,31 @@ def scrub(text: str) -> str:
     return text
 
 
+_short_paths: dict[str, str] = {}   # path -> its 8.3 form ("" for none), once Windows answered
+
+
 def _short_path(path: str) -> str:
-    """The 8.3 short form of path, or "" if it has none (or isn't there)."""
-    if sys.platform != "win32":
+    """The 8.3 short form of path, or "" if it has none (or isn't there). Remembered
+    once Windows gives an answer, so scrubbing every log line doesn't ask the disk each
+    time; a failed ask (the folder not there yet) is asked again next time. UNC paths
+    are skipped: asking a network share can hang."""
+    if sys.platform != "win32" or not path or path.startswith("\\\\"):
         return ""
+    if path in _short_paths:
+        return _short_paths[path]
     try:
         import ctypes
         buf = ctypes.create_unicode_buffer(1024)
-        n = ctypes.windll.kernel32.GetShortPathNameW(path, buf, len(buf))
+        n = ctypes.WinDLL("kernel32").GetShortPathNameW(
+            ctypes.c_wchar_p(path), buf, ctypes.c_uint32(len(buf)))
     except (AttributeError, OSError):
         return ""
-    return buf.value if 0 < n < len(buf) and buf.value.lower() != path.lower() else ""
+    if not 0 < n < len(buf):
+        return ""
+    short = buf.value if buf.value.lower() != path.lower() else ""
+    if len(_short_paths) < 16:
+        _short_paths[path] = short
+    return short
 
 
 def _scrub_short_home(text: str, home: str) -> str:

@@ -195,12 +195,17 @@ class VoiceLeveler:
     gain_db = _Slot(1)
     _pow = _Slot(3)
 
+    @classmethod
+    def tune_array(cls) -> np.ndarray:
+        """The leveler's tuning constants as a float64 array (no native DSP required)."""
+        return np.array([cls.TARGET_DB, cls.MAX_UP_DB, cls.MAX_DOWN_DB, cls.UP_DB_S,
+                         cls.DOWN_DB_S, cls.AVG_S, cls.PEAK_DB, cls.ABOVE_FLOOR_DB,
+                         cls.MIN_TALK_DB])
+
     def __init__(self, rate: int):
         self.rate = int(rate)
         self._st = np.array([-60.0, 0.0, math.nan, 0.0, 0.0])
-        self._tune = np.array([self.TARGET_DB, self.MAX_UP_DB, self.MAX_DOWN_DB, self.UP_DB_S,
-                               self.DOWN_DB_S, self.AVG_S, self.PEAK_DB, self.ABOVE_FLOOR_DB,
-                               self.MIN_TALK_DB])
+        self._tune = self.tune_array()
         self._at = (self._st.ctypes.data, self._tune.ctypes.data)
         _need_dsp()
 

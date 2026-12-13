@@ -3782,10 +3782,17 @@ bool df_run_one(const float *frame) {
     DeepWorker &w = g_deep;
     if (w.broken.load(std::memory_order_acquire) != DF_OK || !w.inst || !w.desc)
         return false;
-    memcpy(w.df_in, frame, sizeof(float) * CL_FRAME);
+    for (int i = 0; i < CL_FRAME; ++i) {
+        float v = frame[i];
+        w.df_in[i] = finite_f(v) ? clampf(v, -4.0f, 4.0f) : 0.0f;
+    }
     double t0 = now_s();
     w.desc->run(w.inst, CL_FRAME);
     double took = (now_s() - t0) * ((double)RATE / CL_FRAME);
+    for (int i = 0; i < CL_FRAME; ++i) {
+        if (!finite_f(w.df_out[i]))
+            w.df_out[i] = 0.0f;
+    }
     // mirror the plugin's own bookkeeping: a run as long as its frame adds a frame of delay,
     // 1000 quick ones take one back, and at ~100 it panics the process. Stop well before.
     if (took >= 1.0) {
@@ -3853,6 +3860,10 @@ void *df_thread_main(void *) {
         i64 tail = w.in_tail.load(std::memory_order_relaxed);
         i64 head = w.in_head.load(std::memory_order_acquire);
         if (tail < head) {
+            // after a stall only the newest 8 frames (80 ms): the pump gave out silence in the
+            // meantime, so cleaning the older ones would only add their length of delay for good
+            if (head - tail > 8)
+                tail = head - 8;
             float frame[CL_FRAME];
             memcpy(frame, w.in_buf[tail & (DF_QCAP - 1)], sizeof(float) * CL_FRAME);
             w.in_tail.store(tail + 1, std::memory_order_release);
@@ -4625,7 +4636,9 @@ OB_API int ob_eng_open(int lane, const char *name, int null_backend, int period_
     for (int k = 0; k < OPEN_N; ++k) {
         close_lane(L);
         L->open_way.store(-1, std::memory_order_relaxed);
-        if (OPEN_WAYS[k].any_device && (!(name && *name) || !there))
+        // the default device in place of a named one: only for your headphones, never for
+        // what others hear, the stream output or a copy (nativeengine.open says the same)
+        if (OPEN_WAYS[k].any_device && (!(name && *name) || !there || lane != LANE_HEAR))
             break;   // (asked for the default: tried already; a device not there: refused)
         int got = (g_open_fail.load(std::memory_order_relaxed) >> k) & 1
                       ? -3 : open_way(L, OPEN_WAYS[k], name, null_backend, period_ms);

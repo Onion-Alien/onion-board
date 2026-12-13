@@ -624,7 +624,8 @@ class MicControl(Controller):
             if mw._attach_release is not None:
                 release, mw._attach_release = mw._attach_release, None
                 release(_("✗ Didn't work"))
-            log.warning("not put on the mic: %s", err)
+            log.log(logging.INFO if err == directmic.declined() else logging.WARNING,
+                    "not put on the mic: %s", err)
             # an older mic part can still be working (the optional update failed): the
             # status then reads fine, but this attempt didn't work, so Bun mustn't cheer
             mw.setup_show.finish(False)

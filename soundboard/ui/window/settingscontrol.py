@@ -142,7 +142,8 @@ class SettingsControl(Controller):
         """Settings asked for from the mini player: the window grows to the smallest
         size that shows them (SETTINGS_ROOM, or what the window needs), on the screen."""
         mw = self.mw
-        screen = mw.screen().availableGeometry() if mw.screen() else None
+        from soundboard.ui.kit import fit
+        screen = fit.screen_room(mw)
         for _try in range(4):
             size = mw._pages.size()
             need = mw.fitctl._fit.fit(size).expandedTo(SETTINGS_ROOM)
@@ -151,9 +152,7 @@ class SettingsControl(Controller):
                 break
             grow = need.expandedTo(size) - size
             w, h = mw.width() + grow.width(), mw.height() + grow.height()
-            if screen is not None:
-                w, h = min(w, screen.width()), min(h, screen.height())
-            mw.resize(w, h)
+            mw.resize(min(w, screen.width()), min(h, screen.height()))
             mw.fitctl._refit()
 
     def settings_open(self) -> bool:

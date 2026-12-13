@@ -21,6 +21,7 @@ import ctypes
 import ctypes.wintypes as wt
 import logging
 import threading
+import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
@@ -192,6 +193,9 @@ class MidiIn(QObject):
         self._open: dict[str, tuple[int, object]] = {}   # name -> (key, handle)
         self._names: dict[int, str] = {}                   # key -> name (callback thread)
         self._dead: set[int] = set()
+        # name -> (last error, no try before (monotonic), wait): a device that fails to
+        # open (not busy) is tried again after 2 s, doubling to 60 s, warned once per error
+        self._failed: dict[str, tuple[str, float, float]] = {}
         self._cc: dict[tuple[int, int], bool] = {}         # (key, cc) -> is down
         self._held: dict[int, set[str]] = {}               # key -> pads down right now
         self._next_key = 1
@@ -211,12 +215,19 @@ class MidiIn(QObject):
     def want(self, devices: set[str]):
         """The devices hotkeys use; everything else is closed (unless capturing)."""
         self._wanted = set(devices)
+        self._retry_failed_now()
         self.sync()
 
     def capture(self, on: bool):
         """Open every device while the hotkey dialog listens for a pad."""
         self._capturing = on
+        self._retry_failed_now()
         self.sync()
+
+    def _retry_failed_now(self):
+        """The user set hotkeys or opened the pad dialog: try failed devices again at
+        once (their last error is kept, so the same one isn't warned about twice)."""
+        self._failed = {n: (err, 0.0, 1.0) for n, (err, _t, _w) in self._failed.items()}
 
     def devices(self) -> list[str]:
         """Connected input devices (duplicate names numbered: 'LPD8', 'LPD8 (2)')."""
@@ -265,8 +276,16 @@ class MidiIn(QObject):
                     or (needed is not None and name not in needed)):
                 self._close(name)
         busy = []
+        failed = self._failed
+        for name in list(failed):   # unplugged or not used: a fresh start next time
+            if name not in present or (needed is not None and name not in needed):
+                failed.pop(name, None)
+        now = time.monotonic()
         for name, idx in present.items():
             if name in self._open or (needed is not None and name not in needed):
+                continue
+            prev = failed.get(name)
+            if prev is not None and now < prev[1]:
                 continue
             key = self._next_key
             self._next_key += 1
@@ -274,14 +293,22 @@ class MidiIn(QObject):
                 self._names[key] = name
             try:
                 self._open[name] = (key, self.backend.open(idx, key))
+                failed.pop(name, None)
                 log.info("MIDI: opened %s", name)
             except OSError as e:
                 with self._lock:
                     self._names.pop(key, None)
                 if isinstance(e, Busy):
+                    failed.pop(name, None)
                     busy.append(name)
                 else:
-                    log.warning("MIDI: can't open %s: %s", name, e)
+                    err_s = str(e)
+                    wait = min(prev[2] * 2.0, 60.0) if prev is not None else 2.0
+                    failed[name] = (err_s, now + wait, wait)
+                    if prev is None or prev[0] != err_s:
+                        log.warning("MIDI: can't open %s: %s", name, e)
+                    else:
+                        log.debug("MIDI: still can't open %s: %s", name, e)
         if busy != self.busy:
             if busy:
                 log.info("MIDI devices in use by another program: %s", busy)
