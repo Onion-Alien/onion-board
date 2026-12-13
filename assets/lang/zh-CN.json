@@ -5013,12 +5013,9 @@
   "Mics with the same name": "同名的麦克风",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "两个名字完全相同的麦克风现在都能选了：第二个显示为“#2”。",
   "Enjoying Onion Board?": "喜欢 Onion Board 吗？",
-  "Nice! What do you like most?": "太好了！你最喜欢什么？",
   "Not really": "不太喜欢",
   "One click. It's anonymous.": "点一下就好。完全匿名。",
-  "Optional. Never linked to you.": "可选。绝不会和你关联。",
   "Skip": "跳过",
-  "Sorry about that. What should we fix?": "很抱歉。我们该修好什么？",
   "Thanks for telling us!": "谢谢你告诉我们！",
   "Yes, I like it": "是的，我喜欢",
   "Fewer freezes on a busy PC": "繁忙电脑上卡顿更少",
@@ -5100,7 +5097,6 @@
   "Sorry it's not for you": "很抱歉它不适合你",
   "Uninstall Onion Board": "卸载 Onion Board",
   "Missing a feature": "缺少某个功能",
-  "Or type your own": "或者自己写",
   "Sounds don't reach my mic": "声音传不到我的麦克风",
   "Too hard to set up": "设置太难",
   "Too slow or buggy": "太慢或有 bug",
@@ -5770,5 +5766,10 @@
   "Preview privately": "仅自己试听",
   "Private preview": "仅自己试听",
   "Loaded tabs": "已加载的标签页",
-  "Unload": "释放内存"
+  "Unload": "释放内存",
+  "Nice! What's one thing you wish it had?": "太好了！你最希望它加上什么？",
+  "e.g. friends can't hear my sounds": "例如：朋友听不到我的音效",
+  "Sorry about that. What annoyed you most?": "很抱歉。最让你烦的是什么？",
+  "We read every message. It's anonymous.": "每条留言我们都会看。完全匿名。",
+  "e.g. a hotkey that stops all sounds": "例如：一个停止所有音效的快捷键"
 }

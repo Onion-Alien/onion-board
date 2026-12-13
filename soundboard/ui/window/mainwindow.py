@@ -405,7 +405,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if self.voice_watch is not None:
             self._voice_timer.start(VOICE_POLL_MS)
         self.addonctl.start()   # an add-on install the app closed in the middle of
-        self.enjoyctl.start()   # *Enjoying Onion Board?*, once, when it's due (enjoy.py)
+        self.enjoyctl.start()   # *Enjoying Onion Board?*, when it's due (enjoy.py)
         # the check started behind the loading screen (app.py); its answer, and a
         # download if one is needed, once the window is up
         QTimer.singleShot(FF_CHECK_MS, self, self.check_ffmpeg)

@@ -5107,12 +5107,9 @@
   "Mics with the same name": "एक ही नाम वाले माइक",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "बिल्कुल एक ही नाम वाले दो माइक में से अब हर एक चुना जा सकता है: दूसरा \"#2\" दिखता है।",
   "Enjoying Onion Board?": "क्या आपको Onion Board पसंद आ रहा है?",
-  "Nice! What do you like most?": "बढ़िया! आपको सबसे ज़्यादा क्या पसंद है?",
   "Not really": "ज़्यादा नहीं",
   "One click. It's anonymous.": "एक क्लिक। यह गुमनाम है।",
-  "Optional. Never linked to you.": "वैकल्पिक। कभी आपसे नहीं जोड़ा जाता।",
   "Skip": "छोड़ें",
-  "Sorry about that. What should we fix?": "इसके लिए माफ़ी। हमें क्या ठीक करना चाहिए?",
   "Thanks for telling us!": "बताने के लिए धन्यवाद!",
   "Yes, I like it": "हाँ, मुझे पसंद है",
   "Fewer freezes on a busy PC": "व्यस्त PC पर कम अटकना",
@@ -5195,7 +5192,6 @@
   "Sorry it's not for you": "माफ़ करें, यह आपके लिए नहीं है",
   "Uninstall Onion Board": "Onion Board अनइंस्टॉल करें",
   "Missing a feature": "कोई फ़ीचर कम है",
-  "Or type your own": "या अपना लिखें",
   "Sounds don't reach my mic": "आवाज़ें मेरे माइक तक नहीं पहुँचतीं",
   "Too hard to set up": "सेट अप करना बहुत मुश्किल",
   "Too slow or buggy": "बहुत धीमा या गड़बड़",
@@ -5887,5 +5883,10 @@
   "Preview privately": "अकेले सुनें",
   "Private preview": "निजी प्रीव्यू",
   "Loaded tabs": "लोड किए गए टैब",
-  "Unload": "अनलोड करें"
+  "Unload": "अनलोड करें",
+  "Nice! What's one thing you wish it had?": "बढ़िया! आप इसमें क्या चाहते हैं?",
+  "e.g. friends can't hear my sounds": "जैसे दोस्तों को मेरे साउंड नहीं सुनते",
+  "Sorry about that. What annoyed you most?": "इसके लिए माफ़ी। आपको सबसे ज़्यादा क्या खटका?",
+  "We read every message. It's anonymous.": "हम हर मैसेज पढ़ते हैं। यह गुमनाम है।",
+  "e.g. a hotkey that stops all sounds": "जैसे एक हॉटकी जो सभी साउंड रोक दे"
 }

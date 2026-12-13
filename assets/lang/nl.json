@@ -5075,12 +5075,9 @@
   "Mics with the same name": "Microfoons met dezelfde naam",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Twee microfoons met precies dezelfde naam kun je nu allebei kiezen: de tweede heet \"#2\".",
   "Enjoying Onion Board?": "Vind je Onion Board leuk?",
-  "Nice! What do you like most?": "Top! Wat vind je het leukst?",
   "Not really": "Niet echt",
   "One click. It's anonymous.": "Eén klik. Het is anoniem.",
-  "Optional. Never linked to you.": "Optioneel. Nooit aan jou gekoppeld.",
   "Skip": "Overslaan",
-  "Sorry about that. What should we fix?": "Sorry daarvoor. Wat moeten we verbeteren?",
   "Thanks for telling us!": "Bedankt dat je het ons vertelt!",
   "Yes, I like it": "Ja, ik vind het leuk",
   "Fewer freezes on a busy PC": "Minder vastlopers op een drukke pc",
@@ -5163,7 +5160,6 @@
   "Sorry it's not for you": "Jammer dat het niets voor je is",
   "Uninstall Onion Board": "Onion Board verwijderen",
   "Missing a feature": "Ik mis een functie",
-  "Or type your own": "Of typ zelf iets",
   "Sounds don't reach my mic": "Geluiden komen niet in mijn mic",
   "Too hard to set up": "Te moeilijk om in te stellen",
   "Too slow or buggy": "Te traag of te veel bugs",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Privé beluisteren",
   "Private preview": "Privévoorbeeld",
   "Loaded tabs": "Geladen tabbladen",
-  "Unload": "Vrijgeven"
+  "Unload": "Vrijgeven",
+  "Nice! What's one thing you wish it had?": "Top! Wat zou je er graag nog in zien?",
+  "e.g. friends can't hear my sounds": "bijv. vrienden horen mijn geluiden niet",
+  "Sorry about that. What annoyed you most?": "Sorry daarvoor. Wat stoorde je het meest?",
+  "We read every message. It's anonymous.": "We lezen elk bericht. Het is anoniem.",
+  "e.g. a hotkey that stops all sounds": "bijv. een sneltoets die alle geluiden stopt"
 }

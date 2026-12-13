@@ -5199,12 +5199,9 @@
   "Mics with the same name": "Microfoane cu același nume",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Două microfoane cu exact același nume pot fi alese acum fiecare: al doilea apare ca \"#2\".",
   "Enjoying Onion Board?": "Îți place Onion Board?",
-  "Nice! What do you like most?": "Super! Ce îți place cel mai mult?",
   "Not really": "Nu prea",
   "One click. It's anonymous.": "Un clic. E anonim.",
-  "Optional. Never linked to you.": "Opțional. Niciodată legat de tine.",
   "Skip": "Omite",
-  "Sorry about that. What should we fix?": "Ne pare rău. Ce ar trebui să reparăm?",
   "Thanks for telling us!": "Mulțumim că ne-ai spus!",
   "Yes, I like it": "Da, îmi place",
   "Fewer freezes on a busy PC": "Mai puține blocări pe un PC ocupat",
@@ -5289,7 +5286,6 @@
   "Sorry it's not for you": "Ne pare rău că nu e pentru tine",
   "Uninstall Onion Board": "Dezinstalează Onion Board",
   "Missing a feature": "Lipsește o funcție",
-  "Or type your own": "Sau scrie tu",
   "Sounds don't reach my mic": "Sunetele nu ajung la microfon",
   "Too hard to set up": "Prea greu de configurat",
   "Too slow or buggy": "Prea lent sau cu buguri",
@@ -6004,5 +6000,10 @@
   "Preview privately": "Ascultă în privat",
   "Private preview": "Previzualizare privată",
   "Loaded tabs": "File încărcate",
-  "Unload": "Eliberează"
+  "Unload": "Eliberează",
+  "Nice! What's one thing you wish it had?": "Super! Ce ți-ai dori să aibă?",
+  "e.g. friends can't hear my sounds": "de ex. prietenii nu-mi aud sunetele",
+  "Sorry about that. What annoyed you most?": "Ne pare rău. Ce te-a deranjat cel mai mult?",
+  "We read every message. It's anonymous.": "Citim fiecare mesaj. E anonim.",
+  "e.g. a hotkey that stops all sounds": "de ex. o tastă rapidă care oprește toate sunetele"
 }

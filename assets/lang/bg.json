@@ -5105,12 +5105,9 @@
   "Mics with the same name": "Микрофони с еднакво име",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Вече можеш да избереш всеки от два микрофона с точно едно и също име: вторият се показва като \"#2\".",
   "Enjoying Onion Board?": "Харесва ли ти Onion Board?",
-  "Nice! What do you like most?": "Супер! Кое ти харесва най-много?",
   "Not really": "Не особено",
   "One click. It's anonymous.": "Един клик. Анонимно е.",
-  "Optional. Never linked to you.": "По желание. Никога не се свързва с теб.",
   "Skip": "Пропусни",
-  "Sorry about that. What should we fix?": "Съжаляваме. Какво да оправим?",
   "Thanks for telling us!": "Благодарим, че ни каза!",
   "Yes, I like it": "Да, харесва ми",
   "Fewer freezes on a busy PC": "По-малко забивания на натоварен компютър",
@@ -5194,7 +5191,6 @@
   "Sorry it's not for you": "Съжаляваме, че не е за теб",
   "Uninstall Onion Board": "Деинсталирай Onion Board",
   "Missing a feature": "Липсва функция",
-  "Or type your own": "Или напиши свое",
   "Sounds don't reach my mic": "Звуците не стигат до микрофона ми",
   "Too hard to set up": "Твърде трудно за настройване",
   "Too slow or buggy": "Твърде бавно или с бъгове",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Чуй само ти",
   "Private preview": "Лично прослушване",
   "Loaded tabs": "Заредени раздели",
-  "Unload": "Разтовари"
+  "Unload": "Разтовари",
+  "Nice! What's one thing you wish it had?": "Супер! Какво ти се иска да има?",
+  "e.g. friends can't hear my sounds": "напр. приятелите не чуват звуците ми",
+  "Sorry about that. What annoyed you most?": "Съжаляваме. Какво те подразни най-много?",
+  "We read every message. It's anonymous.": "Четем всяко съобщение. Анонимно е.",
+  "e.g. a hotkey that stops all sounds": "напр. бърз клавиш, който спира всички звуци"
 }

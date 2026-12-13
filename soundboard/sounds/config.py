@@ -697,7 +697,14 @@ class Config:
     stats_plays: int = 0
     # seconds the app was open since the last daily count (usage.open_tick)
     stats_open_s: float = 0.0
-    # *Enjoying Onion Board?* (soundboard.core.enjoy): things done per date, "" / "done"
+    # *Enjoying Onion Board?* (soundboard.core.enjoy): things done in all, times shown, the
+    # total and time when last shown, words sent (never again); "done" once shown and the
+    # per-date counts are what older versions read and wrote
+    enjoy_total: int = 0
+    enjoy_asks: int = 0
+    enjoy_at: int = 0
+    enjoy_last: float = 0.0
+    enjoy_told: bool = False
     enjoy_days: dict = field(default_factory=dict)
     enjoy_state: str = ""
     # sounds fetched from a link or web search since the last daily count (usage.downloaded)

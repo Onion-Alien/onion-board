@@ -5107,12 +5107,9 @@
   "Mics with the same name": "Mga mic na pareho ang pangalan",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Mapipili mo na ang bawat isa sa dalawang mic na eksaktong pareho ang pangalan: \"#2\" ang lalabas sa pangalawa.",
   "Enjoying Onion Board?": "Nag-eenjoy ka ba sa Onion Board?",
-  "Nice! What do you like most?": "Ayos! Ano ang pinakagusto mo?",
   "Not really": "Hindi masyado",
   "One click. It's anonymous.": "Isang click lang. Anonymous ito.",
-  "Optional. Never linked to you.": "Opsyonal. Hindi kailanman iuugnay sa iyo.",
   "Skip": "Laktawan",
-  "Sorry about that. What should we fix?": "Pasensya na. Ano ang dapat naming ayusin?",
   "Thanks for telling us!": "Salamat sa pagsabi sa amin!",
   "Yes, I like it": "Oo, gusto ko",
   "Fewer freezes on a busy PC": "Mas kaunting pag-freeze sa abalang PC",
@@ -5195,7 +5192,6 @@
   "Sorry it's not for you": "Pasensya na at hindi ito para sa iyo",
   "Uninstall Onion Board": "I-uninstall ang Onion Board",
   "Missing a feature": "May kulang na feature",
-  "Or type your own": "O i-type ang sa iyo",
   "Sounds don't reach my mic": "Hindi umaabot ang sounds sa mic ko",
   "Too hard to set up": "Masyadong mahirap i-set up",
   "Too slow or buggy": "Masyadong mabagal o buggy",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Pakinggan nang pribado",
   "Private preview": "Pribadong preview",
   "Loaded tabs": "Mga naka-load na tab",
-  "Unload": "I-unload"
+  "Unload": "I-unload",
+  "Nice! What's one thing you wish it had?": "Ayos! Ano ang gusto mong idagdag dito?",
+  "e.g. friends can't hear my sounds": "hal. hindi naririnig ng friends ang sound ko",
+  "Sorry about that. What annoyed you most?": "Pasensya na. Ano ang pinakanakainis sa iyo?",
+  "We read every message. It's anonymous.": "Binabasa namin ang bawat mensahe. Anonymous ito.",
+  "e.g. a hotkey that stops all sounds": "hal. isang hotkey na nagpapatigil ng lahat ng sound"
 }

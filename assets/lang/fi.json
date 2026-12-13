@@ -5105,12 +5105,9 @@
   "Mics with the same name": "Samannimiset mikrofonit",
   "Two mics with the very same name can each be picked now: the second one shows as \"#2\".": "Kaksi täsmälleen samannimistä mikrofonia voi nyt valita kumpikin erikseen: toinen näkyy nimellä \"#2\".",
   "Enjoying Onion Board?": "Tykkäätkö Onion Boardista?",
-  "Nice! What do you like most?": "Mahtavaa! Mistä tykkäät eniten?",
   "Not really": "En oikeastaan",
   "One click. It's anonymous.": "Yksi klikkaus. Nimettömästi.",
-  "Optional. Never linked to you.": "Vapaaehtoinen. Ei koskaan yhdistetä sinuun.",
   "Skip": "Ohita",
-  "Sorry about that. What should we fix?": "Harmi. Mitä meidän pitäisi korjata?",
   "Thanks for telling us!": "Kiitos, että kerroit!",
   "Yes, I like it": "Kyllä, tykkään",
   "Fewer freezes on a busy PC": "Vähemmän jumiutumisia kuormitetulla PC:llä",
@@ -5194,7 +5191,6 @@
   "Sorry it's not for you": "Harmi, ettei se ole sinua varten",
   "Uninstall Onion Board": "Poista Onion Board",
   "Missing a feature": "Ominaisuus puuttuu",
-  "Or type your own": "Tai kirjoita oma",
   "Sounds don't reach my mic": "Äänet eivät tule mikkiini",
   "Too hard to set up": "Liian vaikea ottaa käyttöön",
   "Too slow or buggy": "Liian hidas tai buginen",
@@ -5887,5 +5883,10 @@
   "Preview privately": "Kuuntele itse",
   "Private preview": "Yksityinen esikuuntelu",
   "Loaded tabs": "Ladatut välilehdet",
-  "Unload": "Vapauta"
+  "Unload": "Vapauta",
+  "Nice! What's one thing you wish it had?": "Hienoa! Mitä toivoisit siihen?",
+  "e.g. friends can't hear my sounds": "esim. kaverit eivät kuule ääniäni",
+  "Sorry about that. What annoyed you most?": "Ikävää. Mikä ärsytti eniten?",
+  "We read every message. It's anonymous.": "Luemme jokaisen viestin. Se on nimetön.",
+  "e.g. a hotkey that stops all sounds": "esim. pikanäppäin, joka pysäyttää kaikki äänet"
 }

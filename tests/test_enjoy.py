@@ -20,35 +20,64 @@ def _fresh_run():
     enjoy.forget_run()
 
 
-def busy(cfg, day, things=enjoy.DAY_ACTIONS):
-    """`things` done on day `day` (days after NOON)."""
+def busy(cfg, things):
+    """`things` done in a fresh run."""
     enjoy.forget_run()
     enjoy.add(cfg, 0, 0)
-    enjoy.add(cfg, things, 0, NOON + day * DAY)
+    enjoy.add(cfg, things, 0)
 
 
-def test_due_on_a_later_day_after_two_busy_days():
+def test_first_asked_after_enough_things_on_any_days():
     c = Config()
-    busy(c, 0)
-    busy(c, 4, enjoy.DAY_ACTIONS - 1)   # one short: doesn't count
-    assert enjoy.busy_days(c, NOON + 5 * DAY) == 1 and not enjoy.due(c, NOON + 5 * DAY)
-    busy(c, 6)
-    assert not enjoy.due(c, NOON + 6 * DAY)   # today never counts: asked on a later day
-    assert enjoy.busy_days(c, NOON + 9 * DAY) == 2 and enjoy.due(c, NOON + 9 * DAY)
+    busy(c, enjoy.FIRST - 1)
+    assert not enjoy.due(c, NOON)   # one short
+    busy(c, 1)
+    assert enjoy.due(c, NOON)
+
+
+def test_asked_again_after_more_use_and_weeks_then_stops():
+    c = Config()
+    busy(c, enjoy.FIRST)
+    for n in range(1, enjoy.ASKS + 1):
+        enjoy.asked(c, NOON)
+        assert c.enjoy_asks == n and c.enjoy_state == "done" and not enjoy.due(c, NOON)
+        busy(c, enjoy.AGAIN)
+        assert not enjoy.due(c, NOON + (enjoy.AGAIN_DAYS - 1) * DAY)   # too soon
+        if n < enjoy.ASKS:
+            assert enjoy.due(c, NOON + enjoy.AGAIN_DAYS * DAY)
+    assert not enjoy.due(c, NOON + 365 * DAY)   # ASKS times, then never
+
+
+def test_more_time_alone_isnt_enough():
+    c = Config()
+    busy(c, enjoy.FIRST)
+    enjoy.asked(c, NOON)
+    busy(c, enjoy.AGAIN - 1)
+    assert not enjoy.due(c, NOON + 365 * DAY)
+
+
+def test_words_sent_means_never_again():
+    c = Config()
+    busy(c, enjoy.FIRST)
+    enjoy.asked(c, NOON)
+    enjoy.told(c)
+    busy(c, enjoy.AGAIN * 5)
+    assert not enjoy.due(c, NOON + 365 * DAY)
+    assert c.enjoy_total == enjoy.FIRST   # stops counting too
 
 
 def test_open_time_alone_never_asks(monkeypatch):
-    """Hours open with nothing played or used: no day counts."""
+    """Hours open with nothing played or used: nothing counts."""
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage.net, "allowed", lambda feature: True)
     monkeypatch.setattr(usage, "_use_counts", {})
     c = Config()
     for i in range(10):
         usage.open_tick(c, 1000.0 + i * 60)
-    assert not c.enjoy_days and not enjoy.due(c, NOON + 30 * DAY)
+    assert not c.enjoy_total and not enjoy.due(c, NOON + 30 * DAY)
 
 
-def test_plays_and_features_used_feed_today(monkeypatch):
+def test_plays_and_features_used_count(monkeypatch):
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage.net, "allowed", lambda feature: True)
     counts: dict = {}
@@ -60,40 +89,28 @@ def test_plays_and_features_used_feed_today(monkeypatch):
     plays[0] = 7
     counts["voice"] = 2
     usage.open_tick(c, 1060.0)
-    assert c.enjoy_days == {enjoy.today(): 9}
+    assert c.enjoy_total == 9
     monkeypatch.setattr(usage, "enabled", lambda: False)   # count off: nothing piles up
     plays[0] = 50
     usage.open_tick(c, 1120.0)
-    assert c.enjoy_days == {enjoy.today(): 9}
+    assert c.enjoy_total == 9
 
 
-def test_shown_once_ever_and_then_stops_counting():
-    c = Config()
-    busy(c, 0)
-    busy(c, 1)
-    assert enjoy.due(c, NOON + 3 * DAY)
-    enjoy.asked(c)
-    days = dict(c.enjoy_days)
-    busy(c, 2, 500)
-    assert not enjoy.due(c, NOON + 3 * DAY) and c.enjoy_days == days
-
-
-def test_keeps_only_the_newest_dates():
-    c = Config()
-    for i in range(enjoy.KEEP_DAYS + 10):
-        busy(c, i, 1)
-    assert len(c.enjoy_days) == enjoy.KEEP_DAYS
-    assert enjoy.today(NOON + (enjoy.KEEP_DAYS + 9) * DAY) in c.enjoy_days
+def test_an_older_versions_settings_carry_over():
+    """Its per-date counts become the total; a showing it already did is the first."""
+    c = Config(enjoy_days={"2026-10-01": 30, "2026-10-02": 40, "x": "nope", "y": None})
+    assert enjoy.due(c, NOON) and c.enjoy_total == 70
+    old = Config(enjoy_days={"2026-10-01": 30}, enjoy_state="done")
+    assert not enjoy.due(old) and old.enjoy_asks == 1 and old.enjoy_at == 30
+    busy(old, enjoy.AGAIN)
+    assert enjoy.due(old, time.time() + enjoy.AGAIN_DAYS * DAY)
 
 
 def test_bad_saved_values_dont_break_it():
-    c = Config(enjoy_days={"x": "nope", "y": None})
-    busy(c, 0)
-    busy(c, 1)
-    assert enjoy.busy_days(c, NOON + 5 * DAY) == 2
-    c.enjoy_days = "garbage"
-    busy(c, 0, 3)
-    assert c.enjoy_days == {enjoy.today(NOON): 3}
+    c = Config(enjoy_total="garbage", enjoy_asks=None, enjoy_at="x", enjoy_last="y",
+               enjoy_days="garbage")
+    busy(c, enjoy.FIRST)
+    assert c.enjoy_total == enjoy.FIRST and enjoy.due(c, NOON)
 
 
 def test_survey_sends_fixed_names_and_cleaned_words(monkeypatch):
@@ -131,6 +148,7 @@ def _ready(w, monkeypatch, sent):
     monkeypatch.setattr(usage, "survey", lambda sid, what, said="": sent.append((what, said)))
     monkeypatch.setattr(w, "isVisible", lambda: True)
     monkeypatch.setattr(w, "isActiveWindow", lambda: True)
+    w.cfg.enjoy_total = enjoy.FIRST
     w.enjoyctl.due = True
 
 
@@ -139,14 +157,42 @@ def test_card_thumb_then_words(window, monkeypatch):  # noqa: F811
     _ready(w, monkeypatch, sent)
     c = w.enjoyctl
     assert c.maybe_show() and c.is_open and c.scrim.isVisibleTo(w)
-    assert w.cfg.enjoy_state == "done"   # once, ever: from the moment it shows
+    assert w.cfg.enjoy_asks == 1   # counted from the moment it shows
     c.up.click()
     assert c.is_open and c.said is not None
     c.said.setText("the voice changer")
     c.said.returnPressed.emit()   # Enter sends
-    assert not c.is_open
+    assert not c.is_open and w.cfg.enjoy_told
     assert sent == [("shown", ""), ("positive", ""), ("positive", "the voice changer")]
-    assert c.maybe_show() and not c.is_open   # never again
+    assert c.maybe_show() and not c.is_open   # not again this run
+    w.cfg.enjoy_total += enjoy.AGAIN * 10
+    assert not enjoy.due(w.cfg, time.time() + 365 * DAY)   # they told us: never again
+
+
+def test_no_words_can_be_asked_again(window, monkeypatch):  # noqa: F811
+    w, sent = window, []
+    _ready(w, monkeypatch, sent)
+    c = w.enjoyctl
+    c.show()
+    c.up.click()
+    c.skip()
+    assert not w.cfg.enjoy_told
+    w.cfg.enjoy_total += enjoy.AGAIN
+    assert enjoy.due(w.cfg, time.time() + enjoy.AGAIN_DAYS * DAY)
+
+
+def test_the_words_step_asks_plainly(window, monkeypatch):  # noqa: F811
+    """An example in a roomy box, Send the main button and Skip a quiet one on the left."""
+    w, sent = window, []
+    _ready(w, monkeypatch, sent)
+    c = w.enjoyctl
+    c.show()
+    c.up.click()
+    assert c.said.placeholderText() and c.said.minimumHeight() >= 36
+    from PySide6.QtWidgets import QPushButton
+    buttons = {b.text(): b for b in c.frame.findChildren(QPushButton)}
+    assert buttons["Send"].objectName() == "primary" and buttons["Skip"].property("quiet")
+    c.close()
 
 
 def test_closing_it_counts_as_dismissed(window, monkeypatch):  # noqa: F811
@@ -155,7 +201,7 @@ def test_closing_it_counts_as_dismissed(window, monkeypatch):  # noqa: F811
     c = w.enjoyctl
     c.show()
     c.frame.close_btn.click()
-    assert not c.is_open and w.cfg.enjoy_state == "done"
+    assert not c.is_open and w.cfg.enjoy_asks == 1
     assert sent == [("shown", ""), ("dismissed", "")]
     c.show()
     c.scrim.mousePressEvent(type("E", (), {"accept": lambda self: None})())   # a click outside
@@ -288,7 +334,7 @@ def test_gives_up_until_the_next_start(window, monkeypatch):  # noqa: F811
     c = w.enjoyctl
     for _ in range(enjoycontrol.TRIES - 1):
         assert not c.maybe_show()
-    assert c.maybe_show() and not c.is_open and w.cfg.enjoy_state == ""   # asked next time
+    assert c.maybe_show() and not c.is_open and not w.cfg.enjoy_asks   # asked next time
 
 
 def test_never_asks_with_the_count_off_or_not_due(window, monkeypatch):  # noqa: F811
