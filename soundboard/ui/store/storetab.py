@@ -212,7 +212,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 b.setAutoExclusive(True)
                 b.setChecked(key == "sounds")
                 icons.set_icon(b, icon, "text", "on_accent")
-                b.clicked.connect(lambda _c=False, k=key: self.set_mode(k))
+                b.clicked.connect(lambda _c=False, k=key: self._mode_clicked(k))
                 modes.addWidget(b)
                 self.mode_btns[key] = b
         else:
@@ -261,7 +261,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         filters.setContentsMargins(0, 0, 0, 0)
         filters.setSpacing(8)
         self.sources: dict[str, QPushButton] = {}
-        for key, label, icon in (("", _("All sounds"), ""),
+        for key, label, icon in (("", _("All sounds"), storelook.ALL_ICON),
                                  ("members", _("Community uploads"), "upload"),
                                  ("links", _("Links"), "link")):
             btn = QPushButton(label)
@@ -272,9 +272,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             btn.setCheckable(True)
             btn.setAutoExclusive(True)
             btn.setChecked(not key)
-            if icon:   # (All has none: the Sounds tab above already has that picture)
-                icons.set_icon(btn, icon, "text", "on_accent")
-            btn.clicked.connect(lambda checked=False, k=key: self.set_source(k))
+            icons.set_icon(btn, icon, "text", "on_accent")
+            btn.clicked.connect(lambda checked=False, k=key: self._source_clicked(k))
             keep = btn.sizePolicy()   # (hidden for Voices, its room kept: the order stays)
             keep.setRetainSizeWhenHidden(True)
             btn.setSizePolicy(keep)
@@ -509,8 +508,24 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.sources[key].setChecked(True)
         self.reload()
 
+    def _source_clicked(self, key: str):
+        """A chip clicked: the one already shown does nothing (it reloaded the list,
+        fading the cards for nothing)."""
+        if key == self._source:
+            self.sources[key].setChecked(True)
+            return
+        self.set_source(key)
+
+    def _mode_clicked(self, mode: str):
+        if mode == self._mode:
+            self.mode_btns[mode].setChecked(True)
+            return
+        self.set_mode(mode)
+
     def _sort_picked(self, i: int):
         key = self.sort_pick.itemData(i)
+        if key == self._sort:   # (the order already shown: nothing to load)
+            return
         if key != "trending":
             usage.used(f"store-sort-{key}")
         self.set_sort(key)
@@ -520,7 +535,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         space = self.sort_pick.sizeHint().width() + 32
         for button in self.sources.values():
             button.setText(button.toolTip())
-        for key in ("links", "members"):   # (All keeps its words: it has no picture)
+        for key in ("links", "members"):   # (All keeps its words: the shortest, and the default)
             if sum(b.sizeHint().width() for b in self.sources.values()) + space <= room:
                 break
             self.sources[key].setText("")
@@ -536,7 +551,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         """The strip's All: every member upload (from Voices too)."""
         if self._mode != "sounds":
             self.set_mode("sounds")
-        self.set_source("members")
+        self._source_clicked("members")
 
     def _update_highlights(self, fresh: bool = False):
         """The members' strip, the same over every list (each source, order, category,
@@ -583,6 +598,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
     def _cat_picked(self, i: int):
         key = self.cat_pick.itemData(i) or ""
+        if key == (self._kind if self._mode == "voices" else self._cat):
+            return   # (the one already shown: nothing to load)
         if self._mode == "voices":
             self.set_kind(key)
         else:
