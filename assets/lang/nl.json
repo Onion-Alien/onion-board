@@ -5898,5 +5898,9 @@
   "Open Audio": "Audio openen",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Instellingen → Opslag kan je geluiden verplaatsen naar een andere schijf of een gesynchroniseerde map, gesorteerd in mappen of allemaal in één.",
   "Preview a sound before others hear it": "Hoor een geluid voordat anderen het horen",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klik met rechts op een geluid en open Audio om het een eigen volume voor jou en voor de rest te geven, of kies Privé beluisteren voordat je het in een gesprek afspeelt."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klik met rechts op een geluid en open Audio om het een eigen volume voor jou en voor de rest te geven, of kies Privé beluisteren voordat je het in een gesprek afspeelt.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "In plaats van een kopie vervangt de bewerking het bestand van het geluid door een MP3 en speelt de pad het af zonder effecten. Het oude bestand gaat naar de Prullenbak.",
+  "Save over the original as MP3": "Origineel overschrijven als MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}” overschreven als MP3. Het oude bestand staat in de Prullenbak.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows heeft het oude bestand niet naar de Prullenbak verplaatst, dus het is niet vervangen."
 }

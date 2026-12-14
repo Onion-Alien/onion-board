@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -111,7 +112,8 @@ class Live:
 
 class EditControl(Controller):
     """The Edit sound windows of one MainWindow (``mw``)."""
-    copy_written = Signal(str, str)
+    # (the file written, its error; a save over the original: sound id, its file, effects)
+    copy_written = Signal(str, str, str, str, str)
     live_ready = Signal(str, int, object)       # id, which change (gen), its audio|None
     live_progress = Signal(str, int, float)     # id, which change (gen), how far 0..1
 
@@ -1087,16 +1089,62 @@ class EditControl(Controller):
             d.show_render(r.frac, self.render_words(sid), r.old_fx is not None)
 
     def _write_copy(self, m: SoundMeta, data):
+        """Save edited copies on disk: the pad's new audio as a WAV beside its file, or
+        (Save over the original as MP3) as an MP3 that replaces it (_put_over). A file
+        another sound uses too gets a copy: replacing it would change that sound."""
         source = Path(m.file)
+        over = self.mw.cfg.save_edits_over_original and not self._file_shared(m)
+        sid, key = m.id, soundfx.key(m.fx)
 
         def write():
-            return str(library.files.save_edited_copy(source, data)), ""
+            if over:
+                return (str(library.files.save_edit_mp3(source, data)), "", sid,
+                        str(source), key)
+            return str(library.files.save_edited_copy(source, data)), "", "", "", ""
 
         worker.run(write, self.copy_written, "save-edit", owner=self,
-                   error=lambda e: ("", errors.plain(e)))
+                   error=lambda e: ("", errors.plain(e), "", "", ""))
 
-    def _copy_written(self, path: str, error: str):
-        if path:
+    def _file_shared(self, m: SoundMeta) -> bool:
+        key = os.path.normcase(m.file)
+        return any(o.id != m.id and o.file and os.path.normcase(o.file) == key
+                   for o in self.mw.cfg.sounds)
+
+    def _put_over(self, sid: str, source: Path, tmp: Path, key: str):
+        """The MP3 of a sound's edit is written: it takes the place of the sound's file
+        (the old one to the Recycle Bin) and the pad plays it with no effects on, as
+        they're in the file now. Changed again meanwhile: the MP3 is dropped."""
+        mw = self.mw
+        m = mw.meta(sid)
+        if (m is None or m.file != str(source) or soundfx.key(m.fx) != key
+                or sid in self._renders):
+            tmp.unlink(missing_ok=True)
+            return
+        mw.engine.stop(sid)   # a long song plays from its file: let go of it first
+        old = mw.audio.pop(sid, None)
+        mw.engine.forget(sid)
+        if getattr(old, "is_stream", False):
+            old.close()  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]  # a Streamed
+        del old
+        try:
+            new = library.files.put_over(source, tmp)
+        except OSError as e:
+            self._rerender(m)   # it plays as it was
+            mw.toast(_("Couldn't save the clip: {error}", error=html.escape(errors.plain(e))),
+                     "warn")
+            return
+        m.file, m.fx = str(new), {}
+        library.unlink_cache(sid)   # its cache was the old file's
+        mw._save_now()
+        self._rerender(m)
+        mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
+                   name=html.escape(new.name)), "ok")
+
+    def _copy_written(self, path: str, error: str, sid: str = "", file: str = "",
+                      key: str = ""):
+        if path and sid:
+            self._put_over(sid, Path(file), Path(path), key)
+        elif path:
             self.mw.toast(_("Saved “{name}”.", name=html.escape(path)), "ok")
         else:
             self.mw.toast(_("Couldn't save the clip: {error}", error=html.escape(error)), "warn")

@@ -393,6 +393,7 @@ class SoundsPageBuild:
         left.addWidget(mw.linkbar)
         mw.ytresults = SearchResults()
         mw.ytresults.play.connect(lambda r: mw.searchctl._from_youtube(r, play=True))
+        mw.ytresults.preview.connect(mw.searchctl._preview)
         mw.ytresults.add.connect(lambda r: mw.searchctl._from_youtube(r, play=False))
         mw.ytresults.add_all.connect(mw.searchctl.add_all)
         mw.linkbar.done.connect(lambda url, kind, ok: mw.ytresults.mark(url, kind, ok))

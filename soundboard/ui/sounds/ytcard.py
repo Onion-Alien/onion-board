@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPixmap
-from PySide6.QtWidgets import (QBoxLayout, QPushButton, QSizePolicy, QVBoxLayout,
+from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QPushButton, QSizePolicy, QVBoxLayout,
                                QWidget)
 
 from soundboard.core import jobprogress
@@ -169,6 +169,7 @@ class ResultRow(HoverCard):
     """One hit as a card: picture, title, channel and length, Play and Add. `wide`: a
     pasted link's one card, picture beside the words (stacked when there's no room)."""
     play = Signal(object)
+    preview = Signal(object)
     add = Signal(object)
     WIDE_MIN_W = 560      # narrower than this, a wide card stacks like the others
     WIDE_THUMB_W = 340
@@ -202,6 +203,16 @@ class ResultRow(HoverCard):
         self.btn_play.setToolTip(_("Download its audio and play it once (it isn't kept)"))
         icons.set_icon(self.btn_play, "play", "on_accent", size=14)
         self.btn_play.clicked.connect(lambda: self.play.emit(self.result))
+        # Preview: to your headphones only, to hear a sound you don't know yet first
+        self.btn_preview = QPushButton()
+        self.btn_preview.setObjectName("cardpreview")
+        self.previewing = False
+        self._preview_words()
+        self.btn_preview.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.btn_preview.setFixedWidth(40)   # an icon: the download never widens it
+        self.btn_preview.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_preview.clicked.connect(lambda: self.preview.emit(self.result))
+        self.btn_preview.setVisible(not (r.source == ytdl.PLAYLIST))
         self.btn_add = QPushButton(_("Add"))
         self.btn_add.setObjectName("cardadd")
         self.btn_add.setToolTip(_("Download its audio and add it to your sounds"))
@@ -232,7 +243,11 @@ class ResultRow(HoverCard):
         # side by side; a playlist's Open and Add all stack when their words don't fit
         buttons = self.buttons = QBoxLayout(QBoxLayout.Direction.LeftToRight)
         buttons.setSpacing(8)
-        buttons.addWidget(self.btn_play)
+        first = QHBoxLayout()   # Play and Preview stay together when Add goes under them
+        first.setSpacing(8)
+        first.addWidget(self.btn_play)
+        first.addWidget(self.btn_preview)
+        buttons.addLayout(first)
         buttons.addWidget(self.btn_add)
         if wide:
             buttons.addStretch(1)
@@ -276,8 +291,14 @@ class ResultRow(HoverCard):
         styles = {k: v + waiting for k, v in styles.items()}
         added = (f"QPushButton {{ {base} background:transparent; border:1px solid "
                  f"{T['live_border']}; color:{T['live_text']}; }}")
-        for kind, b in (("play", self.btn_play), ("add", self.btn_add)):
+        styles["preview"] = styles["add"].replace("padding:8px 12px", "padding:8px 10px")
+        for kind, b in (("play", self.btn_play), ("preview", self.btn_preview),
+                        ("add", self.btn_add)):
             css = added if kind == "add" and self._added_shown() else styles[kind]
+            if kind == "preview" and getattr(self, "previewing", False):   # playing to you
+                css = (f"QPushButton {{ {base} padding:8px 10px; background:"
+                       f"{theme.mix(T['card'], T['accent'], 0.28)}; border:1px solid "
+                       f"{T['accent']}; color:{T['live_text']}; }}")
             if kind in getattr(self, "_release", {}):
                 if self.fill >= 0:
                     # the download fills it from the left: accent over the card colour
@@ -300,16 +321,19 @@ class ResultRow(HoverCard):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        if self.playlist:   # "Alle hinzufügen" beside "Öffnen" is cut off on a narrow card
-            lay = self.layout()
-            m = lay.contentsMargins() if lay is not None else None
-            room = self.width() - (m.left() + m.right() if m is not None else 0)
-            need = (self.btn_play.sizeHint().width() + self.btn_add.sizeHint().width()
-                    + self.buttons.spacing())
-            way = (QBoxLayout.Direction.TopToBottom if need > room
-                   else QBoxLayout.Direction.LeftToRight)
-            if self.buttons.direction() != way:
-                self.buttons.setDirection(way)
+        # all their words or Add goes under Play and Preview ("Alle hinzufügen" beside
+        # "Öffnen", "Hinzufügen" beside "Abspielen" were cut off on a narrow card)
+        lay = self.layout()
+        m = lay.contentsMargins() if lay is not None else None
+        room = self.width() - (m.left() + m.right() if m is not None else 0)
+        shown = [b for b in (self.btn_play, self.btn_preview, self.btn_add)
+                 if not b.isHidden()]
+        need = (sum(b.sizeHint().width() for b in shown)
+                + self.buttons.spacing() * (len(shown) - 1))
+        way = (QBoxLayout.Direction.TopToBottom if need > room and not self.wide
+               else QBoxLayout.Direction.LeftToRight)
+        if self.buttons.direction() != way:
+            self.buttons.setDirection(way)
         if self.wide:   # beside each other when there's room, stacked when not
             side = self.width() >= self.WIDE_MIN_W
             if side != self._side:
@@ -347,7 +371,24 @@ class ResultRow(HoverCard):
         super().keyPressEvent(e)
 
     def _btn(self, kind: str) -> QPushButton:
-        return self.btn_add if kind == "add" else self.btn_play
+        return {"add": self.btn_add, "preview": self.btn_preview}.get(kind, self.btn_play)
+
+    def _preview_words(self):
+        """Its icon and words: headphones (Preview) or Stop while it plays to you."""
+        b = self.btn_preview
+        words = _("Stop listening") if self.previewing else _("Preview (only you hear it)")
+        b.setToolTip(words)
+        b.setAccessibleName(words)
+        icons.set_icon(b, "stop" if self.previewing else "headphones", "text_hi", size=14)
+
+    def set_previewing(self, on: bool):
+        """Its Preview is playing to your headphones (on) or not: the button says so."""
+        if on == self.previewing:
+            return
+        self.previewing = on
+        if "preview" not in self._release:   # not while it shows the download
+            self._preview_words()
+        self._style()
 
     def set_now(self, now: str):
         """"playing" / "paused" while it's the one in the player, "" when it isn't:
@@ -384,7 +425,8 @@ class ResultRow(HoverCard):
                 (_("Adding… {pct:.0f}%", pct=self.fill * 100) if kind == "add" else
                  _("Loading… {pct:.0f}%", pct=self.fill * 100))
                 if self.fill > 0 else _("Parsing…"))
-        self._release[kind] = busy.hold(btn, text)
+        # (Preview, a small icon button: the picture shows how far, its words don't fit)
+        self._release[kind] = busy.hold(btn, "" if kind == "preview" else text)
         btn.setToolTip(self._tip)
         self._style()
 
@@ -396,10 +438,11 @@ class ResultRow(HoverCard):
         self.stage = "queued"
         self.fill = -0.5
         self._tip = _("Queued: waiting for current download to finish…")
+        word = "" if kind == "preview" else _("Queued")
         if kind in self._release:   # already held busy by the click (mark): relabel it
-            btn.setText(_("Queued"))
+            btn.setText(word)
         else:
-            self._release[kind] = busy.hold(btn, _("Queued"))
+            self._release[kind] = busy.hold(btn, word)
         btn.setToolTip(self._tip)
         self.thumb.set_progress("queued", 0.0)
         self._style()
@@ -417,7 +460,7 @@ class ResultRow(HoverCard):
             self.thumb.set_progress("parsing", 0.0)
             for kind in self._release:
                 btn = self._btn(kind)
-                btn.setText(_("Parsing…"))
+                btn.setText("" if kind == "preview" else _("Parsing…"))
                 btn.setToolTip(self._tip)
         elif self._job.stage == "processing":
             self.stage = "processing"
@@ -426,7 +469,7 @@ class ResultRow(HoverCard):
             self.thumb.set_progress("processing", value)
             for kind in self._release:
                 btn = self._btn(kind)
-                btn.setText(_("Processing…"))
+                btn.setText("" if kind == "preview" else _("Processing…"))
                 btn.setToolTip(self._tip)
         elif self._job.stage == "downloading":
             self.stage = "downloading"
@@ -437,7 +480,7 @@ class ResultRow(HoverCard):
             for kind in self._release:
                 word = _("Adding…") if kind == "add" else _("Loading…")
                 btn = self._btn(kind)
-                btn.setText(f"{word} {pct:.0f}%")
+                btn.setText("" if kind == "preview" else f"{word} {pct:.0f}%")
                 btn.setToolTip(self._tip)
         self._style()
 
@@ -462,6 +505,8 @@ class ResultRow(HoverCard):
             if kind == "play" and self.now:   # it started before the button let go
                 now, self.now = self.now, ""
                 self.set_now(now)
+        if kind == "preview":
+            self._preview_words()
         if kind == "add" and not ok:
             self.btn_add.setToolTip(_("Download its audio and add it to your sounds"))
         elif kind == "play":

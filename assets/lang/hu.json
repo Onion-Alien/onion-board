@@ -5898,5 +5898,9 @@
   "Open Audio": "Hang megnyitása",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "A Beállítások → Tárhely át tudja vinni a hangjaidat egy másik meghajtóra vagy szinkronizált mappába, mappákba rendezve vagy mind egyben.",
   "Preview a sound before others hear it": "Hallgasd meg a hangot, mielőtt mások hallanák",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Kattints jobb gombbal egy hangra, és nyisd meg a Hang menüt, hogy külön hangerőt adj neki magadnak és mindenki másnak, vagy válaszd a Csak én halljam lehetőséget, mielőtt a hívásba játszod."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Kattints jobb gombbal egy hangra, és nyisd meg a Hang menüt, hogy külön hangerőt adj neki magadnak és mindenki másnak, vagy válaszd a Csak én halljam lehetőséget, mielőtt a hívásba játszod.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Másolat helyett a szerkesztés MP3-ként lecseréli a hang fájlját, és a gomb effektek nélkül játssza le. A régi fájl a Lomtárba kerül.",
+  "Save over the original as MP3": "Mentés az eredetire MP3-ként",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "„{name}” felülírva MP3-ként. A régi fájl a Lomtárban van.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "A Windows nem tette át a régi fájlt a Lomtárba, ezért nem lett lecserélve."
 }

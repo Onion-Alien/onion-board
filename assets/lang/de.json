@@ -5898,5 +5898,9 @@
   "Open Audio": "Audio öffnen",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Einstellungen → Speicher kann deine Sounds auf ein anderes Laufwerk oder in einen synchronisierten Ordner verschieben, in Ordner sortiert oder alle in einem.",
   "Preview a sound before others hear it": "Einen Sound anhören, bevor andere ihn hören",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Rechtsklicke auf einen Sound und öffne Audio, um ihm eine eigene Lautstärke für dich und für alle anderen zu geben, oder wähle Privat anhören, bevor du ihn in einen Anruf spielst."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Rechtsklicke auf einen Sound und öffne Audio, um ihm eine eigene Lautstärke für dich und für alle anderen zu geben, oder wähle Privat anhören, bevor du ihn in einen Anruf spielst.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Statt einer Kopie ersetzt die Bearbeitung die Datei des Sounds als MP3, und das Pad spielt sie ohne Effekte ab. Die alte Datei kommt in den Papierkorb.",
+  "Save over the original as MP3": "Original als MP3 überschreiben",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "„{name}“ als MP3 überschrieben. Die alte Datei liegt im Papierkorb.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows hat die alte Datei nicht in den Papierkorb verschoben, daher wurde sie nicht ersetzt."
 }

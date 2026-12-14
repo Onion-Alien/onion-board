@@ -6015,5 +6015,9 @@
   "Open Audio": "Открыть Аудио",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Настройки → Хранилище может перенести ваши звуки на другой диск или в синхронизируемую папку, по папкам или все в одну.",
   "Preview a sound before others hear it": "Послушайте звук раньше других",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Щёлкните звук правой кнопкой и откройте Аудио, чтобы задать ему отдельную громкость для себя и для остальных, или выберите Прослушать только у себя, прежде чем включить его в звонке."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Щёлкните звук правой кнопкой и откройте Аудио, чтобы задать ему отдельную громкость для себя и для остальных, или выберите Прослушать только у себя, прежде чем включить его в звонке.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Вместо копии правка заменяет файл звука на MP3, и кнопка играет его без эффектов. Старый файл отправляется в Корзину.",
+  "Save over the original as MP3": "Сохранять поверх оригинала в MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Сохранено поверх «{name}» в MP3. Старый файл в Корзине.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не переместила старый файл в Корзину, поэтому он не заменён."
 }

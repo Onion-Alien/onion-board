@@ -479,3 +479,40 @@ def test_a_backup_with_damaged_settings_still_opens(qapp, app_dir, quiet, tmp_pa
         assert w.vol_sound.value() == 10.0
     finally:
         _close(qapp, w)
+
+
+def test_save_over_the_original_puts_an_mp3_in_its_place(window, qapp, monkeypatch):
+    """Save edited copies on disk + Save over the original as MP3: the edit replaces the
+    sound's file as an MP3 (the old one binned) and the pad plays it with no effects."""
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)   # (a test has no bin: deleted)
+    window.cfg.asked_save_edits = True
+    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
+    source = Path(window.meta("s0").file)
+    d = window.editctl.edit("s0", "trim")
+    d.effects.trim.set_values(0.02, 0.09, True)
+    d.btn_save.click()
+    mp3 = source.with_suffix(".mp3")
+    process_events(qapp, lambda: window.meta("s0").file == str(mp3)
+                   and window.pads["s0"].state == "ready", 10)
+    m = window.meta("s0")
+    assert m.fx == {} and not source.exists() and mp3.exists()
+    assert abs(sf.info(mp3).duration - 0.07) < 0.06   # (an MP3 pads its ends a little)
+    assert not list(source.parent.glob(f"*{files.EDIT_TMP}*"))
+    assert Config.from_raw(window.cfg.to_raw()).sounds[0].file == str(mp3)
+
+
+def test_save_over_the_original_copies_a_file_another_sound_uses(window, qapp, monkeypatch):
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
+    window.cfg.asked_save_edits = True
+    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
+    source = Path(window.meta("s0").file)
+    window.meta("s1").file = str(source)
+    original = source.read_bytes()
+    d = window.editctl.edit("s0", "trim")
+    d.effects.trim.set_values(0.02, 0.09, True)
+    d.btn_save.click()
+    copy = source.with_name(f"{source.stem} (edit).wav")
+    process_events(qapp, lambda: copy.exists() and copy.stat().st_size > 44, 10)
+    assert source.read_bytes() == original and window.meta("s0").fx["start"] == 0.02
