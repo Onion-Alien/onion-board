@@ -1068,6 +1068,35 @@ def test_reopening_a_playing_stream_never_hangs_the_window(qapp, server):
         p.stop()
 
 
+def test_stopping_the_radio_never_freezes_the_app(qapp, server):
+    """Qt's stop() waits for its decoding thread, and a buffer that thread is handing
+    over waits for Python's lock in _on_buffer. stop() was called holding that lock
+    (PySide keeps it there): stopping the radio on a busy PC froze the whole app,
+    every thread that runs Python with it. Here a buffer is still being handed over
+    when the radio stops (frozen, pytest's faulthandler_timeout ends the run)."""
+    p = RadioPlayer()
+    inside, release, took = threading.Event(), threading.Event(), []
+
+    def slow(buf):
+        inside.set()
+        release.wait(5)
+        took.append(buf)
+    try:
+        p.play(Station(uuid="u", name="Tone FM", url=server.base + "/stream.wav"))
+        assert process_events(qapp, lambda: p.status == "playing", timeout=15)
+        p._take_buffer = slow
+        assert inside.wait(5)                  # a buffer, mid-way on Qt's thread
+        p.stop()
+        t0 = time.monotonic()
+        threading.Timer(0.3, release.set).start()
+        assert process_events(qapp, lambda: not p._halting and took, timeout=10)
+        assert time.monotonic() - t0 < 3       # not the buffer's own 5 s way out
+    finally:
+        release.set()
+        p.shutdown()
+    assert p._thread is not None and not p._thread.isRunning()
+
+
 def test_player_reports_a_dead_station(qapp, monkeypatch):
     monkeypatch.setattr(radio, "CONNECT_S", 1.5)   # FFmpeg alone can wait for minutes
     p = RadioPlayer()

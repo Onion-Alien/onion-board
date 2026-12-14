@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QObject, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtMultimedia import QAudioBufferOutput, QAudioFormat, QMediaMetaData, QMediaPlayer
 
 from soundboard.online import quality
@@ -206,7 +206,7 @@ class RadioPlayer(QObject):
         self._thread: QThread | None = None
         self._host: _PlayerHost | None = None
         self._src = 0                # bumped by each open / halt: the stream signals are for
-        self._halting = False
+        self._halting = 0            # halts on their way (_halt_player)
         self._retries = 0
         self._got_audio = False
         self._reconnecting = False   # a stream that played dropped: reopen until it's back
@@ -238,7 +238,8 @@ class RadioPlayer(QObject):
         thread.setObjectName("radio-player")
         self._host = host = _PlayerHost(self)
         host.moveToThread(thread)
-        self._to_player.connect(host.run)   # queued: the host lives on that thread
+        # queued even from the player's own thread (_halt_player: after Qt's stop)
+        self._to_player.connect(host.run, Qt.ConnectionType.QueuedConnection)
         # freed without shutdown(): the thread is ended first (a QThread freed running
         # aborts the app)
         self.destroyed.connect(lambda *_: (thread.quit(), thread.wait(2000)))
@@ -323,12 +324,14 @@ class RadioPlayer(QObject):
         self._src += 1
         src, url, host = self._src, QUrl(self.station.url), self._host
 
-        def open_():   # on the player's thread
-            self._halt_player()   # also empties the source: the same URL again would be ignored
+        def go():   # on the player's thread, once the old stream has stopped
             host.src = src
             if self._player is not None:
                 self._player.setSource(url)
                 self._player.play()
+
+        def open_():   # (the halt also empties the source: the same URL again is ignored)
+            self._halt_player(go)
         self._to_player.emit(open_)
 
     def _on_connection(self):
@@ -368,25 +371,32 @@ class RadioPlayer(QObject):
             self._src += 1
             self._to_player.emit(self._halt_player)
 
-    def _halt_player(self):
-        """On the player's thread. Qt's stop() waits for its decoding thread while this
-        thread holds Python's lock; a buffer that thread is handing to _on_buffer needs
-        that lock too: a deadlock (stopping, and reopening a station that dropped). So _on_buffer is
-        unhooked first and a buffer already on its way gets a moment (the GIL let go)
-        to finish; _halting makes it return."""
+    def _halt_player(self, then=None):
+        """On the player's thread; `then` runs there once the stream has stopped. Qt's
+        stop() waits for its decoding thread, and a buffer that thread is handing to
+        _on_buffer needs Python's lock. Called from Python, stop() waited holding that
+        lock: a deadlock that froze the whole app (every thread that runs Python) when
+        the radio was stopped on a busy PC. So stop() and the emptied source are queued
+        to the player's own event loop, which runs them with Python's lock let go: a
+        buffer still on its way gets through (_halting makes it return)."""
         player = self._player
         if player is None:
+            if then is not None:
+                then()
             return
-        self._halting = True
-        try:
-            self._unhook_buffers()
-            time.sleep(0.005)
-            player.stop()
-            player.setSource(QUrl())
-        finally:
-            self._halting = False
-            if not self._closed:
+        self._halting += 1
+        self._unhook_buffers()
+        queued = Qt.ConnectionType.QueuedConnection
+        QMetaObject.invokeMethod(player, "stop", queued)
+        QMetaObject.invokeMethod(player, "setSource", queued, Q_ARG(QUrl, QUrl()))
+
+        def stopped():
+            self._halting -= 1
+            if not self._halting and not self._closed:
                 self._hook_buffers()
+            if then is not None:
+                then()
+        self._to_player.emit(stopped)   # (queued: after the two above)
 
     def _hook_buffers(self):
         if self._out is not None and not self._hooked:
@@ -533,7 +543,10 @@ class RadioPlayer(QObject):
             return
         self._host = None
 
-        def end():   # on the player's thread
+        def end():   # on the player's thread, once stop()'s halt has run (_halt_player)
+            self._halt_player(free)
+
+        def free():
             player = self._player
             if player is not None:
                 for sig in (player.errorOccurred, player.mediaStatusChanged,
