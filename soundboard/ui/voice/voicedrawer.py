@@ -1,5 +1,9 @@
-"""Quick, private pitch and tone edits for the two voice libraries."""
+"""Edit voice's quick panel, slid out beside both voice libraries: a voice's pitch and
+bass, heard in your headphones only, then turned on. Nothing changes the live voice
+until Turn on (the full effects editor is still on the card's menu)."""
 from __future__ import annotations
+
+from typing import NamedTuple
 
 from PySide6.QtCore import QEasingCurve, QVariantAnimation, Qt
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -10,23 +14,45 @@ from soundboard import voicefx
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.wheelguard import no_wheel
+from soundboard.ui.voice.fxcontrols import param_text
+
+SLIDE_MS = 165      # the panel sliding in or out
+WIDTH_MIN, WIDTH_MAX = 238, 330   # px: the panel, a third of the Voice tab between these
+PICTURE = 64        # px: the voice's picture at the top
+
+
+class _Knob(NamedTuple):
+    slider: QSlider
+    param: voicefx.Param
+    value: QLabel
+
+    @property
+    def scale(self) -> int:
+        """Slider positions a unit (a half-semitone step: 2)."""
+        return round(1 / self.param.step) if self.param.step else 1
 
 
 class VoiceDrawer(QScrollArea):
-    """Keep drafts separate from the live chain, including during a sample."""
+    """The panel. `reveal(key, ai)` opens it on a voice changer voice or an AI voice;
+    the sliders only make a draft (`draft()`), which Hear it plays and Turn on uses."""
 
     def __init__(self, owner):
         super().__init__()
-        self.owner = owner
+        self.owner = owner   # the VoicePanel
+        self.key = ""
+        self.ai = False
+        self.effects: dict = {}            # the voice's effects when it opened
+        self.initial: dict[str, int] = {}  # each slider's position when it opened
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setMinimumWidth(0)
         self.slide = QVariantAnimation(self)
         self.slide.valueChanged.connect(self.setFixedWidth)
-        self.slide.setDuration(165)
+        self.slide.setDuration(SLIDE_MS)
         self.slide.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self.slide.finished.connect(self._finished)
+        self.slide.finished.connect(self._slid)
+
         body = QFrame()
         body.setObjectName("card")
         self.setWidget(body)
@@ -50,27 +76,24 @@ class VoiceDrawer(QScrollArea):
             label.setWordWrap(True)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.addWidget(label)
-        self.knobs = {}
-        self.initial: dict[str, int] = {}
-        self.effects: dict = {}
-        self.key = ""
-        self.ai = False
-        for kind, param, text, scale, unit in (
-                ("pitch", "semitones", _("Pitch"), 2, "st"),
-                ("tone", "bass", _("Bass"), 1, "dB")):
+
+        self.knobs: dict[str, _Knob] = {}
+        for kind, key, words in (("pitch", "semitones", _("Pitch")),
+                                 ("tone", "bass", _("Bass"))):
+            q = next(p for p in voicefx.REGISTRY[kind].params if p.key == key)
             row = QHBoxLayout()
-            row.addWidget(QLabel(text), 1)
+            row.addWidget(QLabel(words), 1)
             value = QLabel()
             row.addWidget(value)
             layout.addLayout(row)
             slider = QSlider(Qt.Orientation.Horizontal)
-            slider.setAccessibleName(text)
-            slider.setRange(-12 * scale, 24 * scale if kind == "pitch" else 12)
-            slider.valueChanged.connect(
-                lambda n, v=value, s=scale, u=unit: v.setText(f"{n / s:+g} {u}"))
+            slider.setAccessibleName(words)
+            knob = self.knobs[kind] = _Knob(slider, q, value)
+            slider.setRange(round(q.lo * knob.scale), round(q.hi * knob.scale))
+            slider.valueChanged.connect(lambda _n, k=knob: self._show_value(k))
             no_wheel(slider)
             layout.addWidget(slider)
-            self.knobs[kind] = (slider, param, scale, value, unit)
+
         actions = QHBoxLayout()
         self.listen = QPushButton(_("Hear it"))
         icons.set_icon(self.listen, "headphones")
@@ -90,37 +113,50 @@ class VoiceDrawer(QScrollArea):
         escape.activated.connect(self.dismiss)
         self.hide()
 
+    def _panel(self):
+        return self.owner.ai if self.ai else self.owner.fx
+
+    @staticmethod
+    def _show_value(knob: _Knob):
+        knob.value.setText(param_text(knob.param, knob.slider.value() / knob.scale))
+
     def reveal(self, key: str, ai: bool):
+        """Open on voice `key` (an AI voice's id when `ai`), its sliders where it is now."""
         self.key, self.ai = key, ai
-        panel = self.owner.ai if ai else self.owner.fx
+        panel = self._panel()
         tile = panel._tile[key]
         self.name.setText(tile.title)
-        self.picture.setPixmap(tile.icon().pixmap(64, 64))
+        self.picture.setPixmap(tile.icon().pixmap(PICTURE, PICTURE))
         self.detail.setText(tile.detail)
-        self.effects = (self.owner.ai_fx.get(key, {}) if ai else panel.effects_of(key))
-        self.listen.setEnabled(panel.previewer.available() if ai else panel.play_sample is not None)
-        for kind, (_slider, param, scale, _label, _unit) in self.knobs.items():
+        self.effects = self.owner.ai_fx.get(key, {}) if ai else panel.effects_of(key)
+        self.listen.setEnabled(panel.previewer.available() if ai
+                               else panel.play_sample is not None)
+        for kind, knob in self.knobs.items():
             cfg = self.effects.get(kind, {})
-            self.initial[kind] = round(cfg.get(param, 0) * scale) if cfg.get("on") else 0
+            on = cfg.get("on")
+            self.initial[kind] = round(cfg.get(knob.param.key, 0) * knob.scale) if on else 0
         self.reset()
         self.verticalScrollBar().setValue(0)
-        self._animate(min(330, max(238, self.owner.width() // 3)))
-        self.knobs["pitch"][0].setFocus()
+        self._animate(min(WIDTH_MAX, max(WIDTH_MIN, self.owner.width() // 3)))
+        self.knobs["pitch"].slider.setFocus()
 
     def reset(self):
-        for kind, (slider, _param, scale, label, unit) in self.knobs.items():
-            slider.setValue(self.initial[kind])
-            label.setText(f"{slider.value() / scale:+g} {unit}")
+        """Every slider back where the voice had it."""
+        for kind, knob in self.knobs.items():
+            knob.slider.setValue(self.initial[kind])
+            self._show_value(knob)   # (no valueChanged when it was there already)
 
     def draft(self) -> dict:
+        """The voice's effects with the sliders' changes in (only the ones moved)."""
         effects = dict(self.effects)
-        for kind, (slider, param, scale, _label, _unit) in self.knobs.items():
-            if slider.value() != self.initial[kind]:
+        for kind, knob in self.knobs.items():
+            if knob.slider.value() != self.initial[kind]:
                 effects[kind] = {**voicefx.defaults(kind), **effects.get(kind, {}),
-                                 "on": True, param: slider.value() / scale}
+                                 "on": True, knob.param.key: knob.slider.value() / knob.scale}
         return effects
 
     def preview(self):
+        """Hear it: the draft, in your headphones only."""
         if self.ai:
             panel = self.owner.ai
             voice = next((v for v in panel.voices if v["id"] == self.key), None)
@@ -130,10 +166,11 @@ class VoiceDrawer(QScrollArea):
             self.owner.fx.hear(self.key, self.draft())
 
     def commit_draft(self):
+        """Turn on: the voice, with the draft when a slider moved."""
         key, effects = self.key, self.draft()
-        panel = self.owner.ai if self.ai else self.owner.fx
+        panel = self._panel()
         self.dismiss()
-        if key not in panel._tile:
+        if key not in panel._tile:   # (deleted while the panel was open)
             return
         if self.ai:
             if effects != self.effects:
@@ -156,9 +193,10 @@ class VoiceDrawer(QScrollArea):
         self.slide.start()
 
     def dismiss(self):
+        """Slide shut (the draft is dropped)."""
         if not self.isHidden():
             self._animate(0)
 
-    def _finished(self):
+    def _slid(self):
         if not self.slide.endValue():
             self.hide()

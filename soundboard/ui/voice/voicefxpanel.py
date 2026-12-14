@@ -45,6 +45,7 @@ from soundboard.ui.voice.voicetiles import (ALL, CUSTOM, FAVS, GROUP_ICONS,
                                             MINE, PICKED_ART, TILE_ART,
                                             TILE_GAP, VOICE_GROUPS, VOICE_ICONS,
                                             BigSwitch, VoiceTile, fx_detail)
+# (the tests import these from here)
 from soundboard.ui.voice.voicetiles import DETAIL_MIN_W, MAX_COLS, TILE_MIN_W  # noqa: F401
 from soundboard.ui.voice.voicetiles import voice_group  # noqa: F401
 from soundboard.ui.voice.effectrow import (ADDON_GROUP, CALLERS, GROUPS, HERO, KEEP, MAIN_TAB,

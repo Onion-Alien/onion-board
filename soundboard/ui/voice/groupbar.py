@@ -8,19 +8,27 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QIcon
-from PySide6.QtWidgets import (QHBoxLayout, QLineEdit, QPushButton, QStyle,
-                               QStyleOptionButton, QStylePainter, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QBoxLayout, QHBoxLayout, QLineEdit, QPushButton, QSizePolicy,
+                               QStyle, QStyleOptionButton, QStylePainter, QVBoxLayout, QWidget)
 
 from soundboard.core import usage
-from soundboard.ui.kit.panel import ViewToggle
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
+from soundboard.ui.kit.panel import ViewToggle
 from soundboard.ui.kit.widgets import DropdownMenu, fit_placeholder
+from soundboard.ui.voice.voicetiles import MAX_COLS, TILE_GAP
 
 BAR_H = 32        # px: the dropdown and the search box (26 + 2 * 3)
 PICK_MIN_W = 190  # px: the dropdown's width, so the search box starts in one place
 PICK_NARROW = 120  # px: its least, in a narrow window (the name ends in "…")
 PICK_PAD = 8      # px: its icon from the left edge, level with the search box's magnifier
+# the library (add_library): its cards and its group buttons
+CARD_W = 284        # px: a library card at its narrowest (the row holds as many as fit)
+CHIPS_MIN_W = 490   # px: narrower, the group buttons give way to the dropdown
+SIDE_MIN_W = 720    # px: from here a list has its group buttons down its left side
+SIDE_MAX_W = 210    # px: ...at most this wide
+TOGGLE_NARROW = 440  # px: narrower, the Cards / List switch goes compact
+QWIDGETSIZE_MAX = 16777215   # (Qt's "no maximum")
 SEARCH_MAX = 80   # letters: no voice name comes close; a huge paste stops here instead of
                   # sorting every card again for each of thousands of letters
 
@@ -54,11 +62,12 @@ class GroupBar(QWidget):
     """`groups`: (key, name, icon) in menu order; a line goes after Favorites.
     `count(key)` says how many a group holds (shown in the menu, worked out as it opens);
     `hints`: the search box's grey words, longest first; `tip`: the dropdown's tooltip.
-    `picked(key)` when a group is chosen, `searched(text)` as the search box changes."""
-    tune = Signal(str)
-    library: ViewToggle | None = None
+    `picked(key)` when a group is chosen, `searched(text)` as the search box changes.
+    `add_library` turns it into a voice library's bar (cards or a list, group buttons);
+    `tune(key)` is then a card's Edit voice button, for the panel beside the cards."""
     picked = Signal(str)
     searched = Signal(str)
+    tune = Signal(str)
 
     def __init__(self, groups: list[tuple[str, str, str]],
                  count: Callable[[str], int], hints: tuple[str, ...], tip: str):
@@ -110,12 +119,18 @@ class GroupBar(QWidget):
         h.addWidget(s, 1)
 
         self._key: str | None = None
+        self.library: ViewToggle | None = None   # add_library's
+        self.links: dict[str, QPushButton] = {}  # ...group buttons
         self._fit_button()
         self.set_group(groups[0][0])
 
-    def add_library(self, layout, grid, refit):
-        """Quick filters across the grid, down the side of a list. Keep the
-        dropdown for groups that don't fit and for narrow windows."""
+    def add_library(self, layout: QBoxLayout, grid,
+                    refit: Callable[[], None]):
+        """Make this a voice library's bar: a Cards / List switch after the search box,
+        and the groups as buttons, over the cards or down the side of a list, `grid`
+        (put in `layout` here). The dropdown stays for the groups that don't fit and
+        for narrow windows. `refit()` lays the cards out again (the panel's
+        `_fit_width`, which asks `columns`)."""
         self.library = ViewToggle()
         row = self.layout()
         assert row is not None
@@ -126,7 +141,6 @@ class GroupBar(QWidget):
         self.strip = QHBoxLayout(self.filters)
         self.strip.setContentsMargins(0, 0, 0, 0)
         self.strip.setSpacing(5)
-        self.links = {}
         for key, name in self._names.items():
             button = QPushButton(name.replace("&", "&&"))
             button.setObjectName("filterchip")
@@ -142,27 +156,29 @@ class GroupBar(QWidget):
         layout.addLayout(self.body)
 
     def columns(self, width: int) -> int:
-        from soundboard.ui.voice.voicetiles import MAX_COLS, TILE_GAP
+        """Lay the library out for `width` px and say how many cards a row: one for a
+        list. Only after add_library."""
         assert self.library is not None
         listing = self.library.view() == "list"
-        side = listing and width >= 720
-        self.library.set_compact(width < 440)
-        self.body.setDirection(QHBoxLayout.Direction.LeftToRight if side else
-                               QHBoxLayout.Direction.TopToBottom)
-        self.strip.setDirection(QHBoxLayout.Direction.TopToBottom if side else
-                                QHBoxLayout.Direction.LeftToRight)
-        self.filters.setVisible(side or (not listing and width >= 490))
-        # A strip sized for the previous window must never prevent shrinking.
-        from PySide6.QtWidgets import QSizePolicy
+        side = listing and width >= SIDE_MIN_W
+        self.library.set_compact(width < TOGGLE_NARROW)
+        across, down = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
+        self.body.setDirection(across if side else down)
+        self.strip.setDirection(down if side else across)
+        self.filters.setVisible(side or (not listing and width >= CHIPS_MIN_W))
+        # a row of buttons sized for the last width must never stop the window shrinking
         self.filters.setSizePolicy(QSizePolicy.Policy.Preferred if side
                                    else QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.filters.setMaximumWidth(210 if side else 16777215)
+        self.filters.setMaximumWidth(SIDE_MAX_W if side else QWIDGETSIZE_MAX)
         room = width - 16
         for button in self.links.values():
             room -= button.sizeHint().width() + self.strip.spacing()
             button.setVisible(side or room >= 0)
-        self.button.setVisible(not side and (listing or width < 490 or room < 0))
-        return 1 if listing else max(1, min(MAX_COLS, (width + TILE_GAP) // (284 + TILE_GAP)))
+        # the dropdown: for a list over the cards, a narrow window and groups that didn't fit
+        self.button.setVisible(not side and (listing or width < CHIPS_MIN_W or room < 0))
+        if listing:
+            return 1
+        return max(1, min(MAX_COLS, (width + TILE_GAP) // (CARD_W + TILE_GAP)))
 
     def _fit_button(self):
         """As wide as the longest group name needs (icon, words, arrow), at least
@@ -205,7 +221,7 @@ class GroupBar(QWidget):
         if key not in self._acts:
             return
         self._key = key
-        for k, link in getattr(self, "links", {}).items():
+        for k, link in self.links.items():
             link.setChecked(k == key)
         self._acts[key].setChecked(True)
         b = self.button
