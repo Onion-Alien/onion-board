@@ -139,7 +139,7 @@ def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # n
     """Every frame, as a slow store answers: opening (loading, then the cards, then the
     strip's cards), quick clicks, clicks while scrolled down, an empty category. The
     banner, the strip and where the list starts never move; scrolled down, the list
-    stays put (faded) until the new one comes, then starts at its top."""
+    stays put until the new one comes, then starts at its top."""
     from soundboard.ui.window.tabcontrol import TAB_INDEX
     win = main_window
     monkeypatch.setattr(store, "_request", _SlowStore())
