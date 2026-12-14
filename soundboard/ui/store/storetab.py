@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QProgressBar, QPushButton,
-                               QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
+                               QScrollArea, QStackedWidget, QStyle, QStyleOptionComboBox,
+                               QVBoxLayout, QWidget)
 
 from soundboard.core import achievements, usage
 from soundboard.ui.kit import wheelguard
@@ -44,6 +45,7 @@ log = logging.getLogger(__name__)
 PREVIEW = "__store_preview"   # the store's "hear it first" voice (headphones only)
 SEARCH_WAIT_MS = 400          # typing pauses this long before the store is searched
 LINK_TICK_MS = 250            # how often the cards look at what the player is doing
+SORT_SPARE = 12               # the order box's room past its longest word (fonts differ by PC)
 KEEP_S = 300                  # a list (and the categories) shown again this long without asking
 # a list's cards are made a few at a time, the window answering between them: 50 at once held
 # it for over a second on a slower PC. This many or fewer are quick enough to make at once
@@ -528,7 +530,24 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             usage.used(f"store-sort-{key}")
         self.set_sort(key)
 
+    def _fit_sort(self):
+        """The order box and its open list wide enough for the longest order whole, with
+        room to spare: sized to the measured words alone, "Most liked" lost its end on
+        PCs whose fonts draw a pixel or two wider."""
+        cb = self.sort_pick
+        opt = QStyleOptionComboBox()
+        cb.initStyleOption(opt)
+        room = cb.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
+                                         QStyle.SubControl.SC_ComboBoxEditField, cb).width()
+        frame = max(0, cb.width() - room)
+        words = max((cb.fontMetrics().horizontalAdvance(cb.itemText(i))
+                     for i in range(cb.count())), default=0)
+        cb.setMinimumWidth(words + cb.iconSize().width() + 4 + frame + SORT_SPARE)
+        view = cb.view()
+        view.setMinimumWidth(view.sizeHintForColumn(0) + 40 + SORT_SPARE)
+
     def _fit_sources(self):
+        self._fit_sort()
         room = self.width() - 28
         space = self.sort_pick.sizeHint().width() + 32
         for button in self.sources.values():
