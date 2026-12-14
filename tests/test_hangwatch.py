@@ -555,3 +555,83 @@ def test_a_wait_that_keeps_pythons_lock_is_timed():
     from soundboard.core import hangwatch
     late = [hangwatch.held_wait_late() for _ in range(5)]
     assert all(x is not None and 0.0 <= x < 0.5 for x in late), late
+
+
+def test_pad_drag_does_not_trigger_freeze_report(qapp, tmp_path, monkeypatch):
+    """On Windows QDrag.exec() runs OLE DoDragDrop, which blocks Qt's event loop and
+    stops QTimer from beating for the whole drag: holding a pad drag past hang_s must
+    not be saved as a freeze report."""
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    from soundboard.core import applog
+    from soundboard.sounds.library import SoundMeta
+    from soundboard.ui.kit import pad as padmod
+
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    monkeypatch.setattr(qapp, "hangwatch", hw, raising=False)
+    stuck_during_drag = []
+
+    class SlowDrag:
+        def __init__(self, _owner):
+            pass
+
+        def setMimeData(self, _md):
+            pass
+
+        def setPixmap(self, _pm):
+            pass
+
+        def exec(self, _action):
+            time.sleep(HANG_S * 2.5)
+            stuck_during_drag.append(hw.stuck())
+
+    monkeypatch.setattr(padmod, "QDrag", SlowDrag)
+    monkeypatch.setattr(padmod.Pad, "drag_to_reorder", True)
+    pad = padmod.Pad(SoundMeta(id="s1", name="Beep", file="beep.wav"), 140)
+    try:
+        press = QMouseEvent(QEvent.Type.MouseButtonPress, QPointF(10, 10), QPointF(10, 10),
+                            Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+                            Qt.KeyboardModifier.NoModifier)
+        move = QMouseEvent(QEvent.Type.MouseMove, QPointF(60, 10), QPointF(60, 10),
+                           Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+                           Qt.KeyboardModifier.NoModifier)
+        pad.mousePressEvent(press)
+        pad.mouseMoveEvent(move)
+        assert stuck_during_drag == [0.0]
+        assert hw.reports == 0 and hw.saved is None
+        # After the drag ends, real freezes are still reported.
+        frozen_in_a_long_wait(hw, HANG_S * 2)
+        assert hw.reports == 1 and hw.saved is not None
+    finally:
+        pad.deleteLater()
+        hw.stop()
+
+
+def test_hangwatch_paused_is_reentrant_and_resumes_on_error(qapp, tmp_path, monkeypatch):
+    """Nested hangwatch.paused() stays paused until the outer block exits, always resumes
+    even on exception, and is a no-op when no HangWatch is attached to the app."""
+    from soundboard.core import applog, hangwatch
+
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    monkeypatch.delattr(qapp, "hangwatch", raising=False)
+    with hangwatch.paused():
+        pass   # no-op without a watch
+
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    monkeypatch.setattr(qapp, "hangwatch", hw, raising=False)
+    try:
+        with pytest.raises(RuntimeError):
+            with hangwatch.paused():
+                with hangwatch.paused():
+                    time.sleep(HANG_S * 1.5)
+                    assert hw.stuck() == 0.0
+                assert hw._paused == 1
+                raise RuntimeError("boom")
+        assert hw._paused == 0
+        assert hw.reports == 0 and hw.saved is None
+    finally:
+        hw.stop()

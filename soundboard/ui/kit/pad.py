@@ -13,6 +13,7 @@ from PySide6.QtGui import (QColor, QDrag, QFont, QFontMetrics, QLinearGradient, 
 from PySide6.QtWidgets import QAbstractButton, QApplication, QToolTip, QWidget
 from shiboken6 import isValid as qt_valid
 
+from soundboard.core import hangwatch
 from soundboard.sounds import library, thumbs
 from soundboard.ui.kit import theme
 from soundboard.control import midi
@@ -526,7 +527,8 @@ class Pad(QAbstractButton):
                                Qt.TransformationMode.SmoothTransformation)
             half.setDevicePixelRatio(dpr)
             drag.setPixmap(half)
-            drag.exec(Qt.DropAction.MoveAction)
+            with hangwatch.paused():
+                drag.exec(Qt.DropAction.MoveAction)
 
     def mouseReleaseEvent(self, e):
         if self._down:

@@ -20,8 +20,9 @@ import threading
 import time
 import traceback
 from collections.abc import Callable, Set
+from contextlib import contextmanager
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QCoreApplication, QObject, QTimer
 
 log = logging.getLogger(__name__)
 
@@ -78,6 +79,7 @@ class HangWatch(QObject):
         self.reports = 0
         self.saved = None               # the last freeze report's file
         self._ui = threading.get_ident()
+        self._paused = 0                # >0 while a native loop (QDrag.exec) blocks QTimer
         self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
         self.late = 0.0                 # the watch's typical wait for the GIL (_cpu_use)
         self._stop = threading.Event()
@@ -93,7 +95,21 @@ class HangWatch(QObject):
         """Seconds since the window last beat, on this watch's own (awake) clock. Read
         `beat` only through this: time.monotonic() - beat was the PC's whole sleep time
         since it booted, and every unclean exit after a sleep looked frozen."""
+        if self._paused:
+            return 0.0
         return max(0.0, self._clock() - self.beat)
+
+    @contextmanager
+    def pause(self):
+        """Pause freeze detection while a native modal loop blocks Qt's event loop
+        (on Windows, QDrag.exec() runs OLE DoDragDrop, which stops QTimer from beating
+        for the whole drag)."""
+        self._paused += 1
+        try:
+            yield
+        finally:
+            self.beat = self._clock()
+            self._paused = max(0, self._paused - 1)
 
     def stop(self):
         self._stop.set()
@@ -108,6 +124,9 @@ class HangWatch(QObject):
             cpu_now = time.process_time()
             gap, used = now - woke, cpu_now - cpu
             woke, cpu = now, cpu_now
+            if self._paused:
+                reported = False
+                continue
             held = gap >= self.hang_s   # this thread was stuck as long
             stuck = now - self.beat
             if stuck < self.hang_s:
@@ -239,6 +258,21 @@ class HangWatch(QObject):
 
 HELD_WAIT_S = 0.001   # held_wait_late's wait: short, as it keeps Python's lock meanwhile
 _held: list = []      # [the timer's handle, kernel32 that keeps the lock] once made
+
+
+@contextmanager
+def paused():
+    """Pause the active app's HangWatch, if one is running (no-op otherwise).
+
+    Wrap native modal loops that block Qt's event loop on Windows — notably
+    QDrag.exec() (OLE DoDragDrop), which prevents QTimer from firing until the drag ends."""
+    app = QCoreApplication.instance()
+    hw = getattr(app, "hangwatch", None) if app is not None else None
+    if hw is None:
+        yield
+        return
+    with hw.pause():
+        yield
 
 
 def held_wait_late() -> float | None:
