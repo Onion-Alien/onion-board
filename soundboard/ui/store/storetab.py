@@ -18,7 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QApplication, QComboBox, QGraphicsOpacityEffect, QGridLayout,
+from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMenu, QProgressBar, QPushButton,
                                QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 
@@ -45,12 +45,10 @@ PREVIEW = "__store_preview"   # the store's "hear it first" voice (headphones on
 SEARCH_WAIT_MS = 400          # typing pauses this long before the store is searched
 LINK_TICK_MS = 250            # how often the cards look at what the player is doing
 KEEP_S = 300                  # a list (and the categories) shown again this long without asking
-LOADING_OPACITY = 0.45        # the cards shown while the next list loads
 # a list's cards are made a few at a time, the window answering between them: 50 at once held
 # it for over a second on a slower PC. This many or fewer are quick enough to make at once
 CARDS_AT_ONCE = 6
 CARDS_SLICE_S = 0.012         # how long one go at making cards runs
-CARDS_FADE_S = 0.1            # the cards shown only fade if the next list takes longer than this
 
 
 @dataclass
@@ -793,7 +791,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if self._off:
             self._serial += 1   # a list still on its way would say "Couldn't open" over this
             busy.set_busy(self.btn_more, False)
-            self._fade(False)
             self._clear()
             self._say("offline", _("The store is off"), net.off_message(store.FEATURE),
                       _("Privacy && security settings"), self._open_privacy)
@@ -817,11 +814,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         source = self._source
         install, voices, kind = self.install(), self._mode == "voices", self._kind
         if replace:
-            # the cards shown stay, faded, until the new ones come: the whole list going
-            # to "Loading" and back flashed on every category picked
-            if self._rows and self.stack.currentWidget() is self.list_area:
-                self._fade(True)
-            else:
+            # the cards shown stay as they are until the new ones take their place: the
+            # whole list going to "Loading" and back flashed on every category picked,
+            # and greying them out flashed on every filter clicked
+            if not (self._rows and self.stack.currentWidget() is self.list_area):
                 self._say_loading()
             if not self._have_cats and not voices:
                 self._fetch_cats()
@@ -852,7 +848,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._share_look()
         if found is None:
             busy.set_busy(self.btn_more, False)
-            self._fade(False)
             if replace and down:
                 usage.used("store-maintenance" if down.back else "store-down")
                 self._clear()
@@ -909,8 +904,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             return
         if self.msg_bar.isVisibleTo(self.message):
             self.msg_bar.setValue(len(new.made))
-        if self._rows and time.monotonic() - new.began >= CARDS_FADE_S:
-            self._fade(True)
         QTimer.singleShot(0, self, lambda: self._make_cards(new))
 
     def _drop_new_cards(self):
@@ -925,7 +918,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._new_cards = None
         self.msg_bar.hide()
         busy.set_busy(self.btn_more, False)
-        self._fade(False)
         # (Show more keeps what the cards shown measured, if that's known still)
         had = None if new.replace else self._need
         known = new.replace or had is not None
@@ -990,17 +982,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             # empty list's height until the scroll area caught up)
             QApplication.sendEvent(self.list_area, QEvent(QEvent.Type.LayoutRequest))
             body.activate()
-
-    def _fade(self, on: bool):
-        """The cards faded while the next list loads (or back)."""
-        if on == (self.list_area.graphicsEffect() is not None):
-            return
-        if on:
-            fx = QGraphicsOpacityEffect(self.list_area)
-            fx.setOpacity(LOADING_OPACITY)
-            self.list_area.setGraphicsEffect(fx)
-        else:
-            self.list_area.setGraphicsEffect(None)   # pyright: ignore[reportArgumentType] - None takes it off (Qt allows it)
 
     def _to_top(self):
         """(Where the list is now is where _hold_rows keeps it from here on.)"""
