@@ -17,10 +17,10 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QApplication, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout,
-                               QLabel, QLineEdit, QMenu, QProgressBar, QPushButton, QScrollArea,
-                               QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtWidgets import (QApplication, QComboBox, QGraphicsOpacityEffect, QGridLayout,
+                               QHBoxLayout, QLabel, QLineEdit, QMenu, QProgressBar, QPushButton,
+                               QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 
 from soundboard.core import achievements, usage
 from soundboard.ui.kit import wheelguard
@@ -64,6 +64,16 @@ class _NewCards:
     made: list = field(default_factory=list)
     need: tuple[int, int] = (0, 0)   # (StoreFit._card_need), the widest so far
     began: float = field(default_factory=time.monotonic)
+
+
+class _CatCombo(CutCombo):
+    """The category dropdown: it asks for at least `hint_w`, so it keeps one width for
+    the sounds' categories and the voices' kinds (the search beside it shifted)."""
+    hint_w = 0
+
+    def sizeHint(self) -> QSize:
+        s = super().sizeHint()
+        return QSize(max(s.width(), self.hint_w), s.height())
 
 
 class StoreTab(StoreFit, StorePlay, QWidget):
@@ -179,6 +189,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.history.setToolTip(self.history.text())
         self.history.setAccessibleName(self.history.text())
         icons.set_icon(self.history, "history")
+        # (hidden for Voices, its room kept: the tagline never rewraps on the switch)
+        keep = self.history.sizePolicy()
+        keep.setRetainSizeWhenHidden(True)
+        self.history.setSizePolicy(keep)
         self.history.clicked.connect(self._show_history)
         top.addWidget(self.history)
         hv.addLayout(top)
@@ -212,7 +226,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._search_wait.timeout.connect(self.reload)
         self.search.textChanged.connect(lambda _t: self._search_wait.start())
         # the sounds' categories (or the voices' kinds), each with how many
-        self.cat_pick = CutCombo()
+        self.cat_pick = _CatCombo()
         self.cat_pick.setAccessibleName(_("Category"))
         self.cat_pick.setToolTip(_("Category"))
         self.cat_pick.setPlaceholderText(_("All categories"))   # every sound, by Added
@@ -287,6 +301,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # Tab goes straight to the cards' buttons
         scroll.viewport().installEventFilter(self)   # resized: the columns line up again
+        # (shown or hidden: its room is kept, so the cards never change width, _bar_room)
+        scroll.verticalScrollBar().installEventFilter(self)
         body = QWidget()
         self._list = QVBoxLayout(body)
         self._list.setContentsMargins(0, 0, LIST_GAP, 0)   # cards end before the scroll bar
@@ -396,8 +412,13 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
     def eventFilter(self, obj, e):
         if e.type() == QEvent.Type.Resize and obj is self.list_area.viewport():
+            self._keep_bar_room()
             self._fit_columns()
             self._hold_rows()
+        elif (e.type() in (QEvent.Type.Show, QEvent.Type.Hide)
+              and obj is self.list_area.verticalScrollBar()):
+            self._keep_bar_room()
+            self._fit_columns()
         return super().eventFilter(obj, e)
 
     def showEvent(self, e):
@@ -558,7 +579,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             self.mode_btns[self._mode].setChecked(True)
         voices = self._mode == "voices"
         self._share_look()
-        self.filters.setVisible(not voices)
+        # (the row stays, with its order: only the sounds' own chips go, so the list
+        # never jumps up or down on the switch)
+        for chip in self.sources.values():
+            chip.setVisible(not voices)
         self.history.setVisible(not voices)
         self.search.setPlaceholderText(_("Search the voices") if voices
                                        else _("Search sounds"))
@@ -591,12 +615,27 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         names = [i for _k, _t, i in items]
         icons.set_item_icons(self.cat_pick, names)
         self._show_picked(self._kind if self._mode == "voices" else self._cat)
+        self._hold_cat_width(texts=[t for _k, t, _i in items])
         wheelguard.snug_combo(self.cat_pick)
         # the list as wide as its longest name (+ padding and scroll bar), never cut off
         view = self.cat_pick.view()
         view.setMinimumWidth(view.sizeHintForColumn(0) + 40)
         if self._one_row is not None:   # (its width changed: still room for one row?)
             self._fit_toolbar()
+
+    def _hold_cat_width(self, texts: list[str]):
+        """The dropdown never narrower than it has been, nor than the voices' kinds
+        need: switching Sounds / Voices or a category, the toolbar stays put."""
+        cb = self.cat_pick
+        assert isinstance(cb, _CatCombo)
+        fm = cb.fontMetrics()
+        mine = max(fm.horizontalAdvance(t) for t in texts)
+        more = 0
+        if self.voices is not None:
+            from soundboard.ui.store.storevoices import kind_chips
+            more = max(fm.horizontalAdvance(t) for _k, t in kind_chips()) - mine
+        cb.hint_w = max(cb.hint_w, QComboBox.sizeHint(cb).width() + max(0, more))
+        cb.updateGeometry()
 
     def _fetch_cats(self, fresh: bool = False):
         kept = self._kept_cats
