@@ -292,6 +292,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         self.language_voices: list[dict] = []   # set_language_voices
         self.speaking = ""       # the language a language voice speaks now
         mt = self.make_tile = VoiceTile(_("Make your own voice"))
+        mt.library_card()
         mt.setCheckable(False)
         mt.star.hide()
         icons.set_icon(mt, "plus", "muted", size=TILE_ART, gap=False)   # (follows the theme)
@@ -299,7 +300,7 @@ class AiVoicePanel(AiVoiceCards, AiVoiceMine, AiVoiceRun, QWidget):
         mt.setIconSize(QSize(TILE_ART, TILE_ART))
         mt.setCursor(Qt.CursorShape.PointingHandCursor)
         mt.clicked.connect(lambda: self.edit(None))
-        rv.addLayout(self._tile_grid)
+        self.bar.add_library(rv, self._tile_grid, lambda: self._fit_width(self.width()))
         rv.addWidget(self.no_favs)
         rv.addWidget(self.no_match)
         self.undo_bar = UndoBar(_("Bring the voice back"))

@@ -227,13 +227,13 @@ class VoiceFxTiles(_Base):
             out[LAYERS] = copy.deepcopy(fx[LAYERS])
         return out
 
-    def hear(self, name: str):
+    def hear(self, name: str, draft: dict | None = None):
         """Hear it: a short line in the voice `name`, in your headphones only. Made off
         the UI thread (the first one asks Windows' speech voice for the line)."""
         if self.play_sample is None or self._hearing:
             return
         usage.used("voice-hear")
-        effects = self.effects_of(name)
+        effects = self.effects_of(name) if draft is None else draft
         kinds = voicefx.downloads(effects)
         self._hearing = True
         self.btn_sample.setText(MAKING)
@@ -289,6 +289,10 @@ class VoiceFxTiles(_Base):
         b = VoiceTile(title)
         if self._detailed:
             b.set_detailed(True)
+        b.library_card(name != CUSTOM)
+        if name != CUSTOM:
+            b.sample.connect(lambda: self.hear(name))
+            b.tune.connect(lambda: self.bar.tune.emit(name))
         if pic is not None:
             b.setIcon(pic)
             b.setProperty("art", True)
