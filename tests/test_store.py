@@ -388,7 +388,7 @@ def test_bun_kicks_back_then_out_then_rests():
 def test_switched_off_contacts_nobody(qapp, fake, monkeypatch):
     monkeypatch.setattr(net, "allowed", lambda f: f != store.FEATURE)
     t = _tab(qapp, [], [])
-    assert _wait(qapp, lambda: t.stack.currentWidget() is t.message)
+    assert _wait(qapp, lambda: t.message.isVisibleTo(t))
     assert not fake.calls and "off" in t.msg_title.text().lower()
     t.shutdown()
 
@@ -699,7 +699,8 @@ def test_community_uploads_lists_the_stores_own_sounds(qapp, fake):
     assert pick.count() == 2 and pick.itemText(1) == "Games (3)"
     t.highlights.all.click()
     assert _wait(qapp, lambda: "source=members" in fake.calls[-1][1])
-    assert not t.highlights.isVisible()
+    # (it stays over every list, so the cards under it never jump)
+    assert t.highlights.isVisible()
     t.set_cat("games")
     t.set_sort("new")
     t.sources["links"].click()
@@ -1052,7 +1053,7 @@ def test_a_long_list_comes_a_few_cards_at_a_time_behind_the_loading_page(qapp, f
     t._on_listed(t._serial, (True, found, False, None), False, "")
     # back from the call with a card made: the loading page up, its bar on its way
     assert not t._rows and len(t._new_cards.made) == 1
-    assert t.stack.currentWidget() is t.message and t.msg_bar.isVisibleTo(t.message)
+    assert t.message.isVisibleTo(t) and t.msg_bar.isVisibleTo(t.message)
     assert t.msg_bar.maximum() == 30
     qapp.processEvents()
     assert t.msg_bar.value() >= 1

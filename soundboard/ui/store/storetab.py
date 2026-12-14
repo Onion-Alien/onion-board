@@ -358,7 +358,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         mv.addLayout(br)
         mv.addStretch(2)
         self._msg_do: Callable[[], object] | None = None
-        self.stack.addWidget(self.message)
+        # in the list, under the members' strip, in the cards' place: loading, nothing
+        # found or switched off, the strip and the list's top stay where they are
+        self.message.hide()
+        self._list.insertWidget(1, self.message)
         # the list couldn't be had (the store's down, no connection): sad Bun says so
         from soundboard.ui.kit import oops
         self.oops = oops.OopsPanel()
@@ -417,6 +420,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if e.type() == QEvent.Type.Resize and obj is self.list_area.viewport():
             self._keep_bar_room()
             self._fit_columns()
+            self._fit_message()
             self._hold_rows()
         elif (e.type() in (QEvent.Type.Show, QEvent.Type.Hide)
               and obj is self.list_area.verticalScrollBar()):
@@ -481,7 +485,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if not self._have_cats and self._mode == "sounds":
             self._on_cats((got.cats, got.total))
         # opened before it came, the list still loading or couldn't be had: it's here now
-        if (self._loaded and self.stack.currentWidget() is not self.list_area
+        if (self._loaded and not self._rows
                 and self._new_cards is None and self._from_catalog() is not None):
             self.reload()
 
@@ -528,10 +532,21 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             return
         Submissions(self.install(), self).show()
 
+    def show_members(self):
+        """The strip's All: every member upload (from Voices too)."""
+        if self._mode != "sounds":
+            self.set_mode("sounds")
+        self.set_source("members")
+
     def _update_highlights(self, fresh: bool = False):
-        visible = (self._mode == "sounds" and not self._source and not self._cat
-                   and not self.search.text().strip() and net.allowed(store.FEATURE))
-        self.highlights.setVisible(visible and bool(self.highlights.rows))
+        """The members' strip, the same over every list (each source, order, category,
+        search, and Voices): hidden there, the cards below jumped up and back on every
+        click. Its room is kept until the store says what's new; it goes only when
+        there's nothing, or the store is off."""
+        visible = net.allowed(store.FEATURE)
+        h = self.highlights
+        h.setVisible(visible and (bool(h.rows) or not h.answered))
+        self._fit_message()
         if not visible or self._fetching_highlights:
             return
         if not fresh and time.monotonic() < self._highlights_until:
@@ -692,7 +707,20 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.msg_btn.setVisible(bool(button))
         self.msg_bar.hide()
         self._msg_do = do
-        self.stack.setCurrentWidget(self.message)
+        self.btn_more.hide()
+        self.message.show()
+        self._fit_message()
+        self.stack.setCurrentWidget(self.list_area)
+        self.list_area.verticalScrollBar().setValue(0)
+
+    def _fit_message(self):
+        """The message as tall as the list's room under the strip: in its middle."""
+        if self.message.isHidden():
+            return
+        h = self.list_area.viewport().height()
+        if not self.highlights.isHidden():
+            h -= self.highlights.sizeHint().height() + CARD_GAP
+        self.message.setMinimumHeight(max(self.message.sizeHint().height(), h - 2))
 
     def _say_loading(self):
         """The page while the store loads: the bar runs until it's known how much is left
@@ -917,6 +945,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.bun.sad = 0.0
         self.failed = False
         self._fit_buns()
+        self.message.hide()
         self.stack.setCurrentWidget(self.list_area)
         if known:
             self._need = (max(had[0], new.need[0]), max(had[1], new.need[1])) if had else new.need

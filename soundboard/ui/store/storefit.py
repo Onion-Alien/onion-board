@@ -122,6 +122,7 @@ class StoreFit(_Base):
         right = LIST_GAP + self._bar_room()
         if lay is not None and lay.contentsMargins().right() != right:
             lay.setContentsMargins(0, 0, right, 0)
+            lay.activate()   # (now: a frame drew the list wider for a moment)
 
     def _modes_w(self) -> int:
         return self.modes_box.sizeHint().width() * (not self.modes_box.isHidden())

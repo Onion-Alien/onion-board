@@ -5,7 +5,7 @@ import threading
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
-                               QSizePolicy, QVBoxLayout)
+                               QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.core.trash import ago
 from soundboard.i18n import _
@@ -17,6 +17,8 @@ from soundboard.ui.sounds.ytlabels import ClampLabel
 from soundboard.ui.store.storerow import BTN_H, GAP, ICON_W, SoundRow, cover_pixmap
 from soundboard.ui.store.storeshare import error_text
 
+COVER = 84   # a highlight's cover (the strip's height: its cards' margins and this)
+
 
 class Highlight(SoundRow):
     """Keep the same playback and Add actions as the grid, with room for the cover."""
@@ -26,7 +28,8 @@ class Highlight(SoundRow):
         box.setContentsMargins(12, 10, 12, 10)
         box.setSpacing(12)
         image = QLabel()
-        image.setPixmap(cover_pixmap(self.sound.cover or sum(map(ord, self.sound.id)) % 10 + 1, 84))
+        image.setPixmap(cover_pixmap(self.sound.cover or sum(map(ord, self.sound.id)) % 10 + 1,
+                                     COVER))
         box.addWidget(image)
         words = QVBoxLayout()
         words.setSpacing(3)
@@ -68,14 +71,22 @@ class Highlights(QFrame):
         self.all.setToolTip(_("Community uploads"))
         self.all.setAccessibleName(_("Community uploads"))
         icons.set_icon(self.all, "upload")
-        self.all.clicked.connect(lambda: tab.set_source("members"))
+        self.all.clicked.connect(tab.show_members)
         header.addWidget(self.all)
         box.addLayout(header)
-        self.cards = QHBoxLayout()
-        box.addLayout(self.cards)
+        # (as tall before its cards come as with them: the list below never moves)
+        body = QWidget()
+        body.setMinimumHeight(COVER + 22)   # (a card: its cover, margins and frame)
+        self.cards = QHBoxLayout(body)
+        self.cards.setContentsMargins(0, 0, 0, 0)
+        box.addWidget(body)
+        self.answered = False   # the store said what's new (until then, its room is kept)
+        # never squeezed by a long list under it (its cards' covers were cut by 2 px)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.hide()
 
     def fill(self, sounds):
+        self.answered = True
         for r in self.rows:
             if r is self.tab._playing:
                 self.tab._stop_preview()
