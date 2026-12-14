@@ -40,6 +40,7 @@ from soundboard.i18n import _
 log = logging.getLogger(__name__)
 
 PLAY_ID = "__link__"   # the engine voice of Play once
+PREVIEW_ID = "__link__:preview"   # ...and of Preview: your headphones only
 MAX_QUEUED = 30        # Adds of other links waiting their turn (Plays always queue)
 
 
@@ -95,6 +96,8 @@ class LinkBar(QFrame):
         # (url, int16 audio, gain) of the last add: Play after it is instant. Dropped with
         # the link, like _got: a 15-minute song is ~170 MB
         self._kept = None
+        self._preview_urls: set[str] = set()   # Plays that are Previews (preview_once)
+        self.previewing = ""          # the link whose Preview is playing
         self._queued = ""             # "add" / "play" asked for while another download ran
         # ...on that running link (url, title, seconds): another card clicked or a search
         # typed meanwhile doesn't drop it, it runs once that download is over
@@ -267,6 +270,22 @@ class LinkBar(QFrame):
     def play_once(self) -> bool:
         if not self.url:
             return False
+        self._preview_urls.discard(self.url)
+        return self._fetch_play()
+
+    def preview_once(self) -> bool:
+        """Play it to your headphones only, so you can hear it before you Play or Add
+        it. It downloads like Play; pressed again while it plays, it stops."""
+        if not self.url:
+            return False
+        self._preview_urls.add(self.url)
+        return self._fetch_play()
+
+    def stop_preview(self):
+        self.engine.stop(PREVIEW_ID)
+        self.previewing = ""
+
+    def _fetch_play(self) -> bool:
         # If already downloading this exact sound for play, don't restart
         if self._busy == "play" and self._busy_url == self.url:
             return True
@@ -498,6 +517,9 @@ class LinkBar(QFrame):
         title = self.title if title is None else title
         gain = gain if self.cfg.level_volumes else 1.0
         url = url or self.url
+        if url in self._preview_urls:   # a Preview: to you, now, never queued after a Play
+            self._preview_urls.discard(url)
+            return self._start_preview(data, gain, title, url)
         if url == self._now:   # (play_now) it takes the player's place at once
             solo, self._now, self._now_solo = self._now_solo, "", False
             return self._start_playing(data, gain, title, url, solo)
@@ -562,6 +584,15 @@ class LinkBar(QFrame):
         elif i < len(self._up_next):
             del self._up_next[i]
         self.up_next_changed.emit(self.up_next())
+
+    def _start_preview(self, data, gain: float, title: str, url: str) -> bool:
+        v = self.engine.play(PREVIEW_ID, data, gain, mode="restart", preview=True)
+        if v is None:
+            busy.toast(self, html.escape(_("No audio device is open, pick one in Setup.")),
+                       "warn")
+            return False
+        self.previewing = url   # its card's button turns into Stop (tickcontrol)
+        return True
 
     def _start_playing(self, data, gain: float, title: str, url: str,
                        solo: bool = False) -> bool:

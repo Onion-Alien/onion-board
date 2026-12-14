@@ -5781,5 +5781,9 @@
   "Open Audio": "오디오 열기",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "설정 → 저장 공간에서 사운드를 다른 드라이브나 동기화 폴더로 옮길 수 있어요. 폴더별로 나누거나 한 곳에 모을 수 있어요.",
   "Preview a sound before others hear it": "다른 사람이 듣기 전에 사운드 미리 듣기",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "사운드를 오른쪽 클릭하고 오디오를 열면 나와 다른 사람에게 각각 다른 볼륨을 줄 수 있어요. 통화에 틀기 전에 나만 미리 듣기를 고를 수도 있어요."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "사운드를 오른쪽 클릭하고 오디오를 열면 나와 다른 사람에게 각각 다른 볼륨을 줄 수 있어요. 통화에 틀기 전에 나만 미리 듣기를 고를 수도 있어요.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "복사본 대신 편집 내용이 사운드 파일을 MP3로 바꾸고, 패드는 효과 없이 재생합니다. 이전 파일은 휴지통으로 이동합니다.",
+  "Save over the original as MP3": "원본에 MP3로 덮어쓰기",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}”에 MP3로 덮어썼습니다. 이전 파일은 휴지통에 있습니다.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows가 이전 파일을 휴지통으로 옮기지 못해 바꾸지 않았습니다."
 }

@@ -18,7 +18,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -170,6 +170,23 @@ class SearchControl(Controller):
         mw.ytresults.mark(item["url"], kind)
         if not (mw.linkbar.play_once() if kind == "play" else mw.linkbar.add()):
             mw.ytresults.mark(item["url"], kind, False)
+
+    def _preview(self, r):
+        """A result card's Preview: its audio to your headphones only (a pad already
+        made from it previews as a pad does)."""
+        mw = self.mw
+        pad = self._pad_for_link(r.url)
+        if pad is not None:
+            mw.playctl.preview_pad(pad, stop=mw.playctl.previewing_pad(pad))
+            return
+        if r.url == mw.linkbar.previewing and mw.engine.state(LINK_PREVIEW_ID) is not None:
+            mw.linkbar.stop_preview()   # pressed again while it plays: Stop listening
+            mw.ytresults.show_preview("")
+            return
+        mw.linkbar.open(r.url, r.title, r.seconds)
+        mw.ytresults.mark(r.url, "preview")
+        if not mw.linkbar.preview_once():
+            mw.ytresults.mark(r.url, "preview", False)
 
     def _from_youtube(self, r, play: bool):
         mw = self.mw

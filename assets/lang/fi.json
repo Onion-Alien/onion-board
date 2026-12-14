@@ -5898,5 +5898,9 @@
   "Open Audio": "Avaa Ääni",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Asetukset → Tallennustila voi siirtää äänesi toiselle asemalle tai synkronoituun kansioon, kansioihin lajiteltuina tai kaikki yhteen.",
   "Preview a sound before others hear it": "Kuuntele ääni ennen kuin muut kuulevat sen",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Napsauta ääntä hiiren oikealla ja avaa Ääni, niin voit antaa sille oman äänenvoimakkuuden itsellesi ja muille, tai valitse Kuuntele itse ennen kuin soitat sen puheluun."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Napsauta ääntä hiiren oikealla ja avaa Ääni, niin voit antaa sille oman äänenvoimakkuuden itsellesi ja muille, tai valitse Kuuntele itse ennen kuin soitat sen puheluun.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Kopion sijaan muokkaus korvaa äänen tiedoston MP3:na, ja painike soittaa sen ilman efektejä. Vanha tiedosto siirtyy Roskakoriin.",
+  "Save over the original as MP3": "Tallenna alkuperäisen päälle MP3:na",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Tallennettu tiedoston ”{name}” päälle MP3:na. Vanha tiedosto on Roskakorissa.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ei siirtänyt vanhaa tiedostoa Roskakoriin, joten sitä ei korvattu."
 }

@@ -408,6 +408,8 @@ class SoundMeta:
 class Config:
     copy_local_sounds: bool = True   # new local imports get their own copy (False: a link)
     save_edits_on_disk: bool = False
+    # ...over the sound's own file, as an MP3 the pad then plays with no effects on
+    save_edits_over_original: bool = False
     asked_save_edits: bool = False
     organize_by_source: bool = True   # new sounds in a folder per source (files.home)
     # with that off, the sources that still get their own folder ("YouTube"...)

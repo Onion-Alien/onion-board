@@ -458,3 +458,18 @@ def test_community_play_stops_the_sounds_playing_as_a_pad_does(qapp):
     eng.now = {"__link__": (0.3, False)}
     bar.play_audio(data, 1.0, "Horn 2", "community:def", now=False)   # its Play next waits
     assert bar.up_next() == ["Horn 2"] and len(eng.modes) == 2
+
+
+def test_preview_plays_to_headphones_only_even_while_a_play_is_playing(qapp, tmp_path):
+    """A search card's Preview: the download plays to you alone, at once, never
+    queued behind a Play like another Play would be (Up next)."""
+    bar, eng = _bar()
+    data = np.zeros((480, 2), np.int16)
+    eng.now = {"__link__": (0.3, False)}   # a Play is playing
+    bar._busy = "play"
+    bar._preview_urls.add(URL)
+    bar._on_msg("play", URL, (tmp_path / "a.wav", data, 1.0))
+    assert eng.played == [("__link__:preview", 480, 1.0)] and bar.up_next() == []
+    assert bar.previewing == URL
+    bar.play_once()                       # Play on it afterwards: a real Play again
+    assert len(bar.up_next()) == 1 and len(eng.played) == 1

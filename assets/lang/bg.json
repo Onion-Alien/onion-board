@@ -5898,5 +5898,9 @@
   "Open Audio": "Отвори Аудио",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Настройки → Съхранение може да премести звуците ти на друг диск или в синхронизирана папка, подредени в папки или всички в една.",
   "Preview a sound before others hear it": "Чуй звука, преди да го чуят другите",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Щракни с десен бутон върху звук и отвори Аудио, за да му дадеш собствена сила за теб и за всички останали, или избери Чуй само ти, преди да го пуснеш в разговора."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Щракни с десен бутон върху звук и отвори Аудио, за да му дадеш собствена сила за теб и за всички останали, или избери Чуй само ти, преди да го пуснеш в разговора.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Вместо копие редакцията заменя файла на звука като MP3 и бутонът го пуска без ефекти. Старият файл отива в Кошчето.",
+  "Save over the original as MP3": "Запис върху оригинала като MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Записано върху „{name}“ като MP3. Старият файл е в Кошчето.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не премести стария файл в Кошчето, затова не е заменен."
 }

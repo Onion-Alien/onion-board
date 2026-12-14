@@ -24,7 +24,7 @@ from soundboard.ui.settings import lite
 from soundboard.style.owl import OwlWidget
 from soundboard.ui.bun.bunnywidget import BunnyWidget
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
 from soundboard.ui.window.livedot import set_tab_live
 from soundboard.win import covered
 
@@ -290,6 +290,8 @@ class TickControl(Controller):
             prog, paused = playing.get(LINK_ID, (None, False))
             mw.ytresults.show_now(mw.searchctl._link_url, "" if prog is None else
                                     "paused" if paused else "playing")
+            mw.ytresults.show_preview(mw.linkbar.previewing
+                                      if LINK_PREVIEW_ID in playing else "")
         mw.playctl._update_chips(playing)
         # held at the limiter's ceiling, it never reached the red zone
         mw.out_meter.top_db = CEILING_DB if e.limiter_on else 0.0

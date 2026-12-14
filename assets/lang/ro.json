@@ -6015,5 +6015,9 @@
   "Open Audio": "Deschide Audio",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Setări → Stocare îți poate muta sunetele pe alt disc sau într-un folder sincronizat, sortate în foldere sau toate într-unul.",
   "Preview a sound before others hear it": "Ascultă un sunet înainte să-l audă ceilalți",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Dă clic dreapta pe un sunet și deschide Audio ca să-i dai un volum propriu pentru tine și pentru ceilalți, sau alege Ascultă în privat înainte să-l redai într-un apel."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Dă clic dreapta pe un sunet și deschide Audio ca să-i dai un volum propriu pentru tine și pentru ceilalți, sau alege Ascultă în privat înainte să-l redai într-un apel.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "În loc de o copie, editarea înlocuiește fișierul sunetului cu un MP3, iar butonul îl redă fără efecte. Fișierul vechi ajunge în Coșul de reciclare.",
+  "Save over the original as MP3": "Salvează peste original ca MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Salvat peste „{name}” ca MP3. Fișierul vechi e în Coșul de reciclare.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows nu a mutat fișierul vechi în Coșul de reciclare, așa că nu a fost înlocuit."
 }

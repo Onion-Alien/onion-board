@@ -6015,5 +6015,9 @@
   "Open Audio": "Otevřít Zvuk",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Nastavení → Úložiště umí přesunout tvé zvuky na jiný disk nebo do synchronizované složky, roztříděné do složek nebo všechny v jedné.",
   "Preview a sound before others hear it": "Poslechni si zvuk dřív, než ho uslyší ostatní",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klikni pravým tlačítkem na zvuk a otevři Zvuk, kde mu nastavíš vlastní hlasitost pro sebe i pro ostatní, nebo zvol Poslechnout soukromě, než ho pustíš do hovoru."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klikni pravým tlačítkem na zvuk a otevři Zvuk, kde mu nastavíš vlastní hlasitost pro sebe i pro ostatní, nebo zvol Poslechnout soukromě, než ho pustíš do hovoru.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Místo kopie úprava nahradí soubor zvuku jako MP3 a tlačítko ho přehraje bez efektů. Starý soubor jde do Koše.",
+  "Save over the original as MP3": "Uložit přes originál jako MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Uloženo přes „{name}“ jako MP3. Starý soubor je v Koši.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows nepřesunul starý soubor do Koše, takže nebyl nahrazen."
 }
