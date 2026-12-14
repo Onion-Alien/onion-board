@@ -17,10 +17,11 @@ from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
-from PySide6.QtWidgets import (QApplication, QGraphicsOpacityEffect, QGridLayout, QHBoxLayout,
-                               QLabel, QLineEdit, QMenu, QProgressBar, QPushButton, QScrollArea,
-                               QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtCore import QEvent, QPoint, QSize, Qt, QTimer, Signal
+from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout,
+                               QHBoxLayout, QLabel, QLineEdit, QMenu, QProgressBar, QPushButton,
+                               QScrollArea, QStackedWidget, QStyle, QStyleOptionComboBox,
+                               QVBoxLayout, QWidget)
 
 from soundboard.core import achievements, usage
 from soundboard.ui.kit import wheelguard
@@ -44,13 +45,12 @@ log = logging.getLogger(__name__)
 PREVIEW = "__store_preview"   # the store's "hear it first" voice (headphones only)
 SEARCH_WAIT_MS = 400          # typing pauses this long before the store is searched
 LINK_TICK_MS = 250            # how often the cards look at what the player is doing
+SORT_SPARE = 12               # the order box's room past its longest word (fonts differ by PC)
 KEEP_S = 300                  # a list (and the categories) shown again this long without asking
-LOADING_OPACITY = 0.45        # the cards shown while the next list loads
 # a list's cards are made a few at a time, the window answering between them: 50 at once held
 # it for over a second on a slower PC. This many or fewer are quick enough to make at once
 CARDS_AT_ONCE = 6
 CARDS_SLICE_S = 0.012         # how long one go at making cards runs
-CARDS_FADE_S = 0.1            # the cards shown only fade if the next list takes longer than this
 
 
 @dataclass
@@ -64,6 +64,16 @@ class _NewCards:
     made: list = field(default_factory=list)
     need: tuple[int, int] = (0, 0)   # (StoreFit._card_need), the widest so far
     began: float = field(default_factory=time.monotonic)
+
+
+class _CatCombo(CutCombo):
+    """The category dropdown: it asks for at least `hint_w`, so it keeps one width for
+    the sounds' categories and the voices' kinds (the search beside it shifted)."""
+    hint_w = 0
+
+    def sizeHint(self) -> QSize:
+        s = super().sizeHint()
+        return QSize(max(s.width(), self.hint_w), s.height())
 
 
 class StoreTab(StoreFit, StorePlay, QWidget):
@@ -179,6 +189,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.history.setToolTip(self.history.text())
         self.history.setAccessibleName(self.history.text())
         icons.set_icon(self.history, "history")
+        # (hidden for Voices, its room kept: the tagline never rewraps on the switch)
+        keep = self.history.sizePolicy()
+        keep.setRetainSizeWhenHidden(True)
+        self.history.setSizePolicy(keep)
         self.history.clicked.connect(self._show_history)
         top.addWidget(self.history)
         hv.addLayout(top)
@@ -198,7 +212,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 b.setAutoExclusive(True)
                 b.setChecked(key == "sounds")
                 icons.set_icon(b, icon, "text", "on_accent")
-                b.clicked.connect(lambda _c=False, k=key: self.set_mode(k))
+                b.clicked.connect(lambda _c=False, k=key: self._mode_clicked(k))
                 modes.addWidget(b)
                 self.mode_btns[key] = b
         else:
@@ -212,7 +226,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._search_wait.timeout.connect(self.reload)
         self.search.textChanged.connect(lambda _t: self._search_wait.start())
         # the sounds' categories (or the voices' kinds), each with how many
-        self.cat_pick = CutCombo()
+        self.cat_pick = _CatCombo()
         self.cat_pick.setAccessibleName(_("Category"))
         self.cat_pick.setToolTip(_("Category"))
         self.cat_pick.setPlaceholderText(_("All categories"))   # every sound, by Added
@@ -247,7 +261,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         filters.setContentsMargins(0, 0, 0, 0)
         filters.setSpacing(8)
         self.sources: dict[str, QPushButton] = {}
-        for key, label, icon in (("", _("All sounds"), ""),
+        for key, label, icon in (("", _("All sounds"), storelook.ALL_ICON),
                                  ("members", _("Community uploads"), "upload"),
                                  ("links", _("Links"), "link")):
             btn = QPushButton(label)
@@ -258,9 +272,11 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             btn.setCheckable(True)
             btn.setAutoExclusive(True)
             btn.setChecked(not key)
-            if icon:   # (All has none: the Sounds tab above already has that picture)
-                icons.set_icon(btn, icon, "text", "on_accent")
-            btn.clicked.connect(lambda checked=False, k=key: self.set_source(k))
+            icons.set_icon(btn, icon, "text", "on_accent")
+            btn.clicked.connect(lambda checked=False, k=key: self._source_clicked(k))
+            keep = btn.sizePolicy()   # (hidden for Voices, its room kept: the order stays)
+            keep.setRetainSizeWhenHidden(True)
+            btn.setSizePolicy(keep)
             filters.addWidget(btn)
             self.sources[key] = btn
         filters.addStretch()
@@ -287,6 +303,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # Tab goes straight to the cards' buttons
         scroll.viewport().installEventFilter(self)   # resized: the columns line up again
+        # (shown or hidden: its room is kept, so the cards never change width, _bar_room)
+        scroll.verticalScrollBar().installEventFilter(self)
         body = QWidget()
         self._list = QVBoxLayout(body)
         self._list.setContentsMargins(0, 0, LIST_GAP, 0)   # cards end before the scroll bar
@@ -339,7 +357,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         mv.addLayout(br)
         mv.addStretch(2)
         self._msg_do: Callable[[], object] | None = None
-        self.stack.addWidget(self.message)
+        # in the list, under the members' strip, in the cards' place: loading, nothing
+        # found or switched off, the strip and the list's top stay where they are
+        self.message.hide()
+        self._list.insertWidget(1, self.message)
         # the list couldn't be had (the store's down, no connection): sad Bun says so
         from soundboard.ui.kit import oops
         self.oops = oops.OopsPanel()
@@ -396,8 +417,14 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
     def eventFilter(self, obj, e):
         if e.type() == QEvent.Type.Resize and obj is self.list_area.viewport():
+            self._keep_bar_room()
             self._fit_columns()
+            self._fit_message()
             self._hold_rows()
+        elif (e.type() in (QEvent.Type.Show, QEvent.Type.Hide)
+              and obj is self.list_area.verticalScrollBar()):
+            self._keep_bar_room()
+            self._fit_columns()
         return super().eventFilter(obj, e)
 
     def showEvent(self, e):
@@ -457,7 +484,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if not self._have_cats and self._mode == "sounds":
             self._on_cats((got.cats, got.total))
         # opened before it came, the list still loading or couldn't be had: it's here now
-        if (self._loaded and self.stack.currentWidget() is not self.list_area
+        if (self._loaded and not self._rows
                 and self._new_cards is None and self._from_catalog() is not None):
             self.reload()
 
@@ -481,18 +508,51 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.sources[key].setChecked(True)
         self.reload()
 
+    def _source_clicked(self, key: str):
+        """A chip clicked: the one already shown does nothing (it reloaded the list,
+        fading the cards for nothing)."""
+        if key == self._source:
+            self.sources[key].setChecked(True)
+            return
+        self.set_source(key)
+
+    def _mode_clicked(self, mode: str):
+        if mode == self._mode:
+            self.mode_btns[mode].setChecked(True)
+            return
+        self.set_mode(mode)
+
     def _sort_picked(self, i: int):
         key = self.sort_pick.itemData(i)
+        if key == self._sort:   # (the order already shown: nothing to load)
+            return
         if key != "trending":
             usage.used(f"store-sort-{key}")
         self.set_sort(key)
 
+    def _fit_sort(self):
+        """The order box and its open list wide enough for the longest order whole, with
+        room to spare: sized to the measured words alone, "Most liked" lost its end on
+        PCs whose fonts draw a pixel or two wider."""
+        cb = self.sort_pick
+        opt = QStyleOptionComboBox()
+        cb.initStyleOption(opt)
+        room = cb.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
+                                         QStyle.SubControl.SC_ComboBoxEditField, cb).width()
+        frame = max(0, cb.width() - room)
+        words = max((cb.fontMetrics().horizontalAdvance(cb.itemText(i))
+                     for i in range(cb.count())), default=0)
+        cb.setMinimumWidth(words + cb.iconSize().width() + 4 + frame + SORT_SPARE)
+        view = cb.view()
+        view.setMinimumWidth(view.sizeHintForColumn(0) + 40 + SORT_SPARE)
+
     def _fit_sources(self):
+        self._fit_sort()
         room = self.width() - 28
         space = self.sort_pick.sizeHint().width() + 32
         for button in self.sources.values():
             button.setText(button.toolTip())
-        for key in ("links", "members"):   # (All keeps its words: it has no picture)
+        for key in ("links", "members"):   # (All keeps its words: the shortest, and the default)
             if sum(b.sizeHint().width() for b in self.sources.values()) + space <= room:
                 break
             self.sources[key].setText("")
@@ -504,10 +564,21 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             return
         Submissions(self.install(), self).show()
 
+    def show_members(self):
+        """The strip's All: every member upload (from Voices too)."""
+        if self._mode != "sounds":
+            self.set_mode("sounds")
+        self._source_clicked("members")
+
     def _update_highlights(self, fresh: bool = False):
-        visible = (self._mode == "sounds" and not self._source and not self._cat
-                   and not self.search.text().strip() and net.allowed(store.FEATURE))
-        self.highlights.setVisible(visible and bool(self.highlights.rows))
+        """The members' strip, the same over every list (each source, order, category,
+        search, and Voices): hidden there, the cards below jumped up and back on every
+        click. Its room is kept until the store says what's new; it goes only when
+        there's nothing, or the store is off."""
+        visible = net.allowed(store.FEATURE)
+        h = self.highlights
+        h.setVisible(visible and (bool(h.rows) or not h.answered))
+        self._fit_message()
         if not visible or self._fetching_highlights:
             return
         if not fresh and time.monotonic() < self._highlights_until:
@@ -544,6 +615,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
 
     def _cat_picked(self, i: int):
         key = self.cat_pick.itemData(i) or ""
+        if key == (self._kind if self._mode == "voices" else self._cat):
+            return   # (the one already shown: nothing to load)
         if self._mode == "voices":
             self.set_kind(key)
         else:
@@ -558,7 +631,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             self.mode_btns[self._mode].setChecked(True)
         voices = self._mode == "voices"
         self._share_look()
-        self.filters.setVisible(not voices)
+        # (the row stays, with its order: only the sounds' own chips go, so the list
+        # never jumps up or down on the switch)
+        for chip in self.sources.values():
+            chip.setVisible(not voices)
         self.history.setVisible(not voices)
         self.search.setPlaceholderText(_("Search the voices") if voices
                                        else _("Search sounds"))
@@ -591,12 +667,27 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         names = [i for _k, _t, i in items]
         icons.set_item_icons(self.cat_pick, names)
         self._show_picked(self._kind if self._mode == "voices" else self._cat)
+        self._hold_cat_width(texts=[t for _k, t, _i in items])
         wheelguard.snug_combo(self.cat_pick)
         # the list as wide as its longest name (+ padding and scroll bar), never cut off
         view = self.cat_pick.view()
         view.setMinimumWidth(view.sizeHintForColumn(0) + 40)
         if self._one_row is not None:   # (its width changed: still room for one row?)
             self._fit_toolbar()
+
+    def _hold_cat_width(self, texts: list[str]):
+        """The dropdown never narrower than it has been, nor than the voices' kinds
+        need: switching Sounds / Voices or a category, the toolbar stays put."""
+        cb = self.cat_pick
+        assert isinstance(cb, _CatCombo)
+        fm = cb.fontMetrics()
+        mine = max(fm.horizontalAdvance(t) for t in texts)
+        more = 0
+        if self.voices is not None:
+            from soundboard.ui.store.storevoices import kind_chips
+            more = max(fm.horizontalAdvance(t) for _k, t in kind_chips()) - mine
+        cb.hint_w = max(cb.hint_w, QComboBox.sizeHint(cb).width() + max(0, more))
+        cb.updateGeometry()
 
     def _fetch_cats(self, fresh: bool = False):
         kept = self._kept_cats
@@ -650,7 +741,20 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.msg_btn.setVisible(bool(button))
         self.msg_bar.hide()
         self._msg_do = do
-        self.stack.setCurrentWidget(self.message)
+        self.btn_more.hide()
+        self.message.show()
+        self._fit_message()
+        self.stack.setCurrentWidget(self.list_area)
+        self.list_area.verticalScrollBar().setValue(0)
+
+    def _fit_message(self):
+        """The message as tall as the list's room under the strip: in its middle."""
+        if self.message.isHidden():
+            return
+        h = self.list_area.viewport().height()
+        if not self.highlights.isHidden():
+            h -= self.highlights.sizeHint().height() + CARD_GAP
+        self.message.setMinimumHeight(max(self.message.sizeHint().height(), h - 2))
 
     def _say_loading(self):
         """The page while the store loads: the bar runs until it's known how much is left
@@ -706,7 +810,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         if self._off:
             self._serial += 1   # a list still on its way would say "Couldn't open" over this
             busy.set_busy(self.btn_more, False)
-            self._fade(False)
             self._clear()
             self._say("offline", _("The store is off"), net.off_message(store.FEATURE),
                       _("Privacy && security settings"), self._open_privacy)
@@ -730,11 +833,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         source = self._source
         install, voices, kind = self.install(), self._mode == "voices", self._kind
         if replace:
-            # the cards shown stay, faded, until the new ones come: the whole list going
-            # to "Loading" and back flashed on every category picked
-            if self._rows and self.stack.currentWidget() is self.list_area:
-                self._fade(True)
-            else:
+            # the cards shown stay as they are until the new ones take their place: the
+            # whole list going to "Loading" and back flashed on every category picked,
+            # and greying them out flashed on every filter clicked
+            if not (self._rows and self.stack.currentWidget() is self.list_area):
                 self._say_loading()
             if not self._have_cats and not voices:
                 self._fetch_cats()
@@ -765,7 +867,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._share_look()
         if found is None:
             busy.set_busy(self.btn_more, False)
-            self._fade(False)
             if replace and down:
                 usage.used("store-maintenance" if down.back else "store-down")
                 self._clear()
@@ -822,8 +923,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             return
         if self.msg_bar.isVisibleTo(self.message):
             self.msg_bar.setValue(len(new.made))
-        if self._rows and time.monotonic() - new.began >= CARDS_FADE_S:
-            self._fade(True)
         QTimer.singleShot(0, self, lambda: self._make_cards(new))
 
     def _drop_new_cards(self):
@@ -838,7 +937,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._new_cards = None
         self.msg_bar.hide()
         busy.set_busy(self.btn_more, False)
-        self._fade(False)
         # (Show more keeps what the cards shown measured, if that's known still)
         had = None if new.replace else self._need
         known = new.replace or had is not None
@@ -875,6 +973,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.bun.sad = 0.0
         self.failed = False
         self._fit_buns()
+        self.message.hide()
         self.stack.setCurrentWidget(self.list_area)
         if known:
             self._need = (max(had[0], new.need[0]), max(had[1], new.need[1])) if had else new.need
@@ -902,17 +1001,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             # empty list's height until the scroll area caught up)
             QApplication.sendEvent(self.list_area, QEvent(QEvent.Type.LayoutRequest))
             body.activate()
-
-    def _fade(self, on: bool):
-        """The cards faded while the next list loads (or back)."""
-        if on == (self.list_area.graphicsEffect() is not None):
-            return
-        if on:
-            fx = QGraphicsOpacityEffect(self.list_area)
-            fx.setOpacity(LOADING_OPACITY)
-            self.list_area.setGraphicsEffect(fx)
-        else:
-            self.list_area.setGraphicsEffect(None)   # pyright: ignore[reportArgumentType] - None takes it off (Qt allows it)
 
     def _to_top(self):
         """(Where the list is now is where _hold_rows keeps it from here on.)"""

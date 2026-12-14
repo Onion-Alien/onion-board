@@ -67,7 +67,7 @@ class StoreFit(_Base):
         """One row when the card has room for all of it (and the tab is wide), else two."""
         room = self.width() - 28   # (the banner's side margins)
         parts = self._toolbar_parts()
-        full = self._share_w(self._share_label())
+        full = self._share_full()
         need = sum(full if w is self.btn_share else w.minimumSizeHint().width()
                    if w is self.search else w.sizeHint().width()
                    for w in parts) + 8 * (len(parts) - 1)
@@ -89,6 +89,8 @@ class StoreFit(_Base):
         down = store.is_down()
         self.btn_share.setEnabled(not down)
         self.btn_share.setText(label if self._share_words else "")
+        # as wide for Sounds as for Voices: the search and the category never shift
+        self.btn_share.setMinimumWidth(self._share_full() if self._share_words else 0)
         self.btn_share.setToolTip(store.down_share() if down
                                   else "" if self._share_words else label)
         self.btn_share.setAccessibleName(label)
@@ -104,6 +106,24 @@ class StoreFit(_Base):
         b.setText(was)
         return w
 
+    def _share_full(self) -> int:
+        """The Share button's width with its words, the longer of Sounds' and Voices'."""
+        return max(self._share_w(_("Share a sound")), self._share_w(_("Share a voice")))
+
+    def _bar_room(self) -> int:
+        """The scroll bar's width while it's hidden (0 while it shows): the room kept
+        for it, so a short list's cards are as wide as a long one's."""
+        bar = self.list_area.verticalScrollBar()
+        return 0 if bar.isVisibleTo(self.list_area) else bar.sizeHint().width()
+
+    def _keep_bar_room(self):
+        inner = self.list_area.widget()
+        lay = inner.layout() if inner is not None else None
+        right = LIST_GAP + self._bar_room()
+        if lay is not None and lay.contentsMargins().right() != right:
+            lay.setContentsMargins(0, 0, right, 0)
+            lay.activate()   # (now: a frame drew the list wider for a moment)
+
     def _modes_w(self) -> int:
         return self.modes_box.sizeHint().width() * (not self.modes_box.isHidden())
 
@@ -111,7 +131,7 @@ class StoreFit(_Base):
         """The category dropdown's narrowest: room for the names in _cat_short (the
         default label). Longer categories are elided so the tab can still shrink."""
         cb = self.cat_pick
-        whole = cb.sizeHint().width()
+        whole = QComboBox.sizeHint(cb).width()   # (its words now, not the width it holds)
         names = [cb.itemText(i) for i in range(cb.count())]
         if not self._cat_short or not names:
             return whole
@@ -158,7 +178,7 @@ class StoreFit(_Base):
             return
         if force and not measured:
             self._need = None
-        w = self.list_area.viewport().width() - LIST_GAP
+        w = self.list_area.viewport().width() - LIST_GAP - self._bar_room()
         full, small = self._card_needs()
         compact = w < full
         minimum = SOUND_MIN_W if self._rows[0].line else CARD_MIN_W
@@ -172,7 +192,13 @@ class StoreFit(_Base):
                 self._grid.addWidget(r, i // cols, i % cols)
             for c in range(max(cols, self._grid.columnCount())):
                 self._grid.setColumnStretch(c, 1 if c < cols else 0)
+        # every card as wide as in a full row: a short list (2 cards in 4 columns) got
+        # wider cards, as the empty columns' gaps went to them
+        each = max(1, (w - CARD_GAP * (cols - 1)) // cols)
+        for c in range(max(cols, self._grid.columnCount())):
+            self._grid.setColumnMinimumWidth(c, each if c < cols else 0)
         for r in self._rows:
+            r.setMaximumWidth(each)
             r.compact(compact)
 
     def _card_needs(self) -> tuple[int, int]:
