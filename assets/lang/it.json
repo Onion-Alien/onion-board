@@ -5888,5 +5888,15 @@
   "Sorry it's not for you": "Ci spiace che non faccia per te",
   "Uninstall Onion Board": "Disinstalla Onion Board",
   "Auto push-to-talk is gone": "Il push-to-talk automatico non c'è più",
-  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board non tiene più premuto {key} mentre suona un suono. Se usi il push-to-talk in un gioco o su Discord, tieni premuto tu il tuo tasto mentre suona."
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board non tiene più premuto {key} mentre suona un suono. Se usi il push-to-talk in un gioco o su Discord, tieni premuto tu il tuo tasto mentre suona.",
+  "A cleaner mic, and your sounds where you want them": "Un microfono più pulito e i tuoi suoni dove vuoi",
+  "Clean mic is on for everyone": "Microfono pulito è attivo per tutti",
+  "Clean mic now starts on and takes fans, keyboard clicks and a TV out of your mic. Find it in Settings → Audio.": "Microfono pulito ora parte già attivo e toglie dal tuo microfono ventole, clic della tastiera e la TV. Lo trovi in Impostazioni → Audio.",
+  "Community shows the newest member sounds with filters, and you can pick a mascot cover when you share one.": "Community mostra i suoni più recenti dei membri con dei filtri, e quando ne condividi uno puoi scegliere una copertina con una mascotte.",
+  "Keep your sounds in any folder": "Tieni i tuoi suoni in qualsiasi cartella",
+  "New sounds from members": "Nuovi suoni dai membri",
+  "Open Audio": "Apri Audio",
+  "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Impostazioni → Archiviazione può spostare i tuoi suoni su un altro disco o in una cartella sincronizzata, divisi in cartelle o tutti in una.",
+  "Preview a sound before others hear it": "Ascolta un suono prima che lo sentano gli altri",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Fai clic destro su un suono e apri Audio per dargli un volume tutto suo per te e per gli altri, oppure scegli Ascolta in privato prima di riprodurlo in chiamata."
 }

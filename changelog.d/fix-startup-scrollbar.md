@@ -1,1 +1,0 @@
-- Fixed: Onion Board could fail to start with "Internal C++ object (QScrollBar) already deleted".

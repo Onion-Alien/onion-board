@@ -5888,5 +5888,15 @@
   "Sorry it's not for you": "Synd at det ikke er noe for deg",
   "Uninstall Onion Board": "Avinstaller Onion Board",
   "Auto push-to-talk is gone": "Auto trykk-for-å-snakke er borte",
-  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board holder ikke lenger {key} nede mens en lyd spilles. Bruker du trykk-for-å-snakke i et spill eller Discord, hold inne din egen tast mens den spilles."
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board holder ikke lenger {key} nede mens en lyd spilles. Bruker du trykk-for-å-snakke i et spill eller Discord, hold inne din egen tast mens den spilles.",
+  "A cleaner mic, and your sounds where you want them": "En renere mikrofon, og lydene dine der du vil ha dem",
+  "Clean mic is on for everyone": "Ren mikrofon er på for alle",
+  "Clean mic now starts on and takes fans, keyboard clicks and a TV out of your mic. Find it in Settings → Audio.": "Ren mikrofon starter nå påslått og fjerner vifter, tastaturklikk og TV fra mikrofonen din. Du finner den under Innstillinger → Lyd.",
+  "Community shows the newest member sounds with filters, and you can pick a mascot cover when you share one.": "Fellesskap viser de nyeste lydene fra medlemmer med filtre, og du kan velge et maskotcover når du deler en.",
+  "Keep your sounds in any folder": "Ha lydene dine i hvilken som helst mappe",
+  "New sounds from members": "Nye lyder fra medlemmer",
+  "Open Audio": "Åpne Lyd",
+  "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Innstillinger → Lagring kan flytte lydene dine til en annen disk eller en synkronisert mappe, sortert i mapper eller alle i én.",
+  "Preview a sound before others hear it": "Hør en lyd før andre hører den",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Høyreklikk på en lyd og åpne Lyd for å gi den egen lydstyrke for deg og for alle andre, eller velg Lytt privat før du spiller den i en samtale."
 }

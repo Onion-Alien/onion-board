@@ -35,6 +35,20 @@ def recent() -> tuple[Note, ...]:
     release (tests/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.13.0", _("A cleaner mic, and your sounds where you want them"), (
+            ("voice", _("Clean mic is on for everyone"),
+             _("Clean mic now starts on and takes fans, keyboard clicks and a TV out of your "
+               "mic. Find it in Settings → Audio.")),
+            ("sounds", _("Keep your sounds in any folder"),
+             _("Settings → Storage can move your sounds to another drive or a synced folder, "
+               "sorted into folders or all in one.")),
+            ("play", _("Preview a sound before others hear it"),
+             _("Right-click a sound and open Audio to give it its own volume for you and for "
+               "everyone else, or pick Preview privately before you play it into a call.")),
+            ("star_filled", _("New sounds from members"),
+             _("Community shows the newest member sounds with filters, and you can pick a "
+               "mascot cover when you share one.")),
+        ), "audio", _("Open Audio")),
         Note("2.12.0", _("A faster audio engine and voices of your own"), (
             ("check", _("Fewer cut-outs, less CPU"),
              _("Your sounds, the radio and your mic now run in a new C++ audio engine, so a "

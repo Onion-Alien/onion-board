@@ -5888,5 +5888,15 @@
   "Sorry it's not for you": "Jammer dat het niets voor je is",
   "Uninstall Onion Board": "Onion Board verwijderen",
   "Auto push-to-talk is gone": "Automatische push-to-talk is weg",
-  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board houdt {key} niet meer ingedrukt terwijl een geluid speelt. Gebruik je push-to-talk in een game of Discord, houd dan zelf je toets ingedrukt terwijl het speelt."
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board houdt {key} niet meer ingedrukt terwijl een geluid speelt. Gebruik je push-to-talk in een game of Discord, houd dan zelf je toets ingedrukt terwijl het speelt.",
+  "A cleaner mic, and your sounds where you want them": "Een schonere mic, en je geluiden waar je ze wilt",
+  "Clean mic is on for everyone": "Schone mic staat aan voor iedereen",
+  "Clean mic now starts on and takes fans, keyboard clicks and a TV out of your mic. Find it in Settings → Audio.": "Schone mic start nu aan en haalt ventilatoren, toetsenbordklikken en een tv uit je mic. Je vindt het bij Instellingen → Audio.",
+  "Community shows the newest member sounds with filters, and you can pick a mascot cover when you share one.": "Community toont de nieuwste geluiden van leden met filters, en je kunt een mascotte-hoes kiezen als je er een deelt.",
+  "Keep your sounds in any folder": "Bewaar je geluiden in elke map",
+  "New sounds from members": "Nieuwe geluiden van leden",
+  "Open Audio": "Audio openen",
+  "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Instellingen → Opslag kan je geluiden verplaatsen naar een andere schijf of een gesynchroniseerde map, gesorteerd in mappen of allemaal in één.",
+  "Preview a sound before others hear it": "Hoor een geluid voordat anderen het horen",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klik met rechts op een geluid en open Audio om het een eigen volume voor jou en voor de rest te geven, of kies Privé beluisteren voordat je het in een gesprek afspeelt."
 }

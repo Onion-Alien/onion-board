@@ -5888,5 +5888,15 @@
   "Sorry it's not for you": "माफ़ करें, यह आपके लिए नहीं है",
   "Uninstall Onion Board": "Onion Board अनइंस्टॉल करें",
   "Auto push-to-talk is gone": "ऑटो पुश-टू-टॉक हटा दिया गया है",
-  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "अब Onion Board आवाज़ चलते समय {key} दबाकर नहीं रखता। अगर आप किसी गेम या Discord में पुश-टू-टॉक इस्तेमाल करते हैं, तो आवाज़ चलते समय अपनी key खुद दबाकर रखें।"
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "अब Onion Board आवाज़ चलते समय {key} दबाकर नहीं रखता। अगर आप किसी गेम या Discord में पुश-टू-टॉक इस्तेमाल करते हैं, तो आवाज़ चलते समय अपनी key खुद दबाकर रखें।",
+  "A cleaner mic, and your sounds where you want them": "ज़्यादा साफ़ माइक, और आपके साउंड वहीं जहाँ आप चाहें",
+  "Clean mic is on for everyone": "साफ़ माइक सबके लिए चालू है",
+  "Clean mic now starts on and takes fans, keyboard clicks and a TV out of your mic. Find it in Settings → Audio.": "साफ़ माइक अब चालू होकर शुरू होता है और आपके माइक से पंखे, कीबोर्ड की खटखट और टीवी की आवाज़ हटा देता है। इसे सेटिंग्स → ऑडियो में पाएँ।",
+  "Community shows the newest member sounds with filters, and you can pick a mascot cover when you share one.": "कम्युनिटी मेंबर्स के सबसे नए साउंड फ़िल्टर के साथ दिखाता है, और साउंड शेयर करते समय आप मैस्कट वाला कवर चुन सकते हैं।",
+  "Keep your sounds in any folder": "अपने साउंड किसी भी फ़ोल्डर में रखें",
+  "New sounds from members": "मेंबर्स के नए साउंड",
+  "Open Audio": "ऑडियो खोलें",
+  "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "सेटिंग्स → स्टोरेज आपके साउंड दूसरी ड्राइव या सिंक होने वाले फ़ोल्डर में ले जा सकता है, फ़ोल्डरों में बँटे हुए या सब एक में।",
+  "Preview a sound before others hear it": "दूसरों के सुनने से पहले साउंड सुनें",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "किसी साउंड पर राइट-क्लिक करके ऑडियो खोलें और उसे अपने लिए और बाकी सबके लिए अलग वॉल्यूम दें, या कॉल में चलाने से पहले अकेले सुनें चुनें।"
 }
