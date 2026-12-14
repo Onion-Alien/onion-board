@@ -150,12 +150,16 @@ class SettingsDialog(QDialog, Built):
         if hasattr(mw, "tab_switched"):
             mw.tab_switched.connect(self._tab_switched)
         self.setWindowTitle(_("Settings"))
-        lay = QVBoxLayout(self)
+        lay = QHBoxLayout(self)
         # the main window's body has the side margins and none on top under Settings:
         # the heading rises level with the rail's name (_level_with_rail) and the pages
         # start PAGE_TOP down, where a tab's do
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(12)
+        self.category_title = QLabel()
+        self.category_title.setObjectName("pagetitle")
+        self.category_title.setTextFormat(Qt.TextFormat.PlainText)
+        self.category_title.setWordWrap(True)
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.hk_buttons: dict[str, list[QPushButton]] = {}
@@ -295,6 +299,10 @@ class SettingsDialog(QDialog, Built):
         right = self._right = QVBoxLayout()   # (narrow: the search box on top)
         right.setContentsMargins(0, self.PAGE_TOP, 0, 0)
         right.setSpacing(8)
+        self._heading_row = QHBoxLayout()
+        self.category_title.setMinimumHeight(self.BACK_SIZE)
+        self._heading_row.addWidget(self.category_title)
+        right.addLayout(self._heading_row)
         right.addWidget(self.tabs, 1)
         content = self._content = QHBoxLayout()
         content.setSpacing(16)
@@ -307,7 +315,12 @@ class SettingsDialog(QDialog, Built):
         self.no_match.setWordWrap(True)
         self.no_match.hide()
         right.addWidget(self.no_match, 1)
-        lay.addLayout(content, 1)
+        # Keep the navigation and the controls together on wide displays.
+        body = QWidget()
+        body.setMaximumWidth(1100)
+        content.setContentsMargins(0, 0, 0, 0)
+        body.setLayout(content)
+        lay.addWidget(body, 1)
         self._narrow = False
 
     BAR_SLACK = 8   # px the list may run over before its scroll bar shows
@@ -357,6 +370,8 @@ class SettingsDialog(QDialog, Built):
         if self.counting and not self._search_moves and 0 <= i < len(self._page_keys):
             usage.used(f"settings-page-{self._page_keys[i]}")   # the page's name only
         self.categories.setCurrentRow(i)
+        if i >= 0:
+            self.category_title.setText(self.categories.item(i).data(Qt.ItemDataRole.UserRole + 1))
 
     def _advanced_only(self, w: QWidget, show_when_basic: bool = False,
                        also: Callable[[], bool] | None = None) -> QWidget:
@@ -591,6 +606,7 @@ class SettingsDialog(QDialog, Built):
         self.no_match.setText(_("No settings match “{text}”", text=text.strip()))
         self.no_match.setVisible(nothing)
         self.tabs.setVisible(not nothing)
+        self.category_title.setVisible(not nothing)
         self._fold(bool(words))
         on_hidden = self.categories.item(self.tabs.currentIndex()).isHidden()
         self._search_moves = True   # the search moved it, not a click: not a page opened

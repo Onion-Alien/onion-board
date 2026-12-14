@@ -1407,6 +1407,7 @@ def test_expert_audio_cards_wait_for_show_advanced(window, qapp):  # noqa: F811
         d._apply_search("")
         assert all(c.isHidden() for c in cards)
         more[0].click()
+        assert d.audio_tabs.keys[d.audio_tabs.shown] == "advanced"
         assert d._advanced and all(not c.isHidden() for c in cards) and more[0].isHidden()
     finally:
         d.done(0)

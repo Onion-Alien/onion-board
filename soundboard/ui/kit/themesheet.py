@@ -497,6 +497,8 @@ QPushButton#voicetile[art="true"] { padding:5px 10px 5px 6px; }
 QPushButton#voicetile:hover:!checked { border-color:$border_hi; }
 /* the Voice tab: its row of tabs, the voice changer's picture cards, the picked voice */
 QPushButton#voicetab { border-radius:10px; padding:9px 16px; background:$btn; border:1px solid $border; font-weight:600; font-size:10pt; }
+QDialog#settingspage QPushButton#voicetab { padding:6px 10px; }
+QDialog#settingspage QPushButton#voicetab:!checked:!hover:!focus { background:transparent; border-color:transparent; }
 QFrame#voicetabrule { background:$border; border:none; }
 QWidget#setupsbar { background:transparent; }
 QFrame#setupsstrip { border:1px solid $border; border-radius:10px; background:$bg; }
