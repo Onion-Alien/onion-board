@@ -140,6 +140,19 @@ def fx_sample(effects: dict) -> np.ndarray:
     return _keep(k, _cache[k])
 
 
+def with_effects(data: np.ndarray, effects: dict) -> np.ndarray:
+    """Apply a private edit to an AI sample, leaving the cached voice untouched."""
+    from soundboard import voicefx
+    from soundboard.audio.engine import SR
+    chain = voicefx.VoiceChain()
+    chain.configure({"enabled": True, "effects": effects})
+    y = chain.render(data[:, 0].copy(), SR)
+    peak = float(np.max(np.abs(y))) if len(y) else 0.0
+    if peak > 0.8:
+        y = y * (0.8 / peak)
+    return np.ascontiguousarray(np.stack([y, y], axis=1), np.float32)
+
+
 def make(module: ModuleInfo, voice: dict) -> np.ndarray:
     """The sample in `voice`, ready for engine.play: float32 stereo at 48 kHz, peak
     0.8 at most. Raises PreviewError."""

@@ -315,8 +315,32 @@ class VoiceTile(QToolButton):
         self._show_star()
         self._fit_name(TILE_MIN_W)
 
+    compact = False
+    tools = False
+    sample = Signal()
+    tune = Signal()
+    _pressed_tool = ""
+
+    def library_card(self, tools=False):
+        self.compact = True
+        self.tools = tools
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.updateGeometry()
+
+    def tool_rect(self, tool: str) -> QRect:
+        offset = 2 if tool == "play" else 1
+        return QRect(self.width() - 6 - STAR - offset * 28, (self.height() - 28) // 2, 28, 28)
+
+    def _tool_at(self, pos):
+        if self.tools and self.width() >= 214:
+            for tool in ("play", "sliders"):
+                if self.tool_rect(tool).contains(pos):
+                    return tool
+        return ""
+
     def _star_rect(self) -> QRect:
-        return QRect(self.width() - STAR - 4, 4, STAR, STAR)
+        y = (self.height() - STAR) // 2 if self.compact else 4
+        return QRect(self.width() - STAR - 4, y, STAR, STAR)
 
     def _show_star(self, *_a):
         on = self.star.isChecked()
@@ -346,6 +370,10 @@ class VoiceTile(QToolButton):
                        tip, self.star.click)
 
     def keyPressEvent(self, e):   # noqa: N802 - Qt
+        if self.tools and e.key() == Qt.Key.Key_Return and not e.isAutoRepeat():
+            self.tune.emit()
+            e.accept()
+            return
         if (e.key() == STAR_KEY and not self.star.isHidden() and not e.isAutoRepeat()
                 and not e.modifiers() & ~Qt.KeyboardModifier.KeypadModifier):
             self.star.click()
@@ -386,7 +414,7 @@ class VoiceTile(QToolButton):
                     name=self.title)
         else:
             tip = self._tip or (self.title if self._cut else "")
-            if self.detailed and self._detail_cut:   # its line in full
+            if self.detail and (self.detailed or self.compact) and self._detail_cut:
                 tip = f"{tip or self.title}\n{self.detail}"
         super().setToolTip(tip)
 
@@ -425,11 +453,16 @@ class VoiceTile(QToolButton):
     def _detailed_h(self) -> int:
         """An Advanced card's height: picture, name and the lines its detail takes now
         (a card left room for three, so most had an empty foot)."""
+        if self.compact:
+            lines = self.fontMetrics().height() + QFontMetrics(self._detail_font()).height()
+            return max(50, lines + 14)
         lines = self._lines = len(self._detail_lines(max(self.width(), DETAIL_MIN_W)))
         return (DETAIL_TOP + self.iconSize().height() + 4 + self.fontMetrics().height() + 2
                 + lines * QFontMetrics(self._detail_font()).lineSpacing() + DETAIL_FOOT)
 
     def sizeHint(self):
+        if self.compact:
+            return QSize(148, self._detailed_h())
         s = super().sizeHint()
         return QSize(s.width(), self._detailed_h()) if self.detailed else s
 
@@ -439,7 +472,9 @@ class VoiceTile(QToolButton):
         return QSize(DETAIL_MIN_W, s.height()) if self.detailed else s
 
     def paintEvent(self, e):
-        if not self.detailed:
+        if self.compact:
+            self._paint_library()
+        elif not self.detailed:
             super().paintEvent(e)
         else:
             self._paint_detailed()
@@ -447,6 +482,50 @@ class VoiceTile(QToolButton):
             self._paint_progress(self.progress)
         if not self.star.isHidden():
             self._paint_star()
+
+    def _paint_library(self):
+        from PySide6.QtWidgets import QStyle, QStyleOptionToolButton, QStylePainter
+        p = QStylePainter(self)
+        opt = QStyleOptionToolButton()
+        self.initStyleOption(opt)
+        opt.text, opt.icon = "", QIcon()
+        p.drawComplexControl(QStyle.ComplexControl.CC_ToolButton, opt)
+        h = self.height()
+        p.drawPixmap(QRect(10, (h - 34) // 2, 34, 34), self.icon().pixmap(34, 34))
+        on = self.isChecked()
+        ink = "on_accent" if on else "muted"
+        end = self.width() - 10
+        if not self.star.isHidden():
+            end -= STAR
+        if self.tools and self.width() >= 214:
+            for tool in ("play", "sliders"):
+                rect = self.tool_rect(tool)
+                glyph = icons.pixmap(tool, 16, icons.resolve(ink))
+                p.drawPixmap(rect.adjusted(6, 6, -6, -6), glyph)
+            end = self.tool_rect("play").left() - 4
+        x = 54
+        name = QFont(self.font())
+        name.setPointSizeF(max(name.pointSizeF(), 10))
+        name.setWeight(QFont.Weight.DemiBold)
+        detail = self._detail_font()
+        detail.setPointSizeF(max(detail.pointSizeF(), 8.5))
+        inline = self.width() >= 540 and bool(self.detail)
+        two = self.detail and not inline
+        top = (h - QFontMetrics(name).height() - (QFontMetrics(detail).height() if two else 0)) // 2
+        split = x + (end - x) // 3
+        detail_y = ((h - QFontMetrics(detail).height()) // 2 if inline
+                    else top + QFontMetrics(name).height())
+        for font, text, color, left, y, right in (
+                (name, self.title, ink if on or self.property("missing") else "text",
+                 x, top, split - 10 if inline else end),
+                (detail, self.detail, ink, split if inline else x,
+                 detail_y, end)):
+            p.setFont(font)
+            p.setPen(QColor(theme.T[color]))
+            fm = QFontMetrics(font)
+            p.drawText(QRect(left, y, right - left, fm.height()), Qt.AlignmentFlag.AlignVCenter,
+                       fm.elidedText(text, Qt.TextElideMode.ElideRight, max(0, right - left)))
+        p.end()
 
     def _paint_star(self):
         sr = self._star_rect()
@@ -484,6 +563,11 @@ class VoiceTile(QToolButton):
         super().leaveEvent(e)
 
     def mousePressEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton:
+            self._pressed_tool = self._tool_at(e.position().toPoint())
+            if self._pressed_tool:
+                e.accept()
+                return
         if (e.button() == Qt.MouseButton.LeftButton and not self.star.isHidden()
                 and self._star_rect().contains(e.position().toPoint())):
             self._star_down = True
@@ -493,6 +577,12 @@ class VoiceTile(QToolButton):
         super().mousePressEvent(e)
 
     def mouseReleaseEvent(self, e):
+        if self._pressed_tool and e.button() == Qt.MouseButton.LeftButton:
+            tool, self._pressed_tool = self._pressed_tool, ""
+            if self._tool_at(e.position().toPoint()) == tool:
+                (self.sample if tool == "play" else self.tune).emit()
+            e.accept()
+            return
         if self._star_down and e.button() == Qt.MouseButton.LeftButton:
             self._star_down = False
             if (not self.star.isHidden()
@@ -503,6 +593,10 @@ class VoiceTile(QToolButton):
         super().mouseReleaseEvent(e)
 
     def event(self, e):
+        if e.type() == QEvent.Type.ToolTip and (tool := self._tool_at(e.pos())):
+            tip = _("Hear it") if tool == "play" else _("Edit voice")
+            QToolTip.showText(e.globalPos(), tip, self)
+            return True
         if (e.type() == QEvent.Type.ToolTip and not self.star.isHidden()
                 and self._star_rect().contains(e.pos())):
             QToolTip.showText(e.globalPos(), self.star.toolTip(), self)
@@ -560,6 +654,11 @@ class VoiceTile(QToolButton):
         p.end()   # (before the download bar's painter)
 
     def _fit_name(self, width: int):
+        if self.compact:
+            self.setText(self.title.replace("&", "&&"))
+            self._cut = self._detail_cut = True
+            self._show_tip()
+            return
         room = width - 16
         shown = self.fontMetrics().elidedText(self.title, Qt.TextElideMode.ElideRight,
                                               max(0, room))

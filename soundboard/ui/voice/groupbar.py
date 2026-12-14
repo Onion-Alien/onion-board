@@ -9,9 +9,10 @@ from collections.abc import Callable
 from PySide6.QtCore import QRect, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup, QIcon
 from PySide6.QtWidgets import (QHBoxLayout, QLineEdit, QPushButton, QStyle,
-                               QStyleOptionButton, QStylePainter, QWidget)
+                               QStyleOptionButton, QStylePainter, QVBoxLayout, QWidget)
 
 from soundboard.core import usage
+from soundboard.ui.kit.panel import ViewToggle
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.widgets import DropdownMenu, fit_placeholder
@@ -54,6 +55,8 @@ class GroupBar(QWidget):
     `count(key)` says how many a group holds (shown in the menu, worked out as it opens);
     `hints`: the search box's grey words, longest first; `tip`: the dropdown's tooltip.
     `picked(key)` when a group is chosen, `searched(text)` as the search box changes."""
+    tune = Signal(str)
+    library: ViewToggle | None = None
     picked = Signal(str)
     searched = Signal(str)
 
@@ -110,6 +113,57 @@ class GroupBar(QWidget):
         self._fit_button()
         self.set_group(groups[0][0])
 
+    def add_library(self, layout, grid, refit):
+        """Quick filters across the grid, down the side of a list. Keep the
+        dropdown for groups that don't fit and for narrow windows."""
+        self.library = ViewToggle()
+        row = self.layout()
+        assert row is not None
+        row.addWidget(self.library)
+        self.library.changed.connect(lambda _view: refit())
+        self.filters = QWidget()
+        self.filters.hide()  # first resize chooses the buttons that fit
+        self.strip = QHBoxLayout(self.filters)
+        self.strip.setContentsMargins(0, 0, 0, 0)
+        self.strip.setSpacing(5)
+        self.links = {}
+        for key, name in self._names.items():
+            button = QPushButton(name.replace("&", "&&"))
+            button.setObjectName("filterchip")
+            button.setCheckable(True)
+            button.setChecked(key == self._key)
+            button.clicked.connect(lambda _on=False, k=key: self._chosen(k))
+            self.links[key] = button
+            self.strip.addWidget(button)
+        self.strip.addStretch()
+        self.body = QVBoxLayout()
+        self.body.addWidget(self.filters)
+        self.body.addLayout(grid, 1)
+        layout.addLayout(self.body)
+
+    def columns(self, width: int) -> int:
+        from soundboard.ui.voice.voicetiles import MAX_COLS, TILE_GAP
+        assert self.library is not None
+        listing = self.library.view() == "list"
+        side = listing and width >= 720
+        self.library.set_compact(width < 440)
+        self.body.setDirection(QHBoxLayout.Direction.LeftToRight if side else
+                               QHBoxLayout.Direction.TopToBottom)
+        self.strip.setDirection(QHBoxLayout.Direction.TopToBottom if side else
+                                QHBoxLayout.Direction.LeftToRight)
+        self.filters.setVisible(side or (not listing and width >= 490))
+        # A strip sized for the previous window must never prevent shrinking.
+        from PySide6.QtWidgets import QSizePolicy
+        self.filters.setSizePolicy(QSizePolicy.Policy.Preferred if side
+                                   else QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.filters.setMaximumWidth(210 if side else 16777215)
+        room = width - 16
+        for button in self.links.values():
+            room -= button.sizeHint().width() + self.strip.spacing()
+            button.setVisible(side or room >= 0)
+        self.button.setVisible(not side and (listing or width < 490 or room < 0))
+        return 1 if listing else max(1, min(MAX_COLS, (width + TILE_GAP) // (284 + TILE_GAP)))
+
     def _fit_button(self):
         """As wide as the longest group name needs (icon, words, arrow), at least
         PICK_MIN_W: the button keeps one width whichever group shows. A narrow window
@@ -151,6 +205,8 @@ class GroupBar(QWidget):
         if key not in self._acts:
             return
         self._key = key
+        for k, link in getattr(self, "links", {}).items():
+            link.setChecked(k == key)
         self._acts[key].setChecked(True)
         b = self.button
         self._show_name()

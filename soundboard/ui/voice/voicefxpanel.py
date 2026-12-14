@@ -41,11 +41,12 @@ from soundboard.i18n import _, ngettext
 from soundboard.ui.voice.fxcontrols import _enable
 # (callers import these from here too)
 from soundboard.ui.voice.fxcontrols import ParamSlider, Switch, param_text  # noqa: F401
-from soundboard.ui.voice.voicetiles import (ALL, CUSTOM, DETAIL_MIN_W, FAVS, GROUP_ICONS,
-                                            MAX_COLS, MINE, PICKED_ART, TILE_ART,
-                                            TILE_GAP, TILE_MIN_W, VOICE_GROUPS, VOICE_ICONS,
+from soundboard.ui.voice.voicetiles import (ALL, CUSTOM, FAVS, GROUP_ICONS,
+                                            MINE, PICKED_ART, TILE_ART,
+                                            TILE_GAP, VOICE_GROUPS, VOICE_ICONS,
                                             BigSwitch, VoiceTile, fx_detail)
-from soundboard.ui.voice.voicetiles import voice_group  # noqa: F401  (the tests import it from here)
+from soundboard.ui.voice.voicetiles import DETAIL_MIN_W, MAX_COLS, TILE_MIN_W  # noqa: F401
+from soundboard.ui.voice.voicetiles import voice_group  # noqa: F401
 from soundboard.ui.voice.effectrow import (ADDON_GROUP, CALLERS, GROUPS, HERO, KEEP, MAIN_TAB,
                                            EffectRow, on_top)
 from soundboard.ui.voice.voicefxtiles import VoiceFxTiles
@@ -263,6 +264,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         # so it never lights up and has no star; it goes after the last card
         self._shown: list[str] = []   # the voices the cards show now, in order
         rt = self.random_tile = VoiceTile(_("Random voice"))
+        rt.library_card()
         rt.setCheckable(False)
         rt.star.hide()
         rt.setIcon(art.random_icon())
@@ -276,6 +278,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         # Describe a voice: an AI service you have a key for picks the effects for words
         # you type (ui/voice/voicedesigndialog.py). After the die, while online
         dt = self.design_tile = VoiceTile(_("Describe a voice"))
+        dt.library_card()
         dt.setCheckable(False)
         dt.star.hide()
         icons.set_icon(dt, "chat", "muted", size=TILE_ART, gap=False)   # (follows the theme)
@@ -288,7 +291,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         net.on_change(self._net_changed)   # Offline mode / the voices switch: the animals
         for c in range(self.COLS):
             grid.setColumnStretch(c, 1)
-        v.addLayout(grid)
+        self.bar.add_library(v, grid, lambda: self._fit_width(self.width()))
         v.addWidget(self.no_favs)
         v.addWidget(self.no_match)
         self.undo_bar = UndoBar(_("Bring the voice back, as it was"))
@@ -1526,8 +1529,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
         assert lay is not None   # made in __init__
         m = lay.contentsMargins()
         room = width - m.left() - m.right()
-        least = DETAIL_MIN_W if self._detailed else TILE_MIN_W
-        cols = max(1, min(MAX_COLS, (room + TILE_GAP) // (least + TILE_GAP)))
+        cols = self.bar.columns(room)
         if cols != self._tile_cols:
             self._tile_cols = cols
             self._place_tiles()

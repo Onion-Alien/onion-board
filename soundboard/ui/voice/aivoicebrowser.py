@@ -56,10 +56,11 @@ class Previewer:
     def available(self) -> bool:
         return self.play is not None and self.module() is not None
 
-    def hear(self, btn: QPushButton, voice: dict, done_sig, on_error: Callable[[str], None]):
+    def hear(self, btn: QPushButton, voice: dict, done_sig, on_error: Callable[[str], None],
+             effects: dict | None = None):
         if self.busy or not self.available():
             return
-        data = aipreview.cached(voice)
+        data = None if effects else aipreview.cached(voice)
         play = self.play
         assert play is not None   # available() checked
         if data is not None:
@@ -71,7 +72,10 @@ class Previewer:
 
         def work():
             try:
-                busy.emit(done_sig, btn, aipreview.make(module, voice), "")
+                data = aipreview.make(module, voice)
+                if effects:
+                    data = aipreview.with_effects(data, effects)
+                busy.emit(done_sig, btn, data, "")
             except aipreview.PreviewError as e:
                 busy.emit(done_sig, btn, None, str(e))
             except Exception as e:  # noqa: BLE001 - the button must come back

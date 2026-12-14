@@ -153,6 +153,10 @@ class AiVoiceCards(_Panel):
             b = VoiceTile(vo["name"])
             if self._detailed:
                 b.set_detailed(True)
+            b.library_card(not is_language_voice(vid))
+            if b.tools:
+                b.sample.connect(lambda v=vo: self.hear_card(v))
+                b.tune.connect(lambda i=vid: self.bar.tune.emit(i))
             b.setIcon(lang_icon(vo["language"], True) if vo.get("language")
                       else voice_icon(vo))
             b.setIconSize(QSize(TILE_ART, TILE_ART))
@@ -261,8 +265,7 @@ class AiVoiceCards(_Panel):
 
     def _fit_width(self, width: int):
         """As many voice cards a row as the width holds, at least one."""
-        least = DETAIL_MIN_W if self._detailed else TILE_MIN_W
-        cols = max(1, min(MAX_COLS, (width + TILE_GAP) // (least + TILE_GAP)))
+        cols = self.bar.columns(width)
         if cols != self._tile_cols:
             self._tile_cols = cols
             self._place_tiles()
@@ -320,7 +323,9 @@ class AiVoiceCards(_Panel):
         cols = max(1, self._tile_cols)
         w = (self.width() - (cols - 1) * TILE_GAP) // cols
         for b in self._computer_cards():
-            b.setFixedWidth(max(w, DETAIL_MIN_W if self._detailed else TILE_MIN_W))
+            least = DETAIL_MIN_W if self._detailed else TILE_MIN_W
+            b.setMinimumWidth(least)
+            b.setMaximumWidth(max(w, least))
 
     def show_detailed(self):
         """Every card the big kind, saying what its voice sounds like."""
@@ -376,6 +381,11 @@ class AiVoiceCards(_Panel):
         """Edit voice: the voice changer's Edit voice window on this AI voice, its pitch
         and its own effects (the Voice tab opens it: ui/voice/aivoicefx.py)."""
         self.edit_wanted.emit()
+
+    def hear_card(self, voice: dict, effects=None):
+        if self.previewer.available():
+            usage.used("ai-voice-hear")
+            self.previewer.hear(self.b_hear, voice, self._sampled, self._say, effects)
 
     def _card_menu(self, vid: str, pos: QPoint):
         """A voice card's right-click menu, as the voice changer's: Hear it, Edit voice,
