@@ -112,50 +112,6 @@ Changes not released yet are in [changelog.d/](changelog.d/), one file per chang
   tab's Your mic card too. It works with the Voice tab
   switched off too. Switching it off now asks first and says what others will hear
   without it: fans, keyboard clicks, a TV, people in the room.
-- On a narrower window the player's Overlap button now shrinks to its icon first, so
-  "Sounds for others" and the sound's name keep their room.
-- Switching between mics no longer takes "Straight into my mic" off the mic you used
-  before. Each mic you've set up keeps it, so switching back works straight away, with no
-  set-up or Windows prompt again. Your sounds only go into the mic you picked.
-- Scrolling the mouse wheel over a Live controls effect knob (Bass, Treble, Muffle, Reverb,
-  Echo, Distortion) now turns it: 1 dB or 1 % a notch. Edit sound's knobs too.
-- Updating Onion Board no longer asks to repair the mic effect (an admin prompt) when the
-  effect itself didn't change in that update.
-- New Overlap button on the player, by Repeat: turn it on and sounds play over each
-  other instead of stopping the one playing (great for ambience plus sound effects).
-- A looping sound now keeps playing when you press other sounds, and a Queue sound no
-  longer waits behind a loop that never ends. Stop, or pressing the loop again, ends it.
-- Scrolling the mouse wheel over a volume's % box now turns it up or down by 1 % a notch;
-  scrolling anywhere else still scrolls the page.
-- Live controls are back on the Free sounds tab while a sound plays, and open over that tab.
-- Play and pause no longer nudge the player bar by a pixel on tabs other than Sounds.
-- The Radio tab's genre buttons and filter boxes start right under the Popular button.
-- No thin dark line down the right edge of the player card on a screen scaled to 125 %
-  with the side menu folded.
-- Going back from Free sound packs no longer leaves a keyboard outline round the Sounds
-  tab on the left. Pressing Tab still shows it.
-- The player card under the sounds has round top corners again, and no thin dark line down
-  its right edge on a scaled screen (125 %).
-- A sound's **Move to category** now really moves it, from the All tab too: it leaves its
-  other categories, with Undo. The new **Copy to category** puts it in another one and keeps it
-  where it is.
-- Fixed: in a narrow window the player bar's Speed and Repeat no longer vanish while the seek bar still has room, or come back as the window gets smaller. The volume for others now steps aside first, then Repeat, Speed and the sound's name.
-- Fixed: after switching to a theme with a wider font (Amber Terminal), "Others hear it" under My mic was cut short until the window was resized.
-- Esc folds the Live controls on Sounds, the way it closes other pop-ups.
-- Live controls keep the words on Save preset in longer languages such as German, and
-  the Redline hint says "higher or lower" in place of a sign that looked like a star.
-- Long speaker and mic names end in "…" in their boxes instead of being cut mid-letter, and
-  the whole name shows when you point at the box or open its list.
-- Renaming a volume title shows "31/40" near the 40-letter limit, so the last letters
-  aren't dropped without a word.
-- Edit sound's Undo and Redo are greyed out when there's nothing to undo or redo.
-- Keyboard and screen-reader users can add a voice to Favorites again: press F on a
-  focused voice card, or pick Add to / Remove from Favorites in its right-click menu.
-- Fixed: Onion Board could fail to start with "Internal C++ object (QScrollBar) already deleted".
-- The window starts with about 45% fewer parts in it: Live controls, Edit voice and the
-  volume ▾ pop-ups are made the first time you open them, and the voice cards'
-  favourite stars and the Achievements tiles draw their pictures and words themselves.
-  Everything looks the same.
 
 ## 2.12.0 — 2026-12-07
 
@@ -710,6 +666,50 @@ Changes not released yet are in [changelog.d/](changelog.d/), one file per chang
 - Clicking Test on the Setup tab again and again no longer makes the app stutter.
 - *Create a voice*: pressing Enter in the description no longer closes the window and throws the voice away; it stays open while the AI service answers.
 - Edit voice no longer keeps showing *What the AI made* after you switch to another voice.
+- Scrolling the mouse wheel over a Live controls effect knob (Bass, Treble, Muffle, Reverb,
+  Echo, Distortion) now turns it: 1 dB or 1 % a notch. Edit sound's knobs too.
+- New Overlap button on the player, by Repeat: turn it on and sounds play over each
+  other instead of stopping the one playing (great for ambience plus sound effects).
+- A looping sound now keeps playing when you press other sounds, and a Queue sound no
+  longer waits behind a loop that never ends. Stop, or pressing the loop again, ends it.
+- Scrolling the mouse wheel over a volume's % box now turns it up or down by 1 % a notch;
+  scrolling anywhere else still scrolls the page.
+- No thin dark line down the right edge of the player card on a screen scaled to 125 %
+  with the side menu folded.
+- The player card under the sounds has round top corners again, and no thin dark line down
+  its right edge on a scaled screen (125 %).
+- Long speaker and mic names end in "…" in their boxes instead of being cut mid-letter, and
+  the whole name shows when you point at the box or open its list.
+- Renaming a volume title shows "31/40" near the 40-letter limit, so the last letters
+  aren't dropped without a word.
+- Edit sound's Undo and Redo are greyed out when there's nothing to undo or redo.
+- Esc folds the Live controls on Sounds, the way it closes other pop-ups.
+- Live controls keep the words on Save preset in longer languages such as German, and
+  the Redline hint says "higher or lower" in place of a sign that looked like a star.
+- Updating Onion Board no longer asks to repair the mic effect (an admin prompt) when the
+  effect itself didn't change in that update.
+- Switching between mics no longer takes "Straight into my mic" off the mic you used
+  before. Each mic you've set up keeps it, so switching back works straight away, with no
+  set-up or Windows prompt again. Your sounds only go into the mic you picked.
+- A sound's **Move to category** now really moves it, from the All tab too: it leaves its
+  other categories, with Undo. The new **Copy to category** puts it in another one and keeps it
+  where it is.
+- On a narrower window the player's Overlap button now shrinks to its icon first, so
+  "Sounds for others" and the sound's name keep their room.
+- Fixed: in a narrow window the player bar's Speed and Repeat no longer vanish while the seek bar still has room, or come back as the window gets smaller. The volume for others now steps aside first, then Repeat, Speed and the sound's name.
+- Fixed: after switching to a theme with a wider font (Amber Terminal), "Others hear it" under My mic was cut short until the window was resized.
+- The Radio tab's genre buttons and filter boxes start right under the Popular button.
+- Going back from Free sound packs no longer leaves a keyboard outline round the Sounds
+  tab on the left. Pressing Tab still shows it.
+- Fixed: Onion Board could fail to start with "Internal C++ object (QScrollBar) already deleted".
+- Live controls are back on the Free sounds tab while a sound plays, and open over that tab.
+- Play and pause no longer nudge the player bar by a pixel on tabs other than Sounds.
+- Keyboard and screen-reader users can add a voice to Favorites again: press F on a
+  focused voice card, or pick Add to / Remove from Favorites in its right-click menu.
+- The window starts with about 45% fewer parts in it: Live controls, Edit voice and the
+  volume ▾ pop-ups are made the first time you open them, and the voice cards'
+  favourite stars and the Achievements tiles draw their pictures and words themselves.
+  Everything looks the same.
 
 ## 2.11.0 — 2026-12-03
 

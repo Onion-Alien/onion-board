@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "Pidä äänesi missä kansiossa tahansa",
   "New sounds from members": "Uusia ääniä jäseniltä",
   "Open Audio": "Avaa Ääni",
-  "Play sounds over each other": "Soita ääniä päällekkäin",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Asetukset → Tallennustila voi siirtää äänesi toiselle asemalle tai synkronoituun kansioon, kansioihin lajiteltuina tai kaikki yhteen.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Laita uusi Päällekkäin-painike päälle Toista-painikkeen vierestä, niin äänet soivat päällekkäin eivätkä pysäytä toisiaan. Silmukassa soiva ääni jatkuu myös."
+  "Preview a sound before others hear it": "Kuuntele ääni ennen kuin muut kuulevat sen",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Napsauta ääntä hiiren oikealla ja avaa Ääni, niin voit antaa sille oman äänenvoimakkuuden itsellesi ja muille, tai valitse Kuuntele itse ennen kuin soitat sen puheluun."
 }

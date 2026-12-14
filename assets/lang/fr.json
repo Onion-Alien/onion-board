@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "Gardez vos sons dans n'importe quel dossier",
   "New sounds from members": "Nouveaux sons des membres",
   "Open Audio": "Ouvrir Audio",
-  "Play sounds over each other": "Jouez des sons les uns sur les autres",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Paramètres → Stockage peut déplacer vos sons vers un autre disque ou un dossier synchronisé, triés en dossiers ou tous dans un seul.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Activez le nouveau bouton Superposer à côté de Répéter et les sons s'empilent au lieu de s'arrêter entre eux. Un son en boucle continue aussi."
+  "Preview a sound before others hear it": "Écoutez un son avant que les autres l'entendent",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Faites un clic droit sur un son et ouvrez Audio pour lui donner son propre volume pour vous et pour les autres, ou choisissez Écouter en privé avant de le jouer dans un appel."
 }

@@ -6364,7 +6364,7 @@
   "Keep your sounds in any folder": "احتفظ بأصواتك في أي مجلد",
   "New sounds from members": "أصوات جديدة من الأعضاء",
   "Open Audio": "فتح الصوت",
-  "Play sounds over each other": "شغّل الأصوات فوق بعضها",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "يمكن لـ الإعدادات ← التخزين نقل أصواتك إلى قرص آخر أو مجلد متزامن، مرتبة في مجلدات أو كلها في مجلد واحد.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "فعّل زر تداخل الجديد بجانب تكرار لتتراكب الأصوات بدل أن يوقف بعضها بعضاً. ويستمر الصوت المتكرر أيضاً."
+  "Preview a sound before others hear it": "عاين الصوت قبل أن يسمعه الآخرون",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "انقر بزر الماوس الأيمن على صوت وافتح الصوت لتمنحه مستوى صوت خاصاً بك وآخر للجميع، أو اختر معاينة خاصة قبل أن تشغّله في المكالمة."
 }

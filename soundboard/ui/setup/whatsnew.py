@@ -42,9 +42,9 @@ def recent() -> tuple[Note, ...]:
             ("sounds", _("Keep your sounds in any folder"),
              _("Settings → Storage can move your sounds to another drive or a synced folder, "
                "sorted into folders or all in one.")),
-            ("play", _("Play sounds over each other"),
-             _("Turn on the new Overlap button by Repeat and sounds stack instead of stopping "
-               "each other. A looping sound keeps going too.")),
+            ("play", _("Preview a sound before others hear it"),
+             _("Right-click a sound and open Audio to give it its own volume for you and for "
+               "everyone else, or pick Preview privately before you play it into a call.")),
             ("star_filled", _("New sounds from members"),
              _("Community shows the newest member sounds with filters, and you can pick a "
                "mascot cover when you share one.")),

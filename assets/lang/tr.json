@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "Seslerinizi istediğiniz klasörde tutun",
   "New sounds from members": "Üyelerden yeni sesler",
   "Open Audio": "Sesi aç",
-  "Play sounds over each other": "Sesleri üst üste çalın",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Ayarlar → Depolama seslerinizi başka bir sürücüye veya eşitlenen bir klasöre taşıyabilir; klasörlere ayrılmış ya da hepsi bir arada.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Tekrarla'nın yanındaki yeni Üst üste düğmesini açın, sesler birbirini durdurmak yerine üst üste çalsın. Döngüdeki bir ses de çalmaya devam eder."
+  "Preview a sound before others hear it": "Başkaları duymadan önce sesi dinleyin",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Bir sese sağ tıklayıp Ses'i açarak ona kendiniz ve diğerleri için ayrı ses düzeyi verin ya da aramada çalmadan önce Sadece sen dinle'yi seçin."
 }

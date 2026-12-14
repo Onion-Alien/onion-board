@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "Дръж звуците си в която папка искаш",
   "New sounds from members": "Нови звуци от членове",
   "Open Audio": "Отвори Аудио",
-  "Play sounds over each other": "Пускай звуци един върху друг",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Настройки → Съхранение може да премести звуците ти на друг диск или в синхронизирана папка, подредени в папки или всички в една.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Включи новия бутон Наслагване до Повторение и звуците се наслагват, вместо да се спират един друг. Звук в цикъл също продължава."
+  "Preview a sound before others hear it": "Чуй звука, преди да го чуят другите",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Щракни с десен бутон върху звук и отвори Аудио, за да му дадеш собствена сила за теб и за всички останали, или избери Чуй само ти, преди да го пуснеш в разговора."
 }

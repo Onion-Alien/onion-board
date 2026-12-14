@@ -5779,7 +5779,7 @@
   "Keep your sounds in any folder": "사운드를 원하는 폴더에",
   "New sounds from members": "멤버들의 새 사운드",
   "Open Audio": "오디오 열기",
-  "Play sounds over each other": "사운드를 겹쳐서 재생",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "설정 → 저장 공간에서 사운드를 다른 드라이브나 동기화 폴더로 옮길 수 있어요. 폴더별로 나누거나 한 곳에 모을 수 있어요.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "반복 옆의 새 겹치기 버튼을 켜면 사운드가 서로 멈추지 않고 겹쳐서 재생돼요. 반복 재생 중인 사운드도 계속 나와요."
+  "Preview a sound before others hear it": "다른 사람이 듣기 전에 사운드 미리 듣기",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "사운드를 오른쪽 클릭하고 오디오를 열면 나와 다른 사람에게 각각 다른 볼륨을 줄 수 있어요. 통화에 틀기 전에 나만 미리 듣기를 고를 수도 있어요."
 }

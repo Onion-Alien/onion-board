@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "Gem dine lyde i en hvilken som helst mappe",
   "New sounds from members": "Nye lyde fra medlemmer",
   "Open Audio": "Åbn Lyd",
-  "Play sounds over each other": "Afspil lyde oven i hinanden",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Indstillinger → Lagring kan flytte dine lyde til et andet drev eller en synkroniseret mappe, sorteret i mapper eller alle i én.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Slå den nye Overlap-knap ved Gentag til, så lægger lyde sig oven på hinanden i stedet for at stoppe hinanden. En lyd i loop fortsætter også."
+  "Preview a sound before others hear it": "Hør en lyd, før andre hører den",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Højreklik på en lyd og åbn Lyd for at give den sin egen lydstyrke for dig og for alle andre, eller vælg Lyt privat, før du afspiller den i et opkald."
 }

@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "अपने साउंड किसी भी फ़ोल्डर में रखें",
   "New sounds from members": "मेंबर्स के नए साउंड",
   "Open Audio": "ऑडियो खोलें",
-  "Play sounds over each other": "साउंड एक के ऊपर एक चलाएँ",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "सेटिंग्स → स्टोरेज आपके साउंड दूसरी ड्राइव या सिंक होने वाले फ़ोल्डर में ले जा सकता है, फ़ोल्डरों में बँटे हुए या सब एक में।",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "दोहराएँ के पास नया ओवरलैप बटन चालू करें, फिर साउंड एक-दूसरे को रोकने के बजाय साथ बजते हैं। लूप वाला साउंड भी चलता रहता है।"
+  "Preview a sound before others hear it": "दूसरों के सुनने से पहले साउंड सुनें",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "किसी साउंड पर राइट-क्लिक करके ऑडियो खोलें और उसे अपने लिए और बाकी सबके लिए अलग वॉल्यूम दें, या कॉल में चलाने से पहले अकेले सुनें चुनें।"
 }

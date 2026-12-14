@@ -5779,7 +5779,7 @@
   "Keep your sounds in any folder": "เก็บเสียงของคุณไว้ในโฟลเดอร์ไหนก็ได้",
   "New sounds from members": "เสียงใหม่จากสมาชิก",
   "Open Audio": "เปิดเสียง",
-  "Play sounds over each other": "เล่นเสียงซ้อนกัน",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "การตั้งค่า → พื้นที่เก็บข้อมูล ย้ายเสียงของคุณไปไดรฟ์อื่นหรือโฟลเดอร์ที่ซิงก์ได้ จะแยกเป็นโฟลเดอร์หรือรวมไว้ที่เดียวก็ได้",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "เปิดปุ่ม ซ้อนกัน ใหม่ข้าง เล่นซ้ำ แล้วเสียงจะเล่นซ้อนกันแทนที่จะหยุดกันเอง เสียงที่วนซ้ำก็เล่นต่อไปด้วย"
+  "Preview a sound before others hear it": "ลองฟังเสียงก่อนคนอื่นจะได้ยิน",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "คลิกขวาที่เสียงแล้วเปิด เสียง เพื่อตั้งระดับเสียงแยกสำหรับคุณและสำหรับคนอื่น หรือเลือก ลองฟังคนเดียว ก่อนเปิดเข้าไปในสาย"
 }

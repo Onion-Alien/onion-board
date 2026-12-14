@@ -6013,7 +6013,7 @@
   "Keep your sounds in any folder": "Тримайте звуки в будь-якій теці",
   "New sounds from members": "Нові звуки від учасників",
   "Open Audio": "Відкрити Аудіо",
-  "Play sounds over each other": "Звуки поверх одне одного",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Налаштування → Сховище може перенести ваші звуки на інший диск або в синхронізовану теку, по теках або всі в одну.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Увімкніть нову кнопку Накладання біля Повтор, і звуки лунатимуть разом, а не зупинятимуть одне одного. Зациклений звук теж грає далі."
+  "Preview a sound before others hear it": "Послухайте звук раніше за інших",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Клацніть звук правою кнопкою і відкрийте Аудіо, щоб дати йому окрему гучність для себе й для інших, або виберіть Прослухати лише для себе, перш ніж увімкнути його в дзвінку."
 }

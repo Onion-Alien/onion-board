@@ -5779,7 +5779,7 @@
   "Keep your sounds in any folder": "把音效放在任何資料夾",
   "New sounds from members": "成員的新音效",
   "Open Audio": "開啟音訊",
-  "Play sounds over each other": "讓音效重疊播放",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "設定 → 儲存空間 可以把你的音效移到另一顆硬碟或同步資料夾，依資料夾分類或全部放在一起。",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "開啟 重複 旁邊新的 重疊 按鈕，音效會疊在一起播放，不再互相打斷。循環播放的音效也會繼續。"
+  "Preview a sound before others hear it": "在別人聽到之前先試聽",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "右鍵點選音效並開啟 音訊，可以分別設定你自己和其他人聽到的音量，或在放進通話前選 僅自己試聽。"
 }

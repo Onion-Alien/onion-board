@@ -5896,7 +5896,7 @@
   "Keep your sounds in any folder": "Tartsd a hangjaidat bármelyik mappában",
   "New sounds from members": "Új hangok a tagoktól",
   "Open Audio": "Hang megnyitása",
-  "Play sounds over each other": "Játssz le hangokat egymásra",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "A Beállítások → Tárhely át tudja vinni a hangjaidat egy másik meghajtóra vagy szinkronizált mappába, mappákba rendezve vagy mind egyben.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Kapcsold be az új Átfedés gombot az Ismétlés mellett, és a hangok egymásra szólnak ahelyett, hogy leállítanák egymást. Az ismétlődő hang is szól tovább."
+  "Preview a sound before others hear it": "Hallgasd meg a hangot, mielőtt mások hallanák",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Kattints jobb gombbal egy hangra, és nyisd meg a Hang menüt, hogy külön hangerőt adj neki magadnak és mindenki másnak, vagy válaszd a Csak én halljam lehetőséget, mielőtt a hívásba játszod."
 }

@@ -6013,7 +6013,7 @@
   "Keep your sounds in any folder": "Měj zvuky v jakékoli složce",
   "New sounds from members": "Nové zvuky od členů",
   "Open Audio": "Otevřít Zvuk",
-  "Play sounds over each other": "Přehrávej zvuky přes sebe",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Nastavení → Úložiště umí přesunout tvé zvuky na jiný disk nebo do synchronizované složky, roztříděné do složek nebo všechny v jedné.",
-  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Zapni nové tlačítko Překrývat u Opakovat a zvuky se vrství, místo aby se navzájem zastavovaly. Zvuk ve smyčce taky hraje dál."
+  "Preview a sound before others hear it": "Poslechni si zvuk dřív, než ho uslyší ostatní",
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klikni pravým tlačítkem na zvuk a otevři Zvuk, kde mu nastavíš vlastní hlasitost pro sebe i pro ostatní, nebo zvol Poslechnout soukromě, než ho pustíš do hovoru."
 }
