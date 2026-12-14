@@ -5769,5 +5769,7 @@
   "Keep it": "เก็บไว้",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "โปรดคลิกปุ่มนี้เพื่อถอนการติดตั้ง Onion Board และลบออกจากคอมพิวเตอร์ของคุณทั้งหมด",
   "Sorry it's not for you": "ขออภัยที่ไม่ถูกใจคุณ",
-  "Uninstall Onion Board": "ถอนการติดตั้ง Onion Board"
+  "Uninstall Onion Board": "ถอนการติดตั้ง Onion Board",
+  "Auto push-to-talk is gone": "กดเพื่อพูดอัตโนมัติถูกนำออกแล้ว",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board ไม่กด {key} ค้างไว้ระหว่างเล่นเสียงอีกแล้ว ถ้าคุณใช้กดเพื่อพูดในเกมหรือ Discord ให้กดปุ่มของคุณค้างไว้เองระหว่างที่เสียงเล่น"
 }

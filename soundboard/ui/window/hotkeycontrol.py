@@ -139,6 +139,21 @@ class HotkeyControl(Controller):
                      "warn", 0, key="admin-game",
                      action=(_("Restart as admin"), self.restart_as_admin))
 
+    def ptt_removed_note(self):
+        """An older version held this key down while sounds played (auto push-to-talk,
+        removed): say so once, or a game's push-to-talk just stops opening for sounds.
+        Nothing is saved for it: the next save has no key, so it isn't said again."""
+        mw = self.mw
+        old = getattr(mw.cfg, "_ptt_removed", "")
+        if not old:
+            return
+        del mw.cfg._ptt_removed   # pyright: ignore[reportAttributeAccessIssue]
+        mw.tell(_("Auto push-to-talk is gone"),
+                _("Onion Board no longer holds {key} down while a sound plays. If you use "
+                  "push-to-talk in a game or Discord, hold your own key while it plays.",
+                  key=html.escape(pretty_key(old) or old)),
+                "warn", 0, key="ptt-removed", on_window=True)
+
     def restart_as_admin(self):
         """Start the board again as admin (Windows asks first), then quit this copy.
         The prompt waits for an answer, so it's asked from a worker thread."""

@@ -5886,5 +5886,7 @@
   "Keep it": "Kalsın",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Onion Board'u kaldırmak ve bilgisayarından tamamen silmek için lütfen bu düğmeye tıkla.",
   "Sorry it's not for you": "Sana göre olmadığı için üzgünüz",
-  "Uninstall Onion Board": "Onion Board'u kaldır"
+  "Uninstall Onion Board": "Onion Board'u kaldır",
+  "Auto push-to-talk is gone": "Otomatik bas-konuş kaldırıldı",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board artık bir ses çalarken {key} tuşunu basılı tutmuyor. Bir oyunda veya Discord'da bas-konuş kullanıyorsan, ses çalarken kendi tuşunu basılı tut."
 }

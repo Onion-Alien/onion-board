@@ -6003,5 +6003,7 @@
   "Keep it": "Păstrează-l",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Apasă acest buton ca să dezinstalezi Onion Board și să-l elimini complet de pe calculator.",
   "Sorry it's not for you": "Ne pare rău că nu e pentru tine",
-  "Uninstall Onion Board": "Dezinstalează Onion Board"
+  "Uninstall Onion Board": "Dezinstalează Onion Board",
+  "Auto push-to-talk is gone": "Apasă-pentru-a-vorbi automat nu mai există",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board nu mai ține apăsat {key} cât timp se aude un sunet. Dacă folosești apasă-pentru-a-vorbi într-un joc sau pe Discord, ține-ți singur tasta apăsată cât se aude."
 }

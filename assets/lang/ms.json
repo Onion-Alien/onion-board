@@ -5769,5 +5769,7 @@
   "Keep it": "Simpan",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Sila klik butang ini untuk menyahpasang Onion Board dan membuangnya sepenuhnya daripada komputer anda.",
   "Sorry it's not for you": "Maaf ia bukan untuk anda",
-  "Uninstall Onion Board": "Nyahpasang Onion Board"
+  "Uninstall Onion Board": "Nyahpasang Onion Board",
+  "Auto push-to-talk is gone": "Push-to-talk automatik sudah tiada",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board tidak lagi menahan {key} semasa bunyi dimainkan. Jika anda guna push-to-talk dalam permainan atau Discord, tahan sendiri kekunci anda semasa ia dimainkan."
 }

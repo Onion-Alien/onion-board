@@ -5886,5 +5886,7 @@
   "Keep it": "Megtartom",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Kattints erre a gombra az Onion Board eltávolításához, hogy teljesen lekerüljön a gépedről.",
   "Sorry it's not for you": "Sajnáljuk, hogy nem neked való",
-  "Uninstall Onion Board": "Onion Board eltávolítása"
+  "Uninstall Onion Board": "Onion Board eltávolítása",
+  "Auto push-to-talk is gone": "Az automatikus push-to-talk megszűnt",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Az Onion Board már nem tartja lenyomva a(z) {key} billentyűt, amíg egy hang szól. Ha játékban vagy Discordon push-to-talkot használsz, tartsd lenyomva a saját billentyűdet, amíg szól."
 }

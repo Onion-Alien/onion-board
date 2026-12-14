@@ -5886,5 +5886,7 @@
   "Keep it": "Panatilihin",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Paki-click ang button na ito para i-uninstall ang Onion Board at tuluyan itong alisin sa computer mo.",
   "Sorry it's not for you": "Pasensya na at hindi ito para sa iyo",
-  "Uninstall Onion Board": "I-uninstall ang Onion Board"
+  "Uninstall Onion Board": "I-uninstall ang Onion Board",
+  "Auto push-to-talk is gone": "Wala na ang kusang push-to-talk",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Hindi na pinipindot ng Onion Board ang {key} habang tumutugtog ang tunog. Kung gumagamit ka ng push-to-talk sa laro o Discord, ikaw na ang pumindot ng key mo habang tumutugtog ito."
 }

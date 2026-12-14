@@ -5769,5 +5769,7 @@
   "Keep it": "残す",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "このボタンをクリックすると、Onion Board をアンインストールしてパソコンから完全に削除します。",
   "Sorry it's not for you": "お気に召さず残念です",
-  "Uninstall Onion Board": "Onion Board をアンインストール"
+  "Uninstall Onion Board": "Onion Board をアンインストール",
+  "Auto push-to-talk is gone": "自動プッシュトゥトークは廃止されました",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board はサウンド再生中に {key} を押し続けなくなりました。ゲームや Discord でプッシュトゥトークを使っている場合は、再生中に自分でキーを押し続けてください。"
 }

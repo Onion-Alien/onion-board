@@ -5886,5 +5886,7 @@
   "Keep it": "Le garder",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Clique sur ce bouton pour désinstaller Onion Board et le supprimer complètement de ton ordinateur.",
   "Sorry it's not for you": "Désolé que ce ne soit pas pour toi",
-  "Uninstall Onion Board": "Désinstaller Onion Board"
+  "Uninstall Onion Board": "Désinstaller Onion Board",
+  "Auto push-to-talk is gone": "Le push-to-talk auto a disparu",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board ne maintient plus {key} enfoncée pendant qu'un son joue. Si tu utilises le push-to-talk dans un jeu ou sur Discord, maintiens ta touche toi-même pendant qu'il joue."
 }

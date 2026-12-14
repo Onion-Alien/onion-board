@@ -188,5 +188,16 @@ def test_an_old_push_to_talk_key_is_dropped_and_never_saved_again(app_dir):
                                    encoding="utf-8")
     cfg = Config.load()
     assert cfg.pause_hotkey == "f9" and not hasattr(cfg, "ptt_key")
+    assert cfg._ptt_removed == "v"   # the window says once that it's gone
     cfg.save()
     assert "ptt_key" not in json.loads(library.CONFIG_PATH.read_text(encoding="utf-8"))
+    assert not hasattr(Config.load(), "_ptt_removed")   # ...and never again
+
+
+def test_the_window_says_once_that_auto_push_to_talk_is_gone(window, monkeypatch):  # noqa: F811
+    told = []
+    monkeypatch.setattr(window, "tell", lambda title, text, *a, **k: told.append(text))
+    window.cfg._ptt_removed = "ctrl+f8"
+    window.hkctl.ptt_removed_note()
+    window.hkctl.ptt_removed_note()
+    assert len(told) == 1 and "F8" in told[0]

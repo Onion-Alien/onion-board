@@ -5886,5 +5886,7 @@
   "Keep it": "Κράτησέ το",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Πάτα αυτό το κουμπί για να απεγκαταστήσεις το Onion Board και να το αφαιρέσεις εντελώς από τον υπολογιστή σου.",
   "Sorry it's not for you": "Λυπούμαστε που δεν σου ταιριάζει",
-  "Uninstall Onion Board": "Απεγκατάσταση Onion Board"
+  "Uninstall Onion Board": "Απεγκατάσταση Onion Board",
+  "Auto push-to-talk is gone": "Το αυτόματο push-to-talk καταργήθηκε",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Το Onion Board δεν κρατά πια πατημένο το {key} όσο παίζει ένας ήχος. Αν χρησιμοποιείς push-to-talk σε παιχνίδι ή στο Discord, κράτα εσύ το πλήκτρο σου όσο παίζει."
 }

@@ -6003,5 +6003,7 @@
   "Keep it": "Nechat",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Klikni na toto tlačítko, abys Onion Board odinstaloval a úplně ho odstranil z počítače.",
   "Sorry it's not for you": "Je nám líto, že to není pro tebe",
-  "Uninstall Onion Board": "Odinstalovat Onion Board"
+  "Uninstall Onion Board": "Odinstalovat Onion Board",
+  "Auto push-to-talk is gone": "Automatické push-to-talk už není",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board už nedrží {key}, když hraje zvuk. Pokud ve hře nebo v Discordu používáš push-to-talk, drž během přehrávání svou klávesu sám."
 }
