@@ -1,9 +1,12 @@
 """The Community tab holds still while you click through it: the filters, the order,
 the categories and Sounds / Voices change the list, never where the rest sits."""
 import json
+import time
 
 import pytest
 from conftest import process_events
+from PySide6.QtCore import QPoint
+from PySide6.QtWidgets import QApplication
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 from test_store import FakeStore, _sound
 from test_storevoices_ui import FakeVoices, _voice
@@ -53,14 +56,22 @@ def _fixed(win, t) -> dict:
              "refresh": t.btn_reload, "order": t.sort_pick,
              **{f"mode {k}": b for k, b in t.mode_btns.items()}}
     got = {k: _where(w, win) for k, w in parts.items()}
+    # (the members' strip scrolls with the list: where it is in the list)
+    x, y, w, h = _where(t.highlights, win)
+    got["members"] = (x, y + t.list_area.verticalScrollBar().value(), w, h,
+                      t.highlights.isVisible())
     # (the list's own right edge moves with its scroll bar; the cards must not)
+    rows = [r for r in t._rows if r.isVisible()]
+    # (where the list starts: its first card, or the message in its place)
+    top = rows[0] if rows else t.message
+    got["list starts"] = top.mapTo(win, QPoint(0, 0)).y() + t.list_area.verticalScrollBar().value()
     got["card width"] = {r.width() for r in t._rows if type(r).__name__ == "SoundRow"} or None
     got["card x"] = sorted({r.mapTo(win, r.rect().topLeft()).x() for r in t._rows
                             if type(r).__name__ == "SoundRow"})[:4] or None
     return got
 
 
-@pytest.mark.parametrize("width", [1700, 1100, 760, 520, 470])
+@pytest.mark.parametrize("width", [1920, 1700, 1100, 760, 520, 470])
 def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, monkeypatch,  # noqa: F811
                                                           width):
     from soundboard.ui.window.tabcontrol import TAB_INDEX
@@ -78,7 +89,7 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
     def cat(key):
         return lambda: t.cat_pick.activated.emit(t.cat_pick.findData(key))
 
-    assert process_events(qapp, lambda: len(t._rows) == 30, timeout=10)
+    assert process_events(qapp, lambda: len(t._rows) == 30 and t.highlights.rows, timeout=10)
     settle()
     first = _fixed(win, t)
     clicks = [("Community uploads", lambda: t.sources["members"].click()),
@@ -110,3 +121,81 @@ def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, mon
     # scroll bar, and a short row as wide as a full one
     assert len({w for w, _x in sound_cards}) == 1 and all(len(w) == 1 for w, _x in sound_cards)
     assert len({x for _w, x in sound_cards}) == 1
+
+
+class _SlowStore(_Store):
+    """The store as it is online: the list takes a moment, the members' strip longer."""
+
+    def __call__(self, method, path, *a, **k):
+        if path == "/v1/featured":
+            time.sleep(0.8)
+        elif path.startswith(("/v1/sounds?", "/v1/voices?")):
+            time.sleep(0.3)
+        return super().__call__(method, path, *a, **k)
+
+
+def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # noqa: F811
+                                                         monkeypatch):
+    """Every frame, as a slow store answers: opening (loading, then the cards, then the
+    strip's cards), quick clicks, clicks while scrolled down, an empty category. The
+    banner, the strip and where the list starts never move; scrolled down, the list
+    stays put (faded) until the new one comes, then starts at its top."""
+    from soundboard.ui.window.tabcontrol import TAB_INDEX
+    win = main_window
+    monkeypatch.setattr(store, "_request", _SlowStore())
+    win.show()
+    win.resize(1920, 1040)
+    win.tabctl.load_tab("store")
+    win.tabs.setCurrentIndex(TAB_INDEX["store"])
+    t = win.store
+    bar = t.list_area.verticalScrollBar()
+    first: dict = {}
+    seen = []
+
+    def watch(label: str, secs: float, scrolled: int = 0):
+        end = time.monotonic() + secs
+        while time.monotonic() < end:
+            QApplication.processEvents()
+            time.sleep(0.015)
+            now = _fixed(win, t)
+            seen.append(label)
+            if not first:
+                first.update(now)
+            for part in ("banner", "toolbar", "filters", "list", "members", "list starts"):
+                assert now[part] == first[part], f"{label}: {part} moved"
+            # scrolled down: where it was, or (the new list come) at the top; never
+            # anywhere else, nor back at the top before the new list is there
+            assert bar.value() in ({0, scrolled} if scrolled else {0}), label
+
+    watch("opening", 2.0)
+    assert t._rows and t.highlights.rows
+    cat = lambda k: (lambda: t.cat_pick.activated.emit(t.cat_pick.findData(k)))  # noqa: E731
+    clicks = [("members", lambda: t.sources["members"].click()),
+              ("links", lambda: t.sources["links"].click()),
+              ("all", lambda: t.sources[""].click()),
+              ("most liked", lambda: t.sort_pick.activated.emit(1)),
+              ("memes", cat("memes")), ("games (none)", cat("games")), ("all cats", cat("")),
+              ("voices", lambda: t.mode_btns["voices"].click()),
+              ("sounds", lambda: t.mode_btns["sounds"].click())]
+    for name, click in clicks:
+        click()
+        watch(name, 0.7)
+    for name, click in clicks:   # quick, one after another
+        click()
+        watch("quick " + name, 0.1)
+    watch("settled", 1.5)
+    t.sort_pick.activated.emit(0)   # (a fresh list, not one kept)
+    watch("trending", 1.0)
+    for name, click in [*clicks[:2], clicks[3], clicks[4], clicks[7]]:
+        t.mode_btns["sounds"].click()   # (back to the long list, to scroll it)
+        t.sources[""].click()
+        t.cat_pick.activated.emit(0)
+        t.sort_pick.activated.emit(0)
+        watch("back to all", 1.0)
+        bar.setValue(300)
+        QApplication.processEvents()
+        at = bar.value()
+        assert at > 0
+        click()
+        watch("scrolled " + name, 0.9, at)
+        assert bar.value() == 0, f"scrolled {name}: the new list starts at its top"
