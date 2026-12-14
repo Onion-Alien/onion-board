@@ -1,1 +1,0 @@
-- The Radio tab's genre buttons and filter boxes start right under the Popular button.

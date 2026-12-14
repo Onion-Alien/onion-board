@@ -2,6 +2,161 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.13.0 — 2026-12-14
+
+- Stopping the radio on a busy PC could freeze the whole app: no sounds, no hotkeys,
+  and the window stopped answering. It stops cleanly now.
+- If you had auto push-to-talk on, Onion Board now says once that it's gone, so you
+  know to hold your own push-to-talk key while a sound plays.
+- Community: the "New from members" cards now have the like, dislike and report buttons too, and the All sounds / Community uploads / Links filters are small round chips, so they no longer look like a second Sounds / Voices row.
+- Community highlights new member sounds. Filter by source, category and order, pick a mascot cover when sharing and check review status in My submissions.
+- Auto push-to-talk is gone. With it on, playing a sound could leave the whole PC
+  unable to take clicks or keys until Onion Board was closed. If you use push-to-talk in
+  a game or Discord, hold your own key while a sound plays.
+- *Enjoying Onion Board?* now comes after 60 sounds played or features used in all, on any
+  number of days, instead of after two busy days. If you didn't type anything, it may ask
+  again later (twice more at most, 3 weeks apart); once you type something, it never asks
+  again. The question under the thumb is clearer, with an example in a bigger box.
+- When an update turns off an auto push-to-talk key combination, Onion Board now says so
+  once, with a button to pick a single key.
+- Community sounds now appear in a grid that fits more sounds across wider windows.
+- An empty sound page uses far less CPU: Bun holds still after 30 seconds with nothing
+  going on, like he already does on the Apps tab. A sound, a drag or a click wakes him.
+- The quiet check after setting up the mic effect now waits until no sound is playing to
+  others, so a song still going no longer makes it think your sounds missed the mic.
+- Fixed several crashes and freezes: after a monitor is unplugged, when a window closes
+  while it's still busy, on slow disks while saving or importing, and at start-up.
+- A device that won't open is retried less and less often instead of every 5 seconds, and
+  a replugged device comes back at once. Sounds for others never play on your speakers.
+- Clean mic Strong turns itself off on PCs that can't run it, and no longer breaks after
+  a long hold-up.
+- Hotkeys and MIDI recover by themselves after a hiccup, and FFmpeg tries its second
+  download source when the first one fails.
+- Downloaded sounds keep titles up to 300 characters. Hover over a pad to read
+  the whole name. Adding a YouTube sound also retries missing artwork.
+- Resource monitor lists loaded tabs. Unload Radio, Community or Pocket when idle
+  and reopen them whenever you like. Automatic cleanup retries tabs that were busy.
+- In Edit sound, drag across the Advanced waveform and choose Make splice.
+  Adjust either edge first or press Esc to cancel. Tabs leave more room for
+  effects, and Simple now puts the hotkey beside the sound's name.
+- Right-click a sound and open Audio to set separate volumes for your headphones
+  and everyone else. Choose Preview privately to listen before playing it into a call.
+- Auto push-to-talk no longer holds Ctrl, Alt, Shift or Windows while sounds play.
+  If you used a combination, auto push-to-talk is now off. Choose the same single
+  key (like F8) or mouse side button in Onion Board and your game or chat app.
+- Edit sound can also save trims and effects as a new WAV beside the original.
+  Choose once when saving your first audio edit, or change it in Settings → Storage.
+  This is off by default.
+- Mine now comes first in Voice changer and AI voices, even before you save a voice.
+- Choose your speaker output under My headphones instead of Sounds for others.
+- Phone remotes can follow the PC's sound order, seek or pause one pad and
+  play, move or remove individual sounds in Up next.
+- Closing setup right after clicking Check again no longer risks a crash.
+- Fixed: an Onion Board that finished loading while you were in an always-on-top
+  window could itself stay on top of every other app. It now comes up behind that
+  window as an ordinary one.
+- Clean mic uses less CPU while your microphone is muted or sending silence.
+- Uses less memory at start-up: short sounds are no longer all read into RAM when the
+  app opens (up to 64 MB on a big board). Like long ones, each is read in from disk the
+  first time you play it.
+- Starting the app no longer shows two "Onion Board" buttons on the taskbar for a moment
+  as the loading screen hands over to the window.
+- Settings > Storage > Sounds folder: after changing how sounds are sorted, Move my sounds to
+  match moves the ones you already have too. Moves run in the background with a progress
+  window you can close, carry on after a restart, and each one can be cancelled or undone.
+  Moving to a folder on the same drive is now instant.
+- The level meters cost less while anyone talks: a meter now repaints only the bit of the
+  bar that moved, not all of it and the window behind it, and the volume control's level
+  dot only when it lights up, goes out or changes colour.
+- A big board uses less memory: the pads now share their hover fade instead of each one
+  keeping its own, and the window listens to all of them through one connection.
+- With Lite mode on, Onion Board no longer builds Settings, an Edit sound window and a
+  few menus ahead at start, so they don't sit in memory unopened: each is made the first
+  time you open it.
+- Onion Board loads less of its own code before the window shows (about 55 fewer
+  modules): backups, sound packs, Tor, Settings, Edit sound and other parts load when
+  they're first used.
+- Settings built again after you close it with a search typed no longer builds every
+  page in the background, only the first one, as at start.
+- Onion Board now gives back memory by itself: a tab left alone (or the window hidden)
+  for 10 minutes lets go of the Community, Radio and Pocket tabs, closed dialogs and
+  cached pictures, and they're made again when you next open them. Your sounds stay
+  ready to play.
+- Voice pictures take less memory, and buttons with an icon and words redraw with less
+  work.
+- Settings > Storage > Sounds folder can move your sound library to any folder you pick, like
+  another drive or a synced folder, and back again. New sounds can go sorted into folders or
+  all in one folder, and with one folder you can still tick sources that keep their own
+  folder (YouTube, Recordings...).
+- Settings > Storage has a new switch, Organize sounds by source. Turn it off and every new
+  sound goes straight into the sounds folder, with no YouTube, Recordings or My sounds
+  folders: handy when you sync that folder or use it in other apps.
+- The app log now notes what happens in the newer parts of the app, so a problem report
+  says what led up to it: AI voices (getting, updating, removing, picking, importing,
+  training, clip voices, Pocket TTS), languages and speech recognition, the voice changer
+  and Clean mic, the store's voices, Settings > Storage and "Your library is full", the
+  volume pop-ups and each setting you change (never a proxy or its password).
+- Stream Deck plugin overhaul: added Stream Deck+ dial support (volume, live speed/pitch/FX,
+  and voice/category/station browsing), Dynamic sound slots and pages that mirror your active
+  category, Voice changer picker, Say (TTS), Board control, Live FX & voice combos, Radio,
+  App audio, expanded switches (Hear mic, Mic gate, Pause, Radio, Chat commands, Alerts),
+  Play sound press modes (toggle, hold-to-play, queue, solo), live playback progress on keys,
+  snappier adaptive sync, and a visual Property Inspector with search, category filter, colour
+  swatches, and inline sound preview.
+- Hints that sent you to the old *Backup* menu or *Data & quality* for FFmpeg now
+  name the right place: the Sounds tab's Library menu, and Settings → Updates.
+- Voice cards no longer cut off their last line after the window is resized while
+  another tab is open.
+- Clean mic is now on by default, for new and existing users, and it lives in
+  Settings → Audio (Your mic) instead of the Voice tab, with its switch on the Setup
+  tab's Your mic card too. It works with the Voice tab
+  switched off too. Switching it off now asks first and says what others will hear
+  without it: fans, keyboard clicks, a TV, people in the room.
+- On a narrower window the player's Overlap button now shrinks to its icon first, so
+  "Sounds for others" and the sound's name keep their room.
+- Switching between mics no longer takes "Straight into my mic" off the mic you used
+  before. Each mic you've set up keeps it, so switching back works straight away, with no
+  set-up or Windows prompt again. Your sounds only go into the mic you picked.
+- Scrolling the mouse wheel over a Live controls effect knob (Bass, Treble, Muffle, Reverb,
+  Echo, Distortion) now turns it: 1 dB or 1 % a notch. Edit sound's knobs too.
+- Updating Onion Board no longer asks to repair the mic effect (an admin prompt) when the
+  effect itself didn't change in that update.
+- New Overlap button on the player, by Repeat: turn it on and sounds play over each
+  other instead of stopping the one playing (great for ambience plus sound effects).
+- A looping sound now keeps playing when you press other sounds, and a Queue sound no
+  longer waits behind a loop that never ends. Stop, or pressing the loop again, ends it.
+- Scrolling the mouse wheel over a volume's % box now turns it up or down by 1 % a notch;
+  scrolling anywhere else still scrolls the page.
+- Live controls are back on the Free sounds tab while a sound plays, and open over that tab.
+- Play and pause no longer nudge the player bar by a pixel on tabs other than Sounds.
+- The Radio tab's genre buttons and filter boxes start right under the Popular button.
+- No thin dark line down the right edge of the player card on a screen scaled to 125 %
+  with the side menu folded.
+- Going back from Free sound packs no longer leaves a keyboard outline round the Sounds
+  tab on the left. Pressing Tab still shows it.
+- The player card under the sounds has round top corners again, and no thin dark line down
+  its right edge on a scaled screen (125 %).
+- A sound's **Move to category** now really moves it, from the All tab too: it leaves its
+  other categories, with Undo. The new **Copy to category** puts it in another one and keeps it
+  where it is.
+- Fixed: in a narrow window the player bar's Speed and Repeat no longer vanish while the seek bar still has room, or come back as the window gets smaller. The volume for others now steps aside first, then Repeat, Speed and the sound's name.
+- Fixed: after switching to a theme with a wider font (Amber Terminal), "Others hear it" under My mic was cut short until the window was resized.
+- Esc folds the Live controls on Sounds, the way it closes other pop-ups.
+- Live controls keep the words on Save preset in longer languages such as German, and
+  the Redline hint says "higher or lower" in place of a sign that looked like a star.
+- Long speaker and mic names end in "…" in their boxes instead of being cut mid-letter, and
+  the whole name shows when you point at the box or open its list.
+- Renaming a volume title shows "31/40" near the 40-letter limit, so the last letters
+  aren't dropped without a word.
+- Edit sound's Undo and Redo are greyed out when there's nothing to undo or redo.
+- Keyboard and screen-reader users can add a voice to Favorites again: press F on a
+  focused voice card, or pick Add to / Remove from Favorites in its right-click menu.
+- Fixed: Onion Board could fail to start with "Internal C++ object (QScrollBar) already deleted".
+- The window starts with about 45% fewer parts in it: Live controls, Edit voice and the
+  volume ▾ pop-ups are made the first time you open them, and the voice cards'
+  favourite stars and the Achievements tiles draw their pictures and words themselves.
+  Everything looks the same.
+
 ## 2.12.0 — 2026-12-07
 
 - Picking Clean mic's Strong for the first time no longer cuts what others hear for a

@@ -25,7 +25,7 @@ The optional anonymous usage count is separate.
 ## [⬇️ Download for Windows](../../releases/latest/download/OnionBoardSetup.exe)
 
 <!-- release -->
-Version **2.12.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
+Version **2.13.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
 [VirusTotal: 66 of 66 clean](https://www.virustotal.com/gui/file/10dbdaec12909dc9b67fc858c6821196aa025e61c79dceab586beea56dbcb632) ·
 [what's new](CHANGELOG.md)
 <!-- /release -->

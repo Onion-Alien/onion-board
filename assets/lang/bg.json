@@ -5888,5 +5888,15 @@
   "Sorry it's not for you": "Съжаляваме, че не е за теб",
   "Uninstall Onion Board": "Деинсталирай Onion Board",
   "Auto push-to-talk is gone": "Автоматичният push-to-talk вече го няма",
-  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board вече не задържа {key}, докато звукът свири. Ако ползваш push-to-talk в игра или Discord, задръж своя клавиш, докато свири."
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board вече не задържа {key}, докато звукът свири. Ако ползваш push-to-talk в игра или Discord, задръж своя клавиш, докато свири.",
+  "A cleaner mic, and your sounds where you want them": "По-чист микрофон и звуците ти, където ги искаш",
+  "Clean mic is on for everyone": "Чист микрофон е включен за всички",
+  "Clean mic now starts on and takes fans, keyboard clicks and a TV out of your mic. Find it in Settings → Audio.": "Чист микрофон вече започва включен и маха вентилатори, щракане по клавиатура и телевизор от микрофона ти. Ще го намериш в Настройки → Аудио.",
+  "Community shows the newest member sounds with filters, and you can pick a mascot cover when you share one.": "Общност показва най-новите звуци от членове с филтри, а когато споделяш звук, можеш да избереш корица с талисман.",
+  "Keep your sounds in any folder": "Дръж звуците си в която папка искаш",
+  "New sounds from members": "Нови звуци от членове",
+  "Open Audio": "Отвори Аудио",
+  "Play sounds over each other": "Пускай звуци един върху друг",
+  "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Настройки → Съхранение може да премести звуците ти на друг диск или в синхронизирана папка, подредени в папки или всички в една.",
+  "Turn on the new Overlap button by Repeat and sounds stack instead of stopping each other. A looping sound keeps going too.": "Включи новия бутон Наслагване до Повторение и звуците се наслагват, вместо да се спират един друг. Звук в цикъл също продължава."
 }

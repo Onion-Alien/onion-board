@@ -1,1 +1,0 @@
-- Choose your speaker output under My headphones instead of Sounds for others.
