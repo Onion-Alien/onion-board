@@ -188,7 +188,8 @@ class StoragePage(Page):
         d.storage_note.setObjectName("hint")
         d.storage_note.setWordWrap(True)
         cv.addWidget(d.storage_note)
-        v.addWidget(card)
+        usage = w.pair(v)
+        usage.addWidget(card, 1)
 
         # ---- the limit
         card, cv = self._card(_("Space limit"), icon="sliders")
@@ -199,7 +200,7 @@ class StoragePage(Page):
         d.storage_limit_hint.setObjectName("hint")
         d.storage_limit_hint.setWordWrap(True)
         cv.addWidget(d.storage_limit_hint)
-        v.addWidget(card)
+        usage.addWidget(card, 1)
 
         # ---- how new sounds are saved
         save_hint = _("Downloads and recordings are saved at this quality. Original keeps "

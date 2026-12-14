@@ -77,7 +77,7 @@ class PrivacyPage(Page):
                               _("For a phone hotspot, capped plan or slow internet: smaller "
                                 "downloads, lower-bitrate radio, more patience with stations "
                                 "that cut out, and no pictures in web search results. Or pick "
-                                "each one below."), icon="leaf")
+                                "each one below."), icon="leaf", details=True)
         self.dlg.data_low = QCheckBox(_("Use less data"))
         self.dlg.data_low.toggled.connect(
             lambda b: self._data_set(**(quality.LOW if b else quality.NORMAL)))
@@ -88,7 +88,7 @@ class PrivacyPage(Page):
                               _("Sounds added from YouTube, SoundCloud and other links. Smaller "
                                 "files are about a third of the size (around 0.5 MB a minute "
                                 "instead of 1.5 MB) and still sound fine on a pad."),
-                              icon="download")
+                              icon="download", details=True)
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Quality")), 0, 0)
@@ -174,7 +174,7 @@ class PrivacyPage(Page):
                               _("Lower bitrates use less data: 128 kbps is about 58 MB an hour, "
                                 "64 kbps about 29 MB and 32 kbps about 14 MB. With a limit, the "
                                 "map and search only show stations at or under it (and ones that "
-                                "don't say)."), icon="radio")
+                                "don't say)."), icon="radio", details=True)
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Stations")), 0, 0)
@@ -194,7 +194,8 @@ class PrivacyPage(Page):
             _("Gives a station longer to start and to come back after it cuts out (on mobile "
               "data or weak Wi-Fi) before the Radio tab gives up on it."),
             q.patient, lambda b: self._data_set(patient=b))
-        v.addWidget(card)
+        streaming = w.pair(v)
+        streaming.addWidget(card, 1)
 
         card, cv = self._card(_("Sounds from the web"), icon="search")
         self.dlg._data_widgets["web_extras"] = self._option(
@@ -202,7 +203,7 @@ class PrivacyPage(Page):
             _("Search results load each video's thumbnail. Off: just the titles, a lot less data "
               "per search."),
             q.web_extras, lambda b: self._data_set(web_extras=b))
-        v.addWidget(card)
+        streaming.addWidget(card, 1)
         v.addStretch(1)
         self._data_sync()
         return w
@@ -256,7 +257,7 @@ class PrivacyPage(Page):
                               _("The programs the app uses to download and play sounds. "
                                 "They update with the app, to the exact versions it was "
                                 "tested with. Only yt-dlp can update sooner, if you let it."),
-                              icon="download")
+                              icon="download", details=True)
         # FFmpeg: M4A, AAC and video files need it. The installer adds it when it's missing; if that
         # failed or it's gone since, the app can get it itself.
         # Always shown: whether it works (MainWindow.check_ffmpeg), and a way to fix it.
@@ -717,6 +718,7 @@ class PrivacyPage(Page):
                   "tor_download": _("Tor download"),
                   "ffmpeg_download": _("FFmpeg download"),
                   "usage_stats": _("Count me in")}
+        pair = None
         for title, icon, keys in groups:
             section, sv = self._card(title, icon=icon)
             for key in keys:
@@ -732,7 +734,12 @@ class PrivacyPage(Page):
                 if sl.count():
                     sv.addWidget(sub)
                     self.dlg._net_subs[key] = sub
-            bl.addWidget(section)
+            if v is not None and keys[0] in ("app_update", "twitch"):
+                pair = v.parentWidget().pair(bl)
+            if pair is not None:
+                pair.addWidget(section, 1)
+            else:
+                bl.addWidget(section)
         if v is not None:
             v.addWidget(card)
             v.addWidget(body)

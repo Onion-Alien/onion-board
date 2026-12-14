@@ -342,6 +342,7 @@ class AppearancePage(Page):
         for group, names in theme.groups():
             head, _title, _marks = heading_row(theme.group_name(group),
                                                group_icons.get(group, ""))
+            _title.setProperty("section_title", theme.group_name(group))
             tv.addLayout(head)
             if group in hints:
                 h = QLabel(hints[group])

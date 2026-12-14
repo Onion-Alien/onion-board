@@ -8,10 +8,11 @@ import re
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import QElapsedTimer, QEvent, QObject, QSignalBlocker, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import (QElapsedTimer, QEvent, QObject, QPoint, QSignalBlocker, QSize, Qt,
+                            QTimer, Signal)
 from PySide6.QtGui import QColor, QIcon, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QCheckBox, QComboBox, QDialog, QFrame,
-                               QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+                               QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
                                QPushButton, QScrollArea, QStyle, QStyledItemDelegate,
                                QStyleOptionViewItem, QTabWidget, QVBoxLayout, QWidget)
 import shiboken6
@@ -38,7 +39,7 @@ from soundboard.ui.settings.privacy import PrivacyPage
 from soundboard.ui.settings.storage import StoragePage
 from soundboard.ui.settings.achievements import AchievementsPage
 from soundboard.ui.settings.addons import AddonsPage
-from soundboard.ui.settings.heading import Heading, _BackArrow, _Mark
+from soundboard.ui.settings.heading import Heading, SettingsPage, _BackArrow, _Mark
 from soundboard.ui.window.railsizes import ICON as RAIL_ICON
 
 log = logging.getLogger(__name__)
@@ -120,6 +121,7 @@ class SettingsDialog(QDialog, Built):
     # the row between the everyday pages and the rest: Show advanced / Hide advanced.
     # It has an empty page of its own, so a row is still its page's tab index.
     ADVANCED = "advanced"
+    _no_results = False
     _search_moves = False   # the search box is moving the page (not counted)
 
     def __init__(self, mw, page: str = "audio", lazy: bool = False, count: bool = True):
@@ -160,6 +162,15 @@ class SettingsDialog(QDialog, Built):
         self.category_title.setObjectName("pagetitle")
         self.category_title.setTextFormat(Qt.TextFormat.PlainText)
         self.category_title.setWordWrap(True)
+        self.sections = QPushButton(_("Sections"))
+        self.sections.setObjectName("small")
+        self.sections.setProperty("quiet", True)
+        self.sections.setAccessibleName(_("Sections"))
+        self.sections.setToolTip(_("Sections"))
+        icons.set_icon(self.sections, "list", size=16)
+        self.section_menu = QMenu(self.sections)
+        self.section_menu.aboutToShow.connect(self._fill_sections)
+        self.sections.setMenu(self.section_menu)
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.hk_buttons: dict[str, list[QPushButton]] = {}
@@ -239,6 +250,8 @@ class SettingsDialog(QDialog, Built):
         self._adv_clicked = QElapsedTimer()
         self.tabs.currentChanged.connect(self._build_page)
         self.tabs.currentChanged.connect(self._page_shown)
+        for i in range(self.tabs.count()):
+            self._tab_area(i).verticalScrollBar().rangeChanged.connect(self._sync_sections)
         self._advanced = bool(getattr(mw.cfg, "settings_advanced", False))
         self._fold()
         self.show_page(page)
@@ -302,6 +315,7 @@ class SettingsDialog(QDialog, Built):
         self._heading_row = QHBoxLayout()
         self.category_title.setMinimumHeight(self.BACK_SIZE)
         self._heading_row.addWidget(self.category_title)
+        self._heading_row.addWidget(self.sections, 0, Qt.AlignmentFlag.AlignTrailing)
         right.addLayout(self._heading_row)
         right.addWidget(self.tabs, 1)
         content = self._content = QHBoxLayout()
@@ -321,6 +335,7 @@ class SettingsDialog(QDialog, Built):
         content.setContentsMargins(0, 0, 0, 0)
         body.setLayout(content)
         lay.addWidget(body, 1)
+        QWidget.setTabOrder(back, self.sections)
         self._narrow = False
 
     BAR_SLACK = 8   # px the list may run over before its scroll bar shows
@@ -372,6 +387,45 @@ class SettingsDialog(QDialog, Built):
         self.categories.setCurrentRow(i)
         if i >= 0:
             self.category_title.setText(self.categories.item(i).data(Qt.ItemDataRole.UserRole + 1))
+            self._sync_sections()
+
+    def _sync_sections(self, *_args):
+        i = self.tabs.currentIndex()
+        if i < 0 or i >= len(self._page_keys):
+            return
+        scrolls = self._tab_area(i).verticalScrollBar().maximum() > 0
+        self.sections.setVisible(scrolls and self._page_keys[i] != "audio" and not self._no_results)
+
+    def _fill_sections(self):
+        """Build from the visible headings at open time. Offline mode, filters and
+        searches can change them while the page is open."""
+        self.section_menu.clear()
+        i = self.tabs.currentIndex()
+        page = self._tab_page(i)
+        if page is None:
+            return
+        area = self._tab_area(i)
+        headings = []
+        for label in page.findChildren(QLabel):
+            if not label.isVisibleTo(page):
+                continue
+            title = label.property("section_title")
+            if not title and label.objectName() == "section":
+                title = label.text()
+            if title:
+                pos = label.mapTo(page, QPoint())
+                headings.append((pos.y(), pos.x(), title))
+        for index, (y, _x, title) in enumerate(sorted(headings)):
+            action = self.section_menu.addAction(title.replace("&", "&&"))
+            target = max(0, y - self.CARD_MARGINS[1] - 8) if index else 0
+            action.triggered.connect(
+                lambda _checked=False, top=target: area.verticalScrollBar().setValue(top))
+
+    def _details_for_search(self, page, searching):
+        for button in page.findChildren(QPushButton):
+            if (label := button.property("details_label")) is not None:
+                label.setVisible(searching or button.isChecked())
+                button.setVisible(not searching)
 
     def _advanced_only(self, w: QWidget, show_when_basic: bool = False,
                        also: Callable[[], bool] | None = None) -> QWidget:
@@ -556,6 +610,7 @@ class SettingsDialog(QDialog, Built):
             if page is None:
                 self.categories.item(i).setHidden(False)
                 continue
+            self._details_for_search(page, bool(words))
             hits = whole = 0
             for card in page.findChildren(QFrame, "setcard"):
                 # (_offline_hide; the Mic effect card off the mic route) as if it weren't there
@@ -604,9 +659,11 @@ class SettingsDialog(QDialog, Built):
         usage.shown("settings-search", bool(words) and not nothing)
         usage.shown("settings-search-nothing", nothing)
         self.no_match.setText(_("No settings match “{text}”", text=text.strip()))
+        self._no_results = nothing
         self.no_match.setVisible(nothing)
         self.tabs.setVisible(not nothing)
         self.category_title.setVisible(not nothing)
+        self._sync_sections()
         self._fold(bool(words))
         on_hidden = self.categories.item(self.tabs.currentIndex()).isHidden()
         self._search_moves = True   # the search moved it, not a click: not a page opened
@@ -750,7 +807,7 @@ class SettingsDialog(QDialog, Built):
         return self._tab_area(i).widget()
 
     @staticmethod
-    def _card(title: str, hint: str = "", icon: str = "", beside=(), end=()):
+    def _card(title: str, hint: str = "", icon: str = "", beside=(), end=(), details=False):
         """A Settings card: `icon` in front of the title (panel.heading_row, centred on
         its cap height), `beside` right after the title (a Re-scan), `end` at the far end
         of it (a status pill), the hint under it."""
@@ -760,6 +817,11 @@ class SettingsDialog(QDialog, Built):
         v = QVBoxLayout(card)
         v.setContentsMargins(*SettingsDialog.CARD_MARGINS)
         v.setSpacing(8)
+        if details:
+            from soundboard.ui.kit.panel import info_button
+            info = info_button(hint)
+            info.setCheckable(True)
+            end = (*end, info)
         if icon:
             from soundboard.ui.kit.panel import heading_row
             row, t, _marks = heading_row(title, icon, beside=beside, end=end)
@@ -785,10 +847,14 @@ class SettingsDialog(QDialog, Built):
             h.setObjectName("hint")
             h.setWordWrap(True)
             v.addWidget(h)
+            if details:
+                h.hide()
+                info.setProperty("details_label", h)
+                info.toggled.connect(h.setVisible)
         return card, v
 
     def _page(self):
-        w = QWidget()
+        w = SettingsPage()
         v = QVBoxLayout(w)
         # no top margin: the first card starts level with the search box
         v.setContentsMargins(0, 0, 16, 12)
@@ -814,7 +880,7 @@ class SettingsDialog(QDialog, Built):
             _("Switch off the tabs you don't use. A switched-off tab is gone from the window and "
               "doesn't load at all, so nothing of it runs in the background. Switch it back on "
               "any time, here or with + More tabs after the tabs. Right-click a tab to hide it."),
-            icon="sounds")
+            icon="sounds", details=True)
         from soundboard.ui.window.tabcontrol import TAB_KEYS, TABS
         self.tab_boxes: dict[str, QCheckBox] = {}
         for key, (text, _tip) in zip(TAB_KEYS, TABS):

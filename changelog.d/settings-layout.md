@@ -1,3 +1,4 @@
-- Settings keeps controls closer together on wide screens and shows the current
-  category even when the sidebar only has icons. Find Send my mic and Audio
-  buffering under Audio > Advanced.
+- Settings keeps related controls together on wide screens and stacks them in
+  smaller windows. The current category stays visible. On long pages, use Sections
+  to jump to a heading. Open an info button for more detail.
+- Find Send my mic and Audio buffering under Audio > Advanced.
