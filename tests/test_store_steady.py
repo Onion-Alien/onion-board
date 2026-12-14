@@ -199,3 +199,77 @@ def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # n
         click()
         watch("scrolled " + name, 0.9, at)
         assert bar.value() == 0, f"scrolled {name}: the new list starts at its top"
+
+
+@pytest.mark.parametrize("width", [1330, 1920])
+def test_clicking_what_is_shown_does_nothing_and_no_card_or_chip_moves(
+        main_window, qapp, monkeypatch, width):  # noqa: F811
+    """Clicked with the mouse, frame by frame: the chip, Sounds, order or category
+    already shown loads nothing and fades nothing; every card (the last row's too)
+    sits where the same place in the other lists sits; the chips keep one size and
+    place whichever is picked, and each has its picture."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from soundboard.ui.window.tabcontrol import TAB_INDEX
+    win = main_window
+    fake = _SlowStore()
+    monkeypatch.setattr(store, "_request", fake)
+    win.show()
+    win.resize(width, 620)
+    win.tabctl.load_tab("store")
+    win.tabs.setCurrentIndex(TAB_INDEX["store"])
+    t = win.store
+    assert process_events(qapp, lambda: len(t._rows) == 30 and t.highlights.rows, timeout=10)
+    process_events(qapp, lambda: False, timeout=0.5)
+    assert all(not b.icon().isNull() for b in t.sources.values())
+
+    chips = {}
+    places: dict[int, tuple] = {}
+    faded = []
+
+    def look(what):
+        chips.setdefault(tuple((b.mapTo(win, QPoint(0, 0)).x(), b.width(), b.height())
+                               for b in t.sources.values()), what)
+        bar = t.list_area.verticalScrollBar().value()
+        for i, r in enumerate(t._rows):
+            if r.isVisible() and r.parent() is t.list_area.widget():
+                p = r.mapTo(win, QPoint(0, 0))
+                where = (p.x(), p.y() + bar, r.width(), r.height())
+                assert places.setdefault(i, where) == where, (what, i, places[i], where)
+        if t.list_area.graphicsEffect() is not None:
+            faded.append(what)
+
+    def watch(what, act, s=0.9):
+        act()
+        end = time.monotonic() + s
+        while time.monotonic() < end:
+            QApplication.processEvents()
+            look(what)
+            time.sleep(0.01)
+
+    def click(b):
+        return lambda: QTest.mouseClick(b, Qt.MouseButton.LeftButton)
+
+    def same_again(what, act):
+        asked = len(fake.calls)
+        faded.clear()
+        watch(what, act, 0.6)
+        assert not faded, f"{what}: the cards faded"
+        assert not [c for c in fake.calls[asked:] if "/v1/sounds?" in c[1]
+                    or "/v1/voices" in c[1]], f"{what}: the list was loaded again"
+
+    src = t.sources
+    same_again("All sounds again", click(src[""]))
+    same_again("Sounds again", click(t.mode_btns["sounds"]))
+    same_again("the same order", lambda: t.sort_pick.activated.emit(t.sort_pick.currentIndex()))
+    same_again("the same category", lambda: t.cat_pick.activated.emit(t.cat_pick.currentIndex()))
+    for key in ("members", "links", "", "links", "members", ""):
+        watch(f"source {key or 'all'}", click(src[key]))
+        assert process_events(qapp, lambda: t._new_cards is None, timeout=5)
+        same_again(f"source {key or 'all'} again", click(src[key]))
+    for _ in range(3):   # quick clicks
+        for key in ("members", "links", ""):
+            watch(f"quick {key or 'all'}", click(src[key]), 0.05)
+    watch("settled", lambda: None)
+    assert len(chips) == 1, chips
