@@ -109,7 +109,7 @@ class PresetTile(QPushButton):
                      self._pic_h(self.width()) - 2)
         path = QPainterPath()
         path.addRoundedRect(pic, INNER, INNER)
-        img = art._image(self.key)
+        img = art.image(self.key, self)
         if img is not None:
             p.save()
             p.setClipPath(path)

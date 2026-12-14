@@ -7,16 +7,23 @@ icon, so the app never depends on them.
 """
 from __future__ import annotations
 
+import logging
 import os
+import queue
 import re
 import sys
+import threading
+import weakref
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import (QColor, QFont, QIcon, QImage, QLinearGradient, QPainter, QPainterPath,
                            QPixmap)
+from shiboken6 import isValid as qt_valid
 
 from soundboard.ui.kit import icons
+
+log = logging.getLogger(__name__)
 
 ART_DIR = (Path(sys._MEIPASS) / "art" if hasattr(sys, "_MEIPASS")   # pyright: ignore[reportAttributeAccessIssue]
            else Path(__file__).resolve().parents[3] / "assets" / "art")
@@ -26,6 +33,83 @@ _images: dict[str, QImage | None] = {}
 _icons: dict[str, QIcon] = {}
 _files: dict[str, tuple[int, QImage | None]] = {}   # path: (its mtime, the picture)
 _listed: tuple[Path, frozenset[str]] | None = None   # ART_DIR and its pictures' keys
+
+# Picture tiles (PresetTile) read their PNG off the UI thread so a slow or waking disk
+# (or a cold read after release()) never stalls paintEvent. Until one is in, the tile
+# paints its stand-in and repaints once it arrives. Off in tests that grab synchronously.
+LOAD_ASYNC = True
+_waiting: dict[str, list[weakref.ref]] = {}   # key -> widgets to repaint when it's in
+_jobs: queue.Queue[tuple[int, str, str]] = queue.Queue()
+_relay: _Relay | None = None
+_gen = 0
+
+
+class _Relay(QObject):
+    """Takes a picture the worker read over to the UI thread (lives there)."""
+    loaded = Signal(int, str, QImage)
+
+    def __init__(self):
+        super().__init__()
+        self.loaded.connect(self._loaded)
+
+    def _loaded(self, gen: int, key: str, img: QImage):
+        if gen != _gen or key not in _waiting:      # released or reloaded while being read
+            return
+        pic = None if img.isNull() else img
+        _images[key] = pic
+        refs = _waiting.pop(key)
+        if pic is None:
+            return
+        for ref in refs:
+            if (w := ref()) is not None and qt_valid(w):
+                w.update()
+
+
+def _read_loop(relay: _Relay):
+    while True:
+        gen, key, path = _jobs.get()
+        try:
+            img = QImage(path)
+        except Exception:   # noqa: BLE001 - a bad file must not stop the reader
+            log.debug("couldn't read picture %s", path, exc_info=True)
+            img = QImage()
+        try:
+            relay.loaded.emit(gen, key, img)
+        except RuntimeError:   # the app is closing
+            return
+
+
+def _ask(key: str, waiter):
+    """Have the worker read `key`; `waiter` (a widget, or None) is repainted then."""
+    global _relay
+    refs = _waiting.get(key)
+    if refs is None:
+        refs = _waiting[key] = []
+        if _relay is None:
+            _relay = _Relay()
+            threading.Thread(target=_read_loop, args=(_relay,), name="art-pictures",
+                             daemon=True).start()
+        _jobs.put((_gen, key, str(ART_DIR / f"{key}.png")))
+    if waiter is not None and not any(r() is waiter for r in refs):
+        refs.append(weakref.ref(waiter))
+
+
+def loading(key: str) -> bool:
+    """Is `key` being read right now (image() answered None for now)?"""
+    return key in _waiting
+
+
+def image(key: str, waiter=None) -> QImage | None:
+    """The picture for `key` (cached; UI thread only). None if it's missing, or while
+    it's still being read (then `waiter`, a widget, is repainted once it's in)."""
+    if not key:
+        return None
+    if not LOAD_ASYNC:
+        return _image(key)
+    if key in _images:
+        return _images[key]
+    _ask(key, waiter)
+    return None
 
 
 def slug(text: str) -> str:
@@ -215,6 +299,9 @@ def release():
     """Let the pictures read so far go (Release RAM, the idle release): each is read
     again from its file when next drawn. Tiles keep the icons they have, at the sizes
     they drew; the full-size picture behind them is the big part."""
+    global _gen
+    _gen += 1
+    _waiting.clear()
     _images.clear()
     _icons.clear()
     _files.clear()
@@ -222,7 +309,9 @@ def release():
 
 def reload():
     """Forget what was loaded (pictures added or changed while running, tests)."""
-    global _listed
+    global _listed, _gen
+    _gen += 1
+    _waiting.clear()
     _images.clear()
     _icons.clear()
     _listed = None

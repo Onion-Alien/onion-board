@@ -647,7 +647,9 @@ def _pictures_load_at_once(monkeypatch):
     that check pictures and their caches get them at once, so a grab shows them. The
     tests of the worker itself turn it back on."""
     from soundboard.sounds import thumbs
+    from soundboard.ui.voice import art
     monkeypatch.setattr(thumbs, "LOAD_ASYNC", False, raising=False)
+    monkeypatch.setattr(art, "LOAD_ASYNC", False, raising=False)
 
 
 @pytest.fixture(autouse=True)

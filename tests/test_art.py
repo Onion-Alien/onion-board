@@ -136,3 +136,60 @@ def test_a_picture_is_kept_once_per_size_and_let_go_on_release(qapp, art_dir, mo
     assert not art._images and not art._icons
     assert art.exists("voice-robot")
     assert not art.icon("voice-robot").pixmap(24, 24).isNull()   # read again
+
+
+def _wait_events(qapp, pred, timeout=3.0):
+    import time
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        qapp.processEvents()
+        if pred():
+            return True
+        time.sleep(0.01)
+    return bool(pred())
+
+
+def test_preset_tile_reads_picture_off_the_ui_thread(qapp, art_dir, monkeypatch):
+    """PresetTile.paintEvent never blocks the UI thread on disk I/O: it paints its
+    stand-in at once, reads the PNG on a worker, and repaints once it arrives."""
+    import threading
+    import time
+    from soundboard.ui.sounds.presettile import INSET, PIC_H, PresetTile
+
+    monkeypatch.setattr(art, "LOAD_ASYNC", True)
+    _png(art_dir, "live-underwater")
+    tile = PresetTile("Underwater", "Underwater")
+    tile.resize(150, tile.height_for(150))
+    gate, real = threading.Event(), art.QImage
+    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3), real(*a))[1])
+    t0 = time.monotonic()
+    img = tile.grab().toImage()
+    assert time.monotonic() - t0 < 0.5
+    px = img.pixelColor(tile.width() // 2, INSET + PIC_H // 2)
+    assert px.name() != "#ff8800"                   # the stand-in for now
+    assert art.loading("live-underwater")
+    repaints = []
+    monkeypatch.setattr(tile, "update", lambda *a: repaints.append(a))
+    gate.set()
+    assert _wait_events(qapp, lambda: repaints)     # repainted once it's in
+    assert not art.loading("live-underwater")
+    img = tile.grab().toImage()
+    px = img.pixelColor(tile.width() // 2, INSET + PIC_H // 2)
+    assert px.name() == "#ff8800"                   # the picture shows
+
+
+def test_picture_released_while_read_is_not_cached(qapp, art_dir, monkeypatch):
+    """If art.release() runs while a picture is still being read on the worker, the
+    late result is ignored instead of repopulating the cache."""
+    import threading
+
+    monkeypatch.setattr(art, "LOAD_ASYNC", True)
+    _png(art_dir, "live-underwater")
+    gate, real = threading.Event(), art.QImage
+    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3), real(*a))[1])
+    assert art.image("live-underwater") is None and art.loading("live-underwater")
+    art.release()
+    gate.set()
+    _wait_events(qapp, lambda: False, 0.25)
+    assert "live-underwater" not in art._images
+
