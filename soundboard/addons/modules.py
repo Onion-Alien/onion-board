@@ -1067,9 +1067,13 @@ def _run_step(argv: Sequence[str], cwd: Path,
     it hung and was killed) and the end of what it printed. Raises OSError when it can't
     be started."""
     # pip & co. go online through the app's relay as "addons", so the
-    # Connection setting holds and switching add-ons off stops them
+    # Connection setting holds and switching add-ons off stops them. Its Python writes
+    # UTF-8, as it's read below: into a pipe it would use the PC's legacy code page and
+    # die with UnicodeEncodeError on a path or name that page can't spell
+    env = net.child_env(FEATURE)
+    env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     p = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE,
-                         env=net.child_env(FEATURE),
+                         env=env,
                          stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                          text=True, encoding="utf-8", errors="replace",
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
