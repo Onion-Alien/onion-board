@@ -212,7 +212,7 @@ class ResultRow(HoverCard):
         self.btn_preview.setFixedWidth(40)   # an icon: the download never widens it
         self.btn_preview.setCursor(Qt.CursorShape.PointingHandCursor)
         self.btn_preview.clicked.connect(lambda: self.preview.emit(self.result))
-        if r.source == ytdl.PLAYLIST:   # (never setVisible(True) before it has a parent: it flashes)
+        if r.source == ytdl.PLAYLIST:   # (no setVisible(True) before it has a parent: it flashes)
             self.btn_preview.hide()
         self.btn_add = QPushButton(_("Add"))
         self.btn_add.setObjectName("cardadd")
