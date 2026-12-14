@@ -1048,7 +1048,9 @@ class Config:
                 raw["net_off"] = [*off, "usage_stats"]
             elif "net_off" not in raw:
                 raw["net_off"] = ["usage_stats"]
-        raw.pop("ptt_key", None)   # auto push-to-talk, removed: never kept for an older version
+        # auto push-to-talk, removed: never kept for an older version, but the window says
+        # once that it's gone, so a game's push-to-talk doesn't just quietly stop opening
+        old_ptt = raw.pop("ptt_key", None)
         known = _typed(raw, cls(), "config")
         extra = {k: v for k, v in raw.items() if k not in cls.__dataclass_fields__}
         kept = {}
@@ -1067,6 +1069,8 @@ class Config:
             cfg._raw_extra = extra   # pyright: ignore[reportAttributeAccessIssue]
         if kept:
             cfg._raw_kept = kept   # pyright: ignore[reportAttributeAccessIssue]
+        if isinstance(old_ptt, str) and old_ptt:
+            cfg._ptt_removed = old_ptt   # pyright: ignore[reportAttributeAccessIssue]
         # a "Cat / Sub" tab (an older version saved one for a subcategory, or a name
         # typed with " / " before there were any) is the subcategory again
         cats, cfg.categories = clean_tags(cfg.categories), []

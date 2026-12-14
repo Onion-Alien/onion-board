@@ -5769,5 +5769,7 @@
   "Keep it": "保留",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "请点击此按钮卸载 Onion Board，并将其从你的电脑中彻底删除。",
   "Sorry it's not for you": "很抱歉它不适合你",
-  "Uninstall Onion Board": "卸载 Onion Board"
+  "Uninstall Onion Board": "卸载 Onion Board",
+  "Auto push-to-talk is gone": "自动按键说话已移除",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "播放声音时，Onion Board 不再替你按住 {key}。如果你在游戏或 Discord 里用按键说话，请在声音播放时自己按住按键。"
 }

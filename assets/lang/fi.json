@@ -5886,5 +5886,7 @@
   "Keep it": "Pidä se",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Napsauta tätä painiketta poistaaksesi Onion Boardin asennuksen ja poistaaksesi sen kokonaan tietokoneeltasi.",
   "Sorry it's not for you": "Harmi, ettei se ole sinua varten",
-  "Uninstall Onion Board": "Poista Onion Board"
+  "Uninstall Onion Board": "Poista Onion Board",
+  "Auto push-to-talk is gone": "Automaattinen push-to-talk on poistettu",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board ei enää pidä {key} pohjassa äänen soidessa. Jos käytät push-to-talkia pelissä tai Discordissa, pidä omaa näppäintäsi pohjassa sen soidessa."
 }

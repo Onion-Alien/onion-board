@@ -5886,5 +5886,7 @@
   "Keep it": "रखें",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Onion Board को अनइंस्टॉल करके अपने कंप्यूटर से पूरी तरह हटाने के लिए कृपया यह बटन दबाएँ।",
   "Sorry it's not for you": "माफ़ करें, यह आपके लिए नहीं है",
-  "Uninstall Onion Board": "Onion Board अनइंस्टॉल करें"
+  "Uninstall Onion Board": "Onion Board अनइंस्टॉल करें",
+  "Auto push-to-talk is gone": "ऑटो पुश-टू-टॉक हटा दिया गया है",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "अब Onion Board आवाज़ चलते समय {key} दबाकर नहीं रखता। अगर आप किसी गेम या Discord में पुश-टू-टॉक इस्तेमाल करते हैं, तो आवाज़ चलते समय अपनी key खुद दबाकर रखें।"
 }

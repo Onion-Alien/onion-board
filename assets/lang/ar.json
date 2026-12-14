@@ -6354,5 +6354,7 @@
   "Keep it": "احتفظ به",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "يُرجى النقر على هذا الزر لإلغاء تثبيت Onion Board وإزالته تمامًا من جهازك.",
   "Sorry it's not for you": "آسفون أنه لم يعجبك",
-  "Uninstall Onion Board": "إلغاء تثبيت Onion Board"
+  "Uninstall Onion Board": "إلغاء تثبيت Onion Board",
+  "Auto push-to-talk is gone": "لم يعد الضغط للتحدث التلقائي موجودًا",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "لم يعد Onion Board يضغط {key} أثناء تشغيل الصوت. إذا كنت تستخدم الضغط للتحدث في لعبة أو في Discord، فاضغط مفتاحك بنفسك أثناء التشغيل."
 }

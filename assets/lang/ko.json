@@ -5769,5 +5769,7 @@
   "Keep it": "유지하기",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "이 버튼을 눌러 Onion Board를 제거하고 컴퓨터에서 완전히 삭제하세요.",
   "Sorry it's not for you": "마음에 들지 않으셨다니 아쉬워요",
-  "Uninstall Onion Board": "Onion Board 제거"
+  "Uninstall Onion Board": "Onion Board 제거",
+  "Auto push-to-talk is gone": "자동 푸시 투 토크가 없어졌어요",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "이제 Onion Board는 사운드가 재생되는 동안 {key}를 누르고 있지 않아요. 게임이나 Discord에서 푸시 투 토크를 쓴다면 재생되는 동안 직접 키를 누르고 있으세요."
 }

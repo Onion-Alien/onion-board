@@ -5886,5 +5886,7 @@
   "Keep it": "Запази го",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Натисни този бутон, за да деинсталираш Onion Board и да го премахнеш напълно от компютъра си.",
   "Sorry it's not for you": "Съжаляваме, че не е за теб",
-  "Uninstall Onion Board": "Деинсталирай Onion Board"
+  "Uninstall Onion Board": "Деинсталирай Onion Board",
+  "Auto push-to-talk is gone": "Автоматичният push-to-talk вече го няма",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board вече не задържа {key}, докато звукът свири. Ако ползваш push-to-talk в игра или Discord, задръж своя клавиш, докато свири."
 }

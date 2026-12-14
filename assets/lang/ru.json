@@ -6003,5 +6003,7 @@
   "Keep it": "Оставить",
   "Please click this button to uninstall Onion Board and completely remove it from your computer.": "Нажми эту кнопку, чтобы удалить Onion Board и полностью убрать его с компьютера.",
   "Sorry it's not for you": "Жаль, что это не для тебя",
-  "Uninstall Onion Board": "Удалить Onion Board"
+  "Uninstall Onion Board": "Удалить Onion Board",
+  "Auto push-to-talk is gone": "Авто push-to-talk больше нет",
+  "Onion Board no longer holds {key} down while a sound plays. If you use push-to-talk in a game or Discord, hold your own key while it plays.": "Onion Board больше не держит {key}, пока играет звук. Если ты используешь push-to-talk в игре или Discord, держи свою клавишу сам, пока он играет."
 }
