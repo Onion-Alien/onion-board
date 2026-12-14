@@ -5898,5 +5898,9 @@
   "Open Audio": "Άνοιγμα Ήχου",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Οι Ρυθμίσεις → Χώρος αποθήκευσης μπορούν να μεταφέρουν τους ήχους σου σε άλλο δίσκο ή σε συγχρονισμένο φάκελο, ταξινομημένους σε φακέλους ή όλους σε έναν.",
   "Preview a sound before others hear it": "Άκου έναν ήχο πριν τον ακούσουν οι άλλοι",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Κάνε δεξί κλικ σε έναν ήχο και άνοιξε το Ήχος για να του δώσεις δική του ένταση για σένα και για όλους τους άλλους, ή διάλεξε Ιδιωτική ακρόαση πριν τον παίξεις σε μια κλήση."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Κάνε δεξί κλικ σε έναν ήχο και άνοιξε το Ήχος για να του δώσεις δική του ένταση για σένα και για όλους τους άλλους, ή διάλεξε Ιδιωτική ακρόαση πριν τον παίξεις σε μια κλήση.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Αντί για αντίγραφο, η επεξεργασία αντικαθιστά το αρχείο του ήχου ως MP3 και το κουμπί το παίζει χωρίς εφέ. Το παλιό αρχείο πηγαίνει στον Κάδο Ανακύκλωσης.",
+  "Save over the original as MP3": "Αποθήκευση πάνω στο αρχικό ως MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Αποθηκεύτηκε πάνω στο «{name}» ως MP3. Το παλιό αρχείο είναι στον Κάδο Ανακύκλωσης.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Τα Windows δεν μετέφεραν το παλιό αρχείο στον Κάδο Ανακύκλωσης, οπότε δεν αντικαταστάθηκε."
 }

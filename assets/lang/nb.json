@@ -5898,5 +5898,9 @@
   "Open Audio": "Åpne Lyd",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Innstillinger → Lagring kan flytte lydene dine til en annen disk eller en synkronisert mappe, sortert i mapper eller alle i én.",
   "Preview a sound before others hear it": "Hør en lyd før andre hører den",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Høyreklikk på en lyd og åpne Lyd for å gi den egen lydstyrke for deg og for alle andre, eller velg Lytt privat før du spiller den i en samtale."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Høyreklikk på en lyd og åpne Lyd for å gi den egen lydstyrke for deg og for alle andre, eller velg Lytt privat før du spiller den i en samtale.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "I stedet for en kopi erstatter redigeringen lydens fil som MP3, og knappen spiller den uten effekter. Den gamle filen havner i Papirkurven.",
+  "Save over the original as MP3": "Lagre over originalen som MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Lagret over «{name}» som MP3. Den gamle filen ligger i Papirkurven.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows flyttet ikke den gamle filen til Papirkurven, så den ble ikke erstattet."
 }

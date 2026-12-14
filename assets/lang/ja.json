@@ -5781,5 +5781,9 @@
   "Open Audio": "オーディオを開く",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "設定 → ストレージで、サウンドを別のドライブや同期フォルダーへ移せます。フォルダー分けも、ひとつにまとめることもできます。",
   "Preview a sound before others hear it": "ほかの人に聞こえる前にサウンドを試聴",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "サウンドを右クリックしてオーディオを開くと、自分用とほかの人用で別々の音量にできます。通話で流す前に自分だけで試聴することもできます。"
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "サウンドを右クリックしてオーディオを開くと、自分用とほかの人用で別々の音量にできます。通話で流す前に自分だけで試聴することもできます。",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "コピーを作る代わりに、編集でサウンドのファイルをMP3に置き換え、パッドはエフェクトなしで再生します。古いファイルはごみ箱に移ります。",
+  "Save over the original as MP3": "元のファイルにMP3で上書き保存",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "「{name}」にMP3で上書き保存しました。古いファイルはごみ箱にあります。",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windowsが古いファイルをごみ箱に移せなかったため、置き換えませんでした。"
 }

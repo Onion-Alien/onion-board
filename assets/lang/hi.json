@@ -5898,5 +5898,9 @@
   "Open Audio": "ऑडियो खोलें",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "सेटिंग्स → स्टोरेज आपके साउंड दूसरी ड्राइव या सिंक होने वाले फ़ोल्डर में ले जा सकता है, फ़ोल्डरों में बँटे हुए या सब एक में।",
   "Preview a sound before others hear it": "दूसरों के सुनने से पहले साउंड सुनें",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "किसी साउंड पर राइट-क्लिक करके ऑडियो खोलें और उसे अपने लिए और बाकी सबके लिए अलग वॉल्यूम दें, या कॉल में चलाने से पहले अकेले सुनें चुनें।"
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "किसी साउंड पर राइट-क्लिक करके ऑडियो खोलें और उसे अपने लिए और बाकी सबके लिए अलग वॉल्यूम दें, या कॉल में चलाने से पहले अकेले सुनें चुनें।",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "कॉपी के बजाय, एडिट साउंड की फ़ाइल को MP3 से बदल देता है और पैड उसे बिना इफ़ेक्ट के बजाता है। पुरानी फ़ाइल रीसायकल बिन में चली जाती है।",
+  "Save over the original as MP3": "मूल फ़ाइल पर MP3 के रूप में सेव करें",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}” पर MP3 के रूप में सेव किया गया। पुरानी फ़ाइल रीसायकल बिन में है।",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ने पुरानी फ़ाइल को रीसायकल बिन में नहीं भेजा, इसलिए उसे बदला नहीं गया।"
 }

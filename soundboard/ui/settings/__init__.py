@@ -48,6 +48,8 @@ class Built:
     btn_ffmpeg: Any
     copy_local_sounds: Any
     save_edits_on_disk: Any
+    save_edits_over_original: Any
+    save_edits_over_box: Any
     organize_by_source: Any
     organize_flat: Any
     own_folders: Any
