@@ -60,7 +60,7 @@ def _fixed(win, t) -> dict:
     return got
 
 
-@pytest.mark.parametrize("width", [1700, 1100, 760, 520])
+@pytest.mark.parametrize("width", [1700, 1100, 760, 520, 470])
 def test_clicking_through_the_community_tab_moves_nothing(main_window, qapp, monkeypatch,  # noqa: F811
                                                           width):
     from soundboard.ui.window.tabcontrol import TAB_INDEX

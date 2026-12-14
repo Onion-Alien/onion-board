@@ -275,6 +275,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
             if icon:   # (All has none: the Sounds tab above already has that picture)
                 icons.set_icon(btn, icon, "text", "on_accent")
             btn.clicked.connect(lambda checked=False, k=key: self.set_source(k))
+            keep = btn.sizePolicy()   # (hidden for Voices, its room kept: the order stays)
+            keep.setRetainSizeWhenHidden(True)
+            btn.setSizePolicy(keep)
             filters.addWidget(btn)
             self.sources[key] = btn
         filters.addStretch()
