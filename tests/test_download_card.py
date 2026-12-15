@@ -242,3 +242,33 @@ def test_added_rows_play_and_show_their_pad(window, qapp):
     shows[0].click()
     assert window.tabs.currentWidget() is window.sounds_page and window.current == sid
     bar._clear_and_hide()
+
+
+def test_a_preview_loading_says_preview_not_playing_once(window, monkeypatch):
+    """A search card's Preview loading: the card says Preview (only you hear it). It
+    said Playing once, as if others would hear it. Play pressed meanwhile: it's a Play."""
+    from soundboard.ui.window.downloadparts import _
+
+    lb, bar = window.linkbar, window.download_bar
+
+    def start(kind):   # no real download
+        lb._busy, lb._busy_url, lb._busy_title = kind, lb.url, lb.title
+        lb.download_started.emit(lb.url, lb.title, kind, 0.0)
+    monkeypatch.setattr(lb, "_start", start)
+    lb.open(LINKS[0], "One")
+    lb.preview_once()
+    assert bar.pill.text.text() == bar.h_text.text() == _("Preview")
+    assert bar.pill.toolTip() == _("Preview (only you hear it)")
+    lb.play_once()
+    assert bar.pill.text.text() == bar.h_text.text() == _("Playing once")
+
+
+def test_retry_on_a_failed_preview_previews_again(window, monkeypatch):
+    """Retry on a Preview that failed plays it to you again, not to everyone."""
+    lb, asked = window.linkbar, []
+    monkeypatch.setattr(lb, "_fetch_play", lambda: asked.append(lb.is_preview(lb.url)) or True)
+    lb.open(LINKS[0], "One")
+    lb.preview_once()
+    window.searchctl._retry_download({"url": LINKS[0], "title": "One", "seconds": 0,
+                                      "kind": "play"})
+    assert asked == [True, True]

@@ -164,7 +164,7 @@ fixed gap (`HEADER_GAP`) to what's below; the parts under it share one gap
 | An error the user fixes right there | a `QLabel#hint` under the control with `theme.set_tone(lbl, "error")` | a pop-up that hides the control |
 | Removing something a person made | do it at once, then offer **Undo** (`panel.UndoBar` or `toast(..., action=(_("Undo"), fn))`), into Recently deleted | "Are you sure?" for something that can be undone |
 | Something that can't be undone (delete for good, reset everything) | `modalframe.confirm(parent, title, text, _("Delete for good"), danger=True)`: the consequence in words, `[Delete for good] [Cancel]`, Enter = Cancel | `QMessageBox.question` with Yes/No |
-| Explain how something works | an ⓘ icon button opening an `InfoCard` (*Modal frame* below) beside it; Esc / click outside / Got it closes | a paragraph on the card, a modal |
+| Explain how something works | an ⓘ icon button opening an `InfoCard` (*Modal frame* below) beside it; Esc / click outside / Got it closes. On a Settings card, `_card(..., details=True)`: the ⓘ opens the text in place | a paragraph on the card, a modal |
 | A card's few extra actions | quiet buttons in the card's own button row | a ⋯ menu that hides two or three options |
 | Many actions on an item in a list | right-click `QMenu`, plus a ⋯ icon button (`widgets.DropdownMenu`) with the same actions | actions only on right-click |
 | Ask a short question or a choice | `modalframe.confirm(...)` for yes / no, `modalframe.ask_text(...)` for a name, `modalframe.ask_choice(...)` for one of a list; anything bigger: a small `QDialog` (the dialog recipe below) | `QInputDialog` (`getText`, `getItem`), a chain of message boxes |

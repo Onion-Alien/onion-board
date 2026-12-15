@@ -458,3 +458,45 @@ def test_community_play_stops_the_sounds_playing_as_a_pad_does(qapp):
     eng.now = {"__link__": (0.3, False)}
     bar.play_audio(data, 1.0, "Horn 2", "community:def", now=False)   # its Play next waits
     assert bar.up_next() == ["Horn 2"] and len(eng.modes) == 2
+
+
+def test_preview_plays_to_headphones_only_even_while_a_play_is_playing(qapp, tmp_path):
+    """A search card's Preview: the download plays to you alone, at once, never
+    queued behind a Play like another Play would be (Up next)."""
+    bar, eng = _bar()
+    data = np.zeros((480, 2), np.int16)
+    eng.now = {"__link__": (0.3, False)}   # a Play is playing
+    bar._busy = "play"
+    bar._preview_urls.add(URL)
+    bar._on_msg("play", URL, (tmp_path / "a.wav", data, 1.0))
+    assert eng.played == [("__link__:preview", 480, 1.0)] and bar.up_next() == []
+    assert bar.previewing == URL
+    bar.play_once()                       # Play on it afterwards: a real Play again
+    assert len(bar.up_next()) == 1 and len(eng.played) == 1
+
+
+def test_a_preview_that_waited_its_turn_stays_a_preview(qapp, monkeypatch, tmp_path):
+    """Preview clicked while another link downloads waits its turn. When that comes it
+    still plays to you alone: it went out to others, as a normal Play."""
+    bar, eng = _bar()
+    _fake_start(bar, monkeypatch)
+    data = np.zeros((480, 2), np.int16)
+    bar.add()
+    first = bar._job
+    bar.open(OTHER, "Other")
+    assert bar.preview_once()
+    bar._on_msg("error", URL, "no", first)     # the first is over: the Preview's turn
+    assert bar._busy_url == OTHER and bar.is_preview(OTHER)
+    bar._on_msg("play", OTHER, (tmp_path / "b.wav", data, 1.0), bar._job)
+    assert eng.played == [("__link__:preview", 480, 1.0)]
+
+
+def test_a_preview_of_the_link_being_added_stays_a_preview(qapp, monkeypatch):
+    """The same with Preview clicked on a link its own Add is downloading."""
+    bar, _eng = _bar()
+    _fake_start(bar, monkeypatch)
+    bar.add()
+    assert bar.preview_once()
+    bar._busy = bar._busy_url = ""             # the Add is done: the Preview's turn
+    bar._next()
+    assert bar._busy == "play" and bar.is_preview(URL)

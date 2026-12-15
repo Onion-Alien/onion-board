@@ -7,9 +7,9 @@ from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel,
-                               QLineEdit, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDialog, QFileDialog, QGridLayout,
+                               QHBoxLayout, QLabel, QLineEdit, QPushButton, QSizePolicy,
+                               QStackedWidget, QVBoxLayout, QWidget)
 
 from soundboard.ui.voice.art import ART_DIR
 from soundboard.core import errors, usage
@@ -109,9 +109,9 @@ class ShareDialog(QDialog):
         details.addWidget(self.category)
         v.addLayout(details)
         self.covers = QButtonGroup(self)
-        covers = QHBoxLayout()
+        covers = QGridLayout()   # 4 rows of 10
         covers.setSpacing(4)
-        for i in range(1, 11):
+        for i in range(1, store.COVERS + 1):
             btn = QPushButton()
             btn.setCheckable(True)
             btn.setFixedSize(38, 38)
@@ -122,8 +122,8 @@ class ShareDialog(QDialog):
             btn.setAccessibleName(btn.toolTip())
             self.covers.addButton(btn, i)
             btn.setChecked(i == 1)
-            covers.addWidget(btn)
-        covers.addStretch()
+            covers.addWidget(btn, (i - 1) // 10, (i - 1) % 10)
+        covers.setColumnStretch(10, 1)
         v.addLayout(covers)
         self.tags = QLineEdit()
         self.tags.setMaxLength(200)

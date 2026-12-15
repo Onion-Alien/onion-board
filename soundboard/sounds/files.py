@@ -339,6 +339,55 @@ def save_edited_copy(source: Path, data) -> Path:
         raise
 
 
+EDIT_TMP = ".saving"   # "Song.saving-1a2b.mp3": the edit while it's written, before put_over
+
+
+def save_edit_mp3(source: Path, data) -> Path:
+    """Write the pad's rendered audio as an MP3 beside its file (EDIT_TMP), to go in its
+    place with put_over. Read in pieces, like save_edited_copy."""
+    level, mode, _kbps = decoding._mp3_setting()
+    tmp = source.absolute().with_name(f"{source.stem}{EDIT_TMP}-{uuid.uuid4().hex[:4]}.mp3")
+    try:
+        with sf.SoundFile(tmp, "w", SR, 2, format="MP3", compression_level=level,
+                          bitrate_mode=mode) as out:
+            for a in range(0, len(data), SR * 10):
+                out.write(np.asarray(data[a:a + SR * 10]))
+        return tmp
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def put_over(source: Path, tmp: Path) -> Path:
+    """The MP3 `tmp` (save_edit_mp3) in place of `source`: the old file goes to the
+    Recycle Bin, the MP3 takes its name (with .mp3). Returns where it is now. Windows
+    refusing to bin the old file (in use, or no bin on that drive) leaves everything
+    as it was and raises OSError: a sound's own file is never deleted for good."""
+    source = source.absolute()
+    dest = source.with_suffix(".mp3")
+    made = False
+    if os.path.normcase(str(dest)) != os.path.normcase(str(source)) and dest.exists():
+        dest = new_file(source.stem, ".mp3", str(source.parent), note=False)   # "Song (2)"
+        made = True
+    if not (recycle(source) if USE_RECYCLE_BIN else _gone(source)):
+        tmp.unlink(missing_ok=True)
+        if made:
+            dest.unlink(missing_ok=True)
+        raise OSError(_("Windows wouldn't move the old file to the Recycle Bin, "
+                        "so it wasn't replaced."))
+    os.replace(tmp, dest)
+    return dest
+
+
+def _gone(p: Path) -> bool:
+    """Delete `p` (tests, which have no Recycle Bin)."""
+    try:
+        p.unlink()
+        return True
+    except OSError:
+        return False
+
+
 def duplicate(meta: SoundMeta, name: str) -> SoundMeta:
     """A copy of a sound with its own library file (so removing either one never
     takes the other's audio with it), cache, id and no hotkey."""

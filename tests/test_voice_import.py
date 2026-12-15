@@ -348,7 +348,7 @@ def test_imported_cards_never_hold_the_panel_wide(qapp, app_dir, tmp_path):
             qapp.processEvents()
             host.resize(460, host.sizeHint().height())
         s = p.sec_import
-        assert host.width() == 460 and s._cols == p._tile_cols == 3
+        assert host.width() == 460 and s._cols == p._tile_cols == 1
         for c in s._cards:
             assert c.mapTo(host, c.rect().topRight()).x() < host.width()
     finally:

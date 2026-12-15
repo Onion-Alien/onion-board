@@ -24,6 +24,28 @@ class _OneInTheBin:
         pass
 
 
+def test_long_deleted_names_keep_the_full_description_and_selection(qapp, app_dir):
+    from soundboard.core import trash
+    from uicheck import assert_breathing_room
+
+    name = "Recording " * 12
+
+    class Bin(_OneInTheBin):
+        def items(self, kind=None):
+            return [trash.Item(str(i), trash.SOUND, name + str(i), 0) for i in range(12)]
+
+    dialog = DeletedDialog("sound", "sounds", lambda _item: True, source=Bin())
+    dialog.show()
+    assert_breathing_room(dialog)
+    view = dialog.list
+    assert view.horizontalScrollBar().maximum() == 0 and view.verticalScrollBar().isVisible()
+    assert name + "0" in view.item(0).toolTip()
+    QTest.keyClick(view, Qt.Key.Key_Down, Qt.KeyboardModifier.ShiftModifier)
+    assert set(dialog._picked()) == {"0", "1"}
+    dialog.close()
+    dialog.deleteLater()
+
+
 def test_deleted_actions_share_one_row(qapp, app_dir):
     dialog = DeletedDialog("sound", "sounds", lambda _item: True, source=_OneInTheBin())
     dialog.show()

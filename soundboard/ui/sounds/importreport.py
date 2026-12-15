@@ -11,14 +11,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QHBoxLayout, QLabel,
-                               QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtGui import QKeySequence
+from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QMenu,
+                               QVBoxLayout, QWidget)
 
 from soundboard.core import errors
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import fit, icons
 from soundboard.ui.kit.modalframe import BADGE, GAP, GLYPH, ModalFrame
-from soundboard.ui.kit.panel import icon_button
+from soundboard.ui.kit.panel import BREAK, icon_button, wraps
 
 LONG = 140   # a reason longer than this is a tool's log: say it plainly instead
 
@@ -98,6 +99,33 @@ def summary(added: int, skipped: list[Skipped]) -> tuple[str, str]:
     return ngettext("Couldn't add {n} file", "Couldn't add {n} files", k), "error"
 
 
+class _Detail(QLabel):
+    """A file's name or reason: wraps anywhere, and copying a selection gives the
+    original text, without the invisible break points `wraps` puts in."""
+
+    def __init__(self, text: str):
+        super().__init__(wraps(text))
+        self.setTextFormat(Qt.TextFormat.PlainText)   # file names are the user's text
+        self.setWordWrap(True)
+        self.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+    def copy(self):
+        if self.hasSelectedText():
+            QApplication.clipboard().setText(self.selectedText().replace(BREAK, ""))
+
+    def keyPressEvent(self, ev):  # noqa: N802 - Qt API
+        if ev.matches(QKeySequence.StandardKey.Copy):
+            self.copy()
+        else:
+            super().keyPressEvent(ev)
+
+    def contextMenuEvent(self, ev):  # noqa: N802 - Qt API
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.addAction(_("Copy"), self.copy).setEnabled(self.hasSelectedText())
+        menu.popup(ev.globalPos())
+
+
 class SkippedDialog(QDialog):
     """The files that weren't added, grouped, each with why. Not modal: sounds and
     hotkeys keep working while it's open."""
@@ -116,10 +144,9 @@ class SkippedDialog(QDialog):
         root.setContentsMargins(0, 0, 0, 0)
         root.addWidget(self.frame)
 
-        body = QWidget()
-        lay = QVBoxLayout(body)
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(16)
+        lay = self.frame.body
+        lay.setContentsMargins(0, 0, 12, 4)
+        lay.setSpacing(20)
         shown = 0
         for group in GROUPS:
             items = [s for s in skipped if s.group == group]
@@ -127,13 +154,8 @@ class SkippedDialog(QDialog):
                 continue
             lay.addWidget(self._group(group, items[:max(0, self.MAX_ROWS - shown)]))
             shown += len(items)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setWidget(body)
-        # as tall as the list, up to 380 (then it scrolls)
-        scroll.setFixedHeight(min(380, body.sizeHint().height()))
-        self.frame.body.addWidget(scroll)
+        self.report = self.frame.scroll_body()
+        self.report.setFixedHeight(1)   # (resizeEvent gives it its real height)
 
         self.btn_copy = icon_button("copy", _("Copy"))
         self.frame.footer.insertWidget(0, self.btn_copy)   # (left: the stretch is after it)
@@ -141,6 +163,14 @@ class SkippedDialog(QDialog):
         close.clicked.connect(self.close)
         self.btn_copy.clicked.connect(self.copy)
         fit.watch(self)
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt API
+        super().resizeEvent(event)
+        # Measure after the frame has assigned the report its actual width.
+        page = self.report.widget()
+        if page is not None:
+            # as tall as the list, up to 380 (then it scrolls)
+            self.report.setFixedHeight(min(380, fit.needed_height(page, self.report.width())))
 
     def _group(self, group: str, items: list[Skipped]) -> QWidget:
         """A group as one of the frame's points: its icon in the mascot's column, then
@@ -169,20 +199,14 @@ class SkippedDialog(QDialog):
         v.setSpacing(8)
         h = QLabel(group_title(group))
         h.setObjectName("modalpointtitle")
+        h.setWordWrap(True)
         v.addWidget(h)
         for s in items:
             one = QVBoxLayout()
-            one.setSpacing(0)
-            name_lbl = QLabel(s.file)
-            name_lbl.setTextFormat(Qt.TextFormat.PlainText)   # file names are the user's text
-            name_lbl.setWordWrap(True)
-            name_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            why = QLabel(s.reason)
+            one.setSpacing(2)
+            one.addWidget(_Detail(s.file))
+            why = _Detail(s.reason)
             why.setObjectName("hint")
-            why.setTextFormat(Qt.TextFormat.PlainText)
-            why.setWordWrap(True)
-            why.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-            one.addWidget(name_lbl)
             one.addWidget(why)
             v.addLayout(one)
         row.addLayout(v, 1)

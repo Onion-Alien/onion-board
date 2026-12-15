@@ -148,6 +148,7 @@ class AudioPage(Page):
         listening = tabs.add("listening", _("Who's listening"), "ear")
         voices = tabs.add("voices", _("Voices"), "voice")
         driver = tabs.add("driver", _("Sound driver"), "cable")
+        advanced = tabs.add("advanced", _("Advanced"), "sliders")
         # Setup's Your mic card on top, the same live card (CardVisit)
         from soundboard.ui.setup.cardhome import CardVisit
         # (Clean mic, its switch and Mic settings, are in it: setupbuild._clean_line)
@@ -168,7 +169,7 @@ class AudioPage(Page):
         self.mw.chk_mic.toggled.connect(send.setChecked)
         self.mw.mini_mic.toggled.connect(send.setChecked)   # (it sets chk_mic silently)
         cv.addWidget(send)
-        mic.addWidget(adv(card))   # (the footer's Others hear it is the everyday one)
+        advanced.addWidget(adv(card))   # (the footer's Others hear it is the everyday one)
         voices.addWidget(adv(self._voices_card(), also=lambda: self.mw.tabctl.tab_on("voice")))
         card, cv = self._card(_("Who's listening"),
                               _("Voice chat squashes your sounds: mono, no deep bass, and in "
@@ -206,11 +207,16 @@ class AudioPage(Page):
                                             e.stalls)))
         stat.setObjectName("hint")
         cv.addWidget(stat)
-        mic.addWidget(adv(card))
+        advanced.addWidget(adv(card))
         more = QPushButton(_("More audio settings"))
         more.setToolTip(_("Speech voices, buffering and your mic switch (Show advanced)"))
         icons.set_icon(more, "sliders")
-        more.clicked.connect(lambda: self.dlg._set_advanced(True))
+
+        def show_advanced():
+            self.dlg._set_advanced(True)
+            tabs.open_tab("advanced")
+
+        more.clicked.connect(show_advanced)
         mic.addWidget(adv(more, show_when_basic=True), 0, Qt.AlignmentFlag.AlignLeft)
         tabs.done()
         return w

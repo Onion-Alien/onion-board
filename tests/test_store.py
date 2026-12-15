@@ -14,6 +14,7 @@ from test_mainwindow import window as main_window  # noqa: F401  (the real MainW
 from soundboard.online import net, store
 from soundboard.sounds.library import Config
 from soundboard.ui.store import storetab
+from soundboard.ui.voice.art import ART_DIR
 from soundboard.ui.window.tabcontrol import TAB_KEYS, rail_order
 
 
@@ -451,13 +452,18 @@ def test_a_late_answer_after_shutdown_is_dropped(qapp, fake):
     assert not t._rows
 
 
+def test_covers_go_up_to_forty():
+    assert [store.cover_id(v) for v in (1, 40, 41, 0, "5", True)] == [1, 40, 0, 0, 0, 0]
+    assert all((ART_DIR / f"store-{i}.png").is_file() for i in range(1, store.COVERS + 1))
+
+
 def test_share_needs_a_file_a_name_and_the_tick(qapp, fake, tmp_path):
     from soundboard.ui.kit import busy
     p = tmp_path / "my horn.wav"
     p.write_bytes(_wav())
     d = storetab.ShareDialog("id-1234567890abcdef")
     assert busy.is_busy(d.btn_send)
-    d.covers.button(10).click()
+    d.covers.button(40).click()
     d.category.setCurrentIndex(d.category.findData("games"))
     d.set_file(str(p))
     assert d.name.text() == "my horn" and busy.is_busy(d.btn_send)
@@ -467,7 +473,7 @@ def test_share_needs_a_file_a_name_and_the_tick(qapp, fake, tmp_path):
     assert _wait(qapp, lambda: d.sent)
     assert fake.calls[-1][1] == "/v1/sounds"
     assert b'name="cat"\r\n\r\ngames' in fake.calls[-1][3]
-    assert b'name="cover"\r\n\r\n10' in fake.calls[-1][3]
+    assert b'name="cover"\r\n\r\n40' in fake.calls[-1][3]
     d.close()
 
 

@@ -5898,5 +5898,9 @@
   "Open Audio": "Sesi aç",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Ayarlar → Depolama seslerinizi başka bir sürücüye veya eşitlenen bir klasöre taşıyabilir; klasörlere ayrılmış ya da hepsi bir arada.",
   "Preview a sound before others hear it": "Başkaları duymadan önce sesi dinleyin",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Bir sese sağ tıklayıp Ses'i açarak ona kendiniz ve diğerleri için ayrı ses düzeyi verin ya da aramada çalmadan önce Sadece sen dinle'yi seçin."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Bir sese sağ tıklayıp Ses'i açarak ona kendiniz ve diğerleri için ayrı ses düzeyi verin ya da aramada çalmadan önce Sadece sen dinle'yi seçin.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Kopya yerine düzenleme, sesin dosyasını MP3 olarak değiştirir ve tuş onu efektsiz çalar. Eski dosya Geri Dönüşüm Kutusu'na gider.",
+  "Save over the original as MP3": "Orijinalin üzerine MP3 olarak kaydet",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}” üzerine MP3 olarak kaydedildi. Eski dosya Geri Dönüşüm Kutusu'nda.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows eski dosyayı Geri Dönüşüm Kutusu'na taşımadı, bu yüzden değiştirilmedi."
 }
