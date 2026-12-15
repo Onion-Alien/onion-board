@@ -295,11 +295,7 @@ class MicControl(Controller):
             # Smart App Control blocks the effect's file (it isn't signed): a repair only
             # puts the same kind of file back, so the card's one button is the cable
             look = ("error", "warn", _("Smart App Control blocks it"), _("Not working"),
-                    needed(_("Windows' Smart App Control is blocking Onion Board's mic part "
-                             "on this PC, so your sounds can't go into your mic, and a "
-                             "repair can't change that. Use the virtual cable instead: your "
-                             "voice and sounds go in together, and you pick it as the mic "
-                             "in your games and voice chat.")), _("Use the cable"))
+                    needed(directmic.smart_app_blocks()), _("Use the cable"))
         else:   # set up, but Windows isn't running it or it won't open: the step says why
             look = ("error", "warn",
                     _("Not running") if state == "unrouted" and e.main_stream is not None
@@ -701,7 +697,8 @@ class MicControl(Controller):
                 # sounds meanwhile (_main_name), and the one-click stays on offer
                 # with the way that works on every PC one click away: new users who only
                 # got "Try again" tried again (the same failure) and uninstalled
-                err = _("{error}\n\nTry again any time from the Setup tab.", error=err)
+                if not err.startswith(directmic.smart_app_blocks()):   # (blocked each time)
+                    err = _("{error}\n\nTry again any time from the Setup tab.", error=err)
                 mw.tell(_("Couldn't put Onion Board on your mic"), err, "error",
                         action=(_("Use the cable"), mw.routectl.use_cable),
                         key=MIC_FAILED)

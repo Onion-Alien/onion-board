@@ -1573,6 +1573,32 @@ def test_code_8_on_a_virtual_mic_says_use_the_cable(monkeypatch, tmp_path):
     assert str(dm.install_on(GUID)).startswith(dm.effect_not_started())
 
 
+@pytest.mark.parametrize("enum", ["USB", "ROOT"])
+@pytest.mark.parametrize("code", [dm.EFFECT_NOT_STARTED, dm.MIC_SHUT_UNDONE])
+def test_a_set_up_smart_app_control_blocks_says_so(window, monkeypatch, tmp_path,  # noqa: F811
+                                                   code, enum):
+    """Smart App Control blocks the effect's file: the failed set-up said "Restart your PC
+    and try again", which fails the same way each time. It says what blocks it and offers
+    the cable, as the mic card does."""
+    dll = tmp_path / "obmic.dll"
+    dll.write_bytes(b"dll")
+    monkeypatch.setattr(dm, "bundled_dll", lambda: dll)
+    monkeypatch.setattr(dm, "_elevated", lambda *a, **k: code)
+    monkeypatch.setattr(dm, "smart_app_control_on", lambda: True)
+    _virtual_mic(monkeypatch, enum)
+    err = dm.install_on(GUID)
+    assert err.kind == f"code-{code}"
+    assert "Smart App Control" in str(err) and "Restart" not in str(err)
+    w, told = window, []
+    monkeypatch.setattr(w, "tell", lambda *a, **k: told.append((a, k)))
+    w.micctl._mic_fail_kind = err.kind
+    w._attaching = True
+    w.micctl._mic_attached("A mic", str(err))
+    (_title, text, _tone), said = told[0]
+    assert text == str(err)   # (no "Try again any time")
+    assert said["action"][0] == "Use the cable"
+
+
 @pytest.mark.parametrize("device", ["NVIDIA Broadcast", "Voicemod Virtual Audio Device (WDM)",
                                     "Virtual Mic for AudioRelay", "EaseUS Virtual Device",
                                     "Steam Streaming Microphone", "DroidCam Audio",
