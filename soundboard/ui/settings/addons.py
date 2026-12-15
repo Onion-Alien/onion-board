@@ -12,7 +12,9 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core import errors
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit.panel import fold_button
 from soundboard.ui.settings import Page, _button_row
+from soundboard.ui.settings.pagelayout import fold_away
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.wrapbutton import WrapButton
 
@@ -63,7 +65,7 @@ class _AddonGrid(QWidget):
         r = 0
         for i, (title, status, cells) in enumerate(self.rows):
             if i:
-                g.setRowMinimumHeight(r, 6)      # a gap between add-ons
+                g.setRowMinimumHeight(r, 16)   # a gap between add-ons
                 r += 1
             g.addWidget(title, r, 0, 1, cols)
             g.addWidget(status, r + 1, 0, 1, cols)
@@ -110,6 +112,7 @@ class AddonsPage(Page):
         """An add-on's name and what it's for, a status line, and its buttons, as rows
         of the Add-ons grid. (status label, {key: button})."""
         title = QLabel(f"<b>{html.escape(name)}</b> · {html.escape(blurb)}")
+        title.setProperty("section_title", name)
         title.setTextFormat(Qt.TextFormat.RichText)
         title.setWordWrap(True)
         status = QLabel()
@@ -484,6 +487,9 @@ class AddonsPage(Page):
         help_.setObjectName("hint")
         help_.setWordWrap(True)
         help_.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        details = fold_button(_("Details"))
+        fold_away(details, help_)
+        cv.addWidget(details, 0, Qt.AlignmentFlag.AlignLeft)
         cv.addWidget(help_)
 
         def refresh(err: str = ""):
@@ -620,7 +626,7 @@ class AddonsPage(Page):
                                 "step. Or copy a ready-made message for ChatGPT, Claude or any "
                                 "AI chat: it explains Onion Board's links and lists your sounds, "
                                 "so the AI can set up whatever tools you use with you."),
-                              icon="link")
+                              icon="link", details=True)
         # side by side, wrapping (not widening the window) when Settings is narrow
         btns = _button_row()
         guide = QPushButton(_("Streamer guide"))

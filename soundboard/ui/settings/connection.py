@@ -37,7 +37,7 @@ class ConnectionPage(Page):
     def _connection(self):
         w, v = self._page()
         v.addWidget(self.dlg.privacy._offline_card(self._connection_card()))   # Offline: no use
-        v.addWidget(self._activity_card())
+        v.addWidget(self._activity_card(w))
         v.addStretch(1)
         return w
 
@@ -333,20 +333,21 @@ class ConnectionPage(Page):
         relay.done.connect(finish)
         threading.Thread(target=work, daemon=True, name="tor-get").start()
 
-    def _activity_card(self):
+    def _activity_card(self, page):
         """Network activity: every connection the app has made (soundboard.online.netlog)."""
         from soundboard.ui.settings.netactivity import NetActivity
         card, cv = self._card(_("Network activity"), icon="list")
         self.dlg.net_activity = NetActivity(card)
         cv.addWidget(self.dlg.net_activity)
+        history, logging = page.option_pair(cv)
         self.dlg.netlog_keep_box = self._option(
-            cv, _("Keep a history between starts"),
+            history, _("Keep a history between starts"),
             _("Saves this list on this PC (network-activity.jsonl in the app's folder) and shows "
               "it again next time (the last 1000; Totals adds up all of it). Nothing is sent "
               "anywhere. Unticking it deletes the saved file; Clear empties it."),
             self.mw.cfg.netlog_keep, self._set_netlog_keep)
         self.dlg.app_log_box = self._option(
-            cv, _("Keep an app log"),
+            logging, _("Keep an app log"),
             _("The app writes what it does to onionboard.log in its folder (3 MB at most), "
               "so a problem can be looked into. It can name a site a download or radio "
               "station failed on. Nothing is sent anywhere. Unticking it stops the log and "

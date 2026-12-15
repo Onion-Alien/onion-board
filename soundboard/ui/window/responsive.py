@@ -359,7 +359,10 @@ class Fitter:
         use, self.kept_ok = self.kept_ok, False
         if not use or self.live:
             return None
-        self.need()   # (every layout measured afresh)
+        self.need()   # (every shown layout measured afresh)
+        for lay in self._hidden:   # ...and these: Qt leaves the rows nested in a hidden
+            if qt_valid(lay):      # part with the size they had
+                _invalidate(lay)
         asked = []
         for lay in (*(self._layouts or ()), *self._hidden):
             if not qt_valid(lay):

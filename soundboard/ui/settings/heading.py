@@ -132,9 +132,8 @@ class Heading(Page):
         start."""
         if not qt_valid(self.dlg) or self.dlg.back_btn is None:
             return
-        lay = self.dlg.layout()
-        if lay is not None:
-            lay.activate()   # (a lift just set: measured where it put the row)
+        lay = self.dlg._content
+        lay.activate()   # (a lift just set: measured where it put the row)
         side = self.dlg._side.contentsMargins()
         lift = self.dlg.PAGE_TOP
         wm = getattr(self.mw, "wordmark", None)
@@ -154,8 +153,8 @@ class Heading(Page):
             lift = max(0, min(self.dlg.PAGE_TOP, side.top() + dy))
         if lift != side.top():
             self.dlg._side.setContentsMargins(side.left(), lift, side.right(), side.bottom())
-            if lay is not None:
-                lay.activate()
+            self.dlg._right.setContentsMargins(0, lift, 0, 0)
+            lay.activate()
         self._level_icons()
 
     def _level_icons(self):
@@ -184,10 +183,11 @@ class Heading(Page):
         if narrow == self.dlg._narrow:
             return
         self.dlg._narrow = narrow
+        self.dlg.sections.set_narrow(narrow)
         box = self.dlg.search_box
-        (self.dlg._side if narrow else self.dlg._right).removeWidget(box)
+        (self.dlg._side if narrow else self.dlg._heading_row).removeWidget(box)
         if narrow:
-            self.dlg._right.insertWidget(0, box)
+            self.dlg._heading_row.insertWidget(1, box, 1)
             box.setMinimumWidth(0)
             box.setMaximumWidth(16777215)
         else:
