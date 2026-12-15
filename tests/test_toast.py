@@ -242,6 +242,22 @@ def test_duplicates_are_not_counted_as_failed_files():
     assert importreport.summary(0, [empty, locked]) == ("Couldn't add 2 files", "error")
 
 
+@pytest.mark.parametrize("count", [1, 24])
+def test_long_import_names_fit_without_sideways_scrolling(qapp, count):
+    from uicheck import assert_breathing_room
+
+    name = "Recording_" * 14 + "final.wav"
+    d = importreport.SkippedDialog([importreport.Skipped(name, "damaged", "not_sound")] * count)
+    d.resize(460, d.sizeHint().height())
+    d.show()
+    assert_breathing_room(d)
+    assert d.report.horizontalScrollBar().maximum() == 0
+    assert d.report.verticalScrollBar().isVisible() == (count > 1)
+    d.btn_copy.click()
+    assert QApplication.clipboard().text().count(name) == count
+    d.close()
+
+
 def test_the_see_why_list_copies_everything(qapp):
     sk = [importreport.Skipped("b.mp3", "damaged", "not_sound"),
           importreport.Skipped("a.wav", "already", "dupe")]

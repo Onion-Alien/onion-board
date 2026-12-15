@@ -55,7 +55,7 @@ class _DeletedRow(QStyledItemDelegate):
         self.initStyleOption(opt, index)
         opt.text = ""
         view = opt.widget
-        if view.verticalScrollBar().isVisible():
+        if isinstance(view, QAbstractItemView) and view.verticalScrollBar().isVisible():
             rtl = opt.direction == Qt.LayoutDirection.RightToLeft
             opt.rect.adjust(8 if rtl else 0, 0, 0 if rtl else -8, 0)
         view.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, view)
