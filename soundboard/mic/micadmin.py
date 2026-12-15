@@ -329,24 +329,117 @@ def _end_stuck_dependents() -> list[str]:
     service alone in its own process: never a svchost shared with Windows' own. It is
     started again with the audio (_running_dependents listed it). The names ended;
     never fails."""
-    script = ("Get-Service -Name " + ",".join(AUDIO_SERVICES) + " -DependentServices "
-              "-ErrorAction SilentlyContinue | Where-Object Status -ne 'Stopped' | "
-              "Select-Object -ExpandProperty Name -Unique | ForEach-Object { "
-              "$s = Get-CimInstance Win32_Service -Filter \"Name='$_'\"; "
-              "if ($s -and $s.ProcessId) { "
-              "$n = @(Get-CimInstance Win32_Service -Filter \"ProcessId=$($s.ProcessId)\").Count; "
-              "\"$($s.Name)|$($s.ProcessId)|$n|$($s.PathName)\" } }")
-    try:
-        r = subprocess.run(_powershell(script), capture_output=True, text=True,
-                           errors="replace", timeout=30, creationflags=_CREATE_NO_WINDOW)
-    except (OSError, subprocess.TimeoutExpired):
+    text = _dependent_lines()
+    if text is None:
+        log.warning("couldn't look up the services that hold Windows' audio")
         return []
     ended = []
-    for name, pid in _stuck_to_end(r.stdout):
+    for name, pid in _stuck_to_end(text):
         log.warning("%s won't stop and holds Windows' audio: ending its process", name)
         if _run(["taskkill", "/F", "/PID", str(pid)], timeout=15.0) == 0:
             ended.append(name)
     return ended
+
+
+def _dependent_lines() -> str | None:
+    """A "name|pid|services in that process|path" line for each service on Windows' audio
+    that hasn't stopped, asked of Windows' service manager itself; None if it can't tell.
+    It answers from its own list. PowerShell's Win32_Service asks the services too, so one
+    frozen service (Windows' own MIDI service) hung the look-up and was never ended."""
+    from ctypes import wintypes
+
+    class STATUS(ctypes.Structure):   # SERVICE_STATUS_PROCESS
+        _fields_ = [(n, wintypes.DWORD) for n in ("type", "state", "accepted", "exit",
+                                                   "service_exit", "check", "wait",
+                                                   "pid", "flags")]
+
+    class SERVICE(ctypes.Structure):   # ENUM_SERVICE_STATUS_PROCESSW
+        _fields_ = [("name", wintypes.LPWSTR), ("title", wintypes.LPWSTR), ("st", STATUS)]
+
+    class DEPENDENT(ctypes.Structure):   # ENUM_SERVICE_STATUSW
+        _fields_ = [("name", wintypes.LPWSTR), ("title", wintypes.LPWSTR),
+                    ("st", wintypes.DWORD * 7)]
+
+    class CONFIG(ctypes.Structure):   # QUERY_SERVICE_CONFIGW
+        _fields_ = [("type", wintypes.DWORD), ("start", wintypes.DWORD),
+                    ("error", wintypes.DWORD), ("path", wintypes.LPWSTR),
+                    ("group", wintypes.LPWSTR), ("tag", wintypes.DWORD),
+                    ("needs", wintypes.LPWSTR), ("user", wintypes.LPWSTR),
+                    ("title", wintypes.LPWSTR)]
+    dword_p = ctypes.POINTER(wintypes.DWORD)
+    try:
+        advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+        advapi.OpenSCManagerW.restype = advapi.OpenServiceW.restype = wintypes.HANDLE
+        advapi.OpenSCManagerW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD]
+        advapi.OpenServiceW.argtypes = [wintypes.HANDLE, wintypes.LPCWSTR, wintypes.DWORD]
+        advapi.CloseServiceHandle.argtypes = [wintypes.HANDLE]
+        advapi.EnumServicesStatusExW.argtypes = [
+            wintypes.HANDLE, ctypes.c_int, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+            wintypes.DWORD, dword_p, dword_p, dword_p, wintypes.LPCWSTR]
+        advapi.EnumDependentServicesW.argtypes = [
+            wintypes.HANDLE, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, dword_p, dword_p]
+        advapi.QueryServiceConfigW.argtypes = [wintypes.HANDLE, ctypes.c_void_p,
+                                               wintypes.DWORD, dword_p]
+    except (AttributeError, OSError):
+        return None
+
+    def filled(call):
+        """The buffer `call(buffer, size, needed)` filled, sized as it asks; None if it fails."""
+        need = wintypes.DWORD()
+        size = 0
+        for _ in range(4):   # (the list can grow in between)
+            buf = ctypes.create_string_buffer(max(size, 1))
+            if call(buf, size, ctypes.byref(need)):
+                return buf
+            if ctypes.get_last_error() not in (122, 234):   # INSUFFICIENT_BUFFER, MORE_DATA
+                return None
+            size += need.value + 1024
+        return None
+
+    scm = advapi.OpenSCManagerW(None, None, 0x0001 | 0x0004)   # CONNECT | ENUMERATE_SERVICE
+    if not scm:
+        return None
+    try:
+        count = wintypes.DWORD()
+
+        def running(buf, size, need):   # SERVICE_WIN32, SERVICE_ACTIVE, from the start
+            return advapi.EnumServicesStatusExW(scm, 0, 0x30, 0x1, buf, size, need,
+                                                ctypes.byref(count),
+                                                ctypes.byref(wintypes.DWORD()), None)
+        buf = filled(running)
+        if buf is None:
+            return None
+        pids = {s.name: s.st.pid for s in (SERVICE * count.value).from_buffer(buf)}
+        shared = Counter(pids.values())
+        names: list[str] = []
+        for audio in AUDIO_SERVICES:
+            h = advapi.OpenServiceW(scm, audio, 0x0008)   # SERVICE_ENUMERATE_DEPENDENTS
+            if not h:
+                return None
+            try:
+                buf = filled(lambda b, size, need, h=h: advapi.EnumDependentServicesW(
+                    h, 0x1, b, size, need, ctypes.byref(count)))
+                if buf is None:
+                    return None
+                names += [s.name for s in (DEPENDENT * count.value).from_buffer(buf)]
+            finally:
+                advapi.CloseServiceHandle(h)
+        lines = []
+        for name in dict.fromkeys(names):
+            h = advapi.OpenServiceW(scm, name, 0x0001)   # SERVICE_QUERY_CONFIG
+            if not h:
+                continue
+            try:
+                buf = filled(lambda b, size, need, h=h: advapi.QueryServiceConfigW(
+                    h, b, size, need))
+                if buf is not None and pids.get(name):
+                    path = CONFIG.from_buffer(buf).path
+                    lines.append(f"{name}|{pids[name]}|{shared[pids[name]]}|{path}")
+            finally:
+                advapi.CloseServiceHandle(h)
+        return "\n".join(lines)
+    finally:
+        advapi.CloseServiceHandle(scm)
 
 
 def _stuck_to_end(text: str) -> list[tuple[str, int]]:
