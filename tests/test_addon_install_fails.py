@@ -628,3 +628,17 @@ def test_an_update_that_cant_be_swapped_in_gives_the_old_copy_its_environment_ba
     (back,) = modules.discover([base])
     assert back.version == "1" and back.installed
     assert pyget.private_python(back.path).is_file()
+
+
+def test_a_step_printing_non_ascii_text_does_not_crash(tmp_path, monkeypatch):
+    """pip writing a path or name in letters the PC's legacy code page lacks (a user
+    folder in Cyrillic, say) to our pipe used to die with UnicodeEncodeError: the
+    step's Python is told to write UTF-8, which is how its output is read."""
+    for var in ("PYTHONUTF8", "PYTHONIOENCODING"):
+        monkeypatch.delenv(var, raising=False)
+    text = "C:\\Users\\\u0418\u0432\u0430\u043d \u4e2d\u6587 \u2713"
+    got = []
+    code, lines = modules._run_step(
+        [PY, "-c", f"print({text!r})"], tmp_path, got.append)
+    assert code == 0, lines
+    assert lines == [text]
