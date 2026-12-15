@@ -35,13 +35,25 @@ _files: dict[str, tuple[int, QImage | None]] = {}   # path: (its mtime, the pict
 _listed: tuple[Path, frozenset[str]] | None = None   # ART_DIR and its pictures' keys
 
 # Picture tiles (PresetTile) read their PNG off the UI thread so a slow or waking disk
-# (or a cold read after release()) never stalls paintEvent. Until one is in, the tile
-# paints its stand-in and repaints once it arrives. Off in tests that grab synchronously.
+# (or a cold read after release()) never stalls paintEvent. A read takes 2 ms or so, so
+# the tile waits READ_WAIT_S for it and draws the picture at once; past that it paints its
+# stand-in and repaints once the picture arrives. While one is late the next ones aren't
+# waited for at all. Off in tests that grab synchronously.
 LOAD_ASYNC = True
+READ_WAIT_S = 0.05
 _waiting: dict[str, list[weakref.ref]] = {}   # key -> widgets to repaint when it's in
-_jobs: queue.Queue[tuple[int, str, str]] = queue.Queue()
+_jobs: queue.Queue[_Job] = queue.Queue()
 _relay: _Relay | None = None
 _gen = 0
+
+
+class _Job:
+    """One picture to read: the worker fills in `img`, then sets `done`."""
+
+    def __init__(self, gen: int, key: str, path: str):
+        self.gen, self.key, self.path = gen, key, path
+        self.img = QImage()
+        self.done = threading.Event()
 
 
 class _Relay(QObject):
@@ -67,21 +79,23 @@ class _Relay(QObject):
 
 def _read_loop(relay: _Relay):
     while True:
-        gen, key, path = _jobs.get()
+        job = _jobs.get()
         try:
-            img = QImage(path)
+            job.img = QImage(job.path)
         except Exception:   # noqa: BLE001 - a bad file must not stop the reader
-            log.debug("couldn't read picture %s", path, exc_info=True)
-            img = QImage()
+            log.debug("couldn't read picture %s", job.path, exc_info=True)
+        job.done.set()
         try:
-            relay.loaded.emit(gen, key, img)
+            relay.loaded.emit(job.gen, job.key, job.img)
         except RuntimeError:   # the app is closing
             return
 
 
-def _ask(key: str, waiter):
-    """Have the worker read `key`; `waiter` (a widget, or None) is repainted then."""
+def _ask(key: str, waiter) -> _Job | None:
+    """Have the worker read `key`; `waiter` (a widget, or None) is repainted then. The
+    job, or None when it's being read already."""
     global _relay
+    job = None
     refs = _waiting.get(key)
     if refs is None:
         refs = _waiting[key] = []
@@ -89,9 +103,11 @@ def _ask(key: str, waiter):
             _relay = _Relay()
             threading.Thread(target=_read_loop, args=(_relay,), name="art-pictures",
                              daemon=True).start()
-        _jobs.put((_gen, key, str(ART_DIR / f"{key}.png")))
+        job = _Job(_gen, key, str(ART_DIR / f"{key}.png"))
+        _jobs.put(job)
     if waiter is not None and not any(r() is waiter for r in refs):
         refs.append(weakref.ref(waiter))
+    return job
 
 
 def loading(key: str) -> bool:
@@ -108,8 +124,13 @@ def image(key: str, waiter=None) -> QImage | None:
         return _image(key)
     if key in _images:
         return _images[key]
-    _ask(key, waiter)
-    return None
+    late = bool(_waiting)   # an earlier one isn't in yet: the disk is slow right now
+    job = _ask(key, waiter)
+    if job is None or late or not job.done.wait(READ_WAIT_S):
+        return None
+    _waiting.pop(key, None)   # here already: no repaint needed (_loaded skips it)
+    _images[key] = None if job.img.isNull() else job.img
+    return _images[key]
 
 
 def slug(text: str) -> str:

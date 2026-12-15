@@ -161,7 +161,7 @@ def test_preset_tile_reads_picture_off_the_ui_thread(qapp, art_dir, monkeypatch)
     tile = PresetTile("Underwater", "Underwater")
     tile.resize(150, tile.height_for(150))
     gate, real = threading.Event(), art.QImage
-    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3), real(*a))[1])
+    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3) if a else None, real(*a))[1])
     t0 = time.monotonic()
     img = tile.grab().toImage()
     assert time.monotonic() - t0 < 0.5
@@ -186,10 +186,46 @@ def test_picture_released_while_read_is_not_cached(qapp, art_dir, monkeypatch):
     monkeypatch.setattr(art, "LOAD_ASYNC", True)
     _png(art_dir, "live-underwater")
     gate, real = threading.Event(), art.QImage
-    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3), real(*a))[1])
+    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3) if a else None, real(*a))[1])
     assert art.image("live-underwater") is None and art.loading("live-underwater")
     art.release()
     gate.set()
     _wait_events(qapp, lambda: False, 0.25)
     assert "live-underwater" not in art._images
 
+
+def test_a_picture_read_in_time_is_drawn_at_once(qapp, art_dir, monkeypatch):
+    """On a disk that answers, a tile never shows its stand-in first (no flicker)."""
+    monkeypatch.setattr(art, "LOAD_ASYNC", True)
+    monkeypatch.setattr(art, "READ_WAIT_S", 5.0)
+    _png(art_dir, "live-underwater")
+    assert art.image("live-underwater") is not None and not art.loading("live-underwater")
+    assert art.image("live-missing") is None and not art.loading("live-missing")
+
+
+def test_a_slow_disk_is_waited_for_once_not_per_picture(qapp, art_dir, monkeypatch):
+    import threading
+
+    monkeypatch.setattr(art, "LOAD_ASYNC", True)
+    gate, real, waits = threading.Event(), art.QImage, []
+    monkeypatch.setattr(art, "QImage", lambda *a: (gate.wait(3) if a else None, real(*a))[1])
+    job_wait = threading.Event.wait
+    monkeypatch.setattr(art._Job, "__init__", _counted(art._Job.__init__, waits, job_wait))
+    for i in range(30):
+        _png(art_dir, f"live-{i}")
+        assert art.image(f"live-{i}") is None
+    assert len(waits) == 1
+    gate.set()
+    assert _wait_events(qapp, lambda: not any(art.loading(f"live-{i}") for i in range(30)))
+    assert all(art.image(f"live-{i}") is not None for i in range(30))
+
+
+def _counted(init, waits, real_wait):
+    """_Job.__init__ whose `done` notes each wait on it."""
+    def made(job, *a):
+        init(job, *a)
+        done = job.done
+        job.done = type("Done", (), {
+            "set": staticmethod(done.set),
+            "wait": staticmethod(lambda s: (waits.append(s), real_wait(done, s))[1])})()
+    return made
