@@ -5785,5 +5785,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "แทนที่จะทำสำเนา การแก้ไขจะแทนที่ไฟล์ของเสียงด้วย MP3 และแพดจะเล่นโดยไม่มีเอฟเฟกต์ ไฟล์เก่าจะไปอยู่ในถังรีไซเคิล",
   "Save over the original as MP3": "บันทึกทับต้นฉบับเป็น MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "บันทึกทับ “{name}” เป็น MP3 แล้ว ไฟล์เก่าอยู่ในถังรีไซเคิล",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ไม่ได้ย้ายไฟล์เก่าไปที่ถังรีไซเคิล จึงไม่ได้แทนที่"
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ไม่ได้ย้ายไฟล์เก่าไปที่ถังรีไซเคิล จึงไม่ได้แทนที่",
+  "saving…": "กำลังบันทึก…",
+  "“{name}” is being saved. Try again in a moment.": "กำลังบันทึก “{name}” อยู่ ลองใหม่อีกสักครู่",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "ไม่ได้บันทึกทับ “{name}”: มีโปรแกรมอื่นใช้ไฟล์นี้อยู่ ปิดโปรแกรมนั้น แล้วกดบันทึกในแก้ไขเสียงอีกครั้ง เสียงที่คุณแก้ไขยังเล่นได้อยู่"
 }

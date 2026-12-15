@@ -41,7 +41,7 @@ import threading
 import time
 import types
 import weakref
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 import numpy as np
@@ -98,6 +98,11 @@ READ_AHEAD_EVERY_S = 1.0               # how often the minutes ahead of a long s
 AHEAD_PARK_S = 30.0                    # parked, it looks this often whether its engine is gone
 
 # --------------------------------------------------------------------------- engine
+
+def _sound_of(sid: str) -> str:
+    """The sound a voice plays: "ab12:preview", "ab12~fx:preview", "ab12:ring:…" -> "ab12"."""
+    return sid.partition(":")[0].partition("~")[0]
+
 
 class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
     def __init__(self):
@@ -170,6 +175,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.sound_pitch = 0.0        # live pitch of every sound, semitones
         self.sound_keep_pitch = True  # speed changes leave the pitch alone
         self.sound_fx: dict = {}      # live effects on every sound (liveknobs), {} = none
+        self._locked: frozenset[str] = frozenset()   # sounds that don't play (lock_sounds)
         self.sound_live: dict[str, tuple] = {}   # sid -> its own liveknobs.Stage (set_sound_live)
         self._fx_gen: dict[str, int] = {}   # bus -> flushes asked for (stop_all, stop_radio)
         # the same live pitch / effects on the radio and on the Apps tab's programs
@@ -440,6 +446,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         crossfade.
         only: 'main' or 'mon' plays on that output alone (the voice chat check); a tuple
         of outputs plays on those ('main', 'obs': others hear it, you don't)."""
+        if self._locked and _sound_of(sid) in self._locked:
+            log.debug("play %s: not played (its file is being changed)", sid)
+            return None
         if data.ndim == 1:   # mono (the mic check's probe): the mix is CH channels wide
             data = np.repeat(data[:, None], CH, axis=1)
         outs = self.active_outputs()
@@ -622,6 +631,14 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             d = told.pop(key)()
             if d is not None:
                 d.done(key[0])
+
+    def lock_sounds(self, sids: Iterable[str]):
+        """These sounds don't play from now on, nor their previews and alarms: their
+        files are being changed. What plays of them stops."""
+        self._locked = frozenset(sids)
+        for sid in {v.sid for v in self.voices}:
+            if _sound_of(sid) in self._locked:
+                self.stop(sid)
 
     def stop(self, sid: str):
         with self.lock:

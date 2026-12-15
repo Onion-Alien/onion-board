@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Вместо копие редакцията заменя файла на звука като MP3 и бутонът го пуска без ефекти. Старият файл отива в Кошчето.",
   "Save over the original as MP3": "Запис върху оригинала като MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Записано върху „{name}“ като MP3. Старият файл е в Кошчето.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не премести стария файл в Кошчето, затова не е заменен."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не премести стария файл в Кошчето, затова не е заменен.",
+  "saving…": "запазване…",
+  "“{name}” is being saved. Try again in a moment.": "„{name}“ се запазва. Опитай пак след малко.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ не е презаписан: друга програма използва файла му. Затвори тази програма, после пак натисни Запази в Редактирай звука. Редакцията ти още се пуска."
 }

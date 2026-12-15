@@ -4,6 +4,7 @@ move the app was closed in the middle of carries on at the next start."""
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, Signal
@@ -34,14 +35,23 @@ class MoveControl(Controller):
         self._b.moved.connect(self._on_moved)
         self._b.switch.connect(self._on_switch)
         self._b.changed.connect(self._on_changed)
-        self.mover = movejobs.Mover(paths.APP_DIR, self._b.moved.emit, self._b.switch.emit,
-                                    self._b.changed.emit)
+        self.mover = self._new_mover()
         self.window: MovesWindow | None = None
+
+    def _new_mover(self) -> movejobs.Mover:
+        return movejobs.Mover(paths.APP_DIR, self._b.moved.emit, self._b.switch.emit,
+                              self._b.changed.emit, self._hold, self.mw.lockctl.free)
+
+    def _hold(self, path: str) -> list[str] | None:
+        """(The mover's thread) Lock the sounds of this file while it's moved."""
+        key = os.path.normcase(path)
+        return self.mw.lockctl.hold(
+            lambda: [m.id for m in self.metas()
+                     if len(m.file) == len(key) and os.path.normcase(m.file) == key])
 
     def start(self) -> None:
         """At the start, once the sounds are loaded: moves left half-way carry on."""
-        self.mover = movejobs.Mover(paths.APP_DIR, self._b.moved.emit, self._b.switch.emit,
-                                    self._b.changed.emit)
+        self.mover = self._new_mover()
         self.mover.load()
         if self.mover.resume():
             self.mw.toast(_("Carrying on with moving your sounds."), "info")

@@ -5785,5 +5785,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Thay vì tạo bản sao, bản chỉnh sửa sẽ thay tệp của âm thanh bằng MP3 và pad phát nó không có hiệu ứng. Tệp cũ được chuyển vào Thùng rác.",
   "Save over the original as MP3": "Lưu đè lên bản gốc dưới dạng MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Đã lưu đè lên “{name}” dưới dạng MP3. Tệp cũ nằm trong Thùng rác.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows không chuyển tệp cũ vào Thùng rác nên tệp chưa được thay."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows không chuyển tệp cũ vào Thùng rác nên tệp chưa được thay.",
+  "saving…": "đang lưu…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” đang được lưu. Hãy thử lại sau giây lát.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Chưa lưu đè lên “{name}”: một chương trình khác đang dùng tệp của nó. Hãy đóng chương trình đó rồi nhấn Lưu trong Sửa âm thanh lần nữa. Bản sửa của bạn vẫn phát được."
 }

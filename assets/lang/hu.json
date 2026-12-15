@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Másolat helyett a szerkesztés MP3-ként lecseréli a hang fájlját, és a gomb effektek nélkül játssza le. A régi fájl a Lomtárba kerül.",
   "Save over the original as MP3": "Mentés az eredetire MP3-ként",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "„{name}” felülírva MP3-ként. A régi fájl a Lomtárban van.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "A Windows nem tette át a régi fájlt a Lomtárba, ezért nem lett lecserélve."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "A Windows nem tette át a régi fájlt a Lomtárba, ezért nem lett lecserélve.",
+  "saving…": "mentés…",
+  "“{name}” is being saved. Try again in a moment.": "A(z) „{name}” mentése folyamatban van. Próbáld újra egy pillanat múlva.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "A(z) „{name}” nem lett felülírva: egy másik program használja a fájlját. Zárd be azt a programot, majd nyomd meg újra a Mentés gombot a Hang szerkesztése ablakban. A szerkesztésed továbbra is szól."
 }

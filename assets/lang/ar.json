@@ -6370,5 +6370,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "بدلًا من نسخة، يحل التعديل محل ملف الصوت بصيغة MP3 ويشغّله الزر بدون تأثيرات. ينتقل الملف القديم إلى سلة المحذوفات.",
   "Save over the original as MP3": "الحفظ فوق الملف الأصلي بصيغة MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "تم الحفظ فوق «{name}» بصيغة MP3. الملف القديم في سلة المحذوفات.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "لم ينقل Windows الملف القديم إلى سلة المحذوفات، لذلك لم يُستبدل."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "لم ينقل Windows الملف القديم إلى سلة المحذوفات، لذلك لم يُستبدل.",
+  "saving…": "جارٍ الحفظ…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” قيد الحفظ. حاول مرة أخرى بعد لحظة.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "لم يتم الحفظ فوق “{name}”: برنامج آخر يستخدم ملفه. أغلق ذلك البرنامج، ثم اضغط حفظ في تعديل الصوت مرة أخرى. تعديلك ما زال يعمل."
 }

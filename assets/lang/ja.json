@@ -5785,5 +5785,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "コピーを作る代わりに、編集でサウンドのファイルをMP3に置き換え、パッドはエフェクトなしで再生します。古いファイルはごみ箱に移ります。",
   "Save over the original as MP3": "元のファイルにMP3で上書き保存",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "「{name}」にMP3で上書き保存しました。古いファイルはごみ箱にあります。",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windowsが古いファイルをごみ箱に移せなかったため、置き換えませんでした。"
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windowsが古いファイルをごみ箱に移せなかったため、置き換えませんでした。",
+  "saving…": "保存中…",
+  "“{name}” is being saved. Try again in a moment.": "「{name}」を保存しています。少し待ってからもう一度お試しください。",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "「{name}」に上書き保存できませんでした。別のプログラムがファイルを使っています。そのプログラムを閉じてから、「サウンドを編集」でもう一度「保存」を押してください。編集した内容はそのまま再生されます。"
 }

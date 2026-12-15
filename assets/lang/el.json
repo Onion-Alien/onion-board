@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Αντί για αντίγραφο, η επεξεργασία αντικαθιστά το αρχείο του ήχου ως MP3 και το κουμπί το παίζει χωρίς εφέ. Το παλιό αρχείο πηγαίνει στον Κάδο Ανακύκλωσης.",
   "Save over the original as MP3": "Αποθήκευση πάνω στο αρχικό ως MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Αποθηκεύτηκε πάνω στο «{name}» ως MP3. Το παλιό αρχείο είναι στον Κάδο Ανακύκλωσης.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Τα Windows δεν μετέφεραν το παλιό αρχείο στον Κάδο Ανακύκλωσης, οπότε δεν αντικαταστάθηκε."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Τα Windows δεν μετέφεραν το παλιό αρχείο στον Κάδο Ανακύκλωσης, οπότε δεν αντικαταστάθηκε.",
+  "saving…": "αποθήκευση…",
+  "“{name}” is being saved. Try again in a moment.": "Το «{name}» αποθηκεύεται. Δοκίμασε ξανά σε λίγο.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Δεν έγινε αποθήκευση πάνω στο «{name}»: ένα άλλο πρόγραμμα χρησιμοποιεί το αρχείο του. Κλείσε εκείνο το πρόγραμμα και πάτα ξανά Αποθήκευση στην Επεξεργασία ήχου. Η επεξεργασία σου παίζει ακόμα."
 }

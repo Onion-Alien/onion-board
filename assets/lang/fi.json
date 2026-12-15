@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Kopion sijaan muokkaus korvaa äänen tiedoston MP3:na, ja painike soittaa sen ilman efektejä. Vanha tiedosto siirtyy Roskakoriin.",
   "Save over the original as MP3": "Tallenna alkuperäisen päälle MP3:na",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Tallennettu tiedoston ”{name}” päälle MP3:na. Vanha tiedosto on Roskakorissa.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ei siirtänyt vanhaa tiedostoa Roskakoriin, joten sitä ei korvattu."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ei siirtänyt vanhaa tiedostoa Roskakoriin, joten sitä ei korvattu.",
+  "saving…": "tallennetaan…",
+  "“{name}” is being saved. Try again in a moment.": "”{name}” tallentuu parhaillaan. Yritä hetken päästä uudelleen.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Tiedoston ”{name}” päälle ei tallennettu: toinen ohjelma käyttää tiedostoa. Sulje se ohjelma ja paina sitten uudelleen Tallenna kohdassa Muokkaa ääntä. Muokkauksesi soi yhä."
 }

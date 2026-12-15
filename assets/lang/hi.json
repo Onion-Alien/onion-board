@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "कॉपी के बजाय, एडिट साउंड की फ़ाइल को MP3 से बदल देता है और पैड उसे बिना इफ़ेक्ट के बजाता है। पुरानी फ़ाइल रीसायकल बिन में चली जाती है।",
   "Save over the original as MP3": "मूल फ़ाइल पर MP3 के रूप में सेव करें",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}” पर MP3 के रूप में सेव किया गया। पुरानी फ़ाइल रीसायकल बिन में है।",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ने पुरानी फ़ाइल को रीसायकल बिन में नहीं भेजा, इसलिए उसे बदला नहीं गया।"
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ने पुरानी फ़ाइल को रीसायकल बिन में नहीं भेजा, इसलिए उसे बदला नहीं गया।",
+  "saving…": "सेव हो रहा है…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” सेव हो रहा है। थोड़ी देर में फिर कोशिश करें।",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” पर सेव नहीं हुआ: कोई दूसरा प्रोग्राम इसकी फ़ाइल इस्तेमाल कर रहा है। उस प्रोग्राम को बंद करें, फिर साउंड एडिट करें में दोबारा सेव करें दबाएँ। आपका एडिट अब भी चलता है।"
 }

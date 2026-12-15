@@ -190,6 +190,7 @@ class Pad(QAbstractButton):
         self.fresh = False       # new on the board, not looked at yet: it glows
         self.state = "loading"   # loading | rendering | ready | error
         self.error = ""
+        self.saving = False      # its file is being changed (LockControl): it can't play
         self.render_frac: float | None = None   # rendering: how far, 0..1 (EditControl)
         self.can_stop = False    # rendering: its ✕ shows (there are old effects to go back to)
         self._stop_rect: QRectF | None = None   # where the ✕ was painted
@@ -230,6 +231,17 @@ class Pad(QAbstractButton):
             self.fresh = on
             self.update()
 
+    def set_saving(self, on: bool):
+        if on != self.saving:
+            self.saving = on
+            self.describe()
+            self.update()
+
+    @property
+    def look(self) -> str:
+        """What the pad shows: its state, or "saving" while its file is being changed."""
+        return "saving" if self.saving else self.state
+
     def set_picked(self, on: bool):
         self.picked = on
         self.describe()
@@ -243,11 +255,13 @@ class Pad(QAbstractButton):
             bits.append(_("paused") if self.paused else _("playing"))
         if self.picked:
             bits.append(_("selected"))
-        if self.state == "rendering" and self.render_frac is not None:
+        if self.look == "rendering" and self.render_frac is not None:
             bits.append(_("applying effects… {pct}%", pct=int(self.render_frac * 100)))
-        elif self.state in ("loading", "rendering"):
+        elif self.look in ("loading", "rendering"):
             bits.append(_("loading"))
-        elif self.state == "error":
+        elif self.look == "saving":
+            bits.append(_("saving…"))
+        elif self.look == "error":
             bits.append(_("can't load the file"))
         else:
             bits.append(_("{s} seconds", s=f"{m.duration:.1f}"))
@@ -540,8 +554,8 @@ class Pad(QAbstractButton):
             if self._stop_hit(e.position()) is not None:
                 self._send("stop_render", self.meta.id)
                 return
-            if self.state == "rendering" and not mods & (Qt.KeyboardModifier.ShiftModifier
-                                                         | Qt.KeyboardModifier.ControlModifier):
+            if self.look in ("rendering", "saving") and not mods & (
+                    Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier):
                 self._send("activated", self.meta.id)   # it says why it can't play yet
                 return
             if not mods & (Qt.KeyboardModifier.ShiftModifier
@@ -693,9 +707,9 @@ class Pad(QAbstractButton):
         if on_pic:   # a soft shadow keeps it readable on any picture
             p.setPen(_SHADOW)
             p.drawText(text_r.translated(1, 1), flags, name)
-            p.setPen(_WHITE if self.state == "ready" else _WHITE_DIM)
+            p.setPen(_WHITE if self.look == "ready" else _WHITE_DIM)
         else:
-            p.setPen(C["text_hi"] if self.state == "ready" else C["muted"])
+            p.setPen(C["text_hi"] if self.look == "ready" else C["muted"])
         p.drawText(text_r, flags, name)
         muted = _WHITE_MUTED if on_pic else C["muted"]
         # footer: hotkey + duration / state
@@ -704,15 +718,16 @@ class Pad(QAbstractButton):
         p.setFont(f)
         self._link_rect = None
         self._stop_rect = None
-        if self.state == "rendering" and self.render_frac is not None:
+        if self.look == "rendering" and self.render_frac is not None:
             self._paint_render(p, foot, QRectF(foot.left(), r.bottom() - 4.5, foot.width(), 3),
                                muted, on_pic, _("applying… {pct}%",
                                                 pct=int(self.render_frac * 100)))
-        elif self.state in ("loading", "rendering"):
+        elif self.look in ("loading", "rendering", "saving"):
             p.setPen(muted)
             p.drawText(foot, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                       _("applying effects…") if self.state == "rendering" else _("loading…"))
-        elif self.state == "error":
+                       _("applying effects…") if self.look == "rendering"
+                       else _("saving…") if self.look == "saving" else _("loading…"))
+        elif self.look == "error":
             p.setPen(_ERROR_ON_PIC if on_pic else C["error_text"])   # readable on light
             p.drawText(foot, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                        _("can't load file"))
@@ -812,14 +827,15 @@ class Pad(QAbstractButton):
         p.setFont(f)
         fm = p.fontMetrics()
         self._stop_rect = None
-        rendering = self.state == "rendering" and self.render_frac is not None
+        rendering = self.look == "rendering" and self.render_frac is not None
         if rendering:
             right = _("applying… {pct}%", pct=int((self.render_frac or 0.0) * 100))
             rc = C["muted"]
-        elif self.state in ("loading", "rendering"):
-            right = _("applying…") if self.state == "rendering" else _("loading…")
+        elif self.look in ("loading", "rendering", "saving"):
+            right = (_("applying…") if self.look == "rendering"
+                     else _("saving…") if self.look == "saving" else _("loading…"))
             rc = C["muted"]
-        elif self.state == "error":
+        elif self.look == "error":
             right, rc = _("can't load"), _ERROR_ON_PIC
         else:
             m = self.meta
@@ -829,7 +845,7 @@ class Pad(QAbstractButton):
             rc = C["muted"]
         rw = (PAUSE_W if right == "" else fm.horizontalAdvance(right)) + 4
         self._link_rect = None
-        if self.state == "ready" and self.hover and self.linked_file() and r.width() >= 160:
+        if self.look == "ready" and self.hover and self.linked_file() and r.width() >= 160:
             box = QRectF(r.right() - 9 - rw - 2 - LINK_PX, r.center().y() - LINK_PX / 2,
                          LINK_PX, LINK_PX)
             p.drawPixmap(box.topLeft(), _link_pixmap(C["muted"], self.devicePixelRatioF()))
@@ -867,7 +883,7 @@ class Pad(QAbstractButton):
         f.setBold(True)
         p.setFont(f)
         text_r = r.adjusted(24, 0, -14 - rw, 0)
-        p.setPen(C["text_hi"] if self.state == "ready" else C["muted"])
+        p.setPen(C["text_hi"] if self.look == "ready" else C["muted"])
         p.drawText(text_r, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                    p.fontMetrics().elidedText(self.meta.name, Qt.TextElideMode.ElideRight,
                                               int(text_r.width())))
@@ -875,7 +891,7 @@ class Pad(QAbstractButton):
     def _stop_hit(self, pos: QPointF) -> QRectF | None:
         """The ✕'s target (grown to a finger's size) when `pos` is on it."""
         box = self._stop_rect
-        if box is None or self.state != "rendering" or not self.can_stop:
+        if box is None or self.look != "rendering" or not self.can_stop:
             return None
         grow = max(0.0, (STOP_HIT_PX - box.width()) / 2)
         hit = box.adjusted(-grow, -grow, grow, grow)

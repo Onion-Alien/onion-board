@@ -123,7 +123,7 @@ class PlaybackControl(Controller):
         data = mw.audio.get(sid)
         log.debug("play pressed: %s now=%s known=%s loaded=%s", sid, now, m is not None,
                   data is not None)
-        if m is None:
+        if m is None or mw.lockctl.refuse(sid):
             return
         if not now and data is not None:
             t = time.monotonic()
@@ -350,6 +350,8 @@ class PlaybackControl(Controller):
         """Play `sid` once the board's sounds playing now have finished (now, if none are:
         True then)."""
         mw = self.mw
+        if mw.lockctl.refuse(sid):
+            return False
         achievements.at_least("queued", 1)   # (Wait Your Turn)
         if (not self._pads_playing() and not self.starting() and not self._queue
                 and not mw.linkbar.up_next() and LINK_ID not in mw.engine.playing()):
@@ -432,6 +434,8 @@ class PlaybackControl(Controller):
         if st:
             mw.engine.set_paused(sid, not st[1])
             mw.tickctl._wake()
+            return
+        if mw.lockctl.refuse(sid):
             return
         pad = mw.searchctl._pad_for_link(mw.searchctl._link_url) if sid == LINK_ID else None
         if pad is not None:
@@ -589,7 +593,7 @@ class PlaybackControl(Controller):
         self._pad_preview = None
         self._preview_wait = 0.0
         m = mw.meta(sid)
-        if stop or m is None:
+        if stop or m is None or mw.lockctl.refuse(sid):
             return
         data = mw.audio.get(sid)
         if data is None:
@@ -619,8 +623,8 @@ class PlaybackControl(Controller):
         mw = self.mw
         m = mw.meta(sid)
         data = mw.audio.get(sid)
-        if not m or data is None:
-            if m:
+        if not m or data is None or mw.lockctl.locked(sid):
+            if m and data is None:
                 mw.cachectl.wake(sid)   # asleep (Release RAM): in by the next try
             return "missing"
         gain = mw.gain_for(m, volume)

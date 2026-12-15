@@ -121,7 +121,7 @@ def test_storage_shows_the_button_and_the_moves_window(window, qapp, tmp_path): 
     assert process_events(qapp, lambda: not d.library_sort.isVisibleTo(d), 5)
     w = window.movectl.window
     assert w is not None and w.isVisible() and w.table.rowCount() == 1
-    assert w.button(0).text() == "Undo"
+    assert process_events(qapp, lambda: w.button(0).text() == "Undo", 5)
     w.button(0).click()
     assert process_events(qapp, lambda: m.file.endswith(str(Path("My sounds") / "Boom.wav")),
                           5)
