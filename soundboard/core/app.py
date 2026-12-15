@@ -812,6 +812,10 @@ def main():
     at = _time.monotonic()
     from soundboard.ui.window.mainwindow import MainWindow  # after the QApplication exists
     from soundboard.ui.window import invitecontrol
+    # PySide reads the source of every module imported after it, and linecache keeps it
+    # all (~12 MB, run from source): let go of now, so the window is built in that room
+    import linecache
+    linecache.clearcache()
     took["imports_s"], at = _time.monotonic() - at, _time.monotonic()
     bootmark.stage("window")
     try:
@@ -919,6 +923,7 @@ def main():
             w.setctl.warm_first_opens()   # the rest of Edit voice, Radio...: hidden
         if to_front:
             bring_to_front(w)   # the splash never takes the focus: take it now
+    linecache.clearcache()   # (what was imported since)
     splash.close(goodbye=bool(show))   # Bun waves as the window comes up
     took["shown_s"] = _time.monotonic() - at   # first paint and the warm-ups
     # Secondary Settings pages build lazily on click (~20-40 ms each) instead of staying

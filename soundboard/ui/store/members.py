@@ -24,6 +24,8 @@ class Highlight(SoundRow):
     """Keep the same playback and Add actions as the grid, with room for the cover."""
 
     def _lay_sound(self):
+        self.where.hide()       # (no room for these two here)
+        self.btn_queue.hide()
         box = QHBoxLayout(self)
         box.setContentsMargins(12, 10, 12, 10)
         box.setSpacing(12)

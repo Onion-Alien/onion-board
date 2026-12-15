@@ -694,6 +694,28 @@ def test_switched_back_on_the_store_says_so(qapp, fake):
         t.shutdown()
 
 
+def test_a_closed_tab_leaves_no_widget_behind(qapp, fake):
+    """A card's button outside its layout had no parent: nothing deleted it, and its click
+    kept the closed tab, with every card, in memory (one more tab each visit)."""
+    import shiboken6
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QPushButton
+    fake.featured = [_sound(3, cover=8)]
+    before = [w for w in qapp.allWidgets() if w.parentWidget() is None]
+    t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
+    t.show()
+    assert _wait(qapp, lambda: len(t._rows) == 2 and t.highlights.isVisible())
+    card = t.highlights.rows[0]
+    assert card.where.isHidden() and card.btn_queue.isHidden()   # (no room for them there)
+    loose = [w for w in qapp.allWidgets()
+             if w.parentWidget() is None and w is not t and w not in before]
+    assert not [w for w in loose if isinstance(w, QPushButton) or w.objectName() == "hint"]
+    t.shutdown()
+    t.deleteLater()
+    qapp.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert not shiboken6.isValid(card.btn_queue) and not shiboken6.isValid(card.where)
+
+
 def test_community_uploads_lists_the_stores_own_sounds(qapp, fake):
     fake.cats = [("onionboard", 2), ("games", 3)]
     fake.featured = [_sound(3, cover=8)]

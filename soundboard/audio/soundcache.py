@@ -46,8 +46,11 @@ def _stream_shares(data, rate: int) -> dict:
     if k < 1:
         return destination.cut_shares(data.read(), rate)
     starts = np.linspace(0, k - 1, min(k, STREAM_SPOTS)).astype(np.int64) * n
-    return destination.cut_shares(
-        np.concatenate([data.read(int(a), int(a) + n) for a in starts]), rate)
+    try:
+        spots = np.concatenate([data.read(int(a), int(a) + n) for a in starts])
+    finally:
+        data.end_read()   # (a big board's load does this for every long song in turn)
+    return destination.cut_shares(spots, rate)
 
 
 # One thread kept for every engine's copies made on a press (_resample_soon), not a new

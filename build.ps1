@@ -104,6 +104,7 @@ if ($InstallerOnly) {
     & $py -m PyInstaller --noconfirm @cleanArg --windowed `
         --name OnionBoard --icon assets\onionboard.ico `
         --version-file installer\version_info.txt `
+        --manifest installer\onionboard.manifest `
         --add-data "installer\install-vbcable.ps1;." `
         --add-data "assets\onionboard.ico;." `
         --add-data "assets\art;art" `
