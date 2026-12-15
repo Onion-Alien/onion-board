@@ -11,6 +11,7 @@ No virtual cable, no fiddly setup: Bun the bunny sets it up for you.
 
 [![Latest release](https://img.shields.io/github/v/release/Onion-Alien/onion-board?label=version&color=6b8e23)](../../releases/latest)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078d4)
+[![Linux beta](https://img.shields.io/badge/Linux-beta-e95420)](https://github.com/Onion-Alien/onion-board-linux)
 [![Free forever](https://img.shields.io/badge/price-free%20forever-6b8e23)](#free-and-it-stays-free)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865f2?logo=discord&logoColor=white)](https://discord.gg/FhKGaWCWHM)
 [![GitHub stars](https://img.shields.io/github/stars/Onion-Alien/onion-board?style=flat&label=stars&color=6b8e23)](https://github.com/Onion-Alien/onion-board/stargazers)
@@ -23,6 +24,8 @@ They do not count unique users or completed installs; in-app updates and pack pr
 The optional anonymous usage count is separate.
 
 ## [⬇️ Download for Windows](../../releases/latest/download/OnionBoardSetup.exe)
+
+🐧 On Linux? **[Download the Linux beta](https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage)** (AppImage, Ubuntu 22.04 or newer) · [how to run it](#on-linux)
 
 <!-- release -->
 Version **2.13.0** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
@@ -96,6 +99,21 @@ winget install OnionAlien.OnionBoard
 
 Update later with `winget upgrade OnionAlien.OnionBoard` (new versions reach winget a day or two after
 the release).
+</details>
+
+<a id="on-linux"></a>
+<details>
+<summary><b>On Linux (beta)</b></summary>
+
+1. Download [`OnionBoard-x86_64.AppImage`](https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage). It needs a 64-bit PC
+   with Ubuntu 22.04 or another distribution that new. On ARM64, take
+   [`OnionBoard-aarch64.AppImage`](https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-aarch64.AppImage) (Ubuntu 24.04 / Debian 13 or newer).
+2. Make it runnable: `chmod +x OnionBoard-x86_64.AppImage`, or allow executing it in its *Properties*.
+3. Double-click it. Bun sets up a mic called `Onion Board Mic` that Discord and your games can use.
+
+It's a beta, so expect some rough edges. Screen triggers (Onion Watch) are Windows only for now.
+Its code and all versions are in [onion-board-linux](https://github.com/Onion-Alien/onion-board-linux). Something broken?
+Tell us in the [Discord](https://discord.gg/FhKGaWCWHM).
 </details>
 
 <details>

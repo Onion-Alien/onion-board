@@ -2,6 +2,9 @@
 
 The full list. The [README](../README.md) has the short version and how to get started.
 
+- **Linux (beta):** Onion Board also runs on Linux, as an AppImage from
+  [onion-board-linux](https://github.com/Onion-Alien/onion-board-linux). This list is the Windows version's;
+  screen triggers (Onion Watch) aren't on Linux yet.
 - **Pads:** add by button, drag-and-drop (files or folders), or by dropping files into
   the sounds folder (**Sounds folder** opens it; they join the board by themselves). Plays mp3, wav, ogg,
   flac, m4a and more, and pulls the audio out of video files. Search, reorder,
