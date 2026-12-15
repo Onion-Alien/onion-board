@@ -437,9 +437,13 @@ def _download_once(url: str, to: Path, progress, stop) -> None:
         raise GetError(_("{host} said {error}.", host=host,
                          error=f"{e.code} {e.reason}"), f"own-http-{e.code}") from None
     except (urllib.error.URLError, OSError) as e:
+        fault = _os_fault("own", e)
+        if fault in LOCAL_FAULTS:   # not the connection: the disk is full, a file refused
+            raise GetError(_("{name}: {error}", name="FFmpeg", error=errors.plain(e)),
+                           fault) from None
         why = getattr(e, "reason", None) or e
         raise GetError(_("Couldn't reach {host} ({error}).", host=host, error=why),
-                       _os_fault("own", e)) from None
+                       fault) from None
     if got != SHA256:
         log.warning("ffmpeg download from %s: SHA-256 %s, expected %s", host, got, SHA256)
         raise GetError(_("The download isn't the FFmpeg it should be (its checksum doesn't "

@@ -622,3 +622,4 @@ def test_a_full_disk_still_stops_at_once(tmp_path, monkeypatch):
     with pytest.raises(ffmpegget.GetError) as got:
         ffmpegget.download(tmp_path / "ffmpeg.zip")
     assert got.value.fault == "own-err-28" and asked == [1]
+    assert str(got.value) == "FFmpeg: The disk is full."   # (it said "Couldn't reach github.com")

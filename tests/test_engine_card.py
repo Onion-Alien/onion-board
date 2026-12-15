@@ -1,8 +1,10 @@
 """The card the main window shows when the native audio engine didn't load."""
+import time
+
 from conftest import said
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
-from soundboard.audio import nativeengine
+from soundboard.audio import nativedsp, nativeengine
 
 
 def test_a_failed_engine_gets_one_card_that_stays(window, monkeypatch):  # noqa: F811
@@ -23,3 +25,16 @@ def test_no_card_while_the_engine_runs_or_before_it_is_tried(monkeypatch):
     assert nativeengine.failed() is None   # (running)
     monkeypatch.setattr(nativeengine, "_ONE", None)
     assert nativeengine.failed() == "it's version 1, this app needs 3"
+
+
+def test_the_card_comes_up_when_only_the_audio_maths_is_missing(qapp, app_dir, monkeypatch,
+                                                                request):
+    """Its DLL blocked or gone, the engine's fine: no sound either, and nothing said why."""
+    monkeypatch.setattr(nativedsp, "LIB", None)
+    monkeypatch.setattr(nativeengine, "failed", lambda: None)
+    w = request.getfixturevalue("window")
+    until = time.monotonic() + 10
+    while "The audio engine" not in said(w) and time.monotonic() < until:
+        qapp.processEvents()
+        time.sleep(0.01)
+    assert "The audio engine didn't start" in said(w)
