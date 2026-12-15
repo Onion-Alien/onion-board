@@ -72,7 +72,7 @@ from soundboard import voicefx
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.core import errors
-from soundboard.win import systools
+from soundboard.win import systools, winpath
 from soundboard.i18n import _, ngettext
 
 log = logging.getLogger(__name__)
@@ -655,7 +655,7 @@ def install_zip(path: Path, module_id: str, kind: str,
     except OSError as e:
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
     finally:
-        shutil.rmtree(staging, ignore_errors=True)
+        _rmtree(staging)
     _module_folders.cache_clear()
     _manifest.cache_clear()
     info = _read(dest)
@@ -716,7 +716,7 @@ def uninstall(module_id: str, base: Path | None = None) -> None:
         except OSError as e:
             raise ModuleError(_("it couldn't be removed ({error})",
                                 error=errors.plain(e))) from e
-        shutil.rmtree(gone, ignore_errors=True)
+        _rmtree(gone)
         log.info("removed module %s from %s", module_id, dest)
     _remove_old_copies(module_id, base)
     _module_folders.cache_clear()
@@ -739,7 +739,7 @@ def _remove_old_copies(module_id: str, base: Path) -> None:
         except OSError:
             continue
         if info is not None and info.id == module_id:
-            shutil.rmtree(d, ignore_errors=True)
+            _rmtree(d)
             log.info("removed the old copy %s of module %s", d.name, module_id)
 
 
@@ -779,7 +779,7 @@ def remove_env(info: ModuleInfo) -> None:
         os.rename(venv, gone)
     except OSError as e:
         raise ModuleError(_("it couldn't be removed ({error})", error=errors.plain(e))) from e
-    shutil.rmtree(gone, ignore_errors=True)
+    _rmtree(gone)
     log.info("removed the environment of module %s", info.id)
 
 
@@ -842,7 +842,7 @@ def prune_leftovers(app_dir: Path | None = None, loaded=None,
         doomed += [d for *_, d in found[:-1]]   # the newest one stays, for going back
     gone = 0
     for d in doomed:
-        shutil.rmtree(d, ignore_errors=True)
+        _rmtree(d)
         if d.exists():
             log.info("couldn't remove the old add-on copy %s yet", d.name)
         else:
@@ -850,6 +850,12 @@ def prune_leftovers(app_dir: Path | None = None, loaded=None,
     if gone:
         log.info("removed %d old add-on cop%s", gone, "y" if gone == 1 else "ies")
     return gone
+
+
+def _rmtree(path: Path) -> None:
+    """Delete a folder of an add-on, as far as it goes: some packages' files sit past
+    Windows' 260 letters (see _long_paths)."""
+    shutil.rmtree(winpath.long(path), ignore_errors=True)
 
 
 def _job_for(p: subprocess.Popen):
@@ -902,7 +908,7 @@ def install(info: ModuleInfo, on_line: Callable[[str], object],
     mark = info.path / INSTALLING
     if mark.exists():   # the app closed mid-install last time: start that one again clean
         log.info("module %s: its last install didn't finish; making it again", info.id)
-        shutil.rmtree(info.path / ".venv", ignore_errors=True)
+        _rmtree(info.path / ".venv")
     try:
         mark.touch()
     except OSError as e:
@@ -923,7 +929,7 @@ def install(info: ModuleInfo, on_line: Callable[[str], object],
         # model itself when it starts
         if fresh and not why.startswith("download") and (info.path / ".venv").exists():
             log.info("module %s: removing its half-made environment", info.id)
-            shutil.rmtree(info.path / ".venv", ignore_errors=True)
+            _rmtree(info.path / ".venv")
             if (info.path / ".venv" / "Scripts" / "python.exe").exists():
                 # in use (an antivirus): not taken for installed, and the next try clears it
                 log.warning("module %s: part of its environment couldn't be removed", info.id)
@@ -1061,6 +1067,39 @@ def _step_failed(info: ModuleInfo, argv: Sequence[str], word: str,
     usage.failed("addon-step", usage.addon_tag(info.id), word, why)
 
 
+def _long_paths(argv: list[str], venv: Path) -> list[str]:
+    """A pip install step that can make files past Windows' 260 letters: PyTorch's licence
+    files are 173 letters deep, so in the voice trainer's environment they didn't fit for
+    anyone with a Windows name of 4 letters or more, and pip stopped with WinError 206.
+    Same place, spelled so the limit doesn't count (winpath.long)."""
+    if (os.name != "nt" or argv[1:4] != ["-m", "pip", "install"]
+            or Path(argv[0]) != venv / "Scripts" / "python.exe"):
+        return argv
+    return [*argv, "--prefix", winpath.long(venv)]
+
+
+def _pip_by_hand(venv: Path, cwd: Path, since: float) -> str:
+    """venv says only that ensurepip "returned non-zero exit status 1", never what it
+    printed. Run it again in the environment venv left: "" when pip went in this time,
+    else why not (`ensurepip-denied`, `ensurepip-exit-1`)."""
+    py = venv / "Scripts" / "python.exe"
+    if not py.exists():
+        return "ensurepip"
+    try:
+        code, last = _run_step([str(py), "-m", "ensurepip", "--upgrade", "--default-pip"],
+                               cwd, lambda line: None)
+    except OSError as e:
+        log.warning("ensurepip in %s couldn't run: %s", venv, e)
+        num = getattr(e, "winerror", None) or e.errno
+        return f"ensurepip-err-{num}"
+    if code == 0:
+        return ""
+    log.warning("ensurepip in %s failed (%s); it printed last:\n%s", venv, code,
+                "\n".join(last[-15:]) or "(nothing)")
+    why = _step_why(last, since)[0]
+    return f"ensurepip-{_other_why(last, code) if why in ('other', 'ensurepip') else why}"
+
+
 def _run_step(argv: Sequence[str], cwd: Path,
               on_line: Callable[[str], object]) -> tuple[int | None, list[str]]:
     """Run one install step, streaming its output to `on_line`: its exit code (None when
@@ -1127,7 +1166,7 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
     from soundboard.online import pyget
     if info.broken:   # its Python is gone: a new environment, made from one that's there
         log.info("module %s: its environment's Python is gone; making it again", info.id)
-        shutil.rmtree(info.path / ".venv", ignore_errors=True)
+        _rmtree(info.path / ".venv")
     try:
         py = pyget.for_module(info.path, on_note or on_line)
     except pyget.GetError as e:
@@ -1136,7 +1175,7 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
     for step in info.install_steps:
         word = _step_word(step)
         for attempt in range(STEP_TRIES):
-            argv = [info._fill(a, py) for a in step]
+            argv = _long_paths([info._fill(a, py) for a in step], info.path / ".venv")
             on_line("> " + " ".join(argv[1:]))
             since = time.monotonic()
             try:
@@ -1162,6 +1201,9 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
                 on_line(_("trying again in {seconds} seconds…", seconds=wait))
                 time.sleep(wait)
                 continue
+            if why == "ensurepip" and not (why := _pip_by_hand(info.path / ".venv",
+                                                              info.path, since)):
+                break
             on_line(_("failed (exit code {code})", code=code))
             _step_failed(info, argv, word, last, f"failed (exit code {code})", why, code)
             if words := _why_words(why, failure):   # the last line is what the toast shows

@@ -1,0 +1,2 @@
+- Voice trainer: setting it up no longer fails with "the filename or extension is too long" on most PCs.
+- FFmpeg: when the secure connection is cut off while getting it, Onion Board tries again and then tries its second source, instead of giving up at once.

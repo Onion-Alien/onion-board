@@ -564,7 +564,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (`http-403`), a Windows error or exit number (`err-5`, `exit-2`), or which wait ran
   out (`helper`, `connect`, `read`). For an add-on install step none of its fixed words
   explain, the name of the last error type it printed with its number
-  (`OSError-errno-22`), else its exit code or `timed-out`. Never the message, a link, a
+  (`OSError-errno-22`), else its exit code or `timed-out`. For one of the app's two own
+  audio files that didn't load (`audio-dll`), which one (`obdsp`, `obengine`) and
+  `missing`, `wrong-version` or the Windows error (`err-5`). Never the message, a link, a
   path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,

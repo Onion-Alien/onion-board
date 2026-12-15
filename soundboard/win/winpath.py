@@ -18,6 +18,15 @@ UNTRUSTED_MOUNT_POINT = 448   # ERROR_UNTRUSTED_MOUNT_POINT
 _MAX_LINKS = 40
 
 
+def long(p: str | Path) -> str:
+    """`p` spelled so Windows takes it past 260 letters (\\\\?\\C:\\...), whatever the PC's
+    long-path setting. Elsewhere, and for a path already spelled so, as it is."""
+    s = os.path.abspath(p)
+    if os.name != "nt" or s.startswith("\\\\?\\"):
+        return s
+    return "\\\\?\\UNC" + s[1:] if s.startswith("\\\\") else "\\\\?\\" + s
+
+
 def is_untrusted(e: BaseException) -> bool:
     return isinstance(e, OSError) and getattr(e, "winerror", None) == UNTRUSTED_MOUNT_POINT
 

@@ -5,6 +5,7 @@ import hashlib
 import io
 import subprocess
 import threading
+import urllib.error
 import zipfile
 
 import pytest
@@ -590,3 +591,34 @@ def test_leftovers_handles_unreadable_winget_link_without_crashing(monkeypatch, 
     )
     h = ffmpegget._check()
     assert h.state == ffmpegget.BROKEN and h.fault == "gone"
+
+
+def test_a_secure_connection_cut_off_isnt_taken_for_a_refused_file(tmp_path, monkeypatch):
+    """OpenSSL's own error 5 (the connection was cut) read as Windows' error 5 (access
+    denied): the app gave up at once and never tried the second source."""
+    import ssl
+    _real(monkeypatch, "_download_once")
+    asked = []
+
+    def cut(req, **kw):
+        asked.append(req.full_url)
+        raise urllib.error.URLError(ssl.SSLSyscallError(5, "Some I/O error occurred"))
+    monkeypatch.setattr(ffmpegget.net, "urlopen", cut)
+    monkeypatch.setattr(ffmpegget, "RETRY_WAIT_S", (0,))
+    with pytest.raises(ffmpegget.GetError) as got:
+        ffmpegget.download(tmp_path / "ffmpeg.zip")
+    assert asked == [u for u in ffmpegget.URLS for _ in range(ffmpegget.TRIES)]
+    assert got.value.fault == "own-ssl-5" and ffmpegget.worth_retrying(got.value)
+
+
+def test_a_full_disk_still_stops_at_once(tmp_path, monkeypatch):
+    _real(monkeypatch, "_download_once")
+    asked = []
+
+    def full(req, **kw):
+        asked.append(1)
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(ffmpegget.net, "urlopen", full)
+    with pytest.raises(ffmpegget.GetError) as got:
+        ffmpegget.download(tmp_path / "ffmpeg.zip")
+    assert got.value.fault == "own-err-28" and asked == [1]

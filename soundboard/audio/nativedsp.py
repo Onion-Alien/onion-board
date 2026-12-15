@@ -34,6 +34,19 @@ def _path() -> Path:
     return Path(__file__).resolve().parents[2] / "build" / "dsp" / NAME
 
 
+def fault(path: Path, ex: Exception) -> str:
+    """Why a DLL of ours at `path` didn't load, as one safe word for the usage count:
+    `missing` (no file: an antivirus took it, a half-done update), `err-126` (something it
+    needs isn't there), another Windows error (`err-5` refused, `err-4551` blocked by a
+    policy), or `wrong-version` (it loaded, but isn't this app's)."""
+    num = getattr(ex, "winerror", None)
+    if num:
+        return f"err-{num}"
+    if not path.exists():
+        return "missing"
+    return "err-126" if isinstance(ex, FileNotFoundError) else "wrong-version"
+
+
 def _declare(lib):
     i64, vp, ci = c_int64, c_void_p, c_int
     for name, args, res in (
@@ -76,7 +89,11 @@ def _declare(lib):
         f.argtypes, f.restype = args, res
 
 
+FAULT = ""   # fault(), when it didn't load
+
+
 def _load():
+    global FAULT
     path = _path()
     try:
         lib, hold = ctypes.CDLL(str(path)), ctypes.PyDLL(str(path))
@@ -85,6 +102,7 @@ def _load():
         if lib.ob_abi() != ABI:
             raise OSError(f"it's version {lib.ob_abi()}, this app needs {ABI}")
     except (OSError, AttributeError) as ex:
+        FAULT = fault(path, ex)
         log.error("native audio maths not loaded (%s): no sound until it's there (from "
                   "source: scripts/buildtools/build_dsp.py; installed: reinstall)", ex)
         return None, None

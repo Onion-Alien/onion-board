@@ -5,6 +5,7 @@ helper's speech model download tries again."""
 import socket
 import sys
 import types
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -642,3 +643,93 @@ def test_a_step_printing_non_ascii_text_does_not_crash(tmp_path, monkeypatch):
         [PY, "-c", f"print({text!r})"], tmp_path, got.append)
     assert code == 0, lines
     assert lines == [text]
+
+
+# ---------------------------------------------------------------- long paths, ensurepip
+LONG_PATHS_OFF = (   # this process as on a PC with Windows' long paths off (the default)
+    "import ctypes, runpy, sys\n"
+    "nt = ctypes.WinDLL('ntdll'); nt.RtlGetCurrentPeb.restype = ctypes.c_void_p\n"
+    "bits = ctypes.c_ubyte.from_address(nt.RtlGetCurrentPeb() + 3); bits.value &= 0x7F\n")
+
+
+def deep_wheel(folder: Path) -> Path:
+    """A wheel with a file as deep as PyTorch's deepest licence (173 letters)."""
+    info = "deep-1.0.dist-info/"
+    deep = info + "licenses/" + "third_party/" * 11
+    files = {"deep/__init__.py": "", deep + "x" * (173 - len(deep)): "licence",
+             info + "METADATA": "Metadata-Version: 2.1\nName: deep\nVersion: 1.0\n",
+             info + "WHEEL": "Wheel-Version: 1.0\nGenerator: t\nRoot-Is-Purelib: true\n"
+                             "Tag: py3-none-any\n"}
+    files[info + "RECORD"] = "".join(f"{n},,\n" for n in (*files, info + "RECORD"))
+    out = folder / "deep-1.0-py3-none-any.whl"
+    with zipfile.ZipFile(out, "w") as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return out
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' 260 letters")
+def test_pip_gets_past_windows_260_letters_and_remove_takes_it_all(tmp_path, monkeypatch):
+    """PyTorch's licence files are so deep that the voice trainer's install stopped with
+    WinError 206 for anyone whose Windows name has 4 letters or more."""
+    monkeypatch.setattr(usage, "used", lambda name: None)
+    tail = "/.venv/Lib/site-packages/"
+    m = addon(tmp_path / "voice-trainer", [
+        ["{base_python}", "-m", "venv", "{dir}/.venv"],
+        ["{python}", "-m", "pip", "install", "--no-index", "--disable-pip-version-check",
+         str(deep_wheel(tmp_path))]])
+    assert len(str(m.path) + tail) + 173 > 259, "the test's folder is too short to tell"
+    real = modules._run_step
+
+    def off(argv, cwd, on_line):   # pip run with long paths off
+        if argv[1:3] == ["-m", "pip"]:
+            code = (LONG_PATHS_OFF + f"sys.argv = {['pip', *argv[3:]]!r}\n"
+                    "runpy.run_module('pip', run_name='__main__')\n")
+            argv = [argv[0], "-c", code]
+        return real(argv, cwd, on_line)
+    monkeypatch.setattr(modules, "_run_step", off)
+    lines = []
+    assert modules.install(m, lines.append), "\n".join(lines[-15:])
+    site = m.path / ".venv" / "Lib" / "site-packages"
+    assert (site / "deep" / "__init__.py").is_file()
+    gone = []
+    monkeypatch.setattr(modules.shutil, "rmtree", lambda p, **kw: gone.append(str(p)))
+    modules.remove_env(m)
+    assert gone and gone[0].startswith("\\\\?\\")   # or the deep files stay behind
+
+
+def test_only_pips_own_install_is_spelled_long(tmp_path):
+    venv = tmp_path / ".venv"
+    py = str(venv / "Scripts" / "python.exe")
+    for argv in ([py, "-m", "pip", "list"], [py, "x.py", "--download"],
+                 ["python", "-m", "pip", "install", "x"]):
+        assert modules._long_paths(argv, venv) == argv
+
+
+BROKEN_ENSUREPIP = ("Error: Command '['x', '-m', 'ensurepip', '--upgrade', "
+                    "'--default-pip']' returned non-zero exit status 1.")
+
+
+@pytest.mark.parametrize("printed, code, why", [
+    (["PermissionError: [WinError 5] Access is denied: 'x'"], 1, "ensurepip-denied"),
+    (["OSError: [Errno 28] No space left on device"], 1, "ensurepip-disk"),
+    (["something nobody has seen"], 3, "ensurepip-exit-3"),
+    ([], 0, None),          # it worked when run again: the install goes on
+])
+def test_a_venv_that_got_no_pip_says_why(tmp_path, monkeypatch, counted, printed, code, why):
+    """venv drops what ensurepip printed: every one counted as a bare `ensurepip`."""
+    monkeypatch.setattr(modules, "STEP_RETRY_WAIT_S", (0,))
+    ran = []
+    py = tmp_path / "live-voice" / ".venv" / "Scripts" / "python.exe"
+
+    def step(argv, cwd, on_line):
+        ran.append(argv[1:3])
+        py.parent.mkdir(parents=True, exist_ok=True)
+        py.touch()      # (venv leaves its Python there)
+        return (code, printed) if argv[2] == "ensurepip" else (1, [BROKEN_ENSUREPIP])
+    monkeypatch.setattr(modules, "_run_step", step)
+    m = addon(tmp_path / "live-voice", [["{base_python}", "-m", "venv", "{dir}/.venv"]])
+    assert modules.install(m, lambda line: None) is (why is None)
+    assert ran == [["-m", "venv"]] * modules.STEP_TRIES + [["-m", "ensurepip"]]
+    assert counted == ([("addon-step", "live-voice", "venv", why)] if why else [])
+    assert why is None or usage._DETAIL.fullmatch(why)

@@ -1797,7 +1797,7 @@ def test_failed_sends_only_known_counts_and_safe_parts():
     assert _names(usage._pending) == [f"failed/{__version__}/addon-other/live-voice/http-500"]
     assert set(usage.FAILED) >= {"dl-other", "search-other", "search-timeout",
                                  "ffmpeg-broken", "ffmpeg-get", "mic-code-1", "mic-code",
-                                 "addon-other"}
+                                 "addon-other", "audio-dll"}
 
 
 def test_a_broken_ffmpeg_is_counted_with_why(sent):

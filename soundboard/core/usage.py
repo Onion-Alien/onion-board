@@ -723,7 +723,7 @@ def _warned_event(kind: str, where: str, frames: list[str], trace: dict | None =
 
 # the counts that only said "another reason" or "timed out", given a detail by failed()
 FAILED = ("dl-other", "search-other", "search-timeout", "ffmpeg-broken", "ffmpeg-get",
-          "mic-code-1", "mic-code", "addon-other", "addon-step")
+          "mic-code-1", "mic-code", "addon-other", "addon-step", "audio-dll")
 # one part of a failed() detail: a word or number we made (`helper`, `http-403`,
 # `err-10013`), or an error's type with the deepest of our own lines
 # (`OSError@soundboard/addons/modules.py:771`); never a message, a path or a link
@@ -746,6 +746,14 @@ def failed(what: str, *detail: str) -> None:
     _failed.add(key)
     note(event("failed", version=__version__, what=what, detail=parts,
                **_detail_fields(parts)))
+
+
+def audio_dlls() -> None:
+    """Count each of the app's own audio DLLs that didn't load this start, and why."""
+    from soundboard.audio import nativedsp, nativeengine
+    for dll, why in (("obdsp", nativedsp.FAULT), ("obengine", nativeengine.FAULT)):
+        if why:
+            failed("audio-dll", dll, why)
 
 
 def _detail_fields(parts: list[str]) -> dict:
