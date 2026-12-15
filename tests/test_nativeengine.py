@@ -65,7 +65,9 @@ def settle(n, lane=HEAR):
     return n.render(lane, 1)
 
 
-def test_a_missing_dll_isnt_loaded(tmp_path):
+def test_a_missing_dll_isnt_loaded(tmp_path, monkeypatch):
+    monkeypatch.setattr(nativeengine, "FAULT", "")   # put back after: a later test's window
+    monkeypatch.setattr(nativeengine, "_WHY", None)   # would count it as this PC's
     assert nativeengine.load(tmp_path / "nothing.dll") is None
 
 
