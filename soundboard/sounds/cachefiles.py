@@ -239,12 +239,11 @@ def _unlink(p: Path) -> bool:
     return True
 
 
-def unlink_cache(sid: str) -> None:
-    """Delete every cache file of a sound (its original and effects versions)."""
+def unlink_cache(sid: str) -> bool:
+    """Delete every cache file of a sound (its original and effects versions). False: one
+    is still in use (_unlink)."""
     try:
         files = list(paths.CACHE_DIR.glob(f"{sid}*.npy"))
     except OSError:
-        return
-    for c in files:
-        if c.stem == sid or c.stem.startswith(sid + "."):
-            _unlink(c)
+        return True
+    return all([_unlink(c) for c in files if c.stem == sid or c.stem.startswith(sid + ".")])

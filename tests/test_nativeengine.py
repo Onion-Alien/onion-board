@@ -378,6 +378,28 @@ def test_what_no_lane_plays_is_let_go_of_without_another_press(nat, monkeypatch)
 
 
 @needs_dll
+def test_a_sound_played_lately_is_let_go_of_when_asked(nat, monkeypatch):
+    """Saving over a sound's file waits for the engine to let go of it: not IDLE_S (30 s)
+    after its last press, and never while something plays it."""
+    monkeypatch.setattr(nativeengine, "PREVIEW_IDLE_S", 0.0)
+    nat.play(HEAR, tone(0.02), 1.0)
+    nat.play(HEAR, tone(5.0), 1.0)
+    nat.render(HEAR, SR // 10)     # the short one is over, the long one plays on
+
+    def look():
+        nat._reaped = 0.0
+        nat.tidy()
+        settle(nat)
+    look(), look()
+    assert nat.held() == 2         # (kept for the next press)
+    for _ in range(3):             # asked over and over, as the save does
+        nat.let_go_soon()
+        time.sleep(0.02)
+        look()
+    assert nat.held() == 1 and nat.render(HEAR, 480).any()
+
+
+@needs_dll
 def test_a_sound_is_let_go_of_only_once_every_lane_has(nat, monkeypatch):
     heard(nat, SEND)
     x = tone(0.02)

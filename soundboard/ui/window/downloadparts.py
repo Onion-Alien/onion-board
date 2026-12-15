@@ -157,6 +157,9 @@ class KindTag(QWidget):
             text = _("Waiting to add")
             tip = _("Becomes a new sound on your board after the ones before it. "
                     "Nothing to press.")
+        elif kind == "preview":
+            text = _("Preview")
+            tip = _("Preview (only you hear it)")
         elif kind == "play":
             text = _("Playing once")
             tip = _("Plays once when it's ready. It isn't added to your sounds.")
@@ -168,8 +171,8 @@ class KindTag(QWidget):
         self.retheme()
 
     def retheme(self):
-        icons.set_label_icon(self.icon, "play" if self.kind == "play" and not self.queued
-                             else "plus", "live_text", size=12)
+        name = {"play": "play", "preview": "headphones"}.get(self.kind, "plus")
+        icons.set_label_icon(self.icon, "plus" if self.queued else name, "live_text", size=12)
 
 
 class Outcome(QWidget):

@@ -66,6 +66,7 @@ class LinkBar(QFrame):
     download_started = Signal(str, str, str, float)  # (url, title, kind, seconds)
     queue_updated = Signal(list)      # the picks waiting their turn: [{url, title, kind}]
     up_next_changed = Signal(list)    # downloaded Plays waiting for the one playing: [title]
+    preview_changed = Signal(str)     # this link's Play is a Preview now, or isn't any more
     queued = Signal(str, str)         # (url, "add" | "play"): a pick now waits its turn
     already_have = Signal(str)        # an Add's fingerprint: it's in the library already
 
@@ -270,7 +271,7 @@ class LinkBar(QFrame):
     def play_once(self) -> bool:
         if not self.url:
             return False
-        self._preview_urls.discard(self.url)
+        self._set_preview(self.url, False)
         return self._fetch_play()
 
     def preview_once(self) -> bool:
@@ -278,8 +279,17 @@ class LinkBar(QFrame):
         it. It downloads like Play; pressed again while it plays, it stops."""
         if not self.url:
             return False
-        self._preview_urls.add(self.url)
+        self._set_preview(self.url, True)
         return self._fetch_play()
+
+    def is_preview(self, url: str) -> bool:
+        """This link's Play, loading or waiting its turn, is a Preview."""
+        return url in self._preview_urls
+
+    def _set_preview(self, url: str, on: bool):
+        if on != self.is_preview(url):
+            (self._preview_urls.add if on else self._preview_urls.discard)(url)
+            self.preview_changed.emit(url)
 
     def stop_preview(self):
         self.engine.stop(PREVIEW_ID)
@@ -879,13 +889,14 @@ class LinkBar(QFrame):
     def _next(self):
         """The download finished or was cancelled: start what's waiting. The same
         link's other action first (Play after Add needs no download), then the other
-        links' picks in the order they were clicked."""
+        links' picks in the order they were clicked. A Preview that waited stays one
+        (_fetch_play, not play_once): it must never go out to others."""
         if self._queued and not self._busy:
             queued, self._queued = self._queued, ""
             url, title, secs = self._queued_pick
             if url != self.url:   # another card was picked meanwhile
                 self.open(url, title, secs)
-            self.add() if queued == "add" else self.play_once()
+            self.add() if queued == "add" else self._fetch_play()
         while self._queue_list and not self._busy:
             q = self._queue_list.pop(0)
             self.queue_updated.emit(list(self._queue_list))
@@ -895,8 +906,8 @@ class LinkBar(QFrame):
                     if self._busy == "add" and self._busy_url == q["url"]:
                         self._queue_same("play")
                     else:   # already in the library (add() was instant): still play it
-                        self.play_once()
+                        self._fetch_play()
                 else:
                     self.done.emit(q["url"], "play", False)
             else:
-                self.add() if q["kind"] == "add" else self.play_once()
+                self.add() if q["kind"] == "add" else self._fetch_play()

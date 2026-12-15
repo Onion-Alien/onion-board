@@ -17,6 +17,7 @@ from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.sounds.library import original_length
 from soundboard.ui.kit.panel import Flow
+from soundboard.ui.kit.restyled import measured
 from soundboard.ui.voice.fxcontrols import param_text
 
 if TYPE_CHECKING:
@@ -83,13 +84,24 @@ class Summary(QWidget):
         self.box.setObjectName("spcol")   # on the page, no box of its own
         self.box.setStyleSheet("QWidget#spcol { background:transparent; }")
         self.flow = Flow(self.box, gap=6)
+        # a chip tall with none on it too: the title moved as the first one came
+        self._probe = QPushButton("×", self.box)
+        self._probe.setObjectName("small")
+        self._probe.hide()
         h.addWidget(self.box, 1, Qt.AlignmentFlag.AlignVCenter)   # level with the length
         self.none = QLabel(_("Effects: {s}", s=_("none")), self.box)   # (a parent: shown
         self.none.setObjectName("muted")                                # alone, a window)
         self.none.hide()
+        measured(self._probe, self._chip_room)
         self.chips: list[QPushButton] = []
         eff.changed.connect(self.refresh)
         self.refresh()
+
+    def _chip_room(self):
+        self._probe.ensurePolished()
+        tall = self._probe.sizeHint().height()
+        self.box.setMinimumHeight(tall)
+        self.none.setMinimumHeight(tall)   # (its words level with the length beside it)
 
     def set_sound(self, meta):
         n = original_length(meta) if meta is not None else 0.0

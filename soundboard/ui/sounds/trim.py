@@ -9,6 +9,7 @@ moves the playing sound there) and the playhead can be dragged along too; a clic
 the wave itself only selects (a splice, or the whole sound), it never moves the playhead."""
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 import numpy as np
@@ -21,7 +22,8 @@ from PySide6.QtWidgets import (QBoxLayout, QDoubleSpinBox, QHBoxLayout, QLabel, 
 from soundboard.audio import soundfx, volumeline
 from soundboard.core import usage
 from soundboard.ui.kit import icons, theme
-from soundboard.ui.kit.panel import icon_button
+from soundboard.ui.kit.panel import icon_button, steady_number
+from soundboard.ui.kit.restyled import measured
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.i18n import _
 from soundboard.ui.kit.panellayouts import Flow
@@ -1215,7 +1217,7 @@ class TrimPanel(QWidget):
         # narrow window (both times stay on show)
         row_w = QWidget()
         # (no taller than its lines: Advanced's big editor gave it the spare height)
-        row_w.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        row_w.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         row = self.times = Flow(row_w, gap=10)
         self.info = QLabel()   # before the boxes: setting their values updates it
         self.info.setObjectName("muted")
@@ -1241,6 +1243,10 @@ class TrimPanel(QWidget):
             row.addWidget(part)
             self._box_parts.append(part)
         self.box_end.setValue(self.length)
+        # as wide as it ever gets: Keep all beside it wobbled as a handle was dragged
+        whole = re.sub(r"\d", "0", soundfx.fmt_s(self.length))
+        steady_number(self.info, _("plays {kept} of {length}", kept=whole, length=whole))
+        self.info.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         row.addWidget(self.info)
         reset = QPushButton(_("Keep all"))
         reset.setObjectName("small")
@@ -1254,14 +1260,15 @@ class TrimPanel(QWidget):
         self.range_label = QLabel()
         self.range_label.setObjectName("muted")
         tools.addWidget(self.range_label)
+        # (before Make splice, so that button stays where it is as ✕ comes and goes)
+        self.cancel_range = icon_button("close", _("Cancel"))
+        self.cancel_range.clicked.connect(self.wave.clear_range)
+        tools.addWidget(self.cancel_range)
         self.cut = QPushButton(_("Make splice"))
         self.cut.setObjectName("makeSplice")
         icons.set_icon(self.cut, "scissors")
         self.cut.clicked.connect(self.wave.make_splice)
         tools.addWidget(self.cut)
-        self.cancel_range = icon_button("close", _("Cancel"))
-        self.cancel_range.clicked.connect(self.wave.clear_range)
-        tools.addWidget(self.cancel_range)
         self.wave.range_changed.connect(self._show_range)
         self.wave.spliced.connect(self._show_range)
         self.splice_tools.hide()
@@ -1271,6 +1278,7 @@ class TrimPanel(QWidget):
         self.controls.addWidget(self.splice_tools, 0, Qt.AlignmentFlag.AlignRight)
         v.addLayout(self.controls)
         self._show_info()
+        measured(self.info, self._fit_controls)
 
     def set_big(self, on: bool):
         """Advanced's big waveform, or the Trim & speed tab's small one."""
@@ -1285,21 +1293,20 @@ class TrimPanel(QWidget):
                                  else _("Drag across the waveform to select a splice."))
         self.cut.setEnabled(span is not None)
         self.cancel_range.setVisible(span is not None)
-        if self.wave._drag != "range":
-            self._fit_controls()
+        self._fit_controls()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._fit_controls()
 
     def _fit_controls(self):
-        # Reserve enough room for the hint even when a shorter selection replaces it.
+        # The hint's room is kept when a selection's times and ✕ replace it, so nothing
+        # here moves while one is dragged out.
         hint = self.range_label.fontMetrics().horizontalAdvance(
-            _("Drag across the waveform to select a splice."))
+            _("Drag across the waveform to select a splice.")) + 2
         need = sum(item.sizeHint().width() + 10 for i in range(self.times.count())
                    if (item := self.times.itemAt(i)) is not None and not item.isEmpty())
-        wrap = self.wave.big and need + max(hint + self.cut.sizeHint().width() + 10,
-                                           self.splice_tools.sizeHint().width()) > self.width()
+        wrap = self.wave.big and need + hint + self.cut.sizeHint().width() + 10 > self.width()
         # On a separate line, start beside the left edge so the action stays
         # reachable even if wide fonts make the editor itself scroll horizontally.
         self.controls.setAlignment(self.splice_tools, Qt.AlignmentFlag.AlignLeft if wrap
@@ -1308,9 +1315,21 @@ class TrimPanel(QWidget):
         # Keep it on one line when it fits, or reserve space for two lines.
         split = wrap and hint + self.cut.sizeHint().width() + 10 > self.width() * 0.85
         self.range_label.setWordWrap(split)
-        self.range_label.setMinimumWidth(round(hint * 0.65) if split else 0)
+        # beside its buttons, or at the left edge on a line of its own
+        self.range_label.setAlignment(
+            (Qt.AlignmentFlag.AlignLeft if wrap else Qt.AlignmentFlag.AlignRight)
+            | Qt.AlignmentFlag.AlignVCenter)
+        tools = self.splice_tools.layout()
+        gone = (self.cancel_range.sizeHint().width() + (tools.spacing() if tools else 0)
+                if self.wave.selection is not None else 0)
+        self.range_label.setFixedWidth(max((round(hint * 0.65) if split else hint) - gone, 0))
         self.controls.setDirection(QBoxLayout.Direction.TopToBottom if wrap
                                    else QBoxLayout.Direction.LeftToRight)
+        # (the lines it takes at this width: left to the layout, it kept the height it had
+        # in a wider window at times, with Keep all cut off below it)
+        row_w = self.times.parentWidget()
+        if row_w is not None:
+            row_w.setFixedHeight(self.times.heightForWidth(self.width()))
 
     def show_playing(self, frac: float | None, fx: dict | None = None):
         """The playhead at `frac` (0..1) of what plays, the sound with effects `fx`
@@ -1407,6 +1426,7 @@ class TrimPanel(QWidget):
             self._boxes_hidden = joined    # handles (only on a change: shown with no parent
             for w in self._box_parts:      # yet, each flashed up as a window of its own)
                 w.setVisible(not joined)
+            self._fit_controls()
         kept = sum(b - a for a, b in self.wave.splices) if joined else \
             self.wave.end - self.wave.start
         self.info.setText(_("plays {kept} of {length}",
