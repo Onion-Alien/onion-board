@@ -218,6 +218,8 @@ class StatusControl(Controller):
                      "your mic. Windows asks for permission once; after that Discord and "
                      "games hear them through your normal mic, with nothing to set there.",
                      colour=warn)
+        elif route == "mic" and e.main_stream is not None and mw.micctl.mic_no_sound():
+            state, step = "unrouted", ""   # (_show_mic_status says it: nothing to repair)
         elif route == "mic" and e.main_stream is not None and mw.micctl._direct_not_running():
             state = "unrouted"
             step = _("Windows isn't running Onion Board on this mic. Click <b>Repair</b>. "
@@ -439,6 +441,9 @@ class StatusControl(Controller):
             elif route == "mic" and not mic_busy and mw.micctl.mic_unplugged():
                 # pulled out or switched off: nothing's broken, it works once it's back
                 pill = _("Unplugged") if short else _("Is your headset plugged in?")
+            elif route == "mic" and state == "unrouted" and not mic_busy \
+                    and mw.micctl.mic_no_sound():
+                pill = _("Mic off") if short else _("No sound from your mic")
             elif state == "ok" and route == "mic":
                 pill = (_("Connected") if short
                         else _("In your mic: Discord / games hear your sounds"))

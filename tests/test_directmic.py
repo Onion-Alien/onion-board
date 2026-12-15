@@ -4601,6 +4601,7 @@ def test_effect_not_running_check_reads_no_registry(window, monkeypatch, state, 
     monkeypatch.setattr(dm, "installed_on", registry)
     monkeypatch.setattr(w.engine, "effect_alive", lambda: False)
     monkeypatch.setattr(w.engine, "mic_stream", object())
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
     w.micctl._direct_dead_since = time.monotonic() - w.DIRECT_GRACE_S - 1
     assert w.micctl._direct_not_running() is dead
 
@@ -5715,6 +5716,63 @@ def test_a_mic_sending_only_silence_still_sends_the_sounds(window, monkeypatch):
     assert w.mic_reason.isHidden()
 
 
+@pytest.mark.parametrize("reopened", [False, True])
+def test_a_mic_with_no_sound_coming_is_not_called_not_running(window, monkeypatch,  # noqa: F811
+                                                              tmp_path, reopened):
+    """A wireless headset switched off with its dongle still plugged in: Windows opens the
+    mic and loads the effect, but no sound ever comes, so the effect has nothing to run on.
+    The card says the mic sends no sound, with no Repair (it can't help), and no
+    not-running log goes out. `reopened`: the watchdog opened it again since, and it still
+    sent nothing. Sound coming again clears it; sound coming with the effect off is still
+    "Not running"."""
+    from soundboard.mic import micring
+    from soundboard.online import micreport
+    w, e = window, window.engine
+    _routes(w, monkeypatch, "ready")
+    w.cfg.mic_device = "My mic"
+    ring = tmp_path / "ring2.bin"
+    ring.write_bytes(bytes(micring.new_ring_bytes()))   # the effect ran no block
+    monkeypatch.setattr(micring, "ring_path", lambda: ring)
+    monkeypatch.setattr(dm, "unplugged", lambda name: False)
+    monkeypatch.setattr(type(e), "effect_alive", lambda self: False)
+    monkeypatch.setattr(e, "main_stream", object())
+    monkeypatch.setattr(e, "mic_stream", object())
+    sent = []
+    monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(a) or True)
+    monkeypatch.setattr(w.micctl, "_not_running_sent", False)
+    clock = [time.monotonic()]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    monkeypatch.setitem(e._last_cb, "mic", clock[0] - (0.1 if reopened else 60))
+    monkeypatch.setattr(e, "_stall_mark", {"mic": e._last_cb["mic"]} if reopened else {})
+
+    def later(sound=False):
+        for _i in range(8):   # (the once-a-second check)
+            clock[0] += 1
+            if sound:
+                e._last_cb["mic"] = clock[0]
+            w.micctl._direct_health()
+        w.statusctl._update_flow()
+    later()
+    assert w.mic_line.text() == "No sound from your mic"
+    assert w.mic_pill.text() == "Mic off"
+    assert "Is your headset switched off" in w.mic_reason.text()
+    assert w.btn_install.isHidden() and w.btn_mic_cable.isHidden()
+    assert not sent
+    # nor is an app recording it named as skipping Onion Board: no sound reaches either
+    polled = []
+    with monkeypatch.context() as m:
+        m.setattr(type(e), "direct_stream", lambda self: object())
+        m.setattr(w.alertctl._raw_poll, "run", polled.append)
+        w.alertctl._raw_tick()
+    assert not polled
+    later(sound=True)   # it's on, and the effect still doesn't run
+    assert w.mic_line.text() == "Not running"
+    assert len(sent) == 1
+    monkeypatch.setattr(type(e), "effect_alive", lambda self: True)
+    later(sound=True)
+    assert w.mic_line.text() == "Your sounds go into your mic"
+
+
 @pytest.mark.parametrize("state", ["ready", "other", "missing"])
 def test_an_unplugged_mic_asks_to_plug_it_in(window, monkeypatch, state):  # noqa: F811
     """The picked mic is unplugged (or its headset switched off, so Windows lists it as
@@ -6634,6 +6692,7 @@ def test_effect_running_per_its_ring_is_never_not_running(window, monkeypatch,  
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
     monkeypatch.setattr(w.engine, "effect_alive", lambda: False)   # no ring open through it
     monkeypatch.setattr(w.engine, "mic_stream", object())
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
     sent = []
     monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(a) or True)
     monkeypatch.setattr(w.micctl, "_not_running_sent", False)
@@ -6661,6 +6720,7 @@ def test_a_not_running_log_waits_to_see_the_effect_still_off(window, monkeypatch
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
     monkeypatch.setattr(w.engine, "effect_alive", lambda: False)
     monkeypatch.setattr(w.engine, "mic_stream", object())
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
     sent = []
     monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(k) or True)
     monkeypatch.setattr(w.micctl, "_not_running_sent", False)
@@ -6689,6 +6749,7 @@ def test_no_not_running_while_the_mic_is_being_set_up(window, monkeypatch,  # no
     monkeypatch.setattr(dm, "status", lambda name=None: "ready")
     monkeypatch.setattr(w.engine, "effect_alive", lambda: False)
     monkeypatch.setattr(w.engine, "mic_stream", object())
+    monkeypatch.setattr(type(w.engine), "mic_stalled", lambda self: False)   # sound comes
     sent = []
     monkeypatch.setattr(micreport, "send", lambda *a, **k: sent.append(a) or True)
     monkeypatch.setattr(w.micctl, "_not_running_sent", False)

@@ -169,7 +169,7 @@ class AlertControl(Controller):
         e = mw.engine
         mic = mw.cfg.mic_device
         if (mw.cfg.route != "mic" or e.direct_stream() is None or not mic
-                or mw.micctl._direct_not_running()):
+                or mw.micctl._direct_not_running() or mw.micctl.mic_no_sound()):
             shown = bool(self.raw_watch.culprits)
             self.raw_watch.reset()
             if shown:

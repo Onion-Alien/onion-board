@@ -394,6 +394,12 @@ class EngineDevices:
         """The mic is open and its sound is coming in right now (its callback just ran)."""
         return self.mic_stream is not None and time.monotonic() - self._last_cb["mic"] < STALL_S
 
+    def mic_stalled(self) -> bool:
+        """The mic is open, but no sound comes from it: its callback stopped, or hasn't run
+        since the watchdog opened it again (a wireless headset switched off, its dongle
+        still plugged in)."""
+        return self.mic_stream is not None and (not self.mic_live() or self._never_ran("mic"))
+
     @_holding_devices
     def set_mic_device(self, name: str | None):
         prev = self.names.get("mic")
