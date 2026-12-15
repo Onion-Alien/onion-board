@@ -212,7 +212,8 @@ class SoundCache:
             shares = sharestore.lookup(data, src_rate)   # a long song's, from the last start
         if shares is None:
             shares = destination.cut_shares(data, src_rate)
-            sharestore.remember(data, src_rate, shares)   # (does nothing unless mapped)
+            if self._forgets.get(key, 0) == gen:   # (else its file may be another's now)
+                sharestore.remember(data, src_rate, shares)   # (nothing unless mapped)
         with self._cache_lock:
             if self._forgets.get(key, 0) == gen:   # not forgotten meanwhile
                 self._shares[key] = (self._ref(data), src_rate, shares)

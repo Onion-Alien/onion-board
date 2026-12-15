@@ -21,9 +21,11 @@ Never the whole file at once: asking
 for a 2-hour song's 1.4 GB took 70 ms on the pressing thread, at every press and
 seek, and far longer from a slow drive.
 
-Windows can't delete or replace a mapped file while any array still points into
-it. library.unlink_cache (deletes) and store_cached (replaces) cope with that: what
-can't go now is left for prune_cache, which runs after each load and at start-up.
+A mapped file can be deleted (its arrays play on, its name is free at once), but
+Windows won't replace one while any array still points into it, nor delete one mapped by
+numpy instead of _View. library.unlink_cache (deletes) and store_cached (replaces) cope
+with that: what can't go now is left for prune_cache, which runs after each load and at
+start-up.
 """
 from __future__ import annotations
 
@@ -177,7 +179,7 @@ else:
     _prefetch = None
 
 # _View: a file mapped through ctypes, which lets go of Python's lock for each call
-_GENERIC_READ, _SHARE_READ_WRITE, _OPEN_EXISTING = 0x80000000, 3, 3
+_GENERIC_READ, _SHARE_ALL, _OPEN_EXISTING = 0x80000000, 7, 3
 _PAGE_READONLY, _FILE_MAP_READ = 0x02, 0x04
 _INVALID = ctypes.c_void_p(-1).value
 if sys.platform == "win32":
@@ -222,10 +224,10 @@ class _View:
         self.filename = os.path.abspath(path)
         assert _create_file is not None   # only made where it's there (_map)
         size = path.stat().st_size
-        # shared as Python's open() shares a file (read, write; not delete), and held
-        # open while mapped, as mmap.mmap holds it: the file can't be deleted or
-        # replaced meanwhile, which unlink_cache and store_cached expect
-        h = _create_file(str(path), _GENERIC_READ, _SHARE_READ_WRITE, None,
+        # shared for delete too, unlike mmap.mmap: a sound's old cache goes while
+        # something still holds its array (what just played, a preview), so saving an
+        # edit over its file doesn't wait for that, or fail. The array stays whole
+        h = _create_file(str(path), _GENERIC_READ, _SHARE_ALL, None,
                          _OPEN_EXISTING, 0, None)
         if not h or h == _INVALID:
             raise ctypes.WinError(ctypes.get_last_error())

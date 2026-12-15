@@ -5912,5 +5912,6 @@
   "Preview search results": "Forhåndsvis søgeresultater",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Indstillinger, der hører sammen, står sammen, og Afsnit springer direkte til en overskrift på en lang side.",
   "Settings are easier to get around": "Nemmere at finde rundt i indstillingerne",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Lyde, du finder i søgningen, har en Forhåndsvis-knap: kun du hører dem, før du afspiller eller tilføjer lyden."
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Lyde, du finder i søgningen, har en Forhåndsvis-knap: kun du hører dem, før du afspiller eller tilføjer lyden.",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” blev ikke overskrevet: dens gamle lyd er stadig i brug. Vent et øjeblik, og tryk så på Gem i Redigér lyd igen. Din redigering afspilles stadig."
 }
