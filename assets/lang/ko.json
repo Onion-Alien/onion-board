@@ -5788,5 +5788,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows가 이전 파일을 휴지통으로 옮기지 못해 바꾸지 않았습니다.",
   "saving…": "저장 중…",
   "“{name}” is being saved. Try again in a moment.": "“{name}”을(를) 저장하는 중입니다. 잠시 후 다시 시도하세요.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}”에 덮어쓰지 못했습니다. 다른 프로그램이 파일을 사용 중입니다. 그 프로그램을 닫은 다음 사운드 편집에서 저장을 다시 누르세요. 편집한 내용은 그대로 재생됩니다."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}”에 덮어쓰지 못했습니다. 다른 프로그램이 파일을 사용 중입니다. 그 프로그램을 닫은 다음 사운드 편집에서 저장을 다시 누르세요. 편집한 내용은 그대로 재생됩니다.",
+  "Less memory, fewer crashes": "메모리는 적게, 충돌도 적게",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "무언가를 닫으면 Onion Board가 메모리를 돌려주고, 여러 충돌과 마이크 설정 실패를 고쳤어요.",
+  "Preview before you add, and a lighter app": "추가하기 전에 미리 듣기, 더 가벼워진 앱",
+  "Preview search results": "검색 결과 미리 듣기",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "관련 설정이 한데 모였고, 긴 페이지에서는 섹션으로 원하는 제목으로 바로 이동해요.",
+  "Settings are easier to get around": "설정에서 찾기가 더 쉬워졌어요",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "검색에서 찾은 사운드에 미리 듣기 버튼이 있어요. 재생하거나 추가하기 전에 나만 들을 수 있어요."
 }

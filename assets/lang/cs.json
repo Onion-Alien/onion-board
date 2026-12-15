@@ -6022,5 +6022,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows nepřesunul starý soubor do Koše, takže nebyl nahrazen.",
   "saving…": "ukládám…",
   "“{name}” is being saved. Try again in a moment.": "„{name}“ se právě ukládá. Zkus to za chvilku znovu.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ se nepřepsal: jeho soubor používá jiný program. Zavři ten program a pak znovu stiskni Uložit v Upravit zvuk. Tvoje úprava pořád hraje."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ se nepřepsal: jeho soubor používá jiný program. Zavři ten program a pak znovu stiskni Uložit v Upravit zvuk. Tvoje úprava pořád hraje.",
+  "Less memory, fewer crashes": "Méně paměti, méně pádů",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board vrací paměť, když něco zavřeš, a několik pádů a chyb při nastavení mikrofonu je opraveno.",
+  "Preview before you add, and a lighter app": "Náhled před přidáním a lehčí aplikace",
+  "Preview search results": "Náhled výsledků hledání",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Související nastavení jsou pohromadě a Sekce tě na dlouhé stránce přenesou rovnou k nadpisu.",
+  "Settings are easier to get around": "V nastavení se lépe vyznáš",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Zvuky, které najdeš v hledání, mají tlačítko Náhled: slyšíš je jen ty, než zvuk přehraješ nebo přidáš."
 }

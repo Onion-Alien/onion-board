@@ -5788,5 +5788,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows không chuyển tệp cũ vào Thùng rác nên tệp chưa được thay.",
   "saving…": "đang lưu…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” đang được lưu. Hãy thử lại sau giây lát.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Chưa lưu đè lên “{name}”: một chương trình khác đang dùng tệp của nó. Hãy đóng chương trình đó rồi nhấn Lưu trong Sửa âm thanh lần nữa. Bản sửa của bạn vẫn phát được."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Chưa lưu đè lên “{name}”: một chương trình khác đang dùng tệp của nó. Hãy đóng chương trình đó rồi nhấn Lưu trong Sửa âm thanh lần nữa. Bản sửa của bạn vẫn phát được.",
+  "Less memory, fewer crashes": "Ít bộ nhớ hơn, ít sập hơn",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board trả lại bộ nhớ khi bạn đóng mọi thứ, và một số lỗi sập cùng lỗi thiết lập micro đã được sửa.",
+  "Preview before you add, and a lighter app": "Nghe thử trước khi thêm, và ứng dụng nhẹ hơn",
+  "Preview search results": "Nghe thử kết quả tìm kiếm",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Các cài đặt liên quan nằm cạnh nhau, và Các mục đưa bạn thẳng tới một tiêu đề trên trang dài.",
+  "Settings are easier to get around": "Tìm mọi thứ trong Cài đặt dễ hơn",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Âm thanh bạn tìm được có nút Nghe thử: chỉ mình bạn nghe, trước khi phát hoặc thêm âm thanh đó."
 }

@@ -2,6 +2,56 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.14.0 — 2026-12-15
+
+- A sound can't be played or edited while its file is being saved over, shrunk or moved: it
+  stops, its pad says *saving…*, and it's ready again as soon as that's done.
+- Less memory used the longer it's open: every visit to Community used to leave its sound
+  cards behind in memory until a restart.
+- Closing Settings, a tab or Edit sound, and Release RAM, now really give the memory back to
+  Windows (Windows 10 2004 and later): most of it used to stay with the app.
+- Long sounds you've just added no longer keep their file open, and about 1 MB of memory
+  each, until you restart the app.
+- Fix: setting up *Straight into my mic* no longer gives up (code 6) when Windows' own MIDI
+  service has frozen. It's closed and started again along with Windows' audio.
+- When Windows' Smart App Control blocks Onion Board's mic part, a failed mic set-up now says so and
+  offers the virtual cable, instead of telling you to restart your PC and try again.
+- FFmpeg: a full disk or a blocked file now says so, instead of "Couldn't reach github.com".
+- Add-ons: an install that stops while setting up its own Python now says when the disk is full or an antivirus blocked a file.
+- When only the audio maths part is missing or blocked, the app now shows the "audio engine didn't start" card instead of staying silent.
+- Clean mic: with Strong on, Onion Board could close by itself right after starting. Fixed.
+- The voice and effect pictures no longer freeze the app while a slow or sleeping disk reads
+  them: each shows as soon as it's in.
+- Holding a pad or an app row still while dragging it no longer counts as a freeze. A drag
+  that stays stuck after you let go still does.
+- Opening the overlay no longer freezes the app while Windows is slow to say whether a game
+  is in fullscreen.
+- If Windows closes the app as Not Responding, the crash report now says what kind of hang it
+  was and whether the whole app had stopped, so these can be found and fixed.
+- Straight into my mic couldn't be set up (code 6) on PCs where another Windows service, like Windows MIDI Service, refused to stop with the audio.
+- A set-up could say it worked on another app's virtual mic though it never started there. It now tells you, with what to do instead.
+- Voice trainer: setting it up no longer fails with "the filename or extension is too long" on most PCs.
+- FFmpeg: when the secure connection is cut off while getting it, Onion Board tries again and then tries its second source, instead of giving up at once.
+- Fixed a crash that closed Onion Board out of nowhere, often while hovering or right-clicking
+  a sound: after some windows were closed, the app could lose track of your monitor.
+- Edit sound: dragging the start, the end or a splice on the waveform no longer moves the buttons and text around it.
+- Files not added wraps long filenames and keeps each reason visible without
+  sideways scrolling.
+- Recently deleted keeps the time visible beside long names and fits short lists.
+- Sounds didn't reach your mic after Windows gave your headset a new ID; fixed.
+- Settings keeps related controls together on wide screens and stacks them in
+  smaller windows. The current category stays visible. On long pages, use Sections
+  to jump to a heading. Open an info button for more detail.
+- Find Send my mic and Audio buffering under Audio > Advanced.
+- Browse Voice changer and AI voices as compact cards or a list. Use the sliders
+  on a voice to try pitch and bass in private before turning it on.
+- Search results from YouTube, Myinstants and the other sites have a Preview button: hear a sound in your headphones only before you play or add it.
+- Settings → Storage has a new switch, *Save over the original as MP3*. With edited copies
+  on, saving an edit replaces the sound's own file and the old one goes to the Recycle Bin.
+  If another program has the file open, Onion Board waits up to 10 seconds, then says so.
+- Add-ons: installing one (like speech recognition) no longer fails with a text error on a PC whose user name or folders use letters outside its Windows language.
+- Sharing a sound to Community: 30 new covers to pick from, 40 in all.
+
 ## 2.13.0 — 2026-12-14
 
 - Stopping the radio on a busy PC could freeze the whole app: no sounds, no hotkeys,

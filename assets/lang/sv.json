@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows flyttade inte den gamla filen till Papperskorgen, så den ersattes inte.",
   "saving…": "sparar…",
   "“{name}” is being saved. Try again in a moment.": "”{name}” sparas just nu. Försök igen om en stund.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "”{name}” skrevs inte över: ett annat program använder filen. Stäng det programmet och tryck sedan på Spara i Redigera ljud igen. Din redigering spelas fortfarande."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "”{name}” skrevs inte över: ett annat program använder filen. Stäng det programmet och tryck sedan på Spara i Redigera ljud igen. Din redigering spelas fortfarande.",
+  "Less memory, fewer crashes": "Mindre minne, färre krascher",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board lämnar tillbaka minne när du stänger saker, och flera krascher och fel i mikrofoninställningen är åtgärdade.",
+  "Preview before you add, and a lighter app": "Lyssna innan du lägger till, och en lättare app",
+  "Preview search results": "Förhandslyssna på sökresultat",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Inställningar som hör ihop står tillsammans, och Avsnitt hoppar direkt till en rubrik på en lång sida.",
+  "Settings are easier to get around": "Lättare att hitta i inställningarna",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Ljud du hittar i sökningen har en Förhandslyssna-knapp: bara du hör dem, innan du spelar upp eller lägger till ljudet."
 }

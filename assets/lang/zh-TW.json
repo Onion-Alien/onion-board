@@ -5788,5 +5788,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows 沒能把舊檔案移到資源回收筒，所以沒有取代。",
   "saving…": "儲存中…",
   "“{name}” is being saved. Try again in a moment.": "「{name}」正在儲存。請稍後再試。",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "未能覆寫「{name}」：另一個程式正在使用它的檔案。請關閉那個程式，然後在「編輯音效」裡再按一次「儲存」。你的編輯仍可播放。"
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "未能覆寫「{name}」：另一個程式正在使用它的檔案。請關閉那個程式，然後在「編輯音效」裡再按一次「儲存」。你的編輯仍可播放。",
+  "Less memory, fewer crashes": "佔用記憶體更少，當機更少",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "關閉內容後，Onion Board 會歸還記憶體，並修正了多個當機和麥克風設定失敗的問題。",
+  "Preview before you add, and a lighter app": "新增前先試聽，應用程式也更輕巧",
+  "Preview search results": "試聽搜尋結果",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "相關設定放在一起，在長頁面上用「分區」可以直接跳到某個標題。",
+  "Settings are easier to get around": "設定更容易找",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "搜尋到的音效現在有「試聽」按鈕：在播放或新增之前，只有你自己聽得到。"
 }

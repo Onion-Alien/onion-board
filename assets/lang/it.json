@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows non ha spostato il vecchio file nel Cestino, quindi non è stato sostituito.",
   "saving…": "salvataggio…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” si sta salvando. Riprova tra un attimo.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” non è stato sovrascritto: un altro programma sta usando il suo file. Chiudi quel programma, poi premi di nuovo Salva in Modifica suono. La tua modifica si sente ancora."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” non è stato sovrascritto: un altro programma sta usando il suo file. Chiudi quel programma, poi premi di nuovo Salva in Modifica suono. La tua modifica si sente ancora.",
+  "Less memory, fewer crashes": "Meno memoria, meno arresti anomali",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board restituisce memoria quando chiudi qualcosa, e sono stati corretti diversi arresti anomali ed errori nella configurazione del microfono.",
+  "Preview before you add, and a lighter app": "Ascolta prima di aggiungere, e un'app più leggera",
+  "Preview search results": "Anteprima dei risultati di ricerca",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Le impostazioni collegate stanno insieme, e Sezioni porta dritto a un titolo in una pagina lunga.",
+  "Settings are easier to get around": "Muoversi nelle impostazioni è più facile",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "I suoni che trovi nella ricerca hanno un pulsante Anteprima: li senti solo tu, prima di riprodurre o aggiungere il suono."
 }

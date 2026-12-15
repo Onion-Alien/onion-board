@@ -35,6 +35,17 @@ def recent() -> tuple[Note, ...]:
     release (tests/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.14.0", _("Preview before you add, and a lighter app"), (
+            ("play", _("Preview search results"),
+             _("Sounds you find in the search have a Preview button: only you hear it, before "
+               "you play or add the sound.")),
+            ("sounds", _("Settings are easier to get around"),
+             _("Related settings sit together, and Sections jumps straight to a heading on a "
+               "long page.")),
+            ("check", _("Less memory, fewer crashes"),
+             _("Onion Board gives memory back when you close things, and several crashes and "
+               "mic set-up failures are fixed.")),
+        )),
         Note("2.13.0", _("A cleaner mic, and your sounds where you want them"), (
             ("voice", _("Clean mic is on for everyone"),
              _("Clean mic now starts on and takes fans, keyboard clicks and a TV out of your "

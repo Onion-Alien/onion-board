@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows eski dosyayı Geri Dönüşüm Kutusu'na taşımadı, bu yüzden değiştirilmedi.",
   "saving…": "kaydediliyor…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” kaydediliyor. Birazdan tekrar dene.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” üzerine kaydedilmedi: dosyasını başka bir program kullanıyor. O programı kapat, sonra Sesi düzenle'de tekrar Kaydet'e bas. Düzenlemen hâlâ çalıyor."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” üzerine kaydedilmedi: dosyasını başka bir program kullanıyor. O programı kapat, sonra Sesi düzenle'de tekrar Kaydet'e bas. Düzenlemen hâlâ çalıyor.",
+  "Less memory, fewer crashes": "Daha az bellek, daha az çökme",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board bir şeyleri kapattığında belleği geri veriyor; birkaç çökme ve mikrofon kurulum hatası da düzeltildi.",
+  "Preview before you add, and a lighter app": "Eklemeden önce dinle, daha hafif bir uygulama",
+  "Preview search results": "Arama sonuçlarını önceden dinle",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "İlgili ayarlar bir arada duruyor, Bölümler de uzun bir sayfada seni doğrudan bir başlığa götürüyor.",
+  "Settings are easier to get around": "Ayarlarda yolunu bulmak daha kolay",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Aramada bulduğun seslerde Önizleme düğmesi var: sesi çalmadan ya da eklemeden önce yalnızca sen duyarsın."
 }

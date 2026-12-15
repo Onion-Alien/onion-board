@@ -5788,5 +5788,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ไม่ได้ย้ายไฟล์เก่าไปที่ถังรีไซเคิล จึงไม่ได้แทนที่",
   "saving…": "กำลังบันทึก…",
   "“{name}” is being saved. Try again in a moment.": "กำลังบันทึก “{name}” อยู่ ลองใหม่อีกสักครู่",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "ไม่ได้บันทึกทับ “{name}”: มีโปรแกรมอื่นใช้ไฟล์นี้อยู่ ปิดโปรแกรมนั้น แล้วกดบันทึกในแก้ไขเสียงอีกครั้ง เสียงที่คุณแก้ไขยังเล่นได้อยู่"
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "ไม่ได้บันทึกทับ “{name}”: มีโปรแกรมอื่นใช้ไฟล์นี้อยู่ ปิดโปรแกรมนั้น แล้วกดบันทึกในแก้ไขเสียงอีกครั้ง เสียงที่คุณแก้ไขยังเล่นได้อยู่",
+  "Less memory, fewer crashes": "ใช้หน่วยความจำน้อยลง แอปเด้งน้อยลง",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board คืนหน่วยความจำเมื่อคุณปิดสิ่งต่าง ๆ และแก้ไขอาการแอปเด้งกับปัญหาการตั้งค่าไมค์หลายจุดแล้ว",
+  "Preview before you add, and a lighter app": "ฟังก่อนเพิ่ม และแอปเบาขึ้น",
+  "Preview search results": "ฟังตัวอย่างผลการค้นหา",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "การตั้งค่าที่เกี่ยวข้องกันอยู่ด้วยกัน และปุ่มส่วนต่าง ๆ พาไปยังหัวข้อในหน้ายาว ๆ ได้ทันที",
+  "Settings are easier to get around": "หาสิ่งต่าง ๆ ในการตั้งค่าได้ง่ายขึ้น",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "เสียงที่คุณเจอในการค้นหามีปุ่มฟังตัวอย่าง: มีแค่คุณที่ได้ยิน ก่อนจะเล่นหรือเพิ่มเสียงนั้น"
 }

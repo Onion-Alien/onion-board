@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows ei siirtänyt vanhaa tiedostoa Roskakoriin, joten sitä ei korvattu.",
   "saving…": "tallennetaan…",
   "“{name}” is being saved. Try again in a moment.": "”{name}” tallentuu parhaillaan. Yritä hetken päästä uudelleen.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Tiedoston ”{name}” päälle ei tallennettu: toinen ohjelma käyttää tiedostoa. Sulje se ohjelma ja paina sitten uudelleen Tallenna kohdassa Muokkaa ääntä. Muokkauksesi soi yhä."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Tiedoston ”{name}” päälle ei tallennettu: toinen ohjelma käyttää tiedostoa. Sulje se ohjelma ja paina sitten uudelleen Tallenna kohdassa Muokkaa ääntä. Muokkauksesi soi yhä.",
+  "Less memory, fewer crashes": "Vähemmän muistia, vähemmän kaatumisia",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board vapauttaa muistia, kun suljet asioita, ja useita kaatumisia ja mikrofonin käyttöönoton virheitä on korjattu.",
+  "Preview before you add, and a lighter app": "Kuuntele ennen lisäämistä, ja kevyempi sovellus",
+  "Preview search results": "Esikuuntele hakutuloksia",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Toisiinsa liittyvät asetukset ovat yhdessä, ja Osiot vie pitkällä sivulla suoraan otsikkoon.",
+  "Settings are easier to get around": "Asetuksissa on helpompi liikkua",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Haussa löytyvillä äänillä on Esikuuntelu-painike: vain sinä kuulet äänen, ennen kuin soitat tai lisäät sen."
 }

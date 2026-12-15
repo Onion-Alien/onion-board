@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows hat die alte Datei nicht in den Papierkorb verschoben, daher wurde sie nicht ersetzt.",
   "saving…": "speichert…",
   "“{name}” is being saved. Try again in a moment.": "„{name}“ wird gerade gespeichert. Versuch es gleich noch mal.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ wurde nicht überschrieben: Ein anderes Programm benutzt die Datei. Schließ das Programm und drück dann in Sound bearbeiten noch mal auf Speichern. Deine Bearbeitung spielt weiterhin."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ wurde nicht überschrieben: Ein anderes Programm benutzt die Datei. Schließ das Programm und drück dann in Sound bearbeiten noch mal auf Speichern. Deine Bearbeitung spielt weiterhin.",
+  "Less memory, fewer crashes": "Weniger Speicher, weniger Abstürze",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board gibt Arbeitsspeicher zurück, wenn du etwas schließt, und mehrere Abstürze und Fehler beim Einrichten des Mikrofons sind behoben.",
+  "Preview before you add, and a lighter app": "Erst anhören, dann hinzufügen, und eine leichtere App",
+  "Preview search results": "Suchergebnisse vorher anhören",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Zusammengehörige Einstellungen stehen beieinander, und Bereiche springt auf langen Seiten direkt zu einer Überschrift.",
+  "Settings are easier to get around": "Einstellungen sind übersichtlicher",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Sounds aus der Suche haben einen Vorschau-Knopf: Nur du hörst sie, bevor du den Sound abspielst oder hinzufügst."
 }
