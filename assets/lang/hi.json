@@ -5912,5 +5912,6 @@
   "Preview search results": "सर्च के नतीजों का प्रीव्यू",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "एक जैसी सेटिंग्स साथ में हैं, और हिस्से लंबे पेज पर सीधे किसी शीर्षक तक ले जाता है।",
   "Settings are easier to get around": "सेटिंग्स में चीज़ें ढूँढना आसान",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "सर्च में मिले साउंड पर प्रीव्यू बटन है: साउंड चलाने या जोड़ने से पहले उसे सिर्फ़ आप सुनते हैं।"
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "सर्च में मिले साउंड पर प्रीव्यू बटन है: साउंड चलाने या जोड़ने से पहले उसे सिर्फ़ आप सुनते हैं।",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” पर सेव नहीं हुआ: इसका पुराना ऑडियो अभी इस्तेमाल हो रहा है। थोड़ा रुकें, फिर साउंड एडिट करें में दोबारा सेव करें दबाएँ। आपका एडिट अब भी चलता है।"
 }

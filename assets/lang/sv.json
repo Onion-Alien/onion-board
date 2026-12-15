@@ -5912,5 +5912,6 @@
   "Preview search results": "Förhandslyssna på sökresultat",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Inställningar som hör ihop står tillsammans, och Avsnitt hoppar direkt till en rubrik på en lång sida.",
   "Settings are easier to get around": "Lättare att hitta i inställningarna",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Ljud du hittar i sökningen har en Förhandslyssna-knapp: bara du hör dem, innan du spelar upp eller lägger till ljudet."
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Ljud du hittar i sökningen har en Förhandslyssna-knapp: bara du hör dem, innan du spelar upp eller lägger till ljudet.",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "”{name}” skrevs inte över: dess gamla ljud används fortfarande. Vänta en stund och tryck sedan på Spara i Redigera ljud igen. Din redigering spelas fortfarande."
 }

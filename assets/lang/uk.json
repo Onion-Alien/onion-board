@@ -6029,5 +6029,6 @@
   "Preview search results": "Прослуховування результатів пошуку",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Пов'язані налаштування зібрані разом, а «Розділи» переносять прямо до заголовка на довгій сторінці.",
   "Settings are easier to get around": "У налаштуваннях легше орієнтуватися",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Звуки з пошуку мають кнопку «Прослухати»: чуєш лише ти, ще до того, як увімкнеш або додаси звук."
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Звуки з пошуку мають кнопку «Прослухати»: чуєш лише ти, ще до того, як увімкнеш або додаси звук.",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "«{name}» не перезаписано: його старе аудіо ще використовується. Зачекай трохи і знову натисни «Зберегти» у вікні «Редагувати звук». Твоя правка й далі грає."
 }

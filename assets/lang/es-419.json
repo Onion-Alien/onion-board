@@ -5912,5 +5912,6 @@
   "Preview search results": "Escucha los resultados de búsqueda",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Las opciones relacionadas están juntas, y Secciones te lleva directo a un título en una página larga.",
   "Settings are easier to get around": "Es más fácil moverse por la configuración",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Los sonidos que encuentras en la búsqueda tienen un botón Escuchar: solo tú los oyes, antes de reproducir o agregar el sonido."
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Los sonidos que encuentras en la búsqueda tienen un botón Escuchar: solo tú los oyes, antes de reproducir o agregar el sonido.",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "No se guardó sobre “{name}”: su audio anterior todavía está en uso. Espera un momento y vuelve a presionar Guardar en Editar sonido. Tu edición se sigue reproduciendo."
 }

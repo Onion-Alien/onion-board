@@ -24,7 +24,7 @@ from soundboard.sounds import decoding, paths, tags
 from soundboard.sounds.cachefiles import cache_path, store_cached, unlink_cache
 from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundMeta
 from soundboard.sounds.decoding import _Long, stored_ext, write_stored
-from soundboard.sounds.levels import level_gain
+from soundboard.sounds.levels import level_gain, to_float32
 from soundboard.sounds.saving import retry_locked
 
 log = logging.getLogger("soundboard.sounds.library")
@@ -340,22 +340,71 @@ def save_edited_copy(source: Path, data) -> Path:
 
 
 EDIT_TMP = ".saving"   # "Song.saving-1a2b.mp3": the edit while it's written, before put_over
+_EDIT_TMP_FILE = re.compile(re.escape(EDIT_TMP) + r"-[0-9a-f]{4}\.mp3$", re.IGNORECASE)
+EDIT_TMP_OLD_S = 3600   # one not written to for this long is a leftover (clear_edits)
+MP3_PEAK = 0.97         # the loudest an edit saved as an MP3 plays back (-0.26 dBFS)
 
 
 def save_edit_mp3(source: Path, data) -> Path:
     """Write the pad's rendered audio as an MP3 beside its file (EDIT_TMP), to go in its
-    place with put_over. Read in pieces, like save_edited_copy."""
-    level, mode, _kbps = decoding._mp3_setting()
+    place with put_over. Read in pieces, like save_edited_copy. An MP3's peaks can come
+    out higher than what went in (a boosted sound's by 1 dB and more): one that would
+    play over full scale, and crackle, is written again that much quieter."""
     tmp = source.absolute().with_name(f"{source.stem}{EDIT_TMP}-{uuid.uuid4().hex[:4]}.mp3")
+    gain = 1.0
     try:
-        with sf.SoundFile(tmp, "w", SR, 2, format="MP3", compression_level=level,
-                          bitrate_mode=mode) as out:
-            for a in range(0, len(data), SR * 10):
-                out.write(np.asarray(data[a:a + SR * 10]))
+        for _try in range(3):   # (the second one fits, or is a hair over)
+            _write_mp3(tmp, data, gain)
+            peak = _peak(tmp)
+            if peak <= 1.0:
+                break
+            gain *= MP3_PEAK / peak
         return tmp
     except BaseException:
-        tmp.unlink(missing_ok=True)
+        drop_edit(tmp)
         raise
+
+
+def _write_mp3(dest: Path, data, gain: float) -> None:
+    """Always from float32: libsndfile 1.2.2 scrambles int16 stereo on its way to an MP3
+    (a clean tone came out as noise, louder than full scale)."""
+    level, mode, _kbps = decoding._mp3_setting()
+    with sf.SoundFile(dest, "w", SR, 2, format="MP3", compression_level=level,
+                      bitrate_mode=mode) as out:
+        for a in range(0, len(data), SR * 10):
+            out.write(to_float32(np.asarray(data[a:a + SR * 10])) * np.float32(gain))
+
+
+def _peak(path: Path) -> float:
+    """The loudest sample `path` decodes to: 1.0 is full scale, an MP3 can go over."""
+    with sf.SoundFile(path) as f:
+        return max((float(np.abs(x).max()) for x in f.blocks(SR * 10, dtype="float32")
+                    if len(x)), default=0.0)
+
+
+def drop_edit(tmp: Path) -> None:
+    """Delete save_edit_mp3's file when it isn't used after all. A virus scanner can have
+    a new file open for a moment, so call it off the UI thread."""
+    try:
+        retry_locked(lambda: tmp.unlink(missing_ok=True), 5.0)
+    except OSError:
+        log.warning("couldn't delete %s", tmp.name, exc_info=True)   # (clear_edits will)
+
+
+def clear_edits(cfg: Config) -> None:
+    """Bin what save_edit_mp3 left in the sounds folder and the folders in it when the
+    app stopped partway through. Not one that's a sound on the board: it was taken in as
+    a new one before loose_sounds knew them."""
+    used = {os.path.normcase(m.file) for m in cfg.sounds}
+    for p in [*paths.SOUNDS_DIR.glob(f"*{EDIT_TMP}-*.mp3"),
+              *paths.SOUNDS_DIR.glob(f"*/*{EDIT_TMP}-*.mp3")]:
+        try:
+            if (_EDIT_TMP_FILE.search(p.name) and os.path.normcase(str(p)) not in used
+                    and time.time() - p.stat().st_mtime > EDIT_TMP_OLD_S):
+                log.info("binning %s, left from a save that stopped partway", p.name)
+                recycle(p) if USE_RECYCLE_BIN else _gone(p)
+        except OSError:
+            log.debug("couldn't clear %s", p.name, exc_info=True)
 
 
 def in_use(path: Path) -> bool:
@@ -483,8 +532,8 @@ USE_RECYCLE_BIN = True
 
 def loose_sounds(cfg: Config) -> list[Path]:
     """Audio files put in the sounds folder by hand (dragged there in Explorer): not
-    one of the library's own files (in its folders, or "<id>_name" from before), and
-    no sound's file."""
+    one of the library's own files (in its folders, or "<id>_name" from before), no
+    sound's file, and not an edit being saved (EDIT_TMP)."""
     try:
         files = list(paths.SOUNDS_DIR.iterdir())
     except OSError:
@@ -492,6 +541,7 @@ def loose_sounds(cfg: Config) -> list[Path]:
     used = {os.path.normcase(m.file) for m in cfg.sounds}
     return sorted(p for p in files
                   if p.suffix.lower() in AUDIO_EXTS and not _OUR_SOUND_FILE.match(p.name)
+                  and not _EDIT_TMP_FILE.search(p.name)
                   and os.path.normcase(str(p)) not in used and paths.readable_file(p))
 
 

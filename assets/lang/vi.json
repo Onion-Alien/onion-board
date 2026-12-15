@@ -5795,5 +5795,6 @@
   "Preview search results": "Nghe thử kết quả tìm kiếm",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Các cài đặt liên quan nằm cạnh nhau, và Các mục đưa bạn thẳng tới một tiêu đề trên trang dài.",
   "Settings are easier to get around": "Tìm mọi thứ trong Cài đặt dễ hơn",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Âm thanh bạn tìm được có nút Nghe thử: chỉ mình bạn nghe, trước khi phát hoặc thêm âm thanh đó."
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Âm thanh bạn tìm được có nút Nghe thử: chỉ mình bạn nghe, trước khi phát hoặc thêm âm thanh đó.",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "Chưa lưu đè lên “{name}”: âm thanh cũ của nó vẫn đang được dùng. Hãy đợi một lát rồi nhấn Lưu trong Sửa âm thanh lần nữa. Bản sửa của bạn vẫn phát được."
 }

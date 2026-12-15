@@ -7,7 +7,6 @@ MainWindow makes one ``EditControl`` (``MainWindow.editctl``); everything here r
 the UI thread."""
 from __future__ import annotations
 
-import errno
 import html
 import logging
 import os
@@ -1164,7 +1163,7 @@ class EditControl(Controller):
         if (m is None or m.file != str(source) or soundfx.key(m.fx) != key
                 or sid in self._renders or mw._shut_down):
             log.info("save over %s: dropped, the sound changed or went meanwhile", sid)
-            tmp.unlink(missing_ok=True)
+            self._drop_edit(tmp)
             return False
         mw.lockctl.let_go(sid)   # a long song plays from its file: let go of it first
         mw.audio.pop(sid, None)
@@ -1186,13 +1185,16 @@ class EditControl(Controller):
                 mw.engine.native.let_go_soon()
             return True
         if new is None:
-            if cached:
-                why = PermissionError(errno.EACCES, "its cache is still in use", sid)
             log.warning("couldn't save over %s: %s", sid,
-                        "another program has its file open" if busy and not cached else why)
-            tmp.unlink(missing_ok=True)
+                        "its cache is still in use" if cached
+                        else "another program has its file open" if busy else why)
+            self._drop_edit(tmp)
             self._rerender(m)   # it plays as it was
-            if busy and not cached:
+            if cached:
+                mw.toast(_("“{name}” wasn't saved over: its old audio is still in use. Wait "
+                           "a moment, then press Save in Edit sound again. Your edit still "
+                           "plays.", name=html.escape(m.name)), "warn", 12000)
+            elif busy:
                 mw.toast(_("“{name}” wasn't saved over: another program is using its file. "
                            "Close that program, then press Save in Edit sound again. Your "
                            "edit still plays.", name=html.escape(m.name)), "warn", 12000)
@@ -1207,6 +1209,13 @@ class EditControl(Controller):
         mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
                    name=html.escape(new.name)), "ok")
         return False
+
+    def _drop_edit(self, tmp: Path):
+        """The MP3 isn't used after all: deleted, on a worker if something has it open."""
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            worker.run(lambda: library.files.drop_edit(tmp), name="drop-edit")
 
     def _not_saved(self, error: str):
         self.mw.toast(_("Couldn't save the clip: {error}", error=html.escape(error)), "warn")
