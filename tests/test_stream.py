@@ -184,6 +184,9 @@ def test_the_decoder_keeps_ahead_of_where_it_plays_and_lets_go_behind(tmp_path, 
 def test_a_sound_only_read_lets_go_of_its_file_by_itself(tmp_path, monkeypatch):
     """Never played, so the decoder didn't know it: its file stayed open for good."""
     monkeypatch.setattr(stream, "IDLE_S", 0.2)
+    # its own decoder: a test before it that set the clock ahead leaves the shared one
+    # thinking it tidied up in the future, so it wouldn't for as long
+    monkeypatch.setattr(stream, "_decoder", stream._Decoder())
     s = stream.open_stream(meta_of(song(tmp_path / "s.wav", 40.0)))
     first = s.read(0, 4096)
     assert s._core.busy
