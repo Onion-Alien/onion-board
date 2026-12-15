@@ -46,7 +46,8 @@ def looks(monkeypatch, **over):
     """findings() with every look at Windows answered by `over`, else "all fine"."""
     fine = {"dll_lines": ([], []), "log_lines": ([], []), "ring_lines_causes": ([], []),
             "service_lines": ([], []), "event_lines": ([], []), "protection_lines": [],
-            "device_lines": [], "mic_check_lines": ([], []), "_run_by_eapo": False}
+            "device_lines": [], "mic_check_lines": ([], []), "_run_by_eapo": False,
+            "ring_only_for_another": ([], [])}
     fx = over.pop("fx", lambda g: {micdiag.FX % 6: micdiag.CLSID})
     for name, value in {**fine, **over}.items():
         monkeypatch.setattr(micdiag, name, lambda *a, v=value: v)
@@ -352,6 +353,60 @@ def test_not_loaded_is_found_without_rights_to_the_audio_engine(monkeypatch, tmp
     assert micdiag.mic_check_lines(GUID, ours=False)[1] == []   # it isn't on the mic
     (tmp_path / micdiag.APO_LOG).write_text("x", encoding="utf-8")   # it wrote: it loaded
     assert micdiag.mic_check_lines(GUID)[1] == []
+
+
+def test_an_effect_already_running_isnt_called_not_loaded(monkeypatch, tmp_path):
+    """One start of the effect serves every app, so with the board's own stream on the mic
+    opening it again writes nothing: five logs said engine-did-not-load-effect though the
+    effect's log showed it started on that mic seconds before, and never stopped."""
+    from soundboard.audio import appaudio
+    monkeypatch.setattr(appaudio, "mic_open_report",
+                        lambda guid, during: during() or {"opens": True, "format": "48000 Hz"})
+    monkeypatch.setattr(micdiag, "_audiodg_files", lambda: (None, "can't look inside it"))
+    monkeypatch.setattr(micdiag, "ring_lines", lambda: ([], False))
+    monkeypatch.setattr(micdiag, "_heard_from_effect", lambda since: False)
+    monkeypatch.setattr(micdiag, "_audiodg_pids", lambda: [2])
+    started = ("1 pid 2: dll loaded in AUDIODG.EXE\n"
+               f"2 pid 2: initialize: endpoint {GUID.upper()}, 56 bytes, discovery 0, child no\n"
+               "3 pid 2: lock: 48000 Hz, 2 ch, float32, max 480 frames, ring open, slot 0\n")
+    not_loaded = ["engine-did-not-load-effect"]
+    _effect_log(monkeypatch, tmp_path, started)
+    assert micdiag.mic_check_lines(GUID)[1] == []
+    for text in (started + "4 pid 2: unlock\n",            # stopped again
+                 started.replace("pid 2", "pid 1"),         # an audio engine that's gone
+                 started.replace(GUID.upper(), "{OTHER}")):   # on another mic
+        _effect_log(monkeypatch, tmp_path, text)
+        assert micdiag.mic_check_lines(GUID)[1] == not_loaded, text
+
+
+def test_the_log_says_which_mic_the_board_told_the_effect_to_run_on(monkeypatch, tmp_path):
+    """The effect stands down on every mic but that one, and then looks exactly like one
+    that never loaded. Read while a board runs, past the bytes it locks."""
+    import msvcrt
+    import struct
+
+    from soundboard.mic import micring
+    ring = tmp_path / "ring2.bin"
+    monkeypatch.setattr(micdiag, "ring_path", lambda: ring)
+
+    def told(only):
+        raw = bytearray(micring.new_ring_bytes())
+        struct.pack_into("<I", raw, micring.HEAD.fields["only_mic"][1], only)
+        ring.write_bytes(bytes(raw))
+        with open(ring, "r+b") as board:
+            board.seek(84)
+            msvcrt.locking(board.fileno(), msvcrt.LK_NBLCK, 4)
+            try:
+                return micdiag.ring_only_for_another(GUID)
+            finally:
+                board.seek(84)
+                msvcrt.locking(board.fileno(), msvcrt.LK_UNLCK, 4)
+    assert told(0)[1] == [] and "any mic" in told(0)[0][0]
+    assert told(micring.mic_hash(GUID))[1] == []
+    lines, causes = told(micring.mic_hash("{an-old-id}"))
+    assert causes == ["effect-told-another-mic"] and "ANOTHER mic" in lines[0]
+    looks(monkeypatch, ring_only_for_another=(lines, causes))
+    assert _verdict(micdiag.findings([GUID])) == "verdict: effect-told-another-mic"
 
 
 def test_an_older_apps_effect_file_is_named(monkeypatch, tmp_path):

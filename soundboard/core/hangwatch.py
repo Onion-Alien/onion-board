@@ -20,12 +20,14 @@ import threading
 import time
 import traceback
 from collections.abc import Callable, Set
+from contextlib import contextmanager
 
-from PySide6.QtCore import QObject, QTimer
+from PySide6.QtCore import QCoreApplication, QObject, QTimer
 
 log = logging.getLogger(__name__)
 
 HANG_S = 5.0
+VK_LBUTTON, VK_RBUTTON = 1, 2
 BEAT_MS = 500
 MAX_FRAMES = 40                 # innermost frames kept per thread
 CPU_SAMPLE_S = 0.5              # how long each thread's CPU use is measured, once stuck
@@ -78,6 +80,7 @@ class HangWatch(QObject):
         self.reports = 0
         self.saved = None               # the last freeze report's file
         self._ui = threading.get_ident()
+        self._dragging = False          # in QDrag.exec, the mouse button not let go yet
         self.waiting: set[int] = set()  # threads likely waiting for the GIL (_cpu_use)
         self.late = 0.0                 # the watch's typical wait for the GIL (_cpu_use)
         self._stop = threading.Event()
@@ -93,7 +96,34 @@ class HangWatch(QObject):
         """Seconds since the window last beat, on this watch's own (awake) clock. Read
         `beat` only through this: time.monotonic() - beat was the PC's whole sleep time
         since it booted, and every unclean exit after a sleep looked frozen."""
+        if self._held_in_drag():
+            return 0.0
         return max(0.0, self._clock() - self.beat)
+
+    @contextmanager
+    def drag(self):
+        """Around a QDrag.exec(): Windows runs the drag in a loop of its own, where our
+        timer doesn't beat while the mouse is still. No freeze, as long as the button is
+        down; a drag that goes on after it was let go is stuck, and is reported."""
+        self.beat = self._clock()
+        self._dragging = True
+        try:
+            yield
+        finally:
+            self.beat = self._clock()
+            self._dragging = False
+
+    def _held_in_drag(self) -> bool:
+        """Someone is holding a drag right now. Counts as a beat, so once the button is
+        let go the time starts there; from then on this drag is watched as anything else
+        (a click on the stuck window mustn't start it over)."""
+        if not self._dragging:
+            return False
+        if not mouse_held():
+            self._dragging = False
+            return False
+        self.beat = self._clock()
+        return True
 
     def stop(self):
         self._stop.set()
@@ -109,7 +139,7 @@ class HangWatch(QObject):
             gap, used = now - woke, cpu_now - cpu
             woke, cpu = now, cpu_now
             held = gap >= self.hang_s   # this thread was stuck as long
-            stuck = now - self.beat
+            stuck = 0.0 if self._held_in_drag() else now - self.beat
             if stuck < self.hang_s:
                 reported = False
                 continue
@@ -122,14 +152,16 @@ class HangWatch(QObject):
             ui = traceback.extract_stack(frame, limit=MAX_FRAMES) if frame else None
             stack = "".join(ui.format()) if ui else "(no stack)"
             calling = called_name(frame) if frame else ""
-            if calling in FILE_DIALOGS:
-                log.info("the window waited %.0f s on Windows' file window", stuck)
-                continue
-            try:
-                from soundboard.core import exitwatch
+            try:   # before the file window's way out: closed while stuck in it, the next
+                from soundboard.core import exitwatch   # start's report says where it was
                 exitwatch.note_stuck(_own_where(ui), stuck)
             except Exception:  # noqa: BLE001 - extra detail for exitwatch only
                 pass
+            if calling in FILE_DIALOGS:
+                log.info("the window waited %.0f s on Windows' file window", stuck)
+                self._wait_end(since, None)
+                woke, cpu = self._clock(), time.process_time()
+                continue
             if frame and calling in EXECS and frame.f_code.co_name != "main":   # (not app.exec)
                 stack += f"\n{IN_DIALOG_NOTE}\n"
             if held:
@@ -155,15 +187,16 @@ class HangWatch(QObject):
             self.saved = applog.save_freeze(stuck, stack + self._others(frames, cpu,
                                                                         self.waiting))
             self.reports += 1           # last: a report counts once it's logged and saved
-            self._wait_end(since)
+            self._wait_end(since, self.saved)
             woke, cpu = self._clock(), time.process_time()
 
-    def _wait_end(self, since: float):
-        """Once the window beats again, note in the report how long it was stuck."""
+    def _wait_end(self, since: float, saved):
+        """Once the window beats again, note in the report (`saved`, if this freeze has
+        one) how long it was stuck."""
         while not self._stop.wait(min(1.0, self.hang_s / 4)):
             if self.beat != since:
                 from soundboard.core import applog, exitwatch
-                applog.note_freeze_end(self.saved, self.beat - since)
+                applog.note_freeze_end(saved, self.beat - since)
                 try:
                     exitwatch.note_unstuck()
                 except Exception:  # noqa: BLE001 - extra detail for exitwatch only
@@ -239,6 +272,26 @@ class HangWatch(QObject):
 
 HELD_WAIT_S = 0.001   # held_wait_late's wait: short, as it keeps Python's lock meanwhile
 _held: list = []      # [the timer's handle, kernel32 that keeps the lock] once made
+
+
+def mouse_held() -> bool:
+    """A mouse button is down right now (either: they can be swapped)."""
+    if sys.platform != "win32":
+        return False
+    from soundboard.control import winkeys
+    return winkeys.is_down(VK_LBUTTON) or winkeys.is_down(VK_RBUTTON)
+
+
+@contextmanager
+def dragging():
+    """Wrap every QDrag.exec() in this: holding a drag still is no freeze
+    (HangWatch.drag). Does nothing when no watch is running."""
+    hw = getattr(QCoreApplication.instance(), "hangwatch", None)
+    if hw is None:
+        yield
+        return
+    with hw.drag():
+        yield
 
 
 def held_wait_late() -> float | None:

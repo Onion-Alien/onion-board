@@ -536,3 +536,46 @@ def test_a_switch_whose_words_do_not_fit_says_the_short_one(make):
         w._button(Spy(f), f, "mic", "mic", text, "M", True, "accent_text", "On")
     assert isinstance(w._buttons()["mic"], QRectF)
     assert [t for t in drawn if t != "M"] == ["ab", "On"]
+
+
+def test_a_slow_windows_shell_doesnt_hold_the_overlay_up(monkeypatch):
+    """Windows' shell answers the fullscreen question, and can take seconds: the overlay
+    (and the whole app) froze on it. It opens without the answer, and asks once at a time."""
+    import threading
+    import time
+    let_go, asked = threading.Event(), []
+
+    def slow(_state):
+        asked.append(1)
+        let_go.wait(5)
+        return 1
+
+    class Shell:
+        SHQueryUserNotificationState = staticmethod(slow)
+
+    class Dlls:
+        shell32 = Shell
+
+    monkeypatch.setattr(winkeys.ctypes, "windll", Dlls)
+    try:
+        t0 = time.monotonic()
+        assert winkeys.exclusive_fullscreen() is False
+        assert winkeys.exclusive_fullscreen() is False
+        assert time.monotonic() - t0 < 3 and asked == [1]
+    finally:
+        let_go.set()
+        if (ask := getattr(winkeys, "_fullscreen_ask", None)) is not None:
+            ask.join(5)
+
+
+def test_exclusive_fullscreen_is_told_from_the_shells_answer(monkeypatch):
+    def answer(hr, value):
+        def ask(state):
+            state._obj.value = value
+            return hr
+        return type("Dlls", (), {"shell32": type("S", (), {
+            "SHQueryUserNotificationState": staticmethod(ask)})})
+
+    for hr, value, want in ((0, 3, True), (0, 5, False), (1, 3, False)):
+        monkeypatch.setattr(winkeys.ctypes, "windll", answer(hr, value))
+        assert winkeys.exclusive_fullscreen() is want

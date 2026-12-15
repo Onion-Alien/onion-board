@@ -17,6 +17,7 @@ default 15.6 ms it fell behind).
 """
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import logging
 import sys
@@ -24,7 +25,7 @@ import threading
 import time
 import uuid
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
@@ -139,6 +140,7 @@ _lock = threading.Lock()
 _plugins: dict[str, _Plugin] = {}
 _lib: ctypes.CDLL | None = None
 _lib_lock = threading.Lock()   # (plugin() holds _lock while it loads)
+_start_lock = threading.Lock()   # one plugin starts at a time (_one_start)
 _load_failed = False   # descriptor_addr: the DLL wouldn't load (said once)
 _timer_users = 0
 
@@ -259,12 +261,33 @@ def error_text(code: int) -> str:
             3: _("it's too slow on this PC"), 4: _("it stopped answering")}.get(code, "")
 
 
+@contextlib.contextmanager
+def _one_start() -> Iterator[None]:
+    """Held while a plugin starts. deep_filter.dll isn't safe with two starting at once, on
+    any thread: an access violation or an abort, which ends the app. With Strong on, that
+    was every launch's race: this module's and the native mic pump's own (which takes the
+    engine's side of the lock)."""
+    from soundboard.audio import nativeengine
+    engine = nativeengine.get()
+    with _start_lock, engine.deepfilter_starting() if engine else contextlib.nullcontext():
+        yield
+
+
 class _Plugin:
     """One DeepFilterNet (mono) at 48 kHz. `run` is called by one thread at a time
     (`lock`). `broken` says why it can't be used any more, for good."""
 
     def __init__(self):
-        ptr = _load_lib().ladspa_descriptor(0)
+        lib = _load_lib()
+        with _one_start():
+            self._start(lib)
+        self.lock = threading.Lock()
+        self.broken = ""
+        self._late = 0    # as the plugin counts its late runs (each adds a frame of delay)
+        self._calm = 0
+
+    def _start(self, lib):
+        ptr = lib.ladspa_descriptor(0)
         if not ptr or ptr.contents.Label != b"deep_filter_mono":
             raise RuntimeError("not DeepFilterNet's plugin")
         d = self._d = ptr.contents
@@ -277,10 +300,6 @@ class _Plugin:
         for i, a in enumerate([self._in, self._out, *self._ctl]):
             d.connect_port(self._h, i, a.ctypes.data_as(_fp))
         d.activate(self._h)
-        self.lock = threading.Lock()
-        self.broken = ""
-        self._late = 0    # as the plugin counts its late runs (each adds a frame of delay)
-        self._calm = 0
 
     def delay(self) -> int:
         """Samples its output trails its input by, now."""

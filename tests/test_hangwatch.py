@@ -10,7 +10,7 @@ import pytest
 from PySide6.QtCore import QCoreApplication, QEvent
 
 from soundboard.core.hangwatch import HangWatch
-from conftest import real_pc_timing
+from conftest import process_events, real_pc_timing
 
 # Long enough that a busy machine (the full suite on every core) or another test's
 # leftover events can't pass for a freeze; the freeze below is twice as long.
@@ -427,6 +427,26 @@ def test_windows_file_window_is_logged_not_reported(qapp, caplog, tmp_path, monk
         hw.stop()
 
 
+def test_closed_while_stuck_in_the_file_window_the_next_start_knows_where(
+        qapp, tmp_path, monkeypatch):
+    """No freeze report for it, but an app ended in it left no line at all. Once the file
+    window answers again the note goes, and so a later exit isn't blamed on it."""
+    from soundboard.core import applog, exitwatch
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    noted = []
+    monkeypatch.setattr(exitwatch, "note_stuck", lambda where, s: noted.append("stuck"))
+    monkeypatch.setattr(exitwatch, "note_unstuck", lambda: noted.append("answered"))
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        _no_source("def run(q, s):\n    q.getOpenFileNames(s)\n")(FileDialog, HANG_S * 2.5)
+        assert noted == ["stuck"]
+        process_events(qapp, lambda: len(noted) > 1, timeout=5)
+        assert noted == ["stuck", "answered"] and hw.reports == 0
+    finally:
+        hw.stop()
+
+
 def test_a_freeze_nobody_used_the_cpu_in_says_so(qapp, tmp_path, monkeypatch):
     """Every thread held up and no CPU used: nothing of ours was busy holding them."""
     import ctypes
@@ -555,3 +575,119 @@ def test_a_wait_that_keeps_pythons_lock_is_timed():
     from soundboard.core import hangwatch
     late = [hangwatch.held_wait_late() for _ in range(5)]
     assert all(x is not None and 0.0 <= x < 0.5 for x in late), late
+
+
+def test_pad_drag_does_not_trigger_freeze_report(qapp, tmp_path, monkeypatch):
+    """On Windows QDrag.exec() runs OLE DoDragDrop, which blocks Qt's event loop and
+    stops QTimer from beating while the mouse is still: holding a pad drag past hang_s
+    must not be saved as a freeze report."""
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    from soundboard.core import applog, hangwatch
+    from soundboard.sounds.library import SoundMeta
+    from soundboard.ui.kit import pad as padmod
+
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    monkeypatch.setattr(qapp, "hangwatch", hw, raising=False)
+    monkeypatch.setattr(hangwatch, "mouse_held", lambda: True)
+    stuck_during_drag = []
+
+    class SlowDrag:
+        def __init__(self, _owner):
+            pass
+
+        def setMimeData(self, _md):
+            pass
+
+        def setPixmap(self, _pm):
+            pass
+
+        def exec(self, _action):
+            time.sleep(HANG_S * 2.5)
+            stuck_during_drag.append(hw.stuck())
+
+    monkeypatch.setattr(padmod, "QDrag", SlowDrag)
+    monkeypatch.setattr(padmod.Pad, "drag_to_reorder", True)
+    pad = padmod.Pad(SoundMeta(id="s1", name="Beep", file="beep.wav"), 140)
+    try:
+        press = QMouseEvent(QEvent.Type.MouseButtonPress, QPointF(10, 10), QPointF(10, 10),
+                            Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+                            Qt.KeyboardModifier.NoModifier)
+        move = QMouseEvent(QEvent.Type.MouseMove, QPointF(60, 10), QPointF(60, 10),
+                           Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton,
+                           Qt.KeyboardModifier.NoModifier)
+        pad.mousePressEvent(press)
+        pad.mouseMoveEvent(move)
+        assert stuck_during_drag == [0.0]
+        assert hw.reports == 0 and hw.saved is None
+        # After the drag ends, real freezes are still reported.
+        frozen_in_a_long_wait(hw, HANG_S * 2)
+        assert hw.reports == 1 and hw.saved is not None
+    finally:
+        pad.deleteLater()
+        hw.stop()
+
+
+def test_a_drag_stuck_after_the_button_is_let_go_is_reported(qapp, tmp_path, monkeypatch):
+    """Only a held button excuses a drag: one that never ends once it's let go is a real
+    freeze, also when the user then clicks on the stuck window."""
+    from soundboard.core import applog, hangwatch
+
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    monkeypatch.setattr(qapp, "hangwatch", hw, raising=False)
+    down = [True]
+    monkeypatch.setattr(hangwatch, "mouse_held", lambda: down[0])
+    try:
+        with hangwatch.dragging():
+            time.sleep(HANG_S * 2)
+            assert hw.reports == 0 and hw.stuck() == 0.0
+            down[0] = False                 # let go, but the drag doesn't end
+            time.sleep(HANG_S)
+            down[0] = True                  # a click on the stuck window
+            time.sleep(HANG_S)
+            assert hw.stuck() >= HANG_S
+            deadline = time.monotonic() + 10
+            while not hw.reports and time.monotonic() < deadline:
+                time.sleep(0.05)
+        assert hw.reports == 1 and hw.saved is not None
+    finally:
+        hw.stop()
+
+
+def test_a_drag_that_fails_is_over_and_needs_no_watch(qapp, monkeypatch):
+    from soundboard.core import hangwatch
+
+    monkeypatch.delattr(qapp, "hangwatch", raising=False)
+    with hangwatch.dragging():
+        pass                                # no watch running: nothing to do
+    hw = HangWatch(hang_s=60)
+    monkeypatch.setattr(qapp, "hangwatch", hw, raising=False)
+    monkeypatch.setattr(hangwatch, "mouse_held", lambda: True)
+    try:
+        with pytest.raises(RuntimeError), hangwatch.dragging():
+            assert hw._held_in_drag()
+            raise RuntimeError("boom")
+        assert not hw._held_in_drag()
+    finally:
+        hw.stop()
+
+
+def test_every_drag_in_the_app_is_told_to_the_watch():
+    """A QDrag.exec() outside hangwatch.dragging() is counted as a freeze when held."""
+    import re
+    from pathlib import Path
+
+    import soundboard
+    bare = []
+    for path in Path(soundboard.__file__).parent.rglob("*.py"):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for n, line in enumerate(lines):
+            if (re.search(r"\bdrag\.exec\(", line)
+                    and "hangwatch.dragging()" not in lines[n - 1]):
+                bare.append(f"{path.name}:{n + 1}")
+    assert bare == []
