@@ -263,7 +263,7 @@ class DeviceControl(Controller):
         """After a restart or an audio buffering change: tell them the board is on the
         mic again (the only other sign is the status strip)."""
         mw = self.mw
-        if mw.cfg.route == "mic" and directmic.works(directmic.status()):
+        if mw.cfg.route == "mic" and directmic.works(directmic.status(mw.cfg.mic_device)):
             mw.toast(_("Your sounds are back on your mic."), "ok")
 
     def _init_devices(self):

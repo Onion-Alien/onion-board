@@ -33,3 +33,49 @@ def test_any_switch_off_blocks_the_mic(monkeypatch, values, blocked):
     monkeypatch.setattr(micstate.winreg, "OpenKey", open_key)
     monkeypatch.setattr(micstate, "_value", lambda k, name: k.value)
     assert micstate.windows_blocks_mic() is blocked
+
+
+OLD, NEW = "{9ab2e216-0000-0000-0000-000000000000}", "{ba57e934-0000-0000-0000-000000000000}"
+
+
+def _two_endpoints(monkeypatch, states, live):
+    """The effect listed on two endpoints: Windows gave the headset a new one and the
+    old, dead one (it sorts first) is still there."""
+    micstate.forget_status()
+    monkeypatch.setattr(micstate, "installed_on", lambda: [OLD, NEW])
+    monkeypatch.setattr(micstate, "capture_endpoints", lambda: [
+        {"guid": g, "name": "Headset Microphone", "active": g in live} for g in (OLD, NEW)])
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: states[guid])
+
+
+def test_any_mic_status_skips_a_dead_endpoint_listed_first(monkeypatch):
+    _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})
+    assert micstate.status() == "ready"
+    micstate.forget_status()
+
+
+def test_any_mic_status_ignores_a_dead_endpoint_that_looks_fine(monkeypatch):
+    _two_endpoints(monkeypatch, {OLD: "ready", NEW: "wiped"}, live={NEW})
+    assert micstate.status() == "wiped"
+    micstate.forget_status()
+
+
+def test_any_mic_status_picks_the_best_live_one(monkeypatch):
+    _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "outdated"}, live={OLD, NEW})
+    assert micstate.status() == "outdated"
+    micstate.forget_status()
+
+
+def test_sounds_go_to_the_mic_after_the_headset_got_a_new_endpoint(monkeypatch):
+    """The main output is the mic effect, not nothing ("Something went wrong sending
+    into your mic" while Discord heard the voice but no sounds)."""
+    from types import SimpleNamespace
+
+    from soundboard.mic import directmic
+    from soundboard.ui.window.routecontrol import RouteControl
+
+    _two_endpoints(monkeypatch, {OLD: "wiped", NEW: "ready"}, live={NEW})
+    cfg = SimpleNamespace(route="mic", mic_device=None, mon_device="Headphones")
+    route = SimpleNamespace(mw=SimpleNamespace(cfg=cfg), _spare_cable_out=lambda: None)
+    assert RouteControl._main_name(route) == directmic.DEVICE
+    micstate.forget_status()

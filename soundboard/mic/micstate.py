@@ -378,13 +378,28 @@ def sound_only(mic_name: str | None) -> str | None:
 def _status(mic_name: str | None) -> str:
     on = installed_on()
     if mic_name is None:
-        return _state(on[0], on) if on else "missing"
+        return _best_state(on)
     guid = endpoint_for(mic_name)
     gone = _unplugged[mic_name] = guid is None and _not_here(mic_name)
     _sound_only_on[mic_name] = _sound_only(mic_name) if gone else None
     if not on:
         return "missing"
     return _state(guid, on)
+
+
+def _best_state(on: list[str]) -> str:
+    """status() for "any mic it's on": the best answer among the plugged-in mics it's on.
+    Windows can give a mic a new endpoint (a USB headset in another port, a driver
+    update) and the old one stays listed: judging by the first in the list said "not
+    working" while the mic in use was fine."""
+    if not on:
+        return "missing"
+    live = {e["guid"] for e in capture_endpoints() if e["active"]}
+    states = [_state(g, on) for g in ([g for g in on if g in live] or on)]
+    for best in ("ready", "outdated"):
+        if best in states:
+            return best
+    return states[0]
 
 
 def _not_here(mic_name: str) -> bool:
