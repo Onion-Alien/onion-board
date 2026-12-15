@@ -4,15 +4,17 @@ with Bring back and Delete for good."""
 from __future__ import annotations
 
 from collections.abc import Callable
+from html import escape
 from typing import Protocol
 
 from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QListWidgetItem, QPushButton,
-                               QVBoxLayout)
+                               QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout)
 
 from soundboard.core import achievements, trash
 from soundboard.ui.bun import bunacts
-from soundboard.ui.kit import busy, fit, toast, worker
+from soundboard.ui.kit import busy, fit, theme, toast, worker
 from soundboard.ui.kit.modalframe import MASCOT, ModalFrame
 from soundboard.ui.kit.panel import EmptyList
 from soundboard.i18n import _, ngettext
@@ -41,8 +43,40 @@ def _texts(what: str, keep_days: int) -> tuple[str, str, str]:
             _("Nothing here. Deleted sounds show up here."))
 
 
-ROW_H = 36        # a row of the list, px (room round the words, like a menu's)
+ROW_H = 44        # a row of the list, px (room round the words, like a menu's)
 FAILED_NAMES = 10   # sounds named on the "couldn't bring it back" card, at most
+
+
+class _DeletedRow(QStyledItemDelegate):
+    """Reserve the trailing edge for the age even when the name is long."""
+
+    def paint(self, painter, option, index):
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""
+        view = opt.widget
+        if view.verticalScrollBar().isVisible():
+            rtl = opt.direction == Qt.LayoutDirection.RightToLeft
+            opt.rect.adjust(8 if rtl else 0, 0, 0 if rtl else -8, 0)
+        view.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, view)
+        name, age = index.data(Qt.ItemDataRole.UserRole + 1)
+        bounds = opt.rect.adjusted(16, 0, -16, 0)
+        age_width = min(opt.fontMetrics.horizontalAdvance(age) + 2, bounds.width() // 2)
+        when = QStyle.alignedRect(opt.direction, Qt.AlignmentFlag.AlignTrailing,
+                                  QSize(age_width, bounds.height()), bounds)
+        title = QStyle.alignedRect(opt.direction, Qt.AlignmentFlag.AlignLeading,
+                                   QSize(bounds.width() - age_width - 16, bounds.height()), bounds)
+        selected = opt.state & QStyle.StateFlag.State_Selected
+        elide = opt.fontMetrics.elidedText
+        painter.save()
+        painter.setFont(opt.font)
+        painter.setPen(QColor(theme.T["text_hi"]))
+        painter.drawText(title, Qt.AlignmentFlag.AlignLeading | Qt.AlignmentFlag.AlignVCenter,
+                         elide(name, Qt.TextElideMode.ElideMiddle, title.width()))
+        painter.setPen(QColor(theme.T["text_hi" if selected else "muted"]))
+        painter.drawText(when, Qt.AlignmentFlag.AlignTrailing | Qt.AlignmentFlag.AlignVCenter,
+                         elide(age, Qt.TextElideMode.ElideRight, age_width))
+        painter.restore()
 
 
 class Source(Protocol):
@@ -85,7 +119,8 @@ class DeletedDialog(QDialog):
         self.list = EmptyList(self.empty_text, "trash")
         self.list.setObjectName("pointlist")
         self.list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.list.setMinimumSize(380, 240)
+        self.list.setMinimumWidth(380)
+        self.list.setItemDelegate(_DeletedRow(self.list))
         self.list.itemSelectionChanged.connect(self._update)
         self.list.itemDoubleClicked.connect(lambda _i: self.bring_back())
         self.frame.body.addWidget(self.list, 1)
@@ -106,11 +141,16 @@ class DeletedDialog(QDialog):
     def fill(self):
         self.list.clear()
         for it in self.source.items(self.kind):
+            age = trash.ago(it.when)
             li = QListWidgetItem(_("{name}    ·    deleted {ago}",
-                                   name=it.name, ago=trash.ago(it.when)))
+                                   name=it.name, ago=age))
+            li.setData(Qt.ItemDataRole.UserRole + 1, (it.name, age))
+            li.setToolTip(f"<p>{escape(li.text())}</p>")
             li.setData(Qt.ItemDataRole.UserRole, it.id)
             li.setSizeHint(QSize(0, ROW_H))
             self.list.addItem(li)
+        # Up to five rows, with space for the empty illustration.
+        self.list.setFixedHeight(max(3, min(5, self.list.count())) * ROW_H + 14)
         if self.list.count():
             self.list.setCurrentRow(0)
         self._update()
