@@ -25,7 +25,7 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "SoftwareApplication",
  "name": "Onion Board", "alternateName": "OnionBoard",
- "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11",
+ "applicationCategory": "MultimediaApplication", "operatingSystem": "Windows 10, Windows 11, Linux",
  "description": "Free Windows soundboard: play sounds into Discord and games through your mic, with a voice changer, text-to-speech, in-game hotkeys and screen triggers.",
  "url": "https://onionalien.com/onionboard/",
  "downloadUrl": "https://github.com/Onion-Alien/onion-board/releases/latest/download/OnionBoardSetup.exe",
@@ -169,7 +169,7 @@
   <div class="wrap">
     <section class="hero">
       <div>
-        <span class="chip">Free for Windows 10 / 11 · no account · no ads</span>
+        <span class="chip">Free for Windows 10 / 11 · Linux beta · no ads</span>
         <h1><span class="name">Onion Board, the free soundboard</span>Play sounds <em>through your mic.</em></h1>
         <p class="lede">Press a pad or a hotkey, even in-game, and your friends in Discord or your game
           hear it through your mic. There's no virtual cable to install: Bun the bunny sets it up for you.</p>
@@ -179,6 +179,8 @@
           <a class="ghost" href="#board-look">See it in action</a>
         </div>
         <div class="meta">
+    <p class="small">On Linux? <a href="https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage" data-goatcounter-click="download-home-linux">Download the Linux beta</a> ·
+      <a href="#linux" data-open>how to run it</a></p>
     <!-- release -->
     <p class="small">Version 2.13.0 · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off<br>
       <a href="https://www.virustotal.com/gui/file/47702e8808a25f01826626d0934479ee324c3bd715c2b84bf1bf4969efd48784">VirusTotal: 65 of 65 clean</a> ·
@@ -334,6 +336,13 @@
         <details><summary>Why does Windows warn me?</summary><div><p>The app isn't code-signed yet (a certificate costs money
           every year), so Windows doesn't know it. Click <b>More info → Run anyway</b> (or <b>⋯ → Keep</b>
           in Edge / Chrome). Every release is scanned on VirusTotal (the link is at the top).</p></div></details>
+        <details id="linux"><summary>Does it work on Linux?</summary><div><p>Yes, there's a beta. Download the
+          <a href="https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage" data-goatcounter-click="download-faq-linux">AppImage</a> (64-bit, Ubuntu 22.04
+          or another distribution that new) or the <a href="https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-aarch64.AppImage" data-goatcounter-click="download-faq-linux-arm">ARM64 one</a>
+          (Ubuntu 24.04 / Debian 13 or newer). Allow executing it in its Properties, then double-click it. Screen triggers
+          (Onion Watch) are Windows only for now. The code and all versions are
+          <a href="https://github.com/Onion-Alien/onion-board-linux">on GitHub</a>. Something broken? Tell us in the
+          <a href="https://discord.gg/FhKGaWCWHM">Discord</a>.</p></div></details>
         <details><summary>What needs admin, and why?</summary><div><p>Only the one-click "straight into my mic" step. It adds a
           small audio effect to your mic in Windows' audio engine, backs up your mic's settings first, and
           puts them back when you switch it off or uninstall.</p></div></details>
@@ -363,7 +372,8 @@
       <h2>Get <em>Onion Board</em></h2>
       <a class="dl" href="https://github.com/Onion-Alien/onion-board/releases/latest/download/OnionBoardSetup.exe" data-goatcounter-click="download-home-bottom">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg>Download Onion Board</a>
-      <p class="meta">Windows 10 / 11 · free, no account, no ads</p>
+      <p class="meta">Windows 10 / 11 · free, no account, no ads<br>
+        On Linux? <a href="https://github.com/Onion-Alien/onion-board-linux/releases/latest/download/OnionBoard-x86_64.AppImage" data-goatcounter-click="download-home-bottom-linux">Download the Linux beta</a></p>
     </section>
   </div>
 </div>
@@ -607,6 +617,7 @@
     <nav>
       <a href="https://github.com/Onion-Alien/onion-board">Source code</a>
       <a href="https://github.com/Onion-Alien/onion-board/releases">All versions</a>
+      <a href="https://github.com/Onion-Alien/onion-board-linux">Linux beta</a>
       <a href="https://discord.gg/FhKGaWCWHM">Join the Discord</a>
       <a href="https://tally.so/r/rjxjyM">Send feedback</a>
       <a href="https://github.com/Onion-Alien/onion-board/issues">Report a problem</a>
