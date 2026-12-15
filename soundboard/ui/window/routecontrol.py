@@ -369,7 +369,7 @@ class RouteControl(Controller):
         mw = self.mw
         c = mw.cfg
         if c.route == "mic":
-            if directmic.works(directmic.status()):
+            if directmic.works(directmic.status(c.mic_device)):
                 return directmic.DEVICE
             # not on the mic yet (or Windows took it off): the cable meanwhile, so
             # a voice app set to it still hears you
