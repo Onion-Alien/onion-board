@@ -925,6 +925,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if self.bunctl.bun_mode is not None:   # (cfg.bun["on"] stays: it starts as Bun next time)
             self.bunctl.bun_mode.close()
         for step in (self.movectl.shut_down,   # first: a move stops where it is
+                     self.editctl.finish_swaps,   # (the settings saved have the new file)
                      self.rmctl._finish_removals, self.rmctl._wait_bin, self.timer.stop,
                      self.resourcectl.stop,
                      self._voice_timer.stop, self.devctl._default_poll.stop,
