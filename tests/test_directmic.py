@@ -2188,8 +2188,8 @@ def test_a_dependent_stuck_stopping_is_ended_and_the_audio_stops(monkeypatch):
     after the first stop doesn't take, and the second stop goes through."""
     ran, checks = [], [False, True]
     line = "LightingService|5120|1|C:/Program Files (x86)/LightingService/LightingService.exe\n"
-    monkeypatch.setattr(dm.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
-        a, 0, stdout=line, stderr=""))
+    monkeypatch.setattr(dm, "_running_dependents", lambda: [])
+    monkeypatch.setattr(dm, "_dependent_lines", lambda: line)
     monkeypatch.setattr(dm, "_run", lambda cmd, timeout=60.0: ran.append(cmd) or 0)
     monkeypatch.setattr(dm, "_services_stopped", lambda: checks.pop(0) if checks else True)
     monkeypatch.setattr(dm, "STOP_WAIT_S", 0.0)
@@ -2212,16 +2212,15 @@ def test_a_dependent_that_refuses_to_stop_is_ended_and_the_audio_stops(monkeypat
     """A mic log: "net stop AudioEndpointBuilder /y" couldn't stop Windows' own MIDI service
     (error 1051). It went on running, not "stopping", so nothing ended it, and every set-up
     on that PC gave up (exit code 6). It's told to stop by itself, then its process is
-    ended, and started again with the audio."""
+    ended, and started again with the audio. Frozen, it also hung PowerShell's look-up of
+    its process, so Windows' service manager is asked for that."""
     ran, alive = [], [True]
 
     def powershell(cmd, **kw):
-        script = cmd[-1]
-        out = ""
-        if alive[0] and "-eq 'StopPending'" not in script:
-            out = ("midisrv|900|1|C:/Windows/system32/midisrv.exe\n" if "Win32_Service" in script
-                   else "midisrv\n")
-        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+        if "Win32_Service" in cmd[-1]:   # it asks the service itself: frozen, so no answer
+            raise subprocess.TimeoutExpired(cmd, kw["timeout"])
+        return subprocess.CompletedProcess(cmd, 0, stdout="midisrv\n" if alive[0] else "",
+                                           stderr="")
 
     def run(cmd, timeout=60.0):
         ran.append(cmd)
@@ -2229,6 +2228,8 @@ def test_a_dependent_that_refuses_to_stop_is_ended_and_the_audio_stops(monkeypat
             alive[0] = False
         return 2 if alive[0] else 0
     monkeypatch.setattr(dm.subprocess, "run", powershell)
+    monkeypatch.setattr(dm, "_dependent_lines",
+                        lambda: "midisrv|900|1|C:/Windows/system32/midisrv.exe", raising=False)
     monkeypatch.setattr(dm, "_run", run)
     monkeypatch.setattr(dm, "_services_stopped", lambda: not alive[0])
     monkeypatch.setattr(dm, "STOP_WAIT_S", 0.0)
@@ -2236,6 +2237,23 @@ def test_a_dependent_that_refuses_to_stop_is_ended_and_the_audio_stops(monkeypat
     kill = ran.index(["taskkill", "/F", "/PID", "900"])
     assert ["net", "stop", "midisrv", "/y"] in ran[:kill]   # asked by itself first
     assert [c[2] for c in ran[kill + 1:]] == ["audiosrv", "AudioEndpointBuilder"]
+
+
+def test_windows_says_what_runs_on_its_audio():
+    """(Read only.) Asked of the service manager, with no PowerShell to hang."""
+    text = dm._dependent_lines()
+    assert text is not None
+    for line in text.splitlines():
+        name, pid, shared, path = line.split("|", 3)
+        assert dm._SERVICE_NAME.fullmatch(name) and int(pid) > 4 and int(shared) >= 1 and path
+
+
+def test_no_answer_about_the_dependents_ends_nothing(monkeypatch, caplog):
+    ran = []
+    monkeypatch.setattr(dm, "_run", lambda cmd, timeout=60.0: ran.append(cmd) or 0)
+    monkeypatch.setattr(dm, "_dependent_lines", lambda: None)
+    assert dm._end_stuck_dependents() == [] and not ran
+    assert "couldn't look up" in caplog.text
 
 
 def test_krisps_virtual_mic_skips_the_set_up(monkeypatch, tmp_path):
