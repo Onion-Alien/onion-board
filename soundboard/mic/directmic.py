@@ -589,6 +589,9 @@ def _install_on(guid: str | None, *, clean: bool, ask_windows: bool,
         return Failure(unfinished(), _UNFINISHED_KIND[code])
     if code == MIC_SILENT:
         return Failure(mic_silent(), "silent")
+    if code in (EFFECT_NOT_STARTED, MIC_SHUT_UNDONE) and smart_app_control_on():
+        # on every mic, and a restart won't help: never "Restart your PC and try again"
+        return Failure(smart_app_blocks() + f" (code {code})", f"code-{code}")
     if code in (EFFECT_NOT_STARTED, MIC_SHUT_UNDONE) and _is_virtual(guid):
         # a restart won't help there: what does is the cable (Use the cable, beside it)
         app = blocking_app(guid)   # (Try anyway: named here too)
@@ -618,6 +621,16 @@ def effect_not_started() -> str:
     return _("Windows didn't start Onion Board on your mic. Restart your PC and try again. "
              "If that doesn't help, use the virtual cable: you pick it as the mic in your "
              "games and voice chat.")
+
+
+def smart_app_blocks() -> str:
+    """Smart App Control is on and the effect doesn't run (smart_app_control_on): the mic
+    card's reason, and what install returns. A repair or a restart changes nothing."""
+    return _("Windows' Smart App Control is blocking Onion Board's mic part "
+             "on this PC, so your sounds can't go into your mic, and a "
+             "repair can't change that. Use the virtual cable instead: your "
+             "voice and sounds go in together, and you pick it as the mic "
+             "in your games and voice chat.")
 
 
 def effect_not_started_virtual() -> str:
