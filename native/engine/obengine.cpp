@@ -2986,6 +2986,31 @@ void reset(Lane *L) {
     L->last_at.store(0, std::memory_order_relaxed);
 }
 
+// miniaudio's context switches COM on for the thread that opens it, and off again for the
+// one that closes it. A lane is opened on one thread and closed on another: closed on the
+// window's, that took away the COM Qt had set up there, and Windows' file window then hung
+// the app (it was made on a thread of its own, which waited for the window's). So the opening
+// thread is put back as it was straight away and the closing one left alone, with COM's
+// multithreaded side kept up for the whole process (the devices' objects live there).
+void com_settle(ma_context *ctx) {
+#if defined(_WIN32)
+    if (ctx->win32.CoInitializeResult != S_OK)
+        return;   // (miniaudio won't switch it off either)
+    static const bool kept = [] {
+        typedef HRESULT(WINAPI * Keep)(void **);
+        HMODULE dll = GetModuleHandleW(L"combase.dll");
+        Keep keep = dll ? (Keep)(void *)GetProcAddress(dll, "CoIncrementMTAUsage") : nullptr;
+        void *cookie = nullptr;   // (never given back: it's for as long as the app runs)
+        return keep && SUCCEEDED(keep(&cookie));
+    }();
+    ctx->win32.CoInitializeResult = S_FALSE;
+    if (kept)
+        ((void(WINAPI *)(void))ctx->win32.CoUninitialize)();
+#else
+    (void)ctx;
+#endif
+}
+
 void pump_off(int lane);   // the mic effect's pump (below)
 
 void close_lane(Lane *L) {
@@ -4570,6 +4595,7 @@ int open_way(Lane *L, const OpenWay &w, const char *name, int null_backend, int 
     const ma_backend *be = null_backend ? nul : (w.backend ? one : nullptr);
     if (ma_context_init(be, be ? 1 : 0, nullptr, &L->ctx) != MA_SUCCESS)
         return -3;
+    com_settle(&L->ctx);
     ma_device_config cfg = ma_device_config_init(ma_device_type_playback);
     ma_device_id id;
     if (name && *name && !null_backend && !w.any_device) {
