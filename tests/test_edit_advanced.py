@@ -553,7 +553,8 @@ def test_dragging_the_waveform_moves_nothing_else(window, qapp, monkeypatch):  #
             kind, at, wave.mapToGlobal(at), none if kind == QEvent.Type.MouseMove else left,
             left if down else none, Qt.KeyboardModifier.NoModifier))
 
-    for advanced, width in ((True, 1320), (True, 860), (False, 690)):
+    # (Simple at 760: a trim's chip is about twice as wide in the font tests have)
+    for advanced, width in ((True, 1320), (True, 860), (False, 760)):
         d.set_advanced(advanced)
         d.resize(width, 880)
         for x0, x1 in ((0.0, 0.45), (1.0, 0.6), (0.5, 0.55)):
@@ -571,6 +572,8 @@ def test_dragging_the_waveform_moves_nothing_else(window, qapp, monkeypatch):  #
                 elif k in (5, 10):
                     d.show_live(None, "✓ The playing sound has your changes.")
                 now = places()
+                assert trim.times.geometry().height() == trim.times.heightForWidth(
+                    trim.times.geometry().width())   # (Keep all was cut off below it)
                 moved = [w for w in before if w in now and now[w] != before[w]]
                 assert not moved, (advanced, width, x0, k, [
                     (w.objectName() or type(w).__name__, before[w], now[w]) for w in moved])

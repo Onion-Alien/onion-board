@@ -51,7 +51,7 @@ LIVE_WAIT_MS = 450     # a playing sound is made again once its effects stop cha
                        # (only for what can't change live: the trim, voice effects…)
 PAD_FOLLOW_MS = 250    # open Live controls look for the next song this often
 LET_GO_MS = 50         # saving over a file waits this long at a time, up to LET_GO_TRIES
-LET_GO_TRIES = 100     # times, for what was playing to let go of it
+LET_GO_TRIES = 200     # times, for what was playing to let go of it
 PLAYHEAD_MS = 100      # the trim's playhead moves this often while a sound plays
 
 
@@ -1160,6 +1160,8 @@ class EditControl(Controller):
         del old
         free = library.unlink_cache(sid)
         if not free and tries > 0:
+            if mw.engine.native is not None:   # (it keeps what played lately loaded)
+                mw.engine.native.let_go_soon()
             QTimer.singleShot(LET_GO_MS, self, lambda: self._put_over(
                 sid, source, tmp, key, tries - 1))
             return

@@ -249,7 +249,7 @@ class EditDialogParts(_Base):
         texts = [_("Applying to the playing sound: {pct}%. It plays on as it was "
                    "until then.", pct=100),
                  _("✓ The playing sound has your changes. Cancel puts it back."),
-                 getattr(self, "_fx_words", "")]
+                 getattr(self, "_fx_words", ""), note.text()]
         # (not self.layout(): on a small screen fit.scroll_inside has put it in a page)
         m = self._lay.contentsMargins()
         page = note.parentWidget() or self
@@ -259,7 +259,8 @@ class EditDialogParts(_Base):
         line = fm.boundingRect(0, 0, 10 ** 5, 10 ** 5, 0, "Ag✓▶").height()
         tall = max(fm.boundingRect(0, 0, width, 10 ** 5, int(Qt.TextFlag.TextWordWrap), t
                                    ).height() for t in texts)
-        note.setMinimumHeight(max(tall, line))
+        # (fixed: with no words in it a label asks for more than a line of them)
+        note.setFixedHeight(max(tall, line))
 
     def _fx_note(self):
         # (Simple has its summary's chips at the top instead)
@@ -276,6 +277,7 @@ class EditDialogParts(_Base):
         ``ms`` (0: stays until the next message)."""
         self._saying = True
         self.fx_note.setText(text)
+        self._note_room()
         self.fx_note.show()
         self._said = getattr(self, "_said", 0) + 1
         if ms:

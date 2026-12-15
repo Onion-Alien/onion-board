@@ -624,6 +624,20 @@ class NativeEngine:
             finally:
                 self.lock.release()
 
+    def let_go_soon(self) -> None:
+        """What nothing plays goes at the next looks (tidy) instead of IDLE_S after its last
+        press: a file that's to be replaced can't be while its sound is loaded. The others
+        load again at their next press (nothing is copied). Skipped while a lane holds
+        the lock: ask again."""
+        if self.lock.acquire(blocking=False):
+            try:
+                # (not at once: a press a moment ago has to reach its lane first)
+                old = max(time.monotonic() - IDLE_S + PREVIEW_IDLE_S, 0.0)
+                for e in self._sounds.values():
+                    e[2] = min(e[2], old)
+            finally:
+                self.lock.release()
+
     def held(self) -> int:
         return len(self._sounds) + len(self._leaving)
 
