@@ -619,6 +619,59 @@ def _shown_all(values: dict) -> str:
 
 # ----------------------------------------------------------------- did the effect load?
 
+def _only_mic(f) -> int:
+    """The ring's only_mic (micring.HEAD, offset 112): the one mic the board's sounds are
+    for, as micring.mic_hash; 0 for any. The effect stands down on every other mic."""
+    f.seek(112)
+    raw = f.read(4)
+    return struct.unpack("<I", raw)[0] if len(raw) == 4 else 0
+
+
+def ring_only_for_another(guid: str) -> tuple[list[str], list[str]]:
+    """Which mic the board told the effect to run on: (lines, causes). Another one than
+    `guid` (Windows gave the headset a new ID, and the board still names the old one): the
+    effect is loaded here, does nothing and writes no block, which looked like an effect
+    that never loads."""
+    from soundboard.mic import micring
+    try:
+        with open(ring_path(), "rb", buffering=0) as f:
+            only = _only_mic(f)
+    except OSError as e:
+        return [f"  the board's sounds are for: can't tell ({type(e).__name__})"], []
+    if not only:
+        return ["  the board's sounds are for: any mic"], []
+    if only == micring.mic_hash(guid):
+        return ["  the board's sounds are for: this mic"], []
+    return ["  the board's sounds are for: ANOTHER mic, so the effect stands down here"], \
+        ["effect-told-another-mic"]
+
+
+def _still_running(guid: str) -> bool:
+    """The effect's log says it was started on the mic `guid` and not stopped since, by the
+    audio engine that runs now. It writes nothing more then, however often the mic is
+    opened: one start serves every app."""
+    try:
+        with open(data_dir() / APO_LOG, "rb") as f:
+            f.seek(max(0, f.seek(0, os.SEEK_END) - LOG_TAIL))
+            lines = f.read().decode("utf-8", "replace").lower().splitlines()
+    except OSError:
+        return False
+    pid, mic, locked = "", "", 0   # (of the last process in the log)
+    for s in lines:
+        m = re.search(r"\bpid (\d+): (.*)", s)
+        if not m:
+            continue
+        if m.group(1) != pid or "dll loaded" in s:
+            pid, mic, locked = m.group(1), "", 0
+        if at := re.search(r"initialize: endpoint (\S+?),", s):
+            mic = at.group(1)
+        elif "lock: " in s and "unlock" not in s:
+            locked += mic == guid.lower()
+        elif m.group(2).endswith("unlock"):
+            locked = max(0, locked - 1)   # (which mic's isn't said: counted as this one's)
+    return locked > 0 and int(pid) in _audiodg_pids()
+
+
 def ring_lines() -> tuple[list[str], bool]:
     """What the running effect left in the ring file, which works with no log at all
     (micring's header: offset 80 its version, 72 its last block, 56 frames of clean mic):
@@ -658,13 +711,10 @@ def _worth_naming(path: str, windows: str) -> bool:
             or "apo" in low.rpartition("\\")[2])
 
 
-def _audiodg_files() -> tuple[list[str] | None, str]:
-    """The files loaded in the audio engine now, drivers' included but not Windows' own
-    (_worth_naming): (paths, why not). Needs admin; audiodg may also not be running with no
-    stream open."""
+def _audiodg_pids() -> list[int]:
+    """The audio engine's processes now."""
     from ctypes import wintypes
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    psapi = ctypes.WinDLL("psapi", use_last_error=True)
 
     class Entry(ctypes.Structure):   # PROCESSENTRY32W
         _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD),
@@ -676,7 +726,6 @@ def _audiodg_files() -> tuple[list[str] | None, str]:
     kernel.CloseHandle.argtypes = [wintypes.HANDLE]
     kernel.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(Entry)]
     kernel.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(Entry)]
-    kernel.OpenProcess.restype = wintypes.HANDLE
     snap = kernel.CreateToolhelp32Snapshot(2, 0)   # TH32CS_SNAPPROCESS
     pids = []
     e = Entry()
@@ -687,6 +736,19 @@ def _audiodg_files() -> tuple[list[str] | None, str]:
             pids.append(e.pid)
         ok = kernel.Process32NextW(snap, ctypes.byref(e))
     kernel.CloseHandle(snap)
+    return pids
+
+
+def _audiodg_files() -> tuple[list[str] | None, str]:
+    """The files loaded in the audio engine now, drivers' included but not Windows' own
+    (_worth_naming): (paths, why not). Needs admin; audiodg may also not be running with no
+    stream open."""
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    psapi = ctypes.WinDLL("psapi", use_last_error=True)
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    pids = _audiodg_pids()
     if not pids:
         return None, "audiodg isn't running"
     psapi.EnumProcessModulesEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
@@ -740,7 +802,9 @@ def mic_check_lines(guid: str, ours: bool = True) -> tuple[list[str], list[str]]
     files = seen.get("files")
     if files is None:
         lines.append(f"  audio engine's files: {seen.get('why') or 'not looked at'}")
-        if ours and got.get("opens") and not _heard_from_effect(began):
+        if ours and got.get("opens") and _still_running(guid):
+            lines.append("  the effect's log: started on this mic and not stopped since")
+        elif ours and got.get("opens") and not _heard_from_effect(began):
             # (no rights to look inside the audio engine) the mic opened, and the effect
             # wrote nothing and ran on nothing: the engine didn't load it, as the look as
             # SYSTEM says
@@ -818,6 +882,10 @@ def findings(guids: Sequence[str], code: int | None = None) -> list[str]:
         lines, found = _tried(mic_check_lines, g, ours_in(values) or _run_by_eapo(g))
         body += lines
         causes += found
+        lines, found = _tried(ring_only_for_another, g)
+        body += lines
+        if len(guids) == 1:   # (of several, all but one are meant to stand down)
+            causes += found
     if code == MIC_SHUT_UNDONE:
         causes = ["mic-wont-open-with-effect", *(c for c in causes if c not in _UNDONE)]
     causes = list(dict.fromkeys(causes)) or ["nothing-found"]
