@@ -43,6 +43,7 @@ import sys
 import threading
 import time
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 
 from soundboard import __version__
@@ -94,6 +95,9 @@ _CRASHED_STACK = re.compile(r"^(?:Current thread|Stack)[^\n]*\n((?:[ \t]+[^\n]*\
 _DLL = re.compile(r"^[A-Za-z0-9_.\-]{1,40}\.(?:dll|exe|pyd)$", re.I)
 _OFFSET = re.compile(r"^0x[0-9a-f]{1,16}$", re.I)
 _STUCK_WHERE = re.compile(r"^soundboard(?:/[a-z0-9_]+){0,2}/[a-z0-9_]+\.py:\d{1,6}$")
+# What Windows says the window hung on (an Application Hang's HangType), as we count it
+_HANG_TYPES = {"unknown", "cross-thread", "cross-process", "quiesce",
+               "top-level-window-is-idle"}
 _QUIT_STEP = re.compile(r"^[A-Za-z0-9_.\-]{1,40}$")
 
 
@@ -534,7 +538,8 @@ def parse_events(xml_text: str, pid: int) -> list[dict]:
         provider = ev.find("System/Provider")
         name = provider.get("Name", "") if provider is not None else ""
         if name == "Application Hang":
-            found.append({"kind": "not-responding", "code": "", "module": "", "offset": ""})
+            found.append({"kind": "not-responding", "code": "", "module": "", "offset": "",
+                          **_hang_details(ev)})
             continue
         # Application Error: app, version, stamp, module, module version, stamp, code,
         # offset…
@@ -544,6 +549,43 @@ def parse_events(xml_text: str, pid: int) -> list[dict]:
         found.append({"kind": "windows-error", "code": code_name(code), "module": module,
                       "offset": offset.lower()})
     return found
+
+
+def _hang_details(ev: ET.Element) -> dict:
+    """What an Application Hang says besides its process, as far as it does: `hang_type`,
+    its HangType (what the window waited for) as one of our own words, never Windows'
+    text; `at`, when Windows wrote it (epoch seconds)."""
+    out: dict = {}
+    said = next(((d.text or "").strip() for d in ev.iter("Data")
+                 if d.get("Name") == "HangType"), "")
+    if slug := re.sub(r"[^a-z0-9]+", "-", said.lower()).strip("-"):
+        out["hang_type"] = slug if slug in _HANG_TYPES else "other"
+    made = ev.find("System/TimeCreated")
+    if made is not None:
+        try:
+            out["at"] = datetime.fromisoformat(made.get("SystemTime", "")).timestamp()
+        except ValueError:
+            pass
+    return out
+
+
+def hang_attrs(state: dict, events: list[dict]) -> dict:
+    """What Windows' hang event adds: what the window hung on (`hang_type`), and how long
+    the app hadn't checked in by then (`silent_s`). The check-in is a thread of its own:
+    well over HEARTBEAT_S means the whole app stood still (Python's lock was kept, or
+    the PC slept), less that only the window did."""
+    ev = next((e for e in events if e["kind"] == "not-responding"), None)
+    if ev is None:
+        return {}
+    out: dict = {}
+    if ev.get("hang_type"):
+        out["hang_type"] = ev["hang_type"]
+    try:
+        if ev.get("at") and float(state["alive"]) > 0:
+            out["silent_s"] = max(0, round(ev["at"] - float(state["alive"])))
+    except (KeyError, TypeError, ValueError):
+        pass
+    return out
 
 
 def code_name(code: str) -> str:
@@ -701,6 +743,8 @@ def report_text(state: dict, native: str, events: list[dict], kind: str, tag: st
         lines.append(f"Window stuck at: {where}")
     if step := _safe_quit_step(state):
         lines.append(f"Closing step: {step}")
+    if hang := hang_attrs(state, events):
+        lines.append("Hang:     " + ", ".join(f"{k} {v}" for k, v in hang.items()))
     lines += ["", _plain(kind)]
     for ev in events:
         at = f"+{ev['offset']}" if ev.get("offset") else ""
@@ -746,6 +790,7 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
                        if ev["kind"] == "windows-error" and ev.get("offset")), "")
         if offset and _OFFSET.match(offset):
             attrs["offset"] = offset.lower()
+    attrs.update(hang_attrs(state, events))
     attrs.update(qt_fatal_attrs(state))
     attrs.update(screen_attrs(state))
     try:   # how long it ran (to its last heartbeat): crashed on start, or hours in?

@@ -152,14 +152,16 @@ class HangWatch(QObject):
             ui = traceback.extract_stack(frame, limit=MAX_FRAMES) if frame else None
             stack = "".join(ui.format()) if ui else "(no stack)"
             calling = called_name(frame) if frame else ""
-            if calling in FILE_DIALOGS:
-                log.info("the window waited %.0f s on Windows' file window", stuck)
-                continue
-            try:
-                from soundboard.core import exitwatch
+            try:   # before the file window's way out: closed while stuck in it, the next
+                from soundboard.core import exitwatch   # start's report says where it was
                 exitwatch.note_stuck(_own_where(ui), stuck)
             except Exception:  # noqa: BLE001 - extra detail for exitwatch only
                 pass
+            if calling in FILE_DIALOGS:
+                log.info("the window waited %.0f s on Windows' file window", stuck)
+                self._wait_end(since, None)
+                woke, cpu = self._clock(), time.process_time()
+                continue
             if frame and calling in EXECS and frame.f_code.co_name != "main":   # (not app.exec)
                 stack += f"\n{IN_DIALOG_NOTE}\n"
             if held:
@@ -185,15 +187,16 @@ class HangWatch(QObject):
             self.saved = applog.save_freeze(stuck, stack + self._others(frames, cpu,
                                                                         self.waiting))
             self.reports += 1           # last: a report counts once it's logged and saved
-            self._wait_end(since)
+            self._wait_end(since, self.saved)
             woke, cpu = self._clock(), time.process_time()
 
-    def _wait_end(self, since: float):
-        """Once the window beats again, note in the report how long it was stuck."""
+    def _wait_end(self, since: float, saved):
+        """Once the window beats again, note in the report (`saved`, if this freeze has
+        one) how long it was stuck."""
         while not self._stop.wait(min(1.0, self.hang_s / 4)):
             if self.beat != since:
                 from soundboard.core import applog, exitwatch
-                applog.note_freeze_end(self.saved, self.beat - since)
+                applog.note_freeze_end(saved, self.beat - since)
                 try:
                     exitwatch.note_unstuck()
                 except Exception:  # noqa: BLE001 - extra detail for exitwatch only

@@ -840,11 +840,31 @@ def is_down(vk: int) -> bool:
 
 
 QUNS_RUNNING_D3D_FULL_SCREEN = 3
+FULLSCREEN_WAIT_S = 0.5
+_fullscreen_ask: threading.Thread | None = None   # the last question, maybe unanswered
 
 
 def exclusive_fullscreen() -> bool:
     """True while a game owns the screen in exclusive (D3D) fullscreen, where no
-    other window can be drawn on top of it. Borderless 'fullscreen' reports False."""
+    other window can be drawn on top of it. Borderless 'fullscreen' reports False.
+
+    The answer comes from Windows' shell, which can take seconds on a busy PC, and the
+    window asks as the overlay opens: waited for FULLSCREEN_WAIT_S at most, then False."""
+    global _fullscreen_ask
+    if _fullscreen_ask is not None and _fullscreen_ask.is_alive():
+        return False   # still waiting for the last one: don't pile up more
+    answer: list[bool] = []
+    _fullscreen_ask = threading.Thread(target=lambda: answer.append(_ask_fullscreen()),
+                                       name="fullscreen-ask", daemon=True)
+    _fullscreen_ask.start()
+    _fullscreen_ask.join(FULLSCREEN_WAIT_S)
+    if not answer:
+        log.info("Windows didn't say in time if a game is in exclusive fullscreen")
+        return False
+    return answer[0]
+
+
+def _ask_fullscreen() -> bool:
     state = ctypes.c_int(0)
     try:
         hr = ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(state))

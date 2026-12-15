@@ -659,3 +659,44 @@ def test_a_qt_fatal_names_our_line_in_the_built_app(monkeypatch):
         "frames": exitwatch._own_frames()}})
     assert attrs["qt_where"] == "soundboard/ui/window/windowtoasts.py:12"
     assert attrs["qt_fatal"] == "cannot-create-window-no-screens-available"
+
+
+def _hang_event(hang_type: str, when: str) -> str:
+    """An Application Hang as wevtutil prints it on Windows 11: named fields, hex pid."""
+    return ("<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System>"
+            "<Provider Name='Application Hang' Guid='{c631c3dc-c676-59e4-2db3-5c0af00f9675}'/>"
+            f"<EventID>1002</EventID><TimeCreated SystemTime='{when}'/></System><EventData>"
+            "<Data Name='AppName'>OnionBoard.exe</Data><Data Name='AppVersion'>2.13.0.0</Data>"
+            "<Data Name='ProcessId'>0x1f40</Data><Data Name='TerminationTime'>4294967295</Data>"
+            f"<Data Name='HangType'>{hang_type}</Data></EventData></Event>")
+
+
+@pytest.mark.parametrize("said, want", [
+    ("Cross-thread", "cross-thread"), ("Unknown", "unknown"),
+    ("Top level window is idle", "top-level-window-is-idle"),
+    ("C:\\somebody\\else", "other"), ("", None)])
+def test_a_not_responding_exit_says_what_hung_and_if_the_whole_app_did(
+        app_dir, monkeypatch, said, want):
+    """Hangs came in with nothing but "not-responding". Windows' event also has the kind
+    of hang, and its time against our last heartbeat tells a stuck window from an app
+    standing still."""
+    events = exitwatch.parse_events(_hang_event(said, "2026-01-02T03:04:05.1234567Z"), 0x1F40)
+    monkeypatch.setattr(exitwatch, "windows_events", lambda pid: events)
+    monkeypatch.setattr(exitwatch, "boot_time", lambda: 0.0)
+    event_at = 1767323045.0
+    state = {"pid": 0x1F40, "started": event_at - 400, "alive": event_at - 95, "stuck_s": 0}
+    event, path = exitwatch.check_last(app_dir, state, "", {"name": "unclean_exit"})
+    assert event is not None and path is not None
+    assert event["attrs"]["why"] == "not-responding"
+    assert event["attrs"]["silent_s"] == 95
+    assert event["attrs"].get("hang_type") == want
+    assert "silent_s 95" in path.read_text(encoding="utf-8")
+    assert "somebody" not in json.dumps(event)
+
+
+def test_a_hang_event_without_its_time_or_kind_still_counts():
+    """Older Windows: unnamed fields only."""
+    ev = [{"kind": "not-responding", "code": "", "module": "", "offset": ""}]
+    assert exitwatch.hang_attrs({"alive": 100.0}, ev) == {}
+    assert exitwatch.hang_attrs({}, [{**ev[0], "at": 50.0}]) == {}
+    assert exitwatch.hang_attrs({"alive": 100.0}, []) == {}
