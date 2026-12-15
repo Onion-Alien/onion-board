@@ -1021,6 +1021,7 @@ def _why_words(why: str, failure: net.RelayFailure | None) -> str:
             return failure.text.rstrip(".。")
         return _("couldn't connect to {host}: check your internet, or set a proxy in "
                  "Settings > Connection", host=failure.host)
+    why = why.removeprefix("ensurepip-")   # (_pip_by_hand: the same reasons)
     if why in ("proxy", "network"):
         return _("the connection dropped: check your internet")
     if why in ("cert", "ssl"):

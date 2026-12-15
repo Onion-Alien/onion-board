@@ -733,3 +733,9 @@ def test_a_venv_that_got_no_pip_says_why(tmp_path, monkeypatch, counted, printed
     assert ran == [["-m", "venv"]] * modules.STEP_TRIES + [["-m", "ensurepip"]]
     assert counted == ([("addon-step", "live-voice", "venv", why)] if why else [])
     assert why is None or usage._DETAIL.fullmatch(why)
+
+
+@pytest.mark.parametrize("why", ["denied", "disk", "network"])
+def test_a_venv_without_pip_gets_the_same_words_as_any_step(why):
+    assert modules._why_words(f"ensurepip-{why}", None) == modules._why_words(why, None) != ""
+    assert modules._why_words("ensurepip-exit-3", None) == ""
