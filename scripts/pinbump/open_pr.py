@@ -41,7 +41,9 @@ def main(folder: str) -> int:
             continue
         common.git("switch", "--detach", start)   # each branch from the commit checked out
         for f in files:
-            (common.ROOT / f).write_bytes((b / "files" / f).read_bytes())
+            # edited on a Windows runner, whose checkout has CRLF: the repo's files are LF
+            (common.ROOT / f).write_bytes(
+                (b / "files" / f).read_bytes().replace(b"\r\n", b"\n"))
         common.open_pr(name, version, [common.ROOT / f for f in files], str(pr["title"]),
                        str(pr["body"]))
     return failed
