@@ -5898,5 +5898,9 @@
   "Open Audio": "Apri Audio",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Impostazioni → Archiviazione può spostare i tuoi suoni su un altro disco o in una cartella sincronizzata, divisi in cartelle o tutti in una.",
   "Preview a sound before others hear it": "Ascolta un suono prima che lo sentano gli altri",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Fai clic destro su un suono e apri Audio per dargli un volume tutto suo per te e per gli altri, oppure scegli Ascolta in privato prima di riprodurlo in chiamata."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Fai clic destro su un suono e apri Audio per dargli un volume tutto suo per te e per gli altri, oppure scegli Ascolta in privato prima di riprodurlo in chiamata.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Invece di una copia, la modifica sostituisce il file del suono con un MP3 e il pad lo riproduce senza effetti. Il vecchio file va nel Cestino.",
+  "Save over the original as MP3": "Salva sopra l'originale come MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Salvato sopra “{name}” come MP3. Il vecchio file è nel Cestino.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows non ha spostato il vecchio file nel Cestino, quindi non è stato sostituito."
 }

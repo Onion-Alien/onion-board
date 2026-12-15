@@ -165,8 +165,11 @@ def _secs(v) -> float:
     return float(v)
 
 
+COVERS = 40   # the covers a share can pick: assets/art/store-1.png to store-40.png
+
+
 def cover_id(value) -> int:
-    return value if type(value) is int and 1 <= value <= 10 else 0
+    return value if type(value) is int and 1 <= value <= COVERS else 0
 
 
 def parse(raw) -> tuple[list[Sound], bool]:

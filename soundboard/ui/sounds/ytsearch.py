@@ -140,6 +140,7 @@ class SearchResults(RoundedFrame):
     actions (fill_site_menu: the search button's menu) pick where the search goes and
     re-run it there; source_changed(key) says which one it is now."""
     play = Signal(object)
+    preview = Signal(object)   # a card's Preview: to your headphones only
     add = Signal(object)
     add_all = Signal(list)   # several pasted links' cards: Add all (their results)
     closed = Signal()
@@ -645,7 +646,11 @@ class SearchResults(RoundedFrame):
             self.search(self.query)
 
     def mark(self, url: str, kind: str, ok: bool | None = None):
-        """A row's Play / Add: busy (ok None) while its audio is fetched, then done."""
+        """A row's Play / Preview / Add: busy (ok None) while its audio is fetched, then
+        done. The link bar fetches a Preview as a Play: its "play" ends the Preview."""
+        if (ok is not None and kind == "play"
+                and {"preview"} == self._fetching.get(url, set()) & {"play", "preview"}):
+            kind = "preview"
         if ok is None:
             self._fetching.setdefault(url, set()).add(kind)
         elif url in self._fetching:
@@ -661,6 +666,11 @@ class SearchResults(RoundedFrame):
         if self.links and kind == "add":   # Add all counts what's left
             self._links_heading()
 
+    def show_preview(self, url: str):
+        """`url`'s Preview is playing to your headphones (url "": none is)."""
+        for r in self._rows:
+            r.set_previewing(bool(url) and r.result.url == url)
+
     def show_now(self, url: str, now: str):
         """The player has `url` loaded ("playing" / "paused"), or nothing from here
         (url ""): its card says so."""
@@ -669,6 +679,8 @@ class SearchResults(RoundedFrame):
 
     def queued(self, url: str, kind: str):
         """The link bar runs one download at a time: this pick waits its turn."""
+        if kind == "play" and "preview" in self._fetching.get(url, ()):
+            kind = "preview"
         for r in self._rows:
             if r.result.url == url:
                 r.set_queued(kind)
@@ -865,6 +877,7 @@ class SearchResults(RoundedFrame):
             one = bool(self.link) and not self.links   # not a playlist's
             row = ResultRow(r, wide=one)
             row.play.connect(self._row_play)
+            row.preview.connect(self.preview.emit)
             row.add.connect(self._row_add)
             if one:   # one video: one big card, not a grid of one
                 row.setMaximumWidth(LINK_CARD_MAX_W)

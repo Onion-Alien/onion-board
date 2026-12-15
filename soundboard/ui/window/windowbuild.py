@@ -473,6 +473,8 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.mini_download_bar.stop_all_requested.connect(mw.linkbar.cancel_all)
         for b in (mw.download_bar, mw.mini_download_bar):
             b.thumb_lookup = mw.ytresults.thumb_for   # (typed in downloadbar.py)
+            b.only_me = mw.linkbar.is_preview
+            mw.linkbar.preview_changed.connect(b.preview_changed)
             b.sound_for = mw._added_sound
         mw.download_bar.play_sound.connect(mw.playctl.play)
         mw.download_bar.show_sound.connect(mw._show_sound)

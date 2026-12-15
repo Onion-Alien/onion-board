@@ -205,7 +205,12 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         head.addWidget(tab_head)
         # My voice combos: under the tabs, so it's there whichever part is showing
         self.setups = voicesetups.Store()   # (its bar is placed once the panels are made)
-        outer.addWidget(scroll, 1)
+        from soundboard.ui.voice.voicedrawer import VoiceDrawer
+        self.drawer = VoiceDrawer(self)
+        body = QHBoxLayout()
+        body.addWidget(scroll, 1)
+        body.addWidget(self.drawer)
+        outer.addLayout(body, 1)
 
         # the voice changer. It always starts off (the voice you picked is kept):
         # left on from last time, it changed your mic the moment the app opened.
@@ -250,6 +255,9 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         self.ai_edit: aivoicefx.AiVoiceFx | None = None   # made the first time it opens
         self._ai_test_off = False      # Test voice started it: it goes off when that ends
         self._ai_test_paused = False   # ...and it was paused from its bar before that
+        self.fx.bar.tune.connect(lambda key: self.drawer.reveal(key, False))
+        self.ai.bar.tune.connect(lambda key: self.drawer.reveal(key, True))
+        self.ai._tab_group.buttonClicked.connect(self.drawer.dismiss)
         self.ai.edit_wanted.connect(self._edit_ai_voice)
         self.ai.voice_pictured.connect(self._ai_pictured)
         self._apply_ai_fx()

@@ -34,7 +34,7 @@ class KeysPage(Page):
                               _("With this on, a hotkey still does its normal job too: press F1 "
                                 "in a game and the game gets F1 while your sound plays. Off: "
                                 "only Onion Board gets the key, so a hotkey on W stops you "
-                                "walking."), icon="gamepad")
+                                "walking."), icon="gamepad", details=True)
         share = QCheckBox(_("Games get the key too"))
         share.setChecked(self.mw.cfg.hotkeys_share)
         share.toggled.connect(self.mw.hkctl.set_share_hotkeys)
@@ -66,7 +66,7 @@ class KeysPage(Page):
                                 "category (one beep per place along, a low one for All), turns "
                                 "your mic, the voice changer or the hotkeys on (rising) or off "
                                 "(falling), changes the volume, or records or saves a clip."),
-                              icon="volume")
+                              icon="volume", details=True)
         cue = QCheckBox(_("Play hotkey beeps"))
         cue.setChecked(self.mw.cfg.cue_sounds)
         cue.toggled.connect(lambda b: self.mw.set_option("cue_sounds", b))
@@ -140,7 +140,8 @@ class KeysPage(Page):
         card, cv = self._card(_("Open it"),
                               _("Press the hotkey in a game and your sounds appear on top of it. "
                                 "The game keeps your keyboard and mouse, and the overlay's keys "
-                                "go back to the game the moment it closes."), icon="keyboard")
+                                "go back to the game the moment it closes."), icon="keyboard",
+                              details=True)
         self._hk_row(cv, "overlay_hotkey", _("Overlay hotkey"), "")
         test = QPushButton(_("Open overlay"))
         test.setToolTip(_("Opens it now, the same as the hotkey: pick a sound with its keys or a "
@@ -150,7 +151,7 @@ class KeysPage(Page):
         row.addWidget(self._ov_combo("mode", ovl.MODES, s.mode, _("Open it")))
         row.addWidget(test)   # as wide as its words (it ran to the card's edge)
         cv.addLayout(row)
-        v.addWidget(card)
+        open_card = card
 
         card, cv = self._card(_("Pick sounds"),
                               _("Nine tiles a page, in the same order as your pads. Drag pads "
@@ -171,13 +172,14 @@ class KeysPage(Page):
         toggle_only = widget_at(row, 1)
         assert toggle_only is not None
         self.dlg.ov_toggle_only = (after, toggle_only)
-        v.addWidget(card)
+        w.pair(v, open_card, card)
 
         card, cv = self._card(_("Where and how it looks"),
                               _("Or just drag it: grab any empty part of the overlay (its title, "
                                 "its edges) and drop it anywhere, on any monitor. It opens there "
                                 "from then on. Show preview only shows how it looks: open the "
-                                "overlay with its hotkey to try it or move it."), icon="eye")
+                                "overlay with its hotkey to try it or move it."), icon="eye",
+                              details=True)
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.addWidget(QLabel(_("Monitor")), 0, 0)

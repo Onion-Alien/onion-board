@@ -171,6 +171,7 @@ class StoragePage(Page):
 
         # ---- how much room it takes now
         folder = icon_button("folder", _("Open folder"), hover=False)
+        folder.setFixedSize(24, 24)   # (no taller than its heading)
         folder.clicked.connect(self._open_folder)
         card, cv = self._card(_("Your sound library"), icon="archive", end=(folder,))
         top = QHBoxLayout()
@@ -188,7 +189,7 @@ class StoragePage(Page):
         d.storage_note.setObjectName("hint")
         d.storage_note.setWordWrap(True)
         cv.addWidget(d.storage_note)
-        v.addWidget(card)
+        used_card = card
 
         # ---- the limit
         card, cv = self._card(_("Space limit"), icon="sliders")
@@ -199,7 +200,7 @@ class StoragePage(Page):
         d.storage_limit_hint.setObjectName("hint")
         d.storage_limit_hint.setWordWrap(True)
         cv.addWidget(d.storage_limit_hint)
-        v.addWidget(card)
+        w.pair(v, used_card, card)
 
         # ---- how new sounds are saved
         save_hint = _("Downloads and recordings are saved at this quality. Original keeps "
@@ -247,6 +248,18 @@ class StoragePage(Page):
             _("Save trims and effects as a new WAV next to the original. "
               "The original stays unchanged."),
             self.mw.cfg.save_edits_on_disk, self._save_edits_changed)
+        # under it, and only with it on: the edit replaces the file instead
+        d.save_edits_over_box = QWidget()
+        sub = QVBoxLayout(d.save_edits_over_box)
+        sub.setContentsMargins(26, 0, 0, 0)
+        sub.setSpacing(4)
+        d.save_edits_over_original = self._option(
+            sub, _("Save over the original as MP3"),
+            _("Instead of a copy, the edit replaces the sound's file as an MP3 and the "
+              "pad plays it with no effects on. The old file goes to the Recycle Bin."),
+            self.mw.cfg.save_edits_over_original, self._save_over_changed)
+        d.save_edits_over_box.setEnabled(self.mw.cfg.save_edits_on_disk)
+        cv.addWidget(d.save_edits_over_box)
         v.addWidget(card)
 
         # ---- where the library keeps its files
@@ -637,6 +650,8 @@ class StoragePage(Page):
             d.storage_song.setText(quality.song_words(q))
             d.copy_local_sounds.setChecked(cfg.copy_local_sounds)
             d.save_edits_on_disk.setChecked(cfg.save_edits_on_disk)
+            d.save_edits_over_original.setChecked(cfg.save_edits_over_original)
+            d.save_edits_over_box.setEnabled(cfg.save_edits_on_disk)
             (d.organize_by_source if cfg.organize_by_source else d.organize_flat
              ).setChecked(True)
             for n, b in d.own_folders.items():
@@ -651,6 +666,11 @@ class StoragePage(Page):
         if not self._syncing:
             self.mw.set_option("asked_save_edits", True)
             self.mw.set_option("save_edits_on_disk", on)
+        self.dlg.save_edits_over_box.setEnabled(on)
+
+    def _save_over_changed(self, on: bool):
+        if not self._syncing:
+            self.mw.set_option("save_edits_over_original", on)
 
     def _set_limit(self, gb: int) -> None:
         if self._syncing:

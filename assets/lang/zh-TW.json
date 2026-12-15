@@ -5781,5 +5781,9 @@
   "Open Audio": "開啟音訊",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "設定 → 儲存空間 可以把你的音效移到另一顆硬碟或同步資料夾，依資料夾分類或全部放在一起。",
   "Preview a sound before others hear it": "在別人聽到之前先試聽",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "右鍵點選音效並開啟 音訊，可以分別設定你自己和其他人聽到的音量，或在放進通話前選 僅自己試聽。"
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "右鍵點選音效並開啟 音訊，可以分別設定你自己和其他人聽到的音量，或在放進通話前選 僅自己試聽。",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "不另存副本，而是用 MP3 取代聲音的檔案，按鍵播放時不再加效果。舊檔案會移到資源回收筒。",
+  "Save over the original as MP3": "以 MP3 覆寫原始檔",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "已用 MP3 覆寫「{name}」。舊檔案在資源回收筒裡。",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows 沒能把舊檔案移到資源回收筒，所以沒有取代。"
 }

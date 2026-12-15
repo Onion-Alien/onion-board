@@ -5781,5 +5781,9 @@
   "Open Audio": "Buka Audio",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Tetapan → Storan boleh memindahkan bunyi anda ke pemacu lain atau folder yang disegerakkan, diisih ke dalam folder atau semua dalam satu.",
   "Preview a sound before others hear it": "Dengar bunyi sebelum orang lain mendengarnya",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klik kanan bunyi dan buka Audio untuk memberinya kelantangan sendiri untuk anda dan untuk orang lain, atau pilih Dengar sendiri sebelum memainkannya dalam panggilan."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "Klik kanan bunyi dan buka Audio untuk memberinya kelantangan sendiri untuk anda dan untuk orang lain, atau pilih Dengar sendiri sebelum memainkannya dalam panggilan.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Daripada salinan, suntingan menggantikan fail bunyi sebagai MP3 dan pad memainkannya tanpa kesan. Fail lama pergi ke Tong Kitar Semula.",
+  "Save over the original as MP3": "Simpan atas fail asal sebagai MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Disimpan atas “{name}” sebagai MP3. Fail lama ada dalam Tong Kitar Semula.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows tidak memindahkan fail lama ke Tong Kitar Semula, jadi ia tidak diganti."
 }

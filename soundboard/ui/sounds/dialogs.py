@@ -32,6 +32,7 @@ from soundboard.ui.kit import busy, fit, icons
 from soundboard.ui.kit.panel import (EqPanel, hint_label, icon_button, section_label)
 from soundboard.ui.kit.layouts import take_out
 from soundboard.ui.kit.panellayouts import Flow
+from soundboard.ui.kit.restyled import measured
 from soundboard.ui.sounds.editadvanced import AdvancedView, ModeSwitch
 from soundboard.ui.sounds.editsummary import Summary
 from soundboard.ui.sounds.soundpanel import SoundPanel, name_of, popup_slider, preset_name
@@ -1428,11 +1429,6 @@ class EditDialog(EditDialogParts, QDialog):
         keep_line = self.fx_note.sizePolicy()
         keep_line.setRetainSizeWhenHidden(True)
         self.fx_note.setSizePolicy(keep_line)
-        # (and never squeezed under one line, so showing it can't change its height)
-        self.fx_note.ensurePolished()
-        self.fx_note.setText("Ag")
-        self.fx_note.setMinimumHeight(self.fx_note.sizeHint().height())
-        self.fx_note.setText("")
         lay.addWidget(self.fx_note)
         # while the playing sound is made again with the changed effects (show_live)
         self.live_bar = QProgressBar()
@@ -1441,8 +1437,14 @@ class EditDialog(EditDialogParts, QDialog):
         self.live_bar.setTextVisible(False)
         self.live_bar.setFixedHeight(4)
         self.live_bar.setAccessibleName(_("Applying to the playing sound"))
+        # its line is kept too: dragging the trim of a playing sound shows and hides it
+        # again and again, and the waveform jumped under the pointer each time
+        keep_line = self.live_bar.sizePolicy()
+        keep_line.setRetainSizeWhenHidden(True)
+        self.live_bar.setSizePolicy(keep_line)
         self.live_bar.hide()
         lay.addWidget(self.live_bar)
+        measured(self.fx_note, self._note_room)
         self.effects.changed.connect(self._fx_note)
         self.effects.changed.connect(self._tune_bun)
         self._tune_bun()
@@ -1876,6 +1878,7 @@ class EditDialog(EditDialogParts, QDialog):
         try:   # (nothing in a Qt override may raise)
             if self.adv is not None and self.advanced():
                 self.adv.set_wide(self.adv.fits(self.width()))
+            self._note_room()
         except Exception:  # noqa: BLE001
             log.debug("Advanced re-layout failed", exc_info=True)
 

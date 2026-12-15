@@ -167,5 +167,5 @@ def test_speakers_rescan_sits_right_after_its_title(window, qapp):  # noqa: F811
     ref = next(b for b in title.parentWidget().findChildren(QPushButton)
                if b.accessibleName() == "Re-scan devices")
     process_events(qapp, lambda: title.width() > 0 and ref.x() > 0, 2)
-    assert not title.wordWrap()
+    assert title.height() < 2 * title.fontMetrics().height()
     assert 0 <= ref.x() - title.geometry().right() <= 16

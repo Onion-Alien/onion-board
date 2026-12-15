@@ -40,6 +40,7 @@ from soundboard.i18n import _
 log = logging.getLogger(__name__)
 
 PLAY_ID = "__link__"   # the engine voice of Play once
+PREVIEW_ID = "__link__:preview"   # ...and of Preview: your headphones only
 MAX_QUEUED = 30        # Adds of other links waiting their turn (Plays always queue)
 
 
@@ -65,6 +66,7 @@ class LinkBar(QFrame):
     download_started = Signal(str, str, str, float)  # (url, title, kind, seconds)
     queue_updated = Signal(list)      # the picks waiting their turn: [{url, title, kind}]
     up_next_changed = Signal(list)    # downloaded Plays waiting for the one playing: [title]
+    preview_changed = Signal(str)     # this link's Play is a Preview now, or isn't any more
     queued = Signal(str, str)         # (url, "add" | "play"): a pick now waits its turn
     already_have = Signal(str)        # an Add's fingerprint: it's in the library already
 
@@ -95,6 +97,8 @@ class LinkBar(QFrame):
         # (url, int16 audio, gain) of the last add: Play after it is instant. Dropped with
         # the link, like _got: a 15-minute song is ~170 MB
         self._kept = None
+        self._preview_urls: set[str] = set()   # Plays that are Previews (preview_once)
+        self.previewing = ""          # the link whose Preview is playing
         self._queued = ""             # "add" / "play" asked for while another download ran
         # ...on that running link (url, title, seconds): another card clicked or a search
         # typed meanwhile doesn't drop it, it runs once that download is over
@@ -267,6 +271,31 @@ class LinkBar(QFrame):
     def play_once(self) -> bool:
         if not self.url:
             return False
+        self._set_preview(self.url, False)
+        return self._fetch_play()
+
+    def preview_once(self) -> bool:
+        """Play it to your headphones only, so you can hear it before you Play or Add
+        it. It downloads like Play; pressed again while it plays, it stops."""
+        if not self.url:
+            return False
+        self._set_preview(self.url, True)
+        return self._fetch_play()
+
+    def is_preview(self, url: str) -> bool:
+        """This link's Play, loading or waiting its turn, is a Preview."""
+        return url in self._preview_urls
+
+    def _set_preview(self, url: str, on: bool):
+        if on != self.is_preview(url):
+            (self._preview_urls.add if on else self._preview_urls.discard)(url)
+            self.preview_changed.emit(url)
+
+    def stop_preview(self):
+        self.engine.stop(PREVIEW_ID)
+        self.previewing = ""
+
+    def _fetch_play(self) -> bool:
         # If already downloading this exact sound for play, don't restart
         if self._busy == "play" and self._busy_url == self.url:
             return True
@@ -498,6 +527,9 @@ class LinkBar(QFrame):
         title = self.title if title is None else title
         gain = gain if self.cfg.level_volumes else 1.0
         url = url or self.url
+        if url in self._preview_urls:   # a Preview: to you, now, never queued after a Play
+            self._preview_urls.discard(url)
+            return self._start_preview(data, gain, title, url)
         if url == self._now:   # (play_now) it takes the player's place at once
             solo, self._now, self._now_solo = self._now_solo, "", False
             return self._start_playing(data, gain, title, url, solo)
@@ -562,6 +594,15 @@ class LinkBar(QFrame):
         elif i < len(self._up_next):
             del self._up_next[i]
         self.up_next_changed.emit(self.up_next())
+
+    def _start_preview(self, data, gain: float, title: str, url: str) -> bool:
+        v = self.engine.play(PREVIEW_ID, data, gain, mode="restart", preview=True)
+        if v is None:
+            busy.toast(self, html.escape(_("No audio device is open, pick one in Setup.")),
+                       "warn")
+            return False
+        self.previewing = url   # its card's button turns into Stop (tickcontrol)
+        return True
 
     def _start_playing(self, data, gain: float, title: str, url: str,
                        solo: bool = False) -> bool:
@@ -848,13 +889,14 @@ class LinkBar(QFrame):
     def _next(self):
         """The download finished or was cancelled: start what's waiting. The same
         link's other action first (Play after Add needs no download), then the other
-        links' picks in the order they were clicked."""
+        links' picks in the order they were clicked. A Preview that waited stays one
+        (_fetch_play, not play_once): it must never go out to others."""
         if self._queued and not self._busy:
             queued, self._queued = self._queued, ""
             url, title, secs = self._queued_pick
             if url != self.url:   # another card was picked meanwhile
                 self.open(url, title, secs)
-            self.add() if queued == "add" else self.play_once()
+            self.add() if queued == "add" else self._fetch_play()
         while self._queue_list and not self._busy:
             q = self._queue_list.pop(0)
             self.queue_updated.emit(list(self._queue_list))
@@ -864,8 +906,8 @@ class LinkBar(QFrame):
                     if self._busy == "add" and self._busy_url == q["url"]:
                         self._queue_same("play")
                     else:   # already in the library (add() was instant): still play it
-                        self.play_once()
+                        self._fetch_play()
                 else:
                     self.done.emit(q["url"], "play", False)
             else:
-                self.add() if q["kind"] == "add" else self.play_once()
+                self.add() if q["kind"] == "add" else self._fetch_play()

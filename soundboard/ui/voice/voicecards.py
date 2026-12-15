@@ -170,6 +170,8 @@ class VoiceCards(_Panel):
         """Show one card, its tab pressed. `asked`: a click, so it's remembered."""
         if key not in self._cards:
             return
+        if self._tab != key:
+            self.drawer.dismiss()
         self._tab = key
         for k, f in self._cards.items():
             f.setVisible(k == key)

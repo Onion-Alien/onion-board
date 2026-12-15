@@ -5898,5 +5898,9 @@
   "Open Audio": "Buksan ang Audio",
   "Settings → Storage can move your sounds to another drive or a synced folder, sorted into folders or all in one.": "Kaya ng Settings → Storage na ilipat ang mga sound mo sa ibang drive o sa naka-sync na folder, nakaayos sa mga folder o lahat sa iisa.",
   "Preview a sound before others hear it": "Pakinggan muna ang sound bago marinig ng iba",
-  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "I-right-click ang sound at buksan ang Audio para bigyan ito ng sariling lakas para sa iyo at para sa iba, o piliin ang Pakinggan nang pribado bago mo ito patugtugin sa tawag."
+  "Right-click a sound and open Audio to give it its own volume for you and for everyone else, or pick Preview privately before you play it into a call.": "I-right-click ang sound at buksan ang Audio para bigyan ito ng sariling lakas para sa iyo at para sa iba, o piliin ang Pakinggan nang pribado bago mo ito patugtugin sa tawag.",
+  "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Sa halip na kopya, papalitan ng edit ang file ng sound bilang MP3 at ipe-play ito ng pad nang walang effects. Mapupunta sa Recycle Bin ang lumang file.",
+  "Save over the original as MP3": "I-save sa ibabaw ng orihinal bilang MP3",
+  "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Na-save sa ibabaw ng “{name}” bilang MP3. Nasa Recycle Bin ang lumang file.",
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Hindi nailipat ng Windows ang lumang file sa Recycle Bin, kaya hindi ito napalitan."
 }

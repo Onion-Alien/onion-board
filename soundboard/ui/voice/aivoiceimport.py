@@ -382,7 +382,8 @@ class ImportSection(SourceSection):
         w = (self.width() - (self._cols - 1) * TILE_GAP) // self._cols
         least = DETAIL_MIN_W if self.panel._detailed else TILE_MIN_W
         for b in (*self._cards, self.add_tile):
-            b.setFixedWidth(max(w, least))
+            b.setMinimumWidth(least)
+            b.setMaximumWidth(max(w, least))
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
