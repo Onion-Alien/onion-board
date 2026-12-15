@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows flyttede ikke den gamle fil til Papirkurven, så den blev ikke erstattet.",
   "saving…": "gemmer…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” er ved at blive gemt. Prøv igen om lidt.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” blev ikke overskrevet: et andet program bruger filen. Luk det program, og tryk så på Gem i Redigér lyd igen. Din redigering afspilles stadig."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” blev ikke overskrevet: et andet program bruger filen. Luk det program, og tryk så på Gem i Redigér lyd igen. Din redigering afspilles stadig.",
+  "Less memory, fewer crashes": "Mindre hukommelse, færre nedbrud",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board giver hukommelse tilbage, når du lukker ting, og flere nedbrud og fejl i mikrofonopsætningen er rettet.",
+  "Preview before you add, and a lighter app": "Lyt før du tilføjer, og en lettere app",
+  "Preview search results": "Forhåndsvis søgeresultater",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Indstillinger, der hører sammen, står sammen, og Afsnit springer direkte til en overskrift på en lang side.",
+  "Settings are easier to get around": "Nemmere at finde rundt i indstillingerne",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Lyde, du finder i søgningen, har en Forhåndsvis-knap: kun du hører dem, før du afspiller eller tilføjer lyden."
 }

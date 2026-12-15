@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Hindi nailipat ng Windows ang lumang file sa Recycle Bin, kaya hindi ito napalitan.",
   "saving…": "sine-save…",
   "“{name}” is being saved. Try again in a moment.": "Sine-save pa ang “{name}”. Subukan ulit maya-maya.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Hindi na-save sa ibabaw ng “{name}”: ginagamit ng ibang program ang file nito. Isara ang program na iyon, tapos pindutin ulit ang I-save sa I-edit ang sound. Tumutugtog pa rin ang edit mo."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Hindi na-save sa ibabaw ng “{name}”: ginagamit ng ibang program ang file nito. Isara ang program na iyon, tapos pindutin ulit ang I-save sa I-edit ang sound. Tumutugtog pa rin ang edit mo.",
+  "Less memory, fewer crashes": "Mas kaunting memory, mas kaunting crash",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Ibinabalik ng Onion Board ang memory kapag may isinasara ka, at naayos na ang ilang crash at problema sa pag-set up ng mic.",
+  "Preview before you add, and a lighter app": "Pakinggan muna bago idagdag, at mas magaan na app",
+  "Preview search results": "I-preview ang mga resulta ng paghahanap",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Magkakasama ang magkakaugnay na setting, at dinadala ka ng Mga seksyon diretso sa isang heading sa mahabang page.",
+  "Settings are easier to get around": "Mas madaling gamitin ang Settings",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "May Preview button ang mga sound na nahahanap mo: ikaw lang ang makakarinig, bago mo i-play o idagdag ang sound."
 }

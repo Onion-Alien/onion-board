@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не премести стария файл в Кошчето, затова не е заменен.",
   "saving…": "запазване…",
   "“{name}” is being saved. Try again in a moment.": "„{name}“ се запазва. Опитай пак след малко.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ не е презаписан: друга програма използва файла му. Затвори тази програма, после пак натисни Запази в Редактирай звука. Редакцията ти още се пуска."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ не е презаписан: друга програма използва файла му. Затвори тази програма, после пак натисни Запази в Редактирай звука. Редакцията ти още се пуска.",
+  "Less memory, fewer crashes": "По-малко памет, по-малко сривове",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board връща памет, когато затваряш неща, а няколко срива и проблема с настройването на микрофона са поправени.",
+  "Preview before you add, and a lighter app": "Чуй преди да добавиш и по-леко приложение",
+  "Preview search results": "Преглед на резултатите от търсенето",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Свързаните настройки са заедно, а Раздели те отвежда направо до заглавие в дълга страница.",
+  "Settings are easier to get around": "В настройките се ориентираш по-лесно",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Звуците, които намериш в търсенето, имат бутон Преглед: чуваш ги само ти, преди да пуснеш или добавиш звука."
 }

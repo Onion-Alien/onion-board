@@ -6373,5 +6373,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "لم ينقل Windows الملف القديم إلى سلة المحذوفات، لذلك لم يُستبدل.",
   "saving…": "جارٍ الحفظ…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” قيد الحفظ. حاول مرة أخرى بعد لحظة.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "لم يتم الحفظ فوق “{name}”: برنامج آخر يستخدم ملفه. أغلق ذلك البرنامج، ثم اضغط حفظ في تعديل الصوت مرة أخرى. تعديلك ما زال يعمل."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "لم يتم الحفظ فوق “{name}”: برنامج آخر يستخدم ملفه. أغلق ذلك البرنامج، ثم اضغط حفظ في تعديل الصوت مرة أخرى. تعديلك ما زال يعمل.",
+  "Less memory, fewer crashes": "ذاكرة أقل وأعطال أقل",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "يعيد Onion Board الذاكرة عندما تغلق الأشياء، وتم إصلاح عدة أعطال ومشاكل في إعداد الميكروفون.",
+  "Preview before you add, and a lighter app": "معاينة قبل الإضافة، وتطبيق أخف",
+  "Preview search results": "معاينة نتائج البحث",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "الإعدادات المرتبطة موجودة معًا، وزر الأقسام ينقلك مباشرة إلى عنوان في الصفحة الطويلة.",
+  "Settings are easier to get around": "التنقل في الإعدادات أسهل",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "الأصوات التي تجدها في البحث لها زر معاينة: أنت وحدك تسمعها، قبل أن تشغّل الصوت أو تضيفه."
 }

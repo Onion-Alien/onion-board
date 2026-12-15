@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "A Windows nem tette át a régi fájlt a Lomtárba, ezért nem lett lecserélve.",
   "saving…": "mentés…",
   "“{name}” is being saved. Try again in a moment.": "A(z) „{name}” mentése folyamatban van. Próbáld újra egy pillanat múlva.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "A(z) „{name}” nem lett felülírva: egy másik program használja a fájlját. Zárd be azt a programot, majd nyomd meg újra a Mentés gombot a Hang szerkesztése ablakban. A szerkesztésed továbbra is szól."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "A(z) „{name}” nem lett felülírva: egy másik program használja a fájlját. Zárd be azt a programot, majd nyomd meg újra a Mentés gombot a Hang szerkesztése ablakban. A szerkesztésed továbbra is szól.",
+  "Less memory, fewer crashes": "Kevesebb memória, kevesebb összeomlás",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Az Onion Board visszaadja a memóriát, amikor bezársz valamit, és több összeomlást és mikrofonbeállítási hibát javítottunk.",
+  "Preview before you add, and a lighter app": "Hallgasd meg, mielőtt hozzáadod, és könnyebb app",
+  "Preview search results": "Keresési találatok előnézete",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Az összetartozó beállítások egy helyen vannak, a Szakaszok pedig hosszú oldalon egyből egy címsorhoz ugrik.",
+  "Settings are easier to get around": "Könnyebb eligazodni a beállításokban",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "A keresésben talált hangoknál van Előnézet gomb: csak te hallod, mielőtt lejátszod vagy hozzáadod a hangot."
 }

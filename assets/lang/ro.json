@@ -6022,5 +6022,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows nu a mutat fișierul vechi în Coșul de reciclare, așa că nu a fost înlocuit.",
   "saving…": "se salvează…",
   "“{name}” is being saved. Try again in a moment.": "„{name}” se salvează. Încearcă din nou imediat.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}” nu a fost înlocuit: alt program îi folosește fișierul. Închide programul acela, apoi apasă din nou Salvează în Editează sunetul. Modificarea ta se aude în continuare."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}” nu a fost înlocuit: alt program îi folosește fișierul. Închide programul acela, apoi apasă din nou Salvează în Editează sunetul. Modificarea ta se aude în continuare.",
+  "Less memory, fewer crashes": "Mai puțină memorie, mai puține blocări",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board eliberează memorie când închizi lucruri, iar mai multe blocări și erori la configurarea microfonului au fost reparate.",
+  "Preview before you add, and a lighter app": "Ascultă înainte să adaugi, și o aplicație mai ușoară",
+  "Preview search results": "Previzualizează rezultatele căutării",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Setările legate între ele stau împreună, iar Secțiuni te duce direct la un titlu într-o pagină lungă.",
+  "Settings are easier to get around": "Te descurci mai ușor în setări",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Sunetele găsite în căutare au un buton Previzualizare: doar tu le auzi, înainte să redai sau să adaugi sunetul."
 }

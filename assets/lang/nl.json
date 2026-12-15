@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows heeft het oude bestand niet naar de Prullenbak verplaatst, dus het is niet vervangen.",
   "saving…": "opslaan…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” wordt opgeslagen. Probeer het zo weer.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” is niet overschreven: een ander programma gebruikt het bestand. Sluit dat programma en druk dan weer op Opslaan in Geluid bewerken. Je bewerking speelt nog steeds."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” is niet overschreven: een ander programma gebruikt het bestand. Sluit dat programma en druk dan weer op Opslaan in Geluid bewerken. Je bewerking speelt nog steeds.",
+  "Less memory, fewer crashes": "Minder geheugen, minder crashes",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board geeft geheugen terug als je iets sluit, en meerdere crashes en fouten bij het instellen van de microfoon zijn opgelost.",
+  "Preview before you add, and a lighter app": "Luister voor je toevoegt, en een lichtere app",
+  "Preview search results": "Zoekresultaten vooraf beluisteren",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Instellingen die bij elkaar horen staan samen, en Onderdelen springt op een lange pagina direct naar een kop.",
+  "Settings are easier to get around": "Makkelijker je weg vinden in de instellingen",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Geluiden die je in de zoekfunctie vindt, hebben een knop Voorbeeld: alleen jij hoort ze, voor je het geluid afspeelt of toevoegt."
 }

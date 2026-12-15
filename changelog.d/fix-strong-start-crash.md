@@ -1,1 +1,0 @@
-- Clean mic: with Strong on, Onion Board could close by itself right after starting. Fixed.

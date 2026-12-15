@@ -1,1 +1,0 @@
-- Add-ons: installing one (like speech recognition) no longer fails with a text error on a PC whose user name or folders use letters outside its Windows language.

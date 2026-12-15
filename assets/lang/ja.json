@@ -5788,5 +5788,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windowsが古いファイルをごみ箱に移せなかったため、置き換えませんでした。",
   "saving…": "保存中…",
   "“{name}” is being saved. Try again in a moment.": "「{name}」を保存しています。少し待ってからもう一度お試しください。",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "「{name}」に上書き保存できませんでした。別のプログラムがファイルを使っています。そのプログラムを閉じてから、「サウンドを編集」でもう一度「保存」を押してください。編集した内容はそのまま再生されます。"
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "「{name}」に上書き保存できませんでした。別のプログラムがファイルを使っています。そのプログラムを閉じてから、「サウンドを編集」でもう一度「保存」を押してください。編集した内容はそのまま再生されます。",
+  "Less memory, fewer crashes": "メモリを節約、クラッシュも減少",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "閉じたもののメモリを Onion Board が返すようになり、いくつかのクラッシュとマイク設定の失敗を修正しました。",
+  "Preview before you add, and a lighter app": "追加する前に試し聴き、アプリもより軽く",
+  "Preview search results": "検索結果をプレビュー",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "関連する設定がまとまり、長いページでは「セクション」から見出しへすぐ移動できます。",
+  "Settings are easier to get around": "設定が見つけやすく",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "検索で見つけたサウンドにプレビューボタンが付きました。再生や追加の前に、自分だけで聴けます。"
 }

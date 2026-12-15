@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Τα Windows δεν μετέφεραν το παλιό αρχείο στον Κάδο Ανακύκλωσης, οπότε δεν αντικαταστάθηκε.",
   "saving…": "αποθήκευση…",
   "“{name}” is being saved. Try again in a moment.": "Το «{name}» αποθηκεύεται. Δοκίμασε ξανά σε λίγο.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Δεν έγινε αποθήκευση πάνω στο «{name}»: ένα άλλο πρόγραμμα χρησιμοποιεί το αρχείο του. Κλείσε εκείνο το πρόγραμμα και πάτα ξανά Αποθήκευση στην Επεξεργασία ήχου. Η επεξεργασία σου παίζει ακόμα."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Δεν έγινε αποθήκευση πάνω στο «{name}»: ένα άλλο πρόγραμμα χρησιμοποιεί το αρχείο του. Κλείσε εκείνο το πρόγραμμα και πάτα ξανά Αποθήκευση στην Επεξεργασία ήχου. Η επεξεργασία σου παίζει ακόμα.",
+  "Less memory, fewer crashes": "Λιγότερη μνήμη, λιγότερα κρασαρίσματα",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Το Onion Board επιστρέφει μνήμη όταν κλείνεις πράγματα, και διορθώθηκαν αρκετά κρασαρίσματα και προβλήματα στη ρύθμιση του μικροφώνου.",
+  "Preview before you add, and a lighter app": "Άκου πριν προσθέσεις, και πιο ελαφριά εφαρμογή",
+  "Preview search results": "Προεπισκόπηση αποτελεσμάτων αναζήτησης",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Οι σχετικές ρυθμίσεις είναι μαζί, και οι Ενότητες σε πάνε κατευθείαν σε μια επικεφαλίδα σε μεγάλη σελίδα.",
+  "Settings are easier to get around": "Πιο εύκολη πλοήγηση στις ρυθμίσεις",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Οι ήχοι που βρίσκεις στην αναζήτηση έχουν κουμπί Προεπισκόπηση: τους ακούς μόνο εσύ, πριν παίξεις ή προσθέσεις τον ήχο."
 }

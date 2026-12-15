@@ -5788,5 +5788,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows tidak memindahkan fail lama ke Tong Kitar Semula, jadi ia tidak diganti.",
   "saving…": "menyimpan…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” sedang disimpan. Cuba lagi sebentar lagi.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” tidak ditimpa: program lain sedang menggunakan failnya. Tutup program itu, kemudian tekan Simpan dalam Edit bunyi sekali lagi. Suntingan anda masih dimainkan."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” tidak ditimpa: program lain sedang menggunakan failnya. Tutup program itu, kemudian tekan Simpan dalam Edit bunyi sekali lagi. Suntingan anda masih dimainkan.",
+  "Less memory, fewer crashes": "Kurang memori, kurang ranap",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board memulangkan memori apabila anda menutup sesuatu, dan beberapa ranap serta kegagalan persediaan mikrofon telah dibaiki.",
+  "Preview before you add, and a lighter app": "Dengar dahulu sebelum tambah, dan aplikasi lebih ringan",
+  "Preview search results": "Pratonton hasil carian",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Tetapan yang berkaitan diletakkan bersama, dan Bahagian terus melompat ke tajuk pada halaman panjang.",
+  "Settings are easier to get around": "Tetapan lebih mudah diterokai",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Bunyi yang anda temui dalam carian ada butang Pratonton: hanya anda yang mendengarnya, sebelum bunyi dimainkan atau ditambah."
 }

@@ -5905,5 +5905,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "O Windows não moveu o ficheiro antigo para a Reciclagem, por isso não foi substituído.",
   "saving…": "a guardar…",
   "“{name}” is being saved. Try again in a moment.": "“{name}” está a ser guardado. Tenta de novo daqui a pouco.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” não foi substituído: outro programa está a usar o ficheiro. Fecha esse programa e carrega novamente em Guardar em Editar som. A tua edição continua a tocar."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” não foi substituído: outro programa está a usar o ficheiro. Fecha esse programa e carrega novamente em Guardar em Editar som. A tua edição continua a tocar.",
+  "Less memory, fewer crashes": "Menos memória, menos falhas",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "O Onion Board devolve memória quando fechas coisas, e várias falhas e erros na configuração do microfone foram corrigidos.",
+  "Preview before you add, and a lighter app": "Ouve antes de adicionar, e uma app mais leve",
+  "Preview search results": "Pré-visualizar resultados da pesquisa",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "As definições relacionadas estão juntas, e Secções leva-te direto a um título numa página longa.",
+  "Settings are easier to get around": "É mais fácil orientares-te nas definições",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Os sons que encontras na pesquisa têm um botão Pré-visualizar: só tu os ouves, antes de reproduzires ou adicionares o som."
 }

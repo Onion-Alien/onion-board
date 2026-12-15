@@ -6022,5 +6022,12 @@
   "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не перемістила старий файл у Кошик, тож його не замінено.",
   "saving…": "збереження…",
   "“{name}” is being saved. Try again in a moment.": "«{name}» зберігається. Спробуй ще раз за мить.",
-  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "«{name}» не перезаписано: його файл використовує інша програма. Закрий її і знову натисни «Зберегти» у вікні «Редагувати звук». Твоя правка й далі грає."
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "«{name}» не перезаписано: його файл використовує інша програма. Закрий її і знову натисни «Зберегти» у вікні «Редагувати звук». Твоя правка й далі грає.",
+  "Less memory, fewer crashes": "Менше пам'яті, менше збоїв",
+  "Onion Board gives memory back when you close things, and several crashes and mic set-up failures are fixed.": "Onion Board повертає пам'ять, коли ти щось закриваєш, а кілька збоїв і помилок налаштування мікрофона виправлено.",
+  "Preview before you add, and a lighter app": "Прослухай перед додаванням, і застосунок став легшим",
+  "Preview search results": "Прослуховування результатів пошуку",
+  "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Пов'язані налаштування зібрані разом, а «Розділи» переносять прямо до заголовка на довгій сторінці.",
+  "Settings are easier to get around": "У налаштуваннях легше орієнтуватися",
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Звуки з пошуку мають кнопку «Прослухати»: чуєш лише ти, ще до того, як увімкнеш або додаси звук."
 }
