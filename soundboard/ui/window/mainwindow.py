@@ -17,7 +17,7 @@ from soundboard.online import ytworker
 from soundboard.audio.engine import Engine
 from soundboard.audio.engineparts import LITE_BLOCK_S
 from soundboard.core import exitwatch
-from soundboard.audio import appaudio, nativeengine
+from soundboard.audio import appaudio, nativedsp, nativeengine
 from soundboard.mic import directmic, voicesdk
 from soundboard.core import achievements, autostart, reset, trash
 from soundboard.sounds import library
@@ -430,7 +430,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         if self.cfg.load_note:   # settings came from a backup or the defaults: say so
             QTimer.singleShot(1200, self._show_load_note)
         usage.audio_dlls()
-        if nativeengine.failed():   # the audio engine's DLL didn't load: nothing plays
+        if nativeengine.failed() or nativedsp.LIB is None:   # an audio DLL didn't load: no sound
             QTimer.singleShot(1500, self, self._tell_engine_failed)
         QTimer.singleShot(TLS_WARM_MS, self, self._warm_tls)
         QTimer.singleShot(TLS_WARM_MS, self, self._precompile_addons)

@@ -1,0 +1,3 @@
+- FFmpeg: a full disk or a blocked file now says so, instead of "Couldn't reach github.com".
+- Add-ons: an install that stops while setting up its own Python now says when the disk is full or an antivirus blocked a file.
+- When only the audio maths part is missing or blocked, the app now shows the "audio engine didn't start" card instead of staying silent.
