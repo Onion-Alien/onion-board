@@ -1351,7 +1351,7 @@ def _log_was_open(text: str, opened_at: float) -> bool:
     if not times:
         return False
     try:
-        newest = datetime.strptime(max(times), "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
+        newest = datetime.fromisoformat(max(times)).replace(tzinfo=UTC)
     except ValueError:
         return False
     return opened_at - newest.timestamp() > APO_LOG_WINDOW_S + 1   # (its times: whole seconds)
