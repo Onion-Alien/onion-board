@@ -7,7 +7,6 @@ Effects → Voice."""
 from __future__ import annotations
 
 import html
-import re
 from collections.abc import Callable
 
 from PySide6.QtCore import QSize, QTimer, Qt, Signal
@@ -20,18 +19,13 @@ from soundboard.mic import voicesetups
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.ui.kit import busy, icons, modalframe
-from soundboard.ui.kit.panel import Flow, hint_label
+from soundboard.ui.kit.panel import Flow, hint_label, wraps
 from soundboard.ui.voice.voicetiles import TILE_ART, VoiceTile
 
 UNDO_MS = 10000
 NOTE_MS = 6000   # a "Saved" / "is on" line goes again after this
 CARD_W = 172     # px: a combo's card (two fit side by side in the narrowest window)
 PART_ART = 26    # px: the picture of one part of a combo
-
-
-def _wraps(text: str) -> str:
-    """A very long word may break anywhere, or the card would cut it off."""
-    return re.sub(r"\S{15,}", lambda m: "\u200b".join(m.group()), text)
 
 
 class ComboCard(QPushButton):
@@ -50,7 +44,7 @@ class ComboCard(QPushButton):
         v = self.box = QVBoxLayout(self)
         v.setContentsMargins(10, 9, 10, 10)
         v.setSpacing(6)
-        title = QLabel(_wraps(name))
+        title = QLabel(wraps(name))
         title.setObjectName("comboname")
         title.setTextFormat(Qt.TextFormat.PlainText)
         title.setWordWrap(True)
@@ -64,7 +58,7 @@ class ComboCard(QPushButton):
             pic.setPixmap(icon.pixmap(QSize(PART_ART, PART_ART), self.devicePixelRatioF()))
             pic.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             row.addWidget(pic, 0, Qt.AlignmentFlag.AlignTop)
-            text = QLabel(_wraps(words))
+            text = QLabel(wraps(words))
             text.setObjectName("combopart")
             text.setTextFormat(Qt.TextFormat.PlainText)
             text.setWordWrap(True)

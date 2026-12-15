@@ -2,6 +2,7 @@
 the width of its widest value, and a hint's small muted words. `panel` re-exports them."""
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt
@@ -60,3 +61,12 @@ def hint_label(text: str) -> QLabel:
     lbl.setWordWrap(True)
     lbl.setObjectName("hint")
     return lbl
+
+
+BREAK = "\u200b"   # a place a line may wrap, invisible
+
+
+def wraps(text: str) -> str:
+    """`text` for a word-wrapped label: a very long word may break anywhere, or it
+    would be cut off (Qt wraps at spaces only)."""
+    return re.sub(r"\S{15,}", lambda m: BREAK.join(m.group()), text)
