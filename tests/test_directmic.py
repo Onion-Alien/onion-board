@@ -1374,7 +1374,7 @@ def _after_kit(fake_reg, monkeypatch, tmp_path, runs, opens):
     before the step), in turn."""
     calls = _restart_kit(fake_reg, monkeypatch, tmp_path, [False] * 10)
     monkeypatch.setattr(dm, "_effect_runs",
-                        lambda guids, mark: calls.append(("effect?", sorted(guids))) or
+                        lambda guids, mark, **kw: calls.append(("effect?", sorted(guids))) or
                         runs.pop(0))
     monkeypatch.setattr(dm, "_mics_open", lambda guids: calls.append("opens?") or
                         {g.lower() for g in guids} & opens.pop(0))
@@ -1450,7 +1450,7 @@ def test_a_mic_with_its_own_stream_effect_gets_it_back_after_a_failed_move(fake_
     fx = fake_reg.keys[FXKEY.lower()]
     assert fx[dm.FX % dm.SFX][0] == "{S}" and dm._is_ours(fx[dm.FX % dm.EFX][0])
 
-    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark: True)
+    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark, **kw: True)
     monkeypatch.setattr(dm, "_mics_open", lambda guids: {g.lower() for g in guids})
     assert dm.admin_uninstall() == 0
     fx = fake_reg.keys[FXKEY.lower()]
@@ -1480,7 +1480,7 @@ def test_a_driver_that_never_runs_the_endpoint_slot_gets_the_stream_slot(fake_re
     assert fake_reg.keys[rf"{dm.ENDPOINTS_KEY}\{GUID}".lower()]["Original"][0] == "{S}"
 
     calls.clear()   # a repair goes straight there, one restart
-    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark: True)
+    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark, **kw: True)
     monkeypatch.setattr(dm, "_mics_open", lambda guids: {g.lower() for g in guids})
     assert dm.admin_install(GUID) == 0
     assert slot(GUID) == dm.SFX and calls.count((False, ())) == 1
@@ -1504,7 +1504,7 @@ def test_a_mic_with_an_effect_list_gets_the_stream_list_too(fake_reg, monkeypatc
     assert fx[dm.FX % 13][0] == [dm.CLSID, *(streams or [])]
     assert fx[dm.FX % 15][0] == ["{E1}"]
 
-    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark: True)
+    monkeypatch.setattr(dm, "_effect_runs", lambda guids, mark, **kw: True)
     monkeypatch.setattr(dm, "_mics_open", lambda guids: {g.lower() for g in guids})
     assert dm.admin_install(GUID) == 0   # a repair stays there
     assert slot(GUID) == dm.COMPOSITE_SFX
@@ -1838,6 +1838,33 @@ def test_an_effect_log_at_its_cap_cant_say_it_didnt_start(monkeypatch, tmp_path,
     assert not _REAL_EFFECT_RUNS(["{aaaa}"], 0)
 
 
+def test_a_full_log_with_room_again_says_a_stream_never_started(monkeypatch, tmp_path):
+    """A mic log: on a virtual mic the effect didn't start in the stream slot either, but
+    the other mics had filled its log right after the restart, so the step said "can't
+    tell", then that it had started, and ended as done. Every opening starts a stream's
+    effect anew: once the log has room again, silence says it didn't."""
+    import datetime
+    base = 1_800_000_000.0
+    stamp = datetime.datetime.fromtimestamp(base, datetime.UTC).strftime("%Y-%m-%d %H:%M:%S")
+    (tmp_path / dm.APO_LOG).write_text("".join(
+        f"{stamp} pid 7: initialize: endpoint {{BBBB}}, {i}\n" for i in range(40)),
+        encoding="utf-8")
+    monkeypatch.setattr(dm, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(dm, "capture_endpoints",
+                        lambda: [{"guid": "{aaaa}", "name": "Mic", "active": True}])
+    now, opens = [0.0], [{"{aaaa}"}]
+    monkeypatch.setattr(dm.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(dm.time, "time", lambda: base + now[0])
+    monkeypatch.setattr(dm, "_unwritten", lambda: "")
+    monkeypatch.setattr(dm, "_mics_open",
+                        lambda guids: now.__setitem__(0, now[0] + 3) or opens[0])
+    assert not _REAL_EFFECT_RUNS(["{aaaa}"], 0, per_stream=True)
+    now[0] = 0.0   # the endpoint slot: an app holding the mic has it started already
+    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0)
+    now[0], opens[0] = 0.0, set()   # it never opened: that says nothing about the effect
+    assert _REAL_EFFECT_RUNS(["{aaaa}"], 0, per_stream=True)
+
+
 @pytest.mark.parametrize("line, runs", [
     ("t pid 9: initialize: endpoint {AAAA}, 56 bytes, discovery 0, child no", True),
     ("t pid 9: dll loaded, account LOCAL SERVICE", True),   # its start may be past the 10
@@ -2118,6 +2145,7 @@ def test_a_stop_that_wont_take_is_retried_then_reported(monkeypatch):
     monkeypatch.setattr(dm, "_run", lambda cmd, timeout=60.0: ran.append(cmd) or 0)
     monkeypatch.setattr(dm, "_services_stopped", lambda: stopped[0])
     monkeypatch.setattr(dm, "_end_stuck_dependents", lambda: [])
+    monkeypatch.setattr(dm, "_running_dependents", lambda: [])
     monkeypatch.setattr(dm, "STOP_WAIT_S", 0.0)
     assert dm._audio_service(False) is False
     assert [c[2] for c in ran] == ["audiosrv", "AudioEndpointBuilder",
@@ -2152,6 +2180,36 @@ def test_only_a_service_alone_in_its_own_process_is_ended():
         "Audiosrv|902|1|C:/Windows/audio.exe",                             # the audio itself
         "Gone|0|1|C:/x.exe", "bad name; rm|903|1|C:/x.exe", "half|line", ""])
     assert dm._stuck_to_end(text) == [("LightingService", 5120)]
+
+
+def test_a_dependent_that_refuses_to_stop_is_ended_and_the_audio_stops(monkeypatch):
+    """A mic log: "net stop AudioEndpointBuilder /y" couldn't stop Windows' own MIDI service
+    (error 1051). It went on running, not "stopping", so nothing ended it, and every set-up
+    on that PC gave up (exit code 6). It's told to stop by itself, then its process is
+    ended, and started again with the audio."""
+    ran, alive = [], [True]
+
+    def powershell(cmd, **kw):
+        script = cmd[-1]
+        out = ""
+        if alive[0] and "-eq 'StopPending'" not in script:
+            out = ("midisrv|900|1|C:/Windows/system32/midisrv.exe\n" if "Win32_Service" in script
+                   else "midisrv\n")
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    def run(cmd, timeout=60.0):
+        ran.append(cmd)
+        if cmd[0] == "taskkill":
+            alive[0] = False
+        return 2 if alive[0] else 0
+    monkeypatch.setattr(dm.subprocess, "run", powershell)
+    monkeypatch.setattr(dm, "_run", run)
+    monkeypatch.setattr(dm, "_services_stopped", lambda: not alive[0])
+    monkeypatch.setattr(dm, "STOP_WAIT_S", 0.0)
+    assert dm._audio_service(False) is True
+    kill = ran.index(["taskkill", "/F", "/PID", "900"])
+    assert ["net", "stop", "midisrv", "/y"] in ran[:kill]   # asked by itself first
+    assert [c[2] for c in ran[kill + 1:]] == ["audiosrv", "AudioEndpointBuilder"]
 
 
 def test_krisps_virtual_mic_skips_the_set_up(monkeypatch, tmp_path):

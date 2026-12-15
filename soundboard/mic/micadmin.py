@@ -20,6 +20,7 @@ import time
 import winreg
 from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 from soundboard.mic import micdiag, safefs
@@ -307,6 +308,8 @@ def _audio_service(start: bool, dependents: Sequence[str] = ()) -> bool:
     # a dependency held it, or net gave up while it was still stopping: once more, with
     # longer for a slow sound-card driver (exit code 6 came from PCs that only stopped
     # a little after the first wait)
+    for name in _running_dependents():   # one that wouldn't stop with the rest: by itself
+        _run(["net", "stop", name, "/y"])
     _end_stuck_dependents()
     _run(["net", "stop", "audiosrv", "/y"])
     _run(["net", "stop", "AudioEndpointBuilder", "/y"])
@@ -319,14 +322,15 @@ def _audio_service(start: bool, dependents: Sequence[str] = ()) -> bool:
 
 
 def _end_stuck_dependents() -> list[str]:
-    """End the process of each service on Windows' audio that is stuck "stopping"
-    (ASUS's AURA SYNC lighting service hangs in its stop: net stop audiosrv then
-    fails with error 1051 on every try, and the mic effect never loads). Only a
+    """End the process of each service on Windows' audio that won't stop: stuck
+    "stopping" (ASUS's AURA SYNC lighting service hangs in its stop: net stop audiosrv then
+    fails with error 1051 on every try, and the mic effect never loads), or still running
+    after it was told to stop (Windows' own MIDI service did that on one PC). Only a
     service alone in its own process: never a svchost shared with Windows' own. It is
     started again with the audio (_running_dependents listed it). The names ended;
     never fails."""
     script = ("Get-Service -Name " + ",".join(AUDIO_SERVICES) + " -DependentServices "
-              "-ErrorAction SilentlyContinue | Where-Object Status -eq 'StopPending' | "
+              "-ErrorAction SilentlyContinue | Where-Object Status -ne 'Stopped' | "
               "Select-Object -ExpandProperty Name -Unique | ForEach-Object { "
               "$s = Get-CimInstance Win32_Service -Filter \"Name='$_'\"; "
               "if ($s -and $s.ProcessId) { "
@@ -1136,7 +1140,7 @@ def _starts_in_stream_slot() -> bool:
         if not _restart_audio(lambda: move(dict.fromkeys(mics, "sfx"))):
             return False   # (it never ran: still in the endpoint slot)
         micdiag.stage("moved to the stream slot", mics)
-        if not _effect_runs(mics, mark):
+        if not _effect_runs(mics, mark, per_stream=True):
             log.warning("not started in the stream slot either: back in the endpoint slot")
             mark = _log_mark()
             # (None: the endpoint list it came from, which pick_slot picks again)
@@ -1335,11 +1339,32 @@ def _silent_how(guids: Sequence[str]) -> str:
     return "silent"
 
 
-def _effect_runs(guids: Sequence[str], mark: int) -> bool:
+APO_LOG_WINDOW_S = 10   # obmic.cpp LOG_WINDOW_MS: after it the next line is written again
+_APO_TIME = re.compile(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) pid ")
+
+
+def _log_was_open(text: str, opened_at: float) -> bool:
+    """The effect's log `text` (since a mark) had room again when a mic was last opened
+    (time.time()): its newest line is more than a whole APO_LOG_WINDOW_S older, so a start
+    then would have been written. False when it can't tell."""
+    times = _APO_TIME.findall(text)
+    if not times:
+        return False
+    try:
+        newest = datetime.strptime(max(times), "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
+    except ValueError:
+        return False
+    return opened_at - newest.timestamp() > APO_LOG_WINDOW_S + 1   # (its times: whole seconds)
+
+
+def _effect_runs(guids: Sequence[str], mark: int, per_stream: bool = False) -> bool:
     """The effect started on each of the active mics `guids` after the step (it logs
     "initialize: endpoint <guid>" whenever Windows starts it on a mic): each is opened
     once to make it, if no app has it open already. False if one doesn't within
-    EFFECT_START_S; True when there's nothing to check or the check itself fails."""
+    EFFECT_START_S; True when there's nothing to check or the check itself fails.
+    `per_stream`: it's in the stream slot, where every opening starts it anew. Then a log
+    that was full right after the restart still tells, once it has room again
+    (_log_was_open): a virtual mic's set-up was called done though it never started."""
     try:
         active = {e["guid"].lower() for e in capture_endpoints() if e["active"]}
         waiting = [g.lower() for g in guids if g.lower() in active]
@@ -1347,6 +1372,7 @@ def _effect_runs(guids: Sequence[str], mark: int) -> bool:
         end = began + EFFECT_START_S
         attempts = 0
         opened: set[str] = set()
+        opened_at = 0.0   # when every mic still waiting was last opened
         log.info("effect start check: targets %s, active %s, log offset %d, budget %d s",
                  list(guids), waiting, mark, EFFECT_START_S)
         while waiting:
@@ -1355,11 +1381,16 @@ def _effect_runs(guids: Sequence[str], mark: int) -> bool:
             if not waiting or time.monotonic() > end:
                 break
             attempts += 1
-            opened.update(_mics_open(waiting) or ())   # opening starts it (muted too)
+            now = time.time()
+            ok = _mics_open(waiting) or ()   # opening starts it (muted too)
+            opened.update(ok)
+            if set(waiting) <= set(ok):
+                opened_at = now
         log.info("effect start check: %.2f s, %d attempts, opened %s, waiting %s",
                  time.monotonic() - began, attempts, sorted(opened), waiting)
         text = _effect_started(mark) if waiting else ""
-        if waiting and _apo_log_capped(text):
+        if waiting and _apo_log_capped(text) and not (
+                per_stream and _log_was_open(text, opened_at)):
             log.info("the effect's log was full: can't tell it started on %s",
                      ", ".join(waiting))
             return True

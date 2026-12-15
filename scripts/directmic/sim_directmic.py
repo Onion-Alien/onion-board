@@ -326,9 +326,11 @@ def run() -> int:
 
     print("== 7. audio stop that won't take: retried, then reported")
     ran, stopped = [], [False]
-    saved = dm._run, dm._services_stopped
+    saved = (dm._run, dm._services_stopped, dm._running_dependents,
+             dm._end_stuck_dependents)
     dm._run = lambda cmd, timeout=60.0: ran.append(cmd) or 0
     dm._services_stopped = lambda: stopped[0]
+    dm._running_dependents = dm._end_stuck_dependents = lambda: []   # (never this PC's own)
     saved_wait, dm.STOP_WAIT_S = dm.STOP_WAIT_S, 0.0
     try:
         check("False when it won't stop", dm._audio_service(False) is False)
@@ -338,7 +340,8 @@ def run() -> int:
         stopped[0] = True
         check("True when it stops", dm._audio_service(False) is True and len(ran) == 2, ran)
     finally:
-        dm._run, dm._services_stopped = saved
+        (dm._run, dm._services_stopped, dm._running_dependents,
+         dm._end_stuck_dependents) = saved
         dm.STOP_WAIT_S = saved_wait
 
     print("== 8. the mic helper killed at every step: the next request still works")
