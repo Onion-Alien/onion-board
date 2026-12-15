@@ -3,6 +3,7 @@ a renamed / deleted category's hotkey follows it, Undo doesn't bring an old cate
 back, "Save as new sound" stays in its category, a backup restores sounds that were
 just removed, and imported settings a control can't show don't stop the window."""
 import json
+import threading
 import zipfile
 from pathlib import Path
 
@@ -500,6 +501,97 @@ def test_save_over_the_original_puts_an_mp3_in_its_place(window, qapp, monkeypat
     assert abs(sf.info(mp3).duration - 0.07) < 0.06   # (an MP3 pads its ends a little)
     assert not list(source.parent.glob(f"*{files.EDIT_TMP}*"))
     assert Config.from_raw(window.cfg.to_raw()).sounds[0].file == str(mp3)
+
+
+def test_save_over_the_original_takes_a_sound_trimmed_before_it_was_on(window, qapp, monkeypatch):
+    """A pad trimmed earlier (the FX tag on it): the option turned on since, then Save
+    with nothing else changed puts its trim into the file too."""
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
+    window.cfg.asked_save_edits = True
+    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = False
+    source = Path(window.meta("s0").file)
+    d = window.editctl.edit("s0", "trim")
+    d.effects.trim.set_values(0.02, 0.09, True)
+    d.btn_save.click()
+    process_events(qapp, lambda: window.pads["s0"].state == "ready", 10)
+    assert window.meta("s0").fx and source.exists()
+    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
+    old_print = window.meta("s0").fingerprint = files.fingerprint(str(source))
+    window.editctl.edit("s0", "trim").btn_save.click()
+    mp3 = source.with_suffix(".mp3")
+    process_events(qapp, lambda: window.meta("s0").file == str(mp3)
+                   and window.pads["s0"].state == "ready", 10)
+    m = window.meta("s0")
+    assert m.fx == {} and not source.exists()
+    assert abs(m.duration - 0.07) < 0.06 and abs(sf.info(mp3).duration - 0.07) < 0.06
+    assert m.fingerprint not in ("", old_print)   # the old file can be added again
+
+
+def test_save_over_the_original_waits_for_an_open_window(window, qapp, monkeypatch):
+    """Edit sound opened again before its MP3 was written: the file is replaced once that
+    window closes, so the trim on show is never put on the trimmed file."""
+    from soundboard.sounds import files
+    monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
+    window.cfg.asked_save_edits = True
+    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
+    source = Path(window.meta("s0").file)
+    d = window.editctl.edit("s0", "trim")
+    d.effects.trim.set_values(0.02, 0.09, True)
+    real, writing, go = files.save_edit_mp3, threading.Event(), threading.Event()
+
+    def slow(src, data):
+        writing.set()
+        go.wait(10)
+        return real(src, data)
+    monkeypatch.setattr(files, "save_edit_mp3", slow)
+    d.btn_save.click()
+    process_events(qapp, writing.is_set, 10)
+    again = window.editctl.edit("s0", "trim")
+    go.set()
+    process_events(qapp, lambda: "s0" in window.editctl._over_wait, 10)
+    assert source.exists() and window.meta("s0").fx
+    again.reject()
+    mp3 = source.with_suffix(".mp3")
+    process_events(qapp, lambda: window.meta("s0").file == str(mp3)
+                   and window.pads["s0"].state == "ready", 10)
+    assert window.meta("s0").fx == {} and not source.exists()
+    assert not list(source.parent.glob(f"*{files.EDIT_TMP}*"))
+
+
+@pytest.mark.parametrize("lets_go", [True, False])
+def test_save_over_the_original_of_a_sound_that_plays(window, qapp, monkeypatch, lets_go):
+    """What plays keeps the old file's cache in use for a moment: the pad waits for it
+    (it played the whole old sound from that cache, with its file cut). Never let go of:
+    nothing is replaced, and it says so."""
+    from soundboard.sounds import files
+    from soundboard.ui.window import editcontrol
+    monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
+    monkeypatch.setattr(editcontrol, "LET_GO_MS", 10)
+    told = []
+    monkeypatch.setattr(window, "toast", lambda text, *a, **k: told.append(text))
+    window.cfg.asked_save_edits = True
+    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
+    real, held = library.unlink_cache, [True]
+    monkeypatch.setattr(library, "unlink_cache",
+                        lambda sid: False if held else real(sid))
+    m = window.meta("s0")
+    source = Path(m.file)
+    d = window.editctl.edit("s0", "trim")
+    d.effects.trim.set_values(0.02, 0.09, True)
+    d.btn_save.click()
+    process_events(qapp, lambda: "s0" not in window.editctl._renders, 10)
+    process_events(qapp, lambda: False, 0.2)
+    assert source.exists() and m.fx   # (still in use: as it was)
+    if lets_go:
+        held.clear()
+    process_events(qapp, lambda: told and window.pads["s0"].state == "ready", 10)
+    if lets_go:
+        assert m.fx == {} and m.file.endswith(".mp3") and not source.exists()
+        assert len(window.audio["s0"]) / SR < 0.095
+    else:
+        assert m.fx and m.file == str(source) and source.exists() and "save" in told[-1]
+    assert not list(source.parent.glob(f"*{files.EDIT_TMP}*"))
 
 
 def test_save_over_the_original_copies_a_file_another_sound_uses(window, qapp, monkeypatch):

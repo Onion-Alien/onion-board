@@ -56,6 +56,7 @@ else:
 
 class EditDialogParts(_Base):
     if TYPE_CHECKING:   # what EditDialog has that these use
+        _lay: Any
         _bb: Any
         _look: Any
         _reset_glow: Any
@@ -240,12 +241,34 @@ class EditDialogParts(_Base):
             self._saying = False
             self._fx_note()
 
+    def _note_room(self):
+        """The line under the pages is as tall as the tallest of what it says in turn
+        while a playing sound is edited (the effects, how far it is, done), so the pages
+        don't move each time it changes."""
+        note = self.fx_note
+        texts = [_("Applying to the playing sound: {pct}%. It plays on as it was "
+                   "until then.", pct=100),
+                 _("✓ The playing sound has your changes. Cancel puts it back."),
+                 getattr(self, "_fx_words", "")]
+        # (not self.layout(): on a small screen fit.scroll_inside has put it in a page)
+        m = self._lay.contentsMargins()
+        page = note.parentWidget() or self
+        width = max(page.width() - m.left() - m.right(), 1)
+        fm = note.fontMetrics()
+        # (✓ and ▶ come from another font, taller than the theme's)
+        line = fm.boundingRect(0, 0, 10 ** 5, 10 ** 5, 0, "Ag✓▶").height()
+        tall = max(fm.boundingRect(0, 0, width, 10 ** 5, int(Qt.TextFlag.TextWordWrap), t
+                                   ).height() for t in texts)
+        note.setMinimumHeight(max(tall, line))
+
     def _fx_note(self):
-        if getattr(self, "_saying", False):
-            return   # a preview message is up: it puts the summary back when it's done
         # (Simple has its summary's chips at the top instead)
         s = soundfx.summary(self.effects.fx()) if self.advanced() else ""
-        self.fx_note.setText(_("Effects: {s}", s=s) if s else "")
+        self._fx_words = _("Effects: {s}", s=s) if s else ""
+        self._note_room()
+        if getattr(self, "_saying", False):
+            return   # a preview message is up: it puts the summary back when it's done
+        self.fx_note.setText(self._fx_words)
         self.fx_note.setVisible(bool(s))
 
     def _say(self, text: str, ms: int):

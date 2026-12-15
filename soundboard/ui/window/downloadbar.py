@@ -137,6 +137,7 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._source = ("browser", "")
         # set by the window: url -> picture (or None), url -> (uploader, seconds)
         self.thumb_lookup: Callable[[str], QPixmap | None] = lambda url: None
+        self.only_me: Callable[[str], bool] = lambda url: False   # its Play is a Preview
         # url -> the sound id it was added as (None: not a pad, or not any more)
         self.sound_for: Callable[[str], str | None] = lambda url: None
 
@@ -474,6 +475,8 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         busy = (1 if self._running() else 0) + len(self._queue)
         if busy:
             if self._running() and self.kind == "play" and not self._queue:
+                if self.only_me(self.url):
+                    return _("Preview"), "headphones", "live_text"
                 return _("Playing once"), "play", "live_text"
             return (ngettext("Adding {n} sound", "Adding {n} sounds", busy),
                     "download", "live_text")
@@ -599,6 +602,16 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._sync_head()
         self.show()
 
+    def _pill_kind(self):
+        self.pill.set_kind("preview" if self.kind == "play" and self.only_me(self.url)
+                           else self.kind)
+
+    def preview_changed(self, url: str):
+        """Preview or Play pressed on the link that's loading: it says which it is now."""
+        if url == self.url and self._running():
+            self._pill_kind()
+            self._sync_head()
+
     def _show_card(self, url, title, kind, thumb_pm, channel, seconds):
         self._stop_wind_down()
         self.outcome.stop()
@@ -621,7 +634,7 @@ class DownloadBar(DownloadLook, DownloadPlace, DownloadRows, QFrame):
         self._meta = meta
         self.lbl_meta.setText(meta)
         self._show_meta()
-        self.pill.set_kind(kind)
+        self._pill_kind()
         self._show_pill()
         self.bar.show()
         self._sync_sound_buttons()

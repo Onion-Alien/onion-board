@@ -339,14 +339,14 @@ def save_edited_copy(source: Path, data) -> Path:
         raise
 
 
-EDIT_TMP = ".saving"   # "Song.saving.mp3": the edit while it's written, before put_over
+EDIT_TMP = ".saving"   # "Song.saving-1a2b.mp3": the edit while it's written, before put_over
 
 
 def save_edit_mp3(source: Path, data) -> Path:
-    """Write the pad's rendered audio as an MP3 beside its file ("Song.saving.mp3"),
-    to go in its place with put_over. Read in pieces, like save_edited_copy."""
+    """Write the pad's rendered audio as an MP3 beside its file (EDIT_TMP), to go in its
+    place with put_over. Read in pieces, like save_edited_copy."""
     level, mode, _kbps = decoding._mp3_setting()
-    tmp = source.absolute().with_name(f"{source.stem}{EDIT_TMP}.mp3")
+    tmp = source.absolute().with_name(f"{source.stem}{EDIT_TMP}-{uuid.uuid4().hex[:4]}.mp3")
     try:
         with sf.SoundFile(tmp, "w", SR, 2, format="MP3", compression_level=level,
                           bitrate_mode=mode) as out:

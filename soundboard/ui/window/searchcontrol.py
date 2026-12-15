@@ -166,9 +166,12 @@ class SearchControl(Controller):
         search card was clicked (it starts, or waits its turn)."""
         mw = self.mw
         kind = item["kind"]
+        if kind == "play" and mw.linkbar.is_preview(item["url"]):
+            kind = "preview"   # (as it was: to you only)
         mw.linkbar.open(item["url"], item["title"], item["seconds"])
         mw.ytresults.mark(item["url"], kind)
-        if not (mw.linkbar.play_once() if kind == "play" else mw.linkbar.add()):
+        if not {"play": mw.linkbar.play_once, "preview": mw.linkbar.preview_once}.get(
+                kind, mw.linkbar.add)():
             mw.ytresults.mark(item["url"], kind, False)
 
     def _preview(self, r):

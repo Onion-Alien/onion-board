@@ -7,6 +7,7 @@ MainWindow makes one ``EditControl`` (``MainWindow.editctl``); everything here r
 the UI thread."""
 from __future__ import annotations
 
+import errno
 import html
 import logging
 import os
@@ -49,6 +50,8 @@ DONE_TOAST_S = 2.0     # a render that took longer says so when it's ready
 LIVE_WAIT_MS = 450     # a playing sound is made again once its effects stop changing this long
                        # (only for what can't change live: the trim, voice effects…)
 PAD_FOLLOW_MS = 250    # open Live controls look for the next song this often
+LET_GO_MS = 50         # saving over a file waits this long at a time, up to LET_GO_TRIES
+LET_GO_TRIES = 100     # times, for what was playing to let go of it
 PLAYHEAD_MS = 100      # the trim's playhead moves this often while a sound plays
 
 
@@ -134,6 +137,8 @@ class EditControl(Controller):
         self.live_progress.connect(self._live_progress)
         self._editors: dict[str, EditDialog] = {}
         self._render_gen: dict[str, int] = {}   # sid -> newest effects render (_rerender)
+        # an edit's MP3 that waits for its sound's window to close (_put_over)
+        self._over_wait: dict[str, tuple[Path, Path, str]] = {}
         self._renders: dict[str, Render] = {}  # sid -> the render in flight, how far it is
         self._setup_store = None   # voicesetups.Store, read the first time the picker opens
         # Live controls' knobs show every sound's layer plus the playing pad's own
@@ -245,6 +250,9 @@ class EditControl(Controller):
             else:   # freed once its finished signal is over (deleting it inside crashed)
                 QTimer.singleShot(0, lambda: free_dialog(d))
         mw.hkctl.register_hotkeys()
+        wait = self._over_wait.pop(sid, None)
+        if wait is not None:
+            self._put_over(sid, *wait)
 
     def _save_edits(self, m: SoundMeta, d: EditDialog):
         """Save puts the window's draft on the sound (its effects rendered again when
@@ -266,7 +274,10 @@ class EditControl(Controller):
         if m.loop != old_loop:
             self._loop_now(m)
         new_key = soundfx.key(m.fx)
-        copy = mw.cfg.save_edits_on_disk and bool(new_key) and new_key != old_key
+        # (saving over the file: a sound trimmed before that was turned on goes into its
+        # file too, the next time it's saved)
+        copy = mw.cfg.save_edits_on_disk and bool(new_key) and (
+            new_key != old_key or self._saves_over(m))
         now = mw.audio.get(m.id)
         if (live is not None and live.base == new_key and live.stage is None
                 and now is not None):
@@ -279,6 +290,15 @@ class EditControl(Controller):
                 self._renders[m.id].save_copy = True
         elif live is not None and (live.base != live.saved_key or live.stage is not None):
             self._live_put(m.id, live, live.saved, live.saved_key)
+            if copy:
+                self._write_copy(m, live.saved)
+        elif copy and m.id in self._renders:
+            self._renders[m.id].save_copy = True
+        elif copy and now is not None:
+            self._write_copy(m, now)
+        elif copy:   # not loaded yet
+            self._rerender(m)
+            self._renders[m.id].save_copy = True
         mw._save_now()
         p = mw.pads.get(m.id)
         if p is not None:
@@ -1093,7 +1113,7 @@ class EditControl(Controller):
         (Save over the original as MP3) as an MP3 that replaces it (_put_over). A file
         another sound uses too gets a copy: replacing it would change that sound."""
         source = Path(m.file)
-        over = self.mw.cfg.save_edits_over_original and not self._file_shared(m)
+        over = self._saves_over(m)
         sid, key = m.id, soundfx.key(m.fx)
 
         def write():
@@ -1105,16 +1125,28 @@ class EditControl(Controller):
         worker.run(write, self.copy_written, "save-edit", owner=self,
                    error=lambda e: ("", errors.plain(e), "", "", ""))
 
+    def _saves_over(self, m: SoundMeta) -> bool:
+        """An edit of this sound takes the place of its file."""
+        cfg = self.mw.cfg
+        return (cfg.save_edits_on_disk and cfg.save_edits_over_original
+                and not self._file_shared(m))
+
     def _file_shared(self, m: SoundMeta) -> bool:
         key = os.path.normcase(m.file)
         return any(o.id != m.id and o.file and os.path.normcase(o.file) == key
                    for o in self.mw.cfg.sounds)
 
-    def _put_over(self, sid: str, source: Path, tmp: Path, key: str):
+    def _put_over(self, sid: str, source: Path, tmp: Path, key: str,
+                  tries: int = LET_GO_TRIES):
         """The MP3 of a sound's edit is written: it takes the place of the sound's file
         (the old one to the Recycle Bin) and the pad plays it with no effects on, as
-        they're in the file now. Changed again meanwhile: the MP3 is dropped."""
+        they're in the file now. Changed again meanwhile: the MP3 is dropped. The old
+        file's cache goes first, for as long as it takes a sound that was playing to let
+        go of it: left behind, the pad would play the old audio from it."""
         mw = self.mw
+        if sid in self._editors:   # open again: what it shows is the old file's. After it
+            self._over_wait[sid] = (source, tmp, key)
+            return
         m = mw.meta(sid)
         if (m is None or m.file != str(source) or soundfx.key(m.fx) != key
                 or sid in self._renders):
@@ -1126,7 +1158,15 @@ class EditControl(Controller):
         if getattr(old, "is_stream", False):
             old.close()  # pyright: ignore[reportAttributeAccessIssue, reportOptionalMemberAccess]  # a Streamed
         del old
+        free = library.unlink_cache(sid)
+        if not free and tries > 0:
+            QTimer.singleShot(LET_GO_MS, self, lambda: self._put_over(
+                sid, source, tmp, key, tries - 1))
+            return
         try:
+            if not free:
+                tmp.unlink(missing_ok=True)
+                raise PermissionError(errno.EACCES, "still in use", str(source))
             new = library.files.put_over(source, tmp)
         except OSError as e:
             self._rerender(m)   # it plays as it was
@@ -1134,7 +1174,7 @@ class EditControl(Controller):
                      "warn")
             return
         m.file, m.fx = str(new), {}
-        library.unlink_cache(sid)   # its cache was the old file's
+        m.fingerprint = library.fingerprint(m.file)   # (the old file can be added again)
         mw._save_now()
         self._rerender(m)
         mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",

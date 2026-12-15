@@ -520,3 +520,72 @@ def test_undo_and_redo_are_lit_only_with_a_step_to_take(window):  # noqa: F811
     d.redo()
     assert not busy.is_busy(u) and u.isEnabled() and not r.isEnabled()
     d.close()
+
+
+def test_dragging_the_waveform_moves_nothing_else(window, qapp, monkeypatch):  # noqa: F811
+    """The start, the end, a splice and a selection dragged in Edit sound, with the
+    sound playing (its progress line comes and goes): every other part stays put."""
+    import numpy as np
+    from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+    from PySide6.QtWidgets import QWidget
+
+    from soundboard.ui.sounds import dialogs, editadvanced
+    peaks = np.full(1200, 0.5, np.float32)
+    for mod in (dialogs, editadvanced):
+        monkeypatch.setattr(mod, "original_peaks", lambda *a, **k: (peaks, 232.85))
+    monkeypatch.setattr(dialogs, "original_length", lambda *a, **k: 232.85)
+    d = window.editctl.edit("s0")
+    d.load(window.meta("s0"))
+    trim = d.effects.trim
+    wave = trim.wave
+    swapped = {trim.range_label, trim.cancel_range}   # (they share one spot)
+
+    def places():
+        qapp.processEvents()
+        return {w: (w.mapTo(d, QPoint(0, 0)), w.size()) for w in d.findChildren(QWidget)
+                if w.isVisibleTo(d) and w.window() is d and w not in swapped}
+
+    def send(kind, x, down=True):
+        at = QPointF(x, wave.height() * 0.8)
+        left, none = Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton
+        qapp.sendEvent(wave, QMouseEvent(
+            kind, at, wave.mapToGlobal(at), none if kind == QEvent.Type.MouseMove else left,
+            left if down else none, Qt.KeyboardModifier.NoModifier))
+
+    for advanced, width in ((True, 1320), (True, 860), (False, 690)):
+        d.set_advanced(advanced)
+        d.resize(width, 880)
+        for x0, x1 in ((0.0, 0.45), (1.0, 0.6), (0.5, 0.55)):
+            trim.set_values(0, 0, True)
+            wave.clear_range()
+            d.show_live(None)
+            for _i in range(5):
+                before = places()
+            send(QEvent.Type.MouseButtonPress, wave._x(wave.length * x0))
+            for k in range(1, 13):
+                at = x0 + (x1 - x0) * k / 12
+                send(QEvent.Type.MouseMove, wave._x(wave.length * at))
+                if k in (3, 8):
+                    d.show_live(0.37)
+                elif k in (5, 10):
+                    d.show_live(None, "✓ The playing sound has your changes.")
+                now = places()
+                moved = [w for w in before if w in now and now[w] != before[w]]
+                assert not moved, (advanced, width, x0, k, [
+                    (w.objectName() or type(w).__name__, before[w], now[w]) for w in moved])
+            send(QEvent.Type.MouseButtonRelease, wave._x(wave.length * x1), False)
+    d.reject()
+
+
+def test_a_window_that_scrolls_on_a_small_screen_opens_again(window, qapp):  # noqa: F811
+    """On a small screen the window's content goes in a scroll area, its layout with it:
+    closed and opened on a sound again, it still works out its effects line's room."""
+    from soundboard.ui.kit import fit
+    window.cfg.edit_advanced = True
+    d = window.editctl.edit("s0")
+    fit.scroll_inside(d, d.layout())
+    d.reject()
+    again = window.editctl.edit("s1")
+    assert again is d and again.fx_note.minimumHeight() > 0
+    again.reject()
