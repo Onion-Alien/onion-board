@@ -9,17 +9,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-import re
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel,
+from PySide6.QtGui import QKeySequence
+from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QMenu,
                                QVBoxLayout, QWidget)
 
 from soundboard.core import errors
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import fit, icons
 from soundboard.ui.kit.modalframe import BADGE, GAP, GLYPH, ModalFrame
-from soundboard.ui.kit.panel import icon_button
+from soundboard.ui.kit.panel import BREAK, icon_button, wraps
 
 LONG = 140   # a reason longer than this is a tool's log: say it plainly instead
 
@@ -99,14 +99,31 @@ def summary(added: int, skipped: list[Skipped]) -> tuple[str, str]:
     return ngettext("Couldn't add {n} file", "Couldn't add {n} files", k), "error"
 
 
-def _detail(text: str) -> QLabel:
-    # Qt wraps at spaces only. Give long filenames break points in the display
-    # while Copy still uses the original strings.
-    label = QLabel(re.sub(r"\S{20,}", lambda m: "\u200b".join(m.group()), text))
-    label.setTextFormat(Qt.TextFormat.PlainText)
-    label.setWordWrap(True)
-    label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-    return label
+class _Detail(QLabel):
+    """A file's name or reason: wraps anywhere, and copying a selection gives the
+    original text, without the invisible break points `wraps` puts in."""
+
+    def __init__(self, text: str):
+        super().__init__(wraps(text))
+        self.setTextFormat(Qt.TextFormat.PlainText)   # file names are the user's text
+        self.setWordWrap(True)
+        self.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+
+    def copy(self):
+        if self.hasSelectedText():
+            QApplication.clipboard().setText(self.selectedText().replace(BREAK, ""))
+
+    def keyPressEvent(self, ev):  # noqa: N802 - Qt API
+        if ev.matches(QKeySequence.StandardKey.Copy):
+            self.copy()
+        else:
+            super().keyPressEvent(ev)
+
+    def contextMenuEvent(self, ev):  # noqa: N802 - Qt API
+        menu = QMenu(self)
+        menu.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        menu.addAction(_("Copy"), self.copy).setEnabled(self.hasSelectedText())
+        menu.popup(ev.globalPos())
 
 
 class SkippedDialog(QDialog):
@@ -138,7 +155,7 @@ class SkippedDialog(QDialog):
             lay.addWidget(self._group(group, items[:max(0, self.MAX_ROWS - shown)]))
             shown += len(items)
         self.report = self.frame.scroll_body()
-        self.report.setFixedHeight(1)
+        self.report.setFixedHeight(1)   # (resizeEvent gives it its real height)
 
         self.btn_copy = icon_button("copy", _("Copy"))
         self.frame.footer.insertWidget(0, self.btn_copy)   # (left: the stretch is after it)
@@ -152,6 +169,7 @@ class SkippedDialog(QDialog):
         # Measure after the frame has assigned the report its actual width.
         page = self.report.widget()
         if page is not None:
+            # as tall as the list, up to 380 (then it scrolls)
             self.report.setFixedHeight(min(380, fit.needed_height(page, self.report.width())))
 
     def _group(self, group: str, items: list[Skipped]) -> QWidget:
@@ -186,8 +204,8 @@ class SkippedDialog(QDialog):
         for s in items:
             one = QVBoxLayout()
             one.setSpacing(2)
-            one.addWidget(_detail(s.file))
-            why = _detail(s.reason)
+            one.addWidget(_Detail(s.file))
+            why = _Detail(s.reason)
             why.setObjectName("hint")
             one.addWidget(why)
             v.addLayout(one)

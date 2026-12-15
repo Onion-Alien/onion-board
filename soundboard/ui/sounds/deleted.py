@@ -43,6 +43,7 @@ def _texts(what: str, keep_days: int) -> tuple[str, str, str]:
             _("Nothing here. Deleted sounds show up here."))
 
 
+NAME_AGE = Qt.ItemDataRole.UserRole + 1   # a row's (name, "2 hours ago")
 ROW_H = 44        # a row of the list, px (room round the words, like a menu's)
 FAILED_NAMES = 10   # sounds named on the "couldn't bring it back" card, at most
 
@@ -59,7 +60,7 @@ class _DeletedRow(QStyledItemDelegate):
             rtl = opt.direction == Qt.LayoutDirection.RightToLeft
             opt.rect.adjust(8 if rtl else 0, 0, 0 if rtl else -8, 0)
         view.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, view)
-        name, age = index.data(Qt.ItemDataRole.UserRole + 1)
+        name, age = index.data(NAME_AGE)
         bounds = opt.rect.adjusted(16, 0, -16, 0)
         age_width = min(opt.fontMetrics.horizontalAdvance(age) + 2, bounds.width() // 2)
         when = QStyle.alignedRect(opt.direction, Qt.AlignmentFlag.AlignTrailing,
@@ -144,7 +145,7 @@ class DeletedDialog(QDialog):
             age = trash.ago(it.when)
             li = QListWidgetItem(_("{name}    ·    deleted {ago}",
                                    name=it.name, ago=age))
-            li.setData(Qt.ItemDataRole.UserRole + 1, (it.name, age))
+            li.setData(NAME_AGE, (it.name, age))
             li.setToolTip(f"<p>{escape(li.text())}</p>")
             li.setData(Qt.ItemDataRole.UserRole, it.id)
             li.setSizeHint(QSize(0, ROW_H))
