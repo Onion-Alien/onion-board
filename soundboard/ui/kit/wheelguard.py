@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (QAbstractButton, QAbstractScrollArea, QAbstractSl
                                QScrollBar, QSizePolicy, QSlider, QTabBar, QToolButton,
                                QWidget)
 
+from soundboard.ui.kit import fit
+
 log = logging.getLogger(__name__)
 
 QWIDGETSIZE_MAX = (1 << 24) - 1
@@ -291,7 +293,7 @@ def drop_gap(popup: QWidget, opener: QWidget):
         y = top - DROP_GAP - g.height()
     else:
         return
-    screen = opener.screen()
+    screen = fit.screen_of(opener)
     if screen is not None:
         room = screen.availableGeometry()
         y = max(room.top(), min(y, room.bottom() + 1 - g.height()))

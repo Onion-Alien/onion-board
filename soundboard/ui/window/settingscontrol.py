@@ -362,7 +362,7 @@ class SettingsControl(Controller):
                 return
             if dlg.parentWidget() is not fx.window():
                 dlg.setParent(fx.window(), dlg.windowFlags())
-            fit.resize_on_screen(dlg, fx._dlg_size or fx.DLG_SIZE, fx.screen())
+            fit.resize_on_screen(dlg, fx._dlg_size or fx.DLG_SIZE, fit.screen_of(fx))
 
         def lay_out_edit_voice():
             if not dlg.isVisible():

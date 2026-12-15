@@ -36,7 +36,7 @@ from PySide6.QtWidgets import QWidget
 
 from soundboard.control import winkeys
 from soundboard.i18n import _
-from soundboard.ui.kit import icons, theme
+from soundboard.ui.kit import fit, icons, theme
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.settings import lite
 from soundboard.ui.sounds.overlaysettings import (
@@ -166,7 +166,7 @@ class OverlayWindow(QWidget):
 
     def _clamped(self, top_left: QPoint, cursor: QPoint) -> QPoint:
         """Keep the whole window on the monitor under the mouse."""
-        sc = QGuiApplication.screenAt(cursor) or self.screen()
+        sc = QGuiApplication.screenAt(cursor) or fit.screen_of(self)
         if sc is None:
             return top_left
         g = sc.geometry()
@@ -181,7 +181,7 @@ class OverlayWindow(QWidget):
                        else Qt.CursorShape.OpenHandCursor)
         if dragged:
             geo = self.geometry()
-            sc = QGuiApplication.screenAt(geo.center()) or self.screen()
+            sc = QGuiApplication.screenAt(geo.center()) or fit.screen_of(self)
             if sc is not None:
                 self.ov.dropped(geo, sc, self._placed_on)
 
@@ -207,7 +207,7 @@ class OverlayWindow(QWidget):
                 sc = pick_screen(QGuiApplication.screens(), name, rect)
                 if sc is not None:
                     return sc
-            return self.screen() if self.isVisible() else QGuiApplication.primaryScreen()
+            return fit.screen_of(self) if self.isVisible() else QGuiApplication.primaryScreen()
         if monitor != MONITOR_PRIMARY:
             sc = find_screen(QGuiApplication.screens(), monitor)
             if sc is not None:

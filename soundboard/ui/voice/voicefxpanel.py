@@ -1302,7 +1302,7 @@ class VoiceFxPanel(VoiceFxTiles, VoiceFxSaved, VoiceFxCards, QWidget):
             # every widget see-through (QFrame#card QWidget), the window included
             if self.dlg.parentWidget() is not self.window():
                 self.dlg.setParent(self.window(), self.dlg.windowFlags())
-            fit.resize_on_screen(self.dlg, self._dlg_size or self.DLG_SIZE, self.screen())
+            fit.resize_on_screen(self.dlg, self._dlg_size or self.DLG_SIZE, fit.screen_of(self))
             self.advanced_editor.open_library()   # every effect in view, to add one
             self.dlg.show()
             fit.move_on_screen(self.dlg)

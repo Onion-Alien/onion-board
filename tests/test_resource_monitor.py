@@ -343,6 +343,8 @@ def test_it_opens_while_windows_has_no_screen(window, qapp, monkeypatch):  # noq
     monkeypatch.setattr(QWidget, "screen", lambda self: None)
     for cls in (QGuiApplication, QApplication):
         monkeypatch.setattr(cls, "primaryScreen", staticmethod(lambda: None))
+        monkeypatch.setattr(cls, "screenAt", staticmethod(lambda pos: None))
+        monkeypatch.setattr(cls, "screens", staticmethod(list))
     QTest.mouseClick(window.btn_resources, Qt.MouseButton.LeftButton)
     monitor = window.resourcectl._monitor
     try:

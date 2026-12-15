@@ -861,7 +861,7 @@ class PacksDialog(QDialog):
             self._say(net.off_message(packs.FEATURE))
 
     def _tall(self) -> int:
-        screen = (self.parentWidget() or self).screen()
+        screen = fit.screen_of(self.parentWidget() or self)
         room = screen.availableGeometry().height() if screen is not None else 900
         return max(480, min(760, int(room * 0.85)))
 
