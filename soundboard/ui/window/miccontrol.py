@@ -54,6 +54,8 @@ class MicControl(Controller):
     _autofix_err = ""       # that repair failed: the card asks for a click until it works
     fail_code = ""          # the last set-up failed: its short code, for the report button
     _not_running_sent = False   # "Not running" on the mic card: its log went this launch
+    _no_sound_since: float | None = None   # mic_no_sound: the mic is open, nothing comes
+    _sound_since: float | None = None      # ...and since when it does again
     _log_sent = False       # a log of a failure is on its way: the card says so
     _mic_fail_kind = ""     # the last set-up's directmic.FAIL_KINDS word, for the count
     _autofix_tried = False  # it ran since the mic last worked (once per time it's off)
@@ -198,6 +200,8 @@ class MicControl(Controller):
         # set up, its stream open, the effect never ran, and Smart App Control on
         sac = (state == "unrouted" and e.main_stream is not None and not mw._attaching
                and directmic.smart_app_control_on())
+        no_sound = self.mic_no_sound()
+        sac = sac and not no_sound
         self.sac_blocks = sac
         # (tone, icon, headline, pill, reason, button)
         if mw._attaching and self._autofixing:
@@ -291,6 +295,12 @@ class MicControl(Controller):
                 "on or unmute it."), None)
         elif state == "ok":
             look = ("ok", "check", _("Your sounds go into your mic"), _("Connected"), "", None)
+        elif no_sound:
+            # open, with the effect on it, and nothing comes from the mic: the sounds have
+            # nothing to go out on, and a repair can't change that
+            said = "mic-silent"
+            look = ("warn", "mic", _("No sound from your mic"), _("Mic off"),
+                    directmic.mic_silent(), None)
         elif sac:
             # Smart App Control blocks the effect's file (it isn't signed): a repair only
             # puts the same kind of file back, so the card's one button is the cable
@@ -790,7 +800,7 @@ class MicControl(Controller):
         h = (directmic.status(mw.cfg.mic_device), e.main_stream is not None,
              self._direct_not_running(), bool(e.direct_apps()),
              time.monotonic() < mw._settle_until and e.effect_alive(),   # "starting…" ends
-             self._mic_sends_nothing(), self.mic_unplugged(),
+             self._mic_sends_nothing(), self.mic_unplugged(), self.mic_no_sound(),
              directmic.sound_only(mw.cfg.mic_device))
         return h
 
@@ -799,6 +809,31 @@ class MicControl(Controller):
         it either: Windows' list can lag behind (or a name match miss) while the mic
         works, and "plugged in?" over a moving level read as the app being broken."""
         return directmic.unplugged(self.mw.cfg.mic_device) and not self.mw.engine.mic_live()
+
+    def mic_no_sound(self) -> bool:
+        """The mic is open but has sent nothing at all for DIRECT_GRACE_S, not even silence
+        (Engine.mic_stalled): the effect has nothing to run on. Held until sound has come
+        for a second: the watchdog opens it again every few seconds meanwhile, which looks
+        alive for a moment."""
+        mw = self.mw
+        e = mw.engine
+        now = time.monotonic()
+        if mw._attaching or mw.cfg.route != "mic" or "mic" in e.errors or e.effect_alive():
+            self._no_sound_since = self._sound_since = None
+            return False
+        if e.mic_stalled():
+            self._sound_since = None
+            if self._no_sound_since is None:
+                self._no_sound_since = now
+        elif self._no_sound_since is not None and e.mic_stream is not None:
+            if self._sound_since is None:
+                self._sound_since = now
+            if now - self._sound_since >= 1.0:
+                self._no_sound_since = self._sound_since = None
+        if self._no_sound_since is None or now - self._no_sound_since <= mw.DIRECT_GRACE_S:
+            return False
+        from soundboard.mic import micring
+        return not micring.effect_ran_lately()   # (another app's sound from it)
 
     def _mic_sends_nothing(self) -> bool:
         """The mic, with the effect on it, has sent only exact zeros for MIC_SILENT_S."""
@@ -900,7 +935,8 @@ class MicControl(Controller):
         e = mw.engine
         # a set-up (or repair) putting it on the mic: Windows starting it can take a minute
         # and more, the card shows that step, and a failed one sends its own log
-        if e.mic_stream is None or e.effect_alive() or mw._attaching:
+        # (nor a mic no sound comes from: the effect only runs on sound, see mic_no_sound)
+        if e.mic_stream is None or e.effect_alive() or mw._attaching or e.mic_stalled():
             self._direct_dead_since = None
             return False
         # the cached status, not endpoint_for / installed_on: those walk the registry,

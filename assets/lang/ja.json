@@ -5795,5 +5795,6 @@
   "Preview search results": "検索結果をプレビュー",
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "関連する設定がまとまり、長いページでは「セクション」から見出しへすぐ移動できます。",
   "Settings are easier to get around": "設定が見つけやすく",
-  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "検索で見つけたサウンドにプレビューボタンが付きました。再生や追加の前に、自分だけで聴けます。"
+  "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "検索で見つけたサウンドにプレビューボタンが付きました。再生や追加の前に、自分だけで聴けます。",
+  "No sound from your mic": "マイクから音が来ていません"
 }
