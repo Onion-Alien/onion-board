@@ -10,7 +10,7 @@ import pytest
 from PySide6.QtCore import QCoreApplication, QEvent
 
 from soundboard.core.hangwatch import HangWatch
-from conftest import real_pc_timing
+from conftest import process_events, real_pc_timing
 
 # Long enough that a busy machine (the full suite on every core) or another test's
 # leftover events can't pass for a freeze; the freeze below is twice as long.
@@ -423,6 +423,26 @@ def test_windows_file_window_is_logged_not_reported(qapp, caplog, tmp_path, monk
                        )(FileDialog, HANG_S * 2.5)
             assert hw.reports == 0 and hw.saved is None
             assert "file window" in caplog.text
+    finally:
+        hw.stop()
+
+
+def test_closed_while_stuck_in_the_file_window_the_next_start_knows_where(
+        qapp, tmp_path, monkeypatch):
+    """No freeze report for it, but an app ended in it left no line at all. Once the file
+    window answers again the note goes, and so a later exit isn't blamed on it."""
+    from soundboard.core import applog, exitwatch
+    monkeypatch.setitem(applog._state, "log_path", tmp_path / "onionboard.log")
+    noted = []
+    monkeypatch.setattr(exitwatch, "note_stuck", lambda where, s: noted.append("stuck"))
+    monkeypatch.setattr(exitwatch, "note_unstuck", lambda: noted.append("answered"))
+    settle(qapp)
+    hw = HangWatch(hang_s=HANG_S)
+    try:
+        _no_source("def run(q, s):\n    q.getOpenFileNames(s)\n")(FileDialog, HANG_S * 2.5)
+        assert noted == ["stuck"]
+        process_events(qapp, lambda: len(noted) > 1, timeout=5)
+        assert noted == ["stuck", "answered"] and hw.reports == 0
     finally:
         hw.stop()
 
