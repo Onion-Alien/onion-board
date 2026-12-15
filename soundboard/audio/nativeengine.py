@@ -14,12 +14,14 @@ ring or an atomic), except open and close, which wait on the device and let go o
 lock."""
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import itertools
 import logging
 import sys
 import threading
 import time
+from collections.abc import Iterator
 from ctypes import c_char_p, c_double, c_float, c_int, c_int64, c_uint32, c_void_p
 from pathlib import Path
 from typing import Any
@@ -30,7 +32,7 @@ from soundboard.audio import nativedsp
 
 log = logging.getLogger(__name__)
 
-ABI = 23
+ABI = 24
 NAME = "obengine.dll" if sys.platform == "win32" else "libobengine.so"
 RATE = 48000
 PERIOD_MS = 10
@@ -242,6 +244,7 @@ def _declare(lib):
         ("ob_mp_howled", [], i),
         ("ob_mp_rnnoise", [vp, vp, vp], i),
         ("ob_mp_deepfilter", [vp], i),
+        ("ob_df_starting", [i], None),
         ("ob_mp_clean_strong_err", [], i),
         ("ob_mp_clean", [i, i, f, c_double, i], None),
         ("ob_mp_clean_meter", [vp], None),
@@ -945,6 +948,16 @@ class NativeEngine:
         """Clean mic's Strong (DeepFilterNet) for the pump: the loaded deep_filter.dll's
         ladspa_descriptor address (or None to clear in tests). False: refused / cleared."""
         return bool(self.hold.ob_mp_deepfilter(descriptor_fn or 0))
+
+    @contextlib.contextmanager
+    def deepfilter_starting(self) -> Iterator[None]:
+        """Held while Python starts a deep_filter.dll plugin, so the pump's worker never
+        starts its own at the same time (the DLL crashes the app then)."""
+        self.lib.ob_df_starting(1)   # (lets go of Python's lock while it waits)
+        try:
+            yield
+        finally:
+            self.lib.ob_df_starting(0)
 
     def mic_clean_strong_err(self) -> int:
         """Strong status in the pump: 0 OK, 1 no DLL, 2 didn't start, 3 too slow, 4 stalled."""

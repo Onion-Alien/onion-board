@@ -9,6 +9,7 @@ import ctypes
 import os
 import threading
 import time
+import types
 from unittest.mock import Mock
 
 import numpy as np
@@ -275,6 +276,50 @@ def test_the_pump_runs_strong_with_a_fake_plugin(nat, ring):  # noqa: F811
     assert 0.08 < float(np.max(np.abs(tail))) < 0.22
     level, peak_db, open_db = nat.mic_clean_meter()
     assert level > 0.0 and peak_db > -40.0
+
+
+@needs_rn
+def test_strong_starts_one_plugin_at_a_time(nat, ring, monkeypatch):  # noqa: F811
+    """deep_filter.dll crashes the app when two of its plugins start at once, and with
+    Strong on, every launch starts two: Python's and the mic pump's own."""
+    assert hand_rnnoise(nat)
+    fake = _FakeLadspa()
+    starting, most, starts = [], [], []
+
+    def instantiate(desc_p, rate):
+        starting.append(1)
+        starts.append(threading.get_ident())
+        for _ in range(30):
+            most.append(len(starting))
+            time.sleep(0.01)
+        starting.pop()
+        return ctypes.addressof(fake._handle)
+    slow = fake._desc.instantiate = type(fake._f_inst)(instantiate)
+    descriptor = ctypes.CFUNCTYPE(ctypes.POINTER(deepfilter._Descriptor),
+                                  ctypes.c_ulong)(fake.addr)
+    monkeypatch.setattr(deepfilter, "_load_lib",
+                        lambda: types.SimpleNamespace(ladspa_descriptor=descriptor))
+    monkeypatch.setattr(nativeengine, "get", lambda: nat)
+    ours = [threading.Thread(target=deepfilter._Plugin) for _ in range(2)]
+    assert nat.mic_deepfilter(fake.addr)
+    nat.mic_flags(True, False, None)
+    nat.mic_clean(True, 3, 1.0)
+    try:
+        started(nat, ring)
+        for t in ours:
+            t.start()
+        Effect(ring).run(0.5)
+        for t in ours:
+            t.join(10)
+        until = time.monotonic() + 5
+        while (len(starts) < 3 or starting) and time.monotonic() < until:
+            time.sleep(0.01)
+        nat.mic_stop()
+    finally:
+        nat.mic_clean(False)
+        nat.mic_deepfilter(None)
+        nat.mic_flags(False, False, None)
+    assert slow and len(starts) == 3 and max(most) == 1
 
 
 @needs_rn

@@ -102,7 +102,7 @@ extern "C" int ob_leveler(const float *x, float *y, i64 n, int ch, int rate, dou
 
 namespace {
 
-constexpr int ABI = 23;
+constexpr int ABI = 24;
 constexpr int RATE = 48000;            // what every sound is made at, and each lane runs at
 constexpr int CH = 2;
 constexpr int MAX_COPIES = 8;          // Also play on devices (LANE_COPY + k)
@@ -3740,6 +3740,23 @@ inline void df_wake() {
 #endif
 }
 
+// One plugin starts at a time in the whole process, Python's (voicefx.deepfilter._Plugin,
+// through ob_df_starting) and this worker's: the DLL's descriptor and instantiate aren't safe
+// on two threads at once, and took the app down with an access violation or an abort.
+#if defined(_WIN32)
+SRWLOCK g_df_start = SRWLOCK_INIT;
+void df_start_lock() { AcquireSRWLockExclusive(&g_df_start); }
+void df_start_unlock() { ReleaseSRWLockExclusive(&g_df_start); }
+#else
+pthread_mutex_t g_df_start = PTHREAD_MUTEX_INITIALIZER;
+void df_start_lock() { pthread_mutex_lock(&g_df_start); }
+void df_start_unlock() { pthread_mutex_unlock(&g_df_start); }
+#endif
+struct DfStarting {
+    DfStarting() { df_start_lock(); }
+    ~DfStarting() { df_start_unlock(); }
+};
+
 bool df_ensure_inst() {
     DeepWorker &w = g_deep;
     if (w.inst)
@@ -3749,6 +3766,7 @@ bool df_ensure_inst() {
         w.err.store(DF_NO_DLL, std::memory_order_release);
         return false;
     }
+    DfStarting one_at_a_time;
     const LadspaDescriptor *d = fn(0);
     if (!d || !d->Label || strcmp(d->Label, "deep_filter_mono") != 0 || d->PortCount < 8 ||
         !d->instantiate || !d->connect_port || !d->activate || !d->run) {
@@ -5656,6 +5674,15 @@ OB_API int ob_mp_deepfilter(void *descriptor_fn) {
 #endif
     w.th_started = 1;
     return 1;
+}
+
+// Python is starting (1) or has started (0) a deep_filter.dll plugin of its own: both from
+// the same thread. Waits while the pump's worker starts one (DfStarting).
+OB_API void ob_df_starting(int on) {
+    if (on)
+        mp::df_start_lock();
+    else
+        mp::df_start_unlock();
 }
 
 // Strong (DeepFilterNet) status in the pump: 0 OK, 1 no DLL / bad plugin, 2 didn't start,

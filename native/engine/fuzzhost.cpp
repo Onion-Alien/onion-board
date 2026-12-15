@@ -79,7 +79,7 @@ typedef int64_t i64;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-constexpr int LANES = 11, RINGS = 35, ABI = 23;   // (3 outputs + 8 Also play on)
+constexpr int LANES = 11, RINGS = 35, ABI = 24;   // (3 outputs + 8 Also play on)
 
 typedef int (*int0_t)();
 typedef int (*open_t)(int, const char *, int, int);
