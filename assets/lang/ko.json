@@ -5796,5 +5796,6 @@
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "관련 설정이 한데 모였고, 긴 페이지에서는 섹션으로 원하는 제목으로 바로 이동해요.",
   "Settings are easier to get around": "설정에서 찾기가 더 쉬워졌어요",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "검색에서 찾은 사운드에 미리 듣기 버튼이 있어요. 재생하거나 추가하기 전에 나만 들을 수 있어요.",
-  "No sound from your mic": "마이크에서 소리가 안 옵니다"
+  "No sound from your mic": "마이크에서 소리가 안 옵니다",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}”에 덮어쓰지 못했습니다. 이전 오디오가 아직 사용 중입니다. 잠시 기다린 다음 사운드 편집에서 저장을 다시 누르세요. 편집한 내용은 그대로 재생됩니다."
 }

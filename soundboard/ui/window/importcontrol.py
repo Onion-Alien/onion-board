@@ -135,6 +135,7 @@ class ImportControl(BackupImport, PackImport, Controller):
         self._loose_taken: set[Path] = set()   # imported or failed: not tried again
         self._loose_empty: dict[Path, tuple[tuple[int, int], int]] = {}   # sig, looks
         self._loose_looking = False   # the folder is being listed on a thread
+        self._edits_cleared = False   # files.clear_edits ran: once, as the app starts
         self._loose_timer = QTimer(mw)
         self._loose_timer.setSingleShot(True)
         self._loose_timer.setInterval(LOOSE_WAIT_MS)
@@ -172,8 +173,11 @@ class ImportControl(BackupImport, PackImport, Controller):
             return
         self._loose_looking = True
         cfg = library.Config(sounds=list(mw.cfg.sounds))   # (the board changes meanwhile)
+        clear, self._edits_cleared = not self._edits_cleared, True
 
         def look():
+            if clear:
+                library.files.clear_edits(cfg)
             found = []
             for p in loose_sounds(cfg):
                 try:

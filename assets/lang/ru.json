@@ -6030,5 +6030,6 @@
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "Связанные настройки собраны вместе, а «Разделы» переносят прямо к заголовку на длинной странице.",
   "Settings are easier to get around": "В настройках проще ориентироваться",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "У звуков из поиска есть кнопка «Прослушать»: слышишь только ты, ещё до того, как включишь или добавишь звук.",
-  "No sound from your mic": "Нет звука с твоего микрофона"
+  "No sound from your mic": "Нет звука с твоего микрофона",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "«{name}» не перезаписан: его старое аудио ещё используется. Подожди немного и снова нажми «Сохранить» в окне «Изменить звук». Твоя правка по-прежнему играет."
 }

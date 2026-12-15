@@ -5913,5 +5913,6 @@
   "Related settings sit together, and Sections jumps straight to a heading on a long page.": "As definições relacionadas estão juntas, e Secções leva-te direto a um título numa página longa.",
   "Settings are easier to get around": "É mais fácil orientares-te nas definições",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Os sons que encontras na pesquisa têm um botão Pré-visualizar: só tu os ouves, antes de reproduzires ou adicionares o som.",
-  "No sound from your mic": "Nenhum som do teu microfone"
+  "No sound from your mic": "Nenhum som do teu microfone",
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” não foi substituído: o áudio antigo ainda está a ser usado. Espera um momento e carrega novamente em Guardar em Editar som. A tua edição continua a tocar."
 }

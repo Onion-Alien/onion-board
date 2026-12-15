@@ -168,8 +168,8 @@ def test_a_sound_cached_just_now_is_mapped_too(app_dir, map_all):
 def test_a_long_sound_is_mapped_without_holding_pythons_lock(app_dir, map_all, monkeypatch):
     """On Windows mmap.mmap maps a file holding Python's lock, and mapping a song just
     added took up to half a second: the window froze. The cache is mapped through
-    ctypes instead (no mmap.mmap), and is the same read-only array, deletes refused
-    while it's held, as numpy's mapping."""
+    ctypes instead (no mmap.mmap), and is the same read-only array. Deleted while it's
+    held, the file is gone at once and the array still has all of it."""
     import mmap
 
     class NoMmap(mmap.mmap):
@@ -184,12 +184,12 @@ def test_a_long_sound_is_mapped_without_holding_pythons_lock(app_dir, map_all, m
     part = a[100:200]
     del a, data
     gc.collect()
-    with pytest.raises(OSError):   # still held by `part`
-        cache_path("s1").unlink()
+    cache_path("s1").unlink()   # still held by `part`
+    assert not cache_path("s1").exists()
     assert np.array_equal(part, library.to_int16(song())[100:200])
-    del part
-    gc.collect()
-    cache_path("s1").unlink()   # let go of: deleted
+    other = store_cached("s1", song(1.0))   # its name is free for the new audio
+    assert len(load_cached("s1")) == len(other)
+    assert np.array_equal(part, library.to_int16(song())[100:200])
 
 
 def test_a_file_ctypes_cant_map_falls_back_to_numpy(app_dir, map_all, monkeypatch):
