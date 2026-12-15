@@ -113,9 +113,9 @@ def capped(body: QWidget, outer: QWidget | None = None, *,
 class _HeadingAlignment(QObject):
     """Keep a heading on its current font's capitals after polish and theme changes."""
 
-    def __init__(self, title: QLabel, boxes: dict[QWidget, QVBoxLayout]):
+    def __init__(self, title: QLabel, boxes: dict[QWidget, QVBoxLayout], room: int = 0):
         super().__init__(title)
-        self.title, self.boxes = title, boxes
+        self.title, self.boxes, self.room = title, boxes, room
         self.pending = False
         for widget in boxes:
             widget.installEventFilter(self)
@@ -138,12 +138,15 @@ class _HeadingAlignment(QObject):
         if not qt_valid(self.title):
             return
         fm = self.title.fontMetrics()
+        if self.title.property("snug"):   # no wider than its words, but free to wrap
+            words = self.title.property("section_title") or self.title.text()
+            self.title.setMaximumWidth(fm.horizontalAdvance(words) + 4)
         centre = fm.ascent() - (fm.capHeight() + 1) / 2
         # (a part's height as laid out: a fixed-size button is never its taller hint)
         tops = {w: round(centre - (min(max(w.minimumHeight(), w.sizeHint().height()),
                                        w.maximumHeight()) - 1) / 2)
                 for w in self.boxes if w is not self.title}
-        lead = max([0, *(-top for top in tops.values())])
+        lead = max(0, -round(centre - (self.room - 1) / 2), *(-top for top in tops.values()))
         tops[self.title] = 0
         for widget, box in self.boxes.items():
             top = tops[widget] + lead
@@ -151,14 +154,16 @@ class _HeadingAlignment(QObject):
                 box.setContentsMargins(0, top, 0, 0)
 
 
-def heading_row(title: str, icon: str = "", *, beside=(), end=()
+def heading_row(title: str, icon: str = "", *, beside=(), end=(), room: int = 0
                 ) -> tuple[QHBoxLayout, QLabel, list[QWidget]]:
     """A card's heading line (DESIGN section 4, *Card headings*): the icon, the title,
     `beside` right after it (an ⓘ), then `end` at the far end (a status pill). Every
     part is centred on the title's cap height, worked out from its font, never by eye
     or a hand-tuned margin; a part taller than the line pushes the title down instead
-    of sticking up. Returns the row, the title and the parts centred on it (the icon,
-    `beside` and `end`), which tests/test_card_headings.py measures on the ink."""
+    of sticking up. `room`: as if a part this tall were in it, so a heading with an ⓘ
+    and one without start their titles at the same height. Returns the row, the title and
+    the parts centred on it (the icon, `beside` and `end`), which
+    tests/test_card_headings.py measures on the ink."""
     row = QHBoxLayout()
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(8)
@@ -190,7 +195,7 @@ def heading_row(title: str, icon: str = "", *, beside=(), end=()
     row.addStretch(1)
     for w in end:
         pin(w)
-    _HeadingAlignment(lbl, boxes)   # owned by the title, including the queued callback
+    _HeadingAlignment(lbl, boxes, room)   # owned by the title, including the queued callback
     return row, lbl, marks
 
 

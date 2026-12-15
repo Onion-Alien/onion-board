@@ -25,14 +25,12 @@ class GeneralPage(Page):
                            _("Otherwise, double-click to play. Ctrl+click selects without "
                              "playing."), self.mw.cfg.single_click, self.mw.set_single_click)
         one.setToolTip(_("Then Ctrl+click picks a pad without playing it"))
-        v.addWidget(card)
-        v.addWidget(self._speed_card())
+        w.pair(v, card, self._speed_card())
         v.addWidget(self._app_setup_card())
         if self.mw.cfg.category_programs:   # rules made before the category menu lost it
             v.addWidget(self._programs_card())
         v.addWidget(self._background_card())
-        v.addWidget(self._backup_card())
-        v.addWidget(self._reset_card())
+        w.pair(v, self._backup_card(), self._reset_card())
         v.addStretch(1)
         return w
 
@@ -54,7 +52,7 @@ class GeneralPage(Page):
             _("Set up for the app you're using"),
             _("When a voice chat app or a game starts listening to you, a small bar offers "
               "to set the board up for it. Apps you set up switch the mode by themselves "
-              "next time."), icon="setup")
+              "next time."), icon="setup", details=True)
         self.dlg.box_app_setup = self._option(
             cv, _("Offer to set up for new apps"),
             _("Off: nothing asks. Apps already set up still switch."),
@@ -230,7 +228,8 @@ class GeneralPage(Page):
         card, cv = self._card(_("Running in the background"),
                               _("A soundboard is most useful left running: your hotkeys and the "
                                 "overlay work while the window is closed. The tray icon (by the "
-                                "clock) opens it again; right-click it to quit."), icon="play")
+                                "clock) opens it again; right-click it to quit."), icon="play",
+                              details=True)
         tray = QCheckBox(_("Close to tray"))
         tray.setChecked(mw.cfg.tray)
         tray.toggled.connect(lambda b: mw.set_option("tray", b))

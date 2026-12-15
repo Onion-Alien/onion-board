@@ -171,6 +171,7 @@ class StoragePage(Page):
 
         # ---- how much room it takes now
         folder = icon_button("folder", _("Open folder"), hover=False)
+        folder.setFixedSize(24, 24)   # (no taller than its heading)
         folder.clicked.connect(self._open_folder)
         card, cv = self._card(_("Your sound library"), icon="archive", end=(folder,))
         top = QHBoxLayout()
@@ -188,7 +189,7 @@ class StoragePage(Page):
         d.storage_note.setObjectName("hint")
         d.storage_note.setWordWrap(True)
         cv.addWidget(d.storage_note)
-        v.addWidget(card)
+        used_card = card
 
         # ---- the limit
         card, cv = self._card(_("Space limit"), icon="sliders")
@@ -199,7 +200,7 @@ class StoragePage(Page):
         d.storage_limit_hint.setObjectName("hint")
         d.storage_limit_hint.setWordWrap(True)
         cv.addWidget(d.storage_limit_hint)
-        v.addWidget(card)
+        w.pair(v, used_card, card)
 
         # ---- how new sounds are saved
         save_hint = _("Downloads and recordings are saved at this quality. Original keeps "
