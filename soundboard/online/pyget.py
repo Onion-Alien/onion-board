@@ -49,9 +49,9 @@ from soundboard.i18n import _
 log = logging.getLogger(__name__)
 
 FEATURE = "addons"                   # net's switch: it's part of an add-on's install
-VERSION = "3.14.10"
+VERSION = "3.14.11"
 URL = f"https://api.nuget.org/v3-flatcontainer/python/{VERSION}/python.{VERSION}.nupkg"
-SHA256 = "f54ba67c9951c3d773ea47d2bb095150c037c399f0423a968bcda22809241784"
+SHA256 = "8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae"
 MAX_BYTES = 40_000_000               # the package is 14.5 MB; anything far bigger isn't it
 CHUNK = 256 * 1024
 DOWNLOAD_TIMEOUT_S = 60.0            # with no bytes arriving for this long
