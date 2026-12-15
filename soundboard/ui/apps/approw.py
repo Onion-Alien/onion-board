@@ -130,7 +130,7 @@ class AppCategoryHeading(QLabel):
                 drag.setMimeData(mime)
                 pixmap = self.grab()
                 drag.setPixmap(pixmap)
-                with hangwatch.paused():
+                with hangwatch.dragging():
                     drag.exec(Qt.DropAction.MoveAction)
                 return
         super().mouseMoveEvent(event)
@@ -589,7 +589,7 @@ class AppRow(AppRowParts, HoverCard):
         drag.setMimeData(mime)
         drag.setPixmap(self.grab().scaledToWidth(min(self.width(), 240),
                                                  Qt.TransformationMode.SmoothTransformation))
-        with hangwatch.paused():
+        with hangwatch.dragging():
             drag.exec(Qt.DropAction.MoveAction)
 
     def dragEnterEvent(self, event):

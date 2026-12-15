@@ -527,7 +527,7 @@ class Pad(QAbstractButton):
                                Qt.TransformationMode.SmoothTransformation)
             half.setDevicePixelRatio(dpr)
             drag.setPixmap(half)
-            with hangwatch.paused():
+            with hangwatch.dragging():
                 drag.exec(Qt.DropAction.MoveAction)
 
     def mouseReleaseEvent(self, e):
