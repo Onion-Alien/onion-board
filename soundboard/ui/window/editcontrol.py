@@ -51,6 +51,7 @@ LIVE_WAIT_MS = 450     # a playing sound is made again once its effects stop cha
 PAD_FOLLOW_MS = 250    # open Live controls look for the next song this often
 LET_GO_MS = 50         # saving over a file waits this long at a time, up to LET_GO_TRIES
 LET_GO_TRIES = 200     # times, for what was playing to let go of it
+SWAP_QUIT_S = 60.0     # closing the app waits this long for a file being replaced
 PLAYHEAD_MS = 100      # the trim's playhead moves this often while a sound plays
 
 
@@ -112,10 +113,50 @@ class Live:
                                               # says where in the file it is
 
 
+class Swap:
+    """An edit's MP3 (`tmp`) going in the place of its sound's file, on a worker: the
+    Recycle Bin, a virus scanner or a slow drive can hold that up for most of a minute,
+    and the window froze for as long."""
+
+    def __init__(self, m: SoundMeta, source: Path, tmp: Path, key: str, tries: int):
+        self.m, self.source, self.tmp, self.key, self.tries = m, source, tmp, key, tries
+        self.job: worker.Job | None = None
+        self.cached = False            # its old audio's cache is still in use
+        self.busy = False              # that, or its file is: worth another try
+        self.new: Path | None = None   # where the MP3 is now
+        self.fingerprint = ""
+        self.why: Exception | str = ""
+
+    def run(self) -> Swap:
+        """(The worker) The old file's cache goes first: left behind, the pad would play the
+        old audio from it."""
+        try:
+            self.cached = not library.unlink_cache(self.m.id)
+            self.busy = self.cached or library.files.in_use(self.source)
+            if self.busy:
+                return self
+            new = library.files.put_over(self.source, self.tmp)
+        except Exception as e:  # noqa: BLE001 - logged and said by _not_swapped
+            self.why = e
+            self.busy = library.files.in_use(self.source)   # (opened just now)
+            return self
+        self.fingerprint = library.fingerprint(str(new))   # (the old file can be added again)
+        self.new = new
+        return self
+
+    def finish(self, m: SoundMeta, wait_s: float | None = None) -> None:
+        """Wait for the swap, and have the sound use the new file, if there is one."""
+        if self.job is not None:
+            self.job.join(wait_s)
+        if self.new is not None:
+            m.file, m.fx, m.fingerprint = str(self.new), {}, self.fingerprint
+
+
 class EditControl(Controller):
     """The Edit sound windows of one MainWindow (``mw``)."""
     # (the file written, its error; a save over the original: sound id, its file, effects)
     copy_written = Signal(str, str, str, str, str)
+    swapped = Signal(object)                    # a Swap that's over
     live_ready = Signal(str, int, object)       # id, which change (gen), its audio|None
     live_progress = Signal(str, int, float)     # id, which change (gen), how far 0..1
 
@@ -132,6 +173,8 @@ class EditControl(Controller):
         self._play_timer.setInterval(PLAYHEAD_MS)
         self._play_timer.timeout.connect(self._show_playing)
         self.copy_written.connect(self._copy_written)
+        self.swapped.connect(self._swapped)
+        self._swaps: dict[str, Swap] = {}   # sid -> its file being replaced right now
         self.live_ready.connect(self._live_ready)
         self.live_progress.connect(self._live_progress)
         self._editors: dict[str, EditDialog] = {}
@@ -1139,25 +1182,18 @@ class EditControl(Controller):
     def _put_over(self, sid: str, source: Path, tmp: Path, key: str,
                   tries: int = LET_GO_TRIES):
         """The MP3 of a sound's edit is written: it takes the place of the sound's file
-        (_swap_file). Not yet, as something still has the old one open: tried again in a
-        moment. The sound is unlocked once that's over, however it ended."""
-        again = False
+        (Swap, on a worker; _swapped has its answer). The sound is unlocked once that's
+        over, however it ended."""
+        started = False
         try:
-            again = self._swap_file(sid, source, tmp, key, tries)
+            started = self._start_swap(sid, source, tmp, key, tries)
         finally:
-            if not again:
+            if not started:
                 self.mw.lockctl.unlock([sid])
-        if again:
-            QTimer.singleShot(LET_GO_MS, self, lambda: self._put_over(
-                sid, source, tmp, key, tries - 1))
 
-    def _swap_file(self, sid: str, source: Path, tmp: Path, key: str, tries: int) -> bool:
-        """`tmp` in the place of the sound's file (the old one to the Recycle Bin): the pad
-        plays it with no effects on, as they're in the file now. Changed again meanwhile:
-        the MP3 is dropped. The old file's cache goes first: left behind, the pad would
-        play the old audio from it. True: not done, something still has either open (the
-        sound that just stopped, or another program with the file, like File Explorer
-        reading it); with no `tries` left, the sound keeps its file and its edit."""
+    def _start_swap(self, sid: str, source: Path, tmp: Path, key: str, tries: int) -> bool:
+        """Let go of the sound's file and have `tmp` put in its place. Changed again
+        meanwhile: the MP3 is dropped, and False."""
         mw = self.mw
         m = mw.meta(sid)
         if (m is None or m.file != str(source) or soundfx.key(m.fx) != key
@@ -1168,47 +1204,77 @@ class EditControl(Controller):
         mw.lockctl.let_go(sid)   # a long song plays from its file: let go of it first
         mw.audio.pop(sid, None)
         mw.engine.forget(sid)
-        cached = not library.unlink_cache(sid)
-        busy = cached or library.files.in_use(source)
-        new: Path | None = None
-        why: OSError | str = ""
-        if not busy:
-            try:
-                new = library.files.put_over(source, tmp)
-            except OSError as e:
-                why, busy = e, library.files.in_use(source)   # (opened just now)
-        if busy and tries > 0:
-            if tries == LET_GO_TRIES:
+        swap = self._swaps[sid] = Swap(m, source, tmp, key, tries)
+        swap.job = worker.run(swap.run, self.swapped, "save-over", owner=self, error=swap)
+        return True
+
+    def _swapped(self, swap: Swap):
+        """The swap is over: the pad plays the new file with no effects on, as they're in
+        the file now. Something still has the old file or its cache open (the sound that
+        just stopped, or another program with the file, like File Explorer reading it):
+        tried again in a moment; with no `tries` left, the sound keeps its file and its
+        edit."""
+        mw, sid = self.mw, swap.m.id
+        if self._swaps.get(sid) is swap:
+            del self._swaps[sid]
+        if mw._shut_down:   # (finish_swaps has seen to it)
+            return
+        if swap.busy and swap.tries > 0:
+            if swap.tries == LET_GO_TRIES:
                 log.info("save over %s: waiting, %s is still open", sid,
-                         "its cache" if cached else "its file")
-            if cached and mw.engine.native is not None:   # (it keeps what played lately)
+                         "its cache" if swap.cached else "its file")
+            if swap.cached and mw.engine.native is not None:   # (it keeps what played lately)
                 mw.engine.native.let_go_soon()
-            return True
-        if new is None:
-            log.warning("couldn't save over %s: %s", sid,
-                        "its cache is still in use" if cached
-                        else "another program has its file open" if busy else why)
-            self._drop_edit(tmp)
-            self._rerender(m)   # it plays as it was
-            if cached:
-                mw.toast(_("“{name}” wasn't saved over: its old audio is still in use. Wait "
-                           "a moment, then press Save in Edit sound again. Your edit still "
-                           "plays.", name=html.escape(m.name)), "warn", 12000)
-            elif busy:
-                mw.toast(_("“{name}” wasn't saved over: another program is using its file. "
-                           "Close that program, then press Save in Edit sound again. Your "
-                           "edit still plays.", name=html.escape(m.name)), "warn", 12000)
-            else:
-                self._not_saved(errors.plain(why))
-            return False
-        log.info("save over %s: done", sid)
-        m.file, m.fx = str(new), {}
-        m.fingerprint = library.fingerprint(m.file)   # (the old file can be added again)
-        mw._save_now()
-        self._rerender(m)
-        mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
-                   name=html.escape(new.name)), "ok")
-        return False
+            QTimer.singleShot(LET_GO_MS, self, lambda: self._put_over(
+                sid, swap.source, swap.tmp, swap.key, swap.tries - 1))
+            return
+        try:
+            if swap.new is None:
+                self._not_swapped(swap)
+                return
+            log.info("save over %s: done", sid)
+            swap.finish(swap.m)   # (removed meanwhile: Undo brings it back with the new file)
+            now = mw.meta(sid)
+            if now is None:
+                return
+            swap.finish(now)   # (an edit puts another SoundMeta on the board)
+            mw._save_now()
+            self._rerender(now)
+            mw.toast(_("Saved over “{name}” as an MP3. The old file is in the Recycle Bin.",
+                       name=html.escape(swap.new.name)), "ok")
+        finally:
+            mw.lockctl.unlock([sid])
+
+    def _not_swapped(self, swap: Swap):
+        mw, sid, name = self.mw, swap.m.id, html.escape(swap.m.name)
+        log.warning("couldn't save over %s: %s", sid,
+                    "its cache is still in use" if swap.cached
+                    else "another program has its file open" if swap.busy else swap.why)
+        self._drop_edit(swap.tmp)
+        m = mw.meta(sid)
+        if m is None:
+            return
+        self._rerender(m)   # it plays as it was
+        if swap.cached:
+            mw.toast(_("“{name}” wasn't saved over: its old audio is still in use. Wait "
+                       "a moment, then press Save in Edit sound again. Your edit still "
+                       "plays.", name=name), "warn", 12000)
+        elif swap.busy:
+            mw.toast(_("“{name}” wasn't saved over: another program is using its file. "
+                       "Close that program, then press Save in Edit sound again. Your "
+                       "edit still plays.", name=name), "warn", 12000)
+        else:
+            self._not_saved(errors.plain(swap.why))
+
+    def swapping(self, sid: str) -> Swap | None:
+        """The swap of this sound's file that's running: finish it before moving the file."""
+        return self._swaps.get(sid)
+
+    def finish_swaps(self):
+        """The app closes: a file being replaced is, before the settings are saved. Cut off
+        halfway, the old one would be in the Recycle Bin and the new one nowhere."""
+        for swap in list(self._swaps.values()):
+            swap.finish(self.mw.meta(swap.m.id) or swap.m, SWAP_QUIT_S)
 
     def _drop_edit(self, tmp: Path):
         """The MP3 isn't used after all: deleted, on a worker if something has it open."""

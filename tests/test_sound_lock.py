@@ -226,6 +226,87 @@ def test_it_comes_off_when_the_sound_is_removed(over, qapp):
     assert not list(Path(m.file).parent.glob(f"*{files.EDIT_TMP}*"))
 
 
+@pytest.fixture
+def slow_swap(over, monkeypatch):
+    """Windows takes its time to replace the file (a virus scanner, a slow drive): the swap
+    waits for `swap` (15 s at most, for a window that waits for it)."""
+    real = files.put_over
+    over.swapping, over.swap, over.swapped_on = threading.Event(), threading.Event(), []
+
+    def slow(source, tmp):
+        over.swapped_on.append(threading.current_thread())
+        over.swapping.set()
+        over.swap.wait(15)
+        return real(source, tmp)
+    monkeypatch.setattr(files, "put_over", slow)
+    over.go.set()   # (the MP3 itself is written at once)
+    yield over
+    over.swap.set()
+
+
+def test_the_window_works_while_the_file_is_replaced(slow_swap, qapp):
+    """The old file went to the Recycle Bin and the new one took its name on the window's
+    own thread: it froze for 42 s when Windows was slow to."""
+    w = slow_swap
+    _save(w, qapp)
+    assert process_events(qapp, w.swapping.is_set, 10)
+    assert threading.main_thread() not in w.swapped_on
+    assert w.lockctl.locked(S) and w.pads[S].saving
+    w.playctl.play("s1")   # another sound plays, this one says why it doesn't
+    assert "s1" in w.engine.playing()
+    w.playctl.play(S)
+    assert "being saved" in w.told[-1] and S not in w.engine.playing()
+    w.swap.set()
+    assert process_events(qapp, lambda: not w.lockctl.locked(S)
+                          and w.pads[S].state == "ready", 15)
+    m = w.meta(S)
+    assert m.fx == {} and m.file.endswith(".mp3") and Path(m.file).exists()
+    assert _open(w) and _no_leftovers(w)
+
+
+@pytest.mark.parametrize("undo", [True, False])
+def test_a_sound_removed_while_its_file_is_replaced(slow_swap, qapp, undo):
+    """Undo brings it back with the new file; not undone, the new file is what goes to
+    Recently deleted."""
+    from soundboard.core import trash
+    w = slow_swap
+    _save(w, qapp)
+    assert process_events(qapp, w.swapping.is_set, 10)
+    m = w.meta(S)
+    folder = Path(m.file).parent
+    w.rmctl.remove_sound(S)
+    if undo:
+        w.rmctl.undo_remove()
+    else:
+        w.rmctl._finish_removals()
+    w.swap.set()
+    assert process_events(qapp, lambda: not w.lockctl.locked(S), 15)
+    if undo:
+        assert process_events(qapp, lambda: w.pads[S].state == "ready", 15)
+        m = w.meta(S)
+        assert m.fx == {} and m.file.endswith(".mp3") and Path(m.file).exists()
+        assert _open(w)
+    else:
+        w.rmctl._wait_bin()
+        (item,) = trash.items(trash.SOUND)
+        back = trash.meta_of(item)
+        assert back is not None and back.fx == {} and back.file.endswith(".mp3")
+    assert not list(folder.glob(f"*{files.EDIT_TMP}*"))
+
+
+def test_closing_waits_for_the_file_being_replaced(slow_swap, qapp):
+    """Closed halfway, the old file would be in the Recycle Bin, the new one nowhere, and
+    the saved settings would name a file that's gone."""
+    from soundboard.sounds.config import Config
+    w = slow_swap
+    _save(w, qapp)
+    assert process_events(qapp, w.swapping.is_set, 10)
+    threading.Timer(0.5, w.swap.set).start()
+    w.shutdown()
+    saved = next(m for m in Config.load().sounds if m.id == S)
+    assert saved.fx == {} and saved.file.endswith(".mp3") and Path(saved.file).exists()
+
+
 def _library(w, tmp_path, monkeypatch):
     """One long-enough WAV of the library's own, and the moves and Shrink ready."""
     src = Path(w.meta(S).file)

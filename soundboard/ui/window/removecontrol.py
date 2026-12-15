@@ -185,10 +185,13 @@ class RemoveControl(Controller):
             mw._save_now()
             mw.catctl._fill_categories()
         prev = self._bin_thread
+        swaps = [(s, m) for m, _i in done if (s := mw.editctl.swapping(m.id)) is not None]
 
         def work():   # file moves, the bin's list (retried while locked): off the UI thread
             if prev is not None:
                 prev.join()   # an earlier removal's sounds go in first
+            for swap, m in swaps:   # its edit is being saved over its file: the new one
+                swap.finish(m)      # goes in
             n = trash.put_sounds(done) if done else None
             trash.release([m.id for m, _i in done])   # in the bin: crash-safe now
             for pid in packs:
