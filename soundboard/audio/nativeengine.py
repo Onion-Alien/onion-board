@@ -26,6 +26,8 @@ from typing import Any
 
 import numpy as np
 
+from soundboard.audio import nativedsp
+
 log = logging.getLogger(__name__)
 
 ABI = 23
@@ -290,8 +292,8 @@ def load(path: Path | None = None) -> tuple[Any, Any] | None:
         if hold.ob_eng_params_size() != ctypes.sizeof(Params):
             raise OSError("its settings block doesn't match this app's")
     except (OSError, AttributeError) as ex:
-        global _WHY
-        _WHY = str(ex) or type(ex).__name__
+        global _WHY, FAULT
+        _WHY, FAULT = str(ex) or type(ex).__name__, nativedsp.fault(path, ex)
         log.error("native playback engine not loaded (%s): no sound plays", ex)
         return None
     return lib, hold
@@ -1004,6 +1006,7 @@ class NativeEngine:
 _ONE: NativeEngine | None = None
 _TRIED = False
 _WHY: str | None = None   # why the last load() failed
+FAULT = ""                # ...as one safe word (nativedsp.fault)
 _ONE_LOCK = threading.Lock()
 
 

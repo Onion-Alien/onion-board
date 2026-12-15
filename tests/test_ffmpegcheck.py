@@ -321,6 +321,7 @@ def test_fix_it_during_a_wait_goes_at_once(window, qapp, monkeypatch):  # noqa: 
     ("own-http-503", True), ("own-http-429", True), ("own-proxy", True),
     ("winget-exit-5 own-TimeoutError", True),
     ("off", False), ("own-err-112", False), ("own-err-28", False), ("own-err-5", False),
+    ("own-ssl-5", True), ("winget-exit-1 own-ssl-1", True),
     ("own-http-404", False), ("own-too-big", False), ("own-still-err-193", False),
     ("own-unpack-err-5", False), ("", False)])
 def test_worth_retrying(fault, again):
