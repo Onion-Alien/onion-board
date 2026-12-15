@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "In plaats van een kopie vervangt de bewerking het bestand van het geluid door een MP3 en speelt de pad het af zonder effecten. Het oude bestand gaat naar de Prullenbak.",
   "Save over the original as MP3": "Origineel overschrijven als MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}” overschreven als MP3. Het oude bestand staat in de Prullenbak.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows heeft het oude bestand niet naar de Prullenbak verplaatst, dus het is niet vervangen."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows heeft het oude bestand niet naar de Prullenbak verplaatst, dus het is niet vervangen.",
+  "saving…": "opslaan…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” wordt opgeslagen. Probeer het zo weer.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” is niet overschreven: een ander programma gebruikt het bestand. Sluit dat programma en druk dan weer op Opslaan in Geluid bewerken. Je bewerking speelt nog steeds."
 }

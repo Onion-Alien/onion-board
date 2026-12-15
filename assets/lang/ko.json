@@ -5785,5 +5785,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "복사본 대신 편집 내용이 사운드 파일을 MP3로 바꾸고, 패드는 효과 없이 재생합니다. 이전 파일은 휴지통으로 이동합니다.",
   "Save over the original as MP3": "원본에 MP3로 덮어쓰기",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}”에 MP3로 덮어썼습니다. 이전 파일은 휴지통에 있습니다.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows가 이전 파일을 휴지통으로 옮기지 못해 바꾸지 않았습니다."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows가 이전 파일을 휴지통으로 옮기지 못해 바꾸지 않았습니다.",
+  "saving…": "저장 중…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}”을(를) 저장하는 중입니다. 잠시 후 다시 시도하세요.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}”에 덮어쓰지 못했습니다. 다른 프로그램이 파일을 사용 중입니다. 그 프로그램을 닫은 다음 사운드 편집에서 저장을 다시 누르세요. 편집한 내용은 그대로 재생됩니다."
 }

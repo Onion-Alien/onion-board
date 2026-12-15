@@ -19,7 +19,7 @@ guide* and *Copy AI prompt* buttons there help you set it up.
 - Names (sounds, categories, voices) match exactly, any case. A wrong sound or voice
   name answers 404 with `did_you_mean`.
 - Errors: 400 a value it can't use, 401 wrong key, 404 no such thing, 409 not ready (a
-  sound still loading, a tab switched off), 413 a body over 64 KB, 503 the app was busy
+  sound still loading or being saved, a tab switched off), 413 a body over 64 KB, 503 the app was busy
   (safe to retry).
 
 ## Sounds, voice and everything else

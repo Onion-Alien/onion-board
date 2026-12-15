@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Sa halip na kopya, papalitan ng edit ang file ng sound bilang MP3 at ipe-play ito ng pad nang walang effects. Mapupunta sa Recycle Bin ang lumang file.",
   "Save over the original as MP3": "I-save sa ibabaw ng orihinal bilang MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Na-save sa ibabaw ng “{name}” bilang MP3. Nasa Recycle Bin ang lumang file.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Hindi nailipat ng Windows ang lumang file sa Recycle Bin, kaya hindi ito napalitan."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Hindi nailipat ng Windows ang lumang file sa Recycle Bin, kaya hindi ito napalitan.",
+  "saving…": "sine-save…",
+  "“{name}” is being saved. Try again in a moment.": "Sine-save pa ang “{name}”. Subukan ulit maya-maya.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "Hindi na-save sa ibabaw ng “{name}”: ginagamit ng ibang program ang file nito. Isara ang program na iyon, tapos pindutin ulit ang I-save sa I-edit ang sound. Tumutugtog pa rin ang edit mo."
 }

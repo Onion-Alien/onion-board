@@ -358,11 +358,33 @@ def save_edit_mp3(source: Path, data) -> Path:
         raise
 
 
+def in_use(path: Path) -> bool:
+    """Does a program have `path` open in a way that keeps it from being moved to the
+    Recycle Bin (a media player playing it, File Explorer reading its details…)? Asked
+    first, as the Recycle Bin itself takes a second to say no."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import wintypes
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.restype = wintypes.HANDLE
+    k.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                              ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    DELETE, SHARE_ALL, OPEN_EXISTING, ERROR_SHARING_VIOLATION = 0x10000, 7, 3, 32
+    h = k.CreateFileW(str(path), DELETE, SHARE_ALL, None, OPEN_EXISTING, 0, None)
+    if h in (None, wintypes.HANDLE(-1).value):
+        return ctypes.get_last_error() == ERROR_SHARING_VIOLATION
+    k.CloseHandle(h)
+    return False
+
+
 def put_over(source: Path, tmp: Path) -> Path:
     """The MP3 `tmp` (save_edit_mp3) in place of `source`: the old file goes to the
     Recycle Bin, the MP3 takes its name (with .mp3). Returns where it is now. Windows
     refusing to bin the old file (in use, or no bin on that drive) leaves everything
-    as it was and raises OSError: a sound's own file is never deleted for good."""
+    as it was, `tmp` too, and raises OSError: a sound's own file is never deleted for
+    good."""
     source = source.absolute()
     dest = source.with_suffix(".mp3")
     made = False
@@ -370,7 +392,6 @@ def put_over(source: Path, tmp: Path) -> Path:
         dest = new_file(source.stem, ".mp3", str(source.parent), note=False)   # "Song (2)"
         made = True
     if not (recycle(source) if USE_RECYCLE_BIN else _gone(source)):
-        tmp.unlink(missing_ok=True)
         if made:
             dest.unlink(missing_ok=True)
         raise OSError(_("Windows wouldn't move the old file to the Recycle Bin, "

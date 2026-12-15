@@ -237,12 +237,19 @@ class Mover:
     thread; the UI hands them to its own (MoveControl):
     `moved(job, [(old, new)...])`: these files have a new path now (not a FOLDER copy);
     `switch(job)`: a FOLDER job's copies are ready: switch the library over, then call
-    switched(ok); `changed(job)`: progress or a new state."""
+    switched(ok); `changed(job)`: progress or a new state;
+    `hold(path)`: the sounds of the file `path` mustn't play while it's moved: their ids
+    (None: not now, something else is changing it), given to `free(ids)` after."""
 
-    def __init__(self, folder: Path, moved: Callable, switch: Callable, changed: Callable):
+    def __init__(self, folder: Path, moved: Callable, switch: Callable, changed: Callable,
+                 hold: Callable[[str], list[str] | None] | None = None,
+                 free: Callable[[list[str]], None] | None = None):
         self.path = folder / JOURNAL
         self.jobs: list[Job] = []
         self._moved, self._switch, self._changed = moved, switch, changed
+        self._hold = hold or (lambda path: [])
+        self._free = free or (lambda ids: None)
+        self._held: list[str] = []   # sounds locked now
         self._lock = threading.RLock()
         self._stop = threading.Event()
         self._pause = threading.Event()   # the app closes: stop where it is, go on next time
@@ -388,6 +395,8 @@ class Mover:
             except Exception as e:   # never leave it "running": say what went wrong
                 log.warning("a sound move failed", exc_info=True)
                 job.state, job.error = FAILED, str(e)
+            finally:
+                self._let_go()
             self.save()
             if self._pause.is_set():
                 return
@@ -398,6 +407,21 @@ class Mover:
                     was.state = UNDONE
                     self.save()
                     self._changed(was)
+
+    def _take(self, path: str) -> bool:
+        """Its sound doesn't play from now until _let_go, once it's pointed at the new
+        file. Waits while something else changes that file (an edit being saved into it).
+        False: cancelled, or the app closes, before that was over."""
+        while (ids := self._hold(path)) is None:
+            if self._pause.is_set() or self._stop.wait(0.2):
+                return False
+        self._held += ids
+        return True
+
+    def _let_go(self) -> None:
+        held, self._held = self._held, []
+        if held:
+            self._free(held)
 
     def _do(self, job: Job) -> None:
         if job.state == CLEANING:
@@ -438,6 +462,8 @@ class Mover:
                     if _info(old).is_file():
                         shutil.copy2(_info(old), _info(new))
                 else:
+                    if not self._take(it.old):
+                        break
                     _move_file(old, new)
                     if _info(old).is_file() and not _info(new).exists():
                         try:
@@ -455,11 +481,13 @@ class Mover:
                 if batch:
                     self._moved(job, batch)
                     batch = []
+                self._let_go()
                 if now - self._saved_at >= SAVE_EVERY_S:
                     self.save()
                 self._changed(job)
         if batch and not self._pause.is_set():
             self._moved(job, batch)
+        self._let_go()
         if self._pause.is_set():
             return   # (RUNNING still: resume)
         if self._stop.is_set():
@@ -496,11 +524,13 @@ class Mover:
         if not job.rename:
             for it in job.items:
                 if it.done:
+                    self._take(it.new)
                     for f in (Path(it.old), _info(Path(it.old))):
                         try:
                             f.unlink(missing_ok=True)
                         except OSError:
                             log.warning("couldn't remove %s after the move", f, exc_info=True)
+            self._let_go()
         _remove_empty({Path(i.old).parent for i in job.items if i.done}, old)
         job.state = DONE
 
@@ -518,6 +548,7 @@ class Mover:
                         new.unlink(missing_ok=True)
                         _info(new).unlink(missing_ok=True)
                     else:
+                        self._take(it.new)
                         _move_file(new, old)
                         if _info(new).is_file():
                             _move_file(_info(new), _info(old))

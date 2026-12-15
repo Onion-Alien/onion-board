@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Em vez de uma cópia, a edição substitui o ficheiro do som por um MP3 e o pad reproduz sem efeitos. O ficheiro antigo vai para a Reciclagem.",
   "Save over the original as MP3": "Guardar por cima do original como MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Guardado por cima de “{name}” como MP3. O ficheiro antigo está na Reciclagem.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "O Windows não moveu o ficheiro antigo para a Reciclagem, por isso não foi substituído."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "O Windows não moveu o ficheiro antigo para a Reciclagem, por isso não foi substituído.",
+  "saving…": "a guardar…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” está a ser guardado. Tenta de novo daqui a pouco.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” não foi substituído: outro programa está a usar o ficheiro. Fecha esse programa e carrega novamente em Guardar em Editar som. A tua edição continua a tocar."
 }

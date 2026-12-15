@@ -411,21 +411,19 @@ def fill(template: str, values: dict) -> str:
     return _FIELD.sub(one, template)
 
 
-def loading_answer(mw: MainWindow, m) -> tuple[int, dict]:
-    """Play pressed on a sound that isn't loaded: still loading, it plays once it is
-    (as a pad press does); a file that failed to load can't."""
+def play_answer(mw: MainWindow, m) -> tuple[int, dict]:
+    """Play pressed on a sound. One that isn't loaded: still loading, it plays once it is
+    (as a pad press does); a file that failed to load, or is being saved, can't."""
+    if mw.lockctl.locked(m.id):
+        return 409, {"error": "that sound is being saved, try again in a moment"}
+    if m.id in mw.audio:
+        mw.playctl.play(m.id)
+        return 200, {"playing": m.id, "name": m.name}
     p = mw.pads.get(m.id)
     if p is not None and p.state == "error":
         return 409, {"error": "that sound couldn't load" + (f": {p.error}" if p.error else "")}
     mw.playctl.play(m.id)
     return 200, {"playing": m.id, "name": m.name, "loading": True}
-
-
-def _play(mw: MainWindow, m) -> tuple[int, dict]:
-    if m.id not in mw.audio:
-        return loading_answer(mw, m)
-    mw.playctl.play(m.id)
-    return 200, {"playing": m.id, "name": m.name}
 
 
 def _say(mw: MainWindow, text: str) -> tuple[int, dict]:
@@ -655,7 +653,7 @@ def chat(mw: MainWindow, params: dict) -> tuple[int, object]:
             if close:
                 reply += " (" + ", ".join(close) + "?)"
             return 200, {**out, "reason": "no such sound", "reply": reply[:REPLY_MAX]}
-        status, body = _play(mw, m)
+        status, body = play_answer(mw, m)
     elif cmd == "random":
         cat = rules["category"] or ""
         if rest:
@@ -929,7 +927,7 @@ def _run_rule(mw: MainWindow, rule: dict, ev: dict) -> tuple[int, object]:
         if m is None:
             problems.append(f"no sound called {rule['sound']!r}")
         else:
-            status, body = _play(mw, m)
+            status, body = play_answer(mw, m)
             if status == 200:
                 did.update(body)
             else:

@@ -5785,5 +5785,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Daripada salinan, suntingan menggantikan fail bunyi sebagai MP3 dan pad memainkannya tanpa kesan. Fail lama pergi ke Tong Kitar Semula.",
   "Save over the original as MP3": "Simpan atas fail asal sebagai MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Disimpan atas “{name}” sebagai MP3. Fail lama ada dalam Tong Kitar Semula.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows tidak memindahkan fail lama ke Tong Kitar Semula, jadi ia tidak diganti."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows tidak memindahkan fail lama ke Tong Kitar Semula, jadi ia tidak diganti.",
+  "saving…": "menyimpan…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” sedang disimpan. Cuba lagi sebentar lagi.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” tidak ditimpa: program lain sedang menggunakan failnya. Tutup program itu, kemudian tekan Simpan dalam Edit bunyi sekali lagi. Suntingan anda masih dimainkan."
 }

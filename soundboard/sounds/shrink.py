@@ -215,12 +215,19 @@ class Shrinker:
     the new file is in place and before the old one goes to the bin: it must point the
     sounds at the new file (repoint_sounds) and save the settings before it returns.
     `progress(fraction)` is called from that thread as it goes, `done(outcome)` once at
-    the end (cancelled or not). `quality`: as find()'s, the same one it was given."""
+    the end (cancelled or not). `quality`: as find()'s, the same one it was given.
+    `hold(ids)` is asked from that thread before a file is worked on, and `free(ids)` told
+    after: its sounds don't play in between. False from hold (something else is changing
+    that file): it's left alone."""
 
     def __init__(self, cands: list[Candidate], repoint: Callable[[str, str], None],
                  progress: Callable[[float], None] | None = None,
                  done: Callable[[Outcome], None] | None = None,
-                 quality: str | None = None):
+                 quality: str | None = None,
+                 hold: Callable[[list[str]], bool] | None = None,
+                 free: Callable[[list[str]], None] | None = None):
+        self.hold = hold or (lambda ids: True)
+        self.free = free or (lambda ids: None)
         self.cands = list(cands)
         self.quality = quality
         self.repoint = repoint
@@ -259,7 +266,11 @@ class Shrinker:
                     self.outcome.cancelled = True
                     break
                 before = spent
+                held = False
                 try:
+                    held = self.hold(c.ids)
+                    if not held:
+                        raise OSError("its file is being changed already")
                     self._one(c, step)
                 except Cancelled:
                     self.outcome.cancelled = True
@@ -267,6 +278,9 @@ class Shrinker:
                 except Exception as e:  # noqa: BLE001 - one file never stops the rest
                     log.warning("couldn't shrink %s", c.file, exc_info=True)
                     self.outcome.failed.append((str(c.file), str(e) or type(e).__name__))
+                finally:
+                    if held:
+                        self.free(c.ids)
                 spent = before + c.seconds
                 self.progress(min(1.0, spent / total))
         finally:

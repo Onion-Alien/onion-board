@@ -28,6 +28,7 @@ half a second earlier, so the samples match a decode from the start (tests check
 from __future__ import annotations
 
 import contextlib
+import errno
 import logging
 import math
 import os
@@ -221,6 +222,7 @@ class _Reader:
         self.plan = plan
         self._f: sf.SoundFile | None = None
         self.indexed = False   # (index: its MP3 read through once)
+        self.shut = False      # (shut_file: the file is being changed, never open it again)
 
     def close(self):
         self.indexed = False
@@ -230,6 +232,8 @@ class _Reader:
                 f.close()
 
     def _file(self) -> sf.SoundFile:
+        if self.shut:
+            raise OSError(errno.EBUSY, "its file is being changed", self.plan.path)
         if self._f is None:
             self._f = sf.SoundFile(self.plan.path)
         return self._f
@@ -374,6 +378,21 @@ def _pieces(it: Generator[np.ndarray, None, None], first: int,
 
 # --------------------------------------------------------------------------- one sound
 
+_cores: weakref.WeakSet[_Core] = weakref.WeakSet()   # every stream there is (shut_file)
+_cores_lock = threading.Lock()
+
+
+def shut_file(path: str) -> None:
+    """The file is about to be replaced or moved: every stream of it lets go of it, for
+    good. Not only the one the pad plays: Edit's waveform and the sound's levels are read
+    through streams of their own, for up to minutes on a slow PC."""
+    key = os.path.normcase(os.path.abspath(path))
+    with _cores_lock:
+        cores = [c for c in _cores if os.path.normcase(os.path.abspath(c.plan.path)) == key]
+    for c in cores:
+        c.shut()
+
+
 class _Core:
     """One sound's stream: the seconds decoded for playing, where it's played, and the
     file readers (one for playing, one for everything else)."""
@@ -402,6 +421,8 @@ class _Core:
         self._read_buf = np.zeros((0, 2), F32)
         self._read_lock = threading.Lock()
         self._read_used = 0.0
+        with _cores_lock:
+            _cores.add(self)
 
     # ---- the audio thread
     def frames(self, a: int, b: int) -> np.ndarray:
@@ -436,7 +457,7 @@ class _Core:
         if k in self.pieces or not 0 <= k < self.count:
             return
         with self._play_lock:
-            if k in self.pieces:
+            if k in self.pieces or self._play.shut:
                 return
             try:
                 if self._play_it is None or self._play_next != k:
@@ -516,6 +537,8 @@ class _Core:
 
     def next_job(self) -> tuple[float, int] | None:
         """(how soon it's needed, piece) of the next piece to decode, or None."""
+        if self._play.shut:
+            return None
         best = None
         for frame, loops in self._spots():
             k = min(max(int(frame), 0), self.n) // PIECE
@@ -593,6 +616,12 @@ class _Core:
             self._read.close()
             self._read_buf = np.zeros((0, 2), F32)
             self._read_pos = -1
+
+    def shut(self) -> None:
+        """close, for good: whatever still reads it (its waveform or its levels being
+        worked out on a thread) stops with an error, rather than open the file again."""
+        self._play.shut = self._read.shut = True
+        self.close()
 
     # ---- everything else: a plain read, on the caller's thread
     def read(self, a: int, b: int) -> np.ndarray:

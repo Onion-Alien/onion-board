@@ -6019,5 +6019,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Замість копії правка замінює файл звуку на MP3, і кнопка грає його без ефектів. Старий файл потрапляє в Кошик.",
   "Save over the original as MP3": "Зберігати поверх оригіналу як MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Збережено поверх «{name}» як MP3. Старий файл у Кошику.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не перемістила старий файл у Кошик, тож його не замінено."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows не перемістила старий файл у Кошик, тож його не замінено.",
+  "saving…": "збереження…",
+  "“{name}” is being saved. Try again in a moment.": "«{name}» зберігається. Спробуй ще раз за мить.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "«{name}» не перезаписано: його файл використовує інша програма. Закрий її і знову натисни «Зберегти» у вікні «Редагувати звук». Твоя правка й далі грає."
 }

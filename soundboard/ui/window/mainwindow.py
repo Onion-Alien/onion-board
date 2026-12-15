@@ -60,6 +60,7 @@ from soundboard.ui.window.miccontrol import MicControl
 from soundboard.ui.window.routecontrol import RouteControl
 from soundboard.ui.window.devicecontrol import DeviceControl
 from soundboard.ui.window.editcontrol import EditControl
+from soundboard.ui.window.lockcontrol import LockControl
 from soundboard.ui.window.addonnotice import AddonNotice
 from soundboard.ui.window.removecontrol import RemoveControl
 from soundboard.ui.window.movecontrol import MoveControl
@@ -203,6 +204,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.micctl = MicControl(self)
         self.routectl = RouteControl(self)
         self.devctl = DeviceControl(self)
+        self.lockctl = LockControl(self)
         self.editctl = EditControl(self)
         self.rmctl = RemoveControl(self)
         self.movectl = MoveControl(self)
@@ -758,6 +760,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
                 if r is not None:   # (a new pad for a sound whose effects are rendering)
                     p.state, p.render_frac, p.can_stop = "rendering", r.frac, r.old_fx is not None
             p.state = "ready" if self.cachectl.playable(m.id) else p.state
+            p.saving = self.lockctl.locked(m.id)
             p.selected = m.id == self.current
             ordered.append(p)
         self.newctl.pads_rebuilt()   # (sounds not seen before glow)

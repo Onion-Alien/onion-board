@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Kopya yerine düzenleme, sesin dosyasını MP3 olarak değiştirir ve tuş onu efektsiz çalar. Eski dosya Geri Dönüşüm Kutusu'na gider.",
   "Save over the original as MP3": "Orijinalin üzerine MP3 olarak kaydet",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "“{name}” üzerine MP3 olarak kaydedildi. Eski dosya Geri Dönüşüm Kutusu'nda.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows eski dosyayı Geri Dönüşüm Kutusu'na taşımadı, bu yüzden değiştirilmedi."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows eski dosyayı Geri Dönüşüm Kutusu'na taşımadı, bu yüzden değiştirilmedi.",
+  "saving…": "kaydediliyor…",
+  "“{name}” is being saved. Try again in a moment.": "“{name}” kaydediliyor. Birazdan tekrar dene.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "“{name}” üzerine kaydedilmedi: dosyasını başka bir program kullanıyor. O programı kapat, sonra Sesi düzenle'de tekrar Kaydet'e bas. Düzenlemen hâlâ çalıyor."
 }

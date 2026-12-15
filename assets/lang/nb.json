@@ -5902,5 +5902,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "I stedet for en kopi erstatter redigeringen lydens fil som MP3, og knappen spiller den uten effekter. Den gamle filen havner i Papirkurven.",
   "Save over the original as MP3": "Lagre over originalen som MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Lagret over «{name}» som MP3. Den gamle filen ligger i Papirkurven.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows flyttet ikke den gamle filen til Papirkurven, så den ble ikke erstattet."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows flyttet ikke den gamle filen til Papirkurven, så den ble ikke erstattet.",
+  "saving…": "lagrer…",
+  "“{name}” is being saved. Try again in a moment.": "«{name}» lagres nå. Prøv igjen om litt.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "«{name}» ble ikke overskrevet: et annet program bruker filen. Lukk det programmet, og trykk så på Lagre i Rediger lyd igjen. Redigeringen din spilles fortsatt."
 }

@@ -152,10 +152,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
         m = mw.meta(sid) if sid is not None else None
         if sid is None or m is None:
             return 404, {"error": "nothing has played yet"}
-        if sid not in mw.audio:
-            return streamapi.loading_answer(mw, m)
-        mw.playctl.play(sid)
-        return 200, {"playing": sid, "name": m.name}
+        return streamapi.play_answer(mw, m)
     if action == "category":
         step = (params.get("step") or "").strip().lower()
         if step:
@@ -241,10 +238,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
             if v.startswith(m.id + RING):
                 mw.engine.stop(v)
         return 200, {"stopped": m.id}
-    if m.id not in mw.audio:
-        return streamapi.loading_answer(mw, m)
-    mw.playctl.play(m.id)
-    return 200, {"playing": m.id, "name": m.name}
+    return streamapi.play_answer(mw, m)
 
 
 # --------------------------------------------------------------------------- the queue

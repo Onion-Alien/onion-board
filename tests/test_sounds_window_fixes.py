@@ -3,7 +3,6 @@ a renamed / deleted category's hotkey follows it, Undo doesn't bring an old cate
 back, "Save as new sound" stays in its category, a backup restores sounds that were
 just removed, and imported settings a control can't show don't stop the window."""
 import json
-import threading
 import zipfile
 from pathlib import Path
 
@@ -526,37 +525,6 @@ def test_save_over_the_original_takes_a_sound_trimmed_before_it_was_on(window, q
     assert m.fx == {} and not source.exists()
     assert abs(m.duration - 0.07) < 0.06 and abs(sf.info(mp3).duration - 0.07) < 0.06
     assert m.fingerprint not in ("", old_print)   # the old file can be added again
-
-
-def test_save_over_the_original_waits_for_an_open_window(window, qapp, monkeypatch):
-    """Edit sound opened again before its MP3 was written: the file is replaced once that
-    window closes, so the trim on show is never put on the trimmed file."""
-    from soundboard.sounds import files
-    monkeypatch.setattr(files, "USE_RECYCLE_BIN", False)
-    window.cfg.asked_save_edits = True
-    window.cfg.save_edits_on_disk = window.cfg.save_edits_over_original = True
-    source = Path(window.meta("s0").file)
-    d = window.editctl.edit("s0", "trim")
-    d.effects.trim.set_values(0.02, 0.09, True)
-    real, writing, go = files.save_edit_mp3, threading.Event(), threading.Event()
-
-    def slow(src, data):
-        writing.set()
-        go.wait(10)
-        return real(src, data)
-    monkeypatch.setattr(files, "save_edit_mp3", slow)
-    d.btn_save.click()
-    process_events(qapp, writing.is_set, 10)
-    again = window.editctl.edit("s0", "trim")
-    go.set()
-    process_events(qapp, lambda: "s0" in window.editctl._over_wait, 10)
-    assert source.exists() and window.meta("s0").fx
-    again.reject()
-    mp3 = source.with_suffix(".mp3")
-    process_events(qapp, lambda: window.meta("s0").file == str(mp3)
-                   and window.pads["s0"].state == "ready", 10)
-    assert window.meta("s0").fx == {} and not source.exists()
-    assert not list(source.parent.glob(f"*{files.EDIT_TMP}*"))
 
 
 @pytest.mark.parametrize("lets_go", [True, False])

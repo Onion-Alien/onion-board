@@ -53,8 +53,9 @@ class CacheControl(Controller):
                 and not cachelimit.has_cache(meta))
 
     def playable(self, sid: str) -> bool:
-        """Loaded, or asleep (a press wakes it): a sound a queue or a shuffle may pick."""
-        return sid in self.mw.audio or sid in self.sleeping
+        """Loaded, or asleep (a press wakes it), its file not busy: a queue or shuffle picks it."""
+        return ((sid in self.mw.audio or sid in self.sleeping)
+                and not self.mw.lockctl.locked(sid))
 
     def on_slept(self, sid: str):
         """The load left a long sound asleep: its pad is ready all the same."""

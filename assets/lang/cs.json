@@ -6019,5 +6019,8 @@
   "Instead of a copy, the edit replaces the sound's file as an MP3 and the pad plays it with no effects on. The old file goes to the Recycle Bin.": "Místo kopie úprava nahradí soubor zvuku jako MP3 a tlačítko ho přehraje bez efektů. Starý soubor jde do Koše.",
   "Save over the original as MP3": "Uložit přes originál jako MP3",
   "Saved over “{name}” as an MP3. The old file is in the Recycle Bin.": "Uloženo přes „{name}“ jako MP3. Starý soubor je v Koši.",
-  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows nepřesunul starý soubor do Koše, takže nebyl nahrazen."
+  "Windows wouldn't move the old file to the Recycle Bin, so it wasn't replaced.": "Windows nepřesunul starý soubor do Koše, takže nebyl nahrazen.",
+  "saving…": "ukládám…",
+  "“{name}” is being saved. Try again in a moment.": "„{name}“ se právě ukládá. Zkus to za chvilku znovu.",
+  "“{name}” wasn't saved over: another program is using its file. Close that program, then press Save in Edit sound again. Your edit still plays.": "„{name}“ se nepřepsal: jeho soubor používá jiný program. Zavři ten program a pak znovu stiskni Uložit v Upravit zvuk. Tvoje úprava pořád hraje."
 }

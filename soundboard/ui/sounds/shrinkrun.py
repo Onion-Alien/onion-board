@@ -36,7 +36,10 @@ class ShrinkRun(QObject):
         self._ended.connect(self._finish)
         self.shrinker = shrink.Shrinker(self.cands, self._repoint.emit,
                                         progress=self._moved.emit, done=self._ended.emit,
-                                        quality=quality)
+                                        quality=quality,
+                                        hold=lambda ids: mw.lockctl.hold(
+                                            lambda: ids) is not None,
+                                        free=mw.lockctl.free)
 
     def start(self) -> None:
         from soundboard.sounds import shrink
