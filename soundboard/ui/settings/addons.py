@@ -12,7 +12,9 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core import errors
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons
+from soundboard.ui.kit.panel import fold_button
 from soundboard.ui.settings import Page, _button_row
+from soundboard.ui.settings.pagelayout import fold_away
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.wrapbutton import WrapButton
 
@@ -63,7 +65,7 @@ class _AddonGrid(QWidget):
         r = 0
         for i, (title, status, cells) in enumerate(self.rows):
             if i:
-                g.setRowMinimumHeight(r, 16)      # a gap between add-ons
+                g.setRowMinimumHeight(r, 16)   # a gap between add-ons
                 r += 1
             g.addWidget(title, r, 0, 1, cols)
             g.addWidget(status, r + 1, 0, 1, cols)
@@ -485,9 +487,8 @@ class AddonsPage(Page):
         help_.setObjectName("hint")
         help_.setWordWrap(True)
         help_.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        from soundboard.ui.kit.panel import fold_button
-        details = fold_button(_("Details"), help_)
-        details.setProperty("details_label", help_)
+        details = fold_button(_("Details"))
+        fold_away(details, help_)
         cv.addWidget(details, 0, Qt.AlignmentFlag.AlignLeft)
         cv.addWidget(help_)
 

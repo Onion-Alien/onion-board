@@ -25,16 +25,12 @@ class GeneralPage(Page):
                            _("Otherwise, double-click to play. Ctrl+click selects without "
                              "playing."), self.mw.cfg.single_click, self.mw.set_single_click)
         one.setToolTip(_("Then Ctrl+click picks a pad without playing it"))
-        everyday = w.pair(v)
-        everyday.addWidget(card, 1)
-        everyday.addWidget(self._speed_card(), 1)
+        w.pair(v, card, self._speed_card())
         v.addWidget(self._app_setup_card())
         if self.mw.cfg.category_programs:   # rules made before the category menu lost it
             v.addWidget(self._programs_card())
         v.addWidget(self._background_card())
-        recovery = w.pair(v)
-        recovery.addWidget(self._backup_card(), 1)
-        recovery.addWidget(self._reset_card(), 1)
+        w.pair(v, self._backup_card(), self._reset_card())
         v.addStretch(1)
         return w
 

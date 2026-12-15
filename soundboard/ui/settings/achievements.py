@@ -24,8 +24,8 @@ from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.panel import hint_label
 from soundboard.ui.settings import Page
 from soundboard.ui.settings import badges
-from soundboard.ui.settings.heading import SettingsPage
 from soundboard.ui.settings.badges import TIER_SPLASH, tier_colour
+from soundboard.ui.settings.pagelayout import SettingsPage
 from soundboard.ui.voice import art
 from soundboard.ui.window.responsive import settled
 

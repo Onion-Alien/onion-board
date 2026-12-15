@@ -5,11 +5,9 @@ import math
 
 from PySide6.QtCore import QPoint, QPointF, QSize, Qt
 from PySide6.QtGui import QIcon, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import (QBoxLayout, QLabel, QPushButton, QStyle,
-                               QStyleOptionButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QLabel, QPushButton, QStyle, QStyleOptionButton, QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.settings import Page
 
@@ -96,40 +94,6 @@ class _BackArrow(QPushButton):
         p.end()
 
 
-class SettingsPage(QWidget):
-    """Short, related cards share a row when there is room for both."""
-
-    def __init__(self):
-        super().__init__()
-        self.pairs: list[QBoxLayout] = []
-
-    def pair(self, layout):
-        row = QBoxLayout(QBoxLayout.Direction.TopToBottom)
-        row.setSpacing(12)
-        layout.addLayout(row)
-        self.pairs.append(row)
-        return row
-
-    def option_pair(self, layout):
-        row = self.pair(layout)
-        left, right = QVBoxLayout(), QVBoxLayout()
-        for column in (left, right):
-            column.setSpacing(6)
-            row.addLayout(column, 1)
-        return left, right
-
-    def resizeEvent(self, e):
-        super().resizeEvent(e)
-        for row in self.pairs:
-            items = (row.itemAt(i) for i in range(row.count()))
-            need = sum(max(380, it.minimumSize().width()) for it in items if it is not None)
-            wide = self.width() >= need + row.spacing() + 16
-            direction = (QBoxLayout.Direction.LeftToRight if wide
-                         else QBoxLayout.Direction.TopToBottom)
-            if row.direction() != direction:
-                row.setDirection(direction)
-
-
 class Heading(Page):
     """Settings' heading row, level with the window's side rail, and the narrow layout."""
 
@@ -169,8 +133,7 @@ class Heading(Page):
         if not qt_valid(self.dlg) or self.dlg.back_btn is None:
             return
         lay = self.dlg._content
-        if lay is not None:
-            lay.activate()   # (a lift just set: measured where it put the row)
+        lay.activate()   # (a lift just set: measured where it put the row)
         side = self.dlg._side.contentsMargins()
         lift = self.dlg.PAGE_TOP
         wm = getattr(self.mw, "wordmark", None)
@@ -220,7 +183,7 @@ class Heading(Page):
         if narrow == self.dlg._narrow:
             return
         self.dlg._narrow = narrow
-        self.dlg.sections.setText("" if narrow else _("Sections"))
+        self.dlg.sections.set_narrow(narrow)
         box = self.dlg.search_box
         (self.dlg._side if narrow else self.dlg._heading_row).removeWidget(box)
         if narrow:

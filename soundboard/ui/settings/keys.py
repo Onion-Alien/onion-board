@@ -151,8 +151,7 @@ class KeysPage(Page):
         row.addWidget(self._ov_combo("mode", ovl.MODES, s.mode, _("Open it")))
         row.addWidget(test)   # as wide as its words (it ran to the card's edge)
         cv.addLayout(row)
-        controls = w.pair(v)
-        controls.addWidget(card, 1)
+        open_card = card
 
         card, cv = self._card(_("Pick sounds"),
                               _("Nine tiles a page, in the same order as your pads. Drag pads "
@@ -173,7 +172,7 @@ class KeysPage(Page):
         toggle_only = widget_at(row, 1)
         assert toggle_only is not None
         self.dlg.ov_toggle_only = (after, toggle_only)
-        controls.addWidget(card, 1)
+        w.pair(v, open_card, card)
 
         card, cv = self._card(_("Where and how it looks"),
                               _("Or just drag it: grab any empty part of the overlay (its title, "

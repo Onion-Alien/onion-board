@@ -646,6 +646,10 @@ QFrame#setcard QPushButton:hover { background:$btn_hover; }
 QFrame#setcard QPushButton[quiet="true"] { background:transparent; }
 QFrame#setcard QPushButton[quiet="true"]:hover { background:$btn_hover; }
 QFrame#setcard QPushButton:checked { background:$accent; color:$on_accent; }
+/* what folds a card's explanation away: never the accent fill of a picked choice */
+QFrame#setcard QPushButton#fold, QFrame#setcard QPushButton#fold:checked { background:transparent; color:$muted; }
+QFrame#setcard QPushButton#fold:hover { color:$text; }
+QFrame#setcard QPushButton#infobutton:checked { background:$btn_hover; border-color:$btn_hover; }
 QFrame#setcard QPushButton#primary { background:$accent; color:$on_accent; border:none; }
 QFrame#setcard QPushButton#power:checked { background:$live; border:1px solid $live_hi; color:$on_live; }
 QFrame#setcard QPushButton#primary:hover { background:$accent_hover; }

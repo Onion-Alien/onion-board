@@ -53,7 +53,7 @@ class PrivacyPage(Page):
     # ------------------------------------------------------------------ privacy & security
     def _privacy(self):
         w, v = self._page()
-        self._switches_card(v)
+        self._switches_card(w, v)
         v.addWidget(self._online_card())
         v.addStretch(1)
         return w
@@ -194,8 +194,7 @@ class PrivacyPage(Page):
             _("Gives a station longer to start and to come back after it cuts out (on mobile "
               "data or weak Wi-Fi) before the Radio tab gives up on it."),
             q.patient, lambda b: self._data_set(patient=b))
-        streaming = w.pair(v)
-        streaming.addWidget(card, 1)
+        radio_card = card
 
         card, cv = self._card(_("Sounds from the web"), icon="search")
         self.dlg._data_widgets["web_extras"] = self._option(
@@ -203,7 +202,7 @@ class PrivacyPage(Page):
             _("Search results load each video's thumbnail. Off: just the titles, a lot less data "
               "per search."),
             q.web_extras, lambda b: self._data_set(web_extras=b))
-        streaming.addWidget(card, 1)
+        w.pair(v, radio_card, card)
         v.addStretch(1)
         self._data_sync()
         return w
@@ -668,7 +667,7 @@ class PrivacyPage(Page):
         self.dlg.count_dialog = None   # the dialog show() opens
         return eye
 
-    def _switches_card(self, v=None):
+    def _switches_card(self, page, v):
         """Every feature that goes online, each with its own switch (soundboard.online.net
         enforces them: off means no connection at all, in any Connection mode), and
         Offline mode over all of them."""
@@ -718,7 +717,7 @@ class PrivacyPage(Page):
                   "tor_download": _("Tor download"),
                   "ffmpeg_download": _("FFmpeg download"),
                   "usage_stats": _("Count me in")}
-        pair = None
+        sections = []
         for title, icon, keys in groups:
             section, sv = self._card(title, icon=icon)
             for key in keys:
@@ -734,17 +733,14 @@ class PrivacyPage(Page):
                 if sl.count():
                     sv.addWidget(sub)
                     self.dlg._net_subs[key] = sub
-            if v is not None and keys[0] in ("app_update", "twitch"):
-                pair = v.parentWidget().pair(bl)
-            if pair is not None:
-                pair.addWidget(section, 1)
-            else:
-                bl.addWidget(section)
-        if v is not None:
-            v.addWidget(card)
-            v.addWidget(body)
-        else:
-            cv.addWidget(body)
+            sections.append(section)
+        sounds, voices, updates, setup, twitch, usage = sections
+        bl.addWidget(sounds)
+        bl.addWidget(voices)
+        page.pair(bl, updates, setup)
+        page.pair(bl, twitch, usage)
+        v.addWidget(card)
+        v.addWidget(body)
         self.dlg.connection._net_sync()
         return card
 

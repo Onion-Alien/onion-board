@@ -1578,8 +1578,8 @@ def test_sections_jump_and_details_follow_search(window, qapp):  # noqa: F811
         for _ in range(4):
             qapp.processEvents()
         assert d.sections.isVisible()
-        d._fill_sections()
-        actions = d.section_menu.actions()
+        d.sections.fill()
+        actions = d.sections.menu().actions()
         assert actions[0].text() == "Keys in games"
         assert actions[-1].text() == "Hotkey sounds"
         bar = d.tabs.currentWidget().verticalScrollBar()
@@ -1589,7 +1589,7 @@ def test_sections_jump_and_details_follow_search(window, qapp):  # noqa: F811
         assert bar.value() == 0
         page = d.tabs.currentWidget().widget()
         info = page.findChild(QPushButton, "infobutton")
-        hint = info.property("details_label")
+        hint = info.property("folds")
         assert hint.isHidden()
         info.click()
         assert hint.isVisible()
@@ -1617,5 +1617,33 @@ def test_general_cards_reflow_without_losing_their_controls(window, qapp):  # no
                 assert first.geometry().bottom() < second.y()
                 assert page.width() <= d.tabs.currentWidget().viewport().width()
             assert d.lite_check.isVisible()
+    finally:
+        d.close()
+
+
+@pytest.mark.parametrize("page", ["general", "about", "storage", "data", "overlay", "privacy"])
+def test_cards_side_by_side_line_up(window, qapp, page):  # noqa: F811
+    """Their titles share a line whether one has an ⓘ or not, and the shorter card keeps
+    its controls right under its heading (the room left over went between them)."""
+    d = _open_in_window(window, qapp, page, 1250, 700)
+    try:
+        for _ in range(6):
+            qapp.processEvents()
+        cards = [c for c in d.tabs.currentWidget().widget().findChildren(QFrame, "setcard")
+                 if c.isVisible()]
+        pairs = [(a, b) for a in cards for b in cards
+                 if a.parentWidget() is b.parentWidget() and a.y() == b.y() and a.x() < b.x()]
+        assert pairs
+        for a, b in pairs:
+            assert a.height() == b.height()
+            titles = [c.findChild(QLabel, "section") for c in (a, b)]
+            tops = [t.mapTo(d, QPoint(0, 0)).y() for t in titles]
+            assert tops[0] == tops[1], [t.text() for t in titles]
+            for c in (a, b):
+                lay = c.layout()
+                shown = [lay.itemAt(i).geometry() for i in range(lay.count())
+                         if not lay.itemAt(i).isEmpty()]
+                gaps = [n.top() - p.bottom() - 1 for p, n in zip(shown, shown[1:])]
+                assert all(g <= lay.spacing() for g in gaps), (page, gaps)
     finally:
         d.close()

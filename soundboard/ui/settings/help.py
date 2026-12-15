@@ -98,9 +98,7 @@ class HelpPage(Page):
     # ------------------------------------------------------------------ about
     def _about(self):
         w, v = self._page()
-        support = w.pair(v)
-        support.addWidget(self._about_card(), 1)
-        support.addWidget(self._contact_card(), 1)
+        w.pair(v, self._about_card(), self._contact_card())
         v.addWidget(self._note_card())
         v.addWidget(self._disclaimer_card())
         v.addStretch(1)
