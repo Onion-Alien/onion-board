@@ -547,16 +547,34 @@ class _Core:
             keep = self.keep()
             for i in [i for i in self.pieces if i not in keep]:
                 self._take(i)
-        if now - self._read_used > IDLE_S and self._read_lock.acquire(blocking=False):
+        self.tidy_read(now)
+
+    def tidy_read(self, now: float) -> bool:
+        """The plain reads' file let go of once they're idle. True if none is open now."""
+        if self._read_lock.acquire(blocking=False):
             try:
-                if self._read_it is not None:
-                    self._read_it.close()
-                self._read_it = None
-                self._read.close()
-                self._read_buf = np.zeros((0, 2), F32)
-                self._read_pos = -1
+                if now - self._read_used > IDLE_S:
+                    self._end_read()
+                return self._read._f is None
             finally:
                 self._read_lock.release()
+        return False
+
+    def _end_read(self) -> None:
+        """(under _read_lock)"""
+        it, self._read_it = self._read_it, None
+        if it is not None:
+            with contextlib.suppress(Exception):
+                it.close()
+        self._read.close()
+        self._read_buf = np.zeros((0, 2), F32)
+        self._read_pos = -1
+
+    def end_read(self) -> None:
+        """A caller's done reading it: that file (~1 MB with an MP3's decoder) let go of
+        now, not IDLE_S later. What's playing isn't touched."""
+        with self._read_lock:
+            self._end_read()
 
     def index(self) -> None:
         """Nothing to decode for now: the playing file's seek index built (_Reader.index)."""
@@ -585,14 +603,7 @@ class _Core:
                 with contextlib.suppress(Exception):
                     it.close()
             self._play.close()
-        with self._read_lock:
-            it, self._read_it = self._read_it, None
-            if it is not None:
-                with contextlib.suppress(Exception):
-                    it.close()
-            self._read.close()
-            self._read_buf = np.zeros((0, 2), F32)
-            self._read_pos = -1
+        self.end_read()
 
     # ---- everything else: a plain read, on the caller's thread
     def read(self, a: int, b: int) -> np.ndarray:
@@ -612,6 +623,8 @@ class _Core:
                 return x[a - off:b - off].copy()
         with self._read_lock:
             self._read_used = time.monotonic()
+            if self._read._f is None:   # (about to open: closed again once it's idle)
+                _decoder.reading(self)
             if self._read_it is None or self._read_pos != a:
                 if self._read_it is not None:
                     self._read_it.close()
@@ -646,6 +659,9 @@ class _Decoder:
 
     def __init__(self):
         self.cores: weakref.WeakSet[_Core] = weakref.WeakSet()
+        # sounds with a file open for a plain read, maybe never played: theirs is let go
+        # of once they're idle too, then they're off the list
+        self.readers: weakref.WeakSet[_Core] = weakref.WeakSet()
         self._ev = threading.Event()
         self._lock = threading.Lock()
         self._thread: threading.Thread | None = None
@@ -653,6 +669,11 @@ class _Decoder:
     def add(self, core: _Core):
         with self._lock:
             self.cores.add(core)
+
+    def reading(self, core: _Core):
+        with self._lock:
+            self.readers.add(core)
+        self.wake()
 
     def wake(self):
         with self._lock:
@@ -667,7 +688,7 @@ class _Decoder:
         while True:
             # (no stream left: asleep till the next one wakes it, not 4 times a second)
             with self._lock:
-                idle = not self.cores
+                idle = not self.cores and not self.readers
             self._ev.wait(None if idle else 0.25)
             self._ev.clear()
             while True:
@@ -703,6 +724,14 @@ class _Decoder:
                         log.info("stream %s: %d reads found nothing decoded yet (silence)",
                                  c.name, c.underruns - c.said_under)
                         c.said_under = c.underruns
+                with self._lock:
+                    cores = list(self.readers)
+                for c in cores:
+                    if c.tidy_read(now):
+                        with self._lock:
+                            self.readers.discard(c)
+                        if c._read._f is not None:   # read again just now: back on it
+                            self.reading(c)
                 c = cores = None
 
 
@@ -791,6 +820,10 @@ class Streamed:
     @property
     def underruns(self) -> int:
         return self._core.underruns
+
+    def end_read(self) -> None:
+        """Done reading it for now (see _Core.end_read)."""
+        self._core.end_read()
 
     def close(self) -> None:
         """Its file let go of now (every slice of the same stream too): see _Core.close."""

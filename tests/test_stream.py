@@ -181,6 +181,21 @@ def test_the_decoder_keeps_ahead_of_where_it_plays_and_lets_go_behind(tmp_path, 
     assert not s._core.pieces and not s._core.busy   # idle: its file closed too
 
 
+def test_a_sound_only_read_lets_go_of_its_file_by_itself(tmp_path, monkeypatch):
+    """Never played, so the decoder didn't know it: its file stayed open for good."""
+    monkeypatch.setattr(stream, "IDLE_S", 0.2)
+    s = stream.open_stream(meta_of(song(tmp_path / "s.wav", 40.0)))
+    first = s.read(0, 4096)
+    assert s._core.busy
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and s._core.busy:
+        time.sleep(0.02)
+    assert not s._core.busy and not len(s._core._read_buf)
+    assert s._core not in stream._decoder.readers   # (its thread can sleep again)
+    assert np.array_equal(s.read(0, 4096), first)   # read again: opens it again
+    s.close()
+
+
 def test_a_loop_keeps_its_start_decoded_near_its_end(tmp_path):
     p = song(tmp_path / "s.wav", 40.0)
     s = stream.open_stream(meta_of(p))
@@ -307,6 +322,7 @@ def test_cut_shares_of_a_stream_are_kept_with_its_file(tmp_path, app_dir):
     want = destination.cut_shares(decoded(p), SR)
     assert got.keys() == want.keys()
     assert all(abs(got[k] - want[k]) < 1e-3 for k in got)
+    assert not s._core.busy   # done reading: its file closed at once
     from soundboard.mic import sharestore
     assert sharestore.lookup_stream("s1", stream.open_stream(meta_of(p)), SR) == got
     assert eng.Engine().cut_shares("s2", stream.open_stream(meta_of(p, sid="s2"))) == {}
