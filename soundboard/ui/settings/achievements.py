@@ -25,6 +25,7 @@ from soundboard.ui.kit.panel import hint_label
 from soundboard.ui.settings import Page
 from soundboard.ui.settings import badges
 from soundboard.ui.settings.badges import TIER_SPLASH, tier_colour
+from soundboard.ui.settings.pagelayout import SettingsPage
 from soundboard.ui.voice import art
 from soundboard.ui.window.responsive import settled
 
@@ -546,7 +547,7 @@ class TileGrid(QWidget):
         super().resizeEvent(e)
 
 
-class _Shown(QWidget):
+class _Shown(SettingsPage):
     """Refresh on show and when the visible page gets an unlock."""
 
     def __init__(self, page: AchievementsPage):
@@ -593,7 +594,7 @@ class AchievementsPage(Page):
             if not hidden:
                 self.dlg.ach_count = hint_label("")
                 cv.addWidget(self.dlg.ach_count)
-                self._popup_options(cv)
+                self._popup_options(w, cv)
             margins = cv.contentsMargins()
             width = self.dlg.tabs.width() - 16 - margins.left() - margins.right()
             grid = TileGrid(card, [a for a in ach.ALL if a.hidden == hidden], words, width)
@@ -607,17 +608,18 @@ class AchievementsPage(Page):
         self._count()
         return w
 
-    def _popup_options(self, cv):
+    def _popup_options(self, page, cv):
         """Whether an earned one pops up at all, and whether that pop-up plays its chime
         (no pop-up, no chime: that box waits greyed until the pop-ups are back on)."""
         mw = self.mw
-        pops = self._option(cv, _("Show pop-ups"),
+        alerts, chime = page.option_pair(cv)
+        pops = self._option(alerts, _("Show pop-ups"),
                             _("\"Achievement unlocked\" at the bottom of the screen when you "
                               "earn one."),
                             mw.cfg.achievement_popups,
                             lambda b: (mw.set_option("achievement_popups", b),
                                        sound.setEnabled(b)))
-        sound = self._option(cv, _("Pop-up sound"),
+        sound = self._option(chime, _("Pop-up sound"),
                              _("Play a chime in your headphones when you earn one."),
                              mw.cfg.achievement_sound,
                              lambda b: mw.set_option("achievement_sound", b))

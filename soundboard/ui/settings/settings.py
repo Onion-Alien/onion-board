@@ -8,7 +8,8 @@ import re
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import QElapsedTimer, QEvent, QObject, QSignalBlocker, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import (QElapsedTimer, QEvent, QObject, QSignalBlocker, QSize, Qt, QTimer,
+                            Signal)
 from PySide6.QtGui import QColor, QIcon, QKeySequence, QPainter, QPen, QShortcut
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QCheckBox, QComboBox, QDialog, QFrame,
                                QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
@@ -22,6 +23,7 @@ from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.bun import onionalien
 from soundboard.ui.kit import theme
+from soundboard.ui.kit.panel import capped
 from soundboard.ui.kit.wrapbutton import WrapButton
 from soundboard.core import usage
 from soundboard.i18n import _
@@ -39,6 +41,7 @@ from soundboard.ui.settings.storage import StoragePage
 from soundboard.ui.settings.achievements import AchievementsPage
 from soundboard.ui.settings.addons import AddonsPage
 from soundboard.ui.settings.heading import Heading, _BackArrow, _Mark
+from soundboard.ui.settings.pagelayout import SectionsButton, SettingsPage, info_fold, open_folds
 from soundboard.ui.window.railsizes import ICON as RAIL_ICON
 
 log = logging.getLogger(__name__)
@@ -105,6 +108,7 @@ class _AdvancedRow(_Row):
 class SettingsDialog(QDialog, Built):
     """All settings in one place. `mw` is the MainWindow; changes apply immediately."""
     CARD_MARGINS = (14, 12, 14, 14)
+    HEAD_ROOM = 26   # an ⓘ with its edge: cards side by side line up, with one or without
 
 
     # narrower than this, the categories are icons only and the search box goes over
@@ -150,12 +154,17 @@ class SettingsDialog(QDialog, Built):
         if hasattr(mw, "tab_switched"):
             mw.tab_switched.connect(self._tab_switched)
         self.setWindowTitle(_("Settings"))
-        lay = QVBoxLayout(self)
+        lay = QHBoxLayout(self)
         # the main window's body has the side margins and none on top under Settings:
         # the heading rises level with the rail's name (_level_with_rail) and the pages
         # start PAGE_TOP down, where a tab's do
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(12)
+        self.category_title = QLabel()
+        self.category_title.setObjectName("pagetitle")
+        self.category_title.setTextFormat(Qt.TextFormat.PlainText)
+        self.category_title.setWordWrap(True)
+        self.sections = SectionsButton(self)
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.hk_buttons: dict[str, list[QPushButton]] = {}
@@ -235,6 +244,8 @@ class SettingsDialog(QDialog, Built):
         self._adv_clicked = QElapsedTimer()
         self.tabs.currentChanged.connect(self._build_page)
         self.tabs.currentChanged.connect(self._page_shown)
+        for i in range(self.tabs.count()):
+            self._tab_area(i).verticalScrollBar().rangeChanged.connect(self.sections.sync)
         self._advanced = bool(getattr(mw.cfg, "settings_advanced", False))
         self._fold()
         self.show_page(page)
@@ -292,9 +303,14 @@ class SettingsDialog(QDialog, Built):
         side.addLayout(top)
         side.addWidget(self.search_box)
         side.addWidget(self.categories, 1)
-        right = self._right = QVBoxLayout()   # (narrow: the search box on top)
+        right = self._right = QVBoxLayout()
         right.setContentsMargins(0, self.PAGE_TOP, 0, 0)
         right.setSpacing(8)
+        self._heading_row = QHBoxLayout()   # (narrow: with the search box in it)
+        self.category_title.setMinimumHeight(self.BACK_SIZE)
+        self._heading_row.addWidget(self.category_title)
+        self._heading_row.addWidget(self.sections, 0, Qt.AlignmentFlag.AlignTrailing)
+        right.addLayout(self._heading_row)
         right.addWidget(self.tabs, 1)
         content = self._content = QHBoxLayout()
         content.setSpacing(16)
@@ -307,7 +323,13 @@ class SettingsDialog(QDialog, Built):
         self.no_match.setWordWrap(True)
         self.no_match.hide()
         right.addWidget(self.no_match, 1)
-        lay.addLayout(content, 1)
+        # as wide as the other tabs get, so a wide window doesn't pull the list and the
+        # controls apart
+        body = QWidget()
+        content.setContentsMargins(0, 0, 0, 0)
+        body.setLayout(content)
+        lay.addWidget(capped(body))
+        QWidget.setTabOrder(back, self.sections)
         self._narrow = False
 
     BAR_SLACK = 8   # px the list may run over before its scroll bar shows
@@ -357,6 +379,9 @@ class SettingsDialog(QDialog, Built):
         if self.counting and not self._search_moves and 0 <= i < len(self._page_keys):
             usage.used(f"settings-page-{self._page_keys[i]}")   # the page's name only
         self.categories.setCurrentRow(i)
+        if i >= 0:
+            self.category_title.setText(self.categories.item(i).data(Qt.ItemDataRole.UserRole + 1))
+            self.sections.sync()
 
     def _advanced_only(self, w: QWidget, show_when_basic: bool = False,
                        also: Callable[[], bool] | None = None) -> QWidget:
@@ -541,6 +566,7 @@ class SettingsDialog(QDialog, Built):
             if page is None:
                 self.categories.item(i).setHidden(False)
                 continue
+            open_folds(page, bool(words))
             hits = whole = 0
             for card in page.findChildren(QFrame, "setcard"):
                 # (_offline_hide; the Mic effect card off the mic route) as if it weren't there
@@ -591,6 +617,8 @@ class SettingsDialog(QDialog, Built):
         self.no_match.setText(_("No settings match “{text}”", text=text.strip()))
         self.no_match.setVisible(nothing)
         self.tabs.setVisible(not nothing)
+        self.category_title.setVisible(not nothing)
+        self.sections.sync()
         self._fold(bool(words))
         on_hidden = self.categories.item(self.tabs.currentIndex()).isHidden()
         self._search_moves = True   # the search moved it, not a click: not a page opened
@@ -734,28 +762,37 @@ class SettingsDialog(QDialog, Built):
         return self._tab_area(i).widget()
 
     @staticmethod
-    def _card(title: str, hint: str = "", icon: str = "", beside=(), end=()):
+    def _card(title: str, hint: str = "", icon: str = "", beside=(), end=(), details=False):
         """A Settings card: `icon` in front of the title (panel.heading_row, centred on
         its cap height), `beside` right after the title (a Re-scan), `end` at the far end
-        of it (a status pill), the hint under it."""
+        of it (a status pill), the hint under it, or with `details` folded away behind an
+        ⓘ after the title (for how it works, never for a warning)."""
         card = QFrame()
         card.setObjectName("setcard")
         theme.vary_texture(card)
         v = QVBoxLayout(card)
         v.setContentsMargins(*SettingsDialog.CARD_MARGINS)
         v.setSpacing(8)
+        h = None
+        if hint:
+            h = QLabel(hint)
+            h.setObjectName("hint")
+            h.setWordWrap(True)
+            if details:
+                beside = (*beside, info_fold(h))
         if icon:
             from soundboard.ui.kit.panel import heading_row
-            row, t, _marks = heading_row(title, icon, beside=beside, end=end)
+            row, t, _marks = heading_row(title, icon, beside=beside, end=end,
+                                          room=SettingsDialog.HEAD_ROOM)
             # the title takes the room the row has, so it only wraps when it doesn't
             # fit (sharing it with the row's stretch, it wrapped at half the width).
-            # With something right after it, the row's stretch keeps the room instead (the
-            # title would push that to the far end) and the title keeps one line
-            t.setProperty("keepline", bool(beside))
-            if not beside:
-                for i in range(2, row.count()):
-                    row.setStretch(i, 0)
-                row.setStretch(1, 1)
+            # With something right after it, it's never wider than its words: that would
+            # push the other to the far end
+            for i in range(2, row.count()):
+                row.setStretch(i, 0)
+            row.setStretch(1, 1)
+            if beside:
+                t.setProperty("snug", True)
             # one widget, so a page can hide the whole heading (the look box's tabs)
             head = QWidget()
             head.setLayout(row)
@@ -764,15 +801,12 @@ class SettingsDialog(QDialog, Built):
             t = QLabel(title)
             t.setObjectName("section")
             v.addWidget(t)
-        if hint:
-            h = QLabel(hint)
-            h.setObjectName("hint")
-            h.setWordWrap(True)
+        if h is not None:
             v.addWidget(h)
         return card, v
 
     def _page(self):
-        w = QWidget()
+        w = SettingsPage()
         v = QVBoxLayout(w)
         # no top margin: the first card starts level with the search box
         v.setContentsMargins(0, 0, 16, 12)
@@ -798,7 +832,7 @@ class SettingsDialog(QDialog, Built):
             _("Switch off the tabs you don't use. A switched-off tab is gone from the window and "
               "doesn't load at all, so nothing of it runs in the background. Switch it back on "
               "any time, here or with + More tabs after the tabs. Right-click a tab to hide it."),
-            icon="sounds")
+            icon="sounds", details=True)
         from soundboard.ui.window.tabcontrol import TAB_KEYS, TABS
         self.tab_boxes: dict[str, QCheckBox] = {}
         for key, (text, _tip) in zip(TAB_KEYS, TABS):

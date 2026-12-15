@@ -136,12 +136,17 @@ def test_show_advanced_adds_its_cards_to_their_tabs(page):
     page._set_advanced(False)
     assert page.voices_card.isHidden()
     page._set_advanced(True)
+    tabs.open_tab("advanced")
+    assert _showing(page) == [tabs.pages[4]]
+    page._set_advanced(False)
+    assert _showing(page) == [tabs.pages[0]]
+    page._set_advanced(True)
     tabs.open_tab("voices")
     assert not page.voices_card.isHidden() and _showing(page) == [tabs.pages[2]]
     page._set_advanced(False)
 
 
-@pytest.mark.parametrize("query, tab", [("buffering", 0), ("listening", 1),
+@pytest.mark.parametrize("query, tab", [("buffering", 4), ("listening", 1),
                                         ("voice server", 2), ("discord", 3)])
 def test_a_search_finds_a_card_on_any_tab_and_clearing_it_restores_the_tab(page, query, tab):
     tabs = page.audio_tabs

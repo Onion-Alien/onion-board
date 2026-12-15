@@ -565,13 +565,13 @@ def test_look_tab_in_three_groups_with_switches_by_their_titles(window, qapp):  
 
 
 def test_lite_mode_is_on_general_under_window(window, qapp):  # noqa: F811
-    """Lite mode is an option of its own Speed card on General, right under Window
+    """Lite mode is an option of its own Speed card on General, right beside Window
     (it was at the end of Appearance's second tab, where people didn't find it)."""
     d = SettingsDialog(window, "general")
     card = d.lite_check.parentWidget()
     while card.objectName() != "setcard":
         card = card.parentWidget()
-    page = card.parentWidget().layout()
+    page = card.parentWidget().layout().itemAt(0).layout()
     cards = [page.itemAt(i).widget() for i in range(page.count()) if page.itemAt(i).widget()]
     titles = [c.findChild(QLabel, "section").text() for c in cards[:2]]
     assert titles == ["Window", "Speed"] and cards[1] is card
@@ -1057,11 +1057,10 @@ def test_back_arrow_shows_no_ring_while_clicked(window, qapp):  # noqa: F811
     assert abs(edge.green() - inside.green()) <= 12   # (no bright line along the edge)
 
 
-def test_pages_start_where_a_tabs_do(window, qapp):  # noqa: F811
-    """The first card on every page starts where a tab's page does (the body's 10 px
-    plus 8), whatever the heading beside it does."""
+def test_pages_start_below_the_current_category(window, qapp):  # noqa: F811
+    """Keep the first control level with search and the category level with Settings."""
     d = _open_in_window(window, qapp, "privacy", 1020, 680)
-    content = window._content.mapTo(window, QPoint(0, 0)).y()
+    start = d.search_box.mapTo(window, QPoint(0, 0)).y()
     for row in range(d.categories.count()):
         d.categories.setCurrentRow(row)
         qapp.processEvents()
@@ -1069,7 +1068,9 @@ def test_pages_start_where_a_tabs_do(window, qapp):  # noqa: F811
         first = min((c for c in page.children() if isinstance(c, QWidget) and c.isVisible()),
                     key=lambda c: c.y())
         at = first.mapTo(window, QPoint(0, 0)).y()
-        assert at == content + d.PAGE_TOP, d.categories.item(row).text()
+        assert d.category_title.text() == d.categories.item(d.tabs.currentIndex()).text()
+        assert d.category_title.isVisible()
+        assert at == start, d.categories.item(row).text()
     d.close()
     qapp.processEvents()
     assert window._body_lay.contentsMargins().top() == 10   # a tab's again
@@ -1407,6 +1408,7 @@ def test_expert_audio_cards_wait_for_show_advanced(window, qapp):  # noqa: F811
         d._apply_search("")
         assert all(c.isHidden() for c in cards)
         more[0].click()
+        assert d.audio_tabs.keys[d.audio_tabs.shown] == "advanced"
         assert d._advanced and all(not c.isHidden() for c in cards) and more[0].isHidden()
     finally:
         d.done(0)
@@ -1569,3 +1571,79 @@ def test_failed_rebuild_restores_old_page_and_keeps_search_working(window):  # n
         d.done(0)
 
 
+
+def test_sections_jump_and_details_follow_search(window, qapp):  # noqa: F811
+    d = _open_in_window(window, qapp, "hotkeys", 820, 520)
+    try:
+        for _ in range(4):
+            qapp.processEvents()
+        assert d.sections.isVisible()
+        d.sections.fill()
+        actions = d.sections.menu().actions()
+        assert actions[0].text() == "Keys in games"
+        assert actions[-1].text() == "Hotkey sounds"
+        bar = d.tabs.currentWidget().verticalScrollBar()
+        actions[-1].trigger()
+        assert bar.value() > 0
+        actions[0].trigger()
+        assert bar.value() == 0
+        page = d.tabs.currentWidget().widget()
+        info = page.findChild(QPushButton, "infobutton")
+        hint = info.property("folds")
+        assert hint.isHidden()
+        info.click()
+        assert hint.isVisible()
+        info.click()
+        d._apply_search("walking")
+        assert not hint.isHidden()
+        d._apply_search("")
+        assert hint.isHidden()
+    finally:
+        d.close()
+
+
+def test_general_cards_reflow_without_losing_their_controls(window, qapp):  # noqa: F811
+    d = _open_in_window(window, qapp, "general", 1250, 620)
+    try:
+        page = d.tabs.currentWidget().widget()
+        first, second = page.findChildren(QFrame, "setcard")[:2]
+        for width in (1250, 560, 1250):
+            size_settings(window, qapp, d, width, 620)
+            for _ in range(5):
+                qapp.processEvents()
+            if width > 1000:
+                assert first.y() == second.y() and first.x() != second.x()
+            else:
+                assert first.geometry().bottom() < second.y()
+                assert page.width() <= d.tabs.currentWidget().viewport().width()
+            assert d.lite_check.isVisible()
+    finally:
+        d.close()
+
+
+@pytest.mark.parametrize("page", ["general", "about", "storage", "data", "overlay", "privacy"])
+def test_cards_side_by_side_line_up(window, qapp, page):  # noqa: F811
+    """Their titles share a line whether one has an ⓘ or not, and the shorter card keeps
+    its controls right under its heading (the room left over went between them)."""
+    d = _open_in_window(window, qapp, page, 1250, 700)
+    try:
+        for _ in range(6):
+            qapp.processEvents()
+        cards = [c for c in d.tabs.currentWidget().widget().findChildren(QFrame, "setcard")
+                 if c.isVisible()]
+        pairs = [(a, b) for a in cards for b in cards
+                 if a.parentWidget() is b.parentWidget() and a.y() == b.y() and a.x() < b.x()]
+        assert pairs
+        for a, b in pairs:
+            assert a.height() == b.height()
+            titles = [c.findChild(QLabel, "section") for c in (a, b)]
+            tops = [t.mapTo(d, QPoint(0, 0)).y() for t in titles]
+            assert tops[0] == tops[1], [t.text() for t in titles]
+            for c in (a, b):
+                lay = c.layout()
+                shown = [lay.itemAt(i).geometry() for i in range(lay.count())
+                         if not lay.itemAt(i).isEmpty()]
+                gaps = [n.top() - p.bottom() - 1 for p, n in zip(shown, shown[1:])]
+                assert all(g <= lay.spacing() for g in gaps), (page, gaps)
+    finally:
+        d.close()

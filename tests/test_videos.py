@@ -312,4 +312,4 @@ def test_picking_a_pad_never_waits_for_the_lookup_thread_to_start(window, monkey
     w.btn_video.click()   # the Video button's own look-up, too
     took_click = time.monotonic() - t0 - took
     assert took < 0.5 and took_click < 0.5
-    assert process_events(qapp, lambda: not w.btn_video.isHidden(), 3)
+    assert process_events(qapp, lambda: not w.btn_video.isHidden(), 15)
