@@ -34,6 +34,7 @@ from PySide6.QtWidgets import QApplication
 from soundboard.core import usage
 from soundboard.sounds import library
 from soundboard.control import winkeys
+from soundboard.ui.kit import fit
 from soundboard.ui.sounds.overlaysettings import (  # noqa: F401
     AUTOHIDE,
     CLOSE_DELAY_MS,
@@ -235,7 +236,7 @@ class Overlay:
         else:
             self.window.present()
             log.info("overlay opened at %s on %s", self.window.geometry().getRect(),
-                     self.window.screen().name() if self.window.screen() else "?")
+                     screen.name() if (screen := fit.screen_of(self.window)) else "?")
         usage.used("overlay-opened")
         self._hold_vk = None
         if not self.toggling:

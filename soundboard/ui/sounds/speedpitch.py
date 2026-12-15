@@ -1259,7 +1259,7 @@ class SpeedPitchButton(QPushButton):
         pos = self.mapToGlobal(QPoint(0, 0))
         # kept on the screen the button is on (a second monitor can sit left of or
         # above the primary one, at negative coordinates)
-        area = (QApplication.screenAt(pos) or self.screen()
+        area = (QApplication.screenAt(pos) or fit.screen_of(self)
                 or QApplication.primaryScreen()).availableGeometry()
         y = pos.y() - self.pop.height() - 4     # above the bar, unless there's no room
         if y < area.top():
@@ -1279,8 +1279,8 @@ class SpeedPitchButton(QPushButton):
         """Measure the header's buttons on the screen the pop-up opens on. A button
         keeps the size it measured first: built on one monitor and opened on one with
         other scaling, its words came out wider than it ("Save as new pa")."""
-        if not self.inline:
-            self.pop.setScreen(self.screen())
+        if not self.inline and (screen := fit.screen_of(self)) is not None:
+            self.pop.setScreen(screen)
         self.save_preset_btn.setMinimumWidth(0)
         self.save_preset_btn.setMaximumWidth(16777215)
         self._show_update()   # its words (Save preset, or Update "name") and icon

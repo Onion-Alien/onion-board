@@ -76,7 +76,7 @@ from soundboard.ui.window.windowoptions import QUIET_SAVE_MS, WindowOptions
 from soundboard.ui.window.windowtabs import WindowTabs
 from soundboard.ui.window.windowtoasts import (TOAST_EXPAND, _TONE_SPAN,  # noqa: F401  (moved)
                                               WindowToasts)
-from soundboard.ui.kit import a11y, busy, icons, modalframe
+from soundboard.ui.kit import a11y, busy, fit, icons, modalframe
 from soundboard.ui.kit import reveal as reveal_kit
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.settings import lite
@@ -537,7 +537,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._show_sound(m.id, ring=True)
 
     def _mini_setup(self):
-        room = self.screen().availableGeometry() if self.screen() else None
+        room = fit.screen_room(self) if QApplication.primaryScreen() else None
         w, h = max(800, self.width()), max(600, self.height())
         if room is not None:   # never past a small screen (1366 x 768 at 125 %: 566 high)
             w, h = min(w, room.width() - FRAME_SIDES), min(h, room.height() - FRAME_ROOM)

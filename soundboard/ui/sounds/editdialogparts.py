@@ -31,7 +31,7 @@ from soundboard.ui.kit import modalframe
 from soundboard.online import net
 from soundboard.sounds import sourceinfo, thumbs
 from soundboard.sounds.library import MAX_FADE_S, PAD_COLORS
-from soundboard.ui.kit import busy, icons, theme, toast
+from soundboard.ui.kit import busy, fit, icons, theme, toast
 from soundboard.ui.kit.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit.panel import steady_number
@@ -201,7 +201,7 @@ class EditDialogParts(_Base):
             self._render_grew = 0
             return
         h = self.height() + by
-        if by > 0 and (screen := self.screen()) is not None:
+        if by > 0 and (screen := fit.screen_of(self)) is not None:
             room = screen.availableGeometry()
             h = min(h, room.bottom() - self.geometry().top() + 1)
         grew = max(0, h - self.height())

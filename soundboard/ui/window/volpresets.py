@@ -545,7 +545,8 @@ class VolumePresetsButton(QPushButton):
         self._build_pop()
         self._show_value()
         self._sync_device()
-        self.pop.setScreen(self.screen())
+        if (screen := fit.screen_of(self)) is not None:
+            self.pop.setScreen(screen)
         lay = self.pop.layout()
         if lay is not None:
             lay.activate()
@@ -556,7 +557,7 @@ class VolumePresetsButton(QPushButton):
         pos = at.mapToGlobal(QPoint(0, 0))
         top = (self._above.mapToGlobal(QPoint(0, 0)).y()
                if self._above is not None and self._above.isVisible() else pos.y())
-        area = (QApplication.screenAt(pos) or self.screen()
+        area = (QApplication.screenAt(pos) or fit.screen_of(self)
                 or QApplication.primaryScreen()).availableGeometry()
         y = top - self.pop.height() - 4     # above the bar, unless there's no room
         if y < area.top():

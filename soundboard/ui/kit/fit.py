@@ -22,7 +22,7 @@ from __future__ import annotations
 import sys
 
 from PySide6.QtCore import QEvent, QMargins, QObject, QRect, QSize, Qt, QTimer
-from PySide6.QtGui import QScreen
+from PySide6.QtGui import QGuiApplication, QScreen, QWindow
 from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QLayout, QScrollArea, QVBoxLayout,
                                QWidget)
 from shiboken6 import isValid as qt_valid
@@ -41,6 +41,38 @@ OWNER_ROOM = "fit_owner_room"   # a card window: (left, top, right, bottom) of s
 NO_SCREEN = QRect(0, 0, 1920, 1080)   # what windows are sized for while Windows has no screen
 
 
+def screen_of(w: QWidget | QWindow) -> QScreen | None:
+    """The screen `w` (a widget or a window) is on; its parent's while it has no place of
+    its own yet, then the main one. None while Windows has no screen.
+
+    Always this, never `w.screen()`: PySide makes the QScreen that returns a child of `w`'s
+    Python side, and when `w` is freed in a reference cycle, the garbage collector can
+    unlink the two first. PySide then takes the screen for Python's own and deletes it,
+    with Qt still using it: the next window ends the app ("Cannot create window: no
+    screens available", every monitor still on), or anything else that asks the screen
+    crashes in Qt6Gui. screens() and screenAt() leave the screens Qt's."""
+    if isinstance(w, QWidget):
+        top = w.window()
+        while not (top.testAttribute(Qt.WidgetAttribute.WA_WState_Created)
+                   or top.testAttribute(Qt.WidgetAttribute.WA_Moved)):
+            above = top.parentWidget()
+            if above is None:
+                return QGuiApplication.primaryScreen()
+            top = above.window()
+    else:
+        top = w
+    g = top.frameGeometry()
+    at = QGuiApplication.screenAt(g.center())
+    if at is not None:
+        return at
+
+    def shared(s: QScreen) -> int:   # px of the window on it (its middle is on none)
+        part = s.geometry() & g
+        return max(0, part.width()) * max(0, part.height())
+    best = max(QGuiApplication.screens(), key=shared, default=None)
+    return best if best is not None and shared(best) else QGuiApplication.primaryScreen()
+
+
 def _live_screen(o) -> QScreen | None:
     """o's screen (o a widget, a window or a screen), the main screen for None, if it's
     a live QScreen; else None. After a display change the wrapper Qt hands back can be
@@ -48,8 +80,8 @@ def _live_screen(o) -> QScreen | None:
     shiboken's invalidate() on it: that wrapper may be another object's, in use.)"""
     try:
         s = (QApplication.primaryScreen() if o is None else
-             o if isinstance(o, QScreen) else o.screen())
-    except (AttributeError, RuntimeError):   # no screen(), or its widget is gone
+             o if isinstance(o, QScreen) else screen_of(o))
+    except (AttributeError, RuntimeError):   # not a window, or it's gone
         return None
     return s if isinstance(s, QScreen) and qt_valid(s) else None
 

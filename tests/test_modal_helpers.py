@@ -399,6 +399,7 @@ def _no_screens(monkeypatch):
     for cls in (QGuiApplication, QApplication):
         monkeypatch.setattr(cls, "primaryScreen", staticmethod(lambda: None))
         monkeypatch.setattr(cls, "screenAt", staticmethod(lambda pos: None))
+        monkeypatch.setattr(cls, "screens", staticmethod(list))
 
 
 def test_confirm_with_no_screen_at_all(owner, monkeypatch):
