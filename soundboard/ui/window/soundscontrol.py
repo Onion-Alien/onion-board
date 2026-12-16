@@ -108,6 +108,7 @@ class SoundsControl(Controller):
             if tidy_adds:   # files of adds an earlier run didn't finish (it was closed)
                 library.drop_unfinished([m.file for m in live])
             thumbs.prune({m.image for m in live if m.image})
+            trash.settle({os.path.normcase(m.file) for m in live})   # removed while open
             trash.prune()   # what's been in Recently deleted for too long
             log.info("loaded %d sounds in %.1fs", len(todo), time.monotonic() - t0)
         self._load_thread = worker.run(run, name="load")
