@@ -213,7 +213,8 @@ class PlaybackControl(Controller):
         self.select(sid)
         self._last_sid = sid
         if sid != LINK_ID:
-            mw.autoplay.run.pressed(sid)   # (an autoplay set to follow your own sounds)
+            if run := getattr(mw.autoplay, "run", None):
+                run.pressed(sid)
         mw.cachectl.used(sid)
         v = mw.engine.play(sid, data, mw.gain_for(m), mon_gain=mw.gain_for(m, m.headphone_volume),
                              loop=m.loop or self.repeats(sid, start=True),
@@ -878,7 +879,8 @@ class PlaybackControl(Controller):
 
     def stop_all(self):
         mw = self.mw
-        mw.autoplay.run.stop_all()
+        if run := getattr(mw.autoplay, "run", None):
+            run.stop_all()
         self._pad_preview = None
         self._preview_wait = 0.0
         self._wanted.clear()
@@ -926,7 +928,8 @@ class PlaybackControl(Controller):
         if preview is not None and preview + ":pad:preview" not in playing:
             preview = None
         auto = getattr(mw, "autoplay", None)
-        autos = tuple(a.id for a in auto.run.running()) if auto is not None else ()
+        run = getattr(auto, "run", None)
+        autos = tuple(a.id for a in run.running()) if run is not None else ()
         key = (ids, queue, links, paused, link, preview, autos)
         if key != mw._chip_ids:
             mw._chip_ids = key
@@ -965,7 +968,7 @@ class PlaybackControl(Controller):
             self._auto_put = None
             if autos and auto is not None:   # the running autoplays, on every tab
                 from soundboard.ui.autoplay.tab import chip as auto_chip
-                lbl = QLabel("Autoplay")
+                lbl = QLabel(_("Autoplay"))
                 lbl.setObjectName("muted")
                 mw._chips_hl.addWidget(lbl)
                 c, self._auto_put = auto_chip(

@@ -9,7 +9,6 @@ mixins it inherits: the mini player and the mixer (playerbuild.py), the Sounds p
 (soundsbuild.py) and the Setup page (setupbuild.py)."""
 from __future__ import annotations
 
-import html
 import sys
 from typing import TYPE_CHECKING
 
@@ -273,19 +272,8 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.tabs.addTab(mw.store, "")
         mw.pocket = mw._make_tab("pocket")   # Onion Pocket (ui/pocket/pockettab.py)
         mw.tabs.addTab(mw.pocket, "")
-        from soundboard.ui.autoplay.tab import AutoplayTab
-        from soundboard.ui.window.livedot import set_tab_live
-        auto = mw.autoplay = AutoplayTab(mw)
-        mw.tabs.addTab(auto, "")
-        auto.to_triggers.connect(lambda: mw.tabs.setCurrentIndex(TAB_KEYS.index("triggers")))
-
-        def autoplay_moved():
-            set_tab_live(mw.tabs, TAB_KEYS.index("autoplay"), bool(auto.run.running()),
-                         "Autoplay is on", "autoplay")
-            mw.playctl._update_chips(mw.engine.playing())
-        auto.run.changed.connect(autoplay_moved)
-        auto.run.note.connect(lambda text: mw.toast(html.escape(text), "warn"))
-        auto.run.ticked.connect(lambda: mw.playctl._auto_put and mw.playctl._auto_put())
+        mw.autoplay = mw._make_tab("autoplay")
+        mw.tabs.addTab(mw.autoplay, "")
         for i, (text, _tip) in enumerate(TABS):   # no hover tip: the name says it
             mw.tabs.setTabText(i, text)
             icons.set_tab_icon(mw.tabs, i, TAB_KEYS[i])
@@ -381,8 +369,6 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
             _("Plays a sound when a picture shows up in your game: a \"YOU DIED\", a rare "
               "spawn, a queue popping. It's the Onion Watch add-on; everything happens on "
               "your PC and the screen is never saved or sent anywhere.")))
-        mw.tab_info.setdefault("autoplay", (
-            "Autoplay", "Plays sounds from your categories by itself, when you say."))
         mw.tab_info.setdefault("voice", (
             _("Voice"),
             _("Change your voice live for whoever you send sounds to (pick a voice to "

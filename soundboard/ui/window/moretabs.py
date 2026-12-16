@@ -18,6 +18,7 @@ GAP = 8   # px between the + More tabs button and its menu, beside it
 
 # what each tab is good for, said to sell it (the tab's own tooltip is the plain one)
 PITCH = {
+    "autoplay": _("Play sounds on a schedule or after an event."),
     "radio": _("Thousands of live stations from all over the world. Listen yourself, or "
                "send one into the call for everyone."),
     "apps": _("Share Spotify, a video or a game's sound with your friends, kept apart "

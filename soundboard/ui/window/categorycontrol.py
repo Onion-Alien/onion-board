@@ -356,7 +356,7 @@ class CategoryControl(Controller):
         subs[subs.index(sub)] = new
         for m in mw.soundctl._live_metas():   # removed ones too, or Undo brings `old` back
             m.tags = [new_tag if t == old_tag else t for t in m.tags]
-        mw.autoplay.run.retag(lambda t: new_tag if t == old_tag else t)
+        self._retag_autoplays(lambda t: new_tag if t == old_tag else t)
         if mw.cfg.subcategory == sub:
             mw.cfg.subcategory = new
         mw._save_now()
@@ -568,6 +568,15 @@ class CategoryControl(Controller):
         else:
             self.mw.toast(_("✓ Renamed to “{new}”", new=html.escape(new)), "ok")
 
+    def _retag_autoplays(self, change):
+        if run := getattr(self.mw.autoplay, "run", None):
+            run.retag(change)
+            return
+        # While the tab is off only its saved selections exist.
+        for raw in self.mw.cfg.autoplays:
+            if isinstance(raw, dict) and isinstance(raw.get("picks"), list):
+                raw["picks"] = [change(p) for p in raw["picks"] if isinstance(p, str)]
+
     @staticmethod
     def _retag(tag: str, old: str, new: str) -> str:
         """`tag` with category `old` renamed to `new` ("Old / Sub" follows)."""
@@ -731,7 +740,7 @@ class CategoryControl(Controller):
             mw.cfg.subcategories[new] = mw.cfg.subcategories.pop(old)
         for m in mw.soundctl._live_metas():   # removed ones too, or Undo brings `old` back
             m.tags = [self._retag(t, old, new) for t in m.tags]
-        mw.autoplay.run.retag(lambda t: self._retag(t, old, new))
+        self._retag_autoplays(lambda t: self._retag(t, old, new))
         if old in mw.cfg.hidden_from_all:
             mw.cfg.hidden_from_all[mw.cfg.hidden_from_all.index(old)] = new
         if mw.cfg.category == old:

@@ -79,7 +79,7 @@ TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
         (_("Community"), _("Sounds and voices players share, voted on by everyone: add "
                                  "them to your board or share your own")),
         (_("Pocket"), _("Play your pads from your phone (Onion Pocket)")),
-        ("Autoplay", "Let the board play by itself"))
+        (_("Autoplay"), _("Play sounds on a schedule or after an event.")))
 TAB_INDEX = {key: i for i, key in enumerate(TAB_KEYS)}
 BEFORE_SETUP = ("store", "pocket")   # last in TAB_KEYS, but on the rail before Setup
 
@@ -406,7 +406,7 @@ class TabControl(Controller):
         """The live badge on the Voice, Triggers or Apps tab (Store has none)."""
         mw = self.mw
         achievements.live(key, on)   # (voice and apps count time: Settings > Achievements)
-        if key in ("store", "pocket"):
+        if key in ("store", "pocket", "autoplay"):
             return
         page = getattr(mw, key)
         if key == "voice":   # the active voice's picture, when there is one

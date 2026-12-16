@@ -80,6 +80,10 @@ def test_saved_and_follows_a_renamed_category(board):  # noqa: F811
     assert a.picks == ["Jokes / Loud"] and len(a.pool(board.cfg.sounds)) == 2
     back = model.Autoplay.from_raw(Config.from_raw(board.cfg.to_raw()).autoplays[0])
     assert back.picks == ["Jokes / Loud"] and not back.running
+    board.tabctl.set_tab_on("autoplay", False)
+    board.catctl.rename_category("Jokes", "Comedy")
+    board.tabctl.set_tab_on("autoplay", True)
+    assert board.autoplay.run.items[0].picks == ["Comedy / Loud"]
 
 
 def test_pause_starts_when_the_sound_ended(board):  # noqa: F811
@@ -171,7 +175,8 @@ def test_events(board, monkeypatch):  # noqa: F811
     board.engine.mic_enabled = True
     run.tick()
     assert mic.now and not mine.now
-    press(board, "s3")
+    # A pad already playing automatically is deliberately ignored by Runner.pressed.
+    press(board, next(m.id for m in board.cfg.sounds if m.id not in (game.now, mic.now)))
     run.tick()
     assert mine.now
 
@@ -216,3 +221,106 @@ def test_stop_all_and_the_chip(board):  # noqa: F811
     sid = a.now
     board.playctl.stop_all()
     assert not a.running and sid not in board.engine.playing()
+
+
+@pytest.mark.parametrize("board", ["native"], indirect=True)
+@pytest.mark.parametrize("private", [False, True])
+def test_autoplay_mixes_the_selected_sound_and_stops(board, private):  # noqa: F811
+    """Read the actual engine output without needing the user's sound devices."""
+    import numpy as np
+
+    from enginemix import block
+    from soundboard.audio.enginedevices import LaneOut
+
+    e = board.engine
+    if e.native is None:
+        pytest.skip("native mixer unavailable")
+    e.main_stream, e.mon_stream = LaneOut(), LaneOut()
+    e.names.update(main="send", mon="monitor")
+    a = add(board, order="order")
+    if private:
+        a.rules["ears"] = True
+    card = board.autoplay.cards[0]
+    card.go.click()
+    card.skip.click()
+    sounds(board, a)
+    assert a.now == "s0"
+    outputs = ("main", "mon")
+    frames = {out: [] for out in outputs}
+    for _i in range(100):
+        for out in outputs:
+            frames[out].append(block(e, out))
+    send, monitor = (np.concatenate(frames[out])[:, 0] for out in outputs)
+    assert np.max(np.abs(monitor)) > 0.001
+    assert np.argmax(np.abs(np.fft.rfft(monitor))) == 440
+    assert (np.max(np.abs(send)) < 1e-6) == private
+    card.go.click()
+    for _i in range(30):
+        for out in outputs:
+            block(e, out)
+    assert all(np.max(np.abs(block(e, out))) < 1e-6 for out in outputs)
+
+
+def test_hiding_autoplay_stops_and_keeps_settings(board):  # noqa: F811
+    tab = board.autoplay
+    a = tab.add_preset("all")
+    tab.cards[0].go.click()
+    assert a.running
+    board.tabctl.set_tab_on("autoplay", False)
+    assert not a.running and not tab.run.timer.isActive()
+    board.tabctl.set_tab_on("autoplay", True)
+    restored, = board.autoplay.run.items
+    assert restored.to_raw() == a.to_raw() and not restored.running
+
+
+def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QPushButton
+
+    import uicheck
+
+    tab = board.autoplay
+    board.resize(1100, 760)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    qapp.processEvents()
+    QTest.keyClick(tab.tiles[0], Qt.Key.Key_Return)
+    qapp.processEvents()
+    card, = tab.cards
+    card.go.click()
+    assert not card.error.isHidden() and not card.a.running
+
+    def click(text):
+        next(b for b in card.findChildren(QPushButton)
+             if b.isVisible() and b.text().startswith(text)).click()
+        QTest.qWait(40)
+
+    click("Memes")
+    click("More options")
+    click("In order")
+    click("Fewer options")
+    assert card.a.order == "order" and card.a.picks == ["Memes"]
+    assert card.a.simple and card.error.isHidden()
+    card.go.click()
+    assert card.a.running and card.skip.accessibleName() and card.foldbtn.accessibleName()
+    uicheck.assert_breathing_room(tab)
+    # At narrow widths the header and scheduling choices can both wrap.
+    # Capping a card at its size hint used to clip the second row of buttons.
+    board.resize(710, 720)
+    card._rename()
+    card.edit.setText("LongName" * 5)
+    card._renamed()
+    click("On an event")
+    QTest.qWait(80)
+    assert card.height() >= card.heightForWidth(card.width())
+
+
+def test_invalid_time_restores_last_valid_edit(qapp):
+    from soundboard.ui.autoplay.tab import time_box
+
+    saved = []
+    box = time_box("12:00", saved.append)
+    for text in ("16:30", "25:99"):
+        box.setText(text)
+        box.editingFinished.emit()
+    assert box.text() == "16:30" and saved == ["16:30"]

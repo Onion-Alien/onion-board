@@ -815,6 +815,7 @@ class SettingsDialog(QDialog, Built):
 
     # Settings > Tabs: what each tab that can be switched off is for (taboff.KEYS)
     TAB_HINTS = {
+        "autoplay": _("Play sounds on a schedule or after an event."),
         "radio": _("Internet radio stations from around the world."),
         "apps": _("Send another program's sound (a music player, a game) to others."),
         "triggers": _("Play a sound when something shows up on your screen (Onion Watch)."),

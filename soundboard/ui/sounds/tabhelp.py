@@ -45,13 +45,11 @@ def tab_card(key: str) -> tuple[str, list[tuple[str, str, str]]] | None:
             ("shield", _("Stays on your PC"),
              _("The screen is never saved or sent anywhere.")),
         ]),
-        "autoplay": ("Let the board play by itself.", [
-            ("clock", "Pick when", "After a random pause, at set times, or when something "
-             "happens."),
-            ("shuffle", "Pick what", "Any categories you like, shuffled or in order."),
-            ("sliders", "Add rules", "Only in some hours, not while you talk, quieter: "
-             "whatever suits you."),
-            ("stop", "Stop it any time", "Stop all sounds stops every autoplay too."),
+        "autoplay": (_("Play sounds on a schedule or after an event."), [
+            ("clock", _("Schedule"), _("Choose times and days of the week.")),
+            ("shuffle", _("Shuffle"), _("Play each sound once before repeating.")),
+            ("star", _("On an event"), _("React to a full-screen app, your mic or a sound.")),
+            ("stop", _("Stop all"), _("Stop all sounds also stops autoplay.")),
         ]),
         "voice": (_("Change how you sound, live."), [
             ("voice", _("Voice changer"),

@@ -67,7 +67,7 @@ def pretend(w, monkeypatch):
 
 
 @pytest.fixture
-def board(qapp, app_dir, monkeypatch):
+def board(qapp, app_dir, monkeypatch, request):
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(tm.engine.Engine, name, lambda self, n, _k=name: None)
     monkeypatch.setattr(tm.winkeys.Hotkeys, "register", lambda self, m: None)
@@ -76,8 +76,10 @@ def board(qapp, app_dir, monkeypatch):
     w.soundctl._load_thread.join(30)
     for key in w.tabctl.LAZY:
         w.tabctl.load_tab(key)
-    pretend(w, monkeypatch)
+    if getattr(request, "param", None) != "native":
+        pretend(w, monkeypatch)
     yield w
-    w.autoplay.run.stop_all()
+    if run := getattr(w.autoplay, "run", None):
+        run.stop_all()
     w.engine.stop_all()
     w.close()
