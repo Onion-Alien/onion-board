@@ -1403,6 +1403,46 @@ def test_overlap_button_lets_solo_sounds_play_over_each_other(window, calls):
     assert not w.cfg.overlap_sounds and calls[-1][1]["mode"] == "solo"
 
 
+def test_press_again_stops_it_for_the_whole_board(window, monkeypatch):
+    """Settings' Press a sound again to stop it: off, a press restarts the sound; on, a
+    Solo one's second press (pad, hotkey) stops it and a third plays it again."""
+    w = window
+    monkeypatch.setattr(w.engine, "active_outputs", lambda: {"main"})   # (no real device)
+    monkeypatch.setattr(w.engine, "_can_play", lambda: True)
+    on = w.playctl._on_or_coming
+    w.playctl.clicked("s0")
+    w.playctl.clicked("s0")
+    assert on("s0")   # off (the default): it plays from the top
+    w.set_option("press_again_stops", True)
+    w.playctl.clicked("s0")
+    assert not on("s0")
+    w.hkctl.on_hotkey("s0")
+    assert on("s0")
+    w.hkctl.on_hotkey("s0")
+    assert not on("s0")
+    w.playctl.clicked("s0")
+    w.playctl.clicked("s1")   # another sound: still Solo, it takes over
+    assert on("s1") and not on("s0")
+    w.playctl.play("s1")      # not a press (Replay, the queue, a trigger): never a stop
+    assert on("s1")
+
+
+def test_press_again_keeps_overlap_and_calls_off_a_wait(window, calls):
+    """A sound set to Overlap still layers, and one in its wait before playing is called
+    off by the second press."""
+    w = window
+    w.set_option("press_again_stops", True)
+    w.meta("s0").mode = "overlap"
+    w.playctl.clicked("s0")
+    w.playctl.clicked("s0")
+    assert [k["mode"] for _a, k in calls] == ["overlap", "overlap"]
+    w.meta("s1").delay = 5.0
+    w.playctl.clicked("s1")
+    assert "s1" in w.playctl._waiting
+    w.playctl.clicked("s1")
+    assert "s1" not in w.playctl._waiting and len(calls) == 2
+
+
 def test_a_queue_sound_does_not_wait_for_a_looping_background(window, monkeypatch, calls):
     """A loop never ends: a Queue sound pressed over one plays now, and the queue's
     next sound starts once the one-shots are done, the loop still going."""

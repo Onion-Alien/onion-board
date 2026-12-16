@@ -5801,5 +5801,7 @@
   "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "保存すると、ファイルはハンドルの間の部分だけのMP3に置き換わります。古いファイルはごみ箱に移ります。",
   "Fixes for saving edits and adding sounds": "編集の保存とサウンド追加の修正",
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "バージョン2.14.0では、壊れてノイズの入ったファイルが保存されていました。2.14.0でサウンドに上書き保存した場合は、ごみ箱から古いファイルを元に戻して、編集をもう一度保存してください。",
-  "Windows' file window opens again instead of freezing the app.": "Windowsのファイル選択画面がまた開くようになり、アプリが固まらなくなりました。"
+  "Windows' file window opens again instead of freezing the app.": "Windowsのファイル選択画面がまた開くようになり、アプリが固まらなくなりました。",
+  "Press a sound again to stop it": "もう一度押すとサウンドを停止",
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "パッドとホットキーで使えます。「サウンドを編集」で「重ねる」や「キュー」にしたサウンドはそのままです。"
 }

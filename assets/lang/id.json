@@ -5801,5 +5801,7 @@
   "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Menyimpan akan mengganti file Anda dengan bagian di antara pegangan, sebagai MP3. File lama masuk ke Recycle Bin.",
   "Fixes for saving edits and adding sounds": "Perbaikan untuk menyimpan editan dan menambah suara",
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versi 2.14.0 menyimpan file yang rusak dan berderak. Jika kamu menyimpan menimpa suara dengan versi itu, pulihkan file lama dari Recycle Bin lalu simpan lagi editannya.",
-  "Windows' file window opens again instead of freezing the app.": "Jendela file Windows terbuka lagi, tidak lagi membuat aplikasi macet."
+  "Windows' file window opens again instead of freezing the app.": "Jendela file Windows terbuka lagi, tidak lagi membuat aplikasi macet.",
+  "Press a sound again to stop it": "Tekan suara lagi untuk menghentikannya",
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Berfungsi dengan pad dan hotkey. Suara yang diatur ke Tumpuk atau Antre di Edit suara tetap seperti itu."
 }

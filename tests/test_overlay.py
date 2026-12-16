@@ -20,7 +20,7 @@ class Host:
         self.played, self.actions, self.cues = [], [], []
         self.registered = 0
         self.hkctl = self   # the window's hotkey controller: on_hotkey, register_hotkeys
-        self.playctl = self   # the window's playback controller: play, cue
+        self.playctl = self   # the window's playback controller: press, cue
         self.tabctl = self.engine = self.voice = self
         self.sending, self.voices, self.voice_tab, self.only = True, False, True, False
         self.back = ["fx"]
@@ -40,7 +40,7 @@ class Host:
     def mic_only(self):
         return self.only
 
-    def play(self, sid):
+    def press(self, sid):
         self.played.append(sid)
 
     def on_hotkey(self, action):

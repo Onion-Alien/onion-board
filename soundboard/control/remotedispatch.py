@@ -238,7 +238,7 @@ def dispatch(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
             if v.startswith(m.id + RING):
                 mw.engine.stop(v)
         return 200, {"stopped": m.id}
-    return streamapi.play_answer(mw, m)
+    return streamapi.play_answer(mw, m, press=True)
 
 
 # --------------------------------------------------------------------------- the queue

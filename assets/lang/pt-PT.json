@@ -5918,5 +5918,7 @@
   "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Guardar substitui o teu ficheiro pela parte entre as pegas, em MP3. O ficheiro antigo vai para a Reciclagem.",
   "Fixes for saving edits and adding sounds": "Correções ao guardar edições e adicionar sons",
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "A versão 2.14.0 guardava ficheiros danificados e com estalidos. Se guardaste por cima de um som com ela, restaura o ficheiro antigo da Reciclagem e guarda a edição outra vez.",
-  "Windows' file window opens again instead of freezing the app.": "A janela de ficheiros do Windows volta a abrir em vez de bloquear a app."
+  "Windows' file window opens again instead of freezing the app.": "A janela de ficheiros do Windows volta a abrir em vez de bloquear a app.",
+  "Press a sound again to stop it": "Carregar outra vez num som para o parar",
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funciona com botões e atalhos. Os sons definidos como Sobrepor ou Fila em Editar som continuam assim."
 }

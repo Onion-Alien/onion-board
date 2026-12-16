@@ -411,18 +411,20 @@ def fill(template: str, values: dict) -> str:
     return _FIELD.sub(one, template)
 
 
-def play_answer(mw: MainWindow, m) -> tuple[int, dict]:
-    """Play pressed on a sound. One that isn't loaded: still loading, it plays once it is
-    (as a pad press does); a file that failed to load, or is being saved, can't."""
+def play_answer(mw: MainWindow, m, press: bool = False) -> tuple[int, dict]:
+    """Play pressed on a sound (`press`: by you, as on its pad, so a second one may stop
+    it; not a viewer's or a stream event's). One that isn't loaded: still loading, it plays
+    once it is (as a pad press does); a file that failed to load, or is being saved, can't."""
     if mw.lockctl.locked(m.id):
         return 409, {"error": "that sound is being saved, try again in a moment"}
+    play = mw.playctl.press if press else mw.playctl.play
     if m.id in mw.audio:
-        mw.playctl.play(m.id)
+        play(m.id)
         return 200, {"playing": m.id, "name": m.name}
     p = mw.pads.get(m.id)
     if p is not None and p.state == "error":
         return 409, {"error": "that sound couldn't load" + (f": {p.error}" if p.error else "")}
-    mw.playctl.play(m.id)
+    play(m.id)
     return 200, {"playing": m.id, "name": m.name, "loading": True}
 
 

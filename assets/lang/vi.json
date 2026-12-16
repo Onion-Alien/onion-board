@@ -5801,5 +5801,7 @@
   "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Khi lưu, tệp của bạn được thay bằng phần giữa hai tay nắm, dưới dạng MP3. Tệp cũ được chuyển vào Thùng rác.",
   "Fixes for saving edits and adding sounds": "Sửa lỗi lưu chỉnh sửa và thêm âm thanh",
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Phiên bản 2.14.0 đã lưu các tệp bị hỏng, nghe rè. Nếu bạn đã lưu đè lên một âm thanh bằng bản đó, hãy khôi phục tệp cũ từ Thùng rác rồi lưu lại chỉnh sửa.",
-  "Windows' file window opens again instead of freezing the app.": "Cửa sổ chọn tệp của Windows mở lại được thay vì làm đơ ứng dụng."
+  "Windows' file window opens again instead of freezing the app.": "Cửa sổ chọn tệp của Windows mở lại được thay vì làm đơ ứng dụng.",
+  "Press a sound again to stop it": "Bấm lại một âm thanh để dừng nó",
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Dùng được với nút và phím tắt. Âm thanh đặt là Chồng lên hoặc Hàng chờ trong Sửa âm thanh vẫn giữ như vậy."
 }

@@ -98,6 +98,27 @@ class PlaybackControl(Controller):
             return "restart"
         return mode
 
+    def press(self, sid: str):
+        """You pressed a sound (its pad, hotkey, overlay tile, Stream Deck or phone key):
+        it plays, or with Settings' *Press a sound again to stop it* on, a Solo one that
+        plays (or is about to) stops. The other modes were picked for that sound, so they
+        keep their own way. play() is for what isn't a press: the queue, Replay, triggers."""
+        m = self.mw.meta(sid)
+        if (m is not None and self.mw.cfg.press_again_stops
+                and PRESS_MODE.get(m.mode, m.mode) == "solo" and self._on_or_coming(sid)):
+            self._cancel_waiting(sid)
+            self._stop_sound(sid)
+            self.mw.tickctl._wake()
+            return
+        self.play(sid)
+
+    def _on_or_coming(self, sid: str) -> bool:
+        """Is `sid` playing (or paused), in its wait before playing, or pressed while it's
+        still being read in?"""
+        return (self.mw.engine.state(sid) is not None or sid in self._waiting
+                or (sid in self._wanted
+                    and time.monotonic() - self._wanted[sid] < WANTED_S))
+
     def in_the_way(self, sid: str) -> bool:
         """Does a playing `sid` hold up the queue (and make way for Play all / ⏭)? A
         board sound does; a looping one is a background and never ends, so it doesn't."""
@@ -344,7 +365,7 @@ class PlaybackControl(Controller):
     def clicked(self, sid: str):
         """A pad clicked (or Enter on it): played as its settings say."""
         achievements.played_by("click")
-        self.play(sid)
+        self.press(sid)
 
     def queue_sound(self, sid: str) -> bool:
         """Play `sid` once the board's sounds playing now have finished (now, if none are:

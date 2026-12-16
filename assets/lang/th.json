@@ -5801,5 +5801,7 @@
   "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "เมื่อบันทึก ไฟล์ของคุณจะถูกแทนที่ด้วยส่วนที่อยู่ระหว่างที่จับ เป็น MP3 ไฟล์เก่าจะไปอยู่ในถังรีไซเคิล",
   "Fixes for saving edits and adding sounds": "แก้ไขการบันทึกงานแก้ไขและการเพิ่มเสียง",
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "เวอร์ชัน 2.14.0 บันทึกไฟล์เสียหายและมีเสียงแตก ถ้าคุณบันทึกทับเสียงด้วยเวอร์ชันนั้น ให้กู้คืนไฟล์เก่าจากถังรีไซเคิลแล้วบันทึกการแก้ไขอีกครั้ง",
-  "Windows' file window opens again instead of freezing the app.": "หน้าต่างเลือกไฟล์ของ Windows เปิดได้อีกครั้งโดยไม่ทำให้แอปค้าง"
+  "Windows' file window opens again instead of freezing the app.": "หน้าต่างเลือกไฟล์ของ Windows เปิดได้อีกครั้งโดยไม่ทำให้แอปค้าง",
+  "Press a sound again to stop it": "กดเสียงอีกครั้งเพื่อหยุด",
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "ใช้ได้กับแพดและปุ่มลัด เสียงที่ตั้งเป็นซ้อนกันหรือเข้าคิวในแก้ไขเสียงจะยังเป็นแบบเดิม"
 }

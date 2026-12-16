@@ -5918,5 +5918,7 @@
   "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Запазването заменя файла ти с частта между дръжките като MP3. Старият файл отива в Кошчето.",
   "Fixes for saving edits and adding sounds": "Поправки при запис на редакции и добавяне на звуци",
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Версия 2.14.0 записваше повредени, пукащи файлове. Ако си записал върху звук с нея, възстанови стария файл от Кошчето и запиши редакцията отново.",
-  "Windows' file window opens again instead of freezing the app.": "Прозорецът за файлове на Windows отново се отваря, вместо да забива приложението."
+  "Windows' file window opens again instead of freezing the app.": "Прозорецът за файлове на Windows отново се отваря, вместо да забива приложението.",
+  "Press a sound again to stop it": "Натисни звук отново, за да го спреш",
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Работи с бутоните и бързите клавиши. Звуците, зададени на Наслагване или Опашка в „Редактирай звука“, остават така."
 }
