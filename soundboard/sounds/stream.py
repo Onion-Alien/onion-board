@@ -388,7 +388,7 @@ def shut_file(path: str) -> None:
     through streams of their own, for up to minutes on a slow PC."""
     key = os.path.normcase(os.path.abspath(path))
     with _cores_lock:
-        cores = [c for c in _cores if os.path.normcase(os.path.abspath(c.plan.path)) == key]
+        cores = [c for c in _cores if c.file_key == key]
     for c in cores:
         c.shut()
 
@@ -399,6 +399,7 @@ class _Core:
 
     def __init__(self, plan: _Plan, name: str):
         self.plan, self.name, self.n = plan, name, plan.n
+        self.file_key = os.path.normcase(os.path.abspath(plan.path))   # (shut_file)
         self.count = max(1, -(-plan.n // PIECE))
         self.pieces: dict[int, np.ndarray] = {}
         # (core, k, piece, old) called as second k comes in (piece) or is let go of (old):

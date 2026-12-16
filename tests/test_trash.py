@@ -1,15 +1,20 @@
 """Recently deleted: removed sounds, forgotten programs, removed destination modes
 and a hand-made voice mix can all be brought back."""
+import os
+import threading
 import time
 from pathlib import Path
 
+import numpy as np
 import pytest
+import soundfile as sf
 from conftest import own_time, process_events
+from enginemix import block
 from test_appspanel import music
 from test_appspanel import tab as apps_tab  # noqa: F401 - the Apps tab with fake captures
 from test_mainwindow import window  # noqa: F401 - the real MainWindow, offscreen
 
-from soundboard.sounds import library
+from soundboard.sounds import decoding, files, library, saving, stream
 from soundboard.core import trash
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.sounds.deleted import DeletedDialog
@@ -204,10 +209,10 @@ def test_a_locked_bin_list_is_never_saved_over(app_dir, monkeypatch):
 def _failing_picture_move(monkeypatch):
     real = trash._move
 
-    def move(src, dest_dir):
+    def move(src, dest_dir, *wait):
         if src.suffix == ".png":
             raise PermissionError("picture locked")
-        return real(src, dest_dir)
+        return real(src, dest_dir, *wait)
     monkeypatch.setattr(trash, "_move", move)
 
 
@@ -431,3 +436,141 @@ def test_many_sounds_gone_from_the_bin_name_only_a_few_on_the_card(window, qapp,
     assert process_events(qapp, lambda: dlg._then is None)
     assert len(cards) == 1 and cards[0].count("Sound x") == 10
     assert dlg.list.count() == 25   # still listed: nothing was taken out
+
+
+# ---------------------------------------------------------------- a file still open
+def _long_song(window, qapp) -> SoundMeta:  # noqa: F811
+    """A 10-minute song on the board: it plays from its file (sounds.stream)."""
+    library.SOUNDS_DIR.mkdir(parents=True, exist_ok=True)
+    f = library.SOUNDS_DIR / "Song.wav"
+    tone = np.sin(2 * np.pi * 440 * np.arange(600 * 8000) / 8000) * 0.3
+    sf.write(f, tone, 8000)
+    m = SoundMeta(id="song", name="Song", file=str(f), volume=1.5, tags=["Memes"])
+    window.cfg.sounds.append(m)
+    window._rebuild_pads()
+    window.soundctl._load_all()
+    assert process_events(qapp, lambda: "song" in window.audio, 30)
+    assert stream.is_stream(window.audio["song"])
+    return m
+
+
+def _binned_whole(m: SoundMeta) -> trash.Item:
+    """Its file is in the bin, not in the library, and it's listed."""
+    [it] = trash.items(trash.SOUND)
+    assert it.data["file"] == "Song.wav" and (trash.folder() / "Song.wav").exists()
+    assert not Path(m.file).exists()
+    return it
+
+
+def test_a_long_song_removed_while_it_plays_goes_to_the_bin_and_comes_back(window, qapp):  # noqa: F811
+    """Its stream keeps the file open a while after it stops: Windows refused the move,
+    and the sound was in neither list."""
+    e = window.engine
+    e.main_stream = e.mon_stream = object()
+    try:
+        m = _long_song(window, qapp)
+        window.playctl.play("song")
+        for _ in range(10):
+            block(e, "main")
+            block(e, "mon")
+        assert "song" in e.playing()
+        window.rmctl.remove_sound("song")
+        window.rmctl._finish_removals()
+        window.rmctl._wait_bin()
+        it = _binned_whole(m)
+        assert window.rmctl._restore_many(trash.take_many([it.id])[0]) == []
+        assert process_events(qapp, lambda: "song" in window.audio, 30)
+        back = window.meta("song")
+        assert Path(back.file).exists() and (back.volume, back.tags) == (1.5, ["Memes"])
+        window.playctl.play("song")   # and it plays, from its file again
+        assert process_events(qapp, lambda: float(abs(block(e, "main")).max()) > 0.01)
+    finally:
+        e.main_stream = e.mon_stream = None
+
+
+def test_a_song_whose_waveform_is_being_read_goes_to_the_bin(window, qapp, monkeypatch):  # noqa: F811
+    m = _long_song(window, qapp)
+    reading, real = threading.Event(), time.sleep
+    monkeypatch.setattr(decoding, "WAVE_CHUNK", 1 << 14)   # (a slow PC: it takes a while)
+
+    def rest(s):
+        reading.set()
+        real(0.05)
+    own_time(monkeypatch, decoding, sleep=rest)
+    t = threading.Thread(target=decoding.original_peaks, args=(m,), daemon=True)
+    t.start()
+    assert reading.wait(10)
+    window.rmctl.remove_sound("song")
+    window.rmctl._finish_removals()
+    window.rmctl._wait_bin()
+    _binned_whole(m)
+    t.join(10)
+    assert not t.is_alive()   # (it gave up, rather than read on)
+
+
+def _held_open(monkeypatch) -> list[bool]:
+    """Another program has every library file open (no move out of the sounds folder
+    works) until the list is emptied."""
+    held, real = [True], Path.replace
+
+    def replace(self, target):
+        if held and self.parent == library.SOUNDS_DIR:
+            raise PermissionError(13, "in use", str(self))
+        return real(self, target)
+    monkeypatch.setattr(Path, "replace", replace)
+    own_time(monkeypatch, saving, sleep=lambda s: None)
+    return held
+
+
+def test_a_file_another_program_has_open_is_listed_and_moved_later(app_dir, monkeypatch):
+    held = _held_open(monkeypatch)
+    m = _sound(app_dir, "a1")
+    trash.put_sound(m, 2)
+    [it] = trash.items(trash.SOUND)   # listed at once; its file is where it was
+    assert Path(m.file).exists() and it.data["file"] == m.file
+    assert trash.still_in_library() == {os.path.normcase(m.file)}
+    trash.settle(set())               # still open
+    assert Path(m.file).exists() and len(trash.items()) == 1
+    held.clear()
+    trash.settle(set())               # let go of: in the bin as any other
+    assert not Path(m.file).exists() and (trash.folder() / "a1.wav").exists()
+    assert trash.still_in_library() == set()
+    back = trash.take(trash.items()[0].id)
+    assert Path(trash.meta_of(back).file).exists() and back.index == 2
+
+
+def test_a_sound_waiting_for_the_bin_can_be_brought_back_or_deleted(app_dir, monkeypatch):
+    _held_open(monkeypatch)
+    a, b = _sound(app_dir, "a1"), _sound(app_dir, "b1")
+    trash.put_sounds([(a, 0), (b, 1)])
+    ids = {i.data["id"]: i.id for i in trash.items()}
+    back = trash.take(ids["a1"])
+    assert trash.meta_of(back).file == a.file and Path(a.file).exists()
+    trash.forget(ids["b1"])
+    assert trash.items() == [] and not Path(b.file).exists()
+
+
+def test_a_sound_back_on_the_board_keeps_the_file_that_waited(app_dir, monkeypatch):
+    held = _held_open(monkeypatch)
+    m = _sound(app_dir, "a1")
+    trash.put_sound(m, 0)
+    held.clear()
+    trash.settle({os.path.normcase(m.file)})   # older settings were restored
+    assert trash.items() == [] and Path(m.file).exists()
+
+
+def test_a_removed_sound_still_in_the_folder_isnt_a_new_one(window, qapp, monkeypatch):  # noqa: F811
+    held = _held_open(monkeypatch)
+    m = _sound(library.APP_DIR, "Left behind")
+    window.cfg.sounds.append(m)
+    window._rebuild_pads()
+    window.rmctl.remove_sound(m.id)
+    window.rmctl._finish_removals()
+    window.rmctl._wait_bin()
+    assert files.loose_sounds(window.cfg) == [Path(m.file)] and held
+    ctl = window.impctl
+    assert process_events(qapp, lambda: not ctl._loose_looking)
+    ctl._loose_sizes = {}
+    ctl._take_loose()
+    assert ctl._loose_looking and process_events(qapp, lambda: not ctl._loose_looking)
+    assert ctl._loose_sizes == {} and not ctl._loose_taken   # (not looked at again)

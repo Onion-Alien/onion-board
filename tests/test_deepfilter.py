@@ -2,6 +2,8 @@
 Cleaner handing the mic to it, the card offering the download)."""
 import os
 import shutil
+import subprocess
+import sys
 import threading
 import time
 import types
@@ -158,6 +160,117 @@ def test_it_stops_long_before_the_plugin_would_end_the_app(monkeypatch):
     assert p.run(np.zeros(F, np.float32)) is None and "too slow" in p.broken
     assert p.run(np.zeros(F, np.float32)) is None     # for good
     assert deepfilter.GIVE_UP < 100   # the plugin ends the process at a second of delay
+
+
+# ---------------------------------------------------------------- one DLL per plugin
+def test_each_plugin_has_a_dll_of_its_own(app_dir, monkeypatch):
+    """Two plugins of one loaded deep_filter.dll end the app: they share parts of the model
+    with counts that aren't thread-safe. Hear the difference on a mic that Strong is
+    cleaning did just that."""
+    deepfilter.folder().mkdir(parents=True)
+    deepfilter.path().write_bytes(b"the dll")
+    opened, made = [], []
+    real_cdll = deepfilter.ctypes.CDLL
+
+    def cdll(name, *a, **k):
+        if "deep_filter" not in str(name):
+            return real_cdll(name, *a, **k)
+        opened.append(os.path.realpath(name))
+        assert open(name, "rb").read() == b"the dll"
+        return types.SimpleNamespace(ladspa_descriptor=types.SimpleNamespace(), path=opened[-1])
+
+    def start(self, lib):
+        time.sleep(0.05)     # (as long as it takes two threads to meet here)
+        made.append(lib.path)
+    monkeypatch.setattr(deepfilter.ctypes, "CDLL", cdll)
+    monkeypatch.setattr(deepfilter, "_cpu_supported", lambda: True)
+    monkeypatch.setattr(deepfilter, "_lib", None)
+    monkeypatch.setattr(deepfilter, "_own_libs", {}, raising=False)
+    monkeypatch.setattr(deepfilter, "_plugins", {})
+    monkeypatch.setattr(deepfilter._Plugin, "_start", start)
+    pumps = deepfilter._load_lib().path
+    got = []
+    ts = [threading.Thread(target=lambda u=use: got.append(deepfilter.plugin(u)))
+          for use in ("live", "clip", "live", "clip")]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join(10)
+    assert len(got) == 4 and len(set(map(id, got))) == 2
+    assert len(made) == 2                       # one plugin per use, whoever asks at once
+    assert len({pumps, *made}) == 3             # ...each in a DLL nobody else has
+    assert len(opened) == 3
+    deepfilter.remove()                         # the copies go with the download
+    assert not list(deepfilter.folder().iterdir())
+
+
+def test_the_copy_is_kept_and_made_again_for_another_download(app_dir):
+    deepfilter.folder().mkdir(parents=True)
+    src, dest = deepfilter.path(), deepfilter._copy_path("live")
+    src.write_bytes(b"one")
+    deepfilter._copy(src, dest)
+    first = dest.stat().st_ino
+    deepfilter._copy(src, dest)
+    assert dest.stat().st_ino == first          # already there: not written again
+    src.write_bytes(b"another")
+    deepfilter._copy(src, dest)
+    assert dest.read_bytes() == b"another"
+    assert len(list(deepfilter.folder().iterdir())) == 2
+
+
+def test_no_room_for_the_copy_says_it_didnt_start(app_dir, monkeypatch):
+    deepfilter.folder().mkdir(parents=True)
+    deepfilter.path().write_bytes(b"dll")
+    monkeypatch.setattr(deepfilter, "_cpu_supported", lambda: True)
+    monkeypatch.setattr(deepfilter, "_own_libs", {})
+
+    def full(*a):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(deepfilter.shutil, "copy2", full)
+    with pytest.raises(RuntimeError, match="^it didn't start$"):
+        deepfilter._load_own("live")
+    assert not deepfilter._own_libs
+
+
+TWO_AT_WORK = """
+import ctypes, sys, threading, time
+from pathlib import Path
+import numpy as np
+ctypes.windll.kernel32.SetErrorMode(0x8007)          # (no crash pop-up)
+from soundboard.sounds import library
+library.APP_DIR = Path(sys.argv[1])
+from soundboard.voicefx import deepfilter
+t = np.arange(480 * 200) / 48000
+x = sum(0.1 / k * np.sin(2 * np.pi * 140 * k * t) for k in range(1, 12))
+x = (x + 0.01 * np.random.default_rng(1).standard_normal(len(t))).astype(np.float32)
+end = time.monotonic() + 8
+def work(use):
+    p = deepfilter.plugin(use)
+    k = 0
+    while time.monotonic() < end:
+        p.run(x[k % 200 * 480:][:480])
+        k += 1
+ts = [threading.Thread(target=work, args=(u,)) for u in ("live", "clip")]
+[t.start() for t in ts]
+[t.join() for t in ts]
+"""
+
+
+@real_dll
+def test_two_real_plugins_at_work_dont_end_the_app(app_dir):
+    """(With one DLL for both about one process in three is gone within 5 seconds.)"""
+    deepfilter.folder().mkdir(parents=True)
+    shutil.copy2(REAL_DLL, deepfilter.path())
+    for use in ("live", "clip"):      # (made once here, not by six processes at once)
+        getattr(deepfilter, "_copy", lambda *a: None)(
+            deepfilter.path(), deepfilter.folder() / f"deep_filter-{use}.dll")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(deepfilter.__file__)))
+    env = {**os.environ, "PYTHONPATH": os.path.dirname(root), "RUST_LOG": "off"}
+    for _ in range(3):
+        ps = [subprocess.Popen([sys.executable, "-c", TWO_AT_WORK, str(app_dir)], env=env,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+              for _ in range(4)]
+        assert [hex(p.wait(60) & 0xffffffff) for p in ps] == ["0x0"] * 4
 
 
 # ---------------------------------------------------------------- the stream

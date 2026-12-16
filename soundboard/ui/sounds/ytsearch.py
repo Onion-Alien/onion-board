@@ -70,8 +70,11 @@ def _cap_thumb(reply, got: int, total: int) -> None:
     """Stop a picture that is (or says it will be) far bigger than a thumbnail: a page's
     og:image that's huge or never ends would otherwise grow without limit."""
     if got > THUMB_MAX_BYTES or total > THUMB_MAX_BYTES:
-        reply.setProperty("too_big", True)
-        reply.abort()
+        try:
+            reply.setProperty("too_big", True)
+            reply.abort()
+        except RuntimeError:   # the reply is already deleted (its manager went with the window)
+            pass
 
 
 def _thumb_image(data: bytes) -> QImage:
@@ -915,10 +918,13 @@ class SearchResults(RoundedFrame):
     def _on_thumb(self, reply, row: ResultRow, gen: int):
         """A picture came in (or failed, or was cut off): decode it on a worker, since a
         big one would freeze the window; _on_thumb_decoded shows it."""
-        ok = (reply.error() == QNetworkReply.NetworkError.NoError
-              and not reply.property("too_big"))
-        data = bytes(reply.readAll()) if ok else b""
-        reply.deleteLater()
+        try:
+            ok = (reply.error() == QNetworkReply.NetworkError.NoError
+                  and not reply.property("too_big"))
+            data = bytes(reply.readAll()) if ok else b""
+            reply.deleteLater()
+        except RuntimeError:   # deleted already (its manager went with the window): nothing to show
+            return
         if (not data or len(data) > THUMB_MAX_BYTES or gen != self._gen
                 or row not in self._rows):
             return

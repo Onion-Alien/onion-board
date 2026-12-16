@@ -20,7 +20,7 @@ from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer, QUrl, QVariantAnimati
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QFileDialog
 
-from soundboard.core import errors, usage
+from soundboard.core import errors, trash, usage
 from soundboard.ui.bun import bunny
 from soundboard import otherboards
 from soundboard.sounds import (
@@ -179,7 +179,12 @@ class ImportControl(BackupImport, PackImport, Controller):
             if clear:
                 library.files.clear_edits(cfg)
             found = []
-            for p in loose_sounds(cfg):
+            loose = loose_sounds(cfg)
+            # a removed sound's file on its way to Recently deleted isn't a new one
+            removed = trash.still_in_library() if loose else set()
+            for p in loose:
+                if os.path.normcase(str(p)) in removed:
+                    continue
                 try:
                     st = p.stat()
                 except OSError:
