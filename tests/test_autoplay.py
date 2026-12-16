@@ -275,7 +275,7 @@ def test_hiding_autoplay_stops_and_keeps_settings(board):  # noqa: F811
 
 def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QPushButton
+    from PySide6.QtWidgets import QComboBox, QPushButton
 
     import uicheck
 
@@ -297,7 +297,14 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
 
     click("Memes")
     click("More options")
-    click("In order")
+    # (labels too wide for the three buttons, as in some fonts, make it a drop-down)
+    combo = next((c for c in card.findChildren(QComboBox)
+                  if c.isVisible() and c.findData("order") >= 0), None)
+    if combo is None:
+        click("In order")
+    else:
+        combo.setCurrentIndex(combo.findData("order"))
+        QTest.qWait(40)
     click("Fewer options")
     assert card.a.order == "order" and card.a.picks == ["Memes"]
     assert card.a.simple and card.error.isHidden()
