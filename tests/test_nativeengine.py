@@ -1675,6 +1675,41 @@ def test_closing_a_lane_leaves_the_windows_thread_its_com():
     assert all(a == b == closes[0][0] for a, b in closes), closes
 
 
+@needs_dll
+@pytest.mark.skipif(sys.platform != "win32", reason="COM is Windows'")
+def test_looking_up_a_device_leaves_the_windows_thread_its_com():
+    """Outputs opened on the window's own thread (start-up, a re-scan) don't take away the
+    single-threaded COM Qt set up on it: one real device did, and Windows' file window then
+    hung the app. (The null device the other tests open never gets that far.)"""
+    import ctypes
+    ole = ctypes.windll.ole32
+    look = nativeengine.NativeEngine(LIBS).hold.ob_eng_com_look
+    seen, ways = [], []
+
+    def kind():
+        what, how = ctypes.c_int(-1), ctypes.c_int(-1)
+        hr = ole.CoGetApartmentType(ctypes.byref(what), ctypes.byref(how))
+        return hr & 0xFFFFFFFF, what.value, how.value
+
+    def window():
+        assert ole.OleInitialize(None) >= 0   # as Qt does
+        try:
+            seen.append(kind())
+            for _ in range(3):
+                ways.append(look())
+                seen.append(kind())
+        finally:
+            ole.OleUninitialize()
+
+    t = threading.Thread(target=window)
+    t.start()
+    t.join()
+    if set(ways) != {1}:
+        pytest.skip("no WASAPI here")
+    assert seen[0][1] in (0, 3)   # (single-threaded)
+    assert seen == [seen[0]] * 4
+
+
 # ---------------------------------------------------------------- whole outputs
 
 def _peak_hz(y):
