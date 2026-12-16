@@ -28,6 +28,7 @@ import soxr
 from soundboard.audio.engine import SR
 from soundboard.sounds import decoding, files, paths, sourceinfo
 from soundboard.sounds.config import SoundMeta
+from soundboard.sounds.sfread import SoundReader
 from soundboard.win import recyclebin
 
 log = logging.getLogger("soundboard.sounds.shrink")
@@ -157,7 +158,7 @@ def _encode(src: Path, dest: Path, stop: threading.Event,
     a time. Returns the frames written (at SR). `step(seconds)` after each piece."""
     level, mode, _kbps = _setting(quality)
     written = 0
-    with sf.SoundFile(str(src)) as f:
+    with SoundReader(str(src)) as f:
         rate = f.samplerate
         rs = soxr.ResampleStream(rate, SR, 2, dtype="float32", quality="VHQ") \
             if rate != SR else None

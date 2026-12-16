@@ -42,6 +42,7 @@ from soundboard.sounds import library, paths, videos
 from soundboard.sounds.library import (AUDIO_EXTS, Config, SoundMeta, clean_fade,
                                        clean_setting, clean_tags, clean_volume_line,
                                        fits_type)
+from soundboard.sounds.sfread import SoundReader
 from soundboard.speech.live import clean_settings as clean_speech_settings
 from soundboard.core import errors
 from soundboard.i18n import _
@@ -252,10 +253,10 @@ def _add_as_flac(z: zipfile.ZipFile, src: Path, arcname: str):
         tmp = Path(td) / "sound.flac"
         try:
             try:
-                with sf.SoundFile(src) as fin, sf.SoundFile(
+                with SoundReader(src) as fin, sf.SoundFile(
                         tmp, "w", fin.samplerate, fin.channels, "PCM_16",
                         format="FLAC") as fout:
-                    for block in fin.blocks(1 << 16, dtype="float32", always_2d=True):
+                    for block in fin.pieces(1 << 16):
                         fout.write(block)
             except Exception:  # noqa: BLE001 - too many channels for FLAC, an odd rate…
                 log.debug("export: re-encoding %s as it plays", src, exc_info=True)
