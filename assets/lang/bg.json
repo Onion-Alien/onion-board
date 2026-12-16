@@ -5914,5 +5914,6 @@
   "Settings are easier to get around": "В настройките се ориентираш по-лесно",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Звуците, които намериш в търсенето, имат бутон Преглед: чуваш ги само ти, преди да пуснеш или добавиш звука.",
   "No sound from your mic": "Няма звук от микрофона ти",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ не е презаписан: старото му аудио още се използва. Изчакай малко, после пак натисни Запази в Редактирай звука. Редакцията ти още се пуска."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ не е презаписан: старото му аудио още се използва. Изчакай малко, после пак натисни Запази в Редактирай звука. Редакцията ти още се пуска.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Запазването заменя файла ти с частта между дръжките като MP3. Старият файл отива в Кошчето."
 }

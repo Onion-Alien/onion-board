@@ -228,9 +228,8 @@ class EffectsPanel(QObject):
         tb.setSpacing(8)
         self.trim_layout = tb   # where the trim is: here, or Advanced's editor
         self.trim_hint = hint_label(_("Trimming works once the sound has loaded."))
-        # it only picks the part that plays: someone hunted for the cut file
-        self.trim_kept = hint_label(_("Your file stays whole: only the part between the "
-                                      "handles plays.") + " " + line_tip())
+        self.trim_kept = hint_label("")
+        self.show_saves_over(False)
         tb.addWidget(self.trim_hint)
         tb.addWidget(self.trim_kept)
         self.trim = self._new_trim(meta, tb.indexOf(self.trim_hint))   # above them
@@ -389,6 +388,15 @@ class EffectsPanel(QObject):
         for x in widgets:
             lay.addWidget(x)
         return w
+
+    def show_saves_over(self, over: bool):
+        """What Save does to the sound's file (EditControl._saves_over), under the trim.
+        Mostly it only picks the part that plays: someone hunted for the cut file."""
+        self.trim_kept.setText((
+            _("Saving replaces your file with the part between the handles, as an MP3. The "
+              "old file goes to the Recycle Bin.") if over else
+            _("Your file stays whole: only the part between the handles plays."))
+            + " " + line_tip())
 
     def _new_trim(self, meta: SoundMeta | None, at: int = -1) -> TrimPanel:
         """The trim for `meta`'s sound (its waveform is that sound's). Its peaks come

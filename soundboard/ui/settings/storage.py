@@ -666,11 +666,13 @@ class StoragePage(Page):
         if not self._syncing:
             self.mw.set_option("asked_save_edits", True)
             self.mw.set_option("save_edits_on_disk", on)
+            self.mw.editctl.show_saves_over()
         self.dlg.save_edits_over_box.setEnabled(on)
 
     def _save_over_changed(self, on: bool):
         if not self._syncing:
             self.mw.set_option("save_edits_over_original", on)
+            self.mw.editctl.show_saves_over()
 
     def _set_limit(self, gb: int) -> None:
         if self._syncing:

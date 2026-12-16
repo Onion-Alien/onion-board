@@ -5797,5 +5797,6 @@
   "Settings are easier to get around": "Tìm mọi thứ trong Cài đặt dễ hơn",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Âm thanh bạn tìm được có nút Nghe thử: chỉ mình bạn nghe, trước khi phát hoặc thêm âm thanh đó.",
   "No sound from your mic": "Không có âm thanh từ mic của bạn",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "Chưa lưu đè lên “{name}”: âm thanh cũ của nó vẫn đang được dùng. Hãy đợi một lát rồi nhấn Lưu trong Sửa âm thanh lần nữa. Bản sửa của bạn vẫn phát được."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "Chưa lưu đè lên “{name}”: âm thanh cũ của nó vẫn đang được dùng. Hãy đợi một lát rồi nhấn Lưu trong Sửa âm thanh lần nữa. Bản sửa của bạn vẫn phát được.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Khi lưu, tệp của bạn được thay bằng phần giữa hai tay nắm, dưới dạng MP3. Tệp cũ được chuyển vào Thùng rác."
 }

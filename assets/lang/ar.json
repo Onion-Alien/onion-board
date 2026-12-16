@@ -6382,5 +6382,6 @@
   "Settings are easier to get around": "التنقل في الإعدادات أسهل",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "الأصوات التي تجدها في البحث لها زر معاينة: أنت وحدك تسمعها، قبل أن تشغّل الصوت أو تضيفه.",
   "No sound from your mic": "لا صوت من ميكروفونك",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "لم يتم الحفظ فوق “{name}”: صوته القديم ما زال قيد الاستخدام. انتظر لحظة، ثم اضغط حفظ في تعديل الصوت مرة أخرى. تعديلك ما زال يعمل."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "لم يتم الحفظ فوق “{name}”: صوته القديم ما زال قيد الاستخدام. انتظر لحظة، ثم اضغط حفظ في تعديل الصوت مرة أخرى. تعديلك ما زال يعمل.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "يستبدل الحفظ ملفك بالجزء الذي بين المقبضين بصيغة MP3. ينتقل الملف القديم إلى سلة المحذوفات."
 }
