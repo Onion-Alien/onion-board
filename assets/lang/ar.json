@@ -2839,8 +2839,6 @@
   "Playback": "التشغيل",
   "From a file (you can also drop a picture on the pad)": "من ملف (يمكنك أيضًا إفلات صورة على الزر)",
   "Delete info": "حذف المعلومات",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "حذف مصدر “{name}”؟\n\nسيُحذف رابطه وقناته وتفاصيله الأخرى وملفها النصي. يبقى الصوت.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "يحتفظ برابط كل تنزيل وقناته وتاريخ رفعه ومدته ومشاهداته (من التنزيل نفسه، دون جلب أي شيء إضافي)، وفي ملف نصي بجانب الصوت أيضًا. انقر بالزر الأيمن على الصوت لفتح الرابط أو نسخه. عند الإيقاف: لا تحتفظ التنزيلات الجديدة بأي منها وتخفيها القائمة، ويبقى ما حُفظ من قبل.",
   "Remember where it came from": "تذكّر من أين جاء",
   "Set up output": "إعداد الإخراج",
   "Interface size": "حجم الواجهة",
@@ -6388,5 +6386,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "كان الإصدار 2.14.0 يحفظ ملفات تالفة فيها طقطقة. إذا حفظت فوق صوت باستخدامه، فاستعد الملف القديم من سلة المحذوفات واحفظ التعديل من جديد.",
   "Windows' file window opens again instead of freezing the app.": "نافذة ملفات Windows تفتح من جديد بدلًا من تجميد التطبيق.",
   "Press a sound again to stop it": "اضغط على الصوت مجددًا لإيقافه",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "يعمل مع الأزرار والاختصارات. الأصوات المضبوطة على تداخل أو انتظار في تعديل الصوت تبقى كما هي."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "يعمل مع الأزرار والاختصارات. الأصوات المضبوطة على تداخل أو انتظار في تعديل الصوت تبقى كما هي.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "حذف مصدر “{name}”؟\n\nسيُحذف رابطه وقناته وتفاصيله الأخرى، من ملف الصوت أيضًا. يبقى الصوت.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "يحتفظ برابط كل تنزيل وقناته وتاريخ رفعه ومدته ومشاهداته (من التنزيل نفسه، دون جلب أي شيء إضافي)، وداخل ملف الصوت نفسه أيضًا: كل من ترسل إليه الملف يمكنه رؤيتها. انقر بالزر الأيمن على الصوت لفتح الرابط أو نسخه. عند الإيقاف: لا تحتفظ التنزيلات الجديدة بأي منها وتخفيها القائمة، ويبقى ما حُفظ من قبل.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "لا تزال المعلومات في “{name}”: تعذّر تغيير ملفه. أغلق أي برنامج يستخدمه وحاول مرة أخرى."
 }

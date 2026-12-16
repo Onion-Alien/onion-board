@@ -75,7 +75,7 @@ def board(app_dir, tmp_path):
         SoundMeta(id="dddddddddd", name="Linked", file=str(pc / "Linked.wav")),
         SoundMeta(id="eeeeeeeeee", name="Gone", file=str(mine / "Gone.wav")),
     ]
-    sourceinfo.write(yt / "Loud.mp3", {"url": "https://example.com/v", "title": "Loud"})
+    sourceinfo.sidecar(yt / "Loud.mp3").write_text("https://example.com/v", "utf-8")
     for m in sounds[:2]:   # as an import leaves them: decoded in the cache
         library.store_cached(m.id, decoding.decode(m.file))
     quality.change(**quality.quality_fields("small"))

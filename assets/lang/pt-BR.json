@@ -2583,8 +2583,6 @@
   "Playback": "Reprodução",
   "From a file (you can also drop a picture on the pad)": "De um arquivo (você também pode soltar uma imagem no botão)",
   "Delete info": "Apagar informações",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Apagar de onde “{name}” veio?\n\nO link, o canal e os outros detalhes e o arquivo de texto deles são apagados. O som fica.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Guarda o link, o canal, a data de envio, a duração e as visualizações de cada download (do próprio download, nada extra é buscado), também em um arquivo de texto ao lado do som. Clique com o botão direito no som para abrir ou copiar o link. Desligado: novos downloads não guardam nada disso e o menu esconde; o que já foi guardado fica.",
   "Remember where it came from": "Lembrar de onde veio",
   "Set up output": "Configurar saída",
   "Interface size": "Tamanho da interface",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "A versão 2.14.0 salvava arquivos danificados e com estalos. Se você salvou por cima de um som com ela, restaure o arquivo antigo da Lixeira e salve a edição de novo.",
   "Windows' file window opens again instead of freezing the app.": "A janela de arquivos do Windows volta a abrir em vez de travar o app.",
   "Press a sound again to stop it": "Apertar um som de novo faz ele parar",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funciona com botões e atalhos. Os sons definidos como Sobrepor ou Fila em Editar som continuam assim."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funciona com botões e atalhos. Os sons definidos como Sobrepor ou Fila em Editar som continuam assim.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Apagar de onde “{name}” veio?\n\nO link, o canal e os outros detalhes são apagados, também do arquivo de som. O som fica.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Guarda o link, o canal, a data de envio, a duração e as visualizações de cada download (do próprio download, nada extra é buscado), também dentro do arquivo de som: qualquer pessoa para quem você enviar o arquivo pode ver. Clique com o botão direito no som para abrir ou copiar o link. Desligado: novos downloads não guardam nada disso e o menu esconde; o que já foi guardado fica.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "As informações ainda estão em “{name}”: não foi possível alterar o arquivo. Feche os programas que o estão usando e tente de novo."
 }

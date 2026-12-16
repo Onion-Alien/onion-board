@@ -395,7 +395,7 @@ class EditControl(Controller):
                        advanced=bool(getattr(mw.cfg, "edit_advanced", False)))
         d.hotkeys_changed.connect(mw.hkctl.register_hotkeys)
         d.advanced_changed.connect(lambda on: mw.set_option("edit_advanced", on))
-        d.source_forgotten.connect(mw._save_now)
+        d.source_forgotten.connect(lambda was, d=d: mw.srcctl.forget(d.meta, was))
         d.finished.connect(lambda ok, d=d: self._edit_done(d.meta.id, d, ok))
         d.effects.changed.connect(lambda d=d: self._fx_edited(d))
         d.effects.trim.seek_to.connect(lambda t, done, d=d: self._seek(d, t, done))

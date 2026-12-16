@@ -20,7 +20,7 @@ import soundfile as sf
 from soundboard.sounds import sourceinfo
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
-from soundboard.sounds import decoding, paths, tags
+from soundboard.sounds import decoding, origintag, paths, tags
 from soundboard.sounds.cachefiles import cache_path, store_cached, unlink_cache
 from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundMeta
 from soundboard.sounds.decoding import _Long, stored_ext, write_stored
@@ -31,19 +31,27 @@ from soundboard.win import recyclebin
 log = logging.getLogger("soundboard.sounds.library")
 
 
+FP_PART = 1 << 20
+
+
 def fingerprint(path: str) -> str:
     """Cheap identity for a source file: size + hash of its first and last megabyte
-    (a file of up to 1 MB hashes as it always did, whole)."""
+    (a file of up to 1 MB hashes as it always did, whole). Where it came from, which
+    Onion Board put in its tags (origintag), doesn't count: it's the same sound."""
     try:
         p = Path(path)
         h = hashlib.blake2b(digest_size=12)
+        if (ends := origintag.ends_without(p, FP_PART)) is not None:
+            size, first, last = ends
+            h.update(str(size).encode() + first + last)
+            return h.hexdigest()
         size = p.stat().st_size
         h.update(str(size).encode())
         with p.open("rb") as f:
-            h.update(f.read(1 << 20))
-            if size > 1 << 20:
-                f.seek(max(size - (1 << 20), 1 << 20))
-                h.update(f.read(1 << 20))
+            h.update(f.read(FP_PART))
+            if size > FP_PART:
+                f.seek(max(size - FP_PART, FP_PART))
+                h.update(f.read(FP_PART))
         return h.hexdigest()
     except OSError:
         return ""
@@ -219,7 +227,7 @@ def discard(p: Path) -> None:
 
 def import_file(src: str, color: str, name: str = "",
                 folder: str = MY_SOUNDS, *, copy: bool = True,
-                fp: str = "") -> tuple[SoundMeta, np.ndarray]:
+                fp: str = "", source: dict | None = None) -> tuple[SoundMeta, np.ndarray]:
     """Decode, optionally bring into the library, and return metadata + int16 audio.
     `copy=False` links a persistent local source without changing its format. Both
     modes populate the same decoded cache; temporary sources must keep `copy=True`.
@@ -235,8 +243,11 @@ def import_file(src: str, color: str, name: str = "",
     AUDIO_EXTS (.au, .caf, .w64…): only those come back in from a backup
     (soundboard.core.backup).
     `fp`: `src`'s fingerprint() when the caller has it already (an import checks it
-    first): read again from the file otherwise."""
+    first): read again from the file otherwise.
+    `source`: where a download came from (sourceinfo), kept on the sound and in the tags
+    of its file; None: what `src`'s own tags say."""
     sid = uuid.uuid4().hex[:10]
+    source = sourceinfo.from_file(src) if source is None else source
     origin, folder = folder, home(folder)
     fp = fp or fingerprint(src)
     srcp = Path(src)
@@ -261,10 +272,12 @@ def import_file(src: str, color: str, name: str = "",
             if copy and dest is None:          # plain audio: copied as it is
                 dest = new_file(name, srcp.suffix, folder)
                 shutil.copy2(srcp, dest)
+            if dest is not None:   # (before anything plays from it)
+                sourceinfo.keep(dest, source)
             meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
-                             fingerprint=fp, origin=origin)
+                             fingerprint=fp, source=dict(source), origin=origin)
             if got.audio is None:   # it plays from its file (sounds.stream): no cache
                 return meta, decoding.load_original(meta)
             return meta, got.audio
@@ -287,7 +300,8 @@ def import_file(src: str, color: str, name: str = "",
         # Only persistent local files may use this path; temporary imports must copy.
         meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                          file=str(srcp.absolute()), color=color, level_gain=level_gain(data),
-                         duration=len(data) / SR, fingerprint=fp, origin=origin)
+                         duration=len(data) / SR, fingerprint=fp, source=dict(source),
+                         origin=origin)
         return meta, store_cached(sid, data)
     try:
         dest = new_file(name, stored_ext() if convert else srcp.suffix, folder)
@@ -295,9 +309,11 @@ def import_file(src: str, color: str, name: str = "",
             write_stored(dest, data)
         else:
             shutil.copy2(srcp, dest)
+        sourceinfo.keep(dest, source)
         meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                          file=str(dest), color=color, level_gain=level_gain(data),
-                         duration=len(data) / SR, fingerprint=fp, origin=origin)
+                         duration=len(data) / SR, fingerprint=fp, source=dict(source),
+                         origin=origin)
         return meta, store_cached(sid, data)
     except Exception as e:
         log.warning("couldn't copy %s into the library", src, exc_info=True)
@@ -334,6 +350,7 @@ def save_edited_copy(source: Path, data) -> Path:
         with sf.SoundFile(dest, "w", SR, 2, subtype="PCM_16") as out:
             for a in range(0, len(data), SR * 10):
                 out.write(np.asarray(data[a:a + SR * 10]))
+        origintag.carry(source, dest)
         return dest
     except BaseException:
         dest.unlink(missing_ok=True)
@@ -360,6 +377,7 @@ def save_edit_mp3(source: Path, data) -> Path:
             if peak <= 1.0:
                 break
             gain *= MP3_PEAK / peak
+        origintag.carry(source, tmp)
         return tmp
     except BaseException:
         drop_edit(tmp)
@@ -397,6 +415,13 @@ def clear_edits(cfg: Config) -> None:
     app stopped partway through. Not one that's a sound on the board: it was taken in as
     a new one before loose_sounds knew them."""
     used = {os.path.normcase(m.file) for m in cfg.sounds}
+    for p in [*paths.SOUNDS_DIR.glob(f"*{origintag.TMP}-????"),   # (as they're tagged)
+              *paths.SOUNDS_DIR.glob(f"*/*{origintag.TMP}-????")]:
+        try:
+            if time.time() - p.stat().st_mtime > EDIT_TMP_OLD_S:
+                p.unlink()
+        except OSError:
+            log.debug("couldn't clear %s", p.name, exc_info=True)
     for p in [*paths.SOUNDS_DIR.glob(f"*{EDIT_TMP}-*.mp3"),
               *paths.SOUNDS_DIR.glob(f"*/*{EDIT_TMP}-*.mp3")]:
         try:
@@ -484,7 +509,7 @@ def duplicate(meta: SoundMeta, name: str) -> SoundMeta:
         except BaseException:
             discard(dest)
             raise
-        sourceinfo.write(dest, meta.source)   # its own "Song (copy).txt"
+        sourceinfo.keep(dest, sourceinfo.clean(meta.source))   # (in the original's: copied)
     try:
         if cache_path(meta.id).exists():
             paths.CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -567,8 +592,8 @@ def delete_file(meta: SoundMeta):
     try:
         if owns(p) and not (USE_RECYCLE_BIN and recycle(p)):
             retry_locked(lambda: p.unlink(missing_ok=True), 0.3)   # a scanner holds it
-        if owns(p) and meta.source:
-            sourceinfo.remove(p)
+        if owns(p):
+            sourceinfo.remove(p, meta.source)
         if meta.image and Path(meta.image).parent == paths.THUMBS_DIR:
             Path(meta.image).unlink(missing_ok=True)
     except OSError:

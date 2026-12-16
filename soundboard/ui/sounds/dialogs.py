@@ -1070,7 +1070,7 @@ class EditDialog(EditDialogParts, QDialog):
     KEEP_OPEN = True   # a click outside doesn't close it: it would lose work
     hotkeys_changed = Signal()
     picture_fetched = Signal(int, object, str)   # (which try, QImage or None, why not)
-    source_forgotten = Signal()   # Details → Delete info: saved at once, Save or Cancel
+    source_forgotten = Signal(object)   # Details → Delete info: saved at once, Save or Cancel
     effects_reset = Signal()      # Reset effects: a playing sound goes plain at once
     advanced_changed = Signal(bool)   # the Simple | Advanced switch was clicked
     splice_saved = Signal(object, str)   # a splice's menu: (its effects, name) as a new pad

@@ -61,6 +61,7 @@ from soundboard.ui.window.routecontrol import RouteControl
 from soundboard.ui.window.devicecontrol import DeviceControl
 from soundboard.ui.window.editcontrol import EditControl
 from soundboard.ui.window.lockcontrol import LockControl
+from soundboard.ui.window.sourcecontrol import SourceControl
 from soundboard.ui.window.addonnotice import AddonNotice
 from soundboard.ui.window.removecontrol import RemoveControl
 from soundboard.ui.window.movecontrol import MoveControl
@@ -205,6 +206,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self.routectl = RouteControl(self)
         self.devctl = DeviceControl(self)
         self.lockctl = LockControl(self)
+        self.srcctl = SourceControl(self)
         self.editctl = EditControl(self)
         self.rmctl = RemoveControl(self)
         self.movectl = MoveControl(self)

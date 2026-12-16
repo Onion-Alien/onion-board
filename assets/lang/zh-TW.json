@@ -2559,8 +2559,6 @@
   "Playback": "播放",
   "From a file (you can also drop a picture on the pad)": "從檔案（也可以把圖片拖到按鈕上）",
   "Delete info": "刪除資訊",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "要刪除「{name}」的來源嗎？\n\n它的連結、頻道和其他詳細資料以及對應的文字檔都會被刪除。音效會保留。",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "儲存每次下載的連結、頻道、上傳日期、長度和觀看次數（來自下載本身，不會額外取得任何內容），也會存到音效旁的文字檔。在音效上按右鍵即可開啟或複製連結。關閉後：新的下載不再儲存這些內容，選單也會隱藏；已儲存的內容會保留。",
   "Remember where it came from": "記住來源",
   "Set up output": "設定輸出",
   "Interface size": "介面大小",
@@ -5803,5 +5801,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "2.14.0 版會儲存損壞、有爆音的檔案。如果你用它覆寫過音效，請從資源回收筒還原舊檔案，再重新儲存編輯。",
   "Windows' file window opens again instead of freezing the app.": "Windows 的檔案視窗又能正常開啟，不再讓應用程式卡住。",
   "Press a sound again to stop it": "再按一次音效就停止",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "按鈕和快速鍵都適用。在「編輯音效」裡設為重疊或排隊的音效維持不變。"
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "按鈕和快速鍵都適用。在「編輯音效」裡設為重疊或排隊的音效維持不變。",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "要刪除「{name}」的來源嗎？\n\n它的連結、頻道和其他詳細資料都會被刪除，音效檔裡的也會刪除。音效會保留。",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "儲存每次下載的連結、頻道、上傳日期、長度和觀看次數（來自下載本身，不會額外取得任何內容），也會存到音效檔裡：你把檔案傳給誰，誰就看得到。在音效上按右鍵即可開啟或複製連結。關閉後：新的下載不再儲存這些內容，選單也會隱藏；已儲存的內容會保留。",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "資訊仍在「{name}」裡：無法變更它的檔案。請關閉正在使用它的程式，然後再試一次。"
 }

@@ -26,7 +26,7 @@ import soundfile as sf
 import soxr
 
 from soundboard.audio.engine import SR
-from soundboard.sounds import decoding, files, paths, sourceinfo
+from soundboard.sounds import decoding, files, origintag, paths, sourceinfo
 from soundboard.sounds.config import SoundMeta
 from soundboard.win import recyclebin
 
@@ -298,6 +298,7 @@ class Shrinker:
             frames = _encode(old, tmp, self._stop, step, self.quality)
             if not _plays(tmp, frames):
                 raise RuntimeError("the new file doesn't play back whole")
+            origintag.carry(old, tmp)
             new_size = tmp.stat().st_size
             if new_size >= size:
                 raise RuntimeError("it didn't come out smaller")

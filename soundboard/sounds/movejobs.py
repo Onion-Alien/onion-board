@@ -218,7 +218,8 @@ def _move_file(old: Path, new: Path) -> None:
 
 
 def _info(p: Path) -> Path:
-    return p.with_suffix(".txt")   # a download's "where it came from" (sourceinfo)
+    # a download's "where it came from", as older versions kept it (sourceinfo)
+    return sourceinfo.sidecar(p)
 
 
 def _remove_empty(dirs: Iterable[Path], inside: Path) -> None:

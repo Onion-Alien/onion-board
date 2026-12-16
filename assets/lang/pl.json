@@ -2652,8 +2652,6 @@
   "Playback": "Odtwarzanie",
   "From a file (you can also drop a picture on the pad)": "Z pliku (możesz też upuścić obrazek na pad)",
   "Delete info": "Usuń informacje",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Usunąć, skąd pochodzi „{name}”?\n\nLink, kanał i inne szczegóły oraz ich plik tekstowy zostaną usunięte. Dźwięk zostaje.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Zapamiętuje link, kanał, datę przesłania, długość i wyświetlenia każdego pobrania (z samego pobrania, nic dodatkowego nie jest pobierane), także w pliku tekstowym obok dźwięku. Kliknij dźwięk prawym, by otworzyć lub skopiować link. Wyłączone: nowe pobrania nic z tego nie zapisują, a menu to ukrywa; to, co już zapisane, zostaje.",
   "Remember where it came from": "Zapamiętuj, skąd pochodzi",
   "Set up output": "Skonfiguruj wyjście",
   "Interface size": "Rozmiar interfejsu",
@@ -6037,5 +6035,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Wersja 2.14.0 zapisywała uszkodzone, trzeszczące pliki. Jeśli zapisano w niej edycję na oryginale, przywróć stary plik z Kosza i zapisz edycję jeszcze raz.",
   "Windows' file window opens again instead of freezing the app.": "Okno plików Windows znów się otwiera, zamiast zawieszać aplikację.",
   "Press a sound again to stop it": "Naciśnij dźwięk ponownie, aby go zatrzymać",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Działa z padami i skrótami. Dźwięki ustawione w Edytuj dźwięk na Nakładanie lub Kolejka działają jak dotąd."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Działa z padami i skrótami. Dźwięki ustawione w Edytuj dźwięk na Nakładanie lub Kolejka działają jak dotąd.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Usunąć, skąd pochodzi „{name}”?\n\nLink, kanał i inne szczegóły zostaną usunięte, także z pliku dźwiękowego. Dźwięk zostaje.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Zapamiętuje link, kanał, datę przesłania, długość i wyświetlenia każdego pobrania (z samego pobrania, nic dodatkowego nie jest pobierane), także w samym pliku dźwiękowym: zobaczy je każdy, komu wyślesz plik. Kliknij dźwięk prawym, by otworzyć lub skopiować link. Wyłączone: nowe pobrania nic z tego nie zapisują, a menu to ukrywa; to, co już zapisane, zostaje.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informacje nadal są w „{name}”: nie udało się zmienić pliku. Zamknij programy, które go używają, i spróbuj ponownie."
 }

@@ -2596,8 +2596,6 @@
   "Playback": "Възпроизвеждане",
   "From a file (you can also drop a picture on the pad)": "От файл (можеш и да пуснеш картинка върху бутона)",
   "Delete info": "Изтрий информацията",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Да изтрия ли откъде е „{name}“?\n\nЛинкът, каналът и другите подробности, както и текстовият им файл, се изтриват. Звукът остава.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Пази линка, канала, датата на качване, дължината и гледанията на всяко изтегляне (от самото изтегляне, нищо допълнително не се тегли), и в текстов файл до звука. Десен клик върху звука, за да отвориш или копираш линка. Изкл.: новите изтегляния не пазят нищо от това и менюто го скрива; вече запазеното остава.",
   "Remember where it came from": "Запомни откъде е",
   "Set up output": "Настрой изхода",
   "Interface size": "Размер на интерфейса",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Версия 2.14.0 записваше повредени, пукащи файлове. Ако си записал върху звук с нея, възстанови стария файл от Кошчето и запиши редакцията отново.",
   "Windows' file window opens again instead of freezing the app.": "Прозорецът за файлове на Windows отново се отваря, вместо да забива приложението.",
   "Press a sound again to stop it": "Натисни звук отново, за да го спреш",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Работи с бутоните и бързите клавиши. Звуците, зададени на Наслагване или Опашка в „Редактирай звука“, остават така."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Работи с бутоните и бързите клавиши. Звуците, зададени на Наслагване или Опашка в „Редактирай звука“, остават така.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Да изтрия ли откъде е „{name}“?\n\nЛинкът, каналът и другите подробности се изтриват, и от самия звуков файл. Звукът остава.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Пази линка, канала, датата на качване, дължината и гледанията на всяко изтегляне (от самото изтегляне, нищо допълнително не се тегли), и в самия звуков файл: всеки, на когото изпратиш файла, може да ги види. Десен клик върху звука, за да отвориш или копираш линка. Изкл.: новите изтегляния не пазят нищо от това и менюто го скрива; вече запазеното остава.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Информацията още е в „{name}“: файлът му не можа да се промени. Затвори програмите, които го използват, и опитай пак."
 }

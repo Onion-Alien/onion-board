@@ -2652,8 +2652,6 @@
   "Playback": "Redare",
   "From a file (you can also drop a picture on the pad)": "Dintr-un fișier (poți și să tragi o imagine pe pad)",
   "Delete info": "Șterge informațiile",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Ștergi de unde vine „{name}”?\n\nLinkul, canalul și celelalte detalii, plus fișierul lor text, se șterg. Sunetul rămâne.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Păstrează linkul, canalul, data încărcării, durata și vizualizările fiecărei descărcări (din descărcarea însăși, nu se cere nimic în plus), și într-un fișier text lângă sunet. Clic dreapta pe sunet ca să deschizi sau să copiezi linkul. Oprit: descărcările noi nu păstrează nimic din toate astea și meniul le ascunde; ce e deja salvat rămâne.",
   "Remember where it came from": "Ține minte de unde vine",
   "Set up output": "Configurează ieșirea",
   "Interface size": "Dimensiunea interfeței",
@@ -6037,5 +6035,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versiunea 2.14.0 salva fișiere stricate, cu pocnituri. Dacă ai salvat peste un sunet cu ea, restaurează fișierul vechi din Coșul de reciclare și salvează din nou editarea.",
   "Windows' file window opens again instead of freezing the app.": "Fereastra de fișiere din Windows se deschide din nou, în loc să blocheze aplicația.",
   "Press a sound again to stop it": "Apasă din nou pe un sunet ca să-l oprești",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Merge cu pad-uri și taste rapide. Sunetele setate pe Suprapus sau Coadă în Editează sunetul rămân așa."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Merge cu pad-uri și taste rapide. Sunetele setate pe Suprapus sau Coadă în Editează sunetul rămân așa.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Ștergi de unde vine „{name}”?\n\nLinkul, canalul și celelalte detalii se șterg, și din fișierul audio. Sunetul rămâne.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Păstrează linkul, canalul, data încărcării, durata și vizualizările fiecărei descărcări (din descărcarea însăși, nu se cere nimic în plus), și în fișierul audio însuși: oricine primește fișierul de la tine le poate vedea. Clic dreapta pe sunet ca să deschizi sau să copiezi linkul. Oprit: descărcările noi nu păstrează nimic din toate astea și meniul le ascunde; ce e deja salvat rămâne.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informațiile sunt încă în „{name}”: fișierul nu a putut fi modificat. Închide programele care îl folosesc și încearcă din nou."
 }

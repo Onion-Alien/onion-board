@@ -23,7 +23,7 @@ def _wav(path: Path) -> Path:
 def _library(tmp_path):
     a, _ = library.import_file(str(_wav(tmp_path / "src" / "a.wav")), "#1", name="Boom",
                                folder="YouTube")
-    files.sourceinfo.write(Path(a.file), {"url": "https://youtu.be/dQw4w9WgXcQ"})
+    files.sourceinfo.sidecar(a.file).write_text("https://youtu.be/dQw4w9WgXcQ", "utf-8")
     b, _ = library.import_file(str(_wav(tmp_path / "src" / "b.wav")), "#1", name="Bonk")
     linked, _ = library.import_file(str(_wav(tmp_path / "mine" / "c.wav")), "#1",
                                     copy=False)

@@ -2596,8 +2596,6 @@
   "Playback": "Lejátszás",
   "From a file (you can also drop a picture on the pad)": "Fájlból (képet a gombra húzva is beállíthatsz)",
   "Delete info": "Adatok törlése",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Törlöd, honnan származik a(z) „{name}”?\n\nA linkje, csatornája és a többi adata, valamint a szövegfájljuk törlődik. A hang marad.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Megjegyzi minden letöltés linkjét, csatornáját, feltöltési dátumát, hosszát és megtekintéseit (magából a letöltésből, semmi pluszt nem kér le), a hang melletti szövegfájlban is. Kattints jobb gombbal a hangra a link megnyitásához vagy másolásához. Kikapcsolva: az új letöltések semmit sem tartanak meg ebből, és a menü elrejti; ami már el van mentve, marad.",
   "Remember where it came from": "Jegyezze meg, honnan jött",
   "Set up output": "Kimenet beállítása",
   "Interface size": "Felület mérete",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "A 2.14.0-s verzió sérült, recsegő fájlokat mentett. Ha azzal mentettél felül egy hangot, állítsd vissza a régi fájlt a Lomtárból, és mentsd el újra a szerkesztést.",
   "Windows' file window opens again instead of freezing the app.": "A Windows fájlablaka újra megnyílik, és nem fagyasztja le az alkalmazást.",
   "Press a sound again to stop it": "Újabb nyomásra a hang leáll",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Gombokkal és gyorsbillentyűkkel is működik. A Hang szerkesztésében Átfedésre vagy Sorba állított hangok úgy maradnak."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Gombokkal és gyorsbillentyűkkel is működik. A Hang szerkesztésében Átfedésre vagy Sorba állított hangok úgy maradnak.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Törlöd, honnan származik a(z) „{name}”?\n\nA linkje, csatornája és a többi adata törlődik, a hangfájlból is. A hang marad.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Megjegyzi minden letöltés linkjét, csatornáját, feltöltési dátumát, hosszát és megtekintéseit (magából a letöltésből, semmi pluszt nem kér le), magában a hangfájlban is: bárki láthatja, akinek elküldöd a fájlt. Kattints jobb gombbal a hangra a link megnyitásához vagy másolásához. Kikapcsolva: az új letöltések semmit sem tartanak meg ebből, és a menü elrejti; ami már el van mentve, marad.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Az adatok még benne vannak ebben: „{name}”, mert a fájlját nem sikerült módosítani. Zárd be az ezt használó programokat, és próbáld újra."
 }

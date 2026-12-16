@@ -2583,8 +2583,6 @@
   "Playback": "Uppspelning",
   "From a file (you can also drop a picture on the pad)": "Från en fil (du kan också släppa en bild på rutan)",
   "Delete info": "Radera info",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Radera var ”{name}” kom ifrån?\n\nLänk, kanal och andra detaljer och deras textfil raderas. Ljudet blir kvar.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Sparar länk, kanal, uppladdningsdatum, längd och visningar för varje nedladdning (från själva nedladdningen, inget extra hämtas), även i en textfil bredvid ljudet. Högerklicka på ljudet för att öppna eller kopiera länken. Av: nya nedladdningar sparar inget av det och menyn döljer det; det som redan är sparat blir kvar.",
   "Remember where it came from": "Kom ihåg var det kom ifrån",
   "Set up output": "Ställ in utgång",
   "Interface size": "Gränssnittets storlek",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Version 2.14.0 sparade skadade filer som sprakade. Om du sparade över ett ljud med den, återställ den gamla filen från Papperskorgen och spara redigeringen igen.",
   "Windows' file window opens again instead of freezing the app.": "Windows filfönster öppnas igen i stället för att frysa appen.",
   "Press a sound again to stop it": "Tryck på ett ljud igen för att stoppa det",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funkar med rutor och snabbtangenter. Ljud som är inställda på Överlappa eller Kö i Redigera ljud fortsätter så."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funkar med rutor och snabbtangenter. Ljud som är inställda på Överlappa eller Kö i Redigera ljud fortsätter så.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Radera var ”{name}” kom ifrån?\n\nLänk, kanal och andra detaljer raderas, även från ljudfilen. Ljudet blir kvar.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Sparar länk, kanal, uppladdningsdatum, längd och visningar för varje nedladdning (från själva nedladdningen, inget extra hämtas), även inne i själva ljudfilen: alla du skickar filen till kan se det. Högerklicka på ljudet för att öppna eller kopiera länken. Av: nya nedladdningar sparar inget av det och menyn döljer det; det som redan är sparat blir kvar.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informationen finns kvar i ”{name}”: filen kunde inte ändras. Stäng program som använder den och försök igen."
 }

@@ -2559,8 +2559,6 @@
   "Playback": "Main balik",
   "From a file (you can also drop a picture on the pad)": "Daripada fail (anda juga boleh lepaskan gambar pada pad)",
   "Delete info": "Padam maklumat",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Padam asal “{name}”?\n\nPautan, saluran dan butiran lain serta fail teksnya dipadam. Bunyi kekal.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan pautan, saluran, tarikh muat naik, panjang dan tontonan setiap muat turun (daripada muat turun itu sendiri, tiada apa-apa tambahan diambil), juga dalam fail teks di sebelah bunyi. Klik kanan bunyi untuk membuka atau menyalin pautan. Dimatikan: muat turun baharu tidak menyimpan apa-apa dan menu menyembunyikannya; yang sudah disimpan kekal.",
   "Remember where it came from": "Ingat dari mana asalnya",
   "Set up output": "Sediakan output",
   "Interface size": "Saiz antara muka",
@@ -5803,5 +5801,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versi 2.14.0 menyimpan fail yang rosak dan berderak. Jika anda menyimpan atas bunyi dengannya, pulihkan fail lama daripada Tong Kitar Semula dan simpan suntingan itu semula.",
   "Windows' file window opens again instead of freezing the app.": "Tetingkap fail Windows terbuka semula dan tidak lagi membekukan aplikasi.",
   "Press a sound again to stop it": "Tekan bunyi sekali lagi untuk menghentikannya",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Berfungsi dengan pad dan hotkey. Bunyi yang ditetapkan kepada Bertindih atau Beratur dalam Edit bunyi kekal begitu."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Berfungsi dengan pad dan hotkey. Bunyi yang ditetapkan kepada Bertindih atau Beratur dalam Edit bunyi kekal begitu.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Padam asal “{name}”?\n\nPautan, saluran dan butiran lain dipadam, daripada fail bunyi juga. Bunyi kekal.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan pautan, saluran, tarikh muat naik, panjang dan tontonan setiap muat turun (daripada muat turun itu sendiri, tiada apa-apa tambahan diambil), juga di dalam fail bunyi itu sendiri: sesiapa yang anda hantar fail itu boleh melihatnya. Klik kanan bunyi untuk membuka atau menyalin pautan. Dimatikan: muat turun baharu tidak menyimpan apa-apa dan menu menyembunyikannya; yang sudah disimpan kekal.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Maklumat masih ada dalam “{name}”: failnya tidak dapat diubah. Tutup program yang menggunakannya dan cuba lagi."
 }

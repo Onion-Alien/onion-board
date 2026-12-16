@@ -163,9 +163,10 @@ class PrivacyPage(Page):
         self.dlg._data_widgets["keep_source"] = self._option(
             cv, _("Remember where it came from"),
             _("Keeps each download's link, channel, upload date, length and views (from the "
-              "download itself, nothing extra is fetched), in a text file next to the sound "
-              "too. Right-click the sound to open or copy the link. Off: new downloads keep "
-              "none of it and the menu hides it; what's already saved stays."),
+              "download itself, nothing extra is fetched), inside the sound file too: anyone "
+              "you send the file to can see them. Right-click the sound to open or copy the "
+              "link. Off: new downloads keep none of it and the menu hides it; what's "
+              "already saved stays."),
             q.keep_source, lambda b: self._data_set(keep_source=b))
 
         v.addWidget(card)

@@ -207,8 +207,9 @@ def _move_in(p: Path, data: dict, wait_s: float = 0.5) -> None:
     """Move a library file into the bin, kept there in its library folder
     ("YouTube/Song.flac"), and have the entry's `data` name it there."""
     sub = p.parent.relative_to(library.SOUNDS_DIR)
-    data["file"] = _move(p, folder() / sub, wait_s).relative_to(folder()).as_posix()
-    sourceinfo.remove(p)   # only a copy of meta.source: written again on take()
+    to = _move(p, folder() / sub, wait_s)
+    data["file"] = to.relative_to(folder()).as_posix()
+    sourceinfo.move_sidecar(p, to, data.get("source") or {})   # (an older version's)
 
 
 def _waits(item: Item) -> Path | None:
@@ -422,7 +423,6 @@ def _take_files(item: Item) -> bool:
                 return False   # back into its library folder
             moved = _move(f, library.SOUNDS_DIR / f.parent.relative_to(folder()))
             d["file"] = str(moved)
-            sourceinfo.write(moved, sourceinfo.clean(d.get("source")))
         img = _in_bin(d.get("image", ""))
         if img is not None and img.parent == folder():
             d["image"] = str(_move(img, library.THUMBS_DIR)) if img.exists() else ""
@@ -434,6 +434,8 @@ def _take_files(item: Item) -> bool:
             except OSError:   # then the entry follows the audio where it is now
                 item.data["file"] = str(moved)
         return False
+    if f is not None and moved is not None:
+        sourceinfo.move_sidecar(f, moved, d.get("source") or {})
     item.data = d
     return True
 
@@ -466,7 +468,10 @@ def adopt(src: Path) -> bool:
                     name = it.data.get(k, "")
                     if name and not Path(name).is_absolute() and (src / name).exists():
                         to = folder() / Path(name).parent
-                        it.data[k] = _move(src / name, to).relative_to(folder()).as_posix()
+                        now = _move(src / name, to)
+                        it.data[k] = now.relative_to(folder()).as_posix()
+                        if k == "file":
+                            sourceinfo.move_sidecar(src / name, now, it.data.get("source") or {})
             except OSError:
                 log.warning("couldn't bring %s back into the bin", it.name, exc_info=True)
                 whole = False
@@ -570,8 +575,8 @@ def _destroy(item: Item) -> None:
             stream.shut_file(str(f))
             if not (library.USE_RECYCLE_BIN and library.recycle(f)):
                 f.unlink(missing_ok=True)
-        if waits:
-            sourceinfo.remove(waits)
+        if f is not None and (waits or _ours(f)):
+            sourceinfo.remove(f, item.data.get("source") or {})
         if img is not None and img.parent == folder():
             img.unlink(missing_ok=True)
     except OSError:

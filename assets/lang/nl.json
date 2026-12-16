@@ -2583,8 +2583,6 @@
   "Playback": "Afspelen",
   "From a file (you can also drop a picture on the pad)": "Uit een bestand (je kunt ook een afbeelding op de pad slepen)",
   "Delete info": "Info verwijderen",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Verwijderen waar ‘{name}’ vandaan komt?\n\nDe link, het kanaal en andere details en hun tekstbestand worden verwijderd. Het geluid blijft.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Bewaart van elke download de link, het kanaal, de uploaddatum, de lengte en de weergaven (uit de download zelf, er wordt niets extra opgehaald), ook in een tekstbestand naast het geluid. Klik met rechts op het geluid om de link te openen of te kopiëren. Uit: nieuwe downloads bewaren hier niets van en het menu verbergt het; wat al bewaard is, blijft.",
   "Remember where it came from": "Onthouden waar het vandaan komt",
   "Set up output": "Uitvoer instellen",
   "Interface size": "Grootte van de interface",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versie 2.14.0 sloeg beschadigde, krakende bestanden op. Heb je daarmee een geluid overschreven, zet dan het oude bestand terug uit de Prullenbak en sla de bewerking opnieuw op.",
   "Windows' file window opens again instead of freezing the app.": "Het bestandsvenster van Windows gaat weer open in plaats van de app te laten vastlopen.",
   "Press a sound again to stop it": "Druk nog eens op een geluid om het te stoppen",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Werkt met pads en sneltoetsen. Geluiden die in Geluid bewerken op Overlappen of Wachtrij staan, blijven dat doen."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Werkt met pads en sneltoetsen. Geluiden die in Geluid bewerken op Overlappen of Wachtrij staan, blijven dat doen.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Verwijderen waar ‘{name}’ vandaan komt?\n\nDe link, het kanaal en andere details worden verwijderd, ook uit het geluidsbestand. Het geluid blijft.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Bewaart van elke download de link, het kanaal, de uploaddatum, de lengte en de weergaven (uit de download zelf, er wordt niets extra opgehaald), ook in het geluidsbestand zelf: iedereen naar wie je het bestand stuurt, kan ze zien. Klik met rechts op het geluid om de link te openen of te kopiëren. Uit: nieuwe downloads bewaren hier niets van en het menu verbergt het; wat al bewaard is, blijft.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "De info staat nog in ‘{name}’: het bestand kon niet worden aangepast. Sluit programma's die het gebruiken en probeer het opnieuw."
 }

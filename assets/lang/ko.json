@@ -2559,8 +2559,6 @@
   "Playback": "재생",
   "From a file (you can also drop a picture on the pad)": "파일에서(패드에 이미지를 끌어다 놓아도 됩니다)",
   "Delete info": "정보 삭제",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "“{name}”의 출처를 삭제하시겠습니까?\n\n링크, 채널 및 기타 정보와 텍스트 파일이 삭제됩니다. 사운드는 그대로입니다.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "다운로드마다 링크, 채널, 업로드 날짜, 길이, 조회수를 저장합니다(다운로드 자체에서 가져오며 따로 더 가져오지 않습니다). 사운드 옆 텍스트 파일에도 저장합니다. 사운드를 우클릭하면 링크를 열거나 복사할 수 있습니다. 끔: 새 다운로드는 아무것도 저장하지 않고 메뉴에서도 숨깁니다. 이미 저장된 것은 그대로입니다.",
   "Remember where it came from": "출처 기억하기",
   "Set up output": "출력 설정",
   "Interface size": "인터페이스 크기",
@@ -5803,5 +5801,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "2.14.0 버전은 손상되어 지직거리는 파일을 저장했어요. 그 버전으로 사운드를 덮어썼다면 휴지통에서 이전 파일을 복원하고 편집을 다시 저장하세요.",
   "Windows' file window opens again instead of freezing the app.": "Windows 파일 창이 앱을 멈추게 하지 않고 다시 열려요.",
   "Press a sound again to stop it": "사운드를 다시 누르면 멈추기",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "패드와 단축키 모두에서 작동합니다. 사운드 편집에서 겹치기나 대기열로 설정한 사운드는 그대로입니다."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "패드와 단축키 모두에서 작동합니다. 사운드 편집에서 겹치기나 대기열로 설정한 사운드는 그대로입니다.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "“{name}”의 출처를 삭제하시겠습니까?\n\n링크, 채널 및 기타 정보가 사운드 파일에서도 삭제됩니다. 사운드는 그대로입니다.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "다운로드마다 링크, 채널, 업로드 날짜, 길이, 조회수를 저장합니다(다운로드 자체에서 가져오며 따로 더 가져오지 않습니다). 사운드 파일 안에도 저장하므로 파일을 받은 사람은 누구나 볼 수 있습니다. 사운드를 우클릭하면 링크를 열거나 복사할 수 있습니다. 끔: 새 다운로드는 아무것도 저장하지 않고 메뉴에서도 숨깁니다. 이미 저장된 것은 그대로입니다.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "“{name}”에 정보가 아직 남아 있습니다. 파일을 변경할 수 없습니다. 파일을 사용 중인 프로그램을 닫고 다시 시도하세요."
 }
