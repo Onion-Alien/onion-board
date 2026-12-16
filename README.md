@@ -29,7 +29,7 @@ The optional anonymous usage count is separate.
 
 <!-- release -->
 Version **2.14.1** · Windows 10 / 11 · free, no account, no ads, anonymous usage count you can switch off ·
-[VirusTotal: 65 of 65 clean](https://www.virustotal.com/gui/file/1da00585d41145fb00888856db4751624b73fa609df5377b7069793a99bffeb5) ·
+[VirusTotal: 65 of 65 clean](https://www.virustotal.com/gui/file/b4746cffa9b0f7fd22a19eba679c5947411717f220c2aafdd2350b9f88bdae64) ·
 [what's new](CHANGELOG.md)
 <!-- /release -->
 
