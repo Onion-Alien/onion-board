@@ -2,6 +2,7 @@
 unbuilt until a card's Clip editor is opened, opening it listens (and closing it
 stops), and the waveform's mouse and keys pick, play, cut up and save a bit."""
 import json
+import time
 
 import numpy as np
 import pytest
@@ -674,16 +675,17 @@ def test_preview_and_copy_refresh_activity(tab, qapp):
     saved(tab, qapp)
     sh = tab.shelf
     c = sh.shelf.clips[0]
-    c.last_used = 1
+    old = time.time() - 60   # not 1970: the tidy-up on its worker removes clips that old
+    c.last_used = old
     sh.toggle_play()
-    assert c.last_used > 1
+    assert c.last_used > old
     sh.stop()
-    c.last_used = 1
+    c.last_used = old
     sh.copy_picked()
-    assert c.last_used > 1
-    c.last_used = 1
+    assert c.last_used > old
+    c.last_used = old
     sh.add_picked()
-    assert c.last_used > 1
+    assert c.last_used > old
 
 
 def test_saved_clips_fold_to_header_and_restore_search_and_height(tab, qapp):
