@@ -297,10 +297,10 @@ def test_strong_starts_one_plugin_at_a_time(nat, ring, monkeypatch):  # noqa: F8
     slow = fake._desc.instantiate = type(fake._f_inst)(instantiate)
     descriptor = ctypes.CFUNCTYPE(ctypes.POINTER(deepfilter._Descriptor),
                                   ctypes.c_ulong)(fake.addr)
-    monkeypatch.setattr(deepfilter, "_load_lib",
-                        lambda: types.SimpleNamespace(ladspa_descriptor=descriptor))
+    monkeypatch.setattr(deepfilter, "_load_own",
+                        lambda use: types.SimpleNamespace(ladspa_descriptor=descriptor))
     monkeypatch.setattr(nativeengine, "get", lambda: nat)
-    ours = [threading.Thread(target=deepfilter._Plugin) for _ in range(2)]
+    ours = [threading.Thread(target=deepfilter._Plugin, args=(use,)) for use in deepfilter.USES]
     assert nat.mic_deepfilter(fake.addr)
     nat.mic_flags(True, False, None)
     nat.mic_clean(True, 3, 1.0)

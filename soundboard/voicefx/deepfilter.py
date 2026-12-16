@@ -12,6 +12,10 @@ too far behind (it panics). So the audio thread never calls it: `Stream` hands t
 to a thread of ours that does, and takes back what's ready, and that thread stops
 calling it long before the plugin would give up (`_Plugin.run`). One plugin is made
 per use ("live", "clip") and kept for the run: closing one leaves its worker behind.
+Plugins of one loaded DLL share parts of the model with counts that aren't thread-safe:
+two at work at once end the app (heap corruption, an access violation or an illegal
+instruction, seconds or hours in). So each use loads a copy of the DLL of its own
+(`_load_own`) and the native mic pump has the downloaded file: one plugin per copy, ever.
 Windows' 1 ms timer is asked for while one runs (the plugin's waits are 2 ms; at the
 default 15.6 ms it fell behind).
 """
@@ -20,6 +24,8 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import logging
+import os
+import shutil
 import sys
 import threading
 import time
@@ -44,6 +50,7 @@ SHA256 = "f97e34275eb884b6076a96d261683d2a43c6b2d97ddf9e346bc06f7c8057eb04"
 SIZE = 50671104
 MAX_SIZE = 64 << 20
 NAME = "deep_filter.dll"
+USES = ("live", "clip")   # Python's plugins, each with its own copy of the DLL (_load_own)
 FEATURE = "addons"   # its switch in Settings > Privacy & security, as other add-ons'
 
 RATE = 48000
@@ -69,6 +76,11 @@ def path() -> Path:
     return folder() / NAME
 
 
+def _copy_path(use: str) -> Path:
+    """`use`'s own copy of the DLL (_load_own), next to the download."""
+    return folder() / f"deep_filter-{use}.dll"
+
+
 def downloaded() -> bool:
     """Strong's download is on this PC (and wasn't removed this run)."""
     return path().is_file()
@@ -85,15 +97,15 @@ def download(progress: Callable[[int, int], object] | None = None,
 
 
 def remove() -> None:
-    """Delete the download. Loaded this run, Windows keeps the file open: it's moved
-    aside and deleted on the next download. Raises OSError."""
-    p = path()
-    if not p.exists():
-        return
-    try:
-        p.unlink()
-    except PermissionError:
-        p.rename(p.with_name(f"{NAME}.old-{uuid.uuid4().hex[:8]}"))
+    """Delete the download and its copies. Loaded this run, Windows keeps the file open:
+    it's moved aside and deleted on the next download. Raises OSError."""
+    for p in (path(), *(_copy_path(use) for use in USES)):
+        if not p.exists():
+            continue
+        try:
+            p.unlink()
+        except PermissionError:
+            p.rename(p.with_name(f"{NAME}.old-{uuid.uuid4().hex[:8]}"))
 
 
 def _sweep():
@@ -139,7 +151,9 @@ class _Descriptor(ctypes.Structure):
 _lock = threading.Lock()
 _plugins: dict[str, _Plugin] = {}
 _lib: ctypes.CDLL | None = None
-_lib_lock = threading.Lock()   # (plugin() holds _lock while it loads)
+_own_libs: dict[str, ctypes.CDLL] = {}   # by use: its own copy of the DLL (_load_own)
+_lib_lock = threading.Lock()
+_make_lock = threading.Lock()   # plugin(): one is made per use, whoever asks at once
 _start_lock = threading.Lock()   # one plugin starts at a time (_one_start)
 _load_failed = False   # descriptor_addr: the DLL wouldn't load (said once)
 _timer_users = 0
@@ -178,23 +192,67 @@ def _cpu_supported() -> bool:
         return True
 
 
+def _open(p: Path) -> ctypes.CDLL:
+    lib = ctypes.CDLL(str(p))
+    lib.ladspa_descriptor.restype = ctypes.POINTER(_Descriptor)
+    lib.ladspa_descriptor.argtypes = [_ul]
+    return lib
+
+
+def _check_cpu():
+    if not _cpu_supported():
+        log.info("DeepFilterNet needs AVX2, which this CPU doesn't have")
+        raise RuntimeError(_("it didn't start"))   # (said on the card)
+
+
 def _load_lib() -> ctypes.CDLL:
-    """deep_filter.dll, loaded once (kept for the process). Raises RuntimeError or
-    OSError."""
+    """deep_filter.dll, loaded once (kept for the process): the native mic pump's. Raises
+    RuntimeError or OSError."""
     global _lib
     with _lib_lock:
         if _lib is None:
-            if not _cpu_supported():
-                log.info("DeepFilterNet needs AVX2, which this CPU doesn't have")
-                raise RuntimeError(_("it didn't start"))   # (said on the card)
+            _check_cpu()
             p = path()
             if not p.is_file():
                 raise RuntimeError(_("Strong isn't downloaded"))
-            lib = ctypes.CDLL(str(p))
-            lib.ladspa_descriptor.restype = ctypes.POINTER(_Descriptor)
-            lib.ladspa_descriptor.argtypes = [_ul]
-            _lib = lib
+            _lib = _open(p)
         return _lib
+
+
+def _load_own(use: str) -> ctypes.CDLL:
+    """The DLL for `use`'s plugin alone, loaded once from a copy of its own: the model's
+    shared counts (the module's docstring) are per loaded DLL, and Windows loads a file
+    once however often it's asked, a hard link to it too. Raises RuntimeError or OSError."""
+    with _lib_lock:
+        lib = _own_libs.get(use)
+        if lib is None:
+            _check_cpu()
+            src, p = path(), _copy_path(use)
+            if not src.is_file():
+                raise RuntimeError(_("Strong isn't downloaded"))
+            try:
+                _copy(src, p)
+            except OSError as ex:
+                log.warning("DeepFilterNet's copy for %s wasn't made: %s", use, ex)
+                raise RuntimeError(_("it didn't start")) from ex
+            lib = _own_libs[use] = _open(p)
+        return lib
+
+
+def _copy(src: Path, dest: Path):
+    """`dest` is a whole copy of `src` (kept from an earlier run while it still is one)."""
+    a = src.stat()
+    if dest.is_file():
+        b = dest.stat()
+        if b.st_size == a.st_size and abs(b.st_mtime - a.st_mtime) < 3:   # (FAT: 2 s steps)
+            return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f"{NAME}.old-{uuid.uuid4().hex[:8]}")   # (half made: _sweep's)
+    try:
+        shutil.copy2(src, tmp)
+        os.replace(tmp, dest)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 _ahead: threading.Thread | None = None   # load_ahead's thread while it loads
@@ -263,10 +321,10 @@ def error_text(code: int) -> str:
 
 @contextlib.contextmanager
 def _one_start() -> Iterator[None]:
-    """Held while a plugin starts. deep_filter.dll isn't safe with two starting at once, on
-    any thread: an access violation or an abort, which ends the app. With Strong on, that
-    was every launch's race: this module's and the native mic pump's own (which takes the
-    engine's side of the lock)."""
+    """Held while a plugin starts, so this module's and the native mic pump's own (which
+    takes the engine's side of the lock) don't load their models at the same moment. What
+    keeps two plugins from ending the app is a DLL each (_load_own): the model is still
+    being copied, on the plugin's own thread, after its start has returned."""
     from soundboard.audio import nativeengine
     engine = nativeengine.get()
     with _start_lock, engine.deepfilter_starting() if engine else contextlib.nullcontext():
@@ -277,8 +335,8 @@ class _Plugin:
     """One DeepFilterNet (mono) at 48 kHz. `run` is called by one thread at a time
     (`lock`). `broken` says why it can't be used any more, for good."""
 
-    def __init__(self):
-        lib = _load_lib()
+    def __init__(self, use: str):
+        lib = _load_own(use)
         with _one_start():
             self._start(lib)
         self.lock = threading.Lock()
@@ -341,12 +399,10 @@ class _Plugin:
 def plugin(use: str) -> _Plugin:
     """The plugin for `use` ("live", "clip"), made the first time (~0.4 s). Raises
     RuntimeError (or OSError when the DLL won't load)."""
-    with _lock:
+    with _make_lock:   # (two made in one DLL would end the app, the spare one too)
         p = _plugins.get(use)
-    if p is None:
-        p = _Plugin()
-        with _lock:
-            p = _plugins.setdefault(use, p)
+        if p is None:
+            p = _plugins[use] = _Plugin(use)
     if p.broken:
         raise RuntimeError(p.broken)
     return p
