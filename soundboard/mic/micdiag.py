@@ -26,7 +26,8 @@ from collections import deque
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
-from soundboard.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, FX, MODES_KEY,
+from soundboard.mic.micbase import (CAPTURE_KEY, CLSID, DISABLE_SYSFX, EFFECT_SET,
+                                    EFFECT_SET_NOW, FX, MODES_KEY, OWN_EFFECTS, VOICE_CLARITY,
                                     _CREATE_NO_WINDOW, bundled_dll, data_dir, install_dir,
                                     ring_path)
 from soundboard.win import systools
@@ -308,6 +309,10 @@ def device_lines(guid: str) -> list[str]:
     name = props.get("{b3f8fa53-0004-438e-9003-51a46e139bfc},6", "")
     desc = props.get("{a45c254e-df1c-4efd-8020-67d146a850e0},2", "")
     lines = [f"mic {guid}: {desc} ({name}), DeviceState {state}"]
+    effects = {OWN_EFFECTS: "Device Default Effects", VOICE_CLARITY: "Voice Clarity"}
+    chosen = str(props.get(EFFECT_SET, ""))
+    lines.append(f"  audio enhancements: {effects.get(chosen.upper(), chosen) or 'not chosen'}, "
+                 f"in use: {_shown(props.get(EFFECT_SET_NOW, '?'))}")
     instance = str(props.get("{b3f8fa53-0004-438e-9003-51a46e139bfc},2", ""))
     instance = re.sub(r"^\{[^}]*\}\.", "", instance)
     if not instance:
@@ -871,6 +876,8 @@ def findings(guids: Sequence[str], code: int | None = None) -> list[str]:
         body += [f"  {x}" for x in fx_lines(values)]
         if enhancements_off(values):
             causes.append("enhancements-off")
+        if _voice_clarity_on(g):   # (Windows then runs none of the mic's own effects)
+            causes.append("voice-clarity-on")
         if not ours_in(values) and not _run_by_eapo(g):
             causes.append("settings-lost")
             if any("equalizerapo" in _effect_name(c).lower().replace(" ", "")
@@ -890,6 +897,11 @@ def findings(guids: Sequence[str], code: int | None = None) -> list[str]:
         causes = ["mic-wont-open-with-effect", *(c for c in causes if c not in _UNDONE)]
     causes = list(dict.fromkeys(causes)) or ["nothing-found"]
     return ["=== why", f"verdict: {' '.join(causes)}", *body]
+
+
+def _voice_clarity_on(guid: str) -> bool:
+    from soundboard.mic import micstate
+    return micstate.voice_clarity_on(guid)
 
 
 def _run_by_eapo(guid: str) -> bool:
