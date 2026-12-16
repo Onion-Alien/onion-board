@@ -502,6 +502,29 @@ def test_save_over_the_original_puts_an_mp3_in_its_place(window, qapp, monkeypat
     assert Config.from_raw(window.cfg.to_raw()).sounds[0].file == str(mp3)
 
 
+def test_edit_sound_says_what_saving_does_to_the_file(window):
+    """It said "Your file stays whole" with Save over the original on too. Changed in
+    Settings while the window is open: it follows."""
+    cfg = window.cfg
+    d = window.editctl.edit("s0", "trim")
+    hint = d.effects.trim_kept
+    assert "stays whole" in hint.text()
+    window.setctl.open_settings("storage")
+    s = window.setctl._settings_dlg
+    s.save_edits_on_disk.setChecked(True)
+    assert "stays whole" in hint.text()   # (a copy beside it)
+    s.save_edits_over_original.setChecked(True)
+    assert "Saving replaces your file" in hint.text() and "stays whole" not in hint.text()
+    s.save_edits_on_disk.setChecked(False)
+    assert cfg.save_edits_over_original and "stays whole" in hint.text()
+    s.save_edits_on_disk.setChecked(True)
+    d.reject()
+    assert "Saving replaces" in window.editctl.edit("s0").effects.trim_kept.text()
+    window.editctl._editors["s0"].reject()
+    window.meta("s1").file = window.meta("s0").file   # two pads, one file: it gets a copy
+    assert "stays whole" in window.editctl.edit("s0").effects.trim_kept.text()
+
+
 def test_save_over_the_original_takes_a_sound_trimmed_before_it_was_on(window, qapp, monkeypatch):
     """A pad trimmed earlier (the FX tag on it): the option turned on since, then Save
     with nothing else changed puts its trim into the file too."""

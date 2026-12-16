@@ -214,6 +214,7 @@ class EditControl(Controller):
         else:
             d = self._new_editor(m, tab)
         self._editors[sid] = d
+        self.show_saves_over()
         mw.cachectl.wake(sid)   # asleep (Release RAM): in before Preview is pressed
         self._layer_to(d)
         d._remember()   # (Undo's first step has Live controls as they are now)
@@ -252,6 +253,7 @@ class EditControl(Controller):
         d.load(m)
         usage.used("edit-followed")
         self._editors[sid] = d
+        self.show_saves_over()
         self._layer_to(d)
         d._remember()   # (Undo's first step has Live controls as they are now)
         self._show_playing()
@@ -1173,6 +1175,14 @@ class EditControl(Controller):
         cfg = self.mw.cfg
         return (cfg.save_edits_on_disk and cfg.save_edits_over_original
                 and not self._file_shared(m))
+
+    def show_saves_over(self):
+        """Each open Edit sound window says what Save does to its file (one opened, or
+        Settings > Storage changed)."""
+        for sid, d in self._editors.items():
+            m = self.mw.meta(sid)
+            if m is not None and qt_valid(d):
+                d.effects.show_saves_over(self._saves_over(m))
 
     def _file_shared(self, m: SoundMeta) -> bool:
         key = os.path.normcase(m.file)

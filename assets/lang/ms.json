@@ -5797,5 +5797,6 @@
   "Settings are easier to get around": "Tetapan lebih mudah diterokai",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Bunyi yang anda temui dalam carian ada butang Pratonton: hanya anda yang mendengarnya, sebelum bunyi dimainkan atau ditambah.",
   "No sound from your mic": "Tiada bunyi daripada mikrofon anda",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” tidak ditimpa: audio lamanya masih digunakan. Tunggu sebentar, kemudian tekan Simpan dalam Edit bunyi sekali lagi. Suntingan anda masih dimainkan."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” tidak ditimpa: audio lamanya masih digunakan. Tunggu sebentar, kemudian tekan Simpan dalam Edit bunyi sekali lagi. Suntingan anda masih dimainkan.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Menyimpan akan menggantikan fail anda dengan bahagian di antara pemegang, sebagai MP3. Fail lama pergi ke Tong Kitar Semula."
 }

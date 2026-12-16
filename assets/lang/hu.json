@@ -5914,5 +5914,6 @@
   "Settings are easier to get around": "Könnyebb eligazodni a beállításokban",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "A keresésben talált hangoknál van Előnézet gomb: csak te hallod, mielőtt lejátszod vagy hozzáadod a hangot.",
   "No sound from your mic": "Nem jön hang a mikrofonodból",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "A(z) „{name}” nem lett felülírva: a régi hangja még használatban van. Várj egy kicsit, majd nyomd meg újra a Mentés gombot a Hang szerkesztése ablakban. A szerkesztésed továbbra is szól."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "A(z) „{name}” nem lett felülírva: a régi hangja még használatban van. Várj egy kicsit, majd nyomd meg újra a Mentés gombot a Hang szerkesztése ablakban. A szerkesztésed továbbra is szól.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "A mentés a fájlodat a fogantyúk közötti részre cseréli, MP3-ként. A régi fájl a Lomtárba kerül."
 }

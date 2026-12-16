@@ -5797,5 +5797,6 @@
   "Settings are easier to get around": "设置更容易找",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "搜索到的音效现在有“试听”按钮：在播放或添加之前，只有你自己能听到。",
   "No sound from your mic": "你的麦克风没有声音",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "未能覆盖“{name}”：它的旧音频还在使用中。请稍等片刻，然后在“编辑音效”里再按一次“保存”。你的编辑仍可播放。"
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "未能覆盖“{name}”：它的旧音频还在使用中。请稍等片刻，然后在“编辑音效”里再按一次“保存”。你的编辑仍可播放。",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "保存会用两个手柄之间的部分替换你的文件，格式为 MP3。旧文件会移到回收站。"
 }

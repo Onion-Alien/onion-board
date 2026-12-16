@@ -6031,5 +6031,6 @@
   "Settings are easier to get around": "V nastavení se lépe vyznáš",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Zvuky, které najdeš v hledání, mají tlačítko Náhled: slyšíš je jen ty, než zvuk přehraješ nebo přidáš.",
   "No sound from your mic": "Z tvého mikrofonu nejde zvuk",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ se nepřepsal: jeho starý zvuk se ještě používá. Chvilku počkej a pak znovu stiskni Uložit v Upravit zvuk. Tvoje úprava pořád hraje."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ se nepřepsal: jeho starý zvuk se ještě používá. Chvilku počkej a pak znovu stiskni Uložit v Upravit zvuk. Tvoje úprava pořád hraje.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Uložení nahradí tvůj soubor částí mezi úchyty jako MP3. Starý soubor jde do Koše."
 }

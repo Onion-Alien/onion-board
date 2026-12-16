@@ -6031,5 +6031,6 @@
   "Settings are easier to get around": "Łatwiej poruszać się po ustawieniach",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Dźwięki znalezione w wyszukiwaniu mają przycisk Odsłuch: słyszysz je tylko ty, zanim odtworzysz lub dodasz dźwięk.",
   "No sound from your mic": "Brak dźwięku z twojego mikrofonu",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "Nie zapisano na „{name}”: jego stary dźwięk jest jeszcze w użyciu. Poczekaj chwilę i jeszcze raz naciśnij Zapisz w Edytuj dźwięk. Twoja edycja nadal gra."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "Nie zapisano na „{name}”: jego stary dźwięk jest jeszcze w użyciu. Poczekaj chwilę i jeszcze raz naciśnij Zapisz w Edytuj dźwięk. Twoja edycja nadal gra.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Zapisanie zastępuje twój plik częścią między uchwytami, jako MP3. Stary plik trafia do Kosza."
 }

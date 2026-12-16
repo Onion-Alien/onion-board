@@ -5914,5 +5914,6 @@
   "Settings are easier to get around": "Einstellungen sind übersichtlicher",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Sounds aus der Suche haben einen Vorschau-Knopf: Nur du hörst sie, bevor du den Sound abspielst oder hinzufügst.",
   "No sound from your mic": "Kein Ton von deinem Mikro",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ wurde nicht überschrieben: Das alte Audio wird noch benutzt. Warte einen Moment und drück dann in Sound bearbeiten noch mal auf Speichern. Deine Bearbeitung spielt weiterhin."
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ wurde nicht überschrieben: Das alte Audio wird noch benutzt. Warte einen Moment und drück dann in Sound bearbeiten noch mal auf Speichern. Deine Bearbeitung spielt weiterhin.",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Beim Speichern wird deine Datei durch den Teil zwischen den Griffen als MP3 ersetzt. Die alte Datei kommt in den Papierkorb."
 }

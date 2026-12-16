@@ -5914,5 +5914,6 @@
   "Settings are easier to get around": "सेटिंग्स में चीज़ें ढूँढना आसान",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "सर्च में मिले साउंड पर प्रीव्यू बटन है: साउंड चलाने या जोड़ने से पहले उसे सिर्फ़ आप सुनते हैं।",
   "No sound from your mic": "आपके माइक से कोई आवाज़ नहीं",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” पर सेव नहीं हुआ: इसका पुराना ऑडियो अभी इस्तेमाल हो रहा है। थोड़ा रुकें, फिर साउंड एडिट करें में दोबारा सेव करें दबाएँ। आपका एडिट अब भी चलता है।"
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” पर सेव नहीं हुआ: इसका पुराना ऑडियो अभी इस्तेमाल हो रहा है। थोड़ा रुकें, फिर साउंड एडिट करें में दोबारा सेव करें दबाएँ। आपका एडिट अब भी चलता है।",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "सेव करने पर आपकी फ़ाइल की जगह हैंडल के बीच का हिस्सा MP3 के रूप में आ जाता है। पुरानी फ़ाइल रीसायकल बिन में चली जाती है।"
 }

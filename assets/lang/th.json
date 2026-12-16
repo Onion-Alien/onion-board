@@ -5797,5 +5797,6 @@
   "Settings are easier to get around": "หาสิ่งต่าง ๆ ในการตั้งค่าได้ง่ายขึ้น",
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "เสียงที่คุณเจอในการค้นหามีปุ่มฟังตัวอย่าง: มีแค่คุณที่ได้ยิน ก่อนจะเล่นหรือเพิ่มเสียงนั้น",
   "No sound from your mic": "ไม่มีเสียงจากไมค์ของคุณ",
-  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "ไม่ได้บันทึกทับ “{name}”: เสียงเดิมยังถูกใช้งานอยู่ รอสักครู่ แล้วกดบันทึกในแก้ไขเสียงอีกครั้ง เสียงที่คุณแก้ไขยังเล่นได้อยู่"
+  "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "ไม่ได้บันทึกทับ “{name}”: เสียงเดิมยังถูกใช้งานอยู่ รอสักครู่ แล้วกดบันทึกในแก้ไขเสียงอีกครั้ง เสียงที่คุณแก้ไขยังเล่นได้อยู่",
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "เมื่อบันทึก ไฟล์ของคุณจะถูกแทนที่ด้วยส่วนที่อยู่ระหว่างที่จับ เป็น MP3 ไฟล์เก่าจะไปอยู่ในถังรีไซเคิล"
 }
