@@ -2596,8 +2596,6 @@
   "Playback": "Oynatma",
   "From a file (you can also drop a picture on the pad)": "Dosyadan (bir resmi pad'in üzerine de bırakabilirsiniz)",
   "Delete info": "Bilgiyi sil",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "“{name}” sesinin nereden geldiği silinsin mi?\n\nBağlantısı, kanalı, diğer ayrıntıları ve bunların metin dosyası silinir. Ses kalır.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Her indirmenin bağlantısını, kanalını, yükleme tarihini, süresini ve görüntülenmesini saklar (indirmenin kendisinden; fazladan bir şey getirilmez), sesin yanındaki bir metin dosyasında da. Bağlantıyı açmak ya da kopyalamak için sese sağ tıklayın. Kapalı: yeni indirmeler bunların hiçbirini saklamaz ve menü onları gizler; zaten kaydedilenler kalır.",
   "Remember where it came from": "Nereden geldiğini hatırla",
   "Set up output": "Çıkışı ayarla",
   "Interface size": "Arayüz boyutu",
@@ -5992,5 +5990,8 @@
   "Weekends": "Hafta sonu",
   "min": "dk",
   "“{name}” stopped. Check your audio device in Setup.": "“{name}” durdu. Kurulum'da ses cihazınızı kontrol edin.",
-  "“{name}” stopped. No sounds available.": "“{name}” durdu. Kullanılabilir ses yok."
+  "“{name}” stopped. No sounds available.": "“{name}” durdu. Kullanılabilir ses yok.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "“{name}” sesinin nereden geldiği silinsin mi?\n\nBağlantısı, kanalı ve diğer ayrıntıları ses dosyasından da silinir. Ses kalır.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Her indirmenin bağlantısını, kanalını, yükleme tarihini, süresini ve görüntülenmesini saklar (indirmenin kendisinden; fazladan bir şey getirilmez), ses dosyasının içinde de: dosyayı gönderdiğiniz herkes bunları görebilir. Bağlantıyı açmak ya da kopyalamak için sese sağ tıklayın. Kapalı: yeni indirmeler bunların hiçbirini saklamaz ve menü onları gizler; zaten kaydedilenler kalır.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Bilgiler hâlâ “{name}” içinde: dosyası değiştirilemedi. Dosyayı kullanan programları kapatıp yeniden deneyin."
 }

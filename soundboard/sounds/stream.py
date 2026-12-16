@@ -41,6 +41,8 @@ import numpy as np
 import soundfile as sf
 import soxr
 
+from soundboard.sounds.sfread import SoundReader
+
 log = logging.getLogger(__name__)
 
 SR = 48000
@@ -220,7 +222,7 @@ class _Reader:
 
     def __init__(self, plan: _Plan):
         self.plan = plan
-        self._f: sf.SoundFile | None = None
+        self._f: SoundReader | None = None
         self.indexed = False   # (index: its MP3 read through once)
         self.shut = False      # (shut_file: the file is being changed, never open it again)
 
@@ -231,11 +233,11 @@ class _Reader:
             with contextlib.suppress(Exception):
                 f.close()
 
-    def _file(self) -> sf.SoundFile:
+    def _file(self) -> SoundReader:
         if self.shut:
             raise OSError(errno.EBUSY, "its file is being changed", self.plan.path)
         if self._f is None:
-            self._f = sf.SoundFile(self.plan.path)
+            self._f = SoundReader(self.plan.path)
         return self._f
 
     def index(self) -> None:

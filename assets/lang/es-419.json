@@ -2583,8 +2583,6 @@
   "Playback": "Reproducción",
   "From a file (you can also drop a picture on the pad)": "Desde un archivo (también puedes soltar una imagen sobre el pad)",
   "Delete info": "Borrar información",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "¿Borrar de dónde viene “{name}”?\n\nSe borran su enlace, canal y demás detalles, y su archivo de texto. El sonido se queda.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Guarda el enlace, canal, fecha de subida, duración y vistas de cada descarga (de la propia descarga, no se pide nada extra), también en un archivo de texto junto al sonido. Haz clic derecho en el sonido para abrir o copiar el enlace. Desactivado: las descargas nuevas no guardan nada de esto y el menú lo oculta; lo ya guardado se queda.",
   "Remember where it came from": "Recordar de dónde viene",
   "Set up output": "Configurar salida",
   "Interface size": "Tamaño de la interfaz",
@@ -5992,5 +5990,8 @@
   "Weekends": "Fines de semana",
   "min": "min",
   "“{name}” stopped. Check your audio device in Setup.": "Se detuvo «{name}». Revisa el dispositivo de audio en Configurar.",
-  "“{name}” stopped. No sounds available.": "Se detuvo «{name}». No hay sonidos disponibles."
+  "“{name}” stopped. No sounds available.": "Se detuvo «{name}». No hay sonidos disponibles.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "¿Borrar de dónde viene “{name}”?\n\nSe borran su enlace, canal y demás detalles, también del archivo de sonido. El sonido se queda.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Guarda el enlace, canal, fecha de subida, duración y vistas de cada descarga (de la propia descarga, no se pide nada extra), también dentro del archivo de sonido: cualquiera a quien le envíes el archivo puede verlos. Haz clic derecho en el sonido para abrir o copiar el enlace. Desactivado: las descargas nuevas no guardan nada de esto y el menú lo oculta; lo ya guardado se queda.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "La información sigue en “{name}”: no se pudo cambiar su archivo. Cierra los programas que lo usen e inténtalo de nuevo."
 }

@@ -2652,8 +2652,6 @@
   "Playback": "Přehrávání",
   "From a file (you can also drop a picture on the pad)": "Ze souboru (obrázek můžeš taky přetáhnout na pad)",
   "Delete info": "Smazat informace",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Smazat, odkud „{name}“ pochází?\n\nOdkaz, kanál a další podrobnosti i jejich textový soubor se smažou. Zvuk zůstane.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "U každého stažení si pamatuje odkaz, kanál, datum nahrání, délku a zhlédnutí (ze samotného stažení, nic navíc se nestahuje), také v textovém souboru vedle zvuku. Klikni pravým na zvuk a otevři nebo zkopíruj odkaz. Vypnuto: nová stažení si nic z toho neuloží a nabídka to skryje; co už je uložené, zůstane.",
   "Remember where it came from": "Pamatovat si, odkud je",
   "Set up output": "Nastavit výstup",
   "Interface size": "Velikost rozhraní",
@@ -6109,5 +6107,8 @@
   "Weekends": "Víkendy",
   "min": "min",
   "“{name}” stopped. Check your audio device in Setup.": "„{name}“ zastaveno. Zkontroluj zvukové zařízení na kartě Zapojení.",
-  "“{name}” stopped. No sounds available.": "„{name}“ zastaveno. Nejsou k dispozici žádné zvuky."
+  "“{name}” stopped. No sounds available.": "„{name}“ zastaveno. Nejsou k dispozici žádné zvuky.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Smazat, odkud „{name}“ pochází?\n\nOdkaz, kanál a další podrobnosti se smažou, i ze zvukového souboru. Zvuk zůstane.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "U každého stažení si pamatuje odkaz, kanál, datum nahrání, délku a zhlédnutí (ze samotného stažení, nic navíc se nestahuje), i přímo ve zvukovém souboru: uvidí je každý, komu soubor pošleš. Klikni pravým na zvuk a otevři nebo zkopíruj odkaz. Vypnuto: nová stažení si nic z toho neuloží a nabídka to skryje; co už je uložené, zůstane.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informace jsou pořád v „{name}“: jeho soubor se nepodařilo změnit. Zavři programy, které ho používají, a zkus to znovu."
 }

@@ -2559,8 +2559,6 @@
   "Playback": "Pemutaran",
   "From a file (you can also drop a picture on the pad)": "Dari file (Anda juga bisa menjatuhkan gambar ke pad)",
   "Delete info": "Hapus info",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Hapus asal “{name}”?\n\nLink, channel, dan detail lainnya serta file teksnya dihapus. Suaranya tetap ada.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan link, channel, tanggal unggah, durasi, dan penayangan setiap unduhan (dari unduhan itu sendiri, tidak ada yang diambil tambahan), juga di file teks di samping suara. Klik kanan suara untuk membuka atau menyalin link. Mati: unduhan baru tidak menyimpan apa pun dan menu menyembunyikannya; yang sudah tersimpan tetap ada.",
   "Remember where it came from": "Ingat asalnya",
   "Set up output": "Atur output",
   "Interface size": "Ukuran antarmuka",
@@ -5875,5 +5873,8 @@
   "Weekends": "Akhir pekan",
   "min": "mnt",
   "“{name}” stopped. Check your audio device in Setup.": "“{name}” berhenti. Periksa perangkat audio di Penyiapan.",
-  "“{name}” stopped. No sounds available.": "“{name}” berhenti. Tidak ada suara yang tersedia."
+  "“{name}” stopped. No sounds available.": "“{name}” berhenti. Tidak ada suara yang tersedia.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Hapus asal “{name}”?\n\nLink, channel, dan detail lainnya dihapus, juga dari file suaranya. Suaranya tetap ada.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan link, channel, tanggal unggah, durasi, dan penayangan setiap unduhan (dari unduhan itu sendiri, tidak ada yang diambil tambahan), juga di dalam file suaranya: siapa pun yang kamu kirimi file itu bisa melihatnya. Klik kanan suara untuk membuka atau menyalin link. Mati: unduhan baru tidak menyimpan apa pun dan menu menyembunyikannya; yang sudah tersimpan tetap ada.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Infonya masih ada di “{name}”: filenya tidak bisa diubah. Tutup program yang memakainya lalu coba lagi."
 }

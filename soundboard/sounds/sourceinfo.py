@@ -7,18 +7,23 @@ not files, recordings or packs). It is picked out of the reply yt-dlp already go
 for the download: nothing extra is asked of the site (a second lookup per download
 reads as a bot). Likes and comments are left out on purpose.
 
-The info is kept on the sound (SoundMeta.source) and written as a plain text file
-next to its audio, "YouTube/Song.txt", for anyone browsing the Sounds folder. The
-text file is only a copy: it's made again from SoundMeta.source when needed."""
+The info is kept on the sound (SoundMeta.source) and in the tags of its audio file
+(origintag), so it goes where the file goes. A file that can't hold it (a format with no
+tags here, read-only, in use) only means the second copy isn't made.
+
+Older versions wrote it as a text file next to the audio instead, "YouTube/Song.txt".
+Those stay, and move, go to the bin and come back with their sound; no new ones are made."""
 from __future__ import annotations
 
 import json
 import logging
+import shutil
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from soundboard.i18n import _
+from soundboard.sounds import origintag
 
 log = logging.getLogger(__name__)
 
@@ -145,8 +150,9 @@ def shown(meta) -> dict:
 
 def forget(meta) -> None:
     """The Details box's Delete info: the sound keeps its audio, loses where it came
-    from, and its text file goes."""
-    remove(meta.file)
+    from, and its text file goes. Its file's tags are the window's to clear, off the UI
+    thread (SourceControl)."""
+    remove(meta.file, meta.source)
     meta.source = {}
 
 
@@ -170,8 +176,7 @@ def length(seconds) -> str:
 
 
 def rows(src: dict) -> list[tuple[str, str]]:
-    """(label, value) for every field it has, in the order shown (the info box and
-    the text file)."""
+    """(label, value) for every field it has, in the order shown."""
     out = [(_("Title"), src.get("title", "")), (_("Link"), src.get("link", "")),
            (_("Channel"), src.get("channel", "")),
            (_("Channel link"), src.get("channel_link", "")),
@@ -183,32 +188,60 @@ def rows(src: dict) -> list[tuple[str, str]]:
     return [(k, v) for k, v in out if v]
 
 
-def text(src: dict) -> str:
-    """The text file's contents."""
-    pairs = rows(src)
-    wide = max(len(k) for k, _v in pairs) + 2
-    return "".join(f"{k + ':':<{wide}}{v}\n" for k, v in pairs)
+def keep(audio: str | Path, src: dict) -> None:
+    """Put where it came from in the tags of `audio`, a file of ours, unless Remember where
+    it came from is off. Best effort: the sound keeps it too. Off the UI thread."""
+    from soundboard.online import quality
+    if not src or not quality.current.keep_source:
+        return
+    try:
+        origintag.write(audio, src)
+    except (OSError, ValueError) as e:
+        log.info("couldn't put where %s came from in its tags: %s", audio, e)
+
+
+def from_file(audio: str | Path) -> dict:
+    """What a file being added says about where it came from (it was a download here, or on
+    a friend's board), or {}; also while Remember where it came from is off."""
+    from soundboard.online import quality
+    return clean(origintag.read(audio)) if quality.current.keep_source else {}
 
 
 def sidecar(audio: str | Path) -> Path:
-    """The text file next to a sound's audio: "YouTube/Song.txt"."""
+    """The text file an older version put next to a sound's audio: "YouTube/Song.txt"."""
     return Path(audio).with_suffix(".txt")
 
 
-def write(audio: str | Path, src: dict) -> None:
-    """Write (or replace) the text file next to `audio`. Best effort: it's only a copy
-    of what the sound keeps."""
-    if not src:
-        return
-    p = sidecar(audio)
+def has_sidecar(audio: str | Path, src: dict) -> bool:
+    """Is there a text file next to `audio`, and is it ours (it has the sound's link in
+    it)? One the user put there, like a song's words, is never touched."""
+    link = clean(src).get("link")
+    if not link:
+        return False
     try:
-        p.write_text(text(src), encoding="utf-8-sig")   # Notepad reads it as UTF-8
+        with open(sidecar(audio), encoding="utf-8-sig", errors="replace") as f:
+            return link in f.read(1 << 16)
     except OSError:
-        log.info("couldn't write %s", p, exc_info=True)
+        return False
 
 
-def remove(audio: str | Path) -> None:
-    """Delete the text file next to `audio`, if there is one."""
+def move_sidecar(audio: str | Path, to: str | Path, src: dict) -> None:
+    """The text file follows its audio, now at `to`. Best effort."""
+    if not has_sidecar(audio, src):
+        return
+    try:
+        if sidecar(to).exists():
+            remove(audio, src)   # (that name is taken: the sound has it all anyway)
+        else:
+            shutil.move(str(sidecar(audio)), sidecar(to))
+    except OSError:
+        log.info("couldn't move %s", sidecar(audio), exc_info=True)
+
+
+def remove(audio: str | Path, src: dict) -> None:
+    """Delete the text file next to `audio`, if there is one and it's ours."""
+    if not has_sidecar(audio, src):
+        return
     try:
         sidecar(audio).unlink(missing_ok=True)
     except OSError:

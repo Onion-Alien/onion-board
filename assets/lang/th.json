@@ -2559,8 +2559,6 @@
   "Playback": "การเล่น",
   "From a file (you can also drop a picture on the pad)": "จากไฟล์ (ลากรูปมาวางบนแพดก็ได้)",
   "Delete info": "ลบข้อมูล",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "ลบที่มาของ “{name}” ไหม\n\nลิงก์ ช่อง รายละเอียดอื่นๆ และไฟล์ข้อความจะถูกลบ เสียงยังอยู่",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "เก็บลิงก์ ช่อง วันที่อัปโหลด ความยาว และยอดดูของแต่ละการดาวน์โหลด (จากการดาวน์โหลดเอง ไม่ได้ดึงอะไรเพิ่ม) ในไฟล์ข้อความข้างเสียงด้วย คลิกขวาที่เสียงเพื่อเปิดหรือคัดลอกลิงก์ ปิด: การดาวน์โหลดใหม่จะไม่เก็บอะไรเลยและเมนูจะซ่อนไว้ ส่วนที่บันทึกไว้แล้วยังอยู่",
   "Remember where it came from": "จำว่ามาจากไหน",
   "Set up output": "ตั้งค่าเอาต์พุต",
   "Interface size": "ขนาดอินเทอร์เฟซ",
@@ -5875,5 +5873,8 @@
   "Weekends": "เสาร์–อาทิตย์",
   "min": "นาที",
   "“{name}” stopped. Check your audio device in Setup.": "“{name}” หยุดแล้ว ตรวจสอบอุปกรณ์เสียงในเซ็ตอัป",
-  "“{name}” stopped. No sounds available.": "“{name}” หยุดแล้ว ไม่มีเสียงให้เล่น"
+  "“{name}” stopped. No sounds available.": "“{name}” หยุดแล้ว ไม่มีเสียงให้เล่น",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "ลบที่มาของ “{name}” ไหม\n\nลิงก์ ช่อง และรายละเอียดอื่นๆ จะถูกลบ รวมถึงในไฟล์เสียงด้วย เสียงยังอยู่",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "เก็บลิงก์ ช่อง วันที่อัปโหลด ความยาว และยอดดูของแต่ละการดาวน์โหลด (จากการดาวน์โหลดเอง ไม่ได้ดึงอะไรเพิ่ม) ไว้ในตัวไฟล์เสียงด้วย ใครก็ตามที่คุณส่งไฟล์ให้จะเห็นข้อมูลนี้ได้ คลิกขวาที่เสียงเพื่อเปิดหรือคัดลอกลิงก์ ปิด: การดาวน์โหลดใหม่จะไม่เก็บอะไรเลยและเมนูจะซ่อนไว้ ส่วนที่บันทึกไว้แล้วยังอยู่",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "ข้อมูลยังอยู่ใน “{name}” เพราะแก้ไขไฟล์ไม่ได้ ปิดโปรแกรมที่ใช้ไฟล์นี้อยู่แล้วลองอีกครั้ง"
 }

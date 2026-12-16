@@ -1,6 +1,6 @@
 """A sound downloaded from YouTube, YouTube Music, TikTok or SoundCloud keeps where it
 came from (link, channel, upload date, length, views) out of the download's own reply,
-as SoundMeta.source and a text file next to its audio; the pad menu opens, copies or
+as SoundMeta.source and in the tags of its audio file; the pad menu opens, copies or
 shows it. Other sounds get none of it."""
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from soundboard.sounds import library, sourceinfo
+from soundboard.sounds import library, origintag, sourceinfo
 from soundboard.core import trash
 from soundboard.online import ytdl
 from soundboard.audio.engine import SR
@@ -72,17 +72,24 @@ def test_a_stored_source_is_cleaned():
     assert odd == {"link": SRC["link"], "site": "youtube"}
 
 
-def test_the_text_file_reads_plainly(tmp_path):
-    audio = tmp_path / "YouTube" / "Song.mp3"
-    audio.parent.mkdir()
-    sourceinfo.write(audio, SRC)
-    txt = (tmp_path / "YouTube" / "Song.txt").read_text(encoding="utf-8-sig")
-    assert "Link:" in txt and SRC["link"] in txt and "Rick Astley" in txt
-    assert "1,700,000,000 (when added)" in txt and "3:33" in txt and "2009-10-25" in txt
-    sourceinfo.remove(audio)
-    assert not (tmp_path / "YouTube" / "Song.txt").exists()
-    sourceinfo.write(audio, {})   # nothing to say: no file
-    assert not (tmp_path / "YouTube" / "Song.txt").exists()
+def _old_txt(audio) -> Path:
+    """The text file an older version put next to a sound's audio."""
+    p = Path(audio).with_suffix(".txt")
+    p.write_text(f"Title:  x\nLink:   {SRC['link']}\n", encoding="utf-8-sig")
+    return p
+
+
+def test_only_our_own_text_file_is_ever_removed(tmp_path):
+    audio = tmp_path / "Song.mp3"
+    txt = _old_txt(audio)
+    sourceinfo.remove(audio, {})
+    sourceinfo.remove(audio, dict(SRC, link="https://youtu.be/another"))
+    assert txt.exists()
+    sourceinfo.remove(audio, SRC)
+    assert not txt.exists()
+    txt.write_text("the words of the song", encoding="utf-8")   # the user's
+    sourceinfo.remove(audio, SRC)
+    assert txt.exists()
 
 
 def test_the_download_leaves_its_info_for_the_link_bar(tmp_path):
@@ -99,23 +106,52 @@ def test_the_download_leaves_its_info_for_the_link_bar(tmp_path):
     assert sourceinfo.read_from(other) == {}
 
 
-def test_the_source_and_its_text_file_follow_the_sound(app_dir, tmp_path):
+def test_the_source_follows_the_sound_in_its_file(app_dir, tmp_path):
     m, _d = library.import_file(str(_wav(tmp_path / "id.wav")), "#1", name="Song",
-                                folder="YouTube")
-    m.source = dict(SRC)
-    sourceinfo.write(m.file, m.source)
-    txt = Path(m.file).with_suffix(".txt")
+                                folder="YouTube", source=dict(SRC))
+    assert m.source == SRC and origintag.read(m.file) == SRC
     assert Config(sounds=[m]).save()
     assert Config.load().sounds[0].source == SRC   # kept in the settings
     copy = library.duplicate(m, "Song copy")
-    assert copy.source == SRC and Path(copy.file).with_suffix(".txt").is_file()
+    assert copy.source == SRC and origintag.read(copy.file) == SRC
     library.delete_file(copy)
-    assert not Path(copy.file).with_suffix(".txt").exists()
-    trash.put_sound(m, 0)   # the bin: the copy goes, it's written again on the way back
-    assert not txt.exists()
+    trash.put_sound(m, 0)
     [it] = trash.items()
     back = trash.meta_of(trash.take(it.id))
-    assert back.source == SRC and txt.is_file()
+    assert back.source == SRC and origintag.read(back.file) == SRC
+    assert not list(library.SOUNDS_DIR.rglob("*.txt"))
+    again, _d = library.import_file(back.file, "#1")   # (a friend adds the file)
+    assert again.source == SRC
+
+
+def test_an_older_text_file_goes_to_the_bin_and_back(app_dir, tmp_path):
+    m, _d = library.import_file(str(_wav(tmp_path / "id.wav")), "#1", name="Song",
+                                folder="YouTube")
+    m.source = dict(SRC)
+    txt = _old_txt(m.file)
+    words = txt.read_bytes()
+    copy = library.duplicate(m, "Song copy")   # no text file of its own: in its tags
+    assert not Path(copy.file).with_suffix(".txt").exists()
+    assert origintag.read(copy.file) == SRC and origintag.read(m.file) == {}
+    trash.put_sound(m, 0)
+    assert not txt.exists()
+    [it] = trash.items()
+    assert trash.meta_of(trash.take(it.id)).source == SRC
+    assert txt.read_bytes() == words
+    trash.put_sound(m, 0)
+    trash.forget(trash.items()[0].id)   # for good: the text file too
+    assert not list(app_dir.rglob("Song*.txt"))
+
+
+def test_a_bin_set_aside_comes_back_whole_with_its_text_files(app_dir, tmp_path):
+    m, _d = library.import_file(str(_wav(tmp_path / "id.wav")), "#1", name="Song")
+    m.source = dict(SRC)
+    _old_txt(m.file)
+    trash.put_sound(m, 0)
+    aside = tmp_path / "aside"
+    trash.folder().rename(aside)
+    assert trash.adopt(aside)   # nothing left behind in it
+    assert list(trash.folder().rglob("Song.txt"))
 
 
 def test_a_sound_from_elsewhere_has_no_source(app_dir, tmp_path):
@@ -138,7 +174,11 @@ def test_the_link_bar_keeps_the_source_on_the_new_sound(qapp, monkeypatch, tmp_p
     data = np.zeros((480, 2), np.int16)
     monkeypatch.setattr(linkbar.ytdl, "download_audio", lambda url, **kw: (path, "Never"))
     monkeypatch.setattr(linkbar, "fingerprint", lambda p: "")
-    monkeypatch.setattr(linkbar, "import_file", lambda p, color, **kw: (meta, data))
+
+    def fake_import(p, color, *, source, **kw):
+        meta.source = source
+        return meta, data
+    monkeypatch.setattr(linkbar, "import_file", fake_import)
     monkeypatch.setattr(linkbar.thumbs, "find_in", lambda folder: None)
 
     class Eng:
@@ -148,7 +188,7 @@ def test_the_link_bar_keeps_the_source_on_the_new_sound(qapp, monkeypatch, tmp_p
                           known_for=dict)
     bar._work("add", INFO["webpage_url"], None, "#fff", {}, False)
     assert meta.source["link"] == INFO["webpage_url"]
-    assert audio.with_suffix(".txt").is_file()
+    assert not audio.with_suffix(".txt").exists()
 
 
 def test_details_box_shows_the_fields_and_opens_the_link(qapp, monkeypatch):
@@ -186,8 +226,11 @@ def test_switched_off_new_downloads_keep_nothing_and_old_info_stays(qapp, monkey
     meta = SoundMeta(id="x1", name="Song", file=str(audio))
     monkeypatch.setattr(linkbar.ytdl, "download_audio", lambda url, **kw: (path, "Song"))
     monkeypatch.setattr(linkbar, "fingerprint", lambda p: "")
-    monkeypatch.setattr(linkbar, "import_file",
-                        lambda p, color, **kw: (meta, np.zeros((480, 2), np.int16)))
+
+    def fake_import(p, color, *, source, **kw):
+        meta.source = source
+        return meta, np.zeros((480, 2), np.int16)
+    monkeypatch.setattr(linkbar, "import_file", fake_import)
     monkeypatch.setattr(linkbar.thumbs, "find_in", lambda folder: None)
 
     class Eng:
@@ -208,16 +251,16 @@ def test_delete_info_asks_then_drops_the_info_and_its_text_file(qapp, tmp_path, 
     audio = tmp_path / "Song.mp3"
     audio.write_bytes(b"x")
     m = SoundMeta(id="a", name="Song", file=str(audio), source=dict(SRC))
-    sourceinfo.write(audio, m.source)
+    _old_txt(audio)
     modal_answers.add("confirm", sure)
     d = sourcedialog.SourceDialog(m)
     saved = []
-    d.forgotten.connect(lambda: saved.append(1))
+    d.forgotten.connect(lambda was: saved.append(was))
     d.btn_forget.click()
     assert len(modal_answers.seen) == 1 and "Song" in modal_answers.seen[0][2]
     assert audio.exists()                                      # the sound always stays
     if sure:
-        assert m.source == {} and not audio.with_suffix(".txt").exists() and saved
+        assert m.source == {} and not audio.with_suffix(".txt").exists() and saved == [SRC]
     else:
         assert m.source == SRC and audio.with_suffix(".txt").exists() and not saved
     d.deleteLater()

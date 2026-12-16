@@ -2583,8 +2583,6 @@
   "Playback": "Afspelen",
   "From a file (you can also drop a picture on the pad)": "Uit een bestand (je kunt ook een afbeelding op de pad slepen)",
   "Delete info": "Info verwijderen",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Verwijderen waar ‘{name}’ vandaan komt?\n\nDe link, het kanaal en andere details en hun tekstbestand worden verwijderd. Het geluid blijft.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Bewaart van elke download de link, het kanaal, de uploaddatum, de lengte en de weergaven (uit de download zelf, er wordt niets extra opgehaald), ook in een tekstbestand naast het geluid. Klik met rechts op het geluid om de link te openen of te kopiëren. Uit: nieuwe downloads bewaren hier niets van en het menu verbergt het; wat al bewaard is, blijft.",
   "Remember where it came from": "Onthouden waar het vandaan komt",
   "Set up output": "Uitvoer instellen",
   "Interface size": "Grootte van de interface",
@@ -5992,5 +5990,8 @@
   "Weekends": "In het weekend",
   "min": "min",
   "“{name}” stopped. Check your audio device in Setup.": "‘{name}’ is gestopt. Controleer je audioapparaat in Setup.",
-  "“{name}” stopped. No sounds available.": "‘{name}’ is gestopt. Geen geluiden beschikbaar."
+  "“{name}” stopped. No sounds available.": "‘{name}’ is gestopt. Geen geluiden beschikbaar.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Verwijderen waar ‘{name}’ vandaan komt?\n\nDe link, het kanaal en andere details worden verwijderd, ook uit het geluidsbestand. Het geluid blijft.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Bewaart van elke download de link, het kanaal, de uploaddatum, de lengte en de weergaven (uit de download zelf, er wordt niets extra opgehaald), ook in het geluidsbestand zelf: iedereen naar wie je het bestand stuurt, kan ze zien. Klik met rechts op het geluid om de link te openen of te kopiëren. Uit: nieuwe downloads bewaren hier niets van en het menu verbergt het; wat al bewaard is, blijft.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "De info staat nog in ‘{name}’: het bestand kon niet worden aangepast. Sluit programma's die het gebruiken en probeer het opnieuw."
 }

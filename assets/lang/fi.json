@@ -2596,8 +2596,6 @@
   "Playback": "Toisto",
   "From a file (you can also drop a picture on the pad)": "Tiedostosta (voit myös pudottaa kuvan napin päälle)",
   "Delete info": "Poista tiedot",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Poistetaanko tieto siitä, mistä “{name}” on peräisin?\n\nSen linkki, kanava ja muut tiedot sekä niiden tekstitiedosto poistetaan. Ääni säilyy.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Muistaa jokaisen latauksen linkin, kanavan, latauspäivän, pituuden ja katselut (itse latauksesta, mitään ylimääräistä ei haeta), myös tekstitiedostossa äänen vieressä. Klikkaa ääntä oikealla avataksesi tai kopioidaksesi linkin. Pois: uudet lataukset eivät tallenna tätä ja valikko piilottaa sen; jo tallennettu säilyy.",
   "Remember where it came from": "Muista mistä se tuli",
   "Set up output": "Säädä ulostulo",
   "Interface size": "Käyttöliittymän koko",
@@ -5992,5 +5990,8 @@
   "Weekends": "Viikonloppuisin",
   "min": "min",
   "“{name}” stopped. Check your audio device in Setup.": "”{name}” pysähtyi. Tarkista äänilaite Käyttöönotto-välilehdellä.",
-  "“{name}” stopped. No sounds available.": "”{name}” pysähtyi. Ääniä ei ole saatavilla."
+  "“{name}” stopped. No sounds available.": "”{name}” pysähtyi. Ääniä ei ole saatavilla.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Poistetaanko tieto siitä, mistä “{name}” on peräisin?\n\nSen linkki, kanava ja muut tiedot poistetaan, myös äänitiedostosta. Ääni säilyy.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Muistaa jokaisen latauksen linkin, kanavan, latauspäivän, pituuden ja katselut (itse latauksesta, mitään ylimääräistä ei haeta), myös itse äänitiedostossa: kaikki, joille lähetät tiedoston, näkevät ne. Klikkaa ääntä oikealla avataksesi tai kopioidaksesi linkin. Pois: uudet lataukset eivät tallenna tätä ja valikko piilottaa sen; jo tallennettu säilyy.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Tiedot ovat yhä äänessä “{name}”: sen tiedostoa ei voitu muuttaa. Sulje sitä käyttävät ohjelmat ja yritä uudelleen."
 }
