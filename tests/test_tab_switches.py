@@ -115,7 +115,7 @@ def test_a_switched_off_tab_is_never_built(qapp, app_dir, monkeypatch):
         assert w.cfg.tabs_off == list(taboff.KEYS)
         assert w.tabs.isTabVisible(w.tabs.currentIndex())   # not the saved, hidden one
         assert [w.tabs.isTabVisible(i) for i in range(w.tabs.count())] == [
-            True, False, False, False, False, True, False, False]
+            True, False, False, False, False, True, False, False, True]
         assert w.engine.voice_chain is w.voice_chain and not w.voice_chain.changes_voice
     finally:
         w.close()

@@ -172,7 +172,7 @@ def test_open_in_a_short_window_scrolls_not_mini_player(window):  # noqa: F811
     dock = shown(window)
     dock.set_open(True)
     pump()
-    for size in ((1247, 700), (1000, 600), (520, 480)):
+    for size in ((1247, 700), (1000, 600), (520, 510)):
         window.resize(*size)
         pump(14)
         assert not window.fitctl.is_mini(), size

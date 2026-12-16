@@ -577,6 +577,7 @@ class Config:
     # Triggers tab: on, interval_ms, monitor (the screen for triggers that don't pick
     # their own), triggers (the Onion Watch add-on's Trigger.to_raw)
     screen: dict = field(default_factory=dict)
+    autoplays: list[dict] = field(default_factory=list)   # Autoplay tab (ui/autoplay/model.py)
     categories: list[str] = field(default_factory=list)   # pad categories, in tab order
     category: str = ""                # the category the Sounds tab shows; "" = all
     # subcategories: {category: [names]}. A sound in one carries the tags "Cat" and

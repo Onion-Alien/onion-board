@@ -212,6 +212,8 @@ class PlaybackControl(Controller):
                 return   # being made in the AI voice first: it plays when it's ready
         self.select(sid)
         self._last_sid = sid
+        if sid != LINK_ID:
+            mw.autoplay.run.pressed(sid)   # (an autoplay set to follow your own sounds)
         mw.cachectl.used(sid)
         v = mw.engine.play(sid, data, mw.gain_for(m), mon_gain=mw.gain_for(m, m.headphone_volume),
                              loop=m.loop or self.repeats(sid, start=True),
@@ -843,8 +845,40 @@ class PlaybackControl(Controller):
         self._wanted_now.pop(sid, None)
         self._wanted_seek.discard(sid)
 
+    def play_auto(self, sid: str, ears: bool = False, volume: float = 1.0) -> str:
+        """An autoplay's sound (ui/autoplay): once through, whatever its pad's loop or
+        Repeat says, at `volume` of its own; `ears`: only you hear it. "playing",
+        "loading" (ask again), "making" (its AI voice version plays when it's ready) or
+        "no" (it can't play)."""
+        mw = self.mw
+        m, data = mw.meta(sid), mw.audio.get(sid)
+        p = mw.pads.get(sid)
+        if m is None or (p is not None and p.state == "error") or mw.lockctl.refuse(sid):
+            return "no"
+        if data is None:
+            mw.cachectl.wake(sid)
+            return "loading"
+        live = getattr(mw, "livesetups", None)
+        if live is not None and not ears:   # (a version made later would go to others too)
+            data = live.for_play(sid, data)
+            if data is None:
+                return "making"
+        mw.cachectl.used(sid)
+        v = mw.engine.play(sid, data, mw.gain_for(m) * volume,
+                           mon_gain=mw.gain_for(m, m.headphone_volume) * volume,
+                           mode="restart", fade_in=0.0 if lined(m) else m.fade_in,
+                           fade_out=m.fade_out, line=m.volume_line or None,
+                           only="mon" if ears else ("main", "obs") if m.only_them else None)
+        mw.tickctl._wake()
+        return "no" if v is None else "playing"
+
+    def drop_auto(self, sid: str):
+        """An autoplay stopped or skipped: its sound stops too."""
+        self.mw.engine.stop(sid)
+
     def stop_all(self):
         mw = self.mw
+        mw.autoplay.run.stop_all()
         self._pad_preview = None
         self._preview_wait = 0.0
         self._wanted.clear()
@@ -891,7 +925,9 @@ class PlaybackControl(Controller):
         preview = self._pad_preview
         if preview is not None and preview + ":pad:preview" not in playing:
             preview = None
-        key = (ids, queue, links, paused, link, preview)
+        auto = getattr(mw, "autoplay", None)
+        autos = tuple(a.id for a in auto.run.running()) if auto is not None else ()
+        key = (ids, queue, links, paused, link, preview, autos)
         if key != mw._chip_ids:
             mw._chip_ids = key
             while mw._chips_hl.count():
@@ -926,6 +962,15 @@ class PlaybackControl(Controller):
             self._chip_groups = groups
             for p in mw.editctl.players():   # Edit sound's players have them too
                 p.set_chips(groups, self._chip)
+            self._auto_put = None
+            if autos and auto is not None:   # the running autoplays, on every tab
+                from soundboard.ui.autoplay.tab import chip as auto_chip
+                lbl = QLabel("Autoplay")
+                lbl.setObjectName("muted")
+                mw._chips_hl.addWidget(lbl)
+                c, self._auto_put = auto_chip(
+                    auto.run, lambda: mw.tabs.setCurrentIndex(mw.tabs.indexOf(auto)))
+                mw._chips_hl.addWidget(c)
             # Up next: one chip, "Up next" and how many wait, that opens the whole list
             mw._up_next_chip = None
             waiting = len(queue) + len(links)
@@ -953,7 +998,7 @@ class PlaybackControl(Controller):
             words = first is not None and isinstance(first.widget(), QLabel)
             lead = TEXT_PAD if words else PILL_PAD
             mw.playing_row.setContentsMargins(lead, PILL_PAD, PILL_PAD, PILL_PAD)
-            mw.playing_row.setVisible(bool(ids or queue or links or preview))
+            mw.playing_row.setVisible(bool(ids or queue or links or preview or autos))
             mw.transctl._show_transport()   # the card round it, on every tab
         for p in mw.editctl.players():
             p.mark_chip(mw.current)

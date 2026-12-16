@@ -212,7 +212,7 @@ def test_a_crash_report_open_over_a_dialog_outlives_it(qapp, win):
 
 def test_live_tab_warning_shows_on_the_rail(qapp, win):
     vi = win.tabs.indexOf(win.voice)
-    b = win.rail.buttons[vi]
+    b = _rail_button(win, win.voice)
     plain = b.icon().cacheKey()
     set_tab_live(win.tabs, vi, True, "● ON: others hear your changed voice", "voice")
     for is_open in (False, True):   # the "● ON" line is for a screen reader, never a tip
@@ -304,7 +304,7 @@ def test_the_rail_mirrors_right_to_left(qapp, win, green):
     set_tab_live(win.tabs, vi, True, "● ON", "voice")
     win.resize(1000, 700)
     win.show()
-    rail, b = win.rail, win.rail.buttons[vi]
+    rail, b = win.rail, _rail_button(win, win.voice)
 
     def bar_at():   # which edge the live bar is painted on
         img, y = rail.grab().toImage(), b.geometry().center().y()

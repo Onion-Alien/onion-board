@@ -139,12 +139,12 @@ def test_upload_sends_the_agreement(fake, tmp_path):
 
 def test_rail_shows_store_before_setup():
     # older configs' saved tab numbers still fit: new tabs only ever go at the end
-    assert TAB_KEYS[6:] == ("store", "pocket")
-    assert rail_order([]) == ["sounds", "radio", "apps", "triggers", "voice", "store", "pocket",
-                              "setup"]
+    assert TAB_KEYS[6:] == ("store", "pocket", "autoplay")
+    assert rail_order([]) == ["sounds", "radio", "apps", "autoplay", "triggers", "voice", "store",
+                              "pocket", "setup"]
     dragged = ["voice", "sounds", "setup", "radio", "apps", "triggers"]
     assert rail_order(dragged) == ["voice", "sounds", "store", "pocket", "setup", "radio",
-                                   "apps", "triggers"]
+                                   "apps", "autoplay", "triggers"]
     # an order saved by 2.3.0 / 2.3.1, with the Chat tab that's gone now
     assert "chat" not in rail_order([*dragged[:2], "store", "chat", *dragged[2:]])
     assert rail_order([*dragged, "store", "gone"])[-1] == "store"   # dragged last: kept
