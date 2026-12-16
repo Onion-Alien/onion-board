@@ -29,6 +29,7 @@ from soundboard.sounds.cachefiles import (_NPY_HEAD, _refused, cache_path, load_
                                           store_cached)
 from soundboard.sounds.config import SoundMeta
 from soundboard.sounds.levels import I16, _block_rms, _gain, _i16, level_gain, peaks, to_int16
+from soundboard.sounds.sfread import SoundReader
 
 log = logging.getLogger("soundboard.sounds.library")
 
@@ -148,7 +149,7 @@ def _sf_pieces(f, left: int):
 def _sf_source(path: str):
     """(rate, pieces) of the file's first MAX_SECONDS, by libsndfile."""
     try:
-        f = sf.SoundFile(path)
+        f = SoundReader(path)
     except Exception as e:  # noqa: BLE001
         raise _SourceError(e) from e
     with f:

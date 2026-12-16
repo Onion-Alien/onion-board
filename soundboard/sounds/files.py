@@ -26,6 +26,7 @@ from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundM
 from soundboard.sounds.decoding import _Long, stored_ext, write_stored
 from soundboard.sounds.levels import level_gain, to_float32
 from soundboard.sounds.saving import retry_locked
+from soundboard.sounds.sfread import SoundReader
 from soundboard.win import recyclebin
 
 log = logging.getLogger("soundboard.sounds.library")
@@ -396,9 +397,9 @@ def _write_mp3(dest: Path, data, gain: float) -> None:
 
 def _peak(path: Path) -> float:
     """The loudest sample `path` decodes to: 1.0 is full scale, an MP3 can go over."""
-    with sf.SoundFile(path) as f:
-        return max((float(np.abs(x).max()) for x in f.blocks(SR * 10, dtype="float32")
-                    if len(x)), default=0.0)
+    with SoundReader(path) as f:
+        return max((float(np.abs(x).max()) for x in f.pieces(SR * 10)),
+                   default=0.0)
 
 
 def drop_edit(tmp: Path) -> None:
