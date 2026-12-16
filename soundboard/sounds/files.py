@@ -429,6 +429,11 @@ def in_use(path: Path) -> bool:
     return False
 
 
+# a no from the Recycle Bin is asked again after these: the file may have been open for a
+# moment only (Undo loading the sound again, a virus scanner)
+BIN_AGAIN_S = (0.1, 0.3, 0.6, 1.0)
+
+
 def put_over(source: Path, tmp: Path) -> Path:
     """The MP3 `tmp` (save_edit_mp3) in place of `source`: the old file goes to the
     Recycle Bin, the MP3 takes its name (with .mp3). Returns where it is now. Windows
@@ -441,12 +446,19 @@ def put_over(source: Path, tmp: Path) -> Path:
     if os.path.normcase(str(dest)) != os.path.normcase(str(source)) and dest.exists():
         dest = new_file(source.stem, ".mp3", str(source.parent), note=False)   # "Song (2)"
         made = True
-    if not (recyclebin.to_bin(source) if USE_RECYCLE_BIN else _gone(source)):
+    take = recyclebin.to_bin if USE_RECYCLE_BIN else _gone
+    gone = take(source)
+    for wait in BIN_AGAIN_S:
+        if gone:
+            break
+        time.sleep(wait)
+        gone = take(source)
+    if not gone:
         if made:
             dest.unlink(missing_ok=True)
         raise OSError(_("Windows wouldn't move the old file to the Recycle Bin, "
                         "so it wasn't replaced."))
-    os.replace(tmp, dest)
+    retry_locked(lambda: os.replace(tmp, dest), 10)   # (a scanner reading the new file)
     return dest
 
 

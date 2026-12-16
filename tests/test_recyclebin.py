@@ -36,8 +36,29 @@ def test_bigger_than_the_whole_bin_is_left_alone(tmp_path, monkeypatch):
     assert not recyclebin.to_bin(old) and old.exists()
 
 
+def test_a_file_open_for_a_moment_is_still_saved_over(tmp_path, monkeypatch):
+    """Undo loads the sound again while its file is being replaced: the bin said no once,
+    and the save was given up."""
+    old, new = tmp_path / "Song.wav", tmp_path / "Song.saving-1234.mp3"
+    old.write_bytes(b"old")
+    new.write_bytes(b"new")
+    asked = []
+
+    def to_bin(p):
+        asked.append(p)
+        if len(asked) < 3:
+            return False
+        p.unlink()
+        return True
+    monkeypatch.setattr(files, "USE_RECYCLE_BIN", True)
+    monkeypatch.setattr(recyclebin, "to_bin", to_bin)
+    assert files.put_over(old, new) == tmp_path / "Song.mp3"
+    assert (tmp_path / "Song.mp3").read_bytes() == b"new" and not old.exists()
+
+
 def test_saving_over_keeps_both_files_when_there_is_no_bin(tmp_path, monkeypatch):
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", True)
+    monkeypatch.setattr(files, "BIN_AGAIN_S", (0.0,))
     monkeypatch.setattr(recyclebin, "to_bin", lambda p: False)
     old, new = tmp_path / "Song.wav", tmp_path / "Song.saving-1234.mp3"
     old.write_bytes(b"old")
