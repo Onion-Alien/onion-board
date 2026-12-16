@@ -2986,6 +2986,26 @@ void reset(Lane *L) {
     L->last_at.store(0, std::memory_order_relaxed);
 }
 
+#if defined(_WIN32)
+// COM on and off for miniaudio, on the thread it asks from: only what it switched on here
+// is switched off again. Its own way to a device (ma_context_get_MMDevice) always switches
+// COM off, also when Windows refused to switch it on because the thread has the other kind:
+// on the window's thread each opened output then took away one of Qt's.
+thread_local int t_com = 0;
+HRESULT WINAPI com_on(void *reserved, DWORD how) {
+    HRESULT hr = CoInitializeEx(reserved, how);
+    if (SUCCEEDED(hr))
+        ++t_com;
+    return hr;
+}
+void WINAPI com_off(void) {
+    if (t_com > 0) {
+        --t_com;
+        CoUninitialize();
+    }
+}
+#endif
+
 // miniaudio's context switches COM on for the thread that opens it, and off again for the
 // one that closes it. A lane is opened on one thread and closed on another: closed on the
 // window's, that took away the COM Qt had set up there, and Windows' file window then hung
@@ -2994,8 +3014,6 @@ void reset(Lane *L) {
 // multithreaded side kept up for the whole process (the devices' objects live there).
 void com_settle(ma_context *ctx) {
 #if defined(_WIN32)
-    if (ctx->win32.CoInitializeResult != S_OK)
-        return;   // (miniaudio won't switch it off either)
     static const bool kept = [] {
         typedef HRESULT(WINAPI * Keep)(void **);
         HMODULE dll = GetModuleHandleW(L"combase.dll");
@@ -3003,9 +3021,13 @@ void com_settle(ma_context *ctx) {
         void *cookie = nullptr;   // (never given back: it's for as long as the app runs)
         return keep && SUCCEEDED(keep(&cookie));
     }();
-    ctx->win32.CoInitializeResult = S_FALSE;
-    if (kept)
-        ((void(WINAPI *)(void))ctx->win32.CoUninitialize)();
+    if (ctx->win32.CoInitializeResult == S_OK) {   // (else miniaudio won't switch it off either)
+        ctx->win32.CoInitializeResult = S_FALSE;
+        if (kept)
+            CoUninitialize();
+    }
+    ctx->win32.CoInitializeEx = (ma_proc)(void *)com_on;
+    ctx->win32.CoUninitialize = (ma_proc)(void *)com_off;
 #else
     (void)ctx;
 #endif
@@ -4720,6 +4742,21 @@ OB_API int ob_eng_open_ways(char *out, int size) {
         return -1;
     memcpy(out, names, (size_t)n + 1);
     return n;
+}
+
+// (tests) Look up the default output as opening it does, without opening it: what that leaves
+// of the calling thread's COM is the test's to see. 1: through WASAPI (Windows' own way),
+// 0: another backend, -1: none.
+OB_API int ob_eng_com_look(void) {
+    ma_context ctx;
+    if (ma_context_init(nullptr, 0, nullptr, &ctx) != MA_SUCCESS)
+        return -1;
+    com_settle(&ctx);
+    ma_device_info info;
+    (void)ma_context_get_device_info(&ctx, ma_device_type_playback, nullptr, &info);
+    int wasapi = ctx.backend == ma_backend_wasapi;
+    ma_context_uninit(&ctx);
+    return wasapi;
 }
 
 // (tests) Make the ways in `mask` (bit k: way k) fail on purpose.
