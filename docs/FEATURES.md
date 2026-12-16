@@ -60,7 +60,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   pad → *Play next* does it once), **Only others hear it** (not in your
   headphones), a **wait** before it plays, a **cooldown** against spamming, **fade in /
   fade out**, and **Hold to play** (plays only while you hold its key or pad down, like
-  an air horn).
+  an air horn). *Press a sound again to stop it* (Settings → General, off at first) makes
+  a second press stop any Solo sound, without editing each one.
 - **Effects on any sound** (right-click a pad → **Edit** → *Effects*): speed and pitch (separately, or together like a record player
   with *Keep pitch when changing speed* unticked), **trim** (drag the start and end on the sound's waveform, or
   type exact times — keep one line out of a 4-minute video), a 7-band EQ, a boost
@@ -302,7 +303,7 @@ The full list. The [README](../README.md) has the short version and how to get s
   - **Connection:** direct, a proxy or Tor, *Network activity*, and *Keep an app log*
     (off stops `onionboard.log` being written and deletes it).
   - **Data & quality:** download sizes, radio quality and search extras.
-  - **General:** *Play pads with one click*, tips,
+  - **General:** *Play pads with one click*, *Press a sound again to stop it*, tips,
     starting with Windows, backups and *Start over* (*Reset* just the parts you pick,
     with a restore point first; *Restore points* undoes it).
   - **Tabs:** switch the Radio, Apps, Triggers, Voice, Community or Pocket tab off so it

@@ -25,6 +25,10 @@ class GeneralPage(Page):
                            _("Otherwise, double-click to play. Ctrl+click selects without "
                              "playing."), self.mw.cfg.single_click, self.mw.set_single_click)
         one.setToolTip(_("Then Ctrl+click picks a pad without playing it"))
+        self._option(cv, _("Press a sound again to stop it"),
+                     _("For pads and hotkeys. Sounds set to Overlap or Queue in "
+                       "Edit sound keep doing that."), self.mw.cfg.press_again_stops,
+                     lambda b: self.mw.set_option("press_again_stops", b))
         w.pair(v, card, self._speed_card())
         v.addWidget(self._app_setup_card())
         if self.mw.cfg.category_programs:   # rules made before the category menu lost it

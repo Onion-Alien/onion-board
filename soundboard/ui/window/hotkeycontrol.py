@@ -418,7 +418,7 @@ class HotkeyControl(Controller):
             self.say_hotkey(action == "__sayclip__")
         else:
             achievements.played_by("hotkey", hidden=not mw.isVisible() or mw.isMinimized())
-            mw.playctl.play(action)
+            mw.playctl.press(action)
 
     def _voice_fx(self):
         """The Voice tab's voice grid, or None while the tab is switched off."""

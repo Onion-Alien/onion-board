@@ -68,7 +68,7 @@ class Overlay:
     """What the overlay does; `OverlayWindow` only draws it.
 
     `host` is the main window. Used: host.cfg (sounds, categories, category,
-    overlay_hotkey), host.audio, host.playctl.play(sid), host.hkctl.on_hotkey('__stop__' /
+    overlay_hotkey), host.audio, host.playctl.press(sid), host.hkctl.on_hotkey('__stop__' /
     '__pause__'), host.hkctl.register_hotkeys() (which asks `layer()` for the extra keys),
     host.hkctl.on_hotkey('__mic__' / '__voices__'), host.set_sending(on), host.engine, host.voice,
     host.tabctl.tab_on('voice'), host.playctl.cue(kind or notes) and
@@ -274,7 +274,7 @@ class Overlay:
         if not 0 <= tile < len(sounds):
             self._touch()
             return
-        self.host.playctl.play(sounds[tile].id)
+        self.host.playctl.press(sounds[tile].id)
         self.flash = (tile, time.monotonic() + FLASH_S)
         if self._window is not None:
             self._window.update()
