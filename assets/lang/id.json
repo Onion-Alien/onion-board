@@ -5798,5 +5798,8 @@
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Suara yang kamu temukan di pencarian punya tombol Pratinjau: hanya kamu yang mendengarnya, sebelum suara diputar atau ditambahkan.",
   "No sound from your mic": "Tidak ada suara dari mic Anda",
   "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "“{name}” tidak ditimpa: audio lamanya masih dipakai. Tunggu sebentar, lalu tekan Simpan di Edit suara lagi. Editanmu tetap diputar.",
-  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Menyimpan akan mengganti file Anda dengan bagian di antara pegangan, sebagai MP3. File lama masuk ke Recycle Bin."
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Menyimpan akan mengganti file Anda dengan bagian di antara pegangan, sebagai MP3. File lama masuk ke Recycle Bin.",
+  "Fixes for saving edits and adding sounds": "Perbaikan untuk menyimpan editan dan menambah suara",
+  "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versi 2.14.0 menyimpan file yang rusak dan berderak. Jika kamu menyimpan menimpa suara dengan versi itu, pulihkan file lama dari Recycle Bin lalu simpan lagi editannya.",
+  "Windows' file window opens again instead of freezing the app.": "Jendela file Windows terbuka lagi, tidak lagi membuat aplikasi macet."
 }

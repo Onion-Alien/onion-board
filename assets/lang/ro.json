@@ -6032,5 +6032,8 @@
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Sunetele găsite în căutare au un buton Previzualizare: doar tu le auzi, înainte să redai sau să adaugi sunetul.",
   "No sound from your mic": "Niciun sunet de la microfonul tău",
   "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}” nu a fost înlocuit: sunetul lui vechi este încă folosit. Așteaptă puțin, apoi apasă din nou Salvează în Editează sunetul. Modificarea ta se aude în continuare.",
-  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Salvarea îți înlocuiește fișierul cu partea dintre mânere, ca MP3. Fișierul vechi ajunge în Coșul de reciclare."
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Salvarea îți înlocuiește fișierul cu partea dintre mânere, ca MP3. Fișierul vechi ajunge în Coșul de reciclare.",
+  "Fixes for saving edits and adding sounds": "Remedieri la salvarea editărilor și adăugarea sunetelor",
+  "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versiunea 2.14.0 salva fișiere stricate, cu pocnituri. Dacă ai salvat peste un sunet cu ea, restaurează fișierul vechi din Coșul de reciclare și salvează din nou editarea.",
+  "Windows' file window opens again instead of freezing the app.": "Fereastra de fișiere din Windows se deschide din nou, în loc să blocheze aplicația."
 }

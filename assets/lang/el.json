@@ -5915,5 +5915,8 @@
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Οι ήχοι που βρίσκεις στην αναζήτηση έχουν κουμπί Προεπισκόπηση: τους ακούς μόνο εσύ, πριν παίξεις ή προσθέσεις τον ήχο.",
   "No sound from your mic": "Κανένας ήχος από το μικρόφωνό σου",
   "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "Δεν έγινε αποθήκευση πάνω στο «{name}»: ο παλιός του ήχος χρησιμοποιείται ακόμα. Περίμενε λίγο και πάτα ξανά Αποθήκευση στην Επεξεργασία ήχου. Η επεξεργασία σου παίζει ακόμα.",
-  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Η αποθήκευση αντικαθιστά το αρχείο σου με το κομμάτι ανάμεσα στις λαβές, ως MP3. Το παλιό αρχείο πηγαίνει στον Κάδο Ανακύκλωσης."
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Η αποθήκευση αντικαθιστά το αρχείο σου με το κομμάτι ανάμεσα στις λαβές, ως MP3. Το παλιό αρχείο πηγαίνει στον Κάδο Ανακύκλωσης.",
+  "Fixes for saving edits and adding sounds": "Διορθώσεις στην αποθήκευση αλλαγών και στην προσθήκη ήχων",
+  "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Η έκδοση 2.14.0 αποθήκευε κατεστραμμένα αρχεία με τριξίματα. Αν αποθήκευσες πάνω σε ήχο με αυτήν, επανάφερε το παλιό αρχείο από τον Κάδο Ανακύκλωσης και αποθήκευσε ξανά την αλλαγή.",
+  "Windows' file window opens again instead of freezing the app.": "Το παράθυρο αρχείων των Windows ανοίγει ξανά αντί να παγώνει την εφαρμογή."
 }
