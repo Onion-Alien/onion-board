@@ -38,7 +38,8 @@ class SourceDialog(InfoCard):
     """Where a sound came from, on the shared card frame: the video's picture in the
     header with its title and channel, the dates under them, Open / Copy link bottom
     right and the bin on the left. A click outside, Esc or the ✕ shuts it."""
-    forgotten = Signal()   # Delete info: the owner saves the settings
+    # Delete info (what it was): the owner saves the settings and clears the file's tags
+    forgotten = Signal(object)
 
     def __init__(self, meta, parent=None):
         usage.used("source-details")
@@ -125,18 +126,20 @@ class SourceDialog(InfoCard):
         QTimer.singleShot(0, self, self.btn_open.setFocus)   # (after Qt's own popup focus)
 
     def _forget(self):
-        """Ask, then drop the link and details and the text file (the sound stays)."""
+        """Ask, then drop the link and details (the sound stays); the owner takes
+        them out of its file."""
         # over the window (asking closes this pop-up); plain text: the name is a web title
         if not modalframe.confirm(
                 self.parentWidget() or self, _("Delete info"),
                 _("Delete where “{name}” came from?\n\nIts link, channel and other "
-                  "details and their text file are deleted. The sound stays.",
+                  "details are deleted, from the sound file too. The sound stays.",
                   name=self.meta.name),
                 _("Delete"), danger=True):
             return
+        was = self.meta.source
         sourceinfo.forget(self.meta)
         usage.used("source-deleted")
-        self.forgotten.emit()
+        self.forgotten.emit(was)
         self.accept()
 
     def _copy(self):

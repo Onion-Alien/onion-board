@@ -2615,8 +2615,6 @@
   "Playback": "प्लेबैक",
   "From a file (you can also drop a picture on the pad)": "फ़ाइल से (आप पैड पर तस्वीर छोड़ भी सकते हैं)",
   "Delete info": "जानकारी डिलीट करें",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "“{name}” कहाँ से आया, यह जानकारी डिलीट करें?\n\nइसका लिंक, चैनल और बाक़ी ब्योरा और उनकी टेक्स्ट फ़ाइल डिलीट हो जाएगी। साउंड बना रहेगा।",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "हर डाउनलोड का लिंक, चैनल, अपलोड की तारीख़, लंबाई और व्यूज़ रखता है (डाउनलोड से ही, अलग से कुछ नहीं लाया जाता), साउंड के बगल में एक टेक्स्ट फ़ाइल में भी। लिंक खोलने या कॉपी करने के लिए साउंड पर राइट-क्लिक करें। बंद: नए डाउनलोड इसमें से कुछ नहीं रखते और मेन्यू इसे छिपा देता है; जो पहले से सेव है वह बना रहता है।",
   "Remember where it came from": "याद रखें कि कहाँ से आया",
   "Set up output": "आउटपुट सेट करें",
   "Interface size": "इंटरफ़ेस का साइज़",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "वर्ज़न 2.14.0 ख़राब, चटचटाती फ़ाइलें सेव करता था। अगर आपने उससे किसी साउंड पर सेव किया है, तो पुरानी फ़ाइल रीसायकल बिन से वापस लाएँ और एडिट फिर से सेव करें।",
   "Windows' file window opens again instead of freezing the app.": "Windows की फ़ाइल विंडो अब ऐप को अटकाने के बजाय फिर से खुलती है।",
   "Press a sound again to stop it": "साउंड को दोबारा दबाने पर रोकें",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "पैड और हॉटकी दोनों के साथ काम करता है। साउंड एडिट करें में ओवरलैप या कतार पर सेट साउंड वैसे ही चलते रहेंगे।"
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "पैड और हॉटकी दोनों के साथ काम करता है। साउंड एडिट करें में ओवरलैप या कतार पर सेट साउंड वैसे ही चलते रहेंगे।",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "“{name}” कहाँ से आया, यह जानकारी डिलीट करें?\n\nइसका लिंक, चैनल और बाक़ी ब्योरा साउंड फ़ाइल से भी डिलीट हो जाएगा। साउंड बना रहेगा।",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "हर डाउनलोड का लिंक, चैनल, अपलोड की तारीख़, लंबाई और व्यूज़ रखता है (डाउनलोड से ही, अलग से कुछ नहीं लाया जाता), साउंड फ़ाइल के अंदर भी: जिसे भी आप फ़ाइल भेजेंगे, वह इसे देख सकता है। लिंक खोलने या कॉपी करने के लिए साउंड पर राइट-क्लिक करें। बंद: नए डाउनलोड इसमें से कुछ नहीं रखते और मेन्यू इसे छिपा देता है; जो पहले से सेव है वह बना रहता है।",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "जानकारी अभी भी “{name}” में है: इसकी फ़ाइल बदली नहीं जा सकी। इसे इस्तेमाल कर रहे प्रोग्राम बंद करें और फिर कोशिश करें।"
 }

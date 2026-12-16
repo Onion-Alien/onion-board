@@ -2583,8 +2583,6 @@
   "Playback": "Riproduzione",
   "From a file (you can also drop a picture on the pad)": "Da un file (puoi anche trascinare un'immagine sul pad)",
   "Delete info": "Elimina info",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Eliminare la provenienza di “{name}”?\n\nIl link, il canale, gli altri dettagli e il loro file di testo vengono eliminati. Il suono resta.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Tiene link, canale, data di caricamento, durata e visualizzazioni di ogni download (dal download stesso, non viene recuperato altro), anche in un file di testo accanto al suono. Clic destro sul suono per aprire o copiare il link. Disattivato: i nuovi download non tengono nulla di tutto questo e il menu lo nasconde; ciò che è già salvato resta.",
   "Remember where it came from": "Ricorda da dove viene",
   "Set up output": "Configura uscita",
   "Interface size": "Dimensione interfaccia",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "La versione 2.14.0 salvava file rovinati e gracchianti. Se hai salvato sopra un suono con quella versione, ripristina il vecchio file dal Cestino e salva di nuovo la modifica.",
   "Windows' file window opens again instead of freezing the app.": "La finestra dei file di Windows si apre di nuovo invece di bloccare l'app.",
   "Press a sound again to stop it": "Premi di nuovo un suono per fermarlo",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funziona con i pad e le scorciatoie. I suoni impostati su Sovrapponi o Coda in Modifica suono restano così."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funziona con i pad e le scorciatoie. I suoni impostati su Sovrapponi o Coda in Modifica suono restano così.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Eliminare la provenienza di “{name}”?\n\nIl link, il canale e gli altri dettagli vengono eliminati, anche dal file audio. Il suono resta.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Tiene link, canale, data di caricamento, durata e visualizzazioni di ogni download (dal download stesso, non viene recuperato altro), anche dentro il file audio: chiunque riceva il file da te può vederli. Clic destro sul suono per aprire o copiare il link. Disattivato: i nuovi download non tengono nulla di tutto questo e il menu lo nasconde; ciò che è già salvato resta.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Le informazioni sono ancora in “{name}”: non è stato possibile modificare il suo file. Chiudi i programmi che lo usano e riprova."
 }

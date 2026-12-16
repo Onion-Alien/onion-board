@@ -2652,8 +2652,6 @@
   "Playback": "Воспроизведение",
   "From a file (you can also drop a picture on the pad)": "Из файла (можно и просто перетащить картинку на кнопку)",
   "Delete info": "Удалить сведения",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Удалить, откуда взят «{name}»?\n\nСсылка, канал и другие сведения, а также их текстовый файл будут удалены. Звук останется.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Запоминает ссылку, канал, дату загрузки, длительность и просмотры каждой загрузки (из самой загрузки, ничего лишнего не запрашивается), ещё и в текстовом файле рядом со звуком. ПКМ по звуку открывает или копирует ссылку. Выкл.: новые загрузки ничего из этого не сохраняют, а меню это скрывает; уже сохранённое остаётся.",
   "Remember where it came from": "Запоминать, откуда взят",
   "Set up output": "Настроить вывод",
   "Interface size": "Размер интерфейса",
@@ -6037,5 +6035,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Версия 2.14.0 сохраняла повреждённые файлы с треском. Если ты сохранил в ней правку поверх звука, восстанови старый файл из Корзины и сохрани правку ещё раз.",
   "Windows' file window opens again instead of freezing the app.": "Окно выбора файлов Windows снова открывается и больше не подвешивает приложение.",
   "Press a sound again to stop it": "Повторное нажатие останавливает звук",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Работает с кнопками и горячими клавишами. Звуки, для которых в «Изменить звук» выбрано «Наложение» или «Очередь», играют как раньше."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Работает с кнопками и горячими клавишами. Звуки, для которых в «Изменить звук» выбрано «Наложение» или «Очередь», играют как раньше.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Удалить, откуда взят «{name}»?\n\nСсылка, канал и другие сведения будут удалены, в том числе из звукового файла. Звук останется.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Запоминает ссылку, канал, дату загрузки, длительность и просмотры каждой загрузки (из самой загрузки, ничего лишнего не запрашивается), в том числе в самом звуковом файле: их увидит любой, кому ты отправишь файл. ПКМ по звуку открывает или копирует ссылку. Выкл.: новые загрузки ничего из этого не сохраняют, а меню это скрывает; уже сохранённое остаётся.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Сведения всё ещё в «{name}»: не удалось изменить файл. Закрой программы, которые его используют, и попробуй снова."
 }

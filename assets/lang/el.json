@@ -2596,8 +2596,6 @@
   "Playback": "Αναπαραγωγή",
   "From a file (you can also drop a picture on the pad)": "Από αρχείο (μπορείς και να ρίξεις μια εικόνα πάνω στο κουμπί)",
   "Delete info": "Διαγραφή πληροφοριών",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Διαγραφή της προέλευσης του «{name}»;\n\nΟ σύνδεσμος, το κανάλι, οι άλλες λεπτομέρειες και το αρχείο κειμένου τους διαγράφονται. Ο ήχος μένει.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Κρατά τον σύνδεσμο, το κανάλι, την ημερομηνία ανάρτησης, τη διάρκεια και τις προβολές κάθε λήψης (από την ίδια τη λήψη, τίποτα επιπλέον δεν κατεβαίνει), και σε αρχείο κειμένου δίπλα στον ήχο. Δεξί κλικ στον ήχο για άνοιγμα ή αντιγραφή του συνδέσμου. Κλειστό: οι νέες λήψεις δεν κρατούν τίποτα από αυτά και το μενού τα κρύβει· ό,τι έχει ήδη αποθηκευτεί μένει.",
   "Remember where it came from": "Θυμήσου από πού ήρθε",
   "Set up output": "Ρύθμιση εξόδου",
   "Interface size": "Μέγεθος περιβάλλοντος",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Η έκδοση 2.14.0 αποθήκευε κατεστραμμένα αρχεία με τριξίματα. Αν αποθήκευσες πάνω σε ήχο με αυτήν, επανάφερε το παλιό αρχείο από τον Κάδο Ανακύκλωσης και αποθήκευσε ξανά την αλλαγή.",
   "Windows' file window opens again instead of freezing the app.": "Το παράθυρο αρχείων των Windows ανοίγει ξανά αντί να παγώνει την εφαρμογή.",
   "Press a sound again to stop it": "Ξαναπάτα έναν ήχο για να σταματήσει",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Δουλεύει με κουμπιά και συντομεύσεις. Όσοι ήχοι έχουν Επικάλυψη ή Ουρά στην Επεξεργασία ήχου μένουν όπως είναι."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Δουλεύει με κουμπιά και συντομεύσεις. Όσοι ήχοι έχουν Επικάλυψη ή Ουρά στην Επεξεργασία ήχου μένουν όπως είναι.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Διαγραφή της προέλευσης του «{name}»;\n\nΟ σύνδεσμος, το κανάλι και οι άλλες λεπτομέρειες διαγράφονται, και από το αρχείο ήχου. Ο ήχος μένει.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Κρατά τον σύνδεσμο, το κανάλι, την ημερομηνία ανάρτησης, τη διάρκεια και τις προβολές κάθε λήψης (από την ίδια τη λήψη, τίποτα επιπλέον δεν κατεβαίνει), και μέσα στο ίδιο το αρχείο ήχου: όποιος λάβει το αρχείο από σένα μπορεί να τα δει. Δεξί κλικ στον ήχο για άνοιγμα ή αντιγραφή του συνδέσμου. Κλειστό: οι νέες λήψεις δεν κρατούν τίποτα από αυτά και το μενού τα κρύβει· ό,τι έχει ήδη αποθηκευτεί μένει.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Οι πληροφορίες είναι ακόμα στο «{name}»: το αρχείο του δεν μπόρεσε να αλλάξει. Κλείσε όποιο πρόγραμμα το χρησιμοποιεί και δοκίμασε ξανά."
 }

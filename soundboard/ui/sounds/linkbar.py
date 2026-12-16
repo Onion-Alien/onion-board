@@ -682,7 +682,11 @@ class LinkBar(QFrame):
                 raise e
             # named after the video, in a folder for the site: YouTube/<title>.flac
             meta, data = import_file(str(path), color, name=title or shown,
-                                     folder=site_folder(url))
+                                     folder=site_folder(url),
+                                     # the video's link, channel and views: the pad
+                                     # menu's Open on YouTube
+                                     source=(sourceinfo.read_from(Path(path).parent)
+                                             if quality.current.keep_source else {}))
             try:
                 if (pic := thumbs.find_in(Path(path).parent)) is not None:
                     meta.image = thumbs.store(pic, meta.id)   # the video's thumbnail
@@ -692,10 +696,6 @@ class LinkBar(QFrame):
                     meta.image = thumbs.youtube_cover(url, meta.id)
             except OSError as e:
                 log.warning("couldn't keep the thumbnail of %s: %s", url, e)
-            # the video's link, channel and views: the pad menu's Open on YouTube
-            if quality.current.keep_source:
-                meta.source = sourceinfo.read_from(Path(path).parent)
-                sourceinfo.write(meta.file, meta.source)
             self.engine.prepare(meta.id, data)
             saved = ""
             if video:

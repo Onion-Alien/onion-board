@@ -584,11 +584,12 @@ def upload(install: str, path: str, name: str, tags: str = "", cover: int = 1,
            cat: str = "") -> str:
     """Share a sound: it waits to be checked before it shows. Its id. Raises
     StoreError. Call off the UI thread."""
+    from soundboard.sounds import origintag
     if why := check_file(path) or check_words(name, tags):
         raise StoreError(why)
     netlog.cause(FEATURE, f"You shared {netlog.quoted(name)} with the store")
     try:
-        data = Path(path).read_bytes()
+        data = origintag.bytes_without(path)   # (the link it came from isn't shared)
     except OSError:
         raise StoreError(_("That file can't be opened.")) from None
     body, ctype = _form({"name": name.strip()[:60], "tags": tags.strip()[:200],

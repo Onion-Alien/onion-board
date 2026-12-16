@@ -2652,8 +2652,6 @@
   "Playback": "Přehrávání",
   "From a file (you can also drop a picture on the pad)": "Ze souboru (obrázek můžeš taky přetáhnout na pad)",
   "Delete info": "Smazat informace",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Smazat, odkud „{name}“ pochází?\n\nOdkaz, kanál a další podrobnosti i jejich textový soubor se smažou. Zvuk zůstane.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "U každého stažení si pamatuje odkaz, kanál, datum nahrání, délku a zhlédnutí (ze samotného stažení, nic navíc se nestahuje), také v textovém souboru vedle zvuku. Klikni pravým na zvuk a otevři nebo zkopíruj odkaz. Vypnuto: nová stažení si nic z toho neuloží a nabídka to skryje; co už je uložené, zůstane.",
   "Remember where it came from": "Pamatovat si, odkud je",
   "Set up output": "Nastavit výstup",
   "Interface size": "Velikost rozhraní",
@@ -6037,5 +6035,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Verze 2.14.0 ukládala poškozené, praskající soubory. Pokud jsi v ní uložil úpravu přes zvuk, obnov starý soubor z Koše a ulož úpravu znovu.",
   "Windows' file window opens again instead of freezing the app.": "Okno Windows pro výběr souborů se zase otevře a aplikace nezamrzne.",
   "Press a sound again to stop it": "Dalším stiskem zvuk zastavit",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funguje s pady i zkratkami. Zvuky nastavené v Upravit zvuk na Překrývat nebo Fronta zůstanou, jak jsou."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Funguje s pady i zkratkami. Zvuky nastavené v Upravit zvuk na Překrývat nebo Fronta zůstanou, jak jsou.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Smazat, odkud „{name}“ pochází?\n\nOdkaz, kanál a další podrobnosti se smažou, i ze zvukového souboru. Zvuk zůstane.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "U každého stažení si pamatuje odkaz, kanál, datum nahrání, délku a zhlédnutí (ze samotného stažení, nic navíc se nestahuje), i přímo ve zvukovém souboru: uvidí je každý, komu soubor pošleš. Klikni pravým na zvuk a otevři nebo zkopíruj odkaz. Vypnuto: nová stažení si nic z toho neuloží a nabídka to skryje; co už je uložené, zůstane.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informace jsou pořád v „{name}“: jeho soubor se nepodařilo změnit. Zavři programy, které ho používají, a zkus to znovu."
 }

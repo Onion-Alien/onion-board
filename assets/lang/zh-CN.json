@@ -2559,8 +2559,6 @@
   "Playback": "播放",
   "From a file (you can also drop a picture on the pad)": "从文件（也可以把图片拖到按钮上）",
   "Delete info": "删除信息",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "删除“{name}”的来源信息？\n\n它的链接、频道等详情及对应的文本文件都会被删除。音效会保留。",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "保存每次下载的链接、频道、上传日期、时长和播放量（来自下载本身，不会额外获取），同时存到音效旁边的文本文件里。右键音效即可打开或复制链接。关闭：新下载不再保存这些信息，菜单里也不再显示；已保存的保留不变。",
   "Remember where it came from": "记住来源",
   "Set up output": "设置输出",
   "Interface size": "界面大小",
@@ -5803,5 +5801,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "2.14.0 版本会保存损坏、带爆音的文件。如果你用它覆盖过音效，请从回收站还原旧文件，再重新保存编辑。",
   "Windows' file window opens again instead of freezing the app.": "Windows 的文件窗口又能正常打开，不再让应用卡住。",
   "Press a sound again to stop it": "再按一次音效就停止",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "按钮和快捷键都适用。在“编辑音效”里设为叠加或排队的音效保持不变。"
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "按钮和快捷键都适用。在“编辑音效”里设为叠加或排队的音效保持不变。",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "删除“{name}”的来源信息？\n\n它的链接、频道等详情都会被删除，音效文件里的也会删除。音效会保留。",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "保存每次下载的链接、频道、上传日期、时长和播放量（来自下载本身，不会额外获取），同时存到音效文件里：你把文件发给谁，谁就能看到。右键音效即可打开或复制链接。关闭：新下载不再保存这些信息，菜单里也不再显示；已保存的保留不变。",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "信息仍在“{name}”里：无法修改它的文件。请关闭正在使用它的程序，然后重试。"
 }

@@ -38,7 +38,7 @@ import soundfile as sf
 
 from soundboard import __version__, voicefx
 from soundboard.mic import savedvoices
-from soundboard.sounds import library, paths, videos
+from soundboard.sounds import library, paths, sourceinfo, videos
 from soundboard.sounds.library import (AUDIO_EXTS, Config, SoundMeta, clean_fade,
                                        clean_setting, clean_tags, clean_volume_line,
                                        fits_type)
@@ -621,6 +621,7 @@ def _fill_meta(src: _Source, ps: PackedSound, sid: str, name: str, color: str | 
     _apply_entry(meta, ps.entry, color)
     if not meta.fingerprint:
         meta.fingerprint = library.fingerprint(str(dest))
+    meta.source = sourceinfo.from_file(dest)
     _put_picture(src, ps, meta, budget)
     return meta
 

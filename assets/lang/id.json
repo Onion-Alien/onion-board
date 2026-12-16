@@ -2559,8 +2559,6 @@
   "Playback": "Pemutaran",
   "From a file (you can also drop a picture on the pad)": "Dari file (Anda juga bisa menjatuhkan gambar ke pad)",
   "Delete info": "Hapus info",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Hapus asal “{name}”?\n\nLink, channel, dan detail lainnya serta file teksnya dihapus. Suaranya tetap ada.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan link, channel, tanggal unggah, durasi, dan penayangan setiap unduhan (dari unduhan itu sendiri, tidak ada yang diambil tambahan), juga di file teks di samping suara. Klik kanan suara untuk membuka atau menyalin link. Mati: unduhan baru tidak menyimpan apa pun dan menu menyembunyikannya; yang sudah tersimpan tetap ada.",
   "Remember where it came from": "Ingat asalnya",
   "Set up output": "Atur output",
   "Interface size": "Ukuran antarmuka",
@@ -5803,5 +5801,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Versi 2.14.0 menyimpan file yang rusak dan berderak. Jika kamu menyimpan menimpa suara dengan versi itu, pulihkan file lama dari Recycle Bin lalu simpan lagi editannya.",
   "Windows' file window opens again instead of freezing the app.": "Jendela file Windows terbuka lagi, tidak lagi membuat aplikasi macet.",
   "Press a sound again to stop it": "Tekan suara lagi untuk menghentikannya",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Berfungsi dengan pad dan hotkey. Suara yang diatur ke Tumpuk atau Antre di Edit suara tetap seperti itu."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Berfungsi dengan pad dan hotkey. Suara yang diatur ke Tumpuk atau Antre di Edit suara tetap seperti itu.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Hapus asal “{name}”?\n\nLink, channel, dan detail lainnya dihapus, juga dari file suaranya. Suaranya tetap ada.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan link, channel, tanggal unggah, durasi, dan penayangan setiap unduhan (dari unduhan itu sendiri, tidak ada yang diambil tambahan), juga di dalam file suaranya: siapa pun yang kamu kirimi file itu bisa melihatnya. Klik kanan suara untuk membuka atau menyalin link. Mati: unduhan baru tidak menyimpan apa pun dan menu menyembunyikannya; yang sudah tersimpan tetap ada.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Infonya masih ada di “{name}”: filenya tidak bisa diubah. Tutup program yang memakainya lalu coba lagi."
 }

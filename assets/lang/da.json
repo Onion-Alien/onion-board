@@ -2583,8 +2583,6 @@
   "Playback": "Afspilning",
   "From a file (you can also drop a picture on the pad)": "Fra en fil (du kan også slippe et billede på pad'en)",
   "Delete info": "Slet info",
-  "Delete where “{name}” came from?\n\nIts link, channel and other details and their text file are deleted. The sound stays.": "Slet, hvor “{name}” kom fra?\n\nDens link, kanal og andre detaljer og deres tekstfil bliver slettet. Lyden bliver.",
-  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), in a text file next to the sound too. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Gemmer hver downloads link, kanal, uploaddato, længde og visninger (fra selve downloaden, intet ekstra hentes), også i en tekstfil ved siden af lyden. Højreklik på lyden for at åbne eller kopiere linket. Fra: nye downloads gemmer intet af det, og menuen skjuler det; det, der allerede er gemt, bliver.",
   "Remember where it came from": "Husk, hvor den kom fra",
   "Set up output": "Sæt output op",
   "Interface size": "Størrelse på brugerfladen",
@@ -5920,5 +5918,8 @@
   "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Version 2.14.0 gemte ødelagte, knitrende filer. Hvis du gemte over en lyd med den, så gendan den gamle fil fra Papirkurven og gem redigeringen igen.",
   "Windows' file window opens again instead of freezing the app.": "Windows' filvindue åbner igen i stedet for at fryse appen.",
   "Press a sound again to stop it": "Tryk på en lyd igen for at stoppe den",
-  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Virker med pads og genvejstaster. Lyde, der er sat til Overlap eller Kø i Redigér lyd, bliver ved med det."
+  "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "Virker med pads og genvejstaster. Lyde, der er sat til Overlap eller Kø i Redigér lyd, bliver ved med det.",
+  "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Slet, hvor “{name}” kom fra?\n\nDens link, kanal og andre detaljer bliver slettet, også fra lydfilen. Lyden bliver.",
+  "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Gemmer hver downloads link, kanal, uploaddato, længde og visninger (fra selve downloaden, intet ekstra hentes), også inde i selve lydfilen: alle, du sender filen til, kan se det. Højreklik på lyden for at åbne eller kopiere linket. Fra: nye downloads gemmer intet af det, og menuen skjuler det; det, der allerede er gemt, bliver.",
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Oplysningerne er stadig i “{name}”: filen kunne ikke ændres. Luk de programmer, der bruger den, og prøv igen."
 }

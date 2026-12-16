@@ -374,7 +374,7 @@ class PadControl(Controller):
             mw.tabctl.load_tab("store").share(src["link"], m.name)
         elif act is not None and act == a_src_info:
             d = sourcedialog.SourceDialog(m, mw)
-            d.forgotten.connect(mw._save_now)
+            d.forgotten.connect(lambda was: mw.srcctl.forget(m, was))
             d.show()
         elif act == a_stop:
             mw.playctl._stop_sound(sid)
