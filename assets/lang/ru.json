@@ -6032,5 +6032,8 @@
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "У звуков из поиска есть кнопка «Прослушать»: слышишь только ты, ещё до того, как включишь или добавишь звук.",
   "No sound from your mic": "Нет звука с твоего микрофона",
   "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "«{name}» не перезаписан: его старое аудио ещё используется. Подожди немного и снова нажми «Сохранить» в окне «Изменить звук». Твоя правка по-прежнему играет.",
-  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Сохранение заменяет твой файл частью между ручками в формате MP3. Старый файл отправляется в Корзину."
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Сохранение заменяет твой файл частью между ручками в формате MP3. Старый файл отправляется в Корзину.",
+  "Fixes for saving edits and adding sounds": "Исправления в сохранении правок и добавлении звуков",
+  "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Версия 2.14.0 сохраняла повреждённые файлы с треском. Если ты сохранил в ней правку поверх звука, восстанови старый файл из Корзины и сохрани правку ещё раз.",
+  "Windows' file window opens again instead of freezing the app.": "Окно выбора файлов Windows снова открывается и больше не подвешивает приложение."
 }

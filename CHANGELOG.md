@@ -2,6 +2,28 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.14.1 — 2026-12-16
+
+- *Save over the original as MP3* wrote a damaged, crackling file that went over full
+  volume. The saved MP3 now sounds like your edit. If you saved over a sound with 2.14.0,
+  the old file is in the Recycle Bin: restore it and save the edit again.
+- Fix: "Add sounds" and other buttons that open a Windows file window could freeze the app
+  instead.
+- *Save over the original as MP3* no longer fails because the sound was just playing or
+  previewed, and it says what's wrong if it ever can't save.
+- *Save over the original as MP3* no longer freezes the window while Windows is slow to
+  replace the old file.
+- *Save over the original as MP3* and *Shrink sounds* no longer delete the old file for good
+  where Windows has no Recycle Bin for it (a network folder, a USB stick, the bin switched
+  off or too small). The old file stays, and saving over tells you it wasn't replaced.
+- A sound being saved over its file no longer shows up on the board as a second,
+  ".saving" sound, and no half-saved file is left in your sounds folder.
+- A mic that sends no sound (a wireless headset that's switched off) no longer says "Not
+  running" and asks for a repair that can't help: the mic card now says no sound comes
+  from your mic and to switch your headset on.
+- Edit sound no longer says "Your file stays whole" when *Save over the original as MP3* is
+  on: it now says that saving replaces your file.
+
 ## 2.14.0 — 2026-12-15
 
 - A sound can't be played or edited while its file is being saved over, shrunk or moved: it

@@ -5798,5 +5798,8 @@
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "検索で見つけたサウンドにプレビューボタンが付きました。再生や追加の前に、自分だけで聴けます。",
   "No sound from your mic": "マイクから音が来ていません",
   "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "「{name}」に上書き保存できませんでした。元の音声がまだ使われています。少し待ってから、「サウンドを編集」でもう一度「保存」を押してください。編集した内容はそのまま再生されます。",
-  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "保存すると、ファイルはハンドルの間の部分だけのMP3に置き換わります。古いファイルはごみ箱に移ります。"
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "保存すると、ファイルはハンドルの間の部分だけのMP3に置き換わります。古いファイルはごみ箱に移ります。",
+  "Fixes for saving edits and adding sounds": "編集の保存とサウンド追加の修正",
+  "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "バージョン2.14.0では、壊れてノイズの入ったファイルが保存されていました。2.14.0でサウンドに上書き保存した場合は、ごみ箱から古いファイルを元に戻して、編集をもう一度保存してください。",
+  "Windows' file window opens again instead of freezing the app.": "Windowsのファイル選択画面がまた開くようになり、アプリが固まらなくなりました。"
 }

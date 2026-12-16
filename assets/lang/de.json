@@ -5915,5 +5915,8 @@
   "Sounds you find in the search have a Preview button: only you hear it, before you play or add the sound.": "Sounds aus der Suche haben einen Vorschau-Knopf: Nur du hörst sie, bevor du den Sound abspielst oder hinzufügst.",
   "No sound from your mic": "Kein Ton von deinem Mikro",
   "“{name}” wasn't saved over: its old audio is still in use. Wait a moment, then press Save in Edit sound again. Your edit still plays.": "„{name}“ wurde nicht überschrieben: Das alte Audio wird noch benutzt. Warte einen Moment und drück dann in Sound bearbeiten noch mal auf Speichern. Deine Bearbeitung spielt weiterhin.",
-  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Beim Speichern wird deine Datei durch den Teil zwischen den Griffen als MP3 ersetzt. Die alte Datei kommt in den Papierkorb."
+  "Saving replaces your file with the part between the handles, as an MP3. The old file goes to the Recycle Bin.": "Beim Speichern wird deine Datei durch den Teil zwischen den Griffen als MP3 ersetzt. Die alte Datei kommt in den Papierkorb.",
+  "Fixes for saving edits and adding sounds": "Fixes beim Speichern und Hinzufügen von Sounds",
+  "Version 2.14.0 saved damaged, crackling files. If you saved over a sound with it, restore the old file from the Recycle Bin and save the edit again.": "Version 2.14.0 hat kaputte, knisternde Dateien gespeichert. Wenn du damit einen Sound überschrieben hast, hol die alte Datei aus dem Papierkorb zurück und speichere die Bearbeitung noch mal.",
+  "Windows' file window opens again instead of freezing the app.": "Das Dateifenster von Windows öffnet sich wieder, statt die App einzufrieren."
 }

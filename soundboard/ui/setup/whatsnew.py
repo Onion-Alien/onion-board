@@ -35,6 +35,13 @@ def recent() -> tuple[Note, ...]:
     release (tests/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.14.1", _("Fixes for saving edits and adding sounds"), (
+            ("sounds", _("Save over the original as MP3"),
+             _("Version 2.14.0 saved damaged, crackling files. If you saved over a sound with "
+               "it, restore the old file from the Recycle Bin and save the edit again.")),
+            ("check", _("Add sounds"),
+             _("Windows' file window opens again instead of freezing the app.")),
+        )),
         Note("2.14.0", _("Preview before you add, and a lighter app"), (
             ("play", _("Preview search results"),
              _("Sounds you find in the search have a Preview button: only you hear it, before "
