@@ -1386,7 +1386,7 @@ def test_a_wide_window_shows_the_playing_sounds_whole_name(window):
 
 def test_overlap_button_lets_solo_sounds_play_over_each_other(window, calls):
     """The player's Overlap: a Solo pad plays without stopping the others (it only
-    restarts itself), saved in the config; a Toggle pad keeps its own way."""
+    restarts itself), saved in the config; a Toggle pad follows it too."""
     w = window
     assert not w.btn_overlap.isChecked() and not w.cfg.overlap_sounds
     w.playctl.play("s0")
@@ -1401,6 +1401,52 @@ def test_overlap_button_lets_solo_sounds_play_over_each_other(window, calls):
     w.btn_overlap.click()
     w.playctl.play("s0")
     assert not w.cfg.overlap_sounds and calls[-1][1]["mode"] == "solo"
+
+
+def test_a_toggle_sound_stops_the_others_when_it_starts(window, monkeypatch):
+    """A Toggle sound played on top of the song already playing: it takes over as a Solo
+    one does, its second press stops only itself, a loop plays on, and the player's
+    Overlap still layers it."""
+    w = window
+    monkeypatch.setattr(w.engine, "active_outputs", lambda: {"main"})   # (no real device)
+    monkeypatch.setattr(w.engine, "_can_play", lambda: True)
+
+    def on(sid):
+        return w.engine.state(sid) is not None
+    w.meta("s1").mode = "toggle"
+    w.playctl.clicked("s0")
+    w.playctl.clicked("s1")
+    assert on("s1") and not on("s0")
+    w.playctl.clicked("s1")
+    assert not on("s1")
+    w.set_option("overlap_sounds", True)
+    w.playctl.clicked("s0")
+    w.playctl.clicked("s1")
+    assert on("s0") and on("s1")
+    w.set_option("overlap_sounds", False)
+    w.playctl.clicked("s1")   # its stop leaves the other one playing
+    assert on("s0") and not on("s1")
+    w.engine.stop("s0")
+    w.meta("s0").loop = True
+    w.playctl.clicked("s0")
+    w.playctl.clicked("s1")
+    assert on("s0") and on("s1")
+
+
+def test_a_toggle_sound_stops_the_web_search_song_only_when_it_starts(window, monkeypatch,
+                                                                      calls):
+    from soundboard.ui.sounds.linkbar import PLAY_ID
+    w = window
+    stopped = []
+    monkeypatch.setattr(w.playctl, "_stop_sound", stopped.append)
+    w.meta("s1").mode = "toggle"
+    playing(monkeypatch, w, [PLAY_ID])
+    monkeypatch.setattr(w.engine, "state", lambda sid: None)
+    w.playctl.play("s1")
+    assert stopped == [PLAY_ID]
+    monkeypatch.setattr(w.engine, "state", lambda sid: (0.5, False))
+    w.playctl.play("s1")
+    assert stopped == [PLAY_ID]
 
 
 def test_press_again_stops_it_for_the_whole_board(window, monkeypatch):

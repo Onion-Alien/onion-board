@@ -56,7 +56,8 @@ The full list. The [README](../README.md) has the short version and how to get s
 - **Per sound:** global hotkey (works in-game) or MIDI pad, volume, loop, what
   pressing does: **Solo**, the default (one sound at a time: it stops every other
   sound first, but a loop keeps playing), **Overlap** (layers over the others; the
-  player's *Overlap* button does it for every sound), **Toggle**, **Queue** (waits for the sounds playing to finish; right-click any
+  player's *Overlap* button does it for every sound), **Toggle** (like Solo,
+  but a second press stops it), **Queue** (waits for the sounds playing to finish; right-click any
   pad → *Play next* does it once), **Only others hear it** (not in your
   headphones), a **wait** before it plays, a **cooldown** against spamming, **fade in /
   fade out**, and **Hold to play** (plays only while you hold its key or pad down, like
