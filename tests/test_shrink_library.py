@@ -10,6 +10,7 @@ import soundfile as sf
 from soundboard.online import quality
 from soundboard.sounds import decoding, files, library, shrink, sourceinfo
 from soundboard.sounds.config import SoundMeta
+from soundboard.win import recyclebin
 
 pytestmark = pytest.mark.skipif(not decoding._CAN_MP3, reason="libsndfile without MP3")
 
@@ -30,12 +31,12 @@ def bin_(monkeypatch, tmp_path):
     where.mkdir()
     took = []
 
-    def recycle(p, warn_if_permanent=False):
+    def to_bin(p):
         took.append(p)
         shutil.move(str(p), str(where / f"{len(took)}_{p.name}"))
         return True
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", True)
-    monkeypatch.setattr(files, "recycle", recycle)
+    monkeypatch.setattr(recyclebin, "to_bin", to_bin)
     return took
 
 
@@ -190,7 +191,7 @@ def test_a_file_in_use_is_left_as_it_was(board, monkeypatch):
     """The bin refuses the old file (a sound playing it keeps it open): it stays, and
     so does its sound."""
     monkeypatch.setattr(files, "USE_RECYCLE_BIN", True)
-    monkeypatch.setattr(files, "recycle", lambda p, warn_if_permanent=False: False)
+    monkeypatch.setattr(recyclebin, "to_bin", lambda p: False)
     loud = _by(board, "bbbbbbbbbb")
     before = shrink.Path(loud.file).read_bytes()
     out = _run(board)

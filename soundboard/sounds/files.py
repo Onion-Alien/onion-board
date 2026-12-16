@@ -26,6 +26,7 @@ from soundboard.sounds.config import _OUR_SOUND_FILE, AUDIO_EXTS, Config, SoundM
 from soundboard.sounds.decoding import _Long, stored_ext, write_stored
 from soundboard.sounds.levels import level_gain, to_float32
 from soundboard.sounds.saving import retry_locked
+from soundboard.win import recyclebin
 
 log = logging.getLogger("soundboard.sounds.library")
 
@@ -428,6 +429,11 @@ def in_use(path: Path) -> bool:
     return False
 
 
+# a no from the Recycle Bin is asked again after these: the file may have been open for a
+# moment only (Undo loading the sound again, a virus scanner)
+BIN_AGAIN_S = (0.1, 0.3, 0.6, 1.0)
+
+
 def put_over(source: Path, tmp: Path) -> Path:
     """The MP3 `tmp` (save_edit_mp3) in place of `source`: the old file goes to the
     Recycle Bin, the MP3 takes its name (with .mp3). Returns where it is now. Windows
@@ -440,12 +446,19 @@ def put_over(source: Path, tmp: Path) -> Path:
     if os.path.normcase(str(dest)) != os.path.normcase(str(source)) and dest.exists():
         dest = new_file(source.stem, ".mp3", str(source.parent), note=False)   # "Song (2)"
         made = True
-    if not (recycle(source) if USE_RECYCLE_BIN else _gone(source)):
+    take = recyclebin.to_bin if USE_RECYCLE_BIN else _gone
+    gone = take(source)
+    for wait in BIN_AGAIN_S:
+        if gone:
+            break
+        time.sleep(wait)
+        gone = take(source)
+    if not gone:
         if made:
             dest.unlink(missing_ok=True)
         raise OSError(_("Windows wouldn't move the old file to the Recycle Bin, "
                         "so it wasn't replaced."))
-    os.replace(tmp, dest)
+    retry_locked(lambda: os.replace(tmp, dest), 10)   # (a scanner reading the new file)
     return dest
 
 
@@ -499,7 +512,9 @@ def duplicate(meta: SoundMeta, name: str) -> SoundMeta:
 
 def recycle(path: Path, warn_if_permanent: bool = False) -> bool:
     """Send a file or folder to the Windows Recycle Bin (so it can still be restored
-    from there). False if that isn't possible: the caller deletes it instead. With
+    from there). False if that isn't possible: the caller deletes it instead. On a drive
+    with no bin Windows deletes it for good: a file that must never go that way goes
+    through recyclebin.to_bin. With
     `warn_if_permanent`, Windows asks first when it's too big for the bin and would be
     deleted for good (the uninstaller's "delete your sounds"); otherwise it's quiet."""
     if sys.platform != "win32" or not path.exists():
