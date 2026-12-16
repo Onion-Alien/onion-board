@@ -7,15 +7,18 @@ import hashlib
 import re
 import threading
 import time
+import uuid
 import winreg
 from collections.abc import Sequence
 from pathlib import Path
 
 from soundboard.core.pollthread import PollThread
 from soundboard.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE_SFX, EAPO_CLSIDS, EAPO_KEY,
-                                    EAPO_NONE, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, NAME_DESC,
+                                    EAPO_NONE, EFFECT_SET, EFFECT_SET_NOW, ENDPOINTS_KEY,
+                                    ENDPOINT_SLOTS, FX, NAME_DESC,
                                     NAME_ENUM, NAME_IFACE, OUR_SLOTS, RENDER_KEY, SFX,
-                                    STREAM_ONLY_KEY, UNPLUGGED_STATES, _old_install_dirs,
+                                    STREAM_ONLY_KEY, UNPLUGGED_STATES, VOICE_CLARITY,
+                                    _old_install_dirs,
                                     bundled_dll, install_dir, log)
 from soundboard.mic.micring import make_ring
 
@@ -502,6 +505,25 @@ def effect_in_place(guid: str) -> bool:
         return False
     return any(_is_ours(v) for v in slots) \
         or any(_is_eapo(v) for v in slots) and bool(eapo_runs_us(guid))
+
+
+def voice_clarity_on(guid: str) -> bool:
+    """Windows' "Voice Clarity" is the mic's audio enhancement: Windows then runs none of
+    the mic's own effects, so this one never starts. Reads only: no admin."""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                            rf"{CAPTURE_KEY}\{guid}\Properties") as k:
+            return is_voice_clarity(_value(k, EFFECT_SET), _value(k, EFFECT_SET_NOW))
+    except OSError:
+        return False
+
+
+def is_voice_clarity(chosen, now) -> bool:
+    """`chosen`, `now`: the mic's EFFECT_SET and EFFECT_SET_NOW values. What was chosen
+    counts; nothing chosen, the set Windows uses."""
+    if chosen:
+        return isinstance(chosen, str) and chosen.upper() == VOICE_CLARITY
+    return isinstance(now, bytes) and uuid.UUID(VOICE_CLARITY).bytes_le in now
 
 
 def _is_eapo(value) -> bool:

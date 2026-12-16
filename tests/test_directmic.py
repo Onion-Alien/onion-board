@@ -618,6 +618,49 @@ def test_lost_notes_never_leave_the_effect_behind(fake_reg):
     assert not _all_ours(fake_reg)
 
 
+PROPS = rf"{dm.CAPTURE_KEY}\{GUID}\Properties".lower()
+IN_USE = bytes.fromhex("4100000001000000b2628c34770b6d46a7dbe2ab84498212010000000200000001000000")
+OWN_IN_USE = bytes.fromhex(
+    "41000000010000006cb2d5000f4d834abb69c2f12dc5fb10000000000000000001000000")
+
+
+@pytest.mark.parametrize("props", [
+    {dm.EFFECT_SET: (dm.VOICE_CLARITY, SZ), dm.EFFECT_SET_NOW: (IN_USE, BINARY)},   # chosen
+    {dm.EFFECT_SET_NOW: (IN_USE, BINARY)}])                              # Windows' own pick
+def test_voice_clarity_comes_off_and_goes_back(fake_reg, props):
+    """With Windows' Voice Clarity on, Windows never starts the effect, whatever slot it's
+    in: the mic goes to its own effects, and an uninstall turns Voice Clarity on again."""
+    _mic(fake_reg, MICS["a stream effect"])
+    fake_reg.keys[PROPS] = dict(props)
+    before = {k: dict(v) for k, v in fake_reg.mics().items()}
+    dm._install_endpoint(GUID, None)
+    assert fake_reg.keys[PROPS][dm.EFFECT_SET] == (dm.OWN_EFFECTS, SZ)
+    dm._uninstall_endpoint(GUID)
+    assert fake_reg.mics() == before
+
+
+@pytest.mark.parametrize("props", [
+    {}, {dm.EFFECT_SET_NOW: (OWN_IN_USE, BINARY)},
+    {dm.EFFECT_SET: (dm.OWN_EFFECTS, SZ), dm.EFFECT_SET_NOW: (IN_USE, BINARY)},
+    {dm.EFFECT_SET: ("{12345678-0000-0000-0000-000000000000}", SZ)}])
+def test_any_other_audio_enhancement_stays(fake_reg, props):
+    _mic(fake_reg, MICS["a stream effect"])
+    fake_reg.keys[PROPS] = dict(props)
+    dm._install_endpoint(GUID, None)
+    assert fake_reg.keys[PROPS] == props
+    dm._uninstall_endpoint(GUID)
+    assert fake_reg.keys[PROPS] == props
+
+
+def test_an_uninstall_keeps_the_audio_enhancement_chosen_since(fake_reg):
+    _mic(fake_reg, MICS["a stream effect"])
+    fake_reg.keys[PROPS] = {dm.EFFECT_SET: (dm.VOICE_CLARITY, SZ)}
+    dm._install_endpoint(GUID, None)
+    fake_reg.keys[PROPS][dm.EFFECT_SET] = ("{OTHER}", SZ)
+    dm._uninstall_endpoint(GUID)
+    assert fake_reg.keys[PROPS][dm.EFFECT_SET] == ("{OTHER}", SZ)
+
+
 def test_a_mic_that_is_gone_is_just_forgotten(fake_reg):
     _mic(fake_reg, MICS["a stream effect"])
     dm._install_endpoint(GUID, None)

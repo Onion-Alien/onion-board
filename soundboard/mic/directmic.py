@@ -169,7 +169,7 @@ def _elevated(args: list[str], wait_s: float = 300.0, *,
     _helper_raised = None
     mark_logs()
     try:
-        code = _via_helper(args, wait_s)
+        code = None if ask_windows and _helper_too_old(args) else _via_helper(args, wait_s)
         if code == 1 and ask_windows:
             _helper_raised = raised_why(data_dir().parent / "michelper.log")
             log.warning("the mic helper's step failed (code 1): asking Windows instead")
@@ -209,6 +209,16 @@ def _helper_check(via: str = "check") -> bool:
     except Exception:  # noqa: BLE001 - only the texts' "click Yes" depends on it
         log.warning("couldn't check the mic helper", exc_info=True)
         return False
+
+
+def _helper_too_old(args: list[str]) -> bool:
+    """The mic helper there would set this mic up without turning Windows' Voice Clarity
+    off, so the effect would never start: Windows' prompt does it (and updates the helper)."""
+    from soundboard.mic import michelper
+    if args[0] not in ("install", "reinstall") or michelper.can_start_on(args[1]):
+        return False
+    log.info("Voice Clarity is on and the mic helper is an older one: asking Windows")
+    return True
 
 
 def _via_helper(args: list[str], wait_s: float) -> int | None:
