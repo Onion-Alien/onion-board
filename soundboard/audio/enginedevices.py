@@ -221,7 +221,7 @@ class EngineDevices:
         after the first, at most RETRY_MAX_S. A re-scan (close_streams) or another
         device starts it over."""
         n = self._retry_counts().get(tag, 0)
-        return min(RETRY_S * 2 ** max(n - 1, 0), RETRY_MAX_S)
+        return min(RETRY_S * 2 ** min(max(n - 1, 0), 30), RETRY_MAX_S)
 
     def _retry_bump(self, tag: str):
         d = self._retry_counts()

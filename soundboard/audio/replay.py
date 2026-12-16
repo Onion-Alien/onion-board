@@ -125,7 +125,7 @@ class InstantReplay(QObject):
         self._cap = cap
         if cap is None:
             self._fails += 1
-            wait = min(MAX_BACKOFF_S, RETRY_MS / 1000 * 2 ** (self._fails - 1))
+            wait = min(MAX_BACKOFF_S, RETRY_MS / 1000 * 2 ** min(self._fails - 1, 30))
             self._next_try = time.monotonic() + wait
         else:
             self._fails, self._next_try = 0, 0.0
