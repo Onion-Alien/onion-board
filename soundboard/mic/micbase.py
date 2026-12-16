@@ -50,6 +50,14 @@ EAPO_CLSIDS = ("{EACD2258-FCAC-4FF4-B36D-419E924A6D79}",   # its pre-mix effect
                "{EC1CC9CE-FAED-4822-828A-82A81A6F018F}")   # its post-mix effect
 EAPO_NONE = "!VALUE"
 DISABLE_SYSFX = "{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5"   # "Audio enhancements: off"
+# Which set of effects Windows runs on the mic (its Properties key), chosen with Sound
+# settings' "Audio enhancements": the mic's own ("Device Default Effects") or a set that
+# replaces them, like Windows' "Voice Clarity". With that one Windows never reads the
+# mic's own effect slots, so an effect in them doesn't start.
+EFFECT_SET = "{c876062a-a276-4ed6-b15b-3962e69007f8},2"       # the chosen one (may be missing)
+EFFECT_SET_NOW = "{c876062a-a276-4ed6-b15b-3962e69007f8},3"   # the one in use (raw bytes)
+OWN_EFFECTS = "{00D5B26C-4D0F-4A83-BB69-C2F12DC5FB10}"        # "Device Default Effects"
+VOICE_CLARITY = "{348C62B2-0B77-466D-A7DB-E2AB84498212}"
 MODES_KEY = "{d3993a3f-99c2-4402-b5ec-a92a0367664b},%d"     # PKEY_*_ProcessingModes_...
 MODE_DEFAULT = "{C18E2F7E-933D-4965-B7D1-1EEF228D2AF3}"     # AUDIO_SIGNALPROCESSINGMODE_DEFAULT
 NAME_DESC = "{a45c254e-df1c-4efd-8020-67d146a850e0},2"       # "Microphone"

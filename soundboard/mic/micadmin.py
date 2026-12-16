@@ -26,9 +26,10 @@ from pathlib import Path
 from soundboard.mic import micdiag, safefs
 from soundboard.win import systools
 from soundboard.mic.micbase import (CAPTURE_KEY, CLSID, COMPOSITE, COMPOSITE_EFX,
-                                    COMPOSITE_SFX, DISABLE_SYSFX, EFX, ENDPOINTS_KEY,
-                                    ENDPOINT_SLOTS, FX, GFX,
-                                    LEGACY, LFX, MODERN, MODES_KEY, MODE_DEFAULT, OUR_SLOTS, SFX,
+                                    COMPOSITE_SFX, DISABLE_SYSFX, EFFECT_SET, EFFECT_SET_NOW,
+                                    EFX, ENDPOINTS_KEY, ENDPOINT_SLOTS, FX, GFX,
+                                    LEGACY, LFX, MODERN, MODES_KEY, MODE_DEFAULT, OUR_SLOTS,
+                                    OWN_EFFECTS, SFX,
                                     SLOTS_FX, STATE_KEY, STREAM_ONLY_KEY, _CREATE_NO_WINDOW, _GUID,
                                     _old_install_dirs, bundled_dll, data_dir, install_dir, log,
                                     program_data, ring_path)
@@ -36,7 +37,8 @@ from soundboard.mic.micring import make_ring_ok, new_ring_bytes
 from soundboard.mic.micstate import (_digest, _eapo_hand_back, _fx_values, _is_eapo, _is_ours,
                                      anything_installed, capture_endpoints, eapo_runs_us,
                                      endpoint_kind,
-                                     installed_on, installed_slot, registered_dll, stream_only,
+                                     installed_on, installed_slot, is_voice_clarity,
+                                     registered_dll, stream_only,
                                      without_ours)
 
 
@@ -584,6 +586,7 @@ def _install_endpoint(guid: str, slot: str | None):
             _StateKey(rf"{ENDPOINTS_KEY}\{guid}") as state:
         values = {p: (fx.get(FX % p) or (None,))[0]
                   for p in (*MODERN, *LEGACY, *COMPOSITE)}
+        _own_effects(guid, state)
         if not slot and stream_only(guid):
             slot = "sfx"   # (the endpoint slot was tried on this mic: it never started there)
         kind, pid = pick_slot(values) if not slot else ("wrap", SLOTS_FX[slot])
@@ -623,6 +626,35 @@ def _install_endpoint(guid: str, slot: str | None):
         if fx.get(DISABLE_SYSFX):   # "Audio enhancements: off" would stop every effect
             fx.delete(DISABLE_SYSFX)
     log.info("mic effect on %s (slot %s)", guid, pid)
+
+
+def _own_effects(guid: str, state):
+    """Windows' "Voice Clarity" replaces all of the mic's own effects, this one too, which
+    then never starts in any slot: the mic goes back to "Device Default Effects", like
+    "Audio enhancements: off" does. Noted, so _uninstall_endpoint turns it on again."""
+    try:
+        with _BackupKey(rf"{CAPTURE_KEY}\{guid}\Properties", create=False) as props:
+            chosen = props.get(EFFECT_SET)
+            if not is_voice_clarity((chosen or (None,))[0],
+                                    (props.get(EFFECT_SET_NOW) or (None,))[0]):
+                return
+            state.set("EffectSet", winreg.REG_SZ, _note(EFFECT_SET, chosen))
+            props.set(EFFECT_SET, winreg.REG_SZ, OWN_EFFECTS)
+            log.info("%s: Voice Clarity off: it keeps the mic's own effects from starting",
+                     guid)
+    except FileNotFoundError:
+        pass
+
+
+def _effect_set_back(guid: str, note: str):
+    """Undo _own_effects, unless another set was chosen since."""
+    try:
+        with _BackupKey(rf"{CAPTURE_KEY}\{guid}\Properties", create=False) as props:
+            if (props.get(EFFECT_SET) or (None,))[0] == OWN_EFFECTS:
+                _put_back(props, note)
+                log.info("%s: Voice Clarity is the mic's audio enhancement again", guid)
+    except FileNotFoundError:
+        pass
 
 
 def _note(name: str, v) -> str:
@@ -696,6 +728,7 @@ def _uninstall_endpoint(guid: str):
         created = (state.get("FxCreated") or (0,))[0]
         slot = (state.get("Slot") or (None,))[0]
         original = (state.get("Original") or ("",))[0]
+        effect_set = (state.get("EffectSet") or ("",))[0]
         if not before and slot is not None:   # an early test build's notes
             before = [f"{FX % slot}=sz:{original}" if original else f"{FX % slot}="]
             modes_created = (state.get("ModesCreated") or (0,))[0]
@@ -724,6 +757,8 @@ def _uninstall_endpoint(guid: str):
             if restore:
                 for item in before:
                     _put_back(fx, item)
+                if effect_set:
+                    _effect_set_back(guid, effect_set)
             else:
                 log.info("%s: Windows already took the effect off; left as it is", guid)
         if created and restore:

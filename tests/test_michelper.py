@@ -86,7 +86,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                54: "e0f31e4dcecf7e59a46766298fa116e05d4e8a23dbc8e08590239c4f7abd8880",
                55: "68a963a60f4f9d2e7c5aac2f57727a370e85667fa59bf953efd40aaccf52402b",
                56: "027651a8d17d36b4d21e573bd5c9b7a2a034a60e3e082a33901c01f249dc46a8",
-               57: "7a6bb815391a7467f5cddf1f95eab1fc3bd31787bb160e76397a34f1243571c5"}
+               57: "7a6bb815391a7467f5cddf1f95eab1fc3bd31787bb160e76397a34f1243571c5",
+               58: "14402e3247b11b9eb37a24c490a113b79a903aff6addad6f9d0033e6050a7aef"}
 
 
 def _queue():
@@ -961,6 +962,23 @@ def test_helper_version_follows_the_admin_code():
     assert ADMIN_DIGEST.get(mh.HELPER_VERSION) == admin_source_digest(), (
         f"the mic helper's admin code changed: bump michelper.HELPER_VERSION and set "
         f"ADMIN_DIGEST[{mh.HELPER_VERSION}] = {admin_source_digest()!r}")
+
+
+@pytest.mark.parametrize("have, clarity, ask, want", [
+    (57, True, True, 9),     # it would leave Voice Clarity on: the prompt's step turns it off
+    (57, True, False, 8),    # the app's own repair never asks
+    (57, False, True, 8), (58, True, True, 8)])
+def test_an_older_helper_never_sets_up_a_mic_with_voice_clarity(
+        monkeypatch, have, clarity, ask, want):
+    from soundboard.mic import micstate
+    monkeypatch.setattr(mh, "_read_stamp", lambda folder: f"{have} aaaa")
+    monkeypatch.setattr(micstate, "voice_clarity_on", lambda guid: clarity)
+    monkeypatch.setattr(dm, "mark_logs", lambda: None)
+    monkeypatch.setattr(dm, "_helper_check", lambda via="": True)
+    monkeypatch.setattr(dm, "_via_helper", lambda args, wait_s: 8)
+    monkeypatch.setattr(dm, "run_elevated", lambda *a, **k: 9)
+    monkeypatch.setattr(mh, "for_user", lambda args: [])
+    assert REAL_ELEVATED(["reinstall", GUID], ask_windows=ask) == want
 
 
 def test_a_reinstall_makes_the_ring_folder_again(monkeypatch):
