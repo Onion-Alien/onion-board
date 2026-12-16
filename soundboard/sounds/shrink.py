@@ -28,6 +28,7 @@ import soxr
 from soundboard.audio.engine import SR
 from soundboard.sounds import decoding, files, paths, sourceinfo
 from soundboard.sounds.config import SoundMeta
+from soundboard.win import recyclebin
 
 log = logging.getLogger("soundboard.sounds.shrink")
 
@@ -205,7 +206,7 @@ def _to_bin(p: Path) -> bool:
             return True
         except OSError:
             return False
-    return files.recycle(p)
+    return recyclebin.to_bin(p)
 
 
 class Shrinker:
