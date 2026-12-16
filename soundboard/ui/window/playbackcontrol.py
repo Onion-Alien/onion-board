@@ -92,11 +92,19 @@ class PlaybackControl(Controller):
 
     def press_mode(self, m) -> str:
         """How a press of pad `m` plays (engine.play's mode): its own On press, with
-        the player's Overlap on a Solo sound only restarts itself, the others play on."""
+        the player's Overlap on a Solo sound only restarts itself, the others play on.
+        A Toggle one stops the others too when it starts, unless that Overlap is on."""
         mode: str = PRESS_MODE.get(m.mode) or m.mode
-        if mode == "solo" and self.mw.cfg.overlap_sounds:
-            return "restart"
-        return mode
+        if self.mw.cfg.overlap_sounds:
+            return "restart" if mode == "solo" else mode
+        return "toggle-solo" if mode == "toggle" else mode
+
+    def _takes_over(self, sid: str, m) -> bool:
+        """Does playing `sid` now stop the other sounds? (Not a Toggle sound's second
+        press: that only stops itself.)"""
+        mode = self.press_mode(m)
+        return mode == "solo" or (mode == "toggle-solo"
+                                  and self.mw.engine.state(sid) is None)
 
     def press(self, sid: str):
         """You pressed a sound (its pad, hotkey, overlay tile, Stream Deck or phone key):
@@ -189,7 +197,7 @@ class PlaybackControl(Controller):
                 mw.toast(_("“{name}” is still loading…", name=html.escape(m.name)), "warn")
             return
         if sid != LINK_ID and LINK_ID in mw.engine.playing() and (
-                (self.press_mode(m) == "solo" and not m.loop)
+                (self._takes_over(sid, m) and not m.loop)
                 or mw.searchctl._pad_for_link(mw.searchctl._link_url) == sid):
             # a sound that stops the others stops the web search's song too (the
             # engine leaves that voice alone): it played over it, two songs at once.

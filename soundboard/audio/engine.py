@@ -437,7 +437,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
              only: str | tuple[str, ...] | None = None,
              line: Sequence | None = None, mon_gain: float | None = None) -> Voice | None:
         """mode: 'restart' (stop previous instance), 'overlap', 'toggle' (stop if playing),
-        'solo' (stop every other sound, then restart this one).
+        'solo' (stop every other sound, then restart this one), 'toggle-solo' (stop if
+        playing, else stop every other sound and play).
         fade_in / fade_out (seconds): a rise from silence at the start; a fall to silence
         when it's stopped and, for a one-shot, over its last fade_out seconds.
         line: a one-shot's volume line (SoundMeta.volume_line, see volumeline) in place
@@ -463,15 +464,15 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             return None   # (no native engine: nothing would be heard; said at start)
         with self.lock:
             existing = [v for v in self.voices if v.sid == sid and not v.stopping]
-            if mode in ("restart", "toggle", "solo"):
+            if mode in ("restart", "toggle", "solo", "toggle-solo"):
                 for v in existing:
                     v.stopping = True
                     self._native_stop(v)
-                if mode == "toggle" and existing:
+                if mode in ("toggle", "toggle-solo") and existing:
                     log.debug("play %s (toggle): stopped %d playing", sid, len(existing))
                     return None
-            if mode == "solo":   # other pads only: not previews, cues, TTS or checks,
-                # and not a loop: that's a background (rain, a tavern) the one-shots
+            if mode in ("solo", "toggle-solo"):   # other pads only: not previews, cues,
+                # TTS or checks, and not a loop: that's a background (rain, a tavern) the one-shots
                 # play over; its own press or Stop ends it
                 for v in self.voices:
                     if (v.sid != sid and not v.preview and not v.sid.startswith("__")
