@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QBoxLayout, QComboBox, QFrame, QHBoxLayout, QLabe
 from soundboard.core import usage
 from soundboard.i18n import _, current
 from soundboard.sounds.tags import split_tag, sub_tag
-from soundboard.ui.autoplay import model
+from soundboard.ui.autoplay import model, picture
 from soundboard.ui.autoplay.model import RULES, fmt
 from soundboard.ui.autoplay.soundpick import pick_sounds
 from soundboard.ui.kit import icons, theme
@@ -327,7 +327,9 @@ class AutoplayCard(HoverCard):
         v.setSpacing(10)
         h = QHBoxLayout()
         h.setSpacing(8)
-        h.addWidget(art(a.icon))
+        self.art = picture.PictureTile(a.icon, a.pic)
+        self.art.picked.connect(self._picture)
+        h.addWidget(self.art)
         h.addSpacing(4)
         names = QVBoxLayout()
         names.setSpacing(2)
@@ -766,12 +768,19 @@ class AutoplayCard(HoverCard):
     def _menu(self):
         m = DropdownMenu(self)
         for icon, text, fn in (("rename", _("Rename"), self._rename),
+                               ("image", _("Change picture"), self.art.open_menu),
                                ("copy", _("Duplicate"), lambda: self.tab.duplicate(self.a)),
                                ("trash", _("Delete"), lambda: self.tab.delete(self.a))):
             act = m.addAction(text)
             icons.set_icon(act, icon)
             act.triggered.connect(fn)
         m.popup(self.more.mapToGlobal(self.more.rect().bottomLeft()))
+
+    def _picture(self, pic: str):
+        old, self.a.pic = self.a.pic, pic
+        self.art.show_pic(pic)
+        self.run.changed.emit()
+        self.tab.drop_picture(old)
 
     def _rename(self):
         self.name.hide()
@@ -959,6 +968,11 @@ class AutoplayTab(QWidget):
     def shutdown(self):
         self.run.stop_all()
 
+    def drop_picture(self, pic: str):
+        """Its file goes, unless another one (a duplicate) shows it too."""
+        if pic and all(a.pic != pic for a in self.run.items):
+            picture.drop(pic)
+
     def _empty_page(self) -> QWidget:
         """Nothing made yet: the presets to start from."""
         page = QWidget()
@@ -1068,7 +1082,8 @@ class AutoplayTab(QWidget):
         card.hide()
         card.deleteLater()
         self.run.changed.emit()
-        self.undo.show_for(_("Deleted “{name}”", name=a.name), lambda: self.add(a, False, i))
+        self.undo.show_for(_("Deleted “{name}”", name=a.name), lambda: self.add(a, False, i),
+                           lambda: self.drop_picture(a.pic))
 
     def tick(self):
         for c in self.cards:

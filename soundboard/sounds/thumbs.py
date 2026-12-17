@@ -211,10 +211,12 @@ def youtube_cover(url: str, sid: str) -> str:
         return ""
 
 
-def fetch(url: str) -> QImage:
+def fetch(url: str, what: str = "a sound's picture",
+          where: str = "Edit > Picture > From a link") -> QImage:
     """The picture at a link: an image's own address, or a web page (a YouTube video,
-    a post…) whose preview picture is taken. Blocks (call it off the UI thread);
-    raises LinkError, or net.FeatureOff when links are switched off."""
+    a post…) whose preview picture is taken. The network log says it was for `what`,
+    asked for at `where`. Blocks (call it off the UI thread); raises
+    LinkError, or net.FeatureOff when links are switched off."""
     from soundboard.core import errors
     from soundboard.online import net, netlog, ytdl
     url = url.strip()
@@ -228,8 +230,7 @@ def fetch(url: str) -> QImage:
     yt = _YOUTUBE.search(url)
     if yt:   # straight to the video's thumbnail: YouTube's page can ask for cookies first
         url = f"https://i.ytimg.com/vi/{yt.group(1)}/hqdefault.jpg"
-    netlog.cause(ytdl.FEATURE, f"You asked for a sound's picture from the link "
-                               f"{netlog.quoted(url)} (Edit > Picture > From a link)")
+    netlog.cause(ytdl.FEATURE, f"You asked for {what} from the link {netlog.quoted(url)} ({where})")
     try:
         body, kind = _get(url)
         img = QImage.fromData(body)

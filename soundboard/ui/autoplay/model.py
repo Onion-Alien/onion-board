@@ -6,6 +6,7 @@ import copy
 import itertools
 import logging
 import random
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -61,6 +62,11 @@ RUNNING = ("running", "left", "total", "at", "due", "now", "heard", "until", "he
 _ids = itertools.count(1)
 
 
+def clean_pic(raw) -> str:
+    """A picture's id as saved, or "" (anything else could name a file elsewhere)."""
+    return raw if isinstance(raw, str) and re.fullmatch(r"[0-9a-f]{12}", raw) else ""
+
+
 def clock(t) -> tuple[int, int] | None:
     """ "18:05" as (18, 5); None when it isn't a time."""
     try:
@@ -87,6 +93,7 @@ class Autoplay:
     order: str = "shuffle"
     rules: dict = field(default_factory=lambda: {"busy": "wait"})
     simple: bool = False   # only the few settings its preset needs; More options shows all
+    pic: str = ""        # the id of its own picture, shown instead (picture.py)
     id: int = field(default_factory=lambda: next(_ids))
     # as it runs (RUNNING: not saved)
     running: bool = False
@@ -119,6 +126,7 @@ class Autoplay:
                          ("order", [o[0] for o in ORDER]), ("icon", ICONS)):
             if raw.get(k) in list(known):
                 setattr(a, k, raw[k])
+        a.pic = clean_pic(raw.get("pic"))
         for k in ("everything", "simple"):
             setattr(a, k, raw.get(k) is True)
         if isinstance(raw.get("times"), list):
