@@ -116,6 +116,7 @@ def spin(value: int, hi: int, unit: str, done, lo: int = 1) -> QSpinBox:
     s.setObjectName("stepper")
     s.setRange(lo, hi)
     s.setValue(value)
+    s.setKeyboardTracking(False)   # (typing "15" mustn't go 1 first: it moved the other box)
     s.setSuffix(unit)
     s.setFixedHeight(32)
     s.lineEdit().setTextMargins(6, 0, 0, 0)   # (a card's number box has no room of its own)
@@ -943,11 +944,12 @@ class AutoplayTab(QWidget):
             c.fit(self.width())
 
     def showEvent(self, e):
-        """The categories or sounds may have changed since: the open card shows them."""
+        """The categories or sounds may have changed since: the cards show them."""
         super().showEvent(e)
         for c in self.cards:
             if c.opened:
                 c.fill()
+        self.refresh()
 
     def shutdown(self):
         self.run.stop_all()
