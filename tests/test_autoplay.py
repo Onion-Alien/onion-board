@@ -350,6 +350,19 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     assert card.height() >= card.heightForWidth(card.width())
 
 
+def test_schedule_rebuild_leaves_no_blank_frame(board, qapp):  # noqa: F811
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    a = add(board, simple=False)
+    qapp.processEvents()
+    card, = tab.cards
+    a.when = "times"
+    card.fill()
+    # A paint can arrive immediately, before the next event loop pass.
+    assert all(card.parts.itemAt(i).widget().isVisible() for i in range(card.parts.count()))
+
+
 def test_typing_a_pause_leaves_the_other_box_alone(board, qapp):  # noqa: F811
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QSpinBox
