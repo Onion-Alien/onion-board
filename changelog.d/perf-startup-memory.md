@@ -1,0 +1,1 @@
+- The app now reserves about 30 MB less memory from the moment it starts.

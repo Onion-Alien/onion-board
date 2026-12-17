@@ -57,3 +57,48 @@ def test_helper_processes_keep_a_cap_the_user_set(monkeypatch):
     monkeypatch.setenv("OPENBLAS_NUM_THREADS", "3")
     monkeypatch.delenv(soundboard.BLAS_MARK, raising=False)
     assert net.child_env("addons")["OPENBLAS_NUM_THREADS"] == "3"
+
+
+COMMIT = """
+import ctypes, sys
+from ctypes import wintypes
+sys.path.insert(0, {root!r})
+import soundboard
+import numpy as np
+from soundboard.audio import warmup
+
+class Counters(ctypes.Structure):
+    _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
+        (n, ctypes.c_size_t) for n in ("peak_ws", "ws", "peak_paged", "paged",
+                                       "peak_nonpaged", "nonpaged", "pagefile",
+                                       "peak_pagefile", "private")]
+
+k = ctypes.WinDLL("kernel32")
+k.GetCurrentProcess.restype = wintypes.HANDLE
+k.K32GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+
+def committed():
+    c = Counters(cb=ctypes.sizeof(Counters))
+    assert k.K32GetProcessMemoryInfo(k.GetCurrentProcess(), ctypes.byref(c), c.cb)
+    return c.private / 2 ** 20
+
+a = committed()
+warmup._warm()
+b = committed()
+m = np.ones((400, 400))
+m @ m
+print(b - a, committed() - b)
+"""
+
+
+@pytest.mark.windows   # reads Windows' own count of this process's memory
+def test_the_audio_warm_up_never_wakes_the_big_matrix_buffer():
+    # the first real matrix job makes OpenBLAS keep ~32 MB for good: nothing the app runs
+    # at every start may be one (dsp._least_squares is why the EQ design isn't)
+    r = subprocess.run([sys.executable, "-c", COMMIT.format(root=str(ROOT))],
+                       capture_output=True, text=True, timeout=120, cwd=str(ROOT))
+    assert r.returncode == 0, r.stderr
+    warm, matrix = map(float, r.stdout.split())
+    if matrix + warm < 25:
+        pytest.skip("this numpy's maths library keeps no big buffer")
+    assert matrix > 20, f"the warm-up (+{warm:.0f} MB) already woke it (+{matrix:.0f} MB left)"
