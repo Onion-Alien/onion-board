@@ -3005,7 +3005,7 @@
   "Use the computer voice instead": "改用电脑语音",
   "Your AI voice, {voice}. It's on: just talk.": "你的 AI 语音，{voice}。已开启：直接说话就行。",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice}，加上你的{effect}变声器。已开启：直接说话就行。",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "每天一次，以及下载失败后，从 PyPI 获取更新的 yt-dlp，但只取应用作者批准过、且已发布至少 3 天的版本。默认关闭。",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "每天一次，以及下载失败后，从 PyPI 获取更新的 yt-dlp，但只取应用作者批准过、且已发布至少 3 天的版本。",
   "The list of approved yt-dlp versions couldn't be read": "无法读取已批准的 yt-dlp 版本列表",
   "Force update": "强制更新",
   "Install an unapproved yt-dlp?": "安装未批准的 yt-dlp？",

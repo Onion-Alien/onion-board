@@ -3072,7 +3072,7 @@
   "Use the computer voice instead": "इसकी जगह कंप्यूटर आवाज़ इस्तेमाल करें",
   "Your AI voice, {voice}. It's on: just talk.": "आपकी AI आवाज़, {voice}। चालू है: बस बोलिए।",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice}, आपके {effect} वॉइस चेंजर के साथ। चालू है: बस बोलिए।",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "दिन में एक बार और डाउनलोड नाकाम होने के बाद, PyPI से नया yt-dlp लाता है, पर सिर्फ़ वही वर्शन जिसे ऐप बनाने वालों ने मंज़ूर किया है और जिसे आए कम से कम 3 दिन हो गए हैं। डिफ़ॉल्ट रूप से बंद।",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "दिन में एक बार और डाउनलोड नाकाम होने के बाद, PyPI से नया yt-dlp लाता है, पर सिर्फ़ वही वर्शन जिसे ऐप बनाने वालों ने मंज़ूर किया है और जिसे आए कम से कम 3 दिन हो गए हैं।",
   "The list of approved yt-dlp versions couldn't be read": "मंज़ूर किए गए yt-dlp वर्शन की लिस्ट पढ़ी नहीं जा सकी",
   "Force update": "ज़बरदस्ती अपडेट करें",
   "Install an unapproved yt-dlp?": "बिना मंज़ूरी वाला yt-dlp इंस्टॉल करें?",

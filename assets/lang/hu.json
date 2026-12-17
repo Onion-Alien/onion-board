@@ -3058,7 +3058,7 @@
   "Use the computer voice instead": "Inkább a gépi hangot használom",
   "Your AI voice, {voice}. It's on: just talk.": "Az AI-hangod, {voice}. Be van kapcsolva: csak beszélj.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} a(z) {effect} hangváltóval. Be van kapcsolva: csak beszélj.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Naponta egyszer és sikertelen letöltés után letölt egy újabb yt-dlp-t a PyPI-ról, de csak olyan verziót, amit az alkalmazás készítői jóváhagytak, és ami legalább 3 napja megjelent. Alapból ki van kapcsolva.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Naponta egyszer és sikertelen letöltés után letölt egy újabb yt-dlp-t a PyPI-ról, de csak olyan verziót, amit az alkalmazás készítői jóváhagytak, és ami legalább 3 napja megjelent.",
   "The list of approved yt-dlp versions couldn't be read": "A jóváhagyott yt-dlp-verziók listáját nem sikerült beolvasni",
   "Force update": "Frissítés kényszerítése",
   "Install an unapproved yt-dlp?": "Telepíted a jóvá nem hagyott yt-dlp-t?",

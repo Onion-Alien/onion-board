@@ -412,10 +412,9 @@ class PrivacyPage(Page):
         auto = self._option(col, _("Update automatically"),
                             _("Once a day and after a failed download, gets a newer "
                               "yt-dlp from PyPI, but only a version the app's makers "
-                              "approved that has been out for at least 3 days. Off by "
-                              "default."),
-                            self.mw.cfg.ytdlp_auto_optin,
-                            lambda b: self.mw.set_option("ytdlp_auto_optin", b))
+                              "approved that has been out for at least 3 days."),
+                            self.mw.cfg.ytdlp_auto,
+                            lambda b: self.mw.set_option("ytdlp_auto", b))
         d.ytdlp_auto_box = auto
         row = _button_row()
         d.ytdlp_btns = []

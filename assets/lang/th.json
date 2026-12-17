@@ -3005,7 +3005,7 @@
   "Use the computer voice instead": "ใช้เสียงคอมพิวเตอร์แทน",
   "Your AI voice, {voice}. It's on: just talk.": "เสียง AI ของคุณ {voice} เปิดอยู่: พูดได้เลย",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} กับตัวเปลี่ยนเสียง {effect} เปิดอยู่: พูดได้เลย",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "วันละครั้งและหลังการดาวน์โหลดล้มเหลว จะดาวน์โหลด yt-dlp ที่ใหม่กว่าจาก PyPI แต่เฉพาะเวอร์ชันที่ผู้สร้างแอปอนุมัติแล้วและออกมาแล้วอย่างน้อย 3 วัน ปิดไว้เป็นค่าเริ่มต้น",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "วันละครั้งและหลังการดาวน์โหลดล้มเหลว จะดาวน์โหลด yt-dlp ที่ใหม่กว่าจาก PyPI แต่เฉพาะเวอร์ชันที่ผู้สร้างแอปอนุมัติแล้วและออกมาแล้วอย่างน้อย 3 วัน",
   "The list of approved yt-dlp versions couldn't be read": "อ่านรายการเวอร์ชัน yt-dlp ที่อนุมัติแล้วไม่ได้",
   "Force update": "บังคับอัปเดต",
   "Install an unapproved yt-dlp?": "ติดตั้ง yt-dlp ที่ยังไม่ได้อนุมัติไหม?",

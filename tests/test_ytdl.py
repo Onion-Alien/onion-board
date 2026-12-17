@@ -667,11 +667,12 @@ def test_link_bar_offers_to_update_the_downloader_and_tries_again(qapp, monkeypa
         version[0] = "2099.1.1"
         return "Updated yt-dlp to 2099.1.1."
     monkeypatch.setattr(ytdl, "update", update)
-    bar = LinkBar(engine=None, cfg=Config(), color_for=lambda: "#fff", known_for=dict)
+    bar = LinkBar(engine=None, cfg=Config(ytdlp_auto=False), color_for=lambda: "#fff",
+                  known_for=dict)
     bar.set_text("https://www.youtube.com/watch?v=abc")
     bar.add()
     assert process_events(qapp, lambda: not bar._busy and calls)
-    assert calls == [False] and bar.btn_update.isVisibleTo(bar)   # auto-update is opt-in
+    assert calls == [False] and bar.btn_update.isVisibleTo(bar)   # auto-update is off
     assert "A newer downloader may fix this." in bar.info.text()
     bar.btn_update.click()                                         # updates, then retries
     assert process_events(qapp, lambda: len(calls) == 2 and not bar._busy)
@@ -688,7 +689,8 @@ def test_link_bar_doesnt_offer_an_update_when_its_switched_off_or_a_site_refused
     errors = [ytdl.FetchError("ERROR: Sign in to confirm you're not a bot")]
     monkeypatch.setattr(ytdl, "download_audio", lambda url, progress=None, auto_update=True:
                         (_ for _ in ()).throw(errors[0]))
-    bar = LinkBar(engine=None, cfg=Config(), color_for=lambda: "#fff", known_for=dict)
+    bar = LinkBar(engine=None, cfg=Config(ytdlp_auto=False), color_for=lambda: "#fff",
+                  known_for=dict)
     bar.set_text("https://www.youtube.com/watch?v=abc")
     bar.add()
     assert process_events(qapp, lambda: not bar._busy and bar.info.text())
@@ -724,7 +726,7 @@ def test_settings_ytdlp_row(qapp, window, monkeypatch):  # noqa: F811
     monkeypatch.setattr(ytdl, "update", lambda: "Updated yt-dlp to 2099.1.1.")
     d = SettingsDialog(window, "updates")
     assert [b.text() for b in d.ytdlp_btns] == ["Update now", "Reinstall", "Force update"]
-    assert not d.ytdlp_auto_box.isChecked()               # opt-in
+    assert d.ytdlp_auto_box.isChecked()                   # on by default
     d.ytdlp_btns[0].click()                               # Update now
     assert busy.is_busy(d.ytdlp_btns[0]) and d.ytdlp_btns[0].isEnabled()
     monkeypatch.setattr(ytdl, "active_version", lambda: ("2099.1.1", True))
@@ -762,10 +764,12 @@ def test_force_update_warns_first(qapp, window, monkeypatch):  # noqa: F811
     d.close()
 
 
-def test_auto_update_is_opt_in():
-    assert Config().ytdlp_auto_optin is False
-    # a config saved while it defaulted to on (under the old name) starts off again
-    assert Config.from_raw({"ytdlp_auto_update": True}).ytdlp_auto_optin is False
+def test_auto_update_is_on_by_default():
+    assert Config().ytdlp_auto is True
+    # a config saved while it defaulted to off (under the old name) gets it on too
+    assert Config.from_raw({"ytdlp_auto_optin": False}).ytdlp_auto is True
+    # switched off since: stays off
+    assert Config.from_raw({"ytdlp_auto": False}).ytdlp_auto is False
 
 
 # ---------------------------------------------------------------- the Sounds tab's link bar

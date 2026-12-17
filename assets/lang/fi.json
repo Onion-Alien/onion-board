@@ -3058,7 +3058,7 @@
   "Use the computer voice instead": "Käytä tietokoneääntä sen sijaan",
   "Your AI voice, {voice}. It's on: just talk.": "Tekoälypuheäänesi, {voice}. Se on päällä: puhu vain.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} äänenmuuntimella {effect}. Se on päällä: puhu vain.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Kerran päivässä ja epäonnistuneen latauksen jälkeen hakee uudemman yt-dlp:n PyPI:stä, mutta vain version, jonka sovelluksen tekijät ovat hyväksyneet ja joka on ollut julki vähintään 3 päivää. Oletuksena pois.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Kerran päivässä ja epäonnistuneen latauksen jälkeen hakee uudemman yt-dlp:n PyPI:stä, mutta vain version, jonka sovelluksen tekijät ovat hyväksyneet ja joka on ollut julki vähintään 3 päivää.",
   "The list of approved yt-dlp versions couldn't be read": "Hyväksyttyjen yt-dlp-versioiden listaa ei voitu lukea",
   "Force update": "Pakota päivitys",
   "Install an unapproved yt-dlp?": "Asennetaanko hyväksymätön yt-dlp?",

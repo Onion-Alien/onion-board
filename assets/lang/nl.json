@@ -3040,7 +3040,7 @@
   "Use the computer voice instead": "In plaats daarvan de computerstem gebruiken",
   "Your AI voice, {voice}. It's on: just talk.": "Je AI-stem, {voice}. Staat aan: gewoon praten.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} met je stemvervormer {effect}. Staat aan: gewoon praten.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Eén keer per dag en na een mislukte download haalt hij een nieuwere yt-dlp op van PyPI, maar alleen een versie die de makers van de app hebben goedgekeurd en die al minstens 3 dagen uit is. Standaard uit.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Eén keer per dag en na een mislukte download haalt hij een nieuwere yt-dlp op van PyPI, maar alleen een versie die de makers van de app hebben goedgekeurd en die al minstens 3 dagen uit is.",
   "The list of approved yt-dlp versions couldn't be read": "De lijst met goedgekeurde yt-dlp-versies kon niet worden gelezen",
   "Force update": "Update forceren",
   "Install an unapproved yt-dlp?": "Een niet-goedgekeurde yt-dlp installeren?",
