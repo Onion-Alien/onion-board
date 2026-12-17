@@ -1484,6 +1484,28 @@ def test_toolbar_tabs_and_pads_share_their_edges(window, qapp):
         assert 0 <= g.slack() < cols, w
 
 
+def test_category_switch_keeps_toolbar_and_pad_widths(window, qapp):
+    window.resize(1180, 720)
+    window.show()
+    window.tabs.setCurrentIndex(0)
+    first = window.cfg.sounds[0]
+    window.cfg.sounds.extend(SoundMeta(id=f"x{i}", name=f"Sound {i}", file=first.file)
+                             for i in range(42))
+    window._rebuild_pads()
+    window.catctl.new_category(name="Clips")
+    for view in ("grid", "list"):
+        window.padctl.set_pad_view(view)
+        positions = []
+        for name in ("", "Clips", ""):
+            window.catctl.set_category(name)
+            for _ in range(5):
+                qapp.processEvents()
+            assert window._pad_scroll.verticalScrollBar().isVisible() == (name == "")
+            positions.append((window.sounds_toolbar.geometry(), window.search.geometry(),
+                              window.grid._shape))
+        assert positions[0] == positions[1] == positions[2]
+
+
 def test_pads_keep_their_height_when_a_row_loses_one(window, qapp):
     """A row losing a pad as the window narrows keeps the pads' height: it followed
     the width, so each re-wrap jolted every row below."""
