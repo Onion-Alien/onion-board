@@ -529,6 +529,9 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/taboff.py` | what stands in, hidden, for a tab switched off in *Settings → Tabs* (`Config.tabs_off`): the real Apps / Triggers / Voice tab is never built (Radio's stand-in is `RadioOff`) |
 | `soundboard/ui/triggers/triggershost.py` | Onion Board as the Onion Watch add-on's host: the board's sounds and playing them (a ringing trigger loops in the headphones), `Config.screen`, the trigger pictures' folder, the theme's colours |
 | `soundboard/ui/setup/alsosend.py` | Setup → Speakers and headphones → *Also play on* (`cfg.also_send`): a row per extra output with a − button, and **+ Add a device**; each gets a copy of what others hear (`Engine.set_copy_devices`, one `enginenative.NativeCopy` lane each). Also built into Settings → Audio |
+| `soundboard/ui/autoplay/model.py` | An autoplay (when, what, rules), how it's saved, and the runner that plays them |
+| `soundboard/ui/autoplay/soundpick.py` | Its Pick sounds dialog: the board's sounds with ticks and a search |
+| `soundboard/ui/autoplay/tab.py` | The Autoplay tab: its cards, presets and the chip by the player bar |
 | `soundboard/ui/apps/appspanel.py` | the Apps tab: one card per program (level, **Send**, call/stream output, volume, *Hear it myself*, and its *Clip editor*); recordings and editor saves go to Saved clips first, and Add to Sounds creates a pad; programs are remembered by .exe and folder |
 | `soundboard/ui/apps/approw.py` | the Apps tab's cards (`AppRow`), their category headings and `AppGrid`, the program lister off the UI thread, and the .exe / folder keys programs are remembered by |
 | `soundboard/ui/apps/approwparts.py` | part of an Apps card (`AppRow`): fitting it to its width, where it sends, and showing the program's state, status, sending, recording and icon |

@@ -69,7 +69,7 @@ DROPPABLE = {"store": "StoreTab", "radio": "RadioTab", "pocket": "PocketTab"}
 # (ResourceControl.idle_release) runs this long after a tab is left or the window hidden
 DROP_AFTER_S = 600.0
 
-TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
+TAB_KEYS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
 TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
         (_("Radio"), _("Internet radio stations from around the world")),
         (_("Apps"), _("Send another program's sound (music player, game…)")),
@@ -78,7 +78,8 @@ TABS = ((_("Sounds"), _("Your sound buttons: click one to play it")),
         (_("Setup"), _("Pick where your sounds go (Discord, games, OBS…), test it")),
         (_("Community"), _("Sounds and voices players share, voted on by everyone: add "
                                  "them to your board or share your own")),
-        (_("Pocket"), _("Play your pads from your phone (Onion Pocket)")))
+        (_("Pocket"), _("Play your pads from your phone (Onion Pocket)")),
+        (_("Autoplay"), _("Play sounds on a schedule or after an event.")))
 TAB_INDEX = {key: i for i, key in enumerate(TAB_KEYS)}
 BEFORE_SETUP = ("store", "pocket")   # last in TAB_KEYS, but on the rail before Setup
 
@@ -94,6 +95,8 @@ def rail_order(saved: list[str]) -> list[str]:
             continue
         if k in BEFORE_SETUP and "setup" in keys:
             keys.insert(keys.index("setup"), k)
+        elif k == "autoplay" and "triggers" in keys:   # (with what plays by itself)
+            keys.insert(keys.index("triggers"), k)
         else:
             keys.append(k)
     return keys
@@ -403,7 +406,7 @@ class TabControl(Controller):
         """The live badge on the Voice, Triggers or Apps tab (Store has none)."""
         mw = self.mw
         achievements.live(key, on)   # (voice and apps count time: Settings > Achievements)
-        if key in ("store", "pocket"):
+        if key in ("store", "pocket", "autoplay"):
             return
         page = getattr(mw, key)
         if key == "voice":   # the active voice's picture, when there is one

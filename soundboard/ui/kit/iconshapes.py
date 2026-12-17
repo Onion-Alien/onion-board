@@ -42,6 +42,18 @@ def _tor(p, fill):
     fill(dot)
 
 
+def _autoplay(p, fill):
+    """The board playing by itself: a play triangle inside a circling arrow."""
+    p.drawArc(QRectF(3.5, 3.5, 17, 17), 60 * 16, 290 * 16)
+    p.drawLine(QPointF(16.3, 4.6), QPointF(12.6, 3.0))
+    p.drawLine(QPointF(16.3, 4.6), QPointF(14.6, 8.0))
+    tri = QPainterPath(QPointF(9.8, 8.6))
+    tri.lineTo(15.4, 12)
+    tri.lineTo(9.8, 15.4)
+    tri.closeSubpath()
+    fill(tri)
+
+
 def _phone(p, fill):
     """A phone remote listening: a phone, its speaker slot and button."""
     p.drawRoundedRect(QRectF(7, 3, 10, 18), 2.2, 2.2)
@@ -1087,6 +1099,7 @@ SHAPES = {
     "upload": _upload, "flag": _flag, "store": _store, "chat": _chat,
     "sort": _sort, "list": _list, "rename": _rename, "tag": _tag, "search": _search,
     "sounds": _grid, "browser": _globe, "offline": _offline, "tor": _tor, "phone": _phone,
+    "autoplay": _autoplay,
     "pocket": _phone,   # the Pocket tab (tabcontrol.TAB_KEYS names the tabs' icons)
     "voice": _mask, "setup": _sliders,
     "sliders": _sliders, "wave": _wave, "scissors": _scissors, "music": _music, "puzzle": _puzzle,

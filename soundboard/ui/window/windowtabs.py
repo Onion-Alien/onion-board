@@ -3,6 +3,7 @@ switched off, and what they call back: the Store's links and samples, sharing a 
 the Onion Watch add-on."""
 from __future__ import annotations
 
+import html
 import logging
 from typing import TYPE_CHECKING, Any, Literal, overload
 
@@ -23,6 +24,7 @@ from soundboard.ui.window.windowparts import WindowParts
 
 if TYPE_CHECKING:
     from soundboard.ui.apps.appspanel import AppsTab
+    from soundboard.ui.autoplay.tab import AutoplayTab
     from soundboard.ui.store.storetab import StoreTab
     from soundboard.ui.triggers.triggerstab import TriggersTab
     from soundboard.ui.voice.voicepanel import VoicePanel
@@ -121,7 +123,8 @@ class WindowTabs(WindowParts):
 
     @overload
     def _make_tab(self, key: str, now: bool = False) -> (VoicePanel | AppsTab | TriggersTab
-                                                         | StoreTab | taboff.TabOff): ...
+                                                         | StoreTab | AutoplayTab
+                                                         | taboff.TabOff): ...
 
     def _make_tab(self, key: str, now: bool = False):
         """The Apps, Triggers, Voice, Store or Pocket tab, wired to the window; or, switched off in
@@ -138,6 +141,24 @@ class WindowTabs(WindowParts):
             from soundboard.addons import modules
             modules.load_effects(modules.discover())
             return taboff.VoiceOff()
+        if key == "autoplay":
+            from soundboard.ui.autoplay.tab import AutoplayTab, stop_message
+            from soundboard.ui.window.livedot import set_tab_live
+            from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS
+
+            auto = AutoplayTab(self)
+            self.tab_info[key] = TABS[TAB_INDEX[key]]
+            auto.to_triggers.connect(lambda: self.tabs.setCurrentIndex(TAB_INDEX["triggers"]))
+
+            def update_autoplay():
+                set_tab_live(self.tabs, TAB_INDEX[key], bool(auto.run.running()),
+                             _("Autoplay is on"), key)
+                self.playctl._update_chips(self.engine.playing())
+
+            auto.run.changed.connect(update_autoplay)
+            auto.run.note.connect(lambda text: self.toast(html.escape(stop_message(text)), "warn"))
+            auto.run.ticked.connect(lambda: self.playctl._auto_put and self.playctl._auto_put())
+            return auto
         if key == "voice":
             from soundboard.ui.voice.voicepanel import VoicePanel
             v = VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech,

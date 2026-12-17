@@ -1,0 +1,382 @@
+"""The Autoplay tab: what's saved, when the next sound comes, and the rules."""
+from datetime import datetime
+
+import pytest
+from PySide6.QtTest import QTest
+
+from autoplay_board import board  # noqa: F401
+from soundboard.sounds.library import Config
+from soundboard.ui.autoplay import model
+from soundboard.ui.autoplay.model import Autoplay
+
+
+def add(w, **kw):
+    a = Autoplay("Test", everything=True, when="same", gap=10)
+    for k, v in kw.items():
+        setattr(a, k, v)
+    w.autoplay.add(a)
+    return a
+
+
+def due(w, a):
+    """Its moment comes: one tick, and the sound it picked is read in."""
+    a.due = True
+    w.autoplay.run.tick()
+    if a.now:
+        sounds(w, a)
+
+
+def sounds(w, a):
+    until(lambda: (w.autoplay.run.tick(), a.now and a.now in w.engine.playing())[1])
+
+
+def until(cond):
+    for _ in range(300):
+        if cond():
+            return
+        QTest.qWait(10)
+    raise AssertionError("never happened")
+
+
+def press(w, sid):
+    w.playctl.play(sid, now=True)
+    until(lambda: sid in w.engine.playing())
+
+
+def test_settings_survive_and_damaged_ones_dont_hurt():
+    a = model.preset("silence")
+    a.picks, a.rules["hours"], a.running = ["Memes / Loud"], ["22:00", "02:00"], True
+    b = Autoplay.from_raw(a.to_raw())
+    assert b.to_raw() == a.to_raw() and not b.running
+    assert Autoplay.from_raw("x") is None and Autoplay.from_raw({}) is None
+    c = Autoplay.from_raw({"name": "x", "when": ["bad"], "lo": -4, "hi": "9", "times": ["25:00", 3],
+                           "days": [9, 1], "picks": [1, "Memes"], "event": {},
+                           "rules": {"count": 0, "busy": [], "new": 1, "hours": ["a", "b"]}})
+    assert (c.when, c.lo, c.hi, c.times, c.days, c.picks) == ("random", 1, 20, [], [1], ["Memes"])
+    assert c.rules == {"busy": "wait"} and c.event == "game"
+
+
+def test_next_set_time():
+    a = Autoplay("x", when="times", times=["18:00", "09:30"], days=[0, 1, 2, 3, 4])
+    friday = datetime(2026, 1, 2, 10, 0)
+    assert a.next_time(friday) == datetime(2026, 1, 2, 18, 0)
+    assert a.next_time(datetime(2026, 1, 2, 18, 0)) == datetime(2026, 1, 5, 9, 30)
+    a.days = [4]   # only today, and its times are over: next week
+    assert a.next_time(datetime(2026, 1, 2, 19, 0)) == datetime(2026, 1, 9, 9, 30)
+
+
+@pytest.mark.parametrize("hours, at, ok", [
+    (("18:00", "23:00"), 18, True), (("18:00", "23:00"), 23, False),
+    (("22:00", "02:00"), 1, True), (("22:00", "02:00"), 12, False)])
+def test_hours_also_over_midnight(hours, at, ok):
+    a = Autoplay("x", rules={"busy": "wait", "hours": hours})
+    assert a.in_hours(datetime(2026, 1, 2, at)) is ok
+
+
+def test_saved_and_follows_a_renamed_category(board):  # noqa: F811
+    a = add(board, everything=False, picks=["Memes / Loud"])
+    board.autoplay.run.start(a)
+    board.catctl.rename_category("Memes", "Jokes")
+    assert a.picks == ["Jokes / Loud"] and len(a.pool(board.cfg.sounds)) == 2
+    back = model.Autoplay.from_raw(Config.from_raw(board.cfg.to_raw()).autoplays[0])
+    assert back.picks == ["Jokes / Loud"] and not back.running
+    board.tabctl.set_tab_on("autoplay", False)
+    board.catctl.rename_category("Jokes", "Comedy")
+    board.tabctl.set_tab_on("autoplay", True)
+    assert board.autoplay.run.items[0].picks == ["Comedy / Loud"]
+
+
+def test_pause_starts_when_the_sound_ended(board):  # noqa: F811
+    a, run = add(board), board.autoplay.run
+    run.start(a)
+    assert a.left == 600
+    due(board, a)
+    assert a.now in board.engine.playing() and not a.due
+    run.tick()
+    assert a.now
+    board.engine.stop(a.now)
+    run.tick()
+    assert not a.now and a.left == pytest.approx(600, abs=3)
+
+
+def test_a_playing_sound_is_waited_for_skipped_or_played_over(board):  # noqa: F811
+    a, run = add(board, everything=False, picks=["Music"]), board.autoplay.run
+    run.start(a)
+    press(board, "s0")
+    due(board, a)
+    assert a.held == "sound" and not a.now
+    a.rules["busy"] = "skip"
+    run.tick()
+    assert not a.due and not a.now
+    a.rules["busy"] = "over"
+    due(board, a)
+    assert a.now and {a.now, "s0"} <= set(board.engine.playing())
+
+
+def test_rules_hold_it_back(board, monkeypatch):  # noqa: F811
+    a, run = add(board), board.autoplay.run
+    full = [False]
+    monkeypatch.setattr(model.tips, "fullscreen_in_front", lambda: full[0])
+    a.rules["game"] = True
+    run.start(a)
+    due(board, a)
+    assert a.held == "game"
+    full[0], run._game_look = True, 0.0
+    run.tick()
+    sounds(board, a)
+    a.rules.update(count=1)   # that was the only one
+    board.engine.stop(a.now)
+    run.tick()
+    assert not a.running and not run.timer.isActive()
+
+
+def test_not_while_talking_and_after(board, monkeypatch):  # noqa: F811
+    e, run, clock = board.engine, board.autoplay.run, [1000.0]
+    monkeypatch.setattr(model.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(e, "mic_stream", object())
+    a = add(board)
+    a.rules["talking"] = True
+    b = add(board, when="event", event="talk")
+    run.start(a)
+    run.start(b)
+    for _ in range(6):   # 1.5 s of talking
+        e.level_mic = 0.5
+        a.due = True
+        run.tick()
+        clock[0] += 0.25
+    assert a.held == "talking" and not b.due
+    e.level_mic = 0.0
+    run.stop(a)
+    for _ in range(8):
+        run.tick()
+        clock[0] += 0.25
+    assert b.now
+    e.mic_stream = None
+
+
+def test_events(board, monkeypatch):  # noqa: F811
+    run, full = board.autoplay.run, [True]
+    monkeypatch.setattr(model.tips, "fullscreen_in_front", lambda: full[0])
+    game = add(board, when="event", event="game")
+    mic = add(board, when="event", event="mic")
+    mine = add(board, when="event", event="play")
+    for a in (game, mic, mine):
+        a.rules["busy"] = "over"
+        run.start(a)
+    run.tick()
+    assert not game.now   # it was already open
+    full[0], run._game_look = False, 0.0
+    run.tick()
+    full[0], run._game_look, run._game_gone = True, 0.0, -1000.0
+    run.tick()
+    assert game.now and not mic.now and not mine.now
+    board.engine.mic_enabled = False
+    run.tick()
+    board.engine.mic_enabled = True
+    run.tick()
+    assert mic.now and not mine.now
+    # A pad already playing automatically is deliberately ignored by Runner.pressed.
+    press(board, next(m.id for m in board.cfg.sounds if m.id not in (game.now, mic.now)))
+    run.tick()
+    assert mine.now
+
+
+def test_only_in_my_headphones_at_its_own_volume(board, monkeypatch):  # noqa: F811
+    got = []
+    monkeypatch.setattr(board.engine, "play",
+                        lambda sid, data, gain, **kw: got.append((gain, kw)) or object())
+    a = add(board, everything=False, picks=["Music"])
+    m = next(m for m in board.cfg.sounds if "Music" in m.tags)
+    for x in board.cfg.sounds:
+        x.loop = True
+    a.rules.update(ears=True, volume=50)
+    board.autoplay.run.start(a)
+    board.autoplay.run.next_now(a)
+    until(lambda: (board.autoplay.run.tick(), got)[1])
+    gain, kw = got[-1]
+    assert kw["only"] == "mon" and not kw.get("loop")   # a pad that loops plays once
+    assert gain == pytest.approx(board.gain_for(m) * 0.5)
+
+
+def test_stops_and_says_so_when_nothing_can_play(board, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(board.playctl, "play_auto", lambda *a, **k: "no")
+    said, run = [], board.autoplay.run
+    run.note.connect(said.append)
+    a = add(board)
+    run.start(a)
+    for _ in range(8):
+        a.due = True
+        run.tick()
+    assert not a.running and len(said) == 1
+
+
+def test_stop_all_and_the_chip(board):  # noqa: F811
+    a, run = add(board), board.autoplay.run
+    board.show()
+    run.start(a)
+    QTest.qWait(50)
+    assert board.playing_row.isVisible()
+    run.next_now(a)
+    sounds(board, a)
+    sid = a.now
+    board.playctl.stop_all()
+    assert not a.running and sid not in board.engine.playing()
+
+
+@pytest.mark.parametrize("board", ["native"], indirect=True)
+@pytest.mark.parametrize("private", [False, True])
+def test_autoplay_mixes_the_selected_sound_and_stops(board, private):  # noqa: F811
+    """Read the actual engine output without needing the user's sound devices."""
+    import numpy as np
+
+    from enginemix import block
+    from soundboard.audio.enginedevices import LaneOut
+
+    e = board.engine
+    if e.native is None:
+        pytest.skip("native mixer unavailable")
+    e.main_stream, e.mon_stream = LaneOut(), LaneOut()
+    e.names.update(main="send", mon="monitor")
+    a = add(board, order="order")
+    if private:
+        a.rules["ears"] = True
+    card = board.autoplay.cards[0]
+    card.go.click()
+    card.skip.click()
+    sounds(board, a)
+    assert a.now == "s0"
+    outputs = ("main", "mon")
+    frames = {out: [] for out in outputs}
+    for _i in range(100):
+        for out in outputs:
+            frames[out].append(block(e, out))
+    send, monitor = (np.concatenate(frames[out])[:, 0] for out in outputs)
+    assert np.max(np.abs(monitor)) > 0.001
+    assert np.argmax(np.abs(np.fft.rfft(monitor))) == 440
+    assert (np.max(np.abs(send)) < 1e-6) == private
+    card.go.click()
+    for _i in range(30):
+        for out in outputs:
+            block(e, out)
+    assert all(np.max(np.abs(block(e, out))) < 1e-6 for out in outputs)
+
+
+def test_hiding_autoplay_stops_and_keeps_settings(board):  # noqa: F811
+    tab = board.autoplay
+    a = tab.add_preset("all")
+    tab.cards[0].go.click()
+    assert a.running
+    board.tabctl.set_tab_on("autoplay", False)
+    assert not a.running and not tab.run.timer.isActive()
+    board.tabctl.set_tab_on("autoplay", True)
+    restored, = board.autoplay.run.items
+    assert restored.to_raw() == a.to_raw() and not restored.running
+
+
+def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QComboBox, QPushButton
+
+    import uicheck
+
+    tab = board.autoplay
+    board.resize(1100, 760)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    qapp.processEvents()
+    QTest.keyClick(tab.tiles[0], Qt.Key.Key_Return)
+    qapp.processEvents()
+    card, = tab.cards
+    card.go.click()
+    assert not card.error.isHidden() and not card.a.running
+
+    def click(text):
+        next(b for b in card.findChildren(QPushButton)
+             if b.isVisible() and b.text().startswith(text)).click()
+        QTest.qWait(40)
+
+    click("Memes")
+    click("More options")
+    # (labels too wide for the three buttons, as in some fonts, make it a drop-down)
+    combo = next((c for c in card.findChildren(QComboBox)
+                  if c.isVisible() and c.findData("order") >= 0), None)
+    if combo is None:
+        click("In order")
+    else:
+        combo.setCurrentIndex(combo.findData("order"))
+        QTest.qWait(40)
+    click("Fewer options")
+    assert card.a.order == "order" and card.a.picks == ["Memes"]
+    assert card.a.simple and card.error.isHidden()
+    card.go.click()
+    assert card.a.running and card.skip.accessibleName() and card.foldbtn.accessibleName()
+    uicheck.assert_breathing_room(tab)
+    # At narrow widths the header and scheduling choices can both wrap.
+    # Capping a card at its size hint used to clip the second row of buttons.
+    board.resize(710, 720)
+    card._rename()
+    card.edit.setText("LongName" * 5)
+    card._renamed()
+    click("On an event")
+    QTest.qWait(80)
+    assert card.height() >= card.heightForWidth(card.width())
+
+
+def test_invalid_time_restores_last_valid_edit(qapp):
+    from soundboard.ui.autoplay.tab import time_box
+
+    saved = []
+    box = time_box("12:00", saved.append)
+    for text in ("16:30", "25:99"):
+        box.setText(text)
+        box.editingFinished.emit()
+    assert box.text() == "16:30" and saved == ["16:30"]
+
+
+def test_single_sounds_play_alone_or_with_a_category(board):  # noqa: F811
+    w = board
+    a = add(w, everything=False, ids=["s3", "gone"])
+    assert a.wrong(w.cfg.sounds) == "" and a.pool(w.cfg.sounds) == ["s3"]
+    assert a.what(w.cfg.sounds) == w.meta("s3").name
+    back = model.Autoplay.from_raw(a.to_raw())
+    assert back.ids == ["s3", "gone"]   # (a deleted sound can be brought back)
+    for _ in range(2):   # it's the only one: the same sound every time
+        w.autoplay.run._fire(a)
+        assert a.now == "s3"
+    a.picks = ["Animals"]
+    assert a.pool(w.cfg.sounds)[0] == "s3" and len(a.pool(w.cfg.sounds)) == 5
+    a.ids, a.picks = ["gone"], []
+    assert a.wrong(w.cfg.sounds) == "There are no sounds in what you picked."
+
+
+def test_the_sound_picker(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+
+    from soundboard.ui.autoplay.soundpick import SoundPicker
+
+    sounds = board.cfg.sounds
+    board.resize(710, 510)   # the smallest window: it fits without a scrollbar of its own
+    board.show()
+    d = SoundPicker(board, sounds, ["s5"])
+    d.show()
+    qapp.processEvents()
+    assert d.frame.height() >= d.frame.sizeHint().height() and d.frame.height() <= 510
+    assert d.ids() == ["s5"] and d.list.item(0).data(Qt.ItemDataRole.UserRole) == "s5"
+
+    def shown():
+        return [it for it in d.rows() if not it.isHidden()]
+    QTest.keyClicks(d.search, "AIRHORN")
+    assert [it.text().split("  ")[0] for it in shown()] == ["Airhorn"]
+    QTest.keyClick(d.search, Qt.Key.Key_Return)   # Enter ticks it, and doesn't close
+    horn = shown()[0]
+    assert horn.checkState() == Qt.CheckState.Checked and d.isVisible()
+    at = d.list.visualItemRect(horn)
+    for x in (at.left() + 20, at.center().x()):   # on its box, and on its words
+        before = horn.checkState()
+        QTest.mouseClick(d.list.viewport(), Qt.MouseButton.LeftButton,
+                         pos=at.topLeft() + type(at.topLeft())(x - at.left(), at.height() // 2))
+        assert horn.checkState() != before
+    d.search.setText("zzz")
+    assert d.list.isHidden() and not d.none.isHidden()
+    assert len(d.ids()) == 2   # (the ones the search hides stay ticked)
+    d.close()

@@ -346,8 +346,8 @@ def test_sounds_only_toggle_leaves_the_mic_open(window, monkeypatch):
     assert window.engine.mic_enabled is True
 
 
-# (480 x 480: every tab on, Pocket too, is eight buttons on the rail: more than 450 holds)
-@pytest.mark.parametrize("size", [(480, 480), (800, 600)])
+# (480 x 510: every tab on, Pocket and Autoplay too, is nine buttons on the rail)
+@pytest.mark.parametrize("size", [(480, 510), (800, 600)])
 def test_window_shrinks_and_still_fits(window, size, qapp):
     """The less important controls give way and what's left fits (every tab counts:
     the tab widget's minimum is the largest page's)."""
