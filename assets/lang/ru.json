@@ -6114,5 +6114,9 @@
   "No sounds match your search.": "Нет звуков по этому поиску.",
   "Pick a category or sound.": "Выбери категорию или звук.",
   "Picked: {n}": "Выбрано: {n}",
-  "Remove from this autoplay": "Убрать из этого автозапуска"
+  "Remove from this autoplay": "Убрать из этого автозапуска",
+  "Autoplay is new and still changing.": "Автозапуск новый и ещё меняется.",
+  "More sounds": "Больше звуков",
+  "Plays by itself": "Играет само",
+  "Voice and phone": "Голос и телефон"
 }

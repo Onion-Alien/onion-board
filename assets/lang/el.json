@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Κανένας ήχος δεν ταιριάζει με την αναζήτηση.",
   "Pick a category or sound.": "Διάλεξε κατηγορία ή ήχο.",
   "Picked: {n}": "Επιλεγμένοι: {n}",
-  "Remove from this autoplay": "Αφαίρεση από αυτή την αυτόματη αναπαραγωγή"
+  "Remove from this autoplay": "Αφαίρεση από αυτή την αυτόματη αναπαραγωγή",
+  "Autoplay is new and still changing.": "Η αυτόματη αναπαραγωγή είναι καινούργια και ακόμα αλλάζει.",
+  "More sounds": "Περισσότεροι ήχοι",
+  "Plays by itself": "Παίζει μόνο του",
+  "Voice and phone": "Φωνή και κινητό"
 }

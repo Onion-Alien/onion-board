@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Keine Sounds passen zur Suche.",
   "Pick a category or sound.": "Wähle eine Kategorie oder einen Sound.",
   "Picked: {n}": "Ausgewählt: {n}",
-  "Remove from this autoplay": "Aus diesem Autoplay entfernen"
+  "Remove from this autoplay": "Aus diesem Autoplay entfernen",
+  "Autoplay is new and still changing.": "Autoplay ist neu und ändert sich noch.",
+  "More sounds": "Mehr Sounds",
+  "Plays by itself": "Spielt von selbst",
+  "Voice and phone": "Stimme und Handy"
 }

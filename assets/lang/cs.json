@@ -6114,5 +6114,9 @@
   "No sounds match your search.": "Hledání neodpovídají žádné zvuky.",
   "Pick a category or sound.": "Vyber kategorii nebo zvuk.",
   "Picked: {n}": "Vybráno: {n}",
-  "Remove from this autoplay": "Odebrat z tohoto přehrávání"
+  "Remove from this autoplay": "Odebrat z tohoto přehrávání",
+  "Autoplay is new and still changing.": "Automatické přehrávání je nové a pořád se mění.",
+  "More sounds": "Více zvuků",
+  "Plays by itself": "Hraje samo",
+  "Voice and phone": "Hlas a telefon"
 }

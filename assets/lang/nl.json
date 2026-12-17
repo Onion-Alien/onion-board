@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Geen geluiden passen bij de zoekopdracht.",
   "Pick a category or sound.": "Kies een categorie of geluid.",
   "Picked: {n}": "Gekozen: {n}",
-  "Remove from this autoplay": "Uit dit afspeelschema verwijderen"
+  "Remove from this autoplay": "Uit dit afspeelschema verwijderen",
+  "Autoplay is new and still changing.": "Automatisch afspelen is nieuw en verandert nog.",
+  "More sounds": "Meer geluiden",
+  "Plays by itself": "Speelt vanzelf",
+  "Voice and phone": "Stem en telefoon"
 }

@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Aramanızla eşleşen ses yok.",
   "Pick a category or sound.": "Bir kategori veya ses seçin.",
   "Picked: {n}": "Seçilen: {n}",
-  "Remove from this autoplay": "Bu otomatik çalmadan çıkar"
+  "Remove from this autoplay": "Bu otomatik çalmadan çıkar",
+  "Autoplay is new and still changing.": "Otomatik çalma yeni ve hâlâ değişiyor.",
+  "More sounds": "Daha fazla ses",
+  "Plays by itself": "Kendiliğinden çalar",
+  "Voice and phone": "Ses ve telefon"
 }

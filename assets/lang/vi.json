@@ -5880,5 +5880,9 @@
   "No sounds match your search.": "Không có âm thanh nào khớp với tìm kiếm.",
   "Pick a category or sound.": "Chọn danh mục hoặc âm thanh.",
   "Picked: {n}": "Đã chọn: {n}",
-  "Remove from this autoplay": "Xóa khỏi lịch tự phát này"
+  "Remove from this autoplay": "Xóa khỏi lịch tự phát này",
+  "Autoplay is new and still changing.": "Tự phát còn mới và vẫn đang thay đổi.",
+  "More sounds": "Thêm âm thanh",
+  "Plays by itself": "Tự động phát",
+  "Voice and phone": "Giọng nói và điện thoại"
 }

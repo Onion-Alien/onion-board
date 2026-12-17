@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Inga ljud matchar sökningen.",
   "Pick a category or sound.": "Välj en kategori eller ett ljud.",
   "Picked: {n}": "Valda: {n}",
-  "Remove from this autoplay": "Ta bort från den här autouppspelningen"
+  "Remove from this autoplay": "Ta bort från den här autouppspelningen",
+  "Autoplay is new and still changing.": "Autouppspelning är nytt och ändras fortfarande.",
+  "More sounds": "Fler ljud",
+  "Plays by itself": "Spelar av sig självt",
+  "Voice and phone": "Röst och telefon"
 }

@@ -6114,5 +6114,9 @@
   "No sounds match your search.": "Niciun sunet nu se potrivește cu căutarea.",
   "Pick a category or sound.": "Alege o categorie sau un sunet.",
   "Picked: {n}": "Alese: {n}",
-  "Remove from this autoplay": "Elimină din această redare automată"
+  "Remove from this autoplay": "Elimină din această redare automată",
+  "Autoplay is new and still changing.": "Redarea automată e nouă și încă se schimbă.",
+  "More sounds": "Mai multe sunete",
+  "Plays by itself": "Pornește singur",
+  "Voice and phone": "Voce și telefon"
 }

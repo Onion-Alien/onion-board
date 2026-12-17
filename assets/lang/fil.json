@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Walang sound na tugma sa search mo.",
   "Pick a category or sound.": "Pumili ng kategorya o sound.",
   "Picked: {n}": "Napili: {n}",
-  "Remove from this autoplay": "Alisin sa autoplay na ito"
+  "Remove from this autoplay": "Alisin sa autoplay na ito",
+  "Autoplay is new and still changing.": "Bago pa ang Autoplay at nagbabago pa ito.",
+  "More sounds": "Higit pang sounds",
+  "Plays by itself": "Kusang tumutugtog",
+  "Voice and phone": "Voice at phone"
 }

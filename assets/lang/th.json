@@ -5880,5 +5880,9 @@
   "No sounds match your search.": "ไม่มีเสียงที่ตรงกับการค้นหา",
   "Pick a category or sound.": "เลือกหมวดหมู่หรือเสียง",
   "Picked: {n}": "เลือกแล้ว: {n}",
-  "Remove from this autoplay": "นำออกจากการเล่นอัตโนมัตินี้"
+  "Remove from this autoplay": "นำออกจากการเล่นอัตโนมัตินี้",
+  "Autoplay is new and still changing.": "เล่นอัตโนมัติยังใหม่และยังมีการเปลี่ยนแปลงอยู่",
+  "More sounds": "เสียงเพิ่มเติม",
+  "Plays by itself": "เล่นเอง",
+  "Voice and phone": "เสียงพูดและมือถือ"
 }
