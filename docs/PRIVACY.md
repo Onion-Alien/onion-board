@@ -57,8 +57,8 @@ that thing needs:
 | press a help, feedback or report button | your own web browser opens the page; nothing is sent unless you send it there |
 
 A few happen without a click, and each has its switch: the check for a new version of
-the app (GitHub, about once an hour; Settings → Updates), the daily yt-dlp update (only
-if you tick it there), and FFmpeg's download when it's missing at start (it shows on a
+the app (GitHub, about once an hour; Settings → Updates), the daily yt-dlp update (untick
+it there to stop it), and FFmpeg's download when it's missing at start (it shows on a
 bar with *Stop*; Settings → Privacy & security → Setup downloads).
 
 **Crash reports are never sent.** The crash window puts a report on your clipboard and

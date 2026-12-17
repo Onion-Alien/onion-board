@@ -335,8 +335,8 @@ def test_update_preferences_have_one_home_and_privacy_links_to_it(window, monkey
         assert len(boxes("Check for updates")) == len(boxes("Update automatically")) == 1
         d.upd_chk.setChecked(not d.upd_chk.isChecked())
         assert d.upd_chk.isChecked() == window.cfg.update_check
-        d.ytdlp_auto_box.setChecked(True)
-        assert window.cfg.ytdlp_auto_optin
+        d.ytdlp_auto_box.setChecked(False)
+        assert not window.cfg.ytdlp_auto
         link = next(b for b in d.findChildren(QPushButton) if b.text() == "Update settings")
         link.click()
         assert d._page_keys[d.tabs.currentIndex()] == "updates"

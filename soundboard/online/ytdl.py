@@ -20,9 +20,9 @@ hashes, not PyPI's. When downloads broke and nothing approved fixes them yet, Fo
 update (force_newest) takes PyPI's newest right away, after a warning in Settings,
 checked only against PyPI's SHA-256. An import hook (_Finder) makes the copy win over
 the bundled one.
-That only happens when the user asks (Settings → Updates: Update now / Reinstall), or,
-if they opted in (off by default: it's code the app runs), once a day and when a
-download fails. "Reinstall" deletes the copy and its cache and fetches a fresh one.
+That happens when the user asks (Settings → Updates: Update now / Reinstall), and,
+unless they switch Update automatically off there, once a day and when a download
+fails. "Reinstall" deletes the copy and its cache and fetches a fresh one.
 A copy older than the bundled yt-dlp (the app itself was updated) is dropped at startup.
 
 An update never leaves downloads worse off than the built-in copy: it takes the

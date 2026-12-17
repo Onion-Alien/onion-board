@@ -3005,7 +3005,7 @@
   "Use the computer voice instead": "Guna suara komputer sebaliknya",
   "Your AI voice, {voice}. It's on: just talk.": "Suara AI anda, {voice}. Ia hidup: cakap sahaja.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} dengan penukar suara {effect}. Ia hidup: cakap sahaja.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Sekali sehari dan selepas muat turun gagal, mengambil yt-dlp yang lebih baharu dari PyPI, tetapi hanya versi yang diluluskan oleh pembuat aplikasi dan sudah keluar sekurang-kurangnya 3 hari. Dimatikan secara lalai.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Sekali sehari dan selepas muat turun gagal, mengambil yt-dlp yang lebih baharu dari PyPI, tetapi hanya versi yang diluluskan oleh pembuat aplikasi dan sudah keluar sekurang-kurangnya 3 hari.",
   "The list of approved yt-dlp versions couldn't be read": "Senarai versi yt-dlp yang diluluskan tidak boleh dibaca",
   "Force update": "Paksa kemas kini",
   "Install an unapproved yt-dlp?": "Pasang yt-dlp yang belum diluluskan?",

@@ -286,7 +286,7 @@ def start_ytdlp_check(cfg):
     from soundboard.online import netlog, ytdl
     netlog.cause(ytdl.UPDATE_FEATURE, "Automatic daily check for a newer downloader "
                                       "(yt-dlp), after start-up")
-    threading.Thread(target=ytdl.auto_update, args=(cfg.ytdlp_auto_optin,), daemon=True,
+    threading.Thread(target=ytdl.auto_update, args=(cfg.ytdlp_auto,), daemon=True,
                      name="ytdlp-update").start()
     threading.Thread(target=helpers_follow_app, daemon=True, name="helpers-update").start()
 

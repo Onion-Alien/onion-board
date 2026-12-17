@@ -3058,7 +3058,7 @@
   "Use the computer voice instead": "Χρησιμοποίησε τη φωνή υπολογιστή",
   "Your AI voice, {voice}. It's on: just talk.": "Η φωνή AI σου, {voice}. Είναι ανοιχτή: απλώς μίλα.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} με την αλλαγή φωνής {effect}. Είναι ανοιχτή: απλώς μίλα.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Μία φορά τη μέρα και μετά από αποτυχημένη λήψη, κατεβάζει νεότερο yt-dlp από το PyPI, αλλά μόνο έκδοση που έχουν εγκρίνει οι δημιουργοί της εφαρμογής και που κυκλοφορεί τουλάχιστον 3 μέρες. Ανενεργό από προεπιλογή.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Μία φορά τη μέρα και μετά από αποτυχημένη λήψη, κατεβάζει νεότερο yt-dlp από το PyPI, αλλά μόνο έκδοση που έχουν εγκρίνει οι δημιουργοί της εφαρμογής και που κυκλοφορεί τουλάχιστον 3 μέρες.",
   "The list of approved yt-dlp versions couldn't be read": "Η λίστα με τις εγκεκριμένες εκδόσεις του yt-dlp δεν μπόρεσε να διαβαστεί",
   "Force update": "Αναγκαστική ενημέρωση",
   "Install an unapproved yt-dlp?": "Εγκατάσταση μη εγκεκριμένου yt-dlp;",

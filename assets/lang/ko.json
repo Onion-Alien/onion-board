@@ -3005,7 +3005,7 @@
   "Use the computer voice instead": "대신 컴퓨터 음성 사용",
   "Your AI voice, {voice}. It's on: just talk.": "내 AI 음성 {voice}. 켜져 있습니다: 그냥 말하세요.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} + {effect} 보이스 체인저. 켜져 있습니다: 그냥 말하세요.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "하루에 한 번, 그리고 다운로드가 실패한 뒤에 PyPI에서 새 yt-dlp를 받습니다. 단, 앱 제작자가 승인했고 나온 지 3일 이상 지난 버전만 받습니다. 기본값은 꺼짐입니다.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "하루에 한 번, 그리고 다운로드가 실패한 뒤에 PyPI에서 새 yt-dlp를 받습니다. 단, 앱 제작자가 승인했고 나온 지 3일 이상 지난 버전만 받습니다.",
   "The list of approved yt-dlp versions couldn't be read": "승인된 yt-dlp 버전 목록을 읽을 수 없습니다",
   "Force update": "강제 업데이트",
   "Install an unapproved yt-dlp?": "승인되지 않은 yt-dlp를 설치하시겠습니까?",

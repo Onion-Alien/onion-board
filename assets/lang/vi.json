@@ -3005,7 +3005,7 @@
   "Use the computer voice instead": "Dùng giọng máy thay thế",
   "Your AI voice, {voice}. It's on: just talk.": "Giọng AI của bạn, {voice}. Đang bật: cứ nói thôi.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} với bộ đổi giọng {effect}. Đang bật: cứ nói thôi.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Mỗi ngày một lần và sau khi tải thất bại, tải yt-dlp mới hơn từ PyPI, nhưng chỉ phiên bản mà người làm ứng dụng đã duyệt và đã ra mắt ít nhất 3 ngày. Tắt theo mặc định.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Mỗi ngày một lần và sau khi tải thất bại, tải yt-dlp mới hơn từ PyPI, nhưng chỉ phiên bản mà người làm ứng dụng đã duyệt và đã ra mắt ít nhất 3 ngày.",
   "The list of approved yt-dlp versions couldn't be read": "Không đọc được danh sách các phiên bản yt-dlp đã duyệt",
   "Force update": "Buộc cập nhật",
   "Install an unapproved yt-dlp?": "Cài yt-dlp chưa được duyệt?",

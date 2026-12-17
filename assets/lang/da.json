@@ -3040,7 +3040,7 @@
   "Use the computer voice instead": "Brug computerstemmen i stedet",
   "Your AI voice, {voice}. It's on: just talk.": "Din AI-stemme, {voice}. Den er tændt: bare tal.",
   "{voice} with your {effect} voice changer. It's on: just talk.": "{voice} med din stemmeskifter {effect}. Den er tændt: bare tal.",
-  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days. Off by default.": "Én gang om dagen og efter en mislykket download henter den en nyere yt-dlp fra PyPI, men kun en version, som appens skabere har godkendt, og som har været ude i mindst 3 dage. Slået fra som standard.",
+  "Once a day and after a failed download, gets a newer yt-dlp from PyPI, but only a version the app's makers approved that has been out for at least 3 days.": "Én gang om dagen og efter en mislykket download henter den en nyere yt-dlp fra PyPI, men kun en version, som appens skabere har godkendt, og som har været ude i mindst 3 dage.",
   "The list of approved yt-dlp versions couldn't be read": "Listen over godkendte yt-dlp-versioner kunne ikke læses",
   "Force update": "Tving opdatering",
   "Install an unapproved yt-dlp?": "Installér en ikke-godkendt yt-dlp?",
