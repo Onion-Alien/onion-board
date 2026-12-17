@@ -331,3 +331,52 @@ def test_invalid_time_restores_last_valid_edit(qapp):
         box.setText(text)
         box.editingFinished.emit()
     assert box.text() == "16:30" and saved == ["16:30"]
+
+
+def test_single_sounds_play_alone_or_with_a_category(board):  # noqa: F811
+    w = board
+    a = add(w, everything=False, ids=["s3", "gone"])
+    assert a.wrong(w.cfg.sounds) == "" and a.pool(w.cfg.sounds) == ["s3"]
+    assert a.what(w.cfg.sounds) == w.meta("s3").name
+    back = model.Autoplay.from_raw(a.to_raw())
+    assert back.ids == ["s3", "gone"]   # (a deleted sound can be brought back)
+    for _ in range(2):   # it's the only one: the same sound every time
+        w.autoplay.run._fire(a)
+        assert a.now == "s3"
+    a.picks = ["Animals"]
+    assert a.pool(w.cfg.sounds)[0] == "s3" and len(a.pool(w.cfg.sounds)) == 5
+    a.ids, a.picks = ["gone"], []
+    assert a.wrong(w.cfg.sounds) == "There are no sounds in what you picked."
+
+
+def test_the_sound_picker(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+
+    from soundboard.ui.autoplay.soundpick import SoundPicker
+
+    sounds = board.cfg.sounds
+    board.resize(710, 510)   # the smallest window: it fits without a scrollbar of its own
+    board.show()
+    d = SoundPicker(board, sounds, ["s5"])
+    d.show()
+    qapp.processEvents()
+    assert d.frame.height() >= d.frame.sizeHint().height() and d.frame.height() <= 510
+    assert d.ids() == ["s5"] and d.list.item(0).data(Qt.ItemDataRole.UserRole) == "s5"
+
+    def shown():
+        return [it for it in d.rows() if not it.isHidden()]
+    QTest.keyClicks(d.search, "AIRHORN")
+    assert [it.text().split("  ")[0] for it in shown()] == ["Airhorn"]
+    QTest.keyClick(d.search, Qt.Key.Key_Return)   # Enter ticks it, and doesn't close
+    horn = shown()[0]
+    assert horn.checkState() == Qt.CheckState.Checked and d.isVisible()
+    at = d.list.visualItemRect(horn)
+    for x in (at.left() + 20, at.center().x()):   # on its box, and on its words
+        before = horn.checkState()
+        QTest.mouseClick(d.list.viewport(), Qt.MouseButton.LeftButton,
+                         pos=at.topLeft() + type(at.topLeft())(x - at.left(), at.height() // 2))
+        assert horn.checkState() != before
+    d.search.setText("zzz")
+    assert d.list.isHidden() and not d.none.isHidden()
+    assert len(d.ids()) == 2   # (the ones the search hides stay ticked)
+    d.close()

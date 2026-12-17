@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Kun med en app i fuld skærm",
   "Open Autoplay": "Åbn Autoafspilning",
   "Pause while I talk": "Hold pause, mens jeg taler",
-  "Pick a category.": "Vælg en kategori.",
   "Pick a day.": "Vælg en dag.",
   "Play a sound after a random pause.": "Afspil en lyd efter en tilfældig pause.",
   "Play each sound once before repeating.": "Afspil hver lyd én gang før gentagelser.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "”{name}” stoppede. Ingen tilgængelige lyde.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Slet, hvor “{name}” kom fra?\n\nDens link, kanal og andre detaljer bliver slettet, også fra lydfilen. Lyden bliver.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Gemmer hver downloads link, kanal, uploaddato, længde og visninger (fra selve downloaden, intet ekstra hentes), også inde i selve lydfilen: alle, du sender filen til, kan se det. Højreklik på lyden for at åbne eller kopiere linket. Fra: nye downloads gemmer intet af det, og menuen skjuler det; det, der allerede er gemt, bliver.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Oplysningerne er stadig i “{name}”: filen kunne ikke ændres. Luk de programmer, der bruger den, og prøv igen."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Oplysningerne er stadig i “{name}”: filen kunne ikke ændres. Luk de programmer, der bruger den, og prøv igen.",
+  "No sounds match your search.": "Ingen lyde passer til søgningen.",
+  "Pick a category or sound.": "Vælg en kategori eller lyd.",
+  "Picked: {n}": "Valgt: {n}",
+  "Remove from this autoplay": "Fjern fra denne autoafspilning"
 }

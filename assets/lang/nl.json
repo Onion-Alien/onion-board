@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Alleen bij een app op volledig scherm",
   "Open Autoplay": "Automatisch afspelen openen",
   "Pause while I talk": "Pauzeren als ik praat",
-  "Pick a category.": "Kies een categorie.",
   "Pick a day.": "Kies een dag.",
   "Play a sound after a random pause.": "Speel na een willekeurige pauze een geluid af.",
   "Play each sound once before repeating.": "Speel elk geluid één keer af voordat het terugkomt.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "‘{name}’ is gestopt. Geen geluiden beschikbaar.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Verwijderen waar ‘{name}’ vandaan komt?\n\nDe link, het kanaal en andere details worden verwijderd, ook uit het geluidsbestand. Het geluid blijft.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Bewaart van elke download de link, het kanaal, de uploaddatum, de lengte en de weergaven (uit de download zelf, er wordt niets extra opgehaald), ook in het geluidsbestand zelf: iedereen naar wie je het bestand stuurt, kan ze zien. Klik met rechts op het geluid om de link te openen of te kopiëren. Uit: nieuwe downloads bewaren hier niets van en het menu verbergt het; wat al bewaard is, blijft.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "De info staat nog in ‘{name}’: het bestand kon niet worden aangepast. Sluit programma's die het gebruiken en probeer het opnieuw."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "De info staat nog in ‘{name}’: het bestand kon niet worden aangepast. Sluit programma's die het gebruiken en probeer het opnieuw.",
+  "No sounds match your search.": "Geen geluiden passen bij de zoekopdracht.",
+  "Pick a category or sound.": "Kies een categorie of geluid.",
+  "Picked: {n}": "Gekozen: {n}",
+  "Remove from this autoplay": "Uit dit afspeelschema verwijderen"
 }

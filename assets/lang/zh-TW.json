@@ -5840,7 +5840,6 @@
   "Only with a full-screen app": "僅使用全螢幕應用程式時",
   "Open Autoplay": "開啟自動播放",
   "Pause while I talk": "我說話時暫停",
-  "Pick a category.": "請選擇分類。",
   "Pick a day.": "請選擇星期幾。",
   "Play a sound after a random pause.": "隨機間隔一段時間後播放音效。",
   "Play each sound once before repeating.": "每個音效都播放一次後再重複。",
@@ -5876,5 +5875,9 @@
   "“{name}” stopped. No sounds available.": "「{name}」已停止。沒有可用的音效。",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "要刪除「{name}」的來源嗎？\n\n它的連結、頻道和其他詳細資料都會被刪除，音效檔裡的也會刪除。音效會保留。",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "儲存每次下載的連結、頻道、上傳日期、長度和觀看次數（來自下載本身，不會額外取得任何內容），也會存到音效檔裡：你把檔案傳給誰，誰就看得到。在音效上按右鍵即可開啟或複製連結。關閉後：新的下載不再儲存這些內容，選單也會隱藏；已儲存的內容會保留。",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "資訊仍在「{name}」裡：無法變更它的檔案。請關閉正在使用它的程式，然後再試一次。"
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "資訊仍在「{name}」裡：無法變更它的檔案。請關閉正在使用它的程式，然後再試一次。",
+  "No sounds match your search.": "沒有符合搜尋的音效。",
+  "Pick a category or sound.": "請選擇分類或音效。",
+  "Picked: {n}": "已選：{n}",
+  "Remove from this autoplay": "從此自動播放中移除"
 }

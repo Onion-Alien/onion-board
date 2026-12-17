@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Kapag may full-screen na app lang",
   "Open Autoplay": "Buksan ang Autoplay",
   "Pause while I talk": "I-pause habang nagsasalita ako",
-  "Pick a category.": "Pumili ng kategorya.",
   "Pick a day.": "Pumili ng araw.",
   "Play a sound after a random pause.": "Mag-play ng sound pagkatapos ng random na pahinga.",
   "Play each sound once before repeating.": "I-play muna ang bawat sound nang isang beses bago ulitin.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "Huminto ang “{name}”. Walang sound na puwedeng i-play.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Burahin kung saan galing ang “{name}”?\n\nMabubura ang link, channel at iba pang detalye nito, pati sa sound file. Mananatili ang sound.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Itinatabi ang link, channel, petsa ng upload, haba at views ng bawat download (mula mismo sa download, walang dagdag na kinukuha), pati sa loob ng mismong sound file: makikita ito ng sinumang padalhan mo ng file. I-right-click ang sound para buksan o kopyahin ang link. Naka-off: walang itatabi ang mga bagong download at itatago ito ng menu; mananatili ang naitabi na.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Nasa “{name}” pa rin ang info: hindi mabago ang file nito. Isara ang anumang program na gumagamit nito at subukan ulit."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Nasa “{name}” pa rin ang info: hindi mabago ang file nito. Isara ang anumang program na gumagamit nito at subukan ulit.",
+  "No sounds match your search.": "Walang sound na tugma sa search mo.",
+  "Pick a category or sound.": "Pumili ng kategorya o sound.",
+  "Picked: {n}": "Napili: {n}",
+  "Remove from this autoplay": "Alisin sa autoplay na ito"
 }

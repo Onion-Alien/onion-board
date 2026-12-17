@@ -5840,7 +5840,6 @@
   "Only with a full-screen app": "전체 화면 앱 사용 중에만",
   "Open Autoplay": "자동 재생 열기",
   "Pause while I talk": "말하는 동안 일시 정지",
-  "Pick a category.": "카테고리를 선택하세요.",
   "Pick a day.": "요일을 선택하세요.",
   "Play a sound after a random pause.": "무작위 간격으로 사운드를 재생합니다.",
   "Play each sound once before repeating.": "모든 사운드를 한 번씩 재생한 후 반복합니다.",
@@ -5876,5 +5875,9 @@
   "“{name}” stopped. No sounds available.": "‘{name}’이(가) 정지했습니다. 재생할 사운드가 없습니다.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "“{name}”의 출처를 삭제하시겠습니까?\n\n링크, 채널 및 기타 정보가 사운드 파일에서도 삭제됩니다. 사운드는 그대로입니다.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "다운로드마다 링크, 채널, 업로드 날짜, 길이, 조회수를 저장합니다(다운로드 자체에서 가져오며 따로 더 가져오지 않습니다). 사운드 파일 안에도 저장하므로 파일을 받은 사람은 누구나 볼 수 있습니다. 사운드를 우클릭하면 링크를 열거나 복사할 수 있습니다. 끔: 새 다운로드는 아무것도 저장하지 않고 메뉴에서도 숨깁니다. 이미 저장된 것은 그대로입니다.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "“{name}”에 정보가 아직 남아 있습니다. 파일을 변경할 수 없습니다. 파일을 사용 중인 프로그램을 닫고 다시 시도하세요."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "“{name}”에 정보가 아직 남아 있습니다. 파일을 변경할 수 없습니다. 파일을 사용 중인 프로그램을 닫고 다시 시도하세요.",
+  "No sounds match your search.": "검색어와 일치하는 사운드가 없습니다.",
+  "Pick a category or sound.": "카테고리나 사운드를 선택하세요.",
+  "Picked: {n}": "선택됨: {n}개",
+  "Remove from this autoplay": "이 자동 재생에서 빼기"
 }

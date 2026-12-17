@@ -5840,7 +5840,6 @@
   "Only with a full-screen app": "Chỉ khi có ứng dụng toàn màn hình",
   "Open Autoplay": "Mở Tự phát",
   "Pause while I talk": "Tạm dừng khi tôi nói",
-  "Pick a category.": "Chọn danh mục.",
   "Pick a day.": "Chọn ngày.",
   "Play a sound after a random pause.": "Phát âm thanh sau một khoảng nghỉ ngẫu nhiên.",
   "Play each sound once before repeating.": "Phát mỗi âm thanh một lần trước khi lặp lại.",
@@ -5876,5 +5875,9 @@
   "“{name}” stopped. No sounds available.": "“{name}” đã dừng. Không có âm thanh để phát.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Xóa nguồn của “{name}”?\n\nLiên kết, kênh và các chi tiết khác sẽ bị xóa, cả trong tệp âm thanh. Âm thanh vẫn còn.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Lưu liên kết, kênh, ngày tải lên, độ dài và lượt xem của mỗi lần tải (lấy từ chính lần tải đó, không lấy thêm gì), cả bên trong tệp âm thanh: bất kỳ ai bạn gửi tệp cho đều xem được. Chuột phải vào âm thanh để mở hoặc sao chép liên kết. Tắt: các lần tải mới không lưu gì và menu sẽ ẩn đi; những gì đã lưu vẫn giữ nguyên.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Thông tin vẫn còn trong “{name}”: không thể thay đổi tệp. Đóng các chương trình đang dùng tệp rồi thử lại."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Thông tin vẫn còn trong “{name}”: không thể thay đổi tệp. Đóng các chương trình đang dùng tệp rồi thử lại.",
+  "No sounds match your search.": "Không có âm thanh nào khớp với tìm kiếm.",
+  "Pick a category or sound.": "Chọn danh mục hoặc âm thanh.",
+  "Picked: {n}": "Đã chọn: {n}",
+  "Remove from this autoplay": "Xóa khỏi lịch tự phát này"
 }

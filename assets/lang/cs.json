@@ -6074,7 +6074,6 @@
   "Only with a full-screen app": "Jen s aplikací přes celou obrazovku",
   "Open Autoplay": "Otevřít automatické přehrávání",
   "Pause while I talk": "Pauza, když mluvím",
-  "Pick a category.": "Vyber kategorii.",
   "Pick a day.": "Vyber den.",
   "Play a sound after a random pause.": "Přehraj zvuk po náhodně dlouhé pauze.",
   "Play each sound once before repeating.": "Před opakováním přehraj každý zvuk jednou.",
@@ -6110,5 +6109,9 @@
   "“{name}” stopped. No sounds available.": "„{name}“ zastaveno. Nejsou k dispozici žádné zvuky.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Smazat, odkud „{name}“ pochází?\n\nOdkaz, kanál a další podrobnosti se smažou, i ze zvukového souboru. Zvuk zůstane.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "U každého stažení si pamatuje odkaz, kanál, datum nahrání, délku a zhlédnutí (ze samotného stažení, nic navíc se nestahuje), i přímo ve zvukovém souboru: uvidí je každý, komu soubor pošleš. Klikni pravým na zvuk a otevři nebo zkopíruj odkaz. Vypnuto: nová stažení si nic z toho neuloží a nabídka to skryje; co už je uložené, zůstane.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informace jsou pořád v „{name}“: jeho soubor se nepodařilo změnit. Zavři programy, které ho používají, a zkus to znovu."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informace jsou pořád v „{name}“: jeho soubor se nepodařilo změnit. Zavři programy, které ho používají, a zkus to znovu.",
+  "No sounds match your search.": "Hledání neodpovídají žádné zvuky.",
+  "Pick a category or sound.": "Vyber kategorii nebo zvuk.",
+  "Picked: {n}": "Vybráno: {n}",
+  "Remove from this autoplay": "Odebrat z tohoto přehrávání"
 }

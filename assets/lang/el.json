@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Μόνο με εφαρμογή πλήρους οθόνης",
   "Open Autoplay": "Άνοιγμα αυτόματης αναπαραγωγής",
   "Pause while I talk": "Παύση όσο μιλάω",
-  "Pick a category.": "Διάλεξε κατηγορία.",
   "Pick a day.": "Διάλεξε ημέρα.",
   "Play a sound after a random pause.": "Παίξε έναν ήχο μετά από τυχαία παύση.",
   "Play each sound once before repeating.": "Παίξε κάθε ήχο μία φορά πριν τον επαναλάβεις.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "Το «{name}» σταμάτησε. Δεν υπάρχουν διαθέσιμοι ήχοι.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Διαγραφή της προέλευσης του «{name}»;\n\nΟ σύνδεσμος, το κανάλι και οι άλλες λεπτομέρειες διαγράφονται, και από το αρχείο ήχου. Ο ήχος μένει.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Κρατά τον σύνδεσμο, το κανάλι, την ημερομηνία ανάρτησης, τη διάρκεια και τις προβολές κάθε λήψης (από την ίδια τη λήψη, τίποτα επιπλέον δεν κατεβαίνει), και μέσα στο ίδιο το αρχείο ήχου: όποιος λάβει το αρχείο από σένα μπορεί να τα δει. Δεξί κλικ στον ήχο για άνοιγμα ή αντιγραφή του συνδέσμου. Κλειστό: οι νέες λήψεις δεν κρατούν τίποτα από αυτά και το μενού τα κρύβει· ό,τι έχει ήδη αποθηκευτεί μένει.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Οι πληροφορίες είναι ακόμα στο «{name}»: το αρχείο του δεν μπόρεσε να αλλάξει. Κλείσε όποιο πρόγραμμα το χρησιμοποιεί και δοκίμασε ξανά."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Οι πληροφορίες είναι ακόμα στο «{name}»: το αρχείο του δεν μπόρεσε να αλλάξει. Κλείσε όποιο πρόγραμμα το χρησιμοποιεί και δοκίμασε ξανά.",
+  "No sounds match your search.": "Κανένας ήχος δεν ταιριάζει με την αναζήτηση.",
+  "Pick a category or sound.": "Διάλεξε κατηγορία ή ήχο.",
+  "Picked: {n}": "Επιλεγμένοι: {n}",
+  "Remove from this autoplay": "Αφαίρεση από αυτή την αυτόματη αναπαραγωγή"
 }

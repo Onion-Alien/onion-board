@@ -6066,7 +6066,7 @@
   "New autoplay": "Новий автозапуск",
   "Next in {time}": "Наступний через {time}",
   "No selection": "Нічого не вибрано",
-  "No sounds in this selection.": "У вибраних категоріях немає звуків.",
+  "No sounds in this selection.": "У вибраному немає звуків.",
   "Non-stop": "Без пауз",
   "Nothing running": "Нічого не запущено",
   "Now": "Зараз",
@@ -6074,7 +6074,6 @@
   "Only with a full-screen app": "Лише в повноекранному режимі",
   "Open Autoplay": "Відкрити автозапуск",
   "Pause while I talk": "Пауза, поки я говорю",
-  "Pick a category.": "Виберіть категорію.",
   "Pick a day.": "Виберіть день.",
   "Play a sound after a random pause.": "Відтворюйте звук після випадкової паузи.",
   "Play each sound once before repeating.": "Спершу відтворити кожен звук по разу.",
@@ -6110,5 +6109,9 @@
   "“{name}” stopped. No sounds available.": "«{name}» зупинено. Немає доступних звуків.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Видалити, звідки взято «{name}»?\n\nПосилання, канал та інші відомості буде видалено, зокрема зі звукового файлу. Звук залишиться.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Запам'ятовує посилання, канал, дату завантаження, тривалість і перегляди кожного завантаження (із самого завантаження, нічого зайвого не запитується), зокрема в самому звуковому файлі: їх побачить кожен, кому ти надішлеш файл. Правий клік по звуку відкриває чи копіює посилання. Вимк.: нові завантаження нічого з цього не зберігають, а меню це ховає; уже збережене лишається.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Відомості досі в «{name}»: не вдалося змінити файл. Закрий програми, які його використовують, і спробуй ще раз."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Відомості досі в «{name}»: не вдалося змінити файл. Закрий програми, які його використовують, і спробуй ще раз.",
+  "No sounds match your search.": "Немає звуків за цим пошуком.",
+  "Pick a category or sound.": "Виберіть категорію або звук.",
+  "Picked: {n}": "Вибрано: {n}",
+  "Remove from this autoplay": "Прибрати з цього автозапуску"
 }

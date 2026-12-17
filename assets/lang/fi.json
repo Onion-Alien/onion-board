@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Vain koko näytön sovelluksen kanssa",
   "Open Autoplay": "Avaa automaattitoisto",
   "Pause while I talk": "Pidä tauko puhuessani",
-  "Pick a category.": "Valitse luokka.",
   "Pick a day.": "Valitse päivä.",
   "Play a sound after a random pause.": "Toista ääni satunnaisen tauon jälkeen.",
   "Play each sound once before repeating.": "Toista jokainen ääni kerran ennen uutta kierrosta.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "”{name}” pysähtyi. Ääniä ei ole saatavilla.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Poistetaanko tieto siitä, mistä “{name}” on peräisin?\n\nSen linkki, kanava ja muut tiedot poistetaan, myös äänitiedostosta. Ääni säilyy.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Muistaa jokaisen latauksen linkin, kanavan, latauspäivän, pituuden ja katselut (itse latauksesta, mitään ylimääräistä ei haeta), myös itse äänitiedostossa: kaikki, joille lähetät tiedoston, näkevät ne. Klikkaa ääntä oikealla avataksesi tai kopioidaksesi linkin. Pois: uudet lataukset eivät tallenna tätä ja valikko piilottaa sen; jo tallennettu säilyy.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Tiedot ovat yhä äänessä “{name}”: sen tiedostoa ei voitu muuttaa. Sulje sitä käyttävät ohjelmat ja yritä uudelleen."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Tiedot ovat yhä äänessä “{name}”: sen tiedostoa ei voitu muuttaa. Sulje sitä käyttävät ohjelmat ja yritä uudelleen.",
+  "No sounds match your search.": "Mikään ääni ei vastaa hakua.",
+  "Pick a category or sound.": "Valitse luokka tai ääni.",
+  "Picked: {n}": "Valittu: {n}",
+  "Remove from this autoplay": "Poista tästä automaattitoistosta"
 }

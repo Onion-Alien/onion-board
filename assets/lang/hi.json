@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "सिर्फ़ फ़ुल-स्क्रीन ऐप के साथ",
   "Open Autoplay": "ऑटोप्ले खोलें",
   "Pause while I talk": "मेरे बोलते समय रोकें",
-  "Pick a category.": "कोई श्रेणी चुनें।",
   "Pick a day.": "दिन चुनें।",
   "Play a sound after a random pause.": "हर बार अलग अंतराल के बाद साउंड चलाएँ।",
   "Play each sound once before repeating.": "दोहराने से पहले हर साउंड एक बार चलाएँ।",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "“{name}” रुक गया। कोई साउंड उपलब्ध नहीं है।",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "“{name}” कहाँ से आया, यह जानकारी डिलीट करें?\n\nइसका लिंक, चैनल और बाक़ी ब्योरा साउंड फ़ाइल से भी डिलीट हो जाएगा। साउंड बना रहेगा।",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "हर डाउनलोड का लिंक, चैनल, अपलोड की तारीख़, लंबाई और व्यूज़ रखता है (डाउनलोड से ही, अलग से कुछ नहीं लाया जाता), साउंड फ़ाइल के अंदर भी: जिसे भी आप फ़ाइल भेजेंगे, वह इसे देख सकता है। लिंक खोलने या कॉपी करने के लिए साउंड पर राइट-क्लिक करें। बंद: नए डाउनलोड इसमें से कुछ नहीं रखते और मेन्यू इसे छिपा देता है; जो पहले से सेव है वह बना रहता है।",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "जानकारी अभी भी “{name}” में है: इसकी फ़ाइल बदली नहीं जा सकी। इसे इस्तेमाल कर रहे प्रोग्राम बंद करें और फिर कोशिश करें।"
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "जानकारी अभी भी “{name}” में है: इसकी फ़ाइल बदली नहीं जा सकी। इसे इस्तेमाल कर रहे प्रोग्राम बंद करें और फिर कोशिश करें।",
+  "No sounds match your search.": "आपकी सर्च से कोई साउंड मेल नहीं खाता।",
+  "Pick a category or sound.": "कोई श्रेणी या साउंड चुनें।",
+  "Picked: {n}": "चुने गए: {n}",
+  "Remove from this autoplay": "इस ऑटोप्ले से हटाएँ"
 }

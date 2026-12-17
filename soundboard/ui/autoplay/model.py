@@ -56,7 +56,7 @@ RULE_MENU = {"count": "Stop after a number of sounds", "time": "Stop after a whi
              "hours": "Only between two times", "volume": "Its own volume"}
 ICONS = ("shuffle", "ear", "clock", "star", "autoplay")
 RUNNING = ("running", "left", "total", "at", "due", "now", "heard", "until", "held", "played",
-           "failed",           "ran", "id")
+           "failed", "ran", "id")
 _ids = itertools.count(1)
 
 
@@ -82,6 +82,7 @@ class Autoplay:
     event: str = "game"
     everything: bool = False
     picks: list = field(default_factory=list)   # "Memes" or "Memes / Loud"
+    ids: list = field(default_factory=list)     # sounds picked one by one (with the picks)
     order: str = "shuffle"
     rules: dict = field(default_factory=lambda: {"busy": "wait"})
     simple: bool = False   # only the few settings its preset needs; More options shows all
@@ -125,6 +126,8 @@ class Autoplay:
             a.days = [d for d in range(7) if d in raw["days"]]
         if isinstance(raw.get("picks"), list):
             a.picks = [p for p in raw["picks"] if isinstance(p, str)]
+        if isinstance(raw.get("ids"), list):
+            a.ids = [s for s in raw["ids"] if isinstance(s, str)]
         rules = raw.get("rules")
         for k, v in (rules.items() if isinstance(rules, dict) else ()):
             if k == "busy":
@@ -141,8 +144,8 @@ class Autoplay:
 
     def wrong(self, sounds) -> str:
         """Why it can't start yet; "" when it can."""
-        if not self.everything and not self.picks:
-            return "Pick at least one category first."
+        if not self.everything and not self.picks and not self.ids:
+            return "Pick at least one category or sound first."
         if not self.pool(sounds):
             return "There are no sounds in what you picked."
         if self.when == "times" and not self.times:
@@ -167,12 +170,12 @@ class Autoplay:
         t = (now.hour, now.minute)
         return lo <= t < hi if lo < hi else t >= lo or t < hi   # (or over midnight)
 
-    def what(self) -> str:
+    def what(self, sounds=()) -> str:
         if self.everything:
             return "All sounds"
-        if not self.picks:
+        names = [split_tag(p)[1] or p for p in self.picks] + [m.name for m in self.single(sounds)]
+        if not names:
             return "Nothing picked yet"
-        names = [split_tag(p)[1] or p for p in self.picks]
         return ", ".join(names[:3]) + (f" +{len(names) - 3}" if len(names) > 3 else "")
 
     def pace(self) -> str:
@@ -197,7 +200,13 @@ class Autoplay:
     def pool(self, sounds) -> list[str]:
         if self.everything:
             return [m.id for m in sounds]
-        return [m.id for m in sounds if any(p in m.tags for p in self.picks)]
+        ids = set(self.ids)
+        return [m.id for m in sounds if m.id in ids or any(p in m.tags for p in self.picks)]
+
+    def single(self, sounds) -> list:
+        """The sounds picked one by one that are on the board (a deleted one can come back)."""
+        ids = set(self.ids)
+        return [m for m in sounds if m.id in ids]
 
 
 PRESETS = (

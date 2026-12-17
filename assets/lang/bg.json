@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Само при приложение на цял екран",
   "Open Autoplay": "Отвори автопускането",
   "Pause while I talk": "Пауза, докато говоря",
-  "Pick a category.": "Избери категория.",
   "Pick a day.": "Избери ден.",
   "Play a sound after a random pause.": "Пускай звук след случайна пауза.",
   "Play each sound once before repeating.": "Пусни всеки звук веднъж преди повторение.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "„{name}“ спря. Няма налични звуци.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Да изтрия ли откъде е „{name}“?\n\nЛинкът, каналът и другите подробности се изтриват, и от самия звуков файл. Звукът остава.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Пази линка, канала, датата на качване, дължината и гледанията на всяко изтегляне (от самото изтегляне, нищо допълнително не се тегли), и в самия звуков файл: всеки, на когото изпратиш файла, може да ги види. Десен клик върху звука, за да отвориш или копираш линка. Изкл.: новите изтегляния не пазят нищо от това и менюто го скрива; вече запазеното остава.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Информацията още е в „{name}“: файлът му не можа да се промени. Затвори програмите, които го използват, и опитай пак."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Информацията още е в „{name}“: файлът му не можа да се промени. Затвори програмите, които го използват, и опитай пак.",
+  "No sounds match your search.": "Няма звуци, които да отговарят на търсенето.",
+  "Pick a category or sound.": "Избери категория или звук.",
+  "Picked: {n}": "Избрани: {n}",
+  "Remove from this autoplay": "Премахни от това автопускане"
 }

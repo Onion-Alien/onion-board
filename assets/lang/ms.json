@@ -5840,7 +5840,6 @@
   "Only with a full-screen app": "Hanya dengan aplikasi skrin penuh",
   "Open Autoplay": "Buka Automain",
   "Pause while I talk": "Jeda semasa saya bercakap",
-  "Pick a category.": "Pilih kategori.",
   "Pick a day.": "Pilih hari.",
   "Play a sound after a random pause.": "Mainkan bunyi selepas jeda rawak.",
   "Play each sound once before repeating.": "Mainkan setiap bunyi sekali sebelum mengulang.",
@@ -5876,5 +5875,9 @@
   "“{name}” stopped. No sounds available.": "“{name}” terhenti. Tiada bunyi tersedia.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Padam asal “{name}”?\n\nPautan, saluran dan butiran lain dipadam, daripada fail bunyi juga. Bunyi kekal.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Menyimpan pautan, saluran, tarikh muat naik, panjang dan tontonan setiap muat turun (daripada muat turun itu sendiri, tiada apa-apa tambahan diambil), juga di dalam fail bunyi itu sendiri: sesiapa yang anda hantar fail itu boleh melihatnya. Klik kanan bunyi untuk membuka atau menyalin pautan. Dimatikan: muat turun baharu tidak menyimpan apa-apa dan menu menyembunyikannya; yang sudah disimpan kekal.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Maklumat masih ada dalam “{name}”: failnya tidak dapat diubah. Tutup program yang menggunakannya dan cuba lagi."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Maklumat masih ada dalam “{name}”: failnya tidak dapat diubah. Tutup program yang menggunakannya dan cuba lagi.",
+  "No sounds match your search.": "Tiada bunyi sepadan dengan carian anda.",
+  "Pick a category or sound.": "Pilih kategori atau bunyi.",
+  "Picked: {n}": "Dipilih: {n}",
+  "Remove from this autoplay": "Alih keluar daripada automain ini"
 }

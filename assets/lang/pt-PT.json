@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Só com uma aplicação em ecrã inteiro",
   "Open Autoplay": "Abrir Reprodução automática",
   "Pause while I talk": "Pausar enquanto falo",
-  "Pick a category.": "Escolhe uma categoria.",
   "Pick a day.": "Escolhe um dia.",
   "Play a sound after a random pause.": "Reproduz um som após uma pausa aleatória.",
   "Play each sound once before repeating.": "Reproduz cada som uma vez antes de repetir.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "«{name}» parou. Não há sons disponíveis.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Apagar de onde veio “{name}”?\n\nA ligação, o canal e os outros detalhes são apagados, também do ficheiro de som. O som fica.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Guarda a ligação, o canal, a data de carregamento, a duração e as visualizações de cada transferência (da própria transferência, nada extra é obtido), também dentro do ficheiro de som: qualquer pessoa a quem envies o ficheiro pode vê-los. Clica com o botão direito no som para abrir ou copiar a ligação. Desligado: as novas transferências não guardam nada disto e o menu esconde-o; o que já foi guardado fica.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "As informações ainda estão em “{name}”: não foi possível alterar o ficheiro. Fecha os programas que o estão a usar e tenta de novo."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "As informações ainda estão em “{name}”: não foi possível alterar o ficheiro. Fecha os programas que o estão a usar e tenta de novo.",
+  "No sounds match your search.": "Nenhum som corresponde à pesquisa.",
+  "Pick a category or sound.": "Escolhe uma categoria ou um som.",
+  "Picked: {n}": "Escolhidos: {n}",
+  "Remove from this autoplay": "Remover desta reprodução automática"
 }

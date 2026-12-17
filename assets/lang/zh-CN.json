@@ -5840,7 +5840,6 @@
   "Only with a full-screen app": "仅使用全屏应用时",
   "Open Autoplay": "打开自动播放",
   "Pause while I talk": "我说话时暂停",
-  "Pick a category.": "请选择分类。",
   "Pick a day.": "请选择星期几。",
   "Play a sound after a random pause.": "随机间隔一段时间后播放音效。",
   "Play each sound once before repeating.": "每个音效都播放一次后再重复。",
@@ -5876,5 +5875,9 @@
   "“{name}” stopped. No sounds available.": "“{name}”已停止。没有可用的音效。",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "删除“{name}”的来源信息？\n\n它的链接、频道等详情都会被删除，音效文件里的也会删除。音效会保留。",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "保存每次下载的链接、频道、上传日期、时长和播放量（来自下载本身，不会额外获取），同时存到音效文件里：你把文件发给谁，谁就能看到。右键音效即可打开或复制链接。关闭：新下载不再保存这些信息，菜单里也不再显示；已保存的保留不变。",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "信息仍在“{name}”里：无法修改它的文件。请关闭正在使用它的程序，然后重试。"
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "信息仍在“{name}”里：无法修改它的文件。请关闭正在使用它的程序，然后重试。",
+  "No sounds match your search.": "没有符合搜索的音效。",
+  "Pick a category or sound.": "请选择分类或音效。",
+  "Picked: {n}": "已选：{n}",
+  "Remove from this autoplay": "从此自动播放中移除"
 }

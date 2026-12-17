@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Csak teljes képernyős app mellett",
   "Open Autoplay": "Automatikus lejátszás megnyitása",
   "Pause while I talk": "Szünet, amíg beszélek",
-  "Pick a category.": "Válassz kategóriát.",
   "Pick a day.": "Válassz napot.",
   "Play a sound after a random pause.": "Játssz le egy hangot véletlen hosszúságú szünet után.",
   "Play each sound once before repeating.": "Ismétlés előtt minden hang egyszer szóljon.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "„{name}” leállt. Nincs elérhető hang.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Törlöd, honnan származik a(z) „{name}”?\n\nA linkje, csatornája és a többi adata törlődik, a hangfájlból is. A hang marad.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Megjegyzi minden letöltés linkjét, csatornáját, feltöltési dátumát, hosszát és megtekintéseit (magából a letöltésből, semmi pluszt nem kér le), magában a hangfájlban is: bárki láthatja, akinek elküldöd a fájlt. Kattints jobb gombbal a hangra a link megnyitásához vagy másolásához. Kikapcsolva: az új letöltések semmit sem tartanak meg ebből, és a menü elrejti; ami már el van mentve, marad.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Az adatok még benne vannak ebben: „{name}”, mert a fájlját nem sikerült módosítani. Zárd be az ezt használó programokat, és próbáld újra."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Az adatok még benne vannak ebben: „{name}”, mert a fájlját nem sikerült módosítani. Zárd be az ezt használó programokat, és próbáld újra.",
+  "No sounds match your search.": "Egy hang sem felel meg a keresésnek.",
+  "Pick a category or sound.": "Válassz kategóriát vagy hangot.",
+  "Picked: {n}": "Kiválasztva: {n}",
+  "Remove from this autoplay": "Eltávolítás ebből az automatikus lejátszásból"
 }

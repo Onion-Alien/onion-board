@@ -5957,7 +5957,6 @@
   "Only with a full-screen app": "Nur mit Vollbild-App",
   "Open Autoplay": "Autoplay öffnen",
   "Pause while I talk": "Pausieren, wenn ich spreche",
-  "Pick a category.": "Wähle eine Kategorie.",
   "Pick a day.": "Wähle einen Tag.",
   "Play a sound after a random pause.": "Spiele nach einer zufälligen Pause einen Sound ab.",
   "Play each sound once before repeating.": "Spiele jeden Sound einmal, bevor er sich wiederholt.",
@@ -5993,5 +5992,9 @@
   "“{name}” stopped. No sounds available.": "„{name}“ gestoppt. Keine Sounds verfügbar.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Löschen, woher „{name}“ stammt?\n\nLink, Kanal und weitere Details werden gelöscht, auch aus der Sounddatei. Der Sound bleibt.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Merkt sich Link, Kanal, Upload-Datum, Länge und Aufrufe jedes Downloads (aus dem Download selbst, nichts wird extra abgerufen), auch in der Sounddatei selbst: Jeder, dem du die Datei schickst, kann sie sehen. Rechtsklick auf den Sound, um den Link zu öffnen oder zu kopieren. Aus: Neue Downloads merken sich nichts davon und das Menü blendet es aus; schon Gespeichertes bleibt.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Die Infos stehen noch in „{name}“: Die Datei ließ sich nicht ändern. Schließe Programme, die sie verwenden, und versuch es noch mal."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Die Infos stehen noch in „{name}“: Die Datei ließ sich nicht ändern. Schließe Programme, die sie verwenden, und versuch es noch mal.",
+  "No sounds match your search.": "Keine Sounds passen zur Suche.",
+  "Pick a category or sound.": "Wähle eine Kategorie oder einen Sound.",
+  "Picked: {n}": "Ausgewählt: {n}",
+  "Remove from this autoplay": "Aus diesem Autoplay entfernen"
 }

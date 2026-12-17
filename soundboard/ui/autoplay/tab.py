@@ -14,6 +14,7 @@ from soundboard.i18n import _, current
 from soundboard.sounds.tags import split_tag, sub_tag
 from soundboard.ui.autoplay import model
 from soundboard.ui.autoplay.model import RULES, fmt
+from soundboard.ui.autoplay.soundpick import pick_sounds
 from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.modalframe import _MascotLabel
 from soundboard.ui.kit.panel import (Flow, HoverCard, UndoBar, ViewToggle, bar, capped,
@@ -25,6 +26,7 @@ from soundboard.ui.kit.widgets import DropdownMenu
 from soundboard.ui.kit.wrapbutton import WrapButton
 
 Align = Qt.AlignmentFlag
+CHIPS = 12   # this many sounds picked one by one show as chips, then "+3"
 Dir = QBoxLayout.Direction
 
 
@@ -399,8 +401,13 @@ class AutoplayCard(HoverCard):
     def refresh(self):
         """Its words, and its buttons for running or stopped."""
         a = self.a
-        selection = _("All sounds") if a.everything else a.what() if a.picks else _("No selection")
-        self.said.setText(wraps("  ·  ".join((selection, pace(a), orders()[a.order][0]))))
+        sounds = self.run.mw.cfg.sounds
+        selection = (_("All sounds") if a.everything else a.what(sounds)
+                     if a.picks or a.single(sounds) else _("No selection"))
+        said = [selection, pace(a)]
+        if len(a.pool(sounds)) != 1:   # (one sound has no order)
+            said.append(orders()[a.order][0])
+        self.said.setText(wraps("  ·  ".join(said)))
         self.skip.setVisible(a.running)
         self.status.setVisible(a.running and not self._slim)
         self.under.setVisible(a.running and self._slim)
@@ -567,11 +574,12 @@ class AutoplayCard(HoverCard):
 
     def _what(self) -> Block:
         a = self.a
-        b = Block("sounds", _("Sounds"), orders()[a.order][1])
+        one = len(a.pool(self.run.mw.cfg.sounds)) == 1   # (nothing to put in order)
+        b = Block("sounds", _("Sounds"), "" if one else orders()[a.order][1])
         w, f = flow()
 
         def every(on):
-            a.everything, a.picks = on, []
+            a.everything, a.picks, a.ids = on, [], []
             self.changed()
         f.addWidget(filter_chip(f"{_('All sounds')}  {len(self.run.mw.cfg.sounds)}", a.everything,
                                 every))
@@ -607,7 +615,8 @@ class AutoplayCard(HoverCard):
                     self.changed()
                 f.addWidget(filter_chip(f"{s}  {n}", sub_tag(cat, s) in a.picks, part))
             b.body.addWidget(w)
-        if not a.simple:
+        b.body.addWidget(self._singles())
+        if not a.simple and not one:
             choices = tuple((k, "", word, tip) for k, (word, tip) in orders().items())
             order = ViewToggle(a.order, _("Sounds"), choices)
             order.setFixedHeight(34)
@@ -631,6 +640,39 @@ class AutoplayCard(HoverCard):
                 b.body.addWidget(combo, 0, Align.AlignLeft)
         b.body.addStretch(1)
         return b
+
+    def _singles(self) -> QWidget:
+        """The sounds picked one by one, each with its ✕, and the button that picks them."""
+        a, sounds = self.a, self.run.mw.cfg.sounds
+        w, f = flow()
+        single = a.single(sounds)
+
+        def drop(sid):
+            a.ids = [s for s in a.ids if s != sid]
+            self.changed()
+
+        def pick():
+            ids = pick_sounds(self, sounds, a.ids)
+            if ids is not None and set(ids) != {m.id for m in single}:
+                a.ids = ids
+                a.everything = a.everything and not ids
+                self.changed()
+        for m in single[:CHIPS]:
+            chip = filter_chip(m.name, True, lambda _on, sid=m.id: drop(sid), "close")
+            chip.setAccessibleName(m.name)
+            chip.setAccessibleDescription(_("Remove from this autoplay"))
+            chip.setToolTip(_("Remove from this autoplay"))
+            f.addWidget(chip)
+        if len(single) > CHIPS:
+            f.addWidget(filter_chip(f"+{len(single) - CHIPS}", True, lambda _on: (
+                pick(), self.changed())))
+        add = QPushButton(_("Pick sounds"))
+        icons.set_icon(add, "plus", size=14)
+        add.setFixedHeight(32)
+        add.setEnabled(bool(sounds))
+        add.clicked.connect(pick)
+        f.addWidget(add)
+        return w
 
     def _rules(self) -> Block:
         a = self.a
@@ -705,7 +747,7 @@ class AutoplayCard(HoverCard):
             if not self.opened:
                 self.toggled.emit(self)
             self.error.setText({
-                "Pick at least one category first.": _("Pick a category."),
+                "Pick at least one category or sound first.": _("Pick a category or sound."),
                 "There are no sounds in what you picked.": _("No sounds in this selection."),
                 "Add at least one time first.": _("Add a time."),
                 "Pick at least one day first.": _("Pick a day."),

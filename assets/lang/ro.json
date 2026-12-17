@@ -6074,7 +6074,6 @@
   "Only with a full-screen app": "Doar cu o aplicație pe tot ecranul",
   "Open Autoplay": "Deschide Redare automată",
   "Pause while I talk": "Pauză cât vorbesc",
-  "Pick a category.": "Alege o categorie.",
   "Pick a day.": "Alege o zi.",
   "Play a sound after a random pause.": "Redă un sunet după o pauză aleatorie.",
   "Play each sound once before repeating.": "Redă fiecare sunet o dată înainte de a-l repeta.",
@@ -6110,5 +6109,9 @@
   "“{name}” stopped. No sounds available.": "„{name}” s-a oprit. Nu există sunete disponibile.",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "Ștergi de unde vine „{name}”?\n\nLinkul, canalul și celelalte detalii se șterg, și din fișierul audio. Sunetul rămâne.",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "Păstrează linkul, canalul, data încărcării, durata și vizualizările fiecărei descărcări (din descărcarea însăși, nu se cere nimic în plus), și în fișierul audio însuși: oricine primește fișierul de la tine le poate vedea. Clic dreapta pe sunet ca să deschizi sau să copiezi linkul. Oprit: descărcările noi nu păstrează nimic din toate astea și meniul le ascunde; ce e deja salvat rămâne.",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informațiile sunt încă în „{name}”: fișierul nu a putut fi modificat. Închide programele care îl folosesc și încearcă din nou."
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "Informațiile sunt încă în „{name}”: fișierul nu a putut fi modificat. Închide programele care îl folosesc și încearcă din nou.",
+  "No sounds match your search.": "Niciun sunet nu se potrivește cu căutarea.",
+  "Pick a category or sound.": "Alege o categorie sau un sunet.",
+  "Picked: {n}": "Alese: {n}",
+  "Remove from this autoplay": "Elimină din această redare automată"
 }
