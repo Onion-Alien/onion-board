@@ -471,14 +471,18 @@ class AutoplayCard(HoverCard):
         self.blocks = [self._what(), self._when()]
         if not self.a.simple:
             self.blocks.append(self._rules())
+        # Adding to a visible layout queues show() for later. A pending repaint
+        # can otherwise draw an empty card before the new sections appear.
         for block in self.blocks:
             block.narrow(self._narrow)
             self.parts.addWidget(block)
+            block.show()
         more = QPushButton(_("More options") if self.a.simple else _("Fewer options"))
         more.setObjectName("fold")
         icons.set_icon(more, "fold" if self.a.simple else "fold_open", "muted", "text", size=12)
         more.clicked.connect(lambda: self.put("simple", not self.a.simple))
         self.parts.addWidget(more, 0, Align.AlignLeft)
+        more.show()
 
     def _when(self) -> Block:
         a = self.a

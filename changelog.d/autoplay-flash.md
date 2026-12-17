@@ -1,0 +1,1 @@
+- Fixed a brief flash of empty space when changing Autoplay settings.
