@@ -640,6 +640,26 @@ def test_force_update_switched_off_or_offline_asks_nobody(listed, off, offline):
     assert listed["fetched"] == []
 
 
+@pytest.mark.parametrize("marked, bad, back", [
+    (True, False, True),     # the one before it worked: use that
+    (True, True, False),     # ...unless that one was broken too
+    (False, False, False)])  # ...or nobody knows which version it is
+def test_a_broken_update_goes_back_to_the_copy_before_it(listed, marked, bad, back):
+    ytdl.update()
+    if not marked:
+        (ytdl._pkg_dir() / "onion-version.txt").unlink()
+    listed["latest"] = "2099.2.2"
+    listed["broken"].add("2099.2.2")
+    if bad:
+        ytdl._save_state(bad=["2099.1.1"])
+    assert "2099.2.2" in ytdl.update()
+    with ytdl._ydl():
+        pass
+    assert ytdl.active_version() == (("2099.1.1", True) if back else ("2026.8.19", False))
+    assert "2099.2.2" in ytdl._state()["bad"]
+    assert not (ytdl.root() / "current.bak").exists()
+
+
 def test_a_downloaded_copy_that_doesnt_import_falls_back_and_is_never_fetched_again(listed):
     listed["broken"].add("2099.1.1")
     assert ytdl.update() == "Updated yt-dlp to 2099.1.1."

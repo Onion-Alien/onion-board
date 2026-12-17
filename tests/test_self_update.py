@@ -630,7 +630,6 @@ def test_answered_behind_the_loading_screen_the_add_ons_are_still_asked(window, 
     assert calls == []
 
 
-
 def test_cooldown_keeps_history_when_another_target_fails(window, monkeypatch):
     monkeypatch.setattr(updates, "report_failure", lambda *args: None)
     controller = window.updctl
@@ -640,3 +639,36 @@ def test_cooldown_keeps_history_when_another_target_fails(window, monkeypatch):
     controller._remember_failure("99.0.1", "download", "http-timeout")
     assert not controller._cooling_down("99.0.1")
     assert controller._cooling_down("99.0.0")
+
+
+def test_a_click_never_waits_for_the_cooldown(window, installer, boxes, qapp):
+    """It only holds back the tries the app makes by itself."""
+    ctl = window.updctl
+    ctl._remember_failure("99.0.0", "download", "http-timeout")
+    ctl._remember_failure("99.0.0", "download", "http-timeout")
+    boxes.answers = {"Update available": "Update now", "Install the update": "Later"}
+    ctl._on_update(_rel(), "", True)
+    process_events(qapp, lambda: bool(installer.got), timeout=3)
+    assert installer.got
+
+
+def test_a_failed_download_at_start_is_tried_again_next_start(window, installer, monkeypatch):
+    def drop(rel, progress, cancelled):
+        raise updates.UpdateError("dropped", "incomplete-download")
+    monkeypatch.setattr(updates, "check", lambda cfg, force=False, launch=False: _rel())
+    monkeypatch.setattr(updates, "download", drop)
+    window.cfg.update_auto = True
+    assert window.updctl.update_at_start() is False
+    assert window.cfg.update_auto_tried != "99.0.0"
+    monkeypatch.setattr(updates, "download", lambda rel, p, c: installer.setup)
+    assert window.updctl.update_at_start() is True
+    assert installer.started == [installer.setup]
+
+
+def test_a_removed_installer_is_fetched_again(window, installer, boxes, qapp, tmp_path):
+    ctl = window.updctl
+    ctl.release, ctl._update_file = _rel(), tmp_path / "gone.exe"
+    boxes.answers = {"Install the update": "Later"}
+    ctl._start_install(_rel(), tmp_path / "gone.exe")
+    process_events(qapp, lambda: bool(installer.got), timeout=3)
+    assert installer.got and not installer.started

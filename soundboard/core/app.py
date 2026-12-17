@@ -921,12 +921,9 @@ def main():
     if not updating and bootmark.update_ready(APP_DIR):
         updates.report_failure("board", __version__, "startup", "startup-unhealthy")
         if show:
-            def restore_points():
-                from soundboard.ui.settings.resetguide import RestorePoints
-                box = RestorePoints(w)
-                box.exec()
+            from soundboard.ui.settings.resetguide import RestorePoints
             w.toast(_("The update didn't finish"), "warn",
-                    action=(_("Restore points"), restore_points))
+                    action=(_("Restore points"), lambda: RestorePoints(w).exec()))
     log.info("start: %.1f s (%s)", usageevents.since_start(),
              ", ".join(f"{k[:-2]} {v:.1f}" for k, v in took.items()))
     if stall is not None:

@@ -83,6 +83,8 @@ def start(version: str, directory: Path | None = None) -> None:
     mark(version, path)
 
 
+# ---- does the version an update just installed start at all? Written as its installer is
+# started, gone once the new version is up; after _UPDATE_LIMIT starts that died it says so
 _UPDATE_FILE = "update-startup.json"
 _UPDATE_LIMIT = 3
 _UPDATE_MAX_AGE = 7 * 86400
@@ -112,8 +114,18 @@ def _save_update_state(directory: Path, state: dict) -> None:
 
 
 def arm_update(directory: Path, target: str, title: str, action: str) -> None:
+    """An installer for `target` is about to start. `title` and `action` are the box's
+    words in the user's language: the new version can't look them up that early."""
     _save_update_state(directory, {"target": target, "at": time.time(), "pid": 0,
                                     "failures": 0, "title": title, "action": action})
+
+
+def disarm_update(directory: Path) -> None:
+    """The installer didn't start after all, or the new version is up."""
+    try:
+        (directory / _UPDATE_FILE).unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def update_started(version: str, directory: Path) -> None:
@@ -154,13 +166,10 @@ def show_update_recovery(directory: Path, releases: str) -> None:
 
 
 def update_ready(directory: Path) -> bool:
-    """Only clear the pending health check for the process that reached readiness."""
-    state = _update_state(directory)
-    if state.get("pid") == os.getpid():
-        try:
-            (directory / _UPDATE_FILE).unlink(missing_ok=True)
-        except OSError:
-            pass
+    """This copy is up (only the one that started it clears the mark). True when the
+    starts before it kept dying."""
+    if _update_state(directory).get("pid") == os.getpid():
+        disarm_update(directory)
     return _update_recovery
 
 

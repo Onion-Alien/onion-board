@@ -314,7 +314,7 @@ def dirs_stamp(dirs: list[Path] | None = None) -> tuple:
 
 @lru_cache(maxsize=16)
 def _module_folders(base: Path, modified: int) -> tuple[Path, ...]:
-    return tuple(sorted(p for p in base.iterdir() if not p.name.endswith(".bak") and p.is_dir()))
+    return tuple(sorted(p for p in base.iterdir() if p.is_dir()))
 
 
 def discover(dirs: list[Path] | None = None) -> list[ModuleInfo]:
@@ -639,29 +639,22 @@ def install_zip(path: Path, module_id: str, kind: str,
         if info is None or info.error:
             raise ModuleError(info.error if info is not None else _("it has no module.json"))
         base.mkdir(parents=True, exist_ok=True)
-        dest = base / module_id
-        old = dest.with_name(dest.name + ".bak")
-        if old.exists() and not dest.exists():
-            os.rename(old, dest)
+        dest, old = base / module_id, staging / f"{module_id}.old"
         carried: list[str] = []
         if dest.exists():
-            if old.exists():
-                shutil.rmtree(old)
             os.rename(dest, old)
+            carried = _carry_env(old, staging / module_id)
         try:
-            if old.exists():
-                carried = _carry_env(old, staging / module_id)
             os.rename(staging / module_id, dest)
         except OSError:
             if old.exists() and not dest.exists():
-                for name in carried:
+                for name in carried:           # its environment goes back with it
                     os.rename(staging / module_id / name, old / name)
-                os.rename(old, dest)
+                os.rename(old, dest)           # put the working copy back
             raise
     except OSError as e:
         from soundboard.core import updates
-        if module_id in {"onion-watch", "ai-voices", "pocket-tts", "voice-trainer",
-                         "clip-voices", "live-voice", "onion-pocket"}:
+        if module_id in updates.OWN_ADDONS.values():   # (never a name someone made up)
             updates.report_failure(module_id, "", "swap", updates.failure_reason(e))
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
     finally:
@@ -728,7 +721,6 @@ def uninstall(module_id: str, base: Path | None = None) -> None:
                                 error=errors.plain(e))) from e
         _rmtree(gone)
         log.info("removed module %s from %s", module_id, dest)
-    _rmtree(dest.with_name(dest.name + ".bak"))
     _remove_old_copies(module_id, base)
     _module_folders.cache_clear()
     _manifest.cache_clear()

@@ -1693,10 +1693,7 @@ begin
     // never leave the folder under the wrong name
     Sleep(1000);
     if not RenameFile(Probe, Dir) then
-    begin
       Log('Could not rename ' + Probe + ' back to ' + Dir);
-      Result := False;
-    end;
   end;
 end;
 
@@ -1718,6 +1715,7 @@ var
   Moved: Boolean;
   Attempt: Integer;
 begin
+  // an update's own Onion Board is still saving and closing: give it ~5 s by itself
   if Relaunch then
     for Attempt := 1 to 20 do
     begin

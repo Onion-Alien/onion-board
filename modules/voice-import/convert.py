@@ -187,19 +187,8 @@ def download_rvc(on_line=print) -> int:
         except (OSError, ValueError, zipfile.BadZipFile) as e:
             on_line(f"Couldn't unpack the RVC files ({e}).")
             return 1
-        old = RVC_SHARED.with_name(RVC_SHARED.name + ".bak")
-        if old.exists() and not RVC_SHARED.exists():
-            old.replace(RVC_SHARED)
-        if RVC_SHARED.exists():
-            if old.exists():
-                shutil.rmtree(old)
-            RVC_SHARED.replace(old)
-        try:
-            new.replace(RVC_SHARED)
-        except OSError:
-            if old.exists() and not RVC_SHARED.exists():
-                old.replace(RVC_SHARED)
-            raise
+        shutil.rmtree(RVC_SHARED, ignore_errors=True)
+        new.replace(RVC_SHARED)
     on_line("RVC files ready.")
     return 0
 

@@ -30,7 +30,6 @@ import logging
 import os
 import re
 import socket
-import shutil
 import sys
 import tempfile
 import threading
@@ -161,24 +160,9 @@ def download(on_line=print) -> int:
             if not set(MODEL_FILES) <= names:
                 on_line("The download isn't a voice model.")
                 return 1
-            staged = Path(tmp) / "model"
-            staged.mkdir()
+            dest.mkdir(exist_ok=True)
             for name in MODEL_FILES:        # only the files we know: no paths from the zip
-                with z.open(name) as src, (staged / name).open("wb") as out:
-                    shutil.copyfileobj(src, out)
-        old = dest.with_name(dest.name + ".bak")
-        if old.exists() and not dest.exists():
-            old.rename(dest)
-        if dest.exists():
-            if old.exists():
-                shutil.rmtree(old)
-            dest.rename(old)
-        try:
-            staged.rename(dest)
-        except OSError:
-            if old.exists() and not dest.exists():
-                old.rename(dest)
-            raise
+                (dest / name).write_bytes(z.read(name))
     on_line("Voice model ready.")
     return 0
 

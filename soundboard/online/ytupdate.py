@@ -5,13 +5,13 @@ the daily check."""
 from __future__ import annotations
 
 import calendar
-import os
 import hashlib
 import importlib.abc
 import importlib.machinery
 import io
 import json
 import logging
+import os
 import re
 import shutil
 import sys
@@ -114,6 +114,23 @@ def override_version() -> str:
         return (dest / "onion-version.txt").read_text(encoding="ascii").strip()
     except OSError:
         return _state().get("version", "")
+
+
+def put_back() -> None:
+    """The copy in use was broken and is gone: use the one before it again, if that one
+    is known to be newer than the built-in yt-dlp and never failed here. Else it goes
+    too, and the built-in one is used. Under _lock.exclusive()."""
+    old = root() / "current.bak"
+    try:
+        version = (old / "onion-version.txt").read_text(encoding="ascii").strip()
+    except OSError:   # none, or from before copies said which version they are
+        version = ""
+    if (version and version not in (_state().get("bad") or ())
+            and vtuple(version) > vtuple(bundled_version())):
+        old.rename(_pkg_dir())
+        log.info("back to yt-dlp %s", version)
+    else:
+        shutil.rmtree(old, ignore_errors=True)
 
 
 def active_version() -> tuple[str, bool]:
@@ -337,7 +354,7 @@ def _install(latest: str, wheels: list[bytes]) -> str:
             if _pkg_dir().exists():
                 if old.exists():
                     shutil.rmtree(old)
-                os.utime(_pkg_dir(), None)
+                os.utime(_pkg_dir(), None)   # when it was moved aside, for _tidy()
                 _pkg_dir().rename(old)
             try:
                 new.rename(_pkg_dir())

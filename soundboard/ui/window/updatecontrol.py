@@ -250,8 +250,6 @@ class UpdateControl(Controller):
             self._auto = rel is None
             QTimer.singleShot(0, mw, lambda: self._on_update(rel, "", False))
             return False
-        cfg.update_auto_tried = rel.version
-        cfg.save()
         usage.maybe_send(cfg, one=usage.update_event(rel.version))
         netlog.cause(updates.FEATURE,
                      f"Installing Onion Board {rel.version} by itself (found as the app started)")
@@ -276,13 +274,16 @@ class UpdateControl(Controller):
         path = got.get("path")
         if path is None:
             if (error := got.get("error")) is not None:
-                self._remember_failure(rel.version, "download", updates.failure_reason(error))
+                reason = updates.failure_reason(error)   # (cancelled: it was STALL_S)
+                self._remember_failure(rel.version, "download",
+                                       "stalled" if reason == "cancelled" else reason)
                 usage.used("update-download-failed")
             splash.set_status()
             QTimer.singleShot(0, mw, lambda: self._on_update(rel, "", False))
             return False
         splash.set_status(_("Installing Onion Board {version}…", version=rel.version), 1.0)
         self.release, self._update_file = rel, path
+        cfg.update_auto_tried = rel.version   # once: a failed one waits for a click
         usage.used("update-auto")
         cfg.update_pending = rel.version
         cfg.save()
@@ -300,10 +301,7 @@ class UpdateControl(Controller):
         self._wait(start, lambda: False, "update-start-install")
         if failed:
             log.warning("couldn't start the update installer: %s", failed[0])
-            self._remember_failure(rel.version, "launch", updates.failure_reason(failed[0]))
-            usage.used("update-install-failed")
-            if updates.failure_reason(failed[0]) in {"file-missing", "hash-mismatch"}:
-                self._update_file = None
+            self._launch_failed(rel, failed[0])
             exitwatch.staying()
             cfg.update_pending = ""
             cfg.save()
@@ -398,34 +396,39 @@ class UpdateControl(Controller):
             installs.auto_get_voice()
 
     def _failures_for(self, version: str) -> tuple[int, float]:
-        cfg = self.mw.cfg
-        record = cfg.update_failure_history.get(version)
-        if (isinstance(record, list) and len(record) == 2 and type(record[0]) is int
-                and type(record[1]) in (int, float) and 0 <= record[0] <= 1000):
-            return record[0], record[1]
-        if cfg.update_failure_target == version:  # persisted by older builds
-            return cfg.update_failure_count, cfg.update_retry_after
-        return 0, 0.0
+        """(failed tries of `version`, when it may try by itself again)."""
+        try:
+            tries, again = self.mw.cfg.update_failures[version]
+            return int(tries), float(again)
+        except (KeyError, TypeError, ValueError):   # none, or a config edited by hand
+            return 0, 0.0
 
     def _cooling_down(self, version: str) -> bool:
+        """It failed a moment ago: no new try by itself yet (a click always may)."""
         return time.time() < self._failures_for(version)[1]
 
     def _remember_failure(self, version: str, stage: str, reason: str) -> None:
-        cfg = self.mw.cfg
-        failures = min(1000, self._failures_for(version)[0] + 1)
-        history = cfg.update_failure_history
-        history.pop(version, None)
-        history[version] = [failures, time.time() + updates.retry_delay(failures)]
-        if len(history) > 8:
-            history.pop(next(iter(history)))
-        cfg.save()
+        tries = min(self._failures_for(version)[0] + 1, 1000)
+        kept = self.mw.cfg.update_failures
+        kept.pop(version, None)   # back in as the newest
+        kept[version] = [tries, time.time() + updates.retry_delay(tries)]
+        while len(kept) > 8:
+            kept.pop(next(iter(kept)))
+        self.mw.cfg.save()
         updates.report_failure("board", version, stage, reason)
+
+    def _launch_failed(self, rel, e: BaseException) -> None:
+        """The installer didn't start: count it, and fetch it again if the file is bad."""
+        reason = updates.failure_reason(e)
+        self._remember_failure(rel.version, "launch", reason)
+        usage.used("update-install-failed")
+        if reason in ("file-missing", "hash-mismatch"):
+            self._update_file = None
 
     def show_update(self):
         """The update pill was clicked: what's new, and what can be done about it."""
         mw = self.mw
-        if (self._update_file is not None and self.release
-                and not self._cooling_down(self.release.version)):
+        if self._update_file is not None:
             self.install_update()
             return
         rel = self.release
@@ -441,8 +444,7 @@ class UpdateControl(Controller):
         info = (_("<p><b>Important fix:</b> {fix}</p>", fix=html.escape(rel.urgent))
                 if rel.urgent else "")
         info += html.escape(rel.notes).replace("\n", "<br>") if rel.notes else ""
-        installable = (updates.can_install() and bool(rel.asset_url)
-                       and not self._cooling_down(rel.version))
+        installable = updates.can_install() and bool(rel.asset_url)
         if installable:
             info += _("<p>Update now downloads it in the background (about 180 MB); you "
                       "choose when the app restarts to install it. Your sounds and "
@@ -529,7 +531,7 @@ class UpdateControl(Controller):
         """The update card: the next step from where it is."""
         if self._downloading:
             self._update_info()
-        elif self._update_err and self.release and not self._cooling_down(self.release.version):
+        elif self._update_err:
             self.download_update()   # "Couldn't update, try again"
         else:
             self.show_update()
@@ -602,11 +604,8 @@ class UpdateControl(Controller):
         found as the app started, it installs itself once it's here (_on_update_ready)."""
         mw = self.mw
         rel = self.release
-        if rel is None or self._downloading or self._cooling_down(rel.version):
+        if rel is None or self._downloading:
             return
-        if auto:
-            mw.cfg.update_auto_tried = rel.version
-            mw.cfg.save()
         if not net.allowed(updates.FEATURE):   # switched off since it was found
             mw.toast(html.escape(net.off_message(updates.FEATURE)), "warn")
             return
@@ -728,7 +727,11 @@ class UpdateControl(Controller):
 
     def _start_install(self, rel, path: Path):
         mw = self.mw
-        if self._installing or self._cooling_down(rel.version):
+        if self._installing:
+            return
+        if not path.is_file():   # removed meanwhile: fetch it again
+            self._update_file = None
+            self.download_update()
             return
         mw.cfg.update_pending = rel.version
         mw.cfg.save()
@@ -759,11 +762,7 @@ class UpdateControl(Controller):
         self._update_detail = self._update_report(rel, errors.plain(e), trace, "install")
         self._update_fails += 1
         self._update_err = errors.plain(e)
-        usage.used("update-install-failed")
-        reason = updates.failure_reason(e)
-        self._remember_failure(rel.version, "launch", reason)
-        if reason in {"file-missing", "hash-mismatch"}:
-            self._update_file = None
+        self._launch_failed(rel, e)
         self._show_update_state()   # "Couldn't update", click to try again
         mw.tell(_("Couldn't update"),
                   _("The installer couldn't be started ({e}). You can download it "
@@ -783,11 +782,7 @@ class UpdateControl(Controller):
             if not updates.finished(pending):
                 self._update_failed(pending)
                 return
-            mw.cfg.update_failure_history.pop(pending, None)
-            if mw.cfg.update_failure_target == pending:
-                mw.cfg.update_failure_target = ""
-                mw.cfg.update_failure_count = 0
-                mw.cfg.update_retry_after = 0.0
+            mw.cfg.update_failures.pop(pending, None)
             log.info("updated to %s", __version__)
         self.whats_new(updated=bool(pending))
 

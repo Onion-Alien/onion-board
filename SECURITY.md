@@ -345,7 +345,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     (`used/update-cancelled`, `update-download-failed`, `update-install-failed`,
     `update-copy-error`, `update-later`, `update-didnt-finish`, `update-auto`), the version clicked for What's new
     (`used/whats-new`), a restore point saved before an update and one put back
-    (`used/restore-point-update`, `restore-point-used`);
+    (`used/restore-point-update`, `restore-point-used`); and for any update that failed
+    (the app, one of our add-ons, yt-dlp): which one, the version it was going to, the step
+    (`download`, `launch`, `swap`…) and why as one word from a fixed list
+    (`http-timeout`, `disk-full`, `process-locked`, `av-blocked`…), never the message or a path;
   - add-ons: one set up, failing to (and at which step, from a fixed list:
     `addon-failed-live-voice-pip`, `-download`, `-timeout`…; never the error itself),
     repaired, a Python got for it or that failing

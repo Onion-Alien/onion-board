@@ -30,7 +30,7 @@ from soundboard.online.ytsites import (BROWSER_HEADERS, Cancelled, DownloadError
     RETRY_PAUSE_S, Result, SwitchedOff, TorBlocked, UPDATE_FEATURE, VIDEO_EXTS, VIDEO_MAX_BYTES,
     _TRY_AGAIN, _gate, _lock, _over_tor, _site_name, temp_folder)
 from soundboard.online.ytupdate import (_pkg_dir, _purge, _save_state, _state, cache_dir, due,
-    install, override_version, root, update)
+    install, override_version, put_back, root, update)
 
 log = logging.getLogger("soundboard.online.ytdl")
 
@@ -368,9 +368,7 @@ def _drop_broken(error: BaseException):
         gone = root() / f"bad-{time.time_ns()}"
         try:
             _pkg_dir().rename(gone)
-            old = root() / "current.bak"
-            if old.is_dir():
-                old.rename(_pkg_dir())
+            put_back()
         except OSError as e:
             updates.report_failure("yt-dlp", version, "rollback", updates.failure_reason(e))
             log.warning("couldn't restore a working yt-dlp override", exc_info=True)

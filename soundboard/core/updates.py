@@ -89,6 +89,17 @@ FEATURE = "app_update"   # its switch in Settings > Privacy & security (soundboa
 recheck_s = 0.0
 
 
+# our own add-ons' release files -> the name a failed one is counted under
+OWN_ADDONS = {
+    "OnionWatch-module.zip": "onion-watch",
+    "AiVoices-module.zip": "ai-voices",
+    "OnionPocket-module.zip": "onion-pocket",
+    "PocketTts-module.zip": "pocket-tts",
+    "VoiceTrainer-module.zip": "voice-trainer",
+    "ClipVoices-module.zip": "clip-voices",
+}
+
+
 class UpdateError(Exception):
     """An update that couldn't be downloaded: the message is shown to the user as is."""
     expected = True   # (ui/kit/worker: a warning in the log, not an error)
@@ -99,6 +110,8 @@ class UpdateError(Exception):
 
 
 def failure_reason(e: BaseException) -> str:
+    """Why an update step failed, as one word from a fixed list: never the message,
+    which can hold a path or a user name."""
     if isinstance(e, UpdateError):
         return e.reason
     code = getattr(e, "winerror", None)
@@ -132,6 +145,8 @@ def failure_reason(e: BaseException) -> str:
 
 
 def report_failure(component: str, version: str, stage: str, reason: str) -> None:
+    """Count a failed update of `component` (the app, an add-on, yt-dlp…): where it
+    stopped and why, both fixed words (SECURITY.md, the usage count)."""
     from soundboard.core import usage
 
     usage.note(usage.event("update.failure", component=component, target=version,
@@ -139,8 +154,9 @@ def report_failure(component: str, version: str, stage: str, reason: str) -> Non
 
 
 def retry_delay(failures: int) -> int:
-    """Allow one immediate manual retry, then wait up to one day per target."""
-    return 0 if failures < 2 else min(86400, 60 * (2 ** min(failures - 2, 11)))
+    """Seconds before a version that failed `failures` times is tried *by itself* again:
+    the next start after the first, then 1 h, 2 h, 4 h… up to a day. A click never waits."""
+    return 0 if failures < 2 else min(86400, 3600 * 2 ** min(failures - 2, 5))
 
 
 @dataclass
@@ -422,7 +438,9 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
     "add-on", or anything else for a plain file). A file
     already there with the right checksum isn't fetched again. `feature` is whose
     download it is (soundboard.online.net). Raises UpdateError with a message for the user.
-    Call off the UI thread."""
+    `resilient`: a dropped connection is retried a few times, carrying on where it
+    stopped (HTTP Range); in UPDATES_DIR, which is swept, the half file also stays for
+    the next try. Call off the UI thread."""
     if what == "installer":
         no_file = _("there's no installer here the app can check")
         too_big = _("the download is far bigger than an installer")
@@ -446,6 +464,7 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
     while not lock.acquire(timeout=0.2):
         check()
     part = dest.with_name(dest.name + ".part")
+    keep = resilient and dest.parent == UPDATES_DIR
     try:
         check()
         if dest.is_file() and _sha256(dest) == sha256:
@@ -482,17 +501,17 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
     except net.TooBig:
         _discard(part)
         raise UpdateError(too_big, "size-limit") from None
-    except UpdateError as e:
-        if e.reason != "incomplete-download" or not resilient:
+    except UpdateError as e:   # (a bad file is gone already: _fetch_part)
+        if not keep or e.reason == "unsafe-redirect":
             _discard(part)
         raise
-    except net.ProxyError as e:
-        _discard(part)
+    except net.ProxyError as e:   # its message already says why, in the user's words
+        if not keep:
+            _discard(part)
         raise UpdateError(str(e), "proxy-error") from e
-    except (OSError, http.client.HTTPException) as e:
+    except (OSError, http.client.HTTPException) as e:   # offline, disk full, dropped…
         reason = failure_reason(e)
-        if not resilient or reason not in {"http-timeout", "incomplete-download", "io-error",
-                                            "process-locked"}:
+        if not keep or reason == "disk-full":
             _discard(part)
         raise UpdateError(_("the download failed ({error})", error=errors.plain(e)), reason) from e
     finally:
@@ -504,7 +523,10 @@ def _discard(path: Path) -> None:
         path.unlink(missing_ok=True)
 
 
-def _fetch_part(url, feature, part, sha256, size, limit, resume, progress, check):
+def _fetch_part(url: str, feature: str, part: Path, sha256: str, size: int, limit: int,
+                resume: bool, progress, check: Callable[[], object]) -> None:
+    """One try at filling `part` (from where it stopped, with `resume`) and proving it's
+    the right file. A part that can't become it is deleted, so the next try starts over."""
     offset = part.stat().st_size if resume and part.is_file() else 0
     if offset and (offset > limit or size and offset > size):
         _discard(part)
@@ -530,6 +552,7 @@ def _fetch_part(url, feature, part, sha256, size, limit, resume, progress, check
         status = getattr(r, "status", 200)
         total = content_length or size
         if status == 206:
+            first = last = -1
             match = re.fullmatch(r"bytes (\d{1,16})-(\d{1,16})/(\d{1,16})",
                                  r.headers.get("Content-Range", ""))
             if match:
@@ -562,8 +585,7 @@ def _fetch_part(url, feature, part, sha256, size, limit, resume, progress, check
                 if progress is not None:
                     progress(done, total)
     if done < total:
-        raise UpdateError(_("the download failed ({error})", error="HTTP"),
-                          "incomplete-download")
+        raise http.client.IncompleteRead(b"", total - done)
     if _sha256(part) != sha256 or size and done != size:
         _discard(part)
         reason = "range-invalid" if offset else "hash-mismatch"
@@ -572,7 +594,8 @@ def _fetch_part(url, feature, part, sha256, size, limit, resume, progress, check
 
 
 def swap_folder(staged: Path, dest: Path) -> None:
-    """Keep the last working folder and restore it if publishing the staged copy fails."""
+    """Put `staged` in `dest`'s place. The old folder waits next to it as .bak until that
+    worked: back it goes if it didn't, or at the next swap if this one was cut off."""
     old = dest.with_name(dest.name + ".bak")
     if old.exists() and not dest.exists():
         os.replace(old, dest)
@@ -586,6 +609,7 @@ def swap_folder(staged: Path, dest: Path) -> None:
         if old.exists() and not dest.exists():
             os.replace(old, dest)
         raise
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str,
@@ -607,17 +631,7 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
                      offer.size, progress, cancelled, feature, resilient=True)
     except UpdateError as e:
         if e.reason not in {"cancelled", "disabled"}:
-            component = {
-                "OnionWatch-module.zip": "onion-watch",
-                "AiVoices-module.zip": "ai-voices",
-                "OnionPocket-module.zip": "onion-pocket",
-                "PocketTts-module.zip": "pocket-tts",
-                "VoiceTrainer-module.zip": "voice-trainer",
-                "ClipVoices-module.zip": "clip-voices",
-            }.get(asset, "add-on")
-            version = offer.version if re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){1,3}",
-                                                    offer.version) else ""
-            report_failure(component, version, "download", e.reason)
+            report_failure(OWN_ADDONS.get(asset, "add-on"), offer.version, "download", e.reason)
         log.warning("add-on %s %s: download failed: %s", asset, offer.version, e)
         raise
 
@@ -665,7 +679,9 @@ def installer_env(env: dict[str, str] | None = None,
 
 def start_install(path: Path, sha256: str, version: str = "") -> None:
     """Start the installer on its own; the caller then quits the app so it can
-    replace the files. Raises OSError if it couldn't be started."""
+    replace the files. The file is checked against `sha256` once more first; one held by
+    a virus scanner gets a few tries. Raises OSError, or UpdateError if it isn't the
+    right file any more."""
     flags = (getattr(subprocess, "DETACHED_PROCESS", 0)
              | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     from soundboard.core import bootmark
@@ -689,7 +705,7 @@ def start_install(path: Path, sha256: str, version: str = "") -> None:
             break
         except OSError as e:
             if armed:
-                _discard(APP_DIR / bootmark._UPDATE_FILE)
+                bootmark.disarm_update(APP_DIR)
             if attempt == 3 or failure_reason(e) not in {"process-locked", "access-denied"}:
                 raise
             time.sleep(0.5 * (2 ** attempt))
@@ -714,19 +730,18 @@ def cleanup_later() -> None:
     """cleanup() at start, without holding up the window: deleting a big installer
     can wait 10-30 s on a virus scanner. The files are listed now, so an update
     downloaded later in this run is never caught by it."""
-    found = _leftovers()
-    now = time.time()
-    fresh = []
-    for p in found:
-        if p.suffix == ".part":
-            with contextlib.suppress(OSError):
-                if now - p.stat().st_mtime < _PART_MAX_AGE:
-                    continue
-        fresh.append(p)
-    found = fresh
+    found = [p for p in _leftovers() if not _resumable(p)]
     if found:
         threading.Thread(target=_remove, args=(found,), daemon=True,
                          name="update-cleanup").start()
+
+
+def _resumable(p: Path) -> bool:
+    """A half download from the last week: the next try carries on from it."""
+    try:
+        return p.suffix == ".part" and time.time() - p.stat().st_mtime < _PART_MAX_AGE
+    except OSError:
+        return False
 
 
 def _leftovers() -> list[Path]:

@@ -1,3 +1,4 @@
+"""Updates that survive a bad connection, a locked file or a version that won't start."""
 import hashlib
 import io
 
@@ -88,8 +89,67 @@ def test_installer_lock_retries_and_preserves_error(tmp_path, monkeypatch):
 
 
 def test_retry_cooldown_ramps_up_and_caps():
-    assert [updates.retry_delay(i) for i in range(5)] == [0, 0, 60, 120, 240]
+    assert [updates.retry_delay(i) for i in range(5)] == [0, 0, 3600, 7200, 14400]
     assert updates.retry_delay(1000) == 86400
+
+
+@pytest.mark.parametrize("swept, kept", [(True, True), (False, False)])
+def test_a_cancelled_download_keeps_its_half_only_where_it_is_swept(tmp_path, monkeypatch,
+                                                                    swept, kept):
+    """The loading screen cancels a slow one: the next start carries on from it."""
+    if swept:
+        monkeypatch.setattr(updates, "UPDATES_DIR", tmp_path)
+    monkeypatch.setattr(updates, "CHUNK", 4)
+    monkeypatch.setattr(updates, "_open",
+                        lambda *a: Response(b"abcdefgh", headers={"Content-Length": "8"}))
+    seen = []
+    with pytest.raises(updates.UpdateError) as err:
+        updates.fetch("https://example.com/download", hashlib.sha256(b"abcdefgh").hexdigest(),
+                      tmp_path / "payload", ("https://example.com/",), 100, "installer", size=8,
+                      progress=lambda done, total: seen.append(done),
+                      cancelled=lambda: bool(seen), resilient=True)
+    assert err.value.reason == "cancelled"
+    assert (tmp_path / "payload.part").exists() is kept
+
+
+def test_a_dropped_download_says_why(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates, "RETRY_DELAYS", ())
+    monkeypatch.setattr(updates, "_open",
+                        lambda *a: Response(b"abcd", headers={"Content-Length": "8"}))
+    with pytest.raises(updates.UpdateError) as err:
+        fetch(tmp_path, b"abcdefgh")
+    assert err.value.reason == "incomplete-download"
+
+
+def folder(path, text):
+    path.mkdir()
+    (path / "f").write_text(text)
+    return path
+
+
+def test_a_folder_swap_leaves_no_copy_and_a_failed_one_restores(tmp_path, monkeypatch):
+    dest = folder(tmp_path / "voice", "old")
+    updates.swap_folder(folder(tmp_path / "new", "new"), dest)
+    assert (dest / "f").read_text() == "new"
+    assert not (tmp_path / "voice.bak").exists()
+
+    staged, replace = folder(tmp_path / "newer", "newer"), updates.os.replace
+
+    def locked(src, dst):
+        if src == staged:
+            raise PermissionError("locked")
+        replace(src, dst)
+    monkeypatch.setattr(updates.os, "replace", locked)
+    with pytest.raises(PermissionError):
+        updates.swap_folder(staged, dest)
+    assert (dest / "f").read_text() == "new"
+
+
+def test_a_folder_swap_cut_off_half_way_gets_the_old_one_back(tmp_path):
+    folder(tmp_path / "voice.bak", "old")
+    with pytest.raises(OSError):
+        updates.swap_folder(tmp_path / "missing", tmp_path / "voice")
+    assert (tmp_path / "voice" / "f").read_text() == "old"
 
 
 
