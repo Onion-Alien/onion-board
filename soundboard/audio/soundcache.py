@@ -26,6 +26,7 @@ from soundboard.audio.engineparts import I16_SCALE, SR
 # the engine's logger, as before the move (log lines and filters keep their name)
 log = logging.getLogger("soundboard.audio.engine")
 
+SHARES_WAIT_S = 0.2   # a press on a sound not read in yet waits this long for its cut shares
 CACHE_BUDGET = 192 << 20               # bytes of resampled copies kept for non-48 kHz devices
 
 
@@ -78,7 +79,7 @@ def _resample_next(ref: weakref.ref) -> None:
 
 
 def _shares_next(ref: weakref.ref, sid: str, data, src_rate: int, key) -> None:
-    """A stream's cut shares, asked by _shares_soon. Holds the engine only weakly."""
+    """A sound's cut shares, asked by _shares_soon. Holds the engine only weakly."""
     eng = ref()
     if eng is None:
         return
@@ -89,7 +90,9 @@ def _shares_next(ref: weakref.ref, sid: str, data, src_rate: int, key) -> None:
     finally:
         data = None
         with eng._cache_lock:
-            eng._resampling.discard(key)
+            done = eng._share_jobs.pop(key, None)
+        if done is not None:
+            done.set()
 
 
 class SoundCache:
@@ -114,6 +117,8 @@ class SoundCache:
         # sid -> (source array, src rate, destination.cut_shares): worked out once per
         # sound (at load, by prepare), not on every press
         self._shares: dict[str, tuple[weakref.ref, int, dict]] = {}
+        # sid -> set once its shares are in: being worked out on a thread (_shares_soon)
+        self._share_jobs: dict[str, threading.Event] = {}
         # a source array died: its entries get dropped on the next _sweep. The weakref
         # callback only appends here: it can fire on any thread, even one holding
         # _cache_lock, so it mustn't take a lock itself
@@ -193,11 +198,15 @@ class SoundCache:
                    wait: bool = False) -> dict:
         """destination.cut_shares of a sound, worked out once (~12 ms for a song). A long
         sound read from its file: kept on disk (sharestore); worked out on a thread if
-        they aren't, unless `wait` (a load's worker): {} meanwhile (no make-up)."""
+        they aren't, unless `wait` (a load's worker): {} meanwhile (no make-up). Any sound
+        whose shares a thread is working out now gets {} too, not a second go here: that
+        would read all of it on the pressing thread."""
         key = sid.split(":")[0]
         hit = self._shares.get(key)
         if hit is not None and hit[0]() is data and hit[1] == src_rate:
             return hit[2]
+        if not wait and key in self._share_jobs:
+            return {}
         self._sweep()
         gen = self._forgets.get(key, 0)
         if mapped.is_stream(data):
@@ -219,15 +228,18 @@ class SoundCache:
                 self._shares[key] = (self._ref(data), src_rate, shares)
         return shares
 
-    def _shares_soon(self, sid: str, data, src_rate: int):
-        """cut_shares(wait=True) on the kept resample thread, once per sound at a time."""
-        key = (sid.split(":")[0], -1)
+    def _shares_soon(self, sid: str, data, src_rate: int) -> threading.Event:
+        """cut_shares(wait=True) on the kept resample thread, once per sound at a time.
+        The event is set once they're in."""
+        key = sid.split(":")[0]
         with self._cache_lock:
-            if key in self._resampling:
-                return
-            self._resampling.add(key)
+            done = self._share_jobs.get(key)
+            if done is not None:
+                return done
+            done = self._share_jobs[key] = threading.Event()
         _resampler.run(functools.partial(_shares_next, weakref.ref(self), sid, data,
                                          src_rate, key))
+        return done
 
     def _ref(self, data: np.ndarray) -> weakref.ref:
         dead = self._dead   # not self: the ref mustn't keep the engine alive
@@ -244,7 +256,7 @@ class SoundCache:
             for k in [k for k, v in self._cache.items() if v[0]() is None]:
                 self._cache_bytes -= self._cache.pop(k)[1].nbytes
 
-    def prepare(self, sid: str, data: np.ndarray):
+    def prepare(self, sid: str, data: np.ndarray, pressed: bool = False):
         """Pre-resample for the currently open outputs (call off the UI thread), as
         long as the copies fit in CACHE_BUDGET. Past it, each new copy would only push
         out an earlier one: a big board on a 44.1 kHz headset resampled every song at
@@ -252,7 +264,13 @@ class SoundCache:
         (play reads the source at the device's rate meanwhile).
         Long sounds on disk (mapped) aren't copied here at all: a copy reads the whole
         file and keeps it in RAM, which undoes mapping it (8 songs cost 242 MB and
-        1.8 s at every start on a 44.1 kHz headset). Their copy is made on first press."""
+        1.8 s at every start on a 44.1 kHz headset). Their copy is made on first press.
+        pressed: someone is waiting to hear it. A sound on disk then waits SHARES_WAIT_S
+        at most for its cut shares: they read the whole file, and on a busy drive a
+        17-second sound took 5 s to start. Past that it plays without the make-up once."""
+        if pressed and mapped.is_mapped(data):
+            self._shares_soon(sid, data, SR).wait(SHARES_WAIT_S)
+            return
         # (a stream's are worked out on a thread: each spot is a seek in its file, ~0.7 s
         # a song on a slow PC, and a board's load would wait for every one of them)
         self.cut_shares(sid, data, wait=not mapped.is_stream(data))
