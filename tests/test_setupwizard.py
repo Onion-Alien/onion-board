@@ -1141,7 +1141,7 @@ def test_cards_line_up_with_back_and_next(mic_wizard, monkeypatch, qapp):
     wiz.show()
     wiz.go(wiz.send_index)
     wiz.alt_fold.click()   # the other ways' card, open
-    qapp.processEvents()
+    _settle(qapp)
 
     def edges(wd):
         x = wd.mapTo(wiz, QPoint(0, 0)).x()
