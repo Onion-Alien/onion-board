@@ -56,7 +56,8 @@ def test_update_now_downloads_then_restarts_into_the_installer(window, boxes, qa
     started, quit_ = [], []
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", download)
-    monkeypatch.setattr(updates, "start_install", started.append)
+    monkeypatch.setattr(updates, "start_install",
+                        lambda path, sha256, version: started.append(path))
     monkeypatch.setattr(window, "quit_app", lambda: quit_.append(1))
     boxes.answers = {"Update available": "Update now", "Install the update": "Restart now"}
 
@@ -92,7 +93,8 @@ def installer(window, monkeypatch, tmp_path):
     f.setup = setup
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", lambda rel, p, c: f.got.append(rel) or setup)
-    monkeypatch.setattr(updates, "start_install", f.started.append)
+    monkeypatch.setattr(updates, "start_install",
+                        lambda path, sha256, version: f.started.append(path))
     monkeypatch.setattr(window, "quit_app", lambda: None)
     window.show()
     return f
@@ -166,7 +168,7 @@ def test_a_slow_installer_start_never_freezes_the_window(window, boxes, qapp, mo
     held, quit_ = threading.Event(), []
     seen = []
 
-    def slow(path):
+    def slow(path, sha256, version):
         seen.append(list(marks))   # what exitwatch was told before it started
         held.wait(3)
     monkeypatch.setattr(updates, "start_install", slow)
@@ -202,7 +204,8 @@ def test_a_held_up_thread_start_never_freezes_the_window(window, boxes, qapp, mo
     monkeypatch.setattr(updates, "check", lambda *a, **k: gate.wait(5) and None)
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", lambda rel, p, c: gate.wait(5) and None)
-    monkeypatch.setattr(updates, "start_install", lambda path: gate.wait(5))
+    monkeypatch.setattr(updates, "start_install",
+                        lambda path, sha256, version: gate.wait(5))
     monkeypatch.setattr(window, "quit_app", lambda: None)
     t0 = time.monotonic()
     window.updctl.release = _rel()
@@ -219,7 +222,7 @@ def test_an_installer_that_wont_start_says_so_and_stays(window, boxes, qapp, mon
     marks = _closing_marks(monkeypatch)
     quit_ = []
 
-    def fail(path):
+    def fail(path, sha256, version):
         raise OSError("blocked")
     monkeypatch.setattr(updates, "start_install", fail)
     monkeypatch.setattr(window, "quit_app", lambda: quit_.append(1))
@@ -236,7 +239,8 @@ def test_behind_the_loading_screen_the_mark_comes_first(window, boxes, qapp, mon
     marks = _closing_marks(monkeypatch)
     seen = []
     monkeypatch.setattr(updates, "check", lambda cfg, force=False, launch=False: _rel())
-    monkeypatch.setattr(updates, "start_install", lambda path: seen.append(list(marks)))
+    monkeypatch.setattr(updates, "start_install",
+                        lambda path, sha256, version: seen.append(list(marks)))
     assert window.updctl.update_at_start() is True
     assert seen == [["closing"]]
 
@@ -351,7 +355,8 @@ def test_later_keeps_the_download_for_the_pill(window, boxes, qapp, monkeypatch,
     started = []
     monkeypatch.setattr(updates, "can_install", lambda: True)
     monkeypatch.setattr(updates, "download", lambda rel, p, c: setup)
-    monkeypatch.setattr(updates, "start_install", started.append)
+    monkeypatch.setattr(updates, "start_install",
+                        lambda path, sha256, version: started.append(path))
     monkeypatch.setattr(window, "quit_app", lambda: None)
     boxes.answers = {"Update available": "Update now", "Install the update": "Later"}
     window.updctl._on_update(_rel(), "", True)

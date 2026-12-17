@@ -730,6 +730,7 @@ def main():
     from soundboard.voicefx import linehelper
     linehelper.enabled = True   # and the computer voice's lines through the voice changer
     from soundboard import i18n
+    from soundboard.i18n import _
     i18n.startup(APP_DIR)   # before any window or module-level text is made
     import threading
     threading.Thread(target=clean_temp_leftovers, daemon=True, name="temp-clean").start()
@@ -917,6 +918,15 @@ def main():
     took["shown_s"] = _time.monotonic() - at
     stalled, stall = bootmark.stop_stall()
     usage.ready(bool(show), updating, **took)   # how long the start took, for the usage count
+    if not updating and bootmark.update_ready(APP_DIR):
+        updates.report_failure("board", __version__, "startup", "startup-unhealthy")
+        if show:
+            def restore_points():
+                from soundboard.ui.settings.resetguide import RestorePoints
+                box = RestorePoints(w)
+                box.exec()
+            w.toast(_("The update didn't finish"), "warn",
+                    action=(_("Restore points"), restore_points))
     log.info("start: %.1f s (%s)", usageevents.since_start(),
              ", ".join(f"{k[:-2]} {v:.1f}" for k, v in took.items()))
     if stall is not None:
@@ -928,7 +938,6 @@ def main():
     elif not w.cfg.setup_done:   # first launch: the setup wizard
         QTimer.singleShot(400, w.run_setup)
     if unclean and RESTARTED_ARG in sys.argv:   # Windows started it again after a crash
-        from soundboard.i18n import _
         from soundboard.core import usage
         usage.used("crash-restarted")
         QTimer.singleShot(900, lambda: w.toast(

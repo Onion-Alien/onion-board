@@ -131,11 +131,19 @@ def download() -> int:
                     return fail("download", "The download has a file outside its folder.")
             z.extractall(new)
         (new / STAMP).write_text(want, encoding="utf-8")
-        old = HERE / f"beatrice-trainer-old-{os.getpid()}"
+        old = TRAINER.with_name(TRAINER.name + ".bak")
+        if old.exists() and not TRAINER.exists():
+            old.rename(TRAINER)
         if TRAINER.exists():
+            if old.exists():
+                shutil.rmtree(old)
             TRAINER.rename(old)
-        new.rename(TRAINER)
-        shutil.rmtree(old, ignore_errors=True)
+        try:
+            new.rename(TRAINER)
+        except OSError:
+            if old.exists() and not TRAINER.exists():
+                old.rename(TRAINER)
+            raise
     if not trainer_ready():
         return fail("download", "The download isn't the trainer.")
     say(type="status", text="Trainer ready.")

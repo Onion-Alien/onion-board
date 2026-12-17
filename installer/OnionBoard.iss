@@ -1693,7 +1693,10 @@ begin
     // never leave the folder under the wrong name
     Sleep(1000);
     if not RenameFile(Probe, Dir) then
+    begin
       Log('Could not rename ' + Probe + ' back to ' + Dir);
+      Result := False;
+    end;
   end;
 end;
 
@@ -1713,7 +1716,15 @@ end;
 procedure CheckInternalNotInUse;
 var
   Moved: Boolean;
+  Attempt: Integer;
 begin
+  if Relaunch then
+    for Attempt := 1 to 20 do
+    begin
+      if BoardProcesses(False) = 0 then
+        break;
+      Sleep(250);
+    end;
   if not DirExists(ExpandConstant('{app}\_internal')) then
     exit;
   // a scanner often lets go within a second or two, so try for ~10 s

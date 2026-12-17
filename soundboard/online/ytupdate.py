@@ -5,6 +5,7 @@ the daily check."""
 from __future__ import annotations
 
 import calendar
+import os
 import hashlib
 import importlib.abc
 import importlib.machinery
@@ -67,7 +68,14 @@ def _save_state(**kw):
     s = _state() | kw
     try:
         root().mkdir(parents=True, exist_ok=True)
-        (root() / "state.json").write_text(json.dumps(s), encoding="utf-8")
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=root(),
+                                         prefix="state-", delete=False) as f:
+            tmp = Path(f.name)
+            json.dump(s, f)
+        try:
+            os.replace(tmp, root() / "state.json")
+        finally:
+            tmp.unlink(missing_ok=True)
     except OSError:
         log.warning("couldn't save yt-dlp update state", exc_info=True)
 
@@ -99,7 +107,13 @@ def _is_dir(p: Path) -> bool:
 
 def override_version() -> str:
     """The downloaded copy's version, if there is one."""
-    return _state().get("version", "") if _is_dir(_pkg_dir() / "yt_dlp") else ""
+    dest = _pkg_dir()
+    if not _is_dir(dest / "yt_dlp"):
+        return ""
+    try:
+        return (dest / "onion-version.txt").read_text(encoding="ascii").strip()
+    except OSError:
+        return _state().get("version", "")
 
 
 def active_version() -> tuple[str, bool]:
@@ -167,6 +181,12 @@ def _tidy():
                       key=_moved_at)
         news = [d for d in root().glob("new-*") if d.stat().st_mtime < cutoff]
         bads = list(root().glob("bad-*"))   # a broken copy _drop_broken() couldn't delete
+        backup = root() / "current.bak"
+        if (backup.is_dir() and backup.stat().st_mtime < cutoff
+                and not _pkg_dir().exists()):
+            with _lock.exclusive():
+                if backup.is_dir() and not _pkg_dir().exists():
+                    backup.rename(_pkg_dir())
         if olds and not _pkg_dir().exists():
             olds.pop().rename(_pkg_dir())
             log.info("put back the yt-dlp copy an update had moved aside")
@@ -311,9 +331,13 @@ def _install(latest: str, wheels: list[bytes]) -> str:
                 z.extractall(new, [n for n in z.namelist() if n.split("/")[0] in PACKAGES])
         if not (new / "yt_dlp" / "__init__.py").is_file():
             raise DownloadError(_("the yt-dlp wheel didn't contain yt_dlp"))
+        (new / "onion-version.txt").write_text(latest, encoding="ascii")
         with _lock.exclusive():   # not while a download is using the old copy
-            old = root() / f"old-{time.time_ns()}"
+            old = root() / "current.bak"
             if _pkg_dir().exists():
+                if old.exists():
+                    shutil.rmtree(old)
+                os.utime(_pkg_dir(), None)
                 _pkg_dir().rename(old)
             try:
                 new.rename(_pkg_dir())
@@ -322,7 +346,6 @@ def _install(latest: str, wheels: list[bytes]) -> str:
                     old.rename(_pkg_dir())
                 raise DownloadError(_("couldn't swap in the new yt-dlp ({error})",
                                       error=errors.plain(e))) from e
-            shutil.rmtree(old, ignore_errors=True)
             _save_state(version=latest)
             _purge()
     finally:
@@ -428,4 +451,5 @@ def auto_update(enabled: bool):
     try:
         log.info(update())
     except Exception as e:  # noqa: BLE001 - offline etc.: try again next time
+        updates.report_failure("yt-dlp", "", "update", updates.failure_reason(e))
         log.info("yt-dlp update check failed: %s", e)

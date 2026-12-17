@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # fails until it is. A newer helper is
 # put in place by the next admin step that asks anyway: only another effect DLL makes
 # the app ask (so the helper never adds a prompt the app wouldn't have had).
-HELPER_VERSION = 58
+HELPER_VERSION = 59
 # The oldest helper the app still uses. Raise it (to HELPER_VERSION) only when the
 # helpers out there have a bug that matters: the app then asks Windows once more, and
 # that prompt puts this version's helper in place.
@@ -927,23 +927,32 @@ def _install_helper(user: str | None) -> bool:
     if sid is None or not _SID.fullmatch(sid) or not _has_profile(sid):
         log.info("mic helper: not set up for this account (%s)", sid)
         return False
+    dest = helper_dir()
+    new, old = dest.with_name(dest.name + ".new"), dest.with_name(dest.name + ".old")
+    swapped = False
     try:
+        if old.exists() and not dest.exists() and verify_build(old):
+            os.replace(old, dest)
         users = helper_users(sid)
-        dest = helper_dir()
         if not _same_build(src, dest):
-            new, old = dest.with_name(dest.name + ".new"), dest.with_name(dest.name + ".old")
-            for d in (new, old):
-                if d.exists():
-                    shutil.rmtree(d, ignore_errors=True)
+            if new.exists():
+                shutil.rmtree(new)
             shutil.copytree(src, new)   # whole, then in place
             if not verify_build(new):   # (changed meanwhile, or a bad copy)
                 log.warning("mic helper: the copy doesn't match the manifest: not set up")
                 shutil.rmtree(new, ignore_errors=True)
                 return False
             if dest.exists():
+                if old.exists():
+                    shutil.rmtree(old)
                 os.replace(dest, old)
-            os.replace(new, dest)
-            shutil.rmtree(old, ignore_errors=True)
+            try:
+                os.replace(new, dest)
+                swapped = True
+            except OSError:
+                if old.exists() and not dest.exists():
+                    os.replace(old, dest)
+                raise
         # an uninstall's removal left it on Windows' list for the next restart (it ran
         # from it): without this, a reinstall before that restart loses the helper then
         dm._unmark([dest, *dest.rglob("*")])
@@ -959,15 +968,37 @@ def _install_helper(user: str | None) -> bool:
         finally:
             _forget(xml)
         if code != 0:
-            log.warning("mic helper: registering its task failed (%s)", code)
-            return False
+            raise OSError(f"registering the mic helper task failed ({code})")
         if not verify_task(dest / EXE_NAME, users):
-            log.warning("mic helper: the task Windows registered isn't the one asked "
-                        "for: removed")
             _schtasks("/delete", "/tn", TASK, "/f")
-            return False
+            raise OSError("the registered mic helper task failed verification")
     except Exception:  # noqa: BLE001 - the effect itself is set up already
         log.exception("mic helper: setting it up failed")
+        if swapped and old.is_dir():
+            try:
+                if not verify_build(old):
+                    return False
+                previous_users = [value for value in (old / USERS).read_text(
+                    encoding="ascii").splitlines() if _SID.fullmatch(value)]
+                if not previous_users or new.exists():
+                    return False
+                os.replace(dest, new)
+                try:
+                    os.replace(old, dest)
+                except OSError:
+                    os.replace(new, dest)
+                    raise
+                dm._secure_dir(requests_dir(), _queue_sddl(previous_users))
+                xml = dest / "task.xml"
+                xml.write_text(task_xml(dest / EXE_NAME, previous_users), encoding="utf-16")
+                try:
+                    code = _schtasks("/create", "/tn", TASK, "/xml", str(xml), "/f")
+                    if code != 0 or not verify_task(dest / EXE_NAME, previous_users):
+                        log.warning("mic helper: couldn't restore the previous task")
+                finally:
+                    _forget(xml)
+            except OSError:
+                log.exception("mic helper: couldn't restore the previous build")
         return False
     log.info("mic helper set up for %s", ", ".join(users))
     return True

@@ -22,7 +22,7 @@ from soundboard.online import jsengine, net, ytworker
 from soundboard.sounds import library, sourceinfo
 from soundboard.online import quality
 from soundboard.sounds.library import MAX_SECONDS
-from soundboard.core import errors
+from soundboard.core import errors, updates
 from soundboard.i18n import _
 from soundboard.online.ytsites import (BROWSER_HEADERS, Cancelled, DownloadError, FEATURE,
     FetchError,
@@ -361,14 +361,19 @@ def _drop_broken(error: BaseException):
         version = override_version()
         if not version:
             return   # dropped already (another thread, or the download helper)
-        log.warning("downloaded yt-dlp %s doesn't import (%s): using the built-in one",
-                    version, error)
-        _save_state(bad=sorted(set(_state().get("bad") or ()) | {version}), version="")
+        log.warning("downloaded yt-dlp %s doesn't import (%s)", version, error)
+        bad = sorted(set(_state().get("bad") or ()) | {version})
+        _save_state(bad=bad, version="")
+        updates.report_failure("yt-dlp", version, "verify", "import-failed")
         gone = root() / f"bad-{time.time_ns()}"
         try:
             _pkg_dir().rename(gone)
-        except OSError:
-            log.warning("couldn't move the broken yt-dlp aside", exc_info=True)
+            old = root() / "current.bak"
+            if old.is_dir():
+                old.rename(_pkg_dir())
+        except OSError as e:
+            updates.report_failure("yt-dlp", version, "rollback", updates.failure_reason(e))
+            log.warning("couldn't restore a working yt-dlp override", exc_info=True)
         shutil.rmtree(gone, ignore_errors=True)
         _purge()
 

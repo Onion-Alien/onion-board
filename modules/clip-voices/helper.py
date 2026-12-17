@@ -124,8 +124,19 @@ def _assemble(pack: dict) -> None:
     finally:
         if src:
             src.close()
-    shutil.rmtree(MODEL, ignore_errors=True)
-    staging.rename(MODEL)
+    old = MODEL.with_name(MODEL.name + ".bak")
+    if old.exists() and not MODEL.exists():
+        old.rename(MODEL)
+    if MODEL.exists():
+        if old.exists():
+            shutil.rmtree(old)
+        MODEL.rename(old)
+    try:
+        staging.rename(MODEL)
+    except OSError:
+        if old.exists() and not MODEL.exists():
+            old.rename(MODEL)
+        raise
 
 
 def download(on_line=print) -> int:

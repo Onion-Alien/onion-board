@@ -98,6 +98,7 @@ def test_its_package_loads_from_its_folder_once_per_run(tmp_path, pkgname):
     assert modules.load_package(again) is entry            # the same copy, reused
     # a new version on disk can't replace the running one: say so
     make_module(tmp_path / "onion-watch", package=pkgname, version="2.0")
+    modules._manifest.cache_clear()  # Windows can reuse one timestamp for both writes.
     (newer,) = modules.discover([tmp_path])
     with pytest.raises(ModuleError, match="restart Onion Board to use Onion Watch 2.0"):
         modules.load_package(newer)
@@ -149,6 +150,26 @@ def test_a_module_zip_installs_and_replaces_the_old_copy(tmp_path):
     assert list(cache.glob("board.*.pyc"))
     assert sorted(p.name for p in base.parent.iterdir()) == ["modules"]   # no staging left
     assert [m.version for m in modules.discover([base])] == ["2.0"]
+
+
+def test_a_locked_addon_swap_restores_the_previous_version(tmp_path, monkeypatch):
+    base = tmp_path / "modules"
+    src = make_module(tmp_path / "src" / "onion-watch", package="fake", version="1.0")
+    modules.install_zip(zip_of(src, tmp_path / "v1.zip"), "onion-watch", "triggers", base)
+    src = make_module(tmp_path / "next" / "onion-watch", package="fake", version="2.0")
+    z = zip_of(src, tmp_path / "v2.zip")
+    rename = modules.os.rename
+
+    def locked(source, dest):
+        if Path(source).parent.name.startswith("modules-new-") and Path(dest).parent == base:
+            raise PermissionError("locked")
+        rename(source, dest)
+
+    monkeypatch.setattr(modules.os, "rename", locked)
+    with pytest.raises(ModuleError, match="locked"):
+        modules.install_zip(z, "onion-watch", "triggers", base)
+    assert [m.version for m in modules.discover([base])] == ["1.0"]
+    assert not (base / "onion-watch.bak").exists()
 
 
 @pytest.mark.parametrize("name", ["onion-watch/../evil.py", "evil.py", "../onion-watch/x.py",

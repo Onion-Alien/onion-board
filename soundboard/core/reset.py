@@ -66,6 +66,7 @@ PROGRAM_FIELDS = ("apps", "apps_paths", "apps_hidden")
 KEEP = {"version", "sounds", "categories", "category", "category_hotkeys", "voice_hotkeys",
         "screen",
         "setup_done", "use_mode", "update_checked", "update_pending", "update_skip",
+        "update_failure_target", "update_failure_count", "update_retry_after",
         "update_auto_tried",
         "stats_id", "stats_sent", "stats_heard", "stats_started", "stats_steps", "mic_first",
         "stats_installed", "stats_first_sent",

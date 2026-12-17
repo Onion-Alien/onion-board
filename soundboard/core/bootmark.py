@@ -22,6 +22,8 @@ import json
 import os
 import re
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 from soundboard.core import profile
@@ -79,6 +81,87 @@ def start(version: str, directory: Path | None = None) -> None:
     _previous_at = written(path) if _previous[0] else 0.0
     _previous_stall = _read_stall(path) if _previous[0] else ""
     mark(version, path)
+
+
+_UPDATE_FILE = "update-startup.json"
+_UPDATE_LIMIT = 3
+_UPDATE_MAX_AGE = 7 * 86400
+_update_recovery = False
+
+
+def _update_state(directory: Path) -> dict:
+    try:
+        with (directory / _UPDATE_FILE).open(encoding="utf-8") as f:
+            state = json.loads(f.read(4096))
+        return state if isinstance(state, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_update_state(directory: Path, state: dict) -> None:
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                         prefix="update-startup-", delete=False) as f:
+            tmp = Path(f.name)
+            json.dump(state, f)
+        os.replace(tmp, directory / _UPDATE_FILE)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
+def arm_update(directory: Path, target: str, title: str, action: str) -> None:
+    _save_update_state(directory, {"target": target, "at": time.time(), "pid": 0,
+                                    "failures": 0, "title": title, "action": action})
+
+
+def update_started(version: str, directory: Path) -> None:
+    """Count a previous incomplete start of exactly the version the updater installed."""
+    global _update_recovery
+    _update_recovery = False
+    state = _update_state(directory)
+    if state.get("target") != version:
+        return
+    try:
+        if not 0 <= time.time() - state["at"] <= _UPDATE_MAX_AGE:
+            return
+        pid = int(state["pid"])
+        if pid == os.getpid() or still_running(pid):
+            return
+        failures = int(state["failures"]) + bool(pid)
+        _save_update_state(directory, state | {"pid": os.getpid(), "failures": failures})
+        _update_recovery = failures >= _UPDATE_LIMIT
+    except (OSError, KeyError, TypeError, ValueError):
+        return
+
+
+def show_update_recovery(directory: Path, releases: str) -> None:
+    """Offer manual recovery even when the new version cannot finish importing."""
+    if not _update_recovery or sys.platform != "win32":
+        return
+    state = _update_state(directory)
+    # The translated text was recorded by the previous version before it handed off.
+    if state.get("failures") != _UPDATE_LIMIT:
+        return
+    import ctypes
+    import webbrowser
+
+    title = str(state.get("title", ""))[:200]
+    action = str(state.get("action", ""))[:200]
+    if title and action and ctypes.windll.user32.MessageBoxW(None, action, title, 0x31) == 1:
+        webbrowser.open(releases)
+
+
+def update_ready(directory: Path) -> bool:
+    """Only clear the pending health check for the process that reached readiness."""
+    state = _update_state(directory)
+    if state.get("pid") == os.getpid():
+        try:
+            (directory / _UPDATE_FILE).unlink(missing_ok=True)
+        except OSError:
+            pass
+    return _update_recovery
 
 
 def _read_stall(directory: Path) -> str:

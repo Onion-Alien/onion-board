@@ -250,6 +250,8 @@ class UpdateControl(Controller):
             self._auto = rel is None
             QTimer.singleShot(0, mw, lambda: self._on_update(rel, "", False))
             return False
+        cfg.update_auto_tried = rel.version
+        cfg.save()
         usage.maybe_send(cfg, one=usage.update_event(rel.version))
         netlog.cause(updates.FEATURE,
                      f"Installing Onion Board {rel.version} by itself (found as the app started)")
@@ -268,16 +270,19 @@ class UpdateControl(Controller):
                 got["path"] = updates.download(
                     rel, progress, lambda: time.monotonic() - moved[0] > STALL_S)
             except Exception as e:  # noqa: BLE001 - open as usual, offered on the card
+                got["error"] = e
                 log.info("the update at start didn't download: %s", e)
         self._wait(fetch, lambda: False, "update-start-download")
         path = got.get("path")
         if path is None:
+            if (error := got.get("error")) is not None:
+                self._remember_failure(rel.version, "download", updates.failure_reason(error))
+                usage.used("update-download-failed")
             splash.set_status()
             QTimer.singleShot(0, mw, lambda: self._on_update(rel, "", False))
             return False
         splash.set_status(_("Installing Onion Board {version}…", version=rel.version), 1.0)
         self.release, self._update_file = rel, path
-        cfg.update_auto_tried = rel.version   # once: a failed one waits for a click
         usage.used("update-auto")
         cfg.update_pending = rel.version
         cfg.save()
@@ -287,7 +292,7 @@ class UpdateControl(Controller):
 
         def start():
             try:
-                updates.start_install(path)
+                updates.start_install(path, rel.sha256, rel.version)
             except Exception as e:  # noqa: BLE001 - the app opens with the card instead
                 failed.append(e)
         # on a thread, the loading screen moving: Windows checks a freshly downloaded
@@ -295,6 +300,10 @@ class UpdateControl(Controller):
         self._wait(start, lambda: False, "update-start-install")
         if failed:
             log.warning("couldn't start the update installer: %s", failed[0])
+            self._remember_failure(rel.version, "launch", updates.failure_reason(failed[0]))
+            usage.used("update-install-failed")
+            if updates.failure_reason(failed[0]) in {"file-missing", "hash-mismatch"}:
+                self._update_file = None
             exitwatch.staying()
             cfg.update_pending = ""
             cfg.save()
@@ -337,7 +346,8 @@ class UpdateControl(Controller):
         from source), and not a version that already tried (and so didn't work)."""
         cfg = self.mw.cfg
         return (cfg.update_auto and cfg.update_check and updates.can_install()
-                and bool(rel.asset_url) and rel.version != cfg.update_auto_tried
+                and bool(rel.asset_url) and not self._cooling_down(rel.version)
+                and rel.version != cfg.update_auto_tried
                 and net.allowed(updates.FEATURE))
 
     def _on_watch_update(self, offer):
@@ -387,10 +397,24 @@ class UpdateControl(Controller):
         if installs is not None and hasattr(installs, "auto_get_voice"):
             installs.auto_get_voice()
 
+    def _cooling_down(self, version: str) -> bool:
+        cfg = self.mw.cfg
+        return cfg.update_failure_target == version and time.time() < cfg.update_retry_after
+
+    def _remember_failure(self, version: str, stage: str, reason: str) -> None:
+        cfg = self.mw.cfg
+        if cfg.update_failure_target != version:
+            cfg.update_failure_target, cfg.update_failure_count = version, 0
+        cfg.update_failure_count += 1
+        cfg.update_retry_after = time.time() + updates.retry_delay(cfg.update_failure_count)
+        cfg.save()
+        updates.report_failure("board", version, stage, reason)
+
     def show_update(self):
         """The update pill was clicked: what's new, and what can be done about it."""
         mw = self.mw
-        if self._update_file is not None:
+        if (self._update_file is not None and self.release
+                and not self._cooling_down(self.release.version)):
             self.install_update()
             return
         rel = self.release
@@ -406,7 +430,8 @@ class UpdateControl(Controller):
         info = (_("<p><b>Important fix:</b> {fix}</p>", fix=html.escape(rel.urgent))
                 if rel.urgent else "")
         info += html.escape(rel.notes).replace("\n", "<br>") if rel.notes else ""
-        installable = updates.can_install() and bool(rel.asset_url)
+        installable = (updates.can_install() and bool(rel.asset_url)
+                       and not self._cooling_down(rel.version))
         if installable:
             info += _("<p>Update now downloads it in the background (about 180 MB); you "
                       "choose when the app restarts to install it. Your sounds and "
@@ -493,7 +518,7 @@ class UpdateControl(Controller):
         """The update card: the next step from where it is."""
         if self._downloading:
             self._update_info()
-        elif self._update_err:
+        elif self._update_err and self.release and not self._cooling_down(self.release.version):
             self.download_update()   # "Couldn't update, try again"
         else:
             self.show_update()
@@ -566,8 +591,11 @@ class UpdateControl(Controller):
         found as the app started, it installs itself once it's here (_on_update_ready)."""
         mw = self.mw
         rel = self.release
-        if rel is None or self._downloading:
+        if rel is None or self._downloading or self._cooling_down(rel.version):
             return
+        if auto:
+            mw.cfg.update_auto_tried = rel.version
+            mw.cfg.save()
         if not net.allowed(updates.FEATURE):   # switched off since it was found
             mw.toast(html.escape(net.off_message(updates.FEATURE)), "warn")
             return
@@ -595,9 +623,11 @@ class UpdateControl(Controller):
 
         def failed(e):   # never leave the card stuck
             import traceback
+            self._update_reason = updates.failure_reason(e)
             self._update_detail_next = "".join(traceback.format_exception(e, limit=8))
             return None, errors.plain(e)
         self._update_detail_next = ""
+        self._update_reason = "unknown"
         worker.start(lambda: (updates.download(rel, progress,
                                              lambda: mw._shut_down or self._update_cancel),
                             ""),
@@ -633,6 +663,7 @@ class UpdateControl(Controller):
             self._update_fails += 1
             self._update_err = errors.plain(err) or _("the download failed")
             usage.used("update-download-failed")
+            self._remember_failure(rel.version, "download", self._update_reason)
             self._show_update_state()
             url = rel.url
             mw.tell(_("Couldn't update"),
@@ -686,11 +717,7 @@ class UpdateControl(Controller):
 
     def _start_install(self, rel, path: Path):
         mw = self.mw
-        if self._installing:
-            return
-        if not path.is_file():   # removed meanwhile: fetch it again
-            self._update_file = None
-            self.download_update()
+        if self._installing or self._cooling_down(rel.version):
             return
         mw.cfg.update_pending = rel.version
         mw.cfg.save()
@@ -704,8 +731,8 @@ class UpdateControl(Controller):
             return rel, e, traceback.format_exc(limit=8)
         # on a thread: Windows checks a freshly downloaded installer before it runs it,
         # and the window stayed frozen meanwhile (for good, when that check hung)
-        worker.start(lambda: (rel, updates.start_install(path), ""), mw.bridge.update_started,
-                   "update-start-install", error=failed, owner=mw)
+        worker.start(lambda: (rel, updates.start_install(path, rel.sha256, rel.version), ""),
+                   mw.bridge.update_started, "update-start-install", error=failed, owner=mw)
 
     def _on_update_started(self, rel, e, trace: str):
         """start_install's answer: started (None), so the app quits; else what it raised."""
@@ -722,6 +749,10 @@ class UpdateControl(Controller):
         self._update_fails += 1
         self._update_err = errors.plain(e)
         usage.used("update-install-failed")
+        reason = updates.failure_reason(e)
+        self._remember_failure(rel.version, "launch", reason)
+        if reason in {"file-missing", "hash-mismatch"}:
+            self._update_file = None
         self._show_update_state()   # "Couldn't update", click to try again
         mw.tell(_("Couldn't update"),
                   _("The installer couldn't be started ({e}). You can download it "
@@ -741,6 +772,10 @@ class UpdateControl(Controller):
             if not updates.finished(pending):
                 self._update_failed(pending)
                 return
+            if mw.cfg.update_failure_target == pending:
+                mw.cfg.update_failure_target = ""
+                mw.cfg.update_failure_count = 0
+                mw.cfg.update_retry_after = 0.0
             log.info("updated to %s", __version__)
         self.whats_new(updated=bool(pending))
 
@@ -801,6 +836,7 @@ class UpdateControl(Controller):
         from soundboard import __version__
         log.warning("the update to %s didn't finish (still %s)", pending, __version__)
         usage.used("update-didnt-finish")
+        self._remember_failure(pending, "restart", "version-unchanged")
         box = _card(mw, _("The update didn't finish"),
                     _("Onion Board {pending} wasn't installed; this is still {version}. You "
                       "can download it from its page and run it yourself.",

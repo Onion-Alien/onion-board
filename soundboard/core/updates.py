@@ -30,24 +30,28 @@ SECURITY.md)."""
 from __future__ import annotations
 
 import contextlib
+import errno
 import hashlib
+import http.client
 import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
 import time
 import urllib.error
 import urllib.request
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from soundboard import __version__
-from soundboard.online import net
+from soundboard.online import net, nethttp
 from soundboard.sounds.library import APP_DIR
 from soundboard.core import errors
 from soundboard.i18n import _
@@ -73,6 +77,11 @@ SETTLE_S = 30 * 60       # how long any other release is out before it's offered
 LIMIT = 1 << 20          # the API's answer is a few KB
 MAX_SIZE = 400 << 20     # the installer is ~180 MB
 CHUNK = 1 << 20
+RETRY_DELAYS = (1, 2, 4)
+RETRYABLE_HTTP = {408, 429, 500, 502, 503, 504}
+_PART_MAX_AGE = 7 * 86400
+_transfer_locks = weakref.WeakValueDictionary()
+_transfer_guard = threading.Lock()
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 FEATURE = "app_update"   # its switch in Settings > Privacy & security (soundboard.online.net)
 # set by check(): the newest release is still settling, ask again in this many seconds
@@ -83,6 +92,55 @@ recheck_s = 0.0
 class UpdateError(Exception):
     """An update that couldn't be downloaded: the message is shown to the user as is."""
     expected = True   # (ui/kit/worker: a warning in the log, not an error)
+
+    def __init__(self, message: str, reason: str = "unknown"):
+        super().__init__(message)
+        self.reason = reason
+
+
+def failure_reason(e: BaseException) -> str:
+    if isinstance(e, UpdateError):
+        return e.reason
+    code = getattr(e, "winerror", None)
+    if code in (225, 226):
+        return "av-blocked"
+    if code == 1223:
+        return "uac-cancelled"
+    if code == 740:
+        return "elevation-required"
+    if code in (32, 33) or getattr(e, "errno", None) == errno.EBUSY:
+        return "process-locked"
+    if code == 112 or getattr(e, "errno", None) == errno.ENOSPC:
+        return "disk-full"
+    if isinstance(e, PermissionError) or code == 5:
+        return "access-denied"
+    if isinstance(e, FileNotFoundError) or code in (2, 3):
+        return "file-missing"
+    if isinstance(e, urllib.error.HTTPError):
+        return f"http-{e.code}"
+    if isinstance(e, urllib.error.URLError) and isinstance(e.reason, BaseException):
+        return failure_reason(e.reason)
+    if isinstance(e, TimeoutError):
+        return "http-timeout"
+    if isinstance(e, http.client.IncompleteRead):
+        return "incomplete-download"
+    if isinstance(e, net.ProxyError):
+        return "proxy-error"
+    if isinstance(e, OSError):
+        return "io-error"
+    return "unknown"
+
+
+def report_failure(component: str, version: str, stage: str, reason: str) -> None:
+    from soundboard.core import usage
+
+    usage.note(usage.event("update.failure", component=component, target=version,
+                           stage=stage, reason=reason))
+
+
+def retry_delay(failures: int) -> int:
+    """Allow one immediate manual retry, then wait up to one day per target."""
+    return 0 if failures < 2 else min(86400, 60 * (2 ** min(failures - 2, 11)))
 
 
 @dataclass
@@ -331,9 +389,11 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _open(url: str, feature: str = FEATURE):
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "OnionBoard (update download)"})
+def _open(url: str, feature: str = FEATURE, offset: int = 0):
+    headers = {"User-Agent": "OnionBoard (update download)"}
+    if offset:
+        headers["Range"] = f"bytes={offset}-"
+    req = urllib.request.Request(url, headers=headers)
     return net.urlopen(req, timeout=30, feature=feature)
 
 
@@ -346,14 +406,15 @@ def download(rel: Release, progress: Callable[[int, int], None] | None = None,
         raise UpdateError(_("this release has no installer the app can check, "
                             "so it can only be downloaded from its page"))
     dest = fetch(rel.asset_url, rel.sha256, installer_path(rel), (DOWNLOADS, OLD_DOWNLOADS),
-                 MAX_SIZE, "installer", rel.size, progress, cancelled)
+                 MAX_SIZE, "installer", rel.size, progress, cancelled, resilient=True)
     log.info("downloaded update %s (SHA-256 checked)", rel.version)
     return dest
 
 
 def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size: int,
           what: str, size: int = 0, progress: Callable[[int, int], object] | None = None,
-          cancelled: Callable[[], bool] | None = None, feature: str = FEATURE) -> Path:
+          cancelled: Callable[[], bool] | None = None, feature: str = FEATURE,
+          *, resilient: bool = False) -> Path:
     """Download a release file to `dest` (via dest + ".part", so a failed download
     never leaves a half file under its name) and prove it's the one GitHub lists
     (`sha256`); returns `dest`. Only from a link under `trusted`, only over HTTPS,
@@ -372,47 +433,159 @@ def fetch(url: str, sha256: str, dest: Path, trusted: tuple[str, ...], max_size:
         no_file = _("there's no file here the app can check")
         too_big = _("the download is far bigger than it should be")
     if not url.startswith(trusted) or not SHA_RE.fullmatch(sha256):
-        raise UpdateError(no_file)
-    if dest.is_file() and _sha256(dest) == sha256:
-        return dest   # downloaded earlier, never used
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    part = dest.with_name(dest.name + ".part")
+        raise UpdateError(no_file, "missing-digest")
 
     def check():
         if cancelled is not None and cancelled():
-            raise UpdateError(_("cancelled"))
-        if not net.allowed(feature):   # switched off (or Offline) meanwhile
-            raise UpdateError(net.off_message(feature))
+            raise UpdateError(_("cancelled"), "cancelled")
+        if not net.allowed(feature):
+            raise UpdateError(net.off_message(feature), "disabled")
 
+    with _transfer_guard:
+        lock = _transfer_locks.setdefault(dest.resolve(), threading.Lock())
+    while not lock.acquire(timeout=0.2):
+        check()
+    part = dest.with_name(dest.name + ".part")
     try:
-        with _open(url, feature) as r, open(part, "wb") as f:
-            if not r.geturl().startswith("https://"):
-                raise UpdateError(_("the download was redirected off HTTPS"))
-            got = net.read_capped(r, f, max_size, chunk=CHUNK, total=size,
-                                  progress=progress, check=check)
-        if got != sha256:
-            log.warning("%s: SHA-256 %s, expected %s", dest.name, got, sha256)
-            raise UpdateError(_("the downloaded file isn't the one GitHub lists "
-                                "(its checksum doesn't match), so it wasn't kept"))
+        check()
+        if dest.is_file() and _sha256(dest) == sha256:
+            return dest
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if size > max_size:
+            raise net.TooBig(size)
+        delays = iter(RETRY_DELAYS if resilient else ())
+        while True:
+            check()
+            try:
+                _fetch_part(url, feature, part, sha256, size, max_size, resilient, progress, check)
+                break
+            except (OSError, http.client.HTTPException, UpdateError) as e:
+                reason = failure_reason(e)
+                transient = (reason in {"http-timeout", "incomplete-download", "range-invalid",
+                                        "process-locked", "io-error"}
+                             or isinstance(e, urllib.error.HTTPError) and e.code in RETRYABLE_HTTP)
+                delay = next(delays, None) if transient else None
+                if isinstance(e, urllib.error.HTTPError):
+                    hint = e.headers.get("Retry-After", "") if e.headers else ""
+                    e.close()
+                    if delay is not None and hint.isdecimal() and len(hint) <= 5:
+                        delay = max(delay, int(hint)) if int(hint) <= 30 else None
+                if delay is None:
+                    raise
+                end = time.monotonic() + delay
+                while (remaining := end - time.monotonic()) > 0:
+                    check()
+                    time.sleep(min(remaining, 0.2))
+        check()
         os.replace(part, dest)
-    except UpdateError:
-        with contextlib.suppress(OSError):
-            part.unlink(missing_ok=True)
-        raise
+        return dest
     except net.TooBig:
-        with contextlib.suppress(OSError):
-            part.unlink(missing_ok=True)
-        raise UpdateError(too_big) from None
-    except net.ProxyError as e:   # switched off / Offline / the connection changed: its
-        with contextlib.suppress(OSError):
-            part.unlink(missing_ok=True)   # message already says so, in the user's words
-        raise UpdateError(str(e)) from e
-    except OSError as e:   # offline, disk full, connection dropped…
-        with contextlib.suppress(OSError):
-            part.unlink(missing_ok=True)
-        raise UpdateError(_("the download failed ({error})", error=errors.plain(e))) from e
-    log.info("downloaded %s (%d bytes, SHA-256 checked)", dest.name, dest.stat().st_size)
-    return dest
+        _discard(part)
+        raise UpdateError(too_big, "size-limit") from None
+    except UpdateError as e:
+        if e.reason != "incomplete-download" or not resilient:
+            _discard(part)
+        raise
+    except net.ProxyError as e:
+        _discard(part)
+        raise UpdateError(str(e), "proxy-error") from e
+    except (OSError, http.client.HTTPException) as e:
+        reason = failure_reason(e)
+        if not resilient or reason not in {"http-timeout", "incomplete-download", "io-error",
+                                            "process-locked"}:
+            _discard(part)
+        raise UpdateError(_("the download failed ({error})", error=errors.plain(e)), reason) from e
+    finally:
+        lock.release()
+
+
+def _discard(path: Path) -> None:
+    with contextlib.suppress(OSError):
+        path.unlink(missing_ok=True)
+
+
+def _fetch_part(url, feature, part, sha256, size, limit, resume, progress, check):
+    offset = part.stat().st_size if resume and part.is_file() else 0
+    if offset and (offset > limit or size and offset > size):
+        _discard(part)
+        offset = 0
+    if offset and (not size or offset == size) and _sha256(part) == sha256:
+        return
+    if size and offset >= size:
+        _discard(part)
+        offset = 0
+    try:
+        response = _open(url, feature, offset) if offset else _open(url, feature)
+    except urllib.error.HTTPError as e:
+        if offset and e.code == 416:
+            _discard(part)
+            e.close()
+            raise UpdateError(_("the download failed ({error})", error="HTTP 416"),
+                              "range-invalid") from e
+        raise
+    with response as r:
+        if not r.geturl().startswith("https://"):
+            raise UpdateError(_("the download was redirected off HTTPS"), "unsafe-redirect")
+        content_length = nethttp.content_length(r.headers)
+        status = getattr(r, "status", 200)
+        total = content_length or size
+        if status == 206:
+            match = re.fullmatch(r"bytes (\d{1,16})-(\d{1,16})/(\d{1,16})",
+                                 r.headers.get("Content-Range", ""))
+            if match:
+                first, last, total = map(int, match.groups())
+            if (not match or not offset or first != offset or last != total - 1
+                    or last < first or size and size != total
+                    or content_length and content_length != total - first):
+                _discard(part)
+                raise UpdateError(_("the download failed ({error})", error="HTTP 206"),
+                                  "range-invalid")
+        else:
+            # A server ignoring Range returned the complete file. Restart it in place.
+            offset = 0
+        if total > limit:
+            raise net.TooBig(total)
+        if total and shutil.disk_usage(part.parent).free < total - offset:
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+        done = offset
+        with part.open("ab" if offset else "wb") as f:
+            while True:
+                check()
+                data = r.read(CHUNK)
+                check()
+                if not data:
+                    break
+                done += len(data)
+                if done > limit:
+                    raise net.TooBig()
+                f.write(data)
+                if progress is not None:
+                    progress(done, total)
+    if done < total:
+        raise UpdateError(_("the download failed ({error})", error="HTTP"),
+                          "incomplete-download")
+    if _sha256(part) != sha256 or size and done != size:
+        _discard(part)
+        reason = "range-invalid" if offset else "hash-mismatch"
+        raise UpdateError(_("the downloaded file isn't the one GitHub lists "
+                            "(its checksum doesn't match), so it wasn't kept"), reason)
+
+
+def swap_folder(staged: Path, dest: Path) -> None:
+    """Keep the last working folder and restore it if publishing the staged copy fails."""
+    old = dest.with_name(dest.name + ".bak")
+    if old.exists() and not dest.exists():
+        os.replace(old, dest)
+    if dest.exists():
+        if old.exists():
+            shutil.rmtree(old)
+        os.replace(dest, old)
+    try:
+        os.replace(staged, dest)
+    except OSError:
+        if old.exists() and not dest.exists():
+            os.replace(old, dest)
+        raise
 
 
 def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str,
@@ -431,7 +604,7 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
     log.info("add-on %s %s: downloading (%s bytes)", asset, offer.version, offer.size or "?")
     try:
         return fetch(offer.url, offer.sha256, dest, (downloads,), max_size, "add-on",
-                     offer.size, progress, cancelled, feature)
+                     offer.size, progress, cancelled, feature, resilient=True)
     except UpdateError as e:
         log.warning("add-on %s %s: download failed: %s", asset, offer.version, e)
         raise
@@ -478,13 +651,36 @@ def installer_env(env: dict[str, str] | None = None,
     return net.own_env(env)
 
 
-def start_install(path: Path) -> None:
+def start_install(path: Path, sha256: str, version: str = "") -> None:
     """Start the installer on its own; the caller then quits the app so it can
     replace the files. Raises OSError if it couldn't be started."""
     flags = (getattr(subprocess, "DETACHED_PROCESS", 0)
              | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
-    subprocess.Popen(installer_args(path), creationflags=flags, close_fds=True,
-                     cwd=str(UPDATES_DIR), env=installer_env())
+    from soundboard.core import bootmark
+
+    for attempt in range(4):
+        armed = False
+        try:
+            if not SHA_RE.fullmatch(sha256) or _sha256(path) != sha256:
+                raise UpdateError(_("the downloaded file isn't the one GitHub lists "
+                                    "(its checksum doesn't match), so it wasn't kept"),
+                                  "hash-mismatch")
+            if version and can_install():
+                try:
+                    bootmark.arm_update(APP_DIR, version, _("The update didn't finish"),
+                                        _("Open the download page"))
+                    armed = True
+                except OSError:
+                    report_failure("board", version, "startup", "health-marker-unavailable")
+            subprocess.Popen(installer_args(path), creationflags=flags, close_fds=True,
+                             cwd=str(path.parent), env=installer_env())
+            break
+        except OSError as e:
+            if armed:
+                _discard(APP_DIR / bootmark._UPDATE_FILE)
+            if attempt == 3 or failure_reason(e) not in {"process-locked", "access-denied"}:
+                raise
+            time.sleep(0.5 * (2 ** attempt))
     log.info("started the installer for the update: %s", path.name)
 
 
@@ -507,6 +703,15 @@ def cleanup_later() -> None:
     can wait 10-30 s on a virus scanner. The files are listed now, so an update
     downloaded later in this run is never caught by it."""
     found = _leftovers()
+    now = time.time()
+    fresh = []
+    for p in found:
+        if p.suffix == ".part":
+            with contextlib.suppress(OSError):
+                if now - p.stat().st_mtime < _PART_MAX_AGE:
+                    continue
+        fresh.append(p)
+    found = fresh
     if found:
         threading.Thread(target=_remove, args=(found,), daemon=True,
                          name="update-cleanup").start()

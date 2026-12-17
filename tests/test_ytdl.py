@@ -355,7 +355,7 @@ def test_reset_offline_falls_back_to_the_built_in_copy(listed, monkeypatch):
 def test_a_copy_older_than_the_bundled_one_is_dropped(listed):
     listed["latest"] = "2099.1.1"
     ytdl.update()
-    ytdl._save_state(version="2020.1.1")   # the app has since shipped a newer yt-dlp
+    (ytdl._pkg_dir() / "onion-version.txt").write_text("2020.1.1", encoding="ascii")
     ytdl.install()
     assert ytdl.active_version() == ("2026.8.19", False)
 
