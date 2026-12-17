@@ -315,8 +315,10 @@ def browse(install: str, sort: str = "top", query: str = "", offset: int = 0,
 
 def featured() -> list[Sound]:
     netlog.cause(FEATURE, "You opened Community: reading recent member uploads")
+    # The public reply can be cached for a minute and has no install's own votes.
+    built = time.time() - 60
     raw = json.loads(_request("GET", "/v1/featured"))
-    return parse(raw)[0][:3]
+    return with_my_votes(parse(raw)[0][:3], built)
 
 
 @dataclass(frozen=True)
