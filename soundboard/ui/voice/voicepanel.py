@@ -63,6 +63,7 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
         Advanced with what the AI says it made."""
         from soundboard.ui.voice.voicedesigndialog import VoiceDesignDialog
 
+        usage.used("voice-describe-opened")
         dialog = VoiceDesignDialog(self)
         dialog.accepted.connect(lambda: self.fx.use_made(dialog.mix, dialog.summary))
         dialog.open()

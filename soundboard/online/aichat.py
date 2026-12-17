@@ -30,6 +30,10 @@ KEY_RE = re.compile(r"[\x21-\x7e]{8,512}")   # printable, no spaces: never a hea
 class AskError(RuntimeError):
     expected = True
 
+    def __init__(self, message: str, *, kind: str = "error"):
+        super().__init__(message)
+        self.kind = kind
+
 
 @dataclass(frozen=True)
 class Service:
@@ -132,9 +136,9 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
     JSON object (nothing around it). Raises AskError with a message for the user."""
     s = BY_ID.get(service)
     if s is None:
-        raise AskError(_("Couldn't connect to {name}.", name=service))
+        raise AskError(_("Couldn't connect to {name}.", name=service), kind="error")
     if not KEY_RE.fullmatch(key):
-        raise AskError(_("Check your API key."))
+        raise AskError(_("Check your API key."), kind="auth")
     req = urllib.request.Request(s.url, json.dumps(s.body(system, question, schema)).encode(),
                                  {"Content-Type": "application/json"})
     for name, value in s.headers(key).items():
@@ -144,16 +148,19 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
         with net.urlopen(req, timeout=TIMEOUT_S, feature=FEATURE) as response:
             raw = response.read(MAX_RESPONSE + 1)
     except net.FeatureOff as exc:
-        raise AskError(str(exc)) from None
+        raise AskError(str(exc), kind="offline") from None
     except urllib.error.HTTPError as exc:
         reason = _service_reason(exc, key)
         if exc.code in (401, 403):
             text = _("Check your API key.")
-            raise AskError(f"{text} {s.name}: {reason}" if reason else text) from None
-        raise AskError(f"{s.name} · HTTP {exc.code}" + (f": {reason}" if reason else "")) \
-            from None
+            raise AskError(f"{text} {s.name}: {reason}" if reason else text,
+                           kind="auth") from None
+        kind = "429" if exc.code == 429 else "5xx" if 500 <= exc.code < 600 else "http"
+        raise AskError(f"{s.name} · HTTP {exc.code}" + (f": {reason}" if reason else ""),
+                       kind=kind) from None
     except OSError:
-        raise AskError(_("Couldn't connect to {name}.", name=s.name)) from None
+        raise AskError(_("Couldn't connect to {name}.", name=s.name),
+                       kind="network") from None
     try:
         if len(raw) > MAX_RESPONSE:
             raise ValueError("too big")
@@ -162,7 +169,8 @@ def ask(service: str, key: str, system: str, question: str, schema: dict) -> dic
             return answer
     except (KeyError, IndexError, TypeError, ValueError, AttributeError):
         pass
-    raise AskError(_("{name} sent an answer the app can't read. Try again.", name=s.name))
+    raise AskError(_("{name} sent an answer the app can't read. Try again.", name=s.name),
+                   kind="bad-reply")
 
 
 # ------------------------------------------------------------------ keys

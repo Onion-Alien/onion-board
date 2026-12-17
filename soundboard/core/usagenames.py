@@ -114,6 +114,13 @@ PACKS = ("memes", "gaming", "tv-movies", "anime", "sports", "streamer", "esports
          "podcast", "halloween", "gm-starter", "other")
 # the kinds of voice server Add a voice server offers (speech/customvoices.py PRESETS)
 VOICE_SERVERS = ("kokoro", "alltalk", "openedai", "other")
+# the AI services Describe a voice offers (online/aichat.py SERVICES ids)
+AI_SERVICES = ("openai", "anthropic", "gemini", "openrouter")
+# why Describe a voice failed (online/aichat.py AskError.kind): bad/refused key,
+# rate limit, 5xx, other HTTP status, connection error, offline/switch off,
+# unreadable or empty reply, or an unexpected error
+VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad-reply",
+                        "error")
 # the Live controls' tabs (ui/voice/livesetups.py)
 LIVE_TABS = ("sounds", "radio", "apps")
 # the Live controls' sliders and switches (ui/sounds/speedpitch.py; the effects by their
@@ -297,6 +304,12 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "voice-code-shared", "voice-code-imported",
             # the Random voice card (or its key) and a voice changer voice's Hear it
             "voice-roll", "voice-hear",
+            # Describe a voice (AI): opened, succeeded (and which service: AI_SERVICES), or
+            # failed (and why: VOICE_DESCRIBE_FAILS) — never the description or the key
+            "voice-describe-opened", "voice-describe-made",
+            *(f"voice-describe-made-{k}" for k in AI_SERVICES),
+            "voice-describe-failed",
+            *(f"voice-describe-failed-{k}" for k in VOICE_DESCRIBE_FAILS),
             # Computer voices to download: the list opened, a voice heard, downloaded or
             # removed, a downloaded voice's card, Get AI voices from the list
             "computer-voices-list", "computer-voice-hear", "computer-voice-download",

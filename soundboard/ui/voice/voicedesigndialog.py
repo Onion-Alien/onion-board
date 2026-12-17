@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QComboBox, QDialog, QFormLayout, QLineEdit, QVBoxLayout
 
+from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.online import aichat
 from soundboard.ui.kit import fit, modals, theme, worker
@@ -24,7 +25,7 @@ def _saved_key(service: str) -> str:
 class VoiceDesignDialog(QDialog):
     """Once it's accepted: `mix`, the effects ({type: settings}), and `summary`, what
     the service says it made."""
-    _made = Signal(object, str, str)
+    _made = Signal(object, str, str, str)
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -34,6 +35,7 @@ class VoiceDesignDialog(QDialog):
         self.mix: dict = {}
         self.summary = ""
         self._busy = False
+        self._pending_service = ""
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -117,6 +119,7 @@ class VoiceDesignDialog(QDialog):
             return
         service, key = self._service(), self.key.text().strip()
         description = self.description.text().strip()
+        self._pending_service = service
         self._busy = True
         self._status(_("Loading…"))
         self._sync()
@@ -127,18 +130,25 @@ class VoiceDesignDialog(QDialog):
                 aichat.remember_key(service, key)   # it worked: next time it's filled in
             except (OSError, ValueError):
                 pass
-            return mix, summary, ""
+            return mix, summary, "", ""
 
         worker.start(work, self._made, "voice-describe", owner=self,
-                     error=lambda e: ({}, "", str(e) if isinstance(e, aichat.AskError)
-                                      else _("Couldn't make that voice. Try describing "
-                                             "it another way.")))
+                     error=lambda e: (
+                         ({}, "", str(e), e.kind) if isinstance(e, aichat.AskError)
+                         else ({}, "", _("Couldn't make that voice. Try describing "
+                                         "it another way."), "error")))
 
-    def _finished(self, mix, summary, error):
+    def _finished(self, mix, summary, error, fail_kind=""):
         self._busy = False
         if error or not mix:
+            usage.used("voice-describe-failed")
+            kind = fail_kind if fail_kind in usage.VOICE_DESCRIBE_FAILS else "error"
+            usage.used(f"voice-describe-failed-{kind}")
             self._status(error, "error")
             self._sync()
             return
+        usage.used("voice-describe-made")
+        if self._pending_service in usage.AI_SERVICES:
+            usage.used(f"voice-describe-made-{self._pending_service}")
         self.mix, self.summary = mix, summary
         self.accept()
