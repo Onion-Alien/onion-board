@@ -334,7 +334,10 @@ class AppearancePage(Page):
                  "Meme": _("For when you want your soundboard to be a bit.")}
         themes, tv = self._card(_("Themes"), icon="palette")
         tv.setSpacing(6)
-        tv.addWidget(self._section(self._texture_card()))
+        # Leave room for the style hint to wrap to two lines in wider fonts.
+        texture = self._section(self._texture_card())
+        texture.setMinimumHeight(84)
+        tv.addWidget(texture)
         tv.addSpacing(14)
         from soundboard.ui.kit.panel import heading_row
         group_icons = {"Classic": "star", "Colourful": "palette", "Wild": "shuffle",
@@ -343,11 +346,14 @@ class AppearancePage(Page):
             head, title, _marks = heading_row(theme.group_name(group),
                                                group_icons.get(group, ""))
             title.setProperty("section_title", theme.group_name(group))
+            # Reserve a line across theme fonts. Longer translations can still wrap.
+            head.addStrut(24)
             tv.addLayout(head)
             if group in hints:
                 h = QLabel(hints[group])
                 h.setObjectName("hint")
                 h.setWordWrap(True)
+                h.setMinimumHeight(18)
                 tv.addWidget(h)
                 tv.addSpacing(10)   # (the cards sat right under it)
             cards = []
@@ -430,6 +436,7 @@ class AppearancePage(Page):
             assert title is not None
             title.hide()   # its title: the tab says it (search still reads it)
             b = QPushButton(name)
+            b.setMinimumHeight(32)
             b.setObjectName("voicetab")    # the same tabs as the voice changer's
             b.setCheckable(True)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
