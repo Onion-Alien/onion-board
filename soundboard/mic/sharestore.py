@@ -149,6 +149,17 @@ def remember(data: np.ndarray, rate: int, shares: dict) -> None:
             _timer.start()
 
 
+def retimed(path: Path, before: os.stat_result) -> None:
+    """A cache file's time was set (cachelimit.touch), its audio the same: the shares saved
+    for it as it was (`before`) still count, instead of being worked out again."""
+    folder, name = os.path.split(os.path.abspath(path))
+    with _lock:
+        row = _table(folder).get(name)
+    key = _key(str(path))
+    if row and key and row[:2] == [before.st_size, before.st_mtime_ns]:
+        _put(folder, name, [*key, *row[2:]])
+
+
 def save() -> None:
     """Write every folder's table, leaving out files that are gone."""
     global _timer

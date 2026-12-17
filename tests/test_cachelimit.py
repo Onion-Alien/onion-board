@@ -4,6 +4,7 @@ until pressed, and the least lately played renders are packed away past the cap.
 from __future__ import annotations
 
 import os
+import threading
 import time
 from types import SimpleNamespace
 
@@ -16,6 +17,7 @@ from soundboard import __version__
 from soundboard.audio import engine, soundfx
 from soundboard.audio.engine import SR
 from soundboard.control import winkeys
+from soundboard.mic import destination, sharestore
 from soundboard.sounds import cachelimit, library
 from soundboard.sounds.config import Config, SoundMeta
 from soundboard.ui.window import fitcontrol
@@ -223,3 +225,60 @@ def test_a_long_song_streams_and_never_sleeps(board, qapp):
         p.name == "s2.wave.npy" for p in library.CACHE_DIR.glob("s2.*npy"))
     board.cachectl.trim()
     assert "s2" in board.audio
+
+
+def _slow_shares(monkeypatch):
+    """destination.cut_shares (it reads all of a sound) held until the gate opens, as on a
+    busy drive. Returns (gate, calls)."""
+    gate, calls = threading.Event(), []
+
+    def slow(data, rate, *a, **k):
+        calls.append(len(data))
+        gate.wait(20)
+        return {80: 0.5}
+    monkeypatch.setattr(destination, "cut_shares", slow)
+    return gate, calls
+
+
+def test_a_pressed_sleeping_sound_starts_before_its_whole_file_is_read(board, qapp,
+                                                                       monkeypatch):
+    """Release RAM, then a press: a 17 s sound took 5 s to start, as its cut shares read
+    the whole file first. It starts without them, and has them by its next play."""
+    process_events(qapp, lambda: "s1" in board.audio)
+    board.cachectl.sleep_all()
+    monkeypatch.setattr(board.engine, "_shares", {})
+    monkeypatch.setattr(sharestore, "lookup", lambda data, rate: None)
+    gate, calls = _slow_shares(monkeypatch)
+    played = []
+    monkeypatch.setattr(board.engine, "play", lambda sid, data, *a, **k: played.append(
+        (sid, board.engine.cut_shares(sid, data))))   # (play asks for them too: no waiting)
+    try:
+        board.playctl.play("s1")
+        process_events(qapp, lambda: bool(played))
+        assert played == [("s1", {})] and not gate.is_set()
+    finally:
+        gate.set()
+    process_events(qapp, lambda: "s1" in board.engine._shares)
+    assert board.engine.cut_shares("s1", board.audio["s1"]) == {80: 0.5}
+    assert len(calls) == 1
+
+
+def test_waking_a_sound_keeps_its_saved_cut_shares(app_dir):
+    """touch() sets a render's time, and the saved shares went by that time: every wake
+    worked them out again."""
+    library.store_cached("x", np.full((SR * 12, 2), 1000, np.int16))
+    sharestore.remember(library.load_cached("x"), SR, {80: 0.25})
+    os_time = library.cache_path("x").stat().st_mtime_ns
+    time.sleep(0.02)
+    cachelimit.touch("x")
+    assert library.cache_path("x").stat().st_mtime_ns != os_time
+    assert sharestore.lookup(library.load_cached("x"), SR) == {80: 0.25}
+
+
+def test_touch_never_revives_the_shares_of_a_changed_file(app_dir):
+    library.store_cached("x", np.full((SR * 12, 2), 1000, np.int16))
+    sharestore.remember(library.load_cached("x"), SR, {80: 0.25})
+    p = library.cache_path("x")
+    os.utime(p, (1, 1))   # written again since
+    cachelimit.touch("x")
+    assert sharestore.lookup(library.load_cached("x"), SR) is None

@@ -71,10 +71,13 @@ def size() -> int:
 
 def touch(sid: str) -> None:
     """Mark a sound's cache as just used (its files' times): trim keeps it longest."""
+    from soundboard.mic import sharestore   # (it imports the audio side)
     now = time.time()
     for p in _files(sid):
         with contextlib.suppress(OSError):
+            before = p.stat()
             os.utime(p, (now, now))
+            sharestore.retimed(p, before)
 
 
 def usage(sids) -> dict[str, tuple[int, float]]:
