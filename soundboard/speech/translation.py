@@ -29,7 +29,7 @@ from pathlib import Path, PurePosixPath
 
 from soundboard.sounds import library
 from soundboard.online import net
-from soundboard.core import errors
+from soundboard.core import errors, updates
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -142,16 +142,14 @@ def download(info, on_progress: Callable[[int, int], object] = lambda done, tota
             if got != want.lower():
                 raise RuntimeError("the download didn't match its checksum, so it wasn't used")
             if model:
-                keep = _keep_voice(info)   # unpacking replaces the whole folder
-                try:
-                    _unpack(tmp, model_dir(info))
-                finally:
-                    _put_back(info, keep)
+                _unpack(tmp, model_dir(info))
             else:
                 tmp.replace(dest)
         except net.TooBig:
+            updates.report_failure("translation", "", "download", "size-limit")
             raise RuntimeError(_("the download is far bigger than it should be")) from None
         except OSError as e:
+            updates.report_failure("translation", "", "download", updates.failure_reason(e))
             raise RuntimeError(f"download failed: {errors.plain(e)}") from e
         finally:
             try:
@@ -160,23 +158,6 @@ def download(info, on_progress: Callable[[int, int], object] = lambda done, tota
                 pass            # a leftover .part is overwritten by the next try
         before += size
     log.info("translation %s ready", info.language)
-
-
-def _keep_voice(info) -> Path | None:
-    """The voice folder, moved aside while the model is unpacked over its folder."""
-    v = model_dir(info) / "voice"
-    if not v.is_dir():
-        return None
-    keep = base_dir() / f"{info.language}.voice"
-    shutil.rmtree(keep, ignore_errors=True)
-    v.rename(keep)
-    return keep
-
-
-def _put_back(info, keep: Path | None) -> None:
-    if keep is not None and keep.is_dir():
-        model_dir(info).mkdir(parents=True, exist_ok=True)
-        keep.rename(model_dir(info) / "voice")
 
 
 def _stop_if(cancelled: Callable[[], bool]) -> Callable[[], None]:
@@ -210,8 +191,13 @@ def _unpack(zip_path: Path, dest: Path) -> None:
                 got.add(out.relative_to(tmp).as_posix())
         if not {"model/model.bin", "sentencepiece.model"} <= got:
             raise RuntimeError("the download isn't a translation model")
-        shutil.rmtree(dest, ignore_errors=True)
-        tmp.rename(dest)
+        # Keep a complete, usable previous generation, including the optional voice.
+        voice = dest / "voice"
+        if not voice.is_dir():
+            voice = dest.with_name(dest.name + ".voice")
+        if voice.is_dir():
+            shutil.copytree(voice, tmp / "voice")
+        updates.swap_folder(tmp, dest)
     except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, NotImplementedError) as e:
         raise RuntimeError("the download isn't a translation model") from e
     finally:
@@ -224,6 +210,7 @@ def remove(info) -> None:
     d = model_dir(info)
     shutil.rmtree(d, ignore_errors=True)
     shutil.rmtree(d.with_name(d.name + ".new"), ignore_errors=True)
+    shutil.rmtree(d.with_name(d.name + ".bak"), ignore_errors=True)
     shutil.rmtree(base_dir() / f"{info.language}.voice", ignore_errors=True)
     try:
         (base_dir() / f"{info.language}.part").unlink(missing_ok=True)

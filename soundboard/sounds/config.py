@@ -594,6 +594,7 @@ class Config:
     update_check: bool = True
     update_checked: float = 0.0       # time.time() of the last check
     update_skip: str = ""             # a version the user said to skip
+    update_failure_history: dict = field(default_factory=dict)
     update_failure_target: str = ""
     update_failure_count: int = 0
     update_retry_after: float = 0.0

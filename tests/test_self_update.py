@@ -628,3 +628,15 @@ def test_answered_behind_the_loading_screen_the_add_ons_are_still_asked(window, 
     window.updctl.check_at_start()
     process_events(qapp, lambda: False, timeout=0.3)
     assert calls == []
+
+
+
+def test_cooldown_keeps_history_when_another_target_fails(window, monkeypatch):
+    monkeypatch.setattr(updates, "report_failure", lambda *args: None)
+    controller = window.updctl
+    controller._remember_failure("99.0.0", "download", "http-timeout")
+    controller._remember_failure("99.0.0", "launch", "process-locked")
+    assert controller._cooling_down("99.0.0")
+    controller._remember_failure("99.0.1", "download", "http-timeout")
+    assert not controller._cooling_down("99.0.1")
+    assert controller._cooling_down("99.0.0")

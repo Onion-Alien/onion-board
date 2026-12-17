@@ -67,6 +67,7 @@ KEEP = {"version", "sounds", "categories", "category", "category_hotkeys", "voic
         "screen",
         "setup_done", "use_mode", "update_checked", "update_pending", "update_skip",
         "update_failure_target", "update_failure_count", "update_retry_after",
+        "update_failure_history",
         "update_auto_tried",
         "stats_id", "stats_sent", "stats_heard", "stats_started", "stats_steps", "mic_first",
         "stats_installed", "stats_first_sent",

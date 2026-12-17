@@ -606,6 +606,18 @@ def fetch_addon(offer, asset: str, downloads: str, max_size: int, local_env: str
         return fetch(offer.url, offer.sha256, dest, (downloads,), max_size, "add-on",
                      offer.size, progress, cancelled, feature, resilient=True)
     except UpdateError as e:
+        if e.reason not in {"cancelled", "disabled"}:
+            component = {
+                "OnionWatch-module.zip": "onion-watch",
+                "AiVoices-module.zip": "ai-voices",
+                "OnionPocket-module.zip": "onion-pocket",
+                "PocketTts-module.zip": "pocket-tts",
+                "VoiceTrainer-module.zip": "voice-trainer",
+                "ClipVoices-module.zip": "clip-voices",
+            }.get(asset, "add-on")
+            version = offer.version if re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){1,3}",
+                                                    offer.version) else ""
+            report_failure(component, version, "download", e.reason)
         log.warning("add-on %s %s: download failed: %s", asset, offer.version, e)
         raise
 

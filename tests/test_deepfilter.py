@@ -88,7 +88,9 @@ def test_strong_is_a_saved_strength():
 def test_download_is_the_pinned_file_into_the_app_folder(app_dir, monkeypatch):
     got = {}
 
-    def fetch(url, sha, dest, trusted, max_size, what, size, progress, cancelled, feature):
+    def fetch(url, sha, dest, trusted, max_size, what, size, progress, cancelled, feature,
+              *, resilient):
+        assert resilient
         got.update(url=url, sha=sha, dest=dest, trusted=trusted, feature=feature)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(b"dll")

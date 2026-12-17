@@ -397,16 +397,27 @@ class UpdateControl(Controller):
         if installs is not None and hasattr(installs, "auto_get_voice"):
             installs.auto_get_voice()
 
-    def _cooling_down(self, version: str) -> bool:
+    def _failures_for(self, version: str) -> tuple[int, float]:
         cfg = self.mw.cfg
-        return cfg.update_failure_target == version and time.time() < cfg.update_retry_after
+        record = cfg.update_failure_history.get(version)
+        if (isinstance(record, list) and len(record) == 2 and type(record[0]) is int
+                and type(record[1]) in (int, float) and 0 <= record[0] <= 1000):
+            return record[0], record[1]
+        if cfg.update_failure_target == version:  # persisted by older builds
+            return cfg.update_failure_count, cfg.update_retry_after
+        return 0, 0.0
+
+    def _cooling_down(self, version: str) -> bool:
+        return time.time() < self._failures_for(version)[1]
 
     def _remember_failure(self, version: str, stage: str, reason: str) -> None:
         cfg = self.mw.cfg
-        if cfg.update_failure_target != version:
-            cfg.update_failure_target, cfg.update_failure_count = version, 0
-        cfg.update_failure_count += 1
-        cfg.update_retry_after = time.time() + updates.retry_delay(cfg.update_failure_count)
+        failures = min(1000, self._failures_for(version)[0] + 1)
+        history = cfg.update_failure_history
+        history.pop(version, None)
+        history[version] = [failures, time.time() + updates.retry_delay(failures)]
+        if len(history) > 8:
+            history.pop(next(iter(history)))
         cfg.save()
         updates.report_failure("board", version, stage, reason)
 
@@ -772,6 +783,7 @@ class UpdateControl(Controller):
             if not updates.finished(pending):
                 self._update_failed(pending)
                 return
+            mw.cfg.update_failure_history.pop(pending, None)
             if mw.cfg.update_failure_target == pending:
                 mw.cfg.update_failure_target = ""
                 mw.cfg.update_failure_count = 0
