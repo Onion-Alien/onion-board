@@ -347,7 +347,12 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     card.edit.setText("LongName" * 5)
     card._renamed()
     click("On an event")
-    QTest.qWait(80)
+    # The new sections settle over a few queued layout passes (21 px short until then):
+    # a fixed short wait could end first on a busy PC. A real clip never settles.
+    for _ in range(300):   # (up to 3 s)
+        if card.height() >= card.heightForWidth(card.width()):
+            break
+        QTest.qWait(10)
     assert card.height() >= card.heightForWidth(card.width())
 
 
