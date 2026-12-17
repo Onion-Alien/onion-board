@@ -24,7 +24,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLay
 
 from soundboard.addons import traineraddon
 from soundboard.addons import modules as mods
-from soundboard.core import applog, errors, updates
+from soundboard.core import applog, errors, updates, usage
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.speech import voicetrainer as vt
@@ -89,6 +89,7 @@ class TrainControl(QObject):
         self.job: vt.Job | None = None     # the one running
         self.run: vt.Run | None = None
         self._last_save = 0
+        self._last_err_kind = ""
         self._event.connect(self._on_event)
 
     def can_train(self) -> bool:
@@ -110,7 +111,10 @@ class TrainControl(QObject):
         gpu = self.gpu if isinstance(self.gpu, vt.Gpu) else None
         args = ["--train", str(job.data), str(job.out), "--steps", str(vt.STEPS),
                 "--batch", str(vt.batch_for(gpu))] + (["--resume"] if resume else [])
-        return self._start(job, "training", args)
+        ok = self._start(job, "training", args)
+        if ok:
+            usage.used("voice-train-resumed" if resume else "voice-train-started")
+        return ok
 
     def export(self, job: vt.Job) -> bool:
         if self.busy() or self.module is None or not job.can_resume():
@@ -122,6 +126,7 @@ class TrainControl(QObject):
     def _start(self, job: vt.Job, state: str, args: list[str]) -> bool:
         assert self.module is not None
         self.job = job
+        self._last_err_kind = ""
         job.state, job.error = state, ""
         if state == "training":
             job.started, job.started_step = 0.0, job.step
@@ -136,6 +141,8 @@ class TrainControl(QObject):
             self.run = None
             job.state, job.error = "failed", errors.plain(e)
             job.save()
+            usage.used("voice-train-failed")
+            usage.used("voice-train-failed-start")
             self.failed.emit(job.error)
             self.changed.emit()
             return False
@@ -162,9 +169,11 @@ class TrainControl(QObject):
                 job.save()
             self.changed.emit()
         elif t == "error":
-            log.warning("voice trainer: %s error %s: %s", job.id, ev.get("kind", ""),
+            kind = str(ev.get("kind", ""))
+            self._last_err_kind = kind
+            log.warning("voice trainer: %s error %s: %s", job.id, kind,
                         str(ev.get("text", ""))[:300])
-            job.error = self.error_words(str(ev.get("kind", "")), str(ev.get("text", "")))
+            job.error = self.error_words(kind, str(ev.get("text", "")))
         elif t == "exported":
             voice = vt.add_voice(job, job.model, int(ev.get("pitch_hz", 150) or 150))
             log.info("voice trainer: %s exported, voice %s", job.id,
@@ -207,11 +216,18 @@ class TrainControl(QObject):
         log.info("voice trainer: %s %s ended (exit code %s, stopped %s): now %s", was, job.id,
                  code, stopped, job.state)
         if job.state == "failed" or (was == "exporting" and job.state != "done"):
+            usage.used("voice-train-failed")
+            kind = "export" if was == "exporting" else (
+                self._last_err_kind if self._last_err_kind in usage.VOICE_TRAIN_FAILS else "other")
+            usage.used(f"voice-train-failed-{kind}")
             self.failed.emit(job.error or _("Something went wrong."))
+        elif was == "training" and stopped:
+            usage.used("voice-train-stopped")
         self.changed.emit()
         if job.state == "trained" and was == "training":
             self.export(job)                     # straight on: make it into a voice
         elif job.state == "done":
+            usage.used("voice-train-made")
             job.tidy()
             self.voice_made.emit(job.voice_id)
 
@@ -403,6 +419,7 @@ class TrainSection(SourceSection):
     # ------------------------------------------------------------ actions
     def open_wizard(self, job: vt.Job | None):
         from soundboard.ui.voice.trainvoicewizard import TrainVoiceDialog
+        usage.used("voice-train-opened")
         if self.wizard is not None:
             try:
                 self.wizard.close()

@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from soundboard.audio.shuffle import ShuffleBag
-from soundboard.core import tips
+from soundboard.core import tips, usage
 from soundboard.sounds.tags import split_tag, sub_tag
 from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
 
@@ -287,6 +287,11 @@ class Runner(QObject):
         self._pause(a)
         self.timer.start()
         log.info("autoplay started (%s)", a.when)
+        usage.used("autoplay-started")
+        if a.when in usage.AUTOPLAY_WHEN:
+            usage.used(f"autoplay-when-{a.when}")
+        if a.when == "event" and a.event in usage.AUTOPLAY_EVENTS:
+            usage.used(f"autoplay-event-{a.event}")
         self.changed.emit()
 
     def stop(self, a: Autoplay):
@@ -326,6 +331,7 @@ class Runner(QObject):
             self._pause(a)
 
     def next_now(self, a: Autoplay):
+        usage.used("autoplay-next")
         self._hush(a)
         self._fire(a)
         self.changed.emit()
@@ -339,6 +345,7 @@ class Runner(QObject):
         pool = self._playable(a)
         if not pool:
             self.stop(a)
+            usage.used("autoplay-stopped-error")
             self.note.emit(f"“{a.name}” stopped: there are no sounds it can play.")
             return
         if a.order == "shuffle":
@@ -358,6 +365,7 @@ class Runner(QObject):
                                         volume=a.rules.get("volume", 100) / 100)
         if got == "playing":
             a.heard, a.failed = True, 0
+            usage.used("autoplay-played")
         elif got == "making":
             a.until = time.monotonic() + MAKE_S
             a.heard = None
@@ -456,6 +464,7 @@ class Runner(QObject):
                 moved = True
                 if a.failed >= FAILS:
                     self.stop(a)
+                    usage.used("autoplay-stopped-error")
                     self.note.emit(f"“{a.name}” stopped: its sounds can't play. Is a sound "
                                    "device picked in Setup?")
                     continue

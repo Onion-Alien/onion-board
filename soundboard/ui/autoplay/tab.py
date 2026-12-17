@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QBoxLayout, QComboBox, QFrame, QHBoxLayout, QLabe
                                QPushButton, QScrollArea, QSizePolicy, QSpinBox,
                                QVBoxLayout, QWidget)
 
+from soundboard.core import usage
 from soundboard.i18n import _, current
 from soundboard.sounds.tags import split_tag, sub_tag
 from soundboard.ui.autoplay import model
@@ -1018,6 +1019,9 @@ class AutoplayTab(QWidget):
         a = model.preset(key)
         a.name = next((title for k, _icon, title, _tip in presets() if k == key),
                       _("New autoplay"))
+        usage.used("autoplay-created")
+        if key in usage.AUTOPLAY_PRESETS:
+            usage.used(f"autoplay-preset-{key}")
         self.add(a)
         return a
 
@@ -1048,6 +1052,7 @@ class AutoplayTab(QWidget):
         card.open(on)
 
     def duplicate(self, a):
+        usage.used("autoplay-duplicated")
         self.add(self.run.copy(a), at=self.run.items.index(a) + 1)
 
     def delete(self, a):

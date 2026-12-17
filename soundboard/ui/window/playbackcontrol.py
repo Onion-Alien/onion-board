@@ -138,6 +138,8 @@ class PlaybackControl(Controller):
         mw = self.mw
         if on != mw.cfg.overlap_sounds:
             mw.set_option("overlap_sounds", on)
+            if on:
+                usage.used("overlap-sounds")
         b = getattr(mw, "btn_overlap", None)
         if b is not None and b.isChecked() != on:
             b.setChecked(on)

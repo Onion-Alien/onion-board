@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPushButton,
                                QSizePolicy, QVBoxLayout, QWidget)
 
+from soundboard.core import usage
 from soundboard.core.trash import ago
 from soundboard.i18n import _
 from soundboard.online import store
@@ -121,6 +122,7 @@ class Submissions(QDialog):
 
     def __init__(self, install: str, parent=None):
         super().__init__(parent)
+        usage.used("store-submissions-opened")
         self.install = install
         self.offset = 0
         self.setWindowTitle(_("My submissions"))

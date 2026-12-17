@@ -14,6 +14,7 @@ from PySide6.QtCore import Qt, QUrl, Signal
 from PySide6.QtMultimedia import QMediaPlayer
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from soundboard.core import usage
 from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
@@ -55,6 +56,7 @@ class VideoWindow(QWidget):
             self.player.pause()   # shows the first frame until the sound plays
         self.setWindowTitle(_("{name}: video", name=name))
         if not self.isVisible():
+            usage.used("video-window-opened")
             self.show()
         self.raise_()
         self.activateWindow()

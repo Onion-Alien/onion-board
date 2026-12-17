@@ -295,6 +295,7 @@ class MicControl(Controller):
                 "on or unmute it."), None)
         elif state == "ok" and directmic.clownfish(mw.cfg.mic_device):
             # another app's effect on the same mic. Only "can": it may work with both
+            said = "mic-clownfish"
             look = ("ok", "check", _("Your sounds go into your mic"), _("Connected"), _(
                 "<b>Clownfish Voice Changer</b> is on this mic too. It can stop others from "
                 "hearing your sounds. If they can't hear them, uninstall Clownfish."), None)
@@ -309,6 +310,7 @@ class MicControl(Controller):
         elif sac:
             # Smart App Control blocks the effect's file (it isn't signed): a repair only
             # puts the same kind of file back, so the card's one button is the cable
+            said = "mic-sac-blocked"
             look = ("error", "warn", _("Smart App Control blocks it"), _("Not working"),
                     needed(directmic.smart_app_blocks()), _("Use the cable"))
         else:   # set up, but Windows isn't running it or it won't open: the step says why
@@ -316,7 +318,7 @@ class MicControl(Controller):
                     _("Not running") if state == "unrouted" and e.main_stream is not None
                     else _("Can't reach it"), _("Not working"), needed(step),
                     _("Repair (one click)"))
-        for k in ("mic-unplugged", "mic-silent"):   # once each time it's said, not a refresh
+        for k in ("mic-unplugged", "mic-silent", "mic-clownfish", "mic-sac-blocked"):
             usage.shown(k, said == k)
         tone, icon, headline, pill, reason, button = look
         self._set_status(tone, icon, headline)

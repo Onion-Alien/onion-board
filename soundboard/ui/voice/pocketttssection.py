@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout,
 
 from soundboard.addons import modules as mods
 from soundboard.addons import pockettts
-from soundboard.core import applog, errors, updates
+from soundboard.core import applog, errors, updates, usage
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.speech import pocketttsvoices as clips
@@ -174,10 +174,12 @@ class MakeVoiceDialog(QDialog):
         for w in (self.b_pick, self.name, self.owned, self.b_cancel):
             w.setEnabled(True)
         if voice is None:
+            usage.used("pocket-tts-make-failed")
             self.err.setText(err[:1].upper() + err[1:] if err else _("That didn't work."))
             self.err.show()
             self._update()
             return
+        usage.used("pocket-tts-made")
         self.voice = voice
         self.accept()
 
@@ -320,10 +322,15 @@ class ClipVoicesSection(SourceSection):
                 b.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
                 b.customContextMenuRequested.connect(
                     lambda pos, b=b, v=v: self._menu(b, v, pos))
-                b.clicked.connect(lambda on, i=v.id: self.switched.emit(i, on))
+                b.clicked.connect(lambda on, i=v.id: self._pick_card(i, on))
                 self._tiles[v.id] = b
         self._place()
         self.sync(self.current)
+
+    def _pick_card(self, vid: str, on: bool):
+        if on:
+            usage.used("pocket-tts-card")
+        self.switched.emit(vid, on)
 
     def _place(self):
         g = self._grid
@@ -376,6 +383,7 @@ class ClipVoicesSection(SourceSection):
         m.popup(b.mapToGlobal(pos))
 
     def hear(self, v: clips.ClipVoice):
+        usage.used("pocket-tts-hear")
         self.lbl_sample.setText(_("Making a sample of {name}…", name=v.name))
         self.lbl_sample.show()
 
@@ -406,6 +414,7 @@ class ClipVoicesSection(SourceSection):
             busy.toast(self.window(), html.escape(_("Couldn't remove it: {error}",
                                                     error=errors.plain(e))), "error")
             return
+        usage.used("pocket-tts-removed")
         self.refresh()
         self.voices_changed.emit()
 

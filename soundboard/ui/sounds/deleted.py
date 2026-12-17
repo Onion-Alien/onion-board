@@ -12,7 +12,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QListWidgetItem, QPushButton,
                                QStyle, QStyledItemDelegate, QStyleOptionViewItem, QVBoxLayout)
 
-from soundboard.core import achievements, trash
+from soundboard.core import achievements, trash, usage
 from soundboard.ui.bun import bunacts
 from soundboard.ui.kit import busy, fit, theme, toast, worker
 from soundboard.ui.kit.modalframe import MASCOT, ModalFrame
@@ -101,6 +101,7 @@ class DeletedDialog(QDialog):
                  parent=None, source: Source = trash,
                  restore_many: Callable[[list[trash.Item]], list[trash.Item]] | None = None):
         super().__init__(parent)
+        usage.used("deleted-opened")
         fit.watch(self)
         self.kind, self.what, self.restore, self.source = kind, what, restore, source
         self.restore_many = restore_many
@@ -220,6 +221,7 @@ class DeletedDialog(QDialog):
 
     def _brought_back(self, back: int, failed: list[str]):
         if back:
+            usage.used("deleted-restored")
             achievements.bump("restored", back)
             self.bun.play(bunacts.BRING_BACK)
         self.fill()
@@ -250,5 +252,6 @@ class DeletedDialog(QDialog):
         self._forgotten()
 
     def _forgotten(self):
+        usage.used("deleted-purged")
         self.bun.play(bunacts.BYE)
         self.fill()

@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QProgressBar,
                                QPushButton, QTableWidget, QTableWidgetItem, QWidget)
 
+from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.sounds import movejobs, paths, relocate
 from soundboard.sounds.config import SoundMeta
@@ -77,11 +78,13 @@ class MoveControl(Controller):
             self.mw.toast(_("Your sounds are already where these settings put them."), "ok")
             return
         log.info("moving %d sound file(s) to match the Sounds folder choices", len(job.items))
+        usage.used("storage-sorted")
         self.mover.add(job)
         self.show_window()
 
     def move_folder(self, new: Path) -> None:
         """Settings > Storage > Move to another folder… (relocate.check said yes)."""
+        usage.used("storage-library-moved")
         job = movejobs.plan_folder(self.metas(), new)
         if not job.items:   # nothing to take along: only where new sounds go changes
             old = paths.SOUNDS_DIR
@@ -99,6 +102,7 @@ class MoveControl(Controller):
 
     def undo(self, job_id: str) -> None:
         if self.mover.undo(job_id) is not None:
+            usage.used("storage-move-undone")
             log.info("undoing a sound move")
             self.show_window()
 
