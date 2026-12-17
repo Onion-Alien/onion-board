@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from soundboard.core import updates
+from soundboard import voicefx
 from soundboard.voicefx import cleanmic, deepfilter
 from test_cleanmic import FakeCleaner, Holder, _db, _make, _noisy
 from test_voicepanel import FakeEngine
@@ -326,9 +327,85 @@ def test_clip_is_lined_up_with_the_recording(fake_plugin, monkeypatch):
 
 
 # ---------------------------------------------------------------- the Cleaner
-@real_rnnoise
-def test_cleaner_uses_strong_once_its_running(fake_plugin):
+def _strong_now(monkeypatch):
+    """A Cleaner on Strong that starts it at its first block."""
+    monkeypatch.setattr(cleanmic, "STRONG_AFTER_S", 0.0)
     c = cleanmic.Cleaner(48000, "strong")
+    c.process(np.zeros(480, np.float32))
+    return c
+
+
+@pytest.fixture
+def streams(monkeypatch):
+    """Strong's streams started (none of them ever ready)."""
+    made = []
+
+    class Stream:
+        ready, error = False, ""
+
+        def __init__(self):
+            made.append(self)
+
+        def feed(self, x):
+            return None
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(deepfilter, "Stream", Stream)
+    return made
+
+
+@real_rnnoise
+def test_strong_isnt_loaded_for_the_moment_before_the_pump_cleans(streams):
+    """The app's start: Python cleans the first blocks, then the native mic pump does with
+    a model of its own. The one loaded here for those blocks stayed for the run (~40 MB)."""
+    ch = voicefx.VoiceChain()
+    ch.set_clean(True, "strong")
+    x = np.zeros((480, 2), np.float32)
+    for _ in range(150):                       # 1.5 s
+        ch.process(x, 48000)
+    ch.set_clean(True, "strong", {"volume": 90})   # (the card says its settings again)
+    ch.process(x, 48000)
+    assert ch.cleaner.strength == "strong" and streams == []
+
+
+@real_rnnoise
+def test_strong_is_loaded_once_python_keeps_cleaning(streams):
+    c = cleanmic.Cleaner(48000, "strong")
+    try:
+        x = np.zeros(480, np.float32)
+        for _ in range(299):
+            c.process(x)
+        assert streams == []
+        for _ in range(50):
+            c.process(x)
+        assert len(streams) == 1
+        c.set_strength("normal")
+        assert c.wants_deep("strong")          # picked again: at once, no new wait
+    finally:
+        c.close()
+
+
+@real_rnnoise
+def test_short_turns_of_cleaning_dont_add_up_to_loading_strong(streams, monkeypatch):
+    now = [100.0]
+    monkeypatch.setattr(cleanmic, "time", types.SimpleNamespace(monotonic=lambda: now[0]))
+    c = cleanmic.Cleaner(48000, "strong")
+    try:
+        for _ in range(10):                    # a new voice picked now and then
+            for _ in range(100):
+                c.process(np.zeros(480, np.float32))
+                now[0] += 0.01
+            now[0] += 60.0
+        assert streams == []
+    finally:
+        c.close()
+
+
+@real_rnnoise
+def test_cleaner_uses_strong_once_its_running(fake_plugin, monkeypatch):
+    c = _strong_now(monkeypatch)
     try:
         _ready(c._deep)
         # a tone, not a flat level: the rumble filter after it takes a flat one out
@@ -351,6 +428,7 @@ def test_cleaner_falls_back_to_normal_when_strong_cant_run(monkeypatch):
     def no(use):
         raise RuntimeError("Strong isn't downloaded")
     monkeypatch.setattr(deepfilter, "plugin", no)
+    monkeypatch.setattr(cleanmic, "STRONG_AFTER_S", 0.0)
     c = cleanmic.Cleaner(48000, "strong")
     try:
         m = _noisy()
@@ -368,12 +446,12 @@ def test_cleaner_falls_back_to_normal_when_strong_cant_run(monkeypatch):
 
 @real_rnnoise
 @real_dll
-def test_the_real_plugin_takes_the_noise_out(app_dir):
+def test_the_real_plugin_takes_the_noise_out(app_dir, monkeypatch):
     deepfilter.folder().mkdir(parents=True)
     shutil.copy(REAL_DLL, deepfilter.path())
     m = _noisy(seconds=3.0)
     noise = (0.03 * np.random.default_rng(1).standard_normal(48000)).astype(np.float32)
-    c = cleanmic.Cleaner(48000, "strong")
+    c = _strong_now(monkeypatch)
     try:
         _ready(c._deep, 10)
         out = []

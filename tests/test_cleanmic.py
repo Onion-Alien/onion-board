@@ -591,6 +591,9 @@ def test_cleaner_takes_a_strong_stream_made_ahead():
     c = cleanmic.Cleaner(48000, "normal")
     try:
         s, spare = Stream(), Stream()
+        assert not c.wants_deep("strong")       # it hasn't cleaned long enough yet
+        for _ in range(301):
+            c.process(np.zeros(480, np.float32))
         assert c.wants_deep("strong") and not c.wants_deep("normal")
         c.set_strength("strong", s)
         assert c._deep is s and not c.wants_deep("strong")
