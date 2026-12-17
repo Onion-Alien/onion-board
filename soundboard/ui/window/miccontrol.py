@@ -293,6 +293,11 @@ class MicControl(Controller):
                 "Your mic sends no sound right now (switched off, muted or no mic plugged "
                 "in), so others hear only your sounds. Want them to hear you too? Turn it "
                 "on or unmute it."), None)
+        elif state == "ok" and directmic.clownfish(mw.cfg.mic_device):
+            # another app's effect on the same mic. Only "can": it may work with both
+            look = ("ok", "check", _("Your sounds go into your mic"), _("Connected"), _(
+                "<b>Clownfish Voice Changer</b> is on this mic too. It can stop others from "
+                "hearing your sounds. If they can't hear them, uninstall Clownfish."), None)
         elif state == "ok":
             look = ("ok", "check", _("Your sounds go into your mic"), _("Connected"), "", None)
         elif no_sound:
@@ -801,7 +806,8 @@ class MicControl(Controller):
              self._direct_not_running(), bool(e.direct_apps()),
              time.monotonic() < mw._settle_until and e.effect_alive(),   # "starting…" ends
              self._mic_sends_nothing(), self.mic_unplugged(), self.mic_no_sound(),
-             directmic.sound_only(mw.cfg.mic_device))
+             directmic.sound_only(mw.cfg.mic_device),
+             directmic.clownfish(mw.cfg.mic_device))
         return h
 
     def mic_unplugged(self) -> bool:

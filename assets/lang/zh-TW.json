@@ -5804,5 +5804,6 @@
   "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "按鈕和快速鍵都適用。在「編輯音效」裡設為重疊或排隊的音效維持不變。",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "要刪除「{name}」的來源嗎？\n\n它的連結、頻道和其他詳細資料都會被刪除，音效檔裡的也會刪除。音效會保留。",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "儲存每次下載的連結、頻道、上傳日期、長度和觀看次數（來自下載本身，不會額外取得任何內容），也會存到音效檔裡：你把檔案傳給誰，誰就看得到。在音效上按右鍵即可開啟或複製連結。關閉後：新的下載不再儲存這些內容，選單也會隱藏；已儲存的內容會保留。",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "資訊仍在「{name}」裡：無法變更它的檔案。請關閉正在使用它的程式，然後再試一次。"
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "資訊仍在「{name}」裡：無法變更它的檔案。請關閉正在使用它的程式，然後再試一次。",
+  "<b>Clownfish Voice Changer</b> is on this mic too. It can stop others from hearing your sounds. If they can't hear them, uninstall Clownfish.": "這個麥克風上還有 <b>Clownfish Voice Changer</b>。它可能會讓別人聽不到你的音效。如果別人聽不到，請解除安裝 Clownfish。"
 }

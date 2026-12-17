@@ -5804,5 +5804,6 @@
   "For pads and hotkeys. Sounds set to Overlap or Queue in Edit sound keep doing that.": "パッドとホットキーで使えます。「サウンドを編集」で「重ねる」や「キュー」にしたサウンドはそのままです。",
   "Delete where “{name}” came from?\n\nIts link, channel and other details are deleted, from the sound file too. The sound stays.": "「{name}」の入手元を削除しますか？\n\nリンク、チャンネルなどの詳細が、サウンドファイルの中からも削除されます。サウンドは残ります。",
   "Keeps each download's link, channel, upload date, length and views (from the download itself, nothing extra is fetched), inside the sound file too: anyone you send the file to can see them. Right-click the sound to open or copy the link. Off: new downloads keep none of it and the menu hides it; what's already saved stays.": "ダウンロードごとのリンク、チャンネル、投稿日、長さ、再生回数を保存します（ダウンロード自体から取得し、追加では何も取りに行きません）。サウンドファイルの中にも保存するので、ファイルを送った相手にも見えます。サウンドを右クリックするとリンクを開いたりコピーしたりできます。オフ：新しいダウンロードは何も保存せず、メニューにも表示されません。保存済みのものは残ります。",
-  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "「{name}」に情報が残っています。ファイルを変更できませんでした。使用中のプログラムを閉じて、もう一度お試しください。"
+  "The info is still in “{name}”: its file couldn't be changed. Close any program that uses it and try again.": "「{name}」に情報が残っています。ファイルを変更できませんでした。使用中のプログラムを閉じて、もう一度お試しください。",
+  "<b>Clownfish Voice Changer</b> is on this mic too. It can stop others from hearing your sounds. If they can't hear them, uninstall Clownfish.": "このマイクには <b>Clownfish Voice Changer</b> も入っています。そのせいで、ほかの人にサウンドが聞こえなくなることがあります。聞こえないときは、Clownfish をアンインストールしてください。"
 }
