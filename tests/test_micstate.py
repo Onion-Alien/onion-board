@@ -79,3 +79,30 @@ def test_sounds_go_to_the_mic_after_the_headset_got_a_new_endpoint(monkeypatch):
     route = SimpleNamespace(mw=SimpleNamespace(cfg=cfg), _spare_cable_out=lambda: None)
     assert RouteControl._main_name(route) == directmic.DEVICE
     micstate.forget_status()
+
+
+@pytest.mark.parametrize("slots, original, there", [
+    ({}, None, False),
+    ({"fx,13": [micstate.CLSID], "fx,15": ["{X}"]}, "{X}", False),
+    ({"fx,14": ["{X}", micstate.CLOWNFISH]}, None, True),         # in a driver's effect list
+    ({"fx,2": micstate.CLOWNFISH.lower()}, None, True),           # alone in an old-style slot
+    ({"fx,5": micstate.CLSID, "fx,6": b"\x01"}, micstate.CLOWNFISH, True)])   # this one runs it
+def test_clownfish_is_found_on_the_mic(monkeypatch, slots, original, there):
+    """Clownfish Voice Changer's effect on a mic this one is on: noted with its status.
+    On a mic this one isn't on, it's nobody's business."""
+    monkeypatch.setattr(micstate, "_fx_values", lambda guid: slots)
+    monkeypatch.setattr(micstate.winreg, "OpenKey", lambda root, path: _Key(original))
+    monkeypatch.setattr(micstate, "_value", lambda k, name: k.value)
+    monkeypatch.setattr(micstate, "endpoint_for", lambda name: NEW)
+    monkeypatch.setattr(micstate, "_state", lambda guid, on: "ready")
+    monkeypatch.setattr(micstate, "installed_on", lambda: [NEW])
+    micstate.forget_status()
+    micstate.status("My mic")
+    assert micstate.clownfish("My mic") is there
+    assert not micstate.clownfish("Another mic") and not micstate.clownfish(None)
+    monkeypatch.setattr(micstate, "installed_on", lambda: [])
+    micstate.forget_status()
+    assert not micstate.clownfish("My mic")
+    micstate.status("My mic")
+    assert not micstate.clownfish("My mic")
+    micstate.forget_status()

@@ -5941,6 +5941,30 @@ def test_a_bluetooth_headset_on_for_sound_only_says_its_mic_is_off(window, monke
     assert not w.micctl.mic_unplugged()
 
 
+def test_the_card_names_clownfish_while_its_on_the_mic_too(window, monkeypatch):  # noqa: F811
+    """Others couldn't hear the sounds and nothing said why: Clownfish Voice Changer was on
+    the same mic. The card stays green (it may work with both), names it, asks for no click,
+    and the note goes when Clownfish does."""
+    w = window
+    _routes(w, monkeypatch, "ready")
+    w.cfg.mic_device = "My mic"
+    monkeypatch.setattr(w.engine, "main_stream", object())
+    monkeypatch.setattr(w.micctl, "_direct_not_running", lambda: False)
+    monkeypatch.setattr(type(w.engine), "effect_alive", lambda self: True)
+    there = [False]
+    monkeypatch.setattr(dm, "clownfish", lambda name: there[0])
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Your sounds go into your mic" and w.mic_reason.text() == ""
+    there[0] = True
+    assert w.micctl._direct_health() != w._direct_shown   # (so the next tick redraws it)
+    w.statusctl._update_flow()
+    assert w.mic_line.text() == "Your sounds go into your mic"
+    assert "Clownfish Voice Changer" in w.mic_reason.text() and w.btn_install.isHidden()
+    there[0] = False
+    w.statusctl._update_flow()
+    assert w.mic_reason.text() == ""
+
+
 def test_the_fix_never_asks_windows_by_itself(monkeypatch):
     """The app's own fix goes through the helper only: no helper answer, no prompt."""
     monkeypatch.setattr(dm, "endpoint_for", lambda name: "{G}")
