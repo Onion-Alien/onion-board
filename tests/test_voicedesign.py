@@ -350,3 +350,70 @@ def test_describe_a_voice_is_a_card_after_make_your_own(  # noqa: F811
     monkeypatch.setattr("soundboard.online.net.offline", lambda: True)
     fx._place_tiles()
     assert not t.isVisibleTo(fx)
+
+
+def test_usage_counts_open_success_and_failures(  # noqa: F811
+        voice_panel_fixture, monkeypatch, qapp):  # noqa: F811
+    """Describe a voice counts opens, successes (with service id) and failures (with kind),
+    using only fixed names from usage.FEATURES."""
+    from soundboard.core import usage
+    from soundboard.online import net
+    from soundboard.ui.kit import worker
+
+    assert set(usage.AI_SERVICES) == {s.id for s in aichat.SERVICES}
+    seen = []
+    monkeypatch.setattr(usage, "used", lambda name: (assert_known(name), seen.append(name)))
+    monkeypatch.setattr(aichat, "read_key", lambda _s: "")
+    monkeypatch.setattr(aichat, "remember_key", lambda _s, _k: None)
+    monkeypatch.setattr(worker, "_spawn",
+                        lambda target, args, kwargs, name: target(*args, **kwargs))
+
+    def assert_known(name):
+        assert name in usage.FEATURES, f"{name!r} is not in usage.FEATURES"
+
+    voice_panel, _engine = voice_panel_fixture
+    voice_panel._create_voice()
+    qapp.processEvents()
+    assert "voice-describe-opened" in seen
+    for d in voice_panel.findChildren(VoiceDesignDialog):
+        d.reject()
+    qapp.processEvents()
+
+    # Success logs voice-describe-made and the service name
+    seen.clear()
+    fake_service(monkeypatch)
+    d = VoiceDesignDialog(voice_panel)
+    d.service.setCurrentIndex(d.service.findData("gemini"))
+    d.key.setText(KEY)
+    d.description.setText("a pirate")
+    d._make()
+    qapp.processEvents()
+    assert seen == ["voice-describe-made", "voice-describe-made-gemini"]
+
+    # Failures log voice-describe-failed and the failure kind
+    cases = [
+        ("auth", lambda: fake_service(monkeypatch, fail=401)),
+        ("429", lambda: fake_service(monkeypatch, fail=429)),
+        ("5xx", lambda: fake_service(monkeypatch, fail=503)),
+        ("http", lambda: fake_service(monkeypatch, fail=400)),
+        ("bad-reply", lambda: fake_service(monkeypatch, answer='{"effects": []}')),
+        ("network", lambda: monkeypatch.setattr(
+            aichat.net, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("down")))),
+        ("offline", lambda: monkeypatch.setattr(
+            aichat.net, "urlopen",
+            lambda *a, **k: (_ for _ in ()).throw(net.FeatureOff("offline")))),
+        ("error", lambda: monkeypatch.setattr(
+            describe, "make", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))),
+    ]
+    for expected_kind, setup in cases:
+        seen.clear()
+        setup()
+        d = VoiceDesignDialog(voice_panel)
+        d.key.setText(KEY)
+        d.description.setText("a pirate")
+        d._make()
+        qapp.processEvents()
+        assert seen == ["voice-describe-failed", f"voice-describe-failed-{expected_kind}"], \
+            f"case {expected_kind}: got {seen}"
+        d.reject()
+        qapp.processEvents()

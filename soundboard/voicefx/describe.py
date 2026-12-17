@@ -139,5 +139,5 @@ def make(description: str, service: str, key: str) -> tuple[dict, str]:
     mix = read(answer, effects)
     if not mix:
         raise aichat.AskError(_("Couldn't make that voice. Try describing it "
-                                "another way."))
+                                "another way."), kind="bad-reply")
     return mix, summary(answer)
