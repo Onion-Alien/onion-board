@@ -611,7 +611,6 @@ def ui_scale_startup(app_dir: Path) -> int:
 LOAD_WAIT_S = 3.0    # longest the loading screen waits for the sounds (a big first load)
 PAINT_WAIT_S = 0.5   # ...and for Windows to put the window on screen for its first paint
 LITE_HINT_MS = 40_000     # a slower PC is told about lite mode this long after start
-TRAY_PRELOAD_MS = 20_000   # started into the tray: Settings and Edit sound built after this
 
 
 def wait_for_sounds(app, w, cap_s: float = LOAD_WAIT_S):
@@ -619,15 +618,13 @@ def wait_for_sounds(app, w, cap_s: float = LOAD_WAIT_S):
     screen: ~0.4 s for 50 sounds that otherwise ran right after the window showed,
     sharing Python with the first paint and the first clicks. Events are handled
     meanwhile, so each pad gets its sound as it loads. A big library shows the window
-    after `cap_s` and loads the rest as before. The first opens get ready meanwhile, a
-    step at a time (SettingsControl.warm_first_opens)."""
+    after `cap_s` and loads the rest as before."""
     import time
     loader = getattr(w.soundctl, "_load_thread", None)
     end = time.monotonic() + cap_s
     while loader is not None and loader.is_alive() and time.monotonic() < end:
         app.processEvents()
-        if not w.setctl.warm_first_opens(early=True):
-            loader.join(0.01)   # (not a busy loop: the loader gets Python meanwhile)
+        loader.join(0.01)   # (not a busy loop: the loader gets Python meanwhile)
     app.processEvents()   # the last sounds' results
 
 
@@ -896,12 +893,7 @@ def main():
     if TRAY_ARG not in sys.argv and not updating:   # Bun is up: the sounds load behind it
         at = _time.monotonic()
         wait_for_sounds(app, w)
-        took["sounds_s"], at = _time.monotonic() - at, _time.monotonic()
-        w.setctl.preload_dialogs(warm_pages=False)   # Audio and Edit sound, behind it too
-        took["preload_s"] = _time.monotonic() - at
-    elif not updating:   # started with Windows into the tray: no loading screen to hide
-        from PySide6.QtCore import QTimer   # them behind, so a while after sign-in
-        QTimer.singleShot(TRAY_PRELOAD_MS, lambda: w.setctl.preload_dialogs(warm_pages=False))
+        took["sounds_s"] = _time.monotonic() - at
     at = _time.monotonic()
     if show and not w.bunctl.start_as_bun():   # quit as Bun last time: Bun, not the window
         # still on the loading screen, or gone on to another window while it loaded?
@@ -918,16 +910,11 @@ def main():
             stay_behind(w)
         if TRAY_ARG not in sys.argv:
             first_paint(app, w)
-            w.setctl.warm_settings()
-            w.setctl.warm_triggers()
-            w.setctl.warm_first_opens()   # the rest of Edit voice, Radio...: hidden
         if to_front:
             bring_to_front(w)   # the splash never takes the focus: take it now
     linecache.clearcache()   # (what was imported since)
     splash.close(goodbye=bool(show))   # Bun waves as the window comes up
-    took["shown_s"] = _time.monotonic() - at   # first paint and the warm-ups
-    # Secondary Settings pages build lazily on click (~20-40 ms each) instead of staying
-    # resident in RAM from launch (Audio is already warm via preload_dialogs).
+    took["shown_s"] = _time.monotonic() - at
     stalled, stall = bootmark.stop_stall()
     usage.ready(bool(show), updating, **took)   # how long the start took, for the usage count
     log.info("start: %.1f s (%s)", usageevents.since_start(),

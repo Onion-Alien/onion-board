@@ -366,7 +366,15 @@ class UpdateControl(Controller):
             mw.pocket_offer = None   # the Pocket tab: nothing to offer once it's in
             netlog.cause(autoupdate.FEATURE, "Installing a newer Onion Pocket by itself")
             worker.start(lambda: autoupdate.install_pocket(offer), name="onion-pocket-auto")
+        from soundboard.ui.window.taboff import VoiceLoading, require_voice
         voice = getattr(mw, "voice", None)
+        if isinstance(voice, VoiceLoading):
+            from soundboard.addons import modules
+            from soundboard.speech import translation
+            if (found.ai is not None or found.trainer is not None
+                    or any(m.kind == "translation" and m.voice and translation.is_downloaded(m)
+                           and not translation.voice_ready(m) for m in modules.discover())):
+                voice = require_voice(mw)
         ai = getattr(voice, "ai", None)
         if found.ai is not None and ai is not None and hasattr(ai, "auto_update"):
             netlog.cause(autoupdate.FEATURE, "Installing a newer AI voices add-on by itself")

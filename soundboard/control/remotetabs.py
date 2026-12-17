@@ -31,8 +31,8 @@ def voice_names(mw: MainWindow) -> list[str]:
 
 def _voice_tab(mw: MainWindow):
     """The Voice tab, for a caller that checked mw.tabctl.tab_on("voice")."""
-    from soundboard.ui.window.taboff import VoiceOff
-    voice = mw.voice
+    from soundboard.ui.window.taboff import VoiceOff, require_voice
+    voice = require_voice(mw)
     assert not isinstance(voice, VoiceOff)   # switched on: the real tab
     return voice
 

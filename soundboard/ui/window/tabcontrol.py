@@ -43,10 +43,9 @@ log = logging.getLogger(__name__)
 # tooltip says what it's for in a few words.
 # the tabs' keys (never translated: settings, Tabs on/off, the usage count) and labels
 # made only when first opened (a circle going round until then: taboff.TabLoading), so
-# a board that never opens them never pays for them. Voice and Triggers are always made:
-# the voice changer, its hotkeys, the phone remote and Onion Watch run from them even
-# while another tab is open.
-LAZY = ("radio", "apps", "store", "pocket")
+# a board that never opens them never pays for them. Voice actions can also load the panel
+# from another tab. Triggers stays ready so Onion Watch can run in the background.
+LAZY = ("radio", "apps", "store", "pocket", "voice")
 # A tab's first open begins it once its circle is drawn; this long at most if no frame
 # comes (a hidden window)
 LAZY_WAIT_MS = 200
@@ -496,7 +495,7 @@ class TabControl(Controller):
         tab = getattr(self.mw, key, None)
         if key in DROPPABLE:
             return type(tab).__name__ == DROPPABLE[key]
-        if key == "apps":
+        if key in ("apps", "voice"):
             return not isinstance(tab, taboff.TabOff)
         return self.tab_on(key)
 

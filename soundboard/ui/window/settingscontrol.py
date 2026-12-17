@@ -1,7 +1,6 @@
 """The Settings page of the main window: opening it on a page (in the window's place, never a
 pop-up), growing the mini player to fit it, closing it and keeping it for next time when
-nothing it shows has changed, and building it (and a spare Edit sound) ahead of time
-behind the loading screen so the first click opens at once.
+nothing it shows has changed.
 
 MainWindow makes one ``SettingsControl`` (``MainWindow.setctl``); everything here runs on
 the UI thread."""

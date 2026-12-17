@@ -125,6 +125,30 @@ class TabLoading(TabOff):
             self.painted.emit()
 
 
+class VoiceLoading(TabLoading):
+    """Report idle state to the remote and overlay without building Voice."""
+
+    def __init__(self, key: str):
+        super().__init__(key)
+        self.fx = _FxOff(self)
+
+    def voices_on(self):
+        return False
+
+    def back_keys(self):
+        return []
+
+    def on_keys(self):
+        return []
+
+
+def require_voice(mw):
+    """A voice action from outside the tab needs the panel immediately."""
+    if isinstance(mw.voice, VoiceLoading):
+        return mw.tabctl.load_tab("voice")
+    return mw.voice
+
+
 class VoiceOff(TabOff):
     """The Voice tab switched off: the mic goes out unchanged."""
 
