@@ -30,7 +30,8 @@ from soundboard.i18n import _
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.store import storelook
 from soundboard.ui.store.members import Highlights, Submissions
-from soundboard.ui.kit.panel import hint_label, icon_button, section_label
+from soundboard.ui.kit.panel import (CONTROL_H, beta_tag, hint_label, icon_button,
+                                     section_label)
 from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.store.storefit import CARD_GAP, LIST_GAP, StoreFit
 from soundboard.ui.store.storeplay import StorePlay
@@ -151,19 +152,17 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(12)
         # still new: a green Beta tag right after the title
-        beta = QLabel(_("Beta"))
-        beta.setObjectName("pill")
-        beta.setProperty("tone", "beta")
-        beta.setToolTip(_("The sound store is new and still changing."))
+        beta = beta_tag(_("The sound store is new and still changing."))
         # the banner: Bun in his headphones, the title big, what the store is under it
         head = self.banner = storelook.StoreBanner()
         hv = QVBoxLayout(head)
         hv.setContentsMargins(14, 12, 14, 14)
         hv.setSpacing(10)
-        top = QHBoxLayout()
-        top.setSpacing(12)
+        top = self._top_row = QHBoxLayout()
+        top.setSpacing(8)
         self.bun = storelook.make_bun(72)
         top.addWidget(self.bun, 0, Qt.AlignmentFlag.AlignVCenter)
+        top.addSpacing(4)
         words = QVBoxLayout()
         words.setSpacing(2)
         words.addStretch(1)
@@ -196,8 +195,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.history.clicked.connect(self._show_history)
         top.addWidget(self.history)
         hv.addLayout(top)
-        # the toolbar: Sounds or Voices, the search, the category, Share and Refresh. One
-        # row in a wide tab; two in a narrow one, so the card fits the smallest window
+        # a wide tab: My submissions and Share by the title, then Sounds or Voices, the
+        # search and Refresh, then every filter on one row. A narrow one puts Share and
+        # the category in the toolbar, on two rows, so the card fits the smallest window
         # (wider, a narrow window became the mini player)
         self.mode_btns: dict[str, QPushButton] = {}
         self.modes_box = QWidget()
@@ -237,7 +237,7 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         icons.set_icon(self.btn_share, "upload", "on_accent", "on_accent")
         self.btn_share.clicked.connect(lambda: self.share_voice() if self._mode == "voices"
                                        else self.share())
-        self.btn_reload = icon_button("reload", _("Refresh"))
+        self.btn_reload = icon_button("reload", _("Refresh"), quiet=False)
         self.btn_reload.clicked.connect(lambda: self.reload(fresh=True))
         # (in a box that only asks for the two rows' width: asking for one row's, a
         # narrow tab could never get narrow enough to switch to two)
@@ -253,11 +253,10 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         hv.addWidget(self.toolbar)
         self._one_row: bool | None = None
         self._cat_short: list[str] = []   # the dropdown's names it always has room for
-        self._lay_toolbar(False)
         self._source = ""
         self.filters = QWidget()
         self.filters.setMinimumWidth(1)
-        filters = QHBoxLayout(self.filters)
+        filters = self._filter_row = QHBoxLayout(self.filters)
         filters.setContentsMargins(0, 0, 0, 0)
         filters.setSpacing(8)
         self.sources: dict[str, QPushButton] = {}
@@ -291,6 +290,12 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self.sort_pick.activated.connect(self._sort_picked)
         filters.addWidget(self.sort_pick)
         hv.addWidget(self.filters)
+        # one height for every control, so the rows and their ends line up
+        for w in (self.history, self.btn_share, *self.mode_btns.values(), self.search,
+                  self.cat_pick, self.sort_pick):
+            w.setFixedHeight(CONTROL_H)
+        self.btn_reload.setFixedSize(CONTROL_H, CONTROL_H)
+        self._lay_toolbar(False)
         self._fit_sources()
         col.addWidget(head)
         self._sort = "trending"   # the default (the dropdown picks Most liked)
@@ -407,7 +412,6 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         super().resizeEvent(e)
         self._fit_buns()
         self._fit_toolbar()
-        self._fit_sources()
 
     def _fit_buns(self):
         """The banner's Bun when there's room (`fits`), never while the red card's sad
@@ -550,6 +554,8 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         self._fit_sort()
         room = self.width() - 28
         space = self.sort_pick.sizeHint().width() + 32
+        if self._one_row:   # (the category is on this row too)
+            space += self.cat_pick.sizeHint().width() + 8
         for button in self.sources.values():
             button.setText(button.toolTip())
         for key in ("links", "members"):   # (All keeps its words: the shortest, and the default)

@@ -5880,5 +5880,9 @@
   "No sounds match your search.": "検索に一致するサウンドはありません。",
   "Pick a category or sound.": "カテゴリかサウンドを選んでください。",
   "Picked: {n}": "選択中：{n}",
-  "Remove from this autoplay": "この自動再生から外す"
+  "Remove from this autoplay": "この自動再生から外す",
+  "Autoplay is new and still changing.": "自動再生は新しく、まだ変わっていきます。",
+  "More sounds": "もっとサウンド",
+  "Plays by itself": "自動で鳴る",
+  "Voice and phone": "ボイスとスマホ"
 }

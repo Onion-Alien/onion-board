@@ -1164,3 +1164,18 @@ def test_closed_while_a_list_is_being_made(qapp, fake, monkeypatch):
     t.shutdown()
     assert t._new_cards is None
     process_events(qapp, lambda: False, timeout=0.1)   # (its next go finds nothing to do)
+
+
+def test_header_rows_end_on_one_line(qapp, fake):
+    """Every row of the Community header ends at the same right edge, in a wide tab and
+    a narrow one, with one height for its buttons; no row is wider than the tab."""
+    t = _tab(qapp, [], [])
+    for width, last in ((1200, (t.btn_share, t.btn_reload, t.sort_pick)),
+                        (800, (t.btn_share, t.btn_reload, t.sort_pick)),
+                        (540, (t.history, t.btn_share, t.btn_reload, t.sort_pick))):
+        t.resize(width, 600)
+        _wait(qapp, lambda: False, 0.1)
+        ends = {w.mapTo(t, w.rect().topRight()).x() for w in last}
+        assert len(ends) == 1 and ends.pop() < t.width(), width
+        assert len({w.height() for w in (*last, t.search, t.cat_pick)}) == 1, width
+    t.shutdown()

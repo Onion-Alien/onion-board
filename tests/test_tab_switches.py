@@ -669,3 +669,24 @@ def test_a_small_window_and_setup_leave_nothing_collapsed_for_good(window, qapp,
     assert stop.isVisible()
     assert w.mixer.minimumSizeHint().width() == mixer
     assert set(fit_ctl._fit.applied()) == set(gave_way)
+
+
+def test_more_tabs_groups_hold_every_tab_once_and_tag_the_new_ones(window):
+    from PySide6.QtWidgets import QLabel
+    from soundboard.ui.window import moretabs, taboff
+    keys = [k for _title, some in moretabs.GROUPS for k in some]
+    assert sorted(keys) == sorted(taboff.KEYS)   # (one left out would never be offered)
+    w = window
+    for key in ("radio", "voice", "autoplay"):
+        w.tabctl.set_tab_on(key, False)
+    menu = w.more_menu
+    menu.aboutToShow.emit()
+
+    def words(name):
+        return [x.text() for x in menu.findChildren(QLabel) if x.objectName() == name]
+    assert words("section") == ["More sounds", "Plays by itself", "Voice and phone"]
+    assert words("pill") == ["Beta"]   # Autoplay's
+    for key in ("radio", "voice"):
+        w.tabctl.set_tab_on(key, True)
+    menu.aboutToShow.emit()
+    assert words("section") == []   # one group: no name over it

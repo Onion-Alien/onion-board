@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Egy hang sem felel meg a keresésnek.",
   "Pick a category or sound.": "Válassz kategóriát vagy hangot.",
   "Picked: {n}": "Kiválasztva: {n}",
-  "Remove from this autoplay": "Eltávolítás ebből az automatikus lejátszásból"
+  "Remove from this autoplay": "Eltávolítás ebből az automatikus lejátszásból",
+  "Autoplay is new and still changing.": "Az automatikus lejátszás új, és még változik.",
+  "More sounds": "Több hang",
+  "Plays by itself": "Magától szól",
+  "Voice and phone": "Beszéd és telefon"
 }

@@ -6114,5 +6114,9 @@
   "No sounds match your search.": "Żaden dźwięk nie pasuje do wyszukiwania.",
   "Pick a category or sound.": "Wybierz kategorię lub dźwięk.",
   "Picked: {n}": "Wybrane: {n}",
-  "Remove from this autoplay": "Usuń z tego autoodtwarzania"
+  "Remove from this autoplay": "Usuń z tego autoodtwarzania",
+  "Autoplay is new and still changing.": "Autoodtwarzanie jest nowe i wciąż się zmienia.",
+  "More sounds": "Więcej dźwięków",
+  "Plays by itself": "Gra samo",
+  "Voice and phone": "Głos i telefon"
 }

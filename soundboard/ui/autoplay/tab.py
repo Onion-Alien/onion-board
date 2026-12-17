@@ -20,7 +20,7 @@ from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.modalframe import _MascotLabel
 from soundboard.ui.kit.panel import (Flow, HoverCard, UndoBar, ViewToggle, bar, capped,
                                      hint_label, icon_button, icon_label, steady_number)
-from soundboard.ui.kit.panellabels import wraps
+from soundboard.ui.kit.panellabels import beta_tag, wraps
 from soundboard.ui.kit.restyled import measured
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.widgets import DropdownMenu
@@ -110,6 +110,17 @@ def words(text: str, name: str = "") -> QLabel:
     if name:
         lbl.setObjectName(name)
     return lbl
+
+
+def named() -> QWidget:
+    """The tab's name with its Beta tag."""
+    box = QWidget()
+    h = QHBoxLayout(box)
+    h.setContentsMargins(0, 0, 0, 0)
+    h.setSpacing(8)
+    h.addWidget(words(_("Autoplay"), "helptitle"))
+    h.addWidget(beta_tag(_("Autoplay is new and still changing.")), 0, Align.AlignVCenter)
+    return box
 
 
 def spin(value: int, hi: int, unit: str, done, lo: int = 1) -> QSpinBox:
@@ -905,8 +916,11 @@ class AutoplayTab(QWidget):
         out = QVBoxLayout(self)
         out.setContentsMargins(0, 8, 0, 0)
         out.setSpacing(12)
-        # the page's bar: New, how many run, Stop all of them
+        # the page's bar: its name, New, how many run, Stop all of them
         self.top, h = bar()
+        self.heading = named()
+        h.addWidget(self.heading)
+        h.addSpacing(6)
         self.new = WrapButton(_("New autoplay"))
         icons.set_icon(self.new, "plus", size=16)
         self.new.setMinimumHeight(36)
@@ -954,6 +968,7 @@ class AutoplayTab(QWidget):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self.count.setVisible(self.width() >= 540)
+        self.heading.setVisible(self.width() >= 640)   # (narrow: the tab's name says it)
         for c in self.cards:
             c.fit(self.width())
 
@@ -981,10 +996,7 @@ class AutoplayTab(QWidget):
         v.setSpacing(8)
         v.addStretch(1)
         v.addWidget(SoundWave())
-        t = words(_("Autoplay"), "helptitle")
-        t.setAlignment(Align.AlignCenter)
-        t.setWordWrap(True)
-        v.addWidget(t)
+        v.addWidget(named(), 0, Align.AlignHCenter)
         s = hint_label(_("Choose a preset to customize."))
         s.setAlignment(Align.AlignCenter)
         v.addWidget(s)

@@ -6465,5 +6465,9 @@
   "No sounds match your search.": "لا أصوات تطابق بحثك.",
   "Pick a category or sound.": "اختر فئة أو صوتًا.",
   "Picked: {n}": "المختارة: {n}",
-  "Remove from this autoplay": "إزالة من هذا التشغيل التلقائي"
+  "Remove from this autoplay": "إزالة من هذا التشغيل التلقائي",
+  "Autoplay is new and still changing.": "التشغيل التلقائي جديد وما زال يتغيّر.",
+  "More sounds": "المزيد من الأصوات",
+  "Plays by itself": "يعمل من تلقاء نفسه",
+  "Voice and phone": "الصوت والهاتف"
 }

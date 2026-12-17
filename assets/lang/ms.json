@@ -5880,5 +5880,9 @@
   "No sounds match your search.": "Tiada bunyi sepadan dengan carian anda.",
   "Pick a category or sound.": "Pilih kategori atau bunyi.",
   "Picked: {n}": "Dipilih: {n}",
-  "Remove from this autoplay": "Alih keluar daripada automain ini"
+  "Remove from this autoplay": "Alih keluar daripada automain ini",
+  "Autoplay is new and still changing.": "Automain ini baharu dan masih berubah.",
+  "More sounds": "Lebih banyak bunyi",
+  "Plays by itself": "Main sendiri",
+  "Voice and phone": "Suara dan telefon"
 }

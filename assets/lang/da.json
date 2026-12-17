@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "Ingen lyde passer til søgningen.",
   "Pick a category or sound.": "Vælg en kategori eller lyd.",
   "Picked: {n}": "Valgt: {n}",
-  "Remove from this autoplay": "Fjern fra denne autoafspilning"
+  "Remove from this autoplay": "Fjern fra denne autoafspilning",
+  "Autoplay is new and still changing.": "Autoafspilning er ny og ændrer sig stadig.",
+  "More sounds": "Flere lyde",
+  "Plays by itself": "Spiller af sig selv",
+  "Voice and phone": "Stemme og telefon"
 }

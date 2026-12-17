@@ -5880,5 +5880,9 @@
   "No sounds match your search.": "沒有符合搜尋的音效。",
   "Pick a category or sound.": "請選擇分類或音效。",
   "Picked: {n}": "已選：{n}",
-  "Remove from this autoplay": "從此自動播放中移除"
+  "Remove from this autoplay": "從此自動播放中移除",
+  "Autoplay is new and still changing.": "自動播放是新功能，還在持續調整。",
+  "More sounds": "更多音效",
+  "Plays by itself": "自動觸發",
+  "Voice and phone": "語音和手機"
 }

@@ -5997,5 +5997,9 @@
   "No sounds match your search.": "आपकी सर्च से कोई साउंड मेल नहीं खाता।",
   "Pick a category or sound.": "कोई श्रेणी या साउंड चुनें।",
   "Picked: {n}": "चुने गए: {n}",
-  "Remove from this autoplay": "इस ऑटोप्ले से हटाएँ"
+  "Remove from this autoplay": "इस ऑटोप्ले से हटाएँ",
+  "Autoplay is new and still changing.": "ऑटोप्ले नया है और अभी बदल रहा है।",
+  "More sounds": "और साउंड",
+  "Plays by itself": "अपने आप चलता है",
+  "Voice and phone": "वॉइस और फ़ोन"
 }
