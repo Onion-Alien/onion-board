@@ -30,6 +30,7 @@ import ctypes
 import logging
 import sys
 import threading
+import time
 from pathlib import Path
 
 import numpy as np
@@ -306,6 +307,13 @@ def options(s: dict) -> dict:
             else s.get("sense_db", SENSE_DEFAULT), "agc": bool(s.get("agc"))}
 
 
+# Strong's own model (~40 MB, kept till the app closes) is only loaded here once this has
+# cleaned the mic for that long without a break: at each start, and at each new voice, it
+# cleans a moment before the native mic pump takes over, which has a model of its own.
+STRONG_AFTER_S = 3.0
+STRONG_GAP_S = 0.5   # no mic block for this long: a break
+
+
 class Cleaner:
     """One mic's noise remover. `process(mono)` (the audio thread) returns a block of
     the same length, the cleaned voice `latency()` seconds late. At another rate than
@@ -323,6 +331,9 @@ class Cleaner:
         self.rate = int(rate)
         self.strength = DEFAULT
         self._deep = None   # voicefx.deepfilter.Stream while Strong is picked
+        self._deep_due = False   # Strong is picked, its stream not started yet (process)
+        self._ran_s = 0.0   # how long it has cleaned without a break, and the last block's time
+        self._ran_at = 0.0
         self.note = ""      # why Strong stopped (RNNoise cleans instead), for the card
         self._tidy = Tidy()
         self._agc: Agc | None = None
@@ -372,25 +383,30 @@ class Cleaner:
         return t.peak_db, t.open_db
 
     def wants_deep(self, strength: str) -> bool:
-        """Switching to `strength` starts Strong's stream (set_strength's `deep`)."""
-        return strength == "strong" and self._deep is None
+        """Switching to `strength` starts Strong's stream now (set_strength's `deep`)."""
+        return strength == "strong" and self._deep is None and self._settled()
+
+    def _settled(self) -> bool:
+        """It's this that cleans the mic, not just for a moment (STRONG_AFTER_S)."""
+        return (self._ran_s >= STRONG_AFTER_S
+                and time.monotonic() - self._ran_at < STRONG_GAP_S)
 
     def set_strength(self, strength: str, deep=None):
         """`deep`: Strong's voicefx.deepfilter.Stream, made ahead off the audio thread
-        (it starts a thread); made here when it's needed and not given, closed when
-        it isn't needed."""
+        (it starts a thread); not given, process() starts it once it's worth it
+        (STRONG_AFTER_S), and Normal cleans till then. Closed when it isn't needed."""
         self.strength = strength if strength in LEVELS else DEFAULT
         self._mix = LIGHT_DRY if self.strength == "light" else 0.0
         self._set_gate()
         if self.strength == "strong" and self._deep is None:
-            if deep is None:
-                from soundboard.voicefx import deepfilter
-                deep = deepfilter.Stream()
             self.note = ""
             self._deep, deep = deep, None
-        elif self.strength != "strong" and self._deep is not None:
-            self._deep.close()
-            self._deep = None
+            self._deep_due = self._deep is None
+        elif self.strength != "strong":
+            self._deep_due = False
+            if self._deep is not None:
+                self._deep.close()
+                self._deep = None
         if deep is not None:
             deep.close()
 
@@ -402,6 +418,11 @@ class Cleaner:
 
     def process(self, mono: np.ndarray) -> np.ndarray:
         n = len(mono)
+        now = time.monotonic()
+        if now - self._ran_at >= STRONG_GAP_S:
+            self._ran_s = 0.0
+        self._ran_s += n / self.rate
+        self._ran_at = now
         x = np.asarray(mono, np.float32)
         if self._volume != 1.0:
             x = x * np.float32(self._volume)
@@ -412,6 +433,10 @@ class Cleaner:
                 x = np.concatenate([self._pending, x])
                 self._pending = np.zeros(0, np.float32)
             return self._send(x, n)
+        if self._deep_due and self._settled():
+            from soundboard.voicefx import deepfilter
+            self._deep_due = False
+            self._deep = deepfilter.Stream()   # (only starts a thread: it loads there)
         deep = self._deep
         if deep is not None:
             if len(self._pending) and deep.ready:
