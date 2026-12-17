@@ -1,4 +1,6 @@
 """The first ✕ asks: keep running in the tray, or close fully."""
+import sys
+
 from PySide6.QtGui import QCloseEvent
 import pytest
 from soundboard.core import usage
@@ -142,3 +144,48 @@ def test_close_screen_check_avoids_qapplication_screens_list(window, monkeypatch
                    staticmethod(lambda: (_ for _ in ()).throw(AssertionError("screens() called"))))
         assert not press_x(window).isAccepted() and window._close_ask is not None
         finish(window)
+
+
+def close_message(mid=0x0010):
+    from ctypes import addressof, wintypes
+    msg = wintypes.MSG()
+    msg.message = mid
+    return msg, addressof(msg)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows messages")
+@pytest.mark.parametrize("asked", [True, False])
+def test_end_task_in_task_manager_ends_the_app(window, monkeypatch, qapp, asked):
+    """It went to the tray instead (or asked), so Windows took it for hung and its icon
+    stayed for minutes."""
+    from soundboard.control import adminfront
+    from soundboard.core import app as core_app
+    done = []
+    with monkeypatch.context() as mp:
+        setup(window, mp)
+        window.cfg.close_asked = asked
+        mp.setattr(window.tray, "hide", lambda: done.append("icon gone"), raising=False)
+        mp.setattr(window, "shutdown", lambda: done.append("saved"))
+        mp.setattr(core_app, "end_process", lambda code: done.append(("ended", code)))
+        mp.setattr(adminfront, "front_pid", lambda: 77)
+        mp.setattr(adminfront, "exe_name", lambda pid: "Taskmgr.exe" if pid == 77 else "")
+        msg, at = close_message()
+        assert window.nativeEvent(b"windows_generic_MSG", at) == (True, 0)
+        assert done == ["icon gone", "saved", ("ended", 0)]
+        assert window._close_ask is None
+        window._quitting = False
+        window.cfg.close_asked = True
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows messages")
+def test_only_a_close_with_task_manager_in_front_counts(monkeypatch):
+    from soundboard.control import adminfront
+    from soundboard.ui.window import windowlife
+    for mid, is_close in ((0x0010, True), (0x0018, False), (0x0112, False)):
+        msg, at = close_message(mid)
+        assert windowlife.closing(at) is is_close
+    monkeypatch.setattr(adminfront, "front_pid", lambda: 77)
+    for exe, ours in (("Taskmgr.exe", True), ("OnionBoard.exe", False),   # (our own ✕)
+                      ("explorer.exe", False), ("", False)):              # (the taskbar)
+        monkeypatch.setattr(adminfront, "exe_name", lambda _pid, exe=exe: exe)
+        assert windowlife.from_task_manager() is ours
