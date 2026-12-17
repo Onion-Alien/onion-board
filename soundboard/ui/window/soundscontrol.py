@@ -1,11 +1,13 @@
 """The board's sounds coming in, in the main window: loading them all (decoded on a worker,
 the cache kept), each one's audio arriving, a clip or a recording made into a sound, one
-downloaded from a link, moving a pad to another place, and renaming one.
+downloaded from a link, several combined into one, moving a pad to another place, and
+renaming one.
 
 MainWindow makes one ``SoundsControl`` (``MainWindow.soundctl``); everything here runs on
 the UI thread except the decoding it hands to a worker."""
 from __future__ import annotations
 
+import copy
 import html
 import logging
 import os
@@ -14,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Signal
 
 from soundboard.core import errors, trash, usage
 from soundboard.sounds import library, thumbs
@@ -52,9 +54,11 @@ def load_workers(count: int) -> int:
 
 class SoundsControl(Controller):
     """Loading and adding the sounds of one MainWindow (``mw``)."""
+    combined = Signal(object, object, str, str)   # the new sound|None, its audio, error, after
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
+        self.combined.connect(self._combined)
         self._load_thread: worker.Job | None = None
         self._loading: set[str] = set()   # sids a load thread is decoding right now
         self._tidied = False   # the first load took out unfinished adds' files
@@ -160,6 +164,46 @@ class SoundsControl(Controller):
             mw.cfg.sounds.insert(mw.cfg.sounds.index(after) + 1, meta)
         mw._save_now()
         mw._rebuild_pads()
+
+    def ask_combine(self, sid: str):
+        """The pad menu's Combine with another sound: pick which, their order and the new
+        sound's name; they're joined in the background (sounds.combine)."""
+        mw = self.mw
+        from soundboard.ui.sounds.combinedialog import CombineSoundsDialog
+        dlg = CombineSoundsDialog(mw, list(mw.cfg.sounds), sid)
+        dlg.accepted.connect(lambda: self.combine(dlg.ids(), dlg.name.text().strip(), sid))
+        dlg.finished.connect(dlg.deleteLater)
+        dlg.open()
+
+    def combine(self, sids: list[str], name: str, after: str):
+        """A new sound of `sids` one after another, as each plays on its pad; its own pad
+        goes next to `after`'s."""
+        mw = self.mw
+        metas = [m for m in map(mw.meta, sids) if m is not None]
+        if len(metas) < 2:   # (removed while the window was open)
+            return
+        from soundboard.sounds import combine
+        parts = [combine.Part(copy.deepcopy(m), mw.gain_for(m)) for m in metas]
+        color = metas[0].color
+        mw.toast(_("Combining the sounds…"), "busy")
+
+        def run():
+            meta, data = combine.combine(parts, name, color)
+            mw.engine.prepare(meta.id, data)
+            return meta, data, "", after
+        worker.run(run, self.combined, "combine", owner=mw,
+                   error=lambda e: (None, None, errors.plain(e), after))
+
+    def _combined(self, meta: SoundMeta | None, data, err: str, after: str):
+        mw = self.mw
+        if meta is None:
+            mw.tell(_("Couldn't combine the sounds"), err, "error")
+            return
+        mw.audio[meta.id] = data
+        self.add_to_board(meta, after=mw.meta(after))
+        self._added_toast(meta)
+        from soundboard.ui.sounds import libraryfull
+        libraryfull.after_add(mw, [meta])
 
     def on_clip(self, data, name) -> SoundMeta | None:
         """A clip recorded in the Radio or Apps tab (or with the mic) becomes a normal

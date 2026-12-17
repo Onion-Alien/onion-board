@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Walang sound na tugma sa search mo.",
   "Pick a category or sound.": "Pumili ng kategorya o sound.",
   "Picked: {n}": "Napili: {n}",
-  "Remove from this autoplay": "Alisin sa autoplay na ito"
+  "Remove from this autoplay": "Alisin sa autoplay na ito",
+  "Combine": "Pagsamahin",
+  "Combine sounds": "Pagsamahin ang mga sound",
+  "Combine with another sound": "Pagsamahin sa ibang sound",
+  "Combining the sounds…": "Pinagsasama ang mga sound…",
+  "Couldn't combine the sounds": "Hindi mapagsama ang mga sound",
+  "Makes one new sound that plays them one after another": "Gumagawa ng isang bagong sound na sunod-sunod silang pinapatugtog",
+  "New sound's name": "Pangalan ng bagong sound",
+  "Order": "Pagkakasunod-sunod",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Sunod-sunod silang tutugtog bilang isang bagong sound. Hindi magbabago ang mga sound na pipiliin mo.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Lampas 2 oras ang kabuuan nila. Pumili ng mas kaunti o mas maikling mga sound."
 }

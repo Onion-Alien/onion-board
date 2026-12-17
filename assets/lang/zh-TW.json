@@ -5880,5 +5880,15 @@
   "No sounds match your search.": "沒有符合搜尋的音效。",
   "Pick a category or sound.": "請選擇分類或音效。",
   "Picked: {n}": "已選：{n}",
-  "Remove from this autoplay": "從此自動播放中移除"
+  "Remove from this autoplay": "從此自動播放中移除",
+  "Combine": "合併",
+  "Combine sounds": "合併音效",
+  "Combine with another sound": "與其他音效合併",
+  "Combining the sounds…": "正在合併音效…",
+  "Couldn't combine the sounds": "無法合併音效",
+  "Makes one new sound that plays them one after another": "做出一個新音效，依序播放它們",
+  "New sound's name": "新音效的名稱",
+  "Order": "順序",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "它們會當成一個新音效依序播放。你選的音效會維持原樣。",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "總長超過 2 小時。請選少一點或短一點的音效。"
 }

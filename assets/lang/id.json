@@ -5880,5 +5880,15 @@
   "No sounds match your search.": "Tidak ada suara yang cocok dengan pencarianmu.",
   "Pick a category or sound.": "Pilih kategori atau suara.",
   "Picked: {n}": "Dipilih: {n}",
-  "Remove from this autoplay": "Hapus dari putar otomatis ini"
+  "Remove from this autoplay": "Hapus dari putar otomatis ini",
+  "Combine": "Gabungkan",
+  "Combine sounds": "Gabungkan suara",
+  "Combine with another sound": "Gabungkan dengan suara lain",
+  "Combining the sounds…": "Menggabungkan suara…",
+  "Couldn't combine the sounds": "Gagal menggabungkan suara",
+  "Makes one new sound that plays them one after another": "Membuat satu suara baru yang memutarnya satu per satu secara berurutan",
+  "New sound's name": "Nama suara baru",
+  "Order": "Urutan",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Diputar berurutan sebagai satu suara baru. Suara yang kamu pilih tetap seperti semula.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Totalnya lebih dari 2 jam. Pilih suara yang lebih sedikit atau lebih pendek."
 }

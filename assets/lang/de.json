@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Keine Sounds passen zur Suche.",
   "Pick a category or sound.": "Wähle eine Kategorie oder einen Sound.",
   "Picked: {n}": "Ausgewählt: {n}",
-  "Remove from this autoplay": "Aus diesem Autoplay entfernen"
+  "Remove from this autoplay": "Aus diesem Autoplay entfernen",
+  "Combine": "Kombinieren",
+  "Combine sounds": "Sounds kombinieren",
+  "Combine with another sound": "Mit anderem Sound kombinieren",
+  "Combining the sounds…": "Sounds werden kombiniert…",
+  "Couldn't combine the sounds": "Sounds konnten nicht kombiniert werden",
+  "Makes one new sound that plays them one after another": "Macht daraus einen neuen Sound, der sie nacheinander abspielt",
+  "New sound's name": "Name des neuen Sounds",
+  "Order": "Reihenfolge",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Sie werden nacheinander als ein neuer Sound abgespielt. Die gewählten Sounds bleiben, wie sie sind.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Zusammen sind sie über 2 Stunden lang. Wähle weniger oder kürzere Sounds."
 }

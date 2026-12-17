@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Ingen lyde passer til søgningen.",
   "Pick a category or sound.": "Vælg en kategori eller lyd.",
   "Picked: {n}": "Valgt: {n}",
-  "Remove from this autoplay": "Fjern fra denne autoafspilning"
+  "Remove from this autoplay": "Fjern fra denne autoafspilning",
+  "Combine": "Kombiner",
+  "Combine sounds": "Kombiner lyde",
+  "Combine with another sound": "Kombiner med en anden lyd",
+  "Combining the sounds…": "Kombinerer lydene…",
+  "Couldn't combine the sounds": "Kunne ikke kombinere lydene",
+  "Makes one new sound that plays them one after another": "Laver én ny lyd, der afspiller dem efter hinanden",
+  "New sound's name": "Den nye lyds navn",
+  "Order": "Rækkefølge",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "De afspilles efter hinanden som én ny lyd. De lyde, du vælger, forbliver, som de er.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Tilsammen varer de over 2 timer. Vælg færre eller kortere lyde."
 }

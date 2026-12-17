@@ -6114,5 +6114,15 @@
   "No sounds match your search.": "Hledání neodpovídají žádné zvuky.",
   "Pick a category or sound.": "Vyber kategorii nebo zvuk.",
   "Picked: {n}": "Vybráno: {n}",
-  "Remove from this autoplay": "Odebrat z tohoto přehrávání"
+  "Remove from this autoplay": "Odebrat z tohoto přehrávání",
+  "Combine": "Spojit",
+  "Combine sounds": "Spojit zvuky",
+  "Combine with another sound": "Spojit s dalším zvukem",
+  "Combining the sounds…": "Spojuji zvuky…",
+  "Couldn't combine the sounds": "Zvuky se nepovedlo spojit",
+  "Makes one new sound that plays them one after another": "Vytvoří jeden nový zvuk, který je přehraje za sebou",
+  "New sound's name": "Název nového zvuku",
+  "Order": "Pořadí",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Přehrají se za sebou jako jeden nový zvuk. Vybrané zvuky zůstanou, jak jsou.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Dohromady mají přes 2 hodiny. Vyber méně zvuků nebo kratší."
 }

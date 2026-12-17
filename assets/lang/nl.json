@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Geen geluiden passen bij de zoekopdracht.",
   "Pick a category or sound.": "Kies een categorie of geluid.",
   "Picked: {n}": "Gekozen: {n}",
-  "Remove from this autoplay": "Uit dit afspeelschema verwijderen"
+  "Remove from this autoplay": "Uit dit afspeelschema verwijderen",
+  "Combine": "Combineren",
+  "Combine sounds": "Geluiden combineren",
+  "Combine with another sound": "Combineren met ander geluid",
+  "Combining the sounds…": "Geluiden combineren…",
+  "Couldn't combine the sounds": "Kon de geluiden niet combineren",
+  "Makes one new sound that plays them one after another": "Maakt één nieuw geluid dat ze na elkaar afspeelt",
+  "New sound's name": "Naam van het nieuwe geluid",
+  "Order": "Volgorde",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Ze spelen na elkaar af als één nieuw geluid. De geluiden die je kiest blijven zoals ze zijn.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Samen duren ze langer dan 2 uur. Kies minder of kortere geluiden."
 }

@@ -5880,5 +5880,15 @@
   "No sounds match your search.": "Không có âm thanh nào khớp với tìm kiếm.",
   "Pick a category or sound.": "Chọn danh mục hoặc âm thanh.",
   "Picked: {n}": "Đã chọn: {n}",
-  "Remove from this autoplay": "Xóa khỏi lịch tự phát này"
+  "Remove from this autoplay": "Xóa khỏi lịch tự phát này",
+  "Combine": "Ghép",
+  "Combine sounds": "Ghép âm thanh",
+  "Combine with another sound": "Ghép với âm thanh khác",
+  "Combining the sounds…": "Đang ghép âm thanh…",
+  "Couldn't combine the sounds": "Không ghép được các âm thanh",
+  "Makes one new sound that plays them one after another": "Tạo một âm thanh mới phát lần lượt từng cái",
+  "New sound's name": "Tên âm thanh mới",
+  "Order": "Thứ tự",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Chúng phát lần lượt thành một âm thanh mới. Các âm thanh bạn chọn vẫn giữ nguyên.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Tổng cộng dài hơn 2 giờ. Hãy chọn ít âm thanh hơn hoặc ngắn hơn."
 }

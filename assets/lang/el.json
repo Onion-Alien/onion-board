@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Κανένας ήχος δεν ταιριάζει με την αναζήτηση.",
   "Pick a category or sound.": "Διάλεξε κατηγορία ή ήχο.",
   "Picked: {n}": "Επιλεγμένοι: {n}",
-  "Remove from this autoplay": "Αφαίρεση από αυτή την αυτόματη αναπαραγωγή"
+  "Remove from this autoplay": "Αφαίρεση από αυτή την αυτόματη αναπαραγωγή",
+  "Combine": "Συνδυασμός",
+  "Combine sounds": "Συνδυασμός ήχων",
+  "Combine with another sound": "Συνδυασμός με άλλον ήχο",
+  "Combining the sounds…": "Συνδυασμός των ήχων…",
+  "Couldn't combine the sounds": "Δεν συνδυάστηκαν οι ήχοι",
+  "Makes one new sound that plays them one after another": "Φτιάχνει έναν νέο ήχο που τους παίζει τον έναν μετά τον άλλον",
+  "New sound's name": "Όνομα νέου ήχου",
+  "Order": "Σειρά",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Παίζουν ο ένας μετά τον άλλον ως ένας νέος ήχος. Οι ήχοι που διαλέγεις μένουν όπως είναι.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Μαζί ξεπερνούν τις 2 ώρες. Διάλεξε λιγότερους ή πιο σύντομους ήχους."
 }

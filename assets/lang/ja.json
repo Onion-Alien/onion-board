@@ -5880,5 +5880,15 @@
   "No sounds match your search.": "検索に一致するサウンドはありません。",
   "Pick a category or sound.": "カテゴリかサウンドを選んでください。",
   "Picked: {n}": "選択中：{n}",
-  "Remove from this autoplay": "この自動再生から外す"
+  "Remove from this autoplay": "この自動再生から外す",
+  "Combine": "つなげる",
+  "Combine sounds": "サウンドをつなげる",
+  "Combine with another sound": "別のサウンドとつなげる",
+  "Combining the sounds…": "サウンドをつなげています…",
+  "Couldn't combine the sounds": "サウンドをつなげられませんでした",
+  "Makes one new sound that plays them one after another": "順番に続けて再生する新しいサウンドを1つ作ります",
+  "New sound's name": "新しいサウンドの名前",
+  "Order": "順番",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "順番に続けて再生される、1つの新しいサウンドになります。選んだサウンドはそのまま残ります。",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "合計で2時間を超えています。数を減らすか、短いサウンドを選んでください。"
 }

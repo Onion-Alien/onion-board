@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Aramanızla eşleşen ses yok.",
   "Pick a category or sound.": "Bir kategori veya ses seçin.",
   "Picked: {n}": "Seçilen: {n}",
-  "Remove from this autoplay": "Bu otomatik çalmadan çıkar"
+  "Remove from this autoplay": "Bu otomatik çalmadan çıkar",
+  "Combine": "Birleştir",
+  "Combine sounds": "Sesleri birleştir",
+  "Combine with another sound": "Başka bir sesle birleştir",
+  "Combining the sounds…": "Sesler birleştiriliyor…",
+  "Couldn't combine the sounds": "Sesler birleştirilemedi",
+  "Makes one new sound that plays them one after another": "Onları art arda çalan yeni bir ses oluşturur",
+  "New sound's name": "Yeni sesin adı",
+  "Order": "Sıra",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Tek bir yeni ses olarak art arda çalarlar. Seçtiğiniz sesler olduğu gibi kalır.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Toplamda 2 saatten uzunlar. Daha az ya da daha kısa ses seçin."
 }

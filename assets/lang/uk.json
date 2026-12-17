@@ -6114,5 +6114,15 @@
   "No sounds match your search.": "Немає звуків за цим пошуком.",
   "Pick a category or sound.": "Виберіть категорію або звук.",
   "Picked: {n}": "Вибрано: {n}",
-  "Remove from this autoplay": "Прибрати з цього автозапуску"
+  "Remove from this autoplay": "Прибрати з цього автозапуску",
+  "Combine": "Об'єднати",
+  "Combine sounds": "Об'єднання звуків",
+  "Combine with another sound": "Об'єднати з іншим звуком",
+  "Combining the sounds…": "Об'єдную звуки…",
+  "Couldn't combine the sounds": "Не вдалося об'єднати звуки",
+  "Makes one new sound that plays them one after another": "Створює один новий звук, який грає їх один за одним",
+  "New sound's name": "Назва нового звуку",
+  "Order": "Порядок",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Вони грають один за одним як один новий звук. Вибрані звуки залишаться як є.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Разом вони довші за 2 години. Виберіть менше звуків або коротші."
 }

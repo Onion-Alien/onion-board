@@ -5880,5 +5880,15 @@
   "No sounds match your search.": "검색어와 일치하는 사운드가 없습니다.",
   "Pick a category or sound.": "카테고리나 사운드를 선택하세요.",
   "Picked: {n}": "선택됨: {n}개",
-  "Remove from this autoplay": "이 자동 재생에서 빼기"
+  "Remove from this autoplay": "이 자동 재생에서 빼기",
+  "Combine": "합치기",
+  "Combine sounds": "사운드 합치기",
+  "Combine with another sound": "다른 사운드와 합치기",
+  "Combining the sounds…": "사운드를 합치는 중…",
+  "Couldn't combine the sounds": "사운드를 합치지 못했습니다",
+  "Makes one new sound that plays them one after another": "차례대로 이어서 재생하는 새 사운드를 하나 만듭니다",
+  "New sound's name": "새 사운드 이름",
+  "Order": "순서",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "새 사운드 하나로 차례대로 이어서 재생됩니다. 고른 사운드는 그대로 남습니다.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "합치면 2시간이 넘습니다. 더 적거나 짧은 사운드를 고르세요."
 }

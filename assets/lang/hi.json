@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "आपकी सर्च से कोई साउंड मेल नहीं खाता।",
   "Pick a category or sound.": "कोई श्रेणी या साउंड चुनें।",
   "Picked: {n}": "चुने गए: {n}",
-  "Remove from this autoplay": "इस ऑटोप्ले से हटाएँ"
+  "Remove from this autoplay": "इस ऑटोप्ले से हटाएँ",
+  "Combine": "जोड़ें",
+  "Combine sounds": "साउंड जोड़ें",
+  "Combine with another sound": "दूसरे साउंड के साथ जोड़ें",
+  "Combining the sounds…": "साउंड जोड़े जा रहे हैं…",
+  "Couldn't combine the sounds": "साउंड जोड़े नहीं जा सके",
+  "Makes one new sound that plays them one after another": "एक नया साउंड बनाता है जो इन्हें एक के बाद एक चलाता है",
+  "New sound's name": "नए साउंड का नाम",
+  "Order": "क्रम",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "ये एक नए साउंड के रूप में एक के बाद एक चलते हैं। आपके चुने साउंड वैसे ही रहते हैं।",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "ये मिलाकर 2 घंटे से ज़्यादा लंबे हैं। कम या छोटे साउंड चुनें।"
 }

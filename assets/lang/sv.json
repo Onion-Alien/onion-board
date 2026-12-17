@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Inga ljud matchar sökningen.",
   "Pick a category or sound.": "Välj en kategori eller ett ljud.",
   "Picked: {n}": "Valda: {n}",
-  "Remove from this autoplay": "Ta bort från den här autouppspelningen"
+  "Remove from this autoplay": "Ta bort från den här autouppspelningen",
+  "Combine": "Kombinera",
+  "Combine sounds": "Kombinera ljud",
+  "Combine with another sound": "Kombinera med ett annat ljud",
+  "Combining the sounds…": "Kombinerar ljuden…",
+  "Couldn't combine the sounds": "Kunde inte kombinera ljuden",
+  "Makes one new sound that plays them one after another": "Gör ett nytt ljud som spelar dem efter varandra",
+  "New sound's name": "Det nya ljudets namn",
+  "Order": "Ordning",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "De spelas efter varandra som ett nytt ljud. Ljuden du väljer förblir som de är.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Tillsammans är de över 2 timmar långa. Välj färre eller kortare ljud."
 }

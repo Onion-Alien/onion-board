@@ -5880,5 +5880,15 @@
   "No sounds match your search.": "Tiada bunyi sepadan dengan carian anda.",
   "Pick a category or sound.": "Pilih kategori atau bunyi.",
   "Picked: {n}": "Dipilih: {n}",
-  "Remove from this autoplay": "Alih keluar daripada automain ini"
+  "Remove from this autoplay": "Alih keluar daripada automain ini",
+  "Combine": "Gabung",
+  "Combine sounds": "Gabung bunyi",
+  "Combine with another sound": "Gabung dengan bunyi lain",
+  "Combining the sounds…": "Menggabungkan bunyi…",
+  "Couldn't combine the sounds": "Tidak dapat menggabungkan bunyi",
+  "Makes one new sound that plays them one after another": "Membuat satu bunyi baharu yang memainkannya satu demi satu",
+  "New sound's name": "Nama bunyi baharu",
+  "Order": "Susunan",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Dimainkan satu demi satu sebagai satu bunyi baharu. Bunyi yang anda pilih kekal seperti sedia ada.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Jumlahnya melebihi 2 jam. Pilih bunyi yang lebih sedikit atau lebih pendek."
 }

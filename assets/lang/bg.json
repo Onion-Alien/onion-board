@@ -5997,5 +5997,15 @@
   "No sounds match your search.": "Няма звуци, които да отговарят на търсенето.",
   "Pick a category or sound.": "Избери категория или звук.",
   "Picked: {n}": "Избрани: {n}",
-  "Remove from this autoplay": "Премахни от това автопускане"
+  "Remove from this autoplay": "Премахни от това автопускане",
+  "Combine": "Обедини",
+  "Combine sounds": "Обединяване на звуци",
+  "Combine with another sound": "Обедини с друг звук",
+  "Combining the sounds…": "Звуците се обединяват…",
+  "Couldn't combine the sounds": "Не успях да обединя звуците",
+  "Makes one new sound that plays them one after another": "Прави един нов звук, който ги пуска един след друг",
+  "New sound's name": "Име на новия звук",
+  "Order": "Ред",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Пускат се един след друг като един нов звук. Избраните звуци остават както са.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Заедно са над 2 часа. Избери по-малко или по-кратки звуци."
 }
