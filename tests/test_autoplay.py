@@ -154,6 +154,34 @@ def test_not_while_talking_and_after(board, monkeypatch):  # noqa: F811
     e.mic_stream = None
 
 
+def test_its_own_sound_in_the_mic_isnt_talking(board, monkeypatch):  # noqa: F811
+    """On speakers the mic hears the sound it played: that set it off again, forever."""
+    e, run, clock = board.engine, board.autoplay.run, [1000.0]
+    monkeypatch.setattr(model.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(e, "mic_stream", object())
+    a = add(board, when="event", event="talk")
+    run.start(a)
+
+    def mic(level, seconds):
+        e.level_mic = level
+        for _ in range(int(seconds * 4)):
+            run.tick()
+            clock[0] += 0.25
+    mic(0.5, 2)
+    mic(0.0, 2)
+    sounds(board, a)
+    mic(0.5, 1)   # (the mic hears it)
+    board.engine.stop(a.now)
+    mic(0.5, 0.5)
+    assert a.played == 1 and not a.now
+    mic(0.0, 4)
+    assert a.played == 1
+    mic(0.5, 2)   # you talk again
+    mic(0.0, 2)
+    assert a.played == 2
+    e.mic_stream = None
+
+
 def test_events(board, monkeypatch):  # noqa: F811
     run, full = board.autoplay.run, [True]
     monkeypatch.setattr(model.tips, "fullscreen_in_front", lambda: full[0])
@@ -320,6 +348,31 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     click("On an event")
     QTest.qWait(80)
     assert card.height() >= card.heightForWidth(card.width())
+
+
+def test_typing_a_pause_leaves_the_other_box_alone(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QSpinBox
+
+    a = add(board, when="random", lo=5, hi=20)
+    _lo, hi = board.autoplay.cards[0].findChildren(QSpinBox)
+    hi.selectAll()
+    QTest.keyClicks(hi, "15")
+    QTest.keyClick(hi, Qt.Key.Key_Return)
+    assert (a.lo, a.hi) == (5, 15)
+
+
+def test_coming_back_shows_a_changed_sound(board, qapp):  # noqa: F811
+    tab, sound = board.autoplay, board.cfg.sounds[0]
+    add(board, everything=False, ids=[sound.id])
+    card, = tab.cards
+    sound.name = "New name"
+    tab.hide()
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    tab.show()
+    qapp.processEvents()
+    assert "New name" in card.said.text()
 
 
 def test_invalid_time_restores_last_valid_edit(qapp):

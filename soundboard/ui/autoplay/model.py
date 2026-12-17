@@ -27,6 +27,7 @@ LATE_S = 120.0      # a set time missed by more (the PC slept) is skipped
 TALK_LEVEL = 0.03   # the mic's peak (0..1) that counts as talking
 TALKED_S = 0.5      # talking for this long, then quiet for QUIET_S, is "stopped talking"
 QUIET_S = 1.5
+OWN_S = 0.5         # on speakers the mic hears its sounds, and this much after them
 GAME_AWAY_S = 60.0  # a game back in front sooner than this didn't start again
 
 WHEN = (("random", "shuffle", "Random pause"), ("same", "repeat", "Same pause"),
@@ -253,7 +254,8 @@ class Runner(QObject):
         self._last = self._game_look = 0.0
         self._game, self._game_gone = False, -GAME_AWAY_S
         self._mic_on = False
-        self._talk_from = self._talk_to = 0.0
+        self._talk_from = self._talk_to = self._voice_from = 0.0
+        self._own_to = -OWN_S
         self.timer = QTimer(self)
         self.timer.setInterval(TICK_MS)
         self.timer.timeout.connect(self.tick)
@@ -277,7 +279,8 @@ class Runner(QObject):
     def start(self, a: Autoplay):
         if not self.running():   # nothing was looked at while none ran
             self._game, self._mic_on = tips.fullscreen_in_front(), self._mic()
-            self._talk_from = self._talk_to = 0.0
+            self._talk_from = self._talk_to = self._voice_from = 0.0
+            self._own_to = -OWN_S
             self._last = time.monotonic()
         a.running, a.played, a.failed, a.ran = True, 0, 0, 0.0
         a.now = a.held = ""
@@ -395,14 +398,20 @@ class Runner(QObject):
             out.add("mic")
         self._mic_on = mic
         e = self.mw.engine
+        if any(a.now and a.when == "event" and a.event == "talk" for a in self.running()):
+            self._own_to = now
         if e.mic_stream is not None and e.level_mic > TALK_LEVEL:
             if not self._talk_from:
                 self._talk_from = now
+            if now - self._own_to <= OWN_S:   # its own sound: or it would set itself off
+                self._voice_from = 0.0
+            elif not self._voice_from:
+                self._voice_from = now
             self._talk_to = now
         elif self._talk_from and now - self._talk_to > QUIET_S:
-            if self._talk_to - self._talk_from >= TALKED_S:
+            if self._voice_from and self._talk_to - self._voice_from >= TALKED_S:
                 out.add("talk")
-            self._talk_from = 0.0
+            self._talk_from = self._voice_from = 0.0
         return out
 
     def pressed(self, sid: str):
