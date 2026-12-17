@@ -93,7 +93,7 @@ def download(progress: Callable[[int, int], object] | None = None,
     updates.UpdateError with a message for the user. Call off the UI thread."""
     _sweep()
     return updates.fetch(URL, SHA256, path(), TRUSTED, MAX_SIZE, "model", SIZE,
-                         progress, cancelled, FEATURE)
+                         progress, cancelled, FEATURE, resilient=True)
 
 
 def remove() -> None:

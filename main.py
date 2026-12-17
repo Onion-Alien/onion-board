@@ -66,6 +66,11 @@ try:
         # a breadcrumb before the heavy import below, so a crash while it loads is counted
         from soundboard import __version__  # noqa: E402
         bootmark.start(__version__)
+        if getattr(sys, "frozen", False):
+            directory = bootmark.app_dir()
+            bootmark.update_started(__version__, directory)
+            bootmark.show_update_recovery(directory,
+                                         "https://github.com/Onion-Alien/onion-board/releases")
         # Bun on screen now, not after the heavy import below: the copy that runs only
         from soundboard.core import earlystart  # noqa: E402
         earlystart.show(sys.argv, bootmark.app_dir())

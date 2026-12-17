@@ -595,6 +595,8 @@ class Config:
     update_check: bool = True
     update_checked: float = 0.0       # time.time() of the last check
     update_skip: str = ""             # a version the user said to skip
+    # {version: [failed tries, when it may try by itself again]}, the last 8 versions
+    update_failures: dict = field(default_factory=dict)
     update_pending: str = ""          # the version an update is installing (see updates.py)
     # a new version found as the app starts installs itself (UpdateControl, "auto")
     update_auto: bool = True

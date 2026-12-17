@@ -669,6 +669,10 @@ class MicControl(Controller):
                        "mic-effect-said-no" if err == directmic.declined() else
                        "mic-effect-failed")
             kind, self._mic_fail_kind = self._mic_fail_kind or "code-other", ""
+            if updating:
+                from soundboard.core import updates
+                reason = "elevation-declined" if err == directmic.declined() else kind
+                updates.report_failure("mic-helper", "", "apply", reason)
             if auto or err != directmic.declined():   # why, as a fixed word (never err)
                 usage.used(f"mic-effect-{'fix-' if auto else ''}failed-{kind}")
                 self.fail_code = f"attach-{kind}"   # (a No isn't the app failing)

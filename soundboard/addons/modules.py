@@ -653,6 +653,9 @@ def install_zip(path: Path, module_id: str, kind: str,
                 os.rename(old, dest)           # put the working copy back
             raise
     except OSError as e:
+        from soundboard.core import updates
+        if module_id in updates.OWN_ADDONS.values():   # (never a name someone made up)
+            updates.report_failure(module_id, "", "swap", updates.failure_reason(e))
         raise ModuleError(_("it couldn't be installed ({error})", error=errors.plain(e))) from e
     finally:
         _rmtree(staging)

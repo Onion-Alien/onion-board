@@ -1713,7 +1713,16 @@ end;
 procedure CheckInternalNotInUse;
 var
   Moved: Boolean;
+  Attempt: Integer;
 begin
+  // an update's own Onion Board is still saving and closing: give it ~5 s by itself
+  if Relaunch then
+    for Attempt := 1 to 20 do
+    begin
+      if BoardProcesses(False) = 0 then
+        break;
+      Sleep(250);
+    end;
   if not DirExists(ExpandConstant('{app}\_internal')) then
     exit;
   // a scanner often lets go within a second or two, so try for ~10 s

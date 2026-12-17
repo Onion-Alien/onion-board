@@ -22,6 +22,8 @@ import json
 import os
 import re
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 from soundboard.core import profile
@@ -79,6 +81,96 @@ def start(version: str, directory: Path | None = None) -> None:
     _previous_at = written(path) if _previous[0] else 0.0
     _previous_stall = _read_stall(path) if _previous[0] else ""
     mark(version, path)
+
+
+# ---- does the version an update just installed start at all? Written as its installer is
+# started, gone once the new version is up; after _UPDATE_LIMIT starts that died it says so
+_UPDATE_FILE = "update-startup.json"
+_UPDATE_LIMIT = 3
+_UPDATE_MAX_AGE = 7 * 86400
+_update_recovery = False
+
+
+def _update_state(directory: Path) -> dict:
+    try:
+        with (directory / _UPDATE_FILE).open(encoding="utf-8") as f:
+            state = json.loads(f.read(4096))
+        return state if isinstance(state, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_update_state(directory: Path, state: dict) -> None:
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                         prefix="update-startup-", delete=False) as f:
+            tmp = Path(f.name)
+            json.dump(state, f)
+        os.replace(tmp, directory / _UPDATE_FILE)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
+def arm_update(directory: Path, target: str, title: str, action: str) -> None:
+    """An installer for `target` is about to start. `title` and `action` are the box's
+    words in the user's language: the new version can't look them up that early."""
+    _save_update_state(directory, {"target": target, "at": time.time(), "pid": 0,
+                                    "failures": 0, "title": title, "action": action})
+
+
+def disarm_update(directory: Path) -> None:
+    """The installer didn't start after all, or the new version is up."""
+    try:
+        (directory / _UPDATE_FILE).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def update_started(version: str, directory: Path) -> None:
+    """Count a previous incomplete start of exactly the version the updater installed."""
+    global _update_recovery
+    _update_recovery = False
+    state = _update_state(directory)
+    if state.get("target") != version:
+        return
+    try:
+        if not 0 <= time.time() - state["at"] <= _UPDATE_MAX_AGE:
+            return
+        pid = int(state["pid"])
+        if pid == os.getpid() or still_running(pid):
+            return
+        failures = int(state["failures"]) + bool(pid)
+        _save_update_state(directory, state | {"pid": os.getpid(), "failures": failures})
+        _update_recovery = failures >= _UPDATE_LIMIT
+    except (OSError, KeyError, TypeError, ValueError):
+        return
+
+
+def show_update_recovery(directory: Path, releases: str) -> None:
+    """Offer manual recovery even when the new version cannot finish importing."""
+    if not _update_recovery or sys.platform != "win32":
+        return
+    state = _update_state(directory)
+    # The translated text was recorded by the previous version before it handed off.
+    if state.get("failures") != _UPDATE_LIMIT:
+        return
+    import ctypes
+    import webbrowser
+
+    title = str(state.get("title", ""))[:200]
+    action = str(state.get("action", ""))[:200]
+    if title and action and ctypes.windll.user32.MessageBoxW(None, action, title, 0x31) == 1:
+        webbrowser.open(releases)
+
+
+def update_ready(directory: Path) -> bool:
+    """This copy is up (only the one that started it clears the mark). True when the
+    starts before it kept dying."""
+    if _update_state(directory).get("pid") == os.getpid():
+        disarm_update(directory)
+    return _update_recovery
 
 
 def _read_stall(directory: Path) -> str:

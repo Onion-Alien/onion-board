@@ -22,7 +22,7 @@ from soundboard.online import jsengine, net, ytworker
 from soundboard.sounds import library, sourceinfo
 from soundboard.online import quality
 from soundboard.sounds.library import MAX_SECONDS
-from soundboard.core import errors
+from soundboard.core import errors, updates
 from soundboard.i18n import _
 from soundboard.online.ytsites import (BROWSER_HEADERS, Cancelled, DownloadError, FEATURE,
     FetchError,
@@ -30,7 +30,7 @@ from soundboard.online.ytsites import (BROWSER_HEADERS, Cancelled, DownloadError
     RETRY_PAUSE_S, Result, SwitchedOff, TorBlocked, UPDATE_FEATURE, VIDEO_EXTS, VIDEO_MAX_BYTES,
     _TRY_AGAIN, _gate, _lock, _over_tor, _site_name, temp_folder)
 from soundboard.online.ytupdate import (_pkg_dir, _purge, _save_state, _state, cache_dir, due,
-    install, override_version, root, update)
+    install, override_version, put_back, root, update)
 
 log = logging.getLogger("soundboard.online.ytdl")
 
@@ -361,14 +361,17 @@ def _drop_broken(error: BaseException):
         version = override_version()
         if not version:
             return   # dropped already (another thread, or the download helper)
-        log.warning("downloaded yt-dlp %s doesn't import (%s): using the built-in one",
-                    version, error)
-        _save_state(bad=sorted(set(_state().get("bad") or ()) | {version}), version="")
+        log.warning("downloaded yt-dlp %s doesn't import (%s)", version, error)
+        bad = sorted(set(_state().get("bad") or ()) | {version})
+        _save_state(bad=bad, version="")
+        updates.report_failure("yt-dlp", version, "verify", "import-failed")
         gone = root() / f"bad-{time.time_ns()}"
         try:
             _pkg_dir().rename(gone)
-        except OSError:
-            log.warning("couldn't move the broken yt-dlp aside", exc_info=True)
+            put_back()
+        except OSError as e:
+            updates.report_failure("yt-dlp", version, "rollback", updates.failure_reason(e))
+            log.warning("couldn't restore a working yt-dlp override", exc_info=True)
         shutil.rmtree(gone, ignore_errors=True)
         _purge()
 

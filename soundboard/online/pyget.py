@@ -155,8 +155,8 @@ def unpack(package: Path, dest: Path) -> None:
         if not (tmp / "python.exe").is_file():
             raise GetError(_("The download isn't the Python it should be, so it wasn't "
                              "used."))
-        shutil.rmtree(dest, ignore_errors=True)
-        tmp.rename(dest)
+        from soundboard.core import updates
+        updates.swap_folder(tmp, dest)
     except GetError:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
