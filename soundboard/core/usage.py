@@ -113,6 +113,7 @@ from soundboard.online import net, netlog
 from soundboard.core.usagenames import (  # noqa: F401
     ADDONS,
     ADDON_FAILS,
+    AI_SERVICES,
     AI_VOICES,
     APPS_BUILT_IN,
     AUTOPLAY_EVENTS,
@@ -151,6 +152,7 @@ from soundboard.core.usagenames import (  # noqa: F401
     TRIGGERS_FEATURES,
     TWITCH_LOGIN_RE,
     VOICES,
+    VOICE_DESCRIBE_FAILS,
     VOICE_IMPORT_KINDS,
     VOICE_SERVERS,
     VOICE_TABS,
