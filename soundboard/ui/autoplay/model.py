@@ -309,7 +309,7 @@ class Runner(QObject):
             self.stop(a)
 
     def _hush(self, a: Autoplay):
-        if a.now:
+        if a.now and a.heard:
             self.mw.playctl.drop_auto(a.now)
         a.now = ""
 
@@ -374,6 +374,15 @@ class Runner(QObject):
 
     def _ended(self, a: Autoplay, playing) -> bool:
         """Is a.now over (or never going to play)?"""
+        if a.heard is None:
+            status = self.mw.livesetups.auto_status(a.now)
+            if status == "cancelled" or time.monotonic() > a.until:
+                a.failed += 1
+                return True
+            if status == "ready":
+                a.heard = False
+                self._play(a)
+            return False
         if a.now in playing:
             a.heard = True
             return False

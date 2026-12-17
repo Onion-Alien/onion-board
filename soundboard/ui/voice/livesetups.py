@@ -69,6 +69,7 @@ class LiveSetups(Controller):
         self._ready: dict[tuple[str, str], object] = {}   # (sid, fx key) -> rendered
         self._jobs: list[tuple[str, float | None]] = []   # (sid, resume at) to render
         self._job: tuple[int, str, float | None] | None = None   # (gen, sid, resume at)
+        self._auto_only: set[str] = set()   # renders started just for Autoplay
         self._gen = 0
         self._ai_playing: set[str] = set()   # sounds playing in the AI voice now
         self._from_pick = False   # the jobs are for a setup just picked (Cancel: undo it)
@@ -329,7 +330,14 @@ class LiveSetups(Controller):
                           sort_keys=True)
         return "lang-" + hashlib.sha1(made.encode()).hexdigest()[:16]
 
-    def for_play(self, sid: str, data):
+    def auto_status(self, sid: str) -> str:
+        """Autoplay waits for its render, then plays it with its own rules."""
+        if sid not in self._auto_only:
+            return "cancelled"
+        k = self._key(sid)
+        return "ready" if k is not None and (sid, k) in self._ready else "making"
+
+    def for_play(self, sid: str, data, *, auto: bool = False):
         """What PlaybackControl plays for `sid`: its audio, or the setup's version (in
         the AI voice, in its language). None: that's being made first, and it plays
         when it's ready."""
@@ -338,6 +346,8 @@ class LiveSetups(Controller):
         k = self._key(sid)
         if k is None:
             return data
+        if not auto:   # a manual press takes over a pending autoplay render
+            self._auto_only.discard(sid)
         key = (sid, k)
         got = self._ready.get(key)
         if got is None and self._lang is None:   # (a language's stays in memory)
@@ -349,6 +359,8 @@ class LiveSetups(Controller):
             return got
         if not any(s == sid for s, _f in self._jobs) and (
                 self._job is None or self._job[1] != sid):
+            if auto:
+                self._auto_only.add(sid)
             self._jobs.append((sid, None))
             self._next_job()
         return None
@@ -364,6 +376,7 @@ class LiveSetups(Controller):
         lang, ai = self._lang, self._ai
         fx = self._fx(sid) if lang is None else m.fx if m is not None else None
         if m is None or (fx is None and lang is None):
+            self._auto_only.discard(sid)
             self._next_job()
             return
         self._gen += 1
@@ -434,8 +447,10 @@ class LiveSetups(Controller):
         if job is None or job[0] != gen:
             return   # cancelled meanwhile
         self._job = None
+        auto = sid in self._auto_only
         at = job[2]
         if data is None:
+            self._auto_only.discard(sid)
             m = self.mw.meta(sid)
             name, why = html.escape(m.name if m else sid), html.escape(err or "?")
             self.mw.toast(_("Couldn't put “{name}” into {language}: {why}", name=name,
@@ -457,7 +472,7 @@ class LiveSetups(Controller):
             if at is not None:
                 self._replay(sid, at, data)
                 self._ai_playing.add(sid)
-            else:
+            elif not auto:
                 self.mw.playctl.play(sid, now=True)
         self._next_job()
 
@@ -479,6 +494,7 @@ class LiveSetups(Controller):
         waiting = [(s, a) for s, a in self._jobs if a is not None]
         if self._job is not None and self._job[2] is not None:
             waiting.append((self._job[1], self._job[2]))
+        self._auto_only.clear()
         self._jobs.clear()
         self._job = None
         self._gen += 1

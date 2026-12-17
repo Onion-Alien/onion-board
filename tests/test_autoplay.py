@@ -433,3 +433,47 @@ def test_the_sound_picker(board, qapp):  # noqa: F811
     assert d.list.isHidden() and not d.none.isHidden()
     assert len(d.ids()) == 2   # (the ones the search hides stay ticked)
     d.close()
+
+
+def test_toggle_stop_does_not_trigger_autoplay(board, monkeypatch):  # noqa: F811
+    a = add(board, when="event", event="play")
+    board.autoplay.run.start(a)
+    board.meta("s0").mode = "toggle"
+    until(lambda: "s0" in board.audio)
+    monkeypatch.setattr(board.engine, "play", lambda *args, **kw: None)
+    board.playctl.press("s0")
+    assert not a.due
+
+
+@pytest.mark.parametrize("action", ["stop", "manual", "continue"])
+def test_rendered_autoplay_respects_stop_and_rules(board, monkeypatch, action):  # noqa: F811
+    live, run = board.livesetups, board.autoplay.run
+    a = add(board, everything=False, ids=["s0"])
+    a.rules["volume"] = 50
+    m = board.meta("s0")
+    m.loop = True
+    until(lambda: "s0" in board.audio)
+    monkeypatch.setattr(live, "_ai", {"id": "bear"})
+    monkeypatch.setattr(live, "_key", lambda sid: "test-voice")
+    monkeypatch.setattr(live, "_next_job", lambda: None)
+    calls = []
+    monkeypatch.setattr(board.engine, "play",
+                        lambda sid, data, gain, **kw: calls.append((gain, kw)) or object())
+    run.start(a)
+    run.next_now(a)
+    sid, at = live._jobs.pop()
+    live._job = (1, sid, at)
+    if action == "manual":
+        board.playctl.press(sid)
+    elif action == "stop":
+        run.stop(a)
+    live._on_rendered(1, sid, board.audio[sid], "")
+    run.tick()
+    if action == "stop":
+        assert not calls
+    elif action == "manual":
+        assert len(calls) == 1 and calls[0][1]["loop"]
+    else:
+        (gain, kw), = calls
+        assert gain == pytest.approx(board.gain_for(m) * 0.5)
+        assert not kw.get("loop") and kw["mode"] == "restart"
