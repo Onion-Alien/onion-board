@@ -6001,5 +6001,15 @@
   "Autoplay is new and still changing.": "Autoafspilning er ny og ændrer sig stadig.",
   "More sounds": "Flere lyde",
   "Plays by itself": "Spiller af sig selv",
-  "Voice and phone": "Stemme og telefon"
+  "Voice and phone": "Stemme og telefon",
+  "Combine": "Kombiner",
+  "Combine sounds": "Kombiner lyde",
+  "Combine with another sound": "Kombiner med en anden lyd",
+  "Combining the sounds…": "Kombinerer lydene…",
+  "Couldn't combine the sounds": "Kunne ikke kombinere lydene",
+  "Makes one new sound that plays them one after another": "Laver én ny lyd, der afspiller dem efter hinanden",
+  "New sound's name": "Den nye lyds navn",
+  "Order": "Rækkefølge",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "De afspilles efter hinanden som én ny lyd. De lyde, du vælger, forbliver, som de er.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Tilsammen varer de over 2 timer. Vælg færre eller kortere lyde."
 }

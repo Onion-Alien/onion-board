@@ -6118,5 +6118,15 @@
   "Autoplay is new and still changing.": "Autoodtwarzanie jest nowe i wciąż się zmienia.",
   "More sounds": "Więcej dźwięków",
   "Plays by itself": "Gra samo",
-  "Voice and phone": "Głos i telefon"
+  "Voice and phone": "Głos i telefon",
+  "Combine": "Połącz",
+  "Combine sounds": "Połącz dźwięki",
+  "Combine with another sound": "Połącz z innym dźwiękiem",
+  "Combining the sounds…": "Łączenie dźwięków…",
+  "Couldn't combine the sounds": "Nie udało się połączyć dźwięków",
+  "Makes one new sound that plays them one after another": "Tworzy jeden nowy dźwięk, który odtwarza je po kolei",
+  "New sound's name": "Nazwa nowego dźwięku",
+  "Order": "Kolejność",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Odtwarzają się po kolei jako jeden nowy dźwięk. Wybrane dźwięki zostają bez zmian.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Razem trwają ponad 2 godziny. Wybierz mniej dźwięków lub krótsze."
 }

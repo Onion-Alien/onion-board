@@ -6118,5 +6118,15 @@
   "Autoplay is new and still changing.": "Автозапуск новый и ещё меняется.",
   "More sounds": "Больше звуков",
   "Plays by itself": "Играет само",
-  "Voice and phone": "Голос и телефон"
+  "Voice and phone": "Голос и телефон",
+  "Combine": "Объединить",
+  "Combine sounds": "Объединение звуков",
+  "Combine with another sound": "Объединить с другим звуком",
+  "Combining the sounds…": "Объединяю звуки…",
+  "Couldn't combine the sounds": "Не удалось объединить звуки",
+  "Makes one new sound that plays them one after another": "Создаёт один новый звук, который играет их друг за другом",
+  "New sound's name": "Имя нового звука",
+  "Order": "Порядок",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Они играют друг за другом как один новый звук. Выбранные звуки останутся как есть.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Вместе они длиннее 2 часов. Выбери меньше звуков или покороче."
 }

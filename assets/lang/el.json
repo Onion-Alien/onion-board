@@ -6001,5 +6001,15 @@
   "Autoplay is new and still changing.": "Η αυτόματη αναπαραγωγή είναι καινούργια και ακόμα αλλάζει.",
   "More sounds": "Περισσότεροι ήχοι",
   "Plays by itself": "Παίζει μόνο του",
-  "Voice and phone": "Φωνή και κινητό"
+  "Voice and phone": "Φωνή και κινητό",
+  "Combine": "Συνδυασμός",
+  "Combine sounds": "Συνδυασμός ήχων",
+  "Combine with another sound": "Συνδυασμός με άλλον ήχο",
+  "Combining the sounds…": "Συνδυασμός των ήχων…",
+  "Couldn't combine the sounds": "Δεν συνδυάστηκαν οι ήχοι",
+  "Makes one new sound that plays them one after another": "Φτιάχνει έναν νέο ήχο που τους παίζει τον έναν μετά τον άλλον",
+  "New sound's name": "Όνομα νέου ήχου",
+  "Order": "Σειρά",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Παίζουν ο ένας μετά τον άλλον ως ένας νέος ήχος. Οι ήχοι που διαλέγεις μένουν όπως είναι.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Μαζί ξεπερνούν τις 2 ώρες. Διάλεξε λιγότερους ή πιο σύντομους ήχους."
 }

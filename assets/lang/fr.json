@@ -6001,5 +6001,15 @@
   "Autoplay is new and still changing.": "La lecture auto est nouvelle et change encore.",
   "More sounds": "Plus de sons",
   "Plays by itself": "Se joue tout seul",
-  "Voice and phone": "Voix et téléphone"
+  "Voice and phone": "Voix et téléphone",
+  "Combine": "Combiner",
+  "Combine sounds": "Combiner des sons",
+  "Combine with another sound": "Combiner avec un autre son",
+  "Combining the sounds…": "Combinaison des sons…",
+  "Couldn't combine the sounds": "Impossible de combiner les sons",
+  "Makes one new sound that plays them one after another": "Crée un nouveau son qui les joue l'un après l'autre",
+  "New sound's name": "Nom du nouveau son",
+  "Order": "Ordre",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Ils sont joués l'un après l'autre en un seul nouveau son. Les sons choisis restent comme ils sont.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Ensemble, ils durent plus de 2 heures. Choisis moins de sons ou des sons plus courts."
 }

@@ -6001,5 +6001,15 @@
   "Autoplay is new and still changing.": "Automaattitoisto on uusi ja muuttuu vielä.",
   "More sounds": "Lisää ääniä",
   "Plays by itself": "Soi itsestään",
-  "Voice and phone": "Puhe ja puhelin"
+  "Voice and phone": "Puhe ja puhelin",
+  "Combine": "Yhdistä",
+  "Combine sounds": "Yhdistä ääniä",
+  "Combine with another sound": "Yhdistä toiseen ääneen",
+  "Combining the sounds…": "Yhdistetään ääniä…",
+  "Couldn't combine the sounds": "Ääniä ei voitu yhdistää",
+  "Makes one new sound that plays them one after another": "Tekee uuden äänen, joka soittaa ne peräkkäin",
+  "New sound's name": "Uuden äänen nimi",
+  "Order": "Järjestys",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Ne soivat peräkkäin yhtenä uutena äänenä. Valitsemasi äänet pysyvät ennallaan.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Yhteensä ne kestävät yli 2 tuntia. Valitse vähemmän tai lyhyempiä ääniä."
 }

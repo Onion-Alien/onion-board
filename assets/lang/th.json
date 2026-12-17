@@ -5884,5 +5884,15 @@
   "Autoplay is new and still changing.": "เล่นอัตโนมัติยังใหม่และยังมีการเปลี่ยนแปลงอยู่",
   "More sounds": "เสียงเพิ่มเติม",
   "Plays by itself": "เล่นเอง",
-  "Voice and phone": "เสียงพูดและมือถือ"
+  "Voice and phone": "เสียงพูดและมือถือ",
+  "Combine": "รวม",
+  "Combine sounds": "รวมเสียง",
+  "Combine with another sound": "รวมกับเสียงอื่น",
+  "Combining the sounds…": "กำลังรวมเสียง…",
+  "Couldn't combine the sounds": "รวมเสียงไม่ได้",
+  "Makes one new sound that plays them one after another": "สร้างเสียงใหม่หนึ่งเสียงที่เล่นต่อกันทีละเสียง",
+  "New sound's name": "ชื่อเสียงใหม่",
+  "Order": "ลำดับ",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "เล่นต่อกันเป็นเสียงใหม่เสียงเดียว เสียงที่คุณเลือกจะยังอยู่เหมือนเดิม",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "รวมกันแล้วยาวเกิน 2 ชั่วโมง เลือกให้น้อยลงหรือเลือกเสียงที่สั้นกว่า"
 }

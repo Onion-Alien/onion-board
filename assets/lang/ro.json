@@ -6118,5 +6118,15 @@
   "Autoplay is new and still changing.": "Redarea automată e nouă și încă se schimbă.",
   "More sounds": "Mai multe sunete",
   "Plays by itself": "Pornește singur",
-  "Voice and phone": "Voce și telefon"
+  "Voice and phone": "Voce și telefon",
+  "Combine": "Combină",
+  "Combine sounds": "Combină sunete",
+  "Combine with another sound": "Combină cu alt sunet",
+  "Combining the sounds…": "Se combină sunetele…",
+  "Couldn't combine the sounds": "Nu s-au putut combina sunetele",
+  "Makes one new sound that plays them one after another": "Face un singur sunet nou care le redă unul după altul",
+  "New sound's name": "Numele sunetului nou",
+  "Order": "Ordine",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Sunt redate unul după altul, ca un singur sunet nou. Sunetele alese rămân așa cum sunt.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Împreună au peste 2 ore. Alege mai puține sunete sau unele mai scurte."
 }

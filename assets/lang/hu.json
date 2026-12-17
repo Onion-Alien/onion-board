@@ -6001,5 +6001,15 @@
   "Autoplay is new and still changing.": "Az automatikus lejátszás új, és még változik.",
   "More sounds": "Több hang",
   "Plays by itself": "Magától szól",
-  "Voice and phone": "Beszéd és telefon"
+  "Voice and phone": "Beszéd és telefon",
+  "Combine": "Összefűzés",
+  "Combine sounds": "Hangok összefűzése",
+  "Combine with another sound": "Összefűzés másik hanggal",
+  "Combining the sounds…": "Hangok összefűzése…",
+  "Couldn't combine the sounds": "Nem sikerült összefűzni a hangokat",
+  "Makes one new sound that plays them one after another": "Egy új hangot készít, amely egymás után játssza le őket",
+  "New sound's name": "Az új hang neve",
+  "Order": "Sorrend",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Egymás után szólnak, egyetlen új hangként. A kiválasztott hangok változatlanok maradnak.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Együtt több mint 2 órásak. Válassz kevesebb vagy rövidebb hangot."
 }

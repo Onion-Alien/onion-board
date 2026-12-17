@@ -22,7 +22,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   Click the sound beside *Private preview* in the player to reopen Audio, or use
   its stop button to end just the preview.
   The menu also has *Rename*, *Duplicate* (a second pad with its own file, for
-  its own effects or hotkey), *Play next* and *Open file location*.
+  its own effects or hotkey), *Combine with another sound* (pick one or more others, their
+  order and a name: a new sound that plays them one after another), *Play next* and
+  *Open file location*.
 - **Record a sound with your mic, or from what's playing:** **Add** → *Record*. Record your own voice, your voice through the voice changer while
   it's on, or *What's playing*: a bit of a sound, a web search result or the radio as
   you hear it (the window stays out of the way, so you can play it while it records);

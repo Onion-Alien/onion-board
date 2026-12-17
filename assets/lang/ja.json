@@ -5884,5 +5884,15 @@
   "Autoplay is new and still changing.": "自動再生は新しく、まだ変わっていきます。",
   "More sounds": "もっとサウンド",
   "Plays by itself": "自動で鳴る",
-  "Voice and phone": "ボイスとスマホ"
+  "Voice and phone": "ボイスとスマホ",
+  "Combine": "つなげる",
+  "Combine sounds": "サウンドをつなげる",
+  "Combine with another sound": "別のサウンドとつなげる",
+  "Combining the sounds…": "サウンドをつなげています…",
+  "Couldn't combine the sounds": "サウンドをつなげられませんでした",
+  "Makes one new sound that plays them one after another": "順番に続けて再生する新しいサウンドを1つ作ります",
+  "New sound's name": "新しいサウンドの名前",
+  "Order": "順番",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "順番に続けて再生される、1つの新しいサウンドになります。選んだサウンドはそのまま残ります。",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "合計で2時間を超えています。数を減らすか、短いサウンドを選んでください。"
 }

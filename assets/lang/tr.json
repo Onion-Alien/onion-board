@@ -6001,5 +6001,15 @@
   "Autoplay is new and still changing.": "Otomatik çalma yeni ve hâlâ değişiyor.",
   "More sounds": "Daha fazla ses",
   "Plays by itself": "Kendiliğinden çalar",
-  "Voice and phone": "Ses ve telefon"
+  "Voice and phone": "Ses ve telefon",
+  "Combine": "Birleştir",
+  "Combine sounds": "Sesleri birleştir",
+  "Combine with another sound": "Başka bir sesle birleştir",
+  "Combining the sounds…": "Sesler birleştiriliyor…",
+  "Couldn't combine the sounds": "Sesler birleştirilemedi",
+  "Makes one new sound that plays them one after another": "Onları art arda çalan yeni bir ses oluşturur",
+  "New sound's name": "Yeni sesin adı",
+  "Order": "Sıra",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "Tek bir yeni ses olarak art arda çalarlar. Seçtiğiniz sesler olduğu gibi kalır.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Toplamda 2 saatten uzunlar. Daha az ya da daha kısa ses seçin."
 }

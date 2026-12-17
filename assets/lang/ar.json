@@ -6469,5 +6469,15 @@
   "Autoplay is new and still changing.": "التشغيل التلقائي جديد وما زال يتغيّر.",
   "More sounds": "المزيد من الأصوات",
   "Plays by itself": "يعمل من تلقاء نفسه",
-  "Voice and phone": "الصوت والهاتف"
+  "Voice and phone": "الصوت والهاتف",
+  "Combine": "دمج",
+  "Combine sounds": "دمج الأصوات",
+  "Combine with another sound": "دمج مع صوت آخر",
+  "Combining the sounds…": "جارٍ دمج الأصوات…",
+  "Couldn't combine the sounds": "تعذّر دمج الأصوات",
+  "Makes one new sound that plays them one after another": "يصنع صوتًا جديدًا واحدًا يشغّلها واحدًا تلو الآخر",
+  "New sound's name": "اسم الصوت الجديد",
+  "Order": "الترتيب",
+  "They play one after another as one new sound. The sounds you pick stay as they are.": "تُشغَّل واحدًا تلو الآخر كصوت جديد واحد. الأصوات التي تختارها تبقى كما هي.",
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "مدتها معًا أكثر من ساعتين. اختر أصواتًا أقل أو أقصر."
 }
