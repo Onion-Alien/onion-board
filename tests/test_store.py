@@ -770,6 +770,43 @@ def test_community_uploads_lists_the_stores_own_sounds(qapp, fake):
     t.shutdown()
 
 
+def test_member_highlight_votes_stay_in_sync_with_the_grid(qapp, fake):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    sid = "000000000002"
+    fake.sounds[sid].update(up=4, down=0, mine=1)
+    fake.featured = [{**fake.sounds[sid], "mine": 0}]
+    store.keep_vote(sid, 4, 0, 1)
+    t = _tab(qapp, [], [])
+    try:
+        assert _wait(qapp, lambda: len(t._rows) == 2 and t.highlights.rows)
+        grid = t._rows[1]
+
+        def check(up, down, mine):
+            for row in (t.highlights.rows[0], grid):
+                assert (row.btn_up.text(), row.btn_down.text()) == (str(up), str(down))
+                assert (row.btn_up.isChecked(), row.btn_down.isChecked()) == (mine == 1, mine == -1)
+
+        def click(button):
+            QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+            assert _wait(qapp, lambda: (sid, "vote") not in t._busy)
+
+        check(4, 0, 1)
+        for down in (1, 0, 1, 0):
+            click(t.highlights.rows[0].btn_down)
+            check(3, down, -down)
+
+        old = t.highlights.rows[0]
+        t._update_highlights(fresh=True)
+        assert _wait(qapp, lambda: t.highlights.rows[0] is not old)
+        check(3, 0, 0)
+        click(grid.btn_up)
+        check(4, 0, 1)
+    finally:
+        t.shutdown()
+
+
 def test_member_history(qapp, fake):
     from soundboard.ui.store.members import Submissions
     fake.history = [_sound(i, status=k, cover=2) for i, k in
