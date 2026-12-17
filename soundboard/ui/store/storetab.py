@@ -1091,10 +1091,9 @@ class StoreTab(StoreFit, StorePlay, QWidget):
         value = 0 if s.mine == value else value   # the same thumb again takes it back
         old = (s.up, s.down, s.mine)
         # shown at once; the store's answer puts in the real counts
-        s.up += (value == 1) - (s.mine == 1)
-        s.down += (value == -1) - (s.mine == -1)
-        s.mine = value
-        row.show_votes()
+        up = s.up + (value == 1) - (s.mine == 1)
+        down = s.down + (value == -1) - (s.mine == -1)
+        self._show_vote(s.id, (up, down, value))
         if value == 1:
             self.bun.burst(4)
         self._busy.add((s.id, "vote"))
@@ -1111,22 +1110,36 @@ class StoreTab(StoreFit, StorePlay, QWidget):
                 busy.emit(self._voted, row, old, error_text(e))
         threading.Thread(target=run, daemon=True, name="store-vote").start()
 
-    def _on_voted(self, row: SoundRow, counts, err: str):
-        self._busy.discard((row.sound.id, "vote"))
-        for _t, items, _m in self._kept.values():   # the same sound in the other lists kept
-            for s in items:
-                if s.id == row.sound.id and s is not row.sound:
+    def _show_vote(self, sound_id: str, counts: tuple[int, int, int]):
+        rows = [*self._rows, *self.highlights.rows]
+        if self._new_cards is not None:
+            rows.extend(self._new_cards.made)
+            for s in self._new_cards.left:
+                if s.id == sound_id:
                     s.up, s.down, s.mine = counts
+        for row in rows:
+            if row.sound.id == sound_id:
+                row.sound.up, row.sound.down, row.sound.mine = counts
+                row.show_votes()
+
+    def _on_voted(self, row: SoundRow, counts, err: str):
+        sound_id = row.sound.id
+        self._busy.discard((sound_id, "vote"))
+        if self._closed:
+            return
+        for _t, items, _m in self._kept.values():
+            for s in items:
+                if s.id == sound_id:
+                    s.up, s.down, s.mine = counts
+        self._show_vote(sound_id, counts)
         if not self._row_alive(row):
             return
-        row.sound.up, row.sound.down, row.sound.mine = counts
-        row.show_votes()
         if err:
             busy.toast(self.window(), html.escape(_("Your vote didn't go through: {error}",
                                                     error=err)), "error")
         else:
             usage.used("store-voted")
-            achievements.voted(row.sound.id, row.sound.mine)
+            achievements.voted(sound_id, counts[2])
 
     def report_menu(self, row: SoundRow):
         m = QMenu(self)
