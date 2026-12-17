@@ -24,7 +24,8 @@ def _drag(handle, start, end):
         _settle()
 
 
-@pytest.mark.parametrize("height", [560, 540, 480])
+# With all nine tabs, shorter windows can switch to the mini player.
+@pytest.mark.parametrize("height", [560, 540, 510])
 def test_short_window_keeps_the_arrow_and_the_drag(main_window, height):  # noqa: F811
     w = main_window
     w.show()
@@ -50,7 +51,7 @@ def test_opening_in_a_tiny_window_leaves_the_arrow_and_the_drag(main_window):  #
     w = main_window
     w.show()
     w.rail.set_open(False)
-    w.resize(560, 500)
+    w.resize(560, 520)
     _settle()
     rail = w.rail
     rail.toggle.click()   # no room to open: it stays shut, nothing goes away
