@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QGridLayout, QHBoxLayout
 
 from soundboard import __version__
 from soundboard.audio import mapped
-from soundboard.core import debugrun, feedback, hangwatch, uigc
+from soundboard.core import debugrun, feedback, hangwatch, uigc, usage
 from soundboard.i18n import _, ngettext
 from soundboard.online import ytworker
 from soundboard.sounds import paths, thumbs
@@ -155,6 +155,7 @@ class ResourceControl(Controller):
         if self._monitor.isVisible():
             self._monitor.close()
             return
+        usage.used("resource-monitor-opened")
         self._monitor.sync_interval()
         self._monitor.popup(anchor, above=above)
 
@@ -228,6 +229,8 @@ class ResourceControl(Controller):
         mw = self.mw
         if mw._shut_down or self.releasing:
             return
+        if not auto:
+            usage.used("resource-ram-released")
         self._timer.stop()
         self.releasing = True
         self.started.emit()
@@ -459,6 +462,7 @@ class ResourceMonitor(QWidget):
         if time.monotonic() - self._last_unload < QApplication.doubleClickInterval() / 1000:
             return
         if self._control.mw.tabctl.drop_idle_tabs(only=key):
+            usage.used("resource-tab-unloaded")
             self._last_unload = time.monotonic()
             self._control._collect.start()
         self._sample()

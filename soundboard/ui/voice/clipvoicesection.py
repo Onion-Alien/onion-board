@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLab
 
 from soundboard.addons import clipaddon
 from soundboard.addons import modules as mods
-from soundboard.core import applog, errors, updates
+from soundboard.core import applog, errors, updates, usage
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.speech import clipvoices
@@ -422,13 +422,16 @@ class ClipVoiceSection(SourceSection):
         busy.set_busy(self.b_add, False)
         self.b_add.setText(_("Add a clip"))
         if clip is None:
+            usage.used("clip-voice-add-failed")
             busy.toast(self, html.escape(err), "error")
             return
+        usage.used("clip-voice-added")
         self._fill()
         busy.toast(self, _("✓ Added “{name}”. Pick it on a sound: Edit sound → Effects → "
                            "Voice.", name=html.escape(clip["name"])), "ok")
 
     def _remove_clip(self, clip: dict):
+        usage.used("clip-voice-removed")
         data = clipvoices.clip_bytes(clip["id"])
         clipvoices.remove(clip["id"])
         self._fill()

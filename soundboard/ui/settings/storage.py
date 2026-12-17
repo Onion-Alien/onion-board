@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, 
                                QLabel, QProgressBar, QPushButton, QRadioButton, QSizePolicy,
                                QSlider, QVBoxLayout, QWidget)
 
+from soundboard.core import usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds import space
 from soundboard.ui.kit import theme
@@ -581,6 +582,7 @@ class StoragePage(Page):
         self._shrink_row.setStretch(self._shrink_row.count() - 1, 0)   # the bar takes it
         d.storage_shrink_words.setText(_("Shrinking your sounds… You can keep using the "
                                          "app."))
+        usage.used("storage-shrink-started")
         run.start()
 
     def _stop_shrink(self) -> None:
@@ -593,10 +595,12 @@ class StoragePage(Page):
         self._shrink_run = None
         d = self.dlg
         if outcome.cancelled:
+            usage.used("storage-shrink-cancelled")
             words = ngettext("Stopped. {n} sound was made smaller, {size} freed.",
                              "Stopped. {n} sounds were made smaller, {size} freed.",
                              outcome.shrunk, size=size_words(outcome.saved))
         else:
+            usage.used("storage-shrink-done")
             words = ngettext("Done: {n} sound is smaller now, {size} freed.",
                              "Done: {n} sounds are smaller now, {size} freed.",
                              outcome.shrunk, size=size_words(outcome.saved))

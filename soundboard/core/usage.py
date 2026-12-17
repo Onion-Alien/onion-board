@@ -116,6 +116,9 @@ from soundboard.core.usagenames import (  # noqa: F401
     AI_SERVICES,
     AI_VOICES,
     APPS_BUILT_IN,
+    AUTOPLAY_EVENTS,
+    AUTOPLAY_PRESETS,
+    AUTOPLAY_WHEN,
     BUGS_MAX,
     BUN_GAMES,
     CLIP_ACTIONS,
@@ -150,8 +153,10 @@ from soundboard.core.usagenames import (  # noqa: F401
     TWITCH_LOGIN_RE,
     VOICES,
     VOICE_DESCRIBE_FAILS,
+    VOICE_IMPORT_KINDS,
     VOICE_SERVERS,
     VOICE_TABS,
+    VOICE_TRAIN_FAILS,
 )
 
 log = logging.getLogger(__name__)
@@ -523,7 +528,48 @@ def features_now(cfg) -> list[str]:
         out.append("mic-helper")
     if not cfg.mic_helper:
         out.append("mic-helper-off")
+    if cfg.autoplays:
+        out.append("autoplay-configured")
+    if cfg.ram_release_interval:
+        out.append("resource-auto-release")
+    if cfg.save_edits_on_disk and cfg.save_edits_over_original:
+        out.append("save-edits-over-original")
+    if cfg.overlap_sounds:
+        out.append("overlap-sounds")
+    if cfg.press_again_stops:
+        out.append("press-again-stops")
+    if cfg.category_programs and cfg.category_programs_on:
+        out.append("category-auto-switch")
+    if cfg.replay_hotkey:
+        out.append("instant-replay")
+    if _has_midi_hotkeys(cfg):
+        out.append("midi-hotkeys")
+    if cfg.scoped_hotkeys:
+        out.append("scoped-hotkeys")
+    if cfg.eq_enabled:
+        out.append("eq-on")
+    if cfg.duck_db < 0:
+        out.append("ducking-on")
+    if cfg.mic_gate:
+        out.append("mic-gate")
     return out
+
+
+def _has_midi_hotkeys(cfg) -> bool:
+    from soundboard.control import midi
+    if any(midi.is_midi(getattr(m, "hotkey", "") or "") for m in cfg.sounds):
+        return True
+    for mapping in (cfg.category_hotkeys, cfg.voice_hotkeys, cfg.tab_keys):
+        if isinstance(mapping, dict) and any(midi.is_midi(k or "") for k in mapping.values()):
+            return True
+    for attr in ("stop_hotkey", "pause_hotkey", "skip_hotkey", "overlay_hotkey",
+                 "random_hotkey", "last_hotkey", "next_cat_hotkey", "prev_cat_hotkey",
+                 "vol_up_hotkey", "vol_down_hotkey", "mic_hotkey", "voice_hotkey",
+                 "voices_hotkey", "voice_hold_hotkey", "voice_random_hotkey",
+                 "say_clip_hotkey", "say_box_hotkey", "hotkeys_off_hotkey", "replay_hotkey"):
+        if midi.is_midi(getattr(cfg, attr, "") or ""):
+            return True
+    return False
 
 
 def _positive(v) -> bool:

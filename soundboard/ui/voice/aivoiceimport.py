@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QGridLayout, QHB
                                QVBoxLayout, QWidget)
 
 from soundboard.addons import modules as mods
+from soundboard.core import usage
 from soundboard.i18n import _, ngettext
 from soundboard.speech import aivoiceimport as imp
 from soundboard.speech import rvcvoices
@@ -416,6 +417,7 @@ class ImportSection(SourceSection):
         try:
             found = imp.inspect(path)
         except imp.Refused as e:
+            usage.used("voice-import-refused")
             log.info("import a model: %s refused (%s)", path.suffix, e.why)
             self._note(refused_text(e.why), refused=True)
             return
@@ -454,6 +456,7 @@ class ImportSection(SourceSection):
             self.refresh()
             return
         self._last = (found, name)
+        usage.used("voice-import-started")
         self._busy = True
         self._cancel.clear()
         self.b_stop.setEnabled(True)
@@ -495,6 +498,10 @@ class ImportSection(SourceSection):
         log.info("import a model: %s", "done: " + ", ".join(v["id"] for v in voices) if ok
                  else why)
         if ok:
+            usage.used("voice-import-done")
+            kind = "rvc" if (voices and rvcvoices.is_rvc(voices[0]["id"])) else "beatrice"
+            if kind in usage.VOICE_IMPORT_KINDS:
+                usage.used(f"voice-import-done-{kind}")
             self.store.reload()
             self.rvc.reload()
             self.panel._resync()
@@ -505,7 +512,10 @@ class ImportSection(SourceSection):
             else:
                 text = _("✓ “{name}” is ready: click it to talk in it.", name=names)
             busy.toast(self.window(), html.escape(text), "ok")
-        elif why != "stopped":
+        elif why == "stopped":
+            usage.used("voice-import-stopped")
+        else:
+            usage.used("voice-import-failed")
             self._show_failed(why)
         self.refresh()
 

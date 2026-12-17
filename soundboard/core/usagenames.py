@@ -9,8 +9,8 @@ from soundboard.core.usagetags import DL_SITES
 
 
 # the tabs whose use is counted (tabcontrol.TAB_KEYS); anything else is never sent
-TABS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket")
-_TOGGLE_TABS = ("radio", "apps", "triggers", "voice", "store", "pocket")
+TABS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
+_TOGGLE_TABS = ("radio", "apps", "triggers", "voice", "store", "pocket", "autoplay")
 # the Onion Watch add-on's feature names (onionwatch/core/usage.py USED + SET_UP)
 TRIGGERS_FEATURES = (
     "watching", "went-off", "test", "cut-from-window", "picture-file", "paste-picture",
@@ -121,6 +121,14 @@ AI_SERVICES = ("openai", "anthropic", "gemini", "openrouter")
 # unreadable or empty reply, or an unexpected error
 VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad-reply",
                         "error")
+# Autoplay tab: preset keys (ui/autoplay/tab.py), schedules (model.WHEN), events (model.EVENTS)
+AUTOPLAY_PRESETS = ("silence", "all", "times", "event", "scratch")
+AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")
+AUTOPLAY_EVENTS = ("game", "mic", "talk", "play")
+# Voice trainer failure kinds (ui/voice/trainvoicesection.py)
+VOICE_TRAIN_FAILS = ("memory", "gpu", "trainer", "numbers", "start", "export", "other")
+# Voice model import kinds (speech/aivoiceimport.py Found.kind)
+VOICE_IMPORT_KINDS = ("beatrice", "rvc")
 # the Live controls' tabs (ui/voice/livesetups.py)
 LIVE_TABS = ("sounds", "radio", "apps")
 # the Live controls' sliders and switches (ui/sounds/speedpitch.py; the effects by their
@@ -462,10 +470,54 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "egg-onion-poked", "egg-onion-eaten", "egg-onion-please",
             # Settings > About's Star on GitHub; the mic helper switched off (Don't ask for
             # admin each time: features_now)
-            "github-star", "mic-helper-off")
+            "github-star", "mic-helper-off",
+            # Autoplay tab: saved autoplays (features_now), created (+ preset), started
+            # (+ schedule and event kind), played a sound, skipped to next, duplicated,
+            # or stopped itself on error
+            "autoplay-configured", "autoplay-created",
+            *(f"autoplay-preset-{k}" for k in AUTOPLAY_PRESETS),
+            "autoplay-started", *(f"autoplay-when-{k}" for k in AUTOPLAY_WHEN),
+            *(f"autoplay-event-{k}" for k in AUTOPLAY_EVENTS),
+            "autoplay-played", "autoplay-next", "autoplay-duplicated", "autoplay-stopped-error",
+            # Voice from a clip: clip added / failed / removed
+            "clip-voice-added", "clip-voice-add-failed", "clip-voice-removed",
+            # Pocket TTS: clip voice made / failed, sample heard, removed, card clicked
+            "pocket-tts-made", "pocket-tts-make-failed", "pocket-tts-hear",
+            "pocket-tts-removed", "pocket-tts-card",
+            # Voice trainer: wizard opened, training started / resumed / stopped, voice
+            # made, or failed (and why: VOICE_TRAIN_FAILS)
+            "voice-train-opened", "voice-train-started", "voice-train-resumed",
+            "voice-train-stopped", "voice-train-made", "voice-train-failed",
+            *(f"voice-train-failed-{k}" for k in VOICE_TRAIN_FAILS),
+            # Import a voice model (Beatrice / RVC): started, done (+ kind), failed,
+            # stopped, or file refused
+            "voice-import-started", "voice-import-done",
+            *(f"voice-import-done-{k}" for k in VOICE_IMPORT_KINDS),
+            "voice-import-failed", "voice-import-stopped", "voice-import-refused",
+            # Resource monitor: popup opened, manual Release RAM, tab unloaded, and
+            # automatic RAM release interval configured (features_now)
+            "resource-monitor-opened", "resource-ram-released", "resource-tab-unloaded",
+            "resource-auto-release",
+            # Settings > Storage: sounds folder moved, sounds sorted to match, move undone,
+            # shrink started / done / cancelled, and Save edits over original (features_now)
+            "storage-library-moved", "storage-sorted", "storage-move-undone",
+            "storage-shrink-started", "storage-shrink-done", "storage-shrink-cancelled",
+            "save-edits-over-original",
+            # Board & audio settings (features_now, plus overlap toggle): Overlap, Press
+            # again to stop, category auto-switch by app, instant replay, MIDI hotkeys,
+            # scoped hotkeys, EQ, ducking, mic gate
+            "overlap-sounds", "press-again-stops", "category-auto-switch", "instant-replay",
+            "midi-hotkeys", "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
+            # Mic card notices: Clownfish Voice Changer on the same mic, Smart App Control
+            "mic-clownfish", "mic-sac-blocked",
+            # Recently deleted: opened, items restored, items deleted for good
+            "deleted-opened", "deleted-restored", "deleted-purged",
+            # Pop-out video window opened; Community My submissions opened
+            "video-window-opened", "store-submissions-opened")
 STEPS = ("added-sound", "played-sound", "sent-to-others",
          # a tab a new user starts without (+ More tabs, Settings > Tabs)
-         "added-radio-tab", "added-apps-tab", "added-triggers-tab", "added-pocket-tab")
+         "added-radio-tab", "added-apps-tab", "added-triggers-tab", "added-pocket-tab",
+         "added-autoplay-tab")
 ROUTES = ("cable", "device", "off", "mic")   # library.ROUTES
 # the Apps tab's own categories (ui/apps/approw.py APP_CATEGORIES + "Other"): any other
 # name in Config.apps_categories is one the user made (counted as apps-own-categories)
