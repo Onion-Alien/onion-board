@@ -151,7 +151,8 @@ class _AppFilter(QObject):
         t = ev.type()
         if t in _TIP_EVENTS and not isinstance(obj, QComboBox) and _hold_tip(obj, ev):
             return True
-        if t == self.WHEEL and isinstance(obj, (QComboBox, QTabBar)):
+        if t == self.WHEEL and isinstance(obj, (QComboBox, QTabBar)) \
+                and not getattr(obj, "wheel_scrolls", False):
             ev.ignore()   # passed on to the parent, so the page scrolls instead
             return True
         if t == self.PRESS and isinstance(obj, QSlider) \
