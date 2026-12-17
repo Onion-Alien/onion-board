@@ -606,6 +606,20 @@ class AdvancedView(QWidget):
                     self.fx_head_box.sizeHint().height()) + self._panel_lay.spacing()
         self.body.setMaximumHeight(max(BODY_MIN_H, need + m.top() + m.bottom() + 2))
 
+    def settle(self):
+        """The layout as it'll stay, before it's painted: the columns and the sections'
+        height follow the panel's real width, which is only known once the window has its
+        size. Left to the event loop, the waveform row was drawn and then moved."""
+        for _i in range(6):
+            before = self.editor.geometry(), self.body.geometry()
+            QApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
+            self.d.effects.set_two_cols(self.section_panel.width() >= TWO_COLS_PX)
+            self._fit_body()
+            QApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
+            if before == (self.editor.geometry(), self.body.geometry()):
+                break
+        self._refit.stop()
+
     def fits(self, width: int) -> bool:
         """Room for tabs and effects actions."""
         return width >= WIDE_PX
