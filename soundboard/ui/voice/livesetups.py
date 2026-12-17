@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QTimer, Signal
 
+from soundboard.ui.window.taboff import require_voice
 from soundboard.core import errors, langnames, usage
 from soundboard.mic import livesetup, voicesetups
 from soundboard.audio import renderworker, soundfx
@@ -110,11 +111,12 @@ class LiveSetups(Controller):
         b = self.button(tab)
         if b is None:
             return
-        voice = self.mw.voice
+        setups = self.setups()
+        voice = require_voice(self.mw) if setups else self.mw.voice
         icon = getattr(voice, "setup_icon", None)
         words = getattr(voice, "setup_words", None)
         items = []
-        for name, setup in self.setups().items():
+        for name, setup in setups.items():
             try:
                 pic = icon(setup) if icon is not None else None
                 tip = words(setup) if words is not None else ""
@@ -173,7 +175,7 @@ class LiveSetups(Controller):
         code = livesetup.lang_of(setup)
         if not code:
             return None, ""
-        speech = getattr(self.mw.voice, "speech", None)
+        speech = getattr(require_voice(self.mw), "speech", None)
         m = next((x for x in getattr(speech, "langs", ()) if x.language == code), None)
         name = langnames.of(m) if m is not None else langnames.name(code, code)
         live = getattr(speech, "module", None)

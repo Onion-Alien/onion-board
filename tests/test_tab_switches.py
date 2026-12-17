@@ -189,8 +189,9 @@ def test_an_open_settings_window_follows_the_voice_tab(window, qapp, monkeypatch
     d.tab_boxes["voice"].setChecked(True)
     _flush_deletes(qapp)
     assert not card.isHidden()
+    from soundboard.ui.voice.speechpanel import SpeechPanel
     shown = []
-    monkeypatch.setattr(type(window.voice.speech), "show_custom_voices",
+    monkeypatch.setattr(SpeechPanel, "show_custom_voices",
                         lambda self: shown.append(self))
     d.voices_show.click()
     assert shown == [window.voice.speech]          # the new tab's, not the deleted one's
@@ -327,6 +328,8 @@ def test_importing_settings_switches_the_tabs_live(window, qapp):
     window.impctl._apply_backup_settings({"tabs_off": []})
     assert isinstance(window.radio, taboff.TabLoading)   # made when it's first opened
     window.tabctl.load_tab("radio")
+    assert isinstance(window.voice, taboff.TabLoading)
+    window.tabctl.load_tab("voice")
     assert isinstance(window.voice, VoicePanel) and isinstance(window.radio, RadioTab)
     assert window.tabs.isTabVisible(TAB_INDEX["voice"])
     assert window.engine.voice_chain is window.voice.chain

@@ -26,6 +26,7 @@ from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.hotkeypick import HOTKEY_ACTIONS, HotkeyDialog, pretty_key
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.window.controller import Controller
+from soundboard.ui.window.taboff import VoiceLoading, require_voice
 from soundboard.ui.kit.crashdialog import free_dialog
 
 if TYPE_CHECKING:
@@ -99,21 +100,7 @@ class HotkeyControl(Controller):
         for cat, combo in mw.cfg.category_hotkeys.items():
             if combo and cat in mw.cfg.categories:
                 mapping.setdefault(combo, RANDOM + cat)
-        fx = self._voice_fx()
-        if fx is not None:
-            fx.keys = dict(mw.cfg.voice_hotkeys)   # for the voice cards' menus
-            known = fx.voice_names()
-            for name, combo in mw.cfg.voice_hotkeys.items():
-                if combo and name in known:
-                    mapping.setdefault(combo, PICK_VOICE + name)
-        ai = self._ai_panel()
-        if ai is not None:
-            ai.keys = {n[len(AI_KEY):]: c for n, c in mw.cfg.voice_hotkeys.items()
-                       if n.startswith(AI_KEY) and c}
-            ids = {vo["id"] for vo in ai.voices}
-            for vid, combo in ai.keys.items():
-                if vid in ids:
-                    mapping.setdefault(combo, PICK_AI + vid)
+        self._register_voice_keys(mapping)
         layer = mw.overlay.layer()   # its keys, only while it's open
         mapping.update(layer)
         mw.hotkeys.grab = set(layer)   # ...and they never reach the game
@@ -124,6 +111,42 @@ class HotkeyControl(Controller):
             self._admin = adminfront.Watcher(self)
             self._admin.found.connect(self._admin_in_front)
             self._admin.start()
+
+    def _register_voice_keys(self, mapping):
+        mw = self.mw
+        keys = mw.cfg.voice_hotkeys
+        ai_keys = {n[len(AI_KEY):]: c for n, c in keys.items() if n.startswith(AI_KEY) and c}
+        if isinstance(getattr(mw, "voice", None), VoiceLoading):
+            # Validate saved bindings without building the cards at startup.
+            if not keys:
+                return
+            from soundboard import voicefx
+            from soundboard.mic import savedvoices
+
+            known = set(voicefx.PRESETS) | set(savedvoices.Store().voices)
+            ids = set()
+            if ai_keys:
+                from soundboard.addons import modules
+                from soundboard.speech import aivoice
+                from soundboard.ui.voice.aivoicepanel import read_voices
+
+                module = next((m for m in modules.discover()
+                               if m.id == aivoice.MODULE_ID and not m.error), None)
+                ids = {vo["id"] for vo in read_voices(module)}
+        else:
+            fx, ai = self._voice_fx(), self._ai_panel()
+            if fx is not None:
+                fx.keys = dict(keys)
+            if ai is not None:
+                ai.keys = ai_keys
+            known = fx.voice_names() if fx is not None else set()
+            ids = {vo["id"] for vo in ai.voices} if ai is not None else set()
+        for name, combo in keys.items():
+            if combo and name in known:
+                mapping.setdefault(combo, PICK_VOICE + name)
+        for vid, combo in ai_keys.items():
+            if vid in ids:
+                mapping.setdefault(combo, PICK_AI + vid)
 
     def _admin_in_front(self, _exe: str):
         """A game run as admin came to the front (adminfront): Windows keeps its keys
@@ -387,7 +410,7 @@ class HotkeyControl(Controller):
             mw.chk_mic.setChecked(not mw.chk_mic.isChecked())   # -> on_mic_toggle
             mw.playctl.cue("start" if mw.cfg.mic_enabled else "stop")
         elif action == "__voice__":
-            on = not mw.voice.fx.btn_power.isChecked()
+            on = not require_voice(mw).fx.btn_power.isChecked()
             self._voice_was = None
             self._set_voice(on)
             # the Voice tab switched off: nothing went on, so no "on" beep either
@@ -396,7 +419,7 @@ class HotkeyControl(Controller):
             self.toggle_voices()
         elif action == "__voicehold__":
             if self._voice_was is None and mw.tabctl.tab_on("voice"):
-                self._voice_was = mw.voice.fx.btn_power.isChecked()
+                self._voice_was = require_voice(mw).fx.btn_power.isChecked()
             self._set_voice(True)
         elif action == "__replay__":
             self.save_replay()
@@ -424,7 +447,7 @@ class HotkeyControl(Controller):
         """The Voice tab's voice grid, or None while the tab is switched off."""
         mw = self.mw
         voice = getattr(mw, "voice", None)
-        return voice.fx if voice is not None and mw.tabctl.tab_on("voice") else None
+        return require_voice(mw).fx if voice is not None and mw.tabctl.tab_on("voice") else None
 
     def pick_voice(self, name: str):
         """A voice's own hotkey (or the tray): turns the voice changer on with it."""
@@ -445,7 +468,7 @@ class HotkeyControl(Controller):
         """The Voice tab's AI voices card, or None while the tab is switched off."""
         mw = self.mw
         voice = getattr(mw, "voice", None)
-        return (getattr(voice, "ai", None)
+        return (getattr(require_voice(mw), "ai", None)
                 if voice is not None and mw.tabctl.tab_on("voice") else None)
 
     def _ai_name(self, vid: str) -> str:
@@ -516,7 +539,7 @@ class HotkeyControl(Controller):
             mw.playctl.cue("fail")
             mw.toast(_("The Voice tab is switched off (Settings > Tabs)."), "warn")
             return
-        speech = mw.voice.speech
+        speech = require_voice(mw).speech
         if not clip:
             speech.open_quick()
         elif not speech.say_clipboard():
@@ -531,7 +554,7 @@ class HotkeyControl(Controller):
             mw.toast(_("The Voice tab is switched off (Settings > Tabs)."), "warn")
             return
         self._voice_was = None   # a held voice key lets go of nothing now
-        mw.playctl.cue("start" if mw.voice.toggle_voices() else "stop")
+        mw.playctl.cue("start" if require_voice(mw).toggle_voices() else "stop")
 
     def _set_voice(self, on: bool):
         """The voice changer's big ON / OFF switch, from a hotkey."""
@@ -540,10 +563,11 @@ class HotkeyControl(Controller):
             if on:
                 mw.toast(_("The Voice tab is switched off (Settings > Tabs)."), "warn")
             return
+        fx = require_voice(mw).fx
         if not on:
-            mw.voice.fx.cancel_wait()   # a voice still downloading stays off too
-        if mw.voice.fx.btn_power.isChecked() != on:
-            mw.voice.fx.btn_power.setChecked(on)   # its toggled handler applies it
+            fx.cancel_wait()   # a voice still downloading stays off too
+        if fx.btn_power.isChecked() != on:
+            fx.btn_power.setChecked(on)   # its toggled handler applies it
 
     def toggle_hotkeys(self):
         """All hotkeys off (they type normally again), or back on. Not saved: the app

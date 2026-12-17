@@ -38,6 +38,7 @@ def win(qapp, app_dir, monkeypatch):
     w = main.MainWindow()
     w.soundctl._load_thread.join(15)
     w.load_triggers()
+    w.tabctl.load_tab("voice")   # exercise explicit warming with Voice already open
     yield w
     from PySide6.QtCore import QTimer
     from soundboard.ui.kit import modalframe
