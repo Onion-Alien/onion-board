@@ -47,6 +47,7 @@ def pretend(w, monkeypatch):
     def play(sid, *a, **kw):
         if not kw.get("preview"):
             on[sid] = time.monotonic()
+            return object()   # a successful play returns a voice, even without a device here
         return real(sid, *a, **kw)
 
     def playing():

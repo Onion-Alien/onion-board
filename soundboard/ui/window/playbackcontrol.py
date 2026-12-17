@@ -212,9 +212,6 @@ class PlaybackControl(Controller):
                 return   # being made in the AI voice first: it plays when it's ready
         self.select(sid)
         self._last_sid = sid
-        if sid != LINK_ID:
-            if run := getattr(mw.autoplay, "run", None):
-                run.pressed(sid)
         mw.cachectl.used(sid)
         v = mw.engine.play(sid, data, mw.gain_for(m), mon_gain=mw.gain_for(m, m.headphone_volume),
                              loop=m.loop or self.repeats(sid, start=True),
@@ -224,6 +221,8 @@ class PlaybackControl(Controller):
                              only=("main", "obs") if m.only_them else None)
         mw.tickctl._wake()
         if v is not None and sid != LINK_ID:   # (a toggle pad's stop isn't a play)
+            if run := getattr(mw.autoplay, "run", None):
+                run.pressed(sid)
             m.plays += 1   # Most played
             achievements.played(sid=sid, plays=m.plays, gain=m.volume * mw.cfg.sound_vol)
             if not self._count_save.isActive():
@@ -860,8 +859,8 @@ class PlaybackControl(Controller):
             mw.cachectl.wake(sid)
             return "loading"
         live = getattr(mw, "livesetups", None)
-        if live is not None and not ears:   # (a version made later would go to others too)
-            data = live.for_play(sid, data)
+        if live is not None and not ears:
+            data = live.for_play(sid, data, auto=True)
             if data is None:
                 return "making"
         mw.cachectl.used(sid)
