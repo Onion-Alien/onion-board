@@ -330,6 +330,10 @@ class PadControl(Controller):
         menu.addSeparator()
         a_dup = add(("copy",), _("Duplicate"), _("A second pad with the same sound, to give "
                                                  "its own effects or hotkey"))
+        a_combine = None
+        if len(mw.cfg.sounds) > 1:
+            a_combine = add(("puzzle",), _("Combine with another sound"),
+                            _("Makes one new sound that plays them one after another"))
         a_export = add(("download",), _("Export"), _("Save it as a file to share with friends"))
         a_src_open = a_src_copy = a_src_info = a_src_share = None
         if src := sourceinfo.shown(m):   # downloaded from YouTube, TikTok…
@@ -386,6 +390,8 @@ class PadControl(Controller):
             mw.soundctl.rename_sound(sid)
         elif act == a_dup:
             mw.editctl.duplicate_sound(sid)
+        elif act is not None and act == a_combine:
+            mw.soundctl.ask_combine(sid)
         elif act == a_show:
             mw.editctl.show_sound_file(sid)
         elif act == a_hk:

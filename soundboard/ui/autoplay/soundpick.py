@@ -1,9 +1,11 @@
-"""Pick sounds, one by one: the board's sounds in a list with ticks and a search box."""
+"""Pick sounds, one by one: the board's sounds in a list with ticks and a search box
+(`SoundTicks`), and the Pick sounds dialog around it."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, Signal
 from PySide6.QtGui import QKeyEvent
-from PySide6.QtWidgets import QDialog, QLineEdit, QListWidget, QListWidgetItem, QSizePolicy
+from PySide6.QtWidgets import (QDialog, QLineEdit, QListWidget, QListWidgetItem, QSizePolicy,
+                               QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
 from soundboard.ui.kit import modalframe, modals
@@ -14,27 +16,31 @@ Role = Qt.ItemDataRole
 Tick = Qt.CheckState
 
 
-class SoundPicker(modalframe.ModalDialog):
-    """`sounds` in board order, the ones in `ids` ticked and on top."""
+class SoundTicks(QWidget):
+    """`sounds` in board order, the ones in `ids` ticked and on top, with a search box
+    over them. `rows`: how many show at most before it scrolls."""
+    changed = Signal()   # a sound was ticked or unticked
 
-    def __init__(self, parent, sounds, ids):
-        super().__init__(parent, _("Pick sounds"))
-        modals.keep_open(self)   # (a click outside doesn't lose the ticks)
+    def __init__(self, sounds, ids, rows: int):
+        super().__init__()
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        v = QVBoxLayout(self)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(8)
         self.search = QLineEdit()
         self.search.setPlaceholderText(_("Search sounds"))
         self.search.setAccessibleName(_("Search sounds"))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
         self.search.installEventFilter(self)
-        self.frame.add_widget(self.search)
+        v.addWidget(self.search)
         self.list = QListWidget()
         self.list.setObjectName("pointlist")
         self.list.setAccessibleName(_("Sounds"))
         self.list.setUniformItemSizes(True)
         self.list.setTextElideMode(Qt.TextElideMode.ElideRight)
         self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        room = (parent.window().height() - 290) // ROW_H   # (a small window: fewer rows)
-        self.list.setFixedHeight(max(3, min(8, room, len(sounds))) * ROW_H + 14)
+        self.list.setFixedHeight(max(3, min(rows, len(sounds))) * ROW_H + 14)
         self.none = hint_label(_("No sounds match your search."))
         self.none.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.none.setFixedHeight(self.list.height())
@@ -52,18 +58,9 @@ class SoundPicker(modalframe.ModalDialog):
         self._was: Qt.CheckState | None = None   # the pressed row's tick before the press
         self.list.itemPressed.connect(lambda it: setattr(self, "_was", it.checkState()))
         self.list.itemClicked.connect(self._clicked)
-        self.list.itemChanged.connect(self._count)
-        self.frame.add_widget(self.list)
-        self.frame.add_widget(self.none)
-        self.count = hint_label("")
-        self.frame.add_widget(self.count)
-        done = self.frame.add_button(_("Done"), primary=True)
-        cancel = self.frame.add_button(_("Cancel"))
-        done.clicked.connect(self.accept)
-        cancel.clicked.connect(self.reject)
-        self.yes_btn, self.no_btn = done, cancel
-        self.focus_first(self.search)
-        self._count()
+        self.list.itemChanged.connect(lambda _it: self.changed.emit())
+        v.addWidget(self.list)
+        v.addWidget(self.none)
 
     def rows(self) -> list[QListWidgetItem]:
         return [self.list.item(i) for i in range(self.list.count())]
@@ -71,8 +68,10 @@ class SoundPicker(modalframe.ModalDialog):
     def ids(self) -> list[str]:
         return [it.data(Role.UserRole) for it in self.rows() if it.checkState() == Tick.Checked]
 
-    def _count(self, _it=None):
-        self.count.setText(_("Picked: {n}", n=len(self.ids())))
+    def untick(self, sid: str):
+        for it in self.rows():
+            if it.data(Role.UserRole) == sid:
+                it.setCheckState(Tick.Unchecked)
 
     def _flip(self, it: QListWidgetItem):
         it.setCheckState(Tick.Unchecked if it.checkState() == Tick.Checked else Tick.Checked)
@@ -114,6 +113,32 @@ class SoundPicker(modalframe.ModalDialog):
                     self.list.setFocus()
                 return True
         return super().eventFilter(obj, e)
+
+
+class SoundPicker(modalframe.ModalDialog):
+    """`sounds` in board order, the ones in `ids` ticked and on top."""
+
+    def __init__(self, parent, sounds, ids):
+        super().__init__(parent, _("Pick sounds"))
+        modals.keep_open(self)   # (a click outside doesn't lose the ticks)
+        room = (parent.window().height() - 290) // ROW_H   # (a small window: fewer rows)
+        self.ticks = SoundTicks(sounds, ids, min(8, room))
+        self.search, self.list, self.none = self.ticks.search, self.ticks.list, self.ticks.none
+        self.rows, self.ids = self.ticks.rows, self.ticks.ids
+        self.ticks.changed.connect(self._count)
+        self.frame.add_widget(self.ticks)
+        self.count = hint_label("")
+        self.frame.add_widget(self.count)
+        done = self.frame.add_button(_("Done"), primary=True)
+        cancel = self.frame.add_button(_("Cancel"))
+        done.clicked.connect(self.accept)
+        cancel.clicked.connect(self.reject)
+        self.yes_btn, self.no_btn = done, cancel
+        self.focus_first(self.search)
+        self._count()
+
+    def _count(self):
+        self.count.setText(_("Picked: {n}", n=len(self.ids())))
 
 
 def pick_sounds(parent, sounds, ids) -> list[str] | None:

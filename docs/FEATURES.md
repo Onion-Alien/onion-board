@@ -22,7 +22,9 @@ The full list. The [README](../README.md) has the short version and how to get s
   Click the sound beside *Private preview* in the player to reopen Audio, or use
   its stop button to end just the preview.
   The menu also has *Rename*, *Duplicate* (a second pad with its own file, for
-  its own effects or hotkey), *Play next* and *Open file location*.
+  its own effects or hotkey), *Combine with another sound* (pick one or more others, their
+  order and a name: a new sound that plays them one after another), *Play next* and
+  *Open file location*.
 - **Record a sound with your mic, or from what's playing:** **Add** → *Record*. Record your own voice, your voice through the voice changer while
   it's on, or *What's playing*: a bit of a sound, a web search result or the radio as
   you hear it (the window stays out of the way, so you can play it while it records);
@@ -263,8 +265,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   video instead.
   YouTube's m4a/webm audio needs FFmpeg, like a dropped m4a file does. Settings →
   Updates → *Helper programs* lists FFmpeg, yt-dlp, the JavaScript engine and Tor,
-  with *Update now* and *Reinstall* for when downloads start failing, and an
-  opt-in box to update yt-dlp automatically (off by default). A yt-dlp update only
+  with *Update now* and *Reinstall* for when downloads start failing, and a
+  box to update yt-dlp automatically (on by default). A yt-dlp update only
   installs a version this project approved (`pins/yt-dlp.json`, checked against
   yt-dlp's signed PyPI release and added by a reviewed pull request) once it has been
   out for 3 days, and never one older than the built-in copy. When a site breaks and

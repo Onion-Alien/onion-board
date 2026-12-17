@@ -11,9 +11,10 @@ from soundboard.ui.kit import fit
 from soundboard.ui.kit import theme
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
+from soundboard.ui.kit.panellabels import beta_tag, section_label
 
-CARD_W = 400
-ICON = 40
+CARD_W = 500   # (wide enough that most blurbs take two lines: the menu stays short)
+ICON = 34
 GAP = 8   # px between the + More tabs button and its menu, beside it
 
 # what each tab is good for, said to sell it (the tab's own tooltip is the plain one)
@@ -34,10 +35,25 @@ PITCH = {
 }
 
 
+# the menu's groups, in order, each with its tabs
+GROUPS = (
+    (_("More sounds"), ("radio", "apps", "store")),
+    (_("Plays by itself"), ("triggers", "autoplay")),
+    (_("Voice and phone"), ("voice", "pocket")),
+)
+BETA = ("store", "autoplay")   # new and still changing: a Beta tag after the name
+
+
 class Menu(QMenu):
     """The dropdown, opened beside its button on the tab rail (not down over the tabs
     under it), a little clear of it. The button opens it with `pop` on a click: given
     as its menu, Qt kept room for a drop-down arrow and the + sat off centre."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        # taller than the screen (long words, a small one): it scrolls, where Qt would
+        # start a second column
+        self.setStyleSheet("QMenu { menu-scrollable: 1; }")
 
     def pop(self):
         btn = self.parentWidget()
@@ -67,25 +83,33 @@ class TabCard(QFrame):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setFixedWidth(CARD_W)
         h = QHBoxLayout(self)
-        h.setContentsMargins(12, 10, 12, 10)
+        h.setContentsMargins(12, 6, 12, 6)
         h.setSpacing(12)
         pic = QLabel()
         pic.setObjectName("tabcardpic")
-        pic.setFixedSize(ICON + 16, ICON + 16)
+        pic.setFixedSize(ICON + 14, ICON + 14)
         pic.setAlignment(Qt.AlignmentFlag.AlignCenter)
         pm = icons.pixmap(key, int(ICON * self.devicePixelRatio()), theme.T["accent_hi"])
         pm.setDevicePixelRatio(self.devicePixelRatio())
         pic.setPixmap(pm)
-        h.addWidget(pic, 0, Qt.AlignmentFlag.AlignTop)
+        h.addWidget(pic, 0, Qt.AlignmentFlag.AlignVCenter)
         words = QVBoxLayout()
         words.setSpacing(3)
+        words.addStretch(1)
         title = QLabel(name)
         title.setObjectName("tabcardtitle")
-        words.addWidget(title)
+        name_row = QHBoxLayout()
+        name_row.setSpacing(8)
+        name_row.addWidget(title)
+        if key in BETA:
+            name_row.addWidget(beta_tag(), 0, Qt.AlignmentFlag.AlignVCenter)
+        name_row.addStretch(1)
+        words.addLayout(name_row)
         blurb = QLabel(PITCH.get(key, ""))
         blurb.setObjectName("tabcardblurb")
         blurb.setWordWrap(True)
         words.addWidget(blurb)
+        words.addStretch(1)
         h.addLayout(words, 1)
         add = QPushButton(_("Add"))
         add.setObjectName("primary")
@@ -95,8 +119,11 @@ class TabCard(QFrame):
         add.clicked.connect(self.picked)
         h.addWidget(add, 0, Qt.AlignmentFlag.AlignVCenter)
         # a wrapped label's height follows its width, which a menu doesn't settle
-        # before measuring: fixed, so no line is cut off
-        blurb.setFixedWidth(CARD_W - 24 - (ICON + 16) - 2 * 12 - add.sizeHint().width() - 4)
+        # before measuring: both fixed (in the theme's font), so no line is cut off
+        for w in (add, blurb):
+            w.ensurePolished()
+        wide = CARD_W - 24 - (ICON + 14) - 2 * 12 - add.sizeHint().width() - 4
+        blurb.setFixedSize(wide, blurb.heightForWidth(wide))
 
     def mouseReleaseEvent(self, ev):
         if (ev.button() == Qt.MouseButton.LeftButton
@@ -105,9 +132,26 @@ class TabCard(QFrame):
         super().mouseReleaseEvent(ev)
 
 
+def _label(menu: QMenu, widget: QWidget):
+    """A line of the menu that's only there to read."""
+    act = QWidgetAction(menu)
+    act.setDefaultWidget(widget)
+    act.setEnabled(False)
+    menu.addAction(act)
+
+
+def _group_head(text: str) -> QWidget:
+    box = QWidget()
+    box.setObjectName("tabcardtop")
+    h = QHBoxLayout(box)
+    h.setContentsMargins(12, 6, 12, 2)
+    h.addWidget(section_label(text))
+    return box
+
+
 def fill(menu: QMenu, tabs: list[tuple[str, str, str]], add, settings):
-    """Fill `menu` with a header, a card per (key, name, tip) in `tabs` (`add(key)`
-    on a pick) and the Settings > Tabs line."""
+    """Fill `menu` with a header, a card per (key, name, tip) in `tabs` under its
+    group's name (`add(key)` on a pick) and the Settings > Tabs line."""
     menu.clear()
     head = QWidget()
     head.setObjectName("tabcardtop")
@@ -120,17 +164,19 @@ def fill(menu: QMenu, tabs: list[tuple[str, str, str]], add, settings):
     sub = QLabel(_("Free, and each one only loads once you add it."))
     sub.setObjectName("tabcardblurb")
     hv.addWidget(sub)
-    ha = QWidgetAction(menu)
-    ha.setDefaultWidget(head)
-    ha.setEnabled(False)
-    menu.addAction(ha)
-    for key, name, tip in tabs:
-        card = TabCard(key, name)
-        act = QWidgetAction(menu)
-        act.setDefaultWidget(card)
-        act.setText(_("{tab}: {tip}", tab=name, tip=tip))   # screen readers, keyboard
-        act.triggered.connect(lambda _c=False, k=key: add(k))
-        card.picked.connect(lambda a=act: (a.trigger(), menu.close()))
-        menu.addAction(act)
+    _label(menu, head)
+    groups = [(title, [t for t in tabs if t[0] in keys]) for title, keys in GROUPS]
+    groups = [g for g in groups if g[1]]
+    for title, some in groups:
+        if len(groups) > 1:   # (one group left: nothing to tell apart)
+            _label(menu, _group_head(title))
+        for key, name, tip in some:
+            card = TabCard(key, name)
+            act = QWidgetAction(menu)
+            act.setDefaultWidget(card)
+            act.setText(_("{tab}: {tip}", tab=name, tip=tip))   # screen readers, keyboard
+            act.triggered.connect(lambda _c=False, k=key: add(k))
+            card.picked.connect(lambda a=act: (a.trigger(), menu.close()))
+            menu.addAction(act)
     menu.addSeparator()
     menu.addAction(icons.icon("settings"), _("Choose tabs in Settings"), settings)

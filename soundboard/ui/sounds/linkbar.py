@@ -508,7 +508,7 @@ class LinkBar(QFrame):
             got = None
         picture = self.picture_for(self.url)
         args = (kind, self.url, got, self._color_for(), self._known_for(),
-                bool(self.cfg.ytdlp_auto_optin), direct, video, self.title, self._job,
+                bool(self.cfg.ytdlp_auto), direct, video, self.title, self._job,
                 self._stop, self._add_too, self._play_too,
                 picture.toImage() if picture is not None else None)
         what = netlog.quoted(self.title) if self.title else "a link"

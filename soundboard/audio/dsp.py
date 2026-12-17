@@ -270,6 +270,30 @@ def _analog(kind: str, gain_db: float, q: float):
     raise ValueError(f"unknown band kind {kind!r}")
 
 
+def _least_squares(a: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """The x that makes a @ x closest to y, for a few columns (Gram-Schmidt, each column
+    cleaned twice so rounding can't build up).
+
+    Not np.linalg.lstsq, and no `@`: the first real matrix job in a run makes numpy's
+    BLAS reserve a ~32 MB work buffer it never gives back, and this three-column fit
+    was the only thing in an ordinary start that asked for one."""
+    q, y, n = a.copy(), y.copy(), a.shape[1]
+    r, b, x = np.eye(n), np.zeros(n), np.zeros(n)
+    for i in range(n):
+        for _ in range(2):
+            for j in range(i):
+                h = (q[:, j] * q[:, i]).sum()
+                r[j, i] += h
+                q[:, i] -= h * q[:, j]
+        r[i, i] = math.sqrt((q[:, i] ** 2).sum())
+        q[:, i] /= r[i, i]
+        b[i] = (q[:, i] * y).sum()
+        y -= b[i] * q[:, i]
+    for i in reversed(range(n)):
+        x[i] = (b[i] - (r[i, i + 1:] * x[i + 1:]).sum()) / r[i, i]
+    return x
+
+
 @lru_cache(maxsize=1024)
 def _matched(kind: str, f0: float, gain_db: float, rate: float, q: float) -> tuple:
     num, den = _analog(kind, gain_db, q)
@@ -289,8 +313,8 @@ def _matched(kind: str, f0: float, gain_db: float, rate: float, q: float) -> tup
     v = np.vander(np.cos(om), 3)
     wt = 1 / target
     for _ in range(3):
-        p = np.linalg.lstsq(v * wt[:, None], target * wt, rcond=None)[0]
-        wt = 1 / np.sqrt(target * np.maximum(v @ p, target * 1e-3))
+        p = _least_squares(v * wt[:, None], target * wt)
+        wt = 1 / np.sqrt(target * np.maximum((v * p).sum(1), target * 1e-3))
     p2 = p[0]
     # factor back: b0+b1+b2 = |b(1)|, b0-b1+b2 = |b(-1)|, 4 b0 b2 = p2
     r0 = math.sqrt(max(p[0] + p[1] + p[2], 1e-30))

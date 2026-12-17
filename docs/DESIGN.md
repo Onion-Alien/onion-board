@@ -696,7 +696,8 @@ Never draw a fixed colour except a sound's own colour, the user's own highlight 
   unless the task is about it.
 - Every control works from the keyboard and shows a focus ring.
 - Mouse wheel never changes a dropdown or flips a tab unless it has focus
-  (`wheelguard.py` does this app-wide; don't undo it).
+  (`wheelguard.py` does this app-wide; don't undo it). Over the category tabs it moves
+  the row along, as the < > arrows do; the category showing stays.
 - Settings changes apply at once; there is no Apply button.
 
 ## 9. Never

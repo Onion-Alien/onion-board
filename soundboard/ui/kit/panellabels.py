@@ -9,12 +9,22 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QLabel
 
+from soundboard.i18n import _
 from soundboard.ui.kit.restyled import measured
 
 
 def section_label(text: str) -> QLabel:
     lbl = QLabel(text)
     lbl.setObjectName("section")
+    return lbl
+
+
+def beta_tag(tip: str = "") -> QLabel:
+    """The green Beta tag after the name of something new that's still changing."""
+    lbl = QLabel(_("Beta"))
+    lbl.setObjectName("pill")
+    lbl.setProperty("tone", "beta")
+    lbl.setToolTip(tip)
     return lbl
 
 

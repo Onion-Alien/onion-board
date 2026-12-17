@@ -6,6 +6,7 @@ import logging
 import os
 import subprocess
 import sys
+from ctypes import c_uint, wintypes
 
 from PySide6.QtWidgets import QApplication, QDialog, QMenu, QSystemTrayIcon
 
@@ -13,6 +14,7 @@ from soundboard.ui.kit import fit
 from soundboard.ui.kit import theme
 from soundboard.core import earlystart, exitwatch
 from soundboard.core import achievements, autostart
+from soundboard.control import adminfront
 from soundboard.sounds import library
 from soundboard.online import net
 from soundboard.core import usage, usagelog
@@ -23,6 +25,23 @@ from soundboard.i18n import _
 
 from soundboard.ui.window.windowparts import WindowParts
 log = logging.getLogger("soundboard.ui.window.mainwindow")
+
+WM_CLOSE = 0x0010
+_MSG_ID = wintypes.MSG.message.offset if sys.platform == "win32" else 0
+
+
+def closing(message) -> bool:
+    """From a window's nativeEvent: Windows (the ✕, the taskbar, another program) asks the
+    window to close. Every Windows message passes here: one read of its id."""
+    return (sys.platform == "win32"
+            and c_uint.from_address(int(message) + _MSG_ID).value == WM_CLOSE)
+
+
+def from_task_manager() -> bool:
+    """Whether a close that just came is Task Manager's End task. It sends the same
+    message as the taskbar, so: Task Manager is the window in front (after a click on our
+    ✕ we are, after one on the taskbar it's the taskbar)."""
+    return adminfront.exe_name(adminfront.front_pid()).lower() == "taskmgr.exe"
 
 
 class _LeftMenu(QMenu):

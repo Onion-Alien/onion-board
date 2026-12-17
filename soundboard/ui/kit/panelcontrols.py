@@ -257,7 +257,7 @@ class EqPanel(QWidget):
         self.curve = EqCurve()
         bv.addWidget(self.curve)
 
-        grid = QGridLayout()
+        grid = self._bands = QGridLayout()
         grid.setHorizontalSpacing(2)
         grid.setVerticalSpacing(2)
         self.sliders, self.vals = [], []
@@ -305,6 +305,12 @@ class EqPanel(QWidget):
             bv.insertWidget(0, self.cb_preset)
         for s in self.sliders:
             s.setFixedHeight(EQ_SLIDER_SLIM_H if on else EQ_SLIDER_H)
+        # while it's hidden its layouts kept the old sliders' height, and Edit sound sized
+        # its waveform from that: told one by one, inside out
+        self._bands.invalidate()
+        bv.invalidate()
+        self.body.updateGeometry()   # (this one tells the panel's own layout)
+        self.updateGeometry()
 
     # ---- state
     def gains(self) -> list[float]:
