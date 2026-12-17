@@ -165,7 +165,7 @@ def _secs(v) -> float:
     return float(v)
 
 
-COVERS = 40   # the covers a share can pick: assets/art/store-1.png to store-40.png
+COVERS = 50   # the covers a share can pick: assets/art/store-1.png to store-50.png
 
 
 def cover_id(value) -> int:
