@@ -172,6 +172,15 @@ class DownloadPlace(_Base):
         if self._corner:
             self._place_due.start(0)
 
+    def place_now(self):
+        """In its corner before the window is painted again: called once the window has
+        been laid out for a new size (FitControl._refit). The queued place came only
+        after the paint, frames later with a big board: maximised, the card stood at its
+        old spot in the middle of the page; restored, outside the window (gone)."""
+        if self._corner and self._host is not None and self.isVisibleTo(self._host):
+            self._place_due.stop()
+            self.place()
+
     def card_width(self) -> int:
         area = self._area
         return max(200, min(CARD_W, area.width() - 2 * CARD_MARGIN)) if area else CARD_W

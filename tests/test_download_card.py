@@ -272,3 +272,62 @@ def test_retry_on_a_failed_preview_previews_again(window, monkeypatch):
     window.searchctl._retry_download({"url": LINKS[0], "title": "One", "seconds": 0,
                                       "kind": "play"})
     assert asked == [True, True]
+
+
+def test_maximise_and_restore_keep_the_card_and_the_rows_in_place(window, qapp):
+    """Maximised and restored in one go, every frame painted shows the card in its corner
+    and the Now playing row, the player bar and the mic row where they end up. The card
+    was put in place by a queued call that came after the paint: maximised, it stood at
+    its old spot in the middle of the page for a few frames; restored, it was outside the
+    window (gone)."""
+    from PySide6.QtCore import QObject, QEvent
+    from PySide6.QtWidgets import QWidget
+
+    window.resize(1107, 703)
+    window.show()
+    window.tabs.setCurrentIndex(0)
+    bar = window.download_bar
+    bar.set_active(LINKS[0], "One", "add", None, "Someone", 90)
+    bar.set_queue([{"url": u, "title": "x", "kind": "add"} for u in LINKS[1:]])
+    QTest.qWait(100)
+    rows = (window.playing_row, window.transport, window.mixer)
+
+    def frame():
+        # each row and everything on it (a button's words cut off for a frame, "Ov" for
+        # Overlap, then the whole bar moved once its own layout caught up)
+        parts = [w for r in rows for w in (r, *r.findChildren(QWidget))]
+        return ([(w.isVisibleTo(window), w.mapTo(window, w.rect().topLeft()).toTuple(),
+                  w.size().toTuple()) for w in parts],
+                bar.isVisibleTo(window), bar.geometry().getRect())
+
+    frames = []
+
+    class Painted(QObject):
+        def eventFilter(self, obj, ev):
+            if obj is window and ev.type() == QEvent.Type.Paint:
+                frames.append(frame())
+            return False
+
+    painted = Painted()
+    qapp.installEventFilter(painted)
+    try:
+        for size in ((1920, 1034), (1107, 703), (1920, 1034), (1107, 703)):
+            frames.clear()
+            window.resize(*size)
+            QTest.qWait(150)
+            end = frame()   # where everything ends up at this size
+            assert frames, "nothing was painted"
+            for i, seen in enumerate(frames):
+                wrong = [k for k, (a, b) in enumerate(zip(seen[0], end[0])) if a != b]
+                assert not wrong and seen[1:] == end[1:], (
+                    f"frame {i} at {size}: card {seen[1:]} -> {end[1:]}; parts moved: "
+                    + ", ".join(f"{seen[0][k]} -> {end[0][k]}" for k in wrong[:6]))
+            card = bar.geometry()
+            host = bar.parentWidget().rect()
+            assert bar.isVisibleTo(window) and host.contains(card), (size, card, host)
+            for r in rows[1:]:   # the player bar and the mic row: shown, inside the window
+                bottom = r.mapTo(window, r.rect().bottomLeft()).y()
+                assert r.isVisibleTo(window) and bottom < size[1]
+    finally:
+        qapp.removeEventFilter(painted)
+    bar._clear_and_hide()

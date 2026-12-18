@@ -394,8 +394,16 @@ class FitControl(Controller):
         self._refitting = True
         self._fit.kept_ok = hop
         try:
-            with responsive.hold_updates(mw):
+            # settled: the rows' own layouts too (the player bar's buttons), not only the
+            # window's. Left queued, the first frame at a new size (maximised, restored)
+            # drew them at the old one, words cut off, then moved them a frame later
+            with responsive.settled(mw):
                 self._refit_layout()
+            # the card stands on what was just laid out: in the same frame, never a
+            # frame or more later at its old spot (MainWindow.resizeEvent's refit)
+            bar = getattr(mw, "download_bar", None)
+            if bar is not None:
+                bar.place_now()
         finally:
             self._refitting = False
             self._fit.kept_ok = False
