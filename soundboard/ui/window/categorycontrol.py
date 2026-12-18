@@ -217,7 +217,7 @@ class CategoryControl(Controller):
         self._sub_row = QWidget()
         sv = QVBoxLayout(self._sub_row)   # Flow ignores margins: this one holds them
         sv.setContentsMargins(0, 6, 0, 0)   # the left one: _fit_toolbar
-        chips = QWidget()
+        chips = self._sub_chips = QWidget()
         self._sub_flow = Flow(chips, 6)
         sv.addWidget(chips)
         self._sub_row.hide()
@@ -257,10 +257,14 @@ class CategoryControl(Controller):
 
     def _fill_subcategories(self):
         """The chips under the tabs: All, then each subcategory of the category showing,
-        then a dashed "+ Subcategory". Only a category that has some shows the row."""
+        then a dashed "+ Subcategory". A board with subcategories anywhere keeps the row
+        on every tab (just All and "+ Subcategory" on a category without any, the same
+        height empty on All), so switching tabs never moves the pads; a board without
+        any never shows it."""
         mw = self.mw
         cfg = mw.cfg
         subs = cfg.subcategories.get(cfg.category, []) if cfg.category else []
+        any_subs = any(cfg.subcategories.get(c) for c in cfg.categories)
         if cfg.subcategory not in subs:
             cfg.subcategory = ""
         flow = self._sub_flow
@@ -272,8 +276,11 @@ class CategoryControl(Controller):
                 old.hide()        # drawn (full size) until the event loop frees it
                 old.setParent(None)
                 old.deleteLater()
-        self._sub_row.setVisible(bool(subs) and not self._cat_row.isHidden())
-        if not subs:
+        self._sub_row.setVisible(any_subs and not self._cat_row.isHidden())
+        # on All (no chips) the row stays as tall as it is with them
+        self._sub_chips.setMinimumHeight(0 if cfg.category else self._chip_height())
+        if not any_subs or not cfg.category:
+            self._settle_now()
             return
         cat = cfg.category
         if getattr(mw, "_toolbar_hold", None) is not None:
@@ -286,6 +293,7 @@ class CategoryControl(Controller):
             b.setToolTip(tip)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             flow.addWidget(b)
+            b.show()   # now: Qt shows an added widget a frame later, a gap until then
             return b
 
         total = sum(1 for m in cfg.sounds if cat in m.tags)
@@ -311,6 +319,32 @@ class CategoryControl(Controller):
         box.named.connect(lambda text: self.new_subcategory(cat, name=text))
         flow.addWidget(box)
         flow.addWidget(add)
+        add.show()
+        self._settle_now()
+
+    def _chip_height(self) -> int:
+        """A chip's height in the theme showing (the empty row on All keeps it)."""
+        probe = QPushButton("All 0", self._sub_chips)
+        probe.setObjectName("subchip")
+        probe.ensurePolished()
+        h = probe.sizeHint().height()
+        probe.setParent(None)
+        probe.deleteLater()
+        return h
+
+    def _settle_now(self):
+        """Lay the window out now, from the top down to the chips. Left to the event
+        loop, a tab switch painted one half-done frame first: the new chips not placed
+        yet (an empty gap), or the tabs dropped into the old, taller row's middle, then
+        everything snapped into place a frame later: a flash on every switch."""
+        layouts = []
+        w = self._sub_chips
+        while w is not None:
+            if w.layout() is not None:
+                layouts.append(w.layout())
+            w = w.parentWidget()
+        for lay in reversed(layouts):
+            lay.activate()
 
     def set_subcategory(self, sub: str):
         """Show only one subcategory of the category showing ("" = all of it)."""
