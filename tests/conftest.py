@@ -106,7 +106,8 @@ if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
 # device, and tests read what a lane mixes by pulling it (tests/enginemix.py).
 from soundboard.audio import nativeengine as _nativeengine  # noqa: E402
 
-if os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1":
+if (os.environ.get("ONIONBOARD_TEST_REAL_AUDIO") != "1"
+        and not hasattr(_nativeengine.NativeEngine.open, "__wrapped__")):
     _real_open = _nativeengine.NativeEngine.open
 
     def _null_open(self, lane, name, null=False):
