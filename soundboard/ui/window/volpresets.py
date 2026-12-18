@@ -89,6 +89,7 @@ class TitleRename:
         self.label, self.default, self.save, self.click = label, default, save, click
         self.instead = instead
         self.name = name.strip()[:NAME_MAX] if isinstance(name, str) else ""
+        self.mixer_slot: tuple[QWidget, QWidget] | None = None
         self.edit: QLineEdit | None = None
         self.reset: QPushButton | None = None
         self.count: QLabel | None = None
@@ -162,6 +163,12 @@ class TitleRename:
         self.label.hide()
         e.show()
         r.setVisible(bool(self.name))
+        # In a cramped mixer borrow the slider's space just for the edit.
+        if self.mixer_slot is not None:
+            mixer, slider = self.mixer_slot
+            touch(e)
+            if mixer.minimumSizeHint().width() > mixer.width():
+                slider.hide()
         e.selectAll()
         e.setFocus(Qt.FocusReason.MouseFocusReason)
 
@@ -192,6 +199,8 @@ class TitleRename:
             return
         e.hide()
         r.hide()
+        if self.mixer_slot is not None:
+            self.mixer_slot[1].show()
         self.label.show()
         if text is not None:
             text = text.strip()[:NAME_MAX]

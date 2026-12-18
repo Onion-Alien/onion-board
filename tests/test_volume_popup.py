@@ -334,6 +334,35 @@ def test_mic_title_renames_and_muted_still_says_so(window):  # noqa: F811
     b.pop.hide()
 
 
+def test_mic_rename_fits_the_compact_strip(window):  # noqa: F811
+    """The editor and reset button both fit before the mic title gives way."""
+    from test_player_name_room import _fit_for
+    w = window
+    w.show()
+    r = w.mic_presets.rename
+    for name in ("", "test"):
+        for width in range(900, 1601, 10):
+            _fit_for(w, "Pick a sound", width)
+            if w.mic_lbl.isVisible():
+                break
+        assert w.mic_lbl.isVisible()
+        QTest.mouseDClick(w.mic_lbl, Qt.MouseButton.LeftButton)
+        pump()
+        box = w.mic_lbl.parentWidget()
+        assert r.edit.isVisible() and box.rect().contains(r.edit.geometry())
+        assert box.geometry().right() < w.chk_mic.x()
+        if name:
+            assert r.reset.isVisible() and box.rect().contains(r.reset.geometry())
+            assert r.edit.geometry().right() < r.reset.x()
+            QTest.mouseClick(r.reset, Qt.MouseButton.LeftButton)
+        else:
+            QTest.keyClicks(r.edit, "test")
+            QTest.keyClick(r.edit, Qt.Key.Key_Return)
+        pump()
+        assert w.vol_mic.isVisible()
+        assert w.cfg.mic_vol_name == ("" if name else "test")
+
+
 def test_a_renamed_mic_title_is_kept(window):  # noqa: F811
     """The name comes back from the config with the window, and a mute moves nothing
     beside the title (Others hear it stays put: no refit on a mute)."""
