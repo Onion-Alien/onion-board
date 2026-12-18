@@ -484,6 +484,37 @@ def test_share_cover_grid_and_footer_fit_a_short_window(qapp):
     parent.close()
 
 
+@pytest.mark.parametrize("height", [520, 940])
+@pytest.mark.parametrize("link", ["", "https://youtu.be/xyz", "invalid"])
+def test_share_switch_keeps_common_controls_in_place(qapp, height, link):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QWidget
+
+    parent = QWidget()
+    parent.resize(1200, height)
+    parent.show()
+    d = storetab.ShareDialog("id-1234567890abcdef", parent, link)
+    d.show()
+
+    def positions():
+        QTest.qWait(20)
+        controls = (*d.mode_btns.values(), d.name, d.category, d.covers.button(1),
+                    d.covers.button(50), d.tags, d.btn_send, d.btn_cancel)
+        return d.geometry(), [(w.mapTo(d, QPoint()), w.size()) for w in controls]
+
+    try:
+        initial = positions()
+        for mode in (["file", "link"] if link else ["link", "file"]) * 2:
+            QTest.mouseClick(d.mode_btns[mode], Qt.MouseButton.LeftButton)
+            assert positions() == initial
+            assert d.link.isVisible() == (mode == "link")
+            assert d.agree.isVisible() == (mode == "file")
+    finally:
+        d.close()
+        parent.close()
+
+
 def test_share_needs_a_file_a_name_and_the_tick(qapp, fake, tmp_path):
     from soundboard.ui.kit import busy
     p = tmp_path / "my_horn.mp3"

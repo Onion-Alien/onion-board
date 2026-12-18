@@ -39,6 +39,7 @@ class ShareDialog(QDialog):
     def __init__(self, install: str, parent=None, link: str = "", name: str = ""):
         super().__init__(parent)
         self.install = install
+        self.mode = "file"
         self.path = ""
         self.sent = False   # shared: the thanks page is up
         self._closed = False
@@ -70,8 +71,22 @@ class ShareDialog(QDialog):
             self.mode_btns[key] = b
         modes.addStretch(1)
         v.addLayout(modes)
-        self.mode_hint = hint_label("")
-        v.addWidget(self.mode_hint)
+        # Measure both sources at the current width, including wrapped hints.
+        source = QGridLayout()
+        source.setSpacing(v.spacing())
+        self.file_hint = hint_label(
+            _("MP3, OGG, WAV or FLAC, up to 4 MB. It shows in the store once it's been "
+              "checked."))
+        self.link_hint = hint_label(
+            _("A YouTube, TikTok, SoundCloud or other video link. Only the link is kept: "
+              "whoever adds it gets it from that site. It shows once it's been checked."))
+        source.addWidget(self.file_hint, 0, 0)
+        source.addWidget(self.link_hint, 0, 0)
+        self.error = QLabel()
+        self.error.setWordWrap(True)
+        self.error.setObjectName("hint")
+        self.error.hide()
+        source.addWidget(self.error, 0, 0)
         self.file_box = QWidget()
         pick = QHBoxLayout(self.file_box)
         pick.setContentsMargins(0, 0, 0, 0)
@@ -85,12 +100,13 @@ class ShareDialog(QDialog):
         self.file_lbl.setTextFormat(Qt.TextFormat.PlainText)
         self.file_lbl.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         pick.addWidget(self.file_lbl, 1)
-        v.addWidget(self.file_box)
+        source.addWidget(self.file_box, 1, 0)
         self.link = QLineEdit(link)
         self.link.setPlaceholderText(_("Paste a link: https://www.youtube.com/watch?v=…"))
         self.link.setAccessibleName(_("Link"))
         self.link.textChanged.connect(self._ready)
-        v.addWidget(self.link)
+        source.addWidget(self.link, 1, 0)
+        v.addLayout(source)
         self.name = QLineEdit()
         self.name.setMaxLength(60)
         self.name.setPlaceholderText(_("Name (what it is)"))
@@ -144,11 +160,11 @@ class ShareDialog(QDialog):
         terms.setContentsMargins(26, 0, 0, 4)   # under the box's text, not its tick
         terms.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)   # the email
         v.addWidget(terms)
-        self.error = QLabel()
-        self.error.setWordWrap(True)
-        self.error.setObjectName("hint")
-        self.error.hide()
-        v.addWidget(self.error)
+        # Keep the shared rows and footer still when the file consent disappears.
+        for widget in (self.file_hint, self.link_hint, self.file_box, self.link, self.agree, terms):
+            policy = widget.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            widget.setSizePolicy(policy)
         self.btn_send = self.frame.add_button(_("Share"), primary=True)
         self.btn_send.clicked.connect(self.send)
         self.btn_cancel = self.frame.add_button(_("Cancel"))
@@ -167,16 +183,7 @@ class ShareDialog(QDialog):
         self.agree.setVisible(not is_link)
         self.terms.setVisible(not is_link)
         self.link.setVisible(is_link)
-        self.mode_hint.setText(
-            _("A YouTube, TikTok, SoundCloud or other video link. Only the link is kept: "
-              "whoever adds it gets it from that site. It shows once it's been checked.")
-            if is_link else
-            _("MP3, OGG, WAV or FLAC, up to 4 MB. It shows in the store once it's been "
-              "checked."))
-        self._show_error("")
         self._ready()
-        if self.isVisible() and self.frame.body_scroll is None:
-            QTimer.singleShot(0, self, self._shrink)
 
     def sizeHint(self) -> QSize:
         return QSize(564, super().sizeHint().height())
@@ -199,6 +206,9 @@ class ShareDialog(QDialog):
         self._ready()
 
     def _show_error(self, text: str):
+        # Show feedback in the hint row, where it stays visible on short screens.
+        self.file_hint.setVisible(not text and self.mode == "file")
+        self.link_hint.setVisible(not text and self.mode == "link")
         self.error.setText(text)
         self.error.setVisible(bool(text))
         if text:
@@ -212,7 +222,7 @@ class ShareDialog(QDialog):
         self.setWindowTitle(_("Share a sound: {name}", name=shown) if shown else _("Share a sound"))
         # a name or tags the store would refuse say so as they're typed
         words = store.check_words(self.name.text(), self.tags.text())
-        if getattr(self, "mode", "file") == "link":
+        if self.mode == "link":
             url = self.link.text().strip()
             ok = bool(store.link_ok(url) and self.name.text().strip() and not words)
             why = words or _("Paste a link and name it first")
@@ -272,7 +282,7 @@ class ShareDialog(QDialog):
         QTimer.singleShot(0, self, self._shrink)
 
     def _shrink(self):
-        """Fit the current form or thank-you message after the layout updates."""
+        """Fit the thank-you message after the layout updates."""
         fit.shrink(self, fit.needed_height(self, self.width()))
 
     def done(self, r: int):
