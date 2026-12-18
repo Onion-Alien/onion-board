@@ -120,6 +120,27 @@ def net(main_window, monkeypatch):  # noqa: F811
     return Net(main_window, monkeypatch)
 
 
+def test_stop_preview_after_add_does_not_start_the_saved_sound(net, monkeypatch):
+    w = net.w
+    monkeypatch.setattr(w.engine, "state", net.now.get)
+    result = linkbar_mod.ytdl.Result("aaaaaaaaaaa", NAMES[A], "Channel", 90)
+    w.ytresults._add_rows([result], w.ytresults._gen)
+    row = w.ytresults._rows[0]
+    row.btn_preview.click()
+    net.land(A)
+    row.btn_add.click()
+    net.land(A)
+    # The fake import has no downloaded metadata. Give it the saved source link.
+    w.meta("dl0").source = {"link": A}
+    assert w.searchctl._pad_for_link(A) == "dl0"
+    assert linkbar_mod.PREVIEW_ID in net.now
+
+    row.btn_preview.click()
+    assert not net.now
+    assert not w.linkbar.previewing
+    assert net.plays == [(linkbar_mod.PREVIEW_ID, 480)]
+
+
 def test_play_then_queue_and_remove_another_still_plays(net):
     """The reported bug: Play on one card, Add on another while it loads, ✕ on that
     waiting one: the first must still play, and the bar must say so."""
