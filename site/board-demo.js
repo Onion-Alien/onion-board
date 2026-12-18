@@ -1010,7 +1010,7 @@
     // Repeat and Overlap beside the speed, a pair as tall as it (soundsbuild.py)
     var repeat = btn("icon ob-tog", null, "repeat", function () {
       setRepeat(!S.repeat);
-    }, { "aria-label": "Repeat", "aria-pressed": "false", title: "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all" });
+    }, { "aria-label": "Repeat", "aria-pressed": "false", title: "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off" });
     R.repeat = repeat;
     var overlap = btn("ob-tog ob-ovl", "Overlap", "layers", function () {
       S.overlap = !S.overlap; overlap.setAttribute("aria-pressed", String(S.overlap));

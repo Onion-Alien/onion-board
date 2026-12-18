@@ -6018,5 +6018,5 @@
   "Put back": "Sæt tilbage",
   "Keep it inside the sound file": "Gem det i selve lydfilen",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Til: infoen og videoens billede gemmes i selve lydfilen, så musikafspillere og Stifinder viser dem. Fra: infoen gemmes i stedet i en tekstfil ved siden af lyden (Song.txt), og lydfilen forbliver som den er.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Gentag: sangen, der spiller, starter forfra, hver gang den slutter, og det gør hver sang, du spiller efter den, indtil du slår Gentag fra eller trykker på Stop alt"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Gentag: sangen, der spiller, starter forfra, hver gang den slutter, og det gør hver sang, du spiller efter den, indtil du slår Gentag fra"
 }

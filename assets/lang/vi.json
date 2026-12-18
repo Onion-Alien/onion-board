@@ -5901,5 +5901,5 @@
   "Put back": "Đặt lại",
   "Keep it inside the sound file": "Lưu ngay trong tệp âm thanh",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Bật: thông tin và ảnh của video được lưu ngay trong tệp âm thanh, nên trình phát nhạc và File Explorer đều hiển thị. Tắt: thông tin được lưu vào một tệp văn bản cạnh âm thanh (Song.txt), còn tệp âm thanh giữ nguyên.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Lặp lại: bài đang phát sẽ phát lại mỗi khi kết thúc, và mọi bài bạn phát sau đó cũng vậy, cho đến khi bạn tắt Lặp lại hoặc bấm Dừng tất cả"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Lặp lại: bài đang phát sẽ phát lại mỗi khi kết thúc, và mọi bài bạn phát sau đó cũng vậy, cho đến khi bạn tắt Lặp lại"
 }

@@ -6018,5 +6018,5 @@
   "Put back": "Zurückholen",
   "Keep it inside the sound file": "In der Sounddatei selbst speichern",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "An: Die Infos und das Bild des Videos kommen in die Sounddatei selbst, sodass Musikplayer und der Datei-Explorer sie anzeigen. Aus: Die Infos kommen stattdessen in eine Textdatei neben dem Sound (Song.txt), und die Sounddatei bleibt, wie sie ist.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Wiederholen: Der laufende Song startet jedes Mal neu, wenn er endet, und jeder Song, den du danach abspielst, ebenso, bis du Wiederholen ausschaltest oder „Alle stoppen“ drückst"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Wiederholen: Der laufende Song startet jedes Mal neu, wenn er endet, und jeder Song, den du danach abspielst, ebenso, bis du Wiederholen ausschaltest"
 }

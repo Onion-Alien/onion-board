@@ -6018,5 +6018,5 @@
   "Put back": "Ibalik",
   "Keep it inside the sound file": "Itago ito sa loob ng sound file",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Naka-on: ang info at ang larawan ng video ay ilalagay sa loob ng sound file, kaya makikita ito sa mga music player at sa File Explorer. Naka-off: ang info ay ilalagay sa isang text file katabi ng sound (Song.txt), at hindi gagalawin ang sound file.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, pati ang bawat kantang patutugtugin mo pagkatapos nito, hanggang patayin mo ang Ulitin o pindutin ang Itigil lahat"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, pati ang bawat kantang patutugtugin mo pagkatapos nito, hanggang patayin mo ang Ulitin"
 }

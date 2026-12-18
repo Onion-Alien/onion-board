@@ -6135,5 +6135,5 @@
   "Put back": "Przywróć",
   "Keep it inside the sound file": "Zapisuj w samym pliku dźwięku",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Wł.: informacje i obrazek filmu trafiają do samego pliku dźwięku, więc odtwarzacze muzyki i Eksplorator plików je pokazują. Wył.: informacje trafiają zamiast tego do pliku tekstowego obok dźwięku (Song.txt), a plik dźwięku zostaje bez zmian.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, tak samo każda, którą puścisz po niej, dopóki nie wyłączysz Powtarzaj albo nie naciśniesz Zatrzymaj wszystko"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, tak samo każda, którą puścisz po niej, dopóki nie wyłączysz Powtarzaj"
 }

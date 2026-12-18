@@ -5901,5 +5901,5 @@
   "Put back": "放回去",
   "Keep it inside the sound file": "存在音效檔案裡",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "開啟：資訊和影片圖片會寫進音效檔案裡，音樂播放器和檔案總管都能顯示。關閉：資訊改為寫在音效旁邊的文字檔裡（Song.txt），音效檔案保持不變。",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "重複：正在播放的歌曲每次結束都會從頭再放，之後播放的每首歌也一樣，直到你關掉重複或按下全部停止"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "重複：正在播放的歌曲每次結束都會從頭再放，之後播放的每首歌也一樣，直到你關掉重複"
 }

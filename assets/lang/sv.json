@@ -6018,5 +6018,5 @@
   "Put back": "Lägg tillbaka",
   "Keep it inside the sound file": "Spara det i själva ljudfilen",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "På: infon och videons bild sparas i själva ljudfilen, så att musikspelare och Utforskaren visar dem. Av: infon sparas i stället i en textfil bredvid ljudet (Song.txt), och ljudfilen lämnas som den är.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Upprepa: låten som spelas börjar om varje gång den tar slut, och det gör varje låt du spelar efter den, tills du stänger av Upprepa eller trycker på Stoppa alla"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Upprepa: låten som spelas börjar om varje gång den tar slut, och det gör varje låt du spelar efter den, tills du stänger av Upprepa"
 }

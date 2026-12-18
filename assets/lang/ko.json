@@ -5901,5 +5901,5 @@
   "Put back": "되돌리기",
   "Keep it inside the sound file": "사운드 파일 안에 저장",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "켜짐: 정보와 영상 이미지가 사운드 파일 안에 들어가서 음악 플레이어와 파일 탐색기에 표시됩니다. 꺼짐: 대신 정보를 사운드 옆의 텍스트 파일(Song.txt)에 저장하고, 사운드 파일은 그대로 둡니다.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "반복: 재생 중인 곡이 끝날 때마다 처음부터 다시 재생되고, 그다음에 트는 곡도 마찬가지예요. 반복을 끄거나 모두 정지를 누를 때까지 계속돼요"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "반복: 재생 중인 곡이 끝날 때마다 처음부터 다시 재생되고, 그다음에 트는 곡도 마찬가지예요. 반복을 끌 때까지 계속돼요"
 }

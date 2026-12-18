@@ -6018,5 +6018,5 @@
   "Put back": "Върни",
   "Keep it inside the sound file": "Пази го в самия звуков файл",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Вкл.: информацията и картинката на видеото влизат в звуковия файл, така че музикалните плейъри и File Explorer ги показват. Изкл.: информацията отива в текстов файл до звука (Song.txt), а звуковият файл остава какъвто е.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Повтаряне: песента, която свири, започва отначало всеки път, щом свърши, и така всяка песен, която пуснеш след нея, докато не изключиш Повтаряне или не натиснеш „Спри всичко“"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Повтаряне: песента, която свири, започва отначало всеки път, щом свърши, и така всяка песен, която пуснеш след нея, докато не изключиш Повтаряне"
 }

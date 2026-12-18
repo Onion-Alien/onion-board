@@ -6018,5 +6018,5 @@
   "Put back": "Επαναφορά",
   "Keep it inside the sound file": "Να μένει μέσα στο αρχείο ήχου",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ναι: οι πληροφορίες και η εικόνα του βίντεο μπαίνουν μέσα στο αρχείο ήχου, ώστε να τις δείχνουν τα προγράμματα μουσικής και η Εξερεύνηση αρχείων. Όχι: οι πληροφορίες μπαίνουν σε ένα αρχείο κειμένου δίπλα στον ήχο (Song.txt) και το αρχείο ήχου μένει όπως είναι.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Επανάληψη: το τραγούδι που παίζει ξεκινά ξανά κάθε φορά που τελειώνει, όπως και κάθε τραγούδι που βάζεις μετά, μέχρι να κλείσεις την Επανάληψη ή να πατήσεις «Σταμάτα όλα»"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Επανάληψη: το τραγούδι που παίζει ξεκινά ξανά κάθε φορά που τελειώνει, όπως και κάθε τραγούδι που βάζεις μετά, μέχρι να κλείσεις την Επανάληψη"
 }

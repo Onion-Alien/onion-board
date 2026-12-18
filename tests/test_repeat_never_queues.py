@@ -1,5 +1,5 @@
 """The player's Repeat never turns a pick into a wait in Up next, and it stays on until
-its button or Stop all turns it off. Repeat's song loops until it's stopped, so it never
+its button turns it off. Repeat's song loops until it's stopped, so it never
 ends: a pad set to Queue, a Play next or a web search's Play that waited for it waited for
 ever, the old song looping on with the new one stuck in Up next. A new pick takes over
 from Repeat's song instead, as a solo pad press does, and the new song loops in its place."""
@@ -97,11 +97,12 @@ def test_a_pad_click_over_a_repeating_web_song_loops_the_pad(window, board):  # 
     assert still_repeating(window, "s1")
 
 
-def test_stop_all_turns_repeat_off(window, board):  # noqa: F811
+def test_stop_all_leaves_repeat_on_and_the_next_song_loops(window, board):  # noqa: F811
+    """Repeat is a toggle: only its button turns it off, Stop all only stops the sounds."""
     window.playctl.stop_all()
-    assert not window.playctl.repeat and not window.btn_repeat.isChecked()
+    assert not board.voices and window.playctl.repeat and window.btn_repeat.isChecked()
     window.playctl.clicked("s1")
-    assert board.plays[-1] == ("s1", False)
+    assert board.plays[-1] == ("s1", True) and still_repeating(window, "s1")
 
 
 def test_the_repeat_button_turns_it_off_and_the_song_ends_at_its_end(window, board):  # noqa: F811
