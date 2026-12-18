@@ -89,6 +89,7 @@ class LinkBar(QFrame):
         # (ytdl.Cancelled), or after the look-up or import it's in, and everything it
         # sends after is dropped
         self._job = 0
+        self._skip_preview: tuple[int, str] | None = None
         self._stop: threading.Event | None = None   # the running job's cancel flag
         self._add_too: threading.Event | None = None   # Play promoted to Add+Play mid-download
         self._play_too: threading.Event | None = None   # Add with a Play waiting on it
@@ -290,6 +291,8 @@ class LinkBar(QFrame):
         return url in self._preview_urls
 
     def _set_preview(self, url: str, on: bool):
+        if self._skip_preview == (self._job, url):
+            self._skip_preview = None   # a fresh click while Add is still running
         if on != self.is_preview(url):
             (self._preview_urls.add if on else self._preview_urls.discard)(url)
             self.preview_changed.emit(url)
@@ -297,6 +300,31 @@ class LinkBar(QFrame):
     def stop_preview(self):
         self.engine.stop(PREVIEW_ID)
         self.previewing = ""
+
+    def cancel_previews(self):
+        """Back to Sounds: leave ordinary Plays and Adds alone."""
+        if self.previewing:
+            self.stop_preview()
+        # Remove waiting previews first: cancelling the running one starts the next.
+        for pick in list(self._queue_list):
+            url = pick["url"]
+            if not self.is_preview(url):
+                continue
+            if pick["kind"] == "play":
+                self.cancel(url)
+            elif pick.pop("also_play", False):
+                self.queue_updated.emit(list(self._queue_list))
+                self.done.emit(url, "play", False)
+            self._preview_urls.discard(url)
+        url = self._busy_url
+        if self.is_preview(url):
+            if self._queued:
+                # A shared download must finish its Add. Keep it marked private
+                # until _play consumes it, even if the worker already sent audio.
+                self._skip_preview = (self._job, url)
+            elif self._busy == "play":
+                self.cancel(url)
+                self._preview_urls.discard(url)
 
     def _fetch_play(self) -> bool:
         # If already downloading this exact sound for play, don't restart
@@ -532,6 +560,9 @@ class LinkBar(QFrame):
         url = url or self.url
         if url in self._preview_urls:   # a Preview: to you, now, never queued after a Play
             self._preview_urls.discard(url)
+            if self._skip_preview == (self._job, url):
+                self._skip_preview = None
+                return False
             return self._start_preview(data, gain, title, url)
         if url == self._now:   # (play_now) it takes the player's place at once
             solo, self._now, self._now_solo = self._now_solo, "", False
