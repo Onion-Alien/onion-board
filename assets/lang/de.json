@@ -5767,7 +5767,6 @@
   "Driver installed": "Treiber installiert",
   "Driver not installed": "Treiber nicht installiert",
   "Speaker output": "Lautsprecherausgang",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Wiederholen: Der laufende Song startet jedes Mal neu, wenn er endet, bis du ihn stoppst oder einen anderen Song abspielst",
   "Download the {language} voice?": "Stimme für {language} herunterladen?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Die Stimme ist noch nicht heruntergeladen ({size} MB). Klicken zum Herunterladen.",
   "Voice not downloaded": "Stimme nicht heruntergeladen",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Rausgeschnitten. Klick, um den Teil zurückzuholen.",
   "Put back": "Zurückholen",
   "Keep it inside the sound file": "In der Sounddatei selbst speichern",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "An: Die Infos und das Bild des Videos kommen in die Sounddatei selbst, sodass Musikplayer und der Datei-Explorer sie anzeigen. Aus: Die Infos kommen stattdessen in eine Textdatei neben dem Sound (Song.txt), und die Sounddatei bleibt, wie sie ist."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "An: Die Infos und das Bild des Videos kommen in die Sounddatei selbst, sodass Musikplayer und der Datei-Explorer sie anzeigen. Aus: Die Infos kommen stattdessen in eine Textdatei neben dem Sound (Song.txt), und die Sounddatei bleibt, wie sie ist.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Wiederholen: Der laufende Song startet jedes Mal neu, wenn er endet, und jeder Song, den du danach abspielst, ebenso, bis du Wiederholen ausschaltest oder „Alle stoppen“ drückst"
 }

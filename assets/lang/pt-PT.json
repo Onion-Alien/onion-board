@@ -5767,7 +5767,6 @@
   "Driver installed": "Controlador instalado",
   "Driver not installed": "Controlador não instalado",
   "Speaker output": "Saída de altifalante",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetir: a música a tocar recomeça sempre que acaba, até a parares ou pores outra música",
   "Download the {language} voice?": "Transferir a voz em {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "A voz ainda não foi transferida ({size} MB). Clica para a transferir.",
   "Voice not downloaded": "Voz não transferida",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Removido. Clica para repor este excerto.",
   "Put back": "Repor",
   "Keep it inside the sound file": "Guardar dentro do ficheiro de som",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ligado: as informações e a imagem do vídeo vão para dentro do ficheiro de som, para que os leitores de música e o Explorador de Ficheiros as mostrem. Desligado: as informações vão para um ficheiro de texto ao lado do som (Song.txt), e o ficheiro de som fica como está."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ligado: as informações e a imagem do vídeo vão para dentro do ficheiro de som, para que os leitores de música e o Explorador de Ficheiros as mostrem. Desligado: as informações vão para um ficheiro de texto ao lado do som (Song.txt), e o ficheiro de som fica como está.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Repetir: a música a tocar recomeça sempre que acaba, e cada música que puseres a seguir também, até desligares o Repetir ou carregares em Parar tudo"
 }

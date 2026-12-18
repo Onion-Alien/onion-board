@@ -5767,7 +5767,6 @@
   "Driver installed": "Pilote installé",
   "Driver not installed": "Pilote non installé",
   "Speaker output": "Sortie haut-parleur",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Répéter : la chanson en cours recommence à chaque fois qu'elle se termine, jusqu'à ce que tu l'arrêtes ou lances une autre chanson",
   "Download the {language} voice?": "Télécharger la voix en {language} ?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Sa voix n'est pas encore téléchargée ({size} Mo). Clique pour la télécharger.",
   "Voice not downloaded": "Voix pas téléchargée",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Retiré. Clique pour remettre ce passage.",
   "Put back": "Remettre",
   "Keep it inside the sound file": "Le garder dans le fichier son",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Activé : les infos et l'image de la vidéo vont dans le fichier son, pour que les lecteurs de musique et l'Explorateur de fichiers les affichent. Désactivé : les infos vont plutôt dans un fichier texte à côté du son (Song.txt), et le fichier son reste tel quel."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Activé : les infos et l'image de la vidéo vont dans le fichier son, pour que les lecteurs de musique et l'Explorateur de fichiers les affichent. Désactivé : les infos vont plutôt dans un fichier texte à côté du son (Song.txt), et le fichier son reste tel quel.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Répéter : la chanson en cours recommence à chaque fois qu'elle se termine, tout comme chaque chanson que tu lances après, jusqu'à ce que tu désactives Répéter ou appuies sur Tout arrêter"
 }

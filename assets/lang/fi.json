@@ -5767,7 +5767,6 @@
   "Driver installed": "Ajuri asennettu",
   "Driver not installed": "Ajuria ei asennettu",
   "Speaker output": "Kaiutinlähtö",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, kunnes pysäytät sen tai soitat toisen kappaleen",
   "Download the {language} voice?": "Ladataanko kielen {language} ääni?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Sen ääntä ei ole vielä ladattu ({size} Mt). Lataa klikkaamalla.",
   "Voice not downloaded": "Ääntä ei ladattu",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Poistettu. Napsauta, niin kohta palaa.",
   "Put back": "Palauta",
   "Keep it inside the sound file": "Pidä se itse äänitiedostossa",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Päällä: tiedot ja videon kuva tallennetaan itse äänitiedostoon, joten musiikkisoittimet ja Resurssienhallinta näyttävät ne. Pois: tiedot tallennetaan sen sijaan tekstitiedostoon äänen viereen (Song.txt), ja äänitiedosto pysyy ennallaan."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Päällä: tiedot ja videon kuva tallennetaan itse äänitiedostoon, joten musiikkisoittimet ja Resurssienhallinta näyttävät ne. Pois: tiedot tallennetaan sen sijaan tekstitiedostoon äänen viereen (Song.txt), ja äänitiedosto pysyy ennallaan.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, samoin jokainen kappale, jonka soitat sen jälkeen, kunnes laitat toiston pois tai painat Pysäytä kaikki"
 }

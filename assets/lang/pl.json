@@ -5883,7 +5883,6 @@
   "Driver installed": "Sterownik zainstalowany",
   "Driver not installed": "Sterownik niezainstalowany",
   "Speaker output": "Wyjście głośników",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, dopóki jej nie zatrzymasz albo nie puścisz innej",
   "Download the {language} voice?": "Pobrać głos dla języka {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Jego głos nie jest jeszcze pobrany ({size} MB). Kliknij, aby pobrać.",
   "Voice not downloaded": "Głos niepobrany",
@@ -6135,5 +6134,6 @@
   "Cut out. Click to put this part back.": "Usunięte. Kliknij, aby przywrócić tę część.",
   "Put back": "Przywróć",
   "Keep it inside the sound file": "Zapisuj w samym pliku dźwięku",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Wł.: informacje i obrazek filmu trafiają do samego pliku dźwięku, więc odtwarzacze muzyki i Eksplorator plików je pokazują. Wył.: informacje trafiają zamiast tego do pliku tekstowego obok dźwięku (Song.txt), a plik dźwięku zostaje bez zmian."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Wł.: informacje i obrazek filmu trafiają do samego pliku dźwięku, więc odtwarzacze muzyki i Eksplorator plików je pokazują. Wył.: informacje trafiają zamiast tego do pliku tekstowego obok dźwięku (Song.txt), a plik dźwięku zostaje bez zmian.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, tak samo każda, którą puścisz po niej, dopóki nie wyłączysz Powtarzaj albo nie naciśniesz Zatrzymaj wszystko"
 }

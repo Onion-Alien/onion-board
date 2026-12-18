@@ -5651,7 +5651,6 @@
   "Driver installed": "Pemacu dipasang",
   "Driver not installed": "Pemacu tidak dipasang",
   "Speaker output": "Output pembesar suara",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulang: lagu yang dimainkan bermula semula setiap kali ia tamat, sehingga kamu hentikannya atau mainkan lagu lain",
   "Download the {language} voice?": "Muat turun suara {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Suaranya belum dimuat turun ({size} MB). Klik untuk memuat turunnya.",
   "Voice not downloaded": "Suara belum dimuat turun",
@@ -5901,5 +5900,6 @@
   "Cut out. Click to put this part back.": "Dibuang. Klik untuk letak semula bahagian ini.",
   "Put back": "Letak semula",
   "Keep it inside the sound file": "Simpan di dalam fail bunyi",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Hidup: maklumat dan gambar video disimpan di dalam fail bunyi, jadi pemain muzik dan File Explorer menunjukkannya. Mati: maklumat disimpan dalam fail teks di sebelah bunyi (Song.txt), dan fail bunyi kekal seperti asal."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Hidup: maklumat dan gambar video disimpan di dalam fail bunyi, jadi pemain muzik dan File Explorer menunjukkannya. Mati: maklumat disimpan dalam fail teks di sebelah bunyi (Song.txt), dan fail bunyi kekal seperti asal.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ulang: lagu yang dimainkan bermula semula setiap kali ia tamat, begitu juga setiap lagu yang kamu mainkan selepasnya, sehingga kamu matikan Ulang atau tekan Hentikan semua"
 }

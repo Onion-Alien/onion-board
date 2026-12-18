@@ -68,7 +68,7 @@ class PlaybackControl(Controller):
         self._last_sid: str | None = None   # the last sound played (its replay hotkey)
         self.repeat = False   # the player's Repeat: one song loops until it's stopped
         self._repeat_sid: str | None = None   # ...which one (None: the next one started)
-        self._repeat_seen = False   # ...and it has played since (stopped then: Repeat off)
+        self._repeat_seen = False   # ...and it has played since (stopped: the next one loops)
         self._queue: list[str] = []       # sounds waiting for the ones playing to finish
         self._stopped_at = (0.0, "")       # (when, which) a ■ for one sound last stopped
         self._cool: dict[str, float] = {}   # sid -> time.monotonic() its cooldown ends
@@ -214,6 +214,8 @@ class PlaybackControl(Controller):
             if data is None:
                 self.select(sid)
                 return   # being made in the AI voice first: it plays when it's ready
+        if self.repeat and not m.loop and self._takes_over(sid, m):
+            self._repeat_sid = None   # it replaces Repeat's song: it's the one that loops now
         self.select(sid)
         self._last_sid = sid
         mw.cachectl.used(sid)
@@ -323,8 +325,9 @@ class PlaybackControl(Controller):
     def set_repeat(self, on: bool):
         """The player's Repeat (the loop button by the speed): the player's song, if it's
         playing (or else the next one started), goes on looping until it's stopped, with
-        no restart. Another sound started over it plays once as ever; the song stopped
-        or replaced by another, Repeat goes off (_repeat_tick). Off: it ends at its end.
+        no restart. Another sound started over it plays once as ever; a song that
+        replaces it (or the next one started, once it's stopped) loops in its place:
+        Repeat stays on until it's turned off or Stop all. Off: it ends at its end.
         A web search's song loops too. A pad set to loop keeps looping either way."""
         mw = self.mw
         if on == self.repeat:
@@ -355,7 +358,7 @@ class PlaybackControl(Controller):
         """A new pick (a Queue pad, Play next, a web search's Play) that would wait for
         the songs playing: Repeat's song loops until it's stopped, so it would wait for
         ever, the old song looping on and the new one stuck in Up next. It stops, as a
-        solo press stops it, and Repeat goes off with it (_repeat_tick)."""
+        solo press stops it, and the new one loops in its place."""
         sid = self._repeat_sid
         if not self.repeat or sid is None or sid not in self.mw.engine.playing():
             return
@@ -363,17 +366,18 @@ class PlaybackControl(Controller):
         if m is not None and m.loop and sid != LINK_ID:
             return   # a pad set to loop: a background, it never holds anything up
         self._stop_sound(sid)
-        self.set_repeat(False)
+        self._repeat_sid, self._repeat_seen = None, False
 
     def _repeat_tick(self, playing):
-        """Repeat's song stopped, or another took its place: Repeat goes off."""
+        """Repeat's song stopped, or another took its place: Repeat stays on and the
+        next song started loops (only its button or Stop all turns it off)."""
         sid = self._repeat_sid
         if not self.repeat or sid is None:
             return
         if sid in playing:
             self._repeat_seen = True
         elif self._repeat_seen:
-            self.set_repeat(False)
+            self._repeat_sid, self._repeat_seen = None, False
 
     def _show_repeat(self):
         b = getattr(self.mw, "btn_repeat", None)
@@ -915,6 +919,7 @@ class PlaybackControl(Controller):
         mw.apps.stop_all()
         mw.triggers.cancel_pending()
         mw.voice.stop_all()   # the voice changer and the other voices go off too
+        self.set_repeat(False)   # and Repeat: nothing left to loop
 
     def _update_chips(self, playing, force: bool = False):
         """The row above the pads: every sound playing, each with its own ■, then Up

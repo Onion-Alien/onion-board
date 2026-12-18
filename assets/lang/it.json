@@ -5767,7 +5767,6 @@
   "Driver installed": "Driver installato",
   "Driver not installed": "Driver non installato",
   "Speaker output": "Uscita altoparlanti",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ripeti: la canzone in riproduzione ricomincia ogni volta che finisce, finché non la fermi o non metti un'altra canzone",
   "Download the {language} voice?": "Scaricare la voce in {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "La sua voce non è ancora scaricata ({size} MB). Clicca per scaricarla.",
   "Voice not downloaded": "Voce non scaricata",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Tolta. Clicca per rimettere questa parte.",
   "Put back": "Rimetti",
   "Keep it inside the sound file": "Tienilo dentro il file audio",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Attivo: le info e l'immagine del video vanno dentro il file audio, così i lettori musicali e Esplora file le mostrano. Disattivo: le info vanno invece in un file di testo accanto al suono (Song.txt) e il file audio resta com'è."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Attivo: le info e l'immagine del video vanno dentro il file audio, così i lettori musicali e Esplora file le mostrano. Disattivo: le info vanno invece in un file di testo accanto al suono (Song.txt) e il file audio resta com'è.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ripeti: la canzone in riproduzione ricomincia ogni volta che finisce, e così ogni canzone che metti dopo, finché non spegni Ripeti o premi Ferma tutto"
 }

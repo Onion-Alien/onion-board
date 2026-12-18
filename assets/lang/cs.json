@@ -5883,7 +5883,6 @@
   "Driver installed": "Ovladač nainstalován",
   "Driver not installed": "Ovladač není nainstalován",
   "Speaker output": "Výstup reproduktorů",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Opakovat: hrající písnička začne znovu pokaždé, když skončí, dokud ji nezastavíš nebo nepustíš jinou",
   "Download the {language} voice?": "Stáhnout hlas pro jazyk {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Jeho hlas zatím není stažený ({size} MB). Klikni pro stažení.",
   "Voice not downloaded": "Hlas nestažený",
@@ -6135,5 +6134,6 @@
   "Cut out. Click to put this part back.": "Vystřiženo. Klikni a tahle část se vrátí.",
   "Put back": "Vrátit",
   "Keep it inside the sound file": "Uložit přímo do zvukového souboru",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Zapnuto: informace a obrázek videa se uloží přímo do zvukového souboru, takže je ukážou hudební přehrávače i Průzkumník souborů. Vypnuto: informace se uloží do textového souboru vedle zvuku (Song.txt) a zvukový soubor zůstane, jak je."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Zapnuto: informace a obrázek videa se uloží přímo do zvukového souboru, takže je ukážou hudební přehrávače i Průzkumník souborů. Vypnuto: informace se uloží do textového souboru vedle zvuku (Song.txt) a zvukový soubor zůstane, jak je.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Opakovat: hrající písnička začne znovu pokaždé, když skončí, a stejně tak každá, kterou pustíš po ní, dokud nevypneš Opakovat nebo nestiskneš Zastavit vše"
 }

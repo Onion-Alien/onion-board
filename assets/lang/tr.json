@@ -5767,7 +5767,6 @@
   "Driver installed": "Sürücü yüklü",
   "Driver not installed": "Sürücü yüklü değil",
   "Speaker output": "Hoparlör çıkışı",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, sen durdurana ya da başka bir şarkı açana kadar",
   "Download the {language} voice?": "{language} sesi indirilsin mi?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Sesi henüz indirilmedi ({size} MB). İndirmek için tıklayın.",
   "Voice not downloaded": "Ses indirilmedi",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Çıkarıldı. Bu bölümü geri koymak için tıkla.",
   "Put back": "Geri koy",
   "Keep it inside the sound file": "Ses dosyasının içinde tut",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Açık: bilgiler ve videonun resmi ses dosyasının içine yazılır, böylece müzik çalarlar ve Dosya Gezgini bunları gösterir. Kapalı: bilgiler bunun yerine sesin yanındaki bir metin dosyasına (Song.txt) yazılır ve ses dosyası olduğu gibi kalır."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Açık: bilgiler ve videonun resmi ses dosyasının içine yazılır, böylece müzik çalarlar ve Dosya Gezgini bunları gösterir. Kapalı: bilgiler bunun yerine sesin yanındaki bir metin dosyasına (Song.txt) yazılır ve ses dosyası olduğu gibi kalır.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, ondan sonra açtığın her şarkı da öyle, sen Tekrarla'yı kapatana ya da Hepsini durdur'a basana kadar"
 }

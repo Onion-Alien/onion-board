@@ -99,8 +99,8 @@ The full list. The [README](../README.md) has the short version and how to get s
   Output Capture* (or, for a cable, *Audio Input Capture* of its Output end) and your
   sounds and screen triggers are their own track, with their own volume. Your voice
   goes with them unless you untick it.
-- **Player bar:** play/pause, stop, a seek slider, **Repeat** (loops the song playing
-  until you stop it or another takes its place), **Overlap** (sounds play over each
+- **Player bar:** play/pause, stop, a seek slider, **Repeat** (loops the song playing,
+  and each song you play after it, until you turn it off or press Stop all), **Overlap** (sounds play over each
   other instead of stopping the one playing) and *Sounds for others* (how loud others
   hear your sounds, with *Hear it myself*). **Speed, pitch and live effects while it
   plays:** the speed button (`1x`) or the *Live controls* pill above the bar: 0.25×–2×,

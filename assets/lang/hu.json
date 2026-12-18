@@ -5767,7 +5767,6 @@
   "Driver installed": "Illesztőprogram telepítve",
   "Driver not installed": "Illesztőprogram nincs telepítve",
   "Speaker output": "Hangszóró kimenet",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ismétlés: a szóló dal minden alkalommal újraindul, amikor véget ér, amíg le nem állítod vagy másik dalt nem indítasz",
   "Download the {language} voice?": "Letöltöd a(z) {language} hangot?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "A hangja még nincs letöltve ({size} MB). Kattints a letöltéshez.",
   "Voice not downloaded": "A hang nincs letöltve",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Kivágva. Kattints, és ez a rész visszakerül.",
   "Put back": "Visszatesz",
   "Keep it inside the sound file": "Magában a hangfájlban tárolja",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Be: az adatok és a videó képe magába a hangfájlba kerülnek, így a zenelejátszók és a Fájlkezelő is megmutatják őket. Ki: az adatok inkább egy szövegfájlba kerülnek a hang mellé (Song.txt), a hangfájl pedig marad, ahogy van."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Be: az adatok és a videó képe magába a hangfájlba kerülnek, így a zenelejátszók és a Fájlkezelő is megmutatják őket. Ki: az adatok inkább egy szövegfájlba kerülnek a hang mellé (Song.txt), a hangfájl pedig marad, ahogy van.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ismétlés: a szóló dal minden alkalommal újraindul, amikor véget ér, és így minden dal is, amit utána indítasz, amíg ki nem kapcsolod az Ismétlést vagy meg nem nyomod a Minden leállítása gombot"
 }

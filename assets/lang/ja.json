@@ -5651,7 +5651,6 @@
   "Driver installed": "ドライバー導入済み",
   "Driver not installed": "ドライバー未導入",
   "Speaker output": "スピーカー出力",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "リピート：再生中の曲は終わるたびに最初から流れます。止めるか別の曲を再生するまで続きます",
   "Download the {language} voice?": "{language}の音声をダウンロードしますか？",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "音声がまだダウンロードされていません ({size} MB)。クリックでダウンロード。",
   "Voice not downloaded": "音声未ダウンロード",
@@ -5901,5 +5900,6 @@
   "Cut out. Click to put this part back.": "削除済み。クリックするとこの部分を戻します。",
   "Put back": "戻す",
   "Keep it inside the sound file": "サウンドファイル自体に保存する",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "オン: 情報と動画の画像をサウンドファイル自体に入れるので、音楽プレーヤーやエクスプローラーに表示されます。オフ: 代わりにサウンドの横のテキストファイル (Song.txt) に情報を書き、サウンドファイルはそのままにします。"
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "オン: 情報と動画の画像をサウンドファイル自体に入れるので、音楽プレーヤーやエクスプローラーに表示されます。オフ: 代わりにサウンドの横のテキストファイル (Song.txt) に情報を書き、サウンドファイルはそのままにします。",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "リピート：再生中の曲は終わるたびに最初から流れ、その後に再生する曲も同じです。リピートをオフにするか「すべて停止」を押すまで続きます"
 }

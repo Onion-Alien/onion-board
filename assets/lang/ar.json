@@ -6231,7 +6231,6 @@
   "Driver installed": "التعريف مثبّت",
   "Driver not installed": "التعريف غير مثبّت",
   "Speaker output": "مخرج السماعة",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، لين توقفها أو تشغّل أغنية ثانية",
   "Download the {language} voice?": "تنزيل صوت {language}؟",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "صوتها غير منزّل بعد ({size} MB). انقر لتنزيله.",
   "Voice not downloaded": "الصوت غير منزّل",
@@ -6486,5 +6485,6 @@
   "Cut out. Click to put this part back.": "هذا الجزء محذوف. انقر لإرجاعه.",
   "Put back": "أرجِعه",
   "Keep it inside the sound file": "احفظها داخل ملف الصوت",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "تشغيل: تُحفظ المعلومات وصورة الفيديو داخل ملف الصوت، فتعرضها مشغلات الموسيقى ومستكشف الملفات. إيقاف: تُحفظ المعلومات في ملف نصي بجانب الصوت بدلًا من ذلك (Song.txt)، ويبقى ملف الصوت كما هو."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "تشغيل: تُحفظ المعلومات وصورة الفيديو داخل ملف الصوت، فتعرضها مشغلات الموسيقى ومستكشف الملفات. إيقاف: تُحفظ المعلومات في ملف نصي بجانب الصوت بدلًا من ذلك (Song.txt)، ويبقى ملف الصوت كما هو.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، وكذلك كل أغنية تشغّلها بعدها، لين تطفّي التكرار أو تضغط «إيقاف الكل»"
 }

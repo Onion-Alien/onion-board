@@ -5651,7 +5651,6 @@
   "Driver installed": "Driver terpasang",
   "Driver not installed": "Driver belum terpasang",
   "Speaker output": "Output speaker",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, sampai kamu menghentikannya atau memutar lagu lain",
   "Download the {language} voice?": "Unduh suara {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Suaranya belum diunduh ({size} MB). Klik untuk mengunduhnya.",
   "Voice not downloaded": "Suara belum diunduh",
@@ -5901,5 +5900,6 @@
   "Cut out. Click to put this part back.": "Dibuang. Klik untuk mengembalikan bagian ini.",
   "Put back": "Kembalikan",
   "Keep it inside the sound file": "Simpan di dalam file suara",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aktif: info dan gambar video disimpan di dalam file suara, jadi pemutar musik dan File Explorer bisa menampilkannya. Nonaktif: info disimpan di file teks di sebelah suara (Song.txt), dan file suara tetap seperti apa adanya."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aktif: info dan gambar video disimpan di dalam file suara, jadi pemutar musik dan File Explorer bisa menampilkannya. Nonaktif: info disimpan di file teks di sebelah suara (Song.txt), dan file suara tetap seperti apa adanya.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, begitu juga setiap lagu yang kamu putar sesudahnya, sampai kamu mematikan Ulangi atau menekan Hentikan semua"
 }

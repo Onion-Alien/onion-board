@@ -5767,7 +5767,6 @@
   "Driver installed": "Drivrutin installerad",
   "Driver not installed": "Drivrutin ej installerad",
   "Speaker output": "Högtalarutgång",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Upprepa: låten som spelas börjar om varje gång den tar slut, tills du stoppar den eller spelar en annan låt",
   "Download the {language} voice?": "Ladda ner rösten för {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Rösten är inte nedladdad än ({size} MB). Klicka för att ladda ner den.",
   "Voice not downloaded": "Rösten är inte nedladdad",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Borttagen. Klicka för att lägga tillbaka delen.",
   "Put back": "Lägg tillbaka",
   "Keep it inside the sound file": "Spara det i själva ljudfilen",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "På: infon och videons bild sparas i själva ljudfilen, så att musikspelare och Utforskaren visar dem. Av: infon sparas i stället i en textfil bredvid ljudet (Song.txt), och ljudfilen lämnas som den är."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "På: infon och videons bild sparas i själva ljudfilen, så att musikspelare och Utforskaren visar dem. Av: infon sparas i stället i en textfil bredvid ljudet (Song.txt), och ljudfilen lämnas som den är.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Upprepa: låten som spelas börjar om varje gång den tar slut, och det gör varje låt du spelar efter den, tills du stänger av Upprepa eller trycker på Stoppa alla"
 }
