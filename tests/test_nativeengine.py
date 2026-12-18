@@ -579,8 +579,9 @@ def test_an_unknown_device_is_refused():
         outputs = []
     if not outputs:   # (miniaudio falls back to its null device with no sound card)
         pytest.skip("no output device on this machine")
+    import inspect
     n = nativeengine.NativeEngine(LIBS)
-    real_open = nativeengine.NativeEngine.open.__wrapped__   # (conftest opens null devices)
+    real_open = inspect.unwrap(nativeengine.NativeEngine.open)   # (conftest opens null devices)
     try:
         assert not real_open(n, HEAR, "no such device anywhere 1234567890")
         assert n.device[HEAR] is None and not n.play(HEAR, tone(), 1.0)
