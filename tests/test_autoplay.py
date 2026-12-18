@@ -324,7 +324,17 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
              if b.isVisible() and b.text().startswith(text)).click()
         QTest.qWait(40)
 
-    click("Memes")
+    from PySide6.QtCore import QTimer
+    from soundboard.ui.autoplay.soundpick import CategoryPicker
+
+    def choose():
+        dlg = board.findChild(CategoryPicker)
+        dlg.search.setText("Memes")
+        QTest.keyClick(dlg.search, Qt.Key.Key_Return)
+        dlg.accept()
+
+    QTimer.singleShot(0, choose)
+    click("Categories")
     click("More options")
     # (labels too wide for the three buttons, as in some fonts, make it a drop-down)
     combo = next((c for c in card.findChildren(QComboBox)
@@ -620,3 +630,38 @@ def test_start_and_stop_keep_card_layout_steady(board, qapp, size):  # noqa: F81
     bottom.go.click()
     QTest.qWait(60)
     assert not bottom.a.running and bottom.geometry() == bottom_before
+
+
+def test_many_categories_and_switching_cards(board, qapp):  # noqa: F811
+    from PySide6.QtCore import Qt
+
+    from soundboard.ui.autoplay.soundpick import CategoryPicker
+
+    tab = board.autoplay
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    first = tab.add(Autoplay("One", picks=["Memes"]))
+    second = tab.add(Autoplay("Two"), opened=False)
+    QTest.qWait(60)
+    before = first.body.height()
+    board.cfg.categories.extend(f"Group {i}" for i in range(100))
+    first.fill()
+    QTest.qWait(60)
+    assert first.body.height() == before
+    d = CategoryPicker(first, tab.run.counts(), first.a.picks)
+    d.show()
+    qapp.processEvents()
+    assert d.list.verticalScrollBar().maximum() > 0
+    for query in ("group 99", "loud", "classic"):
+        d.search.setText(query)
+        QTest.keyClick(d.search, Qt.Key.Key_Return)
+    assert set(d.ids()) == {"Group 99", "Memes / Loud", "Memes / Classic"}
+    d.search.setText("memes")
+    QTest.keyClick(d.search, Qt.Key.Key_Return)
+    assert set(d.ids()) == {"Group 99", "Memes"}
+    d.reject()
+    assert first.a.picks == ["Memes"]
+    QTest.mouseClick(second.name, Qt.MouseButton.LeftButton)
+    assert second.opened and not first.opened
+    QTest.mouseClick(second.said, Qt.MouseButton.LeftButton)
+    assert not second.opened
