@@ -9,7 +9,7 @@ from __future__ import annotations
 import html
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QEvent, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -222,6 +222,7 @@ class CategoryControl(Controller):
         sv.addWidget(chips)
         self._sub_row.hide()
         ov.addWidget(self._sub_row)
+        ov.addStretch(1)   # tabs stay at the top: never a gap above them while it resizes
         h = QHBoxLayout(w)
         h.setContentsMargins(0, 0, 0, 0)   # the left one: _fit_toolbar
         h.setSpacing(4)
@@ -257,14 +258,11 @@ class CategoryControl(Controller):
 
     def _fill_subcategories(self):
         """The chips under the tabs: All, then each subcategory of the category showing,
-        then a dashed "+ Subcategory". A board with subcategories anywhere keeps the row
-        on every tab (just All and "+ Subcategory" on a category without any, the same
-        height empty on All), so switching tabs never moves the pads; a board without
-        any never shows it."""
+        then a dashed "+ Subcategory". Only a category that has some shows the row: an
+        empty row held open on All or a category without any is a hole above the pads."""
         mw = self.mw
         cfg = mw.cfg
         subs = cfg.subcategories.get(cfg.category, []) if cfg.category else []
-        any_subs = any(cfg.subcategories.get(c) for c in cfg.categories)
         if cfg.subcategory not in subs:
             cfg.subcategory = ""
         flow = self._sub_flow
@@ -276,10 +274,8 @@ class CategoryControl(Controller):
                 old.hide()        # drawn (full size) until the event loop frees it
                 old.setParent(None)
                 old.deleteLater()
-        self._sub_row.setVisible(any_subs and not self._cat_row.isHidden())
-        # on All (no chips) the row stays as tall as it is with them
-        self._sub_chips.setMinimumHeight(0 if cfg.category else self._chip_height())
-        if not any_subs or not cfg.category:
+        self._sub_row.setVisible(bool(subs) and not self._cat_row.isHidden())
+        if not subs:
             self._settle_now()
             return
         cat = cfg.category
@@ -322,16 +318,6 @@ class CategoryControl(Controller):
         add.show()
         self._settle_now()
 
-    def _chip_height(self) -> int:
-        """A chip's height in the theme showing (the empty row on All keeps it)."""
-        probe = QPushButton("All 0", self._sub_chips)
-        probe.setObjectName("subchip")
-        probe.ensurePolished()
-        h = probe.sizeHint().height()
-        probe.setParent(None)
-        probe.deleteLater()
-        return h
-
     def _settle_now(self):
         """Lay the window out now, from the top down to the chips. Left to the event
         loop, a tab switch painted one half-done frame first: the new chips not placed
@@ -343,8 +329,13 @@ class CategoryControl(Controller):
             if w.layout() is not None:
                 layouts.append(w.layout())
             w = w.parentWidget()
-        for lay in reversed(layouts):
-            lay.activate()
+        for lay in layouts:     # stale sizes up the chain: a row just hidden left a hole
+            lay.invalidate()
+        # twice: the first pass still sizes each row from its children's old size (the
+        # chip row just hidden kept its height, a hole above the pads for a frame)
+        for _pass in range(2):
+            for lay in reversed(layouts):
+                lay.activate()
 
     def set_subcategory(self, sub: str):
         """Show only one subcategory of the category showing ("" = all of it)."""
@@ -560,6 +551,12 @@ class CategoryControl(Controller):
             if mw.current and not mw.engine.state(mw.current):
                 mw.playctl.deselect()
             mw.searchctl.apply_filter(mw.search.text())
+            # the pads changed after the chips were laid out: settle again, and let the
+            # pads' scroll area decide on its scroll bar now (one frame with a stray
+            # scroll bar, from the last tab's pads, otherwise)
+            self._settle_now()
+            if (scroll := getattr(mw, "_pad_scroll", None)) is not None:
+                QCoreApplication.sendEvent(scroll, QEvent(QEvent.Type.LayoutRequest))
             mw._save_later()
             if mw.cfg.scoped_hotkeys:   # this category's set of sound hotkeys
                 mw.hkctl.register_hotkeys()
