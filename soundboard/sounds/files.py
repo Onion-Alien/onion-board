@@ -226,9 +226,19 @@ def discard(p: Path) -> None:
             pass
 
 
+def _give_cover(audio: Path, jpeg: bytes) -> None:
+    """Best effort: the picture is the pad's anyway."""
+    if jpeg and audio.suffix.lower() in (".mp3", ".wav", ".aiff", ".aif"):
+        try:
+            origintag.write_cover(audio, jpeg)
+        except (OSError, ValueError) as e:
+            log.info("couldn't put a cover picture in %s: %s", audio.name, e)
+
+
 def import_file(src: str, color: str, name: str = "",
                 folder: str = MY_SOUNDS, *, copy: bool = True,
-                fp: str = "", source: dict | None = None) -> tuple[SoundMeta, np.ndarray]:
+                fp: str = "", source: dict | None = None,
+                cover: bytes = b"") -> tuple[SoundMeta, np.ndarray]:
     """Decode, optionally bring into the library, and return metadata + int16 audio.
     `copy=False` links a persistent local source without changing its format. Both
     modes populate the same decoded cache; temporary sources must keep `copy=True`.
@@ -246,7 +256,9 @@ def import_file(src: str, color: str, name: str = "",
     `fp`: `src`'s fingerprint() when the caller has it already (an import checks it
     first): read again from the file otherwise.
     `source`: where a download came from (sourceinfo), kept on the sound and in the tags
-    of its file; None: what `src`'s own tags say."""
+    of its file; None: what `src`'s own tags say.
+    `cover`: a JPEG put in the copy's tags as its cover picture (a download's thumbnail),
+    when it's an MP3, WAV or AIFF."""
     sid = uuid.uuid4().hex[:10]
     source = sourceinfo.from_file(src) if source is None else source
     origin, folder = folder, home(folder)
@@ -275,6 +287,7 @@ def import_file(src: str, color: str, name: str = "",
                 shutil.copy2(srcp, dest)
             if dest is not None:   # (before anything plays from it)
                 sourceinfo.keep(dest, source)
+                _give_cover(dest, cover)
             meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
@@ -311,6 +324,7 @@ def import_file(src: str, color: str, name: str = "",
         else:
             shutil.copy2(srcp, dest)
         sourceinfo.keep(dest, source)
+        _give_cover(dest, cover)
         meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                          file=str(dest), color=color, level_gain=level_gain(data),
                          duration=len(data) / SR, fingerprint=fp, source=dict(source),

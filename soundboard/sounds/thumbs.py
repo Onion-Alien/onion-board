@@ -26,7 +26,7 @@ import weakref
 from collections import OrderedDict
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QSize, Qt, Signal
+from PySide6.QtCore import QBuffer, QIODevice, QObject, QSize, Qt, Signal
 from PySide6.QtGui import (QColor, QImage, QImageReader, QLinearGradient, QPainter,
                            QPainterPath, QPixmap)
 from shiboken6 import isValid as qt_valid
@@ -108,6 +108,27 @@ def store(src: str | Path | QImage, sid: str) -> str:
     except OSError:
         log.warning("couldn't store a picture for %s", sid, exc_info=True)
         return ""
+
+
+COVER_MAX = 1280   # a song file's cover picture: no bigger than this either way
+
+
+def cover_jpeg(src: str | Path) -> bytes:
+    """A picture file as a JPEG for a song file's cover (files.import_file), at most
+    COVER_MAX across; b"" if it can't be read. Safe off the UI thread."""
+    r = QImageReader(str(src))
+    size = r.size()
+    if size.isValid() and max(size.width(), size.height()) > COVER_MAX:
+        r.setScaledSize(size.scaled(COVER_MAX, COVER_MAX, Qt.AspectRatioMode.KeepAspectRatio))
+    img = r.read()
+    if img.isNull():
+        return b""
+    buf = QBuffer()
+    buf.open(QIODevice.OpenModeFlag.WriteOnly)
+    if not img.convertToFormat(QImage.Format.Format_RGB888).save(  # pyright: ignore[reportCallIssue]
+            buf, "JPG", 90):   # pyright: ignore[reportArgumentType]
+        return b""
+    return bytes(buf.data().data())
 
 
 def extract_art(src: str, sid: str) -> str:

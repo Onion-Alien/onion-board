@@ -1,0 +1,1 @@
+- Songs you add from YouTube and other sites, saved as MP3, now carry the video's picture as their cover, so Explorer and music players show it.

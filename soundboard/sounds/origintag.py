@@ -10,6 +10,8 @@ when the file has no comment of its own). Everything else in the file stays byte
   OGG, Opus        the comment packet (Vorbis, Opus)
   WAV, AIFF        an "id3 " / "ID3 " chunk
 
+MP3, WAV and AIFF can also be given a cover picture (write_cover): the pad's picture.
+
 Other formats (m4a, wma, video) and files laid out in a way this doesn't know are left
 alone: Unsupported. A file is never changed in place: the new one is written beside it and
 takes its name once it's whole, so a crash or a full disk leaves the old one as it was.
@@ -59,17 +61,37 @@ def write(path: str | Path, src: dict, wait_s: float = 1.0) -> None:
     """Put `src` in the file ({}: take it out). Raises Unsupported or OSError (in use,
     read-only, disk full), the file being as it was then. `wait_s`: how long a file
     something has open for a moment (a scanner) is tried again."""
-    path = Path(path)
     text = json.dumps(src, separators=(",", ":")) if src else ""   # (ASCII only)
+    _rewrite(Path(path), lambda was: None if _same(was.text, src)
+             else (text, str(src.get("link", ""))), wait_s)
+
+
+def write_cover(path: str | Path, jpeg: bytes, wait_s: float = 1.0) -> None:
+    """Give an MP3 (or a WAV / AIFF) a cover picture, the one its pad shows, for music
+    players and Explorer. A file with a picture of its own keeps it. Raises Unsupported
+    (other formats) or OSError, the file being as it was then."""
+    def change(was):
+        if not isinstance(was, (_Mp3, _Chunks)):
+            raise Unsupported(f"no cover in a {Path(path).suffix} file")
+        if not jpeg or was.tag.has_cover:
+            return None
+        was.tag.cover = jpeg
+        return was.text, _link(was.text)
+    _rewrite(Path(path), change, wait_s)
+
+
+def _rewrite(path: Path, change, wait_s: float) -> None:
+    """`change(the parsed file)` gives the (text, link) to save it with, or None: it's
+    left as it is. Written beside it, then takes its name."""
     try:
         with open(path, "rb") as f:
             was = _kind(path)(f)
-            if _same(was.text, src):
+            if (new := change(was)) is None:
                 return
             tmp = path.with_name(f"{path.name}{TMP}-{uuid.uuid4().hex[:4]}")
             try:
                 with open(tmp, "xb") as out:
-                    was.save(out, text, str(src.get("link", "")))
+                    was.save(out, *new)
                 st = os.fstat(f.fileno())
                 os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
             except BaseException:
@@ -183,7 +205,7 @@ class _Id3:
     """An ID3v2 tag's frames, kept as they are (b"" makes a new one)."""
 
     def __init__(self, tag: bytes = b""):
-        self.version, self.frames = 3, []
+        self.version, self.frames, self.cover = 3, [], b""   # cover: a JPEG to add
         if not tag:
             return
         self.version, flags = tag[3], tag[5]
@@ -207,6 +229,10 @@ class _Id3:
         return next((fr[10 + len(head):].decode("latin-1") for fr in self.frames
                      if fr[:4] == b"TXXX" and fr[10:].startswith(head)), "")
 
+    @property
+    def has_cover(self) -> bool:
+        return any(fr[:4] == b"APIC" for fr in self.frames)
+
     def _frame(self, name: bytes, body: bytes) -> bytes:
         size = _sync(len(body)) if self.version == 4 else len(body).to_bytes(4, "big")
         return name + size + b"\0\0" + body
@@ -227,6 +253,8 @@ class _Id3:
             frames.append(self._frame(b"TXXX", b"\0" + KEY.encode() + b"\0" + text.encode()))
             if not any(fr[:4] == b"COMM" for fr in frames):
                 frames.append(self._comment(link))
+        if self.cover and not self.has_cover:   # the front cover (picture type 3)
+            frames.append(self._frame(b"APIC", b"\0image/jpeg\0\x03\0" + self.cover))
         body = b"".join(frames)
         return b"ID3" + bytes((self.version, 0, 0)) + _sync(len(body)) + body if body else b""
 

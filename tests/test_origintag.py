@@ -252,3 +252,49 @@ def test_delete_info_clears_the_file_and_says_so_when_it_cant(window, qapp, tmp_
     window.srcctl.forget(m, was)
     _wait(qapp, lambda: said)
     assert m.source == SRC and "Song" in said[0]
+
+
+JPEG = b"\xff\xd8\xff\xe0" + bytes(range(256)) * 4 + b"\xff\xd9"   # (only stored, never shown)
+
+
+@pytest.mark.parametrize("ext", ["mp3", "wav", "aiff"])
+def test_cover_picture_added_once_and_kept(tmp_path, ext):
+    p = _sound(tmp_path / f"Song.{ext}", "My title")
+    audio, _sr = sf.read(p, dtype="float32")
+    origintag.write(p, SRC)
+    origintag.write_cover(p, JPEG)
+    assert p.read_bytes().count(b"APIC") == 1
+    assert b"image/jpeg\0\x03\0" + JPEG in p.read_bytes()   # the front cover, whole
+    assert origintag.read(p) == SRC
+    assert np.array_equal(sf.read(p, dtype="float32")[0], audio)
+    with sf.SoundFile(p) as f:
+        assert f.title == "My title"
+    origintag.write_cover(p, b"\xff\xd8 another \xff\xd9")   # one of its own stays
+    assert JPEG in p.read_bytes() and b"another" not in p.read_bytes()
+    origintag.write(p, {})   # Delete info: the picture isn't where it came from
+    assert origintag.read(p) == {} and JPEG in p.read_bytes()
+    assert [f.name for f in tmp_path.iterdir()] == [p.name]
+
+
+def test_no_cover_in_other_formats(tmp_path):
+    p = _sound(tmp_path / "Song.flac")
+    first = p.read_bytes()
+    with pytest.raises(origintag.Unsupported):
+        origintag.write_cover(p, JPEG)
+    assert p.read_bytes() == first
+
+
+def test_a_download_saved_as_mp3_gets_its_thumbnail_as_cover(app_dir, qapp, tmp_path, monkeypatch):
+    from PySide6.QtGui import QColor, QImage
+    from soundboard.sounds import thumbs
+    monkeypatch.setattr(quality.current, "save_format", "mp3")
+    pic = QImage(1920, 1080, QImage.Format.Format_RGB32)
+    pic.fill(QColor("#c04020"))
+    pic.save(str(tmp_path / "thumb.webp"))
+    cover = thumbs.cover_jpeg(tmp_path / "thumb.webp")
+    back = QImage.fromData(cover)
+    assert (back.width(), back.height()) == (thumbs.COVER_MAX, 720)
+    meta, _data = library.import_file(str(_sound(tmp_path / "dl.mp3", secs=40)), "#888",
+                                      name="Song", folder="YouTube", source=SRC, cover=cover)
+    assert meta.file.endswith(".mp3")
+    assert cover in open(meta.file, "rb").read() and origintag.read(meta.file) == SRC
