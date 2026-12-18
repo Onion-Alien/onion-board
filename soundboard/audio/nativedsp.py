@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import re
 import sys
 from ctypes import c_double, c_float, c_int, c_int64, c_void_p
 from pathlib import Path
@@ -38,13 +39,29 @@ def fault(path: Path, ex: Exception) -> str:
     """Why a DLL of ours at `path` didn't load, as one safe word for the usage count:
     `missing` (no file: an antivirus took it, a half-done update), `err-126` (something it
     needs isn't there), another Windows error (`err-5` refused, `err-4551` blocked by a
-    policy), or `wrong-version` (it loaded, but isn't this app's)."""
+    policy), or, when it loaded but wasn't usable: `abi-6` (it's another release's),
+    `settings-size` (the engine's settings block differs), `no-ob-fir` (a function is
+    missing), `crash-access-violation` (a call into it crashed), else `other`. Only words
+    we made: never the message itself."""
     num = getattr(ex, "winerror", None)
     if num:
         return f"err-{num}"
     if not path.exists():
         return "missing"
-    return "err-126" if isinstance(ex, FileNotFoundError) else "wrong-version"
+    if isinstance(ex, FileNotFoundError):
+        return "err-126"
+    text = str(ex)
+    if m := re.match(r"it's version (-?\d{1,9}),", text):   # _load / nativeengine.load
+        return f"abi-{m.group(1)}"
+    if "settings block" in text:
+        return "settings-size"
+    if isinstance(ex, AttributeError):   # ctypes: "function 'ob_fir' not found"
+        m = re.search(r"function '(\w{1,50})' not found", text)
+        return "no-" + m.group(1).replace("_", "-") if m else "no-function"
+    if m := re.match(r"exception(?::| code) (.{1,80})", text):   # ctypes: the call crashed
+        words = re.split(r" (?:reading|writing|executing|at) ", m.group(1))[0]
+        return "crash-" + "-".join(re.findall(r"[a-z0-9]+", words.lower())[:4])
+    return "other"
 
 
 def _declare(lib):
