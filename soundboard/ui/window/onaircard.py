@@ -595,12 +595,12 @@ class OutputBlock(QFrame):
                 self._place_dot()
         return False
 
-    def set_lines(self, lines: list[Line]):
+    def set_lines(self, lines: list[Line]) -> bool:
         """The network lines under the status, in order (none: a direct connection
-        and nothing listening)."""
+        and nothing listening). True if they changed."""
         lines = list(lines)
         if lines == self._lines:
-            return
+            return False
         self._lines = lines
         expanded = bool(self.property("expanded"))
         while len(self.net) < len(lines):
@@ -612,6 +612,7 @@ class OutputBlock(QFrame):
             n.lay_out(expanded, self._px(self.GLYPH) if expanded else self.GLYPH, self._px)
             n.label.setStyleSheet(self.title.styleSheet())   # (the card's scale)
         self.refresh()
+        return True
 
     def names(self) -> tuple[str, str]:
         """On and off. Off with your plain voice still going out (the window sets

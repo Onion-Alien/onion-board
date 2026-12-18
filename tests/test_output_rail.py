@@ -670,3 +670,22 @@ def test_card_warning_line_has_its_icon_on_the_first_change(window, qapp):  # no
     assert not window.pill.icon().isNull()
     assert not output.status_icon.pixmap().isNull()
     assert output.status_icon.pixmap().toImage() == window.pill.icon().pixmap(16, 16).toImage()
+
+
+def test_a_new_card_panel_gets_its_room_in_a_short_window(window, qapp):  # noqa: F811
+    """The voice changer going on adds the Voice panel to the On Air card. In a short
+    window it stayed squashed, its line cut in half, until the window was resized: the
+    window only ever looked again for less room, never for more."""
+    import time
+    w = window
+    w.resize(784, 600)
+    w.show()
+    w.fitctl._refit()
+    qapp.processEvents()
+    w.hkctl.on_hotkey("__voice__")
+    end = time.time() + 1
+    while time.time() < end:
+        qapp.processEvents()
+    panel = w.rail.output.panels["voice"]
+    assert panel.isVisible()
+    assert panel.height() >= panel.minimumSizeHint().height()

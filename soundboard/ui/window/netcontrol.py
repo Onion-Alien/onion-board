@@ -295,8 +295,10 @@ class NetControl(Controller):
         mw = self.mw
         output = getattr(getattr(mw, "rail", None), "output", None)
         if output is not None:
-            output.set_lines(self.card_lines())
+            changed = output.set_lines(self.card_lines())
             mw.rail.refresh_output()   # (the card's widest line can change its scale)
+            if changed and hasattr(mw, "fitctl"):
+                mw.fitctl.rail_card_changed()   # (taller: the window fits itself again)
 
     def _on_tor(self):
         """Something is waiting for Tor: say so (once), and when it's ready or failed."""
