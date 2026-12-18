@@ -33,6 +33,7 @@ def _up(widget) -> bool:
 
 def _found(w, state, why="it stops with an error"):
     h = OK if state == ffmpegget.OK else ffmpegget.Health(state, why=why)
+    ffmpegget._last = h  # like check(): the fix worker reads last() even on failure
     w.ffctl.on_answer(h, None)
     return h
 

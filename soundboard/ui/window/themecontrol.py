@@ -40,7 +40,10 @@ class ThemeControl(Controller):
         achievements.add("themes", name)
         if name != mw.cfg.theme:
             achievements.theme_switched()
-        with themecover.covered(mw, name):
+        with themecover.covered(mw, name) as covers:
+            for cover in covers:
+                if isinstance(cover, themecover.ThemeCover):
+                    cover.anchor_card(mw.setctl._settings_dlg, name)
             self._apply_theme(name)
 
     def _apply_theme(self, name: str):

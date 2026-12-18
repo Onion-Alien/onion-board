@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Signal
 
+from soundboard.ui.window.taboff import require_voice
 from soundboard.addons import addonmarks
 from soundboard.core import langnames
 from soundboard.i18n import _
@@ -86,7 +87,7 @@ class AddonNotice(Controller):
         if not key.startswith(addonmarks.TRANSLATION):
             return None
         mid = key[len(addonmarks.TRANSLATION):]
-        return next((m for m in getattr(self.mw.voice, "modules", ())
+        return next((m for m in getattr(require_voice(self.mw), "modules", ())
                      if m.id == mid and m.kind == "translation"), None)
 
     def _next(self):
@@ -139,7 +140,7 @@ class AddonNotice(Controller):
             if callable(get):
                 get()
             return
-        v = mw.voice
+        v = require_voice(mw)
         mw.tabs.setCurrentWidget(v)
         if key == addonmarks.AI_VOICES:
             v._open_card("ai")

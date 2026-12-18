@@ -452,28 +452,57 @@ def test_a_late_answer_after_shutdown_is_dropped(qapp, fake):
     assert not t._rows
 
 
-def test_covers_go_up_to_forty():
-    assert [store.cover_id(v) for v in (1, 40, 41, 0, "5", True)] == [1, 40, 0, 0, 0, 0]
+def test_covers_go_up_to_fifty():
+    assert [store.cover_id(v) for v in (1, 40, 41, 50, 51, 0, "5", True)] == [
+        1, 40, 41, 50, 0, 0, 0, 0,
+    ]
     assert all((ART_DIR / f"store-{i}.png").is_file() for i in range(1, store.COVERS + 1))
+
+
+def test_share_cover_grid_and_footer_fit_a_short_window(qapp):
+    from PySide6.QtWidgets import QWidget
+
+    parent = QWidget()
+    parent.resize(800, 520)
+    parent.show()
+    d = storetab.ShareDialog("id-1234567890abcdef", parent)
+    d.show()
+    scroll = d.frame.body_scroll
+    assert scroll is not None
+    covers = [d.covers.button(i) for i in range(1, 51)]
+    assert len({b.y() for b in covers}) == 5
+    assert len({b.x() for b in covers}) == 10
+    first, last = covers[0], covers[-1]
+    assert abs(first.x() - (d.tags.geometry().right() - last.geometry().right())) <= 1
+    bar = scroll.verticalScrollBar()
+    assert bar.maximum() > 0
+    bar.setValue(bar.maximum())
+    assert scroll.viewport().rect().contains(last.mapTo(
+        scroll.viewport(), last.rect().bottomRight()))
+    assert d.btn_send.isVisibleTo(d) and not scroll.isAncestorOf(d.btn_send)
+    d.close()
+    parent.close()
 
 
 def test_share_needs_a_file_a_name_and_the_tick(qapp, fake, tmp_path):
     from soundboard.ui.kit import busy
-    p = tmp_path / "my horn.wav"
-    p.write_bytes(_wav())
+    p = tmp_path / "my_horn.mp3"
+    p.write_bytes(b"\xff\xfb\x90\x64" + bytes(413))
     d = storetab.ShareDialog("id-1234567890abcdef")
     assert busy.is_busy(d.btn_send)
-    d.covers.button(40).click()
+    d.covers.button(50).click()
     d.category.setCurrentIndex(d.category.findData("games"))
     d.set_file(str(p))
     assert d.name.text() == "my horn" and busy.is_busy(d.btn_send)
+    d.name.setText("Custom horn name")
     d.agree.setChecked(True)
     assert not busy.is_busy(d.btn_send)
     d.btn_send.click()
     assert _wait(qapp, lambda: d.sent)
     assert fake.calls[-1][1] == "/v1/sounds"
     assert b'name="cat"\r\n\r\ngames' in fake.calls[-1][3]
-    assert b'name="cover"\r\n\r\n40' in fake.calls[-1][3]
+    assert b'name="cover"\r\n\r\n50' in fake.calls[-1][3]
+    assert b'name="name"\r\n\r\nCustom horn name' in fake.calls[-1][3]
     d.close()
 
 
@@ -605,10 +634,14 @@ def test_share_window_on_a_link(qapp, fake):
     d.link.setText("https://example.com/not-a-video")
     assert busy.is_busy(d.btn_send)
     d.link.setText("https://youtu.be/xyz")
+    d.name.setText("Custom link name")
+    d.covers.button(49).click()
     d.btn_send.click()
     assert _wait(qapp, lambda: d.sent)
     assert fake.calls[-1][1] == "/v1/links"
-    assert json.loads(fake.calls[-1][3])["cover"] == 1
+    submitted = json.loads(fake.calls[-1][3])
+    assert submitted["cover"] == 49
+    assert submitted["name"] == "Custom link name"
     d.close()
 
 
@@ -735,6 +768,43 @@ def test_community_uploads_lists_the_stores_own_sounds(qapp, fake):
     assert _wait(qapp, lambda: all(q in fake.calls[-1][1]
                                    for q in ("cat=games", "sort=new", "source=links")))
     t.shutdown()
+
+
+def test_member_highlight_votes_stay_in_sync_with_the_grid(qapp, fake):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    sid = "000000000002"
+    fake.sounds[sid].update(up=4, down=0, mine=1)
+    fake.featured = [{**fake.sounds[sid], "mine": 0}]
+    store.keep_vote(sid, 4, 0, 1)
+    t = _tab(qapp, [], [])
+    try:
+        assert _wait(qapp, lambda: len(t._rows) == 2 and t.highlights.rows)
+        grid = t._rows[1]
+
+        def check(up, down, mine):
+            for row in (t.highlights.rows[0], grid):
+                assert (row.btn_up.text(), row.btn_down.text()) == (str(up), str(down))
+                assert (row.btn_up.isChecked(), row.btn_down.isChecked()) == (mine == 1, mine == -1)
+
+        def click(button):
+            QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+            assert _wait(qapp, lambda: (sid, "vote") not in t._busy)
+
+        check(4, 0, 1)
+        for down in (1, 0, 1, 0):
+            click(t.highlights.rows[0].btn_down)
+            check(3, down, -down)
+
+        old = t.highlights.rows[0]
+        t._update_highlights(fresh=True)
+        assert _wait(qapp, lambda: t.highlights.rows[0] is not old)
+        check(3, 0, 0)
+        click(grid.btn_up)
+        check(4, 0, 1)
+    finally:
+        t.shutdown()
 
 
 def test_member_history(qapp, fake):
@@ -1164,3 +1234,18 @@ def test_closed_while_a_list_is_being_made(qapp, fake, monkeypatch):
     t.shutdown()
     assert t._new_cards is None
     process_events(qapp, lambda: False, timeout=0.1)   # (its next go finds nothing to do)
+
+
+def test_header_rows_end_on_one_line(qapp, fake):
+    """Every row of the Community header ends at the same right edge, in a wide tab and
+    a narrow one, with one height for its buttons; no row is wider than the tab."""
+    t = _tab(qapp, [], [])
+    for width, last in ((1200, (t.btn_share, t.btn_reload, t.sort_pick)),
+                        (800, (t.btn_share, t.btn_reload, t.sort_pick)),
+                        (540, (t.history, t.btn_share, t.btn_reload, t.sort_pick))):
+        t.resize(width, 600)
+        _wait(qapp, lambda: False, 0.1)
+        ends = {w.mapTo(t, w.rect().topRight()).x() for w in last}
+        assert len(ends) == 1 and ends.pop() < t.width(), width
+        assert len({w.height() for w in (*last, t.search, t.cat_pick)}) == 1, width
+    t.shutdown()

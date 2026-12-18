@@ -543,9 +543,10 @@ class Config:
     # the Chat tab's rules version this user accepted, from 2.3.0 and 2.3.1 (the tab is gone
     # now): kept so a config saved here still tells those versions chat was dealt with
     chat_rules: int = 0
-    # fetch newer yt-dlp versions from PyPI by itself: opt-in, since that's code the app
-    # runs (named *_optin so configs saved while it defaulted to on start off again)
-    ytdlp_auto_optin: bool = False
+    # fetch newer yt-dlp versions by itself: on, since YouTube soon refuses an old one, but
+    # only approved ones that are 3 days old (online/ytupdate.py). A new name, so configs
+    # saved while it defaulted to off (ytdlp_auto_optin) get it on too
+    ytdlp_auto: bool = True
     latency: str = "low"              # audio buffering: 'low' | 'high' (safer on flaky devices)
     setup_done: bool = False          # the quick-setup guide has been completed
     # what the quick-setup guide's first page was told the app is for (USES in
@@ -594,6 +595,8 @@ class Config:
     update_check: bool = True
     update_checked: float = 0.0       # time.time() of the last check
     update_skip: str = ""             # a version the user said to skip
+    # {version: [failed tries, when it may try by itself again]}, the last 8 versions
+    update_failures: dict = field(default_factory=dict)
     update_pending: str = ""          # the version an update is installing (see updates.py)
     # a new version found as the app starts installs itself (UpdateControl, "auto")
     update_auto: bool = True

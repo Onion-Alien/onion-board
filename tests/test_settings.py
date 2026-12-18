@@ -335,8 +335,8 @@ def test_update_preferences_have_one_home_and_privacy_links_to_it(window, monkey
         assert len(boxes("Check for updates")) == len(boxes("Update automatically")) == 1
         d.upd_chk.setChecked(not d.upd_chk.isChecked())
         assert d.upd_chk.isChecked() == window.cfg.update_check
-        d.ytdlp_auto_box.setChecked(True)
-        assert window.cfg.ytdlp_auto_optin
+        d.ytdlp_auto_box.setChecked(False)
+        assert not window.cfg.ytdlp_auto
         link = next(b for b in d.findChildren(QPushButton) if b.text() == "Update settings")
         link.click()
         assert d._page_keys[d.tabs.currentIndex()] == "updates"
@@ -373,6 +373,28 @@ def test_all_settings_pages_fit_their_window(window, qapp):  # noqa: F811
         assert "&&" in d.tabs.tabText(d._page_keys.index("privacy"))
     finally:
         d.close()
+
+
+def test_theme_switch_keeps_scrolled_previews_in_place(window, qapp):  # noqa: F811
+    from soundboard.ui.kit import theme
+
+    dlg = _open_in_window(window, qapp, "appearance", 1000, 640)
+    area = dlg.tabs.currentWidget()
+    cards = {c.name: c for c in dlg.theme_cards}
+    first = cards["Hacker"]
+    area.verticalScrollBar().setValue(first.mapTo(area.widget(), QPoint()).y() - 180)
+    start = theme.current_name
+    try:
+        for name in ("Hacker", "Bubblegum", "Hacker", "Retro 98"):
+            card = cards[name]
+            before = card.mapTo(window, QPoint())
+            card.click()
+            assert card.mapTo(window, QPoint()) == before
+            for _ in range(8):
+                qapp.processEvents()
+            assert card.mapTo(window, QPoint()) == before
+    finally:
+        window.themectl.apply_theme(start)
 
 
 def test_theme_previews_reflow_when_settings_is_resized(window, qapp):  # noqa: F811

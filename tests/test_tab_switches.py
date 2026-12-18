@@ -189,8 +189,9 @@ def test_an_open_settings_window_follows_the_voice_tab(window, qapp, monkeypatch
     d.tab_boxes["voice"].setChecked(True)
     _flush_deletes(qapp)
     assert not card.isHidden()
+    from soundboard.ui.voice.speechpanel import SpeechPanel
     shown = []
-    monkeypatch.setattr(type(window.voice.speech), "show_custom_voices",
+    monkeypatch.setattr(SpeechPanel, "show_custom_voices",
                         lambda self: shown.append(self))
     d.voices_show.click()
     assert shown == [window.voice.speech]          # the new tab's, not the deleted one's
@@ -327,6 +328,8 @@ def test_importing_settings_switches_the_tabs_live(window, qapp):
     window.impctl._apply_backup_settings({"tabs_off": []})
     assert isinstance(window.radio, taboff.TabLoading)   # made when it's first opened
     window.tabctl.load_tab("radio")
+    assert isinstance(window.voice, taboff.TabLoading)
+    window.tabctl.load_tab("voice")
     assert isinstance(window.voice, VoicePanel) and isinstance(window.radio, RadioTab)
     assert window.tabs.isTabVisible(TAB_INDEX["voice"])
     assert window.engine.voice_chain is window.voice.chain
@@ -666,3 +669,24 @@ def test_a_small_window_and_setup_leave_nothing_collapsed_for_good(window, qapp,
     assert stop.isVisible()
     assert w.mixer.minimumSizeHint().width() == mixer
     assert set(fit_ctl._fit.applied()) == set(gave_way)
+
+
+def test_more_tabs_groups_hold_every_tab_once_and_tag_the_new_ones(window):
+    from PySide6.QtWidgets import QLabel
+    from soundboard.ui.window import moretabs, taboff
+    keys = [k for _title, some in moretabs.GROUPS for k in some]
+    assert sorted(keys) == sorted(taboff.KEYS)   # (one left out would never be offered)
+    w = window
+    for key in ("radio", "voice", "autoplay"):
+        w.tabctl.set_tab_on(key, False)
+    menu = w.more_menu
+    menu.aboutToShow.emit()
+
+    def words(name):
+        return [x.text() for x in menu.findChildren(QLabel) if x.objectName() == name]
+    assert words("section") == ["More sounds", "Plays by itself", "Voice and phone"]
+    assert words("pill") == ["Beta"]   # Autoplay's
+    for key in ("radio", "voice"):
+        w.tabctl.set_tab_on(key, True)
+    menu.aboutToShow.emit()
+    assert words("section") == []   # one group: no name over it

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QPushButton,
     QTabBar,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -48,6 +49,28 @@ class SnugTabBar(QTabBar):
     def minimumSizeHint(self) -> QSize:
         m = super().minimumSizeHint()
         return QSize(min(m.width(), self.sizeHint().width()), m.height())
+
+    wheel_scrolls = True   # AppStyle's filter leaves the wheel to wheelEvent
+    _wheel = 0             # how far it turned since the last step (touchpads send crumbs)
+
+    def wheelEvent(self, e):
+        """The wheel does what the < > arrows do: up = back, down = forward. The
+        category showing stays. No arrows (every tab fits): the wheel isn't ours."""
+        arrows = {b.objectName(): b for b in self.findChildren(QToolButton)}
+        back, on = arrows.get("ScrollLeftButton"), arrows.get("ScrollRightButton")
+        if back is None or on is None or back.isHidden():
+            e.ignore()
+            return
+        e.accept()   # at either end too, or the page under it would start to move
+        turn = e.angleDelta()
+        d = turn.y() if abs(turn.y()) >= abs(turn.x()) else turn.x()
+        if d * self._wheel < 0:
+            self._wheel = 0   # turned round: what was left over doesn't count
+        self._wheel += d
+        steps = int(self._wheel / 120)
+        self._wheel -= steps * 120
+        for _i in range(abs(steps)):
+            (back if steps > 0 else on).click()   # does nothing at the end (disabled)
 
     def childEvent(self, e):
         # A dragged tab is drawn twice: by the bar where it's being dragged to, and by

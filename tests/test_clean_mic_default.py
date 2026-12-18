@@ -66,6 +66,9 @@ def test_it_runs_with_the_voice_tab_switched_off(window, monkeypatch):  # noqa: 
         assert w.cfg.speech["clean"]["on"] is True   # saved by the window
     finally:
         w.tabctl.set_tab_on("voice", True)
+    assert not w.tabctl.loaded("voice")
+    assert w.engine.voice_chain is clean.chain and clean.is_on()
+    w.tabctl.load_tab("voice")
     assert w.voice.chain is clean.chain and clean.is_on()   # the tab back: the same one
 
 

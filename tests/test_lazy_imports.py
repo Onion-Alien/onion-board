@@ -22,6 +22,11 @@ LATER = (
     "soundboard.ui.sounds.ytsearch",
     "soundboard.ui.sounds.overlaywindow",
     "soundboard.ui.voice.voiceadvanced",
+    "soundboard.ui.voice.voicepanel",
+    "soundboard.ui.apps.appspanel",
+    "soundboard.ui.pocket.pockettab",
+    "soundboard.ui.radio.radiopanel",
+    "soundboard.ui.store.storetab",
     "soundboard.ui.window.resourcemonitor",
     "soundboard.ui.bun.splash",
 )

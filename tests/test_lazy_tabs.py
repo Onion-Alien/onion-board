@@ -1,4 +1,4 @@
-"""Radio, Apps, Store and Pocket are made the first time they're opened (TabControl.LAZY):
+"""Voice, Radio, Apps, Store and Pocket are made the first time they're opened (TabControl.LAZY):
 a circle going round stands in until then, and a board that never opens them never
 builds them."""
 import time
@@ -22,17 +22,16 @@ def _wait(cond, secs=3.0):
 
 def test_lazy_tabs_wait_for_first_open(window):  # noqa: F811
     w = window
-    for key in ("apps", "store", "pocket", "radio"):
+    for key in ("apps", "store", "pocket", "radio", "voice"):
         w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
     for key in ("apps", "store", "pocket"):
         w.tabctl._swap_tab(key)
     w.netctl._radio_follow_switch()
     for key in w.tabctl.LAZY:
         assert isinstance(getattr(w, key), taboff.TabLoading), key
-    # Voice and Triggers are always made: the voice changer and Onion Watch run from them
-    assert not isinstance(w.voice, taboff.TabLoading)
+    assert not w.tabctl.loaded("voice")
     assert not isinstance(w.triggers, taboff.TabLoading)
-    for key in ("apps", "store", "pocket", "radio"):
+    for key in ("apps", "store", "pocket", "radio", "voice"):
         page = w.radio_page if key == "radio" else getattr(w, key)
         w.tabs.setCurrentWidget(page)
         # (Radio: behind its circle until its stations are in, RadioTab.prepare)
@@ -41,6 +40,34 @@ def test_lazy_tabs_wait_for_first_open(window):  # noqa: F811
         made = getattr(w, key)
         QApplication.processEvents()
         assert getattr(w, key) is made   # made once, kept
+
+
+def test_remote_poll_stays_light_until_a_voice_request(window):  # noqa: F811
+    from soundboard.control import remote
+
+    w = window
+    w.show()
+    QApplication.processEvents()
+    code, state = remote.dispatch(w, "status", {})
+    assert code == 200 and not state["voice"] and not state["voices_on"]
+    assert isinstance(w.voice, taboff.VoiceLoading)
+    assert w.setctl._settings_kept is None and w.setctl._spare_editor is None
+    code, state = remote.dispatch(w, "voices", {})
+    assert code == 200 and state["voices"] and w.tabctl.loaded("voice")
+
+
+def test_voice_key_loads_once_without_switching_tabs(window, monkeypatch):  # noqa: F811
+    w = window
+    registered = {}
+    monkeypatch.setattr(w.hotkeys, "register", registered.update)
+    w.cfg.voice_hotkeys = {"Robot": "ctrl+7"}
+    w.hkctl.register_hotkeys()
+    assert isinstance(w.voice, taboff.VoiceLoading)
+    before = w.tabs.currentIndex()
+    w.hkctl.on_hotkey(registered["ctrl+7"])
+    assert w.voice.fx.btn_power.isChecked() and w.voice.fx.preset == "Robot"
+    assert w.tabctl.loaded("voice") and w.tabs.currentIndex() == before
+    assert w.tabctl.load_tab("voice") is w.voice
 
 
 def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F811

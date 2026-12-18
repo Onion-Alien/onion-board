@@ -106,8 +106,9 @@ class CacheControl(Controller):
             try:
                 with self._wake_sem:
                     data = load_sound(m)
-                    cachelimit.touch(sid)
-                    mw.engine.prepare(sid, data)
+                    if cachelimit.is_long(m):   # (only long ones are ever trimmed)
+                        cachelimit.touch(sid)
+                    mw.engine.prepare(sid, data, pressed=True)
                 mw.bridge.loaded.emit(sid, data, "")
             except Exception as e:  # noqa: BLE001
                 log.warning("can't load %s: %s", m.file, e)

@@ -12,8 +12,10 @@ coming. The cover is a child of the window: no window of its own appears.
 """
 from __future__ import annotations
 
+from PySide6.QtCore import QPoint
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget
+from shiboken6 import isValid
 
 from soundboard.ui.kit import theme
 from soundboard.style import cover as kit
@@ -35,6 +37,31 @@ class ThemeCover(kit.Cover):
             scrim = QColor(theme.T["bg"])
             self.bunny = bunny_pixmap(BUNNY_H, dpr=dpr)
         super().__init__(window, scrim, self.bunny)
+        self._anchor = None
+
+    def anchor_card(self, dlg, name: str):
+        """A different font can resize every heading above the clicked preview.
+        Keep it in place for both the fade's snapshot and late layout passes."""
+        card = next((c for c in getattr(dlg, "theme_cards", ())
+                     if c.name == name and c.isVisible()), None)
+        if card is None:
+            return
+        bar = dlg.tabs.currentWidget().verticalScrollBar()
+        if bar.value():
+            self._anchor = card, bar, card.mapTo(dlg, QPoint()).y(), dlg
+            bar.rangeChanged.connect(self._restore_card)
+
+    def _restore_card(self):
+        if self._anchor is not None:
+            card, bar, y, dlg = self._anchor
+            if self.isVisible() and isValid(card) and card.isVisible():
+                bar.setValue(bar.value() + card.mapTo(dlg, QPoint()).y() - y)
+
+    def uncover(self):
+        if self._anchor is not None:
+            kit.settle_layouts()
+            self._restore_card()
+        super().uncover()
 
 
 def covered(window: QWidget, name: str | None = None):

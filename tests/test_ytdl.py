@@ -355,7 +355,7 @@ def test_reset_offline_falls_back_to_the_built_in_copy(listed, monkeypatch):
 def test_a_copy_older_than_the_bundled_one_is_dropped(listed):
     listed["latest"] = "2099.1.1"
     ytdl.update()
-    ytdl._save_state(version="2020.1.1")   # the app has since shipped a newer yt-dlp
+    (ytdl._pkg_dir() / "onion-version.txt").write_text("2020.1.1", encoding="ascii")
     ytdl.install()
     assert ytdl.active_version() == ("2026.8.19", False)
 
@@ -640,6 +640,26 @@ def test_force_update_switched_off_or_offline_asks_nobody(listed, off, offline):
     assert listed["fetched"] == []
 
 
+@pytest.mark.parametrize("marked, bad, back", [
+    (True, False, True),     # the one before it worked: use that
+    (True, True, False),     # ...unless that one was broken too
+    (False, False, False)])  # ...or nobody knows which version it is
+def test_a_broken_update_goes_back_to_the_copy_before_it(listed, marked, bad, back):
+    ytdl.update()
+    if not marked:
+        (ytdl._pkg_dir() / "onion-version.txt").unlink()
+    listed["latest"] = "2099.2.2"
+    listed["broken"].add("2099.2.2")
+    if bad:
+        ytdl._save_state(bad=["2099.1.1"])
+    assert "2099.2.2" in ytdl.update()
+    with ytdl._ydl():
+        pass
+    assert ytdl.active_version() == (("2099.1.1", True) if back else ("2026.8.19", False))
+    assert "2099.2.2" in ytdl._state()["bad"]
+    assert not (ytdl.root() / "current.bak").exists()
+
+
 def test_a_downloaded_copy_that_doesnt_import_falls_back_and_is_never_fetched_again(listed):
     listed["broken"].add("2099.1.1")
     assert ytdl.update() == "Updated yt-dlp to 2099.1.1."
@@ -667,11 +687,12 @@ def test_link_bar_offers_to_update_the_downloader_and_tries_again(qapp, monkeypa
         version[0] = "2099.1.1"
         return "Updated yt-dlp to 2099.1.1."
     monkeypatch.setattr(ytdl, "update", update)
-    bar = LinkBar(engine=None, cfg=Config(), color_for=lambda: "#fff", known_for=dict)
+    bar = LinkBar(engine=None, cfg=Config(ytdlp_auto=False), color_for=lambda: "#fff",
+                  known_for=dict)
     bar.set_text("https://www.youtube.com/watch?v=abc")
     bar.add()
     assert process_events(qapp, lambda: not bar._busy and calls)
-    assert calls == [False] and bar.btn_update.isVisibleTo(bar)   # auto-update is opt-in
+    assert calls == [False] and bar.btn_update.isVisibleTo(bar)   # auto-update is off
     assert "A newer downloader may fix this." in bar.info.text()
     bar.btn_update.click()                                         # updates, then retries
     assert process_events(qapp, lambda: len(calls) == 2 and not bar._busy)
@@ -688,7 +709,8 @@ def test_link_bar_doesnt_offer_an_update_when_its_switched_off_or_a_site_refused
     errors = [ytdl.FetchError("ERROR: Sign in to confirm you're not a bot")]
     monkeypatch.setattr(ytdl, "download_audio", lambda url, progress=None, auto_update=True:
                         (_ for _ in ()).throw(errors[0]))
-    bar = LinkBar(engine=None, cfg=Config(), color_for=lambda: "#fff", known_for=dict)
+    bar = LinkBar(engine=None, cfg=Config(ytdlp_auto=False), color_for=lambda: "#fff",
+                  known_for=dict)
     bar.set_text("https://www.youtube.com/watch?v=abc")
     bar.add()
     assert process_events(qapp, lambda: not bar._busy and bar.info.text())
@@ -724,7 +746,7 @@ def test_settings_ytdlp_row(qapp, window, monkeypatch):  # noqa: F811
     monkeypatch.setattr(ytdl, "update", lambda: "Updated yt-dlp to 2099.1.1.")
     d = SettingsDialog(window, "updates")
     assert [b.text() for b in d.ytdlp_btns] == ["Update now", "Reinstall", "Force update"]
-    assert not d.ytdlp_auto_box.isChecked()               # opt-in
+    assert d.ytdlp_auto_box.isChecked()                   # on by default
     d.ytdlp_btns[0].click()                               # Update now
     assert busy.is_busy(d.ytdlp_btns[0]) and d.ytdlp_btns[0].isEnabled()
     monkeypatch.setattr(ytdl, "active_version", lambda: ("2099.1.1", True))
@@ -762,10 +784,12 @@ def test_force_update_warns_first(qapp, window, monkeypatch):  # noqa: F811
     d.close()
 
 
-def test_auto_update_is_opt_in():
-    assert Config().ytdlp_auto_optin is False
-    # a config saved while it defaulted to on (under the old name) starts off again
-    assert Config.from_raw({"ytdlp_auto_update": True}).ytdlp_auto_optin is False
+def test_auto_update_is_on_by_default():
+    assert Config().ytdlp_auto is True
+    # a config saved while it defaulted to off (under the old name) gets it on too
+    assert Config.from_raw({"ytdlp_auto_optin": False}).ytdlp_auto is True
+    # switched off since: stays off
+    assert Config.from_raw({"ytdlp_auto": False}).ytdlp_auto is False
 
 
 # ---------------------------------------------------------------- the Sounds tab's link bar

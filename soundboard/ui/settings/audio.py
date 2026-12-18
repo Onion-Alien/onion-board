@@ -5,6 +5,7 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QGridLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
 
+from soundboard.ui.window.taboff import require_voice
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.settings import Page, _button_row
@@ -238,7 +239,7 @@ class AudioPage(Page):
         add = QPushButton(_("Add a voice server"))
         icons.set_icon(add, "plus")
         add.clicked.connect(
-            lambda: mw.tabctl.tab_on("voice") and mw.voice.speech._add_voice_server())
+            lambda: mw.tabctl.tab_on("voice") and require_voice(mw).speech._add_voice_server())
         row.addWidget(add)
         folder = QPushButton(_("Open voices folder"))
         folder.setToolTip(_("Voice packs and voice settings go here; README.txt in it says how"))
@@ -250,8 +251,8 @@ class AudioPage(Page):
             if not mw.tabctl.tab_on("voice"):
                 return
             self.dlg.accept()
-            mw.tabs.setCurrentWidget(mw.voice)
-            mw.voice.speech.show_custom_voices()
+            mw.tabs.setCurrentWidget(require_voice(mw))
+            require_voice(mw).speech.show_custom_voices()
         show.clicked.connect(go)
         row.addWidget(show)
         cv.addLayout(row)

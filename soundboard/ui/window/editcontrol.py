@@ -22,6 +22,7 @@ from PySide6.QtCore import QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from shiboken6 import isValid as qt_valid
 
+from soundboard.ui.window.taboff import require_voice
 from soundboard.audio.engine import SR
 from soundboard.core import errors, usage
 from soundboard.audio import liveknobs, renderworker, soundfx
@@ -446,7 +447,7 @@ class EditControl(Controller):
         cat = Catalog()
         cat.fx = [(n, voicefx.shown(n), {t: {"on": True, **c} for t, c in fx.items()},
                    art.icon(art.voice_key(n)), False) for n, fx in voicefx.PRESETS.items()]
-        tab = mw.voice if mw.tabctl.tab_on("voice") else None
+        tab = require_voice(mw) if mw.tabctl.tab_on("voice") else None
         fxp = getattr(tab, "fx", None)
         if fxp is not None:
             cat.fx += [(n, n, dict(e), None, True) for n, e in fxp.store.voices.items()

@@ -1774,6 +1774,13 @@ class EditDialog(EditDialogParts, QDialog):
         nothing is lost: not the draft, its Undo, the selection or where it plays."""
         if on == self.advanced():
             return
+        self.setUpdatesEnabled(False)   # (painted once, when everything is in its place)
+        try:
+            self._show_view(on)
+        finally:
+            self.setUpdatesEnabled(True)
+
+    def _show_view(self, on: bool):
         screen = fit.screen_room(self)
         if on:
             self.effects.ensure_advanced_pages()
@@ -1828,6 +1835,8 @@ class EditDialog(EditDialogParts, QDialog):
         if self.adv is not None:
             self.adv.switch.set_advanced(on)
         self._fx_note()   # (Advanced's effects line; Simple has its summary)
+        if self.isVisible() and on and self.adv is not None:
+            self.adv.settle()
         if self.isVisible():   # all of it on the screen
             g = self.frameGeometry()
             x = min(max(g.x(), screen.left()), screen.right() - g.width())
@@ -1878,6 +1887,8 @@ class EditDialog(EditDialogParts, QDialog):
             # ~0.3 s on screen. Settled here, before the first paint.
             for _i in range(4):
                 QApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
+            if self.adv is not None and self.advanced():
+                self.adv.settle()
         except Exception:  # noqa: BLE001
             log.debug("Edit sound's first layout failed", exc_info=True)
 

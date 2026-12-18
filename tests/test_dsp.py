@@ -140,6 +140,18 @@ def test_matched_bands_are_stable_and_minimum_phase_everywhere(kind):
                     assert np.all(np.abs(np.roots(row[:3])) <= 1 + 1e-9), (f0, g, rate, q)
 
 
+@pytest.mark.parametrize("kind", ["peak", "lowshelf", "highshelf"])
+def test_a_very_low_band_keeps_its_shape_at_a_very_high_rate(kind):
+    # the hardest fit there is: lstsq dropped a column here and missed by over 50 dB
+    f = np.geomspace(20, 20000, 200)
+    for g in (-24, 12):
+        num, den = dsp._analog(kind, g, 0.707)
+        s = 1j * f / 20
+        want = 20 * np.log10(np.abs(np.polyval(num, s) / np.polyval(den, s)))
+        row = dsp.matched_biquad(kind, 20, g, 192000, 0.707)
+        assert np.max(np.abs(_gain_db(row[None], f, 192000) - want)) < 0.5
+
+
 def test_a_matched_band_at_zero_gain_is_a_wire():
     row = dsp.matched_biquad("peak", 1000, 0, 48000, 1.1)
     f = np.geomspace(20, 23000, 50)

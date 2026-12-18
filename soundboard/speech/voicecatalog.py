@@ -264,7 +264,7 @@ def download(v: Voice, progress: Callable[[int, int], object] | None = None,
         return _download_kokoro(v, progress, cancelled)
     part = base_dir() / f"{v.asset}.zip"
     updates.fetch(OWN + v.asset + ".zip", v.sha256, part, (OWN,), MAX_VOICE, "voice",
-                  v.size, progress, cancelled, FEATURE)
+                  v.size, progress, cancelled, FEATURE, resilient=True)
     dest = voice_dir(v.key)
     tmp = dest.with_name(dest.name + ".new")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -272,8 +272,7 @@ def download(v: Voice, progress: Callable[[int, int], object] | None = None,
     try:
         _take_out(part, tmp, FILES, "MODEL_CARD.txt")
         (tmp / ABOUT).write_text(json.dumps(_about(v), ensure_ascii=False), encoding="utf-8")
-        shutil.rmtree(dest, ignore_errors=True)
-        tmp.rename(dest)
+        updates.swap_folder(tmp, dest)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
         part.unlink(missing_ok=True)
@@ -294,15 +293,15 @@ def _download_kokoro(v: Voice, progress, cancelled) -> Path:
     if first:
         part = kokoro_dir() / KOKORO_MODEL
         updates.fetch(KOKORO_OWN + KOKORO_MODEL, v.model_sha256, part, (KOKORO_OWN,),
-                      MAX_MODEL, "voice", v.model_size, step(0), cancelled, FEATURE)
+                      MAX_MODEL, "voice", v.model_size, step(0), cancelled, FEATURE,
+                      resilient=True)
         m = model_dir()
         tmp = m.with_name(m.name + ".new")
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
         try:
             _take_out(part, tmp, MODEL_FILES, "LICENSE.txt")
-            shutil.rmtree(m, ignore_errors=True)
-            tmp.rename(m)
+            updates.swap_folder(tmp, m)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
             part.unlink(missing_ok=True)
@@ -318,8 +317,7 @@ def _download_kokoro(v: Voice, progress, cancelled) -> Path:
         if not size or size % (256 * 4):    # rows of 256 float32s: anything else isn't one
             raise updates.UpdateError("the download isn't a voice")
         (tmp / ABOUT).write_text(json.dumps(_about(v), ensure_ascii=False), encoding="utf-8")
-        shutil.rmtree(dest, ignore_errors=True)
-        tmp.rename(dest)
+        updates.swap_folder(tmp, dest)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     log.info("computer voice %s downloaded", v.key)
@@ -329,7 +327,7 @@ def _download_kokoro(v: Voice, progress, cancelled) -> Path:
 def _kokoro_voices() -> list[Path]:
     try:
         return [d for d in kokoro_dir().iterdir() if d.is_dir() and d.name.startswith(KOKORO)
-                and not d.name.endswith(".new")]
+                and not d.name.endswith((".new", ".bak"))]
     except OSError:
         return []
 
@@ -340,10 +338,13 @@ def remove(key: str) -> None:
     d = voice_dir(key)
     shutil.rmtree(d, ignore_errors=True)
     shutil.rmtree(d.with_name(d.name + ".new"), ignore_errors=True)
+    shutil.rmtree(d.with_name(d.name + ".bak"), ignore_errors=True)
     if d.exists():
         raise OSError(f"couldn't delete {d.name}: it may be in use")
     if key.startswith(KOKORO) and not _kokoro_voices():
-        shutil.rmtree(model_dir(), ignore_errors=True)
+        model = model_dir()
+        shutil.rmtree(model, ignore_errors=True)
+        shutil.rmtree(model.with_name(model.name + ".bak"), ignore_errors=True)
 
 
 def installed() -> dict[str, tuple[Path, str, str]]:
@@ -354,7 +355,7 @@ def installed() -> dict[str, tuple[Path, str, str]]:
     found = {}
     try:
         folders = sorted(d for d in base_dir().iterdir()
-                         if d.is_dir() and not d.name.endswith(".new"))
+                         if d.is_dir() and not d.name.endswith((".new", ".bak")))
     except OSError:
         folders = []
     folders += sorted(_kokoro_voices())

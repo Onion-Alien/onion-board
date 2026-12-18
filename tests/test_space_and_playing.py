@@ -57,7 +57,9 @@ def key(w, k, text=""):
 def focus(w, reason):
     """Give `w` the focus as a click (MouseFocusReason) or the Tab key would."""
     if reason == Qt.TabFocusReason:   # a real Tab press from the widget before it
-        w.previousInFocusChain().setFocus(Qt.OtherFocusReason)
+        start = w.window().search
+        w.setTabOrder(start, w)
+        start.setFocus(Qt.OtherFocusReason)
         key(w, Qt.Key_Tab)
         assert w.window().focusWidget() is w
     else:

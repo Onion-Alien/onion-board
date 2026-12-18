@@ -389,7 +389,7 @@ class VoiceChain:
             deep = None
             # (the mic pump cleans: it runs Strong itself, and a second model loading here
             # at the same time only took a full CPU core and ~130 MB for nothing. Should
-            # Python clean again, the Cleaner starts its own: set_strength.)
+            # Python clean again for more than a moment, the Cleaner starts its own.)
             if old.wants_deep(want) and self.pump_meter is None:
                 from soundboard.voicefx import deepfilter
                 deep = deepfilter.Stream()

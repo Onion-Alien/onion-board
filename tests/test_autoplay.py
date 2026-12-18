@@ -2,11 +2,12 @@
 from datetime import datetime
 
 import pytest
+from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 
 from autoplay_board import board  # noqa: F401
 from soundboard.sounds.library import Config
-from soundboard.ui.autoplay import model
+from soundboard.ui.autoplay import model, picture
 from soundboard.ui.autoplay.model import Autoplay
 
 
@@ -346,7 +347,12 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
     card.edit.setText("LongName" * 5)
     card._renamed()
     click("On an event")
-    QTest.qWait(80)
+    # The new sections settle over a few queued layout passes (21 px short until then):
+    # a fixed short wait could end first on a busy PC. A real clip never settles.
+    for _ in range(300):   # (up to 3 s)
+        if card.height() >= card.heightForWidth(card.width()):
+            break
+        QTest.qWait(10)
     assert card.height() >= card.heightForWidth(card.width())
 
 
@@ -490,3 +496,85 @@ def test_rendered_autoplay_respects_stop_and_rules(board, monkeypatch, action): 
         (gain, kw), = calls
         assert gain == pytest.approx(board.gain_for(m) * 0.5)
         assert not kw.get("loop") and kw["mode"] == "restart"
+
+
+def picture_file(folder, colour="#2fbf71", size=(300, 200)):
+    img = QImage(*size, QImage.Format.Format_RGB32)
+    img.fill(QColor(colour))
+    f = folder / f"{colour[1:]}.png"
+    assert img.save(str(f))
+    return f
+
+
+def middle(tile):
+    return tile.grab().toImage().pixelColor(tile.width() // 2, tile.height() // 2).name()
+
+
+def test_its_own_picture_from_a_file_or_a_link(board, monkeypatch, tmp_path):  # noqa: F811
+    w = board
+    a = add(w)
+    tile = w.autoplay.cards[0].art
+    f = picture_file(tmp_path)
+    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName", lambda *a, **k: (str(f), ""))
+    tile.from_file()
+    until(lambda: a.pic)
+    first = picture.path(a.pic)
+    assert first.is_file() and middle(tile) == "#2fbf71"
+    assert Autoplay.from_raw(w.cfg.autoplays[0]).pic == a.pic   # saved at once
+
+    asked = []
+    monkeypatch.setattr(picture.modalframe, "ask_text", lambda *a, **k: "https://example.com/a.png")
+    monkeypatch.setattr(picture.thumbs, "fetch", lambda url, *a: (
+        asked.append(url), QImage(str(picture_file(tmp_path, "#ff6b6b"))))[1])
+    tile.from_link()
+    until(lambda: picture.path(a.pic) != first)
+    assert asked == ["https://example.com/a.png"] and middle(tile) == "#ff6b6b"
+    assert not first.exists()   # the one it had isn't left behind
+
+    last = picture.path(a.pic)
+    tile.remove()
+    assert a.pic == "" and not last.exists() and not tile.pixmap().isNull()   # its icon again
+
+
+def test_a_bad_picture_says_so_and_changes_nothing(board, monkeypatch, tmp_path):  # noqa: F811
+    w, said = board, []
+    a = add(w)
+    tile = w.autoplay.cards[0].art
+    f = tmp_path / "x.png"
+    f.write_bytes(b"not a picture")
+    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName", lambda *a, **k: (str(f), ""))
+    monkeypatch.setattr(picture.busy, "toast", lambda _w, text, *a, **k: said.append(text))
+    tile.from_file()
+    until(lambda: said)
+    assert "x.png" in said[0] and a.pic == ""
+    folder = picture.path("0" * 12).parent
+    assert not folder.exists() or not list(folder.iterdir())
+
+
+def test_duplicates_and_undo_keep_the_picture(board, monkeypatch, tmp_path):  # noqa: F811
+    w = board
+    a = add(w)
+    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName",
+                        lambda *a, **k: (str(picture_file(tmp_path)), ""))
+    w.autoplay.cards[0].art.from_file()
+    until(lambda: a.pic)
+    f = picture.path(a.pic)
+    w.autoplay.duplicate(a)
+    w.autoplay.cards[0].art.remove()
+    assert f.is_file() and middle(w.autoplay.cards[1].art) == "#2fbf71"
+    w.autoplay.delete(w.autoplay.run.items[1])
+    assert f.is_file()
+    w.autoplay.undo.undo()
+    assert middle(w.autoplay.cards[1].art) == "#2fbf71"
+    w.autoplay.delete(w.autoplay.run.items[1])
+    w.autoplay.undo.finish()   # its Undo is gone
+    assert not f.exists()
+
+
+def test_a_missing_or_odd_picture_shows_the_icon(board):  # noqa: F811
+    assert Autoplay.from_raw({"name": "x", "pic": "../../secret"}).pic == ""
+    assert Autoplay.from_raw({"name": "x", "pic": 3}).pic == ""
+    add(board, pic="0123456789ab")   # its file is gone
+    tile = board.autoplay.cards[0].art
+    assert not tile.pixmap().isNull()
+    assert [x.text() for x in tile.menu().actions()][0] == "From a file…"

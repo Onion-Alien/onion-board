@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # fails until it is. A newer helper is
 # put in place by the next admin step that asks anyway: only another effect DLL makes
 # the app ask (so the helper never adds a prompt the app wouldn't have had).
-HELPER_VERSION = 58
+HELPER_VERSION = 59
 # The oldest helper the app still uses. Raise it (to HELPER_VERSION) only when the
 # helpers out there have a bug that matters: the app then asks Windows once more, and
 # that prompt puts this version's helper in place.
@@ -932,6 +932,8 @@ def _install_helper(user: str | None) -> bool:
         dest = helper_dir()
         if not _same_build(src, dest):
             new, old = dest.with_name(dest.name + ".new"), dest.with_name(dest.name + ".old")
+            if old.exists() and not dest.exists() and verify_build(old):
+                os.replace(old, dest)   # a swap cut off half-way: the last one back first
             for d in (new, old):
                 if d.exists():
                     shutil.rmtree(d, ignore_errors=True)
@@ -942,7 +944,12 @@ def _install_helper(user: str | None) -> bool:
                 return False
             if dest.exists():
                 os.replace(dest, old)
-            os.replace(new, dest)
+            try:
+                os.replace(new, dest)
+            except OSError:
+                if old.exists() and not dest.exists():   # the one that worked stays
+                    os.replace(old, dest)
+                raise
             shutil.rmtree(old, ignore_errors=True)
         # an uninstall's removal left it on Windows' list for the next restart (it ran
         # from it): without this, a reinstall before that restart loses the helper then

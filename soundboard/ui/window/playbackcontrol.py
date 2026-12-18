@@ -1180,7 +1180,9 @@ class PlaybackControl(Controller):
         pad = name.sizeHint().width() - fm.horizontalAdvance(shown)
         name.setMinimumWidth(pad + fm.horizontalAdvance(
             fm.elidedText(full, Qt.TextElideMode.ElideRight, CHIP_NAME_W)))
-        width = max(CHIP_NAME_W, mw.playing_row.width() - others - extra)
+        # the room inside the pill: counting its padding too left the name that much too
+        # long, and its chip dropped to a line of its own under "Now playing"
+        width = max(CHIP_NAME_W, mw.playing_row.contentsRect().width() - others - extra)
         text = fm.elidedText(full, Qt.TextElideMode.ElideRight, width)
         if text != shown:
             chip.setProperty("shown_name", text)

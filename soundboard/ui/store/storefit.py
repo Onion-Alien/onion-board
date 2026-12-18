@@ -28,6 +28,8 @@ _Base = QWidget if TYPE_CHECKING else object
 class StoreFit(_Base):
     """StoreTab's toolbar and card grid, as the tab's width changes."""
     if TYPE_CHECKING:
+        _filter_row: QHBoxLayout
+        _top_row: QHBoxLayout
         _bars: tuple[QHBoxLayout, QHBoxLayout]
         _cat_short: list[str]
         _cols: int
@@ -44,7 +46,11 @@ class StoreFit(_Base):
         list_area: QScrollArea
         modes_box: QWidget
         search: QLineEdit
+        sort_pick: QComboBox
+        sources: dict[str, QPushButton]
         toolbar: QWidget
+
+        def _fit_sources(self) -> None: ...
 
     def _hold_rows(self):
         """The rows stay where they are on screen when something above the tab comes or
@@ -59,18 +65,15 @@ class StoreFit(_Base):
             sb.setMaximum(max(sb.maximum(), sb.value() + top - was))   # (its range catches up)
             sb.setValue(sb.value() + top - was)
 
-    def _toolbar_parts(self) -> list[QWidget]:
-        return [w for w in (self.modes_box, self.search, self.cat_pick, self.btn_share,
-                            self.btn_reload) if not w.isHidden()]
-
     def _fit_toolbar(self):
-        """One row when the card has room for all of it (and the tab is wide), else two."""
+        """One row when the tab is wide and every filter fits on the row under it with its
+        words, else two."""
         room = self.width() - 28   # (the banner's side margins)
-        parts = self._toolbar_parts()
         full = self._share_full()
-        need = sum(full if w is self.btn_share else w.minimumSizeHint().width()
-                   if w is self.search else w.sizeHint().width()
-                   for w in parts) + 8 * (len(parts) - 1)
+        for chip in self.sources.values():
+            chip.setText(chip.toolTip())   # (_fit_sources takes them off again)
+        parts = [*self.sources.values(), self.cat_pick, self.sort_pick]
+        need = sum(w.sizeHint().width() for w in parts) + 8 * (len(parts) + 1)
         self._lay_toolbar(self.width() >= ONE_ROW and room >= need)
         # the first of two rows, Sounds / Voices and Share, wanted 487 px with Share's
         # words: wider than the mini player's cut-off, so the window went mini on it
@@ -78,6 +81,7 @@ class StoreFit(_Base):
         if words != self._share_words:
             self._share_words = words
             self._share_look()
+        self._fit_sources()
 
     def _share_label(self) -> str:
         return _("Share a voice") if self._mode == "voices" else _("Share a sound")
@@ -141,8 +145,9 @@ class StoreFit(_Base):
         return whole - max(0, longest - short)
 
     def _lay_toolbar(self, one: bool):
-        """The toolbar in one row (a wide tab), or two: Sounds / Voices and Share, then
-        the search, the category and Refresh."""
+        """The toolbar in one row (a wide tab: Share goes up by My submissions, the
+        category down with the other filters), or two: Sounds / Voices and Share, then the
+        search, the category and Refresh."""
         floor = self._cat_floor()
         self.cat_pick.setMinimumWidth(floor)
         # the box asks for the two rows' width, whichever is shown
@@ -156,15 +161,19 @@ class StoreFit(_Base):
         for bar in self._bars:
             while bar.count():
                 take_out(bar)   # (the widgets stay the card's; the stretch goes)
+        self._top_row.removeWidget(self.btn_share)
+        self._filter_row.removeWidget(self.cat_pick)
         first, second = self._bars[0], self._bars[0 if one else 1]
         first.addWidget(self.modes_box)
-        if not one:
+        if one:
+            self._top_row.addWidget(self.btn_share)
+            self._filter_row.insertWidget(self._filter_row.count() - 1, self.cat_pick)
+        else:
             first.addStretch(1)
             first.addWidget(self.btn_share)
         second.addWidget(self.search, 1)
-        second.addWidget(self.cat_pick)
-        if one:
-            second.addWidget(self.btn_share)
+        if not one:
+            second.addWidget(self.cat_pick)
         second.addWidget(self.btn_reload)
 
     # ------------------------------------------------------------------ the table

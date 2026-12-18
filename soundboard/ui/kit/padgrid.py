@@ -246,7 +246,15 @@ class PadGrid(QWidget):
 
     def relayout(self, force=False):
         m = self.grid.contentsMargins()
-        room = self.width() - m.left() - m.right()
+        width = self.width()
+        # Keep the same columns on short and scrolling categories. The mini player
+        # (two_up) still gets every pixel of its narrow viewport.
+        view = self.parentWidget()
+        area = view.parentWidget() if view is not None else None
+        if isinstance(area, QScrollArea) and not self.two_up:
+            width = min(width, area.maximumViewportSize().width()
+                        - area.verticalScrollBar().sizeHint().width())
+        room = width - m.left() - m.right()
         cols, w = self.fit_width(room)
         self._slack = max(0, room - cols * w - self.grid.horizontalSpacing() * (cols - 1))
         self.laid_out.emit()

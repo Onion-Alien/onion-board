@@ -39,7 +39,7 @@ def board(app_dir):
               SoundMeta(id="s1", name="Boom", file=str(b), image=str(pic), color="#13ce66",
                         tags=["Memes", "Game"], fingerprint=library.fingerprint(str(b)))]
     cfg = Config(sounds=sounds, categories=["Memes", "Game", "Empty"], theme="Light",
-                 main_device="Speakers (Realtek)", ytdlp_auto_optin=True, stop_hotkey="f9")
+                 main_device="Speakers (Realtek)", ytdlp_auto=False, stop_hotkey="f9")
     return cfg
 
 
@@ -61,7 +61,7 @@ def test_export_writes_a_readable_self_describing_zip(board, tmp_path):
     assert s0["fx"]["speed"] == 1.5 and "file" not in s0 and "id" not in s0
     # this PC's devices and the network / code opt-ins never leave it
     assert settings["theme"] == "Light" and settings["stop_hotkey"] == "f9"
-    for k in ("main_device", "ytdlp_auto_optin", "sounds", "setup_done"):
+    for k in ("main_device", "ytdlp_auto", "sounds", "setup_done"):
         assert k not in settings
     assert not (tmp_path / "b.zip.part").exists()
 
@@ -92,7 +92,7 @@ def test_board_round_trips_into_a_fresh_library(board, tmp_path, app_dir, monkey
     cfg = Config()
     changed = backup.apply_settings(cfg, pkg.settings)
     assert cfg.theme == "Light" and cfg.stop_hotkey == "f9" and "theme" in changed
-    assert cfg.main_device is None and cfg.ytdlp_auto_optin is False
+    assert cfg.main_device is None and cfg.ytdlp_auto is True
 
 
 def test_importing_twice_skips_what_is_already_there(board, tmp_path):
