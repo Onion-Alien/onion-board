@@ -350,6 +350,8 @@ class PlayerBuild:
             mw.mic_lbl, c.mic_vol_name, lambda n: self._mic_renamed(n),
             icons=(mw.mic_icon,),
             instead=lambda: "" if mw.cfg.mic_enabled else _("Mic muted"))
+        assert mw.mic_presets.rename is not None
+        mw.mic_presets.rename.mixer_slot = (mw.mixer, mw.vol_mic)
         mic_title.hold(mw.mic_presets)
         row.addWidget(mw.chk_mic)
         mic_meter = mw.vol_mic.meter
