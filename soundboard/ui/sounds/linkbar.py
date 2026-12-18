@@ -26,7 +26,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
 
-from soundboard.sounds import library, sourceinfo, thumbs, videos
+from soundboard.sounds import files, library, sourceinfo, thumbs, videos
 from soundboard.online import quality
 from soundboard.ui.kit import theme
 from soundboard.core import usage
@@ -702,6 +702,10 @@ class LinkBar(QFrame):
                     meta.image = thumbs.store(picture, meta.id)
                 if not meta.image:
                     meta.image = thumbs.youtube_cover(url, meta.id)
+                if pic is None and meta.image and quality.current.info_in_file:
+                    # Add after Preview: that download had no thumbnail, so the song
+                    # file's cover is the picture the pad just got
+                    files.give_cover(Path(meta.file), thumbs.cover_jpeg(meta.image))
             except OSError as e:
                 log.warning("couldn't keep the thumbnail of %s: %s", url, e)
             self.engine.prepare(meta.id, data)

@@ -226,7 +226,7 @@ def discard(p: Path) -> None:
             pass
 
 
-def _give_cover(audio: Path, jpeg: bytes) -> None:
+def give_cover(audio: Path, jpeg: bytes) -> None:
     """Best effort: the picture is the pad's anyway."""
     if jpeg and audio.suffix.lower() in (".mp3", ".wav", ".aiff", ".aif"):
         try:
@@ -288,7 +288,7 @@ def import_file(src: str, color: str, name: str = "",
                 shutil.copy2(srcp, dest)
             if dest is not None:   # (before anything plays from it)
                 sourceinfo.keep(dest, source)
-                _give_cover(dest, cover)
+                give_cover(dest, cover)
             meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                              file=str(dest) if copy else str(srcp.absolute()), color=color,
                              level_gain=got.gain, duration=got.frames / SR,
@@ -325,7 +325,7 @@ def import_file(src: str, color: str, name: str = "",
         else:
             shutil.copy2(srcp, dest)
         sourceinfo.keep(dest, source)
-        _give_cover(dest, cover)
+        give_cover(dest, cover)
         meta = SoundMeta(id=sid, added=time.time(), name=display_name,
                          file=str(dest), color=color, level_gain=level_gain(data),
                          duration=len(data) / SR, fingerprint=fp, source=dict(source),
