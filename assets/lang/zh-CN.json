@@ -5899,5 +5899,7 @@
   "Drag across the waveform to select a part to cut out.": "在波形上拖动以选择要删除的部分。",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "从声音中删除选中的部分：前后两边直接接着播放",
   "Cut out. Click to put this part back.": "已删除。点一下把这段放回去。",
-  "Put back": "放回去"
+  "Put back": "放回去",
+  "Keep it inside the sound file": "保存在音效文件里",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "开启：信息和视频图片会写进音效文件里，音乐播放器和文件资源管理器都能显示。关闭：信息改为写在音效旁边的文本文件里（Song.txt），音效文件保持不变。"
 }

@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "Trascina sulla forma d’onda per selezionare una parte da togliere.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Toglie la parte selezionata dal suono: prosegue diretto da un lato all’altro",
   "Cut out. Click to put this part back.": "Tolta. Clicca per rimettere questa parte.",
-  "Put back": "Rimetti"
+  "Put back": "Rimetti",
+  "Keep it inside the sound file": "Tienilo dentro il file audio",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Attivo: le info e l'immagine del video vanno dentro il file audio, così i lettori musicali e Esplora file le mostrano. Disattivo: le info vanno invece in un file di testo accanto al suono (Song.txt) e il file audio resta com'è."
 }

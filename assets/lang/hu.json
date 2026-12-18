@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "Húzd végig az egeret a hullámformán a kivágandó rész kijelöléséhez.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Kiveszi a kijelölt részt a hangból: az egyik oldaláról egyenesen a másikra folytatódik",
   "Cut out. Click to put this part back.": "Kivágva. Kattints, és ez a rész visszakerül.",
-  "Put back": "Visszatesz"
+  "Put back": "Visszatesz",
+  "Keep it inside the sound file": "Magában a hangfájlban tárolja",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Be: az adatok és a videó képe magába a hangfájlba kerülnek, így a zenelejátszók és a Fájlkezelő is megmutatják őket. Ki: az adatok inkább egy szövegfájlba kerülnek a hang mellé (Song.txt), a hangfájl pedig marad, ahogy van."
 }

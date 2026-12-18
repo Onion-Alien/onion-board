@@ -6133,5 +6133,7 @@
   "Drag across the waveform to select a part to cut out.": "Tažením po vlně vyber část k vystřižení.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Odstraní vybranou část ze zvuku: hraje plynule dál z jedné její strany na druhou",
   "Cut out. Click to put this part back.": "Vystřiženo. Klikni a tahle část se vrátí.",
-  "Put back": "Vrátit"
+  "Put back": "Vrátit",
+  "Keep it inside the sound file": "Uložit přímo do zvukového souboru",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Zapnuto: informace a obrázek videa se uloží přímo do zvukového souboru, takže je ukážou hudební přehrávače i Průzkumník souborů. Vypnuto: informace se uloží do textového souboru vedle zvuku (Song.txt) a zvukový soubor zůstane, jak je."
 }

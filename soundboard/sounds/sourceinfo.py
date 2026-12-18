@@ -11,8 +11,9 @@ The info is kept on the sound (SoundMeta.source) and in the tags of its audio fi
 (origintag), so it goes where the file goes. A file that can't hold it (a format with no
 tags here, read-only, in use) only means the second copy isn't made.
 
-Older versions wrote it as a text file next to the audio instead, "YouTube/Song.txt".
-Those stay, and move, go to the bin and come back with their sound; no new ones are made."""
+With Settings > Data & quality > Keep it inside the sound file off, it's written as a text
+file next to the audio instead, "YouTube/Song.txt" (as older versions always did). Those
+move, go to the bin and come back with their sound."""
 from __future__ import annotations
 
 import json
@@ -189,15 +190,39 @@ def rows(src: dict) -> list[tuple[str, str]]:
 
 
 def keep(audio: str | Path, src: dict) -> None:
-    """Put where it came from in the tags of `audio`, a file of ours, unless Remember where
+    """Put where it came from in the tags of `audio`, a file of ours, or in a text file
+    next to it while Keep it inside the sound file is off; nothing while Remember where
     it came from is off. Best effort: the sound keeps it too. Off the UI thread."""
     from soundboard.online import quality
     if not src or not quality.current.keep_source:
+        return
+    if not quality.current.info_in_file:
+        write_sidecar(audio, src)
         return
     try:
         origintag.write(audio, src)
     except (OSError, ValueError) as e:
         log.info("couldn't put where %s came from in its tags: %s", audio, e)
+
+
+def text(src: dict) -> str:
+    """The text file's contents: a label and its value a line."""
+    pairs = rows(src)
+    wide = max(len(k) for k, _v in pairs) + 2
+    return "".join(f"{k + ':':<{wide}}{v}\n" for k, v in pairs)
+
+
+def write_sidecar(audio: str | Path, src: dict) -> None:
+    """Write the text file next to `audio`, "YouTube/Song.txt". One of the user's own
+    there (a song's words) is never written over. Best effort."""
+    src = clean(src)
+    p = sidecar(audio)
+    if not src or (p.exists() and not has_sidecar(audio, src)):
+        return
+    try:
+        p.write_text(text(src), encoding="utf-8-sig")   # Notepad reads it as UTF-8
+    except OSError:
+        log.info("couldn't write %s", p, exc_info=True)
 
 
 def from_file(audio: str | Path) -> dict:

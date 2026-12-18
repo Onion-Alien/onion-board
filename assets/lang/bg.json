@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "Плъзни по вълната, за да избереш част за махане.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Маха избраната част от звука: той продължава направо от едната ѝ страна до другата",
   "Cut out. Click to put this part back.": "Махнато. Кликни, за да върнеш тази част.",
-  "Put back": "Върни"
+  "Put back": "Върни",
+  "Keep it inside the sound file": "Пази го в самия звуков файл",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Вкл.: информацията и картинката на видеото влизат в звуковия файл, така че музикалните плейъри и File Explorer ги показват. Изкл.: информацията отива в текстов файл до звука (Song.txt), а звуковият файл остава какъвто е."
 }

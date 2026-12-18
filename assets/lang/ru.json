@@ -6133,5 +6133,7 @@
   "Drag across the waveform to select a part to cut out.": "Проведи мышью по волне, чтобы выделить часть, которую нужно убрать.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Убирает выделенную часть из звука: он играет дальше сразу с одной её стороны на другую",
   "Cut out. Click to put this part back.": "Убрано. Нажми, чтобы вернуть эту часть.",
-  "Put back": "Вернуть"
+  "Put back": "Вернуть",
+  "Keep it inside the sound file": "Хранить в самом звуковом файле",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Вкл.: сведения и картинка видео записываются в сам звуковой файл, и их показывают музыкальные плееры и Проводник. Выкл.: сведения записываются в текстовый файл рядом со звуком (Song.txt), а звуковой файл остаётся как есть."
 }

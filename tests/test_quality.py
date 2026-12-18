@@ -114,8 +114,15 @@ def test_settings_page_switches_low_data_mode_and_saves_it(window):  # noqa: F81
     keep = next(b for b in page.findChildren(QCheckBox)
                 if b.text() == "Remember where it came from")
     assert keep.isChecked() and quality.current.keep_source       # on by default
+    inside = next(b for b in page.findChildren(QCheckBox)
+                  if b.text() == "Keep it inside the sound file")
+    assert inside.isChecked() and quality.current.info_in_file    # on by default
+    inside.setChecked(False)
+    assert window.cfg.data["info_in_file"] is False and not quality.current.info_in_file
+    inside.setChecked(True)
     keep.setChecked(False)
     assert window.cfg.data["keep_source"] is False and not quality.current.keep_source
+    assert not inside.isEnabled()   # nothing to keep anywhere
     d.data_low.setChecked(True)                                  # not part of low data
     assert not quality.current.keep_source
     d.close()

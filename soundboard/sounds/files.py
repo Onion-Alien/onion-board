@@ -258,7 +258,8 @@ def import_file(src: str, color: str, name: str = "",
     `source`: where a download came from (sourceinfo), kept on the sound and in the tags
     of its file; None: what `src`'s own tags say.
     `cover`: a JPEG put in the copy's tags as its cover picture (a download's thumbnail),
-    when it's an MP3, WAV or AIFF."""
+    when it's an MP3, WAV or AIFF (the caller passes none while Keep it inside the sound
+    file is off)."""
     sid = uuid.uuid4().hex[:10]
     source = sourceinfo.from_file(src) if source is None else source
     origin, folder = folder, home(folder)

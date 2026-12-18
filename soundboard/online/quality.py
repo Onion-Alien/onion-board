@@ -86,6 +86,7 @@ class Prefs:
     patient: bool = False         # slow connection: wait longer, retry more (radio)
     web_extras: bool = True       # search result pictures
     keep_source: bool = True      # remember where a download came from (sourceinfo)
+    info_in_file: bool = True     # ...in the sound file's tags (+ cover), else Song.txt beside it
 
     @property
     def sound_quality(self) -> str:

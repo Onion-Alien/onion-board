@@ -688,7 +688,8 @@ class LinkBar(QFrame):
             # named after the video, in a folder for the site: YouTube/<title>.flac
             meta, data = import_file(str(path), color, name=title or shown,
                                      # the song file's cover picture (in MP3s)
-                                     cover=thumbs.cover_jpeg(pic) if pic else b"",
+                                     cover=(thumbs.cover_jpeg(pic) if pic and
+                                            quality.current.info_in_file else b""),
                                      folder=site_folder(url),
                                      # the video's link, channel and views: the pad
                                      # menu's Open on YouTube

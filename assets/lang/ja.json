@@ -5899,5 +5899,7 @@
   "Drag across the waveform to select a part to cut out.": "波形をドラッグして削除する部分を選択します。",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "選択した部分を音から取り除きます。前後がそのままつながって再生されます",
   "Cut out. Click to put this part back.": "削除済み。クリックするとこの部分を戻します。",
-  "Put back": "戻す"
+  "Put back": "戻す",
+  "Keep it inside the sound file": "サウンドファイル自体に保存する",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "オン: 情報と動画の画像をサウンドファイル自体に入れるので、音楽プレーヤーやエクスプローラーに表示されます。オフ: 代わりにサウンドの横のテキストファイル (Song.txt) に情報を書き、サウンドファイルはそのままにします。"
 }

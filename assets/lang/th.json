@@ -5899,5 +5899,7 @@
   "Drag across the waveform to select a part to cut out.": "ลากบนรูปคลื่นเพื่อเลือกส่วนที่จะตัดออก",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "ตัดส่วนที่เลือกออกจากเสียง: เสียงจะเล่นต่อจากด้านหนึ่งไปอีกด้านทันที",
   "Cut out. Click to put this part back.": "ตัดออกแล้ว คลิกเพื่อใส่ส่วนนี้กลับ",
-  "Put back": "ใส่กลับ"
+  "Put back": "ใส่กลับ",
+  "Keep it inside the sound file": "เก็บไว้ในไฟล์เสียงเลย",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "เปิด: ข้อมูลและรูปของวิดีโอจะถูกใส่ไว้ในไฟล์เสียง เครื่องเล่นเพลงและ File Explorer จึงแสดงได้ ปิด: ข้อมูลจะถูกเก็บในไฟล์ข้อความข้างเสียงแทน (Song.txt) และไฟล์เสียงจะไม่ถูกแก้ไข"
 }

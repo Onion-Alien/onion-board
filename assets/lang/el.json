@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "Σύρε πάνω στην κυματομορφή για να επιλέξεις τμήμα προς αφαίρεση.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Βγάζει το επιλεγμένο τμήμα από τον ήχο: παίζει κατευθείαν από τη μία πλευρά του στην άλλη",
   "Cut out. Click to put this part back.": "Αφαιρέθηκε. Κάνε κλικ για να επιστρέψει αυτό το τμήμα.",
-  "Put back": "Επαναφορά"
+  "Put back": "Επαναφορά",
+  "Keep it inside the sound file": "Να μένει μέσα στο αρχείο ήχου",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ναι: οι πληροφορίες και η εικόνα του βίντεο μπαίνουν μέσα στο αρχείο ήχου, ώστε να τις δείχνουν τα προγράμματα μουσικής και η Εξερεύνηση αρχείων. Όχι: οι πληροφορίες μπαίνουν σε ένα αρχείο κειμένου δίπλα στον ήχο (Song.txt) και το αρχείο ήχου μένει όπως είναι."
 }

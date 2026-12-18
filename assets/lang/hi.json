@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "हटाने के लिए हिस्सा चुनने को वेवफ़ॉर्म पर खींचें।",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "चुना हुआ हिस्सा आवाज़ से हटाएँ: यह उसके एक तरफ़ से सीधे दूसरी तरफ़ चलती रहेगी",
   "Cut out. Click to put this part back.": "हटाया गया। यह हिस्सा वापस लाने के लिए क्लिक करें।",
-  "Put back": "वापस लाएँ"
+  "Put back": "वापस लाएँ",
+  "Keep it inside the sound file": "इसे साउंड फ़ाइल के अंदर ही रखें",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "चालू: जानकारी और वीडियो की तस्वीर साउंड फ़ाइल के अंदर जाती है, ताकि म्यूज़िक प्लेयर और फ़ाइल एक्सप्लोरर उन्हें दिखाएँ। बंद: जानकारी इसके बजाय साउंड के पास एक टेक्स्ट फ़ाइल (Song.txt) में जाती है, और साउंड फ़ाइल जैसी है वैसी रहती है।"
 }
