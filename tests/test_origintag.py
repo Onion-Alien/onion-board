@@ -298,3 +298,54 @@ def test_a_download_saved_as_mp3_gets_its_thumbnail_as_cover(app_dir, qapp, tmp_
                                       name="Song", folder="YouTube", source=SRC, cover=cover)
     assert meta.file.endswith(".mp3")
     assert cover in open(meta.file, "rb").read() and origintag.read(meta.file) == SRC
+
+
+def test_add_after_preview_still_gets_a_cover_and_the_usual_tags(app_dir, qapp, tmp_path,
+                                                                 monkeypatch):
+    """Preview downloads without the thumbnail, and Add then imports that same file: the
+    song's cover is the picture the pad gets, and music players and Explorer see the
+    title, artist, year and the rest the text file used to have."""
+    from PySide6.QtGui import QColor, QImage
+    from soundboard.sounds.library import Config
+    from soundboard.sounds import sourceinfo, thumbs
+    from soundboard.ui.sounds import linkbar
+    from test_sourceinfo import INFO
+    monkeypatch.setattr(quality.current, "save_format", "mp3")
+    dl = tmp_path / "dl"
+    dl.mkdir()
+    path = _sound(dl / "dQw4w9WgXcQ.mp3", secs=40)
+    sourceinfo.save_for(dl, INFO, INFO["webpage_url"])   # (no thumbnail beside it)
+    pic = QImage(480, 360, QImage.Format.Format_RGB32)
+    pic.fill(QColor("#2050c0"))
+    monkeypatch.setattr(linkbar.thumbs, "youtube_cover", lambda url, sid: thumbs.store(pic, sid))
+    monkeypatch.setattr(linkbar, "fingerprint", lambda p: "")
+    added = []
+    monkeypatch.setattr(linkbar, "import_file",
+                        lambda *a, **kw: added.append(library.import_file(*a, **kw)) or added[-1])
+
+    class Eng:
+        def prepare(self, *a):
+            pass
+    bar = linkbar.LinkBar(engine=Eng(), cfg=Config(), color_for=lambda: "#fff", known_for=dict)
+    bar._work("add", INFO["webpage_url"], ("preview", path), "#fff", {}, False)
+    meta = added[0][0]
+    data = open(meta.file, "rb").read()
+    assert meta.image and b"APIC\0" in data and b"image/jpeg\0\x03\0\xff\xd8" in data
+    assert origintag.read(meta.file)["link"] == INFO["webpage_url"]
+    for frame in (b"TIT2", b"TPE1", b"TYER", b"TPUB", b"WOAS", b"COMM"):
+        assert frame in data[:data.index(b"APIC")]
+    assert INFO["title"].encode() in data and b"Rick Astley" in data and b"Views:" in data
+
+
+@pytest.mark.parametrize("ext", ["mp3", "flac", "ogg", "opus"])   # (what libsndfile reads tags of)
+def test_the_usual_tags_are_written_and_taken_out_again(tmp_path, ext):
+    p = _sound(tmp_path / f"Song.{ext}")
+    first = p.read_bytes()
+    origintag.write(p, SRC)
+    with sf.SoundFile(p) as f:
+        assert (f.title, f.artist) == (SRC["title"], SRC["channel"])
+        assert f.date.startswith("2009") and SRC["link"] in f.comment
+    origintag.write(p, {})
+    assert p.read_bytes() == first
+    with sf.SoundFile(p) as f:
+        assert (f.title, f.artist, f.comment) == ("", "", "")
