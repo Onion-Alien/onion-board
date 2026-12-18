@@ -5767,7 +5767,6 @@
   "Driver installed": "Controlador instalado",
   "Driver not installed": "Controlador no instalado",
   "Speaker output": "Salida de altavoz",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetir: la canción que suena vuelve a empezar cada vez que termina, hasta que la detengas o pongas otra canción",
   "Download the {language} voice?": "¿Descargar la voz de {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Su voz aún no está descargada ({size} MB). Haz clic para descargarla.",
   "Voice not downloaded": "Voz sin descargar",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Quitado. Haz clic para volver a poner esta parte.",
   "Put back": "Volver a poner",
   "Keep it inside the sound file": "Guardarlo dentro del archivo de sonido",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Activado: la info y la imagen del video se guardan dentro del archivo de sonido, así los reproductores de música y el Explorador de archivos las muestran. Desactivado: la info se guarda en un archivo de texto junto al sonido (Song.txt) y el archivo de sonido queda tal cual."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Activado: la info y la imagen del video se guardan dentro del archivo de sonido, así los reproductores de música y el Explorador de archivos las muestran. Desactivado: la info se guarda en un archivo de texto junto al sonido (Song.txt) y el archivo de sonido queda tal cual.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Repetir: la canción que suena vuelve a empezar cada vez que termina, y también cada canción que pongas después, hasta que apagues Repetir o presiones Detener todo"
 }

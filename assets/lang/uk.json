@@ -5883,7 +5883,6 @@
   "Driver installed": "Драйвер встановлено",
   "Driver not installed": "Драйвер не встановлено",
   "Speaker output": "Вихід динаміків",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Повтор: пісня, що грає, починається знову щоразу, коли закінчується, поки ти її не зупиниш або не ввімкнеш іншу",
   "Download the {language} voice?": "Завантажити голос для мови «{language}»?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Його голос ще не завантажено ({size} МБ). Клацніть, щоб завантажити.",
   "Voice not downloaded": "Голос не завантажено",
@@ -6135,5 +6134,6 @@
   "Cut out. Click to put this part back.": "Прибрано. Натисни, щоб повернути цю частину.",
   "Put back": "Повернути",
   "Keep it inside the sound file": "Зберігати в самому звуковому файлі",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Увімк.: відомості й картинка відео записуються в сам звуковий файл, і їх показують музичні плеєри та Провідник. Вимк.: відомості записуються в текстовий файл поруч зі звуком (Song.txt), а звуковий файл лишається як є."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Увімк.: відомості й картинка відео записуються в сам звуковий файл, і їх показують музичні плеєри та Провідник. Вимк.: відомості записуються в текстовий файл поруч зі звуком (Song.txt), а звуковий файл лишається як є.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Повтор: пісня, що грає, починається знову щоразу, коли закінчується, як і кожна пісня, яку ти ввімкнеш після неї, поки ти не вимкнеш Повтор або не натиснеш «Зупинити все»"
 }

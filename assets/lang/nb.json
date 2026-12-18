@@ -5767,7 +5767,6 @@
   "Driver installed": "Driver installert",
   "Driver not installed": "Driver ikke installert",
   "Speaker output": "Høyttalerutgang",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Gjenta: sangen som spilles starter på nytt hver gang den slutter, til du stopper den eller spiller en annen sang",
   "Download the {language} voice?": "Laste ned stemmen for {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Stemmen er ikke lastet ned ennå ({size} MB). Klikk for å laste den ned.",
   "Voice not downloaded": "Stemmen er ikke lastet ned",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Fjernet. Klikk for å sette delen tilbake.",
   "Put back": "Sett tilbake",
   "Keep it inside the sound file": "Lagre det i selve lydfilen",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "På: infoen og bildet fra videoen lagres i selve lydfilen, så musikkspillere og Filutforsker viser dem. Av: infoen lagres i stedet i en tekstfil ved siden av lyden (Song.txt), og lydfilen forblir som den er."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "På: infoen og bildet fra videoen lagres i selve lydfilen, så musikkspillere og Filutforsker viser dem. Av: infoen lagres i stedet i en tekstfil ved siden av lyden (Song.txt), og lydfilen forblir som den er.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Gjenta: sangen som spilles starter på nytt hver gang den slutter, og det gjør hver sang du spiller etter den, til du slår av Gjenta eller trykker Stopp alt"
 }

@@ -5651,7 +5651,6 @@
   "Driver installed": "드라이버 설치됨",
   "Driver not installed": "드라이버 미설치",
   "Speaker output": "스피커 출력",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "반복: 재생 중인 곡이 끝날 때마다 처음부터 다시 재생돼요. 멈추거나 다른 곡을 틀 때까지 계속돼요",
   "Download the {language} voice?": "{language} 음성을 다운로드할까요?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "음성이 아직 다운로드되지 않았습니다 ({size} MB). 클릭해서 다운로드하세요.",
   "Voice not downloaded": "음성 다운로드 안 됨",
@@ -5901,5 +5900,6 @@
   "Cut out. Click to put this part back.": "삭제됨. 클릭하면 이 부분을 되돌려요.",
   "Put back": "되돌리기",
   "Keep it inside the sound file": "사운드 파일 안에 저장",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "켜짐: 정보와 영상 이미지가 사운드 파일 안에 들어가서 음악 플레이어와 파일 탐색기에 표시됩니다. 꺼짐: 대신 정보를 사운드 옆의 텍스트 파일(Song.txt)에 저장하고, 사운드 파일은 그대로 둡니다."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "켜짐: 정보와 영상 이미지가 사운드 파일 안에 들어가서 음악 플레이어와 파일 탐색기에 표시됩니다. 꺼짐: 대신 정보를 사운드 옆의 텍스트 파일(Song.txt)에 저장하고, 사운드 파일은 그대로 둡니다.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "반복: 재생 중인 곡이 끝날 때마다 처음부터 다시 재생되고, 그다음에 트는 곡도 마찬가지예요. 반복을 끄거나 모두 정지를 누를 때까지 계속돼요"
 }

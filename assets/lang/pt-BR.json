@@ -5767,7 +5767,6 @@
   "Driver installed": "Driver instalado",
   "Driver not installed": "Driver não instalado",
   "Speaker output": "Saída de alto-falante",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Repetir: a música tocando recomeça toda vez que termina, até você parar ela ou tocar outra música",
   "Download the {language} voice?": "Baixar a voz em {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "A voz ainda não foi baixada ({size} MB). Clique para baixar.",
   "Voice not downloaded": "Voz não baixada",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Removido. Clique para pôr este trecho de volta.",
   "Put back": "Pôr de volta",
   "Keep it inside the sound file": "Guardar dentro do arquivo de som",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ligado: as informações e a imagem do vídeo vão para dentro do arquivo de som, para que players de música e o Explorador de Arquivos as mostrem. Desligado: as informações vão para um arquivo de texto ao lado do som (Song.txt), e o arquivo de som fica como está."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ligado: as informações e a imagem do vídeo vão para dentro do arquivo de som, para que players de música e o Explorador de Arquivos as mostrem. Desligado: as informações vão para um arquivo de texto ao lado do som (Song.txt), e o arquivo de som fica como está.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Repetir: a música tocando recomeça toda vez que termina, e cada música que você tocar depois também, até você desligar o Repetir ou apertar Parar tudo"
 }

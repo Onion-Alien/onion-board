@@ -5767,7 +5767,6 @@
   "Driver installed": "Naka-install ang driver",
   "Driver not installed": "Hindi naka-install ang driver",
   "Speaker output": "Output ng speaker",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, hanggang ihinto mo ito o magpatugtog ng ibang kanta",
   "Download the {language} voice?": "I-download ang boses ng {language}?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "Hindi pa na-download ang boses nito ({size} MB). I-click para i-download.",
   "Voice not downloaded": "Hindi pa na-download ang boses",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Tinanggal. I-click para ibalik ang bahaging ito.",
   "Put back": "Ibalik",
   "Keep it inside the sound file": "Itago ito sa loob ng sound file",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Naka-on: ang info at ang larawan ng video ay ilalagay sa loob ng sound file, kaya makikita ito sa mga music player at sa File Explorer. Naka-off: ang info ay ilalagay sa isang text file katabi ng sound (Song.txt), at hindi gagalawin ang sound file."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Naka-on: ang info at ang larawan ng video ay ilalagay sa loob ng sound file, kaya makikita ito sa mga music player at sa File Explorer. Naka-off: ang info ay ilalagay sa isang text file katabi ng sound (Song.txt), at hindi gagalawin ang sound file.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, pati ang bawat kantang patutugtugin mo pagkatapos nito, hanggang patayin mo ang Ulitin o pindutin ang Itigil lahat"
 }

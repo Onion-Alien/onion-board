@@ -5767,7 +5767,6 @@
   "Driver installed": "Stuurprogramma geïnstalleerd",
   "Driver not installed": "Stuurprogramma niet geïnstalleerd",
   "Speaker output": "Luidsprekeruitvoer",
-  "Repeat: the song playing starts again each time it ends, until you stop it or play another song": "Herhalen: het nummer dat speelt begint opnieuw telkens als het afloopt, tot je het stopt of een ander nummer afspeelt",
   "Download the {language} voice?": "De stem voor {language} downloaden?",
   "Its voice isn't downloaded yet ({size} MB). Click to download it.": "De stem is nog niet gedownload ({size} MB). Klik om hem te downloaden.",
   "Voice not downloaded": "Stem niet gedownload",
@@ -6018,5 +6017,6 @@
   "Cut out. Click to put this part back.": "Weggeknipt. Klik om dit stuk terug te zetten.",
   "Put back": "Terugzetten",
   "Keep it inside the sound file": "In het geluidsbestand zelf bewaren",
-  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aan: de info en de afbeelding van de video gaan in het geluidsbestand zelf, zodat muziekspelers en Verkenner ze tonen. Uit: de info gaat in plaats daarvan in een tekstbestand naast het geluid (Song.txt) en het geluidsbestand blijft zoals het is."
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aan: de info en de afbeelding van de video gaan in het geluidsbestand zelf, zodat muziekspelers en Verkenner ze tonen. Uit: de info gaat in plaats daarvan in een tekstbestand naast het geluid (Song.txt) en het geluidsbestand blijft zoals het is.",
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Herhalen: het nummer dat speelt begint opnieuw telkens als het afloopt, en dat geldt ook voor elk nummer dat je daarna afspeelt, tot je Herhalen uitzet of op Alles stoppen drukt"
 }

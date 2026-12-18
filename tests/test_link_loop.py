@@ -110,14 +110,17 @@ def test_repeat_with_nothing_playing_loops_the_next_song_started(window, song): 
     assert fake.plays[-1] == ("s0", True)
 
 
-def test_repeat_goes_off_when_its_song_stops_or_another_takes_over(window, song):  # noqa: F811
+def test_repeat_stays_on_when_its_song_stops_and_loops_the_next_one(window, song):  # noqa: F811
     m, fake = song
     window.playctl.play("s0")
     window.btn_repeat.click()
     window.playctl._repeat_tick(window.engine.playing())   # it plays: seen
-    fake.voices.pop("s0")                                    # another song replaced it
+    fake.voices.clear()                                      # its ■: it stopped
     window.playctl._repeat_tick(window.engine.playing())
-    assert not window.playctl.repeat and not window.btn_repeat.isChecked()
+    assert window.playctl.repeat and window.btn_repeat.isChecked()
+    window.audio["s1"] = window.audio["s0"]
+    window.playctl.play("s1")                                # the next song loops
+    assert fake.plays[-1] == ("s1", True)
 
 
 def test_repeat_off_by_hand_lets_the_song_end(window, song):  # noqa: F811
