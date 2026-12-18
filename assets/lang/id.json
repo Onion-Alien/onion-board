@@ -5897,5 +5897,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Totalnya lebih dari 2 jam. Pilih suara yang lebih sedikit atau lebih pendek.",
   "Cut out": "Buang bagian",
   "Drag across the waveform to select a part to cut out.": "Seret pada bentuk gelombang untuk memilih bagian yang mau dibuang.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Buang bagian yang dipilih dari suara: suara langsung lanjut dari satu sisi ke sisi lainnya"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Buang bagian yang dipilih dari suara: suara langsung lanjut dari satu sisi ke sisi lainnya",
+  "Cut out. Click to put this part back.": "Dibuang. Klik untuk mengembalikan bagian ini.",
+  "Put back": "Kembalikan"
 }

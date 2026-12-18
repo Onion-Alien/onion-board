@@ -5897,5 +5897,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "合計で2時間を超えています。数を減らすか、短いサウンドを選んでください。",
   "Cut out": "部分を削除",
   "Drag across the waveform to select a part to cut out.": "波形をドラッグして削除する部分を選択します。",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "選択した部分を音から取り除きます。前後がそのままつながって再生されます"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "選択した部分を音から取り除きます。前後がそのままつながって再生されます",
+  "Cut out. Click to put this part back.": "削除済み。クリックするとこの部分を戻します。",
+  "Put back": "戻す"
 }

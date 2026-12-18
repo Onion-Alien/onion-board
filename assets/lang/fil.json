@@ -6014,5 +6014,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Lampas 2 oras ang kabuuan nila. Pumili ng mas kaunti o mas maikling mga sound.",
   "Cut out": "Tanggalin",
   "Drag across the waveform to select a part to cut out.": "Mag-drag sa waveform para pumili ng bahaging tatanggalin.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Tanggalin ang napiling bahagi sa tunog: diretso itong tutugtog mula sa isang gilid nito papunta sa kabila"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Tanggalin ang napiling bahagi sa tunog: diretso itong tutugtog mula sa isang gilid nito papunta sa kabila",
+  "Cut out. Click to put this part back.": "Tinanggal. I-click para ibalik ang bahaging ito.",
+  "Put back": "Ibalik"
 }

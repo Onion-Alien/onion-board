@@ -5897,5 +5897,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "รวมกันแล้วยาวเกิน 2 ชั่วโมง เลือกให้น้อยลงหรือเลือกเสียงที่สั้นกว่า",
   "Cut out": "ตัดส่วนออก",
   "Drag across the waveform to select a part to cut out.": "ลากบนรูปคลื่นเพื่อเลือกส่วนที่จะตัดออก",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "ตัดส่วนที่เลือกออกจากเสียง: เสียงจะเล่นต่อจากด้านหนึ่งไปอีกด้านทันที"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "ตัดส่วนที่เลือกออกจากเสียง: เสียงจะเล่นต่อจากด้านหนึ่งไปอีกด้านทันที",
+  "Cut out. Click to put this part back.": "ตัดออกแล้ว คลิกเพื่อใส่ส่วนนี้กลับ",
+  "Put back": "ใส่กลับ"
 }

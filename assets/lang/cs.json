@@ -6131,5 +6131,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Dohromady mají přes 2 hodiny. Vyber méně zvuků nebo kratší.",
   "Cut out": "Vystřihnout",
   "Drag across the waveform to select a part to cut out.": "Tažením po vlně vyber část k vystřižení.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Odstraní vybranou část ze zvuku: hraje plynule dál z jedné její strany na druhou"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Odstraní vybranou část ze zvuku: hraje plynule dál z jedné její strany na druhou",
+  "Cut out. Click to put this part back.": "Vystřiženo. Klikni a tahle část se vrátí.",
+  "Put back": "Vrátit"
 }

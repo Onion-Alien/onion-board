@@ -6131,5 +6131,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Razem trwają ponad 2 godziny. Wybierz mniej dźwięków lub krótsze.",
   "Cut out": "Usuń część",
   "Drag across the waveform to select a part to cut out.": "Przeciągnij po fali, aby wybrać część do usunięcia.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Usuwa zaznaczoną część z dźwięku: gra dalej prosto z jednej jej strony na drugą"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Usuwa zaznaczoną część z dźwięku: gra dalej prosto z jednej jej strony na drugą",
+  "Cut out. Click to put this part back.": "Usunięte. Kliknij, aby przywrócić tę część.",
+  "Put back": "Przywróć"
 }

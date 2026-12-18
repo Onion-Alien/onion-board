@@ -5897,5 +5897,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "합치면 2시간이 넘습니다. 더 적거나 짧은 사운드를 고르세요.",
   "Cut out": "부분 삭제",
   "Drag across the waveform to select a part to cut out.": "파형을 드래그하여 삭제할 부분을 선택하세요.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "선택한 부분을 소리에서 빼요. 앞뒤가 바로 이어서 재생돼요"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "선택한 부분을 소리에서 빼요. 앞뒤가 바로 이어서 재생돼요",
+  "Cut out. Click to put this part back.": "삭제됨. 클릭하면 이 부분을 되돌려요.",
+  "Put back": "되돌리기"
 }

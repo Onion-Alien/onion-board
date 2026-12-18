@@ -6014,5 +6014,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Til sammen varer de over 2 timer. Velg færre eller kortere lyder.",
   "Cut out": "Fjern del",
   "Drag across the waveform to select a part to cut out.": "Dra over bølgeformen for å velge en del som skal fjernes.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Fjerner den valgte delen fra lyden: den spiller rett videre fra den ene siden til den andre"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Fjerner den valgte delen fra lyden: den spiller rett videre fra den ene siden til den andre",
+  "Cut out. Click to put this part back.": "Fjernet. Klikk for å sette delen tilbake.",
+  "Put back": "Sett tilbake"
 }
