@@ -6,16 +6,15 @@ import random
 
 from PySide6.QtCore import QLocale, QRectF, Qt, QTime, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QBoxLayout, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
-                               QPushButton, QScrollArea, QSizePolicy, QSpinBox,
+from PySide6.QtWidgets import (QBoxLayout, QComboBox, QDialog, QFrame, QHBoxLayout, QLabel,
+                               QLineEdit, QPushButton, QScrollArea, QSizePolicy, QSpinBox,
                                QVBoxLayout, QWidget)
 
 from soundboard.core import usage
 from soundboard.i18n import _, current
-from soundboard.sounds.tags import split_tag, sub_tag
 from soundboard.ui.autoplay import model, picture
 from soundboard.ui.autoplay.model import RULES, fmt
-from soundboard.ui.autoplay.soundpick import pick_sounds
+from soundboard.ui.autoplay.soundpick import CategoryPicker, pick_sounds
 from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.modalframe import _MascotLabel
 from soundboard.ui.kit.panel import (Flow, HoverCard, UndoBar, ViewToggle, bar, capped,
@@ -322,6 +321,9 @@ class AutoplayCard(HoverCard):
         v.setSpacing(10)
         self._head = h = QHBoxLayout()
         h.setSpacing(8)
+        self.foldbtn = icon_button("fold", _("Show settings"), size=14)
+        self.foldbtn.clicked.connect(lambda: self.toggled.emit(self))
+        h.addWidget(self.foldbtn)
         self.art = picture.PictureTile(a.icon, a.pic)
         self.art.picked.connect(self._picture)
         h.addWidget(self.art)
@@ -344,6 +346,8 @@ class AutoplayCard(HoverCard):
         for w in (self.name, self.edit, self.under, self.said):
             names.addWidget(w)
         names.addStretch(1)
+        for label in (self.name, self.said, self.under):
+            label.setCursor(Qt.CursorShape.PointingHandCursor)
         h.addLayout(names, 1)
         self.status = steady_number(words("", "pill"), _("Next in {time}", time="00:00"))
         self.status.setProperty("on", True)
@@ -363,9 +367,6 @@ class AutoplayCard(HoverCard):
         self.more = icon_button("more", _("More options"))
         self.more.clicked.connect(self._menu)
         h.addWidget(self.more)
-        self.foldbtn = icon_button("fold", _("Show settings"), size=14)
-        self.foldbtn.clicked.connect(lambda: self.toggled.emit(self))
-        h.addWidget(self.foldbtn)
         for b in (self.skip, self.more, self.foldbtn):
             b.setProperty("tight", True)
             b.setFixedSize(32, 32)
@@ -389,6 +390,13 @@ class AutoplayCard(HoverCard):
         self.open(opened)
 
     # ---- its look
+    def mouseReleaseEvent(self, event):
+        if (event.button() == Qt.MouseButton.LeftButton
+                and self.childAt(event.position().toPoint()) in (self.name, self.said, self.under)):
+            self.foldbtn.click()
+            return
+        super().mouseReleaseEvent(event)
+
     def open(self, on: bool):
         self.opened = on
         self.body.setVisible(on)
@@ -644,39 +652,36 @@ class AutoplayCard(HoverCard):
             self.changed()
         f.addWidget(filter_chip(f"{_('All sounds')}  {len(self.run.mw.cfg.sounds)}", a.everything,
                                 every))
-        chosen = []
-        for cat, n, subs in self.run.counts():
-            on = any(split_tag(p)[0] == cat for p in a.picks)
 
-            def flip(now, cat=cat):
+        def categories():
+            dlg = CategoryPicker(self, self.run.counts(), a.picks)
+            if dlg.exec() == QDialog.DialogCode.Accepted and set(dlg.ids()) != set(a.picks):
+                a.picks = dlg.ids()
                 a.everything = False
-                a.picks = [p for p in a.picks if split_tag(p)[0] != cat] + ([cat] if now else [])
                 self.changed()
-            f.addWidget(filter_chip(f"{cat}  {n}", on, flip))
-            if on and subs:
-                chosen.append((cat, subs))
-        b.body.addWidget(w)
-        for cat, subs in chosen:   # a picked category's subcategories: all of it, or some
-            w, f = flow()
-            lbl = words(wraps(cat), "muted")
-            lbl.setWordWrap(True)
-            lbl.setMinimumHeight(28)
-            lbl.setAlignment(Align.AlignVCenter)
-            f.addWidget(lbl)
+            dlg.deleteLater()
 
-            def whole(_on, cat=cat):
-                a.picks = [p for p in a.picks if split_tag(p)[0] != cat] + [cat]
-                self.changed()
-            f.addWidget(filter_chip(_("All"), cat in a.picks, whole))
-            for s, n in subs:
-                def part(on, cat=cat, tag=sub_tag(cat, s)):
-                    a.picks = [p for p in a.picks if p not in (cat, tag)] + ([tag] if on else [])
-                    if not any(split_tag(p)[0] == cat for p in a.picks):
-                        a.picks.append(cat)
-                    self.changed()
-                f.addWidget(filter_chip(f"{s}  {n}", sub_tag(cat, s) in a.picks, part))
+        choose = QPushButton(_("Categories") + (f"  {len(a.picks)}" if a.picks else ""))
+        icons.set_icon(choose, "folder", size=16)
+        choose.setFixedHeight(32)
+        choose.clicked.connect(categories)
+        f.addWidget(choose)
+        b.body.addWidget(w)
+        self._singles(f)
+        if a.picks:
+            w, f = flow()
+            for tag in a.picks[:3]:
+                def remove(_on, tag=tag):
+                    self.put("picks", [p for p in a.picks if p != tag])
+                chip = filter_chip(tag, True, remove, "close")
+                chip.setAccessibleDescription(_("Remove from this autoplay"))
+                f.addWidget(chip)
+            if len(a.picks) > 3:
+                more = QPushButton(f"+{len(a.picks) - 3}")
+                more.setToolTip(_("Categories"))
+                more.clicked.connect(categories)
+                f.addWidget(more)
             b.body.addWidget(w)
-        b.body.addWidget(self._singles())
         if not a.simple and not one:
             choices = tuple((k, "", word, tip) for k, (word, tip) in orders().items())
             order = ViewToggle(a.order, _("Sounds"), choices)
@@ -702,10 +707,9 @@ class AutoplayCard(HoverCard):
         b.body.addStretch(1)
         return b
 
-    def _singles(self) -> QWidget:
+    def _singles(self, f: Flow):
         """The sounds picked one by one, each with its ✕, and the button that picks them."""
         a, sounds = self.a, self.run.mw.cfg.sounds
-        w, f = flow()
         single = a.single(sounds)
 
         def drop(sid):
@@ -733,7 +737,6 @@ class AutoplayCard(HoverCard):
         add.setEnabled(bool(sounds))
         add.clicked.connect(pick)
         f.addWidget(add)
-        return w
 
     def _rules(self) -> Block:
         a = self.a
@@ -1122,6 +1125,9 @@ class AutoplayTab(QWidget):
             if c is not card and c.opened:
                 c.open(False)
         card.open(on)
+        if on:
+            # Locate the header after the previous editor has collapsed.
+            QTimer.singleShot(0, card, lambda: self.area.ensureWidgetVisible(card.foldbtn, 0, 32))
 
     def duplicate(self, a):
         usage.used("autoplay-duplicated")
