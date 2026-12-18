@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "Træk hen over bølgeformen for at vælge en del, der skal fjernes.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Fjern den valgte del fra lyden: den spiller lige videre fra den ene side af den til den anden",
   "Cut out. Click to put this part back.": "Fjernet. Klik for at sætte delen tilbage.",
-  "Put back": "Sæt tilbage"
+  "Put back": "Sæt tilbage",
+  "Keep it inside the sound file": "Gem det i selve lydfilen",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Til: infoen og videoens billede gemmes i selve lydfilen, så musikafspillere og Stifinder viser dem. Fra: infoen gemmes i stedet i en tekstfil ved siden af lyden (Song.txt), og lydfilen forbliver som den er."
 }

@@ -6484,5 +6484,7 @@
   "Drag across the waveform to select a part to cut out.": "اسحب عبر الموجة لتحديد جزء لحذفه.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "احذف الجزء المحدد من الصوت: يكمل التشغيل مباشرة من جانبه إلى الجانب الآخر",
   "Cut out. Click to put this part back.": "هذا الجزء محذوف. انقر لإرجاعه.",
-  "Put back": "أرجِعه"
+  "Put back": "أرجِعه",
+  "Keep it inside the sound file": "احفظها داخل ملف الصوت",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "تشغيل: تُحفظ المعلومات وصورة الفيديو داخل ملف الصوت، فتعرضها مشغلات الموسيقى ومستكشف الملفات. إيقاف: تُحفظ المعلومات في ملف نصي بجانب الصوت بدلًا من ذلك (Song.txt)، ويبقى ملف الصوت كما هو."
 }

@@ -684,16 +684,20 @@ class LinkBar(QFrame):
                     keep = True
                     return
                 raise e
+            pic = thumbs.find_in(Path(path).parent)   # the video's thumbnail
             # named after the video, in a folder for the site: YouTube/<title>.flac
             meta, data = import_file(str(path), color, name=title or shown,
+                                     # the song file's cover picture (in MP3s)
+                                     cover=(thumbs.cover_jpeg(pic) if pic and
+                                            quality.current.info_in_file else b""),
                                      folder=site_folder(url),
                                      # the video's link, channel and views: the pad
                                      # menu's Open on YouTube
                                      source=(sourceinfo.read_from(Path(path).parent)
                                              if quality.current.keep_source else {}))
             try:
-                if (pic := thumbs.find_in(Path(path).parent)) is not None:
-                    meta.image = thumbs.store(pic, meta.id)   # the video's thumbnail
+                if pic is not None:
+                    meta.image = thumbs.store(pic, meta.id)
                 if not meta.image and picture is not None:
                     meta.image = thumbs.store(picture, meta.id)
                 if not meta.image:

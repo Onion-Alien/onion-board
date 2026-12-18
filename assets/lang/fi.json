@@ -6016,5 +6016,7 @@
   "Drag across the waveform to select a part to cut out.": "Valitse poistettava kohta vetämällä aaltomuodon yli.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Poistaa valitun kohdan äänestä: se jatkuu suoraan kohdan toiselta puolelta toiselle",
   "Cut out. Click to put this part back.": "Poistettu. Napsauta, niin kohta palaa.",
-  "Put back": "Palauta"
+  "Put back": "Palauta",
+  "Keep it inside the sound file": "Pidä se itse äänitiedostossa",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Päällä: tiedot ja videon kuva tallennetaan itse äänitiedostoon, joten musiikkisoittimet ja Resurssienhallinta näyttävät ne. Pois: tiedot tallennetaan sen sijaan tekstitiedostoon äänen viereen (Song.txt), ja äänitiedosto pysyy ennallaan."
 }

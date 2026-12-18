@@ -168,6 +168,12 @@ class PrivacyPage(Page):
               "link. Off: new downloads keep none of it and the menu hides it; what's "
               "already saved stays."),
             q.keep_source, lambda b: self._data_set(keep_source=b))
+        self.dlg._data_widgets["info_in_file"] = self._option(
+            cv, _("Keep it inside the sound file"),
+            _("On: the info and the video's picture go inside the sound file, so music "
+              "players and File Explorer show them. Off: the info goes in a text file next "
+              "to the sound instead (Song.txt), and the sound file stays as it is."),
+            q.info_in_file, lambda b: self._data_set(info_in_file=b))
 
         v.addWidget(card)
 
@@ -243,6 +249,7 @@ class PrivacyPage(Page):
                     wdg.setChecked(val)
             for wdg in self.dlg._data_video_rows:
                 wdg.setEnabled(q.save_video)
+            self.dlg._data_widgets["info_in_file"].setEnabled(q.keep_source)
             self.dlg.data_folder.set_path(str(q.videos()))
             self._ffmpeg_sync()
         finally:

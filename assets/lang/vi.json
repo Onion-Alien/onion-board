@@ -5899,5 +5899,7 @@
   "Drag across the waveform to select a part to cut out.": "Kéo trên dạng sóng để chọn đoạn cần bỏ.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Bỏ đoạn đã chọn khỏi âm thanh: âm thanh phát nối thẳng từ bên này sang bên kia",
   "Cut out. Click to put this part back.": "Đã bỏ. Bấm để đặt lại đoạn này.",
-  "Put back": "Đặt lại"
+  "Put back": "Đặt lại",
+  "Keep it inside the sound file": "Lưu ngay trong tệp âm thanh",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Bật: thông tin và ảnh của video được lưu ngay trong tệp âm thanh, nên trình phát nhạc và File Explorer đều hiển thị. Tắt: thông tin được lưu vào một tệp văn bản cạnh âm thanh (Song.txt), còn tệp âm thanh giữ nguyên."
 }

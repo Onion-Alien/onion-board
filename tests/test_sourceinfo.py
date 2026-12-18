@@ -275,3 +275,27 @@ def test_link_key_matches_one_video_written_different_ways():
     assert k("https://www.youtube.com/watch?v=xyz") != k(same[0])
     assert k("https://www.tiktok.com/@a/video/1?lang=en") == k("https://tiktok.com/@a/video/1")
     assert k("C:/songs/a.mp3") == "" and k("") == ""
+
+
+def test_inside_the_file_off_writes_a_text_file_instead(monkeypatch, tmp_path):
+    """Settings > Data & quality > Keep it inside the sound file, off: the info goes in
+    "Song.txt" beside the sound, the sound file isn't touched, and a text file of the
+    user's own there is never written over."""
+    from soundboard.online import quality
+    from test_origintag import _sound
+    monkeypatch.setattr(quality, "current", quality.Prefs(info_in_file=False))
+    p = _sound(tmp_path / "Song.mp3")
+    first = p.read_bytes()
+    sourceinfo.keep(p, SRC)
+    assert p.read_bytes() == first and origintag.read(p) == {}
+    txt = sourceinfo.sidecar(p).read_text("utf-8-sig")
+    assert SRC["link"] in txt and SRC["title"] in txt and txt.startswith("Title:")
+    assert sourceinfo.has_sidecar(p, SRC)
+    sourceinfo.remove(p, SRC)   # the Details box's Delete info
+    assert not sourceinfo.sidecar(p).exists()
+    sourceinfo.sidecar(p).write_text("my own words", "utf-8")
+    sourceinfo.keep(p, SRC)
+    assert sourceinfo.sidecar(p).read_text("utf-8") == "my own words"
+    monkeypatch.setattr(quality, "current", quality.Prefs())   # on (the default)
+    sourceinfo.keep(p, SRC)
+    assert origintag.read(p) == SRC

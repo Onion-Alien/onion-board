@@ -6133,5 +6133,7 @@
   "Drag across the waveform to select a part to cut out.": "Trage pe forma de undă pentru a selecta o parte de eliminat.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Scoate partea selectată din sunet: merge direct de pe o parte a ei pe cealaltă",
   "Cut out. Click to put this part back.": "Eliminată. Dă clic ca să pui partea înapoi.",
-  "Put back": "Pune înapoi"
+  "Put back": "Pune înapoi",
+  "Keep it inside the sound file": "Păstrează-le în fișierul de sunet",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Pornit: informațiile și imaginea videoclipului intră în fișierul de sunet, ca playerele de muzică și Explorer să le arate. Oprit: informațiile merg în schimb într-un fișier text lângă sunet (Song.txt), iar fișierul de sunet rămâne cum e."
 }

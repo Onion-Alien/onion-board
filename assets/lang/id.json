@@ -5899,5 +5899,7 @@
   "Drag across the waveform to select a part to cut out.": "Seret pada bentuk gelombang untuk memilih bagian yang mau dibuang.",
   "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Buang bagian yang dipilih dari suara: suara langsung lanjut dari satu sisi ke sisi lainnya",
   "Cut out. Click to put this part back.": "Dibuang. Klik untuk mengembalikan bagian ini.",
-  "Put back": "Kembalikan"
+  "Put back": "Kembalikan",
+  "Keep it inside the sound file": "Simpan di dalam file suara",
+  "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aktif: info dan gambar video disimpan di dalam file suara, jadi pemutar musik dan File Explorer bisa menampilkannya. Nonaktif: info disimpan di file teks di sebelah suara (Song.txt), dan file suara tetap seperti apa adanya."
 }
