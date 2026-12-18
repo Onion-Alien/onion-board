@@ -156,7 +156,7 @@ def time_box(value: str, done) -> QLineEdit:
     return t
 
 
-def filter_chip(text: str, on: bool, done, icon: str = "") -> QPushButton:
+def _chip_button(text: str, icon: str = "") -> QPushButton:
     b = QPushButton(text.replace("&", "&&"))
     b.setObjectName("filterchip")
     if len(text) > 20:
@@ -167,11 +167,16 @@ def filter_chip(text: str, on: bool, done, icon: str = "") -> QPushButton:
             b.setToolTip(text if shown != text else "")
         b.setAccessibleName(text)
         measured(b, fit_label)
-    b.setCheckable(True)
-    b.setChecked(on)
     if icon:
         icons.set_icon(b, icon, "muted", "on_accent", size=16)
     b.setCursor(Qt.CursorShape.PointingHandCursor)
+    return b
+
+
+def filter_chip(text: str, on: bool, done, icon: str = "") -> QPushButton:
+    b = _chip_button(text, icon)
+    b.setCheckable(True)
+    b.setChecked(on)
     b.clicked.connect(lambda: done(b.isChecked()))
     return b
 
@@ -386,8 +391,8 @@ class AutoplayCard(HoverCard):
         self._narrow = self._slim = False
         self._look = None
         self.opened = False
-        measured(self.go, self._size_go)
         self.open(opened)
+        measured(self.go, self._size_go)   # measure with the play or stop icon in place
 
     # ---- its look
     def mouseReleaseEvent(self, event):
@@ -488,7 +493,8 @@ class AutoplayCard(HoverCard):
         self.go.setMaximumWidth(16777215)
         old_name, old_text = self.go.objectName(), self.go.text()
         w = 96
-        for name, word in (("primary", _("Start")), ("danger", _("Stop"))):
+        # The collapsed Start button has a different border and font.
+        for name, word in (("", _("Start")), ("primary", _("Start")), ("danger", _("Stop"))):
             self.go.setObjectName(name)
             self.go.style().unpolish(self.go)
             self.go.style().polish(self.go)
@@ -498,7 +504,7 @@ class AutoplayCard(HoverCard):
         self.go.style().unpolish(self.go)
         self.go.style().polish(self.go)
         self.go.setText(old_text)
-        self.go.setMinimumWidth(w)
+        self.go.setFixedWidth(w)
 
     def fit(self, width: int):
         """Shaped for a page `width` wide (not its own width: its parts side by side
@@ -651,7 +657,7 @@ class AutoplayCard(HoverCard):
             a.everything, a.picks, a.ids = on, [], []
             self.changed()
         f.addWidget(filter_chip(f"{_('All sounds')}  {len(self.run.mw.cfg.sounds)}", a.everything,
-                                every))
+                                every, "sounds"))
 
         def categories():
             dlg = CategoryPicker(self, self.run.counts(), a.picks)
@@ -661,14 +667,26 @@ class AutoplayCard(HoverCard):
                 self.changed()
             dlg.deleteLater()
 
-        choose = QPushButton(_("Categories") + (f"  {len(a.picks)}" if a.picks else ""))
-        icons.set_icon(choose, "folder", size=16)
-        choose.setFixedHeight(32)
+        label = _("Categories") + (f"  {len(a.picks)}" if a.picks else "")
+        choose = _chip_button(label, "folder")
         choose.clicked.connect(categories)
         f.addWidget(choose)
+        sounds = self.run.mw.cfg.sounds
+        single = a.single(sounds)
+
+        def choose_sounds():
+            ids = pick_sounds(self, sounds, a.ids)
+            if ids is not None and set(ids) != {m.id for m in single}:
+                a.ids = ids
+                a.everything = a.everything and not ids
+                self.changed()
+
+        add = _chip_button(_("Pick sounds"), "plus")
+        add.clicked.connect(choose_sounds)
+        add.setEnabled(bool(sounds))
+        f.addWidget(add)
         b.body.addWidget(w)
-        self._singles(f)
-        if a.picks:
+        if a.picks or single:
             w, f = flow()
             for tag in a.picks[:3]:
                 def remove(_on, tag=tag):
@@ -677,10 +695,11 @@ class AutoplayCard(HoverCard):
                 chip.setAccessibleDescription(_("Remove from this autoplay"))
                 f.addWidget(chip)
             if len(a.picks) > 3:
-                more = QPushButton(f"+{len(a.picks) - 3}")
+                more = _chip_button(f"+{len(a.picks) - 3}")
                 more.setToolTip(_("Categories"))
                 more.clicked.connect(categories)
                 f.addWidget(more)
+            self._singles(f, single, choose_sounds)
             b.body.addWidget(w)
         if not a.simple and not one:
             choices = tuple((k, "", word, tip) for k, (word, tip) in orders().items())
@@ -707,21 +726,10 @@ class AutoplayCard(HoverCard):
         b.body.addStretch(1)
         return b
 
-    def _singles(self, f: Flow):
-        """The sounds picked one by one, each with its ✕, and the button that picks them."""
-        a, sounds = self.a, self.run.mw.cfg.sounds
-        single = a.single(sounds)
-
+    def _singles(self, f: Flow, single, pick):
         def drop(sid):
-            a.ids = [s for s in a.ids if s != sid]
-            self.changed()
+            self.put("ids", [s for s in self.a.ids if s != sid])
 
-        def pick():
-            ids = pick_sounds(self, sounds, a.ids)
-            if ids is not None and set(ids) != {m.id for m in single}:
-                a.ids = ids
-                a.everything = a.everything and not ids
-                self.changed()
         for m in single[:CHIPS]:
             chip = filter_chip(m.name, True, lambda _on, sid=m.id: drop(sid), "close")
             chip.setAccessibleName(m.name)
@@ -729,14 +737,10 @@ class AutoplayCard(HoverCard):
             chip.setToolTip(_("Remove from this autoplay"))
             f.addWidget(chip)
         if len(single) > CHIPS:
-            f.addWidget(filter_chip(f"+{len(single) - CHIPS}", True, lambda _on: (
-                pick(), self.changed())))
-        add = QPushButton(_("Pick sounds"))
-        icons.set_icon(add, "plus", size=14)
-        add.setFixedHeight(32)
-        add.setEnabled(bool(sounds))
-        add.clicked.connect(pick)
-        f.addWidget(add)
+            more = _chip_button(f"+{len(single) - CHIPS}")
+            more.setToolTip(_("Pick sounds"))
+            more.clicked.connect(pick)
+            f.addWidget(more)
 
     def _rules(self) -> Block:
         a = self.a
@@ -950,6 +954,20 @@ class Tiles(QWidget):
             r.setDirection(Dir.TopToBottom if self.width() < 560 else Dir.LeftToRight)
 
 
+class _CardArea(QScrollArea):
+    """Reserve the scrollbar gutter even when all the cards fit."""
+
+    def resizeEvent(self, event):
+        # Qt sends this for the viewport, including when the bar appears.
+        # Apply the same available width before laying out the capped page.
+        body = self.widget()
+        if body is not None and (layout := body.layout()) is not None:
+            taken = self.width() - event.size().width()
+            space = max(0, self.verticalScrollBar().sizeHint().width() - taken)
+            layout.setContentsMargins(0, 0, space, 0)
+        super().resizeEvent(event)
+
+
 class AutoplayTab(QWidget):
     to_triggers = Signal()
 
@@ -982,13 +1000,13 @@ class AutoplayTab(QWidget):
         self.stop_btn.clicked.connect(self.run.stop_all)
         h.addWidget(self.stop_btn)
         out.addWidget(self.top)
-        self.area = QScrollArea()
+        self.area = _CardArea()
         self.area.setWidgetResizable(True)
         self.area.setFrameShape(QFrame.Shape.NoFrame)
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         page = QWidget()
         pv = QVBoxLayout(page)
-        pv.setContentsMargins(0, 0, 0, 8)
+        pv.setContentsMargins(0, 0, 8, 8)
         pv.setSpacing(8)
         self.empty = self._empty_page()
         pv.addWidget(self.empty, 1)
@@ -999,8 +1017,6 @@ class AutoplayTab(QWidget):
         pv.addWidget(self.tail, 1)
         self.area.setWidget(capped(page))
         out.addWidget(self.area, 1)
-        self.area.verticalScrollBar().rangeChanged.connect(   # cards 8 px off the bar
-            lambda _lo, hi: pv.setContentsMargins(0, 0, 8 if hi else 0, 8))
         self.undo = UndoBar()
         self.undo.setParent(self)
         for a in self.run.items:   # (from the settings)

@@ -665,3 +665,49 @@ def test_many_categories_and_switching_cards(board, qapp):  # noqa: F811
     assert second.opened and not first.opened
     QTest.mouseClick(second.said, Qt.MouseButton.LeftButton)
     assert not second.opened
+
+
+@pytest.mark.parametrize("width", [920, 1360])
+def test_folding_keeps_headers_aligned_on_every_paint(board, qapp, width):  # noqa: F811
+    from PySide6.QtCore import QEvent, QObject, Qt
+    from PySide6.QtWidgets import QPushButton
+
+    tab = board.autoplay
+    tab.setFixedSize(width, 440)
+    board.resize(width + 360, 800)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    first = tab.add(Autoplay("One", simple=False, picks=["Games"], ids=["s2"]), opened=False)
+    tab.add(Autoplay("Two"), opened=False, at=1)
+    QTest.qWait(60)
+    bar = tab.area.verticalScrollBar()
+    assert not bar.isVisible()
+
+    def positions():
+        return tuple(w.mapTo(tab, w.rect().center()).x()
+                     for w in (first.foldbtn, first.go, first.more))
+
+    class Paints(QObject):
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.Paint:
+                frames.append(positions())
+            return False
+
+    initial = positions()
+    frames = []
+    observer = Paints()
+    first.installEventFilter(observer)
+    for _ in range(3):
+        QTest.mouseClick(first.name, Qt.MouseButton.LeftButton)
+        QTest.qWait(60)
+        assert bar.isVisible()
+        buttons = first.blocks[0].findChildren(QPushButton)
+        actions = [next(b for b in buttons if b.text().startswith(label))
+                   for label in ("All sounds", "Categories", "Pick sounds")]
+        assert len({(b.mapTo(first, b.rect().topLeft()).y(), b.height()) for b in actions}) == 1
+        assert all(not b.icon().isNull() for b in actions)
+        QTest.mouseClick(first.said, Qt.MouseButton.LeftButton)
+        QTest.qWait(60)
+        assert not bar.isVisible()
+    first.removeEventFilter(observer)
+    assert frames and set(frames) == {initial}
