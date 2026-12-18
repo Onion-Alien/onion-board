@@ -565,7 +565,8 @@ def test_mic_settings_popup_includes_hear_the_difference(panel, qapp, monkeypatc
         assert c._take is not None
         card.accept()
         qapp.processEvents()
-        assert c._take is None
+        assert c._take is None and c.b_rec.text() == "Record again"
+        assert "headphones" in c.lbl_test.text()   # (not still "Recording: ...")
         assert home.indexOf(c.settings) == at_s and home.indexOf(c.hear_box) == at_h
         assert "__clean_mic_test" in stopped
     finally:

@@ -463,14 +463,7 @@ class CleanMicPanel(QWidget):
         def back(_r=0):
             if home.indexOf(self.settings) >= 0 and home.indexOf(self.hear_box) >= 0:
                 return   # (back already)
-            if self._take is not None:
-                self._rec_timer.stop()
-                self._count.stop()
-                self._take = None
-                self.engine.stop_mic_take()
-                self.b_rec.setText(_("Record again") if self._test is not None
-                                   else _("Record 5 seconds"))
-                icons.set_icon(self.b_rec, "mic", size=16)
+            self._drop_record()
             if hasattr(self.engine, "stop"):
                 self.engine.stop(PLAY_ID)
             if not self.isVisible():
@@ -577,6 +570,23 @@ class CleanMicPanel(QWidget):
             return
         self._say(_("Cleaning it…"))
         self._clean_test(raw, rate)
+
+    def _drop_record(self):
+        """A recording still running thrown away (Mic settings shut mid-way): the test
+        as it was before it."""
+        self._rec_timer.stop()
+        self._count.stop()
+        if self._take is None:
+            return
+        self._take = None
+        self.engine.stop_mic_take()
+        icons.set_icon(self.b_rec, "mic", size=16)
+        if self._test is not None:
+            self.b_rec.setText(_("Record again"))
+            self._say(_("Only you hear these, in your headphones."))
+        else:
+            self.b_rec.setText(_("Record 5 seconds"))
+            self._say(_("Talk with your usual noise around, then play both."))
 
     def _clean_test(self, raw: np.ndarray, rate: int):
         strength, opts = self.s["strength"], cleanmic.options(self.s)
