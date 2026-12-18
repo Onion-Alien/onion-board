@@ -5894,5 +5894,8 @@
   "New sound's name": "Nama bunyi baharu",
   "Order": "Susunan",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Dimainkan satu demi satu sebagai satu bunyi baharu. Bunyi yang anda pilih kekal seperti sedia ada.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Jumlahnya melebihi 2 jam. Pilih bunyi yang lebih sedikit atau lebih pendek."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Jumlahnya melebihi 2 jam. Pilih bunyi yang lebih sedikit atau lebih pendek.",
+  "Cut out": "Buang bahagian",
+  "Drag across the waveform to select a part to cut out.": "Seret pada bentuk gelombang untuk memilih bahagian yang hendak dibuang.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Buang bahagian yang dipilih daripada bunyi: ia terus bermain dari satu sisi ke sisi yang lain"
 }

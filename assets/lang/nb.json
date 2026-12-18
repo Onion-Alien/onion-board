@@ -6011,5 +6011,8 @@
   "New sound's name": "Navn på den nye lyden",
   "Order": "Rekkefølge",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "De spilles etter hverandre som én ny lyd. Lydene du velger, forblir som de er.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Til sammen varer de over 2 timer. Velg færre eller kortere lyder."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Til sammen varer de over 2 timer. Velg færre eller kortere lyder.",
+  "Cut out": "Fjern del",
+  "Drag across the waveform to select a part to cut out.": "Dra over bølgeformen for å velge en del som skal fjernes.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Fjerner den valgte delen fra lyden: den spiller rett videre fra den ene siden til den andre"
 }

@@ -6011,5 +6011,8 @@
   "New sound's name": "Име на новия звук",
   "Order": "Ред",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Пускат се един след друг като един нов звук. Избраните звуци остават както са.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Заедно са над 2 часа. Избери по-малко или по-кратки звуци."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Заедно са над 2 часа. Избери по-малко или по-кратки звуци.",
+  "Cut out": "Махни частта",
+  "Drag across the waveform to select a part to cut out.": "Плъзни по вълната, за да избереш част за махане.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Маха избраната част от звука: той продължава направо от едната ѝ страна до другата"
 }

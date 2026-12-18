@@ -6011,5 +6011,8 @@
   "New sound's name": "Pangalan ng bagong sound",
   "Order": "Pagkakasunod-sunod",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Sunod-sunod silang tutugtog bilang isang bagong sound. Hindi magbabago ang mga sound na pipiliin mo.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Lampas 2 oras ang kabuuan nila. Pumili ng mas kaunti o mas maikling mga sound."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Lampas 2 oras ang kabuuan nila. Pumili ng mas kaunti o mas maikling mga sound.",
+  "Cut out": "Tanggalin",
+  "Drag across the waveform to select a part to cut out.": "Mag-drag sa waveform para pumili ng bahaging tatanggalin.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Tanggalin ang napiling bahagi sa tunog: diretso itong tutugtog mula sa isang gilid nito papunta sa kabila"
 }

@@ -6011,5 +6011,8 @@
   "New sound's name": "Nom du nouveau son",
   "Order": "Ordre",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Ils sont joués l'un après l'autre en un seul nouveau son. Les sons choisis restent comme ils sont.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Ensemble, ils durent plus de 2 heures. Choisis moins de sons ou des sons plus courts."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Ensemble, ils durent plus de 2 heures. Choisis moins de sons ou des sons plus courts.",
+  "Cut out": "Retirer",
+  "Drag across the waveform to select a part to cut out.": "Fais glisser sur la forme d’onde pour choisir un passage à retirer.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Retire le passage choisi du son : il enchaîne directement d’un côté à l’autre"
 }

@@ -6011,5 +6011,8 @@
   "New sound's name": "Az új hang neve",
   "Order": "Sorrend",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Egymás után szólnak, egyetlen új hangként. A kiválasztott hangok változatlanok maradnak.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Együtt több mint 2 órásak. Válassz kevesebb vagy rövidebb hangot."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Együtt több mint 2 órásak. Válassz kevesebb vagy rövidebb hangot.",
+  "Cut out": "Rész kivágása",
+  "Drag across the waveform to select a part to cut out.": "Húzd végig az egeret a hullámformán a kivágandó rész kijelöléséhez.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Kiveszi a kijelölt részt a hangból: az egyik oldaláról egyenesen a másikra folytatódik"
 }

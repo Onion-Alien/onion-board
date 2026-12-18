@@ -5894,5 +5894,8 @@
   "New sound's name": "新音效的名稱",
   "Order": "順序",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "它們會當成一個新音效依序播放。你選的音效會維持原樣。",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "總長超過 2 小時。請選少一點或短一點的音效。"
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "總長超過 2 小時。請選少一點或短一點的音效。",
+  "Cut out": "刪除這段",
+  "Drag across the waveform to select a part to cut out.": "在波形上拖曳以選取要刪除的部分。",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "從聲音中刪除選取的部分：前後兩邊直接接著播放"
 }

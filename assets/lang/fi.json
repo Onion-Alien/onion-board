@@ -6011,5 +6011,8 @@
   "New sound's name": "Uuden äänen nimi",
   "Order": "Järjestys",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Ne soivat peräkkäin yhtenä uutena äänenä. Valitsemasi äänet pysyvät ennallaan.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Yhteensä ne kestävät yli 2 tuntia. Valitse vähemmän tai lyhyempiä ääniä."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Yhteensä ne kestävät yli 2 tuntia. Valitse vähemmän tai lyhyempiä ääniä.",
+  "Cut out": "Poista kohta",
+  "Drag across the waveform to select a part to cut out.": "Valitse poistettava kohta vetämällä aaltomuodon yli.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Poistaa valitun kohdan äänestä: se jatkuu suoraan kohdan toiselta puolelta toiselle"
 }

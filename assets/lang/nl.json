@@ -6011,5 +6011,8 @@
   "New sound's name": "Naam van het nieuwe geluid",
   "Order": "Volgorde",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Ze spelen na elkaar af als één nieuw geluid. De geluiden die je kiest blijven zoals ze zijn.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Samen duren ze langer dan 2 uur. Kies minder of kortere geluiden."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Samen duren ze langer dan 2 uur. Kies minder of kortere geluiden.",
+  "Cut out": "Wegknippen",
+  "Drag across the waveform to select a part to cut out.": "Sleep over de golfvorm om een stuk te kiezen dat weg moet.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Haalt het gekozen stuk uit het geluid: het speelt meteen door van de ene kant naar de andere"
 }

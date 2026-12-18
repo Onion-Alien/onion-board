@@ -6128,5 +6128,8 @@
   "New sound's name": "Numele sunetului nou",
   "Order": "Ordine",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Sunt redate unul după altul, ca un singur sunet nou. Sunetele alese rămân așa cum sunt.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Împreună au peste 2 ore. Alege mai puține sunete sau unele mai scurte."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Împreună au peste 2 ore. Alege mai puține sunete sau unele mai scurte.",
+  "Cut out": "Elimină partea",
+  "Drag across the waveform to select a part to cut out.": "Trage pe forma de undă pentru a selecta o parte de eliminat.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Scoate partea selectată din sunet: merge direct de pe o parte a ei pe cealaltă"
 }
