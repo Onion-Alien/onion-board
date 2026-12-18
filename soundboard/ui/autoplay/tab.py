@@ -266,27 +266,11 @@ class Hour(QWidget):
         p.drawText(r, Align.AlignCenter, middle)
 
 
-class Progress(QWidget):
-    """How much of the quiet is over."""
-
-    def __init__(self):
-        super().__init__()
-        self.part = 0.0
-        self.setFixedHeight(4)
-
-    def set(self, part: float):
-        self.part = min(1.0, max(0.0, part))
-        self.update()
-
-    def paintEvent(self, _e):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(theme.T["groove"]))
-        p.drawRoundedRect(QRectF(self.rect()), 2, 2)
-        if self.part > 0:
-            p.setBrush(QColor(theme.T["accent"]))
-            p.drawRoundedRect(QRectF(0, 0, max(4, self.width() * self.part), 4), 2, 2)
+def _retain_when_hidden(w: QWidget, on: bool):
+    sp = w.sizePolicy()
+    if sp.retainSizeWhenHidden() != on:
+        sp.setRetainSizeWhenHidden(on)
+        w.setSizePolicy(sp)
 
 
 class Block(QFrame):
@@ -336,7 +320,7 @@ class AutoplayCard(HoverCard):
         v = QVBoxLayout(self)
         v.setContentsMargins(14, 12, 14, 12)
         v.setSpacing(10)
-        h = QHBoxLayout()
+        self._head = h = QHBoxLayout()
         h.setSpacing(8)
         self.art = picture.PictureTile(a.icon, a.pic)
         self.art.picked.connect(self._picture)
@@ -365,9 +349,11 @@ class AutoplayCard(HoverCard):
         self.status.setProperty("on", True)
         self.status.setMinimumHeight(26)
         self.status.setAlignment(Align.AlignCenter)
+        _retain_when_hidden(self.status, True)
         h.addWidget(self.status, 0, Align.AlignVCenter)
         self.skip = icon_button("next", _("Play next now"))
         self.skip.clicked.connect(lambda: self.run.next_now(a))
+        _retain_when_hidden(self.skip, True)
         h.addWidget(self.skip)
         self.go = QPushButton(_("Start"))
         self.go.setFixedHeight(36)
@@ -384,8 +370,8 @@ class AutoplayCard(HoverCard):
             b.setProperty("tight", True)
             b.setFixedSize(32, 32)
         v.addLayout(h)
-        self.progress = Progress()
-        v.addWidget(self.progress)
+        self._progress_on = False
+        self._progress_part = 0.0
         self.error = hint_label("")
         self.error.setProperty("tone", "error")
         self.error.hide()
@@ -399,6 +385,7 @@ class AutoplayCard(HoverCard):
         self._narrow = self._slim = False
         self._look = None
         self.opened = False
+        measured(self.go, self._size_go)
         self.open(opened)
 
     # ---- its look
@@ -425,8 +412,13 @@ class AutoplayCard(HoverCard):
         self.said.setText(wraps("  ·  ".join(said)))
         self.skip.setVisible(a.running)
         self.status.setVisible(a.running and not self._slim)
+        if not a.running:
+            self.status.setText("")
         self.under.setVisible(a.running and self._slim)
-        self.progress.setVisible(a.running and a.when not in ("event", "nonstop"))
+        progress_on = a.running and a.when not in ("event", "nonstop")
+        if progress_on != self._progress_on:
+            self._progress_on = progress_on
+            self.update()
         look = "danger" if a.running else "primary" if self.opened else "plain"
         if look != self._look:
             self._look = look
@@ -448,7 +440,57 @@ class AutoplayCard(HoverCard):
             status = self.tab.state(a)
             self.status.setText(status)
             self.under.setText(status)
-            self.progress.set(0 if a.now else 1 - a.left / a.total)
+            part = min(1.0, max(0.0, 0.0 if a.now else 1 - a.left / a.total))
+            if part != self._progress_part:
+                self._progress_part = part
+                if self._progress_on:
+                    self.update(self._progress_rect().toAlignedRect())
+
+    def _progress_rect(self) -> QRectF:
+        lay = self.layout()
+        m = lay.contentsMargins() if lay is not None else None
+        left = m.left() if m is not None else 14
+        right = m.right() if m is not None else 14
+        top = self._head.geometry().bottom() + 5
+        return QRectF(left, top, max(0, self.width() - left - right), 4)
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        if not self._progress_on:
+            return
+        r = self._progress_rect()
+        if r.width() <= 0:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(theme.T["groove"]))
+        p.drawRoundedRect(r, 2, 2)
+        if self._progress_part > 0:
+            p.setBrush(QColor(theme.T["accent"]))
+            fill_w = max(4.0, r.width() * self._progress_part)
+            p.drawRoundedRect(QRectF(r.left(), r.top(), fill_w, 4), 2, 2)
+
+    def _size_go(self):
+        if self._slim:
+            self.go.setMinimumWidth(40)
+            self.go.setMaximumWidth(40)
+            return
+        self.go.setMinimumWidth(0)
+        self.go.setMaximumWidth(16777215)
+        old_name, old_text = self.go.objectName(), self.go.text()
+        w = 96
+        for name, word in (("primary", _("Start")), ("danger", _("Stop"))):
+            self.go.setObjectName(name)
+            self.go.style().unpolish(self.go)
+            self.go.style().polish(self.go)
+            self.go.setText(word)
+            w = max(w, self.go.sizeHint().width())
+        self.go.setObjectName(old_name)
+        self.go.style().unpolish(self.go)
+        self.go.style().polish(self.go)
+        self.go.setText(old_text)
+        self.go.setMinimumWidth(w)
 
     def fit(self, width: int):
         """Shaped for a page `width` wide (not its own width: its parts side by side
@@ -461,8 +503,8 @@ class AutoplayCard(HoverCard):
         slim = width < 660
         if slim != self._slim:   # its countdown under its name, Start without its word
             self._slim = slim
-            self.go.setMinimumWidth(40 if slim else 96)
-            self.go.setMaximumWidth(40 if slim else 16777215)
+            _retain_when_hidden(self.status, not slim)
+            self._size_go()
             self._look = None
             self.refresh()
 

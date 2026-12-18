@@ -578,3 +578,45 @@ def test_a_missing_or_odd_picture_shows_the_icon(board):  # noqa: F811
     tile = board.autoplay.cards[0].art
     assert not tile.pixmap().isNull()
     assert [x.text() for x in tile.menu().actions()][0] == "From a file…"
+
+
+@pytest.mark.parametrize("size", [(1180, 720), (960, 700)])
+def test_start_and_stop_keep_card_layout_steady(board, qapp, size):  # noqa: F811
+    import uicheck
+
+    tab = board.autoplay
+    board.resize(*size)
+    board.show()
+    board.tabs.setCurrentWidget(tab)
+    tab.add(Autoplay("Second autoplay", everything=True, when="random", lo=1, hi=16), opened=False)
+    tab.add(Autoplay("A fairly long autoplay name that might wrap", everything=False,
+                     picks=["Memes", "Music"], when="random", lo=5, hi=20, simple=False),
+            opened=True)
+    QTest.qWait(60)
+    top, bottom = tab.cards[0], tab.cards[1]
+
+    def snap():
+        qapp.processEvents()
+        return (top.geometry(), top.name.geometry(), top.said.geometry(),
+                top.body.geometry(), top.go.geometry(), bottom.geometry())
+
+    before = snap()
+    top.go.click()
+    QTest.qWait(60)
+    assert top.a.running and top._progress_on
+    assert snap() == before
+    uicheck.assert_breathing_room(top)
+    top.go.click()
+    QTest.qWait(60)
+    assert not top.a.running and not top._progress_on
+    assert snap() == before
+
+    # Collapsed card starting/stopping must not shift the list either.
+    bottom_before = bottom.geometry()
+    bottom.go.click()
+    QTest.qWait(60)
+    assert bottom.a.running and bottom.geometry() == bottom_before
+    uicheck.assert_breathing_room(bottom)
+    bottom.go.click()
+    QTest.qWait(60)
+    assert not bottom.a.running and bottom.geometry() == bottom_before
