@@ -28,9 +28,11 @@ def items(eff: EffectsPanel) -> list[tuple[str, Callable[[], object]]]:
     """(what's on, a function that takes it off) for each setting off its default."""
     f = soundfx.clean(eff.fx())
     out: list[tuple[str, Callable[[], object]]] = []
-    if f["joined"]:   # its splices back to back: × plays it whole again (they stay marked)
+    if f["joined"]:   # its splices back to back: × plays it whole again (plain cuts go,
+        # splices with settings of their own stay marked)
         out.append((f"{_('Splices')} {len(f['splices'])}",
-                    lambda: eff.trim.set_joined(False)))   # (it says changed)
+                    lambda: eff.trim._keep_all() if eff.trim.wave.cut_view()
+                    else eff.trim.set_joined(False)))   # (it says changed)
     elif any(f["parts"]):   # (they play where they are: × plays them plain)
         out.append((f"{_('Splices')} {sum(map(bool, f['parts']))}",
                     lambda: (eff.trim.wave.clear_own(), eff._edited())))

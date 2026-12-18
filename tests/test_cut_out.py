@@ -164,3 +164,62 @@ def test_splices_with_effects_of_their_own_still_show_as_splices(qapp):
     assert not w.cut_view()
     _click(w, 25.0)
     assert w.selected == 0
+
+
+def _click(w: Waveform, t: float):
+    y = w.height() // 2 + (20 if w.big else 0)
+    QTest.mouseClick(w, LEFT, NO, QPoint(round(w._x(t)), y))
+
+
+@pytest.mark.parametrize("big", [False, True])
+@pytest.mark.parametrize("cut, grey", [((0.0, 20.0), 10.0), ((100.0, L), 110.0)])
+def test_a_cut_at_the_start_or_end_is_put_back_like_any_other(qapp, big, cut, grey):
+    w = _wave(big)
+    w.selection = cut
+    w.cut_out()
+    assert w.joined and len(w.splices) == 1
+    _click(w, grey)                     # the grey part it left
+    assert not w.splices and not w.joined
+    assert (w.start, w.end) == (0.0, L)
+
+
+@pytest.mark.parametrize("big", [False, True])
+def test_cuts_at_both_ends_and_the_middle_all_go_back(qapp, big):
+    w = _wave(big)
+    for span in ((0.0, 10.0), (50.0, 60.0), (110.0, L)):
+        w.selection = span
+        w.cut_out()
+    assert w.splices == [[10.0, 50.0], [60.0, 110.0]]
+    _click(w, 5.0)
+    assert w.splices == [[0.0, 50.0], [60.0, 110.0]] and w.joined
+    _click(w, 115.0)
+    assert w.splices == [[0.0, 50.0], [60.0, L]] and w.joined
+    _click(w, 55.0)
+    assert not w.splices and not w.joined and (w.start, w.end) == (0.0, L)
+
+
+def test_a_plain_trim_end_is_put_back_with_a_click(qapp):
+    w = _wave(False)
+    w.set_range(10.0, 100.0)
+    _click(w, 5.0)
+    assert (w.start, w.end) == (0.0, 100.0)
+    _click(w, 110.0)
+    assert (w.start, w.end) == (0.0, L)
+
+
+def test_the_handle_still_drags_beside_a_cut_at_the_start(qapp):
+    w = _wave(False)
+    w.selection = (0.0, 20.0)
+    w.cut_out()
+    _drag(w, 20.0, 8.0)                 # its handle (moved halfway), not the grey
+    assert w.joined and w.splices[0][0] == pytest.approx(14.0, abs=1.0)
+
+
+def test_keep_all_takes_plain_cuts_away(qapp):
+    p = TrimPanel(np.full(200, 0.5, np.float32), L)
+    w = p.wave
+    for span in ((0.0, 10.0), (50.0, 60.0)):
+        w.selection = span
+        w.cut_out()
+    p._keep_all()
+    assert not w.splices and not w.joined and p.values() == (0.0, 0.0)
