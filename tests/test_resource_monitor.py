@@ -68,8 +68,10 @@ def test_open_from_toolbar_and_bun_and_release_once(window, qapp, monkeypatch): 
         proceed.set()
     assert wait_for(qapp, lambda: monitor._release.text() == "RAM ↓ 120 MB")
     assert helpers_called == ["downloads", "speech"]
-    monitor.close()
-    assert not monitor.isVisible()
+    releases = []
+    window.resourcectl.started.connect(lambda: releases.append(True))
+    QTest.mouseClick(monitor._release, Qt.MouseButton.LeftButton)   # "RAM ↓ …" = Close
+    assert not monitor.isVisible() and not releases
 
     window.resize(600, 680)
     window.fitctl._refit()
