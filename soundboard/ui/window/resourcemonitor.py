@@ -441,7 +441,10 @@ class ResourceMonitor(QWidget):
         self._report.clicked.connect(self._report_problem)
         self._release = QPushButton(_("Release RAM"))
         self._release.setObjectName("primary")
-        self._release.clicked.connect(control.release_ram)
+        self._release.clicked.connect(self._release_clicked)
+        self._showing_result = False   # the button says "Done" / "RAM ↓ …": a click closes
+        self._result_timer = QTimer(self, singleShot=True, interval=busy.FLASH_MS)
+        self._result_timer.timeout.connect(self._result_gone)
         actions.addWidget(self._report)
         actions.addStretch()
         actions.addWidget(self._release)
@@ -640,10 +643,25 @@ class ResourceMonitor(QWidget):
             busy.toast(mw, _("Report copied. Paste it into the issue that just opened in your "
                              "browser (Ctrl+V)."), "ok", 8000)
 
+    def _release_clicked(self):
+        if self._showing_result:   # "Done" on the main button reads as Close, so it is
+            self.close()
+            return
+        self._control.release_ram()
+
+    def _result_gone(self):
+        self._showing_result = False
+
     def _release_started(self):
+        self._result_timer.stop()
+        self._showing_result = False
         self._finish_release = busy.hold(self._release, _("Releasing RAM…"))
 
     def _release_done(self, freed):
         self._finish_release(freed_text(freed))
+        # a failure ("Didn't work, try again") keeps the click as another try
+        self._showing_result = freed is not None
+        if self._showing_result:
+            self._result_timer.start()
         if self.isVisible():
             self._sample()
