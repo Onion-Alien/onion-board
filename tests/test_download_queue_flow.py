@@ -395,9 +395,10 @@ def test_play_skips_the_picture_add_keeps_it(net):
     net.land(A)
     net.click(B, play=False)
     net.land(B)
-    assert net.asked == [(A, {"progress": net.asked[0][1]["progress"], "auto_update": False,
+    auto = bool(net.w.cfg.ytdlp_auto)   # yt-dlp updates itself by default now
+    assert net.asked == [(A, {"progress": net.asked[0][1]["progress"], "auto_update": auto,
                               "thumbnail": False}),
-                         (B, {"progress": net.asked[1][1]["progress"], "auto_update": False})]
+                         (B, {"progress": net.asked[1][1]["progress"], "auto_update": auto})]
 
 
 def test_add_after_play_takes_the_cards_picture(net, monkeypatch):
