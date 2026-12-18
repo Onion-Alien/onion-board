@@ -5897,5 +5897,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "总时长超过 2 小时。请选择更少或更短的音效。",
   "Cut out": "删除这段",
   "Drag across the waveform to select a part to cut out.": "在波形上拖动以选择要删除的部分。",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "从声音中删除选中的部分：前后两边直接接着播放"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "从声音中删除选中的部分：前后两边直接接着播放",
+  "Cut out. Click to put this part back.": "已删除。点一下把这段放回去。",
+  "Put back": "放回去"
 }

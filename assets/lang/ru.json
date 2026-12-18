@@ -6131,5 +6131,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Вместе они длиннее 2 часов. Выбери меньше звуков или покороче.",
   "Cut out": "Убрать часть",
   "Drag across the waveform to select a part to cut out.": "Проведи мышью по волне, чтобы выделить часть, которую нужно убрать.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Убирает выделенную часть из звука: он играет дальше сразу с одной её стороны на другую"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Убирает выделенную часть из звука: он играет дальше сразу с одной её стороны на другую",
+  "Cut out. Click to put this part back.": "Убрано. Нажми, чтобы вернуть эту часть.",
+  "Put back": "Вернуть"
 }

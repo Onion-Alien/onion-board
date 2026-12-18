@@ -6014,5 +6014,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Zusammen sind sie über 2 Stunden lang. Wähle weniger oder kürzere Sounds.",
   "Cut out": "Rausschneiden",
   "Drag across the waveform to select a part to cut out.": "Zieh über die Wellenform, um einen Teil zum Rausschneiden zu wählen.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Nimmt den gewählten Teil aus dem Sound: Er spielt nahtlos von der einen Seite zur anderen weiter"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Nimmt den gewählten Teil aus dem Sound: Er spielt nahtlos von der einen Seite zur anderen weiter",
+  "Cut out. Click to put this part back.": "Rausgeschnitten. Klick, um den Teil zurückzuholen.",
+  "Put back": "Zurückholen"
 }

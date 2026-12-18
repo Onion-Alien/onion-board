@@ -6014,5 +6014,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "ये मिलाकर 2 घंटे से ज़्यादा लंबे हैं। कम या छोटे साउंड चुनें।",
   "Cut out": "हिस्सा हटाएँ",
   "Drag across the waveform to select a part to cut out.": "हटाने के लिए हिस्सा चुनने को वेवफ़ॉर्म पर खींचें।",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "चुना हुआ हिस्सा आवाज़ से हटाएँ: यह उसके एक तरफ़ से सीधे दूसरी तरफ़ चलती रहेगी"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "चुना हुआ हिस्सा आवाज़ से हटाएँ: यह उसके एक तरफ़ से सीधे दूसरी तरफ़ चलती रहेगी",
+  "Cut out. Click to put this part back.": "हटाया गया। यह हिस्सा वापस लाने के लिए क्लिक करें।",
+  "Put back": "वापस लाएँ"
 }

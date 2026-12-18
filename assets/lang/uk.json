@@ -6131,5 +6131,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Разом вони довші за 2 години. Виберіть менше звуків або коротші.",
   "Cut out": "Прибрати частину",
   "Drag across the waveform to select a part to cut out.": "Проведи мишею по хвилі, щоб виділити частину, яку треба прибрати.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Прибирає виділену частину зі звуку: він грає далі одразу з одного її боку на інший"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Прибирає виділену частину зі звуку: він грає далі одразу з одного її боку на інший",
+  "Cut out. Click to put this part back.": "Прибрано. Натисни, щоб повернути цю частину.",
+  "Put back": "Повернути"
 }

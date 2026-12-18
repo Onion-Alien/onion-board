@@ -6014,5 +6014,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Toplamda 2 saatten uzunlar. Daha az ya da daha kısa ses seçin.",
   "Cut out": "Bölümü çıkar",
   "Drag across the waveform to select a part to cut out.": "Çıkarılacak bölümü seçmek için dalga biçimi üzerinde sürükle.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Seçili bölümü sesten çıkarır: ses bir yanından öbür yanına doğrudan devam eder"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Seçili bölümü sesten çıkarır: ses bir yanından öbür yanına doğrudan devam eder",
+  "Cut out. Click to put this part back.": "Çıkarıldı. Bu bölümü geri koymak için tıkla.",
+  "Put back": "Geri koy"
 }

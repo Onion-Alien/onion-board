@@ -6014,5 +6014,7 @@
   "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Μαζί ξεπερνούν τις 2 ώρες. Διάλεξε λιγότερους ή πιο σύντομους ήχους.",
   "Cut out": "Αφαίρεση τμήματος",
   "Drag across the waveform to select a part to cut out.": "Σύρε πάνω στην κυματομορφή για να επιλέξεις τμήμα προς αφαίρεση.",
-  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Βγάζει το επιλεγμένο τμήμα από τον ήχο: παίζει κατευθείαν από τη μία πλευρά του στην άλλη"
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Βγάζει το επιλεγμένο τμήμα από τον ήχο: παίζει κατευθείαν από τη μία πλευρά του στην άλλη",
+  "Cut out. Click to put this part back.": "Αφαιρέθηκε. Κάνε κλικ για να επιστρέψει αυτό το τμήμα.",
+  "Put back": "Επαναφορά"
 }

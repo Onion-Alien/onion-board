@@ -115,3 +115,52 @@ def test_simple_keeps_its_start_and_end_handles_after_a_cut(qapp):
     near = lambda t: pytest.approx(t, abs=0.5)  # noqa: E731
     assert w.splices == [[near(10.0), 50.0], [70.0, near(110.0)]]
     assert w.joined and w.selection is None
+
+
+def _click(w: Waveform, t: float):
+    y = w.height() // 2 + (20 if w.big else 0)
+    QTest.mouseClick(w, LEFT, NO, QPoint(round(w._x(t)), y))
+
+
+@pytest.mark.parametrize("big", [False, True])
+def test_after_a_cut_it_stays_one_sound_that_can_be_cut_again(qapp, big):
+    w = _wave(big)
+    _drag(w, 50.0, 70.0)
+    w.cut_out()
+    assert w.cut_view()
+    _drag(w, 20.0, 30.0)                # inside what's left: selects, picks nothing
+    assert w.selection == pytest.approx((20.0, 30.0), abs=0.5) and w.selected is None
+    w.cut_out()
+    assert len(w.splices) == 3 and w.cut_view()
+    _click(w, 90.0)                     # a click on the sound: no splice gets picked
+    assert w.selected is None
+
+
+@pytest.mark.parametrize("big", [False, True])
+def test_a_click_on_a_cut_puts_it_back(qapp, big):
+    w = _wave(big)
+    w.selection = (50.0, 70.0)
+    w.cut_out()
+    w.selection = (90.0, 100.0)
+    w.cut_out()
+    _click(w, 60.0)                     # the first cut: back
+    assert w.joined and w.splices == [[0.0, 90.0], [100.0, L]]
+    _click(w, 95.0)                     # the last one: one sound again, plainly trimmed
+    assert not w.joined and not w.splices and (w.start, w.end) == (0.0, L)
+
+
+def test_putting_back_keeps_the_trim(qapp):
+    w = _wave(False)
+    w.set_range(10.0, 100.0)
+    w.selection = (50.0, 70.0)
+    w.cut_out()
+    w.rejoin(0)
+    assert not w.joined and (w.start, w.end) == (10.0, 100.0)
+
+
+def test_splices_with_effects_of_their_own_still_show_as_splices(qapp):
+    w = _wave(True)
+    w.set_splices([[0.0, 50.0], [70.0, L]], True, [{"speed": 1.2}, {}])
+    assert not w.cut_view()
+    _click(w, 25.0)
+    assert w.selected == 0
