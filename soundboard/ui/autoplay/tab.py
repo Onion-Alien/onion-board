@@ -391,8 +391,8 @@ class AutoplayCard(HoverCard):
         self._narrow = self._slim = False
         self._look = None
         self.opened = False
-        measured(self.go, self._size_go)
         self.open(opened)
+        measured(self.go, self._size_go)   # measure with the play or stop icon in place
 
     # ---- its look
     def mouseReleaseEvent(self, event):
@@ -493,7 +493,8 @@ class AutoplayCard(HoverCard):
         self.go.setMaximumWidth(16777215)
         old_name, old_text = self.go.objectName(), self.go.text()
         w = 96
-        for name, word in (("primary", _("Start")), ("danger", _("Stop"))):
+        # The collapsed Start button has a different border and font.
+        for name, word in (("", _("Start")), ("primary", _("Start")), ("danger", _("Stop"))):
             self.go.setObjectName(name)
             self.go.style().unpolish(self.go)
             self.go.style().polish(self.go)
@@ -503,7 +504,7 @@ class AutoplayCard(HoverCard):
         self.go.style().unpolish(self.go)
         self.go.style().polish(self.go)
         self.go.setText(old_text)
-        self.go.setMinimumWidth(w)
+        self.go.setFixedWidth(w)
 
     def fit(self, width: int):
         """Shaped for a page `width` wide (not its own width: its parts side by side
