@@ -403,6 +403,11 @@ class AdvancedView(QWidget):
         head.addWidget(self.pick_row)
         head.addStretch(1)
         self.fx_head_box = QWidget()
+        # Keep the taller action row in the layout so switching sections
+        # leaves both the navigation and the page below in place.
+        policy = self.fx_head_box.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self.fx_head_box.setSizePolicy(policy)
         self.fx_head = QHBoxLayout(self.fx_head_box)
         self.fx_head.setContentsMargins(0, 0, 0, 0)
         self.fx_head.setSpacing(8)
