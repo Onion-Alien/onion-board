@@ -382,6 +382,7 @@ class SoundsPageBuild:
         mw.linkbar.already_have.connect(mw._show_existing)
         mw.linkbar.played.connect(mw.searchctl.on_link_played)
         mw.linkbar.board_busy = mw.playctl._board_song_playing
+        mw.linkbar.make_way = mw.playctl.repeat_makes_way
         mw.linkbar.picture_for = lambda url: mw.ytresults.thumb_for(url)   # (made below)
         mw.linkbar.up_next_changed.connect(
             lambda *__: mw.playctl._update_chips(mw.engine.playing()))

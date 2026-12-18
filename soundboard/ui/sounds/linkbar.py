@@ -112,6 +112,9 @@ class LinkBar(QFrame):
         # is one of the board's own songs playing? (MainWindow sets it): a Play waits
         # for it too, it never plays over it
         self.board_busy: Callable[[], bool] = lambda: False
+        # the player's Repeat song stops for a new Play (MainWindow sets it): it loops
+        # until it's stopped, so a Play waiting for it would wait for ever
+        self.make_way: Callable[[], None] = lambda: None
         # url -> its search card's picture (MainWindow sets it): an Add that reuses a
         # Play's download has no picture of its own (Play skips it)
         self.picture_for: Callable[[str], QPixmap | None] = lambda url: None
@@ -533,6 +536,7 @@ class LinkBar(QFrame):
         if url == self._now:   # (play_now) it takes the player's place at once
             solo, self._now, self._now_solo = self._now_solo, "", False
             return self._start_playing(data, gain, title, url, solo)
+        self.make_way()
         if self._in_player() or self._up_next or self.board_busy():
             # another link or one of your sounds is playing (or paused): never play over
             # it, play this after it

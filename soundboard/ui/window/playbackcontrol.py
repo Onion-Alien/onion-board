@@ -162,6 +162,8 @@ class PlaybackControl(Controller):
                 return   # in its cooldown: a spammed key does nothing
             if m.cooldown:
                 self._cool[sid] = t + m.delay + m.cooldown
+            if m.mode == "queue":
+                self.repeat_makes_way()
             if m.mode == "queue" and (self._pads_playing() or self.starting() or self._queue):
                 self.queue_sound(sid)
                 return
@@ -349,6 +351,20 @@ class PlaybackControl(Controller):
             self._repeat_sid = sid
         return sid == self._repeat_sid
 
+    def repeat_makes_way(self):
+        """A new pick (a Queue pad, Play next, a web search's Play) that would wait for
+        the songs playing: Repeat's song loops until it's stopped, so it would wait for
+        ever, the old song looping on and the new one stuck in Up next. It stops, as a
+        solo press stops it, and Repeat goes off with it (_repeat_tick)."""
+        sid = self._repeat_sid
+        if not self.repeat or sid is None or sid not in self.mw.engine.playing():
+            return
+        m = self.mw.meta(sid)
+        if m is not None and m.loop and sid != LINK_ID:
+            return   # a pad set to loop: a background, it never holds anything up
+        self._stop_sound(sid)
+        self.set_repeat(False)
+
     def _repeat_tick(self, playing):
         """Repeat's song stopped, or another took its place: Repeat goes off."""
         sid = self._repeat_sid
@@ -386,6 +402,7 @@ class PlaybackControl(Controller):
         if mw.lockctl.refuse(sid):
             return False
         achievements.at_least("queued", 1)   # (Wait Your Turn)
+        self.repeat_makes_way()
         if (not self._pads_playing() and not self.starting() and not self._queue
                 and not mw.linkbar.up_next() and LINK_ID not in mw.engine.playing()):
             self.play(sid, now=True)
