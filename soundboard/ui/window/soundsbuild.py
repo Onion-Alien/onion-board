@@ -551,12 +551,12 @@ class SoundsPageBuild:
         pair.setSpacing(4)
         pair.addWidget(mw.speed_btn)
         # Repeat by the speed, one click away: the player's song loops, and so does
-        # each song that takes its place, until it's turned off or Stop all
+        # each song that takes its place, until it's turned off
         mw.btn_repeat = QPushButton()
         mw.btn_repeat.setCheckable(True)
         mw.btn_repeat.setFixedSize(CONTROL_H, CONTROL_H)
         tip = _("Repeat: the song playing starts again each time it ends, and so does each "
-                "song you play after it, until you turn Repeat off or press Stop all")
+                "song you play after it, until you turn Repeat off")
         mw.btn_repeat.setToolTip(tip)
         mw.btn_repeat.setAccessibleName(_("Repeat"))
         icons.set_icon(mw.btn_repeat, "repeat", checked_color="on_accent", size=18)

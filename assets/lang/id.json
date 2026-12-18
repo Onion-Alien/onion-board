@@ -5901,5 +5901,5 @@
   "Put back": "Kembalikan",
   "Keep it inside the sound file": "Simpan di dalam file suara",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aktif: info dan gambar video disimpan di dalam file suara, jadi pemutar musik dan File Explorer bisa menampilkannya. Nonaktif: info disimpan di file teks di sebelah suara (Song.txt), dan file suara tetap seperti apa adanya.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, begitu juga setiap lagu yang kamu putar sesudahnya, sampai kamu mematikan Ulangi atau menekan Hentikan semua"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, begitu juga setiap lagu yang kamu putar sesudahnya, sampai kamu mematikan Ulangi"
 }

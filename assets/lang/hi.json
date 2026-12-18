@@ -6018,5 +6018,5 @@
   "Put back": "वापस लाएँ",
   "Keep it inside the sound file": "इसे साउंड फ़ाइल के अंदर ही रखें",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "चालू: जानकारी और वीडियो की तस्वीर साउंड फ़ाइल के अंदर जाती है, ताकि म्यूज़िक प्लेयर और फ़ाइल एक्सप्लोरर उन्हें दिखाएँ। बंद: जानकारी इसके बजाय साउंड के पास एक टेक्स्ट फ़ाइल (Song.txt) में जाती है, और साउंड फ़ाइल जैसी है वैसी रहती है।",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "दोहराएँ: चल रहा गाना हर बार खत्म होने पर फिर से शुरू होता है, और उसके बाद चलाया हर गाना भी, जब तक तुम दोहराएँ बंद न करो या सब रोकें न दबाओ"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "दोहराएँ: चल रहा गाना हर बार खत्म होने पर फिर से शुरू होता है, और उसके बाद चलाया हर गाना भी, जब तक तुम दोहराएँ बंद न करो"
 }

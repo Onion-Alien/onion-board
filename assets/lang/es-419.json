@@ -6018,5 +6018,5 @@
   "Put back": "Volver a poner",
   "Keep it inside the sound file": "Guardarlo dentro del archivo de sonido",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Activado: la info y la imagen del video se guardan dentro del archivo de sonido, así los reproductores de música y el Explorador de archivos las muestran. Desactivado: la info se guarda en un archivo de texto junto al sonido (Song.txt) y el archivo de sonido queda tal cual.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Repetir: la canción que suena vuelve a empezar cada vez que termina, y también cada canción que pongas después, hasta que apagues Repetir o presiones Detener todo"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Repetir: la canción que suena vuelve a empezar cada vez que termina, y también cada canción que pongas después, hasta que apagues Repetir"
 }

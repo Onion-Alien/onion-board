@@ -327,7 +327,7 @@ class PlaybackControl(Controller):
         playing (or else the next one started), goes on looping until it's stopped, with
         no restart. Another sound started over it plays once as ever; a song that
         replaces it (or the next one started, once it's stopped) loops in its place:
-        Repeat stays on until it's turned off or Stop all. Off: it ends at its end.
+        Repeat stays on until its button turns it off. Off: it ends at its end.
         A web search's song loops too. A pad set to loop keeps looping either way."""
         mw = self.mw
         if on == self.repeat:
@@ -370,7 +370,7 @@ class PlaybackControl(Controller):
 
     def _repeat_tick(self, playing):
         """Repeat's song stopped, or another took its place: Repeat stays on and the
-        next song started loops (only its button or Stop all turns it off)."""
+        next song started loops (only its button turns it off)."""
         sid = self._repeat_sid
         if not self.repeat or sid is None:
             return
@@ -919,7 +919,8 @@ class PlaybackControl(Controller):
         mw.apps.stop_all()
         mw.triggers.cancel_pending()
         mw.voice.stop_all()   # the voice changer and the other voices go off too
-        self.set_repeat(False)   # and Repeat: nothing left to loop
+        # Repeat stays on (only its button turns it off): the next song started loops
+        self._repeat_sid, self._repeat_seen = None, False
 
     def _update_chips(self, playing, force: bool = False):
         """The row above the pads: every sound playing, each with its own ■, then Up

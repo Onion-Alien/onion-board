@@ -6135,5 +6135,5 @@
   "Put back": "Вернуть",
   "Keep it inside the sound file": "Хранить в самом звуковом файле",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Вкл.: сведения и картинка видео записываются в сам звуковой файл, и их показывают музыкальные плееры и Проводник. Выкл.: сведения записываются в текстовый файл рядом со звуком (Song.txt), а звуковой файл остаётся как есть.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "Повтор: играющая песня начинается заново каждый раз, когда заканчивается, как и каждая песня, которую ты включишь после неё, пока ты не выключишь Повтор или не нажмёшь «Остановить всё»"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Повтор: играющая песня начинается заново каждый раз, когда заканчивается, как и каждая песня, которую ты включишь после неё, пока ты не выключишь Повтор"
 }

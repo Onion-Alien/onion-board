@@ -5901,5 +5901,5 @@
   "Put back": "ใส่กลับ",
   "Keep it inside the sound file": "เก็บไว้ในไฟล์เสียงเลย",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "เปิด: ข้อมูลและรูปของวิดีโอจะถูกใส่ไว้ในไฟล์เสียง เครื่องเล่นเพลงและ File Explorer จึงแสดงได้ ปิด: ข้อมูลจะถูกเก็บในไฟล์ข้อความข้างเสียงแทน (Song.txt) และไฟล์เสียงจะไม่ถูกแก้ไข",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off or press Stop all": "เล่นซ้ำ: เพลงที่กำลังเล่นจะเริ่มใหม่ทุกครั้งที่จบ รวมถึงทุกเพลงที่คุณเปิดต่อจากนั้น จนกว่าคุณจะปิดเล่นซ้ำหรือกดหยุดทั้งหมด"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "เล่นซ้ำ: เพลงที่กำลังเล่นจะเริ่มใหม่ทุกครั้งที่จบ รวมถึงทุกเพลงที่คุณเปิดต่อจากนั้น จนกว่าคุณจะปิดเล่นซ้ำ"
 }
