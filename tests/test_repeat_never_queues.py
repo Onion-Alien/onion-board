@@ -13,7 +13,8 @@ from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 class FakeEngine:
     """The engine's voices, without audio devices. A Solo press stops the board's other
-    sounds (not the web search's song: play() stops that one itself), as the real one."""
+    sounds, as the real one: not the web search's song (play() stops that one itself) and
+    not a looping one (a background the real engine leaves playing)."""
 
     def __init__(self, mw, monkeypatch):
         self.voices, self.plays, self.swaps = {}, [], []
@@ -23,12 +24,18 @@ class FakeEngine:
         monkeypatch.setattr(e, "play", self._play)
         monkeypatch.setattr(e, "stop", lambda sid: self.voices.pop(sid, None))
         monkeypatch.setattr(e, "stop_all", lambda: self.voices.clear())
-        monkeypatch.setattr(e, "swap", lambda sid, data, at=None, loop=None:
-                            self.swaps.append((sid, loop)) or sid in self.voices)
+        monkeypatch.setattr(e, "swap", self._swap)
+
+    def _swap(self, sid, data, at=None, loop=None):
+        self.swaps.append((sid, loop))
+        if sid in self.voices and loop is not None:
+            self.voices[sid] = dict(self.voices[sid], loop=loop)
+        return sid in self.voices
 
     def _play(self, sid, data, gain=1.0, **kw):
         if kw.get("mode") in ("solo", "toggle-solo"):
-            for s in [s for s in self.voices if s != LINK_ID]:
+            for s in [s for s, v in self.voices.items()
+                      if s != LINK_ID and not v.get("loop")]:
                 del self.voices[s]
         self.voices[sid] = kw
         self.plays.append((sid, kw.get("loop")))
@@ -132,3 +139,28 @@ def test_a_web_search_play_still_waits_with_repeat_off(window, board):  # noqa: 
     window.btn_repeat.click()
     window.linkbar._play(SONG, 1.0, "Song", "https://www.youtube.com/watch?v=abc")
     assert window.linkbar.up_next() == ["Song"] and LINK_ID not in board.voices
+
+
+
+def test_clicking_song_after_song_with_repeat_on_plays_one_at_a_time(window, board):  # noqa: F811
+    """Each new song loops, so the real engine's Solo (which leaves loops alone) would
+    stack them: every click must stop the song Repeat was looping."""
+    for sid in ("s1", "s0", "s1", "s0"):
+        window.playctl.clicked(sid)
+        window.playctl._repeat_tick(window.engine.playing())
+        assert list(board.voices) == [sid] and board.voices[sid]["loop"]
+        assert not window.playctl._queue and still_repeating(window, sid)
+
+
+def test_a_pad_set_to_loop_keeps_playing_under_a_new_song(window, monkeypatch):  # noqa: F811
+    """A pad set to loop (rain, a hum) is a background: with Repeat on, a song started
+    over it doesn't stop it."""
+    for sid in ("s0", "s1"):
+        window.audio[sid] = SONG
+    fake = FakeEngine(window, monkeypatch)
+    window.meta("s1").loop = True
+    window.playctl.clicked("s1")
+    window.btn_repeat.click()
+    window.playctl._repeat_tick(window.engine.playing())
+    window.playctl.clicked("s0")
+    assert set(fake.voices) == {"s0", "s1"}

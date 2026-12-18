@@ -215,7 +215,11 @@ class PlaybackControl(Controller):
                 self.select(sid)
                 return   # being made in the AI voice first: it plays when it's ready
         if self.repeat and not m.loop and self._takes_over(sid, m):
-            self._repeat_sid = None   # it replaces Repeat's song: it's the one that loops now
+            # it replaces Repeat's song: that one loops, and the engine's Solo leaves a
+            # loop playing (a background), so it's stopped here or both songs play on
+            if self._repeat_sid != sid:
+                self.repeat_makes_way()
+            self._repeat_sid = None   # it's the one that loops now
         self.select(sid)
         self._last_sid = sid
         mw.cachectl.used(sid)
