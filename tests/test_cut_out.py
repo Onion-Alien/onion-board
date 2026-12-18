@@ -112,5 +112,6 @@ def test_simple_keeps_its_start_and_end_handles_after_a_cut(qapp):
     QTest.mousePress(w, LEFT, NO, QPoint(round(w._x(L)), y))        # the end handle
     QTest.mouseMove(w, QPoint(round(w._x(110.0)), y))
     QTest.mouseRelease(w, LEFT, NO, QPoint(round(w._x(110.0)), y))
-    assert w.splices == [[pytest.approx(10.0, abs=0.5), 50.0], [70.0, pytest.approx(110.0, abs=0.5)]]
+    near = lambda t: pytest.approx(t, abs=0.5)  # noqa: E731
+    assert w.splices == [[near(10.0), 50.0], [70.0, near(110.0)]]
     assert w.joined and w.selection is None
