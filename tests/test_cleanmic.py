@@ -510,6 +510,70 @@ def test_hear_the_difference_with_no_mic_says_why(panel):
     assert p.clean._take is None and "No mic" in p.clean.lbl_test.text()
 
 
+def test_mic_settings_popup_includes_hear_the_difference(panel, qapp, monkeypatch):
+    """Mic settings opened from Setup's Your mic card borrows Hear the difference too,
+    lets the user record and play Before/After, and puts both back when it closes."""
+    p, _saved = panel
+    c = p.clean
+    played, stopped = [], []
+
+    class Eng:
+        mic_stream = object()
+        taking = False
+        rates = {"mic": 48000}
+
+        def start_mic_take(self, processed=False):
+            self.blocks = [np.full((48000, 1), 0.1, np.float32)]
+            return self.blocks
+
+        def stop_mic_take(self):
+            return self.blocks
+
+        def play(self, sid, data, gain, preview=False, src_rate=48000, **k):
+            played.append((sid, preview, float(np.max(data))))
+            return object()
+
+        def stop(self, sid):
+            stopped.append(sid)
+
+    c.engine = Eng()
+    monkeypatch.setattr(cleanmic, "clean_clip", lambda m, rate, s, o: m * np.float32(0.5))
+    home = c._settings_home
+    at_s, at_h = home.indexOf(c.settings), home.indexOf(c.hear_box)
+    card = c.settings_card(c)
+    try:
+        card.show()
+        qapp.processEvents()
+        assert c.settings.parent() is not c and c.hear_box.parent() is not c
+        assert c.hear_box.isVisible() and c.b_rec.isVisible()
+        assert c.b_before.isVisible() and c.b_after.isVisible()
+        # Record and play Before / After inside the pop-up
+        c.b_rec.click()
+        assert c._take is not None
+        c._stop_record()
+        for _ in range(200):
+            qapp.processEvents()
+            if c.b_after.isEnabled():
+                break
+        assert c.b_before.isEnabled() and c.b_after.isEnabled()
+        c.b_before.click()
+        c.b_after.click()
+        assert len(played) == 2
+        assert played[0][2] == pytest.approx(0.1) and played[1][2] == pytest.approx(0.05)
+        # Closing while a recording is active stops it cleanly and returns both widgets
+        c.b_rec.click()
+        assert c._take is not None
+        card.accept()
+        qapp.processEvents()
+        assert c._take is None and c.b_rec.text() == "Record again"
+        assert "headphones" in c.lbl_test.text()   # (not still "Recording: ...")
+        assert home.indexOf(c.settings) == at_s and home.indexOf(c.hear_box) == at_h
+        assert "__clean_mic_test" in stopped
+    finally:
+        c.settings_back()
+        card.deleteLater()
+
+
 # ---------------------------------------------------------------- made off the mic thread
 def test_clean_mic_is_made_where_it_is_switched_not_in_the_mic_block(fake):
     """Switched on while the mic runs, the cleaner (RNNoise, resamplers) is made by

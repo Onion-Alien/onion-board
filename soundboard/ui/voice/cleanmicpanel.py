@@ -183,7 +183,11 @@ class CleanMicPanel(QWidget):
         self._meters.timeout.connect(self._tick)
 
         # ---- hear the difference
-        bv.addWidget(section_label(_("Hear the difference")))
+        self.hear_box = QWidget()
+        hv = QVBoxLayout(self.hear_box)
+        hv.setContentsMargins(0, 0, 0, 0)
+        hv.setSpacing(10)
+        hv.addWidget(section_label(_("Hear the difference")))
         tr = Flow(gap=8)   # (wraps: at 440 px "Record 5 seconds" was cut short)
         self.b_rec = QPushButton(_("Record 5 seconds"))
         icons.set_icon(self.b_rec, "mic", size=16)
@@ -201,9 +205,10 @@ class CleanMicPanel(QWidget):
             tr.addWidget(b)
         self.b_before.clicked.connect(lambda: self._play(False))
         self.b_after.clicked.connect(lambda: self._play(True))
-        bv.addLayout(tr)
+        hv.addLayout(tr)
         self.lbl_test = hint_label(_("Talk with your usual noise around, then play both."))
-        bv.addWidget(self.lbl_test)
+        hv.addWidget(self.lbl_test)
+        bv.addWidget(self.hear_box)
         v.addStretch(1)
 
         self._take = None           # the test's blocks while it records
@@ -437,28 +442,37 @@ class CleanMicPanel(QWidget):
 
     # ------------------------------------------------------------ Mic settings, a pop-up
     def settings_card(self, parent: QWidget):
-        """Mic settings on their own, as a pop-up card (Setup's Your mic card opens it):
-        the settings move into it, the sensitivity bar runs, and they go back here when it
-        shuts. The caller places it and opens it (`exec`)."""
+        """Mic settings and Hear the difference, as a pop-up card (Setup's Your mic card
+        opens it): both move into it, the sensitivity bar runs, and they go back here when
+        it shuts. The caller places it and opens it (`exec`)."""
         from soundboard.ui.kit.modalframe import InfoCard
         card = InfoCard(_("Mic settings"), mascot="", button=_("Done"), width=560,
                         parent=parent)
-        home, at = self._settings_home, self._settings_home.indexOf(self.settings)
+        home = self._settings_home
+        at, at_hear = home.indexOf(self.settings), home.indexOf(self.hear_box)
         lay = self.settings.layout()
         margins = lay.contentsMargins() if lay is not None else None
         self._borrowed(True, margins)   # on the card's own surface, lined up with its title
         card.frame.body.addWidget(self.settings)
+        card.frame.body.addWidget(self.hear_box)
         self.b_cog.setChecked(True)   # (shown, and _tick feeds its bar)
         self.settings.show()
+        self.hear_box.show()
         self._meters.start()
 
         def back(_r=0):
-            if home.indexOf(self.settings) >= 0:
+            if home.indexOf(self.settings) >= 0 and home.indexOf(self.hear_box) >= 0:
                 return   # (back already)
+            self._drop_record()
+            if hasattr(self.engine, "stop"):
+                self.engine.stop(PLAY_ID)
             if not self.isVisible():
                 self._meters.stop()
             self._borrowed(False, margins)
-            home.insertWidget(at, self.settings)
+            if home.indexOf(self.settings) < 0:
+                home.insertWidget(at, self.settings)
+            if home.indexOf(self.hear_box) < 0:
+                home.insertWidget(at_hear, self.hear_box)
             self.settings.setVisible(self.b_cog.isChecked())
         card.finished.connect(back)
         self._back = back
@@ -556,6 +570,23 @@ class CleanMicPanel(QWidget):
             return
         self._say(_("Cleaning it…"))
         self._clean_test(raw, rate)
+
+    def _drop_record(self):
+        """A recording still running thrown away (Mic settings shut mid-way): the test
+        as it was before it."""
+        self._rec_timer.stop()
+        self._count.stop()
+        if self._take is None:
+            return
+        self._take = None
+        self.engine.stop_mic_take()
+        icons.set_icon(self.b_rec, "mic", size=16)
+        if self._test is not None:
+            self.b_rec.setText(_("Record again"))
+            self._say(_("Only you hear these, in your headphones."))
+        else:
+            self.b_rec.setText(_("Record 5 seconds"))
+            self._say(_("Talk with your usual noise around, then play both."))
 
     def _clean_test(self, raw: np.ndarray, rate: int):
         strength, opts = self.s["strength"], cleanmic.options(self.s)
