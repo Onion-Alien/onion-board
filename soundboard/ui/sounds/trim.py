@@ -123,7 +123,7 @@ class Waveform(QWidget):
         self.selection: tuple[float, float] | None = None
         self._anchor = 0.0
         self._hover: int | None = None        # the splice under the pointer
-        self._gap_hover: int | None = None    # cut out: the gap after splice i under it
+        self._gap_hover: int | None = None    # a grey part under it (_gap_at's key)
         self._click: int | None = None        # a press in that gap: a click puts it back
         self.setMinimumHeight(70)
         self.setCursor(Qt.CursorShape.SizeHorCursor)
@@ -260,23 +260,70 @@ class Waveform(QWidget):
             return False
         return all(a[1] <= b[0] for a, b in zip(self.splices, self.splices[1:]))
 
-    def _gap_at(self, t: float) -> int | None:
-        """Cut out: i when `t` is in the gap between splice i and the next one."""
-        if not self.cut_view():
+    GAP_START, GAP_END = -1, -2   # _gap_at: the grey part before / after what plays
+
+    def _puts_back(self) -> bool:
+        """Every grey part can be put back with a click: the cuts (joined, plain), or
+        the plain trim's ends while no splices are marked over them."""
+        return self.cut_view() or (not self.joined and not self.splices)
+
+    def _gap_span(self, g: int) -> tuple[float, float] | None:
+        """Where grey part `g` (_gap_at's key) is, in seconds; None if there's none."""
+        if not self._puts_back():
             return None
-        return next((i for i in range(len(self.splices) - 1)
-                     if self.splices[i][1] < t < self.splices[i + 1][0]), None)
+        lo, hi = self._ends()
+        if g == self.GAP_START:
+            span = (0.0, lo)
+        elif g == self.GAP_END:
+            span = (hi, self.length)
+        elif self.joined and 0 <= g < len(self.splices) - 1:
+            span = (self.splices[g][1], self.splices[g + 1][0])
+        else:
+            return None
+        return span if span[1] - span[0] >= 0.005 else None
+
+    def _gap_at(self, t: float) -> int | None:
+        """The grey part `t` is in: i for the cut between splice i and the next one,
+        GAP_START / GAP_END for what's cut off before or after (a cut at the very start
+        or end is a cut like any other: it's put back the same way)."""
+        if not self._puts_back():
+            return None
+        keys = [self.GAP_START, self.GAP_END]
+        if self.joined:
+            keys += range(len(self.splices) - 1)
+        for g in keys:
+            span = self._gap_span(g)
+            if span is not None and span[0] < t < span[1]:
+                return g
+        return None
 
     def rejoin(self, i: int):
-        """The gap after splice i put back: it and the next one play as one again. Back
-        to one part, the sound is plainly trimmed again (its start and end handles)."""
-        if not 0 <= i < len(self.splices) - 1:
+        """Grey part `i` (_gap_at's key) put back: the cut between splice i and the next
+        (they play as one again), or the part cut off before or after. Back to one
+        part, the sound is plainly trimmed again (its start and end handles)."""
+        if self._gap_span(i) is None:
             return
-        a, b = self.splices[i][0], self.splices[i + 1][1]
-        self.splices[i:i + 2] = [[a, b]]
-        keep = {k: v for k, v in self.parts[i].items()
-                if k not in self.FADE_KEYS or k == "volume"}
-        self.parts[i:i + 2] = [keep]
+        if i in (self.GAP_START, self.GAP_END) and not self.joined:
+            if i == self.GAP_START:
+                self.start = 0.0
+            else:
+                self.end = self.length
+            self._gap_hover = self._hover = None
+            self.update()
+            self.moved.emit(self.start, self.end)
+            return
+        if i == self.GAP_START:
+            a, b = 0.0, self.splices[0][1]
+            self.splices[0][0] = 0.0
+        elif i == self.GAP_END:
+            a, b = self.splices[-1][0], self.length
+            self.splices[-1][1] = self.length
+        else:
+            a, b = self.splices[i][0], self.splices[i + 1][1]
+            self.splices[i:i + 2] = [[a, b]]
+            keep = {k: v for k, v in self.parts[i].items()
+                    if k not in self.FADE_KEYS or k == "volume"}
+            self.parts[i:i + 2] = [keep]
         self._gap_hover = self._hover = None
         if len(self.splices) == 1 and not self.has_own(0):
             self.start, self.end = a, b
@@ -300,6 +347,21 @@ class Waveform(QWidget):
         self.spliced.emit()
         if self.selected is not None:   # (Undo: the same one if it's still there)
             self.pick(self.selected if self.selected < len(self.splices) else None, True)
+
+    def put_all_back(self):
+        """Keep all: the whole sound plays again. Plain cuts go with it (they're only
+        the sound with parts taken out); splices with settings of their own stay
+        marked, just no longer joined."""
+        if self.cut_view() or (not self.joined and not any(self.parts) and not self.big):
+            self.splices, self.parts = [], []
+        self.joined = False
+        self.start, self.end = 0.0, self.length
+        self._hover = self._gap_hover = None
+        if self.selected is not None:
+            self.pick(None, True)
+        self.clear_range()
+        self.update()
+        self.spliced.emit()
 
     def remove_splice(self, i: int):
         if 0 <= i < len(self.splices):
@@ -795,6 +857,7 @@ class Waveform(QWidget):
                 return
             self.pick(self._splice_at(self._anchor))
             if self.selected is None and len(self.splices) < soundfx.MAX_SPLICES:
+                self._click = self._gap_at(self._anchor)
                 self._drag = "range"
                 self._set_hover(None, None)
         else:
@@ -918,7 +981,8 @@ class Waveform(QWidget):
         gap = None if self._drag or self._grab or self.selection is not None or \
             self._in_ruler(y) else self._gap_at(self._t(x))
         if gap is not None and (self._splice_edge(x) is not None or self._near_play(x)
-                                or (not self.big and self._outer_edge(x) is not None)):
+                                or any(abs(x - self._x(t)) <= HANDLE_PX
+                                       for t in self._ends())):
             gap = None
         self._set_gap_hover(gap, e.globalPosition().toPoint())
         if gap is not None:
@@ -1237,11 +1301,11 @@ class Waveform(QWidget):
 
     def _paint_put_back(self, p: QPainter, r: QRectF):
         """The gap under the pointer: lit, with "Put back" on it when that fits."""
-        i = self._gap_hover
-        if i is None or not i < len(self.splices) - 1:
+        span = None if self._gap_hover is None else self._gap_span(self._gap_hover)
+        if span is None:
             return
         T = theme.T
-        xa, xb = self._x(self.splices[i][1]), self._x(self.splices[i + 1][0])
+        xa, xb = self._x(span[0]), self._x(span[1])
         xa, xb = max(xa, r.left() + 1), min(xb, r.right() - 1)
         if xb <= xa:
             return
@@ -1612,9 +1676,8 @@ class TrimPanel(QWidget):
         self.wave.remove_splice(i)
 
     def _keep_all(self):
-        self.wave.joined = False
-        self.set_values(0.0, 0.0)
-        self._from_splices()
+        self.wave.put_all_back()   # (says spliced: _from_splices)
+        self._sync_boxes()
 
     def _from_splices(self):
         self._sync_boxes()

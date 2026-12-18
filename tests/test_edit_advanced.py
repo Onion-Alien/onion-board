@@ -449,17 +449,19 @@ def test_live_controls_and_edit_sound_build_the_same_panel(window):  # noqa: F81
 
 def test_joined_splices_show_in_the_summary(window):  # noqa: F811
     """Splices played back to back are on the sound too: a chip, whose × plays it whole
-    again and keeps them marked."""
+    again. Plain cuts go; splices with settings of their own stay marked."""
     m = window.meta("s0")
-    m.fx = {"splices": [[0.0, 0.05], [0.05, 0.1]], "joined": True}   # (0.05 s at least)
-    d = EditDialog(m, window.hotkeys, lambda *a: None, window)
-    d.show()
-    chips = {b.text().rsplit("  ", 1)[0]: b for b in d.summary.chips}
-    assert "Splices 2" in chips
-    chips["Splices 2"].click()
-    f = d.effects.fx()
-    assert not f.get("joined") and len(f["splices"]) == 2
-    d.close()
+    for parts, kept in (([], 0), ([{"speed": 1.5}, {}], 2)):
+        m.fx = {"splices": [[0.0, 0.05], [0.05, 0.1]], "joined": True,   # (0.05 s at least)
+                "parts": parts}
+        d = EditDialog(m, window.hotkeys, lambda *a: None, window)
+        d.show()
+        chips = {b.text().rsplit("  ", 1)[0]: b for b in d.summary.chips}
+        assert "Splices 2" in chips
+        chips["Splices 2"].click()
+        f = d.effects.fx()
+        assert not f.get("joined") and len(f.get("splices") or []) == kept
+        d.close()
 
 
 def test_edit_sound_is_laid_out_before_its_first_paint(window):  # noqa: F811
