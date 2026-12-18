@@ -17,9 +17,16 @@ def test_fault_is_one_safe_word(tmp_path):
             (tmp_path / "gone.dll", FileNotFoundError("Could not find module"), "missing"),
             (there, FileNotFoundError("(or one of its dependencies)"), "err-126"),
             (there, blocked, "err-4551"),
-            (there, OSError("it's version 1, this app needs 7"), "wrong-version"),
-            (there, AttributeError("function 'ob_fir' not found"), "wrong-version")):
+            (there, OSError("it's version 1, this app needs 7"), "abi-1"),
+            (there, OSError("its settings block doesn't match this app's"), "settings-size"),
+            (there, AttributeError("function 'ob_vc_bank' not found"), "no-ob-vc-bank"),
+            (there, AttributeError("something else"), "no-function"),
+            (there, OSError("exception: access violation reading 0x0000000000000010"),
+             "crash-access-violation"),
+            (there, OSError("exception code 0xc000001d"), "crash-0xc000001d"),
+            (there, OSError("who knows"), "other")):
         assert nativedsp.fault(path, ex) == word and usage._DETAIL.fullmatch(word)
+        assert "_" not in word   # the count server keeps letters, digits and - . / : only
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' error numbers")
