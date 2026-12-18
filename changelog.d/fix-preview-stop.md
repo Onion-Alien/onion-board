@@ -1,0 +1,1 @@
+- Stop on a search result now ends the private preview even after you add the sound.

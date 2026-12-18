@@ -178,13 +178,14 @@ class SearchControl(Controller):
         """A result card's Preview: its audio to your headphones only (a pad already
         made from it previews as a pad does)."""
         mw = self.mw
-        pad = self._pad_for_link(r.url)
-        if pad is not None:
-            mw.playctl.preview_pad(pad, stop=mw.playctl.previewing_pad(pad))
-            return
+        # Add can create a pad while the original link preview is still playing.
         if r.url == mw.linkbar.previewing and mw.engine.state(LINK_PREVIEW_ID) is not None:
             mw.linkbar.stop_preview()   # pressed again while it plays: Stop listening
             mw.ytresults.show_preview("")
+            return
+        pad = self._pad_for_link(r.url)
+        if pad is not None:
+            mw.playctl.preview_pad(pad, stop=mw.playctl.previewing_pad(pad))
             return
         mw.linkbar.open(r.url, r.title, r.seconds)
         mw.ytresults.mark(r.url, "preview")
