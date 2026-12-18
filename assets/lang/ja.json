@@ -5894,5 +5894,8 @@
   "New sound's name": "新しいサウンドの名前",
   "Order": "順番",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "順番に続けて再生される、1つの新しいサウンドになります。選んだサウンドはそのまま残ります。",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "合計で2時間を超えています。数を減らすか、短いサウンドを選んでください。"
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "合計で2時間を超えています。数を減らすか、短いサウンドを選んでください。",
+  "Cut out": "部分を削除",
+  "Drag across the waveform to select a part to cut out.": "波形をドラッグして削除する部分を選択します。",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "選択した部分を音から取り除きます。前後がそのままつながって再生されます"
 }

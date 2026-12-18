@@ -5894,5 +5894,8 @@
   "New sound's name": "새 사운드 이름",
   "Order": "순서",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "새 사운드 하나로 차례대로 이어서 재생됩니다. 고른 사운드는 그대로 남습니다.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "합치면 2시간이 넘습니다. 더 적거나 짧은 사운드를 고르세요."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "합치면 2시간이 넘습니다. 더 적거나 짧은 사운드를 고르세요.",
+  "Cut out": "부분 삭제",
+  "Drag across the waveform to select a part to cut out.": "파형을 드래그하여 삭제할 부분을 선택하세요.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "선택한 부분을 소리에서 빼요. 앞뒤가 바로 이어서 재생돼요"
 }

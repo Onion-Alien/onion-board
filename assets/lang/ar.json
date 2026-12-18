@@ -6479,5 +6479,8 @@
   "New sound's name": "اسم الصوت الجديد",
   "Order": "الترتيب",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "تُشغَّل واحدًا تلو الآخر كصوت جديد واحد. الأصوات التي تختارها تبقى كما هي.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "مدتها معًا أكثر من ساعتين. اختر أصواتًا أقل أو أقصر."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "مدتها معًا أكثر من ساعتين. اختر أصواتًا أقل أو أقصر.",
+  "Cut out": "احذف الجزء",
+  "Drag across the waveform to select a part to cut out.": "اسحب عبر الموجة لتحديد جزء لحذفه.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "احذف الجزء المحدد من الصوت: يكمل التشغيل مباشرة من جانبه إلى الجانب الآخر"
 }

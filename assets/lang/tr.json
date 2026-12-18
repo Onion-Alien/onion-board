@@ -6011,5 +6011,8 @@
   "New sound's name": "Yeni sesin adı",
   "Order": "Sıra",
   "They play one after another as one new sound. The sounds you pick stay as they are.": "Tek bir yeni ses olarak art arda çalarlar. Seçtiğiniz sesler olduğu gibi kalır.",
-  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Toplamda 2 saatten uzunlar. Daha az ya da daha kısa ses seçin."
+  "Together they're over 2 hours long. Pick fewer or shorter sounds.": "Toplamda 2 saatten uzunlar. Daha az ya da daha kısa ses seçin.",
+  "Cut out": "Bölümü çıkar",
+  "Drag across the waveform to select a part to cut out.": "Çıkarılacak bölümü seçmek için dalga biçimi üzerinde sürükle.",
+  "Take the selected part out of the sound: it plays straight on from one side of it to the other": "Seçili bölümü sesten çıkarır: ses bir yanından öbür yanına doğrudan devam eder"
 }
