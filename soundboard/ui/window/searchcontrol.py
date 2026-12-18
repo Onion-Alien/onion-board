@@ -29,6 +29,7 @@ class SearchControl(Controller):
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
+        self._preview_pad: str | None = None
         self._link_meta: SoundMeta | None = None   # the link bar's Play once
         self._link_url = ""                        # ...and the page it came from
 
@@ -185,7 +186,9 @@ class SearchControl(Controller):
             return
         pad = self._pad_for_link(r.url)
         if pad is not None:
-            mw.playctl.preview_pad(pad, stop=mw.playctl.previewing_pad(pad))
+            stop = mw.playctl.previewing_pad(pad)
+            mw.playctl.preview_pad(pad, stop=stop)
+            self._preview_pad = None if stop else pad
             return
         mw.linkbar.open(r.url, r.title, r.seconds)
         mw.ytresults.mark(r.url, "preview")
@@ -237,6 +240,10 @@ class SearchControl(Controller):
         search still in it left a board of only the pads matching "cat meow" (often
         none, with nothing saying why). Something else typed in it since stays."""
         mw = self.mw
+        mw.linkbar.cancel_previews()
+        if self._preview_pad is not None:
+            mw.playctl.preview_pad(self._preview_pad, stop=True)
+            self._preview_pad = None
         mw.fitctl._results_open = False
         mw.fitctl._sync_cat_bar()
         query = " ".join(mw.ytresults.query.split())
