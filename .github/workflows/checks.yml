@@ -147,10 +147,11 @@ jobs:
           fi
           tests=$(python scripts/pick_tests.py "$base" | tr '\n' ' ')
           # the test jobs: a long run split in up to six (about the same length each).
-          # main's run after a merge in three: nobody waits for it, and every job it
-          # holds is a Windows machine the PRs' runs queue for (20 jobs at once in all)
+          # main's run after a merge in four: nobody waits for it, and every job it
+          # holds is a Windows machine the PRs' runs queue for (20 jobs at once in all).
+          # (In three, two jobs took 18 of their 20 minutes and a slow machine timed out.)
           shards=
-          if [ "$EVENT" = push ]; then shards=--shards=3; fi
+          if [ "$EVENT" = push ]; then shards=--shards=4; fi
           matrix=$(python scripts/pick_tests.py "$base" --matrix $shards $quick)
           echo "tests=$tests" >> "$GITHUB_OUTPUT"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
