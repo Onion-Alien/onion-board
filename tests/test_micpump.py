@@ -365,8 +365,10 @@ def test_while_python_inserts_the_pump_leaves_the_levelling_to_it(nat, ring):
     ins.close()
     nat.mic_stop()
     nat.mic_level(None)
-    y = sent(ring)[10 * B:25 * B]
-    assert 0.009 < np.abs(y).max() < 0.011   # Python's version as it is: not lifted
+    y = np.abs(sent(ring)[10 * B:25 * B]).max()
+    # Python's version as it is: not lifted (nor is the plain mic, which fills in for a
+    # block Python was late with on a busy PC)
+    assert 0.009 < y < (0.021 if nat.mic_stats()["late"] else 0.011)
 
 
 def test_you_hear_yourself_from_the_pump_until_it_howls(nat, ring):
