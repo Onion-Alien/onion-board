@@ -184,7 +184,7 @@ def test_a_switched_off_site_is_refused_and_the_others_still_search(mode, sites,
 
 
 def test_setup_downloads_off_never_starts_the_cable_installer(monkeypatch):
-    from soundboard.ui.setup import setupwizard
+    from soundboard.features.setup import setupwizard
     net.configure_features(["setup_downloads"])
     monkeypatch.setattr(setupwizard.subprocess, "Popen", lambda *a, **k: pytest.fail("ran"))
     told = []
@@ -284,7 +284,7 @@ def test_qt_in_direct_mode_goes_nowhere_while_its_feature_is_off(feature, qapp, 
 
 
 def play(qapp, u, timeout=15):
-    from soundboard.online.radio import RadioPlayer, Station
+    from soundboard.features.radio.radio import RadioPlayer, Station
     p = RadioPlayer()
     chunks, errors = [], []
     p.audio.connect(chunks.append)
@@ -360,7 +360,7 @@ def test_a_station_redirecting_to_this_pc_is_refused(mode, qapp, sites, socks, l
 
 
 def test_the_radio_directory_asks_nobody_while_off(qapp, sites, tmp_path):
-    from soundboard.online.radio import RadioDirectory
+    from soundboard.features.radio.radio import RadioDirectory
     net.configure_features(["radio"])
     d = RadioDirectory(tmp_path, bases=(f"http://radio.test:{sites.port}",))
     failed = []

@@ -540,7 +540,7 @@ def test_ytdlp_goes_through_tor(tor_socks, monkeypatch, app_dir):
 
 
 def test_qt_goes_through_tor(qapp, tor_socks, tmp_path):
-    from soundboard.online.radio import RadioDirectory
+    from soundboard.features.radio.radio import RadioDirectory
     from test_radio import api_station
     sites, p = tor_socks
     sites.routes["/json/stations/search"] = (json.dumps([api_station(1)]).encode(),

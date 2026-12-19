@@ -181,7 +181,7 @@ def test_starting_up_shows_no_widget_as_its_own_window(qapp, app_dir, monkeypatc
 
 def test_the_setup_guide_shows_no_widget_as_its_own_window(qapp, app_dir, monkeypatch):
     # every step of a new user's guide, there and back, the first time each is shown
-    from soundboard.ui.setup.setupwizard import SetupWizard
+    from soundboard.features.setup.setupwizard import SetupWizard
     for name in ("set_main_device", "set_mon_device", "set_mic_device"):
         monkeypatch.setattr(engine.Engine, name, lambda self, n, _k=name: None)
     monkeypatch.setattr(winkeys.Hotkeys, "register", lambda self, m: None)

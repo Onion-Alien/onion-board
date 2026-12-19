@@ -17,7 +17,8 @@ from soundboard.sounds.library import Config
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.kit import busy
 from soundboard.ui.bun.bunnywidget import BunnyWidget
-from soundboard.ui.setup import cablestep, lookstep, setupwizard, steamguide, testtune, wizardkit
+from soundboard.features.setup import (cablestep, lookstep, setupwizard, steamguide, testtune,
+                                       wizardkit)
 
 INS = ["Headset Mic (USB)", "Desk Mic", "CABLE Output (VB-Audio Virtual Cable)"]
 OUTS = ["Headphones (USB)", "Speakers", "CABLE Input (VB-Audio Virtual Cable)"]
@@ -1202,7 +1203,7 @@ def test_tiles_are_as_tall_as_their_names_need(mic_wizard, qapp):
 def _device_step(qapp, monkeypatch, title=None):
     """A new user's guide built on step 1, shown (sizes are real), its test sound's
     button saying `title` when given. Returns (window, wizard)."""
-    from soundboard.ui.setup import devicestep
+    from soundboard.features.setup import devicestep
     monkeypatch.setattr(Config, "first_start", FIRST_START)
     if title is not None:
         monkeypatch.setattr(devicestep, "_test_title", lambda: title)
@@ -1233,7 +1234,7 @@ def test_test_sound_button_lines_up_with_the_tiles(qapp, app_dir, devices, monke
     its words fit in the two free tiles' room, else under them on the first tile's edge.
     Its words are set here: with the real "Play a test sound", which way it goes depends
     on the fonts the PC has (Windows' fit, a test runner's without them don't)."""
-    from soundboard.ui.setup.wizardkit import TILE_GAP, TILE_W
+    from soundboard.features.setup.wizardkit import TILE_GAP, TILE_W
     w, wiz = _device_step(qapp, monkeypatch, title)
     try:
         def left(wd):
@@ -1653,7 +1654,7 @@ def test_set_up_discord_finishes_into_bun_setting_it_up(mic_wizard, monkeypatch)
     """Ticked, Finish hands over to Bun setting Discord up (the same as every Discord
     button: chatguide.set_up_discord); unticked, it just finishes."""
     from soundboard.mic import directmic
-    from soundboard.ui.setup import chatguide
+    from soundboard.features.setup import chatguide
     monkeypatch.setattr(directmic, "status", lambda name=None: "ready")
     started = []
     monkeypatch.setattr(chatguide, "set_up_discord", lambda mw, *a, **k: started.append(mw))
@@ -1673,7 +1674,7 @@ def test_set_up_discord_finishes_into_bun_setting_it_up(mic_wizard, monkeypatch)
 
 
 def test_no_discord_just_finishes(mic_wizard, monkeypatch):
-    from soundboard.ui.setup import chatguide
+    from soundboard.features.setup import chatguide
     opened = []
     monkeypatch.setattr(chatguide, "set_up_discord", lambda *a, **k: opened.append(1))
     w, wiz = mic_wizard
@@ -1821,7 +1822,7 @@ def test_finish_turns_on_windows_startup_when_ticked(mic_wizard, monkeypatch):
 
 
 def test_the_first_launch_backdrop(qapp, app_dir, devices):
-    from soundboard.ui.setup.setupbackdrop import Backdrop
+    from soundboard.features.setup.setupbackdrop import Backdrop
     w = main.MainWindow()
     try:
         w.cfg.use_mode = ""   # the very first launch
@@ -1976,7 +1977,7 @@ def test_a_failed_mic_test_offers_a_report(wizard, monkeypatch):
     mic, the mode and a short code, never the error's own text."""
     from urllib.parse import parse_qs, urlsplit
     from soundboard.ui.kit import failreport
-    from soundboard.ui.setup import devicestep
+    from soundboard.features.setup import devicestep
     w, wiz = wizard
     rep = wiz.mic_report
     wiz._tick()
@@ -2037,7 +2038,7 @@ def test_a_step_asks_for_its_height_without_the_scroll_bar(qapp):
     """With its bar showing, the page's right margin is narrower: asked at that margin,
     the words wrap less and the step came out a few px short, so the bar never went."""
     from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
-    from soundboard.ui.setup.wizardparts import _StepScroll
+    from soundboard.features.setup.wizardparts import _StepScroll
     page = QWidget()
     lay = QVBoxLayout(page)
     words = QLabel("Others hear your voice, but not your sounds. " * 12)

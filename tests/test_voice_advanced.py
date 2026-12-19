@@ -416,7 +416,7 @@ def test_removing_a_chip_keeps_advanced_on_the_layer_it_showed(fx, qapp):
 
 
 def test_the_mic_test_sound_is_made_once():
-    from soundboard.ui.setup import testtune
+    from soundboard.features.setup import testtune
     one, two = testtune.test_tune(), testtune.test_tune()
     assert one is not two and np.array_equal(one, two)   # a copy each time
     assert testtune._made.cache_info().misses <= 1

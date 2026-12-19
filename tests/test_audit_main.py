@@ -14,7 +14,7 @@ from soundboard.audio.engine import SR
 from soundboard.core import autostart
 from soundboard.sounds import library
 from soundboard.online import net
-from soundboard.ui.setup import chatguide
+from soundboard.features.setup import chatguide
 from soundboard.ui.window import responsive
 from soundboard.ui.window import importcontrol, playbackcontrol
 from soundboard.ui.sounds.dialogs import EditDialog

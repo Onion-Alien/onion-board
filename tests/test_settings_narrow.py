@@ -126,7 +126,7 @@ def test_a_wrapping_label_measures_itself_in_its_styled_font(qapp):
 
 
 def test_a_mics_pills_go_under_its_name_when_narrow(qapp):
-    from soundboard.ui.setup.audiorecovery import MicRow
+    from soundboard.features.setup.audiorecovery import MicRow
     card = QWidget()
     card.confirm = lambda *a: None
     row = MicRow(card, {"name": "Microphone (a long device name, a long device name)",

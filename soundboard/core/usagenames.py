@@ -50,7 +50,7 @@ OWN_VOICE = "own"
 PHONE_PARTS = ("pads", "queue", "replay", "sound", "voice", "radio", "apps", "setups", "hotkeys")
 # the Voice tab's tabs (ui/voice/voicepanel.py VoicePanel._section keys)
 VOICE_TABS = ("fx", "ai", "speak", "mixes")
-# The Mic effect card's actions (ui/setup/audiorecovery.py; "cleanup-none" counts as cleanup)
+# The Mic effect card's actions (features/setup/audiorecovery.py; "cleanup-none" counts as cleanup)
 RECOVERY = ("install", "repair", "update", "reinstall", "cleanup", "remove")
 # why one of them failed: an install's reason (MIC_FAILS), or leftovers still there after
 # a clean-up, the effect still on after a remove, an install the status didn't confirm,
@@ -93,7 +93,7 @@ DL_FAILS = ("private", "age", "bot", "members", "region", "gone", "no-formats", 
 # (statuscontrol._no_load_why): sent elsewhere since, Windows took it off, not on the
 # mic, the board's sending into it not open, or open but the effect never ran
 MIC_NO_LOAD = ("off-route", "wiped", "not-on", "no-stream", "not-running")
-# how the setup guide's mic test went when its step was left (ui/setup/setupwizard.py):
+# how the setup guide's mic test went when its step was left (features/setup/setupwizard.py):
 # the level bar heard them, the mic opened but stayed quiet, it wouldn't open, there was
 # no mic, or not heard while Windows' privacy settings keep apps off the mic
 # (micstate.windows_blocks_mic)

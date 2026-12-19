@@ -14,7 +14,7 @@ from soundboard.audio import engine
 from soundboard.control import winkeys
 from soundboard.core import usage
 from soundboard.sounds.library import SR, Config, SoundMeta
-from soundboard.ui.radio.radiopanel import RadioTab
+from soundboard.features.radio.radiopanel import RadioTab
 from soundboard.ui.store.storetab import StoreTab
 from soundboard.ui.window import fitcontrol, settingscontrol, taboff
 from soundboard.ui.window import mainwindow as main

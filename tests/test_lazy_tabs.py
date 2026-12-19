@@ -150,7 +150,7 @@ def test_circle_shows_a_moment_even_when_the_tab_is_quick(window):  # noqa: F811
 def test_radio_waits_behind_its_circle_till_ready(window, monkeypatch):  # noqa: F811
     """Radio's stations and map are fetched and drawn behind its circle (RadioTab.prepare):
     it comes on whole, not as an empty tab the map pops into seconds later."""
-    from soundboard.ui.radio.radiopanel import RadioTab
+    from soundboard.features.radio.radiopanel import RadioTab
     from soundboard.ui.kit.steps import WAITING
     w = window
     w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "radio"])
@@ -175,7 +175,7 @@ def test_radio_waits_behind_its_circle_till_ready(window, monkeypatch):  # noqa:
 def test_load_tab_while_radio_waits_puts_it_in_as_it_is(window, monkeypatch):  # noqa: F811
     """Wanted at once (a phone's ask, a link) while Radio waits on its stations: it's put
     in now, as it is, not after the wait (nor stuck in it)."""
-    from soundboard.ui.radio.radiopanel import RadioTab
+    from soundboard.features.radio.radiopanel import RadioTab
     from soundboard.ui.kit.steps import WAITING
     w = window
     w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "radio"])

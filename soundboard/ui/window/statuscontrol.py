@@ -177,7 +177,7 @@ class StatusControl(Controller):
         return "no-stream" if self.mw.engine.main_stream is None else "not-running"
 
     def _update_flow(self):
-        from soundboard.ui.setup import audiorecovery
+        from soundboard.features.setup import audiorecovery
         mw = self.mw
         e = mw.engine
         vm = self.virtual_mic
@@ -394,7 +394,7 @@ class StatusControl(Controller):
             if look != mw._install_icon:
                 mw._install_icon = look
                 if look[0] == "shield":
-                    from soundboard.ui.setup.micupdate import _shield
+                    from soundboard.features.setup.micupdate import _shield
                     _shield(mw.btn_install)
                 else:
                     icons.set_icon(mw.btn_install, *look)
@@ -548,7 +548,7 @@ class StatusControl(Controller):
 
     def _show_route_status(self, state: str, cable_mic: bool, dev: str | None, step: str) -> str:
         """The status box off the mic route (on it: _show_mic_status). Gives its reason."""
-        from soundboard.ui.setup import audiorecovery
+        from soundboard.features.setup import audiorecovery
         mw = self.mw
         voice = bool(mw.cfg.mic_device) and mw.cfg.mic_enabled
         if mw._attaching and audiorecovery.taking_off(mw):
@@ -581,5 +581,5 @@ class StatusControl(Controller):
 
     def show_chat_guide(self, which: str):
         mw = self.mw
-        from soundboard.ui.setup.chatguide import show_guide
+        from soundboard.features.setup.chatguide import show_guide
         show_guide(which, mw, mw, self.virtual_mic or "CABLE Output")

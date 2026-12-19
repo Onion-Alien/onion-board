@@ -260,7 +260,7 @@ def _helper_job(monkeypatch, tmp_path, pending=("discord",)) -> list:
     # the wait (its own loop) ends at once; the notification is shown in this process
     # instead of by a second one (the fake QApplication above, no event loop)
     monkeypatch.setattr(dt, "_wait", lambda app, saved, pending: 0)
-    monkeypatch.setattr(dt, "_start_notifier", dt._show_notification)
+    monkeypatch.setattr(dt, "_start_notifier", lambda app: dt.cli([dt.NOTIFY]))
     dt.job_path(tmp_path).write_text(json.dumps({"saved": {}, "pending": list(pending)}),
                                      "utf-8")
     return shown
@@ -386,7 +386,7 @@ def test_put_back_by_hand_also_does_a_half_set_discord(tmp_path):
 def test_put_back_waits_for_an_open_discord_to_close(window, monkeypatch, tmp_path):  # noqa: F811
     """Discord open: the card leaves it to the window, which puts it back once Discord's
     gone and says so."""
-    from soundboard.ui.setup.audiorecovery import RecoveryCard
+    from soundboard.features.setup.audiorecovery import RecoveryCard
     toasts = []
     monkeypatch.setattr(window, "toast", lambda text, kind="", *a, **k: toasts.append(text))
     card = RecoveryCard(window)
@@ -406,7 +406,7 @@ def test_set_up_window_puts_discord_back_too(window, monkeypatch):  # noqa: F811
     row, and its button really does it (it used to be a picture of the button)."""
     import time
     from PySide6.QtWidgets import QApplication
-    from soundboard.ui.setup.chatguide import DiscordFixed
+    from soundboard.features.setup.chatguide import DiscordFixed
     toasts, asked = [], []
     monkeypatch.setattr(window, "toast", lambda text, kind="", *a, **k: toasts.append(text))
     monkeypatch.setattr(dt, "to_restore", lambda saved: ["discord"])

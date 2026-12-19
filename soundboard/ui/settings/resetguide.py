@@ -13,7 +13,7 @@ from soundboard.core import reset, trash
 from soundboard.ui.kit import fit, icons, modalframe
 from soundboard.ui.kit.panel import hint_label, icon_label
 from soundboard.i18n import _
-from soundboard.ui.setup.wizardkit import SMALL_W, aligned, framed, indent, rich
+from soundboard.features.setup.wizardkit import SMALL_W, aligned, framed, indent, rich
 
 # (part, what it does) in the order the guide lists them
 OPTIONS = [

@@ -17,7 +17,7 @@ from soundboard.control import remote
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit import fit
 from soundboard.ui.kit.crashdialog import free_dialog as _free_dialog, rehome_crash_reports
-from soundboard.ui.setup.cardhome import give_back
+from soundboard.features.setup.cardhome import give_back
 from soundboard.ui.settings import lite
 
 if TYPE_CHECKING:

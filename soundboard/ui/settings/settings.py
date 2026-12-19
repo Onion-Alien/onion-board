@@ -736,7 +736,7 @@ class SettingsDialog(QDialog, Built):
         finally:
             self._building.discard(i)
         if old is not None:
-            from soundboard.ui.setup.cardhome import give_back
+            from soundboard.features.setup.cardhome import give_back
             give_back(old)   # (Setup's Your mic card, if it's visiting this page)
             shiboken6.delete(old)
 

@@ -350,7 +350,7 @@ def test_the_installers_box_waits_for_the_setup_guide_and_says_where_from(
         main_window, qapp, tmp_path, monkeypatch):  # noqa: F811
     """The first start opens the setup guide: the import only starts once it's closed
     (its card was stuck over the guide), and the card names the other soundboard."""
-    from soundboard.ui.setup import setupwizard
+    from soundboard.features.setup import setupwizard
     w = main_window
     monkeypatch.setenv("APPDATA", str(tmp_path))
     _board(tmp_path)
@@ -399,7 +399,7 @@ def test_the_import_card_stays_on_the_window_with_a_small_box_in_front(
     from PySide6.QtWidgets import QApplication
 
     from soundboard.ui.kit import toast
-    from soundboard.ui.setup import chatguide
+    from soundboard.features.setup import chatguide
     w = main_window
     monkeypatch.setenv("APPDATA", str(tmp_path))
     _board(tmp_path)

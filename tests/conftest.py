@@ -1039,7 +1039,7 @@ def _no_windows_speech(request, monkeypatch):
 # after the test as the app stops it when the tab goes: freed while that thread was
 # still handing it something, it crashed the test worker a few tests later (access
 # violation / abort, about 1 run in 100). (module, class, method that stops it)
-_STOP_AFTER_TEST = (("soundboard.online.radio", "RadioPlayer", "shutdown"),
+_STOP_AFTER_TEST = (("soundboard.features.radio.radio", "RadioPlayer", "shutdown"),
                     ("soundboard.features.apps.approw", "_Lister", "stop"))
 
 

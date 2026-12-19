@@ -28,7 +28,7 @@ from soundboard.core import usage
 from soundboard.mic import cableremove, destination
 from soundboard.i18n import _
 from soundboard.ui.kit import a11y, busy, icons
-from soundboard.ui.setup import alsosend
+from soundboard.features.setup import alsosend
 from soundboard.ui.window.fitcontrol import BODY_SIDE
 from soundboard.ui.kit.panel import (
     EqPanel,
@@ -39,9 +39,9 @@ from soundboard.ui.kit.panel import (
     icon_label,
     info_button,
 )
-from soundboard.ui.setup.setupshow import SetupShow
+from soundboard.features.setup.setupshow import SetupShow
 from soundboard.ui.window.sidebar import SHUT_W
-from soundboard.ui.setup import cableconfirm
+from soundboard.features.setup import cableconfirm
 from soundboard.ui.kit.failreport import FailReport
 from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.glow import Glow
@@ -268,7 +268,7 @@ class SetupPageBuild:
         bh.setSpacing(10)
         mw.mic_state_icon = QLabel()
         mw.mic_state_icon.setFixedSize(20, 20)
-        from soundboard.ui.setup.audiorecovery import explanation
+        from soundboard.features.setup.audiorecovery import explanation
         mw.btn_michange = QPushButton(_("Pick my mic"))   # no mic picked: the one thing to do
         mw.btn_michange.setObjectName("primary")
         mw.btn_michange.clicked.connect(mw.micctl._pick_mic)
@@ -363,7 +363,7 @@ class SetupPageBuild:
         nh.addWidget(mw.mic_update_text, 1)
         mw.btn_micupdate = QPushButton(_("Update now"))
         mw.btn_micupdate.setObjectName("primary")
-        from soundboard.ui.setup.micupdate import _shield
+        from soundboard.features.setup.micupdate import _shield
         _shield(mw.btn_micupdate)
         mw.btn_micupdate.clicked.connect(mw.micctl._accept_mic_update)
         nh.addWidget(mw.btn_micupdate, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -501,7 +501,7 @@ class SetupPageBuild:
             cb.activated.connect(lambda _i, cb=cb, attr=attr: mw.routectl.on_device(cb, attr))
 
         # ---- who's listening: shape the sounds for the voice chat on the other end
-        from soundboard.ui.setup.destpanel import DestPanel
+        from soundboard.features.setup.destpanel import DestPanel
         mw.dest_panel = DestPanel(mw)
         destcard, dv = card(_("Who's listening"), _("Where people hear you: a game, a voice "
                                                     "chat app, or a stream. Your sounds are "
@@ -527,21 +527,21 @@ class SetupPageBuild:
         # (the same height, so their tops and bottoms line up). All open: they fit the
         # screen, so nothing folds away. One column when narrow, in the same order
         # (your mic's home here: Settings > Audio borrows it while it's on screen)
-        from soundboard.ui.setup.cardhome import CardHome
+        from soundboard.features.setup.cardhome import CardHome
         howcard = mw.how_home = CardHome(howcard)
         mw._setup_cards = (howcard, devcard, helpcard, destcard, eqcard)
         # Onion Pocket, once it's installed: beside the EQ, in Set up your voice apps's place
         # (that goes across the whole width under them). fitctl._place_pocket
-        from soundboard.ui.setup.pocketcard import PocketCard
+        from soundboard.features.setup.pocketcard import PocketCard
         mw.pocket_card = PocketCard(mw)
         # Discord's own card, beside your mic once there's a Discord to set (fitctl.place_discord)
-        from soundboard.ui.setup.discordcard import DiscordCard
+        from soundboard.features.setup.discordcard import DiscordCard
         mw.discord_card = DiscordCard(mw)
         mw._setup_stacked = None
         mw.fitctl._place_pocket(False)
         mw.on_eq(*mw.eq.state())   # push the saved EQ into the engine
         destination.apply(mw.cfg, mw.engine)   # ...and the destination mode (Who's listening)
-        from soundboard.ui.setup.destpanel import apply_send
+        from soundboard.features.setup.destpanel import apply_send
         apply_send(mw.cfg, mw.engine)          # ...and mono / ducking
         return page
 
@@ -550,8 +550,8 @@ class SetupPageBuild:
         asks first: CleanMicPanel.ask_off), and Mic settings under its words, opening its
         settings as a pop-up card (CleanMicPanel.settings_card). Settings → Audio borrows
         Your mic with all of it. Hidden without the cleaner (chatguide.clean_mic)."""
-        from soundboard.ui.setup import chatguide
-        from soundboard.ui.setup.discordcard import DiscordCard
+        from soundboard.features.setup import chatguide
+        from soundboard.features.setup.discordcard import DiscordCard
         mw = self.mw
         clean = mw.clean_mic
         row, why, switch = DiscordCard._line(v, "mic", _("Clean mic"))

@@ -4,7 +4,7 @@ import pytest
 from PySide6.QtWidgets import QLabel
 
 from soundboard.mic import directmic as dm
-from soundboard.ui.setup import virtualmicbox
+from soundboard.features.setup import virtualmicbox
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 VIRTUAL, REAL = "Microphone (Voicemod)", "Microphone (USB Mic)"

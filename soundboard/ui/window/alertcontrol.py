@@ -158,7 +158,7 @@ class AlertControl(Controller):
         settings already have their line (Studio, Bypass)."""
         raw = self.raw_watch.culprits
         if raw and self.discord_problems():
-            from soundboard.ui.setup.chatguide import DISCORD_EXES
+            from soundboard.features.setup.chatguide import DISCORD_EXES
             raw = [a for a in raw if a.exe.lower() not in DISCORD_EXES]
         return raw
 
@@ -212,7 +212,7 @@ class AlertControl(Controller):
         mw = self.mw
         if not self.discord_found:
             return []
-        from soundboard.ui.setup.chatguide import on_headphones, raw_skips
+        from soundboard.features.setup.chatguide import on_headphones, raw_skips
         return self.discord_found[0].problems(raw_skips(mw), on_headphones(mw))
 
     def _discord_tick(self):
@@ -231,7 +231,7 @@ class AlertControl(Controller):
         def run():
             found, sig, talk, restored = [], None, {}, []
             try:
-                from soundboard.ui.setup.chatguide import DISCORD_EXES
+                from soundboard.features.setup.chatguide import DISCORD_EXES
                 names = {n for _p, n in appaudio._process_table().values()}
                 from soundboard.mic import discordtalk
                 if drop_old:   # once a run: they may hold Discord's login
@@ -365,7 +365,7 @@ class AlertControl(Controller):
             return
         if now[0].startswith("discord"):
             # Bun sets it (the same as every Discord button), then the bar re-checks
-            from soundboard.ui.setup.chatguide import set_up_discord
+            from soundboard.features.setup.chatguide import set_up_discord
             set_up_discord(mw, then=self._show_urgent)
             return
         if now[0].startswith("board"):

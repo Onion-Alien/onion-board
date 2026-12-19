@@ -196,7 +196,7 @@ def test_a_tabs_right_click_menu_sets_its_own_key_instead_of_ctrl_number(window,
 
 
 def test_the_header_version_opens_whats_new_and_stop_all_has_its_own_icon(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.setup import whatsnew
+    from soundboard.features.setup import whatsnew
     shown = []
     monkeypatch.setattr(whatsnew.WhatsNewDialog, "exec", lambda self: shown.append(self.page))
     window.tagline.clicked.emit()

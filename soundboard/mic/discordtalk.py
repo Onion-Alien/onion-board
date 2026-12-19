@@ -51,7 +51,6 @@ NOW = "--now"        # the uninstaller: put back what it can and end (cli)
 QUIET = "--quiet"    # the installer, starting it again: no notification
 STILL_OPEN = 2       # NOW's exit code: a Discord is still open, not put back
 NOTIFY = "--notify"  # the short-lived copy of the helper that shows the notification
-NOTIFY_S = 25.0      # ...and how long it stays for it (shown 15 s, hidden at 20)
 KEY = b"_https://discord.com\x00\x01MediaEngineStore"   # Chromium: "_" origin \0 \1 name
 BLOCK = 32768        # LevelDB log block
 HEADER = 7           # crc32c (4), length (2), type (1)
@@ -64,7 +63,6 @@ OLD_COPY = re.compile(r"\d{8}-\d{6}")
 HELPER_MAX_S = 12 * 3600
 HELPER_POLL_S = 3.0
 CLOSE_WAIT_S = 10.0   # set_up's Discord closing: how long it may take to go
-VOICE_URL = "discord://-/settings/voice"   # opens Discord's Voice settings
 EXES = dict(zip((c for c, _n in discordcfg.CLIENTS),
                 ("discord.exe", "discordptb.exe", "discordcanary.exe",
                  "discorddevelopment.exe")))
@@ -709,31 +707,6 @@ def _spawn(cmd: list[str]) -> None:
 
 # ---------------------------------------------------------------- the helper
 
-def _notify(qapp):
-    """The tray notification that Discord is still set for sounds; None if it can't."""
-    from PySide6.QtCore import QTimer
-    from PySide6.QtWidgets import QSystemTrayIcon
-
-    from soundboard.i18n import _
-    try:
-        from soundboard.ui.kit.theme import app_icon
-        tray = QSystemTrayIcon(app_icon(), parent=qapp)   # not a widget: no window
-        tray.setToolTip("Onion Board")
-        tray.messageClicked.connect(lambda: os.startfile(VOICE_URL))  # noqa: S606
-        tray.show()
-        tray.showMessage(
-            _("Discord is still set up for sounds"),
-            _("Onion Board turns its voice clean-up back on as soon as you close Discord. "
-              "To talk clearly right now, click here and turn on Noise Suppression, Echo "
-              "Cancellation and Automatic Gain Control."),
-            QSystemTrayIcon.MessageIcon.Information, 15000)
-        QTimer.singleShot(20000, tray.hide)
-        return tray
-    except Exception:  # noqa: BLE001 - no notification: still put it back
-        log.warning("no notification", exc_info=True)
-        return None
-
-
 def cli(rest: list[str]) -> int:
     """`--discord-restore`: says Discord is still set for sounds (a notification), then
     puts it back as soon as it closes. Ends when that's done, when Onion Board opens
@@ -741,7 +714,7 @@ def cli(rest: list[str]) -> int:
 
     The wait is a plain loop (_wait): no Qt, no window, a few MB for the hours it can
     sit there. The notification needs Qt, so a copy of the helper shows it
-    (`--notify`, _show_notification) and ends NOTIFY_S later.
+    (`--notify`) and ends shortly afterwards.
 
     The installer stops a waiting helper before it replaces the files, then starts it
     again with QUIET (no second notification). The uninstaller runs it with NOW: put
@@ -750,7 +723,8 @@ def cli(rest: list[str]) -> int:
     from soundboard.core.bootmark import app_dir
     app = app_dir()
     if NOTIFY in rest:   # (before the log below: that one is the waiting helper's)
-        return _show_notification(app)
+        from soundboard.features.setup.discordnotify import show_notification
+        return show_notification(app)
     logging.basicConfig(filename=str(app / "discord-restore.log"), filemode="w",
                         level=logging.INFO, format="%(asctime)s %(message)s")
     try:
@@ -774,31 +748,12 @@ def cli(rest: list[str]) -> int:
 
 
 def _start_notifier(app_dir: Path) -> None:
-    """The notification, from a copy of this helper that ends NOTIFY_S later: Qt is
+    """The notification, from a short-lived copy of this helper: Qt is
     loaded there, never in the process that waits for Discord to close."""
     try:
         _spawn(_helper_cmd(ARG, NOTIFY))
     except OSError:   # no notification: still put it back
         log.warning("couldn't start the notification", exc_info=True)
-
-
-def _show_notification(app_dir: Path) -> int:
-    """`--discord-restore --notify`: show the notification, keep it up, end."""
-    logging.basicConfig(filename=str(app_dir / "discord-notify.log"), filemode="w",
-                        level=logging.INFO, format="%(asctime)s %(message)s")
-    from soundboard import i18n
-    i18n.startup(app_dir)
-    from PySide6.QtCore import QTimer
-    from PySide6.QtWidgets import QApplication
-    qapp = QApplication(sys.argv[:1])
-    qapp.setQuitOnLastWindowClosed(False)
-    tray = _notify(qapp)
-    if tray is None:
-        return 1
-    QTimer.singleShot(int(NOTIFY_S * 1000), qapp.quit)
-    qapp.exec()
-    tray.hide()
-    return 0
 
 
 _sleep = time.sleep   # (replaced by the tests)

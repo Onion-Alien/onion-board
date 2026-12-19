@@ -53,7 +53,7 @@ def test_mic_route_with_a_restart_pending_shows_the_restart(wizard, devices):  #
     says so (it showed the other-device card, "Pick the device...", before)."""
     from test_setupwizard import _DoneProc
 
-    from soundboard.ui.setup import setupwizard
+    from soundboard.features.setup import setupwizard
     devices["cable"] = False
     w, wiz = wizard
     wiz.go(1)
@@ -67,7 +67,7 @@ def test_mic_route_with_a_restart_pending_shows_the_restart(wizard, devices):  #
 def test_mic_route_with_the_cable_there_stays_on_the_mic(wizard, devices, monkeypatch):  # noqa: F811
     """Tried the cable, it's there now, but the mic is the route: the mic's page, and
     the cable isn't opened behind its back."""
-    from soundboard.ui.setup import cablestep
+    from soundboard.features.setup import cablestep
     w, wiz = wizard
     wiz.go(1)
     w.cfg.route = "mic"

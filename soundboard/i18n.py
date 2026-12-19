@@ -29,11 +29,12 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
+from soundboard.core.assets import asset_root
+
 log = logging.getLogger(__name__)
 
 # _MEIPASS: set by PyInstaller in the frozen app
-LANG_DIR = (Path(sys._MEIPASS) / "lang" if hasattr(sys, "_MEIPASS")   # pyright: ignore[reportAttributeAccessIssue]
-            else Path(__file__).resolve().parent.parent / "assets" / "lang")
+LANG_DIR = asset_root() / "lang"
 ENGLISH = "en"
 PSEUDO = "xx"
 WINDOWS = ""     # Config.language: follow Windows' display language

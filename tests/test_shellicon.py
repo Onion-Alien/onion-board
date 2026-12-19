@@ -13,7 +13,7 @@ from soundboard.ui.kit import theme
 from soundboard.win import shellicon
 from soundboard.control import winkeys
 from soundboard.ui.window import mainwindow as main
-from soundboard.ui.setup import cablestep
+from soundboard.features.setup import cablestep
 
 
 def test_ico_has_every_size_as_a_valid_png(qapp):

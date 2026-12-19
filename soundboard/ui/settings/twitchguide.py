@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QPushButton
 from soundboard.control import remote, streamapi
 from soundboard.i18n import _
 from soundboard.ui.kit import busy, fit, icons
-from soundboard.ui.setup.wizardkit import GUIDE_W, actions, framed, rich, scrolled_steps
+from soundboard.features.setup.wizardkit import GUIDE_W, actions, framed, rich, scrolled_steps
 
 PROMPT_SOUNDS = 120     # a big library: list this many names, the AI can ask for the rest
 

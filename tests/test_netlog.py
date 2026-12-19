@@ -256,7 +256,7 @@ def test_the_view_updates_its_rows_in_place(qapp):
 def test_radio_switched_off_lists_what_it_refused(qapp, tmp_path):
     """Radio's own gates (a station, a directory lookup) refuse before any connection
     is tried: each is still listed as blocked, with the switch's message."""
-    from soundboard.online.radio import RadioDirectory, RadioPlayer, Station
+    from soundboard.features.radio.radio import RadioDirectory, RadioPlayer, Station
     net.configure_features([], offline=True)
     errors, fails = [], []
     p = RadioPlayer()

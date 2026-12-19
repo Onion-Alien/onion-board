@@ -331,11 +331,11 @@ def selftest() -> int:
     from PySide6.QtWidgets import QApplication
     _app = QApplication(sys.argv)   # kept until the checks below have run
     from soundboard.ui.window import mainwindow  # noqa: F401
-    from soundboard.ui.setup import setupwizard  # noqa: F401
+    from soundboard.features.setup import setupwizard  # noqa: F401
     from soundboard.ui.kit import crashdialog  # noqa: F401
     from soundboard.audio import engine  # noqa: F401
     from soundboard.ui.kit import theme  # noqa: F401
-    from soundboard.online import radio  # noqa: F401
+    from soundboard.features.radio import radio  # noqa: F401
     theme.app_icon()
     QMediaPlayer()   # loads the FFmpeg multimedia plugin
     from soundboard.online import jsengine  # YouTube's player challenge (build.ps1 bundles it)

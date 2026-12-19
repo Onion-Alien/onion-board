@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 
 from conftest import process_events, real_pc_timing
-from soundboard.online import radio
-from soundboard.ui.radio import flatmap
-from soundboard.ui.radio.flatmap import LAND_PART, FlatMap
+from soundboard.features.radio import radio
+from soundboard.features.radio import flatmap
+from soundboard.features.radio.flatmap import LAND_PART, FlatMap
 from enginemix import mix
 
 
@@ -386,7 +386,7 @@ def test_a_new_zoom_shows_all_at_once_never_tile_by_tile(qapp):
 
 
 def test_bun_waits_on_the_map_and_the_first_stations_fade_in(qapp):
-    from soundboard.ui.radio import flatmap
+    from soundboard.features.radio import flatmap
     m = FlatMap()
     m.resize(600, 400)
     m.show()
@@ -413,7 +413,7 @@ def test_bun_waits_on_the_map_and_the_first_stations_fade_in(qapp):
 def test_the_country_names_show_before_the_dots(qapp):
     """The names come first (even when the stations beat the land in), and the dots
     fade in after."""
-    from soundboard.ui.radio import flatmap
+    from soundboard.features.radio import flatmap
     rings, labels = outlines()
     m = FlatMap()
     m.resize(600, 400)

@@ -151,11 +151,11 @@ class AudioPage(Page):
         driver = tabs.add("driver", _("Sound driver"), "cable")
         advanced = tabs.add("advanced", _("Advanced"), "sliders")
         # Setup's Your mic card on top, the same live card (CardVisit)
-        from soundboard.ui.setup.cardhome import CardVisit
+        from soundboard.features.setup.cardhome import CardVisit
         # (Clean mic, its switch and Mic settings, are in it: setupbuild._clean_line)
         mic.addWidget(CardVisit(self.mw.how_home, margins=self.dlg.CARD_MARGINS))
         mic.addWidget(self._devices_card())
-        from soundboard.ui.setup.audiorecovery import RecoveryCard
+        from soundboard.features.setup.audiorecovery import RecoveryCard
         adv = self.dlg._advanced_only   # (Show advanced: the expert cards)
         driver.addWidget(RecoveryCard(self.mw))   # (stays: it fixes the default, mic route)
         card, cv = self._card(_("Send my mic"),
@@ -179,7 +179,7 @@ class AudioPage(Page):
                                 "out the exact voice chat by themselves; Clean sends them "
                                 "exactly as mixed; Advanced lets you pick it yourself."),
                               icon="ear")
-        from soundboard.ui.setup.destpanel import DestPanel
+        from soundboard.features.setup.destpanel import DestPanel
         dest = DestPanel(self.mw, wrap=True)
         dest.chk_gate.setText(_("Mute mic during sounds"))
         cv.addWidget(dest)
@@ -295,7 +295,7 @@ class AudioPage(Page):
             self.dlg.dev_combos.append((cb, src))
         grid.setColumnStretch(2, 1)   # the room past the boxes, not the boxes' column
         cv.addLayout(grid)
-        from soundboard.ui.setup import alsosend  # (it imports this module)
+        from soundboard.features.setup import alsosend  # (it imports this module)
         # once the grid is in the card: a row added before would be its own window
         alsosend.build(mw, grid, 1, icons_col=False)   # kept up to date by mw
         self._sync_devices()

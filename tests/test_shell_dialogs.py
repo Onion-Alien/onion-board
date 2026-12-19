@@ -9,7 +9,7 @@ from soundboard.ui.settings import settings
 from soundboard.ui.kit import theme
 from soundboard.control import winkeys
 from soundboard.ui.window import fitcontrol, settingscontrol
-from soundboard.ui.setup import cablestep, setupwizard
+from soundboard.features.setup import cablestep, setupwizard
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.window.livedot import set_tab_live
 from soundboard.ui.window.tabcontrol import TAB_INDEX
@@ -367,7 +367,7 @@ def test_popups_inside_cards_keep_the_themes_background(qapp, box):
     from PySide6.QtGui import QColor
     from PySide6.QtWidgets import QComboBox, QFrame, QMenu, QVBoxLayout
 
-    from soundboard.ui.radio.radiolist import StationList
+    from soundboard.features.radio.radiolist import StationList
     try:
         for name in theme.THEMES:
             theme.apply(qapp, name)

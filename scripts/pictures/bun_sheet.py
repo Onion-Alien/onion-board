@@ -144,7 +144,7 @@ def live(themes) -> QImage:
     real = time.monotonic
     time.monotonic = clock
     from soundboard.ui.bun import bunnywidget, scribebun
-    from soundboard.ui.setup import setupshow
+    from soundboard.features.setup import setupshow
     bunnywidget.local_hour = lambda: 3   # inside his nap hours
     app = QApplication.instance()
 

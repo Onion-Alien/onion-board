@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from PySide6.QtGui import QAction
     from PySide6.QtWidgets import QPushButton
     from soundboard.ui.kit.widgets import Meter
-    from soundboard.ui.radio.radiopanel import RadioOff, RadioTab
+    from soundboard.features.radio.radiopanel import RadioOff, RadioTab
     from soundboard.ui.window.taboff import TabLoading
     from soundboard.ui.window import sidebar
     from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
                                    QVBoxLayout, QWidget)
     from soundboard.ui.window import moretabs
     from soundboard.features.apps.appspanel import ElidedLabel
-    from soundboard.ui.setup.destpanel import DestPanel, ModeButton
+    from soundboard.features.setup.destpanel import DestPanel, ModeButton
     from soundboard.ui.window.downloadbar import DownloadBar
     from soundboard.ui.window.dropveil import DropVeil
     from soundboard.ui.window.playerbuild import CutPill
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from soundboard.ui.kit.failreport import FailReport
     from soundboard.ui.kit.playbutton import PlayButton
     from soundboard.ui.kit.topbar import TopBar
-    from soundboard.ui.setup.setupshow import SetupShow
+    from soundboard.features.setup.setupshow import SetupShow
     from soundboard.ui.window.sidebar import SideTabs
     from soundboard.ui.sounds.speedpitch import SpeedPitchButton
     from soundboard.ui.kit.widgets import (DropdownMenu, EdgeMatch, NameAndSeek, PadGrid,

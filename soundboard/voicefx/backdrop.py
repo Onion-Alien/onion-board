@@ -17,15 +17,14 @@ from __future__ import annotations
 
 import logging
 import math
-import sys
 from functools import lru_cache
-from pathlib import Path
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
 
+from soundboard.core.assets import asset_root
 from soundboard.voicefx import Param
 
 log = logging.getLogger(__name__)
@@ -37,8 +36,7 @@ SEAM_S = 1.0          # the crossfade where a loop's end runs into its start
 SHORT_SEAM_S = 0.05   # ...for a board sound: a beat's own gap isn't smeared
 MAX_SOUNDS = 4        # board sounds in one background
 LAYERS = ("rain", "wind", "engine", "crowd", "space", "fire", "window")
-AUDIO_DIR = (Path(sys._MEIPASS) / "backgrounds" if hasattr(sys, "_MEIPASS")  # pyright: ignore[reportAttributeAccessIssue]
-             else Path(__file__).resolve().parents[2] / "assets" / "backgrounds")
+AUDIO_DIR = asset_root() / "backgrounds"
 
 # the Speed and pitch pop-up's settings: like Live controls', for one sound
 TWEAKS = (Param("speed", "Speed", 0.5, 2.0, 1.0, "x", 0.05),

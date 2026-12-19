@@ -11,7 +11,6 @@ import logging
 import os
 import queue
 import re
-import sys
 import threading
 import weakref
 from pathlib import Path
@@ -21,12 +20,12 @@ from PySide6.QtGui import (QColor, QFont, QIcon, QImage, QLinearGradient, QPaint
                            QPixmap)
 from shiboken6 import isValid as qt_valid
 
+from soundboard.core.assets import asset_root
 from soundboard.ui.kit import icons
 
 log = logging.getLogger(__name__)
 
-ART_DIR = (Path(sys._MEIPASS) / "art" if hasattr(sys, "_MEIPASS")   # pyright: ignore[reportAttributeAccessIssue]
-           else Path(__file__).resolve().parents[3] / "assets" / "art")
+ART_DIR = asset_root() / "art"
 ROUND = 0.24      # corner radius, as a fraction of the side
 
 _images: dict[str, QImage | None] = {}

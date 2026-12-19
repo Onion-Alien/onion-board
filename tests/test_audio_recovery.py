@@ -8,8 +8,8 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel, QPushButton
 
 from soundboard.mic import directmic as dm
 from soundboard.ui.settings.settings import SettingsDialog
-from soundboard.ui.setup import audiorecovery
-from soundboard.ui.setup.audiorecovery import RecoveryCard
+from soundboard.features.setup import audiorecovery
+from soundboard.features.setup.audiorecovery import RecoveryCard
 from test_mainwindow import window  # noqa: F401
 
 
@@ -103,7 +103,7 @@ def test_failed_fix_counts_why(window, qapp, monkeypatch, result, state, counted
     monkeypatch.setattr(dm, 'install', lambda *a, **kw: result())
     monkeypatch.setattr(dm, 'status', lambda mic=None: state)
     monkeypatch.setattr(dm, 'unstarted_why', lambda: 'silent')
-    from soundboard.ui.setup.audiorecovery import recovery_of
+    from soundboard.features.setup.audiorecovery import recovery_of
     rec = recovery_of(window)
     assert rec.start('repair')
     wait(qapp, lambda: not rec.running)
@@ -116,7 +116,7 @@ def test_failed_fix_counts_why(window, qapp, monkeypatch, result, state, counted
 def test_recovery_failure_sends_the_affected_mics_report(window, qapp, monkeypatch,  # noqa: F811
                                                        action, targeted):
     from soundboard.online import micreport
-    from soundboard.ui.setup.audiorecovery import recovery_of
+    from soundboard.features.setup.audiorecovery import recovery_of
     sent = []
     window.cfg.mic_device = 'Current mic'
     target = {'guid': '{other}', 'name': 'Other mic', 'active': True} if targeted else None
@@ -141,7 +141,7 @@ def test_recovery_failure_sends_the_affected_mics_report(window, qapp, monkeypat
 def test_success_and_cancel_do_not_send_recovery_failure_reports(window, qapp, monkeypatch,  # noqa: F811
                                                                failure):
     from soundboard.online import micreport
-    from soundboard.ui.setup.audiorecovery import recovery_of
+    from soundboard.features.setup.audiorecovery import recovery_of
     sent = []
     window.cfg.mic_device = 'Test mic'
     monkeypatch.setattr(window.devctl, '_when_devices_free', lambda fn: None)
@@ -158,7 +158,7 @@ def test_success_and_cancel_do_not_send_recovery_failure_reports(window, qapp, m
 
 def test_crashed_fix_counts_error(window, qapp, monkeypatch):  # noqa: F811
     from soundboard.core import usage
-    from soundboard.ui.setup.audiorecovery import recovery_of
+    from soundboard.features.setup.audiorecovery import recovery_of
     sent = []
     monkeypatch.setattr(usage, 'used', sent.append)
     window.cfg.mic_device = 'Test mic'

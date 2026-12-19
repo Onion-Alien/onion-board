@@ -253,7 +253,7 @@ def test_a_card_window_is_as_tall_as_its_words(window):  # noqa: F811
 def test_a_card_window_stays_inside_a_small_window(qapp):
     """A short window: the guide is taller than the window's inside. It stays inside
     (it covered the window's title bar) and its words scroll."""
-    from soundboard.ui.setup.chatguide import GameGuide
+    from soundboard.features.setup.chatguide import GameGuide
     w = QWidget()
     w.setGeometry(0, 30, 1024, 450)
     w.show()
@@ -278,7 +278,7 @@ def test_a_card_window_stays_inside_a_small_window(qapp):
 def test_custom_modes_stays_below_the_title_bar_of_a_short_window(window):  # noqa: F811
     """520x530 inside: too tall for it, Custom modes scrolls and stays inside, below the
     window's title bar (it went to the screen's top and covered it)."""
-    from soundboard.ui.setup.destpanel import CustomDestDialog
+    from soundboard.features.setup.destpanel import CustomDestDialog
     window.setGeometry(8, 38, 520, 530)
     window.show()
     QApplication.processEvents()

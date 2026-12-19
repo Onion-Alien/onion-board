@@ -789,7 +789,7 @@ class UpdateControl(Controller):
     def show_whats_new(self):
         """The header's version, clicked: the newest release's notes, any time."""
         mw = self.mw
-        from soundboard.ui.setup import whatsnew
+        from soundboard.features.setup import whatsnew
         dlg = whatsnew.WhatsNewDialog(mw, [whatsnew.current()])
         dlg.exec()
         page = dlg.page
@@ -798,12 +798,12 @@ class UpdateControl(Controller):
             mw.setctl.open_settings(page)
 
     def whats_new(self, updated: bool = False):
-        """What's new in this version (ui/setup/whatsnew.py), if they haven't seen it: once,
+        """What's new in this version (features/setup/whatsnew.py), if they haven't seen it: once,
         as a toast whose button opens it. Waits while the window is in the tray
         or the setup guide is about to run. `updated`: the app updated itself."""
         mw = self.mw
         from soundboard import __version__
-        from soundboard.ui.setup import whatsnew
+        from soundboard.features.setup import whatsnew
         if not mw.cfg.setup_done:   # the guide comes first; this waits for next time
             return
         if not mw.isVisible():   # started with Windows, in the tray: when it's opened
@@ -829,7 +829,7 @@ class UpdateControl(Controller):
     def _open_whats_new(self, notes, updated: bool):
         """The toast's What's new button: the window, with its button to the settings."""
         mw = self.mw
-        from soundboard.ui.setup import whatsnew
+        from soundboard.features.setup import whatsnew
         dlg = whatsnew.WhatsNewDialog(mw, notes, updated)
         dlg.exec()
         page = dlg.page

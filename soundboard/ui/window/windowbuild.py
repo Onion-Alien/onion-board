@@ -130,7 +130,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         icons.set_icon(mw.btn_air, "live", "danger_text", "on_live", size=sidebar.ICON, gap=False)
         mw.set_sending(True)
         # Keep the mode controller for shared commands; its full picker lives on Setup.
-        from soundboard.ui.setup.destpanel import ModeButton
+        from soundboard.features.setup.destpanel import ModeButton
         mw.mode_btn = ModeButton(mw)
         mw.mode_btn.setParent(mw)
         mw.mode_btn.hide()

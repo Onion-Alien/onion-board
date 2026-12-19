@@ -763,7 +763,7 @@ _SHARED = ipaddress.ip_network(f"{25 * 4}.{2 ** 6}.0.0/10")
 def test_a_carriers_nat_or_a_tailnet_counts_as_the_home_network(host, home):
     """The shared address space (a carrier's NAT, Tailscale's tailnet) isn't public: a
     station, a redirect or a picture link there reached tailnet devices."""
-    from soundboard.online import radio
+    from soundboard.features.radio import radio
     assert net._local_target(host) is home
     assert radio._local_ip(ipaddress.ip_address(host)) is home
 

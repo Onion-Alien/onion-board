@@ -8,7 +8,7 @@ import pytest
 from soundboard.audio import appaudio
 from soundboard.mic import cableformat
 from soundboard.sim import chatcheck
-from soundboard.ui.setup import chatguide, steamguide
+from soundboard.features.setup import chatguide, steamguide
 from tests import test_setupwizard as _sw
 from tests.conftest import process_events
 

@@ -253,7 +253,7 @@ class RouteControl(Controller):
         # and a hidden page that changed size moved the rest of the window
         setctl = getattr(mw, "setctl", None)
         if setctl is not None and setctl.settings_open():
-            from soundboard.ui.setup.audiorecovery import RecoveryCard   # (it imports this)
+            from soundboard.features.setup.audiorecovery import RecoveryCard   # (it imports this)
             dlg = setctl._settings_dlg
             if getattr(dlg, "dev_combos", None):
                 dlg.audio._sync_devices()

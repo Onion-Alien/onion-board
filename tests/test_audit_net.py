@@ -330,7 +330,7 @@ def test_a_name_that_answers_differently_the_second_time_stays_out(monkeypatch):
 def test_a_station_that_rebinds_after_the_radio_check_is_refused(monkeypatch):
     import base64
 
-    from soundboard.online import radio
+    from soundboard.features.radio import radio
     real, answers = socket.getaddrinfo, iter(["93.184.216.34", ROUTER])
 
     def gai(host, *a, **k):

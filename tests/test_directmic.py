@@ -6937,7 +6937,7 @@ def test_two_mics_with_one_name_get_the_effect_on_the_one_picked(monkeypatch):
 
 
 def test_a_second_copys_tile_keeps_its_number():
-    from soundboard.ui.setup.wizardkit import _split_name
+    from soundboard.features.setup.wizardkit import _split_name
     assert _split_name("Microphone (HD Audio Device) #2") == ("HD Audio Device #2",
                                                               "Microphone")
     assert _split_name("Microphone (HD Audio Device)") == ("HD Audio Device", "Microphone")

@@ -226,7 +226,7 @@ def dispatch_mode(mw: MainWindow, params: dict) -> tuple[int, object]:
     destination mode, which is Advanced (or Clean, for Off). Both apply and save, and
     the Sounds tab's dropdown and the Setup tab's picker show it."""
     from soundboard.mic import destination, profiles
-    from soundboard.ui.setup import destpanel
+    from soundboard.features.setup import destpanel
     if "simple" in params:
         want = params["simple"].strip().lower()
         p = next((q for q in profiles.PROFILES if want in (q.key, q.label.lower())), None)
@@ -334,7 +334,7 @@ def dispatch_setups(mw: MainWindow, action: str, params: dict) -> tuple[int, obj
 def set_mic_gate(mw: MainWindow, on: bool):
     """Mute my mic while a sound plays: saved, on the engine, and the Who's listening
     boxes showing it."""
-    from soundboard.ui.setup import destpanel
+    from soundboard.features.setup import destpanel
     mw.cfg.mic_gate = on
     destpanel.apply_send(mw.cfg, mw.engine)
     for panel in mw.findChildren(destpanel.DestPanel):
@@ -345,7 +345,7 @@ def set_mic_gate(mw: MainWindow, on: bool):
 
 
 # --------------------------------------------------------------------------- the radio
-# The Radio tab (ui/radiopanel.RadioTab) does the work, so the PC shows what was picked.
+# The Radio tab (RadioTab) does the work, so the PC shows what was picked.
 # With Radio switched off in Settings > Privacy & security there's no radio at all.
 
 RADIO_ACTIONS = ("stations", "radio", "radio_random", "radio_star", "radio_live",
@@ -358,7 +358,7 @@ VOICE_OFF = {"error": "the Voice tab is switched off in Onion Board's Settings >
 
 
 def _radio_tab(mw: MainWindow):
-    from soundboard.ui.radio.radiopanel import RadioTab
+    from soundboard.features.radio.radiopanel import RadioTab
     r = getattr(mw, "radio", None)
     return r if isinstance(r, RadioTab) else None
 
@@ -405,7 +405,7 @@ def dispatch_radio(mw: MainWindow, action: str, params: dict) -> tuple[int, obje
             if on is None:
                 return 400, BAD_ON
             if on and not r.is_active():
-                from soundboard.online.radio import Station
+                from soundboard.features.radio.radio import Station
                 s = Station.from_saved(r.cfg.radio.get("last") or {})
                 if s is None:
                     return 404, {"error": "no station has played yet: pick one"}

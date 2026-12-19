@@ -53,7 +53,7 @@ def test_the_users_own_proxy_is_kept(monkeypatch):
 
 def test_a_link_qt_refuses_still_opens_as_written(qapp, monkeypatch):
     from soundboard.ui.kit import busy
-    from soundboard.ui.setup import chatguide
+    from soundboard.features.setup import chatguide
     url = chatguide.DISCORD_VOICE_URL
     assert not QUrl(url).isValid()   # "-" isn't a host name, and Discord wants it there
     started = _started(monkeypatch)

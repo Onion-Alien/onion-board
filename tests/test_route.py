@@ -8,7 +8,7 @@ from soundboard.audio import engine, enginedevices
 from soundboard.sounds.library import Config
 from soundboard.ui.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
-from soundboard.ui.setup import setupwizard, wizardkit
+from soundboard.features.setup import setupwizard, wizardkit
 from soundboard.ui.window.routecontrol import ROUTE_DEVICE
 from conftest import devices_done
 from test_setupwizard import devices, resume, wizard  # noqa: F401  (fake devices)
@@ -392,7 +392,7 @@ def test_also_send_to_copies_what_others_hear_into_more_devices(win, monkeypatch
 def test_also_play_on_label_goes_with_its_add_button(win, monkeypatch, devices):  # noqa: F811
     """No row and no device left to add (a PC with one output): the + hid and its
     "Also play on" label sat there alone, a label with nothing next to it."""
-    from soundboard.ui.setup.alsosend import AlsoSendRows, LABEL
+    from soundboard.features.setup.alsosend import AlsoSendRows, LABEL
     monkeypatch.setattr(engine.Engine, "set_copy_devices",
                         lambda self, names: setattr(self, "copy_names", tuple(names)))
     win.routectl.set_route("cable")
@@ -716,7 +716,7 @@ def test_the_switch_moves_settings_mic_effect_card_at_once(win, monkeypatch):
     """Settings → Audio has Your mic and the Mic effect card. Clicking the switch there
     left the card on the old route until its next look (5 s)."""
     from soundboard.mic import directmic
-    from soundboard.ui.setup.audiorecovery import RecoveryCard
+    from soundboard.features.setup.audiorecovery import RecoveryCard
     monkeypatch.setattr(directmic, "mics", lambda names: [])
     monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
     monkeypatch.setattr(win.micctl, "attach_mic", lambda *a, **k: None)

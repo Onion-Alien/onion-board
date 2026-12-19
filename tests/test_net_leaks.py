@@ -326,7 +326,7 @@ def test_ytdlp_search_goes_to_the_proxy_even_when_it_fails(socks, guard, app_dir
 # ---------------------------------------------------------------- Qt
 
 def test_radio_directory_through_the_proxy(qapp, sites, socks, tmp_path):
-    from soundboard.online.radio import RadioDirectory
+    from soundboard.features.radio.radio import RadioDirectory
     from test_radio import api_station
     sites.routes["/json/stations/search"] = (json.dumps([api_station(1)]).encode(),
                                              "application/json")
@@ -372,7 +372,7 @@ def test_search_thumbnails_through_the_proxy(qapp, sites, socks, monkeypatch):
 
 
 def play(qapp, url, timeout=20):
-    from soundboard.online.radio import RadioPlayer, Station
+    from soundboard.features.radio.radio import RadioPlayer, Station
     p = RadioPlayer()
     chunks, errors = [], []
     p.audio.connect(chunks.append)
@@ -414,7 +414,7 @@ def test_radio_fails_closed_with_a_readable_reason(qapp, sites, monkeypatch):
     dead = closed_port()
     # FFmpeg can be slow to start on a busy machine: a 3 s watchdog said "the
     # station didn't answer" before the relay knew why.
-    monkeypatch.setattr("soundboard.online.radio.CONNECT_S", 12.0)
+    monkeypatch.setattr("soundboard.features.radio.radio.CONNECT_S", 12.0)
     net.configure(net.PROXY, f"socks5h://127.0.0.1:{dead}")
     try:
         sites.routes["/stream.wav"] = (wav_bytes(), "audio/wav")
@@ -427,7 +427,7 @@ def test_radio_fails_closed_with_a_readable_reason(qapp, sites, monkeypatch):
 
 
 def test_a_stream_sent_into_the_home_network_is_refused(qapp, sites, socks, monkeypatch):
-    monkeypatch.setattr("soundboard.online.radio.CONNECT_S", 12.0)   # the refusal says why first
+    monkeypatch.setattr("soundboard.features.radio.radio.CONNECT_S", 12.0)   # wait for refusal
     p, chunks, errors = play(qapp, f"http://127.0.0.2:{sites.port}/stream.wav")
     p.stop()
     assert not chunks and errors and "home network" in errors[0]

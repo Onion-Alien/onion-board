@@ -54,7 +54,7 @@ class WindowTabs(WindowParts):
         a piece at a time: a generator that yields between pieces and returns the tab
         (TabControl.load_tab drives it a few pieces a frame)."""
         if key == "radio":
-            from soundboard.ui.radio.radiopanel import RadioTab
+            from soundboard.features.radio.radiopanel import RadioTab
             yield
             tab = RadioTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
             self._home_tab(key, tab)

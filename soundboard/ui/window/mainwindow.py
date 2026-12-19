@@ -631,7 +631,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         done (nothing behind the guide but the theme and the logo). Put up before the
         window first shows (app.py), so the app never flashes up before the guide."""
         if self._backdrop is None and not self.cfg.use_mode:
-            from soundboard.ui.setup.setupbackdrop import Backdrop
+            from soundboard.features.setup.setupbackdrop import Backdrop
             self._backdrop = Backdrop(self)
         return self._backdrop
 
@@ -640,8 +640,8 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         `resumed`: reopened by itself after the restart the virtual cable needed.
         `install_cable`: opened on the cable step, installing it (quietly, with its
         checklist)."""
-        from soundboard.ui.setup.setupbackdrop import Backdrop
-        from soundboard.ui.setup.setupwizard import SetupWizard
+        from soundboard.features.setup.setupbackdrop import Backdrop
+        from soundboard.features.setup.setupwizard import SetupWizard
         backdrop = self.setup_backdrop()
         if backdrop is None:   # opened again: the guide's a card in the window, so the
             backdrop = Backdrop(self, logo=False)   # board behind it goes plain too
