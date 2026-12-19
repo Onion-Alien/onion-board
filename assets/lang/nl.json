@@ -6018,5 +6018,14 @@
   "Put back": "Terugzetten",
   "Keep it inside the sound file": "In het geluidsbestand zelf bewaren",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aan: de info en de afbeelding van de video gaan in het geluidsbestand zelf, zodat muziekspelers en Verkenner ze tonen. Uit: de info gaat in plaats daarvan in een tekstbestand naast het geluid (Song.txt) en het geluidsbestand blijft zoals het is.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Herhalen: het nummer dat speelt begint opnieuw telkens als het afloopt, en dat geldt ook voor elk nummer dat je daarna afspeelt, tot je Herhalen uitzet"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Herhalen: het nummer dat speelt begint opnieuw telkens als het afloopt, en dat geldt ook voor elk nummer dat je daarna afspeelt, tot je Herhalen uitzet",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Een gedownload geluid bewaart zijn link en kanaal nu in het bestand, dus iedereen aan wie je het stuurt kan ze zien. Je kunt dat uitzetten in Instellingen → Data & kwaliteit.",
+  "Autoplay, and new ways to edit sounds": "Automatisch afspelen en nieuwe manieren om geluiden te bewerken",
+  "Cut and combine sounds": "Geluiden knippen en combineren",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Geluid bewerken kan een stuk uit het midden wegknippen. Klik met rechts op een geluid om het met andere te combineren.",
+  "Fewer gaps and crashes": "Minder gaten en crashes",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Laat je geluiden vanzelf spelen: in willekeurige volgorde, volgens een schema of na een gebeurtenis. Het heeft een eigen tabblad.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "De micinstellingen kunnen 5 seconden van je mic opnemen en die voor en na de wijzigingen afspelen.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Kleine mp3's krijgen geen korte stille gaten meer, en een crash van Schone mic en een vastlopend bestandsvenster zijn opgelost.",
+  "Song info goes inside the file": "Info over het nummer zit in het bestand"
 }

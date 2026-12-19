@@ -177,7 +177,12 @@ def test_the_decoder_keeps_ahead_of_where_it_plays_and_lets_go_behind(tmp_path, 
     s.done("v")
     monkeypatch.setattr(stream, "IDLE_S", 0.0)
     s._core.read_at = -1
-    s._core.tidy(time.monotonic() + 1)
+    deadline = time.monotonic() + 5   # (the decoder may still be finishing a piece)
+    while True:
+        s._core.tidy(time.monotonic() + 1)
+        if not (s._core.pieces or s._core.busy) or time.monotonic() > deadline:
+            break
+        time.sleep(0.01)
     assert not s._core.pieces and not s._core.busy   # idle: its file closed too
 
 
@@ -240,13 +245,16 @@ def ready(s, frames=None):
 def test_the_engine_plays_a_stream_exactly_like_the_array(tmp_path, loop):
     p = song(tmp_path / "s.wav", 31.0)
     s = stream.open_stream(meta_of(p))
-    ready(s)
     arr = decoded(p)
     out = {}
     for name, data in (("array", arr), ("stream", s)):
         e = engine_with("main")
+        if data is s:   # (only now: the decoder lets go of pieces nothing plays)
+            ready(s)
         v = e.play(name, data, 0.7, loop=loop, start=0.97)
         assert v is not None and v.warm is None
+        if data is s:   # (mixed faster than it plays: any let go before the press again)
+            ready(s)
         blocks = []
         for _ in range(int(2.0 * SR / 480)):   # past the end (and round, for the loop)
             buf = np.zeros((480, 2), np.float32)

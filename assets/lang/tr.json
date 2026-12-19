@@ -6018,5 +6018,14 @@
   "Put back": "Geri koy",
   "Keep it inside the sound file": "Ses dosyasının içinde tut",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Açık: bilgiler ve videonun resmi ses dosyasının içine yazılır, böylece müzik çalarlar ve Dosya Gezgini bunları gösterir. Kapalı: bilgiler bunun yerine sesin yanındaki bir metin dosyasına (Song.txt) yazılır ve ses dosyası olduğu gibi kalır.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, ondan sonra açtığın her şarkı da öyle, sen Tekrarla'yı kapatana kadar"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Tekrarla: çalan şarkı her bittiğinde baştan başlar, ondan sonra açtığın her şarkı da öyle, sen Tekrarla'yı kapatana kadar",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "İndirilen bir ses artık bağlantısını ve kanalını dosyanın içinde tutuyor, yani gönderdiğin herkes bunları görebilir. Bunu Ayarlar → Veri ve kalite bölümünden kapatabilirsin.",
+  "Autoplay, and new ways to edit sounds": "Otomatik çalma ve sesleri düzenlemenin yeni yolları",
+  "Cut and combine sounds": "Sesleri kes ve birleştir",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Sesi düzenle ortadan bir bölümü çıkarabilir. Bir sesi başkalarıyla birleştirmek için ona sağ tıkla.",
+  "Fewer gaps and crashes": "Daha az kesinti ve çökme",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Seslerin kendiliğinden çalsın: karışık, bir programa göre ya da bir olaydan sonra. Kendi sekmesi var.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikrofon ayarları mikrofonundan 5 saniye kaydedip değişikliklerden önceki ve sonraki hâlini çalabilir.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Küçük MP3'lerde artık kısa sessiz boşluklar olmuyor. Temiz mikrofon çökmesi ve donan dosya penceresi de düzeltildi.",
+  "Song info goes inside the file": "Şarkı bilgisi dosyanın içinde"
 }

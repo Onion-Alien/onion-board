@@ -6018,5 +6018,14 @@
   "Put back": "Върни",
   "Keep it inside the sound file": "Пази го в самия звуков файл",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Вкл.: информацията и картинката на видеото влизат в звуковия файл, така че музикалните плейъри и File Explorer ги показват. Изкл.: информацията отива в текстов файл до звука (Song.txt), а звуковият файл остава какъвто е.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Повтаряне: песента, която свири, започва отначало всеки път, щом свърши, и така всяка песен, която пуснеш след нея, докато не изключиш Повтаряне"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Повтаряне: песента, която свири, започва отначало всеки път, щом свърши, и така всяка песен, която пуснеш след нея, докато не изключиш Повтаряне",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Изтегленият звук вече пази връзката и канала си във файла, така че всеки, на когото го изпратиш, може да ги види. Можеш да изключиш това в Настройки → Данни и качество.",
+  "Autoplay, and new ways to edit sounds": "Автопускане и нови начини за редактиране на звуци",
+  "Cut and combine sounds": "Изрязвай и обединявай звуци",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "„Редактирай звука“ може да махне част от средата. Щракни с десен бутон върху звук, за да го обединиш с други.",
+  "Fewer gaps and crashes": "По-малко прекъсвания и сривове",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Остави звуците си да се пускат сами: разбъркано, по график или след събитие. Има си собствен раздел.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Настройките на микрофона могат да запишат 5 секунди от микрофона ти и да ги пуснат преди и след промените.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Малките MP3 файлове вече нямат кратки тихи прекъсвания, а срив в „Чист микрофон“ и замръзващ прозорец за файлове са поправени.",
+  "Song info goes inside the file": "Информацията за песента е в самия файл"
 }

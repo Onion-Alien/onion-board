@@ -6018,5 +6018,14 @@
   "Put back": "Repor",
   "Keep it inside the sound file": "Guardar dentro do ficheiro de som",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ligado: as informações e a imagem do vídeo vão para dentro do ficheiro de som, para que os leitores de música e o Explorador de Ficheiros as mostrem. Desligado: as informações vão para um ficheiro de texto ao lado do som (Song.txt), e o ficheiro de som fica como está.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Repetir: a música a tocar recomeça sempre que acaba, e cada música que puseres a seguir também, até desligares o Repetir"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Repetir: a música a tocar recomeça sempre que acaba, e cada música que puseres a seguir também, até desligares o Repetir",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Um som transferido guarda agora a ligação e o canal dentro do ficheiro, por isso qualquer pessoa a quem o envies pode vê-los. Podes desligar isso em Definições → Dados & qualidade.",
+  "Autoplay, and new ways to edit sounds": "Reprodução automática e novas formas de editar sons",
+  "Cut and combine sounds": "Corta e combina sons",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Editar som pode remover um excerto do meio. Clica com o botão direito num som para o combinar com outros.",
+  "Fewer gaps and crashes": "Menos falhas e bloqueios",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Deixa os teus sons tocarem sozinhos: por ordem aleatória, com horário marcado ou depois de um evento. Tem um separador próprio.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "As definições do microfone podem gravar 5 segundos do teu microfone e reproduzi-los antes e depois das alterações.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Os MP3 pequenos já não têm pequenos intervalos de silêncio, e foram corrigidas uma falha do Microfone limpo e uma janela de ficheiros que bloqueava.",
+  "Song info goes inside the file": "As informações da música ficam no ficheiro"
 }

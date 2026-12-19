@@ -656,8 +656,9 @@ def test_muted_rail_button_keeps_a_word_too_long_ones_give_way(window, monkeypat
     either state: the shorter "Off" then."""
     rail = window.rail.output
     fits = {"On", "Muted", "Off"}
-    room = _rail_room(rail, rail.mute)
-    monkeypatch.setattr(rail.mute, "fontMetrics", lambda: _Widths(room, fits))
+    # (the button's width when asked: it may still be laid out)
+    monkeypatch.setattr(rail.mute, "fontMetrics",
+                        lambda: _Widths(_rail_room(rail, rail.mute), fits))
     rail._words()
     assert rail.mute.text().strip() == "On"
     window.btn_air.setChecked(False)

@@ -5901,5 +5901,14 @@
   "Put back": "Đặt lại",
   "Keep it inside the sound file": "Lưu ngay trong tệp âm thanh",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Bật: thông tin và ảnh của video được lưu ngay trong tệp âm thanh, nên trình phát nhạc và File Explorer đều hiển thị. Tắt: thông tin được lưu vào một tệp văn bản cạnh âm thanh (Song.txt), còn tệp âm thanh giữ nguyên.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Lặp lại: bài đang phát sẽ phát lại mỗi khi kết thúc, và mọi bài bạn phát sau đó cũng vậy, cho đến khi bạn tắt Lặp lại"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Lặp lại: bài đang phát sẽ phát lại mỗi khi kết thúc, và mọi bài bạn phát sau đó cũng vậy, cho đến khi bạn tắt Lặp lại",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Âm thanh tải về giờ lưu liên kết và kênh ngay trong tệp, nên ai nhận được tệp từ bạn cũng xem được. Bạn có thể tắt trong Cài đặt → Chất lượng & dữ liệu.",
+  "Autoplay, and new ways to edit sounds": "Tự phát và những cách mới để sửa âm thanh",
+  "Cut and combine sounds": "Cắt và ghép âm thanh",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Sửa âm thanh có thể bỏ một đoạn ở giữa. Nhấp chuột phải vào một âm thanh để ghép với âm thanh khác.",
+  "Fewer gaps and crashes": "Ít bị ngắt quãng và văng hơn",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Để âm thanh tự phát: ngẫu nhiên, theo lịch hoặc sau một sự kiện. Tính năng này có thẻ riêng.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Cài đặt mic có thể ghi 5 giây từ mic của bạn rồi phát lại trước và sau khi thay đổi.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Tệp MP3 nhỏ không còn những khoảng lặng ngắn, đồng thời đã sửa lỗi văng của Mic sạch và cửa sổ tệp bị treo.",
+  "Song info goes inside the file": "Thông tin bài hát nằm trong tệp"
 }

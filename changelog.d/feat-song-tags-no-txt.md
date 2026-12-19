@@ -1,2 +1,0 @@
-- Songs you add from YouTube and other sites, saved as MP3, now carry the video's picture as their cover, so Explorer and music players show it.
-- Settings > Data & quality has a new switch, *Keep it inside the sound file* (on by default). Off: a download's info goes in a text file next to the song instead, like older versions did.

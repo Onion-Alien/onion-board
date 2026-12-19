@@ -1,1 +1,0 @@
-- Fixed two rare internal errors: one when a search picture finished loading after its window part was gone, and one in the output-device retry timer after a device failed to open about a thousand times in a row.

@@ -6135,5 +6135,14 @@
   "Put back": "Vrátit",
   "Keep it inside the sound file": "Uložit přímo do zvukového souboru",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Zapnuto: informace a obrázek videa se uloží přímo do zvukového souboru, takže je ukážou hudební přehrávače i Průzkumník souborů. Vypnuto: informace se uloží do textového souboru vedle zvuku (Song.txt) a zvukový soubor zůstane, jak je.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Opakovat: hrající písnička začne znovu pokaždé, když skončí, a stejně tak každá, kterou pustíš po ní, dokud nevypneš Opakovat"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Opakovat: hrající písnička začne znovu pokaždé, když skončí, a stejně tak každá, kterou pustíš po ní, dokud nevypneš Opakovat",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Stažený zvuk si teď uchovává odkaz a kanál přímo v souboru, takže je uvidí každý, komu ho pošleš. Vypnout to můžeš v Nastavení → Data & kvalita.",
+  "Autoplay, and new ways to edit sounds": "Automatické přehrávání a nové způsoby úprav zvuků",
+  "Cut and combine sounds": "Stříhej a spojuj zvuky",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Upravit zvuk umí vystřihnout část zprostřed. Klikni na zvuk pravým tlačítkem a spoj ho s dalšími.",
+  "Fewer gaps and crashes": "Méně výpadků a pádů",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Nech zvuky hrát samy: náhodně, podle plánu nebo po nějaké události. Má vlastní kartu.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Nastavení mikrofonu umí nahrát 5 sekund z tvého mikrofonu a přehrát je před změnami a po nich.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Malé MP3 už nemají krátké tiché mezery a opravili jsme pád čistého mikrofonu i zamrzající okno se soubory.",
+  "Song info goes inside the file": "Informace o skladbě jsou přímo v souboru"
 }

@@ -1,1 +1,0 @@
-- **Mic settings now includes *Hear the difference***: record a 5-second sample of your mic and play **Before** and **After** right inside the pop-up while trying presets and noise suppression levels.

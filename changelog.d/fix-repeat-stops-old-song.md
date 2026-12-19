@@ -1,1 +1,0 @@
-- Fixed: with Repeat on, clicking another song left the old one looping under it, so songs piled up and played over each other. Now the new song takes over and loops on its own.

@@ -5901,5 +5901,14 @@
   "Put back": "Kembalikan",
   "Keep it inside the sound file": "Simpan di dalam file suara",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Aktif: info dan gambar video disimpan di dalam file suara, jadi pemutar musik dan File Explorer bisa menampilkannya. Nonaktif: info disimpan di file teks di sebelah suara (Song.txt), dan file suara tetap seperti apa adanya.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, begitu juga setiap lagu yang kamu putar sesudahnya, sampai kamu mematikan Ulangi"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ulangi: lagu yang diputar mulai lagi setiap kali selesai, begitu juga setiap lagu yang kamu putar sesudahnya, sampai kamu mematikan Ulangi",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Suara yang diunduh kini menyimpan tautan dan channel-nya di dalam file, jadi siapa pun yang kamu kirimi bisa melihatnya. Kamu bisa mematikannya di Pengaturan → Data & kualitas.",
+  "Autoplay, and new ways to edit sounds": "Putar otomatis, dan cara baru mengedit suara",
+  "Cut and combine sounds": "Potong dan gabungkan suara",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Edit suara bisa membuang bagian di tengah. Klik kanan sebuah suara untuk menggabungkannya dengan yang lain.",
+  "Fewer gaps and crashes": "Lebih jarang putus dan crash",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Biarkan suaramu berputar sendiri: acak, sesuai jadwal atau setelah suatu kejadian. Ada tab-nya sendiri.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Pengaturan mic bisa merekam 5 detik dari mic-mu dan memutarnya sebelum dan sesudah perubahan.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "MP3 kecil tidak lagi punya jeda hening singkat, dan crash pada Mic bersih serta jendela file yang macet sudah diperbaiki.",
+  "Song info goes inside the file": "Info lagu ada di dalam file"
 }

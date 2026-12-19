@@ -1,1 +1,0 @@
-- Give an autoplay its own picture: click its icon and pick a file or paste a link.

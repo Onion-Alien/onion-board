@@ -6018,5 +6018,14 @@
   "Put back": "Remettre",
   "Keep it inside the sound file": "Le garder dans le fichier son",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Activé : les infos et l'image de la vidéo vont dans le fichier son, pour que les lecteurs de musique et l'Explorateur de fichiers les affichent. Désactivé : les infos vont plutôt dans un fichier texte à côté du son (Song.txt), et le fichier son reste tel quel.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Répéter : la chanson en cours recommence à chaque fois qu'elle se termine, tout comme chaque chanson que tu lances après, jusqu'à ce que tu désactives Répéter"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Répéter : la chanson en cours recommence à chaque fois qu'elle se termine, tout comme chaque chanson que tu lances après, jusqu'à ce que tu désactives Répéter",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Un son téléchargé garde maintenant son lien et sa chaîne dans le fichier : toute personne à qui tu l'envoies peut les voir. Tu peux désactiver ça dans Paramètres → Données & qualité.",
+  "Autoplay, and new ways to edit sounds": "Lecture auto et nouvelles façons de modifier tes sons",
+  "Cut and combine sounds": "Coupe et combine des sons",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Modifier le son peut retirer un passage au milieu. Fais un clic droit sur un son pour le combiner avec d'autres.",
+  "Fewer gaps and crashes": "Moins de coupures et de plantages",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Laisse tes sons se jouer tout seuls : en aléatoire, selon un horaire ou après un événement. Elle a son propre onglet.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Les réglages du micro peuvent enregistrer 5 secondes de ton micro et les rejouer avant et après les changements.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Les petits MP3 n'ont plus de courts silences, et un plantage de Micro propre ainsi qu'une fenêtre de fichiers qui se figeait sont corrigés.",
+  "Song info goes inside the file": "Les infos du morceau sont dans le fichier"
 }

@@ -5901,5 +5901,14 @@
   "Put back": "放回去",
   "Keep it inside the sound file": "存在音效檔案裡",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "開啟：資訊和影片圖片會寫進音效檔案裡，音樂播放器和檔案總管都能顯示。關閉：資訊改為寫在音效旁邊的文字檔裡（Song.txt），音效檔案保持不變。",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "重複：正在播放的歌曲每次結束都會從頭再放，之後播放的每首歌也一樣，直到你關掉重複"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "重複：正在播放的歌曲每次結束都會從頭再放，之後播放的每首歌也一樣，直到你關掉重複",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "下載的音效現在會把連結和頻道儲存在檔案裡，收到檔案的人都看得到。你可以在設定 → 資料 & 品質中關閉。",
+  "Autoplay, and new ways to edit sounds": "自動播放，以及編輯音效的新方法",
+  "Cut and combine sounds": "剪下與合併音效",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "「編輯音效」可以刪除中間的一段。在音效上按右鍵，即可與其他音效合併。",
+  "Fewer gaps and crashes": "更少斷音和當機",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "讓音效自己播放：隨機、依排程或在某個事件之後。它有自己的分頁。",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "麥克風設定可以錄製 5 秒麥克風聲音，並播放變更之前和之後的效果。",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小型 MP3 不再出現短暫的靜音間隙，並修正了麥克風降噪的當機和檔案視窗卡住的問題。",
+  "Song info goes inside the file": "歌曲資訊儲存在檔案裡"
 }

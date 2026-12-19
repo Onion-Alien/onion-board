@@ -6018,5 +6018,14 @@
   "Put back": "Rimetti",
   "Keep it inside the sound file": "Tienilo dentro il file audio",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Attivo: le info e l'immagine del video vanno dentro il file audio, così i lettori musicali e Esplora file le mostrano. Disattivo: le info vanno invece in un file di testo accanto al suono (Song.txt) e il file audio resta com'è.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ripeti: la canzone in riproduzione ricomincia ogni volta che finisce, e così ogni canzone che metti dopo, finché non spegni Ripeti"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ripeti: la canzone in riproduzione ricomincia ogni volta che finisce, e così ogni canzone che metti dopo, finché non spegni Ripeti",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Un suono scaricato ora conserva il link e il canale dentro il file, quindi chiunque lo riceva da te può vederli. Puoi disattivarlo in Impostazioni → Dati & qualità.",
+  "Autoplay, and new ways to edit sounds": "Riproduzione auto e nuovi modi per modificare i suoni",
+  "Cut and combine sounds": "Taglia e combina i suoni",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Modifica suono può togliere una parte nel mezzo. Fai clic destro su un suono per combinarlo con altri.",
+  "Fewer gaps and crashes": "Meno interruzioni e crash",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Lascia che i tuoi suoni partano da soli: in ordine casuale, a orari fissi o dopo un evento. Ha una scheda tutta sua.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Le impostazioni microfono possono registrare 5 secondi del tuo microfono e riprodurli prima e dopo le modifiche.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "I piccoli MP3 non hanno più brevi vuoti di silenzio, e sono stati risolti un crash di Microfono pulito e una finestra dei file che si bloccava.",
+  "Song info goes inside the file": "Le info del brano sono nel file"
 }

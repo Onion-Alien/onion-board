@@ -1,1 +1,0 @@
-- Search categories and subcategories in Autoplay, and click a row title to open or close its settings.

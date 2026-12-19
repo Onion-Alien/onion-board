@@ -6135,5 +6135,14 @@
   "Put back": "Przywróć",
   "Keep it inside the sound file": "Zapisuj w samym pliku dźwięku",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Wł.: informacje i obrazek filmu trafiają do samego pliku dźwięku, więc odtwarzacze muzyki i Eksplorator plików je pokazują. Wył.: informacje trafiają zamiast tego do pliku tekstowego obok dźwięku (Song.txt), a plik dźwięku zostaje bez zmian.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, tak samo każda, którą puścisz po niej, dopóki nie wyłączysz Powtarzaj"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Powtarzaj: grająca piosenka zaczyna się od nowa za każdym razem, gdy się skończy, tak samo każda, którą puścisz po niej, dopóki nie wyłączysz Powtarzaj",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Pobrany dźwięk przechowuje teraz link i kanał w pliku, więc zobaczy je każdy, komu go wyślesz. Możesz to wyłączyć w Ustawienia → Dane i jakość.",
+  "Autoplay, and new ways to edit sounds": "Autoodtwarzanie i nowe sposoby edycji dźwięków",
+  "Cut and combine sounds": "Wycinaj i łącz dźwięki",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Edytuj dźwięk może usunąć część ze środka. Kliknij dźwięk prawym przyciskiem, aby połączyć go z innymi.",
+  "Fewer gaps and crashes": "Mniej przerw i awarii",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Niech dźwięki grają same: losowo, według harmonogramu albo po zdarzeniu. Ma własną kartę.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Ustawienia mikrofonu mogą nagrać 5 sekund z twojego mikrofonu i odtworzyć je przed zmianami i po nich.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Małe pliki MP3 nie mają już krótkich cichych przerw. Naprawiono też awarię czystego mikrofonu i zawieszające się okno plików.",
+  "Song info goes inside the file": "Informacje o utworze są w pliku"
 }

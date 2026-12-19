@@ -5901,5 +5901,14 @@
   "Put back": "放回去",
   "Keep it inside the sound file": "保存在音效文件里",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "开启：信息和视频图片会写进音效文件里，音乐播放器和文件资源管理器都能显示。关闭：信息改为写在音效旁边的文本文件里（Song.txt），音效文件保持不变。",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "重复：正在播放的歌曲每次结束都会从头再放，之后播放的每首歌也一样，直到你关掉重复"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "重复：正在播放的歌曲每次结束都会从头再放，之后播放的每首歌也一样，直到你关掉重复",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "下载的音效现在会把链接和频道保存在文件里，收到文件的人都能看到。你可以在设置 → 流量与音质中关闭。",
+  "Autoplay, and new ways to edit sounds": "自动播放，以及编辑音效的新方法",
+  "Cut and combine sounds": "剪切与合并音效",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "“编辑音效”可以删除中间的一段。右键点击音效，即可与其他音效合并。",
+  "Fewer gaps and crashes": "更少断音和崩溃",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "让音效自己播放：随机、按计划或在某个事件之后。它有自己的标签页。",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "麦克风设置可以录制 5 秒麦克风声音，并播放更改之前和之后的效果。",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小型 MP3 不再出现短暂的静音间隙，并修复了麦克风降噪的崩溃和文件窗口卡死的问题。",
+  "Song info goes inside the file": "歌曲信息保存在文件里"
 }

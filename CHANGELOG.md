@@ -2,6 +2,114 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.15.0 — 2026-12-19
+
+- Edit sound can cut a part out of the middle of a sound, in Simple and Advanced: drag
+  across the waveform and click Cut out, and it plays straight on across the gap. It stays one
+  track you can keep cutting, and a click on a cut-out part puts it back.
+- **Mic settings now includes *Hear the difference***: record a 5-second sample of your mic and play **Before** and **After** right inside the pop-up while trying presets and noise suppression levels.
+- **Combine with another sound:** right-click a pad, pick one or more other sounds, put them
+  in order and name it, and you get a new sound that plays them one after another. The
+  sounds you picked stay as they are.
+- Autoplay can shuffle your sounds, schedule them or react to events. Choose categories
+  or single sounds, set limits and stop everything with Stop all. Hide Autoplay in Settings > Tabs.
+- **Press a sound again to stop it**, for your whole board: a new option in Settings →
+  General. Press a pad or its hotkey once to play the sound and again to stop it, with no
+  need to edit each sound. It's off until you turn it on, and sounds you set to Overlap
+  or Queue keep doing that.
+- Back to Sounds stops search previews, including ones still loading. Songs you chose
+  to play or add keep going.
+- Songs added from a link now show their info in Explorer's Properties and music players, each in a row of its own: title, artist (the channel), year, upload date, link, channel link, views, site and the day you added it.
+- A song you listened to with Preview before adding it now gets its cover picture too.
+- Stop on a search result now ends the private preview even after you add the sound.
+- Clicking "Done" on the Resource monitor after Release RAM now closes it, instead of running Release RAM again.
+- In Advanced sound editing, the tabs and controls stay in place when you switch
+  to or from Effects.
+- No empty gap above the sounds on All any more, and the subcategory chips show only on a
+  category that has subcategories. Switching tabs draws the finished layout at once: no
+  tabs sliding up, no hole where the chips were, no stray scroll bar.
+- Renaming My mic in a narrow window keeps the whole name box and reset button visible.
+- Switching between a file and a link in Share a sound keeps the form in place.
+- Repeat is a plain toggle now: with it on, a new song takes over from the old one and loops
+  in its place. Stop all stops the sounds but leaves Repeat on. Only the Repeat button turns
+  it off.
+- Maximising or restoring the window no longer leaves the download card at its old spot
+  (or outside the window) for a moment, or draws the player bar's buttons cut off
+  for a frame.
+- Songs you add from YouTube and other sites, saved as MP3, now carry the video's picture as their cover, so Explorer and music players show it.
+- Settings > Data & quality has a new switch, *Keep it inside the sound file* (on by default). Off: a download's info goes in a text file next to the song instead, like older versions did.
+- Switching category tabs no longer flashes a half-drawn frame, and on a board with
+  subcategories the pads stay at the same height on every tab.
+- Search categories and subcategories in Autoplay, and click a row title to open or close its settings.
+- With Repeat on, picking another song (a pad set to Queue, Play next or a web search's
+  Play) no longer leaves it stuck in Up next for ever: the repeating song stops and the
+  new one plays.
+- Turning the voice changer on in a short window no longer squashes its line in the
+  side bar until the window is resized.
+- When the app's audio files can't load, the anonymous problem count now says why (which part is
+  missing, which release it's from, or a crash), instead of a vague "wrong version".
+- Updates: a download that drops carries on where it stopped instead of starting over, and
+  is checked again right before it's installed. One that keeps failing waits longer between
+  tries by itself; *Update now* always tries straight away.
+- If a new version can't start three times in a row, Onion Board says so and links to the
+  download page.
+- Replacing a voice, translation, yt-dlp or the mic helper never leaves you without one
+  when the swap fails.
+- Keep Store vote counts and your selected thumb in sync between New from members
+  and the sound grid.
+- The Share a sound dialog shows five even rows of larger covers and keeps the
+  editable submission name visible for files and links.
+- Now playing stays on one line beside Live controls in a small window: a song with a long
+  name dropped under the words "Now playing" and left a gap below Live controls.
+- When your categories don't all fit, the mouse wheel over them now moves the row back
+  and forward, the same as the < > arrows.
+- + More tabs sorts its tabs into groups, and Community and Autoplay carry a Beta tag there. Autoplay has one by its name too.
+- Community's buttons line up: My submissions and Share sit together by the title, and all the filters share one row.
+- Edit sound: the waveform row no longer jumps down a moment after switching from
+  Simple to Advanced.
+- A sound pressed after *Release RAM* starts right away again. It read its whole file
+  before it played, which could take seconds while the drive was busy.
+- Fixed: after **End task** in Task Manager, Onion Board could stay in the tray for minutes.
+  It now saves your settings and closes right away.
+- The YouTube downloader (yt-dlp) now keeps itself up to date: *Update automatically*
+  (Settings → Updates → *Helper programs*) is on for everyone. YouTube often refuses an
+  older one, which made downloads slow or fail. It still only takes versions we approved
+  that have been out for at least 3 days, and you can switch it off there.
+- Give an autoplay its own picture: click its icon and pick a file or paste a link.
+- The app now reserves about 30 MB less memory from the moment it starts.
+- The Sounds toolbar and pads stay in place when switching between categories
+  with and without a scrollbar.
+- Picking a theme keeps the scrolled preview cards in place in Appearance.
+- Onion Board uses less memory at startup. Settings, the editors and Live controls
+  wait until you use them. Voice loads when you open it or use a voice action.
+- **Clean mic** on Strong uses about 40 MB less memory: its noise remover was loaded twice
+  when the app started.
+- **The mic card says when Clownfish Voice Changer is on your mic too.** It can stop others
+  from hearing your sounds, and nothing told you where to look.
+- **MP3s no longer get tiny silent gaps.** Some small MP3s (low quality, quiet or plain
+  sounds) had a short gap about every second when you added, played, shrank or exported
+  them. If a sound you already have has these gaps, add it again from its file.
+- *Remember where it came from* no longer puts a text file next to each download. The link,
+  channel, upload date, length and views now go inside the sound file itself (MP3, FLAC, OGG,
+  Opus, WAV and AIFF), so your folders stay clean and the info follows the file when you
+  rename, edit, shrink or move it, or add it to another Onion Board. Anyone you send the file
+  to can see it too; sounds you upload to the sound store leave it out. Text files older
+  versions made stay where they are and still go with their sound.
+- **The mic effect starts on mics with Windows' "Voice Clarity" switched on.** With it on,
+  Windows ran nothing else on the mic, so the set-up always failed. It now switches the mic
+  back to "Device Default Effects" (Windows' Sound settings, Audio enhancements), and taking
+  the effect off turns Voice Clarity on again.
+- Clean mic: with Strong on, Onion Board could close by itself, for one while *Hear the
+  difference* cleaned your recording. Fixed.
+- A sound removed while it plays, or while its file is open in another program, now always goes to
+  Recently deleted, so you can bring it back. Before, a long song could be gone from both.
+- Fixed: the app could still freeze when Windows' file window opened (**Add → Sound files**
+  and other places that ask for a file).
+- Fixed two rare internal errors: one when a search picture finished loading after its window part was gone, and one in the output-device retry timer after a device failed to open about a thousand times in a row.
+- A sound set to **Toggle** now stops the other sounds when it starts, as Solo sounds do.
+  It used to play on top of them. Loops keep playing, and the player's *Overlap* button
+  still lets your sounds play over each other.
+
 ## 2.14.1 — 2026-12-16
 
 - *Save over the original as MP3* wrote a damaged, crackling file that went over full

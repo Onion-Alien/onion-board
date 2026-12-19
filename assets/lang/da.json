@@ -6018,5 +6018,14 @@
   "Put back": "Sæt tilbage",
   "Keep it inside the sound file": "Gem det i selve lydfilen",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Til: infoen og videoens billede gemmes i selve lydfilen, så musikafspillere og Stifinder viser dem. Fra: infoen gemmes i stedet i en tekstfil ved siden af lyden (Song.txt), og lydfilen forbliver som den er.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Gentag: sangen, der spiller, starter forfra, hver gang den slutter, og det gør hver sang, du spiller efter den, indtil du slår Gentag fra"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Gentag: sangen, der spiller, starter forfra, hver gang den slutter, og det gør hver sang, du spiller efter den, indtil du slår Gentag fra",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "En downloadet lyd gemmer nu sit link og sin kanal inde i filen, så alle du sender den til kan se dem. Du kan slå det fra i Indstillinger → Data & kvalitet.",
+  "Autoplay, and new ways to edit sounds": "Autoafspilning og nye måder at redigere lyde på",
+  "Cut and combine sounds": "Klip og kombiner lyde",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Redigér lyd kan fjerne en del fra midten. Højreklik på en lyd for at kombinere den med andre.",
+  "Fewer gaps and crashes": "Færre huller og nedbrud",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Lad dine lyde spille af sig selv: blandet, efter en tidsplan eller efter en hændelse. Den har sin egen fane.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikrofonindstillinger kan optage 5 sekunder af din mikrofon og afspille dem før og efter ændringerne.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Små MP3-filer får ikke længere små stille huller, og et nedbrud i Ren mikrofon og et filvindue, der frøs, er rettet.",
+  "Song info goes inside the file": "Sanginfo ligger inde i filen"
 }

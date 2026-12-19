@@ -1,1 +1,0 @@
-- Clicking "Done" on the Resource monitor after Release RAM now closes it, instead of running Release RAM again.

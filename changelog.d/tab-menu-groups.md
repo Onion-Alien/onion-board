@@ -1,2 +1,0 @@
-- + More tabs sorts its tabs into groups, and Community and Autoplay carry a Beta tag there. Autoplay has one by its name too.
-- Community's buttons line up: My submissions and Share sit together by the title, and all the filters share one row.

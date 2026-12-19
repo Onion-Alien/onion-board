@@ -377,11 +377,11 @@ def test_capture_of_a_missing_process_fails_politely():
 
 @pytest.mark.skipif(not WIN, reason="Windows only")
 def test_completion_handlers_outlive_a_timeout_until_windows_lets_go():
-    from ctypes import c_void_p
+    from ctypes import c_ulong
     appaudio._Handler._live = []
     h = appaudio._Handler()
     obj = appaudio.Com(h.ptr)
-    add_ref = obj._fn(1, (), c_void_p)
+    add_ref = obj._fn(1, (), c_ulong)   # (32 bits: the rest of the register is junk)
     assert add_ref(h.ptr) == 2                   # Windows takes a reference ...
     h.abandon()                                  # ... and we time out
     appaudio._Handler()

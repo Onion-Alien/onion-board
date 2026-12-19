@@ -35,6 +35,24 @@ def recent() -> tuple[Note, ...]:
     release (tests/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.15.0", _("Autoplay, and new ways to edit sounds"), (
+            ("play", _("Autoplay"),
+             _("Let your sounds play by themselves: shuffled, on a schedule or after an event. "
+               "It has its own tab.")),
+            ("sounds", _("Cut and combine sounds"),
+             _("Edit sound can cut a part out of the middle. Right-click a sound to combine it "
+               "with others.")),
+            ("voice", _("Hear the difference"),
+             _("Mic settings can record 5 seconds of your mic and play it back before and "
+               "after the changes.")),
+            ("sounds", _("Song info goes inside the file"),
+             _("A downloaded sound now keeps its link and channel inside the file, so anyone "
+               "you send it to can see them. You can switch that off in Settings → Data & "
+               "quality.")),
+            ("check", _("Fewer gaps and crashes"),
+             _("Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a "
+               "freezing file window are fixed.")),
+        )),
         Note("2.14.1", _("Fixes for saving edits and adding sounds"), (
             ("sounds", _("Save over the original as MP3"),
              _("Version 2.14.0 saved damaged, crackling files. If you saved over a sound with "

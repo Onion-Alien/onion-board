@@ -6018,5 +6018,14 @@
   "Put back": "Palauta",
   "Keep it inside the sound file": "Pidä se itse äänitiedostossa",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Päällä: tiedot ja videon kuva tallennetaan itse äänitiedostoon, joten musiikkisoittimet ja Resurssienhallinta näyttävät ne. Pois: tiedot tallennetaan sen sijaan tekstitiedostoon äänen viereen (Song.txt), ja äänitiedosto pysyy ennallaan.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, samoin jokainen kappale, jonka soitat sen jälkeen, kunnes laitat toiston pois"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Toista uudelleen: soiva kappale alkaa alusta aina kun se loppuu, samoin jokainen kappale, jonka soitat sen jälkeen, kunnes laitat toiston pois",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Ladattu ääni säilyttää nyt linkkinsä ja kanavansa tiedoston sisällä, joten kaikki, joille lähetät sen, näkevät ne. Voit poistaa tämän käytöstä kohdassa Asetukset → Data & laatu.",
+  "Autoplay, and new ways to edit sounds": "Automaattitoisto ja uusia tapoja muokata ääniä",
+  "Cut and combine sounds": "Leikkaa ja yhdistä ääniä",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Muokkaa ääntä voi poistaa kohdan keskeltä. Napsauta ääntä hiiren oikealla painikkeella ja yhdistä se muihin.",
+  "Fewer gaps and crashes": "Vähemmän katkoja ja kaatumisia",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Anna ääntesi soida itsestään: satunnaisesti, aikataulun mukaan tai tapahtuman jälkeen. Sillä on oma välilehti.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Mikin asetukset voivat nauhoittaa 5 sekuntia mikistäsi ja toistaa sen ennen muutoksia ja niiden jälkeen.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Pieniin MP3-tiedostoihin ei tule enää lyhyitä hiljaisia katkoja, ja puhtaan mikin kaatuminen sekä jumittuva tiedostoikkuna on korjattu.",
+  "Song info goes inside the file": "Kappaleen tiedot ovat tiedoston sisällä"
 }

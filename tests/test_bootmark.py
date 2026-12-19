@@ -324,6 +324,11 @@ def test_the_stall_watch_survives_threads_busy_making_frames(tmp_path):
         w.start()
     bootmark.watch_stall(tmp_path, seconds=0.001)
     time.sleep(2.0)
+    note = tmp_path / bootmark.STALL_NAME
+    deadline = time.monotonic() + 20   # (a busy PC: the first snapshot can take longer)
+    while time.monotonic() < deadline and not (
+            note.exists() and "churn" in note.read_text(encoding="utf-8")):
+        time.sleep(0.05)
     _took, path = bootmark.stop_stall()
     stop.set()
     for w in workers:
