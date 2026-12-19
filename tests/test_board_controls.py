@@ -655,10 +655,12 @@ def test_muted_rail_button_keeps_a_word_too_long_ones_give_way(window, monkeypat
     """A translation of "Muted" too wide for its half left no word on the button in
     either state: the shorter "Off" then."""
     rail = window.rail.output
+    # (a PC with a virtual cable sends your plain mic while muted: "Only your mic" then)
+    monkeypatch.setattr(window.routectl, "_main_name", lambda: "CABLE Input")
+    window.engine.mic_enabled = False
     fits = {"On", "Muted", "Off"}
-    # (the button's width when asked: it may still be laid out)
-    monkeypatch.setattr(rail.mute, "fontMetrics",
-                        lambda: _Widths(_rail_room(rail, rail.mute), fits))
+    room = _rail_room(rail, rail.mute)
+    monkeypatch.setattr(rail.mute, "fontMetrics", lambda: _Widths(room, fits))
     rail._words()
     assert rail.mute.text().strip() == "On"
     window.btn_air.setChecked(False)
