@@ -61,22 +61,16 @@ def linkable(metas: list[SoundMeta], sources: dict[str, str]) -> list[SoundMeta]
             and space.owned_size(m.file)]
 
 
-def after_add(mw, metas: list[SoundMeta], sources: dict[str, str] | None = None) -> None:
-    """New sounds are on the board: if the library is over its limit now and they take
-    room in it, ask what to do (`sources`: sound id -> the PC file it was copied from)."""
+def after_add(mw, new: list[SoundMeta], sources: dict[str, str]) -> None:
+    """The new library files took us over the limit. Offer ways to fit them in."""
     cfg = mw.cfg
-    if not space.cap_bytes(cfg):
-        return
-    new = [m for m in metas if space.owned_size(m.file)]
-    if not new or not space.over(cfg):
-        return
     old = getattr(mw, "_library_full", None)
     if old is not None and isValid(old) and old.isVisible():
-        old.add(new, sources or {})   # a second add while it's open: one pop-up
+        old.add(new, sources)   # a second add while it's open: one pop-up
         return
     log.info("library over its %d GB limit after %d new sound(s): asking how to fit them",
              cfg.library_cap_gb, len(new))
-    dlg = LibraryFullDialog(mw, new, sources or {})
+    dlg = LibraryFullDialog(mw, new, sources)
     mw._library_full = dlg
     dlg.open()
 

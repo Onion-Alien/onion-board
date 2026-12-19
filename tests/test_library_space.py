@@ -183,6 +183,30 @@ def test_raise_past_50_gb_removes_the_limit(window, monkeypatch):  # noqa: F811
     assert window.cfg.library_cap_gb == 0
 
 
+@pytest.mark.parametrize("limit", [0, 1])
+def test_import_with_room_skips_dialog_module(window, monkeypatch, tmp_path, qapp, limit):  # noqa: F811
+    from soundboard.ui import sounds
+
+    window.cfg.library_cap_gb = limit
+    # This suite already loaded the module. Catch even an import from the cache.
+    import builtins
+    original = builtins.__import__
+    loads = []
+
+    def track(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == sounds.__name__ and "libraryfull" in (fromlist or ()):
+            loads.append(name)
+        return original(name, globals, locals, fromlist, level)
+
+    src = tmp_path / "Song.wav"
+    sf.write(src, _noise(2.0), library.SR, subtype="PCM_16")
+    before = len(window.cfg.sounds)
+    monkeypatch.setattr(builtins, "__import__", track)
+    window.impctl.import_files([str(src)])
+    assert process_events(qapp, lambda: len(window.cfg.sounds) > before, timeout=20)
+    assert not loads
+
+
 def test_an_import_from_the_pc_can_be_linked_instead(window, monkeypatch, tmp_path, qapp):  # noqa: F811
     _full(monkeypatch, window)
     src = tmp_path / "Song.wav"

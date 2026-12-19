@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QTimer, Signal
 
 from soundboard.core import errors, trash, usage
-from soundboard.sounds import library, thumbs
+from soundboard.sounds import library, space, thumbs
 from soundboard.audio.engine import SR
 from soundboard.i18n import _
 from soundboard.sounds.library import (
@@ -202,8 +202,7 @@ class SoundsControl(Controller):
         mw.audio[meta.id] = data
         self.add_to_board(meta, after=mw.meta(after))
         self._added_toast(meta)
-        from soundboard.ui.sounds import libraryfull
-        libraryfull.after_add(mw, [meta])
+        self.check_library_limit([meta.id])
 
     def on_clip(self, data, name) -> SoundMeta | None:
         """A clip recorded in the Radio or Apps tab (or with the mic) becomes a normal
@@ -225,8 +224,7 @@ class SoundsControl(Controller):
         worker.run(lambda: mw.engine.prepare(meta.id, data), name="prepare")
         self.add_to_board(meta)
         self._added_toast(meta)
-        from soundboard.ui.sounds import libraryfull
-        libraryfull.after_add(mw, [meta])
+        self.check_library_limit([meta.id])
         return meta
 
     def record_dialog(self, quick: bool = False):
@@ -336,8 +334,19 @@ class SoundsControl(Controller):
         usage.step(mw.cfg, "added-sound")
         self.add_to_board(meta)
         self._added_toast(meta)
+        self.check_library_limit([meta.id])
+
+    def check_library_limit(self, ids: list[str], sources: dict[str, str] | None = None):
+        """Load the dialog and its settings dependencies only if we need to ask."""
+        mw = self.mw
+        if not space.cap_bytes(mw.cfg):
+            return
+        new = [m for sid in ids if (m := mw.meta(sid)) and space.owned_size(m.file)]
+        if not new or not space.over(mw.cfg):
+            return
         from soundboard.ui.sounds import libraryfull
-        libraryfull.after_add(mw, [meta])
+        links = {m.id: sources[m.id] for m in new if sources and m.id in sources}
+        libraryfull.after_add(mw, new, links)
 
     def _added_toast(self, meta: SoundMeta):
         """"Added …" with its length as the pad shows it (seek.fmt_len)."""
