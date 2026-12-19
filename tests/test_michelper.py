@@ -1042,17 +1042,32 @@ def test_a_sleep_mid_step_doesnt_look_like_a_dead_helper(monkeypatch):
 def test_a_dead_helper_is_noticed_after_the_clock_went_back(monkeypatch):
     """A helper died half-way and the clock was set back: its .ack looks brand new by
     the wall clock for an hour. It never changes, so the app still gives up at STALE_S."""
+    from types import SimpleNamespace
+
     _queue()
     monkeypatch.setattr(mh, "STALE_S", 0.3)
-    _shift_clock(monkeypatch, -3600)
+    elapsed = 0.0
+    wall = time.time()
 
-    def work(rid):
-        mh._take(mh.requests_dir() / f"{rid}.req")
-        (mh.results_dir() / f"{rid}.ack").write_bytes(b"")
-    _fake_task(monkeypatch, work)
-    start = time.monotonic()
+    def sleep(seconds):
+        nonlocal elapsed
+        elapsed += seconds
+        assert elapsed < 5  # the stale heartbeat must win over the 60 s request timeout
+
+    def start(*args):
+        # The helper takes the request and dies after the first heartbeat.
+        req, = mh.requests_dir().glob("*.req")
+        assert mh._take(req) == ["uninstall"]
+        (mh.results_dir() / f"{req.stem}.ack").write_bytes(b"")
+        return 0
+
+    # Only advance the helper's clock. Time spent waiting for CPU or disk on a busy
+    # machine says nothing about how long this heartbeat was allowed to stand still.
+    monkeypatch.setattr(mh, "time", SimpleNamespace(
+        time=lambda: wall - 3600 + elapsed, monotonic=lambda: elapsed, sleep=sleep))
+    monkeypatch.setattr(mh, "_schtasks", start)
     assert mh.ask(["uninstall"], wait_s=60) is None
-    assert time.monotonic() - start < 5
+    assert mh.STALE_S <= elapsed <= mh.STALE_S + 0.11
 
 
 def test_a_dead_heartbeat_of_another_request_that_looks_new_doesnt_hold_ours(monkeypatch):
