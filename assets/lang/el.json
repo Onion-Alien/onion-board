@@ -6018,5 +6018,14 @@
   "Put back": "Επαναφορά",
   "Keep it inside the sound file": "Να μένει μέσα στο αρχείο ήχου",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Ναι: οι πληροφορίες και η εικόνα του βίντεο μπαίνουν μέσα στο αρχείο ήχου, ώστε να τις δείχνουν τα προγράμματα μουσικής και η Εξερεύνηση αρχείων. Όχι: οι πληροφορίες μπαίνουν σε ένα αρχείο κειμένου δίπλα στον ήχο (Song.txt) και το αρχείο ήχου μένει όπως είναι.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Επανάληψη: το τραγούδι που παίζει ξεκινά ξανά κάθε φορά που τελειώνει, όπως και κάθε τραγούδι που βάζεις μετά, μέχρι να κλείσεις την Επανάληψη"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Επανάληψη: το τραγούδι που παίζει ξεκινά ξανά κάθε φορά που τελειώνει, όπως και κάθε τραγούδι που βάζεις μετά, μέχρι να κλείσεις την Επανάληψη",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Ένας ήχος που κατεβάζεις κρατάει πλέον τον σύνδεσμο και το κανάλι του μέσα στο αρχείο, οπότε τα βλέπει όποιος τον λάβει από εσένα. Μπορείς να το κλείσεις στο Ρυθμίσεις → Δεδομένα & ποιότητα.",
+  "Autoplay, and new ways to edit sounds": "Αυτόματη αναπαραγωγή και νέοι τρόποι επεξεργασίας ήχων",
+  "Cut and combine sounds": "Κόψε και συνδύασε ήχους",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Η Επεξεργασία ήχου μπορεί να αφαιρέσει ένα τμήμα από τη μέση. Κάνε δεξί κλικ σε έναν ήχο για να τον συνδυάσεις με άλλους.",
+  "Fewer gaps and crashes": "Λιγότερα κενά και κρασαρίσματα",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Άσε τους ήχους σου να παίζουν μόνοι τους: τυχαία, με πρόγραμμα ή μετά από ένα συμβάν. Έχει δική της καρτέλα.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Οι ρυθμίσεις μικροφώνου μπορούν να γράψουν 5 δευτερόλεπτα από το μικρόφωνό σου και να τα παίξουν πριν και μετά τις αλλαγές.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Τα μικρά MP3 δεν έχουν πια μικρά σιωπηλά κενά, και διορθώθηκαν ένα κρασάρισμα στο Καθαρό μικρόφωνο και ένα παράθυρο αρχείων που πάγωνε.",
+  "Song info goes inside the file": "Τα στοιχεία του τραγουδιού μπαίνουν μέσα στο αρχείο"
 }

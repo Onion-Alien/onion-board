@@ -6135,5 +6135,14 @@
   "Put back": "Pune înapoi",
   "Keep it inside the sound file": "Păstrează-le în fișierul de sunet",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Pornit: informațiile și imaginea videoclipului intră în fișierul de sunet, ca playerele de muzică și Explorer să le arate. Oprit: informațiile merg în schimb într-un fișier text lângă sunet (Song.txt), iar fișierul de sunet rămâne cum e.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Repetă: melodia care cântă reîncepe de fiecare dată când se termină, la fel și fiecare melodie pe care o pui după ea, până oprești Repetă"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Repetă: melodia care cântă reîncepe de fiecare dată când se termină, la fel și fiecare melodie pe care o pui după ea, până oprești Repetă",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Un sunet descărcat își păstrează acum linkul și canalul în fișier, așa că le poate vedea oricine îl primește de la tine. Poți dezactiva asta în Setări → Date & calitate.",
+  "Autoplay, and new ways to edit sounds": "Redare automată și moduri noi de a edita sunete",
+  "Cut and combine sounds": "Taie și combină sunete",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Editează sunetul poate elimina o parte din mijloc. Dă clic dreapta pe un sunet ca să-l combini cu altele.",
+  "Fewer gaps and crashes": "Mai puține goluri și blocări",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Lasă sunetele să pornească singure: amestecate, după un program sau după un eveniment. Are propria filă.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Setările microfonului pot înregistra 5 secunde din microfonul tău și le pot reda înainte și după modificări.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Fișierele MP3 mici nu mai au scurte goluri de liniște, iar o blocare la Microfon curat și o fereastră de fișiere care îngheța au fost reparate.",
+  "Song info goes inside the file": "Informațiile melodiei sunt în fișier"
 }

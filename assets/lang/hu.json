@@ -6018,5 +6018,14 @@
   "Put back": "Visszatesz",
   "Keep it inside the sound file": "Magában a hangfájlban tárolja",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Be: az adatok és a videó képe magába a hangfájlba kerülnek, így a zenelejátszók és a Fájlkezelő is megmutatják őket. Ki: az adatok inkább egy szövegfájlba kerülnek a hang mellé (Song.txt), a hangfájl pedig marad, ahogy van.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ismétlés: a szóló dal minden alkalommal újraindul, amikor véget ér, és így minden dal is, amit utána indítasz, amíg ki nem kapcsolod az Ismétlést"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ismétlés: a szóló dal minden alkalommal újraindul, amikor véget ér, és így minden dal is, amit utána indítasz, amíg ki nem kapcsolod az Ismétlést",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "A letöltött hang mostantól a fájlban őrzi a linkjét és a csatornáját, így bárki láthatja, akinek elküldöd. Ezt itt kapcsolhatod ki: Beállítások → Adat & minőség.",
+  "Autoplay, and new ways to edit sounds": "Automatikus lejátszás és új módok a hangok szerkesztésére",
+  "Cut and combine sounds": "Vágj ki és fűzz össze hangokat",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "A Hang szerkesztése ki tud vágni egy részt a közepéből. Kattints jobb gombbal egy hangra, és fűzd össze másokkal.",
+  "Fewer gaps and crashes": "Kevesebb szünet és összeomlás",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Hagyd, hogy a hangjaid maguktól szóljanak: keverve, időzítve vagy egy esemény után. Saját lapja van.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "A Mikrofonbeállítások fel tud venni 5 másodpercet a mikrofonodból, és lejátssza a változtatások előtt és után.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "A kis MP3-akban már nincsenek apró néma szünetek, és javítottuk a Tiszta mikrofon egy összeomlását és a lefagyó fájlablakot.",
+  "Song info goes inside the file": "A dal adatai a fájlban vannak"
 }

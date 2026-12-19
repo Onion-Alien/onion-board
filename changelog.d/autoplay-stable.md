@@ -1,1 +1,0 @@
-- Keep Autoplay controls steady when expanding or collapsing rows and group the three sound selection buttons together.

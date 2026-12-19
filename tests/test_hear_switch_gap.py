@@ -70,7 +70,7 @@ def test_a_send_device_that_never_fills_it_is_not_waited_for(monkeypatch):
     e = engine()
     run(e, 60)
     e.mic_check = True
-    monkeypatch.setattr(e, "SENT_FILL_S", 0.0)
+    monkeypatch.setattr(e, "SENT_FILL_S", -1.0)   # (0.0 waits while the clock shows the same tick)
     e._last_cb["main"] = time.monotonic()
     run(e, 3, main=False)
     assert e._nat_mon == "sent"

@@ -5901,5 +5901,14 @@
   "Put back": "ใส่กลับ",
   "Keep it inside the sound file": "เก็บไว้ในไฟล์เสียงเลย",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "เปิด: ข้อมูลและรูปของวิดีโอจะถูกใส่ไว้ในไฟล์เสียง เครื่องเล่นเพลงและ File Explorer จึงแสดงได้ ปิด: ข้อมูลจะถูกเก็บในไฟล์ข้อความข้างเสียงแทน (Song.txt) และไฟล์เสียงจะไม่ถูกแก้ไข",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "เล่นซ้ำ: เพลงที่กำลังเล่นจะเริ่มใหม่ทุกครั้งที่จบ รวมถึงทุกเพลงที่คุณเปิดต่อจากนั้น จนกว่าคุณจะปิดเล่นซ้ำ"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "เล่นซ้ำ: เพลงที่กำลังเล่นจะเริ่มใหม่ทุกครั้งที่จบ รวมถึงทุกเพลงที่คุณเปิดต่อจากนั้น จนกว่าคุณจะปิดเล่นซ้ำ",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "เสียงที่ดาวน์โหลดจะเก็บลิงก์และช่องไว้ในไฟล์แล้ว คนที่คุณส่งไฟล์ให้จึงเห็นได้ คุณปิดได้ที่ การตั้งค่า → ข้อมูล & คุณภาพ",
+  "Autoplay, and new ways to edit sounds": "เล่นอัตโนมัติ และวิธีใหม่ในการแก้ไขเสียง",
+  "Cut and combine sounds": "ตัดและรวมเสียง",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "แก้ไขเสียงสามารถตัดส่วนตรงกลางออกได้ คลิกขวาที่เสียงเพื่อรวมกับเสียงอื่น",
+  "Fewer gaps and crashes": "เสียงขาดและแอปแครชน้อยลง",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "ให้เสียงของคุณเล่นเองได้ ทั้งแบบสุ่ม ตามกำหนดเวลา หรือหลังเกิดเหตุการณ์ มีแท็บของตัวเอง",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "ตั้งค่าไมค์สามารถอัดเสียงไมค์ของคุณ 5 วินาที แล้วเล่นให้ฟังทั้งก่อนและหลังการเปลี่ยนแปลง",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "ไฟล์ MP3 ขนาดเล็กจะไม่มีช่วงเงียบสั้น ๆ อีก และแก้ไขการแครชของไมค์ไร้เสียงรบกวนกับหน้าต่างไฟล์ที่ค้างแล้ว",
+  "Song info goes inside the file": "ข้อมูลเพลงอยู่ในไฟล์"
 }

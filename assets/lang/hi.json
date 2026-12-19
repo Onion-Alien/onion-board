@@ -6018,5 +6018,14 @@
   "Put back": "वापस लाएँ",
   "Keep it inside the sound file": "इसे साउंड फ़ाइल के अंदर ही रखें",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "चालू: जानकारी और वीडियो की तस्वीर साउंड फ़ाइल के अंदर जाती है, ताकि म्यूज़िक प्लेयर और फ़ाइल एक्सप्लोरर उन्हें दिखाएँ। बंद: जानकारी इसके बजाय साउंड के पास एक टेक्स्ट फ़ाइल (Song.txt) में जाती है, और साउंड फ़ाइल जैसी है वैसी रहती है।",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "दोहराएँ: चल रहा गाना हर बार खत्म होने पर फिर से शुरू होता है, और उसके बाद चलाया हर गाना भी, जब तक तुम दोहराएँ बंद न करो"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "दोहराएँ: चल रहा गाना हर बार खत्म होने पर फिर से शुरू होता है, और उसके बाद चलाया हर गाना भी, जब तक तुम दोहराएँ बंद न करो",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "डाउनलोड किया गया साउंड अब अपना लिंक और चैनल फ़ाइल के अंदर रखता है, इसलिए आप जिसे भी भेजेंगे वह उन्हें देख सकता है। इसे सेटिंग्स → डेटा & क्वालिटी में बंद कर सकते हैं।",
+  "Autoplay, and new ways to edit sounds": "ऑटोप्ले, और साउंड एडिट करने के नए तरीके",
+  "Cut and combine sounds": "साउंड काटें और जोड़ें",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "साउंड एडिट करें बीच का हिस्सा हटा सकता है। किसी साउंड को दूसरों के साथ जोड़ने के लिए उस पर राइट-क्लिक करें।",
+  "Fewer gaps and crashes": "कम रुकावटें और क्रैश",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "अपने साउंड को अपने आप चलने दें: शफ़ल में, शेड्यूल पर या किसी इवेंट के बाद। इसका अपना टैब है।",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "माइक सेटिंग्स आपके माइक के 5 सेकंड रिकॉर्ड करके उसे बदलावों से पहले और बाद में चला सकती हैं।",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "छोटी MP3 में अब छोटे-छोटे ख़ामोश गैप नहीं आते, और साफ़ माइक का क्रैश और अटकने वाली फ़ाइल विंडो ठीक कर दी गई है।",
+  "Song info goes inside the file": "गाने की जानकारी फ़ाइल के अंदर"
 }

@@ -6018,5 +6018,14 @@
   "Put back": "Ibalik",
   "Keep it inside the sound file": "Itago ito sa loob ng sound file",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "Naka-on: ang info at ang larawan ng video ay ilalagay sa loob ng sound file, kaya makikita ito sa mga music player at sa File Explorer. Naka-off: ang info ay ilalagay sa isang text file katabi ng sound (Song.txt), at hindi gagalawin ang sound file.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, pati ang bawat kantang patutugtugin mo pagkatapos nito, hanggang patayin mo ang Ulitin"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Ulitin: ang kantang tumutugtog ay magsisimula ulit tuwing matatapos, pati ang bawat kantang patutugtugin mo pagkatapos nito, hanggang patayin mo ang Ulitin",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Nasa loob na ng file ang link at channel ng na-download na sound, kaya makikita ito ng sinumang padadalhan mo. Puwede mo itong i-off sa Settings → Data & kalidad.",
+  "Autoplay, and new ways to edit sounds": "Autoplay, at mga bagong paraan ng pag-edit ng sound",
+  "Cut and combine sounds": "Mag-cut at magsama ng mga sound",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "Kayang tanggalin ng I-edit ang sound ang bahagi sa gitna. Mag-right-click sa sound para isama ito sa iba.",
+  "Fewer gaps and crashes": "Mas kaunting putol at crash",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Hayaang kusang tumugtog ang mga sound mo: naka-shuffle, ayon sa iskedyul o pagkatapos ng event. May sarili itong tab.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Kayang mag-record ng Settings ng mic ng 5 segundo ng mic mo at i-play ito bago at pagkatapos ng mga pagbabago.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Wala nang maliliit na tahimik na putol ang maliliit na MP3, at naayos na ang crash sa Malinis na mic at ang nagfi-freeze na file window.",
+  "Song info goes inside the file": "Nasa loob na ng file ang info ng kanta"
 }

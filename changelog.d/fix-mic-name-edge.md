@@ -1,1 +1,0 @@
-- Renaming My mic in a narrow window keeps the whole name box and reset button visible.

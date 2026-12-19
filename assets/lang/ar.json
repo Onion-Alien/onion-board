@@ -6486,5 +6486,14 @@
   "Put back": "أرجِعه",
   "Keep it inside the sound file": "احفظها داخل ملف الصوت",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "تشغيل: تُحفظ المعلومات وصورة الفيديو داخل ملف الصوت، فتعرضها مشغلات الموسيقى ومستكشف الملفات. إيقاف: تُحفظ المعلومات في ملف نصي بجانب الصوت بدلًا من ذلك (Song.txt)، ويبقى ملف الصوت كما هو.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، وكذلك كل أغنية تشغّلها بعدها، لين تطفّي التكرار"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "تكرار: الأغنية الشغالة تبدأ من جديد كل ما تنتهي، وكذلك كل أغنية تشغّلها بعدها، لين تطفّي التكرار",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "يحتفظ الصوت الذي تنزّله الآن برابطه وقناته داخل الملف، لذا يمكن لأي شخص ترسله إليه رؤيتهما. يمكنك إيقاف ذلك من الإعدادات → البيانات والجودة.",
+  "Autoplay, and new ways to edit sounds": "التشغيل التلقائي وطرق جديدة لتعديل الأصوات",
+  "Cut and combine sounds": "قص الأصوات ودمجها",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "يمكن لتعديل الصوت حذف جزء من المنتصف. انقر بزر الفأرة الأيمن على صوت لدمجه مع أصوات أخرى.",
+  "Fewer gaps and crashes": "انقطاعات وأعطال أقل",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "دع أصواتك تعمل من تلقاء نفسها: عشوائيًا أو حسب جدول أو بعد حدث. له تبويب خاص به.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "يمكن لإعدادات الميكروفون تسجيل 5 ثوانٍ من ميكروفونك وتشغيلها قبل التغييرات وبعدها.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "لم تعد ملفات MP3 الصغيرة تحتوي على فجوات صمت قصيرة، وأُصلح تعطل في الميكروفون النظيف وتجمّد نافذة الملفات.",
+  "Song info goes inside the file": "معلومات الأغنية داخل الملف"
 }

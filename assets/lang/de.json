@@ -6018,5 +6018,14 @@
   "Put back": "Zurückholen",
   "Keep it inside the sound file": "In der Sounddatei selbst speichern",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "An: Die Infos und das Bild des Videos kommen in die Sounddatei selbst, sodass Musikplayer und der Datei-Explorer sie anzeigen. Aus: Die Infos kommen stattdessen in eine Textdatei neben dem Sound (Song.txt), und die Sounddatei bleibt, wie sie ist.",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Wiederholen: Der laufende Song startet jedes Mal neu, wenn er endet, und jeder Song, den du danach abspielst, ebenso, bis du Wiederholen ausschaltest"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "Wiederholen: Der laufende Song startet jedes Mal neu, wenn er endet, und jeder Song, den du danach abspielst, ebenso, bis du Wiederholen ausschaltest",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "Ein heruntergeladener Sound speichert Link und Kanal jetzt in der Datei, also sieht sie jeder, dem du ihn schickst. Das kannst du unter Einstellungen → Daten & Qualität ausschalten.",
+  "Autoplay, and new ways to edit sounds": "Autoplay und neue Wege, Sounds zu bearbeiten",
+  "Cut and combine sounds": "Sounds schneiden und kombinieren",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "„Sound bearbeiten“ kann ein Stück aus der Mitte rausschneiden. Mit Rechtsklick kombinierst du einen Sound mit anderen.",
+  "Fewer gaps and crashes": "Weniger Lücken und Abstürze",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "Lass deine Sounds von selbst laufen: gemischt, nach Zeitplan oder nach einem Ereignis. Es hat einen eigenen Tab.",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "Die Mikro-Einstellungen können 5 Sekunden von deinem Mikro aufnehmen und vor und nach den Änderungen abspielen.",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "Kleine MP3s bekommen keine kurzen stillen Lücken mehr. Ein Absturz bei „Mikro säubern“ und ein einfrierendes Dateifenster sind behoben.",
+  "Song info goes inside the file": "Song-Infos stecken in der Datei"
 }

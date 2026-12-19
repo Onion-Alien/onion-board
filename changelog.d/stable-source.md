@@ -1,1 +1,0 @@
-- Switching between a file and a link in Share a sound keeps the form in place.

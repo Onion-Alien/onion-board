@@ -5901,5 +5901,14 @@
   "Put back": "戻す",
   "Keep it inside the sound file": "サウンドファイル自体に保存する",
   "On: the info and the video's picture go inside the sound file, so music players and File Explorer show them. Off: the info goes in a text file next to the sound instead (Song.txt), and the sound file stays as it is.": "オン: 情報と動画の画像をサウンドファイル自体に入れるので、音楽プレーヤーやエクスプローラーに表示されます。オフ: 代わりにサウンドの横のテキストファイル (Song.txt) に情報を書き、サウンドファイルはそのままにします。",
-  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "リピート：再生中の曲は終わるたびに最初から流れ、その後に再生する曲も同じです。リピートをオフにするまで続きます"
+  "Repeat: the song playing starts again each time it ends, and so does each song you play after it, until you turn Repeat off": "リピート：再生中の曲は終わるたびに最初から流れ、その後に再生する曲も同じです。リピートをオフにするまで続きます",
+  "A downloaded sound now keeps its link and channel inside the file, so anyone you send it to can see them. You can switch that off in Settings → Data & quality.": "ダウンロードしたサウンドは、リンクとチャンネルをファイルの中に保存するようになりました。送った相手にも見えます。設定 → データと品質でオフにできます。",
+  "Autoplay, and new ways to edit sounds": "自動再生と、サウンドの新しい編集方法",
+  "Cut and combine sounds": "サウンドを切ってつなげる",
+  "Edit sound can cut a part out of the middle. Right-click a sound to combine it with others.": "「サウンドを編集」で真ん中の部分を削除できます。サウンドを右クリックすると、ほかのサウンドとつなげられます。",
+  "Fewer gaps and crashes": "途切れとクラッシュを減らしました",
+  "Let your sounds play by themselves: shuffled, on a schedule or after an event. It has its own tab.": "サウンドをひとりでに再生できます。シャッフル、スケジュール、イベントの後から選べます。専用のタブがあります。",
+  "Mic settings can record 5 seconds of your mic and play it back before and after the changes.": "マイク設定でマイクの音を5秒録音し、変更の前と後を聞き比べられます。",
+  "Small MP3s no longer get tiny silent gaps, and a Clean mic crash and a freezing file window are fixed.": "小さなMP3に短い無音のすき間が入らなくなりました。「マイクのノイズ除去」のクラッシュと、固まるファイルウィンドウも直しました。",
+  "Song info goes inside the file": "曲の情報をファイルの中に保存"
 }
