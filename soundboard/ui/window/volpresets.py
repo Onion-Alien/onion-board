@@ -28,7 +28,7 @@ from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.panel import icon_button
 from soundboard.ui.kit.panelcontrols import VolumeControl
 from soundboard.ui.kit.wheelguard import no_wheel
-from soundboard.ui.window.responsive import touch
+from soundboard.ui.kit.responsive import touch
 
 log = logging.getLogger(__name__)
 

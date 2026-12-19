@@ -12,7 +12,7 @@ from soundboard.features.settings import Page, _button_row
 from soundboard.ui.kit.cutcombo import CutCombo
 from soundboard.ui.kit.wheelguard import no_wheel
 from soundboard.ui.kit.wrapbutton import WrapCheck
-from soundboard.ui.window.responsive import settled, touch
+from soundboard.ui.kit.responsive import settled, touch
 
 
 class _DeviceBox(CutCombo):

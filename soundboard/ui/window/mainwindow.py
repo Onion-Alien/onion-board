@@ -82,7 +82,8 @@ from soundboard.ui.kit import a11y, busy, fit, icons, modalframe
 from soundboard.ui.kit import reveal as reveal_kit
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.ui.kit import lite
-from soundboard.ui.window import livesize, responsive
+from soundboard.ui.window import livesize
+from soundboard.ui.kit import responsive
 from soundboard.ui.window import sidebar  # noqa: F401  (tests read it here)
 from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.window import konami, mouseback

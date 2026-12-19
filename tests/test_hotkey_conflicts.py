@@ -7,7 +7,7 @@ from soundboard.control import winkeys
 from soundboard.sounds.library import Config
 from soundboard.ui.window import hotkeycontrol, tickcontrol
 from soundboard.ui.window import mainwindow as main
-from soundboard.features.sounds.dialogs import TabHelpPopup
+from soundboard.ui.kit.tabhelp import TabHelpPopup
 
 
 def registered(window, monkeypatch):  # noqa: F811

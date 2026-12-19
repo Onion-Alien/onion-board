@@ -126,7 +126,7 @@ class LibraryStep(WizardStep):
         self.copy_words = panel.hint_label("")
         cl.addWidget(self.copy_words)
         cl.addSpacing(6)
-        from soundboard.features.settings.storage import LimitSlider
+        from soundboard.ui.kit.librarysize import LimitSlider
         cl.addWidget(_section(_("Space limit")))
         self.limit_slider = LimitSlider(self.win.cfg.library_cap_gb)
         self.limit_slider.changed.connect(self._pick_limit)
@@ -186,7 +186,7 @@ class LibraryStep(WizardStep):
                 _("Off: they're linked to the original file and take no extra room. A "
                   "sound stops working if its file is moved, renamed or deleted, or its "
                   "drive is unplugged."))
-            from soundboard.features.settings.storage import limit_hint
+            from soundboard.ui.kit.librarysize import limit_hint
             self.limit_slider.set_gb(self.win.cfg.library_cap_gb)
             self.limit_words.setText(limit_hint(self.win.cfg.library_cap_gb))
             if not key and not self.library_fold.isChecked():

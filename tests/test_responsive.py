@@ -3,7 +3,7 @@ when it grows."""
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 
-from soundboard.ui.window import responsive
+from soundboard.ui.kit import responsive
 
 LONG = "Your mic in Discord / games: a long device name here"
 SHORT = "Connected"

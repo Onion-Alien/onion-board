@@ -4,7 +4,7 @@ from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtTest import QTest
 
 from soundboard.ui.kit.deleted import DeletedDialog
-from soundboard.features.sounds.dialogs import TabHelpPopup
+from soundboard.ui.kit.tabhelp import TabHelpPopup
 from test_mainwindow import window  # noqa: F401
 
 
@@ -95,7 +95,7 @@ def test_help_cards_open_right_of_the_rail_inside_the_window(window, qapp, monke
 @pytest.mark.parametrize("page", ["radio_page", "triggers"])
 def test_tab_help_is_a_dismissible_mascot_popup(window, qapp, monkeypatch, page):  # noqa: F811
     from soundboard.ui.kit.modalframe import MASCOT, mascot_pixmap
-    from soundboard.features.sounds.tabhelp import tab_card
+    from soundboard.ui.kit.tabhelp import tab_card
 
     target = getattr(window, page)
     window.tab_info[page] = ("Tab help", "A plain explanation.")
@@ -125,7 +125,7 @@ def test_tab_help_is_a_dismissible_mascot_popup(window, qapp, monkeypatch, page)
 
 def test_every_tab_card_has_a_few_points_with_real_icons(qapp):
     from soundboard.ui.kit.iconshapes import SHAPES
-    from soundboard.features.sounds.tabhelp import tab_card
+    from soundboard.ui.kit.tabhelp import tab_card
     from soundboard.ui.window.tabcontrol import TAB_KEYS
 
     for key in TAB_KEYS:

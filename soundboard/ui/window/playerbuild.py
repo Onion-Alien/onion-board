@@ -30,7 +30,7 @@ from soundboard.features.apps.approw import ElidedLabel
 from soundboard.ui.window.buncontrol import BUN_TIP
 from soundboard.ui.window.downloadbar import DownloadBar
 from soundboard.ui.window.volpresets import VolumePresetsButton
-from soundboard.ui.window.responsive import touch
+from soundboard.ui.kit.responsive import touch
 from soundboard.ui.kit.iconrow import CapIcon
 from soundboard.ui.kit.panel import (
     BAR_H,

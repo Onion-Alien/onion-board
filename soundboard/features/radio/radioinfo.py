@@ -222,8 +222,8 @@ class RadioInfo(_Base):
                    "cities…  (or click a dot on the map)"))
 
     def fit_steps(self):
-        """What the main window may hide here when it gets small (ui/window/responsive.py)."""
-        from soundboard.ui.window import responsive as r
+        """What the main window may hide here when it gets small (ui/kit/responsive.py)."""
+        from soundboard.ui.kit import responsive as r
         def star_only(compact):
             self.btn_favs.setText("" if compact else _("Favorites"))
             self.btn_favs.setToolTip(_("Favorites") if compact else "")

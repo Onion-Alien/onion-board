@@ -48,7 +48,7 @@ from soundboard.features.apps.clipeditor import WAVE_H
 from soundboard.features.apps.clipshelf import ClipShelf
 from soundboard.ui.kit.panel import UndoBar, ViewToggle, hint_label
 from soundboard.ui.kit.steps import WAITING, finish
-from soundboard.ui.window.responsive import FitWidth, settle_layouts
+from soundboard.ui.kit.responsive import FitWidth, settle_layouts
 from soundboard.features.effects.speedpitch import SpeedPitchButton
 from soundboard.ui.kit.wheelguard import no_wheel
 

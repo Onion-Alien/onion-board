@@ -177,7 +177,7 @@ class VoiceStatusBar(QFrame):
         if not self.isVisible():
             self._set_items(items)   # nothing painted: Qt lays it out when it shows
             return
-        from soundboard.ui.window.responsive import settled
+        from soundboard.ui.kit.responsive import settled
         with settled(self):
             self._set_items(items)
 

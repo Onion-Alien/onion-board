@@ -6,7 +6,7 @@ from test_mainwindow import window  # noqa: F401
 
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.features.settings.settings import SettingsDialog
-from soundboard.ui.window import responsive
+from soundboard.ui.kit import responsive
 
 # read by a whole Settings and still left out of its print: "sounds" (the count and lists on
 # its pages are built afresh), "app_setup" (it keeps that up to date itself), the rest are

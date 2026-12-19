@@ -1810,7 +1810,7 @@ def test_setup_tab_in_and_out_again_measures_once(window, size, qapp, monkeypatc
     step undone and done again, the whole window measured 40-60 times (120 ms a switch
     on a slower PC). Now each side's is kept for the window's size: the second time in
     and out it's put back as it was, measured once to check."""
-    from soundboard.ui.window import responsive
+    from soundboard.ui.kit import responsive
     from conftest import process_events
     window.show()
     window.tabs.setCurrentWidget(window.sounds_page)

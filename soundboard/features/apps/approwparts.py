@@ -15,7 +15,7 @@ from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.panel import HoverCard
-from soundboard.ui.window.responsive import settled
+from soundboard.ui.kit.responsive import settled
 from soundboard.win import exeicon
 
 if TYPE_CHECKING:

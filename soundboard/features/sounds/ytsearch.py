@@ -32,7 +32,7 @@ from soundboard.online import net, netlog, ytdl
 from soundboard.ui.window import mouseback
 from soundboard.ui.kit import busy, icons, theme
 from soundboard.ui.kit.panel import CardGrid, Flow, RoundedFrame
-from soundboard.ui.window.responsive import FitWidth
+from soundboard.ui.kit.responsive import FitWidth
 from soundboard.core import errors
 from soundboard.i18n import _, ngettext
 from soundboard.features.sounds.ytcard import ResultRow

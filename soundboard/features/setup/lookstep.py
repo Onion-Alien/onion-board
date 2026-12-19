@@ -66,8 +66,8 @@ class LookStep(WizardStep):
     def _page_look(self) -> QWidget:
         """First launch only: a look (nine to start from) and the language."""
         from soundboard import i18n
-        from soundboard.features.settings.langpick import LangButton
-        from soundboard.features.settings.appearance import ThemeCard
+        from soundboard.ui.kit.langpick import LangButton
+        from soundboard.ui.kit.themecards import ThemeCard
         p = QWidget()
         v = QVBoxLayout(p)
         v.addLayout(_header(_("All set! Now make it yours"),
@@ -119,7 +119,7 @@ class LookStep(WizardStep):
         v.addWidget(self.lang_note)
 
         def open_picker():
-            from soundboard.features.settings.langpick import LanguageDialog
+            from soundboard.ui.kit.langpick import LanguageDialog
             dlg = LanguageDialog(self, code)
             dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dlg.chosen.connect(self._pick_language)
@@ -306,7 +306,7 @@ class LookStep(WizardStep):
     def _drop_down(self, btn: QPushButton, title: str, text: str, owl: bool = False):
         """A help card dropped down under an ⓘ (inside the window)."""
         from PySide6.QtCore import QPoint
-        from soundboard.features.sounds.dialogs import TabHelpPopup
+        from soundboard.ui.kit.tabhelp import TabHelpPopup
         box = TabHelpPopup(title, text, owl=owl, parent=self.win)
         lay = box.layout()
         if lay is not None:

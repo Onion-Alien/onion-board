@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QFrame, QWidget
 
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
-from soundboard.ui.window import responsive
+from soundboard.ui.kit import responsive
 from soundboard.ui.window.downloadbits import CARD_GAP, CARD_MARGIN, CARD_W, PILL_BAR_W
 
 if TYPE_CHECKING:

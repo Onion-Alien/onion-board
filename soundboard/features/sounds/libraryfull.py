@@ -27,7 +27,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.sounds import space
 from soundboard.sounds.config import SoundMeta
 from soundboard.ui.kit import modalframe
-from soundboard.features.settings.storage import limit_words, size_words
+from soundboard.ui.kit.librarysize import limit_words, size_words
 
 log = logging.getLogger(__name__)
 

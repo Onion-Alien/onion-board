@@ -43,7 +43,6 @@ from soundboard.control.winkeys import Hotkeys
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import modalframe
 from soundboard.online import net
-from soundboard.features.sounds.tabhelp import TabHelpPopup  # noqa: F401
 from soundboard.features.sounds.editdialogparts import PIC_H, PIC_W, THUMB  # noqa: F401
 from soundboard.features.sounds.editdialogparts import EditDialogParts
 

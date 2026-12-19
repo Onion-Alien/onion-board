@@ -352,7 +352,7 @@ class DiscordCard(QObject):
     def _show_help(self):
         from PySide6.QtCore import Qt as _Qt
 
-        from soundboard.features.sounds.dialogs import TabHelpPopup
+        from soundboard.ui.kit.tabhelp import TabHelpPopup
         box = TabHelpPopup(
             _("How Discord and your sounds work"),
             _("Discord's filters treat your sounds and voice effects as noise and cut them "

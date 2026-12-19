@@ -1329,13 +1329,13 @@ def test_the_last_step_picks_the_tabs(mic_wizard):
 def test_each_tab_has_an_info_button_saying_what_it_is(mic_wizard, monkeypatch):
     """Voice starts ticked, Radio, Apps and Triggers are opt-in; each ⓘ drops down
     what its tab is for (+ More tabs' words), under the ⓘ."""
-    from soundboard.features.sounds import dialogs
+    from soundboard.ui.kit import tabhelp
     from soundboard.ui.window.moretabs import PITCH
     w, wiz = mic_wizard
     wiz.go(wiz.switch_index)
     assert [k for k, b in wiz.tab_buttons.items() if b.isChecked()] == ["voice"]
     shown = []
-    monkeypatch.setattr(dialogs.TabHelpPopup, "exec",
+    monkeypatch.setattr(tabhelp.TabHelpPopup, "exec",
                         lambda box: shown.append((box.heading.text(), box.body.text(),
                                                   box.y())) or 0)
     for key in lookstep.OPTIONAL_TABS:
@@ -1850,7 +1850,7 @@ def test_the_first_launch_backdrop(qapp, app_dir, devices):
 
 
 def test_the_theme_grid_keeps_to_its_columns(qapp):
-    from soundboard.features.settings.appearance import ThemeCard, ThemeGrid
+    from soundboard.ui.kit.themecards import ThemeCard, ThemeGrid
     cards = [ThemeCard(n) for n in lookstep.look_themes()]
     grid = ThemeGrid(cards, max_columns=3)
     grid.resize(900, 400)   # room for five across

@@ -139,24 +139,38 @@ menu shortcuts point at (a reinstall resets them; the next start re-themes them)
 
 ## Code layout
 
-Run from source with `scripts\run.bat` (or `python -m soundboard`); `main.py` at the root is
-the launcher the shortcuts and PyInstaller use. The app is the `soundboard` package, a
-folder per part of the app:
+Run from source with `scripts\run.bat` or `python -m soundboard`. Shortcuts and
+PyInstaller use `main.py`. The application lives under `soundboard/`. The separate
+`modules/` folder at the repository root contains downloadable add-ons.
 
-- `core/`: start-up and the plumbing: logs and errors, updates, backups, the usage count
-- `audio/`: the real-time engine, effects and filters, replay and recording
-- `mic/`: getting sounds into voice chat: the mic effect and its helper, routes, voice setups
-- `sounds/`: the library, packs, pad pictures and videos, saved clips
-- `online/`: every connection, Tor, downloads, radio, the store
-- `addons/`, `control/` (the local API, MIDI, hotkeys), `win/` (Windows-only helpers),
-  `sim/` (voice-chat simulators), `speech/`, `voicefx/`, `style/`, `otherboards/`
-- `ui/`: `window/` (the main window and its controllers), `kit/` (shared widgets, the
-  theme), one folder per tab (`sounds/`, `voice/`, `apps/`, `radio/`, `store/`,
-  `triggers/`), `setup/`, `settings/`, `bun/`
-- `i18n.py` stays at the top: add-ons look it up by that name
+### Where a change belongs
 
-Problem reports count a file as ours up to two folders below `soundboard/`
-(`ui/window/x.py`); `tests/test_usage.py` fails if a module sits deeper.
+- **One tab or workflow** lives in `features/`. The packages are `apps`, `autoplay`,
+  `pocket`, `radio`, `settings`, `setup`, `sounds`, `store`, `triggers` and `voice`.
+  The `effects` package supplies controls used by several of them.
+- **Shared interface pieces** live in `ui/kit/` and the mascot lives in `ui/bun/`.
+  The main window and its controllers in `ui/window/` connect the tabs. Keep lazy
+  imports at the point of use so opening the window can leave unused tabs unloaded.
+- **Audio processing** belongs in `audio/` and `voicefx/`. The `mic/` package handles
+  routing, the mic effect and its helper. Speech and voice-chat simulation have
+  their own `speech/` and `sim/` packages.
+- **Library services** in `sounds/` manage packs, pad pictures, videos and clips.
+  The Sounds tab and its editors live in `features/sounds/`. Network services,
+  Tor and downloads live in `online/`. Radio owns its directory, player and map.
+- **Application services** live in `core/`, including startup, asset paths, logs,
+  errors, updates, backups and usage reporting. Keep `i18n.py` at package level
+  because add-ons import it there. Use `control/` for the local API, MIDI and hotkeys,
+  `win/` for Windows helpers and `addons/` for the add-on manager.
+
+For example, `features/autoplay/schedule.py` calculates times without Qt.
+`model.py` reads and writes settings, `runner.py` coordinates playback and timers,
+and `tab.py` builds the controls. Put reusable widgets in the kit so they can be
+imported without importing a tab. `tests/test_feature_imports.py` checks the shared
+widgets and detects cycles between feature packages.
+
+Keep feature files directly under their package. Problem reports recognize two
+folders below `soundboard/` and a specific deeper layout under `audio/reference/`.
+`tests/test_usage.py` checks coverage. The module table uses repository-relative paths.
 
 | file | what it does |
 |---|---|
@@ -188,6 +202,8 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/kit/iconrow.py` | label icons aligned to the first line's capital ink using the current font metrics |
 | `soundboard/ui/kit/glowbutton.py` | `GlowButton`: a primary button with a soft accent glow, for the install a card needs before it works (AI voices, speech recognition) |
 | `soundboard/ui/kit/soundticks.py` | Searchable checklists for Autoplay and Combine sounds |
+| `soundboard/ui/kit/themecards.py` | Theme cards and grid shared by Setup and Settings |
+| `soundboard/ui/kit/librarysize.py` | Library size, usage bar and limit slider shared by Sounds, Setup and Settings |
 | `soundboard/ui/kit/clamplabel.py` | Fixed-height wrapping labels shared by search and Store cards |
 | `soundboard/ui/kit/panel.py` | the bar, card and heading helpers every tab is built from, icon, info, fold and reset buttons, tiles, the view toggle and the empty list's picture; the volume boxes, the equalizer, `Flow` and `CardGrid` live in the `panel*` modules below (still importable from here) |
 | `soundboard/ui/kit/panellabels.py` | a section's title, a number label as wide as its widest value, a hint's muted words (`panel` re-exports them) |
@@ -198,7 +214,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/features/sounds/editsummary.py` | the top of Edit sound's Simple view: the sound's length and a chip with an × for everything on it |
 | `soundboard/features/sounds/editdialogparts.py` | part of the Edit dialog: its Source line, the fade cells, the render and live-preview progress, the picture, the pad colour, the name check and the hotkey |
 | `soundboard/features/sounds/editplayer.py` | the player in Edit sound: the board's player bar again (play / pause, stop, skip, name and seek line, time, Sounds for others, Hear it myself), the Now playing chips and Stop all; the board's player sets it as it sets its own |
-| `soundboard/features/sounds/tabhelp.py` | a tab's About this tab card on the shared frame: each tab's subtitle and points (`tab_card`), Bun or Hoot in its header (`dialogs` re-exports it) |
+| `soundboard/ui/kit/tabhelp.py` | a tab's About this tab card on the shared frame: each tab's subtitle and points (`tab_card`), Bun or Hoot in its header |
 | `soundboard/ui/window/languagecontrol.py` | the main window's language (`MainWindow.langctl`): offering Windows' language once, turning it down, switching |
 | `soundboard/ui/window/miccontrol.py` | straight into the mic and the virtual cable in the main window (`MainWindow.micctl`): the mic effect's status, putting it on the mic (and back by itself), the mic helper, its update offer, falling back to the cable; installing, removing and fixing the cable; Windows' mic settings |
 | `soundboard/ui/window/netcontrol.py` | the main window following the network and privacy switches (`MainWindow.netctl`): Offline mode, a feature switched off, the proxy / Tor and remote-control lines on the output card, how far Tor is |
@@ -362,7 +378,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/kit/icons.py` | the line icons, drawn in code and recoloured with the theme |
 | `soundboard/ui/kit/iconshapes.py` | the line icons' drawings: `SHAPES`, each icon's name to the function that draws it on a 24x24 grid |
 | `soundboard/ui/kit/art.py` | optional pictures from `assets/art` (voice tiles, the computer voice, its languages); emoji / painted icons when missing |
-| `soundboard/ui/window/responsive.py` | small windows: what hides, in which order, as the window shrinks |
+| `soundboard/ui/kit/responsive.py` | small windows: what hides, in which order, as the window shrinks |
 | `soundboard/ui/kit/fit.py` | dialogs grow to fit their wrapped text instead of clipping it (`fit.watch(self)` in every dialog's `__init__`) |
 | `soundboard/features/setup/setupwizard.py` | the first-run guide with Bun (mic, headphones, where your sounds go: straight into your mic, or the cable or another way out, then Discord; on the first launch, then a language and a look): its frame (the steps, Back / Next, the motion); each step's page is a mixin below |
 | `soundboard/features/setup/devicestep.py` | the guide's speakers and mic step: device tiles, the live level and the test sound |
@@ -398,7 +414,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/features/setup/whatsnew.py` | the *What's new* window shown once after an update, with what the release added, a button to the settings it's about and a link to the Discord (`NOTES`, newest first: add one per release) |
 | `soundboard/ui/bun/splash.py` | the start-up splash: Bun's act, the name and chasing dots mid-screen while a cold start loads |
 | `soundboard/ui/bun/splashacts.py` | Bun's start-up acts (one picked at random each launch), rare Buns, the season's hat, his goodbye wave |
-| `soundboard/features/settings/langpick.py` | the language picker (Settings → Appearance → Language): a drop-down of languages, each with its letter coin and its own name, with a search |
+| `soundboard/ui/kit/langpick.py` | the language picker (Settings → Appearance → Language): a drop-down of languages, each with its letter coin and its own name, with a search |
 | `soundboard/ui/window/sidebar.py` | the tab rail down the main window's left: one icon per tab, opened out to show their names (the tab widget's own bar is hidden) |
 | `soundboard/ui/window/railsizes.py` | the tab rail's sizes (shut, open, its buttons and icons), shared by the rail's parts |
 | `soundboard/ui/window/railtabs.py` | the tabs on the rail: the tab widget whose own bar is hidden (`SideTabs`), a rail button per tab (`RailTab`), a tab's "New" pill |
@@ -654,7 +670,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/kit/logo.py` | the app logo: the onion mark (a jack-o'-lantern in Halloween), `app_icon`, `logo_pixmap`, `logo_image` |
 | `soundboard/features/settings/settings.py` | Settings (a page inside the main window: `MainWindow.open_settings`): the dialog, its search and its card helpers; the pages are in `features/settings/` (`HOTKEY_ACTIONS`, `HotkeyDialog` and `pretty_key` still import from here, for older code) |
 | `soundboard/ui/kit/hotkeypick.py` | hotkey names and the key picker: the global hotkey actions (`HOTKEY_GROUPS`, `HOTKEY_ACTIONS`), how a combo reads (`pretty_key`) and the window asking for one (`HotkeyDialog`). Pads, menus, Edit sound and Settings import them from here, so none of them loads the Settings window |
-| `soundboard/features/settings/` | Settings' pages, one module each (`help.py`: Add-ons and About, `audio.py`, `appearance.py` (with the theme cards), `keys.py`: Hotkeys and Overlay (with the hotkey capture dialog), `general.py`, `connection.py`: Connection and Updates, `privacy.py`: Privacy, Data and Offline mode, `storage.py`: Storage (the library's size, space limit, Sound quality, copy-or-link and Shrink sounds I already have, with the `UsageBar` and `LimitSlider` the setup guide shares), `addons.py`: Add-ons and Remote, `heading.py`: the heading row, `pagelayout.py`: cards side by side, folded explanations and the Sections menu). Each is a QObject the dialog owns (`SettingsDialog.<page>`, `Page` in `__init__.py`); the widgets they build stay on the dialog (declared on `Built`, which it inherits) |
+| `soundboard/features/settings/` | Settings' pages, one module each (`help.py`: Add-ons and About, `audio.py`, `appearance.py`, `keys.py`: Hotkeys and Overlay (with the hotkey capture dialog), `general.py`, `connection.py`: Connection and Updates, `privacy.py`: Privacy, Data and Offline mode, `storage.py`: Storage (the library's size, space limit, Sound quality, copy-or-link and Shrink sounds I already have), `addons.py`: Add-ons and Remote, `heading.py`: the heading row, `pagelayout.py`: cards side by side, folded explanations and the Sections menu). Each is a QObject the dialog owns (`SettingsDialog.<page>`, `Page` in `__init__.py`); the widgets they build stay on the dialog (declared on `Built`, which it inherits) |
 | `soundboard/features/setup/audiorecovery.py` | Settings audio recovery card, confirmation dialogs and background mic-effect repair, clean reinstall and removal |
 | `soundboard/ui/kit/wheelguard.py` | mouse wheel scrolls the page instead of changing sliders / dropdowns (installed per widget); the app style (`AppStyle`): snug dropdowns, and submenus that open just outside their menu |
 | `soundboard/ui/kit/wrapbutton.py` | a push button whose words go onto a second line when the room is too narrow, instead of widening its row past the window (Settings → About's long labels) |

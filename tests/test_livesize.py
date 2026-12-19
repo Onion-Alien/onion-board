@@ -7,7 +7,8 @@ import pytest
 from PySide6.QtCore import QSize
 from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from soundboard.ui.window import fitcontrol, livesize, responsive
+from soundboard.ui.window import fitcontrol, livesize
+from soundboard.ui.kit import responsive
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 from test_responsive import LONG, SHORT, header
 

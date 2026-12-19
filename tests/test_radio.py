@@ -1276,7 +1276,7 @@ def test_hiding_the_refresh_button_keeps_the_search_row_height(tab):
     """A narrow window hides the refresh button beside the search box; the box was
     4 px shorter, so the row shrank and the whole page under it jumped up at that
     width (and down again a few pixels wider)."""
-    from soundboard.ui.window import responsive
+    from soundboard.ui.kit import responsive
     hide = responsive.hide(tab.btn_refresh)
     tab.resize(900, 700)
     tab.show()

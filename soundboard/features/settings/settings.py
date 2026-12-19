@@ -31,8 +31,8 @@ from soundboard.ui.kit.wrapbutton import WrapCheck
 from soundboard.features.settings import Built, _button_row as _button_row
 from soundboard.features.settings.help import HelpPage
 from soundboard.features.settings.audio import AudioPage
-from soundboard.features.settings.appearance import (AppearancePage, ThemeCard,
-                                                      ThemeGrid as ThemeGrid)
+from soundboard.features.settings.appearance import AppearancePage
+from soundboard.ui.kit.themecards import ThemeCard, ThemeGrid as ThemeGrid
 from soundboard.features.settings.keys import (KeysPage, HOTKEY_ACTIONS as HOTKEY_ACTIONS,
                                          HotkeyDialog as HotkeyDialog, pretty_key as pretty_key)
 from soundboard.features.settings.general import GeneralPage

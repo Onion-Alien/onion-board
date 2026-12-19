@@ -11,7 +11,7 @@ from test_mainwindow import window  # noqa: F401
 from soundboard.online import quality
 from soundboard.sounds import decoding, files, library, space
 from soundboard.features.settings.settings import SettingsDialog
-from soundboard.features.settings.storage import LimitSlider, limit_words, size_words
+from soundboard.ui.kit.librarysize import LimitSlider, limit_words, size_words
 from soundboard.features.sounds import libraryfull
 
 
@@ -302,7 +302,7 @@ def test_save_it_as_a_small_mp3(window, monkeypatch, tmp_path, qapp):  # noqa: F
 def test_the_bar_shows_in_every_theme():
     from soundboard.style import palettes
     from soundboard.ui.kit import theme
-    from soundboard.features.settings.storage import bar_colours
+    from soundboard.ui.kit.librarysize import bar_colours
     for name in theme.THEMES:
         t = theme.tokens(name)
         track, fill = bar_colours(t)

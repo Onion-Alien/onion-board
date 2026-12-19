@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QLabel, QPushButton, QStyle, QWidge
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard import voicefx
 
-from soundboard.ui.window import responsive
+from soundboard.ui.kit import responsive
 from soundboard.ui.window.fitcontrol import MINI_SIZE
 from soundboard.ui.kit import toast
 from soundboard.core import backup

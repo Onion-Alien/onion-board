@@ -226,7 +226,7 @@ QPushButton#railupdatecopy:focus { border-color:$accent; }
 QFrame#sidebar[compact="true"] QToolButton#railtab,
 QFrame#sidebar[compact="true"] QPushButton { padding-top:2px; padding-bottom:2px; }
 QPushButton#settings { padding:6px 14px; font-weight:600; }
-QPushButton#langbutton { padding-left:7px; }   /* features/settings/langpick.py: the round coin sits near its edge */
+QPushButton#langbutton { padding-left:7px; }   /* ui/kit/langpick.py: the round coin sits near its edge */
 QFrame#transport, QFrame#deck { background:$panel; border:1px solid $border; border-radius:12px; }
 QFrame#transport[tabbed="true"] { border:none; }   /* livedock.TabCut draws its edge round the tab */
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (features/sounds/livedock.py) */

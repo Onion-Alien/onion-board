@@ -27,7 +27,7 @@ from soundboard.features.settings import badges
 from soundboard.features.settings.badges import TIER_SPLASH, tier_colour
 from soundboard.features.settings.pagelayout import SettingsPage
 from soundboard.ui.kit import art
-from soundboard.ui.window.responsive import settled
+from soundboard.ui.kit.responsive import settled
 
 TILE_W = 250   # the narrowest a tile gets; they share each row's width
 BADGE = 56

@@ -26,7 +26,7 @@ from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech.live import SpeechController
 from soundboard.ui.kit import a11y, appstate, icons
 from soundboard.ui.kit.panel import Flow, UndoBar
-from soundboard.ui.window.responsive import FitWidth
+from soundboard.ui.kit.responsive import FitWidth
 from soundboard.features.voice import aivoicefx
 from soundboard.features.voice.speechpanel import SpeechPanel
 from soundboard.features.voice.voicefxpanel import EffectRow, VoiceFxPanel
@@ -426,8 +426,8 @@ class VoicePanel(VoiceCombos, VoiceSwitch, VoiceCards, VoiceAddons, QWidget):
                 self.fx.set_device_delay(s * 1000 if isinstance(s, (int, float)) else None)
 
     def fit_steps(self):
-        """What the main window may hide here when it gets small (ui/window/responsive.py)."""
-        from soundboard.ui.window import responsive as r
+        """What the main window may hide here when it gets small (ui/kit/responsive.py)."""
+        from soundboard.ui.kit import responsive as r
         return [(50, "w", r.hide(self.speech.say_stop))]
 
     def _barred(self):

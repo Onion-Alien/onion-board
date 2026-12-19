@@ -31,7 +31,7 @@ from soundboard.sounds import library, sourceinfo, thumbs
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.hotkeypick import pretty_key
-from soundboard.ui.window import responsive
+from soundboard.ui.kit import responsive
 from soundboard.features.sounds import sourcedialog
 from soundboard.features.sounds.padbatch import fill_category_items
 from soundboard.ui.kit import icons

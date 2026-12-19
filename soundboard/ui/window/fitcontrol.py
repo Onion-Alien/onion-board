@@ -14,7 +14,7 @@ from PySide6.QtCore import QCoreApplication, QEvent, QObject, QSize, QTimer
 from PySide6.QtWidgets import QBoxLayout, QSizePolicy, QWidget, QWidgetItem
 
 from soundboard.core import achievements
-from soundboard.ui.window import responsive
+from soundboard.ui.kit import responsive
 from soundboard.ui.kit import toast as toastmod
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.widgets import SLIM_PAD_H, pad_height
@@ -127,7 +127,7 @@ class FitControl(Controller):
         self._fit_ready = False   # _init_fit has finished
 
     def _init_fit(self):
-        """What gives way when the window gets small (see ui/window/responsive.py). Lower
+        """What gives way when the window gets small (see ui/kit/responsive.py). Lower
         numbers go first; width and height are handled separately."""
         mw = self.mw
         r = responsive
