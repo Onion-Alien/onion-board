@@ -84,6 +84,25 @@ def test_wide_has_section_tabs_narrow_a_picker(window):  # noqa: F811
     d.close()
 
 
+def test_effects_actions_do_not_move_section_controls(window):  # noqa: F811
+    """The taller Effects buttons must not shift the tabs, picker or page below."""
+    d = _dialog(window, advanced=True)
+    d.show()
+    adv = d.adv
+    for width in (1400, 760):
+        d.setFixedSize(width, 820)
+        adv.show_section("effects")
+        QApplication.processEvents()
+        control = adv.nav if adv.wide else adv.picker_box
+        before = control.mapTo(d, QPoint()), adv.stack.geometry()
+        for key in (*editadvanced.SECTIONS, "effects"):
+            adv.show_section(key)
+            QApplication.processEvents()
+            assert adv.fx_head_box.isVisibleTo(d) == (key == "effects")
+            assert (control.mapTo(d, QPoint()), adv.stack.geometry()) == before, (width, key)
+    d.close()
+
+
 def test_a_resize_across_the_line_moves_no_page(window):  # noqa: F811
     """Moving a page restyles every control on it: a resize from the list to the
     picker and back froze a slow PC for seconds. The pages stay in their sections."""
