@@ -873,7 +873,7 @@ class PlaybackControl(Controller):
         self._wanted_seek.discard(sid)
 
     def play_auto(self, sid: str, ears: bool = False, volume: float = 1.0) -> str:
-        """An autoplay's sound (ui/autoplay): once through, whatever its pad's loop or
+        """An autoplay's sound (features/autoplay): once through, whatever its pad's loop or
         Repeat says, at `volume` of its own; `ears`: only you hear it. "playing",
         "loading" (ask again), "making" (its AI voice version plays when it's ready) or
         "no" (it can't play)."""
@@ -995,7 +995,7 @@ class PlaybackControl(Controller):
                 p.set_chips(groups, self._chip)
             self._auto_put = None
             if autos and auto is not None:   # the running autoplays, on every tab
-                from soundboard.ui.autoplay.tab import chip as auto_chip
+                from soundboard.features.autoplay.tab import chip as auto_chip
                 lbl = QLabel(_("Autoplay"))
                 lbl.setObjectName("muted")
                 mw._chips_hl.addWidget(lbl)

@@ -15,7 +15,7 @@ from soundboard.core import errors
 from soundboard.i18n import _
 from soundboard.online import net
 from soundboard.sounds import library, thumbs
-from soundboard.ui.autoplay.model import clean_pic
+from soundboard.features.autoplay.model import clean_pic
 from soundboard.ui.kit import busy, icons, modalframe, theme, toast
 from soundboard.ui.kit.widgets import DropdownMenu
 from soundboard.ui.voice import art, voicepics

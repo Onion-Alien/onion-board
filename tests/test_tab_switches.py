@@ -15,7 +15,7 @@ from soundboard.ui.radio.radiopanel import RadioTab
 from soundboard.ui.store.storetab import StoreTab
 from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS
 from soundboard.ui.triggers.triggerstab import TriggersTab
-from soundboard.ui.autoplay.tab import AutoplayTab
+from soundboard.features.autoplay.tab import AutoplayTab
 from soundboard.ui.pocket.pockettab import PocketTab
 from soundboard.ui.voice.voicepanel import VoicePanel
 

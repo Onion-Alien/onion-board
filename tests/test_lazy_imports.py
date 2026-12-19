@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 LATER = (
+    "soundboard.features.autoplay.tab",
+    "soundboard.features.autoplay.runner",
     "soundboard.ui.sounds.dialogs",
     "soundboard.ui.sounds.speedpitch",
     "soundboard.ui.settings.settings",

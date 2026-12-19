@@ -24,7 +24,7 @@ from soundboard.ui.window.windowparts import WindowParts
 
 if TYPE_CHECKING:
     from soundboard.ui.apps.appspanel import AppsTab
-    from soundboard.ui.autoplay.tab import AutoplayTab
+    from soundboard.features.autoplay.tab import AutoplayTab
     from soundboard.ui.store.storetab import StoreTab
     from soundboard.ui.triggers.triggerstab import TriggersTab
     from soundboard.ui.voice.voicepanel import VoicePanel
@@ -147,7 +147,7 @@ class WindowTabs(WindowParts):
                 return taboff.VoiceLoading(key) if enabled else taboff.VoiceOff()
             return taboff.TabLoading(key) if enabled else taboff.TabOff()
         if key == "autoplay":
-            from soundboard.ui.autoplay.tab import AutoplayTab, stop_message
+            from soundboard.features.autoplay.tab import AutoplayTab, stop_message
             from soundboard.ui.window.livedot import set_tab_live
             from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS
 

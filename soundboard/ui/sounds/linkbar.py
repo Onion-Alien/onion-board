@@ -31,6 +31,7 @@ from soundboard.online import quality
 from soundboard.ui.kit import theme
 from soundboard.core import usage
 from soundboard.online import net, netlog, ytdl
+from soundboard.sounds.linkids import PLAY_ID, PREVIEW_ID
 from soundboard.sounds.library import SR, decode_int16, fingerprint, import_file, site_folder
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.widgets import fmt_time
@@ -39,8 +40,6 @@ from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
-PLAY_ID = "__link__"   # the engine voice of Play once
-PREVIEW_ID = "__link__:preview"   # ...and of Preview: your headphones only
 MAX_QUEUED = 30        # Adds of other links waiting their turn (Plays always queue)
 
 

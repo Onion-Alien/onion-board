@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject
 
 from soundboard.core import usage, usagenames
 from soundboard.sounds.config import Config, SoundMeta
-from soundboard.ui.autoplay import model as auto_model
+from soundboard.features.autoplay import model as auto_model
 from soundboard.ui.window import tabcontrol, taboff
 
 
@@ -74,7 +74,7 @@ def test_features_now_covers_audited_settings():
 
 
 def test_autoplay_runner_and_tab_usage(monkeypatch, qapp):
-    from soundboard.ui.autoplay.tab import AutoplayTab
+    from soundboard.features.autoplay.tab import AutoplayTab
 
     seen = _capture_used(monkeypatch)
     played_calls = []

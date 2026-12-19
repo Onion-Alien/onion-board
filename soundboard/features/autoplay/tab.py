@@ -12,9 +12,10 @@ from PySide6.QtWidgets import (QBoxLayout, QComboBox, QDialog, QFrame, QHBoxLayo
 
 from soundboard.core import usage
 from soundboard.i18n import _, current
-from soundboard.ui.autoplay import model, picture
-from soundboard.ui.autoplay.model import RULES, fmt
-from soundboard.ui.autoplay.soundpick import CategoryPicker, pick_sounds
+from soundboard.features.autoplay import model, picture
+from soundboard.features.autoplay.model import RULES, fmt
+from soundboard.features.autoplay.runner import Runner
+from soundboard.features.autoplay.soundpick import CategoryPicker, pick_sounds
 from soundboard.ui.kit import icons, theme
 from soundboard.ui.kit.modalframe import _MascotLabel
 from soundboard.ui.kit.panel import (Flow, HoverCard, UndoBar, ViewToggle, bar, capped,
@@ -973,7 +974,7 @@ class AutoplayTab(QWidget):
 
     def __init__(self, mw):
         super().__init__()
-        self.run = model.Runner(mw)
+        self.run = Runner(mw)
         self.run.setParent(self)
         self.cards: list[AutoplayCard] = []
         out = QVBoxLayout(self)
@@ -1147,7 +1148,7 @@ class AutoplayTab(QWidget):
 
     def duplicate(self, a):
         usage.used("autoplay-duplicated")
-        self.add(self.run.copy(a), at=self.run.items.index(a) + 1)
+        self.add(a.duplicate(), at=self.run.items.index(a) + 1)
 
     def delete(self, a):
         i = self.run.items.index(a)
@@ -1176,7 +1177,7 @@ class AutoplayTab(QWidget):
             c.refresh()
 
 
-def chip(run: model.Runner, show):
+def chip(run: Runner, show):
     """The running autoplays in the Now playing row, on every tab: one by name with its
     countdown, its "next now" and its stop; several share one chip."""
     f = QFrame()

@@ -187,6 +187,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/kit/steps.py` | `finish`: runs a widget's piece-at-a-time making (a generator that yields between pieces) to the end at once; a tab's first open drives it a few pieces a frame instead (`TabControl._step`), so its loading circle keeps turning |
 | `soundboard/ui/kit/iconrow.py` | label icons aligned to the first line's capital ink using the current font metrics |
 | `soundboard/ui/kit/glowbutton.py` | `GlowButton`: a primary button with a soft accent glow, for the install a card needs before it works (AI voices, speech recognition) |
+| `soundboard/ui/kit/soundticks.py` | Searchable checklists for Autoplay and Combine sounds |
 | `soundboard/ui/kit/panel.py` | the bar, card and heading helpers every tab is built from, icon, info, fold and reset buttons, tiles, the view toggle and the empty list's picture; the volume boxes, the equalizer, `Flow` and `CardGrid` live in the `panel*` modules below (still importable from here) |
 | `soundboard/ui/kit/panellabels.py` | a section's title, a number label as wide as its widest value, a hint's muted words (`panel` re-exports them) |
 | `soundboard/ui/kit/panellayouts.py` | `ShownStack`, keeping focus off a page switched away, `Flow` (wrapping) and `CardGrid` (`panel` re-exports them) |
@@ -530,10 +531,12 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/ui/window/taboff.py` | what stands in, hidden, for a tab switched off in *Settings → Tabs* (`Config.tabs_off`): the real Apps / Triggers / Voice tab is never built (Radio's stand-in is `RadioOff`) |
 | `soundboard/ui/triggers/triggershost.py` | Onion Board as the Onion Watch add-on's host: the board's sounds and playing them (a ringing trigger loops in the headphones), `Config.screen`, the trigger pictures' folder, the theme's colours |
 | `soundboard/ui/setup/alsosend.py` | Setup → Speakers and headphones → *Also play on* (`cfg.also_send`): a row per extra output with a − button, and **+ Add a device**; each gets a copy of what others hear (`Engine.set_copy_devices`, one `enginenative.NativeCopy` lane each). Also built into Settings → Audio |
-| `soundboard/ui/autoplay/model.py` | An autoplay (when, what, rules), how it's saved, and the runner that plays them |
-| `soundboard/ui/autoplay/picture.py` | An autoplay's own picture: the tile on its card, its menu (a file, a link, remove) and the files it's kept in |
-| `soundboard/ui/autoplay/soundpick.py` | Its Pick sounds dialog: the board's sounds with ticks and a search (`SoundTicks`, also in Combine sounds) |
-| `soundboard/ui/autoplay/tab.py` | The Autoplay tab: its cards, presets and the chip by the player bar |
+| `soundboard/features/autoplay/model.py` | Autoplay settings, presets, sound selection and saved data |
+| `soundboard/features/autoplay/schedule.py` | Clock parsing, next scheduled time and allowed hours |
+| `soundboard/features/autoplay/runner.py` | Timer, events, playback and stop rules for running autoplays |
+| `soundboard/features/autoplay/picture.py` | An autoplay's own picture: the tile on its card, its menu (a file, a link, remove) and the files it's kept in |
+| `soundboard/features/autoplay/soundpick.py` | Autoplay sound and category picker dialogs |
+| `soundboard/features/autoplay/tab.py` | The Autoplay tab: its cards, presets and the chip by the player bar |
 | `soundboard/ui/apps/appspanel.py` | the Apps tab: one card per program (level, **Send**, call/stream output, volume, *Hear it myself*, and its *Clip editor*); recordings and editor saves go to Saved clips first, and Add to Sounds creates a pad; programs are remembered by .exe and folder |
 | `soundboard/ui/apps/approw.py` | the Apps tab's cards (`AppRow`), their category headings and `AppGrid`, the program lister off the UI thread, and the .exe / folder keys programs are remembered by |
 | `soundboard/ui/apps/approwparts.py` | part of an Apps card (`AppRow`): fitting it to its width, where it sends, and showing the program's state, status, sending, recording and icon |
@@ -619,6 +622,7 @@ Problem reports count a file as ours up to two folders below `soundboard/`
 | `soundboard/sounds/paths.py` | where the library keeps its files: `APP_DIR` (`%APPDATA%\OnionBoard`) and the sounds, cache, pad pictures and `config.json` in it, read as `paths.X` when used so they can be pointed elsewhere; the sounds folder is the one `library-folder.txt` names when one was picked |
 | `soundboard/sounds/config.py` | the settings (`Config`) and each sound's (`SoundMeta`): defaults, what a saved value may be (`clean_setting`), loading `config.json` (backups, salvage, older and newer versions, the move from `%APPDATA%\Soundboard`) |
 | `soundboard/sounds/saving.py` | writing `config.json` atomically with rotated backups and the `privacy.json` copy, on a background thread (`Saver`) so a slow disk never freezes the window |
+| `soundboard/sounds/linkids.py` | Playback IDs for playing and previewing links |
 | `soundboard/sounds/tags.py` | sound categories and their *Category / Sub* subcategories: cleaning typed names, matching the board's spelling, which sounds a Sounds tab view shows |
 | `soundboard/sounds/levels.py` | int16 / float32 audio, loudness levelling (`level_gain`), waveform peaks, trimming the silence off a recording |
 | `soundboard/sounds/cachefiles.py` | the int16 decoded-audio cache (plus each sound's rendered effects version, `render_cached`), and pruning what no sound uses |

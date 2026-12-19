@@ -288,7 +288,7 @@ class WindowParts(_Window):
 
     # ---- kept by Settings → Remote across openings (ui/settings/addons.py)
     pocket_card: Any
-    autoplay: Any   # the Autoplay tab (ui/autoplay/tab.py)
+    autoplay: Any   # the Autoplay tab (features/autoplay/tab.py)
     pocket: Any   # the Pocket tab (ui/pocket/pockettab.py), or its stand-in when off
     pocket_offer: Any
 

@@ -7,8 +7,8 @@ from PySide6.QtTest import QTest
 
 from autoplay_board import board  # noqa: F401
 from soundboard.sounds.library import Config
-from soundboard.ui.autoplay import model, picture
-from soundboard.ui.autoplay.model import Autoplay
+from soundboard.features.autoplay import model, picture, runner
+from soundboard.features.autoplay.model import Autoplay
 
 
 def add(w, **kw):
@@ -117,7 +117,7 @@ def test_a_playing_sound_is_waited_for_skipped_or_played_over(board):  # noqa: F
 def test_rules_hold_it_back(board, monkeypatch):  # noqa: F811
     a, run = add(board), board.autoplay.run
     full = [False]
-    monkeypatch.setattr(model.tips, "fullscreen_in_front", lambda: full[0])
+    monkeypatch.setattr(runner.tips, "fullscreen_in_front", lambda: full[0])
     a.rules["game"] = True
     run.start(a)
     due(board, a)
@@ -133,7 +133,7 @@ def test_rules_hold_it_back(board, monkeypatch):  # noqa: F811
 
 def test_not_while_talking_and_after(board, monkeypatch):  # noqa: F811
     e, run, clock = board.engine, board.autoplay.run, [1000.0]
-    monkeypatch.setattr(model.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(runner.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(e, "mic_stream", object())
     a = add(board)
     a.rules["talking"] = True
@@ -158,7 +158,7 @@ def test_not_while_talking_and_after(board, monkeypatch):  # noqa: F811
 def test_its_own_sound_in_the_mic_isnt_talking(board, monkeypatch):  # noqa: F811
     """On speakers the mic hears the sound it played: that set it off again, forever."""
     e, run, clock = board.engine, board.autoplay.run, [1000.0]
-    monkeypatch.setattr(model.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(runner.time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(e, "mic_stream", object())
     a = add(board, when="event", event="talk")
     run.start(a)
@@ -185,7 +185,7 @@ def test_its_own_sound_in_the_mic_isnt_talking(board, monkeypatch):  # noqa: F81
 
 def test_events(board, monkeypatch):  # noqa: F811
     run, full = board.autoplay.run, [True]
-    monkeypatch.setattr(model.tips, "fullscreen_in_front", lambda: full[0])
+    monkeypatch.setattr(runner.tips, "fullscreen_in_front", lambda: full[0])
     game = add(board, when="event", event="game")
     mic = add(board, when="event", event="mic")
     mine = add(board, when="event", event="play")
@@ -325,7 +325,7 @@ def test_preset_editor_keyboard_and_options(board, qapp):  # noqa: F811
         QTest.qWait(40)
 
     from PySide6.QtCore import QTimer
-    from soundboard.ui.autoplay.soundpick import CategoryPicker
+    from soundboard.features.autoplay.soundpick import CategoryPicker
 
     def choose():
         dlg = board.findChild(CategoryPicker)
@@ -405,7 +405,7 @@ def test_coming_back_shows_a_changed_sound(board, qapp):  # noqa: F811
 
 
 def test_invalid_time_restores_last_valid_edit(qapp):
-    from soundboard.ui.autoplay.tab import time_box
+    from soundboard.features.autoplay.tab import time_box
 
     saved = []
     box = time_box("12:00", saved.append)
@@ -434,7 +434,7 @@ def test_single_sounds_play_alone_or_with_a_category(board):  # noqa: F811
 def test_the_sound_picker(board, qapp):  # noqa: F811
     from PySide6.QtCore import Qt
 
-    from soundboard.ui.autoplay.soundpick import SoundPicker
+    from soundboard.features.autoplay.soundpick import SoundPicker
 
     sounds = board.cfg.sounds
     board.resize(710, 510)   # the smallest window: it fits without a scrollbar of its own
@@ -635,7 +635,7 @@ def test_start_and_stop_keep_card_layout_steady(board, qapp, size):  # noqa: F81
 def test_many_categories_and_switching_cards(board, qapp):  # noqa: F811
     from PySide6.QtCore import Qt
 
-    from soundboard.ui.autoplay.soundpick import CategoryPicker
+    from soundboard.features.autoplay.soundpick import CategoryPicker
 
     tab = board.autoplay
     board.show()

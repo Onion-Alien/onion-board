@@ -121,7 +121,7 @@ AI_SERVICES = ("openai", "anthropic", "gemini", "openrouter")
 # unreadable or empty reply, or an unexpected error
 VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad-reply",
                         "error")
-# Autoplay tab: preset keys (ui/autoplay/tab.py), schedules (model.WHEN), events (model.EVENTS)
+# Autoplay: presets (features/autoplay/tab.py), schedules (model.WHEN), events (model.EVENTS)
 AUTOPLAY_PRESETS = ("silence", "all", "times", "event", "scratch")
 AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")
 AUTOPLAY_EVENTS = ("game", "mic", "talk", "play")

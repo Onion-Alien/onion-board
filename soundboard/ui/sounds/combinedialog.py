@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QLabel, QLineEdit
                                QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
-from soundboard.ui.autoplay.soundpick import ROW_H, SoundTicks
+from soundboard.ui.kit.soundticks import ROW_H, SoundTicks
 from soundboard.ui.kit import modalframe, modals
 from soundboard.ui.kit.panel import icon_button, section_label
 
