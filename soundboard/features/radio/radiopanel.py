@@ -649,6 +649,7 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
         self._map("set_theme", *(theme.T[k] for k in ("bg", "accent", "accent2", "text")))
 
     def shutdown(self):
+        self.deadcheck.shutdown()
         self.timer.stop()
         self._search_timer.stop()
         self._type_timer.stop()

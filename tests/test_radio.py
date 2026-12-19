@@ -2252,6 +2252,50 @@ def test_refused_stations_stay_off_for_a_day_and_across_restarts(app_dir, monkey
     assert not radiodead.is_dead(b.uuid)
 
 
+@pytest.mark.parametrize("destroy", [False, True])
+def test_station_checks_end_with_the_tab(qapp, monkeypatch, destroy):
+    """The shared manager can deliver a reply after the tab closes."""
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import QObject, Signal
+    from shiboken6 import delete
+
+    from soundboard.features.radio import radiodead, radiodir
+
+    class Reply(QObject):
+        readyRead = Signal()
+        finished = Signal()
+        aborted = 0
+
+        def abort(self):
+            self.aborted += 1
+            self.finished.emit()  # synchronous, like QNetworkReply.abort()
+
+        def attribute(self, key):
+            return 404
+
+    reply = Reply()
+    monkeypatch.setattr(radiodead.net, "allowed", lambda feature: True)
+    manager = SimpleNamespace(get=lambda req: reply)
+    monkeypatch.setattr(radiodir, "_the_nam", lambda: manager)
+    owner = QObject()
+    check = radiodead.DeadCheck(owner)
+    found = []
+    check.found.connect(found.append)
+    station = Station(uuid="late", name="Late", url="https://example.com/stream")
+    check.check(station)
+    assert reply in check._busy
+    if destroy:
+        delete(owner)
+    else:
+        check.shutdown()
+        check.shutdown()
+        check.check(station)
+    reply.readyRead.emit()
+    assert reply.aborted == 1
+    assert not check._busy and not found
+
+
 def test_a_refused_station_takes_its_dead_neighbours_off_too(qapp, app_dir, server):
     """Its server says "not found": the other stations listed on it are asked too, and
     the ones it refuses (a redirect to nowhere too) go; one that plays stays."""

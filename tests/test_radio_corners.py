@@ -1,6 +1,7 @@
 """The map's cutout must reveal the window, including its gradient."""
 import pytest
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QWidget
 
 from soundboard.ui.kit import theme
@@ -52,11 +53,17 @@ def test_map_corners_reveal_the_parent_background(
         qapp, app_dir, monkeypatch, name, size, populated):
     previous = theme.current_name
     theme.apply(qapp, name)
-    root = QWidget()
+
+    # The theme also styles QWidget#root. Paint the reference colour explicitly
+    # so the sea and its parent can never start with the same colour.
+    class Background(QWidget):
+        def paintEvent(self, event):
+            painter = QPainter(self)
+            painter.fillRect(self.rect(), QColor("#ff00ff"))
+            painter.end()
+
+    root = Background()
     root.setObjectName("root")
-    # a colour nothing on the map uses: the window is the flat page colour now, which
-    # the map's sea shares, so only a cutout can show this
-    root.setStyleSheet("background:#ff00ff")
     root.resize(*size)
     root.show()
     before = root.grab().toImage()
@@ -79,6 +86,7 @@ def test_map_corners_reveal_the_parent_background(
         for x, y in [(0, 0), (m.width() - 1, 0),
                      (0, m.height() - 1), (m.width() - 1, m.height() - 1)]:
             x, y = int((at.x() + x) * dpr), int((at.y() + y) * dpr)
+            assert before.pixelColor(x, y) == QColor("#ff00ff")
             assert after.pixelColor(x, y) == before.pixelColor(x, y)
         # Keep the interior opaque: only the rounded cutouts reveal the parent.
         x, y = int((at.x() + m.width() // 2) * dpr), int((at.y() + 1) * dpr)

@@ -17,9 +17,11 @@ from __future__ import annotations
 import json
 import logging
 import time
+from functools import partial
 
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkReply, QNetworkRequest
+from shiboken6 import isValid as qt_valid
 
 from soundboard.online import net
 from soundboard.features.radio.radiostation import FEATURE, Station, radio_dir
@@ -125,6 +127,16 @@ def same_server(failed: Station, stations) -> list[Station]:
     return out
 
 
+def _cancel(busy: dict[QNetworkReply, Station]):
+    # abort() can emit finished immediately. Retire every reply before the first abort.
+    replies = list(busy)
+    busy.clear()
+    for reply in replies:
+        if qt_valid(reply):
+            reply.abort()
+            reply.deleteLater()
+
+
 class DeadCheck(QObject):
     """Asks a station that wouldn't play whether its server refuses it (`check`); only
     if it does, asks the other stations on that server too. `found` says which were
@@ -135,12 +147,23 @@ class DeadCheck(QObject):
         super().__init__(parent)
         self._queue: list[Station] = []
         self._busy: dict[QNetworkReply, Station] = {}
+        self._closed = False
+        # Replies belong to the shared manager. A tab can be deleted before shutdown.
+        self.destroyed.connect(partial(_cancel, self._busy))
         self._refused: list[str] = []
         self._asked: set[str] = set()
         self._then: dict[str, list[Station]] = {}   # a failed station -> its server's others
 
+    def shutdown(self):
+        self._closed = True
+        self._queue.clear()
+        self._asked.clear()
+        self._then.clear()
+        self._refused.clear()
+        _cancel(self._busy)
+
     def check(self, failed: Station, others: list[Station] | None = None):
-        if not net.allowed(FEATURE) or failed.uuid in self._asked:
+        if self._closed or not net.allowed(FEATURE) or failed.uuid in self._asked:
             return
         self._then[failed.uuid] = [s for s in others or () if s.uuid != failed.uuid]
         self._ask([failed])
