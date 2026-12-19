@@ -332,7 +332,8 @@ def test_add_after_preview_still_gets_a_cover_and_the_usual_tags(app_dir, qapp, 
     data = open(meta.file, "rb").read()
     assert meta.image and b"APIC\0" in data and b"image/jpeg\0\x03\0\xff\xd8" in data
     assert origintag.read(meta.file)["link"] == INFO["webpage_url"]
-    for frame in (b"TIT2", b"TPE1", b"TYER", b"TPUB", b"WOAS", b"COMM"):
+    for frame in (b"TIT2", b"TPE1", b"TYER", b"TPUB", b"WOAS", b"WOAR", b"COMM",
+                  b"TIT3", b"TIT1", b"TENC"):
         assert frame in data[:data.index(b"APIC")]
     assert INFO["title"].encode() in data and b"Rick Astley" in data and b"Views:" in data
 
@@ -344,8 +345,22 @@ def test_the_usual_tags_are_written_and_taken_out_again(tmp_path, ext):
     origintag.write(p, SRC)
     with sf.SoundFile(p) as f:
         assert (f.title, f.artist) == (SRC["title"], SRC["channel"])
-        assert f.date.startswith("2009") and SRC["link"] in f.comment
+        assert f.date.startswith("2009") and f.comment == "https://youtu.be/dQw4w9WgXcQ"
     origintag.write(p, {})
     assert p.read_bytes() == first
     with sf.SoundFile(p) as f:
         assert (f.title, f.artist, f.comment) == ("", "", "")
+
+
+@pytest.mark.parametrize("ext", ["mp3", "flac"])
+def test_one_thing_a_tag_and_all_gone_again_in_another_language(tmp_path, monkeypatch, ext):
+    """Explorer's Properties shows one short line of a tag: each holds one thing."""
+    p = _sound(tmp_path / f"Song.{ext}")
+    first = p.read_bytes()
+    origintag.write(p, SRC)
+    for said in (b"Uploaded: 2009-10-25", b"Views: 1,700,000,000 (when added)",
+                 b"Added: 2026-10-11"):
+        assert p.read_bytes().count(said) == 1
+    monkeypatch.setattr(origintag, "_", lambda text, **kw: "日本 " + kw.get("n", ""))
+    origintag.write(p, {})   # tagged in English, taken out in another language
+    assert p.read_bytes() == first

@@ -3,8 +3,10 @@ where the file goes, and the Sounds folder has nothing in it but sounds.
 
 ONIONBOARD_SOURCE holds every field as JSON (what `read` gives back). For music players
 and Explorer's Properties the same info goes in the usual tags too: the video's title as
-Title, the channel as Artist, the upload date as Year, the site as Publisher, the link and
-the channel's link, and the comment holds all of it, as the old "Song.txt" did. A tag the
+Title, the channel as Artist, the upload date as Year and Subtitle, the site as Publisher,
+the link as the comment, the channel's link as Author URL, the views as Group description
+and the day it was added as Encoded by. One thing a tag: Properties shows one short line
+of each, so a comment with all of it in is cut off after the title. A tag the
 file already has (a title or comment of its own) is never replaced, and taking the info out
 takes out only what was put in. Everything else in the file stays byte for byte.
 
@@ -32,6 +34,7 @@ import uuid
 from pathlib import Path
 from typing import BinaryIO, Literal
 
+from soundboard.i18n import _
 from soundboard.sounds.saving import retry_locked
 
 log = logging.getLogger(__name__)
@@ -254,11 +257,11 @@ class _Id3:
             return self._frame(name, b"\1\xff\xfe" + value.encode("utf-16-le"))
 
     def _ours(self, src: dict) -> list[bytes]:
-        """The usual frames written for `src`: Title, Artist, Year, Publisher, the links
-        and the comment."""
+        """The usual frames written for `src` (_shown)."""
         v = _shown(src)
         out = []
-        for name, key in ((b"TIT2", "title"), (b"TPE1", "artist"), (b"TPUB", "publisher")):
+        for name, key in ((b"TIT2", "title"), (b"TPE1", "artist"), (b"TPUB", "publisher"),
+                          (b"TIT3", "uploaded"), (b"TIT1", "views"), (b"TENC", "added")):
             if v.get(key):
                 out.append(self._text_frame(name, v[key]))
         if v.get("date"):   # 2.3 has the year alone; 2.4 the whole date
@@ -282,13 +285,16 @@ class _Id3:
         """The whole tag, with `text` (and the usual frames for it) in it ("": without);
         b"" when empty."""
         old_src = _src(self.text)
-        old, gone = _link(self.text), set(self._ours(old_src))
+        old, gone, said = _link(self.text), set(self._ours(old_src)), _said(old_src)
         marks = [old.encode("latin-1", "ignore"), old.encode("utf-16-le")] if old else []
         frames = [fr for fr in self.frames
                   if not (fr[:4] == b"TXXX" and fr[10:].startswith(b"\0" + KEY.encode() + b"\0"))
                   and fr not in gone
                   # our comment, written by an older version or in another language
-                  and not (fr[:4] == b"COMM" and any(m and m in fr for m in marks))]
+                  and not (fr[:4] == b"COMM" and any(m and m in fr for m in marks))
+                  and not any(fr[:4] == name and (v.encode() in fr or v.encode("utf-16-le") in fr)
+                              for name, v in ((b"TIT3", said["uploaded"]), (b"TIT1", said["views"]),
+                                              (b"TENC", said["added"])) if v)]
         if text:
             frames.append(self._frame(b"TXXX", b"\0" + KEY.encode() + b"\0" + text.encode()))
             have = {fr[:4] for fr in frames} | self.v1
@@ -320,20 +326,30 @@ def _src(text: str) -> dict:
     return got if isinstance(got, dict) else {}
 
 
+def _said(src: dict) -> dict[str, str]:
+    """The bare values _shown puts a label before: the same in every language, so a file
+    tagged while the app was in another one is still cleaned."""
+    views = src.get("views")
+    return {"uploaded": str(src.get("uploaded") or ""), "added": str(src.get("added") or ""),
+            "views": f"{views:,}" if isinstance(views, int) else ""}
+
+
 def _shown(src: dict) -> dict[str, str]:
-    """The usual tags for a stored source: title, artist, date, publisher, the links and
-    the comment (every field, a label and its value a line, as the text file had them)."""
+    """The usual tags for a stored source. "uploaded", "views" and "added" say what they
+    are ("Uploaded: 2021-09-13"), as the tags they go in are named after something else."""
     from soundboard.sounds import sourceinfo   # (it imports this module)
     src = sourceinfo.clean(src)
     if not src:
         return {}
     out = {"title": src.get("title", ""), "artist": src.get("channel", ""),
            "date": src.get("uploaded", ""), "publisher": sourceinfo.site_name(src),
-           "link": src.get("link", ""), "artist_link": src.get("channel_link", "")}
-    try:
-        out["comment"] = sourceinfo.text(src).rstrip("\n")
-    except ValueError:
-        out["comment"] = src.get("link", "")
+           "link": src.get("link", ""), "artist_link": src.get("channel_link", ""),
+           "comment": sourceinfo.short_link(src.get("link", ""))}
+    said, label = _said(src), {"uploaded": _("Uploaded"), "views": _("Views"),
+                               "added": _("Added")}
+    if said["views"]:
+        said["views"] = _("{n} (when added)", n=said["views"])
+    out |= {k: f"{label[k]}: {v}" for k, v in said.items() if v}
     return {k: v for k, v in out.items() if v}
 
 
@@ -447,12 +463,18 @@ class _Comments:
         v = _shown(src)
         return [f"{k}={v[key]}".encode() for k, key in (
             ("TITLE", "title"), ("ARTIST", "artist"), ("DATE", "date"),
-            ("ORGANIZATION", "publisher"), ("CONTACT", "link"), ("COMMENT", "comment"))
+            ("ORGANIZATION", "publisher"), ("CONTACT", "link"), ("COMMENT", "comment"),
+            ("SUBTITLE", "uploaded"), ("GROUPING", "views"), ("ENCODED-BY", "added"))
             if v.get(key)]
 
     def made(self, text: str, link: str) -> bytes:
         old, gone = _link(self.text), set(self._ours(_src(self.text)))
+        said = _said(_src(self.text))
+        ours = (("SUBTITLE", said["uploaded"]), ("GROUPING", said["views"]),
+                ("ENCODED-BY", said["added"]))
         items = [i for i in self.items if self._split(i)[0] != KEY and i not in gone
+                 and not any(v and self._split(i)[0] == k and v in self._split(i)[1]
+                             for k, v in ours)
                  and not (old and self._split(i)[0] in ("COMMENT", "DESCRIPTION")
                           and old in self._split(i)[1])]
         if text:

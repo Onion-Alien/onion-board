@@ -1,2 +1,2 @@
-- Songs added from a link now show their title, artist (the channel), year and site in Explorer and music players, and the comment holds everything the old text file had (link, channel, upload date, length, views).
+- Songs added from a link now show their info in Explorer's Properties and music players, each in a row of its own: title, artist (the channel), year, upload date, link, channel link, views, site and the day you added it.
 - A song you listened to with Preview before adding it now gets its cover picture too.

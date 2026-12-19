@@ -90,6 +90,14 @@ def link_key(url: str) -> str:
     return host + path
 
 
+def short_link(url: str) -> str:
+    """A YouTube video's link as youtu.be/… (it fits a row of Explorer's Properties);
+    any other link as it is."""
+    key = link_key(url)
+    video = key.removeprefix("youtube.com/watch?v=")
+    return "https://youtu.be/" + video if video and video != key else url
+
+
 def _text(v, limit: int = 300) -> str:
     return str(v).strip()[:limit] if isinstance(v, (str, int, float)) and v != "" else ""
 
