@@ -338,14 +338,20 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 and time.monotonic() - self._radio_heard < 0.5)
 
     # ----------------------------------------------------------------- cushion
+    def _needs_cushion(self) -> bool:
+        """The native pump plays pads and native voice effects through UI stalls.
+        Only audio Python feeds to the call needs extra time during playback."""
+        if not self.sending:
+            return False
+        if self.radio_on_air() or self.aux_on_air():
+            return True
+        chain = self.voice_chain
+        return (chain is not None and chain.active and not self._nat_voice
+                and any("main" in v.data and "main" not in v.done and not v.paused
+                        for v in self.voices))
+
     def cushion(self, on: bool = True):
-        """Straight into the mic: while something plays, the effect reads CUSHION_S
-        behind the board instead of LEAD_S. The native mic pump mixes the blocks, but what
-        Python still hands it (your voice's effects when not all of them run in C++, the
-        radio and captured programs) comes from Python threads, which wait whenever the UI
-        thread is in one long Qt call (a window or tab shown the first time, an add-on
-        installed: 60-200 ms); with only LEAD_S queued those gaps were heard. The effect
-        plays your plain mic while it falls back."""
+        """Give Python-fed audio room for a long Qt call on the UI thread."""
         s = self.direct_stream()
         if s is None or on == self._cushioned:
             return
@@ -355,10 +361,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         log.info("mic effect lead %.0f ms", s.latency * 1000)
 
     def _check_cushion(self, now: float):
-        """check_streams, once a second: cushion while anything plays (radio and
-        captured programs too); back to LEAD_S once nothing has for CALM_S and your mic
-        is quiet, so the bit the effect jumps over is silence, not a word."""
-        if not self.quiet():
+        """Return to LEAD_S after CALM_S of quiet so the jump skips no words."""
+        if self._needs_cushion():
             self.cushion(True)
             self._calm_since = 0.0
         elif self._cushioned:
@@ -531,7 +535,7 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             log.debug("play %s: voice %x mode=%s loop=%s preview=%s start=%.4f frames=%d "
                       "rate=%d outs=%s native=%s warming=%s", sid, id(v), mode, loop, preview,
                       start, len(data), src_rate, sorted(v.data), v.nat, warming is not None)
-        if "main" in v.data:
+        if "main" in v.data and self._needs_cushion():
             self.cushion(True)
         if any(mapped.on_disk(d) for d, _ in self._ahead_items(v)):
             self._follow()
