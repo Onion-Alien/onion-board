@@ -6298,10 +6298,9 @@ def test_every_fail_word_is_counted():
     assert set(dm.FAIL_KINDS) == set(usage.MIC_FAILS)
 
 
-def test_the_effect_reads_further_back_while_a_sound_plays(monkeypatch):
-    # the board waits on the UI thread through long Qt calls: while anything plays the
-    # effect keeps CUSHION_S queued, and drops back to LEAD_S only once nothing has
-    # played for CALM_S and the mic is quiet (the stretch it jumps over is silence)
+def test_only_python_audio_sent_to_the_mic_needs_the_longer_buffer(monkeypatch):
+    from types import SimpleNamespace
+
     from soundboard.audio import engine as eng
     from soundboard.audio.engine import SR, Engine
 
@@ -6314,10 +6313,42 @@ def test_the_effect_reads_further_back_while_a_sound_plays(monkeypatch):
     s = Stream()
     e = Engine()
     monkeypatch.setattr(e, "direct_stream", lambda: s)
-    monkeypatch.setattr(e, "active_outputs", lambda: {"main"})
-    e.rates["main"] = SR
-    v = e.play("a", np.zeros((SR, 2), np.float32), 1.0)
-    assert v is not None and s.latency == dm.CUSHION_S
+    monkeypatch.setattr(e, "active_outputs", lambda: {"main", "mon"})
+    e.rates.update(main=SR, mon=SR)
+    data = np.zeros((SR, 2), np.float32)
+    assert e.play("preview", data, 1.0, preview=True) is not None
+    e._check_cushion(90.0)
+    assert s.latency == dm.LEAD_S
+    assert e.play("pad", data, 1.0) is not None
+    assert s.latency == dm.LEAD_S
+    app = e.add_aux("music")
+    e._check_cushion(91.0)  # silent capture
+    assert s.latency == dm.LEAD_S
+    app.live = False
+    app._heard = time.monotonic()
+    e.radio_live = False
+    e._radio_heard = time.monotonic()
+    e._check_cushion(92.0)  # stream only
+    assert s.latency == dm.LEAD_S
+    app.live = True
+    app._heard = time.monotonic()
+    e._check_cushion(93.0)
+    assert s.latency == dm.CUSHION_S
+    e.cushion(False)
+    e.radio_live = True
+    app.live = False
+    e._radio_heard = time.monotonic()
+    e._check_cushion(94.0)
+    assert s.latency == dm.CUSHION_S
+    e.cushion(False)
+    e.radio_live = False
+    e.voice_chain = SimpleNamespace(active=True)
+    e._nat_voice = True
+    e._check_cushion(95.0)
+    assert s.latency == dm.LEAD_S
+    e._nat_voice = False
+    assert e.play("another", data, 1.0) is not None
+    assert s.latency == dm.CUSHION_S
     assert dm.CUSHION_S <= 0.12   # the most the effect takes
     e._check_cushion(100.0)        # still playing: stays
     assert s.latency == dm.CUSHION_S
