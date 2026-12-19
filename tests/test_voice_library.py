@@ -69,3 +69,27 @@ def test_preview_does_not_change_cached_audio():
     assert np.array_equal(sample, original)
     assert edited.shape[1] == 2 and np.isfinite(edited).all()
     assert 0 < np.max(np.abs(edited)) <= 0.801
+
+
+def test_edit_drawer_keeps_scrolled_cards_in_place(panel):  # noqa: F811
+    v, _ = panel
+    v.resize(1100, 560)
+    v.show()
+    QTest.qWait(200)
+    tile = v.fx._tile["Sheep"]
+    v._scroll.ensureWidgetVisible(tile, 0, 100)
+    bar = v._scroll.verticalScrollBar()
+    assert bar.value() > 0
+
+    def layout():
+        return v._scroll.width(), bar.value(), tile.mapTo(v, tile.rect().center())
+
+    before = layout()
+    QTest.mouseClick(tile, Qt.MouseButton.LeftButton, pos=tile.tool_rect("sliders").center())
+    QTest.qWait(250)
+    assert v.drawer.isVisible()
+    assert layout() == before
+    QTest.keyClick(v.drawer.knobs["pitch"].slider, Qt.Key.Key_Escape)
+    QTest.qWait(250)
+    assert v.drawer.isHidden()
+    assert layout() == before

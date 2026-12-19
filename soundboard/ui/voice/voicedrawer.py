@@ -1,11 +1,11 @@
-"""Edit voice's quick panel, slid out beside both voice libraries: a voice's pitch and
+"""Edit voice's quick panel, slid out over both voice libraries: a voice's pitch and
 bass, heard in your headphones only, then turned on. Nothing changes the live voice
 until Turn on (the full effects editor is still on the card's menu)."""
 from __future__ import annotations
 
 from typing import NamedTuple
 
-from PySide6.QtCore import QEasingCurve, QVariantAnimation, Qt
+from PySide6.QtCore import QEasingCurve, QEvent, Qt, QVariantAnimation
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea,
                                QSlider, QVBoxLayout)
@@ -36,8 +36,9 @@ class VoiceDrawer(QScrollArea):
     """The panel. `reveal(key, ai)` opens it on a voice changer voice or an AI voice;
     the sliders only make a draft (`draft()`), which Hear it plays and Turn on uses."""
 
-    def __init__(self, owner):
-        super().__init__()
+    def __init__(self, owner, viewport):
+        super().__init__(viewport)
+        self._library = viewport
         self.owner = owner   # the VoicePanel
         self.key = ""
         self.ai = False
@@ -46,9 +47,9 @@ class VoiceDrawer(QScrollArea):
         self.setWidgetResizable(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.setMinimumWidth(0)
+        self._progress = 0.0
         self.slide = QVariantAnimation(self)
-        self.slide.valueChanged.connect(self.setFixedWidth)
+        self.slide.valueChanged.connect(self._place)
         self.slide.setDuration(SLIDE_MS)
         self.slide.setEasingCurve(QEasingCurve.Type.OutCubic)
         self.slide.finished.connect(self._slid)
@@ -112,6 +113,7 @@ class VoiceDrawer(QScrollArea):
         escape.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         escape.activated.connect(self.dismiss)
         self.hide()
+        viewport.installEventFilter(self)
 
     def _panel(self):
         return self.owner.ai if self.ai else self.owner.fx
@@ -137,7 +139,7 @@ class VoiceDrawer(QScrollArea):
             self.initial[kind] = round(cfg.get(knob.param.key, 0) * knob.scale) if on else 0
         self.reset()
         self.verticalScrollBar().setValue(0)
-        self._animate(min(WIDTH_MAX, max(WIDTH_MIN, self.owner.width() // 3)))
+        self._animate(1.0)
         self.knobs["pitch"].slider.setFocus()
 
     def reset(self):
@@ -183,20 +185,40 @@ class VoiceDrawer(QScrollArea):
         else:
             panel.pick(key)
 
-    def _animate(self, width: int):
+    def eventFilter(self, obj, event):
+        if (event.type() == QEvent.Type.Resize and obj is self._library
+                and not self.isHidden()):
+            self._place(self._progress)
+        return super().eventFilter(obj, event)
+
+    def _place(self, progress: float):
+        # Move over the library at full width so neither the cards nor the
+        # editor controls reflow as the drawer slides.
+        self._progress = progress
+        view = self._library
+        width = min(view.width(), WIDTH_MAX, max(WIDTH_MIN, self.owner.width() // 3))
+        visible = round(width * progress)
+        x = visible - width if self.isRightToLeft() else view.width() - visible
+        self.setGeometry(x, 0, width, view.height())
+
+    def _animate(self, target: float):
         self.slide.stop()
-        start = 0 if self.isHidden() else self.width()
-        self.setFixedWidth(start)
+        self._place(self._progress)
         self.show()
-        self.slide.setStartValue(start)
-        self.slide.setEndValue(width)
+        self.raise_()
+        self.slide.setStartValue(self._progress)
+        self.slide.setEndValue(target)
         self.slide.start()
 
     def dismiss(self):
         """Slide shut (the draft is dropped)."""
         if not self.isHidden():
-            self._animate(0)
+            self._animate(0.0)
 
     def _slid(self):
         if not self.slide.endValue():
+            # Otherwise Qt may focus the first control in the library and
+            # scroll all the way back to the top.
+            if self.focusWidget() and self.focusWidget().hasFocus():
+                self.owner._scroll.setFocus()
             self.hide()
