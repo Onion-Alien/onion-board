@@ -29,6 +29,7 @@ def test_windows_default_output_is_only_asked_while_followed(window, monkeypatch
     process_events(qapp, lambda: not window.devctl._default_asking, timeout=5)
     asked.clear()
     followed.clear()
+    window.cfg.cable_default_ok = True   # (a PC with VB-Cable asks for that too: not here)
     window.cfg.mon_follows_default = False
     tick()
     assert not asked                                  # a device picked by hand: not used
