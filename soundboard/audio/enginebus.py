@@ -110,6 +110,7 @@ class EngineBus:
 
         native: Any
 
+        def _note_mic_peak(self, peak: float) -> None: ...
         def _native_lane(self, out: str) -> None: ...
         def native_down(self, out: str) -> bool: ...
         def _native_mic(self, x: np.ndarray, main: bool, obs: bool,
@@ -274,6 +275,7 @@ class EngineBus:
             indata = np.ascontiguousarray(indata, np.float32)
         pk = nat.mic_in(indata, buf, self._mic_pow, self._mic_dead_a)
         self.level_mic = max(pk, self.level_mic * 0.85)
+        self._note_mic_peak(pk)
         if not (want_rec or take is not None or listening or send_main or send_obs):
             # nothing takes your voice: no voice changer or leveler 100 times a second
             if self._mon_fed:
