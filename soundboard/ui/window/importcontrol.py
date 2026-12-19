@@ -538,9 +538,7 @@ class ImportControl(BackupImport, PackImport, Controller):
         if short:
             mw.toast(_("A sound you added is very short, so it may be barely "
                          "heard."), "warn", on_window=True)
-        from soundboard.ui.sounds import libraryfull
-        libraryfull.after_add(mw, [m for m in mw.cfg.sounds if m.id in set(ids)],
-                              {i: f for i, f in sources.items() if i in set(ids)})
+        mw.soundctl.check_library_limit(ids, sources)
 
     def _show_board(self, name: str):
         """Another soundboard's sounds are on their way in: its category is made and

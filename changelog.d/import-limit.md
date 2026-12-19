@@ -1,0 +1,1 @@
+- Adding sounds skips loading the full-library dialog unless the limit is exceeded.
