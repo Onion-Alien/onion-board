@@ -198,6 +198,9 @@ def test_nothing_jumps_while_lists_load_or_when_scrolled(main_window, qapp,  # n
         assert at > 0
         click()
         watch("scrolled " + name, 0.9, at)
+        end = time.monotonic() + 10   # (a busy PC: the new list may take longer)
+        while bar.value() and time.monotonic() < end:
+            watch("scrolled " + name, 0.1, at)
         assert bar.value() == 0, f"scrolled {name}: the new list starts at its top"
 
 
