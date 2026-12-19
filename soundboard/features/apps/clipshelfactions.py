@@ -1,4 +1,4 @@
-"""Part of the saved clips list (ui/apps/clipshelf.py `ClipShelf`): what you do with a clip
+"""Part of the saved clips list (features/apps/clipshelf.py `ClipShelf`): what you do with a clip
 (play it, send it through the mic, rename, add to Sounds, copy, delete, its menu) and the
 clean-up that keeps the shelf in size, with its undo."""
 from __future__ import annotations
@@ -16,11 +16,11 @@ from soundboard.core import errors, usage
 from soundboard.i18n import _, ngettext
 from soundboard.sounds.clipshelf import Clip
 from soundboard.sounds.library import level_gain
-from soundboard.ui.apps import clipeditor
-from soundboard.ui.apps.cliprows import ID
+from soundboard.features.apps import clipeditor
+from soundboard.features.apps.cliprows import ID
 from soundboard.ui.kit import busy, icons, worker
 
-log = logging.getLogger("soundboard.ui.apps.clipshelf")
+log = logging.getLogger("soundboard.features.apps.clipshelf")
 
 if TYPE_CHECKING:
     from typing import Any

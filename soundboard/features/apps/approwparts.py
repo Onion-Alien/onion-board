@@ -1,4 +1,4 @@
-"""Part of an Apps tab card (ui/apps/approw.py `AppRow`): fitting it to its width (the one-line
+"""Apps tab card (features/apps/approw.py `AppRow`): fitting it to its width (the one-line
 list view, dropping words then the typed volume), where it sends, and showing the program's
 state: running or not, its window and devices, the status line, sending, recording, the clip
 editor and its icon."""

@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 from soundboard.core import usage
 from soundboard.i18n import _
 from soundboard.ui.kit import icons, theme
-from soundboard.ui.apps.approw import ElidedLabel
+from soundboard.features.apps.approw import ElidedLabel
 from soundboard.ui.window.buncontrol import BUN_TIP
 from soundboard.ui.window.downloadbar import DownloadBar
 from soundboard.ui.window.volpresets import VolumePresetsButton

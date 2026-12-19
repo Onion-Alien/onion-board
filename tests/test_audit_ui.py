@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (QLabel, QListWidget, QPushButton, QStackedWidget,
 
 from soundboard.ui.kit import theme
 from soundboard.speech import tts
-from soundboard.ui.apps import appspanel
+from soundboard.features.apps import appspanel
 from soundboard.ui.setup import setupwizard, steamguide
 from soundboard.ui.kit import busy
 from tests.conftest import process_events

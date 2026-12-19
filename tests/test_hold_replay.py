@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 
 from conftest import process_events, said
-from soundboard.audio import replay as rp
+from soundboard.audio.replay import MAX_BACKOFF_S, ReplayBuffer
+from soundboard.features.apps import replay as rp
 from soundboard.audio.engine import SR
 from soundboard.sounds.library import SoundMeta
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
@@ -110,31 +111,69 @@ def test_instant_replay_with_nothing_heard_adds_nothing(window, qapp, monkeypatc
     assert len(w.cfg.sounds) == n and "Nothing to save" in said(w)
 
 
-def test_replay_keeps_only_the_last_seconds(qapp):
-    r = rp.InstantReplay(seconds=2, capture_cls=FakeCapture)
-    r._enabled = True   # (as if its capture were running)
-    r._push(noise(1.0) * 0 + 0.5)
-    r._push(noise(3.0))
-    assert 0 < len(r.clip()) <= 2 * SR
+def test_replay_keeps_only_the_last_seconds():
+    buffer = ReplayBuffer(2)
+    push = buffer.new_sink()
+    push(noise(1.0) * 0 + 0.5)
+    push(noise(3.0))
+    assert 0 < len(buffer.clip()) <= 2 * SR
+    buffer.resize(1)
+    assert not len(buffer.clip())
+    push(noise(2))
+    assert 0 < len(buffer.clip()) <= SR
 
 
-def test_replay_buffer_is_freed_when_switched_off(qapp, monkeypatch):
-    """A 120 s buffer is ~46 MB: none until it's on, none once it's off again, and a
-    late chunk from the capture being stopped doesn't make a new one."""
+def test_replay_buffer_is_freed_when_switched_off():
+    buffer = ReplayBuffer(120)
+    push = buffer.new_sink()
+    assert buffer._rec.replay is None
+    push(noise(1))
+    assert buffer._rec.replay is not None and len(buffer.clip())
+    buffer.clear()
+    push(noise(1))
+    assert buffer._rec.replay is None and not len(buffer.clip())
+
+
+def test_late_capture_cannot_join_a_new_session(qapp, monkeypatch):
     monkeypatch.setattr(rp.appaudio, "supported", lambda: (True, ""))
-    r = rp.InstantReplay(seconds=120, capture_cls=FakeCapture)
-    assert r._rec.replay is None
-    r.set_enabled(True)
-    r._push(noise(1.0))
-    assert r._rec.replay is not None and len(r.clip())
-    r.set_enabled(False)
-    assert r._rec.replay is None and len(r.clip()) == 0
-    r._push(noise(1.0))
-    assert r._rec.replay is None
-    r.set_enabled(True)                       # on again: a fresh buffer
-    r._push(noise(1.0))
-    assert r._rec.replay is not None
-    r.stop()
+    r = rp.InstantReplay(capture_cls=FakeCapture)
+    try:
+        r.set_enabled(True)
+        assert process_events(qapp, lambda: r.running)
+        old = r._cap
+        r.set_enabled(False)
+        r.set_enabled(True)
+        assert process_events(qapp, lambda: r.running)
+        current = r._cap
+        old.sink(noise(1))
+        assert not len(r.clip())
+        r._on_started(old.sink, old, "")
+        assert r._cap is current and current.running
+        current.sink(noise(1))
+        assert len(r.clip())
+    finally:
+        r.stop()
+
+
+def test_capture_exception_allows_retry(qapp, monkeypatch):
+    monkeypatch.setattr(rp.appaudio, "supported", lambda: (True, ""))
+
+    class Broken(FakeCapture):
+        def start(self):
+            raise OSError("device unavailable")
+
+    r = rp.InstantReplay(capture_cls=Broken)
+    try:
+        r.set_enabled(True)
+        assert process_events(qapp, lambda: bool(r.error))
+        assert not r._starting and r._fails == 1
+        r._capture_cls = FakeCapture
+        r._next_try = 0
+        r._check()
+        assert process_events(qapp, lambda: r.running)
+        assert not r.error
+    finally:
+        r.stop()
 
 
 def test_replay_says_why_when_windows_cant(qapp, monkeypatch):
@@ -152,15 +191,15 @@ def test_replay_that_cant_start_backs_off(qapp, monkeypatch):
     monkeypatch.setattr(r, "_start", lambda: starts.append(1))
     r._enabled = True
     for n in range(1, 6):
-        r._on_started(None, "Windows didn't answer in time.")
+        r._on_started(r._sink, None, "Windows didn't answer in time.")
         assert r._fails == n
         wait = r._next_try - time.monotonic()
-        assert wait == pytest.approx(min(rp.MAX_BACKOFF_S, 3 * 2 ** (n - 1)), abs=0.5)
+        assert wait == pytest.approx(min(MAX_BACKOFF_S, 3 * 2 ** (n - 1)), abs=0.5)
         r._check()
         assert not starts                     # still waiting
     r._next_try = 0.0
     r._check()
     assert starts                             # the wait is over: tries again
-    r._on_started(FakeCapture(1, None), "")   # it worked: the next failure waits 3 s again
+    r._on_started(r._sink, FakeCapture(1, None), "")   # it worked: the next failure waits 3 s again
     assert r._fails == 0
     r.stop()

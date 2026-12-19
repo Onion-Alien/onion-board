@@ -14,7 +14,7 @@ from PySide6.QtCore import QObject, Signal
 from soundboard.audio import appaudio
 from soundboard.win import exeicon
 
-log = logging.getLogger("soundboard.ui.apps.approw")
+log = logging.getLogger("soundboard.features.apps.approw")
 
 
 # while hidden, a 5 s check only walks the process list (~4 ms, not the ~20 ms of a whole

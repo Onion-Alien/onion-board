@@ -10,7 +10,7 @@ from soundboard.sounds.library import Config, clean_setting
 from soundboard.ui.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.window import taboff
-from soundboard.ui.apps.appspanel import AppsTab
+from soundboard.features.apps.appspanel import AppsTab
 from soundboard.ui.radio.radiopanel import RadioTab
 from soundboard.ui.store.storetab import StoreTab
 from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS

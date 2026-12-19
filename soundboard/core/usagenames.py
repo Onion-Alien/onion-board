@@ -139,7 +139,7 @@ LIVE_CONTROLS = ("speed", "pitch", "keep-pitch", "redline", "repeat", "reset",
 # their effect presets (audio/liveknobs.py PRESETS, as dashed words); any other is "other"
 LIVE_PRESETS = ("nightcore", "slowed-reverb", "bass-boosted", "chipmunk", "deep-voice",
                 "underwater", "other")
-# what was done to a Voice tab recording or an Apps tab saved clip (ui/apps/clipshelf.py)
+# what was done to a Voice tab recording or an Apps tab saved clip (features/apps/clipshelf.py)
 CLIP_ACTIONS = ("play", "mic", "add", "copy", "delete")
 # Bun's games (ui/bun/bunpong.py games()); any other is "other"
 BUN_GAMES = ("pong", "dodge", "homerun", "whack", "other")
@@ -519,7 +519,7 @@ STEPS = ("added-sound", "played-sound", "sent-to-others",
          "added-radio-tab", "added-apps-tab", "added-triggers-tab", "added-pocket-tab",
          "added-autoplay-tab")
 ROUTES = ("cable", "device", "off", "mic")   # library.ROUTES
-# the Apps tab's own categories (ui/apps/approw.py APP_CATEGORIES + "Other"): any other
+# the Apps tab's own categories (features/apps/approw.py APP_CATEGORIES + "Other"): any other
 # name in Config.apps_categories is one the user made (counted as apps-own-categories)
 APPS_BUILT_IN = ("Browsers", "Music & media", "Calls & chat", "Games", "Other")
 # the feedback box's "What would you improve?" picks (ui/kit/feedbackdialog.py)

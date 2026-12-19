@@ -22,7 +22,7 @@ if TYPE_CHECKING:
                                    QLabel, QLineEdit, QProgressBar, QStackedWidget,
                                    QVBoxLayout, QWidget)
     from soundboard.ui.window import moretabs
-    from soundboard.ui.apps.appspanel import ElidedLabel
+    from soundboard.features.apps.appspanel import ElidedLabel
     from soundboard.ui.setup.destpanel import DestPanel, ModeButton
     from soundboard.ui.window.downloadbar import DownloadBar
     from soundboard.ui.window.dropveil import DropVeil

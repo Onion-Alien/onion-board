@@ -29,7 +29,7 @@ from soundboard.online import quality
 from soundboard.core import usage
 from soundboard.win import shellicon, thumbbar
 from soundboard.addons import watchaddon
-from soundboard.audio.replay import InstantReplay
+from soundboard.features.apps.replay import InstantReplay
 from soundboard.sounds.library import Config, SoundMeta
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit import restyled, worker

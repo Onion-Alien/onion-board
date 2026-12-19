@@ -1,4 +1,4 @@
-"""How the saved clips list (ui/apps/clipshelf.py) draws its rows: the row sizes, the
+"""How the saved clips list (features/apps/clipshelf.py) draws its rows: the row sizes, the
 `ClipRowDelegate` that paints a clip's play button, name, "where · when", waveform, Live pill
 and length (and a group's label), the clips' length and date text, and the handle that resizes
 the list. `clipshelf` re-exports it all."""
@@ -15,7 +15,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import icons, theme
 
 if TYPE_CHECKING:
-    from soundboard.ui.apps.clipshelf import ClipShelf
+    from soundboard.features.apps.clipshelf import ClipShelf
 
 
 ROW_H = 44               # a clip's row

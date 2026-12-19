@@ -8,7 +8,7 @@ from test_mainwindow import window as main_window  # noqa: F401
 
 from soundboard import i18n
 from soundboard.ui.kit import theme
-from soundboard.ui.apps.appspanel import ElidedLabel
+from soundboard.features.apps.appspanel import ElidedLabel
 
 
 # no "en": German's words are longer, so a label that fits in German fits in English

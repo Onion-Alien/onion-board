@@ -1301,7 +1301,7 @@ def test_settings_that_are_set_count_every_day(monkeypatch):
 
 
 def test_apps_built_in_categories_match_the_apps_tab():
-    from soundboard.ui.apps.appspanel import APP_CATEGORIES
+    from soundboard.features.apps.appspanel import APP_CATEGORIES
     assert set(usage.APPS_BUILT_IN) == {*APP_CATEGORIES, "Other"}
 
 

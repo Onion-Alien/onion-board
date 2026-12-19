@@ -23,7 +23,7 @@ from soundboard.i18n import _
 from soundboard.ui.window.windowparts import WindowParts
 
 if TYPE_CHECKING:
-    from soundboard.ui.apps.appspanel import AppsTab
+    from soundboard.features.apps.appspanel import AppsTab
     from soundboard.features.autoplay.tab import AutoplayTab
     from soundboard.ui.store.storetab import StoreTab
     from soundboard.ui.triggers.triggerstab import TriggersTab
@@ -62,7 +62,7 @@ class WindowTabs(WindowParts):
             del tab.build_steps
             return tab
         if key == "apps":
-            from soundboard.ui.apps.appspanel import AppsTab
+            from soundboard.features.apps.appspanel import AppsTab
             yield
             apps = AppsTab(self.engine, self.cfg, self._save_later, Meter, steps=True)
             self._home_tab(key, apps)
@@ -171,7 +171,7 @@ class WindowTabs(WindowParts):
             v.clip_ready.connect(self.soundctl.on_clip)
             v.fx.hotkey_asked.connect(self.hkctl.set_voice_hotkey)
             v.share_asked.connect(self.share_voice)
-            from soundboard.ui.apps.clipshelf import ClipShelf
+            from soundboard.features.apps.clipshelf import ClipShelf
             recs = ClipShelf(self.engine, self.cfg, v, voice=True)
             recs.add_to_sounds.connect(self.soundctl.on_clip)
             recs.size_changed.connect(self._save_later)
