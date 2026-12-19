@@ -7,9 +7,10 @@ import threading
 import uuid
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtCore import QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QLabel
+from shiboken6 import isValid as qt_valid
 
 from soundboard.core import errors
 from soundboard.i18n import _
@@ -156,7 +157,9 @@ class PictureTile(QLabel):
         for icon, text, fn in todo:
             act = m.addAction(text)
             icons.set_icon(act, icon)
-            act.triggered.connect(lambda checked=False, fn=fn: fn())
+            # Leave the closing menu's action handler before entering a dialog.
+            # Qt cancels the callback if the tile goes away first.
+            act.triggered.connect(lambda checked=False, fn=fn: QTimer.singleShot(0, self, fn))
         return m
 
     def remove(self):
@@ -169,7 +172,7 @@ class PictureTile(QLabel):
             self.window(), _("Pick a picture"), str(Path.home()),
             _("Pictures ({patterns})",
               patterns=" ".join(f"*{x}" for x in sorted(thumbs.IMAGE_EXTS))))
-        if f:
+        if f and qt_valid(self):
             self._get(lambda: thumbs.read(f),
                       _("{name} isn't a picture this app can read.", name=Path(f).name))
 
@@ -182,7 +185,7 @@ class PictureTile(QLabel):
             _("The picture's address (right-click it → Copy image address),\nor a link "
               "to a YouTube video or a web page:").replace("\n", " "),   # (it wraps itself)
             copied, verb=_("Use it"))
-        if url:
+        if url and qt_valid(self):
             self._get(lambda: thumbs.fetch(url, "an autoplay's picture",
                                            "Autoplay > Change picture > From a link"),
                       _("There's no picture at that link."))

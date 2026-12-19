@@ -520,6 +520,41 @@ def middle(tile):
     return tile.grab().toImage().pixelColor(tile.width() // 2, tile.height() // 2).name()
 
 
+def test_picture_dialog_waits_for_menu_and_ignores_deleted_tile(qapp, monkeypatch):
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    tile = picture.PictureTile("image")
+    calls = []
+
+    def choose(*args):
+        calls.append("opened")
+        tile.deleteLater()
+        QCoreApplication.sendPostedEvents(tile, QEvent.Type.DeferredDelete)
+        return "picture.png", ""
+
+    monkeypatch.setattr(picture.QFileDialog, "getOpenFileName", choose)
+    monkeypatch.setattr(tile, "_get", lambda *a: calls.append("read"))
+    menu = tile.menu()
+    menu.actions()[0].trigger()
+    assert not calls
+    until(lambda: calls)
+    assert calls == ["opened"]
+
+
+def test_picture_menu_drops_pending_dialog_when_tile_goes_away(qapp, monkeypatch):
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    tile = picture.PictureTile("image")
+    opened = []
+    monkeypatch.setattr(tile, "from_file", lambda: opened.append(True))
+    menu = tile.menu()
+    menu.actions()[0].trigger()
+    tile.deleteLater()
+    QCoreApplication.sendPostedEvents(tile, QEvent.Type.DeferredDelete)
+    QCoreApplication.processEvents()
+    assert not opened
+
+
 def test_its_own_picture_from_a_file_or_a_link(board, monkeypatch, tmp_path):  # noqa: F811
     w = board
     a = add(w)

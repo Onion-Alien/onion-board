@@ -70,17 +70,31 @@ def private_python(module_dir: Path) -> Path:
     return module_dir / FOLDER / "python.exe"
 
 
-def _version(exe: str) -> tuple[int, int] | None:
-    """(major, minor) of the Python at ``exe`` if it starts, has venv and pip's
-    ensurepip, and (on Windows) is PLATFORM; else None."""
+def usable_venv(folder: Path) -> bool:
+    """Can the add-on update its packages in this environment?"""
+    return _version(str(folder / "Scripts" / "python.exe"), folder) in GOOD
+
+
+def _version(exe: str, venv: Path | None = None) -> tuple[int, int] | None:
+    """Check the platform and version, with pip for an existing environment or
+    ensurepip for a Python that will make one."""
+    report = "print(*sys.version_info[:2], sysconfig.get_platform())"
+    if venv is None:
+        argv = [exe, "-c", "import sys, sysconfig, venv, ensurepip; " + report]
+    else:
+        probe = ("import sys, sysconfig, pip; from pathlib import Path\n"
+                 "if sys.prefix == sys.base_prefix or not Path(sys.prefix).samefile(sys.argv[1]):\n"
+                 "    sys.exit(1)\n")
+        argv = [exe, "-I", "-c", probe + report, str(venv)]
     try:
-        p = subprocess.run([exe, "-c", "import sys, sysconfig, venv, ensurepip; "
-                                       "print(*sys.version_info[:2], sysconfig.get_platform())"],
+        p = subprocess.run(argv,
                            capture_output=True, text=True, timeout=CHECK_TIMEOUT_S,
                            stdin=subprocess.DEVNULL,
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError) as e:
         log.info("python %s didn't start: %s", exe, e)
+        return None
+    if p.returncode:
         return None
     try:
         major, minor, platform = p.stdout.split()

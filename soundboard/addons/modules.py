@@ -917,7 +917,7 @@ def install(info: ModuleInfo, on_line: Callable[[str], object],
     except OSError as e:
         log.warning("module %s: can't mark its install as running: %s", info.id, e)
     try:
-        why = _install(info, on_line, on_note)
+        why = _install(info, on_line, on_note, updating=not fresh)
     except Exception as e:
         usage.used(f"addon-failed-{tag}")
         usage.used(f"addon-failed-{tag}-other")
@@ -1152,7 +1152,7 @@ def _run_step(argv: Sequence[str], cwd: Path,
 
 
 def _install(info: ModuleInfo, on_line: Callable[[str], object],
-             on_note: Callable[[str], object] | None = None) -> str:
+             on_note: Callable[[str], object] | None = None, *, updating: bool = False) -> str:
     """Run the module's "install" steps (module.json), streaming their output to
     `on_line`; getting a Python for it first when the PC has no good one (pyget), whose
     progress goes to `on_note` (our own words, not a step's output) or else `on_line`.
@@ -1171,12 +1171,21 @@ def _install(info: ModuleInfo, on_line: Callable[[str], object],
     if info.broken:   # its Python is gone: a new environment, made from one that's there
         log.info("module %s: its environment's Python is gone; making it again", info.id)
         _rmtree(info.path / ".venv")
-    try:
-        py = pyget.for_module(info.path, on_note or on_line)
-    except pyget.GetError as e:
-        on_line(str(e))
-        return "python"
-    for step in info.install_steps:
+    steps = info.install_steps
+    # An update mustn't overwrite a working python.exe that may still be in use.
+    # Only skip the standard setup step, never a custom venv command or repair.
+    if (updating and steps[0] == ["{base_python}", "-m", "venv", "{dir}/.venv"]
+            and not any("{base_python}" in arg for step in steps[1:] for arg in step)
+            and pyget.usable_venv(info.path / ".venv")):
+        steps = steps[1:]
+        py = info._fill("{python}")
+    else:
+        try:
+            py = pyget.for_module(info.path, on_note or on_line)
+        except pyget.GetError as e:
+            on_line(str(e))
+            return "python"
+    for step in steps:
         word = _step_word(step)
         for attempt in range(STEP_TRIES):
             argv = _long_paths([info._fill(a, py) for a in step], info.path / ".venv")

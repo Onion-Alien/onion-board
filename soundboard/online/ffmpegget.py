@@ -556,7 +556,18 @@ def _own_copy(progress, stop) -> Health:
         except OSError:
             pass
     log.info("FFmpeg %s unpacked into the ffmpeg\\bin folder", VERSION)
-    return check()
+    # A newly unpacked executable can be held briefly. Retry only the local
+    # version check, never the download or winget.
+    result = check()
+    for delay in (0.5, 1.5):
+        if result.fault not in ("exit-5", "err-5", "err-32"):
+            break
+        if stop is None:
+            time.sleep(delay)
+        elif stop.wait(delay):
+            raise Stopped(_("Stopped."))
+        result = check()
+    return result
 
 
 def is_own(path: str) -> bool:

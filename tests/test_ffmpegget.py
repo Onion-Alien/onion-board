@@ -461,6 +461,29 @@ def test_unpack_waits_for_an_antivirus_holding_the_new_files(tmp_path, monkeypat
 
 # --------------------------------------------------------------------------- follow the app
 
+@pytest.mark.parametrize("faults", [
+    ["exit-5", ""], ["err-32", "err-5", ""], ["exit-5"] * 3, ["exit-1"],
+])
+def test_new_copy_rechecks_transient_start_failures_without_downloading_again(
+        monkeypatch, tmp_path, faults):
+    _real(monkeypatch, "_own_copy")
+    monkeypatch.setattr(library, "APP_DIR", tmp_path)
+    downloads = []
+    monkeypatch.setattr(ffmpegget, "download", lambda *args: downloads.append(1))
+    monkeypatch.setattr(ffmpegget, "unpack", lambda path: None)
+    monkeypatch.setattr(ffmpegget.time, "sleep", lambda delay: None)
+    checks = iter(faults)
+
+    def check():
+        fault = next(checks)
+        return ffmpegget.Health(ffmpegget.BROKEN if fault else ffmpegget.OK, fault=fault)
+
+    monkeypatch.setattr(ffmpegget, "check", check)
+    assert ffmpegget._own_copy(None, None).fault == faults[-1]
+    assert not list(checks)
+    assert downloads == [1]
+
+
 def test_the_apps_own_copy_follows_the_app(monkeypatch, tmp_path):
     """An app update naming a newer FFmpeg replaces the app's own older copy; a copy
     from winget (or one already at VERSION) is left alone."""
