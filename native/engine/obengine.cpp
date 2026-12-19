@@ -399,6 +399,7 @@ struct InRing {
     // auto drift (the mic's, Ring auto_drift): following the writer's clock starts once a
     // fit of the frames written against the frames read says it's off, or after two glitches
     int auto_drift = 0, est_side = 0;
+    i64 backed_up = 0, catch_frames = 0;
     i64 est_w0 = 0, est_ex = 0, est_next = 0;
     double sums[6] = {0, 0, 0, 0, 0, 0};
 };
@@ -1277,6 +1278,7 @@ void ring_setup(InRing &g, int kind) {
     g.max_fill = (i64)(RATE * mx);
     g.max_prefill = (i64)(RATE * grow) > g.prefill ? (i64)(RATE * grow) : g.prefill;
     g.calm = 0;
+    g.backed_up = g.catch_frames = 0;
     g.fade = (i64)(RATE * 0.004);
     g.ratio = 1.0;
     g.acc = g.integ = 0.0;
@@ -1297,6 +1299,7 @@ void est_reset(InRing &g, i64 w) {
 
 // Ring._glitched
 void glitched(InRing &g, i64 w) {
+    g.backed_up = g.catch_frames = 0;
     est_reset(g, w);
     if (g.auto_drift && !g.drift
         && g.underruns.load(std::memory_order_relaxed) + g.overflows.load(std::memory_order_relaxed) >= 2)
@@ -1342,6 +1345,7 @@ void ring_restart(InRing &g) {   // (the reader's thread, or with no reader runn
     g.primed = 0;
     g.fade_in = 1;
     g.stop_left = 0;
+    g.backed_up = g.catch_frames = 0;
     est_reset(g, g.w.load(std::memory_order_acquire));
 }
 
@@ -1418,6 +1422,21 @@ bool ring_read(InRing &g, float *out, int n) {
         if (m < 1)
             m = 1;
         g.acc -= (double)m;
+    } else if (g.auto_drift) {
+        // A short output stall can leave a constant backlog even with identical
+        // clocks. Ignore normal block jitter. After a full second over target by
+        // 10 ms, ease back at 0.5% until within 5 ms of the cushion.
+        i64 extra = count - n - g.prefill;
+        if (extra <= RATE / 200 || (g.backed_up < RATE && extra < RATE / 100)) {
+            g.backed_up = g.catch_frames = 0;
+        } else if (g.backed_up < RATE) {
+            g.backed_up += n;
+        } else {
+            g.catch_frames += n;
+            i64 take = g.catch_frames / 200;
+            m += take < extra ? take : extra;
+            g.catch_frames %= 200;
+        }
     }
     if (count < m) {   // ran dry: play out what's left, fading, then wait for a cushion
         g.primed = 0;

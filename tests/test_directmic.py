@@ -6353,16 +6353,37 @@ def test_only_python_audio_sent_to_the_mic_needs_the_longer_buffer(monkeypatch):
     e._check_cushion(100.0)        # still playing: stays
     assert s.latency == dm.CUSHION_S
     e.voices = ()
-    e.level_mic = 0.5              # talking: never cut a word
     for t in (101.0, 102.0, 110.0):
+        e._last_cb["mic"] = t
+        e._note_mic_peak(0.5)   # talking: never cut a word
         e._check_cushion(t)
     assert s.latency == dm.CUSHION_S
-    e.level_mic = 0.0
+    e._last_cb["mic"] = 111.0
+    e._note_mic_peak(0.5)   # a word between checks
+    e._note_mic_peak(0.0)
     e._check_cushion(111.0)
     e._check_cushion(111.0 + eng.CALM_S - 0.5)
     assert s.latency == dm.CUSHION_S
     e._check_cushion(111.0 + eng.CALM_S)
     assert s.latency == dm.LEAD_S
+
+
+def test_mic_delay_recovers_independently_of_meter_decay(monkeypatch):
+    from unittest.mock import Mock
+
+    from soundboard.audio.engine import CALM_S, Engine
+
+    e = Engine()
+    stream = Mock(latency=dm.LEAD_S)
+    monkeypatch.setattr(e, "direct_stream", lambda: stream)
+    e.cushion()
+    e._native_pump_track(480, 0.8)
+    start = time.monotonic()
+    e._check_cushion(start)
+    e._native_pump_track(480, 0.0)
+    assert e.level_mic > 0.5   # no UI ticks in the meantime
+    e._check_cushion(start + CALM_S + 0.1)
+    stream.set_lead.assert_called_with(dm.LEAD_S)
 
 
 def test_the_mic_box_flashes_when_it_starts_working(window, monkeypatch):  # noqa: F811

@@ -201,7 +201,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self.direct_mode = directmic.MODE_REPLACE   # the send mix replaces the mic
         self.direct_lead_s = directmic.LEAD_S
         self._cushioned = False   # the mic effect reads CUSHION_S behind (cushion)
-        self._calm_since = 0.0    # since when nothing plays and the mic is quiet
+        self._calm_since = 0.0    # since the longer buffer was last needed
+        self._mic_loud_at = 0.0
         # Setup -> Devices -> Also play on: a copy of what others hear into each of these
         # (set_copy_devices). A new tuple each change: the audio thread reads it once.
         self.copies: tuple[NativeCopy, ...] = ()
@@ -338,6 +339,11 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 and time.monotonic() - self._radio_heard < 0.5)
 
     # ----------------------------------------------------------------- cushion
+    def _note_mic_peak(self, peak: float):
+        # The meter fades at the UI tick rate, which slows down in the background.
+        if peak > CALM_MIC:
+            self._mic_loud_at = self._last_cb["mic"]
+
     def _needs_cushion(self) -> bool:
         """The native pump plays pads and native voice effects through UI stalls.
         Only audio Python feeds to the call needs extra time during playback."""
@@ -366,11 +372,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             self.cushion(True)
             self._calm_since = 0.0
         elif self._cushioned:
-            if self.level_mic > CALM_MIC:
-                self._calm_since = 0.0
-            elif not self._calm_since:
+            if not self._calm_since:
                 self._calm_since = now
-            elif now - self._calm_since >= CALM_S:
+            elif now - max(self._calm_since, self._mic_loud_at) >= CALM_S:
                 self.cushion(False)
 
     # ----------------------------------------------------------------- aux sources
