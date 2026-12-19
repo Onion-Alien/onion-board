@@ -197,7 +197,7 @@ def test_tab_circle_turns_with_windows_animations_off(qapp, monkeypatch):
     """A tab's loading circle goes round although Windows' animation effects are off
     (a still one looked hung); Lite mode still stops it."""
     from soundboard.ui.kit import toast
-    from soundboard.ui.settings import lite
+    from soundboard.ui.kit import lite
     monkeypatch.setattr(toast, "ANIMATE", False)   # as with animation effects off
     page = taboff.TabLoading("radio")
     page.resize(200, 200)

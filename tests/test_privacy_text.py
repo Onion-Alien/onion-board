@@ -19,14 +19,16 @@ def _source(rel: str) -> str:
 
 
 def test_app_text_no_longer_says_the_count_is_all_that_goes_out():
-    for rel in ("soundboard/ui/settings/countdialog.py", "soundboard/ui/settings/privacy.py"):
+    for rel in ("soundboard/features/settings/countdialog.py",
+                "soundboard/features/settings/privacy.py"):
         text = _source(rel)
         for claim in OLD_CLAIMS:
             assert claim not in text, f"{rel}: {claim}"
 
 
 def test_settings_text_names_the_log():
-    assert "one log if your mic's set-up fails" in _source("soundboard/ui/settings/privacy.py")
+    assert "one log if your mic's set-up fails" in _source(
+        "soundboard/features/settings/privacy.py")
 
 
 def test_privacy_page_describes_the_mic_log():

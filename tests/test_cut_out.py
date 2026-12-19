@@ -7,7 +7,7 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
 from soundboard.audio import soundfx
-from soundboard.ui.sounds.trim import TrimPanel, Waveform
+from soundboard.features.sounds.trim import TrimPanel, Waveform
 
 LEFT = Qt.MouseButton.LeftButton
 NO = Qt.KeyboardModifier.NoModifier

@@ -254,7 +254,7 @@ def test_a_web_search_play_waits_for_your_sound_instead_of_playing_over_it(
     """Your sound plays, then a search result's Play: it goes in Up next (it used to
     play on top of the song), and starts once yours ends. A looping background
     sound doesn't hold it up. Skip starts it at once."""
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     w = window
     monkeypatch.setattr(linkbar.busy, "toast", lambda *a, **kw: None)
@@ -884,7 +884,7 @@ def test_a_trigger_deleted_while_its_pad_waits_or_queues_never_starts_it(window,
     """A trigger's sound plays like its pad, with the pad's Wait first or Queue; stopping
     the trigger's tag (sound taken off it, trigger deleted) must stop those too."""
     from conftest import process_events
-    from soundboard.ui.triggers.triggershost import BoardHost
+    from soundboard.features.triggers.triggershost import BoardHost
     w = window
     host = BoardHost(w)
     w.meta("s0").delay = 0.05
@@ -926,7 +926,7 @@ def menu_pick(monkeypatch, path):
 def test_pad_menu_is_short_grouped_and_shows_the_hotkey(window, monkeypatch):
     w = window
     shown = menu_pick(monkeypatch, ["Set hotkey"])
-    from soundboard.ui.settings.settings import HotkeyDialog
+    from soundboard.features.settings.settings import HotkeyDialog
     monkeypatch.setattr(HotkeyDialog, "exec",
                         lambda self: setattr(self, "result_combo", "ctrl+alt+7") or True)
     w.padctl.pad_menu("s0", None)
@@ -1059,7 +1059,7 @@ def test_pad_menu_has_the_sites_entries_only_for_downloads(window, monkeypatch):
     Details under the site's name; any other sound doesn't."""
     LINK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
     from soundboard.ui.kit import busy
-    from soundboard.ui.sounds import sourcedialog
+    from soundboard.features.sounds import sourcedialog
     w = window
     shown = menu_pick(monkeypatch, ["Duplicate"])
     monkeypatch.setattr(w.editctl, "duplicate_sound", lambda sid: None)
@@ -1203,7 +1203,7 @@ def test_hotkeys_let_the_game_have_the_key_unless_turned_off(window, monkeypatch
     key (F1 does the game's F1 too). The overlay's keys are always taken while it's up."""
     from PySide6.QtWidgets import QCheckBox
 
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     w = window
     seen = []
     monkeypatch.setattr(w.hotkeys, "register",
@@ -1231,7 +1231,7 @@ def test_the_hotkey_box_warns_about_a_bare_letter_only_when_games_lose_it(window
     from PySide6.QtGui import QKeyEvent
     from PySide6.QtWidgets import QApplication
 
-    from soundboard.ui.settings.settings import HotkeyDialog
+    from soundboard.features.settings.settings import HotkeyDialog
     w = window
     monkeypatch.setattr(w.hotkeys, "register", lambda m: None)
 
@@ -1254,7 +1254,7 @@ def test_the_hotkey_box_warns_about_a_bare_letter_only_when_games_lose_it(window
 def test_the_hotkey_box_words_use_the_cards_width(window, qapp):
     """Its hint wrapped in a half-width column ("Works globally, even / while in-game.")
     with an empty gap beside it: the words fill the body's width on one line."""
-    from soundboard.ui.settings.settings import HotkeyDialog
+    from soundboard.features.settings.settings import HotkeyDialog
     d = HotkeyDialog(window.hotkeys, window, pads=False)
     d.show()
     qapp.processEvents()
@@ -1323,7 +1323,7 @@ def test_live_save_takes_the_community_sound_in_the_player(window, monkeypatch, 
     """A Community (or web search) sound in the player is what Save as new pad saves,
     not the pad played before it: its audio becomes a sound of its own, in its site's
     folder, at the end of the board, with Live controls' changes on it."""
-    from soundboard.ui.sounds.linkbar import PLAY_ID
+    from soundboard.features.sounds.linkbar import PLAY_ID
     w = window
     sp = w.speed_btn
     asked = []
@@ -1359,7 +1359,7 @@ def test_a_paused_sound_shows_under_paused_not_now_playing(window):
 
 
 def test_live_save_button_only_where_there_is_a_pad(qapp):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
     for what, has in (("sounds", True), ("radio", False), ("apps", False)):
         b = SpeedPitchButton(what)
         assert hasattr(b, "save_btn") == has
@@ -1438,7 +1438,7 @@ def test_a_toggle_sound_stops_the_others_when_it_starts(window, monkeypatch):
 
 def test_a_toggle_sound_stops_the_web_search_song_only_when_it_starts(window, monkeypatch,
                                                                       calls):
-    from soundboard.ui.sounds.linkbar import PLAY_ID
+    from soundboard.features.sounds.linkbar import PLAY_ID
     w = window
     stopped = []
     monkeypatch.setattr(w.playctl, "_stop_sound", stopped.append)

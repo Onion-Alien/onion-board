@@ -57,7 +57,7 @@ def test_speed_hurries_him_and_pitch_stretches_him(qapp):
 def test_lite_mode_is_a_still_picture_of_his_act(qapp, monkeypatch):
     """Lite mode: no animation, but still the bin / parcel / present (not a bare Bun),
     no one-offs, and he settles so his timer stops."""
-    from soundboard.ui.settings import lite
+    from soundboard.ui.kit import lite
     monkeypatch.setattr(lite, "on", lambda: True)
     for act in (bunacts.GIFT, bunacts.BIN_ACT, bunacts.PAT):
         b = bunacts.ActBunny(act)
@@ -84,8 +84,8 @@ def test_he_keeps_his_size_in_a_short_window(qapp):
 
 
 def test_recently_deleted_and_sound_packs_have_him(qapp, app_dir):
-    from soundboard.ui.sounds.deleted import DeletedDialog
-    from soundboard.ui.sounds.packsdialog import PacksDialog
+    from soundboard.ui.kit.deleted import DeletedDialog
+    from soundboard.features.sounds.packsdialog import PacksDialog
     d = DeletedDialog("sound", "sounds", lambda _item: True)
     assert d.bun.act is bunacts.BIN_ACT
     d.delete_for_good()   # (nothing picked: no question, no bye)
@@ -146,7 +146,7 @@ def test_edit_bun_sits_at_his_desk_mixes_while_it_plays_and_goes_off_to_work(qap
 def test_edit_bun_goes_with_the_advanced_view(window):  # noqa: F811
     """Simple: the start of the top line. Advanced: the start of its top line, before
     the pad's picture and name; and back."""
-    from soundboard.ui.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.dialogs import EditDialog
     d = EditDialog(window.meta("s0"), window.hotkeys, lambda *a: None, window)
     assert d._head.indexOf(d.bun) == 0
     d.set_advanced(True)
@@ -203,7 +203,7 @@ def test_edit_and_live_controls_buns_hold_still_after_a_while(qapp, monkeypatch)
     """Their loop used to run at 60 fps for as long as the window stayed open (a third
     of a core on a slow PC): after their rest they finish the round and hold still; a
     change wakes them."""
-    from soundboard.ui.sounds.speedpitch import DjBunny
+    from soundboard.features.effects.speedpitch import DjBunny
     for make in (bunacts.EditBunny, DjBunny):
         b = _clocked(qapp, monkeypatch, make)
         _frames(b, 25)

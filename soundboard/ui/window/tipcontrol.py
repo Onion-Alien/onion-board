@@ -26,7 +26,7 @@ class TipControl(Controller):
 
     def _show_tab_info(self, i: int):
         """A tab's right-click "About this tab": its explanation, next to the tab."""
-        from soundboard.ui.sounds.dialogs import TabHelpPopup
+        from soundboard.features.sounds.dialogs import TabHelpPopup
         mw = self.mw
         info = self._tab_info_at(i)
         if info:
@@ -37,7 +37,7 @@ class TipControl(Controller):
 
     def _show_mic_tips(self):
         """Your mic's ⓘ: the voice app settings that stop it chopping your sounds up."""
-        from soundboard.ui.sounds.dialogs import TabHelpPopup
+        from soundboard.features.sounds.dialogs import TabHelpPopup
         mw = self.mw
         box = TabHelpPopup(
             _("Sounds chopped up?"),
@@ -51,7 +51,7 @@ class TipControl(Controller):
 
     def _show_cable_tips(self):
         """The cable tile's ⓘ: who's better off with the virtual cable than the mic."""
-        from soundboard.ui.sounds.dialogs import TabHelpPopup
+        from soundboard.features.sounds.dialogs import TabHelpPopup
         mw = self.mw
         box = TabHelpPopup(
             _("When to use the cable"),

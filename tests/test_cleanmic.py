@@ -310,7 +310,7 @@ class Holder:
 
 
 def _make(engine, saved_settings=None):
-    from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
+    from soundboard.features.voice.cleanmicpanel import CleanMicPanel
     chain = voicefx.VoiceChain()
     return CleanMicPanel(chain, engine, saved_settings), chain
 

@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.audio import soundfx
 from soundboard.audio.engine import SR
-from soundboard.ui.sounds.dialogs import EditDialog
+from soundboard.features.sounds.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 LEFT = Qt.MouseButton.LeftButton
@@ -79,7 +79,7 @@ def test_an_older_version_plays_the_span():
 def _dialog(w, monkeypatch, preview=None):
     """Advanced, on a 10 s sound (the test board's are a tenth of a second: too short
     for two splices)."""
-    from soundboard.ui.sounds import dialogs
+    from soundboard.features.sounds import dialogs
     monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
     m = w.meta("s0")
     m.fx = {}

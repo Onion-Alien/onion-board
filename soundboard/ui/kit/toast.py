@@ -27,7 +27,7 @@ dialog in front. ``busy.toast`` is the same call; most code uses that.
 
 Child widgets of the window, never their own windows, so they never take focus from a
 game. Animations are skipped when Windows' "Animation effects" setting is off, and in
-lite mode (ui/settings/lite.py).
+lite mode (ui/kit/lite.py).
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGraphicsDropShado
 from soundboard.ui.kit import theme
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.kit.layouts import take_out
 

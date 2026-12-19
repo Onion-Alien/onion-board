@@ -6,7 +6,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from PySide6.QtWidgets import QFrame
 
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from soundboard.features.setup.audiorecovery import RecoveryCard
 from soundboard.features.setup.destpanel import DestPanel
 

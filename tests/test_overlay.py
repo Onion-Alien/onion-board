@@ -6,8 +6,8 @@ import pytest
 from conftest import process_events
 from soundboard.control import winkeys
 from soundboard.sounds.library import Config, SoundMeta
-from soundboard.ui.sounds import overlay as ovl
-from soundboard.ui.sounds.overlay import Overlay, OverlaySettings
+from soundboard.features.sounds import overlay as ovl
+from soundboard.features.sounds.overlay import Overlay, OverlaySettings
 
 
 class Host:
@@ -314,7 +314,7 @@ def test_main_window_hotkey_opens_overlay_and_claims_keys(window, monkeypatch): 
 def test_settings_overlay_tab_saves_changes(window):  # noqa: F811
     from PySide6.QtWidgets import QComboBox
 
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     d = SettingsDialog(window, "overlay")
     assert d.tabs.tabText(d.tabs.currentIndex()).endswith("Overlay")
     page = d.tabs.currentWidget()
@@ -395,7 +395,7 @@ def test_dragging_the_window_moves_it_and_a_click_on_a_tile_still_plays(make, qa
 
 
 def test_settings_overlay_tab_shows_a_drag(window):  # noqa: F811
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     d = SettingsDialog(window, "overlay")
     try:
         assert d.ov_monitor.findData("game") >= 0 and d.ov_monitor.findData("primary") >= 0
@@ -493,7 +493,7 @@ def test_a_switch_flipped_elsewhere_repaints(make):
 def test_long_names_show_whole_lines(qapp):
     from PySide6.QtCore import QRectF
     from PySide6.QtGui import QFontMetrics, QPainter, QPixmap
-    from soundboard.ui.sounds.overlaywindow import OverlayWindow
+    from soundboard.features.sounds.overlaywindow import OverlayWindow
     pm = QPixmap(200, 200)
     real = QPainter(pm)
     drawn = []

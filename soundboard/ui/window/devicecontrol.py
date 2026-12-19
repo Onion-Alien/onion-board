@@ -23,7 +23,7 @@ from soundboard.audio.engineparts import LITE_BLOCK_S
 from soundboard.i18n import _, ngettext
 from soundboard.core.pollthread import PollThread
 from soundboard.ui.kit import busy
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:

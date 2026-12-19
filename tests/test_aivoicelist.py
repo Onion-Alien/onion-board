@@ -203,7 +203,7 @@ class FakePreviewer:
 
 
 def test_make_your_own_voice_from_two_others(qapp, app_dir):
-    from soundboard.ui.voice.aivoicebrowser import AiVoiceEditor
+    from soundboard.features.voice.aivoicebrowser import AiVoiceEditor
     d = AiVoiceEditor(avl.BUILT_IN, None, FakePreviewer())
     try:
         d.ed_name.setText("Gravel Nova")
@@ -229,7 +229,7 @@ def test_make_your_own_voice_from_two_others(qapp, app_dir):
 
 def test_your_voice_can_have_its_own_picture(qapp, app_dir, monkeypatch):
     from PySide6.QtGui import QColor, QImage
-    from soundboard.ui.voice.aivoicebrowser import AiVoiceEditor
+    from soundboard.features.voice.aivoicebrowser import AiVoiceEditor
     src = app_dir / "wide.png"
     img = QImage(300, 100, QImage.Format.Format_RGB32)
     img.fill(QColor("red"))
@@ -239,7 +239,8 @@ def test_your_voice_can_have_its_own_picture(qapp, app_dir, monkeypatch):
         assert d.b_pic_clear.isHidden()                 # none yet: My own mix's
         d.save_picture()
         assert not avl.picture_path(d.vid).exists()     # nothing picked: nothing written
-        from soundboard.ui.voice import voicepics      # Pick a picture: a file of yours
+        from soundboard.ui.kit import art
+        from soundboard.features.voice import voicepics      # Pick a picture: a file of yours
         monkeypatch.setattr(voicepics, "ask", lambda parent, name="": (True, QImage(str(src))))
         d.b_pic.click()
         assert not d.b_pic_clear.isHidden()
@@ -247,7 +248,7 @@ def test_your_voice_can_have_its_own_picture(qapp, app_dir, monkeypatch):
         assert not avl.picture_path(d.vid).exists()
         d.accept()                                      # Save: a square PNG by its id
         kept = QImage(str(avl.picture_path(d.vid)))
-        assert (kept.width(), kept.height()) == (voicepics.SAVED,) * 2
+        assert (kept.width(), kept.height()) == (art.SAVED,) * 2
         v = avl.Store().put(d.result_voice())
         assert v is not None and v["emoji"] == ""
         again = AiVoiceEditor(avl.BUILT_IN, v, FakePreviewer())
@@ -270,7 +271,7 @@ def ready_panel(app_dir, monkeypatch, settings=None):
     """The AI voices card with the add-on installed (yours: you can make voices)."""
     from soundboard.addons import aiaddon
     from soundboard.speech.aivoice import AiVoiceController
-    from soundboard.ui.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.aivoicepanel import AiVoicePanel
     from soundboard.voicefx import VoiceChain
     folder = addon_copy(app_dir, all_speakers())
     (folder / ".venv" / "Scripts").mkdir(parents=True)
@@ -378,7 +379,7 @@ def test_card_favorites_are_kept_in_the_order_starred(qapp, app_dir, monkeypatch
 
 
 def test_card_makes_changes_and_deletes_your_own_voices(qapp, app_dir, monkeypatch):
-    from soundboard.ui.voice import aivoicebrowser
+    from soundboard.features.voice import aivoicebrowser
     p = ready_panel(app_dir, monkeypatch, {"voice": "nova"})
     made = mine("Robo", tags=["Man"], pitch_hz=100)
     monkeypatch.setattr(aivoicebrowser.AiVoiceEditor, "exec", lambda self: 1)
@@ -405,7 +406,7 @@ def test_card_makes_your_own_voices_with_a_copy_shipped_with_the_app(qapp, app_d
     """Running from source the add-on is the source tree's copy, never written to:
     Make your own voice still works, and the voice is listed from your file."""
     from soundboard.addons import aiaddon
-    from soundboard.ui.voice import aivoicebrowser
+    from soundboard.features.voice import aivoicebrowser
     p = ready_panel(app_dir, monkeypatch, {"voice": "nova"})
     monkeypatch.setattr(aiaddon, "removable", lambda m, base=None: False)
     before = (app_dir / "ai-voices" / "voices.json").read_bytes()
@@ -436,7 +437,8 @@ def test_voices_sort_into_who():
 
 def test_a_built_in_voice_shows_its_picture_when_there_is_one(qapp, monkeypatch):
     from PySide6.QtGui import QIcon, QPixmap
-    from soundboard.ui.voice import aivoicepanel, art
+    from soundboard.features.voice import aivoicepanel
+    from soundboard.ui.kit import art
     pic = QIcon(QPixmap(8, 8))
     asked = []
     monkeypatch.setattr(art, "icon",
@@ -451,7 +453,7 @@ def test_card_works_like_the_voice_changer(qapp, app_dir, monkeypatch):
     """The voice changer's switch, cards-or-list and voice bar, with Edit voice's pitch
     in a pop-up; the switch can't be turned on before the add-on is there."""
     from soundboard.speech.aivoice import AiVoiceController
-    from soundboard.ui.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.aivoicepanel import AiVoicePanel
     from soundboard.voicefx import VoiceChain
     bare = AiVoicePanel(AiVoiceController(VoiceChain(), lambda e: None), {}, [])
     try:

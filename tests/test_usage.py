@@ -1060,7 +1060,7 @@ def test_first_steps_obey_the_switch(sent):
 def test_the_triggers_tab_counts_its_features(sent):
     """The Onion Watch add-on passes its feature names through BoardHost.count: sent as
     used/triggers-<name>, anything else dropped."""
-    from soundboard.ui.triggers.triggershost import BoardHost
+    from soundboard.features.triggers.triggershost import BoardHost
     host = BoardHost.__new__(BoardHost)    # count() needs nothing of the window
     host.count("mode-colour")
     host.count("pack-import")
@@ -1369,7 +1369,7 @@ def test_voice_tabs_and_recovery_actions_match_the_ui():
 
     from soundboard.features.setup import audiorecovery
     assert set(audiorecovery.INSTALLS) <= set(usage.RECOVERY)
-    from soundboard.ui.voice import voicepanel
+    from soundboard.features.voice import voicepanel
     src = Path(voicepanel.__file__).read_text(encoding="utf-8")
     assert set(re.findall(r'self\._section\("([a-z]+)"', src)) == set(usage.VOICE_TABS)
 
@@ -1546,7 +1546,7 @@ def test_packs_settings_pages_and_ytdlp_buttons_count_by_fixed_names():
     their key, yt-dlp's buttons by their job: every name is in FEATURES."""
     from soundboard.sounds import packs
     from soundboard.online import ytdl
-    from soundboard.ui.settings import connection
+    from soundboard.features.settings import connection
     ids = {p.id for p in packs.built_in()}
     assert ids and ids <= set(usage.PACKS)
     assert {usage.pack_tag(i) for i in ids} == ids
@@ -1575,7 +1575,7 @@ def test_settings_pages_match_the_dialog():
     """A page added to Settings needs its name in SETTINGS_PAGES, or it's never counted."""
     import re
     from pathlib import Path
-    from soundboard.ui.settings import settings
+    from soundboard.features.settings import settings
     src = Path(settings.__file__).read_text(encoding="utf-8")
     start = src.index("        pages = ((")
     block = src[start:src.index("        self.categories = QListWidget()", start)]
@@ -1891,7 +1891,7 @@ def test_shown_counts_once_each_time_it_comes_up(sent, monkeypatch):
 
 
 def test_a_live_controls_slider_drag_counts_once(qapp, sent):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
     b = SpeedPitchButton("sounds")
     try:
         b._open()
@@ -2002,7 +2002,7 @@ def test_the_voice_search_counts_once_a_search_not_a_letter(panel, sent, monkeyp
 
 
 def test_the_waveform_zoom_counts_once_per_sound_not_per_scroll(qapp, sent):
-    from soundboard.ui.sounds.trim import Waveform
+    from soundboard.features.sounds.trim import Waveform
     wave = Waveform([0.5] * 100, 10.0)
     wave.set_big(True)
     for i in range(50):   # a scroll: one zoom per notch (a touchpad sends many more)

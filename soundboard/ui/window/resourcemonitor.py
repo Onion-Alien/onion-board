@@ -23,7 +23,7 @@ from soundboard.sounds import paths, thumbs
 from soundboard.ui.kit import busy, fit, icons, worker
 from soundboard.ui.kit.panel import card, hint_label, section_label, steady_number
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
-from soundboard.ui.voice import art
+from soundboard.ui.kit import art
 from soundboard.ui.window import tabcontrol
 from soundboard.ui.window.controller import Controller
 

@@ -29,8 +29,8 @@ from soundboard.i18n import _
 from soundboard.sounds.library import PAD_COLORS
 from soundboard.ui.kit import a11y, icons, theme
 from soundboard.ui.window.fitcontrol import SEARCH_MAX_W, SEARCH_MIN_W
-from soundboard.ui.sounds.linkbar import LinkBar
-from soundboard.ui.sounds.padbatch import PadSelection
+from soundboard.features.sounds.linkbar import LinkBar
+from soundboard.features.sounds.padbatch import PadSelection
 from soundboard.ui.kit.panel import (
     ViewToggle,
     CONTROL_H,
@@ -41,7 +41,7 @@ from soundboard.ui.kit.panel import (
 )
 from soundboard.ui.window.playbackcontrol import CHIPS_GAP
 from soundboard.ui.kit.playbutton import PlayButton
-from soundboard.ui.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
+from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow, TabCut
 from soundboard.ui.window.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
@@ -113,9 +113,9 @@ class SoundsPageBuild:
         mw: MainWindow
 
     def _build_sounds_page(self) -> QWidget:
-        from soundboard.ui.sounds.ytsearch import SearchResults
+        from soundboard.features.sounds.ytsearch import SearchResults
         from soundboard.core import backup
-        from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+        from soundboard.features.effects.speedpitch import SpeedPitchButton
         mw = self.mw
         c = mw.cfg
         page = QWidget()

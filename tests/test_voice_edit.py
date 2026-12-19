@@ -279,7 +279,7 @@ def test_animals_are_voices_not_effects_on_another_voice(window):  # noqa: F811
     """Nobody puts a cow on a robot: an animal's card shows only while that animal is
     the voice (its Pitch and the rest), and Randomize never adds one."""
     import random
-    from soundboard.ui.voice.effectrow import CALLERS
+    from soundboard.features.effects.effectrow import CALLERS
     fx = window.voice.fx
 
     def shown():

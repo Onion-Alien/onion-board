@@ -1,7 +1,7 @@
 """My trained voices: train an AI voice of your own from your clips (the voice-trainer
 add-on, modules/voice-trainer), then run it live like the other AI voices.
 
-What lives here, apart from the UI (ui/voice/trainvoice*.py):
+What lives here, apart from the UI (features/voice/trainvoice*.py):
 
 - `nvidia()`: the PC's NVIDIA card, asked of `nvidia-smi` (it comes with NVIDIA's
   driver), so the card can say plainly that training won't work here before anything

@@ -309,7 +309,7 @@ def test_the_reader_answers_each_line_and_survives_a_bad_one(tmp_path, monkeypat
 def test_voice_tab_lists_custom_voices_and_bad_files(vdir, qapp, monkeypatch):
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     customvoices.save_server("Kokoro", "http://127.0.0.1:8880/v1/audio/speech", "af_bella")
     (vdir / "broken.json").write_text("{nope", encoding="utf-8")
@@ -351,7 +351,7 @@ def test_voice_servers_list_switches_and_removes(vdir, server, qapp, monkeypatch
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
     from soundboard.ui.kit import busy
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     url, _seen = server
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     customvoices.save_server("Kokoro", url + "/v1/audio/speech", "af_bella")
@@ -428,7 +428,7 @@ def test_voice_server_picture(vdir, qapp, monkeypatch, modal_answers):
     from PySide6.QtGui import QColor, QImage
     from tests.conftest import process_events
     from soundboard.sounds import thumbs
-    from soundboard.ui.voice import voiceservers
+    from soundboard.features.voice import voiceservers
     path = customvoices.save_server("Kokoro", "http://127.0.0.1:8880/v1/audio/speech")
     cv = customvoices.load()[0][0]
     row = voiceservers.ServerRow(cv)
@@ -470,7 +470,7 @@ def test_custom_voices_are_found_from_ai_voices_and_from_settings(window):  # no
     card (from any other tab): each shows AI voices' Computer voices with the dialog
     under it. No button of their own on the top bar."""
     from PySide6.QtWidgets import QPushButton
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     w = window
     s = w.voice.speech
     vp = w.voice
@@ -544,7 +544,7 @@ def test_voice_servers_are_cards_on_ai_voices(vdir, server, qapp, monkeypatch):
     agree both ways; with no server, only the card that adds one."""
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     url, _seen = server
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {"voice": "", "tab": "ai"})
@@ -580,7 +580,7 @@ def test_say_bar_read_by_names_the_voice_and_opens_computer_voices(vdir, server,
     voice list has picked, a voice server too) and a click shows AI voices' Computer
     voices to pick another. Narrow, it keeps just the name, then just its icon, before
     the box is cut."""
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     from tests.conftest import process_events
     from tests.test_voicepanel import FakeEngine
     url, _seen = server
@@ -613,7 +613,7 @@ def test_say_bar_read_by_names_the_voice_and_opens_computer_voices(vdir, server,
 
 
 def test_short_voice_names_on_the_say_bar():
-    from soundboard.ui.voice.speechsay import READER_MAX, short_name
+    from soundboard.features.voice.speechsay import READER_MAX, short_name
     assert short_name("Amy") == "Amy"
     long = short_name("A very long voice name indeed")
     assert len(long) == READER_MAX and long.endswith("…")
@@ -623,7 +623,7 @@ def test_short_voice_names_on_the_say_bar():
 def test_a_saved_custom_or_addons_tab_opens_ai_voices(qapp, old):
     """Someone who last had the old Custom or Add-ons tab open lands on AI voices, where
     custom voices went."""
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     from tests.test_voicepanel import FakeEngine
     vp = VoicePanel(FakeEngine(), None, {"tab": old})
     try:
@@ -715,7 +715,7 @@ def test_add_kokoro_ticks_its_voices_and_saves_one_card_each(vdir, kokoro, qapp)
     """Kokoro: Find voices lists what it has, none ticked; two ticked are two server
     voices on the same address. The same voice again isn't added twice."""
     from PySide6.QtWidgets import QWidget
-    from soundboard.ui.voice.voiceaddserver import AddServerDialog
+    from soundboard.features.voice.voiceaddserver import AddServerDialog
     url, _state = kokoro
     host = QWidget()
     dlg = AddServerDialog(host)
@@ -747,7 +747,7 @@ def test_add_kokoro_ticks_its_voices_and_saves_one_card_each(vdir, kokoro, qapp)
 
 def test_add_alltalk_offers_its_six_names_or_says_nothing_answers(vdir, server, qapp):
     from PySide6.QtWidgets import QWidget
-    from soundboard.ui.voice.voiceaddserver import AddServerDialog
+    from soundboard.features.voice.voiceaddserver import AddServerDialog
     url, _seen = server
     host = QWidget()
     dlg = AddServerDialog(host)
@@ -769,7 +769,7 @@ def test_add_other_without_a_list_types_the_voice(vdir, server, qapp):
     """Other: a server that answers but lists nothing takes a typed voice name; a voice
     called like one already in from another server gets the server's name after it."""
     from PySide6.QtWidgets import QWidget
-    from soundboard.ui.voice.voiceaddserver import AddServerDialog
+    from soundboard.features.voice.voiceaddserver import AddServerDialog
     url, _seen = server
     customvoices.save_server("nova", "http://127.0.0.1:1/v1/audio/speech", "nova")
     host = QWidget()
@@ -800,7 +800,7 @@ def test_computer_voices_add_card_opens_custom_voices(vdir, qapp, monkeypatch):
     Computer voices, which always ends with an Add voices card (its only card while
     there's no server) that opens the Custom voices dialog."""
     from tests.test_voicepanel import FakeEngine
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {"voice": "", "tab": "ai"})
     try:

@@ -35,7 +35,7 @@ from soundboard.ui.kit import modalframe, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.crashdialog import free_dialog
 from soundboard.ui.kit.seek import SHORT_S, fmt_time
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -169,7 +169,7 @@ class SoundsControl(Controller):
         """The pad menu's Combine with another sound: pick which, their order and the new
         sound's name; they're joined in the background (sounds.combine)."""
         mw = self.mw
-        from soundboard.ui.sounds.combinedialog import CombineSoundsDialog
+        from soundboard.features.sounds.combinedialog import CombineSoundsDialog
         dlg = CombineSoundsDialog(mw, list(mw.cfg.sounds), sid)
         dlg.accepted.connect(lambda: self.combine(dlg.ids(), dlg.name.text().strip(), sid))
         dlg.finished.connect(dlg.deleteLater)
@@ -233,7 +233,7 @@ class SoundsControl(Controller):
         still work while it's open (to play what's being recorded). `quick` (the Voice
         tab's Record): it starts recording your voice straight away."""
         mw = self.mw
-        from soundboard.ui.sounds.recordmic import RecordDialog
+        from soundboard.features.sounds.recordmic import RecordDialog
         d = getattr(self, "_record_dlg", None)
         if d is not None:   # already open: bring it forward
             d.raise_()
@@ -344,7 +344,7 @@ class SoundsControl(Controller):
         new = [m for sid in ids if (m := mw.meta(sid)) and space.owned_size(m.file)]
         if not new or not space.over(mw.cfg):
             return
-        from soundboard.ui.sounds import libraryfull
+        from soundboard.features.sounds import libraryfull
         links = {m.id: sources[m.id] for m in new if sources and m.id in sources}
         libraryfull.after_add(mw, new, links)
 

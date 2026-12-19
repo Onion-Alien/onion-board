@@ -6,7 +6,7 @@ from soundboard.sounds import library
 from soundboard.online import quality
 from soundboard.features.radio import radio
 from soundboard.online import ytdl
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 

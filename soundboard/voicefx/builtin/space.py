@@ -57,7 +57,7 @@ class Reverb(Effect):
     LIGHT_COMBS, LIGHT_ALLPASSES = 4, 2   # Use less CPU: half the reverb's delay lines
 
 
-# ---- the Effects pop-up's own copies (ui/voice/effectspopup.py): on top of whatever voice
+# ---- the Effects pop-up's own copies (features/voice/effectspopup.py): on top of whatever voice
 # is on, kept when you change voice. A voice's Robot or Echo is its own card in Edit
 # voice; these never show there, and run after the voice's effects
 @register

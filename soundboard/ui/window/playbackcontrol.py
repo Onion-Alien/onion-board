@@ -27,8 +27,8 @@ from soundboard.audio.shuffle import ShuffleBag
 from soundboard.ui.kit import icons, worker
 from soundboard.ui.window import sidebar
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
-from soundboard.ui.sounds.livedock import PILL_PAD, TEXT_PAD
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD
 from soundboard.ui.window.upnext import UpNextChip, UpNextPopup, Waiting
 from soundboard.ui.kit.widgets import fmt_pos
 

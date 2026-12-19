@@ -7,7 +7,7 @@ from test_store import FakeStore, _sound, _wait
 from soundboard.online import store
 from soundboard.sounds.library import Config
 from soundboard.ui.kit.iconshapes import SHAPES
-from soundboard.ui.store import storeinfo, storetab
+from soundboard.features.store import storeinfo, storetab
 
 YT = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
 MI = "https://www.myinstants.com/en/instant/bruh-2/"

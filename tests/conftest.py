@@ -648,7 +648,7 @@ def _pictures_load_at_once(monkeypatch):
     that check pictures and their caches get them at once, so a grab shows them. The
     tests of the worker itself turn it back on."""
     from soundboard.sounds import thumbs
-    from soundboard.ui.voice import art
+    from soundboard.ui.kit import art
     monkeypatch.setattr(thumbs, "LOAD_ASYNC", False, raising=False)
     monkeypatch.setattr(art, "LOAD_ASYNC", False, raising=False)
 
@@ -713,7 +713,7 @@ def _never_update_ai_voices_by_itself(monkeypatch):
     """A downloaded language's voice updates AI voices by itself (a real pip install
     into the add-on's folder). Tests that make every add-on look installed would start
     one for real: here it never starts. Its own test fakes the panel's update_for."""
-    from soundboard.ui.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.aivoicepanel import AiVoicePanel
     monkeypatch.setattr(AiVoicePanel, "update_for", lambda self, note: False)
 
 

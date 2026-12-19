@@ -29,7 +29,7 @@ The kinds:
              package (`package`, a folder inside the module's) loaded into the app
              from the module's folder, and `entry`, a module in it whose
              `create(host)` makes the tab (or `create(host, parent)`, made on the
-             page it goes on; see soundboard.ui.triggers.triggershost for the
+             page it goes on; see soundboard.features.triggers.triggershost for the
              host). `api_version` is the version of that host interface it was
              written for: TRIGGERS_API is what this app can host, and anything else
              is refused with a message. `imports` lists what it needs from outside
@@ -38,7 +38,7 @@ The kinds:
 
   "remote"   Another way to control the board, such as the phone remote. Packaged
              like "triggers" (`package`, `entry`, `api_version`, `imports`), but
-             `create(host)` gets soundboard.ui.settings.remotehost.RemoteHost (version
+             `create(host)` gets soundboard.features.settings.remotehost.RemoteHost (version
              REMOTE_API) and returns an object with `card(parent)` (its card on
              Settings → Remote) and `stop()`. Loaded at start-up.
 

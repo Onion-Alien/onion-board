@@ -134,7 +134,7 @@ def live_state(mw: MainWindow) -> dict:
 
 def dispatch_live(mw: MainWindow, action: str, params: dict) -> tuple[int, object]:
     from soundboard.audio import liveknobs
-    from soundboard.ui.sounds import speedpitch as sp
+    from soundboard.features.effects import speedpitch as sp
     b = mw.speed_btn
     speed, pitch, keep = b.values()
     if action == "reset":

@@ -18,12 +18,12 @@ from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit import fit
 from soundboard.ui.kit.crashdialog import free_dialog as _free_dialog, rehome_crash_reports
 from soundboard.features.setup.cardhome import give_back
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 if TYPE_CHECKING:
-    from soundboard.ui.settings.settings import SettingsDialog
-    from soundboard.ui.sounds.dialogs import EditDialog
-    from soundboard.ui.triggers.triggerstab import TriggersTab
+    from soundboard.features.settings.settings import SettingsDialog
+    from soundboard.features.sounds.dialogs import EditDialog
+    from soundboard.features.triggers.triggerstab import TriggersTab
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)
@@ -98,7 +98,7 @@ class SettingsControl(Controller):
             else:
                 if dlg is not None and qt_valid(dlg):
                     free_dialog(dlg)
-                from soundboard.ui.settings.settings import SettingsDialog
+                from soundboard.features.settings.settings import SettingsDialog
                 dlg = SettingsDialog(mw, page or "audio", lazy=True)
                 dlg.finished.connect(lambda _r, d=dlg: self._settings_closed(d))
             self._settings_dlg = dlg
@@ -249,7 +249,7 @@ class SettingsControl(Controller):
         if (lite.on() or self._settings_dlg is not None or self._settings_kept is not None
                 or getattr(mw, "_quitting", False) or not qt_valid(mw)):
             return
-        from soundboard.ui.settings.settings import SettingsDialog
+        from soundboard.features.settings.settings import SettingsDialog
         dlg = SettingsDialog(mw, "audio", lazy=True, count=False)   # counted when opened
         dlg.hide()
         dlg.finished.connect(lambda _r, d=dlg: self._settings_closed(d))
@@ -392,7 +392,7 @@ class SettingsControl(Controller):
     def _live_controls_steps(self):
         """Live controls' pop-up on Sounds, Radio and Apps, one step each: laid out as it
         opens and drawn while hidden (never opened: opening it counts it)."""
-        from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+        from soundboard.features.effects.speedpitch import SpeedPitchButton
         mw = self.mw
         steps = []
         btns = [b for b in (mw.speed_btn, getattr(mw.radio, "fx_btn", None),

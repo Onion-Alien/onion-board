@@ -5,8 +5,8 @@ import pytest
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.audio import soundfx
-from soundboard.ui.sounds import editsummary
-from soundboard.ui.sounds.dialogs import EffectsPanel
+from soundboard.features.sounds import editsummary
+from soundboard.features.sounds.dialogs import EffectsPanel
 
 
 def test_nightcore_in_live_controls_shows_in_edit_sound(window):  # noqa: F811

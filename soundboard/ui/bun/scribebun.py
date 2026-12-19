@@ -10,7 +10,7 @@ rollers wind in to meet side by side, he ties them with a ribbon and hops, then 
 with it (or, if it failed, he droops over the scroll). He never leaves: the next
 download unrolls the same scroll open again (and a droop eases back to a smile), so
 one pick hands over to the next without a jump. The timer only runs while a state is
-animating and the widget is on screen. In lite mode (ui/settings/lite.py) there's no timer
+animating and the widget is on screen. In lite mode (ui/kit/lite.py) there's no timer
 at all: a still picture of each state, the scroll as full as the download is done.
 
 Everything is drawn in this widget's own pixels (SLOT_W x SLOT_H), Bun himself scaled
@@ -32,7 +32,7 @@ from soundboard.ui.kit import theme
 from soundboard.ui.bun.bunny import H, INK, W, WOOD, draw_bunny, look_colour, sparkle
 from soundboard.ui.bun.bunshapes import _ellipse as _oval
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 SLOT_W, SLOT_H = 56, 59          # about the old thumbnail's size: Bun's head over the scroll
 BUN_SCALE = 0.41                 # Bun's canvas (100 x 120) to pixels

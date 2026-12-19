@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from soundboard.sounds.library import Config, SoundMeta
-from soundboard.ui.sounds.linkbar import LinkBar
+from soundboard.features.sounds.linkbar import LinkBar
 
 
 def _fake_threads(monkeypatch, module, worker):
@@ -80,7 +80,7 @@ def test_the_added_audio_is_kept_for_play_only_while_its_link_shows(qapp):
 
 @pytest.mark.parametrize("first", ["add", "play"])
 def test_add_and_play_share_one_download(qapp, monkeypatch, tmp_path, first):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, eng = _bar()
     data = np.zeros((480, 2), np.int16)
@@ -137,7 +137,7 @@ def test_failed_download_finishes_both_actions_without_retry(qapp, monkeypatch):
 @pytest.mark.parametrize("offline", [False, True])
 def test_add_keeps_title_and_retries_missing_youtube_picture(
         qapp, monkeypatch, tmp_path, reuse, offline):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     url = "https://youtu.be/abcdefghijk"
     title = "A concert recording with an unusually long title and a second movement"
@@ -171,7 +171,7 @@ def test_add_keeps_title_and_retries_missing_youtube_picture(
 
 
 def test_thumbnail_failure_does_not_fail_successful_import(qapp, monkeypatch, tmp_path):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, eng = _bar()
     data = np.zeros((480, 2), np.int16)
@@ -194,7 +194,7 @@ def test_thumbnail_failure_does_not_fail_successful_import(qapp, monkeypatch, tm
 
 def test_a_sound_already_had_is_not_counted_as_a_failed_download(qapp, monkeypatch,
                                                                   tmp_path):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, eng = _bar()
     data = np.zeros((480, 2), np.int16)
@@ -215,7 +215,7 @@ OTHER = "https://www.youtube.com/watch?v=other"
 
 def _fake_start(bar, monkeypatch):
     """_start without a worker thread: the test sends the worker's messages itself."""
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     class Worker:
         def __init__(self, *a, **kw):
@@ -245,7 +245,7 @@ def test_a_cancelled_play_never_plays_when_its_download_lands(qapp, monkeypatch,
 
 
 def test_a_new_play_waits_for_the_one_still_loading(qapp, monkeypatch, tmp_path):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, eng = _bar()
     _fake_start(bar, monkeypatch)
@@ -292,7 +292,7 @@ def test_a_play_still_plays_after_another_card_is_queued_and_removed(qapp, monke
 
 
 def test_picks_queue_behind_an_add_and_a_full_queue_says_so(qapp, monkeypatch):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, _eng = _bar()
     _fake_start(bar, monkeypatch)
@@ -314,7 +314,7 @@ def test_picks_queue_behind_an_add_and_a_full_queue_says_so(qapp, monkeypatch):
 
 
 def test_play_now_goes_before_adds_after_waiting_plays(qapp, monkeypatch):
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, _eng = _bar()
     _fake_start(bar, monkeypatch)
@@ -384,7 +384,7 @@ def test_add_with_save_video_says_why_no_video_was_kept(qapp, monkeypatch, tmp_p
     YouTube has none without ffmpeg to merge it): the sound is still added, and the bar
     says why there's no video, naming FFmpeg when that's what's missing."""
     from soundboard.sounds import library
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
 
     bar, eng = _bar()
     data = np.zeros((480, 2), np.int16)

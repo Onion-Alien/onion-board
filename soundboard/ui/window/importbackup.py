@@ -27,7 +27,7 @@ from soundboard.sounds.library import (
 from soundboard.ui.kit.hotkeypick import HOTKEY_ACTIONS, pretty_key
 from soundboard.ui.kit import modalframe, worker
 from soundboard.ui.kit.crashdialog import free_dialog
-from soundboard.ui.sounds import importreport
+from soundboard.features.sounds import importreport
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
 

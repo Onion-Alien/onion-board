@@ -472,7 +472,7 @@ class Config:
     # True = each theme's own pattern on the panels (new installs); False = Plain. Every
     # saved config has it, so changing this default only reaches new installs
     theme_texture: bool = True
-    # Lite mode (ui/settings/lite.py): animations, Bun's idle moves and the textures off
+    # Lite mode (ui/kit/lite.py): animations, Bun's idle moves and the textures off
     lite_mode: bool = False
     ram_release_interval: int = 0   # seconds between automatic cleanups (0 is Off)
     lite_hint_done: bool = False   # a slower PC was told about lite mode once
@@ -660,7 +660,7 @@ class Config:
     # on Disconnect, so a new account is asked again): the daily usage count adds
     # twitch-channel/<login> while connected (soundboard.core.usage.hits)
     twitch_share: bool = False
-    # "remote" add-ons' own settings (soundboard.ui.settings.remotehost), by add-on id: Onion
+    # "remote" add-ons' own settings (soundboard.features.settings.remotehost), by add-on id: Onion
     # Pocket's on / off, port and key
     remote_addons: dict = field(default_factory=dict)
     # Settings > Connection (soundboard.online.net): "direct", "proxy" through

@@ -1,4 +1,4 @@
-"""The Store tab's Voices (ui/store/storevoices.py) against a fake store: no test goes online."""
+"""Store voices (features/store/storevoices.py) against a fake store: no test goes online."""
 import json
 
 import numpy as np
@@ -11,8 +11,8 @@ from soundboard.online import store
 from soundboard.sounds.library import Config
 from soundboard.speech import aipreview
 from soundboard.speech import aivoicelist as avl
-from soundboard.ui.store import storetab
-from soundboard.ui.store.storevoices import ShareVoiceDialog, VoiceHooks, VoiceRow
+from soundboard.features.store import storetab
+from soundboard.features.store.storevoices import ShareVoiceDialog, VoiceHooks, VoiceRow
 
 
 def _voice(i, kind="fx", **kw):
@@ -163,7 +163,7 @@ def test_voice_tab_menus_open_the_share_window(main_window, qapp, monkeypatch): 
 def test_share_comes_before_cancel(qapp):
     """DESIGN.md: the main action first in the footer."""
     from PySide6.QtWidgets import QPushButton
-    from soundboard.ui.store.storevoices import ShareVoiceDialog
+    from soundboard.features.store.storevoices import ShareVoiceDialog
     d = ShareVoiceDialog("0" * 20, [("A voice", {"name": "A voice"})])
     d.show()
     qapp.processEvents()

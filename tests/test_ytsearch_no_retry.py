@@ -3,7 +3,7 @@ Try again, no "close the app" advice, no Report. One that may work next time kee
 from conftest import process_events
 
 from soundboard.online import ytdl
-from soundboard.ui.sounds.ytsearch import SearchResults
+from soundboard.features.sounds.ytsearch import SearchResults
 
 URL = "https://soundcloud.com/someone/a-track"
 

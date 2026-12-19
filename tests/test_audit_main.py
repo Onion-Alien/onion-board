@@ -17,7 +17,7 @@ from soundboard.online import net
 from soundboard.features.setup import chatguide
 from soundboard.ui.window import responsive
 from soundboard.ui.window import importcontrol, playbackcontrol
-from soundboard.ui.sounds.dialogs import EditDialog
+from soundboard.features.sounds.dialogs import EditDialog
 from soundboard.ui.kit import worker
 from test_trim_updates_autostart import FakeReg
 
@@ -350,7 +350,7 @@ def test_link_bar_new_text_keeps_a_queued_pick(qapp):
     """Typing the next search while a download runs doesn't drop the Add or Play
     clicked on that downloading link: it still runs once the download is over."""
     from soundboard.sounds.library import Config
-    from soundboard.ui.sounds.linkbar import LinkBar
+    from soundboard.features.sounds.linkbar import LinkBar
     bar = LinkBar(engine=None, cfg=Config(), color_for=lambda: "#fff", known_for=dict)
     bar.open("https://www.youtube.com/watch?v=abc", "Clip")
     bar._busy, bar._busy_url = "play", bar.url
@@ -498,7 +498,7 @@ def test_settings_kept_after_a_live_page_only_that_page_built_again(window, qapp
     process_events(qapp, lambda: False, timeout=0.3)
     assert sc._settings_kept is first
     made = []
-    from soundboard.ui.settings import settings as settings_mod
+    from soundboard.features.settings import settings as settings_mod
     real = settings_mod.SettingsDialog
 
     class Spy(real):

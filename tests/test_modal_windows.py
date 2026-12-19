@@ -241,7 +241,7 @@ def test_a_card_window_is_as_tall_as_its_words(window):  # noqa: F811
     """No empty band under the title: the shadow's room isn't added twice (Reset, Restore
     points)."""
     from soundboard.ui.kit import fit
-    from soundboard.ui.settings.resetguide import ResetGuide, RestorePoints
+    from soundboard.features.settings.resetguide import ResetGuide, RestorePoints
     for make in (ResetGuide, RestorePoints):
         g = make(window)
         g.show()

@@ -2,7 +2,7 @@
 from PySide6.QtWidgets import QLabel, QWidget
 
 from soundboard import voicefx
-from soundboard.ui.voice.fxcontrols import ParamSlider
+from soundboard.features.effects.fxcontrols import ParamSlider
 
 
 def test_paramslider_paints_labels_with_one_child_widget(qapp):

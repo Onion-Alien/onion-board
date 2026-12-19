@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QRadialGradient
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QWidget
 
 from soundboard.i18n import _
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 LAT_TOP, LAT_BOTTOM = 84.0, -58.0   # the inhabited world: no polar wastes
 FILL_PX = 1_000_000                 # device pixels per filled band (_fill)

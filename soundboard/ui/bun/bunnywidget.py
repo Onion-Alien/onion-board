@@ -50,7 +50,7 @@ his bubble still move every frame.
 (or after the last sound, click or burst), then finishes what he's doing and holds
 still: the timer stops and the last pose stays, so an empty page costs nothing. A
 sound (`set_groove`), the mic (`set_level`) or a click wakes him; showing him again
-gives him another N seconds. In lite mode (ui/settings/lite.py) every Bun rests at once
+gives him another N seconds. In lite mode (ui/kit/lite.py) every Bun rests at once
 (lite.REST_S, `_rest_s`) and sounds and the mic don't stir him: a still picture, which only
 a click moves.
 
@@ -99,7 +99,7 @@ from soundboard.i18n import _
 from soundboard.style import bunnyfit, mascotlines
 from soundboard.ui.kit import appstate
 from soundboard.ui.bun import bunskits
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.ui.bun.bunbits import (  # noqa: F401
     accent, ANNOY_CLICKS, ANNOY_WINDOW, BACK_END, BACK_MS, BAT_POKES, BEG, blink_amount,

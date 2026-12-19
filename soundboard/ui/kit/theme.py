@@ -20,7 +20,7 @@ from PySide6.QtGui import (QColor, QPainter)
 
 from soundboard.i18n import _
 from soundboard.style import hooks, palettes, textures
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 # the colours and textures are in the style kit, shared with Onion Watch
 from soundboard.style.palettes import (DEFAULT, FONT, GROUPS, LIMITED, LIVE_NAMES,  # noqa: F401
                                        LIVE_STYLE, TEXT_ON, THEMES, _add_live_tokens, _contrast,

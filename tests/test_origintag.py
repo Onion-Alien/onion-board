@@ -308,7 +308,7 @@ def test_add_after_preview_still_gets_a_cover_and_the_usual_tags(app_dir, qapp, 
     from PySide6.QtGui import QColor, QImage
     from soundboard.sounds.library import Config
     from soundboard.sounds import sourceinfo, thumbs
-    from soundboard.ui.sounds import linkbar
+    from soundboard.features.sounds import linkbar
     from test_sourceinfo import INFO
     monkeypatch.setattr(quality.current, "save_format", "mp3")
     dl = tmp_path / "dl"

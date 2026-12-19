@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtWidgets import QApplication
 
 from soundboard.audio.engine import Engine
-from soundboard.ui.voice.voicepanel import VoicePanel
+from soundboard.features.voice.voicepanel import VoicePanel
 
 
 def test_picked_bars_stay_pinned_and_emit_room_changed_on_toggle(qapp):

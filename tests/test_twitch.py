@@ -301,7 +301,7 @@ def test_the_socket_moving_and_going_quiet(qapp, window, monkeypatch):
 
 def test_the_settings_card(qapp, window, monkeypatch):
     from soundboard.ui.kit import busy
-    from soundboard.ui.settings import twitchcard
+    from soundboard.features.settings import twitchcard
     w = window
     monkeypatch.setattr(busy, "toast", lambda *a, **k: None)
     monkeypatch.setattr(w.twitch, "apply", lambda: None)
@@ -357,7 +357,7 @@ def test_the_settings_card(qapp, window, monkeypatch):
 
 
 def test_no_card_without_a_client_id(qapp, window, monkeypatch):
-    from soundboard.ui.settings import twitchcard
+    from soundboard.features.settings import twitchcard
     monkeypatch.setattr(twitch, "CLIENT_ID", "")
     window.setctl.open_settings("remote")
     process_events(qapp, lambda: window.setctl._settings_dlg is not None)
@@ -367,7 +367,7 @@ def test_no_card_without_a_client_id(qapp, window, monkeypatch):
 def test_the_cards_guide_and_ai_prompt(qapp, window, monkeypatch):
     from PySide6.QtWidgets import QApplication, QPushButton
     from soundboard.ui.kit import busy
-    from soundboard.ui.settings import twitchcard, twitchguide
+    from soundboard.features.settings import twitchcard, twitchguide
     w = window
     monkeypatch.setattr(busy, "toast", lambda *a, **k: None)
     monkeypatch.setattr(w.twitch, "apply", lambda: None)

@@ -40,7 +40,7 @@ from soundboard.sounds.library import (
     loose_sounds,
 )
 from soundboard.ui.kit import busy, worker
-from soundboard.ui.sounds import importreport
+from soundboard.features.sounds import importreport
 from soundboard.ui.kit import toast as toastmod
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.importbackup import BackupImport
@@ -104,7 +104,7 @@ class ImportControl(BackupImport, PackImport, Controller):
         # given to it once it's in if nothing here has that key
         self._import_keys: dict[str, str] = {}
         # sound id -> the file on the PC it was copied from, in this batch: the "Your
-        # library is full" pop-up can link to it instead (ui/sounds/libraryfull.py)
+        # library is full" pop-up can link to it instead (features/sounds/libraryfull.py)
         self._import_src: dict[str, str] = {}
         # the pads come in a few at a time while a big import runs, each playable at once
         # (the first one at once, as the card says; the ones landing right after it

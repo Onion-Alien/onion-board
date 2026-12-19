@@ -19,7 +19,7 @@ from shiboken6 import isValid
 
 from soundboard.ui.kit import theme
 from soundboard.style import cover as kit
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 # Lite mode: the cover is up and gone without fading
 kit.animate = lambda: not lite.on()   # pyright: ignore[reportAttributeAccessIssue]

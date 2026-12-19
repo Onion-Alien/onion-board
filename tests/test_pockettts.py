@@ -1,5 +1,5 @@
 """Pocket TTS: computer voices made from a short clip (soundboard.addons.pockettts,
-soundboard.speech.pocketttsvoices, ui/voice/pocketttssection.py, modules/pocket-tts).
+soundboard.speech.pocketttsvoices, features/voice/pocketttssection.py, modules/pocket-tts).
 
 No network and no model: a local zip stands in for GitHub, and a tiny fake engine for
 the add-on's engine.py. The real engine's line protocol is checked with a fake model."""
@@ -263,7 +263,7 @@ def test_clip_voices_join_the_voice_list(app_dir, monkeypatch):
 
 # ------------------------------------------------------------------ the section
 def _section(qapp, folder=None, installed=False, monkeypatch=None):
-    from soundboard.ui.voice import pocketttssection as ps
+    from soundboard.features.voice import pocketttssection as ps
     if installed:
         info = modules.ModuleInfo(id="pocket-tts", name="Pocket TTS", version="0.1.0",
                                   description="", kind="service", path=Path("."),
@@ -323,7 +323,7 @@ def test_installed_shows_a_card_per_voice_and_the_switch(qapp, app_dir, monkeypa
 
 
 def test_make_voice_needs_a_clip_a_name_and_the_tick(qapp, app_dir, monkeypatch):
-    from soundboard.ui.voice.pocketttssection import MakeVoiceDialog
+    from soundboard.features.voice.pocketttssection import MakeVoiceDialog
     made = []
 
     def make(name, clip, owned):
@@ -341,7 +341,7 @@ def test_make_voice_needs_a_clip_a_name_and_the_tick(qapp, app_dir, monkeypatch)
 
 
 def test_make_voice_shows_why_it_failed(qapp, app_dir):
-    from soundboard.ui.voice.pocketttssection import MakeVoiceDialog
+    from soundboard.features.voice.pocketttssection import MakeVoiceDialog
 
     def make(name, clip, owned):
         raise clips.ClipError("That clip has less than 3 seconds of talking.")

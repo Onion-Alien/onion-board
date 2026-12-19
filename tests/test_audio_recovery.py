@@ -7,7 +7,7 @@ from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QCheckBox, QComboBox, QLabel, QPushButton
 
 from soundboard.mic import directmic as dm
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from soundboard.features.setup import audiorecovery
 from soundboard.features.setup.audiorecovery import RecoveryCard
 from test_mainwindow import window  # noqa: F401

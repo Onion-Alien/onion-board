@@ -73,7 +73,7 @@ class PackImport(_Ctl):
         dropping its zip on the window is. [Done], Escape, a tab on the rail or Settings
         go back."""
         mw = self.mw
-        from soundboard.ui.sounds.packsdialog import PacksDialog
+        from soundboard.features.sounds.packsdialog import PacksDialog
         if self.packs_open():
             return
         usage.used("packs-opened")
@@ -269,7 +269,7 @@ class PackImport(_Ctl):
         if not net.allowed(packs.FEATURE):   # Offline mode meanwhile: the next time
             self._pack_try_later(p)
             return
-        from soundboard.ui.sounds.packsdialog import downloads
+        from soundboard.features.sounds.packsdialog import downloads
         jobs = downloads()
         jobs.board = self   # (the page, which sets it, may never have been open since)
         # the one way onto the board, so it can't cross an Add pressed meanwhile
@@ -539,7 +539,7 @@ class PackImport(_Ctl):
     def _pack_being_added(self, pid: str) -> bool:
         """Free pack `pid` is on its way onto the board right now: said, and True."""
         from soundboard.core import backup
-        from soundboard.ui.sounds.packsdialog import downloads
+        from soundboard.features.sounds.packsdialog import downloads
         if backup.free_id_of(pid) not in downloads().words:
             return False
         self.mw.toast(html.escape(_("Still adding that pack. Try again when it's done.")), "warn")
@@ -555,7 +555,7 @@ class PackImport(_Ctl):
             return
         if self._pack_being_added(pid):   # it'd come straight back when that lands
             return
-        from soundboard.ui.sounds.packsdialog import downloads
+        from soundboard.features.sounds.packsdialog import downloads
         free = backup.free_id_of(pid)
         name = backup.packs().get(pid, pid)
         if ask and not modalframe.confirm(

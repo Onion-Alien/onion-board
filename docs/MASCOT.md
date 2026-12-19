@@ -30,12 +30,12 @@ lines in the files below.
 (`features/setup/chatguide.py`, `features/setup/streamguide.py`), Bun mode (`ui/bun/bunmode.py`, the window as a
 floating Bun: `in_background=True` keeps him moving behind a game), the empty board (`ui/kit/padgrid.py`; `rest_after_s=30` like the Apps tab's: still after 30 s with nothing going on, until a sound, a drag or a click), the Apps tab
 (`features/apps/appspanel.py`, sad and begging; `rest_after_s=30`: still after 30 s with nothing playing, until a sound or a click), the Radio map (`features/radio/mapparts.py`), the YouTube search
-(`ui/sounds/ytwaiting.py`), beside the titles of Edit sound, Record a sound, Recently deleted, Free sound packs and What's new (`bunacts.ActBunny`), left of the Live controls title (`ui/sounds/speedpitch.py` `DjBunny`: his
+(`features/sounds/ytwaiting.py`), beside the titles of Edit sound, Record a sound, Recently deleted, Free sound packs and What's new (`bunacts.ActBunny`), left of the Live controls title (`features/effects/speedpitch.py` `DjBunny`: his
 `bunskits.mixing` act on a loop, tapping sound pads and scratching a record), Robo-Bun on the AI voice
-card (`ui/voice/aivoicepanel.py`) and Pilot Bun on the Languages card's install (`ui/voice/speechinstall.py`). `SetupShow` in the setup guide; `NoteBunny` in Send feedback (`ui/kit/feedbackdialog.py`); `ScribeBunny` in the
-download bar (`ui/window/downloadbar.py`); static pictures in `ui/sounds/dialogs.py` and the smug box in
+card (`features/voice/aivoicepanel.py`) and Pilot Bun on the Languages card's install (`features/voice/speechinstall.py`). `SetupShow` in the setup guide; `NoteBunny` in Send feedback (`ui/kit/feedbackdialog.py`); `ScribeBunny` in the
+download bar (`ui/window/downloadbar.py`); static pictures in `features/sounds/dialogs.py` and the smug box in
 `ui/window/mainwindow.py`; each theme's card in Settings > Appearance
-(`ui/settings/appearance.py`: Bun as he looks in that theme, drawn once per theme with
+(`features/settings/appearance.py`: Bun as he looks in that theme, drawn once per theme with
 room above him for an upright ear or a tall hat; when the mouse comes onto a card he hops
 and waves, `wave_pose`, unless Windows animations are off). To find new ones: grep for `draw_bunny`, `BunnyWidget`, `bunny_pixmap`.
 

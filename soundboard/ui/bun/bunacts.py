@@ -34,7 +34,7 @@ from soundboard.ui.bun.bunprops import _star
 from soundboard.ui.bun.bunskitkit import (Kit, _ink, _oval, _sparkles, bump, burst, eseg,
                                           held, lerp, paw, puff, seg)
 from soundboard.ui.kit import theme
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 Act = tuple[float, Callable[[Kit, float], None]]   # (seconds, act)
 ACT_H = 72   # Bun's height beside a window's title, px (the Live controls DJ's)

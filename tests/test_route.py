@@ -6,7 +6,7 @@ import pytest
 from soundboard.core import backup, reset
 from soundboard.audio import engine, enginedevices
 from soundboard.sounds.library import Config
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
 from soundboard.features.setup import setupwizard, wizardkit
 from soundboard.ui.window.routecontrol import ROUTE_DEVICE

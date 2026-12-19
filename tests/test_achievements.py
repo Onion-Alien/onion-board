@@ -6,7 +6,7 @@ import pytest
 from conftest import process_events
 
 from soundboard.core import achievements as ach, usage
-from soundboard.ui.settings.achievements import TIER_SPLASH, texts
+from soundboard.features.settings.achievements import TIER_SPLASH, texts
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 
@@ -112,7 +112,7 @@ def test_days_count_once_a_day(cfg):
 
 
 def test_the_page_shows_secrets_as_question_marks(window):  # noqa: F811
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     ach.attach(window.cfg, today="2026-10-19")
     usage.used("egg-bun-woken")
     d = SettingsDialog(window, "achievements")
@@ -130,8 +130,8 @@ def test_tiles_take_one_column_in_a_narrow_window(window):  # noqa: F811
     """The page started at two columns, which set its minimum width: at the narrowest
     Settings the right column was cut off and never wrapped."""
     from PySide6.QtTest import QTest
-    from soundboard.ui.settings.achievements import TILE_W
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.achievements import TILE_W
+    from soundboard.features.settings.settings import SettingsDialog
     window.resize(1275, 760)
     window.show()
     window.setctl.open_settings("achievements")
@@ -149,8 +149,8 @@ def test_tiles_take_one_column_in_a_narrow_window(window):  # noqa: F811
 def test_the_rarity_line_has_its_points_never_how_far_along(window):  # noqa: F811
     """"Common · 140 of 1,000" read as how many people had it: the numbers are the tooltip;
     the line has only the rarity and what it's worth."""
-    from soundboard.ui.settings.achievements import tier_name
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.achievements import tier_name
+    from soundboard.features.settings.settings import SettingsDialog
     ach.attach(window.cfg, today="2026-10-19")
     for _ in range(140):
         ach.played(hour=12, when=NOON)
@@ -230,7 +230,7 @@ def test_each_is_worth_its_rarity_and_the_score_adds_up(cfg):
 
 def test_the_page_shows_the_score_at_the_top(window):  # noqa: F811
     from PySide6.QtCore import QLocale
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     ach.attach(window.cfg, today="2026-10-19")
     window.cfg.achievements["got"].clear()
     d = SettingsDialog(window, "achievements")
@@ -247,8 +247,8 @@ def test_a_badge_picture_in_the_art_folder_is_used(qapp, tmp_path, monkeypatch):
     """Badge pictures live in assets/art (achievement-<id>.png): the installed build
     carries that folder, not a new one of their own."""
     from PySide6.QtGui import QColor, QImage
-    from soundboard.ui.settings import achievements as page
-    from soundboard.ui.voice import art
+    from soundboard.features.settings import achievements as page
+    from soundboard.ui.kit import art
     img = QImage(64, 64, QImage.Format.Format_ARGB32)
     img.fill(QColor("#ff0000"))
     img.save(str(tmp_path / "achievement-first_blood.png"))
@@ -282,7 +282,7 @@ def test_every_badge_has_a_scene_from_buns_own_kit(qapp):
     from soundboard.style import bunnyfit
     from soundboard.ui.bun import bunny, splashacts
     from soundboard.ui.kit import icons
-    from soundboard.ui.settings import badges
+    from soundboard.features.settings import badges
     assert set(badges.SCENES) == set(ach.BY_ID)
     for aid, scene in badges.SCENES.items():
         assert scene.get("prop") in bunny.PROPS, aid
@@ -292,7 +292,7 @@ def test_every_badge_has_a_scene_from_buns_own_kit(qapp):
 
 
 def test_a_badge_is_drawn_and_locked_ones_are_grey(qapp):
-    from soundboard.ui.settings import badges
+    from soundboard.features.settings import badges
     on = badges.badge("golden_bun", "uncommon", 56).toImage()
     off = badges.badge("golden_bun", "uncommon", 56, locked=True).toImage()
     mid = on.pixelColor(28, 30)
@@ -302,7 +302,7 @@ def test_a_badge_is_drawn_and_locked_ones_are_grey(qapp):
 
 
 def test_the_filters_pick_earned_not_yet_and_a_rarity(window):  # noqa: F811
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     ach.attach(window.cfg, today="2026-10-19")
     usage.used("egg-bun-woken")   # Rise and Shine: an Uncommon secret
     ach.played(hour=12, when=NOON)           # First Blood: Common
@@ -327,8 +327,8 @@ def test_the_filters_pick_earned_not_yet_and_a_rarity(window):  # noqa: F811
 def test_a_filter_closes_the_page_up_before_it_paints(window, qapp, monkeypatch):  # noqa: F811
     """Picking Earned painted a frame of the old, tall card with a few tiles at its
     bottom: the tiles change with painting held until the page is laid out again."""
-    from soundboard.ui.settings import achievements as page
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings import achievements as page
+    from soundboard.features.settings.settings import SettingsDialog
     ach.attach(window.cfg, today="2026-10-19")
     d = SettingsDialog(window, "achievements")
     d.show()
@@ -343,7 +343,7 @@ def test_a_filter_closes_the_page_up_before_it_paints(window, qapp, monkeypatch)
 
 
 def test_the_page_turns_the_pop_up_sound_on_and_off(window):  # noqa: F811
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     window.cfg.achievement_popups = True
     window.cfg.achievement_sound = False
     d = SettingsDialog(window, "achievements")
@@ -357,7 +357,7 @@ def test_the_page_turns_the_pop_up_sound_on_and_off(window):  # noqa: F811
 
 
 def test_pop_ups_off_greys_the_sound_box(window):  # noqa: F811
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     window.cfg.achievement_popups = True
     d = SettingsDialog(window, "achievements")
     d.show()

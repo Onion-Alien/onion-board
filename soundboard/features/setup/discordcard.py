@@ -29,7 +29,7 @@ from soundboard.ui.kit import busy, icons, modalframe, theme
 from soundboard.ui.kit.panel import card, hint_label, info_button
 from soundboard.ui.kit.wrapbutton import WrapCheck
 from soundboard.features.setup import chatguide
-from soundboard.ui.voice.fxcontrols import Switch
+from soundboard.features.effects.fxcontrols import Switch
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -352,7 +352,7 @@ class DiscordCard(QObject):
     def _show_help(self):
         from PySide6.QtCore import Qt as _Qt
 
-        from soundboard.ui.sounds.dialogs import TabHelpPopup
+        from soundboard.features.sounds.dialogs import TabHelpPopup
         box = TabHelpPopup(
             _("How Discord and your sounds work"),
             _("Discord's filters treat your sounds and voice effects as noise and cut them "

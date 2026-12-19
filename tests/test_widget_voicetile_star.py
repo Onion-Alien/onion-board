@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.voice.voicetiles import VoiceTile
+from soundboard.features.voice.voicetiles import VoiceTile
 
 
 def test_voicetile_paints_star_with_no_child_widgets(qapp):

@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QDialog, QFileDialog, QLabel
 
 from soundboard.ui.kit.plaintext import plain_tip
 from soundboard.sounds import library, thumbs
-from soundboard.ui.sounds.dialogs import EditDialog
+from soundboard.features.sounds.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 from test_thumbs import make_image
 from conftest import process_events
@@ -125,7 +125,7 @@ def test_reading_a_picture_never_decodes_it_whole(qapp, tmp_path):
 
 
 def test_a_downloaded_sound_says_where_it_came_from(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.sounds import sourcedialog
+    from soundboard.features.sounds import sourcedialog
     window.meta("s0").source = dict(SRC)
     d = _dialog(window)
     texts = {lab.text() for lab in d.findChildren(QLabel)}
@@ -139,7 +139,7 @@ def test_a_downloaded_sound_says_where_it_came_from(window, monkeypatch):  # noq
 
 def test_delete_info_from_edit_hides_the_line_and_saves(window, monkeypatch,  # noqa: F811
                                                        modal_answers):
-    from soundboard.ui.sounds import sourcedialog
+    from soundboard.features.sounds import sourcedialog
     window.meta("s0").source = dict(SRC)
     d = _dialog(window)
     opened = []

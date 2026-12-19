@@ -14,7 +14,7 @@ the Earth hides exactly the parts of it that are behind the world.
 He flies for REST_S after he's shown (or clicked, or the mouse comes onto him), then
 holds still where he is, so a card left open costs nothing; while the install runs
 (`set_flying(True)`) he keeps going. The timer only runs while he's on screen and the
-app is in front. In lite mode (ui/settings/lite.py) he still flies, at LITE_FPS: a
+app is in front. In lite mode (ui/kit/lite.py) he still flies, at LITE_FPS: a
 still plane read as a broken picture.
 
 Everything is drawn at the screen's own pixels in a SLOT_W x SLOT_H slot; Bun himself
@@ -33,7 +33,7 @@ from PySide6.QtWidgets import QSizePolicy, QWidget
 from soundboard.ui.kit import appstate, theme
 from soundboard.ui.bun.bunny import H, W, draw_bunny
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 SLOT_W, SLOT_H = 132, 104        # about Robo-Bun's size beside the AI voices install
 FPS = 30

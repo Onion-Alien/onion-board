@@ -7,8 +7,8 @@ from PySide6.QtWidgets import QPushButton
 
 from soundboard.core import usage
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.settings import countdialog
-from soundboard.ui.sounds import sourcedialog
+from soundboard.features.settings import countdialog
+from soundboard.features.sounds import sourcedialog
 from soundboard.ui.kit import feedbackdialog
 
 from test_sourceinfo import SRC

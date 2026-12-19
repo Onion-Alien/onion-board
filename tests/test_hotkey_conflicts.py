@@ -7,7 +7,7 @@ from soundboard.control import winkeys
 from soundboard.sounds.library import Config
 from soundboard.ui.window import hotkeycontrol, tickcontrol
 from soundboard.ui.window import mainwindow as main
-from soundboard.ui.sounds.dialogs import TabHelpPopup
+from soundboard.features.sounds.dialogs import TabHelpPopup
 
 
 def registered(window, monkeypatch):  # noqa: F811
@@ -158,7 +158,7 @@ def test_playing_a_sound_never_presses_a_key(window, qapp, monkeypatch):  # noqa
 def test_the_overlay_page_names_its_hotkey(window, qapp):  # noqa: F811
     """Settings > Overlay is built after Hotkeys: its hotkey button still says the key
     (it was blank)."""
-    from soundboard.ui.settings.keys import pretty_key
+    from soundboard.features.settings.keys import pretty_key
     window.cfg.overlay_hotkey = "alt+`"
     d = window.setctl.open_settings("hotkeys")
     d.show_page("overlay")

@@ -7,7 +7,7 @@ from test_mainwindow import window  # noqa: F401
 
 
 def _cut_cards(v):
-    from soundboard.ui.voice.voicetiles import VoiceTile
+    from soundboard.features.voice.voicetiles import VoiceTile
     return [(t.title, t.width(), t.height(), t._detailed_h())
             for t in v.findChildren(VoiceTile)
             if t.isVisible() and t.detailed and t.height() < t._detailed_h()]

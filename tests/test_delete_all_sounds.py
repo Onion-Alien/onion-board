@@ -6,8 +6,8 @@ from PySide6.QtWidgets import QDialog, QMenu
 
 from soundboard.i18n import _
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.sounds import deleteall
-from soundboard.ui.sounds.deleteall import DeleteAllDialog
+from soundboard.features.sounds import deleteall
+from soundboard.features.sounds.deleteall import DeleteAllDialog
 from test_mainwindow import window as main_window  # noqa: F401  (the real MainWindow)
 
 

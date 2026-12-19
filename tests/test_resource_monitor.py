@@ -304,7 +304,7 @@ def test_released_sounds_still_play_from_triggers_and_previews(window, qapp, mon
     """Release RAM puts every sound to sleep until it's pressed: Onion Watch's rings and
     card checks, and a headphone preview, skipped asleep sounds instead of reading
     them in."""
-    from soundboard.ui.triggers.triggershost import BoardHost
+    from soundboard.features.triggers.triggershost import BoardHost
     played = []
     real_play = window.engine.play
     monkeypatch.setattr(window.engine, "play",

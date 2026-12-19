@@ -270,7 +270,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.tabs.addTab(mw.setup_page, "")
         mw.store = mw._make_tab("store")
         mw.tabs.addTab(mw.store, "")
-        mw.pocket = mw._make_tab("pocket")   # Onion Pocket (ui/pocket/pockettab.py)
+        mw.pocket = mw._make_tab("pocket")   # Onion Pocket (features/pocket/pockettab.py)
         mw.tabs.addTab(mw.pocket, "")
         mw.autoplay = mw._make_tab("autoplay")
         mw.tabs.addTab(mw.autoplay, "")
@@ -488,7 +488,7 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         without the Voice tab. Its card goes in Setup's Your mic, under Mic settings
         (setupbuild._clean_line), and Settings → Audio borrows that card."""
         mw = self.mw
-        from soundboard.ui.voice.cleanmicpanel import CleanMicPanel
+        from soundboard.features.voice.cleanmicpanel import CleanMicPanel
         speech = mw.cfg.speech if isinstance(mw.cfg.speech, dict) else {}
         mw.clean_mic = CleanMicPanel(mw.voice_chain, mw.engine, speech.get("clean"))
         mw.clean_mic.changed.connect(mw._clean_mic_changed)

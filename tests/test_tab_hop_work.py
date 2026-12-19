@@ -5,7 +5,7 @@ from dataclasses import fields
 from test_mainwindow import window  # noqa: F401
 
 from soundboard.ui.kit.crashdialog import free_dialog
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window import responsive
 
 # read by a whole Settings and still left out of its print: "sounds" (the count and lists on

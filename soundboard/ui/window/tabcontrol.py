@@ -33,8 +33,8 @@ from soundboard.ui.window.railtabs import set_tab_new
 
 if TYPE_CHECKING:
     # (the tabs' own code is imported when a tab is made: windowtabs._make_tab)
-    from soundboard.ui.triggers.triggerstab import TriggersTab
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.triggers.triggerstab import TriggersTab
+    from soundboard.features.voice.voicepanel import VoicePanel
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QWidget
 from soundboard.ui.kit import appstate, theme
 from soundboard.audio.eq import MAX_DB as EQ_MAX_DB
 from soundboard.audio.eq import response_db as eq_response
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.i18n import _
 from soundboard.ui.kit.pixels import snap_to_pixels
 

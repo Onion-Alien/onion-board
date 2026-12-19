@@ -23,7 +23,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core import achievements, usage
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -77,7 +77,7 @@ def shape_at(t: float) -> tuple[float, float, float]:
 
 def words(aid: str) -> tuple[str, str]:
     """The pop-up's two lines for achievement `aid`."""
-    from soundboard.ui.settings.achievements import texts
+    from soundboard.features.settings.achievements import texts
     a = achievements.BY_ID[aid]
     name = texts().get(aid, (aid, ""))[0]
     return _("Achievement unlocked"), _("{points}G - {name}", points=POINTS[a.tier],

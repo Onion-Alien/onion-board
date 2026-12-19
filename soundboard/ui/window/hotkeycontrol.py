@@ -128,7 +128,7 @@ class HotkeyControl(Controller):
             if ai_keys:
                 from soundboard.addons import modules
                 from soundboard.speech import aivoice
-                from soundboard.ui.voice.aivoicepanel import read_voices
+                from soundboard.features.voice.aivoicepanel import read_voices
 
                 module = next((m for m in modules.discover()
                                if m.id == aivoice.MODULE_ID and not m.error), None)

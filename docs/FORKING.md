@@ -16,7 +16,7 @@ single count or store request from a test run to find out (see *Check* below).
   set `ENDPOINT = ""`, which sends nothing at all.
   Only a built exe sends (never a source run), and `ONIONBOARD_NO_STATS=1` turns it off
   on a PC.
-- `soundboard/ui/settings/countdialog.py` (the "Count me in" dialog) and `SECURITY.md`
+- `soundboard/features/settings/countdialog.py` (the "Count me in" dialog) and `SECURITY.md`
   *What the app does on the network* describe that count: update or remove them with it.
 - The website: every page in `site/` loads GoatCounter
   (`data-goatcounter="https://onionalien.goatcounter.com/count"`), and `site/home.js`,
@@ -44,7 +44,7 @@ single count or store request from a test run to find out (see *Check* below).
 
 - `soundboard/core/feedback.py`: `DISCORD_URL` and `FORM_URL` (our Discord and Tally
   form); `ISSUE_URL` here and in `soundboard/ui/kit/crashdialog.py`.
-- `soundboard/ui/settings/help.py` and `countdialog.py`: links to our website and docs.
+- `soundboard/features/settings/help.py` and `countdialog.py`: links to our website and docs.
 - `soundboard/core/errors.py` keeps links to `github.com/Onion-Alien/` in error text and
   masks every other one: use your own account name there.
 - `.github/FUNDING.yml`, the issue templates and the README's Discord, e-mail and

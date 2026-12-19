@@ -7,7 +7,7 @@ it; one that adds something (the crash report's) leads with the name."""
 from PySide6.QtWidgets import QLabel, QPushButton
 
 from soundboard.ui.kit import panel
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 
 
@@ -56,7 +56,7 @@ def _assert_reset(btn: QPushButton):
 
 
 def test_resets_are_one_family(window):  # noqa: F811
-    from soundboard.ui.voice.voicepanel import EffectRow
+    from soundboard.features.voice.voicepanel import EffectRow
     _assert_reset(panel.reset_button("Back to how it was"))
     window.speed_btn.ensure_pop()   # built on first open
     pop = window.speed_btn.pop
@@ -72,7 +72,7 @@ def test_resets_are_one_family(window):  # noqa: F811
     rows = window.voice.fx.findChildren(EffectRow) or window.voice.findChildren(EffectRow)
     assert rows
     _assert_reset(rows[0].btn_reset)
-    from soundboard.ui.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.dialogs import EditDialog
     d = EditDialog(window.meta("s1"), window.hotkeys, window.playctl.preview, window,
                    advanced=True)
     resets = [b for b in d.findChildren(QPushButton) if b.text() == "Reset"]

@@ -107,8 +107,8 @@ def test_whistle_is_high_and_kazoo_buzzes_at_your_pitch():
 
 def test_new_voices_are_grouped_and_have_icons_and_texts():
     from soundboard.ui.kit.iconshapes import SHAPES
-    from soundboard.ui.voice.effectrow import FX_ICONS, GROUPS
-    from soundboard.ui.voice.voicetiles import VOICE_GROUPS
+    from soundboard.features.effects.effectrow import FX_ICONS, GROUPS
+    from soundboard.features.voice.voicetiles import VOICE_GROUPS
     from soundboard.voicefx.builtin.texts import shown_texts
     funny = dict((k, n) for k, _t, n in VOICE_GROUPS)["funny"]
     in_groups = {t for _g, types in GROUPS for t in types}

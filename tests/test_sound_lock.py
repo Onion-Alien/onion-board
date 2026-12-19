@@ -19,8 +19,8 @@ from test_mainwindow import window  # noqa: F401
 
 from soundboard.control import remotedispatch
 from soundboard.sounds import files, library, movejobs, shrink, stream
-from soundboard.ui.sounds.shrinkrun import ShrinkRun
-from soundboard.ui.triggers.triggershost import BoardHost
+from soundboard.features.sounds.shrinkrun import ShrinkRun
+from soundboard.features.triggers.triggershost import BoardHost
 from soundboard.ui.window import editcontrol
 
 S = "s0"

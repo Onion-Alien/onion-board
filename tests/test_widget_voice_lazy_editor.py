@@ -1,7 +1,7 @@
 """VoiceFxPanel builds its Edit voice dialog and EffectRows lazily on first open."""
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.voice.voicefxpanel import VoiceFxPanel, default_fx_spec
+from soundboard.features.voice.voicefxpanel import VoiceFxPanel, default_fx_spec
 
 
 def test_voicefx_editor_built_lazily_and_preserves_state(qapp):

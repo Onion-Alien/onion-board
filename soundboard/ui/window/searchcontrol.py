@@ -18,7 +18,7 @@ from soundboard.i18n import _, ngettext
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID, PREVIEW_ID as LINK_PREVIEW_ID
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow

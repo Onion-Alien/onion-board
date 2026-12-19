@@ -8,8 +8,8 @@ from soundboard.ui.kit import theme
 from soundboard.addons import modules
 from soundboard.speech.aivoice import AiVoiceController
 from soundboard.speech import tts
-from soundboard.ui.voice.aivoicepanel import AiVoicePanel
-from soundboard.ui.voice.voicepanel import VoicePanel
+from soundboard.features.voice.aivoicepanel import AiVoicePanel
+from soundboard.features.voice.voicepanel import VoicePanel
 from soundboard.voicefx import VoiceChain
 from tests.test_voicepanel import FakeEngine
 
@@ -89,8 +89,8 @@ def test_ai_status_sits_over_the_voices_and_wraps(qapp, monkeypatch, tmp_path, w
     """The AI voices card's status (its switch is in the card's head, as the voice
     changer's): one line under the card's words, wrapping inside the card and above
     the voices; switched off, it goes."""
-    monkeypatch.setattr("soundboard.ui.voice.aivoicepanel.model_downloaded", lambda m: True)
-    monkeypatch.setattr("soundboard.ui.voice.aivoicepanel.read_voices", lambda m: [
+    monkeypatch.setattr("soundboard.features.voice.aivoicepanel.model_downloaded", lambda m: True)
+    monkeypatch.setattr("soundboard.features.voice.aivoicepanel.read_voices", lambda m: [
         {"id": "bear", "name": "Bear", "description": "A deep voice."}])
     module = modules.ModuleInfo("ai-voices", "AI voices", "1", "", "service", tmp_path)
     panel = AiVoicePanel(AiVoiceController(VoiceChain(), lambda ev: None), {}, [module])
@@ -207,7 +207,7 @@ def test_languages_card_reads_cards_then_who_says_it(qapp, monkeypatch, tmp_path
 
 
 def test_voice_changer_switch_heads_the_card_and_picked_bar_holds_actions(qapp):
-    from soundboard.ui.voice.voicepanel import VoiceFxPanel
+    from soundboard.features.voice.voicepanel import VoiceFxPanel
     panel = VoiceFxPanel({})
     try:
         # the switch goes in the card's title row (VoicePanel puts `head` there); no
@@ -246,7 +246,7 @@ def test_speech_install_has_pilot_bun_and_the_glowing_button(qapp, monkeypatch):
     install runs, rests after a while otherwise, and flies at half the frames in lite mode."""
     from soundboard.ui.bun import pilotbun
     from soundboard.ui.kit.glowbutton import GlowButton
-    from soundboard.ui.settings import lite
+    from soundboard.ui.kit import lite
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     panel = VoicePanel(FakeEngine(), {}, {"tab": "speak"})
     inst = panel.speech.installs
@@ -310,7 +310,7 @@ def test_a_tab_thats_on_keeps_its_padding_before_the_icon(qapp):
     """The dot's room goes after the name: centred on the wider tab, half of it
     showed up as extra space before the icon."""
     from soundboard.ui.kit import icons
-    from soundboard.ui.voice.voicecards import CARD_ICONS, _VoiceTab
+    from soundboard.features.voice.voicecards import CARD_ICONS, _VoiceTab
     b = _VoiceTab("Voice changer")
     b.setStyleSheet("QPushButton { padding:9px 16px; background:#202020; color:#ffffff;"
                     " border:none; }")

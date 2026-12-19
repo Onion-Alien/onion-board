@@ -36,7 +36,7 @@ from soundboard.ui.kit.panel import (CONTROL_H, EmptyList, RoundedFrame, VolumeC
 from soundboard.features.radio.radiolist import (GENRE_LABELS, GENRES, LIST_MAX,  # noqa: F401
                                            MAP_CACHE, QUALITIES, ROW_H, SORTS, StationList,
                                            _FilterRow, _StationDelegate, in_genre)
-from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+from soundboard.features.effects.speedpitch import SpeedPitchButton
 from soundboard.ui.kit.widgets import paint_now_playing
 from soundboard.ui.kit.pixels import snap_to_pixels
 from soundboard.features.radio.radiobits import (  # noqa: F401

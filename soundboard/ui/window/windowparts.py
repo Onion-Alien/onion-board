@@ -27,9 +27,9 @@ if TYPE_CHECKING:
     from soundboard.ui.window.downloadbar import DownloadBar
     from soundboard.ui.window.dropveil import DropVeil
     from soundboard.ui.window.playerbuild import CutPill
-    from soundboard.ui.sounds.linkbar import LinkBar
+    from soundboard.features.sounds.linkbar import LinkBar
     from soundboard.ui.bun.logowidget import LogoWidget
-    from soundboard.ui.sounds.padbatch import PadSelection
+    from soundboard.features.sounds.padbatch import PadSelection
     from soundboard.ui.kit.panel import EqPanel, Flow, ViewToggle, VolumeControl
     from soundboard.ui.window.volpresets import VolumePresetsButton
     from soundboard.ui.kit.failreport import FailReport
@@ -37,10 +37,10 @@ if TYPE_CHECKING:
     from soundboard.ui.kit.topbar import TopBar
     from soundboard.features.setup.setupshow import SetupShow
     from soundboard.ui.window.sidebar import SideTabs
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
     from soundboard.ui.kit.widgets import (DropdownMenu, EdgeMatch, NameAndSeek, PadGrid,
                                            SeekSlider, WindowRoot)
-    from soundboard.ui.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.ytsearch import SearchResults
 
 # WindowParts is a plain, empty class at run time
 _Window = QMainWindow if TYPE_CHECKING else object
@@ -268,7 +268,7 @@ class WindowParts(_Window):
     _video_win: Any
     voice: Any
     voice_chain: Any   # voicefx.VoiceChain: the window's (Clean mic, the voices)
-    clean_mic: Any     # ui.voice.cleanmicpanel.CleanMicPanel, shown in Settings → Audio
+    clean_mic: Any     # features.voice.cleanmicpanel.CleanMicPanel, shown in Settings → Audio
     setup_clean_row: Any   # its switch on Setup, in Your mic (setupbuild._clean_line)
     setup_clean: Any
     setup_clean_cog: Any    # Mic settings: opens its settings as a pop-up
@@ -286,10 +286,10 @@ class WindowParts(_Window):
     wordmark: QLabel
     ytresults: SearchResults
 
-    # ---- kept by Settings → Remote across openings (ui/settings/addons.py)
+    # ---- kept by Settings → Remote across openings (features/settings/addons.py)
     pocket_card: Any
     autoplay: Any   # the Autoplay tab (features/autoplay/tab.py)
-    pocket: Any   # the Pocket tab (ui/pocket/pockettab.py), or its stand-in when off
+    pocket: Any   # the Pocket tab (features/pocket/pockettab.py), or its stand-in when off
     pocket_offer: Any
 
     if TYPE_CHECKING:   # ---- what MainWindow itself provides (__init__ and its methods)

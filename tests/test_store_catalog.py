@@ -10,7 +10,7 @@ from test_store import FakeStore, _sound
 
 from soundboard.online import net, store
 from soundboard.sounds.library import Config
-from soundboard.ui.store import storetab
+from soundboard.features.store import storetab
 
 
 def _catalog(sounds, lists, cats=(("games", 2),), built=None):

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication
 from soundboard.audio import mypresets
 from soundboard.core import usage
 from soundboard.sounds.library import Config
-from soundboard.ui.sounds.dialogs import EditDialog
+from soundboard.features.sounds.dialogs import EditDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 LEFT = Qt.MouseButton.LeftButton
@@ -36,7 +36,7 @@ def used(monkeypatch):
 
 def _dialog(w, monkeypatch):
     """Advanced, on a 10 s sound (long enough for two splices)."""
-    from soundboard.ui.sounds import dialogs
+    from soundboard.features.sounds import dialogs
     monkeypatch.setattr(dialogs, "original_length", lambda meta: 10.0)
     m = w.meta("s0")
     m.fx = {}
@@ -66,7 +66,7 @@ def test_undo_and_redo_count_only_when_they_do_something(window, monkeypatch, us
 
 
 def test_the_waveform_counts_a_seek_and_a_zoom(window, monkeypatch, used):  # noqa: F811
-    from soundboard.ui.sounds.trim import RULER_H
+    from soundboard.features.sounds.trim import RULER_H
     d = _dialog(window, monkeypatch)
     wave = d.effects.trim.wave
     _click(wave, wave.length * 0.3)                  # nothing playing: neither
@@ -111,8 +111,8 @@ def test_edit_sounds_player_counts_its_own_buttons(window, used):  # noqa: F811
 
 
 def test_your_presets_update_and_reset_count(qapp, monkeypatch, used):
-    from soundboard.ui.sounds import speedpitch
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects import speedpitch
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     picked = []
 

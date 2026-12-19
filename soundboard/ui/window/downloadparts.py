@@ -17,7 +17,7 @@ from soundboard.ui.kit import theme
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 
 class SmoothProgressBar(QWidget):

@@ -81,16 +81,16 @@ from soundboard.ui.window.windowtoasts import (TOAST_EXPAND, _TONE_SPAN,  # noqa
 from soundboard.ui.kit import a11y, busy, fit, icons, modalframe
 from soundboard.ui.kit import reveal as reveal_kit
 from soundboard.ui.kit.plaintext import plain_tip
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.window import livesize, responsive
 from soundboard.ui.window import sidebar  # noqa: F401  (tests read it here)
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.window import konami, mouseback
 from soundboard.ui.window.newsounds import NewSounds
 from soundboard.ui.window.spacekey import SpaceKey
 from soundboard.ui.window import winwatch
-from soundboard.ui.sounds.overlay import Overlay
-from soundboard.ui.voice import voicefxpanel
+from soundboard.features.sounds.overlay import Overlay
+from soundboard.features.voice import voicefxpanel
 from soundboard.ui.kit.widgets import Pad
 from soundboard.control.winkeys import Hotkeys
 from soundboard.i18n import _
@@ -346,7 +346,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         with theme.styled_after(QApplication.instance()):
             self.builder._build_ui()
         restyled.again()   # what measured text, in the theme's fonts now
-        from soundboard.ui.voice.livesetups import LiveSetups
+        from soundboard.features.voice.livesetups import LiveSetups
         self.livesetups = LiveSetups(self)   # My voice combos in the three Live controls
         splash.pump()
         self.devctl._init_devices()

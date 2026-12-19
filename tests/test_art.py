@@ -1,10 +1,10 @@
-"""Optional artwork (ui/voice/art.py): pictures are used when present, emoji / painted icons
+"""Optional artwork (ui/kit/art.py): pictures are used when present, emoji / painted icons
 when not, and the Voice tab shows the picture of whoever's talking for you."""
 import pytest
 from PySide6.QtGui import QColor, QImage
 
 from soundboard.speech import tts
-from soundboard.ui.voice import art
+from soundboard.ui.kit import art
 
 
 def _png(folder, key, w=300, h=200):
@@ -72,7 +72,7 @@ class FakeEngine:
 def panel(qapp, art_dir, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
     _png(art_dir, "voice-robot")
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {"voice": ""})
     yield p
     p.shutdown()
@@ -154,7 +154,7 @@ def test_preset_tile_reads_picture_off_the_ui_thread(qapp, art_dir, monkeypatch)
     stand-in at once, reads the PNG on a worker, and repaints once it arrives."""
     import threading
     import time
-    from soundboard.ui.sounds.presettile import INSET, PIC_H, PresetTile
+    from soundboard.features.effects.presettile import INSET, PIC_H, PresetTile
 
     monkeypatch.setattr(art, "LOAD_ASYNC", True)
     _png(art_dir, "live-underwater")

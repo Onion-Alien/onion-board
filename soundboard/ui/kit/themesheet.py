@@ -226,10 +226,10 @@ QPushButton#railupdatecopy:focus { border-color:$accent; }
 QFrame#sidebar[compact="true"] QToolButton#railtab,
 QFrame#sidebar[compact="true"] QPushButton { padding-top:2px; padding-bottom:2px; }
 QPushButton#settings { padding:6px 14px; font-weight:600; }
-QPushButton#langbutton { padding-left:7px; }   /* ui/settings/langpick.py: the round coin sits near its edge */
+QPushButton#langbutton { padding-left:7px; }   /* features/settings/langpick.py: the round coin sits near its edge */
 QFrame#transport, QFrame#deck { background:$panel; border:1px solid $border; border-radius:12px; }
 QFrame#transport[tabbed="true"] { border:none; }   /* livedock.TabCut draws its edge round the tab */
-QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (ui/sounds/livedock.py) */
+QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* the open Live controls over the pads (features/sounds/livedock.py) */
 QDialog#transport { background:$panel; }
 QDialog[popover="true"] { background:$panel; border:1px solid $border; }
 QWidget#effectsbody, QWidget#effectchips { background:transparent; }
@@ -272,7 +272,7 @@ QFrame#chip QPushButton#chipname[stopnext="true"] { padding-right:2px; }
 QFrame#chip QPushButton#chipstop { border-radius:12px; padding:0; }
 QFrame#chip QPushButton#chipstop:hover { background:$danger_bg; }
 QLabel#iconlabel { background:transparent; }
-QFrame#card QLabel#sourcepic { background:$inset; border-radius:8px; }   /* ui/sounds/sourcedialog.py: no thumbnail */
+QFrame#card QLabel#sourcepic { background:$inset; border-radius:8px; }   /* features/sounds/sourcedialog.py: no thumbnail */
 QPushButton#pill { border-radius:15px; padding:5px 14px; font-weight:600; }
 QPushButton#pill[state="ok"] { color:$live_text; background:transparent; }
 QPushButton#onair { border-radius:15px; padding:5px 14px; font-weight:700;
@@ -339,7 +339,7 @@ QPushButton#testvoice:checked, QFrame#card QPushButton#testvoice:checked { backg
 QDialog#transport QLabel, QDialog#transport QCheckBox, QDialog#transport QSlider,
 QFrame#transport QLabel, QFrame#transport QCheckBox, QFrame#transport QSlider,
 QFrame#deck QLabel, QFrame#deck QCheckBox, QFrame#deck QSlider { background:transparent; }
-QFrame#transport QFrame#livecard { background:transparent; border:1px solid $border_hi; border-radius:12px; }   /* the Sounds tab's Live controls (ui/sounds/livedock.py) */
+QFrame#transport QFrame#livecard { background:transparent; border:1px solid $border_hi; border-radius:12px; }   /* the Sounds tab's Live controls (features/sounds/livedock.py) */
 QFrame#transport QFrame#livecard[tight="true"] { border:none; }   /* a narrow window: no room for its padding */
 QFrame#livecard QLabel, QFrame#livecard QCheckBox, QFrame#livecard QSlider, QFrame#livecard .QWidget { background:transparent; }
 QPushButton#round { padding:0; font-size:14pt; border-radius:10px; }
@@ -545,7 +545,7 @@ QFrame#picked QLabel#pickedkind { color:$muted; font-size:11pt; }
 /* Spacious controls only in Voice and Setup cards. */
 QFrame#card[roomy="true"] QPushButton { padding:9px 14px; min-height:18px; }
 QFrame#card[roomy="true"] QWidget#subtabs QPushButton#filterchip { padding:4px 12px; }
-/* Edit sound Advanced's button row (ui/sounds/editadvanced.py): a touch bigger */
+/* Edit sound Advanced's button row (features/sounds/editadvanced.py): a touch bigger */
 QPushButton[roomier="true"], QFrame#card QPushButton[roomier="true"] { padding:8px 13px; }
 /* the reset family (panel.reset_button): a slim muted link with the reset arrow, the
    same beside an effect, the live controls and a sound's effects */
@@ -744,7 +744,7 @@ QFrame#card, QFrame#setcard, QFrame#fxcard {
 QFrame#card[interactive="true"] { border-left:1px solid transparent; border-right:1px solid transparent; }
 QFrame#card[interactive="true"][hovered="true"] { background-color:$card_hi; border-color:$border_hi; }
 QFrame#transport, QFrame#deck { background:$glass; border:1px solid $edge; }
-QFrame#transport[tabbed="true"] { border:none; }   /* the Live controls tab on its top (ui/sounds/livedock.py) */
+QFrame#transport[tabbed="true"] { border:none; }   /* the Live controls tab on its top (features/sounds/livedock.py) */
 QFrame#transport[floating="true"] { background:$panel; border:1px solid $border_hi; }   /* solid: it floats over the pads */
 QPushButton#primary, QFrame#card QPushButton#primary, QFrame#setcard QPushButton#primary {
     background:qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 $accent_top, stop:0.3 $accent,

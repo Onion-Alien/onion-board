@@ -1,5 +1,5 @@
 """Remote add-ons (soundboard.addons.modules kind "remote",
-soundboard.ui.settings.remotehost), with a tiny add-on made for the test: found and
+soundboard.features.settings.remotehost), with a tiny add-on made for the test: found and
 loaded at start-up, its card on Settings → Remote, a broken one left out of Settings,
 and the lan server it gets from the host: its page with no key, the API with its key,
 only its actions, wrong-key lock-out, only local peers. A real server on a free
@@ -16,8 +16,8 @@ from conftest import process_events, said
 from soundboard.core import backup
 from soundboard.control import remote
 from soundboard.addons import modules
-from soundboard.ui.settings.settings import SettingsDialog
-from soundboard.ui.settings.remotehost import RemoteHost
+from soundboard.features.settings.settings import SettingsDialog
+from soundboard.features.settings.remotehost import RemoteHost
 from soundboard.ui.kit import modalframe
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 

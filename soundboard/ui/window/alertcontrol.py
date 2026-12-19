@@ -20,7 +20,7 @@ from soundboard.ui.kit import busy
 from soundboard.ui.window.controller import Controller
 
 if TYPE_CHECKING:
-    from soundboard.ui.triggers.triggerstab import TriggersTab
+    from soundboard.features.triggers.triggerstab import TriggersTab
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)

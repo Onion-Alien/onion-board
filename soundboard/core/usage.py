@@ -259,7 +259,7 @@ def open_tick(cfg, now: float | None = None) -> None:
 
 def downloaded(cfg, url: str, via: str, kind: str, ok: bool, why: str = "",
                took_s: float | None = None) -> None:
-    """A link or web-search pick finished (ui/sounds/linkbar.py): `via` "link" or "search",
+    """A link or web-search pick finished (features/sounds/linkbar.py): `via` "link" or "search",
     `kind` "add" or "play", `why` it failed (DL_FAILS), `took_s` how long from the click.
     Counted as used() names, one more for the next daily `downloads/` when it worked (only
     while the count is on, like open_tick), and its time (timed)."""

@@ -961,7 +961,7 @@ def test_a_sulking_bun_rests_with_his_foot_down(qapp, monkeypatch):
 def test_the_store_bun_rests_after_30_s_and_the_oops_bun_after_two_kicks(qapp):
     from soundboard.ui.bun.bunbits import SULK_EVERY
     from soundboard.ui.kit import oops
-    from soundboard.ui.store import storelook
+    from soundboard.features.store import storelook
     bun = storelook.make_bun(72)
     assert bun.rest_after_s == storelook.BUN_REST_S == 30.0
     card = oops.OopsPanel()

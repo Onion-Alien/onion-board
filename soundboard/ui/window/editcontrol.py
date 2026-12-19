@@ -34,11 +34,11 @@ from soundboard.sounds.library import SoundMeta, cache_keep, duplicate, load_sou
 from soundboard.ui.kit import modalframe, worker
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.crashdialog import free_dialog, rehome_crash_reports
-from soundboard.ui.sounds.editplayer import EditPlayer
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.features.sounds.editplayer import EditPlayer
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
 
 if TYPE_CHECKING:
-    from soundboard.ui.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.dialogs import EditDialog
     from soundboard.ui.window.mainwindow import MainWindow
 
 log = logging.getLogger(__name__)
@@ -388,7 +388,7 @@ class EditControl(Controller):
         return self.rendering(m.id) is not None
 
     def _new_editor(self, m: SoundMeta, tab: str) -> EditDialog:
-        from soundboard.ui.sounds.dialogs import EditDialog
+        from soundboard.features.sounds.dialogs import EditDialog
         mw = self.mw
         d = EditDialog(m, mw.hotkeys, mw.playctl.preview, mw, tab=tab,
                        others=lambda: list(mw._meta.values()), pick_voice=self.pick_voice,
@@ -441,8 +441,8 @@ class EditControl(Controller):
         voices and your saved ones, the AI voices (when that add-on is set up), your
         setups, and the Voice tab's Favorites (a star here is a star there)."""
         from soundboard.speech import soundvoice
-        from soundboard.ui.voice import art
-        from soundboard.ui.sounds.voicepicker import Catalog
+        from soundboard.ui.kit import art
+        from soundboard.features.sounds.voicepicker import Catalog
         mw = self.mw
         cat = Catalog()
         cat.fx = [(n, voicefx.shown(n), {t: {"on": True, **c} for t, c in fx.items()},
@@ -462,9 +462,9 @@ class EditControl(Controller):
                                                  for f in soundvoice.MODEL_FILES)
             cat.ai_favs = list(getattr(ai, "_favs", []))
             cat.star_ai = ai.set_favorite
-        from soundboard.ui.voice.clipvoicesection import add_to_catalog
+        from soundboard.features.voice.clipvoicesection import add_to_catalog
         add_to_catalog(cat)   # your clip voices, when that add-on is set up
-        from soundboard.ui.voice.aivoiceimport import add_rvc_to_catalog
+        from soundboard.features.voice.aivoiceimport import add_rvc_to_catalog
         add_rvc_to_catalog(cat)   # your imported RVC voices (sounds only)
         from soundboard.mic import voicesetups
         cat.setups = [(n, voicesetups.sound_voice(s)) for n, s in self._setups().setups.items()
@@ -484,8 +484,8 @@ class EditControl(Controller):
 
     def pick_voice(self, voice: dict, parent=None, sound_name: str = "") -> dict | None:
         """Edit sound → Effects → Voice: the picker on `voice`; the new voice, or None."""
-        from soundboard.ui.sounds.dialogs import EditDialog
-        from soundboard.ui.sounds.voicepicker import VoicePicker
+        from soundboard.features.sounds.dialogs import EditDialog
+        from soundboard.features.sounds.voicepicker import VoicePicker
         if not sound_name and isinstance(parent, EditDialog):
             sound_name = parent.name.text().strip() or parent.meta.name
         d = VoicePicker(self.voice_catalog(), voice,

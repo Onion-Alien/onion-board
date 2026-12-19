@@ -1,4 +1,4 @@
-"""The sound store (soundboard/online/store.py) and the Store tab (ui/store/storetab.py), against a
+"""Sound store (online/store.py) and the Store tab (features/store/storetab.py), against a
 fake store: no test goes online."""
 import io
 import json
@@ -13,8 +13,8 @@ from test_mainwindow import window as main_window  # noqa: F401  (the real MainW
 
 from soundboard.online import net, store
 from soundboard.sounds.library import Config
-from soundboard.ui.store import storetab
-from soundboard.ui.voice.art import ART_DIR
+from soundboard.features.store import storetab
+from soundboard.ui.kit.art import ART_DIR
 from soundboard.ui.window.tabcontrol import TAB_KEYS, rail_order
 
 
@@ -567,7 +567,7 @@ def test_store_tab_in_the_window(window, qapp, tmp_path):
 def _chip_name(window) -> str:
     from PySide6.QtWidgets import QPushButton
 
-    from soundboard.ui.sounds.linkbar import PLAY_ID
+    from soundboard.features.sounds.linkbar import PLAY_ID
     chip = window._chips.get(PLAY_ID)
     return chip.findChild(QPushButton, "chipname").text() if chip is not None else ""
 
@@ -577,7 +577,7 @@ def test_community_play_plays_as_a_pad_in_the_window(window, qapp, monkeypatch):
     stops it), the player bar and its Now playing chip show the sound, and another
     Play swaps it, chip and all."""
     from soundboard.audio.engine import SR
-    from soundboard.ui.sounds.linkbar import PLAY_ID
+    from soundboard.features.sounds.linkbar import PLAY_ID
     from soundboard.ui.window.tabcontrol import TAB_INDEX
     from test_space_and_playing import FakePlayer
     monkeypatch.setattr(store, "_request", FakeStore([_sound(1, name="Air horn"),
@@ -677,7 +677,7 @@ def test_share_window_on_a_link(qapp, fake):
 
 
 def test_card_tooltips_never_read_html(qapp):
-    from soundboard.ui.sounds.ytsearch import ClampLabel, plain_tip
+    from soundboard.features.sounds.ytsearch import ClampLabel, plain_tip
     lbl = ClampLabel('<img src="x"><b>Loud</b> & proud')
     assert lbl.toolTip() == plain_tip('<img src="x"><b>Loud</b> & proud')
     assert "<img" not in lbl.toolTip() and "&lt;img" in lbl.toolTip()
@@ -839,7 +839,7 @@ def test_member_highlight_votes_stay_in_sync_with_the_grid(qapp, fake):
 
 
 def test_member_history(qapp, fake):
-    from soundboard.ui.store.members import Submissions
+    from soundboard.features.store.members import Submissions
     fake.history = [_sound(i, status=k, cover=2) for i, k in
                     enumerate(("live", "pending", "rejected"))]
     t = storetab.StoreTab(Config(), [].append, lambda d, g: True, lambda: None)
@@ -1055,7 +1055,7 @@ def test_a_store_name_never_leaves_the_store_folder_or_hides_its_type(fake):
 def test_every_sound_gets_a_picture_from_its_name_tags_or_category():
     """The Store rows' tiles: a word in the name first, then the tags, then the category's
     picture, else a speaker; the same sound always gets the same colour."""
-    from soundboard.ui.store import storelook
+    from soundboard.features.store import storelook
 
     def snd(**kw):
         return store.Sound(**{"id": "000000000001", "name": "Xyz", "ext": "wav", **kw})
@@ -1154,7 +1154,7 @@ def test_cards_are_made_inside_the_list(qapp, fake, monkeypatch):
 
 
 def test_big_counts_stay_short():
-    from soundboard.ui.store.storerow import COUNT_W, count_text
+    from soundboard.features.store.storerow import COUNT_W, count_text
     for n, text in ((0, "0"), (999, "999"), (1000, "1k"), (4356, "4.4k"), (78429, "78.4k"),
                     (99949, "99.9k"), (99950, "100k"), (337040, "337k"), (999499, "999k"),
                     (999500, "1M"), (1234567, "1.2M"), (12345678, "12.3M")):

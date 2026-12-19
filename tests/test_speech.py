@@ -1336,7 +1336,7 @@ def test_the_speech_helper_sleeps_between_sentences_and_uses_two_threads_when_li
 def test_a_saved_language_that_was_removed_turns_translating_off(qapp, monkeypatch):
     """Indonesian was picked in an older version: no crash, Don't translate, no card."""
     from soundboard.speech import tts
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     from tests.test_voicepanel import FakeEngine
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: [])
     panel = VoicePanel(FakeEngine(), {}, {"tab": "speak", "translate": "id",

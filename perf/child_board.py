@@ -1187,7 +1187,7 @@ class Child:
     def sc_wait_store(self):
         """The Community tab stays open past its Bun's moving time (not compared: it's
         tab_store_rested past it)."""
-        from soundboard.ui.store import storelook
+        from soundboard.features.store import storelook
         if "store" in self._skipped_tabs:
             return {"skipped": True}
         self.run_for(getattr(storelook, "BUN_REST_S", 30.0) + 2)
@@ -1196,7 +1196,7 @@ class Child:
 
     def sc_wait_triggers(self):
         """... and the Triggers tab past Hoot's (tab_triggers_rested)."""
-        from soundboard.ui.triggers import triggerstab
+        from soundboard.features.triggers import triggerstab
         self.run_for(getattr(triggerstab, "HOOT_REST_S", 30.0) + 2)
         hoot = getattr(getattr(self.w, "triggers", None), "hoot", None)
         return {"hoot_resting": getattr(hoot, "resting", None)}

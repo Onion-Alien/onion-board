@@ -413,7 +413,7 @@ def draw_bunny(p: QPainter, rect: QRectF, prop: str | None = None, *,
     colours, markings, belly, pads; None: the current theme's).
     `hold` (left, right): canvas points where the caller draws his paws (a skit's, holding
     something; None: that arm's free). Those arms reach there from his shoulders.
-    `stand`: up on his legs instead of sat down (diving, ui/pocket/divebun.py): an
+    `stand`: up on his legs instead of sat down (diving, features/pocket/divebun.py): an
     upright body (standing_body_path) on two short legs that end at standing_feet (the
     caller puts what's on them there), no feet poking out front; `kick` then flutters
     them, one up as the other goes down. Pieces cut for his sitting body (a sweater)

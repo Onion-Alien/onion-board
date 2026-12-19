@@ -6,7 +6,7 @@ from PySide6.QtGui import QGuiApplication, QKeyEvent
 from PySide6.QtWidgets import QApplication, QCheckBox, QPushButton, QWidget
 
 from soundboard.speech import tts
-from soundboard.ui.voice import saybig, sayhistory
+from soundboard.features.voice import saybig, sayhistory
 from soundboard.ui.window.upnext import _Name
 from tests.conftest import process_events
 from test_voicepanel import FakeEngine
@@ -15,7 +15,7 @@ from test_voicepanel import FakeEngine
 @pytest.fixture
 def sp(qapp, monkeypatch):
     monkeypatch.setattr(tts.SapiTTS, "warm_up", lambda self: ["Microsoft Zira Desktop"])
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
     p = VoicePanel(FakeEngine(), {"enabled": False, "effects": {}}, {"voice": ""})
     monkeypatch.setattr(p.speech.ctl, "start_live", lambda *a, **k: None)
     said = []

@@ -16,7 +16,7 @@ from soundboard.win import shellicon
 from soundboard.ui.kit import theme
 from soundboard.i18n import _
 from soundboard.ui.kit import icons
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.window import themecover
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.settingscontrol import free_dialog
@@ -110,7 +110,7 @@ class ThemeControl(Controller):
         self.apply_theme(mw.cfg.theme)
 
     def set_lite_mode(self, on: bool):
-        """Lite mode (ui/settings/lite.py): animations, Bun's and the logo's idle moves and the
+        """Lite mode (ui/kit/lite.py): animations, Bun's and the logo's idle moves and the
         textures off, at once; off again puts them back."""
         if on:
             achievements.at_least("lite_on", 1)   # (Zen)

@@ -9,7 +9,7 @@ from test_triggerstab import FakeHost, addon_zip, pkg  # noqa: F401 - fixtures
 from soundboard.addons import aiaddon, autoupdate, pocketaddon, traineraddon, watchaddon
 from soundboard.core import updates
 from soundboard.online import net
-from soundboard.ui.triggers.triggerstab import TriggersTab
+from soundboard.features.triggers.triggerstab import TriggersTab
 
 
 def _cfg(**kw):
@@ -136,7 +136,7 @@ def test_one_shipped_with_the_app_is_only_offered(qapp, tmp_path, addon_zip, mon
 
 def test_a_downloaded_language_missing_its_voice_gets_it(monkeypatch):
     from soundboard.speech import translation
-    from soundboard.ui.voice.speechinstall import SpeechInstalls
+    from soundboard.features.voice.speechinstall import SpeechInstalls
     es = SimpleNamespace(voice={"url": "x"}, language="es", language_name="Spanish", ready=True,
                          has_voice=False)
     fr = SimpleNamespace(voice={"url": "x"}, language="fr", language_name="French", ready=False,

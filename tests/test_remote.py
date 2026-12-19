@@ -239,7 +239,7 @@ def test_pause_on_sets_instead_of_flipping(qapp, window):
     assert d("pause", on="maybe") == (400, remote.BAD_ON)
 
 def test_a_ringing_watch_alarm_shows_as_its_pad_and_stops_with_it(qapp, window):
-    from soundboard.ui.triggers import triggershost
+    from soundboard.features.triggers import triggershost
     assert remote.RING == triggershost.RING
     w = window
     ring = f"s0{remote.RING}trigger1"
@@ -581,7 +581,7 @@ def test_voices_say_queue_and_hear(qapp, window):
 def test_settings_key_show_says_hide_and_turning_off_hides_it(qapp, window):
     from PySide6.QtWidgets import QLineEdit, QPushButton
 
-    from soundboard.ui.settings.settings import SettingsDialog
+    from soundboard.features.settings.settings import SettingsDialog
     w = window
     w.cfg.api_port = 0
     d = SettingsDialog(w, "remote")

@@ -1,4 +1,4 @@
-"""Edit sound's player (ui/sounds/editplayer.py): the board's player bar in the window,
+"""Edit sound's player (features/sounds/editplayer.py): the board's player bar in the window,
 kept in step with it both ways, so a song can be paused or moved in a window that
 covers the board."""
 from soundboard.ui.kit.widgets import fmt_pos

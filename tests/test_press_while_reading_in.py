@@ -7,7 +7,7 @@ import os
 import numpy as np
 import pytest
 
-from soundboard.ui.triggers.triggershost import BoardHost
+from soundboard.features.triggers.triggershost import BoardHost
 from soundboard.ui.window import editcontrol
 
 import test_mainwindow

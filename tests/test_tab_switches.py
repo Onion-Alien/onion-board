@@ -7,17 +7,17 @@ from test_mainwindow import window as main_window  # noqa: F401  (the real MainW
 
 from soundboard.control import remote
 from soundboard.sounds.library import Config, clean_setting
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window import mainwindow as main
 from soundboard.ui.window import taboff
 from soundboard.features.apps.appspanel import AppsTab
 from soundboard.features.radio.radiopanel import RadioTab
-from soundboard.ui.store.storetab import StoreTab
+from soundboard.features.store.storetab import StoreTab
 from soundboard.ui.window.tabcontrol import TAB_INDEX, TABS
-from soundboard.ui.triggers.triggerstab import TriggersTab
+from soundboard.features.triggers.triggerstab import TriggersTab
 from soundboard.features.autoplay.tab import AutoplayTab
-from soundboard.ui.pocket.pockettab import PocketTab
-from soundboard.ui.voice.voicepanel import VoicePanel
+from soundboard.features.pocket.pockettab import PocketTab
+from soundboard.features.voice.voicepanel import VoicePanel
 
 REAL = {"radio": RadioTab, "apps": AppsTab, "triggers": TriggersTab, "voice": VoicePanel,
         "store": StoreTab, "pocket": PocketTab, "autoplay": AutoplayTab}
@@ -189,7 +189,7 @@ def test_an_open_settings_window_follows_the_voice_tab(window, qapp, monkeypatch
     d.tab_boxes["voice"].setChecked(True)
     _flush_deletes(qapp)
     assert not card.isHidden()
-    from soundboard.ui.voice.speechpanel import SpeechPanel
+    from soundboard.features.voice.speechpanel import SpeechPanel
     shown = []
     monkeypatch.setattr(SpeechPanel, "show_custom_voices",
                         lambda self: shown.append(self))
@@ -397,10 +397,10 @@ def test_off_on_cycles_leave_nothing_behind(window, qapp, fake_watch):
     from PySide6.QtWidgets import QApplication
 
     from soundboard.online import net
-    from soundboard.ui.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.aivoicepanel import AiVoicePanel
     from soundboard.features.radio.radiopanel import RadioOff
-    from soundboard.ui.triggers.triggershost import BoardHost
-    from soundboard.ui.voice.voicepanel import SpeechPanel
+    from soundboard.features.triggers.triggershost import BoardHost
+    from soundboard.features.voice.voicepanel import SpeechPanel
     from soundboard.voicefx import VoiceChain
     w = window
     counted = (*REAL.values(), BoardHost, VoiceChain, SpeechPanel, AiVoicePanel,

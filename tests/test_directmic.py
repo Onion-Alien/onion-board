@@ -6765,7 +6765,7 @@ def test_the_mic_card_says_when_a_log_went_to_us(window, monkeypatch, sent):  # 
 
 
 def test_count_me_in_lists_the_mic_log(qapp):
-    from soundboard.ui.settings import countdialog
+    from soundboard.features.settings import countdialog
     assert any("Mic log" in what for what, _ex, _why in countdialog.rows())
     d = countdialog.CountDialog()
     try:

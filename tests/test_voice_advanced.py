@@ -7,9 +7,9 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 
 from soundboard import voicefx
-from soundboard.ui.voice.effectrow import CALLERS
-from soundboard.ui.voice.voiceadvanced import _key
-from soundboard.ui.voice.voicefxpanel import VoiceFxPanel
+from soundboard.features.effects.effectrow import CALLERS
+from soundboard.features.voice.voiceadvanced import _key
+from soundboard.features.voice.voicefxpanel import VoiceFxPanel
 
 
 @pytest.fixture

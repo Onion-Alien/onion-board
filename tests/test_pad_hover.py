@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication
 from conftest import process_events
 from soundboard.sounds.library import SoundMeta
 from soundboard.ui.kit.pad import HOVER_MS, HoverFades, Pad, PadSignals
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 

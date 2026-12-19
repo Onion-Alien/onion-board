@@ -8,7 +8,7 @@ book, bows to you, and a heart floats up out of him. Then he sits holding the sh
 smiling.
 
 The timer only runs while something moves (writing, shutting, the bow, the heart, a
-blink) and the widget is on screen. In lite mode (ui/settings/lite.py) there's no timer
+blink) and the widget is on screen. In lite mode (ui/kit/lite.py) there's no timer
 at all: a still picture, the book shut with the heart over him once sent.
 
 Everything is drawn on Bun's own 100 x 120 canvas (soundboard/ui/bun/bunny.py's
@@ -30,7 +30,7 @@ from soundboard.ui.bun.bunny import INK, ROOM_SIDE, W, draw_bunny, look_colour, 
 from soundboard.ui.bun.bunshapes import _ellipse
 from soundboard.ui.kit import theme
 from soundboard.ui.kit.pixels import snap_to_pixels
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 
 SCALE = 0.72                     # Bun's canvas to pixels
 FPS = 30

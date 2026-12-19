@@ -2,7 +2,7 @@
 from PySide6.QtWidgets import QWidget
 
 from soundboard.core import achievements as ach
-from soundboard.ui.settings.achievements import Tile, texts
+from soundboard.features.settings.achievements import Tile, texts
 
 
 def test_achievement_tile_has_no_child_widgets_and_paints(qapp):

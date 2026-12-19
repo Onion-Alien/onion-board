@@ -17,7 +17,7 @@ from soundboard.online import net
 from soundboard.control import remote
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.window import onaircard
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.tabcontrol import TAB_INDEX
@@ -156,7 +156,7 @@ class NetControl(Controller):
         live = getattr(voice, "live_tabs", None)
         if voice is None or live is None:   # (the Voice tab switched off in Settings)
             return []
-        from soundboard.ui.voice.voicecards import CARD_ICONS, TAB_KEYS, TAB_NAMES
+        from soundboard.features.voice.voicecards import CARD_ICONS, TAB_KEYS, TAB_NAMES
         on = {key for key, _icon, _name in live()}
         paused = set(voice.card_paused_keys())   # (Stop all's: no line)
         lines = []

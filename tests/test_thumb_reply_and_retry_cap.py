@@ -3,7 +3,7 @@ capped however many times a device has failed in a row."""
 from types import SimpleNamespace
 
 from soundboard.audio import enginedevices, replay
-from soundboard.ui.sounds import ytsearch
+from soundboard.features.sounds import ytsearch
 
 
 class DeadReply:

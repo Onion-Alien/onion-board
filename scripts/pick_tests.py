@@ -68,7 +68,7 @@ HUBS = {
     "soundboard/ui/window/windowparts.py", "soundboard/ui/window/windowtoasts.py",
     "soundboard/ui/window/windowtabs.py", "soundboard/ui/window/windowlife.py",
     "soundboard/ui/window/windowoptions.py", "soundboard/ui/window/hearcheck.py",
-    "soundboard/sounds/library.py", "soundboard/ui/settings/settings.py",
+    "soundboard/sounds/library.py", "soundboard/features/settings/settings.py",
     # library.py's code, which the tests reach through library
     *(f"soundboard/sounds/{m}.py" for m in ("paths", "levels", "saving", "tags", "config",
                                             "cachefiles", "decoding", "files")),

@@ -329,7 +329,7 @@ def fake_module(tmp_path, installed=True) -> mods.ModuleInfo:
 
 @pytest.fixture
 def section(qapp, app_dir, monkeypatch):
-    from soundboard.ui.voice import trainvoicesection as tvs
+    from soundboard.features.voice import trainvoicesection as tvs
     monkeypatch.setattr(vt, "nvidia", lambda *_a: None)
     s = tvs.TrainSection()
     # its graphics card check (a thread) has answered
@@ -438,7 +438,7 @@ def test_stop_then_resume(section, tmp_path, monkeypatch):
 
 
 def test_wizard_needs_a_minute_of_clips_and_the_tick(section, monkeypatch):
-    from soundboard.ui.voice import trainvoicewizard as tw
+    from soundboard.features.voice import trainvoicewizard as tw
     monkeypatch.setattr(tw.TrainVoiceDialog, "_measure", lambda self, p: None)
     d = tw.TrainVoiceDialog(section.control, None, None)
     assert not d.b_next.isEnabled() and d.b_rec.isHidden()   # no engine: files only
@@ -453,7 +453,7 @@ def test_wizard_needs_a_minute_of_clips_and_the_tick(section, monkeypatch):
 
 
 def test_wizard_says_what_cleaning_kept(section, monkeypatch):
-    from soundboard.ui.voice import trainvoicewizard as tw
+    from soundboard.features.voice import trainvoicewizard as tw
     section.control.gpu = vt.Gpu("NVIDIA GeForce RTX 3060", 12.0, 8.6)
     d = tw.TrainVoiceDialog(section.control, None, None)
     d.lengths = {"a": 600.0}
@@ -466,7 +466,7 @@ def test_wizard_says_what_cleaning_kept(section, monkeypatch):
 
 
 def test_time_words():
-    from soundboard.ui.voice import trainvoicewizard as tw
+    from soundboard.features.voice import trainvoicewizard as tw
     assert tw.clock(75) == "1:15" and tw.clock(3725) == "1:02:05"
     assert tw.minutes(45) == "45 s" and tw.minutes(600) == "10 min"
     assert "1 h 5 min" in tw.time_left(3900) and tw.time_left(None)

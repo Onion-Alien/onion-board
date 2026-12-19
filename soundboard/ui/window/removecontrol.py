@@ -62,7 +62,7 @@ class RemoveControl(Controller):
 
     def ask_remove_all(self) -> bool:
         """The All tab's Delete all sounds: asks twice, then the usual Undo and bin."""
-        from soundboard.ui.sounds.deleteall import DeleteAllDialog
+        from soundboard.features.sounds.deleteall import DeleteAllDialog
         mw = self.mw
         d = DeleteAllDialog(len(mw.cfg.sounds), mw)
         answer = d.exec()
@@ -220,7 +220,7 @@ class RemoveControl(Controller):
     def show_deleted(self):
         """Library → Recently deleted sounds"""
         mw = self.mw
-        from soundboard.ui.sounds.deleted import DeletedDialog
+        from soundboard.ui.kit.deleted import DeletedDialog
         self._finish_removals()   # the ones on the Undo bar are listed too
         self._wait_bin()
         d = DeletedDialog(trash.SOUND, "sounds", self._restore_deleted, mw,

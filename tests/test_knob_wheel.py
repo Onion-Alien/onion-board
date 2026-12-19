@@ -5,7 +5,7 @@ from PySide6.QtWidgets import QApplication
 
 from soundboard.audio import liveknobs
 from soundboard.ui.kit.knob import Knob
-from soundboard.ui.sounds.soundpanel import as_knob, popup_slider
+from soundboard.features.effects.soundpanel import as_knob, popup_slider
 
 
 def _wheel(w, dy):

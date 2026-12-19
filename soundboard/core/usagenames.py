@@ -48,7 +48,7 @@ OWN_VOICE = "own"
 # what a phone remote add-on's request did, by part of the app (control/remote.py
 # PHONE_PARTS): a button pressed there, never a page only reading what's on
 PHONE_PARTS = ("pads", "queue", "replay", "sound", "voice", "radio", "apps", "setups", "hotkeys")
-# the Voice tab's tabs (ui/voice/voicepanel.py VoicePanel._section keys)
+# the Voice tab's tabs (features/voice/voicepanel.py VoicePanel._section keys)
 VOICE_TABS = ("fx", "ai", "speak", "mixes")
 # The Mic effect card's actions (features/setup/audiorecovery.py; "cleanup-none" counts as cleanup)
 RECOVERY = ("install", "repair", "update", "reinstall", "cleanup", "remove")
@@ -125,13 +125,13 @@ VOICE_DESCRIBE_FAILS = ("auth", "429", "5xx", "http", "network", "offline", "bad
 AUTOPLAY_PRESETS = ("silence", "all", "times", "event", "scratch")
 AUTOPLAY_WHEN = ("random", "same", "times", "nonstop", "event")
 AUTOPLAY_EVENTS = ("game", "mic", "talk", "play")
-# Voice trainer failure kinds (ui/voice/trainvoicesection.py)
+# Voice trainer failure kinds (features/voice/trainvoicesection.py)
 VOICE_TRAIN_FAILS = ("memory", "gpu", "trainer", "numbers", "start", "export", "other")
 # Voice model import kinds (speech/aivoiceimport.py Found.kind)
 VOICE_IMPORT_KINDS = ("beatrice", "rvc")
-# the Live controls' tabs (ui/voice/livesetups.py)
+# the Live controls' tabs (features/voice/livesetups.py)
 LIVE_TABS = ("sounds", "radio", "apps")
-# the Live controls' sliders and switches (ui/sounds/speedpitch.py; the effects by their
+# the Live controls' sliders and switches (features/effects/speedpitch.py; the effects by their
 # liveknobs.PARAMS keys, "crunch" being Distortion)
 LIVE_CONTROLS = ("speed", "pitch", "keep-pitch", "redline", "repeat", "reset",
                  *(f"fx-{k}" for k in ("bass", "treble", "muffle", "reverb", "echo", "crunch",
@@ -233,7 +233,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # before the end, won or lost; sleepy Bun woken
             "egg-pong-opened", "egg-pong-quit", "egg-pong-won", "egg-pong-lost",
             "egg-bun-woken",
-            # sounds fetched from a link or a web search (ui/sounds/linkbar.py): the site
+            # sounds fetched from a link or a web search (features/sounds/linkbar.py): the site
             # (DL_SITES), a pasted link or a search pick, Add as sound or Play once, one
             # waiting in the queue, a pick already in the library, and the sites that
             # failed. Never the link, title or search words
@@ -435,7 +435,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "subcategory-drop",
             # Plain instead of Textured (features_now)
             "textures-off",
-            # Live controls (ui/sounds/speedpitch.py): opened, and changed while open, on
+            # Live controls (features/effects/speedpitch.py): opened, and changed while open, on
             # the Sounds tab, the radio or the programs (LIVE_TABS); which control
             # (LIVE_CONTROLS) or preset (LIVE_PRESETS): names only, never the values
             *(f"live-opened-{k}" for k in LIVE_TABS), *(f"live-changed-{k}" for k in LIVE_TABS),

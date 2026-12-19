@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QApplication
 
-from soundboard.ui.sounds import ytsearch
+from soundboard.features.sounds import ytsearch
 from soundboard.ui.window import taboff, tabcontrol
 from soundboard.ui.window.tabcontrol import TAB_INDEX
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
@@ -111,7 +111,7 @@ def test_leaving_a_tab_or_hiding_starts_the_idle_release(window):  # noqa: F811
 
 def test_idle_release_frees_the_ui_but_never_puts_sounds_to_sleep(window, monkeypatch):  # noqa: F811
     from soundboard.sounds import thumbs
-    from soundboard.ui.voice import art
+    from soundboard.ui.kit import art
     w = window
     _built(w, "store", "radio")
     w.tabs.setCurrentIndex(TAB_INDEX["store"])

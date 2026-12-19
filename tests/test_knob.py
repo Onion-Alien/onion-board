@@ -52,7 +52,7 @@ def test_live_effects_are_knobs_that_turn_and_reset(window):  # noqa: F811
 
 
 def test_edit_sound_keeps_its_sliders(window):  # noqa: F811
-    from soundboard.ui.sounds.soundpanel import SoundPanel
-    from soundboard.ui.sounds.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
+    from soundboard.features.effects.soundpanel import SoundPanel
+    from soundboard.features.effects.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
     p = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK, narrow=True)
     assert not any(isinstance(s.slider, Knob) for s in p.knobs.values())

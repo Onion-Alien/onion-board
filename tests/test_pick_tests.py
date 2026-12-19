@@ -45,7 +45,7 @@ def test_a_module_runs_the_tests_that_import_it():
 
 def test_an_app_module_runs_the_checks_that_read_every_source_file():
     # they import nothing from the app, so imports alone never pick them
-    picked = pick_tests.pick(["soundboard/ui/voice/cleanmicpanel.py"])
+    picked = pick_tests.pick(["soundboard/features/voice/cleanmicpanel.py"])
     assert "tests/test_no_flash_windows.py" in picked
     assert "tests/test_no_flash_windows.py" not in pick_tests.pick(["docs/DESIGN.md"])
 

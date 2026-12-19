@@ -7,7 +7,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 from soundboard.online import net
 from soundboard.sounds import packs
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from soundboard.ui.window.tabcontrol import TAB_INDEX
 
 
@@ -271,7 +271,7 @@ def test_packs_page_lists_only_the_packs_here_offline(window, monkeypatch):  # n
 
 
 def test_picture_from_a_link_goes_offline(window):  # noqa: F811
-    from soundboard.ui.sounds.dialogs import EditDialog
+    from soundboard.features.sounds.dialogs import EditDialog
     m = window.meta("s0")
     d = EditDialog(m, window.hotkeys, lambda *a: None, window)
     assert d.btn_pic_link.isVisible()
@@ -286,7 +286,7 @@ def test_picture_from_a_link_goes_offline(window):  # noqa: F811
 
 
 def test_share_to_the_store_goes_from_voice_combos(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.voice import voicesetupsbar
+    from soundboard.features.voice import voicesetupsbar
     bar = window.voice.setups_bar
     seen = []
 
@@ -346,7 +346,7 @@ def test_clean_mics_strong_has_no_dead_download(window, monkeypatch):  # noqa: F
 def test_twitch_card_goes_offline(window, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QFrame
 
-    from soundboard.ui.settings import twitchcard
+    from soundboard.features.settings import twitchcard
     card = QFrame()
     monkeypatch.setattr(twitchcard, "twitch_card", lambda _page: card)
     monkeypatch.setattr(window, "_save_later", lambda: None)
@@ -401,7 +401,7 @@ def test_share_to_the_store_goes_from_a_pad_from_a_link(window, monkeypatch):  #
 
 
 def test_share_to_the_store_goes_from_a_saved_voice(window, monkeypatch):  # noqa: F811
-    from soundboard.ui.voice import voicefxsaved
+    from soundboard.features.voice import voicefxsaved
     seen = _menu_words(monkeypatch, voicefxsaved)
     fx = window.voice.fx
     fx.store.voices["Mine"] = {}

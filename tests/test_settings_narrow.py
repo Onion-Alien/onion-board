@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QFrame, QLabel, QPushButt
 from conftest import process_events
 from soundboard.ui.kit.panel import Flow
 from soundboard.ui.kit.wrapbutton import WrapButton, WrapCheck, WrapLabel, two_lines
-from soundboard.ui.settings.settings import SettingsDialog
+from soundboard.features.settings.settings import SettingsDialog
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 

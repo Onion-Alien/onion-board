@@ -17,7 +17,7 @@ from test_mainwindow import window  # noqa: F401 - the real MainWindow, offscree
 from soundboard.sounds import decoding, files, library, saving, stream
 from soundboard.core import trash
 from soundboard.sounds.library import SoundMeta
-from soundboard.ui.sounds.deleted import DeletedDialog
+from soundboard.ui.kit.deleted import DeletedDialog
 from soundboard.ui.kit import modalframe
 
 

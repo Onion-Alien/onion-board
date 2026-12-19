@@ -76,7 +76,7 @@ def test_a_failed_search_shows_the_red_card_and_try_again_runs_it(qapp, monkeypa
     """The search can't get through: the red card says why, Try again searches the same
     words once more, and the results take its place."""
     from soundboard.online import ytdl
-    from soundboard.ui.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.ytsearch import SearchResults
     calls = []
 
     def search(query, count=20, source="youtube", direct=False, start=1):
@@ -100,7 +100,7 @@ def test_a_site_thats_down_gets_no_restart_the_app_advice(qapp, monkeypatch):
     """The site answered 5xx: waiting fixes that, closing Onion Board doesn't, so the
     card says only the site's trouble and Try again (no "close and open it again")."""
     from soundboard.online import ytdl
-    from soundboard.ui.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.ytsearch import SearchResults
     calls = []
 
     def search(query, count=20, source="youtube", direct=False, start=1):
@@ -123,7 +123,7 @@ def test_a_site_thats_down_gets_no_restart_the_app_advice(qapp, monkeypatch):
 
 def test_the_voice_strip_shows_while_the_voice_cant_work():
     """Logic only: problem() says why the voice that's on can't work, "" when it can."""
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.voice.voicepanel import VoicePanel
 
     class Fake:
         def __init__(self):
@@ -180,7 +180,7 @@ def test_a_narrow_short_store_card_never_squeezes_its_words(request, qapp, monke
 def _failed_search(qapp, monkeypatch, width, height):
     """The search card holding the long words of a site that doesn't answer over Tor."""
     from soundboard.online import ytdl
-    from soundboard.ui.sounds.ytsearch import SearchResults
+    from soundboard.features.sounds.ytsearch import SearchResults
 
     def blocked(*_a, **_k):
         raise ytdl.TorBlocked("soundcloud.com didn't answer over Tor (it ignores some of "

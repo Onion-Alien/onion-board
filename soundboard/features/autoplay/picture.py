@@ -18,7 +18,7 @@ from soundboard.sounds import library, thumbs
 from soundboard.features.autoplay.model import clean_pic
 from soundboard.ui.kit import busy, icons, modalframe, theme, toast
 from soundboard.ui.kit.widgets import DropdownMenu
-from soundboard.ui.voice import art, voicepics
+from soundboard.ui.kit import art
 
 log = logging.getLogger(__name__)
 FOLDER = "autoplay-pictures"
@@ -200,7 +200,7 @@ class PictureTile(QLabel):
                 img = read()
                 if img.isNull():
                     err = bad
-                elif not voicepics.write(img, path(pic)):
+                elif not art.write_square(img, path(pic)):
                     err = _("Couldn't save that picture.")
             except (thumbs.LinkError, net.FeatureOff) as e:
                 err = str(e)

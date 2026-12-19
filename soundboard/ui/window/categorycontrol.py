@@ -31,7 +31,7 @@ from soundboard.ui.kit import icons, modalframe
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit import theme
 from soundboard.ui.kit.pad import PAD_MIME
-from soundboard.ui.sounds.padbatch import count, fill_colour_menu
+from soundboard.features.sounds.padbatch import count, fill_colour_menu
 from soundboard.ui.kit.panel import Flow
 from soundboard.ui.kit.widgets import InlineNameBox
 from soundboard.ui.kit.layouts import take_out, widgets_of

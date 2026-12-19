@@ -15,7 +15,7 @@ from soundboard.control import winkeys
 from soundboard.core import usage
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.features.radio.radiopanel import RadioTab
-from soundboard.ui.store.storetab import StoreTab
+from soundboard.features.store.storetab import StoreTab
 from soundboard.ui.window import fitcontrol, settingscontrol, taboff
 from soundboard.ui.window import mainwindow as main
 
@@ -227,7 +227,7 @@ def test_lite_mode_builds_nothing_ahead(win, qapp, monkeypatch):
     """Lite mode: no Settings or Edit sound waiting closed in RAM, and the warm-ups
     leave the Live controls pop-ups, the About menu and a toast to their first open.
     Each still opens."""
-    from soundboard.ui.settings import lite
+    from soundboard.ui.kit import lite
     monkeypatch.setattr(lite, "_on", True)
     sc = win.setctl
     done = _spy(monkeypatch)

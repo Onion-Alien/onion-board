@@ -3,7 +3,7 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QImage, QPainter
 
 from soundboard.ui.bun import bunny
-from soundboard.ui.pocket.divebun import DiveBun
+from soundboard.features.pocket.divebun import DiveBun
 
 
 def _drawn(stand: bool, kick: float = 0.0) -> QImage:

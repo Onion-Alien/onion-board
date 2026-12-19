@@ -232,7 +232,7 @@ def test_a_web_search_sound_gets_a_chip_and_the_player_follows_it(window, monkey
     only Stop all could reach it."""
     import numpy as np
 
-    from soundboard.ui.sounds.linkbar import PLAY_ID
+    from soundboard.features.sounds.linkbar import PLAY_ID
     live = {"s0": (0.2, False)}
     monkeypatch.setattr(window.engine, "playing", lambda: dict(live))
     monkeypatch.setattr(window.engine, "stop", lambda sid: live.pop(sid, None))
@@ -258,7 +258,7 @@ def test_a_stopped_web_song_leaves_the_player(window, monkeypatch):
     stopped it and its name stayed in the player bar for good."""
     import numpy as np
 
-    from soundboard.ui.sounds.linkbar import PLAY_ID
+    from soundboard.features.sounds.linkbar import PLAY_ID
     live = {}
     monkeypatch.setattr(window.engine, "playing", lambda: dict(live))
     monkeypatch.setattr(window.engine, "stop", lambda sid: live.pop(sid, None))
@@ -593,7 +593,7 @@ def test_nightcore_preset_sets_the_speed_and_undoes_it(window):
 
 
 def test_a_live_stream_gets_nightcore_as_pitch(qapp):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
     b = SpeedPitchButton("radio")
     b.fx_presets["Nightcore"].click()                        # no speed: +5 st instead
     assert b.values()[:2] == (1.0, 5) and b.fx_presets["Nightcore"].isChecked()
@@ -691,7 +691,7 @@ def test_sounds_tab_lights_up_while_a_sound_plays(window, monkeypatch):
     playing["__test__"] = (0.1, False)           # the mic test's playback isn't a sound
     window.tickctl.tick()
     assert not is_tab_live(tabs, i) and not tabs.tabToolTip(i).startswith("●")
-    from soundboard.ui.sounds.linkbar import PLAY_ID  # a web search's Play lights it too
+    from soundboard.features.sounds.linkbar import PLAY_ID  # a web search's Play lights it too
     playing.clear()
     playing[PLAY_ID] = (0.1, False)
     window.tickctl.tick()
@@ -1084,7 +1084,7 @@ def test_card_titles_and_the_typed_percent_fit_the_themes_font(qapp, theme_name)
 
     from soundboard.ui.kit import theme
     from soundboard.ui.kit.panel import VolumeControl
-    from soundboard.ui.sounds.ytsearch import ClampLabel
+    from soundboard.features.sounds.ytsearch import ClampLabel
 
     old = theme.current_name
     try:
@@ -1269,7 +1269,7 @@ def test_a_top_bar_and_a_row_of_playing_sounds_dont_force_the_mini_player(window
 def test_clamp_label_wraps_once_per_text_width_and_font(qapp):
     """Cards repaint on every hover and scroll: the wrapped lines are kept until the
     text, width or font changes."""
-    from soundboard.ui.sounds.ytsearch import ClampLabel
+    from soundboard.features.sounds.ytsearch import ClampLabel
     lbl = ClampLabel("A title long enough to wrap " * 3)
     lbl.resize(160, lbl.height())
     lines = lbl._wrapped()

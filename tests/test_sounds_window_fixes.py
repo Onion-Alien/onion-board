@@ -20,7 +20,7 @@ from soundboard.control import winkeys
 from soundboard.sounds.library import SR, Config, SoundMeta
 from soundboard.ui.window import hotkeycontrol
 from soundboard.ui.window import mainwindow as main
-from soundboard.ui.sounds.dialogs import EditDialog
+from soundboard.features.sounds.dialogs import EditDialog
 from soundboard.ui.kit import modalframe
 
 

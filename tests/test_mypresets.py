@@ -52,7 +52,7 @@ def test_an_unreadable_file_is_never_written_over(tmp_path):
 
 
 def test_live_controls_save_one_and_put_it_back(qapp, modal_answers):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     b = SpeedPitchButton("sounds")
     try:
@@ -79,7 +79,7 @@ def test_live_controls_save_one_and_put_it_back(qapp, modal_answers):
 def test_a_changed_preset_can_be_updated_or_reset(qapp):
     """Your preset picked and then changed: Save preset turns into Update "name" (with
     its ▾ menu), which saves the change into it; Reset puts the saved one back."""
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     mypresets.put("live", "Loud", {"bass": 6, "treble": 5})
     b = SpeedPitchButton("sounds")
@@ -112,7 +112,7 @@ def test_a_changed_preset_can_be_updated_or_reset(qapp):
 
 
 def test_a_built_in_name_is_refused(qapp, modal_answers):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     b = SpeedPitchButton("sounds")
     try:
@@ -126,7 +126,7 @@ def test_a_built_in_name_is_refused(qapp, modal_answers):
 
 
 def test_a_hundred_presets_stay_on_one_line(qapp):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     for i in range(100):
         mypresets.put("live", f"Preset {i}", {"bass": i % 30 - 12, "pitch": i // 30 + 1})
@@ -150,7 +150,7 @@ def test_a_hundred_presets_stay_on_one_line(qapp):
 
 
 def test_delete_and_undo_while_open(qapp):
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
 
     for n in ("A", "B"):
         mypresets.put("live", n, {"bass": 2})
@@ -172,7 +172,7 @@ def test_delete_and_undo_while_open(qapp):
 
 
 def test_edit_sound_saves_a_preset_for_every_sound(qapp, modal_answers):
-    from soundboard.ui.sounds.dialogs import MINE, EffectsPanel
+    from soundboard.features.sounds.dialogs import MINE, EffectsPanel
 
     p = EffectsPanel({"pitch": 4, "gain_db": 2, "start": 1.0})
     modal_answers.add("ask_text", "High")
@@ -192,7 +192,7 @@ def test_edit_sound_saves_a_preset_for_every_sound(qapp, modal_answers):
 def test_one_live_controls_can_play_is_in_both_lists(qapp, modal_answers):
     """Edit sound's preset of only a speed, pitch and knobs is saved as Live controls'
     (it shows in its My presets too), and Live controls' show in Edit sound's box."""
-    from soundboard.ui.sounds.dialogs import MINE, EffectsPanel
+    from soundboard.features.sounds.dialogs import MINE, EffectsPanel
 
     p = EffectsPanel({"speed": 1.2, "tape": True, "live": [{"bass": 6}]})
     modal_answers.add("ask_text", "Party")
@@ -214,7 +214,7 @@ def test_a_reused_edit_window_starts_clean(qapp, modal_answers):
     """Edit sound is reused for the next sound: the last one's "Deleted … Undo" row
     went with it, and presets saved in another window since weren't in the list."""
     from soundboard.sounds.library import SoundMeta
-    from soundboard.ui.sounds.dialogs import MINE, EffectsPanel
+    from soundboard.features.sounds.dialogs import MINE, EffectsPanel
 
     mypresets.put("sound", "Gone", {"pitch": 2})
     p = EffectsPanel({"pitch": 2})

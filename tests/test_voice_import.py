@@ -287,7 +287,7 @@ def test_an_old_ai_voices_add_on_is_never_given_one(app_dir, tmp_path):
 
 # ---------------------------------------------------------------- the card's section
 def _panel(tmp_path, version="0.6.0"):
-    from soundboard.ui.voice.aivoicepanel import AiVoicePanel
+    from soundboard.features.voice.aivoicepanel import AiVoicePanel
     folder = tmp_path / "mods" / "ai-voices"
     folder.mkdir(parents=True)
     mj = json.loads((ADDON / "module.json").read_text(encoding="utf-8"))
@@ -386,7 +386,7 @@ def test_a_file_that_cant_be_imported_says_so_under_the_cards(qapp, app_dir, tmp
 def test_import_cant_be_pressed_until_the_permission_is_ticked(qapp, tmp_path):
     from PySide6.QtWidgets import QWidget
 
-    from soundboard.ui.voice.aivoiceimport import ImportDialog
+    from soundboard.features.voice.aivoiceimport import ImportDialog
     w = QWidget()
     d = ImportDialog(imp.inspect(checkpoint(tmp_path / "run")), True, w)
     try:
@@ -402,7 +402,7 @@ def test_import_cant_be_pressed_until_the_permission_is_ticked(qapp, tmp_path):
 
 def test_a_whole_import_from_the_card(qapp, app_dir, tmp_path, monkeypatch):
     """Drop, tick, convert (the stand-in converter), and its card is there."""
-    from soundboard.ui.voice import aivoiceimport as ui
+    from soundboard.features.voice import aivoiceimport as ui
     p = _panel(tmp_path)
     conv, ai = _fakes(tmp_path / "f")
     s = p.sec_import
@@ -444,7 +444,7 @@ def test_the_section_says_why_an_import_failed(qapp, app_dir, tmp_path):
 
 
 def test_every_failure_has_its_own_words():
-    from soundboard.ui.voice.aivoiceimport import failed_text, refused_text
+    from soundboard.features.voice.aivoiceimport import failed_text, refused_text
     whys = ("install", "unsafe", "not-beatrice", "version", "memory", "setup", "wont-run",
             "timeout", "disk", "full", "not-rvc", "rvc-version", "rvc-disk",
             "rvc-wont-run")

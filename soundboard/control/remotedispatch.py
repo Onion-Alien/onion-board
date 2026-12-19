@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 # An Onion Watch alarm rings its pad as the voice "<sound id>:ring:<trigger>"
-# (soundboard.ui.triggers.triggershost.RING): a phone or Stream Deck sees it as the pad playing.
+# (soundboard.features.triggers.triggershost.RING): phones and Stream Deck see the pad playing.
 RING = ":ring:"
 
 

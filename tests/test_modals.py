@@ -6,7 +6,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QDialog, QInputDialog, QWidget
 
 from soundboard.ui.kit import modals
-from soundboard.ui.sounds.dialogs import EditDialog
+from soundboard.features.sounds.dialogs import EditDialog
 
 
 def wait_for(qapp, cond, timeout=2.0):

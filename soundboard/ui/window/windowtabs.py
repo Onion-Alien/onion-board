@@ -16,7 +16,7 @@ from soundboard.core import usage
 from soundboard.ui.kit import busy, icons
 from soundboard.ui.kit.steps import finish
 from soundboard.ui.window import taboff
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import Meter
 from soundboard.i18n import _
 
@@ -25,9 +25,9 @@ from soundboard.ui.window.windowparts import WindowParts
 if TYPE_CHECKING:
     from soundboard.features.apps.appspanel import AppsTab
     from soundboard.features.autoplay.tab import AutoplayTab
-    from soundboard.ui.store.storetab import StoreTab
-    from soundboard.ui.triggers.triggerstab import TriggersTab
-    from soundboard.ui.voice.voicepanel import VoicePanel
+    from soundboard.features.store.storetab import StoreTab
+    from soundboard.features.triggers.triggerstab import TriggersTab
+    from soundboard.features.voice.voicepanel import VoicePanel
 
 log = logging.getLogger("soundboard.ui.window.mainwindow")
 
@@ -70,16 +70,16 @@ class WindowTabs(WindowParts):
             del apps.build_steps
             return apps
         if key == "voice":
-            from soundboard.ui.voice.voicepanel import VoicePanel
+            from soundboard.features.voice.voicepanel import VoicePanel
             yield
             return VoicePanel(self.engine, self.cfg.voice_fx, self.cfg.speech,
                               chain=self.voice_chain)
         if key == "pocket":
-            from soundboard.ui.pocket.pockettab import PocketTab
+            from soundboard.features.pocket.pockettab import PocketTab
             yield
             # (self is the MainWindow this mixin makes)
             return PocketTab(self)  # pyright: ignore[reportArgumentType]
-        from soundboard.ui.store.storetab import StoreTab
+        from soundboard.features.store.storetab import StoreTab
         yield
         return StoreTab(self.cfg, lambda path: self.impctl.import_files([path]),
                         self._store_sample, lambda: self.setctl.open_settings("privacy"),
@@ -206,8 +206,8 @@ class WindowTabs(WindowParts):
         else:
             # the Onion Watch add-on, or Hoot and its download button until it's
             # installed; loaded by load_triggers
-            from soundboard.ui.triggers.triggershost import BoardHost
-            from soundboard.ui.triggers.triggerstab import TriggersTab
+            from soundboard.features.triggers.triggershost import BoardHost
+            from soundboard.features.triggers.triggerstab import TriggersTab
             v = TriggersTab(BoardHost(self), defer=True)
         v.active_changed.connect(lambda on, k=key: self.tabctl._tab_live(k, on))
         return v
@@ -221,7 +221,7 @@ class WindowTabs(WindowParts):
 
     def _voice_hooks(self):
         """What the Store's Voices use of the Voice tab (its lists of your voices)."""
-        from soundboard.ui.store.storevoices import VoiceHooks
+        from soundboard.features.store.storevoices import VoiceHooks
         return VoiceHooks(lambda: (
             self.voice if type(getattr(self, "voice", None)).__name__ == "VoicePanel" else None))
 
@@ -230,7 +230,7 @@ class WindowTabs(WindowParts):
         import html
 
         from soundboard.online import net, store
-        from soundboard.ui.store.storevoices import open_share
+        from soundboard.features.store.storevoices import open_share
         if not net.allowed(store.FEATURE):
             busy.toast(self, html.escape(net.off_message(store.FEATURE)), "error")
             return
@@ -273,7 +273,7 @@ class WindowTabs(WindowParts):
     def _store_sample(self, data, gain: float) -> bool:
         """The Store tab's "hear it first": to your headphones only (None stops it).
         False: no headphones to play it on."""
-        from soundboard.ui.store.storetab import PREVIEW as STORE_PREVIEW
+        from soundboard.features.store.storetab import PREVIEW as STORE_PREVIEW
         if data is None:
             self.engine.stop(STORE_PREVIEW)
             return True

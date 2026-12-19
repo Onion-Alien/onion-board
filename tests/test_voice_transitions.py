@@ -85,7 +85,7 @@ def test_a_voice_switch_paints_the_voice_tab_once(window, monkeypatch):  # noqa:
     """A voice going on or off fits the Voice tab before it paints: through
     a zero timer the fit came after Qt's paint, so the whole tab was drawn twice (the
     half-done layout, then the fitted one), the window's longest freeze on a voice switch."""
-    from soundboard.ui.voice.voicetiles import VoiceTile
+    from soundboard.features.voice.voicetiles import VoiceTile
     w, v = window, window.voice
     monkeypatch.setattr(v, "problem", lambda: "")
     w.resize(1400, 900)

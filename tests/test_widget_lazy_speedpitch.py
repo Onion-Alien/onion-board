@@ -1,7 +1,7 @@
 """SpeedPitchButton builds its Live controls popup lazily on first open."""
 from PySide6.QtWidgets import QWidget
 
-from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+from soundboard.features.effects.speedpitch import SpeedPitchButton
 
 
 def test_speedpitch_popup_built_lazily_and_hydrates_state(qapp):

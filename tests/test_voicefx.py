@@ -943,7 +943,7 @@ def test_new_voices_keep_speech_about_as_loud(name):
 
 
 def test_every_preset_has_a_group_on_the_voice_tab():
-    from soundboard.ui.voice.voicefxpanel import VOICE_GROUPS
+    from soundboard.features.voice.voicefxpanel import VOICE_GROUPS
     grouped = [n for _k, _t, names in VOICE_GROUPS for n in names]
     assert sorted(grouped) == sorted(voicefx.PRESETS)   # each in one group, none left over
 
@@ -1183,7 +1183,7 @@ def test_farm_animals_make_their_own_call_until_the_recordings_are_in(kind):
 
 
 def test_every_farm_voice_has_pinned_recordings_and_a_group():
-    from soundboard.ui.voice.voicetiles import VOICE_GROUPS
+    from soundboard.features.voice.voicetiles import VOICE_GROUPS
     from soundboard.voicefx import critters
     grouped = {v for _key, _title, names in VOICE_GROUPS for v in names}
     for kind in FARM:
@@ -1288,7 +1288,7 @@ def test_a_changed_download_is_never_used(monkeypatch, tmp_path):
 def test_every_effect_icon_is_one_the_app_can_draw():
     # an unknown name raised inside Qt's icon engine as the card was painted
     from soundboard.ui.kit.iconshapes import SHAPES
-    from soundboard.ui.voice.effectrow import FX_ICONS
+    from soundboard.features.effects.effectrow import FX_ICONS
     assert set(FX_ICONS.values()) <= set(SHAPES)
 
 
@@ -1492,7 +1492,7 @@ def test_helium_leak_voice_is_pitch_slide_the_other_way():
 
 
 def test_a_pitch_slide_card_says_which_way_it_goes():
-    from soundboard.ui.voice.voicetiles import fx_detail
+    from soundboard.features.voice.voicetiles import fx_detail
     assert "Sinks as you talk" in fx_detail(voicefx.PRESETS["Running out of steam"])
     assert "Rises as you talk" in fx_detail(voicefx.PRESETS["Helium leak"])
 

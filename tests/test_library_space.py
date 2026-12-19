@@ -10,9 +10,9 @@ from test_mainwindow import window  # noqa: F401
 
 from soundboard.online import quality
 from soundboard.sounds import decoding, files, library, space
-from soundboard.ui.settings.settings import SettingsDialog
-from soundboard.ui.settings.storage import LimitSlider, limit_words, size_words
-from soundboard.ui.sounds import libraryfull
+from soundboard.features.settings.settings import SettingsDialog
+from soundboard.features.settings.storage import LimitSlider, limit_words, size_words
+from soundboard.features.sounds import libraryfull
 
 
 @pytest.fixture(autouse=True)
@@ -185,7 +185,7 @@ def test_raise_past_50_gb_removes_the_limit(window, monkeypatch):  # noqa: F811
 
 @pytest.mark.parametrize("limit", [0, 1])
 def test_import_with_room_skips_dialog_module(window, monkeypatch, tmp_path, qapp, limit):  # noqa: F811
-    from soundboard.ui import sounds
+    from soundboard.features import sounds
 
     window.cfg.library_cap_gb = limit
     # This suite already loaded the module. Catch even an import from the cache.
@@ -302,7 +302,7 @@ def test_save_it_as_a_small_mp3(window, monkeypatch, tmp_path, qapp):  # noqa: F
 def test_the_bar_shows_in_every_theme():
     from soundboard.style import palettes
     from soundboard.ui.kit import theme
-    from soundboard.ui.settings.storage import bar_colours
+    from soundboard.features.settings.storage import bar_colours
     for name in theme.THEMES:
         t = theme.tokens(name)
         track, fill = bar_colours(t)

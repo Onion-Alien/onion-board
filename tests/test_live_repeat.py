@@ -47,7 +47,7 @@ def test_a_swap_keeps_the_loop_it_had_when_not_told():
 @pytest.mark.parametrize("what", ["sounds", "radio", "apps"])
 def test_live_controls_have_no_repeat_box(qapp, what):
     """Repeat moved to the player bar, by the speed (MainWindow.btn_repeat)."""
-    from soundboard.ui.sounds.speedpitch import SpeedPitchButton
+    from soundboard.features.effects.speedpitch import SpeedPitchButton
     b = SpeedPitchButton(what, inline=True)
     assert not hasattr(b, "repeat") and not hasattr(b, "repeat_changed")
 

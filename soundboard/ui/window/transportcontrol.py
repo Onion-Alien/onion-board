@@ -19,7 +19,7 @@ from soundboard.i18n import _
 from soundboard.ui.kit import worker
 from soundboard.ui.window import taboff
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.sounds.linkbar import PLAY_ID as LINK_ID
+from soundboard.features.sounds.linkbar import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import fmt_pos
 
 if TYPE_CHECKING:
@@ -258,7 +258,7 @@ class TransportControl(Controller):
             return
         if mw._video_win is None:
             try:   # imported here: a build missing QtMultimediaWidgets must still start
-                from soundboard.ui.sounds.videowindow import VideoWindow
+                from soundboard.features.sounds.videowindow import VideoWindow
             except ImportError:
                 log.exception("can't show videos")
                 self._no_video = True   # (the player's next update would show it again)

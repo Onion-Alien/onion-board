@@ -15,7 +15,7 @@ from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QImage, QPainter, QPain
                            QPixmap, QRadialGradient, QTextLayout, QTextOption)
 from PySide6.QtWidgets import QSizePolicy, QWidget
 from soundboard.core import achievements, usage
-from soundboard.ui.settings import lite
+from soundboard.ui.kit import lite
 from soundboard.ui.bun.bunshapes import _shade
 
 # drawn on a 100 x 120 canvas, like Bun and Hoot, scaled to the requested height

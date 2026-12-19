@@ -1,13 +1,13 @@
-"""The Sounds tab's Live controls, folded in under the pads (ui/sounds/livedock.py)."""
+"""The Sounds tab's Live controls, folded in under the pads (features/sounds/livedock.py)."""
 import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton
 
 from soundboard import i18n
-from soundboard.ui.sounds import presettile
-from soundboard.ui.sounds.presettile import PresetTile
-from soundboard.ui.voice import art
+from soundboard.features.effects import presettile
+from soundboard.features.effects.presettile import PresetTile
+from soundboard.ui.kit import art
 from test_mainwindow import window  # noqa: F401
 
 
@@ -144,8 +144,8 @@ def test_every_preset_has_its_picture():
 
 
 def test_edit_sound_keeps_plain_preset_buttons(qapp):
-    from soundboard.ui.sounds.soundpanel import SoundPanel
-    from soundboard.ui.sounds.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
+    from soundboard.features.effects.soundpanel import SoundPanel
+    from soundboard.features.effects.speedpitch import PITCH, SPEED, VOLUME, VOLUME_QUICK
     p = SoundPanel(SPEED, PITCH, VOLUME, VOLUME_QUICK)
     assert all(type(b) is QPushButton for b in p.presets.values())
 
@@ -186,7 +186,7 @@ def test_open_it_floats_over_the_pads_and_moves_nothing(window):  # noqa: F811
     """Open, the Live controls are a panel over the pads, no wider than PANEL_W, right
     above the player card that holds their header: the pads keep their place and size."""
     from PySide6.QtCore import QPoint
-    from soundboard.ui.sounds.livedock import PANEL_W
+    from soundboard.features.sounds.livedock import PANEL_W
     dock = shown(window, 1280)
     pads = window._pad_scroll
     before = pads.geometry()
@@ -337,7 +337,7 @@ def test_now_playing_pill_beside_then_under(window, monkeypatch):  # noqa: F811
     (PILL_PAD round them, words TEXT_PAD in); in a window too narrow for its chips
     on one line beside it, it goes under it. Both pills PILL_GAP apart and above
     the rest of the card."""
-    from soundboard.ui.sounds.livedock import HEAD_H, PILL_GAP, PILL_PAD, TEXT_PAD
+    from soundboard.features.sounds.livedock import HEAD_H, PILL_GAP, PILL_PAD, TEXT_PAD
     w = window
     playing = {"s0": (0.5, False), "s1": (0.2, False)}
     monkeypatch.setattr(w.engine, "playing", lambda *a, **k: dict(playing))
@@ -382,7 +382,7 @@ def test_long_name_stays_on_now_playings_line(window, monkeypatch):  # noqa: F81
     "Now playing", at every width. It was cut without counting the pill's padding, so it
     came out a little too long and dropped to a second line, in a pill taller than the
     Live controls one beside it."""
-    from soundboard.ui.sounds.livedock import HEAD_H
+    from soundboard.features.sounds.livedock import HEAD_H
     w = window
     w._meta["s0"].name = "A song with a really long name (official audio) " * 4
     playing = {"s0": (0.5, False)}

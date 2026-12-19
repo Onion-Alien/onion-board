@@ -1,4 +1,4 @@
-"""Lite mode (ui/settings/lite.py): the setting, and that each thing it turns off really stops."""
+"""Lite mode (ui/kit/lite.py): the setting, and that each thing it turns off really stops."""
 import pytest
 
 from PySide6.QtCore import QAbstractAnimation
@@ -7,8 +7,8 @@ from conftest import said, unsay
 from soundboard.ui.kit import appstate
 from soundboard.sounds import library
 from soundboard.ui.kit import theme
-from soundboard.ui.settings.settings import SettingsDialog
-from soundboard.ui.settings import lite
+from soundboard.features.settings.settings import SettingsDialog
+from soundboard.ui.kit import lite
 from soundboard.ui.kit import toast
 from test_bunnywidget import _Clock
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
@@ -202,7 +202,7 @@ def test_the_theme_cover_does_not_fade(qapp):
 
 
 def test_overlay_shows_and_goes_at_once(qapp):
-    from soundboard.ui.sounds import overlaywindow
+    from soundboard.features.sounds import overlaywindow
     from types import SimpleNamespace
     win = overlaywindow.OverlayWindow(SimpleNamespace(s=SimpleNamespace(scale=100)))
     lite.set_on(True)

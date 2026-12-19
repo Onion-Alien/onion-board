@@ -214,7 +214,7 @@ def test_rvc_voices_get_sounds_only_cards_in_the_section(qapp, app_dir, tmp_path
 def test_the_rvc_import_dialog_says_sounds_only_and_what_it_downloads(qapp, tmp_path):
     from PySide6.QtWidgets import QLabel, QWidget
 
-    from soundboard.ui.voice.aivoiceimport import ImportDialog
+    from soundboard.features.voice.aivoiceimport import ImportDialog
     w = QWidget()
     d = ImportDialog(imp.inspect(pth(tmp_path)), False, w, rvc_first=True)
     try:
@@ -229,7 +229,7 @@ def test_the_rvc_import_dialog_says_sounds_only_and_what_it_downloads(qapp, tmp_
 
 
 def test_a_whole_rvc_import_from_the_card(qapp, app_dir, tmp_path, monkeypatch):
-    from soundboard.ui.voice import aivoiceimport as ui
+    from soundboard.features.voice import aivoiceimport as ui
     from tests.test_voice_import import _panel
     p = _panel(tmp_path)
     conv = _converter(tmp_path / "f")
@@ -254,8 +254,8 @@ def test_a_whole_rvc_import_from_the_card(qapp, app_dir, tmp_path, monkeypatch):
 
 def test_rvc_voices_join_the_sound_voice_picker_once_the_converter_can_say_them(
         app_dir, tmp_path, monkeypatch):
-    from soundboard.ui.sounds.voicepicker import Catalog
-    from soundboard.ui.voice.aivoiceimport import add_rvc_to_catalog
+    from soundboard.features.sounds.voicepicker import Catalog
+    from soundboard.features.voice.aivoiceimport import add_rvc_to_catalog
     vid = "rvc-0123456789ab"
     (imp.models_dir() / vid).mkdir(parents=True)
     rvcvoices.Store().add([rvcvoices.clean({"id": vid, "name": "Robin"})])
