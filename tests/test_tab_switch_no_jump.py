@@ -78,6 +78,22 @@ def test_a_board_without_subcategories_shows_no_chip_row(window):
         assert w.catctl._sub_row.isHidden()
 
 
+def _frame(w, page):
+    """What the page shows now, and where Bun is on it. He moves and talks all the time
+    on an empty tab, so his own box is blanked out: only where it sits counts."""
+    from PySide6.QtCore import QRect, Qt
+    from PySide6.QtGui import QPainter
+    shot = page.grab()
+    bun = w.grid.bun
+    if not bun.isVisibleTo(page):
+        return shot.toImage(), None
+    box = QRect(bun.mapTo(page, QPoint(0, 0)), bun.size())
+    p = QPainter(shot)
+    p.fillRect(box, Qt.GlobalColor.black)
+    p.end()
+    return shot.toImage(), box
+
+
 @pytest.mark.parametrize("width", [1100, 640])
 def test_the_first_frame_after_a_click_is_the_finished_one(window, width):
     """A real click on each tab: what the next paint shows (no event loop pass yet)
@@ -96,8 +112,8 @@ def test_the_first_frame_after_a_click_is_the_finished_one(window, width):
         i = w.cfg.categories.index(name) + 1 if name else 0
         QTest.mouseClick(tabs, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
                          tabs.tabRect(i).center())
-        first = page.grab().toImage()
+        first = _frame(w, page)
         for _ in range(4):
             QApplication.processEvents()
-        assert first == page.grab().toImage(), \
+        assert first == _frame(w, page), \
             f"{name or 'All'}: the first frame was not the finished one"

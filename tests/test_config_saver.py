@@ -196,10 +196,14 @@ def test_saving_retries_transient_temp_file_permission_error(app_dir, monkeypatc
     from soundboard.sounds import saving
 
     real_mkstemp = saving.tempfile.mkstemp
+    home = library.CONFIG_PATH.parent
     tries = 0
 
     def flaky_mkstemp(*args, **kw):
         nonlocal tries
+        # (only this save's config.json: a thread left from another test may write too)
+        if kw["prefix"] != "config.json." or kw["dir"] != home:
+            return real_mkstemp(*args, **kw)
         tries += 1
         if tries < 3:
             raise PermissionError("locked by scanner")
