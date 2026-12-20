@@ -52,7 +52,7 @@ CONFIG_PATH = APP_DIR / "config.json"
 # where install-vbcable.ps1 lives: packaging/installer/ in a source checkout, or the frozen
 # app's _internal folder (PyInstaller's _MEIPASS; build.ps1 bundles it at its root)
 RESOURCE_DIR = (Path(sys._MEIPASS) if hasattr(sys, "_MEIPASS")   # pyright: ignore[reportAttributeAccessIssue]
-                else Path(__file__).resolve().parents[2] / "installer")
+                else Path(__file__).resolve().parents[2] / "packaging" / "installer")
 
 
 def readable_file(p: Path) -> bool:

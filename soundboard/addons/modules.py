@@ -103,8 +103,14 @@ def app_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def shipped_dir() -> Path:
+    """The add-ons that ship with the app: `modules` beside the exe in a build (build.ps1 copies
+    them there), the repository's `addons` folder in a source checkout."""
+    return app_root() / ("modules" if getattr(sys, "frozen", False) else "addons")
+
+
 def search_dirs() -> list[Path]:
-    return [library.APP_DIR / "modules", app_root() / "modules"]
+    return [library.APP_DIR / "modules", shipped_dir()]
 
 
 @dataclass
@@ -810,7 +816,7 @@ def prune_leftovers(app_dir: Path | None = None, loaded=None,
         loaded = [f for m in list(sys.modules.values())
                   if isinstance(f := getattr(m, "__file__", None), str)]
     in_use = {info.path.resolve() for info in discover([app_dir / "modules",
-                                                        app_root() / "modules"])}
+                                                        shipped_dir()])}
     loaded = [Path(f).resolve() for f in loaded]
 
     def protected(d: Path) -> bool:
