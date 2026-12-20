@@ -18,8 +18,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.control.api import remote
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.layout.steps import finish, run_for
-from soundboard.ui.window.taboff import TabLoading
-from soundboard.ui.window.tabs.tabcontrol import LAZY_WAIT_MS, MIN_LOADING_S, STEP_S
+from soundboard.ui.window.taboff import LAZY_WAIT_MS, MIN_LOADING_S, STEP_S, TabLoading
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog as _free_dialog, rehome_crash_reports
 from soundboard.features.setup.cardhome import give_back
 from soundboard.ui.kit import lite

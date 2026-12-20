@@ -203,7 +203,7 @@ def test_switched_off_lazy_tab_is_the_off_stand_in(window):  # noqa: F811
 def test_circle_shows_a_moment_even_when_the_tab_is_quick(window):  # noqa: F811
     """A tab made in a few ms still shows its circle for MIN_LOADING_S: it was up for
     a frame or none, and the tab seemed to come on with no loading screen at all."""
-    from soundboard.ui.window.tabs.tabcontrol import MIN_LOADING_S
+    from soundboard.ui.window.taboff import MIN_LOADING_S
     w = window
     w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "store"])
     w.tabctl._swap_tab("store")

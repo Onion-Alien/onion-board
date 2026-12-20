@@ -29,6 +29,7 @@ from soundboard.ui.kit.layout.steps import WAITING, finish_making, run_for
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
 from soundboard.ui.kit.controls.hotkeypick import HotkeyDialog, pretty_key
 from soundboard.ui.window import taboff
+from soundboard.ui.window.taboff import LAZY_WAIT_MS, MIN_LOADING_S, STEP_S
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.window.tabs.livedot import set_tab_live
 from soundboard.ui.rail.tabinfo import TAB_INDEX, TAB_KEYS, TABS
@@ -46,19 +47,10 @@ log = logging.getLogger(__name__)
 # a board that never opens them never pays for them. Voice actions can also load the panel
 # from another tab. Triggers stays ready so Onion Watch can run in the background.
 LAZY = ("radio", "apps", "store", "pocket", "voice")
-# A tab's first open begins it once its circle is drawn; this long at most if no frame
-# comes (a hidden window)
-LAZY_WAIT_MS = 200
-# A tab's first open makes it a piece at a time, about this long a frame, so the circle
-# keeps turning and the window keeps answering. In one go, Radio held the window for
-# half a second on a fast PC and over 4 s on a busy one.
-STEP_S = 0.012
 # ...and when it's waiting on something (Radio's stations and map), it looks again this
 # often, at most this long: then it comes on as it is (its own "finding stations" shows)
 WAIT_MS = 16
 READY_MAX_S = 10.0
-# The circle shows at least this long, so a tab made in a moment doesn't flash it
-MIN_LOADING_S = 0.4
 # Release RAM puts these back to their circle when they're built but out of sight and
 # idle (drop_idle_tabs): ~10-30 MB each that nothing else gives back. Made again, the
 # way they were first made, when next opened.
