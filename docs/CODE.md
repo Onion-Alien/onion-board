@@ -727,37 +727,40 @@ problem reports can identify each source file without including its parent path.
 
 ### Mascot
 
+Sorted by what the file does: `draw/` is Bun's picture and its parts, `alive/` the animated widget, his acts beside titles and Bun mode, `skits/` his idle skits, `games/` his games and their sounds, `pictures/` his pictures for single places in the app, `brand/` the logos and the start-up splash.
+
 | file | what it does |
 |---|---|
-| `soundboard/ui/bun/alive/bunnywidget.py` | Bun animated: bobs, blinks, talks along with your mic and throws music notes |
-| `soundboard/ui/bun/alive/bunbits.py` | the animated Bun's timings, colours and small parts: blinks, springs, dancing to hits, the floating notes and the dust, junk and sparks round him (`bunnywidget` re-exports them) |
-| `soundboard/ui/bun/alive/bunbuild.py` | part of `BunnyWidget`: the building act (`build()`, `stop_building()`) and the dust, junk and sparks it throws |
-| `soundboard/ui/bun/alive/bundance.py` | part of `BunnyWidget`: dancing to what's playing and the springy layer over his pose |
-| `soundboard/ui/bun/alive/bunpaint.py` | part of `BunnyWidget`: painting his kept picture, the speaker and gadget he builds, the flying bits, his bubble, dust and scuffle |
-| `soundboard/ui/bun/brand/onionalien.py` | the Onion Alien, the author's mascot, drawn in code like Bun and Hoot: he says the note on Settings > About in a speech bubble, typed out a letter at a time |
-| `soundboard/ui/bun/alive/bunmode.py` | Bun mode: the mini player as a floating Bun over everything, showing what the app is doing |
-| `soundboard/ui/bun/pictures/notebun.py` | Bun the note-taker: Send feedback's picture by its heading, a notebook in his paws, scribbling as picks are ticked and words typed, then a bow and a heart on Send; his box fitted to how he looks in the theme |
-| `soundboard/ui/bun/pictures/pilotbun.py` | Pilot Bun: the Languages card's install picture, Bun flying a little 3D plane low over a lit, turning 3D Earth (numpy per pixel; the plane depth-buffered; rests after a while; still in lite mode) |
-| `soundboard/ui/bun/pictures/scribebun.py` | Bun the scribe: the download banner's picture for a sound with no thumbnail, writing a well-known piece as sheet music on a scroll as the download comes in |
-| `soundboard/ui/bun/games/bunpong.py` | the Easter egg: poke Bun enough and he challenges you to a game picked at random; the dialog the games play in (its sounds: `pongsounds.py`) |
-| `soundboard/ui/bun/games/bunpongbase.py` | what Bun's games share: the court's colours and timings, sparks and speech bubbles, and `Game`, the base every game builds on (`bunpong` re-exports it) |
-| `soundboard/ui/bun/games/bunpongcourt.py` | Pong itself (`Court`): serving, Bun's paddle guessing where the ball goes, your paddle, hits and rallies (`bunpong` re-exports it) |
-| `soundboard/ui/bun/games/bungames.py` | Bun's other Easter egg games: dodgeball, home run, whack-a-Bun |
-| `soundboard/ui/bun/brand/splash.py` | the start-up splash: Bun's act, the name and chasing dots mid-screen while a cold start loads |
-| `soundboard/ui/bun/brand/splashacts.py` | Bun's start-up acts (one picked at random each launch), rare Buns, the season's hat, his goodbye wave |
-| `soundboard/ui/bun/brand/logowidget.py` | the header logo animated: a breathing glow and sheen, flaring with embers while sounds play |
 | `soundboard/ui/bun/draw/bunny.py` | Bun the mascot, drawn in code (setup guide and installer art) |
 | `soundboard/ui/bun/draw/bunpalette.py` | Bun's colours and the spots on his 100 x 120 canvas (`bunny` re-exports them) |
 | `soundboard/ui/bun/draw/bunshapes.py` | the small painting helpers Bun is drawn with: ellipses, glows, shading, strokes, arcs, his paw pads |
 | `soundboard/ui/bun/draw/bunprops.py` | what Bun holds and wears on top: his props, the nightcap, the music notes, stars and sparkles |
 | `soundboard/ui/bun/draw/bunposes.py` | Bun's still pop-up poses (`POSES`): a prop in his paws plus a face, shown by `ModalFrame(mascot="bun:<pose>")` |
-| `soundboard/ui/bun/skits/bunskits.py` | Bun's idle skits, one per theme outfit (Blood Moon's cheese moon, Retro 98's "deal with it" shades, ...) and juggling for the rest: functions of time that pose him and queue drawings, played by `BunnyWidget` now and then while he's idle |
+| `soundboard/ui/bun/draw/bunsymbols.py` | what flies out of Bun's headphones besides notes, by theme (every theme its own: Bubblegum's hearts, Vampire's bats and blood drops, Toxic's radiation signs, ...) and how each is drawn |
+| `soundboard/ui/bun/draw/bunbubble.py` | Bun's speech bubble, the same wherever he talks (his widget, the games, Bun mode): beside his face, its tail pointing at his mouth |
+| `soundboard/ui/bun/alive/bunnywidget.py` | Bun animated: bobs, blinks, talks along with your mic and throws music notes |
+| `soundboard/ui/bun/alive/bunbits.py` | the animated Bun's timings, colours and small parts: blinks, springs, dancing to hits, the floating notes and the dust, junk and sparks round him (`bunnywidget` re-exports them) |
+| `soundboard/ui/bun/alive/bunbuild.py` | part of `BunnyWidget`: the building act (`build()`, `stop_building()`) and the dust, junk and sparks it throws |
+| `soundboard/ui/bun/alive/bundance.py` | part of `BunnyWidget`: dancing to what's playing and the springy layer over his pose |
+| `soundboard/ui/bun/alive/bunpaint.py` | part of `BunnyWidget`: painting his kept picture, the speaker and gadget he builds, the flying bits, his bubble, dust and scuffle |
+| `soundboard/ui/bun/alive/bunmode.py` | Bun mode: the mini player as a floating Bun over everything, showing what the app is doing |
 | `soundboard/ui/bun/alive/bunacts.py` | Bun at work beside a window's title (`ActBunny`, an act on a loop and one-offs): snipping a waveform in Edit sound, the mic and a REC light in Record a sound, a bin in Recently deleted, a parcel in Free sound packs, a present in What's new |
+| `soundboard/ui/bun/skits/bunskits.py` | Bun's idle skits, one per theme outfit (Blood Moon's cheese moon, Retro 98's "deal with it" shades, ...) and juggling for the rest: functions of time that pose him and queue drawings, played by `BunnyWidget` now and then while he's idle |
 | `soundboard/ui/bun/skits/bunskitkit.py` | what Bun's skits are made of: the `Kit` a skit fills in for a frame, the timing curves and the small drawings they share (`bunskits` re-exports them) |
 | `soundboard/ui/bun/skits/bunskitsprops.py` | the theme skits from Blood Moon to Toxic: the cheese moon, the shades, the propeller, the frog's fly, ... the Geiger counter |
 | `soundboard/ui/bun/skits/bunskitsmoves.py` | the theme skits from Forest to Flashbang: the falling leaf, coffee, the coconut, ... the laptop and the flashbang |
-| `soundboard/ui/bun/draw/bunsymbols.py` | what flies out of Bun's headphones besides notes, by theme (every theme its own: Bubblegum's hearts, Vampire's bats and blood drops, Toxic's radiation signs, ...) and how each is drawn |
-| `soundboard/ui/bun/draw/bunbubble.py` | Bun's speech bubble, the same wherever he talks (his widget, the games, Bun mode): beside his face, its tail pointing at his mouth |
+| `soundboard/ui/bun/games/bunpong.py` | the Easter egg: poke Bun enough and he challenges you to a game picked at random; the dialog the games play in (its sounds: `pongsounds.py`) |
+| `soundboard/ui/bun/games/bunpongbase.py` | what Bun's games share: the court's colours and timings, sparks and speech bubbles, and `Game`, the base every game builds on (`bunpong` re-exports it) |
+| `soundboard/ui/bun/games/bunpongcourt.py` | Pong itself (`Court`): serving, Bun's paddle guessing where the ball goes, your paddle, hits and rallies (`bunpong` re-exports it) |
+| `soundboard/ui/bun/games/bungames.py` | Bun's other Easter egg games: dodgeball, home run, whack-a-Bun |
+| `soundboard/ui/bun/games/pongsounds.py` | the Pong game's sounds, made in code: hits that climb a scale through a rally, chimes, cheers; a style of sound per theme |
+| `soundboard/ui/bun/pictures/notebun.py` | Bun the note-taker: Send feedback's picture by its heading, a notebook in his paws, scribbling as picks are ticked and words typed, then a bow and a heart on Send; his box fitted to how he looks in the theme |
+| `soundboard/ui/bun/pictures/pilotbun.py` | Pilot Bun: the Languages card's install picture, Bun flying a little 3D plane low over a lit, turning 3D Earth (numpy per pixel; the plane depth-buffered; rests after a while; still in lite mode) |
+| `soundboard/ui/bun/pictures/scribebun.py` | Bun the scribe: the download banner's picture for a sound with no thumbnail, writing a well-known piece as sheet music on a scroll as the download comes in |
+| `soundboard/ui/bun/brand/onionalien.py` | the Onion Alien, the author's mascot, drawn in code like Bun and Hoot: he says the note on Settings > About in a speech bubble, typed out a letter at a time |
+| `soundboard/ui/bun/brand/splash.py` | the start-up splash: Bun's act, the name and chasing dots mid-screen while a cold start loads |
+| `soundboard/ui/bun/brand/splashacts.py` | Bun's start-up acts (one picked at random each launch), rare Buns, the season's hat, his goodbye wave |
+| `soundboard/ui/bun/brand/logowidget.py` | the header logo animated: a breathing glow and sheen, flaring with embers while sounds play |
 
 ### Audio engine
 
@@ -839,50 +842,55 @@ problem reports can identify each source file without including its parent path.
 
 ### Speech and training
 
+Sorted by what the file does: `voices/` is the computer voices, `realtime/` live speech and translation, `ai/` the AI voices.
+
 | file | what it does |
 |---|---|
-| `soundboard/speech/` | Windows text-to-speech (`tts.py`), custom voices — local TTS servers, TTS programs, Piper packs (`customvoices.py`), the live voice-to-speech client (`live.py`, `service.py`, `protocol.py`) translation model downloads (`translation.py`), the Piper and Kokoro voices to download from this project's `piper-voices` and `kokoro-voices` releases (`voicecatalog.py`, built by `scripts/buildtools/make_piper_voices.py` and `make_kokoro_voices.py`), which language you speak and the speech model that hears it (`spoken.py`) and one-click Windows voice installs (`winvoices.py`) |
+| `soundboard/speech/voices/` | Windows text-to-speech (`tts.py`), custom voices — local TTS servers, TTS programs, Piper packs (`customvoices.py`), the Piper language voices (`piper.py`), the Piper and Kokoro voices to download from this project's `piper-voices` and `kokoro-voices` releases (`voicecatalog.py`, built by `scripts/buildtools/make_piper_voices.py` and `make_kokoro_voices.py`) and one-click Windows voice installs (`winvoices.py`) |
+| `soundboard/speech/voices/pocketttsvoices.py` | clip voices: making one from a clip (read, made 24 kHz mono, turned into a voice by the add-on's engine; the clip isn't kept), listing and removing them (`%APPDATA%\OnionBoard\voices\pocket-tts\`), and `ClipReader`, the pipe to the add-on's `engine.py` (`VoiceSet` reads lines with it, ids `pockettts:<name>`) |
+| `soundboard/speech/realtime/` | the live voice-to-speech client (`live.py`, `service.py`, `protocol.py`), translation model downloads (`translation.py`), and which language you speak and the speech model that hears it (`spoken.py`) |
 | `soundboard/speech/ai/aivoice.py` | AI voices in the mic chain: `VoiceSource` (`VoiceChain.source`: talk gate with pre-roll, jitter buffer, the backup voice if the helper stalls) and `AiVoiceController` (starts the helper: a `ServiceHost` with audio coming back) |
 | `soundboard/speech/ai/soundvoice.py` | a sound said in an AI voice: runs the clip once through the AI voices helper (off the UI thread) and lines it back up |
 | `soundboard/speech/ai/clipvoices.py` | Voice from a clip: your clips (one voice each, kept only with the "I own this voice or have permission" tick, never leaving the PC) and a sound said in one of them through the `clip-voices` helper, a hidden process per sound. `soundvoice.render` sends `clip:` voices here |
-| `soundboard/speech/voices/pocketttsvoices.py` | clip voices: making one from a clip (read, made 24 kHz mono, turned into a voice by the add-on's engine; the clip isn't kept), listing and removing them (`%APPDATA%\OnionBoard\voices\pocket-tts\`), and `ClipReader`, the pipe to the add-on's `engine.py` (`VoiceSet` reads lines with it, ids `pockettts:<name>`) |
 | `soundboard/speech/ai/voicetrainer.py` | My trained voices without the UI: the PC's NVIDIA card (`nvidia-smi`), cleaning a clip down to its speech, a voice being trained (`Job`, `%APPDATA%\OnionBoard\voice-training\<id>\`), running the add-on's `train.py` at below-normal priority (`Run`), and adding the finished voice to your imported voices (`aivoiceimport`: its model made by the AI voices add-on's `tools/import_model.py`) |
 | `soundboard/speech/ai/aivoicelist.py` | the AI voices to pick from: the built-in list (same as the add-on's `voices.json`), writing it and your own voices into the installed add-on (`sync`, so old downloads get new voices), and your own voices' file and bin (`%APPDATA%\OnionBoard\ai-voices.json`) |
 | `soundboard/speech/ai/aivoiceimport.py` | Import a model, without the UI: checks a dropped file (`inspect`), runs the voice-import add-on hidden at low priority to convert a beatrice-trainer checkpoint (`run_import`, one voice per speaker, then the helper's self-test), and the imported voices' list and models (`%APPDATA%\OnionBoard\ai-voice-imports.json`, `ai-voice-models\imp-…`; delete with Undo) |
 | `soundboard/speech/ai/rvcvoices.py` | Imported RVC voices, for sounds only: the first-time setup (`setup`: pip, then `convert.py --download-rvc`), `run_import` (`convert.py --rvc`, then `rvc.py --self-test`), their own list (`rvc-voices.json`, ids `rvc-…`, models in `ai-voice-models\rvc-…`) and `render` (a sound said with `rvc.py --say`, used by `soundvoice`) |
 | `soundboard/speech/ai/aipreview.py` | *Hear it*: a Windows voice says a line, the add-on's converter turns it into the voice offline (its own Python, `-c`), kept for the run |
+| `soundboard/speech/ai/resample.py` | a streaming resampler for the AI voice with a steady output and almost no delay (soxr's good-quality streams hand theirs out in ~30 ms lumps) |
 
 ### Sound library
 
+The shared sound library, not the Sounds tab (that is `features/sounds/`). Sorted by what the file does: `decode/` reads and decodes audio, `soundfiles/` is the library's own files and what is recorded in them, `storage/` is the cache and the room on disk, `clips/` the clip editor's buffer and the saved clips, `boards/` categories, packs and pad pictures and videos. `library`, `paths`, `config`, `saving` and `linkids` stay at the top: they are imported all over the app.
+
 | file | what it does |
 |---|---|
-| `soundboard/sounds/storage/relocate.py` | Settings > Storage > Sounds folder > Move to another folder…: which folders the library may move to, and the switch-over in one step (`library-folder.txt` names the folder, the sounds name their new files, the settings are saved); a failed save changes nothing |
-| `soundboard/sounds/storage/movejobs.py` | moving the sounds' files on a thread, one job at a time: to another folder (renamed on the same drive, copied then switched over and tidied on another) or into the folders the Sounds folder choices give; every job is written down first in `move-jobs.json`, so one the app was closed in carries on, and each can be cancelled or undone |
-| `soundboard/sounds/storage/shrink.py` | Shrink sounds I already have: finds the library's own files that the picked Sound quality would save clearly smaller (and the room that frees), re-saves them on a background thread with progress and Cancel, checks each new file plays whole before swapping it in, and sends the old one to the Recycle Bin; at the picked Sound quality, or another MP3 quality given (the full pop-up's small MP3) |
-| `soundboard/sounds/storage/space.py` | the sound library's space limit (`Config.library_cap_gb`: 1 to 50 GB or none, the default), how much room the library's own files take, and the smallest limit a size fits in |
-| `soundboard/sounds/soundfiles/sourceinfo.py` | where a sound added from a web link came from: link, channel, upload date, length and views picked from the download's own yt-dlp reply, kept as `SoundMeta.source` and in the tags of its audio file (versions before this one wrote a text file next to it, which still moves and goes with the sound) |
-| `soundboard/sounds/soundfiles/origintag.py` | that info inside the sound file itself: reads, writes and removes one tag in MP3, FLAC, OGG, Opus, WAV and AIFF, leaving the audio and every other tag as they are (a new file swapped in, never an edit in place); also gives MP3, WAV and AIFF a cover picture (a download's thumbnail); a file it doesn't know is left alone |
-| `soundboard/sounds/boards/catswitch.py` | Switch category when a program is in front: `Switcher.poll()` (one foreground lookup a second, only while a rule exists; back to the old category when the program closes) |
-| `soundboard/sounds/boards/packs.py` | free sound packs: the list (`packs/catalog.json` in this repo, with a built-in copy for offline) of ready-made boards in the backup format, added in one click; each pack's preview zip (`samples`); links packs, fetched from Myinstants into a pack zip on Add (`download_links`) |
-| `soundboard/sounds/boards/thumbs.py` | pad pictures: a link's video thumbnail, a file's cover art / first frame (ffmpeg), or a picture you pick or drop on a pad, scaled into `%APPDATA%\OnionBoard\thumbs` |
-| `soundboard/sounds/boards/videos.py` | which pads came from a video (an imported video file, or a link added with *Also save the video*), in `videos.json` beside the config; `features/sounds/videowindow.py` is the player's **Video** window, muted and kept in step with the pad's sound |
-| `soundboard/ui/bun/games/pongsounds.py` | the Pong game's sounds, made in code: hits that climb a scale through a rally, chimes, cheers; a style of sound per theme |
-| `soundboard/sounds/clips/clipshelf.py` | saved clip FLACs and their `index.json` in `%APPDATA%\OnionBoard\clips` (Recordings: `voice-clips`); creation and last-use times, 48-bar waveform `peaks` (drawn on save, `fill_peaks` for older clips), seven-day retention, bulk deletion and restoration; cleanup files go after Undo expires, manual deletions on the next start |
-| `soundboard/sounds/clips/clipedit.py` | the clip editor without the window: `LiveBuffer` (the last minute and its waveform, filled on the capture thread) and `Take` (cut, paste, fades, gain, reverse, with undo capped by memory) |
 | `soundboard/sounds/library.py` | the sound library's names in one place (`library.Config`, `library.load_sound`, ...): the code is in the modules below; setting a name here (a test's temporary folder) sets it where that code reads it |
 | `soundboard/sounds/paths.py` | where the library keeps its files: `APP_DIR` (`%APPDATA%\OnionBoard`) and the sounds, cache, pad pictures and `config.json` in it, read as `paths.X` when used so they can be pointed elsewhere; the sounds folder is the one `library-folder.txt` names when one was picked |
 | `soundboard/sounds/config.py` | the settings (`Config`) and each sound's (`SoundMeta`): defaults, what a saved value may be (`clean_setting`), loading `config.json` (backups, salvage, older and newer versions, the move from `%APPDATA%\Soundboard`) |
 | `soundboard/sounds/saving.py` | writing `config.json` atomically with rotated backups and the `privacy.json` copy, on a background thread (`Saver`) so a slow disk never freezes the window |
 | `soundboard/sounds/linkids.py` | Playback IDs for playing and previewing links |
-| `soundboard/sounds/boards/tags.py` | sound categories and their *Category / Sub* subcategories: cleaning typed names, matching the board's spelling, which sounds a Sounds tab view shows |
 | `soundboard/sounds/decode/levels.py` | int16 / float32 audio, loudness levelling (`level_gain`), waveform peaks, trimming the silence off a recording |
-| `soundboard/sounds/storage/cachefiles.py` | the int16 decoded-audio cache (plus each sound's rendered effects version, `render_cached`), and pruning what no sound uses |
-| `soundboard/sounds/storage/cachelimit.py` | which sounds count as long (30 s and up), the 2 GB cap on long sounds' renders, the least lately used to drop, the cache's size |
 | `soundboard/sounds/decode/stream.py` | long sounds played straight from their own files (`open_stream`, `Streamed`): one decoder thread fills a few seconds around where each plays, a second at a time, the audio thread reads without waiting (silence for a second not decoded yet), a press decodes the first second; trim, joined splices, tape speed, EQ and boost are made as it decodes, matching `soundfx.render`. `Streamed` reads like an array for everything else (a slice is a lazy window) |
 | `soundboard/sounds/decode/sfread.py` | `SoundReader`: a sound file read in pieces, or from a seek, exactly as one read of it gives (soundfile's own seeks left silent holes in MP3s); use it, not `sf.SoundFile`, to read a sound in pieces |
 | `soundboard/sounds/decode/decoding.py` | decoding (bounded to 2 h; sounds over a minute read a second at a time), loading a sound as it plays (`load_sound`: a long one as a stream from its file, the rest from the cache), and writing the library's own copies (MP3 or FLAC); a long import is measured as it's read and leaves only its waveform in the cache |
-| `soundboard/sounds/clips/combine.py` | several sounds joined into one new sound, each with its own effects, trim, volume and fades |
+| `soundboard/sounds/soundfiles/sourceinfo.py` | where a sound added from a web link came from: link, channel, upload date, length and views picked from the download's own yt-dlp reply, kept as `SoundMeta.source` and in the tags of its audio file (versions before this one wrote a text file next to it, which still moves and goes with the sound) |
+| `soundboard/sounds/soundfiles/origintag.py` | that info inside the sound file itself: reads, writes and removes one tag in MP3, FLAC, OGG, Opus, WAV and AIFF, leaving the audio and every other tag as they are (a new file swapped in, never an edit in place); also gives MP3, WAV and AIFF a cover picture (a download's thumbnail); a file it doesn't know is left alone |
 | `soundboard/sounds/soundfiles/files.py` | the sound files in the library's folders: names, imports and clips, duplicating, deleting (to the Recycle Bin) and tidying files from older versions |
+| `soundboard/sounds/storage/relocate.py` | Settings > Storage > Sounds folder > Move to another folder…: which folders the library may move to, and the switch-over in one step (`library-folder.txt` names the folder, the sounds name their new files, the settings are saved); a failed save changes nothing |
+| `soundboard/sounds/storage/movejobs.py` | moving the sounds' files on a thread, one job at a time: to another folder (renamed on the same drive, copied then switched over and tidied on another) or into the folders the Sounds folder choices give; every job is written down first in `move-jobs.json`, so one the app was closed in carries on, and each can be cancelled or undone |
+| `soundboard/sounds/storage/shrink.py` | Shrink sounds I already have: finds the library's own files that the picked Sound quality would save clearly smaller (and the room that frees), re-saves them on a background thread with progress and Cancel, checks each new file plays whole before swapping it in, and sends the old one to the Recycle Bin; at the picked Sound quality, or another MP3 quality given (the full pop-up's small MP3) |
+| `soundboard/sounds/storage/space.py` | the sound library's space limit (`Config.library_cap_gb`: 1 to 50 GB or none, the default), how much room the library's own files take, and the smallest limit a size fits in |
+| `soundboard/sounds/storage/cachefiles.py` | the int16 decoded-audio cache (plus each sound's rendered effects version, `render_cached`), and pruning what no sound uses |
+| `soundboard/sounds/storage/cachelimit.py` | which sounds count as long (30 s and up), the 2 GB cap on long sounds' renders, the least lately used to drop, the cache's size |
+| `soundboard/sounds/clips/clipshelf.py` | saved clip FLACs and their `index.json` in `%APPDATA%\OnionBoard\clips` (Recordings: `voice-clips`); creation and last-use times, 48-bar waveform `peaks` (drawn on save, `fill_peaks` for older clips), seven-day retention, bulk deletion and restoration; cleanup files go after Undo expires, manual deletions on the next start |
+| `soundboard/sounds/clips/clipedit.py` | the clip editor without the window: `LiveBuffer` (the last minute and its waveform, filled on the capture thread) and `Take` (cut, paste, fades, gain, reverse, with undo capped by memory) |
+| `soundboard/sounds/clips/combine.py` | several sounds joined into one new sound, each with its own effects, trim, volume and fades |
+| `soundboard/sounds/boards/catswitch.py` | Switch category when a program is in front: `Switcher.poll()` (one foreground lookup a second, only while a rule exists; back to the old category when the program closes) |
+| `soundboard/sounds/boards/packs.py` | free sound packs: the list (`packs/catalog.json` in this repo, with a built-in copy for offline) of ready-made boards in the backup format, added in one click; each pack's preview zip (`samples`); links packs, fetched from Myinstants into a pack zip on Add (`download_links`) |
+| `soundboard/sounds/boards/thumbs.py` | pad pictures: a link's video thumbnail, a file's cover art / first frame (ffmpeg), or a picture you pick or drop on a pad, scaled into `%APPDATA%\OnionBoard\thumbs` |
+| `soundboard/sounds/boards/videos.py` | which pads came from a video (an imported video file, or a link added with *Also save the video*), in `videos.json` beside the config; `features/sounds/videowindow.py` is the player's **Video** window, muted and kept in step with the pad's sound |
+| `soundboard/sounds/boards/tags.py` | sound categories and their *Category / Sub* subcategories: cleaning typed names, matching the board's spelling, which sounds a Sounds tab view shows |
 
 ### Network services
 
@@ -916,6 +924,8 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/online/services/twitch.py` | Settings → Remote's *Connect Twitch*: signing in with Twitch's device code, refreshing the token, and the Helix calls (who signed in, channel point rewards, EventSub subscriptions, a chat reply); blocking, through `net` (feature `twitch`) |
 
 ### Hotkeys and remote control
+
+`api/` is the local control API and its streamer endpoints, `hotkeys/` the global hotkeys, MIDI pads and games run as admin.
 
 | file | what it does |
 |---|---|

@@ -6,6 +6,10 @@ lines in the files below.
 
 ## The files
 
+`soundboard/ui/bun/` is sorted by what a file does: `draw/` is his picture and its parts, `alive/` the
+animated widget, his acts beside window titles and Bun mode, `skits/` his idle skits, `games/` his games and
+their sounds, `pictures/` his pictures for single places in the app, `brand/` the logos and the start-up splash.
+
 | File | What it does |
 | --- | --- |
 | `soundboard/ui/bun/draw/bunny.py` | `draw_bunny(p, rect, prop, **pose)`: one still picture of Bun on a 100 x 120 canvas. Everything else calls this. Also `bunny_image` / `bunny_pixmap` for static pictures (with `ROOM_TOP` above him and `ROOM_SIDE` either side: an upright ear and a wide collar reach past his canvas). |
@@ -27,7 +31,7 @@ lines in the files below.
 ## Every place he shows up
 
 `BunnyWidget` in the setup guide (`features/setup/wizard/setupwizard.py`, a prop per page), the chat guides
-(`features/setup/guides/chatguide.py`, `features/setup/guides/streamguide.py`), Bun mode (`ui/bun/bunmode.py`, the window as a
+(`features/setup/guides/chatguide.py`, `features/setup/guides/streamguide.py`), Bun mode (`ui/bun/alive/bunmode.py`, the window as a
 floating Bun: `in_background=True` keeps him moving behind a game), the empty board (`ui/kit/padgrid.py`; `rest_after_s=30` like the Apps tab's: still after 30 s with nothing going on, until a sound, a drag or a click), the Apps tab
 (`features/apps/appspanel.py`, sad and begging; `rest_after_s=30`: still after 30 s with nothing playing, until a sound or a click), the Radio map (`features/radio/mapparts.py`), the YouTube search
 (`features/sounds/youtube/ytwaiting.py`), beside the titles of Edit sound, Record a sound, Recently deleted, Free sound packs and What's new (`bunacts.ActBunny`), left of the Live controls title (`features/effects/speedpitch.py` `DjBunny`: his
@@ -85,7 +89,7 @@ animation at once.
 
 ## Skits
 
-Now and then an idle `BunnyWidget` plays his theme's skit (`ui/bun/bunskits.py`) instead of a
+Now and then an idle `BunnyWidget` plays his theme's skit (`ui/bun/skits/bunskits.py`) instead of a
 fidget: everywhere he idles (the empty board, Bun mode, the YouTube search). A skit is a
 function of its time alone: it adds to his pose, hides the outfit pieces it moves and
 queues drawings behind him, with him (held things) or in front, on the canvas. No words
