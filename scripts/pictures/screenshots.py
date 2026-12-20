@@ -253,10 +253,11 @@ def main():
         print("saved", name)
 
     from soundboard import __version__
+    from soundboard.ui.kit import version
+    version.version_text = lambda: __version__   # as the installed app shows it (set before
+    # the window's modules, which take it by name, are imported)
     from soundboard.ui.window import mainwindow
     from soundboard.features.setup.wizard.setupwizard import SetupWizard
-
-    mainwindow.version_text = lambda: __version__   # as the installed app shows it
 
     w = mainwindow.MainWindow()
     w.soundctl._load_thread.join(15)
