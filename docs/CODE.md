@@ -390,6 +390,7 @@ problem reports can identify each source file without including its parent path.
 |---|---|
 | `soundboard/features/sounds/library/cachecontrol.py` | long sounds' renders in the cache (`MainWindow.cachectl`): a long sound a stream can't play (played backwards, an AI voice, ...) asleep until pressed, the least lately played renders packed away past `cachelimit.CAP_BYTES`, Release RAM |
 | `soundboard/features/sounds/library/categorycontrol.py` | categories in the main window (`MainWindow.catctl`): the category tabs and sub-category row, picking, adding, renaming, deleting and colouring them, a sound's categories, switching category while a chosen program is in front |
+| `soundboard/features/sounds/library/categorytabs.py` | the row of category tabs (the wheel moves it, a pad can be dropped on one) and the sub-category chips under it |
 | `soundboard/features/sounds/library/deleteall.py` | the two "are you sure?" steps of the All tab's Delete all sounds |
 | `soundboard/features/sounds/library/libraryfull.py` | the *Your library is full* pop-up: a sound just added (download, import, recording) took the library past its space limit; it's kept, and the pop-up offers a small MP3, linking to the PC's file instead, or a higher limit |
 | `soundboard/features/sounds/library/lockcontrol.py` | sounds whose own file is being written, replaced or moved (`MainWindow.lockctl`): none plays or opens in Edit sound until that's done, and its pad says *saving…* |

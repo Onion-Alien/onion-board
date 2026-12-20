@@ -9,15 +9,13 @@ from __future__ import annotations
 import html
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QCoreApplication, QEvent, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
+from PySide6.QtCore import QCoreApplication, QEvent, Qt, QTimer
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
     QMenu,
     QPushButton,
-    QTabBar,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -30,8 +28,7 @@ from soundboard.ui.kit.controls.hotkeypick import pretty_key
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.window.controller import Controller
-from soundboard.ui.kit.appearance import theme
-from soundboard.ui.kit.pad import PAD_MIME
+from soundboard.features.sounds.library.categorytabs import SnugTabBar, SubChip
 from soundboard.features.sounds.library.padbatch import count, fill_colour_menu
 from soundboard.ui.kit.panels.panel import Flow
 from soundboard.ui.kit.widgets import InlineNameBox
@@ -41,156 +38,6 @@ if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
 
 ALL = _("All")       # the category tab that shows every sound
-
-
-class SnugTabBar(QTabBar):
-    """A tab bar no wider than its tabs. Qt's minimum keeps room for the scroll
-    arrows even with one short tab, which left a wide gap before the "+" after it."""
-
-    def minimumSizeHint(self) -> QSize:
-        m = super().minimumSizeHint()
-        return QSize(min(m.width(), self.sizeHint().width()), m.height())
-
-    wheel_scrolls = True   # AppStyle's filter leaves the wheel to wheelEvent
-    _wheel = 0             # how far it turned since the last step (touchpads send crumbs)
-
-    def wheelEvent(self, e):
-        """The wheel does what the < > arrows do: up = back, down = forward. The
-        category showing stays. No arrows (every tab fits): the wheel isn't ours."""
-        arrows = {b.objectName(): b for b in self.findChildren(QToolButton)}
-        back, on = arrows.get("ScrollLeftButton"), arrows.get("ScrollRightButton")
-        if back is None or on is None or back.isHidden():
-            e.ignore()
-            return
-        e.accept()   # at either end too, or the page under it would start to move
-        turn = e.angleDelta()
-        d = turn.y() if abs(turn.y()) >= abs(turn.x()) else turn.x()
-        if d * self._wheel < 0:
-            self._wheel = 0   # turned round: what was left over doesn't count
-        self._wheel += d
-        steps = int(self._wheel / 120)
-        self._wheel -= steps * 120
-        for _i in range(abs(steps)):
-            (back if steps > 0 else on).click()   # does nothing at the end (disabled)
-
-    def childEvent(self, e):
-        # A dragged tab is drawn twice: by the bar where it's being dragged to, and by
-        # a picture of it Qt floats on top (a plain QWidget child). Our tabs have no
-        # background, so the picture didn't hide the bar's copy: the name showed doubled.
-        super().childEvent(e)
-        w = e.child()
-        if e.type() == QEvent.Type.ChildAdded and type(w) is QWidget:
-            w.installEventFilter(self)
-
-    def eventFilter(self, obj, e):
-        if e.type() == QEvent.Type.Paint and obj.parent() is self:
-            return True   # the floating picture: the bar's own copy is enough
-        return super().eventFilter(obj, e)
-
-    # A pad dragged onto a category's tab puts it in that category (see
-    # CategoryControl.move_to_category). All, and the tab already showing, take nothing.
-    pad_dropped = Signal(str, str)   # sound id, category name
-
-    def _drop_tab(self, e) -> int:
-        """The tab a pad being dragged is over, -1 when it can't be dropped there."""
-        if not e.mimeData().hasFormat(PAD_MIME):
-            return -1
-        i = self.tabAt(e.position().toPoint())
-        name = self.tabData(i) if i > 0 else None
-        return i if name and i != self.currentIndex() else -1
-
-    def _hover(self, i: int):
-        if i != getattr(self, "_drop_i", -1):
-            self._drop_i = i
-            self.update()
-
-    def dragEnterEvent(self, e):
-        self.dragMoveEvent(e)
-
-    def dragMoveEvent(self, e):
-        i = self._drop_tab(e)
-        self._hover(i)
-        if i >= 0:
-            e.acceptProposedAction()
-        else:
-            e.ignore()
-
-    def dragLeaveEvent(self, e):
-        self._hover(-1)
-
-    def dropEvent(self, e):
-        i = self._drop_tab(e)
-        self._hover(-1)
-        if i >= 0:
-            self.pad_dropped.emit(bytes(e.mimeData().data(PAD_MIME)).decode(), self.tabData(i))
-            e.acceptProposedAction()
-
-    def paintEvent(self, e):
-        super().paintEvent(e)
-        i = getattr(self, "_drop_i", -1)
-        if 0 <= i < self.count():
-            p = QPainter(self)
-            p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            col = QColor(theme.T["accent"])
-            fill = QColor(col)
-            fill.setAlpha(46)
-            p.setBrush(fill)
-            p.setPen(QPen(col, 1.5))
-            p.drawRoundedRect(QRectF(self.tabRect(i)).adjusted(1, 2, -1, -2), 8, 8)
-
-
-class SubChip(QPushButton):
-    """A subcategory's chip under the tabs. A pad dragged onto it (in "My order", where
-    pads drag) goes into that subcategory; the chip showing takes nothing."""
-
-    pad_dropped = Signal(str)   # sound id
-
-    def __init__(self, text: str):
-        super().__init__(text)
-        self._over = False
-        self.setAcceptDrops(True)
-
-    def _takes(self, e) -> bool:
-        return e.mimeData().hasFormat(PAD_MIME) and not self.isChecked()
-
-    def _hover(self, on: bool):
-        if on != self._over:
-            self._over = on
-            self.update()
-
-    def dragEnterEvent(self, e):
-        self.dragMoveEvent(e)
-
-    def dragMoveEvent(self, e):
-        ok = self._takes(e)
-        self._hover(ok)
-        if ok:
-            e.acceptProposedAction()
-        else:
-            e.ignore()
-
-    def dragLeaveEvent(self, e):
-        self._hover(False)
-
-    def dropEvent(self, e):
-        ok = self._takes(e)
-        self._hover(False)
-        if ok:
-            self.pad_dropped.emit(bytes(e.mimeData().data(PAD_MIME)).decode())
-            e.acceptProposedAction()
-
-    def paintEvent(self, e):
-        super().paintEvent(e)
-        if self._over:   # the same mark a category tab shows under a dragged pad
-            p = QPainter(self)
-            p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            col = QColor(theme.T["accent"])
-            fill = QColor(col)
-            fill.setAlpha(46)
-            p.setBrush(fill)
-            p.setPen(QPen(col, 1.5))
-            r = QRectF(self.rect()).adjusted(0.75, 0.75, -0.75, -0.75)
-            p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
 
 
 class CategoryControl(Controller):
